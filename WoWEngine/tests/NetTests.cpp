@@ -8,7 +8,9 @@
 #include "net/Link.h"
 #include "net/Session.h"
 
+#include <chrono>
 #include <deque>
+#include <thread>
 #include <vector>
 
 using namespace wow;
@@ -295,7 +297,10 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     }
     CHECK(host != nullptr);
     if (!host) return;
-    for (int i = 0; i < 500 && !join->Setup(); i++, now += 10) { host->Pump(now); join->Pump(now); }
+    // (update 287) the loops wait a millisecond a round, up to a few seconds: a busy machine's loopback (GitHub's
+    // macOS runners) doesn't deliver within a fixed number of rounds that don't wait
+    auto pumpBoth = [&] { host->Pump(now); join->Pump(now); std::this_thread::sleep_for(std::chrono::milliseconds(1)); };
+    for (int i = 0; i < 3000 && !join->Setup(); i++, now += 10) pumpBoth();
     CHECK(join->Setup().has_value());
     if (!join->Setup()) return;
     CHECK(join->Setup()->start == setup.start);
@@ -304,30 +309,36 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     CHECK_EQ(join->Peer().version, std::string("test"));
     host->SendReady();
     join->SendReady();
-    for (int i = 0; i < 100 && !(host->BothReady() && join->BothReady()); i++, now += 10) { host->Pump(now); join->Pump(now); }
+    for (int i = 0; i < 3000 && !(host->BothReady() && join->BothReady()); i++, now += 10) pumpBoth();
     CHECK(host->BothReady() && join->BothReady());
     // ticks: each side's lockstep through the session
     Lockstep hs(0, 3), js(1, 3);
     int hostRan = 0, joinRan = 0;
-    for (int i = 0; i < 300; i++, now += 10)
+    bool spoke = false;
+    for (int i = 0; i < 20000 && (hostRan < 300 || joinRan < 300); i++, now += 10)
     {
-        if (auto p = hs.Submit(i == 50 ? std::vector<Command>{ Command{ MapSpeed, 0, {}, { 4, 0 } } } : std::vector<Command>{}, 0)) host->SendTick(*p);
+        // (the host's one order, a speed, after its 50th tick)
+        const bool speak = !spoke && hostRan >= 50;
+        if (auto p = hs.Submit(speak ? std::vector<Command>{ Command{ MapSpeed, 0, {}, { 4, 0 } } } : std::vector<Command>{}, 0))
+        {
+            host->SendTick(*p);
+            spoke = spoke || speak;
+        }
         if (auto p = js.Submit({}, 0)) join->SendTick(*p);
-        host->Pump(now);
-        join->Pump(now);
+        pumpBoth();
         for (auto& p : host->TakeTicks()) hs.Receive(p);
         for (auto& p : join->TakeTicks()) js.Receive(p);
-        if (hs.Next()) hostRan++;
-        if (js.Next()) joinRan++;
+        if (hostRan < 300 && hs.Next()) hostRan++;
+        if (joinRan < 300 && js.Next()) joinRan++;
     }
-    CHECK(hostRan > 250 && joinRan > 250);
+    CHECK(hostRan == 300 && joinRan == 300);
     CHECK(!hs.Desync() && !js.Desync());
     host->SendChat("hello Martians");
-    for (int i = 0; i < 50; i++, now += 10) { host->Pump(now); join->Pump(now); }
-    auto said = join->TakeChat();
+    std::vector<std::string> said;
+    for (int i = 0; i < 3000 && said.empty(); i++, now += 10) { pumpBoth(); said = join->TakeChat(); }
     CHECK(said.size() == 1 && said[0] == "hello Martians");
     join->Leave("done");
-    for (int i = 0; i < 50 && host->GetState() != net::Session::State::Ended; i++, now += 10) host->Pump(now);
+    for (int i = 0; i < 3000 && host->GetState() != net::Session::State::Ended; i++, now += 10) { host->Pump(now); std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
     CHECK(host->GetState() == net::Session::State::Ended);
     CHECK_EQ(host->Ended(), std::string("done"));
 }

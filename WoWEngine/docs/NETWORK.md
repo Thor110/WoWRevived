@@ -132,7 +132,8 @@ What was found and done:
 - N0.7: `--checksums <file>` writes each update's checksum; the same script run twice gives the same file, and with
   smoke and glints off the same again (the Oxford battle, 795 updates; the Martian battle with a box select and a
   move, 673 updates, 638 different states).
-- N0.8: built with no fused multiply-add (`-ffp-contract=off`, MSVC `/fp:precise /fp:contract-`); the game's sine
+- N0.8: built with no fused multiply-add (`-ffp-contract=off`, MSVC `/fp:precise`, which contracts nothing since
+  Visual Studio 2022; `/fp:contract-` was dropped in update 287, unknown to some of its compilers); the game's sine
   and cosine are the engine's own (core/DetMath.h, within 1.1e-16 of the library's), for the steering, the shells,
   the placing, the units' parts and the models' poses; GCC Debug, GCC Release and Clang give the same checksums
   for the Martian battle. A unit test hashes the 4096 headings' sines and cosines: GitHub runs it on Windows,

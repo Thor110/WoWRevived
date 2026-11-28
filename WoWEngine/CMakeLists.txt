@@ -11,11 +11,18 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(WOW_FETCH_SDL "Download and build SDL3 when it isn't installed" ON)
 set(WOW_SDL_TAG "release-3.2.30" CACHE STRING "SDL3 release used when downloading")
 
+# (update 287) Windows' headers without their min and max macros, which break std::min / std::max (IniStore.h
+# includes windows.h; the Windows build of wowdump stopped on it)
+if(WIN32)
+    add_compile_definitions(NOMINMAX)
+endif()
 if(MSVC)
     add_compile_options(/W4 /utf-8 /permissive-)
     # (update 279, the network game, docs/NETWORK.md N0.8) floating-point sums kept as written: no contracting a
     # multiply and an add into one, so every build of the engine computes the battle alike
-    add_compile_options(/fp:precise /fp:contract-)
+    # (/fp:precise alone: it contracts nothing since Visual Studio 2022, and /fp:contract- is an option some of its
+    # compilers don't know, update 287)
+    add_compile_options(/fp:precise)
     # (update 258) a Release build has its debug information too, in WoWEngine.pdb beside the program, which a
     # release ships: a crash's lines in WoWEngine.log then name the routines (main.cpp, LogStack). /Z7 keeps it in
     # the objects until the link (no shared .pdb for parallel compiles); /OPT:REF and /OPT:ICF keep the program as
