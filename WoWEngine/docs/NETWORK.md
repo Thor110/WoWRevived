@@ -156,7 +156,20 @@ What was found and done:
   keep to the written order (`-ffp-contract=off`, MSVC `/fp:precise`); sums that still differ found and made exact
   where it can be done. What remains is written up (above, "Mixed systems").
 
-### Phase 1: the players and their commands (A2; single player through the new path)
+### Phase 1: the players and their commands (A2; single player through the new path) — update 280
+
+Done: `game::Command` (src/game/Command.h: a code, the player, the ids it names, six values; written and read
+little-endian, bounded); the battle map's orders (move, force fire, attack, halt, stance, retreat, abandon, Force
+Fire and the specials, a reinforcement point, placing, the Build List) and the war map's (a send, a retreat,
+suspend / resume, the Build List, time on / off, the speed, an hour on) issued where the click is and carried out
+at the start of the map's next update (`Issue`, `Apply`; battlemap/Orders.cpp, warmap/WarMapOrders.cpp). An order
+names its groups or counters (the selection stays the player's own); one for groups or counters that aren't the
+ordering player's is refused. Time: a vote each (`ApplyTime`), in single player the computer answering the same.
+Placing names its builder, so it's carried out where the Build List isn't open. Changed from the list: the computer
+player needn't go through commands (both machines run it alike, and no match has one), so N1.6 is dropped; playback
+keeps the original's raw input (N1.8 left). Left for Phase 5: the research screen's choice (made while the war map
+isn't updating in single player).
+
 - N1.1 `game::Command`: the original's record (header, code, length, up to 28 bytes) and its codes
   (ORIGINAL-NETWORK.md), serialised little-endian; bounded buffers (the original's overflow fixed).
 - N1.2 The player objects: local, computer and remote; each tick's records; the executor (0x438C90) and the tick's

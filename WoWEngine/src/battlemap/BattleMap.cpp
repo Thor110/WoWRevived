@@ -335,8 +335,7 @@ namespace wow
         if (!best && Mode() == 1)
             if (const int k = MarkerAt(x, y); k >= 0)
             {
-                for (size_t g = 0; g < selected.size(); g++)
-                    if (selected[g]) RetreatToMarker(int(g), size_t(k));
+                Issue({ game::BattleToMarker, 0, SelectedGroups(), { k } });
                 return;
             }
         if (!best)
@@ -350,8 +349,8 @@ namespace wow
                 const int wy = land.ScreenYToWorldY(wx, y + scrollY);
                 const bool force = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
                 // (0x485C5F-0x485CD5: sent with 0x47B3F0's y even when it found none, 0)
-                if (force) ForceFire(wx, wy);
-                else OrderMove(wx, wy);     // (a group in mode 1 fires there instead, 0x481CA0)
+                Issue({ force ? game::BattleForceFire : game::BattleMove, 0, SelectedGroups(), { wx, wy } });
+                // (a group in mode 1 fires there instead, 0x481CA0)
             }
             return;
         }
@@ -382,7 +381,7 @@ namespace wow
         {
             const int wx = x + scrollX;
             const int wy = land.ScreenYToWorldY(wx, y + scrollY);
-            ForceFire(wx, wy);
+            Issue({ game::BattleForceFire, 0, SelectedGroups(), { wx, wy } });
         }
         else if (best->players)
         {
@@ -391,7 +390,7 @@ namespace wow
             else SelectRefs({ ref });
             for (size_t g = 0; g < selected.size(); g++) if (selected[g]) { SelectionSpeech(int(g)); break; }
         }
-        else AttackObject(best->id);
+        else Issue({ game::BattleAttack, 0, SelectedGroups(), { best->id } });
     }
 
     // The hotspot under a point: the frontmost (lowest on screen) of those whose square holds it
@@ -2353,7 +2352,7 @@ namespace wow
         case SDLK_HOME: CentreOnSelection(); break;
         case SDLK_COMMA: if (const int g = StepObject(false); g >= 0) ViewOnGroup(g, false); break;
         case SDLK_PERIOD: if (const int g = StepObject(true); g >= 0) ViewOnGroup(g, true); break;
-        case SDLK_BACKSPACE: Halt(); break;
+        case SDLK_BACKSPACE: Issue({ game::BattleHalt, 0, SelectedGroups(), {} }); break;
         // The digits build packet 0x12 (select group n, 0 as 10), but the selection that runs the packets (0x4812B0)
         // has no case for it: in the game they do nothing.
         // MODERN ([Modern] "Selection keys", docs/MODERN.md): Ctrl + a digit keeps the selection under it, the
@@ -2463,6 +2462,12 @@ namespace wow
         if (infoPage && infoPage->speechIn > 0 && --infoPage->speechIn == 0 && setup.sound)
             if (const int id = res.Text().Extra(infoPage->textId)) infoPage->speech = setup.sound->Play(id);
         AiUpdate();
+        // the players' orders for this tick (the game loop's 0x403680: the local player's records, then the
+        // opponent's, after the computer player's update and before the queued messages)
+        {
+            std::vector<game::Command> now = lockstep ? std::exchange(due, {}) : std::exchange(issued, {});
+            for (const game::Command& c : now) Apply(c);
+        }
         UpdatePlacing();
         // the Build List closed once its builder isn't selected (a tester, update 253; *provisional*: the original
         // closes it through the factory's vt+0x18, 0x45FB00, whose call on deselecting wasn't traced)
@@ -2883,7 +2888,7 @@ namespace wow
             if (c.taken)
             {
                 if (c.placeType) StartPlacing(c.placeType);
-                if (c.killRef >= 0) KillGroupOf(c.killRef);
+                if (c.action) Issue({ game::BattleBuild, 0, {}, { c.action, c.actionRef, c.actionValue } });
                 return std::nullopt;
             }
         }
@@ -2972,30 +2977,25 @@ namespace wow
         {
             // packet 0x15 -> 0x4817C0: the stance (0x80B2) to the group and each member (+0xD8); the group
             // keeps it at +0x54 and, for Roam and Attack, its centre as home (0x483AE0)
-            for (size_t g = 0; g < selected.size() && g < groupStance.size(); g++)
-                if (selected[g]) SetStance(int(g), param);
+            Issue({ game::BattleStance, 0, SelectedGroups(), { param } });
             return std::nullopt;
         }
         if (command == 0x80CE && param == 0x80B7)
         {
             // Retreat (0x4817C0 -> 0x480EF0) for each selected group of the player's
-            for (size_t g = 0; g < selected.size(); g++)
-                if (selected[g]) Retreat(int(g));
+            Issue({ game::BattleRetreat, 0, SelectedGroups(), {} });
             return std::nullopt;
         }
         if (command == 0x80CE && param == 0x8067)
         {
             // Abandon (0x4817C0): each member gets 0x8067, which sends itself 0x80A0 at once (0x489FA0)
-            for (size_t i = 0; i < units.size();)
-                if (units[i].players && selected[size_t(units[i].group)]) Die(i);
-                else i++;
+            Issue({ game::BattleAbandon, 0, SelectedGroups(), {} });
             return std::nullopt;
         }
         if (command == 0x80F3)
         {
             // Force Fire and the specials (0x4817C0): each selected group's mode (+0x1DC) for the next click
-            for (size_t g = 0; g < selected.size(); g++)
-                if (selected[g]) GroupOrder(int(g), param);
+            Issue({ game::BattleGroupMode, 0, SelectedGroups(), { param } });
             return std::nullopt;
         }
         if (command == 0x80CE)

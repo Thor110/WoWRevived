@@ -6,6 +6,7 @@
 // with a shade level for every sector map value. Not yet: the exact scroll rules, the HUD's own controls, the
 // units, the clock running, and everything the war map does.
 #pragma once
+#include "game/Command.h"
 #include "battlemap/BuildHost.h"
 #include "core/Deployment.h"
 #include "core/SaveFile.h"
@@ -79,7 +80,7 @@ namespace wow
         void WindowHover(int x, int y) override { if (buildWindow) buildWindow->hover = BuildWindowHit(x, y); }
         std::string WindowTip(int hit) const override { return BuildWindowTip(hit); }
         Click WindowClick(int x, int y, bool down) override { return BuildWindowAct(x, y, down); }
-        std::optional<BattleGroup> PlaceConstruction(int type, int x0, int y0, int x1, int y1) override;
+        std::optional<BattleGroup> PlaceConstruction(int ref, int type, int x0, int y0, int x1, int y1) override;
         float Progress(int ref) const override;
 
         // start: the save it begins from (its WMAP block gives the view and sector)
@@ -183,6 +184,12 @@ namespace wow
         // the save's bytes, then what the save leaves out (routes on their way, the clock's running, the pods'
         // count, the game's random state)
         uint64_t Checksum() const;
+        // (update 280, docs/NETWORK.md Phase 1) the players' orders as commands, as the battle map's
+        void Issue(game::Command c);
+        std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
+        void SetLockstep(bool on) { lockstep = on; }
+        void SetDue(std::vector<game::Command> c) { due = std::move(c); }
+        int BuildAction(int action, int ref, int value) override;
         void SetArrowTypes(std::map<int, ObjOjd::ArrowType> types) { arrowTypes = std::move(types); }
         // the [Event] options (the Critical event options menu): the setting's name and its default
         void SetEventOptions(std::function<bool(const char*, bool)> get) { eventOption = std::move(get); }
@@ -281,9 +288,21 @@ namespace wow
         bool timeRunning = false;
         int timeVotes = 0;
         bool calendarWaiting = false;
+        // (update 280, docs/NETWORK.md Phase 1) the local player's switch, as a command (the original's 0x41A6C0
+        // records action 0xA / 0xB); ApplyTime carries a player's out: each player has a vote, time runs with both,
+        // and in single player the computer answers the same (0x442A80)
         void SetTimeRunning(bool on);
+        void ApplyTime(int player, bool on);
+        bool timeOn[2] = { false, false };
+        bool requestedTime = false;      // what the local player last asked for
+        int localPlayer = 0;             // the local player's side in the commands (0 the host's, 1 the other)
+        int requestedSpeed = 0;
+        void RequestSpeed(int index, bool run = false);
         void SetSpeed(int index);        // 0x41F640
         bool SpeedChangeAllowed() const; // 0x41AEA0
+        std::vector<game::Command> issued, due;
+        bool lockstep = false;
+        void Apply(const game::Command& c);
         int forcedHours = 0;             // the calendar's +0x30: hours to go on by, one a tick
         int hoursPassed = 0;             // whole hours the last tick went over (0x802D's count)
         void Hourly(int hours);          // the world's 0x802D
@@ -383,7 +402,8 @@ namespace wow
         void RemoveEntry(int ref, int index);           // 0x460080
         void PromoteEntry(int ref, int index);          // 0x4605A0
         int SlotClicked(int ref, int index);            // 0x4625B0 (in battle mode, the construction to kill)
-        bool ItemEnabled(int ref, int type, bool* battleMapOnly = nullptr) const; // 0x462DC0
+        // fromBattle: as the battle's Build List has it, whichever window is open (update 280: a placement's command)
+        bool ItemEnabled(int ref, int type, bool* battleMapOnly = nullptr, bool fromBattle = false) const; // 0x462DC0
         void SaveFactory(int ref);
         void RemoveObject(int counter, int ref);        // one object taken off the map
         // The Build List window (warmap/BuildWindow.cpp): the object it's for, the list's and queue's scroll
@@ -472,7 +492,12 @@ namespace wow
         void DrawBuildWindow(Canvas& canvas) const;
         Rect PromoteRect(const Rect& slot) const;
         int BuildWindowHit(int x, int y) const;
-        bool BuildWindowClick(int x, int y, bool down) { return BuildWindowAct(x, y, down).taken; }
+        bool BuildWindowClick(int x, int y, bool down)
+        {
+            const Click c = BuildWindowAct(x, y, down);
+            if (c.action) Issue({ game::MapBuild, 0, {}, { c.action, c.actionRef, c.actionValue } });
+            return c.taken;
+        }
         Click BuildWindowAct(int x, int y, bool down);
         BattleGroup GroupOf(int ref, int previous) const;     // one object's battle group (BattleGroups)
         std::string BuildWindowTip(int hit) const;

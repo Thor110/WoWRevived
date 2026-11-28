@@ -1471,6 +1471,11 @@ namespace wow
         if (!map) map = res.GetFrame(warmap::MapGType);
         if (!sectorMap) sectorMap = res.GetFrame(warmap::SectorMapGType);
         ZoomTick();     // a world object of its own (dword_4D2538's list), whether the time runs or not
+        // the players' orders for this update (the game loop's 0x403680, before the world's tick)
+        {
+            std::vector<game::Command> now = lockstep ? std::exchange(due, {}) : std::exchange(issued, {});
+            for (const game::Command& c : now) Apply(c);
+        }
 
         // the right button held for [Tweak] "Quick Cancel Timeout" updates opens the Warmap menu (0x805B -> 0x41D120)
         if (rightDownAt >= 0 && popup.empty() && animation - rightDownAt == quickCancelTimeout && mouseX >= 0)
@@ -2153,10 +2158,7 @@ namespace wow
             // '0'-'9' set the clock's speed, '0' being 10 (0x41F640)
             // (0x41A4A1, unless a sector holds both sides, 0x41AEA0), and time runs (0x41A6C0(1))
             if (key >= int(SDLK_0) && key <= int(SDLK_9) && SpeedChangeAllowed())
-            {
-                SetSpeed(key == SDLK_0 ? 10 : int(key - SDLK_0));
-                SetTimeRunning(true);
-            }
+                RequestSpeed(key == SDLK_0 ? 10 : int(key - SDLK_0), true);
             break;
         }
         return std::nullopt;
@@ -2911,25 +2913,44 @@ namespace wow
     // what shows: every off sets the speed to 0.
     void WarMap::SetTimeRunning(bool on)
     {
-        if (on == timeRunning) return;
-        timeRunning = on;
-        for (int side = 0; side < 2; side++)
-        {
-            if (on) timeVotes++;
-            else
-            {
-                timeVotes--;
-                SetSpeed(0);
-            }
-            calendarWaiting = timeVotes == 1;
-        }
+        if (on == requestedTime) return;
+        requestedTime = on;
+        Issue({ game::MapTime, 0, {}, { on ? 1 : 0 } });
     }
 
-    // The clock's speed (0x41F640), and with it the hours a tick; a speed of 0 stops time (0x41A6C0(0)).
+    // A player's switch carried out (0x8050 / 0x8051 for the local player's 0xA / 0xB, 0x8054 / 0x8055 for the
+    // opponent's 0xC / 0xD): world +0x68 counts the "on"s; an "off" stops the clock (speed 0); exactly one "on" is
+    // one side waiting for the other, and the calendar flashes. In single player the computer answers each switch
+    // the same (0x442A80), so the two votes go together.
+    void WarMap::ApplyTime(int player, bool on)
+    {
+        player = player == 1 ? 1 : 0;
+        if (timeOn[player] == on) return;
+        timeOn[player] = on;
+        if (!lockstep) timeOn[1 - player] = on;
+        timeVotes = int(timeOn[0]) + int(timeOn[1]);
+        if (!on) speed = 0;
+        timeRunning = timeOn[localPlayer];
+        requestedTime = timeRunning;
+        if (!on) requestedSpeed = 0;
+        calendarWaiting = timeVotes == 1;
+    }
+
+    // The local player's speed (the slider, the digits), as a command; with run, time turned on too
+    void WarMap::RequestSpeed(int index, bool run)
+    {
+        index = std::clamp(index, 0, int(std::size(warmap::Speeds)) - 1);
+        if (index == requestedSpeed && !run) return;
+        requestedSpeed = index;
+        Issue({ game::MapSpeed, 0, {}, { index, run ? 1 : 0 } });
+        if (run) requestedTime = true;
+        else if (warmap::Speeds[index] == 0.0f) requestedTime = false;
+    }
+
+    // The clock's speed (0x41F640), and with it the hours a tick.
     void WarMap::SetSpeed(int index)
     {
         speed = std::clamp(index, 0, int(std::size(warmap::Speeds)) - 1);
-        if (warmap::Speeds[speed] == 0.0f) SetTimeRunning(false);
     }
 
     // 0x41AEA0: every sector must allow it (0x43D010): one where one side has units or constructions (0x422860,
@@ -3061,11 +3082,11 @@ namespace wow
         if (command == 0x808C && popupInfoText) infoPage = InfoPage{ res.String(popupInfoText), popupInfoX + 0x20, popupInfoY + 0x20, popupInfoText };
         // an object's (0x428DFD): Build opens its window, the other its building tasks suspended or resumed
         if (command == 0x813E && param == 0x8065) OpenBuildWindow(popupObject);
-        if (command == 0x80A9) Retreat(popupCounter);
+        if (command == 0x80A9) Issue({ game::MapRetreat, 0, {}, { popupCounter } });
         if (command == 0x813E && param == 0x813F)
         {
             auto f = factories.find(popupObject);
-            if (f != factories.end()) SetBusy(popupObject, !f->second.queue.busy);
+            if (f != factories.end()) Issue({ game::MapBusy, 0, {}, { popupObject, f->second.queue.busy ? 0 : 1 } });
         }
         if (command == BattleCommand && selected >= 1 && selected <= warmap::SectorCount)
         {
@@ -3228,7 +3249,7 @@ namespace wow
             // (0x4278FC: 0x41A6C0(1)). Without this an event's box, a press on the map or coming back from a battle
             // (each 0x41A6C0(0), which does nothing when time is already off) couldn't stop a clock the slider
             // had started.
-            if (warmap::Speeds[speed] != 0.0f) SetTimeRunning(true);
+            if (warmap::Speeds[requestedSpeed] != 0.0f) SetTimeRunning(true);
             return std::nullopt;
         }
         if (down && sp.Contains(x, y))
@@ -3243,10 +3264,7 @@ namespace wow
             // 0x427987: only when every sector allows it (0x41AEA0: none with both sides in it); time is turned
             // off (0x41A6C0(0)), then the hour
             if (!SpeedChangeAllowed()) return std::nullopt;
-            SetTimeRunning(false);
-            forcedHours++;
-            ClockTick();
-            if (hoursPassed > 0) Hourly(hoursPassed);
+            Issue({ game::MapAdvance, 0, {}, {} });
             return std::nullopt;
         }
         if (down && mini.Contains(x, y))
@@ -3315,17 +3333,21 @@ namespace wow
             if (cursorMode == 2 && sector && sector == previewSector)
             {
                 bool sent = false;
+                // (update 280) as a command: each route's counters and path (MapSend)
+                game::Command c{ game::MapSend, 0, {}, {} };
                 for (const Preview& p : preview)
                 {
                     if (p.path.size() < 2) continue;
-                    // one route for the group (0x424160), each unit an entry of it
-                    const int route = ++nextRoute;
-                    for (size_t n = 0; n < p.group.size(); n++) StartRoute(p.group[n], p.path, int(n), route);
+                    c.args[0]++;
+                    c.ids.push_back(int32_t(p.group.size()));
+                    for (int k : p.group) c.ids.push_back(k);
+                    c.ids.push_back(int32_t(p.path.size()));
+                    for (int s : p.path) c.ids.push_back(s);
                     sent = true;
                 }
                 if (sent)
                 {
-                    ArriveTogether();
+                    Issue(std::move(c));
                     sounds.push_back(0x11F);
                     ClearSelection();
                     preview.clear();
@@ -3387,7 +3409,7 @@ namespace wow
         int positions = int(std::size(warmap::Speeds));
         int span = std::max(sp.w - left - right, 1);
         // a scroll of the slider (0x4278A0 0x114 / 0x115): the speed, or 0 if a sector won't have it changed
-        SetSpeed(SpeedChangeAllowed() ? std::clamp(positions * (x - sp.x - left) / span, 0, positions - 1) : 0);
+        RequestSpeed(SpeedChangeAllowed() ? std::clamp(positions * (x - sp.x - left) / span, 0, positions - 1) : 0);
     }
 
     Rect WarMap::SpeedRect() const

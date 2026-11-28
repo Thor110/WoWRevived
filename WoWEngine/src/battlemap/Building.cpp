@@ -129,7 +129,8 @@ namespace wow
         const int type = tool ? tool->type : 0;
         tool.reset();
         if (!setup.build || !setup.build->WindowOpen() || !type) return;
-        if (auto g = setup.build->PlaceConstruction(type, x0, y0, x1, y1)) AddGroup(*g);
+        // (update 280) as a command naming the builder, carried out alike on every machine
+        Issue({ game::BattlePlace, 0, {}, { setup.build->WindowRef(), type, x0, y0, x1, y1 } });
     }
 
     // 0x43CD10 in a sector whose battle is on (+0x18): the new object's battle objects are made (0x42A030), put at

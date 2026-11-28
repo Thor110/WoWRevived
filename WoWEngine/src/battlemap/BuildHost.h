@@ -37,13 +37,18 @@ namespace wow
         // A press or a release on the window. In battle mode a construction's item (category 2 or 3) gives the
         // type to place (0x460D70 -> 0x42E790); a vehicle's is ordered at once (packet 0x17). A slot's cancel of a
         // construction under way gives its object, which the battle map kills (0x462120 in battle mode: 0x80A0).
-        struct Click { bool taken = false; int placeType = 0; int killRef = -1; };
+        struct Click { bool taken = false; int placeType = 0; int killRef = -1; int action = 0, actionRef = -1, actionValue = 0; };
         virtual Click WindowClick(int x, int y, bool down) = 0;
 
         // The placement's order (packet 0x16, 0x4601C0 -> 0x460240 -> 0x461C80 / 0x4620B0 -> 0x43CD10): the
         // entry added to the open window's factory with its place, the construction made in the sector at once
         // at (x0, y0) (a fence's second end x1, y1); its battle group, or nothing if the factory refused it.
-        virtual std::optional<BattleGroup> PlaceConstruction(int type, int x0, int y0, int x1, int y1) = 0;
+        // (update 280) the builder named, so a player's placement is carried out alike where their window isn't open
+        virtual std::optional<BattleGroup> PlaceConstruction(int ref, int type, int x0, int y0, int x1, int y1) = 0;
+        // (update 280) a Build List click's action carried out (as a command, on every machine): 1 a vehicle added,
+        // 2 a construction ordered, 3 a slot clicked (an entry's repeat off or the entry out), 4 an entry promoted;
+        // the ref of a construction that's to die with it (a cancelled one), or -1
+        virtual int BuildAction(int action, int ref, int value) = 0;
         // a construction's state (+0x7C / +0x78) now, for the battle's object of it
         virtual float Progress(int ref) const = 0;
         // (update 265) a builder's war map object gone in the battle (0x42A0B0 -> 0x460140, its queue cancelled):

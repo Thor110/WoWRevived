@@ -519,11 +519,9 @@ namespace wow
     // the stack in the original, kept 0 here), the construction made in the sector at once (0x4620B0 -> 0x43CD10)
     // and put where it was placed (0x80A7, its second point 0x80A6): the object's battle position, and a fence's
     // two ends in its four values after BATP (as it saves them, 0x498890), which the battle lays its posts from.
-    std::optional<BattleGroup> WarMap::PlaceConstruction(int type, int x0, int y0, int x1, int y1)
+    std::optional<BattleGroup> WarMap::PlaceConstruction(int ref, int type, int x0, int y0, int x1, int y1)
     {
-        if (!buildWindow) return std::nullopt;
-        const int ref = buildWindow->ref;
-        if (!ItemEnabled(ref, type)) return std::nullopt;
+        if (!ItemEnabled(ref, type, nullptr, true)) return std::nullopt;
         int made = -1;
         if (!OrderConstruction(ref, type, &made) || made < 0) return std::nullopt;
         auto& q = factories[ref].queue.entries;
@@ -549,7 +547,7 @@ namespace wow
     // there finished (0x442420) and the queue isn't full. 0x43C7F0: the type's faction (+0x0C) must be the
     // sector's owner's, and the side's objects of its kind there (for a vehicle, those there and those queued
     // in the sector's factories, 0x421C60) fewer than its "max per sector" (record 52, default 20).
-    bool WarMap::ItemEnabled(int ref, int type, bool* battleMapOnly) const
+    bool WarMap::ItemEnabled(int ref, int type, bool* battleMapOnly, bool fromBattle) const
     {
         auto it = factories.find(ref);
         auto u = unitData.find(type);
@@ -558,7 +556,7 @@ namespace wow
         const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
         // (0x462770 at 0x46289C: only with the factory's +0x20 set, the war map's window; from the battle map the
         // constructor's items can be ordered)
-        const bool mapOnly = at >= 0 && counters[size_t(at)].kind == 0 && !(buildWindow && buildWindow->battle && buildWindow->ref == ref);
+        const bool mapOnly = at >= 0 && counters[size_t(at)].kind == 0 && !fromBattle && !(buildWindow && buildWindow->battle && buildWindow->ref == ref);
         if (battleMapOnly) *battleMapOnly = mapOnly;
         if (mapOnly) return false;
         const int who = owner[size_t(sector)];

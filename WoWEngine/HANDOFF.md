@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 279
+# Handoff: WoWEngine after update 280
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -157,7 +157,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
 - Code comments follow the same convention: each routine names the original's address it ports, and says
   *Provisional* where it guesses.
 
-## State after update 279
+## State after update 280
 
 - **Phase 1 (structure), Phase 2 (high-severity behaviour) and Phase 3 (the rest) of PARITY.md are done.** The
   exceptions are the items listed under "Deferred" there. Each of those needs a missing engine piece (bridges that
@@ -184,6 +184,8 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.0 (269; 0.2.9 before, 0.2.6 from 247).
+- **Update 280**: multiplayer Phase 1 (NETWORK.md): the maps' orders as game::Command, issued and carried out at
+  the next update; time a vote per player. The headless script's `=` types digits too.
 - **Update 279**: multiplayer Phase 0 done (NETWORK.md: the view's random stream, checksums, `--checksums`,
   core/DetMath.h, no FMA); the main menu's Multiplayer entry and menu (its parts not built yet). Next: Phase 1.
   The determinism check: run a script twice with `--checksums a.txt` / `b.txt` and `cmp`.
@@ -319,7 +321,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **280**.
+  - The next number is **281**.
   - The start files are the same on every release's disc. The owner's testing folder had a day-old pair (the
     game's slot 0 save overwrites them, docs/ODDITIES.md): frames from updates 157 to 159 were taken from that
     state, kept in the scratch notes as the owner's pair. The test install uses the discs'.

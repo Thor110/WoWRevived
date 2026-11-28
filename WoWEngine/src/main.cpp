@@ -170,7 +170,11 @@ namespace
                             o.keys.push_back(-2 - (cx << 12 | cy)); // packed into a negative "key"
                         }
                         else if (k.size() > 1 && k[0] == '=') // =text types the letters
-                            for (char c : k.substr(1)) if (c >= 'a' && c <= 'z') o.keys.push_back(int(SDLK_A + (c - 'a')));
+                            for (char c : k.substr(1))
+                            {
+                                if (c >= 'a' && c <= 'z') o.keys.push_back(int(SDLK_A + (c - 'a')));
+                                else if (c >= '0' && c <= '9') o.keys.push_back(int(SDLK_0 + (c - '0')));    // (and digits, update 280)
+                            }
                         if (end == std::string::npos) break;
                         start = end + 1;
                     }

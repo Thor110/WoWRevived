@@ -1,0 +1,83 @@
+// The players' orders on the war map as commands (docs/NETWORK.md Phase 1, update 280), as the battle map's
+// (battlemap/Orders.cpp): a send, a retreat, the Build List, suspending and resuming, and the clock (time on and
+// off, the speed, an hour on). Each is issued where the click is and carried out here at the start of an update.
+#include "warmap/WarMap.h"
+
+#include <algorithm>
+
+namespace wow
+{
+    void WarMap::Issue(game::Command c)
+    {
+        c.player = uint8_t(localPlayer);
+        issued.push_back(std::move(c));
+    }
+
+    int WarMap::BuildAction(int action, int ref, int value)
+    {
+        switch (action)
+        {
+        case 1: AddType(ref, value); break;
+        case 2: OrderConstruction(ref, value); break;
+        case 3: return SlotClicked(ref, value);
+        case 4: PromoteEntry(ref, value); break;
+        default: break;
+        }
+        return -1;
+    }
+
+    void WarMap::Apply(const game::Command& c)
+    {
+        const int a = c.args[0], b = c.args[1];
+        // a counter the player gave the order for is theirs (0 the host's side, the single player's `players`)
+        auto counterOf = [&](int k) {
+            return k >= 0 && size_t(k) < counters.size() && (counters[size_t(k)].players ? 0 : 1) == c.player;
+        };
+        switch (c.code)
+        {
+        case game::MapTime: ApplyTime(c.player, a != 0); break;
+        case game::MapSpeed:
+            SetSpeed(a);
+            if (warmap::Speeds[speed] == 0.0f) ApplyTime(c.player, false);
+            else if (b) ApplyTime(c.player, true);
+            if (c.player == localPlayer) requestedSpeed = speed;
+            break;
+        case game::MapAdvance:
+            // 0x427987: time off, then the hour (+0x30) and the calendar's tick at once
+            if (!SpeedChangeAllowed()) break;
+            ApplyTime(c.player, false);
+            forcedHours++;
+            ClockTick();
+            if (hoursPassed > 0) Hourly(hoursPassed);
+            hoursPassed = 0;
+            break;
+        case game::MapSend:
+        {
+            // each route (0x424160) its counters, each an entry of it, then the routes made to arrive together
+            size_t at = 0;
+            bool sent = false;
+            for (int r = 0; r < a && at < c.ids.size(); r++)
+            {
+                const size_t n = size_t(std::max(0, c.ids[at++]));
+                if (at + n >= c.ids.size()) break;
+                std::vector<int> group(c.ids.begin() + std::ptrdiff_t(at), c.ids.begin() + std::ptrdiff_t(at + n));
+                at += n;
+                const size_t m = size_t(std::max(0, c.ids[at++]));
+                if (at + m > c.ids.size()) break;
+                std::vector<int> path(c.ids.begin() + std::ptrdiff_t(at), c.ids.begin() + std::ptrdiff_t(at + m));
+                at += m;
+                if (path.size() < 2) continue;
+                const int route = ++nextRoute;
+                for (size_t k = 0; k < group.size(); k++)
+                    if (counterOf(group[k])) { StartRoute(group[k], path, int(k), route); sent = true; }
+            }
+            if (sent) ArriveTogether();
+            break;
+        }
+        case game::MapRetreat: if (counterOf(a)) Retreat(a); break;
+        case game::MapBusy: SetBusy(a, b != 0); break;
+        case game::MapBuild: BuildAction(a, b, c.args[2]); break;
+        default: break;
+        }
+    }
+}

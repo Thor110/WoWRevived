@@ -65,6 +65,7 @@ add_library(wowcore STATIC
     src/core/Deployment.cpp
     src/core/WofView.cpp
     src/core/AiTable.cpp
+    src/game/Command.cpp
 )
 target_include_directories(wowcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/generated)
 # (update 248) the Ogg Vorbis decoder, Sean Barrett's public-domain stb_vorbis v1.22, as it comes; its warnings aren't ours
@@ -165,11 +166,13 @@ if(TARGET SDL3::SDL3)
     src/battlemap/BattleAi.cpp
     src/battlemap/Fog.cpp
     src/battlemap/Building.cpp
+    src/battlemap/Orders.cpp
     src/battlemap/Textures.cpp
     src/battlemap/Fences.cpp
         src/warmap/WarMap.cpp
         src/warmap/Production.cpp
         src/warmap/BuildWindow.cpp
+        src/warmap/WarMapOrders.cpp
         src/warmap/WarMapAi.cpp
     )
     if(WIN32)

@@ -208,16 +208,17 @@ namespace wow
             const int type = l.items[size_t(hit - 200)].first;
             if (!ItemEnabled(ref, type)) return result;
             auto u = unitData.find(type);
-            if (u != unitData.end() && u->second.category == 1) AddType(ref, type);
+            // (update 280) the click's action is the caller's to issue as a command (BuildAction carries it out)
+            if (u != unitData.end() && u->second.category == 1) { result.action = 1; result.actionRef = ref; result.actionValue = type; }
             else if (u != unitData.end() && u->second.category <= 3)
             {
                 if (battle) result.placeType = type;
-                else OrderConstruction(ref, type);
+                else { result.action = 2; result.actionRef = ref; result.actionValue = type; }
             }
             return result;
         }
-        if (hit >= 300 && hit < 400) { result.killRef = SlotClicked(ref, l.slots[size_t(hit - 300)].first); return result; }
-        if (hit >= 400) { PromoteEntry(ref, l.slots[size_t(hit - 400)].first); return result; }
+        if (hit >= 300 && hit < 400) { result.action = 3; result.actionRef = ref; result.actionValue = l.slots[size_t(hit - 300)].first; return result; }
+        if (hit >= 400) { result.action = 4; result.actionRef = ref; result.actionValue = l.slots[size_t(hit - 400)].first; return result; }
         return result;
     }
 

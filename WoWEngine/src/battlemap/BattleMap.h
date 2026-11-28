@@ -4,6 +4,7 @@
 // Escape opens the battle map menu (0x80B8); the right button held opens the popup with Return to Warmap (0x76).
 // See docs/BATTLEMAP.md.
 #pragma once
+#include "game/Command.h"
 #include <array>
 #include <functional>
 #include "core/AStar.h"
@@ -771,6 +772,10 @@ namespace wow
         int scrollX = 0, scrollY = 0;
         int mouseX = -1, mouseY = -1;
         int ticks = 0;
+        std::vector<game::Command> issued, due;
+        bool lockstep = false;
+        void Apply(const game::Command& c);     // carried out as the player had ordered it, on the groups it names
+        std::vector<int32_t> SelectedGroups() const;
         int Frame() const { return setup.frame ? *setup.frame : ticks; }   // dword_4D2558
     public:
         // (the network game, docs/NETWORK.md N0.5) the battle's state as a hash, alike on every machine in step:
@@ -778,6 +783,13 @@ namespace wow
         // and the game's random state; not the effects that are only seen (smoke, glints)
         uint64_t Checksum() const;
         int Tick() const { return ticks; }
+        // (docs/NETWORK.md Phase 1, update 280) the players' orders: the local player's are issued as commands; in
+        // a single-player battle the battle carries them out at the start of its next update, in a lockstep one
+        // they're taken by the lockstep (TakeIssued) and come back as the tick's (SetDue), both players' together
+        void Issue(game::Command c);
+        std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
+        void SetLockstep(bool on) { lockstep = on; }
+        void SetDue(std::vector<game::Command> c) { due = std::move(c); }
     private:
         // The fog of war (WFogOfWar at the world's +0x84): the [BattleMap] keys, the FogMap and the stamps
         struct FogOfWar

@@ -1,0 +1,81 @@
+// The players' orders as commands (docs/NETWORK.md Phase 1, update 280): what a click or key orders is issued as a
+// game::Command naming the groups it's for, and carried out here at the start of an update, the same on every
+// machine. The order functions it calls are the original's (the selection's 0x4812B0 cases, each in its file); the
+// command's groups stand in for the selection while they run, the player's own selection kept.
+#include "battlemap/BattleMap.h"
+
+#include <algorithm>
+
+namespace wow
+{
+    void BattleMap::Issue(game::Command c)
+    {
+        c.player = 0;       // (the local player; a network game's lockstep marks the side)
+        issued.push_back(std::move(c));
+    }
+
+    std::vector<int32_t> BattleMap::SelectedGroups() const
+    {
+        std::vector<int32_t> out;
+        for (size_t g = 0; g < selected.size(); g++)
+            if (selected[g]) out.push_back(int32_t(g));
+        return out;
+    }
+
+    void BattleMap::Apply(const game::Command& c)
+    {
+        // the side that gave it: 0 the host's (the single player's, whose units are `players`), 1 the other
+        auto ofPlayer = [&](bool players) { return (players ? 0 : 1) == c.player; };
+        std::vector<bool> own = std::move(selected);
+        selected.assign(own.size(), false);
+        for (int32_t g : c.ids)
+            if (g >= 0 && size_t(g) < selected.size() && size_t(g) < groupPlayers.size() && ofPlayer(groupPlayers[size_t(g)]))
+                selected[size_t(g)] = true;
+        const int a = c.args[0], b = c.args[1];
+        switch (c.code)
+        {
+        case game::BattleMove: OrderMove(a, b); break;
+        case game::BattleForceFire: ForceFire(a, b); break;
+        case game::BattleAttack: AttackObject(a); break;
+        case game::BattleHalt: Halt(); break;
+        case game::BattleStance:
+            if (a >= 0 && a <= 3)
+                for (size_t g = 0; g < selected.size() && g < groupStance.size(); g++)
+                    if (selected[g]) SetStance(int(g), a);
+            break;
+        case game::BattleRetreat:
+            for (size_t g = 0; g < selected.size(); g++)
+                if (selected[g]) Retreat(int(g));
+            break;
+        case game::BattleAbandon:
+            // each member gets 0x8067, which sends itself 0x80A0 at once (0x489FA0)
+            for (size_t i = 0; i < units.size();)
+                if (units[i].group >= 0 && size_t(units[i].group) < selected.size() && ofPlayer(units[i].players) && selected[size_t(units[i].group)]) Die(i);
+                else i++;
+            break;
+        case game::BattleGroupMode:
+            for (size_t g = 0; g < selected.size(); g++)
+                if (selected[g]) GroupOrder(int(g), a);
+            break;
+        case game::BattleToMarker:
+            if (a >= 0)
+                for (size_t g = 0; g < selected.size(); g++)
+                    if (selected[g]) RetreatToMarker(int(g), size_t(a));
+            break;
+        case game::BattlePlace:
+            if (setup.build)
+                if (auto g = setup.build->PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5])) AddGroup(*g);
+            break;
+        case game::BattleKill: KillGroupOf(a); break;
+        case game::BattleBuild:
+            // the Build List's action on the war map (BuildHost::BuildAction); a cancelled construction dies here
+            if (setup.build)
+                if (const int kill = setup.build->BuildAction(a, b, c.args[2]); kill >= 0) KillGroupOf(kill);
+            break;
+        default: break;
+        }
+        // (a placement adds a group: the player's selection grows with it, the new group not selected)
+        own.resize(selected.size(), false);
+        selected = std::move(own);
+    }
+}
