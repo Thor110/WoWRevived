@@ -315,6 +315,16 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 286: the original's captions
+
+The main menu's entry and its menu use the game's own strings from TEXT.ojd, so they're in the install's language
+with no new text: "Network Campaign" (0x3FF) for the entry and the heading, "Start Network Game" (0x40D) for hosting,
+"Join Network Campaign" (0x400) and "Load Network Campaign" (0x40E) (`enginetext::gametext`). The engine's own
+"Multiplayer", "Host Game", "Join Game", "Load Multiplayer Campaign" and "not built yet" texts (1499-1503) are gone.
+The settings' section is still `[Multiplayer]` and the saves `SaveGame\Network.nnn`; a new match's name is
+"Network Campaign n". Elsewhere in this file "Host Game" means Start Network Game, and "Join Game" Join Network
+Campaign.
+
 ### Update 285: answering a question
 
 A question from the other player (an Agreed speed, clock, Advance Time or pause; Return to Warmap; Auto Resolve)

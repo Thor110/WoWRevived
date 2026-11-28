@@ -47,9 +47,7 @@ namespace wow::enginetext
         CdMusicVolume = 1496,                                                                             // 1496 (268): Sound Control's slider
         AutoResolve = 1497,                                                                               // 1497 (270): Battle Options' bottom button
         DesignedBy = 1498,                                                                                // 1498 (272): a custom campaign's author, %s
-        // the multiplayer game (update 279, docs/NETWORK.md): the main menu's entry, its menu, and the note shown
-        // while a part isn't built yet
-        Multiplayer = 1499, HostGame, JoinGame, LoadMultiplayer, NotBuiltYet,                             // 1499-1503
+        // (1499-1503: the multiplayer menu's captions until update 286, now the game's own, gametext below)
         // a network match (update 282): the host's and the joining player's menus, the questions and notes
         MpCampaign = 1504, MpNewCampaign, MpSpeed, MpSpeedOriginal, MpSpeedHost, MpSpeedEither, MpSpeedAgreed,
         MpPause, MpPauseOff, MpPauseEither, MpPauseAgreed, MpBriefings, MpShown, MpSkipped, MpConnection,
@@ -65,6 +63,15 @@ namespace wow::enginetext
         MpAsksBox = 1571,                                                                                 // 1571 (285)
         Last = 1571,
     };
+
+    // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
+    namespace gametext
+    {
+        constexpr int NetworkCampaign = 0x3FF;      // "Network Campaign": the main menu's entry and its menu's heading
+        constexpr int StartNetworkGame = 0x40D;     // "Start Network Game": hosting a match
+        constexpr int JoinNetworkCampaign = 0x400;  // "Join Network Campaign"
+        constexpr int LoadNetworkCampaign = 0x40E;  // "Load Network Campaign"
+    }
 
     struct Entry { int id; const char* text[Languages]; };
 
@@ -311,15 +318,6 @@ namespace wow::enginetext
         { MpSide, { "Side: %s", "Camp : %s", "Seite: %s", "Schieramento: %s", "Bando: %s" } },
         { MpCivilSides, { "The host plays %s; you play %s.", "L'hôte joue %s ; vous jouez %s.", "Der Gastgeber spielt %s, du spielst %s.", "L'host gioca con %s; tu giochi con %s.", "El anfitrión juega con %s; tú juegas con %s." } },
         { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },
-        { Multiplayer, { "Multiplayer", "Multijoueur", "Mehrspieler", "Multigiocatore", "Multijugador" } },
-        { HostGame, { "Host Game", "Héberger une partie", "Spiel eröffnen", "Ospita una partita", "Crear partida" } },
-        { JoinGame, { "Join Game", "Rejoindre une partie", "Spiel beitreten", "Unisciti a una partita", "Unirse a una partida" } },
-        { LoadMultiplayer, { "Load Multiplayer Campaign", "Charger une campagne multijoueur", "Mehrspieler-Feldzug laden", "Carica campagna multigiocatore", "Cargar campaña multijugador" } },
-        { NotBuiltYet, { "This part of the multiplayer game isn't ready yet: it's on its way in a coming update.",
-            "Cette partie du jeu multijoueur n'est pas encore prête : elle arrive dans une prochaine mise à jour.",
-            "Dieser Teil des Mehrspielerspiels ist noch nicht fertig: Er kommt mit einem der nächsten Updates.",
-            "Questa parte del gioco multigiocatore non è ancora pronta: arriverà con un prossimo aggiornamento.",
-            "Esta parte del juego multijugador aún no está lista: llegará en una próxima actualización." } },
         { DesignedBy, { "Designed by %s", "Conçu par %s", "Entworfen von %s", "Ideato da %s", "Diseñado por %s" } },
         { AutoResolve, { "Auto Resolve Battle", "Résolution automatique", "Schlacht automatisch entscheiden", "Risolvi automaticamente", "Resolver automáticamente" } },
         { CdMusicVolume, { "CD Music Volume", "Volume de la musique CD", "CD-Musiklautstärke", "Volume musica CD", "Volumen de la música del CD" } },

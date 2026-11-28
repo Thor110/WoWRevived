@@ -6,12 +6,13 @@ played by two players of the same faction.) Each player runs WoWEngine on their 
 the host plays the side WoWEngine was started as, and the other player must start it as the other side (in
 WoWLauncher, the other disc's side; for a civil war, the same side).
 
-The Multiplayer entry is on the main menu, under Custom Campaigns.
+Network Campaign is on the main menu, under Custom Campaigns (the original game's own captions: Network
+Campaign, Start Network Game, Join Network Campaign, Load Network Campaign).
 
 Hosting a match
 ---------------
 
-Multiplayer, Host Game. Click an option to change it:
+Network Campaign, Start Network Game. Click an option to change it:
 
   Campaign       a new campaign, your side's civil war, or one of your side's custom campaigns (in the
                  Campaigns folder; the other player needs it there too for its own movies and looks, but
@@ -37,7 +38,7 @@ and come back afterwards.
 Joining a match
 ---------------
 
-Multiplayer, Join Game. Type the host's address (with :port if it isn't 29898), or the relay's code, and click
+Network Campaign, Join Network Campaign. Type the host's address (with :port if it isn't 29898), or the relay's code, and click
 Join. A match hosted on your own network is listed there by itself. You're shown the host's match (the campaign,
 the sides, the options); Accept to play it.
 
@@ -84,7 +85,7 @@ Saving
 
 Each computer keeps its own copy of the match in SaveGame\Network.001 on, saved as in single player (after each
 battle, and when the match is left), with the match's options beside it (Network.nnn.match). The host can carry
-on a match later: Multiplayer, Load Multiplayer Campaign lists the matches this computer hosted as this side.
+on a match later: Network Campaign, Load Network Campaign lists the matches this computer hosted as this side.
 
 Known limits
 ------------

@@ -534,7 +534,7 @@ namespace wow
             // MODERN (update 246, docs/CUSTOM.md): the custom campaigns, under the civil war
             m->AddButtonText(CmdCustomCampaigns, res.String(enginetext::CustomCampaigns));
             // (update 279, the owner: under Custom Campaigns; docs/NETWORK.md)
-            m->AddButtonText(CmdMultiplayer, res.String(enginetext::Multiplayer));
+            m->AddButtonText(CmdMultiplayer, res.String(enginetext::gametext::NetworkCampaign));
         }
         m->AddButton(CmdOptions, 0x401);
         m->AddButton(CdPlayer::Id, 0x402);
@@ -1435,10 +1435,10 @@ namespace wow
         case CmdMultiplayer:
         {
             auto m = std::make_unique<Menu>(CmdMultiplayer, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
-            m->AddHeadingText(res.String(enginetext::Multiplayer));
-            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::HostGame), 0);
-            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::JoinGame), 1);
-            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::LoadMultiplayer), 2);
+            m->AddHeadingText(res.String(enginetext::gametext::NetworkCampaign));
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::gametext::StartNetworkGame), 0);
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::gametext::JoinNetworkCampaign), 1);
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::gametext::LoadNetworkCampaign), 2);
             m->AddBottomButton(CmdMainMenu, 0x530);
             m->FocusLast();
             ShowMenu(std::move(m), CmdMainMenu);

@@ -199,7 +199,7 @@ namespace wow
     std::unique_ptr<Screen> FrontEnd::MpHostMenu()
     {
         auto m = std::make_unique<Menu>(CmdMpHost, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
-        m->AddHeadingText(MpText(enginetext::HostGame));
+        m->AddHeadingText(MpText(enginetext::gametext::StartNetworkGame));
         std::string what;
         bool civil = false;
         if (mpLoadSlot)
@@ -269,7 +269,7 @@ namespace wow
     std::unique_ptr<Screen> FrontEnd::MpJoinMenu()
     {
         auto m = std::make_unique<Menu>(CmdMpJoin, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
-        m->AddHeadingText(MpText(enginetext::JoinGame));
+        m->AddHeadingText(MpText(enginetext::gametext::JoinNetworkCampaign));
         const bool relay = ini.GetBool(Section, "Relay", false);
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConnection), MpText(relay ? enginetext::MpRelay : enginetext::MpDirect)), 5);
         if (relay)
@@ -334,7 +334,7 @@ namespace wow
     std::unique_ptr<Screen> FrontEnd::MpLoadMenu()
     {
         auto m = std::make_unique<Menu>(CmdMultiplayerPart, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
-        m->AddHeadingText(MpText(enginetext::LoadMultiplayer));
+        m->AddHeadingText(MpText(enginetext::gametext::LoadNetworkCampaign));
         int listed = 0;
         for (int slot = SaveSlot::First; slot <= SaveSlot::Max && listed < 8; slot++)
         {
@@ -396,12 +396,12 @@ namespace wow
             customCampaign = custom.has_value();
             if (custom) { customChosen = *custom; n.setup.customFile = custom->file; }
             civilOtherSide = !custom && kind == 1 && ini.GetInt(Section, "Civil side", 0) == 1;
-            const std::string name = custom ? custom->name : MpText(enginetext::Multiplayer) + " " + std::to_string(n.slot);
+            const std::string name = custom ? custom->name : MpText(enginetext::gametext::NetworkCampaign) + " " + std::to_string(n.slot);
             if (!NewCampaignFile(n.slot, name))
             {
                 const std::string why = MpText(enginetext::MpCantHost);
                 netMatch.reset();
-                Show(MpMessage(MpText(enginetext::HostGame), Format(why, std::string("the start file couldn't be written"))));
+                Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(why, std::string("the start file couldn't be written"))));
                 return;
             }
         }
@@ -428,7 +428,7 @@ namespace wow
         if (n.setup.start.empty())
         {
             netMatch.reset();
-            Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), std::string("the start file couldn't be read"))));
+            Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(MpText(enginetext::MpCantHost), std::string("the start file couldn't be read"))));
             return;
         }
         std::string error;
@@ -442,7 +442,7 @@ namespace wow
             if (!socket)
             {
                 netMatch.reset();
-                Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), host.empty() ? std::string("no relay server is set") : error)));
+                Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(MpText(enginetext::MpCantHost), host.empty() ? std::string("no relay server is set") : error)));
                 return;
             }
             n.session = net::Session::Host(net::Link::ViaRelayHost(std::move(socket), n.setup.name), hello, n.setup);
@@ -454,7 +454,7 @@ namespace wow
             if (!n.listener)
             {
                 netMatch.reset();
-                Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), error)));
+                Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(MpText(enginetext::MpCantHost), error)));
                 return;
             }
             const std::string address = net::LocalAddress();
@@ -494,14 +494,14 @@ namespace wow
         if (!link)
         {
             netMatch.reset();
-            Show(MpMessage(MpText(enginetext::JoinGame), Format(MpText(enginetext::MpCantJoin), error)));
+            Show(MpMessage(MpText(enginetext::gametext::JoinNetworkCampaign), Format(MpText(enginetext::MpCantJoin), error)));
             return;
         }
         n.where = where;
         n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() });
         networkGame = true;
         SDL_Log("Network match: joining %s", where.c_str());
-        Show(MpMessage(MpText(enginetext::JoinGame), Format(MpText(enginetext::MpConnecting), where)));
+        Show(MpMessage(MpText(enginetext::gametext::JoinNetworkCampaign), Format(MpText(enginetext::MpConnecting), where)));
     }
 
     // The game built on this machine from the host's bytes (the host's from its own): the start written to this
@@ -783,7 +783,7 @@ namespace wow
             if (!problem.empty())
             {
                 EndMatch(problem, true);
-                Show(MpMessage(MpText(enginetext::JoinGame), problem));
+                Show(MpMessage(MpText(enginetext::gametext::JoinNetworkCampaign), problem));
                 return;
             }
             SDL_Log("Network match: the host's is %s, from %s %s", s.name.c_str(), n.session->Peer().system.c_str(), n.session->Peer().version.c_str());
