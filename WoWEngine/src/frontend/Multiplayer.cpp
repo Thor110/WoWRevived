@@ -809,6 +809,7 @@ namespace wow
         }
         if (!n.playing) return;
         for (std::string& line : n.session->TakeChat()) NetNote("> " + line);
+        NetQuestion();
         // (N3.4: a minute without a word from the other machine ends the match, saved)
         if (n.session->Silence(now) > 60000)
         {
@@ -930,6 +931,65 @@ namespace wow
             }
             if (c->id == CmdGameOver) EndMatch({}, false);
             Dispatch(*c, true);
+        }
+    }
+
+    // (update 285, the owner) the other player's question in the game's own box at the bottom of the map that's
+    // showing (the war map's event box, the battle's end box): its button (or Enter) accepts, Escape declines. With
+    // a menu up, or another box, it's a line at the top with the keys (Y, N or Escape). Gone (answered, lapsed),
+    // its box closes.
+    std::string FrontEnd::QuestionText(const game::Match::Request& q, bool keys) const
+    {
+        std::string what;
+        switch (q.kind)
+        {
+        case game::Match::Speed: what = Format(MpText(enginetext::MpAskSpeed), (long long)(q.value < 0 ? -1 - q.value : q.value)); break;
+        case game::Match::Time: what = MpText(q.value ? enginetext::MpAskTimeOn : enginetext::MpAskTimeOff); break;
+        case game::Match::Advance: what = MpText(enginetext::MpAskAdvance); break;
+        case game::Match::Pause: what = MpText(q.value ? enginetext::MpAskPause : enginetext::MpAskResume); break;
+        case game::Match::Return: what = MpText(enginetext::MpAskReturn); break;
+        case game::Match::Resolve: what = MpText(enginetext::MpAskResolve); break;
+        default: break;
+        }
+        return Format(MpText(keys ? enginetext::MpAsks : enginetext::MpAsksBox), what);
+    }
+
+    void FrontEnd::NetQuestion()
+    {
+        NetMatch& n = *netMatch;
+        WarMap* wm = screen && screen->Id() == WarMap::Id ? static_cast<WarMap*>(screen.get()) : nullptr;
+        BattleMap* bm = screen && screen->Id() == BattleMap::Id ? static_cast<BattleMap*>(screen.get()) : nullptr;
+        std::optional<game::Match::Request> q;
+        if (n.match && n.step) q = n.match->AskedOf(n.step->LocalPlayer());
+        else if (n.match) q = n.match->AskedOf(n.host ? 0 : 1);
+        if (q && n.answered == q->since) q.reset();       // (answered: on its way to the other player)
+        // the answer from a box
+        std::optional<bool> answer;
+        if (wm) answer = wm->TakeQuestionAnswer();
+        if (bm && !answer) answer = bm->TakeQuestionAnswer();
+        if (answer && q)
+        {
+            n.pending.push_back(game::Command{ game::MatchAnswer, 0, {}, { q->kind, *answer ? 1 : 0 } });
+            n.answered = q->since;
+            q.reset();
+        }
+        // the box: shown while there's a question and the map's box is free, closed once there isn't
+        n.questionInBox = false;
+        auto closeAll = [&] {
+            if (WarMap* m = ActiveWarMap()) m->CloseQuestion();
+            for (Screen* sc : { screen.get(), battleMap.get() })
+                if (sc && sc->Id() == BattleMap::Id) static_cast<BattleMap*>(sc)->CloseQuestion();
+        };
+        if (!q) { closeAll(); return; }
+        if (wm)
+        {
+            if (!wm->BoxShowing()) wm->ShowQuestion(QuestionText(*q, false));
+            n.questionInBox = wm->QuestionShowing();
+        }
+        else if (bm)
+        {
+            if (!bm->BoxShowing()) bm->ShowQuestion(QuestionText(*q, false));
+            n.questionInBox = bm->QuestionShowing();
         }
     }
 
@@ -1115,24 +1175,8 @@ namespace wow
         if (n.waiting) lines.push_back(MpText(enginetext::MpWaitingPlayer));
         if (n.match && n.match->Paused())
             lines.push_back(MpText(screen && screen->Id() == WarMap::Id && !n.match->AnyVisiting() ? enginetext::MpPausedToBuild : enginetext::MpPaused));
-        if (n.match && n.step)
-            if (auto q = n.match->AskedOf(n.step->LocalPlayer()))
-            {
-                std::string what;
-                switch (q->kind)
-                {
-                case game::Match::Speed:
-                    what = Format(MpText(enginetext::MpAskSpeed), (long long)(q->value < 0 ? -1 - q->value : q->value));
-                    break;
-                case game::Match::Time: what = MpText(q->value ? enginetext::MpAskTimeOn : enginetext::MpAskTimeOff); break;
-                case game::Match::Advance: what = MpText(enginetext::MpAskAdvance); break;
-                case game::Match::Pause: what = MpText(q->value ? enginetext::MpAskPause : enginetext::MpAskResume); break;
-                case game::Match::Return: what = MpText(enginetext::MpAskReturn); break;
-                case game::Match::Resolve: what = MpText(enginetext::MpAskResolve); break;
-                default: break;
-                }
-                lines.push_back(Format(MpText(enginetext::MpAsks), what));
-            }
+        if (n.match && n.step && !n.questionInBox)
+            if (auto q = n.match->AskedOf(n.step->LocalPlayer()); q && n.answered != q->since) lines.push_back(QuestionText(*q, true));
         if (n.match && n.step && n.match->Visiting(1 - n.step->LocalPlayer())) lines.push_back(MpText(enginetext::MpOtherVisiting));
         for (const NetMatch::Note& note : n.notes) lines.push_back(note.text);
         if (n.chatting) lines.push_back(Format(MpText(enginetext::MpSay), n.chatLine + "_"));
@@ -1176,10 +1220,12 @@ namespace wow
             return true;
         }
         if (n.match)
-            if (auto q = n.match->AskedOf(n.step->LocalPlayer()))
-                if (key == int(SDLK_Y) || key == int(SDLK_N))
+            if (auto q = n.match->AskedOf(n.step->LocalPlayer()); q && n.answered != q->since && !n.questionInBox)
+                // (update 285) the question shown as a line (a menu or another box up): Y accepts, N or Escape declines
+                if (key == int(SDLK_Y) || key == int(SDLK_N) || key == int(SDLK_ESCAPE))
                 {
                     n.pending.push_back(game::Command{ game::MatchAnswer, 0, {}, { q->kind, key == int(SDLK_Y) ? 1 : 0 } });
+                    n.answered = q->since;
                     return true;
                 }
         const bool onMap = screen && ((screen->Id() == WarMap::Id && !static_cast<WarMap*>(screen.get())->BoxShowing()) ||

@@ -150,6 +150,9 @@ namespace wow
             int resyncs = 0;
             // (update 283) this player on a sector's battle map while the match is paused, to build there
             bool visiting = false;
+            // (update 285) the question in the game's box: the request it answered (its tick), and whether it's in a box
+            std::optional<uint32_t> answered;
+            bool questionInBox = false;
             random::Saved visitRandom;              // its random numbers, apart from the game's
         };
         std::unique_ptr<NetMatch> netMatch;
@@ -159,6 +162,8 @@ namespace wow
         void NetStartResync();                      // (the host) out of step: its war map to both
         void NetSendResync();
         void NetApplyResync(const net::Session::Resync& r);
+        void NetQuestion();                         // (update 285) the other player's question in the map's own box
+        std::string QuestionText(const game::Match::Request& q, bool keys) const;
         void StartVisit();                          // (update 283) a paused match's look at a sector's battle map
         void EndVisit();
         BattleMap* VisitMap() const;

@@ -2322,6 +2322,7 @@ namespace wow
         if (endBox)
         {
             if (key == SDLK_RETURN || key == SDLK_SPACE || key == SDLK_KP_ENTER) return EndBoxCommand();
+            if (key == SDLK_ESCAPE && endBox->question) { questionAnswer = false; endBox.reset(); }
             return std::nullopt;
         }
         if (!popup.empty())
@@ -3355,6 +3356,7 @@ namespace wow
     std::optional<Command> BattleMap::EndBoxCommand()
     {
         const int command = endBox ? endBox->command : 0;
+        if (endBox && endBox->question) { questionAnswer = true; endBox.reset(); return std::nullopt; }
         endBox.reset();
         if (command == ReturnCommand) return Command{ ReturnCommand, setup.sector };
         return std::nullopt;

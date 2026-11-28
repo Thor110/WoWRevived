@@ -56,6 +56,13 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer: questions in the game's box (update 285)
+
+- With Pause (or Speed) set to agreed: a pause asked by one player opens in the other's box at the bottom, on the
+  war map and in a battle (Return to Warmap, Auto Resolve). Its button or Enter accepts, Escape declines; with a
+  menu open it's a line at the top answered with Y, N or Escape. Tried headless: declined with Escape and accepted
+  with Enter on the war map, Auto Resolve accepted with Enter in a battle.
+
 ## Multiplayer: sides and custom campaigns (update 284)
 
 - Host Game: Campaign cycles through a new campaign, the civil war and your side's custom campaigns; a civil war

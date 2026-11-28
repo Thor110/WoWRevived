@@ -62,7 +62,8 @@ namespace wow::enginetext
         MpResynced = 1565,                                                                                // 1565 (283)
         MpVisitBlocks = 1566, MpOtherVisiting, MpPausedToBuild,                                           // 1566-1568 (283)
         MpSide = 1569, MpCivilSides,                                                                      // 1569-1570 (284)
-        Last = 1570,
+        MpAsksBox = 1571,                                                                                 // 1571 (285)
+        Last = 1571,
     };
 
     struct Entry { int id; const char* text[Languages]; };
@@ -280,7 +281,7 @@ namespace wow::enginetext
         { MpEnded, { "The Match Has Ended", "La partie est terminée", "Das Spiel ist beendet", "La partita è finita", "La partida ha terminado" } },
         { MpWaitingPlayer, { "Waiting for the other player...", "En attente de l'autre joueur...", "Warten auf den anderen Spieler...", "In attesa dell'altro giocatore...", "Esperando al otro jugador..." } },
         { MpOutOfStep, { "The two games are out of step (tick %u). The log has the details.", "Les deux jeux sont désynchronisés (tic %u). Le journal donne les détails.", "Die beiden Spiele laufen auseinander (Tick %u). Das Protokoll hat die Einzelheiten.", "I due giochi non sono più allineati (tick %u). Il registro ha i dettagli.", "Los dos juegos se han desincronizado (tic %u). El registro tiene los detalles." } },
-        { MpAsks, { "The other player asks to %s.  Y: accept   N: decline", "L'autre joueur demande de %s.  Y : accepter   N : refuser", "Der andere Spieler möchte %s.  Y: annehmen   N: ablehnen", "L'altro giocatore chiede di %s.  Y: accetta   N: rifiuta", "El otro jugador pide %s.  Y: aceptar   N: rechazar" } },
+        { MpAsks, { "The other player asks to %s.  Y: accept   N or Escape: decline", "L'autre joueur demande de %s.  Y : accepter   N ou Échap : refuser", "Der andere Spieler möchte %s.  Y: annehmen   N oder Esc: ablehnen", "L'altro giocatore chiede di %s.  Y: accetta   N o Esc: rifiuta", "El otro jugador pide %s.  Y: aceptar   N o Esc: rechazar" } },
         { MpAskPause, { "pause the game", "mettre le jeu en pause", "das Spiel anhalten", "mettere in pausa", "pausar el juego" } },
         { MpAskResume, { "resume the game", "reprendre le jeu", "das Spiel fortsetzen", "riprendere il gioco", "reanudar el juego" } },
         { MpAskSpeed, { "set the speed to %d", "régler la vitesse sur %d", "das Tempo auf %d stellen", "impostare la velocità a %d", "poner la velocidad en %d" } },
@@ -309,6 +310,7 @@ namespace wow::enginetext
         { MpPausedToBuild, { "Paused: View map in a sector's menu goes to its battle map to build.", "En pause : Voir la carte, dans le menu d'un secteur, mène à sa carte de bataille pour construire.", "Angehalten: Karte ansehen im Menü eines Sektors führt zu seiner Schlachtkarte, um dort zu bauen.", "In pausa: Vedi mappa, nel menu di un settore, porta alla sua mappa di battaglia per costruire.", "En pausa: Ver mapa, en el menú de un sector, lleva a su mapa de batalla para construir." } },
         { MpSide, { "Side: %s", "Camp : %s", "Seite: %s", "Schieramento: %s", "Bando: %s" } },
         { MpCivilSides, { "The host plays %s; you play %s.", "L'hôte joue %s ; vous jouez %s.", "Der Gastgeber spielt %s, du spielst %s.", "L'host gioca con %s; tu giochi con %s.", "El anfitrión juega con %s; tú juegas con %s." } },
+        { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },
         { Multiplayer, { "Multiplayer", "Multijoueur", "Mehrspieler", "Multigiocatore", "Multijugador" } },
         { HostGame, { "Host Game", "Héberger une partie", "Spiel eröffnen", "Ospita una partita", "Crear partida" } },
         { JoinGame, { "Join Game", "Rejoindre une partie", "Spiel beitreten", "Unisciti a una partita", "Unirse a una partida" } },

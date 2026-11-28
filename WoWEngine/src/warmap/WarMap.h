@@ -40,6 +40,7 @@ namespace wow
         // A battle (0x8072 -> 0x41B210 -> 0x8019 -> 0x71 / 0x98 -> 0x97 -> 0x99 / 0x8017; see WARMAP.md "Battles").
         // The war map sends 0x8133 (the briefing transition and disc check) with 0x8019 (the Briefing) to follow.
         static constexpr int BattleCommand = 0x8133;
+        static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units
         // all went), those objects go; without (no battle map), it's settled here (*provisional*)
@@ -194,6 +195,11 @@ namespace wow
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 282) a network match's research pick, as a command
         bool BoxShowing() const { return infoBox.has_value(); }  // (update 282: Enter is the box's then, not the chat's)
+        // (update 285) a network match's question in the game's own box: its button accepts, Escape declines
+        void ShowQuestion(std::string text);
+        bool QuestionShowing() const { return infoBox && infoBox->question; }
+        void CloseQuestion();
+        std::optional<bool> TakeQuestionAnswer() { return std::exchange(questionAnswer, std::nullopt); }
         // (update 283) a paused match's look at a sector's battle map: the building orders made there, carried out
         // here on both machines, and the constructions this player placed, for the battle map they're on
         std::vector<BattleGroup> TakeVisitPlaced() { return std::exchange(visitPlaced, {}); }
@@ -334,6 +340,7 @@ namespace wow
         bool matchPaused = false;        // (update 283) paused: "View map" offered
         bool visitWanted = false;
         bool matchVotes = false;
+        std::optional<bool> questionAnswer;
         std::vector<BattleGroup> visitPlaced;
         std::optional<bool> matchPlayersHuman;
         int requestedSpeed = 0;
@@ -732,7 +739,7 @@ namespace wow
         bool boxUp = false;              // byte_4EA0A0
         // The InfoBox (0x432520): the event's text, a second line, the command its button sends and whether Esc
         // cancels it
-        struct InfoBoxState { std::string text, text2; int command = 0; bool cancellable = false; int sector = 0; };
+        struct InfoBoxState { std::string text, text2; int command = 0; bool cancellable = false; int sector = 0; bool question = false; };
         std::optional<InfoBoxState> infoBox;
         void OpenBox(std::string text, int sector, std::string text2, int command); // 0x41E4E0
         void BoxCommand(int command);    // 0x432B30

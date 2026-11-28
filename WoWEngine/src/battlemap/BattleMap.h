@@ -894,8 +894,9 @@ namespace wow
         void EdgeScroll();
         // The battle's end (0x43A980, the battle world's update): a side with nothing left puts up the InfoBox
         // (0x432520) with its text and the command its button sends (0x76 back to the war map, 0x8024 just closed)
-        struct EndBox { std::string text; int command = 0; };
+        struct EndBox { std::string text; int command = 0; bool question = false; };
         std::optional<EndBox> endBox;
+        std::optional<bool> questionAnswer;
         bool battleOn = false, battleDecided = false;   // the report's +0x54; dword_4F7450 (a box was put up)
         void CheckBattleEnd();
         Rect EndBoxRect() const;
@@ -957,7 +958,12 @@ namespace wow
         bool Fought() const { return battleOn; }
         bool Forfeited() const { return forfeit; }
         bool Decided() const { return battleDecided; }
-        bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)     // (update 282) one side gone: the end box is up
+        bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)
+        // (update 285) a network match's question in the battle's box: its button accepts, Escape declines
+        void ShowQuestion(std::string text) { if (!endBox) endBox = EndBox{ std::move(text), 0, true }; }
+        bool QuestionShowing() const { return endBox && endBox->question; }
+        void CloseQuestion() { if (QuestionShowing()) endBox.reset(); }
+        std::optional<bool> TakeQuestionAnswer() { return std::exchange(questionAnswer, std::nullopt); }     // (update 282) one side gone: the end box is up
         void CheatRemoveSide(bool own);                         // 0x806C / 0x806D (0x43B15C)
         // the unit table's +0xAC (byte_51A19C), the types met in this battle, for the research triggers
         const std::set<int>& Encountered() const { return encountered; }

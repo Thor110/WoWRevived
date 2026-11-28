@@ -315,6 +315,20 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 285: answering a question
+
+A question from the other player (an Agreed speed, clock, Advance Time or pause; Return to Warmap; Auto Resolve)
+opens in the game's own box at the bottom of the screen (the owner's): on the war map the event box, on a battle map
+the battle's box ("The other player asks to pause the game."). It has the box's one button: **the button, Enter or
+Space accepts**; **Escape declines** (the box is cancellable, its tip "... ESC to cancel"). Events raised while it's
+up wait behind it as behind any event box, and come once it's answered (`WarMap::ShowQuestion`, `BoxCommand`;
+`BattleMap::ShowQuestion`, `EndBoxCommand`; `FrontEnd::NetQuestion`). While a menu or another box is up the question
+is a line at the top of the screen instead, answered with **Y** (accept) or **N** or **Escape** (decline)
+(`FrontEnd::NetKey`, before the screen has the key, so Escape doesn't open the menu as well). Left unanswered it
+lapses after 30 seconds (`Match::RequestTicks`), as if declined, its box closing, and the asker is told ("No answer
+came."). The asker can't take a question back; a new one of theirs replaces it. A battle ending while a question is
+in its box puts the end box in its place, and the question goes to the line.
+
 ### Update 284: civil war sides and custom campaigns in a match
 
 Host Game's Campaign cycles a new campaign, the side's civil war, and each of this side's custom campaigns

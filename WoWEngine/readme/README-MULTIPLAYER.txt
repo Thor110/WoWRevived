@@ -66,8 +66,10 @@ carried out a tenth of a second after it's given, on both computers together.
   - While the match is paused, "View map" in a sector's menu takes you to its battle map to build there: what
     you place is ordered for both games. The match can't be resumed, the clock run or a battle started until
     both players are back on the war map (you're told if you try); the other player sees that you're there.
-  - A question from the other player (a speed change, a pause, leaving a battle) shows at the top of the screen:
-    Y to accept, N to decline. Unanswered, it lapses after 30 seconds.
+  - A question from the other player (a speed change, a pause, leaving a battle) opens in the box at the bottom
+    of the screen, as the game's messages do: its button (or Enter) accepts, Escape declines. With a menu or
+    another box up it shows at the top of the screen instead: Y to accept, N or Escape to decline. Unanswered,
+    it lapses after 30 seconds (as if declined).
   - Enter on the war map or in a battle (with no box up) opens a line to say something to the other player;
     Enter sends it, Escape drops it.
   - A battle box's Attack or Defend, from either player, starts the battle for both. Each player has their own

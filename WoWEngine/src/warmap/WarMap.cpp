@@ -2891,6 +2891,14 @@ namespace wow
     void WarMap::BoxCommand(int command)
     {
         const int sector = infoBox ? infoBox->sector : 0;
+        // (update 285) the question's box: its button the answer yes, Escape no; then what was waiting behind it
+        if (infoBox && infoBox->question)
+        {
+            questionAnswer = command != 0x8123;
+            infoBox.reset();
+            NextEvent();
+            return;
+        }
         infoBox.reset();
         if (command == 0x8122 || command == 0x8123) { NextEvent(); return; }
         if (command == 0x8072)
@@ -3173,6 +3181,21 @@ namespace wow
         int best = 0;
         for (int s = 1; s <= warmap::SectorCount; s++) if (n[size_t(s)] > n[size_t(best)]) best = s;
         return best ? best : OtherHome();
+    }
+
+    void WarMap::ShowQuestion(std::string text)
+    {
+        if (infoBox) return;
+        infoBox = InfoBoxState{ std::move(text), {}, QuestionCommand, true, 0, true };
+        boxUp = true;           // (the events raised meanwhile wait behind it, as behind any box)
+        sounds.push_back(0x198);
+    }
+
+    void WarMap::CloseQuestion()
+    {
+        if (!infoBox || !infoBox->question) return;
+        infoBox.reset();
+        NextEvent();
     }
 
     void WarMap::CentreOnSector(int sector)
