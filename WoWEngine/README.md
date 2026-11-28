@@ -53,7 +53,12 @@ run with `ctest --test-dir <build folder>`, or `wowtests <part of a name>` for s
 **GitHub** (`.github/workflows/wowengine.yml`, update 235): every push that touches `WoWEngine/` builds the
 Release configuration with the tools on Windows, Linux and macOS, runs the unit tests, and packages the release,
 kept as the run's artifact (Actions tab, the run, "Artifacts"). macOS's (since update 257) is the release's `.zip`
-inside the artifact's, so its programs stay runnable: an artifact keeps no file permissions. A newer push to the same
+inside the artifact's, so its programs stay runnable: an artifact keeps no file permissions.
+**Platforms** (update 288): every build is 64-bit only; there are no 32-bit builds, and the engine doesn't build or
+run as a 32-bit program. Windows and Linux are x86-64 (x64), the builds GitHub makes for them. macOS is universal: one
+program with both halves, arm64 for Apple Silicon and x86_64 for Intel Macs (`CMAKE_OSX_ARCHITECTURES`, set in
+`CMakeLists.txt`; the workflow checks both with `lipo`). Not built: Windows or Linux on ARM (they should build, the
+code has nothing x86-only, but nothing has tried). A newer push to the same
 branch cancels the run still going for it and starts again. It can also be started by hand from the Actions tab.
 
 Targets:

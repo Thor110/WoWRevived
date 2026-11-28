@@ -81,6 +81,19 @@ jobs:
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel
 
+      # (update 288) the Mac programs and SDL3 hold both halves, Apple Silicon and Intel: lipo fails the build if not
+      - name: Universal programs (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          files="$(find out/build/${{ matrix.preset }} -name 'libSDL3*.dylib' -type f)"
+          for f in WoWEngine WoWLauncher wowrelay; do files="$files out/build/${{ matrix.preset }}/$f"; done
+          for f in $files; do
+            lipo "$f" -verify_arch arm64 x86_64
+            echo "$f: $(lipo -archs "$f")"
+          done
+
       - name: Unit tests
         run: ctest --test-dir out/build/${{ matrix.preset }} --output-on-failure --no-tests=error
 

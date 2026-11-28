@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 
+# (update 288) A Mac build is universal: one program for Apple Silicon (arm64) and Intel Macs (x86_64). Set before
+# project(), as CMake requires; -DCMAKE_OSX_ARCHITECTURES=arm64 (or x86_64) builds one of them alone.
+if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "The Mac architectures built (both: a universal program)")
+endif()
+
 # The version, for the programs (Version.h) and the release (tools/make_release.py reads it from here).
 # Change it only here.
 project(WoWEngine VERSION 0.3.1 LANGUAGES C CXX)
