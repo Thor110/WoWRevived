@@ -200,12 +200,12 @@ namespace wow
             if (vehicle)
             {
                 const int k = AddUnit(e.type, sector, players);
-                if (players && k >= 0) RaiseEvent(UnitCompleted, k);
+                if (Own(players) && k >= 0) RaiseEvent(UnitCompleted, k);
                 e.target = 0xDEADDEAD;
             }
             else
             {
-                if (players) RaiseEvent(ConstructionCompleted, target >= 0 ? CounterOf(target) : -1);
+                if (Own(players)) RaiseEvent(ConstructionCompleted, target >= 0 ? CounterOf(target) : -1);
             }
             at = CounterOf(ref); // AddUnit may have moved the counters about
             if (!PopEntry(ref, f))
@@ -215,7 +215,7 @@ namespace wow
                     f.queue.busy = false;
                     ShadeSectors();
                 }
-                if (players && at >= 0) RaiseEvent(counters[size_t(at)].kind == 0 ? ConstructorIdle : FacilityIdle, at);
+                if (Own(players) && at >= 0) RaiseEvent(counters[size_t(at)].kind == 0 ? ConstructorIdle : FacilityIdle, at);
             }
         }
         if (changed)
@@ -280,7 +280,7 @@ namespace wow
         if (post)
         {
             pathsBuilt = false;
-            if (players) RaiseEvent(CommandCentreBuilt, sector);
+            if (Own(players)) RaiseEvent(CommandCentreBuilt, sector);
         }
         else if (sector >= 1 && sector <= warmap::SectorCount) RefreshSector(sector);
     }
@@ -561,7 +561,7 @@ namespace wow
         if (mapOnly) return false;
         const int who = owner[size_t(sector)];
         if (who == 2) return false;
-        const int side = (who == 0 ? res.Human() : OtherIsHuman()) ? 0 : 1;   // the holder's faction (MODERN)
+        const int side = (who == 0 ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;   // the holder's faction (MODERN)
         if (u->second.faction != side) return false;
         const int kind = u->second.category - 1;
         int n = 0;

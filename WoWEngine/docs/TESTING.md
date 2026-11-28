@@ -56,6 +56,28 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer (update 282)
+
+Two computers (or two copies of the game on one, each with its own game folder, as below), one started as the
+Humans and one as the Martians: readme/README-MULTIPLAYER.txt says how to play. What to try, and say how it went:
+- Host Game's options, the waiting screen's address, Join Game by address, by the LAN list, and through a relay
+  (wowrelay, README-RELAY.txt) by its code; the joining player's screen of the host's match, and Accept.
+- The joining side wrong (both started as the same faction): the message saying which side to start as.
+- The war map on both: each player's own counters, fog, research and messages; orders carried out a moment after
+  they're given; each speed option (the Original one's flashing calendar while one player waits); each pause
+  option (the Pause key, Pause Match in the menus, the questions and Y / N).
+- A battle: either player's Attack / Defend starting it for both, the briefings (both left before it starts), each
+  commanding their own side, Return to Warmap and Auto Resolve asked and answered, the debriefings, the war map again.
+- Chat (Enter on a map), a player leaving (the other told), a lost connection.
+- Load Multiplayer Campaign on the host after a match was left.
+- "The two games are out of step" should never show: if it does, both players' WoWEngine.log and saves, please.
+- Headless (developers): `--host-match [port|relay]` and `--join-match <address or code>` start a match from the
+  command line (the joining one accepted at once); the script's `netwait` waits for the match, `nett:n` until n
+  ticks have run, single letters are keys; `--checksums` writes a line a tick ("N stage tick checksum") to compare;
+  `WOWENGINE_MATCH_SEED` fixes the match's seed. Two game folders made with `cp -al` and their own SaveGame and
+  WoWRevived.ini keep the two copies apart. A battle: a Martian host with `[Multiplayer] Skip briefings=1`,
+  seed 12345, `netwait,nett:30,8,nett:200,click:320:445,nett:250,click:320:445,nett:3300` (the battle at tick 254).
+
 ## Multiplayer groundwork (update 279)
 
 - The main menu's Multiplayer, under Custom Campaigns: its menu (Host Game, Join Game, Load Multiplayer Campaign),

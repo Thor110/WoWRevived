@@ -15,10 +15,12 @@ It needs nothing else: no game files, no window. It runs on Windows, Linux and m
 Let the port in (TCP 29899 by default) through the firewall and, at home, forward it on the router to the machine
 running it. It writes a line for each connection, game and pairing to the console.
 
-Players point their game at it with the setting
+Players point their game at it in Host Game or Join Game (Connection: through a relay, then the relay's address),
+which keeps it in WoWRevived.ini as
 
-    [Network]
-    Relay=relay.example.org:29899
+    [Multiplayer]
+    Relay=1
+    Relay server=relay.example.org:29899
 
 A player's game that says nothing for 15 seconds is dropped (the game sends a keep-alive each second), and the other
 player told.

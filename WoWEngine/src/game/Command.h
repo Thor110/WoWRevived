@@ -30,6 +30,8 @@ namespace wow::game
         BattleToMarker = 0x125,     // a reinforcement point clicked: ids the groups; a the point
         BattlePlace = 0x126,        // 0x16: a the builder's ref, b the type, c d e f the two points
         BattleKill = 0x127,         // a construction cancelled from the Build List: a the ref
+        BattleReturn = 0x129,       // (a network match) Return to Warmap, both players' battle maps left together
+        BattleResolve = 0x12A,      // (a network match) Auto Resolve Battle, agreed: both left, the rest settled
         BattleBuild = 0x128,        // the Build List in a battle: a the action (BuildAction), b the factory's ref, c the type or slot
         // the war map
         MapSend = 0x208,            // 8 / 0x18: a the number of routes; ids each route's counter count, counters, path
@@ -40,6 +42,8 @@ namespace wow::game
         MapAdvance = 0x221,         // a click on the calendar: an hour on
         MapRetreat = 0x222,         // the popup's retreat: a the counter
         MapBusy = 0x223,            // the popup's suspend / resume: a the factory's ref, b the queue's busy flag to set
+        MapBattle = 0x225,          // (a network match) the battle box's Defend / Attack: a the box's sector
+        MapResearch = 0x224,        // the research screen's pick (a network match; single player picks at once): a the item
         // the match (game::Match, docs/NETWORK.md "The match options"), never reaching the maps as they are
         MatchPropose = 0x301,       // a the kind (Match::Kind), b the value: a request for the other player to answer
         MatchAnswer = 0x302,        // a the kind, b 1 accepted, 0 declined

@@ -479,6 +479,13 @@ namespace wow
         return true;
     }
 
+    void Research::Checked(std::vector<int64_t>& out) const
+    {
+        out.push_back(current);
+        out.push_back(flag6D);
+        for (const Item& item : items) { out.push_back(item.state); out.push_back(item.remaining); }
+    }
+
     void Research::Save(std::vector<uint8_t>& out) const
     {
         auto u32 = [&](uint32_t v) { for (int i = 0; i < 4; i++) out.push_back(uint8_t(v >> (8 * i))); };

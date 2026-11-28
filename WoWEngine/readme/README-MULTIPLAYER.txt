@@ -1,0 +1,90 @@
+WoWRevived multiplayer
+======================
+
+Two players, one on each side: the Humans and the Martians, over the war map and every battle. (A civil war is
+played by two players of the same faction.) Each player runs WoWEngine on their own computer, as their own side:
+the host plays the side WoWEngine was started as, and the other player must start it as the other side (in
+WoWLauncher, the other disc's side; for a civil war, the same side).
+
+The Multiplayer entry is on the main menu, under Custom Campaigns.
+
+Hosting a match
+---------------
+
+Multiplayer, Host Game. Click an option to change it:
+
+  Campaign       a new campaign, or your side's civil war
+  Speed          who sets the war map's clock:
+                   as the original - each player's time switch is a vote, and the clock runs at speed 10 when
+                                     both are on (the calendar flashes while one player waits for the other)
+                   the host's      - only the host's switch and speed count
+                   either player's - either player's change goes for both
+                   agreed          - a change is asked of the other player, and made when they accept
+  Pause          off, either player, or agreed (pausing and resuming are asked of the other player)
+  Briefings      shown, or skipped (straight into the battle and back)
+  Connection     direct, or through a relay server (see below)
+
+Then Host. The waiting screen shows what the other player needs: your address and port for a direct match, or a
+four-letter code for a relayed one. When they've joined and accepted, the match begins on both computers.
+
+Your settings that change the game (the [Tweak], [Vehicles], [BattleMap] and [Game] sections, and the Modern
+Gameplay options) are used by both games for the whole match. The other player's own settings are left alone
+and come back afterwards.
+
+Joining a match
+---------------
+
+Multiplayer, Join Game. Type the host's address (with :port if it isn't 29898), or the relay's code, and click
+Join. A match hosted on your own network is listed there by itself. You're shown the host's match (the campaign,
+the sides, the options); Accept to play it.
+
+Direct or relayed
+-----------------
+
+Direct: the host's computer must be reachable on TCP port 29898 (the Port line in Host Game changes it). On the
+same network that's usually so; over the internet the host forwards the port on their router. Matches on the
+same network are announced on UDP port 29897.
+
+Relayed: both players connect out to a relay server, so neither forwards anything. Set Connection to "through a
+relay" and type the relay's address in Host Game or Join Game (both players the same one). Anyone can run a
+relay: see README-RELAY.txt.
+
+Playing
+-------
+
+Both computers run the whole match, step by step, and pass each other only the players' orders, so an order is
+carried out a tenth of a second after it's given, on both computers together.
+
+  - Your menus, the research screen and the information pages are your own: the match goes on behind them
+    (unless it's paused). The Pause key, or Pause Match in the war map's menu or in Battle Options, pauses it as
+    the Pause option allows.
+  - The event boxes are your own too, and don't stop the clock in a match.
+  - A question from the other player (a speed change, a pause, leaving a battle) shows at the top of the screen:
+    Y to accept, N to decline. Unanswered, it lapses after 30 seconds.
+  - Enter on the war map or in a battle (with no box up) opens a line to say something to the other player;
+    Enter sends it, Escape drops it.
+  - A battle box's Attack or Defend, from either player, starts the battle for both. Each player has their own
+    briefing; the battle starts when both have left it.
+  - In a battle, Return to Warmap and Auto Resolve Battle are asked of the other player. Once the battle is
+    decided, Return to Warmap leaves it at once.
+  - "Waiting for the other player..." shows when their computer has fallen behind. A minute with nothing from
+    it ends the match.
+
+Saving
+------
+
+Each computer keeps its own copy of the match in SaveGame\Network.001 on, saved as in single player (after each
+battle, and when the match is left), with the match's options beside it (Network.nnn.match). The host can carry
+on a match later: Multiplayer, Load Multiplayer Campaign lists the matches this computer hosted as this side.
+
+Known limits
+------------
+
+  - Both players need the same version of WoWEngine (the game says so if they don't), and the same [Main] Game
+    Frequency.
+  - The two games must compute exactly the same things. Built from the same source with the same settings they
+    do. Between different systems (Windows, Linux, macOS) they should, but that hasn't been shown for every case
+    yet. If the two ever differ, "The two games are out of step" shows, and WoWEngine.log has the tick.
+  - Cheats are off in a match.
+  - A match is a new campaign, a civil war, or a match carried on: the custom campaigns can't be played as a
+    match yet.

@@ -13,6 +13,9 @@ namespace wow::net
 {
     // Winsock's start (WSAStartup) on Windows, nothing elsewhere; safe to call more than once
     bool Startup();
+    // This machine's address on its network, as others there reach it (the way out to the internet's: a UDP
+    // socket pointed at a public address, nothing sent); empty if there's no network
+    std::string LocalAddress();
 
     class TcpSocket
     {

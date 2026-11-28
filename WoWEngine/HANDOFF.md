@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 281
+# Handoff: WoWEngine after update 282
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -157,7 +157,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
 - Code comments follow the same convention: each routine names the original's address it ports, and says
   *Provisional* where it guesses.
 
-## State after update 281
+## State after update 282
 
 - **Phase 1 (structure), Phase 2 (high-severity behaviour) and Phase 3 (the rest) of PARITY.md are done.** The
   exceptions are the items listed under "Deferred" there. Each of those needs a missing engine piece (bridges that
@@ -165,7 +165,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   bytes, the game's global frame counter).
 - Big pieces still missing from the engine as a game (update 231; docs/PLAN.md "Where things stand" is the list
   to work from, docs/TASKS.md is older):
-  - network play, with the player and command objects it needs (A9, A2)
+  - network play is in since update 282 (NETWORK.md); a real two-computer test by the owner is next
   - (the route finder runs over updates since PLAN 2.1, refined in 244; the bridges break since PLAN 2.2)
   - parts of the computer player (TASKS.md, Battle AI)
   - the two buildings the game names and never offers (E1, E2); the editors (F2); the civil wars' balance and the
@@ -184,6 +184,14 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.0 (269; 0.2.9 before, 0.2.6 from 247).
+- **Update 282**: the network match playable (NETWORK.md "Phases 4 to 7 as built", README-MULTIPLAYER.txt):
+  Host / Join / Load Multiplayer Campaign, direct (LAN list) or through wowrelay; the host's start bytes and rules
+  (`Settings::SetOverlay`); the match as stages (war map, battle, ...) each with its own lockstep, run by
+  `FrontEnd::NetUpdate` (frontend/Multiplayer.cpp); research picks and the battle box as commands; questions (Y /
+  N), pause, chat; the war map's owners, slots and battle report by the host's faction, the battle's sim faction
+  the host's. Tested with two processes (docs/TESTING.md "Multiplayer": `--host-match`, `--join-match`, `nett:n`,
+  `WOWENGINE_MATCH_SEED`): war map, a battle, Auto Resolve agreed, the war map again, relayed too, in step
+  throughout. Next: the owner's two-computer test; the desync recovery; custom campaigns as matches.
 - **Update 281**: multiplayer Phases 2 and 3 (lockstep, match rules, sockets, link, session, wowrelay) and the
   battle map's view / order sides (NETWORK.md). Next: the war map's view side, then the menus and the match in
   the front end (Phase 4).
@@ -324,7 +332,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **282**.
+  - The next number is **283**.
   - The start files are the same on every release's disc. The owner's testing folder had a day-old pair (the
     game's slot 0 save overwrites them, docs/ODDITIES.md): frames from updates 157 to 159 were taken from that
     state, kept in the scratch notes as the owner's pair. The test install uses the discs'.

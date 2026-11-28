@@ -68,6 +68,7 @@ namespace
     // the timer's period (0x401CAA-0x401CBD): 1000 / "Game Frequency" ms in whole numbers, 33 ms at 30
     uint64_t TickNs = 33'000'000ull;
     constexpr int WaitKey = -100'000'000; // a "wait:n" in the screenshot keys, less n
+    constexpr int NetTickKey = -300'000'000; // (update 282) "nett:n": updates until a network match has run n ticks, less n
     constexpr int MoveKey = -50'000'000;  // a "move:x:y", less x << 12 | y
     constexpr int DownKey = -60'000'000;  // "down:x:y"
     constexpr int UpKey = -70'000'000;    // "up:x:y"
@@ -96,6 +97,10 @@ namespace
         bool noLoose = false;                   // --no-loose: the engine's own DAT and MAPS files aren't used (the game's files only)
         fs::path frames;                        // --frames <folder>: with --screenshot, every update's picture saved there
         fs::path checksums;                     // --checksums <file>: each update's map state checksum (docs/NETWORK.md N0.7)
+        // (update 282, docs/NETWORK.md N7.2) a network match from the command line: hosted on a port (direct), or
+        // joined at an address (the host's match taken without the question), for the two-process test
+        int hostMatch = 0;
+        std::string joinMatch;
     };
 
     Options ParseOptions(int argc, char** argv)
@@ -112,6 +117,9 @@ namespace
             else if (arg == "--no-loose") o.noLoose = true;
             else if (arg == "--frames" && i + 1 < argc) o.frames = argv[++i];
             else if (arg == "--checksums" && i + 1 < argc) o.checksums = argv[++i];
+            // (--host-match relay: through the relay [Multiplayer] "Relay server" names)
+            else if (arg == "--host-match") o.hostMatch = i + 1 < argc && argv[i + 1][0] != '-' ? (std::string(argv[++i]) == "relay" ? -1 : std::atoi(argv[i])) : 29898;
+            else if (arg == "--join-match" && i + 1 < argc) o.joinMatch = argv[++i];
             else if (arg == "--playback") o.playback = true;
             else if (arg == "--load" && i + 1 < argc) { o.open = 0x80B3; o.openParam = std::atoi(argv[++i]); }
             else if (arg == "--then" && i + 1 < argc) o.then = int(std::strtol(argv[++i], nullptr, 0));
@@ -150,7 +158,12 @@ namespace
                         else if (k == "period") o.keys.push_back(SDLK_PERIOD);
                         else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') o.keys.push_back(int(SDLK_F1) + (k[1] - '1'));
                         else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') o.keys.push_back(int(SDLK_0) + (k[0] - '0'));
+                        else if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') o.keys.push_back(int(SDLK_A) + (k[0] - 'a'));   // (update 282)
                         else if (k == "click") o.keys.push_back(-1); // a left click where --mouse put the mouse
+                        else if (k.rfind("nett:", 0) == 0)   // nett:n: on until the network match has run n ticks
+                            o.keys.push_back(NetTickKey - std::max(0, std::atoi(k.c_str() + 5)));
+                        else if (k == "netwait")             // until the network match is playing
+                            o.keys.push_back(NetTickKey);
                         else if (k.rfind("wait:", 0) == 0)   // wait:n runs n updates
                             o.keys.push_back(WaitKey - std::max(0, std::atoi(k.c_str() + 5)));
                         else if (k.rfind("move:", 0) == 0 || k.rfind("down:", 0) == 0 || k.rfind("up:", 0) == 0 ||
@@ -637,6 +650,8 @@ int main(int argc, char** argv)
         // the game draws its own cursor over the picture
         if (frontEnd.GameCursor()) SDL_HideCursor();
         if (options.open) frontEnd.Open(options.open, options.openParam);
+        if (options.hostMatch) frontEnd.HostMatch(options.hostMatch > 0 ? std::optional<uint16_t>(uint16_t(options.hostMatch)) : std::nullopt);
+        if (!options.joinMatch.empty()) frontEnd.JoinMatch(options.joinMatch, true);
         bool done = false;
         if (!options.screenshot.empty())
         {
@@ -660,6 +675,19 @@ int main(int argc, char** argv)
             auto sync = [&]() { if (options.frames.empty()) { fitPicture(); frontEnd.Draw(canvas); } };
             for (int key : options.keys)
             {
+                if (key <= NetTickKey)
+                {
+                    // (a network match runs at the other machine's pace: real time passes, a millisecond an update)
+                    const uint32_t want = uint32_t(NetTickKey - key);
+                    const uint64_t until = SDL_GetTicks() + 180000;
+                    while (frontEnd.InMatch() && SDL_GetTicks() < until && !(frontEnd.MatchPlaying() && frontEnd.MatchTicksRun() >= want))
+                    {
+                        update();
+                        SDL_Delay(1);
+                    }
+                    SDL_Log("Script: the match %s, %u ticks run", frontEnd.MatchPlaying() ? "playing" : "not playing", frontEnd.MatchTicksRun());
+                    continue;
+                }
                 if (key < 0 && key > WaitKey) sync();
                 if (key == int(SDLK_LSHIFT)) { SDL_SetModState(SDL_KMOD_LSHIFT); continue; }
                 if (key == int(SDLK_LCTRL)) { SDL_SetModState(SDL_KMOD_LCTRL); continue; }
@@ -779,7 +807,8 @@ int main(int argc, char** argv)
                             if (wow::Screen::windowed && !windowSized) { sizeWindow(); windowSized = true; }
                         }
                     }
-                    else if (event.key.key == SDLK_PAUSE) { if (!event.key.repeat) setActive(!active); }
+                    // (a network match: the match's pause, by its option, not the window's, update 282)
+                    else if (event.key.key == SDLK_PAUSE) { if (!event.key.repeat) { if (frontEnd.MatchPlaying()) frontEnd.RequestMatchPause(); else setActive(!active); } }
                     // (the engine's own: Escape ends a playback; the game drops all input until the file ends)
                     else if (playback.Playing() && event.key.key == SDLK_ESCAPE) frontEnd.SetPlaybackState(playback.Recording(), false);
                     else if (active) input(0x100, VirtualFromKey(int(event.key.key)), 0, 0);
@@ -838,7 +867,8 @@ int main(int argc, char** argv)
             if (lag > TickNs * 5) lag = TickNs * 5; // don't try to catch up after a long stall
             while (lag >= TickNs)
             {
-                if (active)
+                // (a network match goes on with the window in the background: the other player is still playing)
+                if (active || frontEnd.InMatch())
                 {
                     // 0x403680: the playback's messages for this frame, then the frame
                     followMenu();

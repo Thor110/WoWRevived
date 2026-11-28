@@ -94,6 +94,7 @@ def main():
         # the players' and modders' guides (update 247): plain text, beside the programs
         (ROOT / 'readme' / 'README-OVERRIDE.txt', True),
         (ROOT / 'readme' / 'README-CUSTOM-CAMPAIGNS.txt', True),
+        (ROOT / 'readme' / 'README-MULTIPLAYER.txt', True),   # (update 282) playing a network match
         (ROOT / 'readme' / 'README-RELAY.txt', True),
         (ROOT / 'readme' / 'README-TEXTURE-PACKS.txt', True),
         (ROOT / 'readme' / 'README-SOUNDS.txt', True),

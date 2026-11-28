@@ -23,6 +23,7 @@ namespace wow::settingstable
     inline constexpr SectionInfo Sections[] = {
         { "Modern", "WoWEngine's own options (the Modern Options and Modern Gameplay menus). 1 on, 0 off." },
         { "WoW Engine", "WoWEngine's window and language." },
+        { "Multiplayer", "The multiplayer menus' choices (README-MULTIPLAYER.txt). The host's game-changing settings are both players'\nfor a match; these are only this machine's." },
         { "Keys", "Key bindings: a key's name as SDL names it (Up, Down, F1, Space, Backspace, R, ...).\nEmpty or left out: the game's own key." },
         { "Main", "The game's main key (the registry's 1.00.000)." },
         { "Screen", "The screen and the tool tips (the delays are in updates, 30 a second)." },
@@ -63,6 +64,15 @@ namespace wow::settingstable
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
+        // [Multiplayer] (update 282)
+        { "Multiplayer", "Campaign", "0", "Host Game's campaign: 0 a new campaign, 1 the side's civil war." },
+        { "Multiplayer", "Speed control", "2", "Who sets the war map's clock: 0 as the original (both switches, speed 10), 1 the host, 2 either player,\n3 agreed (a change is asked of the other player)." },
+        { "Multiplayer", "Pause control", "2", "Pausing a match: 0 off, 1 either player, 2 agreed (pausing and resuming are asked of the other player)." },
+        { "Multiplayer", "Skip briefings", "0", "A match's briefings and debriefings skipped." },
+        { "Multiplayer", "Relay", "0", "Host and join through a relay server (wowrelay, README-RELAY.txt) rather than directly." },
+        { "Multiplayer", "Relay server", "", "The relay's address (host or host:port, port 29899 if none)." },
+        { "Multiplayer", "Port", "29898", "The port a directly hosted match listens on (TCP). The LAN announcements use UDP 29897." },
+        { "Multiplayer", "Join", "", "The address (host or host:port) or the relay's game code last joined." },
         // [WoW Engine]
         { "WoW Engine", "Windowed", "0", "Play in a window (Alt + Enter switches)." },
         { "WoW Engine", "Stretch", "0", "Stretch the picture to fill the screen instead of keeping its shape." },

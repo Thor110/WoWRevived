@@ -22,10 +22,12 @@ namespace wow::net
         MsgHello = 1,       // protocol u16, engine version, system (strings)
         MsgSetup = 2,       // the host's MatchSetup
         MsgReady = 3,       // the game's built and waiting for the first tick
-        MsgTick = 4,        // a game::Packet
+        MsgTick = 4,        // u32 the stage (below), then a game::Packet
         MsgChat = 5,        // text
         MsgLeave = 6,       // the player is leaving; text why
-        MsgBattleReady = 7, // (Phase 6) through the briefing: the battle may start; u32 the war map's tick
+        MsgBattleReady = 7, // ready for the next stage (u32 its number): through the briefing, the battle may start;
+                            // through the debriefing, the war map goes on. A stage is a run of ticks on one map, each
+                            // with a lockstep of its own counted from 1 (update 282)
     };
 
     struct Hello
@@ -71,12 +73,15 @@ namespace wow::net
         void SendReady();
         // both ready: the game starts (from here, ticks)
         bool BothReady() const { return readySent && readyHeard; }
-        void SendTick(const game::Packet& p);
-        std::vector<game::Packet> TakeTicks() { return std::exchange(ticks, {}); }
+        bool PeerReady() const { return readyHeard; }
+        void SendTick(const game::Packet& p, uint32_t stage = 1);
+        // the stage's packets come in; an earlier stage's (sent ahead of its end) are dropped, a later one's kept
+        std::vector<game::Packet> TakeTicks(uint32_t stage = 1);
         void SendChat(const std::string& text);
         std::vector<std::string> TakeChat() { return std::exchange(chat, {}); }
         void SendBattleReady(uint32_t tick);
-        std::optional<uint32_t> TakeBattleReady() { return std::exchange(battleReady, std::nullopt); }
+        // the highest stage the other player is ready for (0 none yet)
+        uint32_t PeerStage() const { return battleReady; }
         void Leave(const std::string& why);
 
         // why it ended (the other player left, the connection was lost, the versions differ)
@@ -91,9 +96,9 @@ namespace wow::net
         Hello mine, peer;
         std::optional<MatchSetup> setup;
         bool helloSent = false, readySent = false, readyHeard = false;
-        std::vector<game::Packet> ticks;
+        std::vector<std::pair<uint32_t, game::Packet>> ticks;
         std::vector<std::string> chat;
-        std::optional<uint32_t> battleReady;
+        uint32_t battleReady = 0;
         std::string ended;
         void End(const std::string& why);
     };

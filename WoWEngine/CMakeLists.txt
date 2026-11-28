@@ -166,6 +166,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/Briefing.cpp
         src/frontend/Credits.cpp
         src/frontend/FrontEnd.cpp
+        src/frontend/Multiplayer.cpp
         src/frontend/MovieScreen.cpp
         src/frontend/Splash.cpp
         src/platform/Movie.cpp

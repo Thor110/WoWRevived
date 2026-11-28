@@ -147,6 +147,9 @@ namespace wow
         bool Load(std::span<const uint8_t> data, size_t& pos);
         // the tag (HRSH / MRSH) and 0x4585D0
         void Save(std::vector<uint8_t>& out) const;
+        // (update 282, docs/NETWORK.md) what's the same on both machines of a network match, for the checksum: the
+        // research under way and each item's state and hours left (not the screen's plan, page and new marks)
+        void Checked(std::vector<int64_t>& out) const;
         static const char* Tag(bool human) { return human ? "HRSH" : "MRSH"; }
 
         // The improvement multipliers (0x4CA180-0x4CA1A4 Human, 0x4CA348-0x4CA360 Martian; 1.0 until the enhancement

@@ -249,6 +249,72 @@ alert take their chances from the view's stream.
 - N3.6 The engine's relay client: the address setting, the list and codes, falling back to direct connect.
 - N3.7 Release: `wowrelay` built for Windows, Linux and macOS with the engine; how to run one (README-RELAY.txt).
 
+### Phases 4 to 7 as built — update 282
+
+The front end's side is `src/frontend/Multiplayer.cpp`; players' guide `readme/README-MULTIPLAYER.txt`.
+
+**Setting up.** Multiplayer (under Custom Campaigns) has Host Game, Join Game and Load Multiplayer Campaign. Host
+Game's options are kept in `[Multiplayer]` (the campaign, the speed and pause controls, skipping briefings, direct
+or relayed, the port, the relay's address). Hosting writes the start (`NewCampaignFile`, or the save picked) to the
+host's slot `SaveGame\Network.nnn`, and the session sends its bytes whole with the options, the host's side, a seed,
+Game Frequency, the campaign word and the rules (below). A direct host listens on TCP 29898 and announces itself on
+UDP 29897 each second (Join Game lists what it hears); a relayed host shows the relay's code. The joining player is
+checked (their side the other one, or the same in a civil war; the same Game Frequency) and shown the host's match
+with Accept; accepting writes the bytes to their own `Network.nnn`, and both build the war map from them, each
+saying it's ready; the first tick runs when both are. `Network.nnn.match` beside each save holds the options, the
+host's side and whether this machine hosted; Load Multiplayer Campaign lists the saves this machine hosted as this
+side.
+
+**The rules.** The host's values of every setting in [Tweak], [Vehicles], [BattleMap] and [Game], the Modern
+Gameplay rules, and [Debug] off (but Load scenery), as "section|name=value" lines, read by both machines through
+`Settings::SetOverlay` for the match (never written to the file; cleared when it ends). The host's broken bridges
+(Bridges stay broken) follow the rules after a marker.
+
+**Stages.** A match is a run of stages, each one map's: the war map's (odd numbers) and a battle's (even). Each
+stage has its own lockstep counted from 1 and its packets carry the stage's number (the session keeps a later
+stage's until it's reached and drops an earlier one's). A stage ends on the tick its map sends the command that
+leaves it (the war map's battle, 0x8133; the battle map's Return to Warmap, its end, or Auto Resolve), which is the
+same tick on both machines; the lockstep stops there. Then each player has their own briefing or debriefing (or
+none, with the option), says they're through (`MsgBattleReady` with the next stage's number) and waits ("Waiting for
+the other player..."); when both are, the game's random stream is seeded again from the match's seed and the
+stage's number (so nothing on either player's screens in between can move it), and the next map starts. The
+battle map is built then (not behind the briefing as in single player) from the shared state.
+
+**Each tick.** `FrontEnd::NetUpdate` takes the live map's issued commands (and the player's answers and pause
+requests), sends them for the tick 3 ahead (100 ms), passes on what's come, and when both players' commands for
+the next tick are in, puts them through `game::Match` (the options' rules) and runs the map's update; paused, the
+commands only. The maps run only this way in a match, whether they're showing or under a menu, the research
+screen or an information page. Every 10th tick's checksum is compared; out of step, the log says so with the tick
+and a note shows ("The two games are out of step"). With no tick for 3 seconds, "Waiting for the other player...";
+with nothing heard for a minute, the match ends, saved.
+
+**What's each player's own.** The menus, the research screen, the information pages, the event boxes (which in a
+match don't stop the clock), the briefings, the end box's text, the messages. The research pick is a command
+(MapResearch); the battle box's Attack / Defend is a command (MapBattle) that starts the battle for both; "View map"
+isn't offered in a match. Questions (an Agreed speed or pause, Return to Warmap, Auto Resolve) show over the game:
+Y or N answers. Enter on a map with no box up opens the chat line.
+
+**One simulation order.** The war map: no computer player (AiTurn off), each machine's own research telling its
+player (the other side's tells no one), the sectors' owners and the resource slots by the host's faction
+(`SlotBase`, `FactionBase`, `PlayerHome`, the battle report's winner), set before the research is made
+(`SetMatchView` turns the owners round on the joining machine). The battle map: `Setup::human` the host's faction
+(armour, deployment, the owner's faction), its own tick count in place of the frame counter (`setup.frame` none:
+the fog's period), the minimap, colours and end box by the screen's faction, the end check counting the screen's
+side as "ours". The checksum leaves out what's each player's own (the war map's view, selection and messages; the
+research screen's plan, page and new marks).
+
+**Tested** (docs/TESTING.md "Multiplayer"): two engine processes on one machine, a Human host and a Martian player
+and the other way round, directly and through `wowrelay`: 1,500 war map ticks with the clock running and pods
+landing; a Martian campaign's first battle entered from the pod's box, 3,046 battle ticks; a battle left by an
+Auto Resolve asked and accepted, and the war map again; every checksum the same on both. The menus seen at 640 x
+480.
+
+**Not yet** (the owner's decisions or later work): the desync recovery (the host's state sent again); custom
+campaigns as matches; a mid-match save on demand (the saves are after each battle and when the match is left);
+the war map's Advance Time and the original speed's calendar flash checked by eye in a real two-player game;
+mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
+want them checked).
+
 ### Phase 4: menus and setting up a match
 - N4.1 **Multiplayer** on the main menu (no "Enable Network Version" needed; MODERN.md "Game modes"): Host Game,
   Join Game, Load Multiplayer Campaign.

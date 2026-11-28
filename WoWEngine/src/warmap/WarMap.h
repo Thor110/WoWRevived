@@ -180,7 +180,9 @@ namespace wow
         bool CanSave() const { return save.has_value(); }
         void Message(std::string text) { Log(std::move(text)); }
         // The war map as a save (0x41AD80), or nothing if it didn't come from one read exactly.
-        std::optional<std::vector<uint8_t>> SaveData() const;
+        // checked: for the checksum, without what's only this player's (the view's place, the selected sector and
+        // view, the message list), which the two machines of a network match each have their own of
+        std::optional<std::vector<uint8_t>> SaveData(bool checked = false) const;
         // (the network game, docs/NETWORK.md N0.5) the war map's state as a hash, alike on every machine in step:
         // the save's bytes, then what the save leaves out (routes on their way, the clock's running, the pods'
         // count, the game's random state)
@@ -190,6 +192,11 @@ namespace wow
         std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
         void SetLockstep(bool on) { lockstep = on; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
+        // (update 282) a network match's research pick, as a command
+        bool BoxShowing() const { return infoBox.has_value(); }  // (update 282: Enter is the box's then, not the chat's)
+        void IssueResearch(int item) { Issue({ game::MapResearch, 0, {}, { item } }); }
+        // (update 282) a paused match's tick: the commands carried out (a resume among them), nothing else moves
+        void ApplyDueOnly() { for (const game::Command& c : std::exchange(due, {})) Apply(c); }
         int BuildAction(int action, int ref, int value) override;
         void SetArrowTypes(std::map<int, ObjOjd::ArrowType> types) { arrowTypes = std::move(types); }
         // the [Event] options (the Critical event options menu): the setting's name and its default
@@ -227,8 +234,18 @@ namespace wow
         // Both sides' research (0x417CD0: the local player's first, dword_4E9B88, then the other side's, 4E9B8C),
         // read from the save when there is one (HRSH, MRSH), and the war map view's trigger update (0x418D17)
         void StartResearch(const ObjOjd::ResearchModifiers& modifiers);
-        Research* LocalResearch() { return research[0].get(); }
-        Research* OtherResearch() { return research[1].get(); }
+        Research* LocalResearch() { return research[viewOther ? 1 : 0].get(); }
+        Research* OtherResearch() { return research[viewOther ? 0 : 1].get(); }
+        // (update 282) a network match: whose side this machine shows, and the host's faction
+        // (the sectors' owners were made relative to this machine's faction as the map was built: made again by the
+        // host's, the players' side, which both machines share)
+        void SetMatchView(bool other, bool hostHuman)
+        {
+            if (hostHuman != PlayersHuman())
+                for (int& o : owner) if (o == 0 || o == 1) o = 1 - o;
+            viewOther = other; localPlayer = other ? 1 : 0; matchPlayersHuman = hostHuman; match = true;
+        }
+        bool InMatch() const { return match; }
         // [Tweak] "Distance Crippler VX" and "VY" (0.5) and "Resource Buffer" (30)
         void SetEconomy(float vx, float vy, float buffer) { crippleX = vx; crippleY = vy; resourceBuffer = buffer; }
 
@@ -297,6 +314,9 @@ namespace wow
         bool timeOn[2] = { false, false };
         bool requestedTime = false;      // what the local player last asked for
         int localPlayer = 0;             // the local player's side in the commands (0 the host's, 1 the other)
+        bool viewOther = false;
+        bool match = false;              // a network match: both sides players, no computer player
+        std::optional<bool> matchPlayersHuman;
         int requestedSpeed = 0;
         void RequestSpeed(int index, bool run = false);
         void SetSpeed(int index);        // 0x41F640
@@ -328,7 +348,12 @@ namespace wow
     public:
         Campaign CampaignKind() const { return campaign; }
         uint32_t CampaignFlagsWord() const { return campaignFlags; }
-        bool OtherIsHuman() const { return OtherHuman(campaign, res.Human()); }
+        bool OtherIsHuman() const { return OtherHuman(campaign, PlayersHuman()); }
+        // (update 282, docs/NETWORK.md) the faction of the side whose lists come first (`players`): the local one, and
+        // in a network match the host's on both machines; the rules ask this, the panels and sprites res.Human()
+        bool PlayersHuman() const { return matchPlayersHuman ? *matchPlayersHuman : res.Human(); }
+        // what's shown and picked: the local player's (in a match on the other player's machine, not `players`)
+        bool Own(bool players) const { return players != viewOther; }
         // The economy's six resource kinds per sector are its stock slots: in the game 0-2 the Humans' and 3-5 the
         // Martians'. SlotBase is where a side's three are (the player's side: players true): its faction's in the
         // regular game; in a civil war the player keeps its faction's and the other side has the other three.
@@ -336,10 +361,10 @@ namespace wow
         // a slot into its faction's kind. In the regular game the two are always the same.
         int SlotBase(bool players) const
         {
-            const int mine = res.Human() ? 0 : 3;
+            const int mine = PlayersHuman() ? 0 : 3;     // (the simulation's faction: the host's in a match)
             return players ? mine : 3 - mine;
         }
-        int FactionBase(bool players) const { return (players ? res.Human() : OtherIsHuman()) ? 0 : 3; }
+        int FactionBase(bool players) const { return (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 3; }
         int FactionKind(int slot) const
         {
             const bool players = slot / 3 == SlotBase(true) / 3;
@@ -347,7 +372,7 @@ namespace wow
         }
         // the two sides' homes: in the game the Humans' London (30) and the Martians' Grampians (3); in a civil war
         // the player's is the other way round (core/CivilWar.h: Humans from the Grampians, Martians from London)
-        int PlayerHome() const { return IsCivilWar(campaign) ? CivilWarPlayerHome(campaign, campaignFlags) : res.Human() ? 30 : 3; }
+        int PlayerHome() const { return IsCivilWar(campaign) ? CivilWarPlayerHome(campaign, campaignFlags) : PlayersHuman() ? 30 : 3; }
         int OtherHome() const { return PlayerHome() == 30 ? 3 : 30; }
         // a battle won by owner code winner (0 or 1) at sector s ends the campaign: a side taking the other's home.
         // Owner code 0's home is London in the game and the Grampians in a civil war.
@@ -360,7 +385,7 @@ namespace wow
         // "Friend" or "Enemy" by the side played. In a civil war the other side's types are the player's faction, so
         // they are given the playingHuman that makes them the "Enemy" ones: the other faction's. (Armour, worked
         // out per type, stays the player's "Friend" for both sides: docs/MODERN.md "The civil wars".)
-        bool ModifierHuman(bool players) const { return players || !IsCivilWar(campaign) ? res.Human() : !res.Human(); }
+        bool ModifierHuman(bool players) const { return players || !IsCivilWar(campaign) ? PlayersHuman() : !PlayersHuman(); }
         bool RefPlayers(int ref) const;
         // the computer player's command building: a Communications Centre (0x78) or a Command Post (0x3A)
         int AiPost() const { return OtherIsHuman() ? 0x3A : 0x78; }

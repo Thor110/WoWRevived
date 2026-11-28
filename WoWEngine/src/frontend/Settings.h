@@ -28,9 +28,15 @@ namespace wow
         void SetInt(const char* section, const char* name, int value);
         void SetFloat(const char* section, const char* name, float value);
         void SetBool(const char* section, const char* name, bool value) { SetInt(section, name, value ? 1 : 0); }
+        // (update 282, docs/NETWORK.md N0.4) a network match's rules: the host's values of the settings that change
+        // the game, read in place of this machine's own for the match and never written to the file
+        void SetOverlay(std::map<std::pair<std::string, std::string>, std::string> values) { overlay = std::move(values); }
+        void ClearOverlay() { overlay.clear(); }
 
     private:
         std::unique_ptr<IniStore> ini;
+        std::map<std::pair<std::string, std::string>, std::string> overlay;
+        bool Read(const char* section, const char* name, std::string& value) const;
         // (update 248, a developers' aid for the settings table, core/SettingsTable.h): with WOWENGINE_SETTINGS_LOG
         // set to a file, every setting read and the default it was read with are written there at the end
         void Note(const char* section, const char* name, const char* kind, const std::string& fallback) const;

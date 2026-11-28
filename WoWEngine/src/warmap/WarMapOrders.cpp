@@ -77,6 +77,17 @@ namespace wow
         case game::MapRetreat: if (counterOf(a)) Retreat(a); break;
         case game::MapBusy: SetBusy(a, b != 0); break;
         case game::MapBuild: BuildAction(a, b, c.args[2]); break;
+        case game::MapBattle:
+            // (update 282) the battle box answered by either player: the battle waiting, or the box's sector
+            if (!pendingBattle) pendingBattle = a;
+            if (!pendingBattle) break;
+            battleSector = pendingBattle;
+            infoBox.reset();
+            sent = ::wow::Command{ BattleCommand, 0x8019 };
+            break;
+        case game::MapResearch:
+            if (auto& r = research[c.player == 1 ? 1 : 0]) r->Choose(a);
+            break;
         default: break;
         }
     }

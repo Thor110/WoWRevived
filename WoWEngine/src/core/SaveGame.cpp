@@ -19,6 +19,13 @@ namespace wow
 
     bool SaveSlot::Exists(const GameFiles& files, bool human, int slot, bool civilWar) { return files.Resolve(GamePath(human, slot, civilWar)).has_value(); }
 
+    std::string SaveSlot::NetworkPath(int slot)
+    {
+        char path[48];
+        std::snprintf(path, sizeof(path), "SaveGame\\Network.%03d", slot);
+        return path;
+    }
+
     std::string SaveSlot::CustomPath(int slot)
     {
         char path[48];

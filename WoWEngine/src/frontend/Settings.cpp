@@ -42,18 +42,25 @@ namespace wow
         if (on) read[{ section, name }] = { kind, fallback };
     }
 
+    bool Settings::Read(const char* section, const char* name, std::string& value) const
+    {
+        if (!overlay.empty())
+            if (auto it = overlay.find({ section, name }); it != overlay.end()) { value = it->second; return true; }
+        return ini->Get(section, name, value);
+    }
+
     std::string Settings::GetString(const char* section, const char* name, const std::string& fallback) const
     {
         Note(section, name, "string", fallback);
         std::string value;
-        return ini->Get(section, name, value) ? value : fallback;
+        return Read(section, name, value) ? value : fallback;
     }
 
     int Settings::GetInt(const char* section, const char* name, int fallback) const
     {
         Note(section, name, "int", std::to_string(fallback));
         std::string value;
-        return ini->Get(section, name, value) && !value.empty() ? std::atoi(value.c_str()) : fallback;
+        return Read(section, name, value) && !value.empty() ? std::atoi(value.c_str()) : fallback;
     }
 
     float Settings::GetFloat(const char* section, const char* name, float fallback) const
@@ -62,7 +69,7 @@ namespace wow
         std::snprintf(text, sizeof(text), "%g", double(fallback));
         Note(section, name, "float", text);
         std::string value;
-        return ini->Get(section, name, value) && !value.empty() ? float(std::atof(value.c_str())) : fallback;
+        return Read(section, name, value) && !value.empty() ? float(std::atof(value.c_str())) : fallback;
     }
 
     void Settings::SetString(const char* section, const char* name, const std::string& value)

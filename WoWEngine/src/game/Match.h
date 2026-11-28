@@ -40,11 +40,12 @@ namespace wow::game
     class Match
     {
     public:
-        enum Kind : int32_t { Speed = 1, Time = 2, Advance = 3, Pause = 4 };
+        // (Return and Resolve: a battle's Return to Warmap and Auto Resolve Battle, always asked, update 282)
+        enum Kind : int32_t { Speed = 1, Time = 2, Advance = 3, Pause = 4, Return = 5, Resolve = 6 };
         // A request waiting for an answer: who asked, what, and since which tick
         struct Request { int from = -1; int kind = 0; int value = 0; uint32_t since = 0; };
         // What happened that a player is told of: a request lapsed or declined, or accepted
-        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; };
+        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; };
 
         Match(MatchOptions options) : opts(options) {}
         const MatchOptions& Options() const { return opts; }

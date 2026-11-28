@@ -38,6 +38,7 @@ namespace wow
         static constexpr int EndCommand = 0x97;
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
         static constexpr int ReturnCommand = 0x76;      // Return to Warmap: to the world, which ends the battle map
+        static constexpr int ResolveCommand = 0x900D;   // (MODERN, update 270) Battle Options' Auto Resolve Battle
 
         struct Setup
         {
@@ -96,6 +97,7 @@ namespace wow
             // (update 281, docs/NETWORK.md) a network match: both sides human (no battle AI, no cheats), both sides'
             // reinforcement points made and both sides' building sites marked, as the simulation is the same for each
             bool network = false;
+            bool viewOther = false;     // (update 282) the joining player's machine: its view is the other side's
             // MODERN ([Modern] "Bridges stay broken", update 249): the sector's bridges down from earlier battles, by
             // their place; one being rebuilt has the building site's corner flags at its ends
             struct BrokenBridge { int x = 0, y = 0; bool rebuilding = false; };
@@ -796,6 +798,8 @@ namespace wow
         std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
         void SetLockstep(bool on) { lockstep = on; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
+        // (update 282) a paused match's tick: the commands carried out, nothing else moves
+        void ApplyDueOnly() { for (const game::Command& c : std::exchange(due, {})) Apply(c); }
         // (docs/NETWORK.md, update 281) in a network match the battle runs in the host's order on both machines (its
         // `players` the host's side); the other player's machine views it from the other side: what's shown and
         // what the mouse can pick are the local player's (Own). In single player, and on the host's machine, Own
@@ -945,6 +949,8 @@ namespace wow
         std::vector<std::pair<int, int>> RetreatedRefs() const;
         bool Fought() const { return battleOn; }
         bool Forfeited() const { return forfeit; }
+        bool Decided() const { return battleDecided; }
+        bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)     // (update 282) one side gone: the end box is up
         void CheatRemoveSide(bool own);                         // 0x806C / 0x806D (0x43B15C)
         // the unit table's +0xAC (byte_51A19C), the types met in this battle, for the research triggers
         const std::set<int>& Encountered() const { return encountered; }

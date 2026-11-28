@@ -1,5 +1,8 @@
 #include "net/Session.h"
 
+#include <algorithm>
+#include <span>
+
 namespace wow::net
 {
     namespace
@@ -146,11 +149,16 @@ namespace wow::net
                 break;
             case MsgReady: readyHeard = true; break;
             case MsgTick:
-                if (auto p = game::Packet::Read(m->body)) ticks.push_back(std::move(*p));
+            {
+                Reader r{ m->body };
+                const uint32_t stage = uint32_t(r.U(4));
+                auto p = r.ok ? game::Packet::Read(std::span<const uint8_t>(m->body).subspan(4)) : std::nullopt;
+                if (p) ticks.emplace_back(stage, std::move(*p));
                 else { Leave("a tick from the other engine couldn't be read"); return; }
                 break;
+            }
             case MsgChat: chat.emplace_back(m->body.begin(), m->body.end()); break;
-            case MsgBattleReady: { Reader r{ m->body }; battleReady = uint32_t(r.U(4)); break; }
+            case MsgBattleReady: { Reader r{ m->body }; battleReady = std::max(battleReady, uint32_t(r.U(4))); break; }
             case MsgLeave: End(m->body.empty() ? "the other player left" : std::string(m->body.begin(), m->body.end())); return;
             default: break;
             }
@@ -166,11 +174,23 @@ namespace wow::net
         readySent = true;
     }
 
-    void Session::SendTick(const game::Packet& p)
+    void Session::SendTick(const game::Packet& p, uint32_t stage)
     {
         std::vector<uint8_t> body;
+        PutU(body, stage, 4);
         p.Write(body);
         link->Send(MsgTick, body);
+    }
+
+    std::vector<game::Packet> Session::TakeTicks(uint32_t stage)
+    {
+        std::vector<game::Packet> out;
+        std::vector<std::pair<uint32_t, game::Packet>> later;
+        for (auto& [s, p] : ticks)
+            if (s == stage) out.push_back(std::move(p));
+            else if (s > stage) later.emplace_back(s, std::move(p));
+        ticks = std::move(later);
+        return out;
     }
 
     void Session::SendChat(const std::string& text)

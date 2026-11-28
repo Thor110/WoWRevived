@@ -30,6 +30,8 @@ namespace wow
         // MODERN (update 246, docs/CUSTOM.md): a custom campaign's saves, "SaveGame\Custom.001" on, either faction's
         // (the campaign word says whose)
         static std::string CustomPath(int slot);
+        // MODERN (update 282, docs/NETWORK.md): a network match's saves, "SaveGame\Network.001" on, each machine its own
+        static std::string NetworkPath(int slot);
         static std::optional<std::string> NameAt(const GameFiles& files, const std::string& gamePath);
         // the campaign word of the engine's tag (core/Campaign.h), or nothing for a save without it
         static std::optional<uint32_t> CampaignWord(const GameFiles& files, const std::string& gamePath);

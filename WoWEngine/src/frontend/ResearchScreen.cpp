@@ -367,7 +367,9 @@ namespace wow
             for (const Line& l : detail)
                 if (l.item >= 0 && Rect{ l.x, l.y, l.w, l.h }.Contains(x, y))
                 {
-                    if (research.Choose(l.item)) sounds.push_back(0x132);
+                    // (update 282: in a network match the pick is a command, carried out on both machines a few
+                    // ticks on; its sound at once)
+                    if (choose ? choose(l.item) : research.Choose(l.item)) sounds.push_back(0x132);
                     BuildDetail();
                     return std::nullopt;
                 }

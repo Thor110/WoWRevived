@@ -14,6 +14,7 @@
 #include "core/Research.h"
 #include "frontend/Screen.h"
 
+#include <functional>
 #include <map>
 #include <utility>
 
@@ -40,6 +41,9 @@ namespace wow
 
         ResearchScreen(Resources& res, Research& research, std::map<int, ObjOjd::ResearchPageInfo> pageInfo,
                        Colours colours, int openRate);
+
+        // (update 282, docs/NETWORK.md) a network match's pick: issued as a command, not made at once
+        void SetChoose(std::function<bool(int)> f) { choose = std::move(f); }
 
         void Update() override;
         void Draw(Canvas& canvas) const override;
@@ -71,6 +75,7 @@ namespace wow
         std::string MakesAvailable(int item) const; // 0x8114
 
         Research& research;
+        std::function<bool(int)> choose;
         std::map<int, ObjOjd::ResearchPageInfo> pageInfo;
         Colours colours;
         int openRate;

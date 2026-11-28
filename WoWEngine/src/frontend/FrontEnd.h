@@ -10,12 +10,17 @@
 #include "frontend/Credits.h"
 #include "frontend/Menu.h"
 #include "frontend/Settings.h"
+#include "game/Lockstep.h"
+#include "game/Match.h"
+#include "net/Session.h"
+#include "net/Socket.h"
 #include "platform/Music.h"
 #include "platform/Narration.h"
 #include "platform/Sound.h"
 
 #include <map>
 #include <memory>
+#include <optional>
 
 namespace wow
 {
@@ -27,6 +32,9 @@ namespace wow
     };
 
     class WarMap;
+
+    // (update 282) where a network match's rules end and the host's broken bridges (Bridges stay broken) begin
+    inline constexpr const char* BridgesMarker = "\n[[bridges]]\n";
 
     class FrontEnd
     {
@@ -59,7 +67,7 @@ namespace wow
         void SetChecksumLog(const std::string& path);
         void OnKey(int sdlKey);
         void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
-        void OnText(const char* utf8) { if (screen) screen->OnText(utf8); }
+        void OnText(const char* utf8) { if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }
         void OnMouseMove(int x, int y);
         void OnMouseLeave() { mouseInside = false; }
         // Draw the game's own mouse cursor (on by default; [WoW Engine] "System Cursor" = 1 uses the system's)
@@ -85,7 +93,77 @@ namespace wow
         bool DiscordSetting() const { return ini.GetBool("Modern", "Discord rich presence", true); }
         int CurrentScreen() const { return screen ? screen->Id() : 0; }
 
+        // MODERN (update 282, docs/NETWORK.md Phases 4-6): a network match. Hosting and joining as the menus do
+        // (the command line's --host-match / --join-match use these); InMatch while one is set up or played, in
+        // which case updates go on with the window in the background; MatchPlaying once both games run
+        void HostMatch(std::optional<uint16_t> port = std::nullopt);
+        void JoinMatch(const std::string& where, bool acceptAtOnce = false);
+        bool InMatch() const { return netMatch != nullptr; }
+        bool MatchPlaying() const { return netMatch && netMatch->playing; }
+        uint32_t MatchTick() const { return netMatch && netMatch->step ? netMatch->step->Tick() : 0; }
+        uint32_t MatchStage() const { return netMatch ? netMatch->stage : 0; }
+        uint32_t MatchTicksRun() const { return netMatch ? netMatch->ticksRun : 0; }
+        void RequestMatchPause();   // the Pause key in a match: the match's pause (by its option), not the window's
+
     private:
+        // ---- the network match (frontend/Multiplayer.cpp) ----
+        struct NetMatch
+        {
+            bool host = false;
+            bool relay = false;
+            bool acceptAtOnce = false;              // (--join-match) the host's match taken without the question
+            std::unique_ptr<net::TcpListener> listener;
+            std::unique_ptr<net::Session> session;
+            std::unique_ptr<net::UdpSocket> lan;    // the host's announcements, or the joining player's listening
+            uint64_t lanSent = 0;
+            std::vector<std::pair<std::string, std::string>> lanGames;   // address:port, description
+            std::unique_ptr<game::Lockstep> step;
+            std::unique_ptr<game::Match> match;
+            net::MatchSetup setup;                  // the host's own; the joining player's once it has come
+            bool setupSeen = false;                 // (the joining player) the host's match has been shown
+            int slot = 0;                           // this machine's save slot for the match (Network.nnn)
+            bool built = false;                     // this machine's game is built
+            bool playing = false;                   // both games built and running
+            uint32_t stage = 1;                     // odd: the war map; even: a battle
+            int live = 0;                           // the map the lockstep runs: 0 none (between stages), 1 war, 2 battle
+            bool stageReady = false;                // this machine is through to the next stage, waiting for the other
+            std::string where;                      // the address and port, or the relay's code
+            std::string status;                     // a line for the waiting screens
+            uint32_t ticksRun = 0;                  // ticks run in the match, every stage's
+            uint32_t submitted = 0;                 // the last tick this machine's orders were sent for
+            std::vector<game::Command> pending;     // this machine's orders and answers, for the next packet
+            uint64_t lastRun = 0;                   // ms: when a tick last ran (the wait after 3 seconds)
+            bool waiting = false;
+            std::optional<uint32_t> desync;
+            struct Note { std::string text; int ticks; };
+            std::vector<Note> notes;                // answers, chat, the desync: shown a while over the map
+            bool chatting = false;
+            std::string chatLine;
+            std::string ended;                      // why the match ended (shown once it's gone)
+        };
+        std::unique_ptr<NetMatch> netMatch;
+        bool MatchCommand(const Command& command);  // the multiplayer menus' commands; true if it was one
+        void NetUpdate();                           // every update: the connection, and the lockstep's tick
+        void NetBeginStage();                       // both through to the next stage: the map started on both
+        void NetStageReady();                       // this machine through its briefing or debriefing
+        void EndMatch(const std::string& why, bool tell);
+        void NetNote(std::string text);
+        void DrawNetOverlay(Canvas& canvas) const;
+        bool NetKey(int sdlKey);                    // the question's answer and the chat line; true if taken
+        bool NetText(const char* utf8);             // the chat line's typing
+        std::string MatchRulesText() const;
+        static std::map<std::pair<std::string, std::string>, std::string> ParseRules(const std::string& text);
+        bool StartMatchGame();                      // the war map built from the setup's bytes on this machine
+        std::unique_ptr<Screen> MpHostMenu();
+        std::unique_ptr<Screen> MpWaitingMenu();
+        std::unique_ptr<Screen> MpJoinMenu();
+        std::unique_ptr<Screen> MpAcceptMenu();
+        std::unique_ptr<Screen> MpLoadMenu();
+        std::unique_ptr<Screen> MpMessage(const std::string& heading, const std::string& text);
+        std::string MpText(int id) const;
+        int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
+        void ResumeWarMap();                        // back to the war map after a battle (0x99)
+
         void Execute(const Command& command);
         void Show(std::unique_ptr<Screen> next);
 

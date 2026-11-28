@@ -99,7 +99,7 @@ namespace wow
         // who holds each sector, from the save (0 Human, 1 Martian, 2 no one), as the side being played (0),
         // the other side (1) or no one (2)
         owner.fill(2);
-        int side = res.Human() ? 0 : 1;
+        int side = PlayersHuman() ? 0 : 1;
         for (int s = 1; s <= warmap::SectorCount && size_t(s) < owners.size(); s++)
             owner[size_t(s)] = owners[size_t(s)] == 2 ? 2 : owners[size_t(s)] == side ? 0 : 1;
         map = res.GetFrame(warmap::MapGType);
@@ -627,7 +627,7 @@ namespace wow
     {
         const auto& units = Units(players);
         auto t = units.find(type);
-        return t == units.end() ? 0 : ObjOjd::Armour(t->second, res.Human(), armour);
+        return t == units.end() ? 0 : ObjOjd::Armour(t->second, PlayersHuman(), armour);
     }
 
     // The vehicles a battle destroyed go from their objects' lists of battle units (+0x4C), so a group that comes
@@ -826,7 +826,7 @@ namespace wow
         Crumb("war map hour: routes");
         MoveRoutes(hours);
         Crumb("war map hour: the computer player's turn");
-        AiTurn(hours);
+        if (!match) AiTurn(hours);     // (a network match has no computer player, update 282)
         Crumb("war map hour: research");
         for (auto& r : research) if (r) r->Advance(hours);
         Crumb("war map hour: pods");
@@ -928,7 +928,7 @@ namespace wow
         static const std::vector<int> Loads[4] = { { 62 }, { 62, 89 }, { 62, 91 }, { 62, 89 } };
         int sector = Sectors[random::Rand() & 7];
         const std::vector<int>& load = Loads[random::Rand() % 4];
-        const bool human = res.Human();
+        const bool human = PlayersHuman();
         for (int type : load) AddUnit(type, sector, !human);
         pods++;
         // who holds it now the pod's units are in (each one added worked it out again, 0x43CEB0 -> 0x43CA40), as
@@ -1038,7 +1038,7 @@ namespace wow
         // added to the sector (0x43CD10 / 0x43CEB0): when the view shows its kind and it is the player's (+0x24
         // clear; intel doesn't count here, only the cheat 0x54604C does) it is placed (0x4205F0) and its counter
         // made (vtbl +0x14), which draws from rand()
-        if (viewMode == kind + 1 && players) { PlaceCounter(index); MakeCounterView(index, 1); }
+        if (viewMode == kind + 1 && Own(players)) { PlaceCounter(index); MakeCounterView(index, 1); }
         return index;
     }
 
@@ -1067,14 +1067,24 @@ namespace wow
 
     void WarMap::StartResearch(const ObjOjd::ResearchModifiers& modifiers)
     {
-        const bool human = res.Human();
+        const bool human = PlayersHuman();
         Research::Listener local;
         local.event = [this](int event, const std::string& name) { RaiseEvent(event, event == ResearchAlert ? 1 : 0, name); };
         // the other side's finished items go to its player (0x111 / 0xB9 to dword_4E9B78): the AI's 0x442AC0
         Research::Listener other;
         other.otherSideCompleted = [this](int type) { AiApplyUpgrade(type); };
-        research[0] = std::make_unique<Research>(human, true, unitData, res.Text(), modifiers, human, local);
-        research[1] = std::make_unique<Research>(OtherIsHuman(), false, unitData, res.Text(), modifiers, ModifierHuman(false), other);
+        // (update 282, docs/NETWORK.md) a network match: each machine's own player's research tells them of its news
+        // (local), and neither side's passes its upgrades to a computer player (there's none)
+        if (match)
+        {
+            research[0] = std::make_unique<Research>(human, !viewOther, unitData, res.Text(), modifiers, human, viewOther ? Research::Listener{} : local);
+            research[1] = std::make_unique<Research>(OtherIsHuman(), viewOther, unitData, res.Text(), modifiers, ModifierHuman(false), viewOther ? local : Research::Listener{});
+        }
+        else
+        {
+            research[0] = std::make_unique<Research>(human, true, unitData, res.Text(), modifiers, human, local);
+            research[1] = std::make_unique<Research>(OtherIsHuman(), false, unitData, res.Text(), modifiers, ModifierHuman(false), other);
+        }
         if (save && !save->research.empty())
         {
             // 0x41AC40: HRSH then MRSH (0x45A160 reads the tag, then 0x4584C0)
@@ -1177,12 +1187,13 @@ namespace wow
     // list, the pods, who holds each sector, and every object in the sector it's in now (the first of a counter
     // that stands for several at the counter's place, the rest at 0, 0, as the game keeps them); units on their way
     // go in a route each (origin, destination, the sectors between, and the attack flag), as 0x425A60 writes them.
-    std::optional<std::vector<uint8_t>> WarMap::SaveData() const
+    std::optional<std::vector<uint8_t>> WarMap::SaveData(bool checked) const
     {
         if (!save) return std::nullopt;
         SaveFile s = *save;
         // the research, Human first whichever side is played (0x41AE0D)
-        if (research[0] && research[1])
+        if (research[0] && research[1] && checked) s.research.clear();     // (hashed apart, Checksum)
+        else if (research[0] && research[1])
         {
             s.research.clear();
             if (IsCivilWar(campaign))
@@ -1205,10 +1216,11 @@ namespace wow
         s.hours = game.ticks;
         for (int i = 0; i < 6; i++) s.dateTime[i] = game.dateTime[i];
         s.messages.clear();
-        for (const LogLine& line : log) s.messages.push_back({ line.text, uint32_t(line.life), uint32_t(line.state), line.hour });
+        if (checked) s.warMap[0] = s.warMap[1] = s.warMap[2] = s.warMap[3] = 0;
+        else for (const LogLine& line : log) s.messages.push_back({ line.text, uint32_t(line.life), uint32_t(line.state), line.hour });
         s.podHours = uint32_t(podHours);
         s.pods = uint32_t(pods);
-        const bool human = res.Human();
+        const bool human = PlayersHuman();
         for (int sector = 1; sector <= warmap::SectorCount; sector++)
         {
             int rel = owner[size_t(sector)];
@@ -1634,10 +1646,10 @@ namespace wow
         auto drawCounter = [&](const Counter& k) {
             int x = k.x - cameraX, y = k.y - cameraY;
             if (x < -40 || y < -40 || x > canvas.Width() || y > canvas.Height()) return;
-            if (!k.shown && !(k.players && k.Travelling())) return;
+            if (!k.shown && !(Own(k.players) && k.Travelling())) return;
             // 0x42B8C5-0x42B8D7: the player's unfinished constructions and resources (categories 2 and 3); 0x42BA20: the
             // other side's once its intel is under 0xA8, and from then on (nothing clears the bit while the sprite lives)
-            if (!k.players && k.intel < 0xA8) k.dimmed = true;
+            if (!Own(k.players) && k.intel < 0xA8) k.dimmed = true;
             const bool dim = (k.players && (k.kind == 1 || k.kind == 2) && k.unfinished) || (!k.players && k.dimmed);
             canvas.DrawSprite(0x77, k.frame, x, y, 0, dim ? Canvas::Blend::Translucent : Canvas::Blend::Opaque);
             if (Selected(int(&k - counters.data())) || k.inBand) canvas.DrawSprite(0x54, 0, x, y); // cselecth.spr
@@ -1960,7 +1972,7 @@ namespace wow
         }
         // a counter of the player's answers 0x807C (the other side's don't)
         int counter = CounterAt(x, y);
-        if (counter >= 0 && counters[size_t(counter)].players) return 1000 + counter;
+        if (counter >= 0 && Own(counters[size_t(counter)].players)) return 1000 + counter;
         return -1;
     }
 
@@ -2372,7 +2384,7 @@ namespace wow
                 left[l] = 0;
             }
             const int winner = left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : holder;   // relative
-            const bool human = res.Human();
+            const bool human = PlayersHuman();     // (relative to the players' side: the host's in a match)
             auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
             report.sector = s;
             report.winner = absolute(winner);
@@ -2408,7 +2420,7 @@ namespace wow
             return;
         }
         const int winner = men[0] > men[1] ? 0 : men[1] > men[0] ? 1 : holder; // relative: 0 the player
-        const bool human = res.Human();
+        const bool human = PlayersHuman();
         auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
         report.sector = s;
         report.winner = absolute(winner);
@@ -2779,7 +2791,7 @@ namespace wow
                           // (byte_4E9B94), the ending is the player's defeat, 0x80FB Human or 0x80FD Martian
             SetView(1);
             ending = true;
-            endingCode = forfeited ? (res.Human() ? 0x80FB : 0x80FD) : EndCode();
+            endingCode = forfeited ? (PlayersHuman() ? 0x80FB : 0x80FD) : EndCode();
             forfeited = false;
             endingDelay = 30;
             break;
@@ -2815,7 +2827,8 @@ namespace wow
     void WarMap::OpenBox(std::string text, int sector, std::string text2, int command)
     {
         infoBox = InfoBoxState{ std::move(text), std::move(text2), command, false, sector };
-        SetTimeRunning(false);
+        // (update 282: in a network match a box is only this player's, and the clock is the match's, so it runs on)
+        if (!match) SetTimeRunning(false);
         if (sector >= 1 && sector <= warmap::SectorCount)
         {
             const warmap::SectorInfo& r = warmap::Sectors[sector];
@@ -2834,6 +2847,8 @@ namespace wow
         if (command == 0x8122 || command == 0x8123) { NextEvent(); return; }
         if (command == 0x8072)
         {
+            // (update 282) in a network match either player's Defend / Attack starts the battle for both, a command
+            if (match) { Issue({ game::MapBattle, 0, {}, { sector } }); return; }
             // the battle: the one waiting, or the box's (a pod in a sector no one holds)
             if (!pendingBattle) pendingBattle = sector;
             battleSector = pendingBattle;
@@ -2981,7 +2996,7 @@ namespace wow
         int sector = SectorAt(x, y);
         // (0x41D1FD: the sector under the mouse is only looked at with no window of the player's under it and no
         // current object)
-        if (const int over = CounterAt(x, y); over >= 0 && counters[size_t(over)].players) sector = 0;
+        if (const int over = CounterAt(x, y); over >= 0 && Own(counters[size_t(over)].players)) sector = 0;
         if (sector && (owner[size_t(sector)] == 0 || anySector) && selection.empty()) selected = sector;
         auto add = [&](int command, int param, int icon, int text) {
             Rect r = SpriteRect(icon, 0, 0);
@@ -3006,14 +3021,14 @@ namespace wow
         // the player's, 0x42BEB0) gets the 0x805C and its object adds the items, whatever is selected; only
         // otherwise the player's current object (0x439230)
         const int hot = CounterAt(x, y);
-        const int asked = hot >= 0 && counters[size_t(hot)].players ? hot : selection.empty() ? -1 : selection.front();
+        const int asked = hot >= 0 && Own(counters[size_t(hot)].players) ? hot : selection.empty() ? -1 : selection.front();
         if (asked >= 0)
         {
             const Counter& c = counters[size_t(asked)];
             popupCounter = asked;
             const int ref = c.refs.empty() ? -1 : c.refs.front();
             auto f = factories.find(ref);
-            if (f != factories.end() && !c.Travelling() && c.players && (c.kind == 0 || !c.unfinished))
+            if (f != factories.end() && !c.Travelling() && Own(c.players) && (c.kind == 0 || !c.unfinished))
             {
                 popupObject = ref;
                 add(0x813E, 0x8065, 0x20, 0x470);
@@ -3025,7 +3040,7 @@ namespace wow
             }
             // 0x429B08: on its way (+0x70), "Cancel move" (0x80A9, icon 0x350, text 0x477) when where it would stop
             // (0x4249B0) has room for its type (0x43AC10) and isn't the other player's (0x43CA30)
-            if (c.Travelling() && c.players)
+            if (c.Travelling() && Own(c.players))
                 if (const int to = RetreatTo(popupCounter); to >= 1 && HasRoomFor(c.type, to) && owner[size_t(to)] != 1)
                     add(0x80A9, 0, 0x350, 0x477);
             // then WSelectableObject's own (0x440300, which the object's handler hands on to, 0x428ECA): with a
@@ -3043,8 +3058,9 @@ namespace wow
         // items (0x41D1F8) it's clear and the selected sector (+0x60), if there is one, adds "View map" (0x41D294).
         // A counter becoming selected clears the selected sector (0x42C080), so in the owner's frame of the
         // original a unit on its way shows Cancel, Cancel move and Information, and no View map.
-        const bool hotAnswered = hot >= 0 && counters[size_t(hot)].players;
-        if (!hotAnswered && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
+        const bool hotAnswered = hot >= 0 && Own(counters[size_t(hot)].players);
+        // (not in a network match: a look at a sector's map would leave the other player's war map waiting)
+        if (!hotAnswered && !match && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
         LayOutPopupRows(popup, x, y, hudW, hudH);
         popupOpenRow = -1;
         sounds.push_back(0x193);
@@ -3138,7 +3154,7 @@ namespace wow
         highlighted = 0;
         for (Counter& k : counters)
         {
-            k.inBand = k.players && k.kind == viewMode - 1 && !k.Travelling() &&
+            k.inBand = Own(k.players) && k.kind == viewMode - 1 && !k.Travelling() &&
                        k.x >= left && k.x < right && k.y >= top && k.y < bottom;
             if (k.inBand) highlighted++;
         }
@@ -3287,7 +3303,7 @@ namespace wow
             rubberBand = false;
             dragX = x; dragY = y;
             int counter = CounterAt(x, y);
-            pressedCounter = counter >= 0 && counters[size_t(counter)].players ? counter : -1;
+            pressedCounter = counter >= 0 && Own(counters[size_t(counter)].players) ? counter : -1;
             return std::nullopt;
         }
         if (!leftHeld) return std::nullopt;
@@ -3376,7 +3392,7 @@ namespace wow
         PanelLayout panel = Panel();
         if (panel.frame.Contains(x, y) || panel.mini.Contains(x, y) || CalendarRect().Contains(x, y)) return 0;
         int counter = CounterAt(x, y);
-        if (counter >= 0 && counters[size_t(counter)].players)
+        if (counter >= 0 && Own(counters[size_t(counter)].players))
         {
             if (cursorMode == 0) return 1;
             if (cursorMode == 1) return (SDL_GetModState() & SDL_KMOD_SHIFT) ? (Selected(counter) ? 3 : 2) : 1;
@@ -3594,7 +3610,7 @@ namespace wow
         for (size_t i = counters.size(); i-- > 0;)
         {
             const Counter& k = counters[i];
-            if (k.kind != viewMode - 1 || (!k.shown && !(k.players && k.Travelling()))) continue;
+            if (k.kind != viewMode - 1 || (!k.shown && !(Own(k.players) && k.Travelling()))) continue;
             int cx = k.x - cameraX, cy = k.y - cameraY;
             if (x >= cx && y >= cy && x < cx + 32 && y < cy + 32) return int(i);
         }
@@ -3770,7 +3786,7 @@ namespace wow
         if (sector < 1 || sector > warmap::SectorCount) return false;
         int who = owner[size_t(sector)];
         if (who == 2) return false;
-        bool human = who == 0 ? res.Human() : OtherIsHuman();      // (MODERN: the holder's faction)
+        bool human = who == 0 ? PlayersHuman() : OtherIsHuman();      // (MODERN: the holder's faction)
         int type = human ? (sector == 30 ? 278 : 58) : (sector == 3 ? 830 : 120);
         const std::vector<int> here = Finished(sector);
         if (std::find(here.begin(), here.end(), type) != here.end()) return true;
@@ -4066,7 +4082,7 @@ namespace wow
             g.index = 0;
         }
         placed.clear();
-        for (Counter& k : counters) { k.cell = -1; k.slideLeft = 0; k.shown = k.players && k.Travelling(); }
+        for (Counter& k : counters) { k.cell = -1; k.slideLeft = 0; k.shown = Own(k.players) && k.Travelling(); }
         for (int s = 1; s <= warmap::SectorCount; s++)
             for (bool players : { true, false })
                 for (size_t i = 0; i < counters.size(); i++)
@@ -4086,7 +4102,7 @@ namespace wow
     void WarMap::RevealAfterBattle(int sector, int level, bool byPlayer)
     {
         if (level <= 0) return;
-        const bool firerHuman = byPlayer ? res.Human() : OtherIsHuman();     // (MODERN: the firer's faction)
+        const bool firerHuman = byPlayer ? PlayersHuman() : OtherIsHuman();     // (MODERN: the firer's faction)
         const Research* r = byPlayer ? research[0].get() : research[1].get();
         auto done = [&](int item) { return r && item >= 0 && size_t(item) < r->Items().size() && r->Items()[size_t(item)].state == 2; };
         int n = level;
@@ -4106,7 +4122,7 @@ namespace wow
     bool WarMap::Visible(int counter) const
     {
         const Counter& k = counters[size_t(counter)];
-        return k.players || k.intel > 0;
+        return Own(k.players) || k.intel > 0;
     }
 
     void WarMap::SetView(int mode)
@@ -4298,8 +4314,8 @@ namespace wow
     uint64_t WarMap::Checksum() const
     {
         Hash h;
-        if (auto data = SaveData()) h.Bytes(*data);
-        h.Int(speed); h.Int(timeRunning); h.Int(timeVotes); h.Int(forcedHours); h.Int(podHours); h.Int(pods);
+        if (auto data = SaveData(true)) h.Bytes(*data);
+        h.Int(speed); h.Int(timeOn[0]); h.Int(timeOn[1]); h.Int(timeVotes); h.Int(forcedHours); h.Int(podHours); h.Int(pods);
         h.Int(int64_t(counters.size()));
         for (const Counter& k : counters)
         {
@@ -4308,6 +4324,13 @@ namespace wow
             for (int s : k.path) h.Int(s);
             h.Int(k.segment); h.Float(k.remaining); h.Float(k.hoursLeft); h.Float(k.segmentLeft);
         }
+        for (const auto& r : research)
+            if (r)
+            {
+                std::vector<int64_t> v;
+                r->Checked(v);
+                for (int64_t x : v) h.Int(x);
+            }
         h.Int(random::State());
         return h.Value();
     }

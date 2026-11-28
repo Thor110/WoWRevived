@@ -36,6 +36,8 @@ namespace wow
 
     BattleMap::BattleMap(Resources& res, const Setup& s) : Screen(Id, res, 0, 0x2F0), setup(s)
     {
+        viewOther = s.viewOther;
+        lockstep = s.network;
         viewW = picW = hudW = s.viewW;
         viewH = picH = hudH = s.viewH;
         // WLandscape::CreateTerrain (0x47B900): maps\<name>, its extension swapped for .atm
@@ -207,7 +209,8 @@ namespace wow
     void BattleMap::SetUpMinimap()
     {
         char name[32];
-        std::snprintf(name, sizeof(name), setup.human ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", setup.sector);
+        // (the screen's own faction: setup.human is the simulation's, the host's in a network match)
+        std::snprintf(name, sizeof(name), res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", setup.sector);
         miniPicture = res.GetFileImage(name);
         if (!miniPicture) return;
         miniW = miniPicture->width;
@@ -221,7 +224,7 @@ namespace wow
             auto c = [](int v) { return uint32_t((v * 255 + 31) / 63); };
             return c(r) << 16 | c(g) << 8 | c(b);
         };
-        if (setup.human)
+        if (res.Human())
         {
             rectColour = six(0, 0, 0x2F);
             boxInner = six(0, 0, 0x28);
@@ -3283,7 +3286,7 @@ namespace wow
         // pixels and centred, 0x2B below the top (0x17 below ma_scrn's in Martian games); the button (0x6A)
         if (endBox)
         {
-            const bool human = setup.human;
+            const bool human = res.Human();
             const Rect b = EndBoxRect();
             canvas.DrawSprite(0x68, 0, b.x, b.y);
             if (!human) canvas.DrawSprite(0x69, 0, b.x + 0x0B, b.y - 0x5E, 0, Canvas::Blend::Translucent);
@@ -3329,7 +3332,7 @@ namespace wow
     {
         const Rect b = EndBoxRect();
         const IndexedImage* f = res.GetFrame(0x6A, 0);
-        const bool human = setup.human;
+        const bool human = res.Human();
         return { b.x + (human ? 0x52 : 0x87), b.y + (human ? 0x76 : 0x28), f ? f->width : 0, f ? f->height : 0 };
     }
 
@@ -3367,7 +3370,8 @@ namespace wow
         }
         if (!battleOn || battleDecided) return;
         int ours = 0, theirs = 0;
-        for (const Unit& u : units) (u.players ? ours : theirs)++;
+        // (ours: the screen's side, the joining player's own in a network match; the end box is each player's)
+        for (const Unit& u : units) (Own(u.players) ? ours : theirs)++;
         // plus the sector's construction lists (0x43AA59 / 0x43AAF6: +0x54 the player's, +0x58 the other side's,
         // 0x4216D0): a construction stands while any of its battle units does, and one with no battle places (never
         // on this map) always counts
@@ -3378,11 +3382,11 @@ namespace wow
             bool counts = bg.places.empty();
             if (!counts)
                 for (const Unit& u : units) if (u.ref == int(g)) { counts = true; break; }
-            if (counts) (bg.Players() ? ours : theirs)++;
+            if (counts) (Own(bg.Players()) ? ours : theirs)++;
         }
         if (ours != 0 && theirs != 0) return;
         battleDecided = true;
-        const int playerSide = setup.human ? 0 : 1;
+        const int playerSide = res.Human() ? 0 : 1;
         const bool held = setup.ownerFaction == playerSide;
         EndBox box;
         if (ours == 0)
@@ -3394,7 +3398,7 @@ namespace wow
         {
             // the other side's home: the Martians' (3) for a Human player, London for a Martian one; MODERN: the
             // other way round in a civil war (core/CivilWar.h)
-            const bool gameOver = setup.sector == (setup.otherHome ? setup.otherHome : setup.human != setup.civilWar ? 3 : 30);
+            const bool gameOver = setup.sector == (setup.otherHome ? setup.otherHome : res.Human() != setup.civilWar ? 3 : 30);
             box.text = res.String(held ? 0x49C : 0x49A);
             box.command = !held && gameOver ? ReturnCommand : 0x8024;
         }

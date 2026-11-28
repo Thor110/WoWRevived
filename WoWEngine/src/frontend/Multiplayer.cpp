@@ -1,0 +1,952 @@
+// MODERN (update 282, docs/NETWORK.md Phases 4-6): the network match in the front end. The menus that set one up
+// (Host Game, Join Game, Load Multiplayer Campaign), the connection (direct, or through a relay), the start (the
+// host's start file or save sent whole, both games built from the same bytes), and the lockstep's tick: each
+// update the local player's orders are sent for a few ticks on, and a tick runs once both players' orders for it
+// are in, on the map being played (the war map, or a battle). A match is a run of stages, each one map's: the war
+// map's (odd), then a battle's (even), and so on; between them each player has their own briefing or debriefing,
+// and the next stage starts once both are through.
+//
+// Everything the two games do alike goes by the lockstep's commands; what's only this player's (the menus, the
+// research screen, the information pages, the boxes) is their own, and the game runs on behind it.
+#include "frontend/FrontEnd.h"
+#include "core/EngineText.h"
+#include "core/Random.h"
+#include "core/SaveGame.h"
+#include "core/SettingsTable.h"
+#include "frontend/Briefing.h"
+#include "frontend/Menu.h"
+#include "frontend/ResearchScreen.h"
+#include "warmap/WarMap.h"
+#include "battlemap/BattleMap.h"
+#include "Version.h"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <fstream>
+#include <iterator>
+
+namespace wow
+{
+    namespace
+    {
+        // the commands of the multiplayer menus (the engine's own)
+        constexpr int CmdMultiplayer = 0x900E;      // the Multiplayer menu (FrontEnd.cpp)
+        constexpr int CmdMultiplayerPart = 0x900F;  // its entries: param 0 host, 1 join, 2 load
+        constexpr int CmdMpHost = 0x9010;           // Host Game: the match's options
+        constexpr int CmdMpOption = 0x9011;         // an option changed: param which
+        constexpr int CmdMpHostStart = 0x9012;      // hosting begins
+        constexpr int CmdMpWaiting = 0x9013;        // the host's waiting screen (shown again as things change)
+        constexpr int CmdMpJoin = 0x9014;           // Join Game
+        constexpr int CmdMpJoinGo = 0x9015;         // param -1 the typed address or code, else the LAN list's entry
+        constexpr int CmdMpAccept = 0x9017;         // the joining player takes the host's match
+        constexpr int CmdMpLeave = 0x9018;          // the match left (Cancel, Back, Leave Match)
+        constexpr int CmdMpEnded = 0x9019;          // a message's screen
+        constexpr int CmdMpPause = 0x901A;          // Pause Match / Resume Match
+        constexpr int CmdMpStageWait = 0x901B;      // waiting for the other player between stages
+        constexpr int CmdMpLoadPick = 0x901C;       // Load Multiplayer Campaign's pick: param the slot
+        constexpr int CmdMpRefresh = 0x901D;        // the join menu shown again (the LAN list)
+        constexpr int CmdMainMenu = 0x90;
+        constexpr int CmdGameOver = 0x80FE;
+
+        constexpr uint16_t DirectPort = 29898, RelayPort = 29899, LanPort = 29897;
+        constexpr int Delay = 3;                    // ticks between an order and its tick (100 ms at 30 a second)
+        constexpr int ChecksumEvery = 10;           // ticks between the checksums compared
+        constexpr const char* Section = "Multiplayer";
+        constexpr const char LanTag[] = "WOWR1";    // a LAN announcement: the tag, the port (2 bytes), the text
+        constexpr int NoteTicks = 30 * 6;           // a note shows for six seconds
+
+        uint64_t NowMs() { return SDL_GetTicks(); }
+
+        std::string Format(const std::string& pattern, const std::string& a)
+        {
+            std::string out = pattern;
+            if (auto at = out.find("%s"); at != std::string::npos) out.replace(at, 2, a);
+            return out;
+        }
+        std::string Format(const std::string& pattern, long long n)
+        {
+            char buffer[512];
+            std::string p = pattern;
+            if (auto at = p.find("%u"); at != std::string::npos) p.replace(at, 2, "%lld");
+            else if (auto d = p.find("%d"); d != std::string::npos) p.replace(d, 2, "%lld");
+            std::snprintf(buffer, sizeof buffer, p.c_str(), n);
+            return buffer;
+        }
+
+        // "host" or "host:port"; [v6]:port too
+        void SplitAddress(const std::string& text, std::string& host, uint16_t& port, uint16_t fallback)
+        {
+            host = text;
+            port = fallback;
+            while (!host.empty() && host.back() == ' ') host.pop_back();
+            while (!host.empty() && host.front() == ' ') host.erase(host.begin());
+            if (!host.empty() && host.front() == '[')
+            {
+                const auto close = host.find(']');
+                if (close != std::string::npos)
+                {
+                    if (close + 1 < host.size() && host[close + 1] == ':') port = uint16_t(std::atoi(host.c_str() + close + 2));
+                    host = host.substr(1, close - 1);
+                }
+                return;
+            }
+            const auto colon = host.rfind(':');
+            if (colon != std::string::npos && host.find(':') == colon)
+            {
+                port = uint16_t(std::atoi(host.c_str() + colon + 1));
+                host.resize(colon);
+            }
+        }
+
+        // a relay's game code: four of its letters and digits, no dots or colons
+        bool LooksLikeCode(const std::string& text)
+        {
+            if (text.size() != 4) return false;
+            for (char c : text)
+                if (!std::isalnum(static_cast<unsigned char>(c))) return false;
+            return true;
+        }
+
+        // the match's file beside its save (Network.nnn.match): the options, the host's side, whether this machine
+        // hosted it
+        std::vector<uint8_t> MatchFile(const game::MatchOptions& o, bool hostHuman, bool wasHost)
+        {
+            std::vector<uint8_t> out{ 'W', 'O', 'W', 'M', 1 };
+            o.Write(out);
+            out.push_back(hostHuman ? 1 : 0);
+            out.push_back(wasHost ? 1 : 0);
+            return out;
+        }
+        struct MatchInfo { game::MatchOptions options; bool hostHuman = true, wasHost = false; };
+        std::optional<MatchInfo> ReadMatchFile(const std::vector<uint8_t>& d)
+        {
+            if (d.size() < 5 || std::memcmp(d.data(), "WOWM", 4) != 0 || d[4] != 1) return std::nullopt;
+            size_t pos = 5;
+            auto o = game::MatchOptions::Read(d, pos);
+            if (!o || pos + 2 > d.size()) return std::nullopt;
+            return MatchInfo{ *o, d[pos] != 0, d[pos + 1] != 0 };
+        }
+
+        std::vector<uint8_t> ReadFile(const std::filesystem::path& path)
+        {
+            std::ifstream in(path, std::ios::binary);
+            return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+        }
+
+        std::string SystemName()
+        {
+#if defined(_WIN32)
+            return "Windows";
+#elif defined(__APPLE__)
+            return "macOS";
+#else
+            return "Linux";
+#endif
+        }
+    }
+
+    std::string FrontEnd::MpText(int id) const { return res.String(id); }
+
+    // ---- the rules: the settings that change the game, the host's for both ----
+
+    // Every setting of the sections that change what happens (the tuning, the vehicles, the battle map's fog and
+    // damage, the light) and the Modern Gameplay rules, as "section|name=value" lines; the developers' switches off.
+    std::string FrontEnd::MatchRulesText() const
+    {
+        static const char* const Sections[] = { "Tweak", "Vehicles", "BattleMap", "Game" };
+        static const char* const Gameplay[] = { "Upgraded buildings in battle", "Unlimited building", "Bridges stay broken",
+                                                "Bridge control", "Bridges fire back", "Enemy bases outlast their HQ" };
+        std::string out;
+        for (const settingstable::Setting& s : settingstable::Settings)
+        {
+            bool take = std::find_if(std::begin(Sections), std::end(Sections), [&](const char* n) { return std::strcmp(n, s.section) == 0; }) != std::end(Sections);
+            if (std::strcmp(s.section, "Modern") == 0)
+                take = std::find_if(std::begin(Gameplay), std::end(Gameplay), [&](const char* n) { return std::strcmp(n, s.name) == 0; }) != std::end(Gameplay);
+            if (std::strcmp(s.section, "Debug") == 0) { out += std::string("Debug|") + s.name + "=" + (std::strcmp(s.name, "Load scenery") == 0 ? "1" : "0") + "\n"; continue; }
+            if (!take) continue;
+            out += std::string(s.section) + "|" + s.name + "=" + ini.GetString(s.section, s.name, s.example) + "\n";
+        }
+        out += "Modern|Bridges fire back=" + ini.GetString("Modern", "Bridges fire back", "0") + "\n";
+        return out;
+    }
+
+    std::map<std::pair<std::string, std::string>, std::string> FrontEnd::ParseRules(const std::string& text)
+    {
+        std::map<std::pair<std::string, std::string>, std::string> out;
+        const std::string body = text.substr(0, text.find(BridgesMarker));
+        size_t start = 0;
+        while (start < body.size())
+        {
+            size_t end = body.find('\n', start);
+            if (end == std::string::npos) end = body.size();
+            const std::string line = body.substr(start, end - start);
+            start = end + 1;
+            const auto bar = line.find('|'), eq = line.find('=');
+            if (bar == std::string::npos || eq == std::string::npos || eq < bar) continue;
+            out[{ line.substr(0, bar), line.substr(bar + 1, eq - bar - 1) }] = line.substr(eq + 1);
+        }
+        return out;
+    }
+
+    // ---- the menus ----
+
+    std::unique_ptr<Screen> FrontEnd::MpHostMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdMpHost, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::HostGame));
+        std::string what;
+        if (mpLoadSlot)
+            what = SaveSlot::NameAt(files, SaveSlot::NetworkPath(mpLoadSlot)).value_or("?");
+        else
+            what = ini.GetInt(Section, "Campaign", 0) == 1 ? res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar)
+                                                           : MpText(enginetext::MpNewCampaign);
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpCampaign), what), 0);
+        static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
+        static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSpeed), MpText(Speeds[std::clamp(ini.GetInt(Section, "Speed control", 2), 0, 3)])), 1);
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpPause), MpText(Pauses[std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2)])), 2);
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpBriefings), MpText(ini.GetBool(Section, "Skip briefings", false) ? enginetext::MpSkipped : enginetext::MpShown)), 3);
+        const bool relay = ini.GetBool(Section, "Relay", false);
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConnection), MpText(relay ? enginetext::MpRelay : enginetext::MpDirect)), 4);
+        if (relay)
+        {
+            m->AddTextBlock(MpText(enginetext::MpRelayServer));
+            m->AddTextEntry(ini.GetString(Section, "Relay server", ""), 60, 0, [this](const std::string& t) { ini.SetString(Section, "Relay server", t); });
+        }
+        else
+        {
+            m->AddTextBlock(MpText(enginetext::MpPort));
+            m->AddTextEntry(std::to_string(ini.GetInt(Section, "Port", DirectPort)), 5, 0, [this](const std::string& t) { ini.SetInt(Section, "Port", std::atoi(t.c_str())); });
+        }
+        m->AddButtonText(CmdMpHostStart, MpText(enginetext::MpStartHosting));
+        m->AddBottomButton(CmdMultiplayer, 0x40F);
+        m->FocusLast();
+        m->SetPrevious(CmdMultiplayer);
+        return m;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::MpWaitingMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdMpWaiting, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::MpWaitingFor));
+        if (netMatch)
+        {
+            std::string text;
+            if (netMatch->relay)
+                text = netMatch->where.empty() ? MpText(enginetext::MpConnectingRelay) : Format(MpText(enginetext::MpRelayCode), netMatch->where);
+            else text = Format(MpText(enginetext::MpJoinAt), netMatch->where);
+            if (!netMatch->status.empty()) text += "\n\n" + netMatch->status;
+            m->AddTextBlock(m->WrapBlock(text));
+        }
+        m->AddBottomButtonText(CmdMpLeave, res.String(0x40F));
+        m->FocusLast();
+        m->SetPrevious(CmdMpLeave);
+        return m;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::MpJoinMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdMpJoin, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::JoinGame));
+        const bool relay = ini.GetBool(Section, "Relay", false);
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConnection), MpText(relay ? enginetext::MpRelay : enginetext::MpDirect)), 5);
+        if (relay)
+        {
+            m->AddTextBlock(MpText(enginetext::MpRelayServer));
+            m->AddTextEntry(ini.GetString(Section, "Relay server", ""), 60, 0, [this](const std::string& t) { ini.SetString(Section, "Relay server", t); });
+        }
+        m->AddTextBlock(MpText(enginetext::MpAddressOrCode));
+        m->AddTextEntry(ini.GetString(Section, "Join", ""), 60, CmdMpJoinGo, [this](const std::string& t) { ini.SetString(Section, "Join", t); });
+        m->AddButtonText(CmdMpJoinGo, MpText(enginetext::MpJoin), -1);
+        // the games announced on this network (heard while this menu is up)
+        if (netMatch && !netMatch->lanGames.empty() && !relay)
+        {
+            m->AddTextBlock(MpText(enginetext::MpLanGames));
+            for (size_t i = 0; i < netMatch->lanGames.size() && i < 4; i++)
+                m->AddButtonText(CmdMpJoinGo, netMatch->lanGames[i].second + "  (" + netMatch->lanGames[i].first + ")", int(i));
+        }
+        m->AddBottomButton(CmdMpLeave, 0x40F);
+        m->SetPrevious(CmdMpLeave);
+        return m;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::MpAcceptMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdMpAccept, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::MpHostOptions));
+        if (netMatch && netMatch->session && netMatch->session->Setup())
+        {
+            const net::MatchSetup& s = *netMatch->session->Setup();
+            const bool civil = IsCivilWar(Campaign(s.campaignWord & CampaignFlags::KindMask));
+            const std::string hostSide = MpText(s.hostHuman ? enginetext::MpHumans : enginetext::MpMartians);
+            const std::string mySide = MpText((civil ? s.hostHuman : !s.hostHuman) ? enginetext::MpHumans : enginetext::MpMartians);
+            static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
+            static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
+            std::string text = Format(MpText(enginetext::MpCampaign), s.name) + "\n";
+            std::string sides = MpText(enginetext::MpSides);
+            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, hostSide);
+            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, mySide);
+            text += sides + "\n";
+            text += Format(MpText(enginetext::MpSpeed), MpText(Speeds[int(s.options.speed) & 3])) + "\n";
+            text += Format(MpText(enginetext::MpPause), MpText(Pauses[std::min(int(s.options.pause), 2)])) + "\n";
+            text += Format(MpText(enginetext::MpBriefings), MpText(s.options.skipBriefings ? enginetext::MpSkipped : enginetext::MpShown));
+            m->AddTextBlock(m->WrapBlock(text));
+            m->AddButtonText(CmdMpAccept, MpText(enginetext::MpAccept), 1);
+        }
+        m->AddBottomButton(CmdMpLeave, 0x40F);
+        m->SetPrevious(CmdMpLeave);
+        return m;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::MpLoadMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdMultiplayerPart, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::LoadMultiplayer));
+        int listed = 0;
+        for (int slot = SaveSlot::First; slot <= SaveSlot::Max && listed < 8; slot++)
+        {
+            const std::string path = SaveSlot::NetworkPath(slot);
+            auto file = files.Resolve(path + ".match");
+            if (!file) continue;
+            auto info = ReadMatchFile(ReadFile(*file));
+            // (a match is loaded again by the machine that hosted it, as the same side: the other player's copy is
+            // theirs to keep)
+            if (!info || !info->wasHost || info->hostHuman != res.Human()) continue;
+            if (auto name = SaveSlot::NameAt(files, path)) { m->AddButtonText(CmdMpLoadPick, *name, slot); listed++; }
+        }
+        if (!listed) m->AddTextBlock(m->WrapBlock(MpText(enginetext::MpNoSaves)));
+        m->AddBottomButton(CmdMultiplayer, 0x40F);
+        m->SetPrevious(CmdMultiplayer);
+        return m;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::MpMessage(const std::string& heading, const std::string& text)
+    {
+        auto m = std::make_unique<Menu>(CmdMpEnded, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(heading);
+        if (!text.empty()) m->AddTextBlock(m->WrapBlock(text));
+        m->AddBottomButton(CmdMultiplayer, 0x40F);
+        m->FocusLast();
+        m->SetPrevious(CmdMultiplayer);
+        return m;
+    }
+
+    // ---- setting up ----
+
+    void FrontEnd::HostMatch(std::optional<uint16_t> port)
+    {
+        EndMatch({}, true);
+        netMatch = std::make_unique<NetMatch>();
+        NetMatch& n = *netMatch;
+        n.host = true;
+        n.relay = ini.GetBool(Section, "Relay", false) && !port;
+        // the match's slot: the save loaded, or the first free
+        n.slot = mpLoadSlot;
+        if (!n.slot)
+            for (int s = SaveSlot::First; s <= SaveSlot::Max && !n.slot; s++)
+                if (!files.Resolve(SaveSlot::NetworkPath(s))) n.slot = s;
+        if (!n.slot) n.slot = SaveSlot::First;
+        if (!mpLoadSlot)
+        {
+            campaign = ini.GetInt(Section, "Campaign", 0) == 1 ? CivilWarHere() : Campaign::Regular;
+            customCampaign = false;
+            civilOtherSide = false;
+            const std::string name = MpText(enginetext::Multiplayer) + " " + std::to_string(n.slot);
+            if (!NewCampaignFile(n.slot, name))
+            {
+                const std::string why = MpText(enginetext::MpCantHost);
+                netMatch.reset();
+                Show(MpMessage(MpText(enginetext::HostGame), Format(why, std::string("the start file couldn't be written"))));
+                return;
+            }
+        }
+        // the start's bytes, and with them what's kept beside the save
+        n.setup.start = ReadFile(SlotFile(n.slot));
+        n.setup.options.speed = game::SpeedControl(std::clamp(ini.GetInt(Section, "Speed control", 2), 0, 3));
+        n.setup.options.pause = game::PauseControl(std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2));
+        n.setup.options.skipBriefings = ini.GetBool(Section, "Skip briefings", false);
+        n.setup.hostHuman = res.Human() ? 1 : 0;
+        n.setup.seed = uint32_t(SDL_GetTicksNS() ^ uint64_t(std::time(nullptr)) * 2654435761u) | 1u;
+        // (a developers' aid for the two-process test: WOWENGINE_MATCH_SEED gives every run the same match)
+        if (const char* fixed = std::getenv("WOWENGINE_MATCH_SEED")) n.setup.seed = uint32_t(std::strtoul(fixed, nullptr, 0));
+        n.setup.gameFrequency = uint16_t(settings.gameFrequency);
+        if (n.setup.start.size() >= 12 && std::memcmp(n.setup.start.data(), EngineSaveTag, 4) == 0)
+            n.setup.campaignWord = uint32_t(n.setup.start[8]) | uint32_t(n.setup.start[9]) << 8 | uint32_t(n.setup.start[10]) << 16 | uint32_t(n.setup.start[11]) << 24;
+        n.setup.name = SaveSlot::NameAt(files, SaveSlot::NetworkPath(n.slot)).value_or("");
+        n.setup.rules = MatchRulesText();
+        if (auto bridges = files.Resolve(SaveSlot::NetworkPath(n.slot) + ".bridges"))
+        {
+            const auto b = ReadFile(*bridges);
+            n.setup.rules += BridgesMarker + std::string(b.begin(), b.end());
+        }
+        if (n.setup.start.empty())
+        {
+            netMatch.reset();
+            Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), std::string("the start file couldn't be read"))));
+            return;
+        }
+        std::string error;
+        const net::Hello hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() };
+        if (n.relay)
+        {
+            std::string host;
+            uint16_t relayPort = RelayPort;
+            SplitAddress(ini.GetString(Section, "Relay server", ""), host, relayPort, RelayPort);
+            auto socket = host.empty() ? nullptr : net::TcpSocket::Connect(host, relayPort, error);
+            if (!socket)
+            {
+                netMatch.reset();
+                Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), host.empty() ? std::string("no relay server is set") : error)));
+                return;
+            }
+            n.session = net::Session::Host(net::Link::ViaRelayHost(std::move(socket), n.setup.name), hello, n.setup);
+        }
+        else
+        {
+            const uint16_t p = port ? *port : uint16_t(ini.GetInt(Section, "Port", DirectPort));
+            n.listener = net::TcpListener::Listen(p, error);
+            if (!n.listener)
+            {
+                netMatch.reset();
+                Show(MpMessage(MpText(enginetext::HostGame), Format(MpText(enginetext::MpCantHost), error)));
+                return;
+            }
+            const std::string address = net::LocalAddress();
+            n.where = (address.empty() ? std::string("this machine") : address) + ":" + std::to_string(p);
+            n.lan = net::UdpSocket::Open(0, error);
+        }
+        networkGame = true;
+        SDL_Log("Network match: hosting %s (%s), seed %u", n.setup.name.c_str(), n.relay ? "through the relay" : n.where.c_str(), n.setup.seed);
+        Show(MpWaitingMenu());
+    }
+
+    void FrontEnd::JoinMatch(const std::string& where, bool acceptAtOnce)
+    {
+        EndMatch({}, true);
+        netMatch = std::make_unique<NetMatch>();
+        NetMatch& n = *netMatch;
+        n.acceptAtOnce = acceptAtOnce;
+        n.relay = ini.GetBool(Section, "Relay", false) && LooksLikeCode(where);
+        std::string error, host;
+        uint16_t port = DirectPort;
+        std::unique_ptr<net::Link> link;
+        if (n.relay)
+        {
+            uint16_t relayPort = RelayPort;
+            SplitAddress(ini.GetString(Section, "Relay server", ""), host, relayPort, RelayPort);
+            auto socket = host.empty() ? nullptr : net::TcpSocket::Connect(host, relayPort, error);
+            if (socket) link = net::Link::ViaRelayJoin(std::move(socket), where);
+            else if (host.empty()) error = "no relay server is set";
+        }
+        else
+        {
+            SplitAddress(where, host, port, DirectPort);
+            auto socket = host.empty() ? nullptr : net::TcpSocket::Connect(host, port, error);
+            if (socket) link = net::Link::Direct(std::move(socket));
+            else if (host.empty()) error = "no address was given";
+        }
+        if (!link)
+        {
+            netMatch.reset();
+            Show(MpMessage(MpText(enginetext::JoinGame), Format(MpText(enginetext::MpCantJoin), error)));
+            return;
+        }
+        n.where = where;
+        n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() });
+        networkGame = true;
+        SDL_Log("Network match: joining %s", where.c_str());
+        Show(MpMessage(MpText(enginetext::JoinGame), Format(MpText(enginetext::MpConnecting), where)));
+    }
+
+    // The game built on this machine from the host's bytes (the host's from its own): the start written to this
+    // machine's slot, the host's rules in place of this machine's settings, the shared seed, then the war map
+    bool FrontEnd::StartMatchGame()
+    {
+        NetMatch& n = *netMatch;
+        const net::MatchSetup& s = n.host ? n.setup : *n.session->Setup();
+        if (!n.host)
+        {
+            n.setup = s;
+            for (int slot = SaveSlot::First; slot <= SaveSlot::Max && !n.slot; slot++)
+                if (!files.Resolve(SaveSlot::NetworkPath(slot))) n.slot = slot;
+            if (!n.slot) n.slot = SaveSlot::Max;
+            if (!WriteSaveFile(SlotFile(n.slot), s.start)) return false;
+        }
+        WriteSaveFile(SlotFile(n.slot).string() + ".match", MatchFile(n.setup.options, n.setup.hostHuman != 0, n.host));
+        ini.SetOverlay(ParseRules(n.setup.rules));
+        random::StartMatch(n.setup.seed);
+        n.match = std::make_unique<game::Match>(n.setup.options);
+        n.step = std::make_unique<game::Lockstep>(n.host ? 0 : 1, Delay);
+        n.stage = 1;
+        campaignSlot = n.slot;
+        StartWarMap(SlotGamePath(n.slot), n.setup.name, n.slot, !n.host && false);
+        if (!ActiveWarMap()) return false;
+        n.live = 1;
+        n.built = true;
+        n.playing = false;      // (until both are ready)
+        n.lastRun = NowMs();
+        return true;
+    }
+
+    void FrontEnd::EndMatch(const std::string& why, bool tell)
+    {
+        if (!netMatch) return;
+        SDL_Log("Network match ended%s%s", why.empty() ? "" : ": ", why.c_str());
+        if (tell && netMatch->session) netMatch->session->Leave(why.empty() ? "the other player left the match" : why);
+        // the war map saved as it stands (a match ended in a battle is saved from before the battle)
+        if (netMatch->playing) SaveCampaign();
+        ini.ClearOverlay();
+        networkGame = false;
+        const bool wasPlaying = netMatch->playing || warMap || battleMap;
+        netMatch.reset();
+        if (wasPlaying)
+        {
+            battleMap.reset();
+            warMap.reset();
+            inBattle = false;
+            playingSlot = 0;
+            topMenu = CmdMainMenu;
+            StopWarMapSounds();
+        }
+    }
+
+    void FrontEnd::NetNote(std::string text)
+    {
+        if (!netMatch) return;
+        SDL_Log("Network match: %s", text.c_str());
+        netMatch->notes.push_back({ std::move(text), NoteTicks });
+        if (netMatch->notes.size() > 4) netMatch->notes.erase(netMatch->notes.begin());
+    }
+
+    void FrontEnd::RequestMatchPause()
+    {
+        if (!netMatch || !netMatch->playing || !netMatch->match || netMatch->setup.options.pause == game::PauseControl::Off) return;
+        const bool paused = netMatch->match->Paused();
+        // (local orders between stages wait for the next stage's first tick)
+        if (WarMap* map = netMatch->live == 1 ? ActiveWarMap() : nullptr) map->Issue({ game::MatchPause, 0, {}, { paused ? 0 : 1 } });
+        else if (netMatch->live == 2)
+        {
+            BattleMap* bm = screen && screen->Id() == BattleMap::Id ? static_cast<BattleMap*>(screen.get()) : static_cast<BattleMap*>(battleMap.get());
+            if (bm) bm->Issue({ game::MatchPause, 0, {}, { paused ? 0 : 1 } });
+        }
+        if (netMatch->setup.options.pause == game::PauseControl::Agreed) NetNote(MpText(enginetext::MpAsked));
+    }
+
+    // ---- the menus' commands ----
+
+    bool FrontEnd::MatchCommand(const Command& command)
+    {
+        switch (command.id)
+        {
+        case CmdMultiplayerPart:
+            if (command.param == 0) { mpLoadSlot = 0; ShowMenu(MpHostMenu(), CmdMultiplayer); }
+            else if (command.param == 1)
+            {
+                // the join menu listens for the games announced on this network
+                EndMatch({}, true);
+                netMatch = std::make_unique<NetMatch>();
+                std::string error;
+                netMatch->lan = net::UdpSocket::Open(LanPort, error);
+                ShowMenu(MpJoinMenu(), CmdMultiplayer);
+            }
+            else ShowMenu(MpLoadMenu(), CmdMultiplayer);
+            return true;
+        case CmdMpLoadPick:
+            mpLoadSlot = command.param;
+            if (auto file = files.Resolve(SaveSlot::NetworkPath(mpLoadSlot) + ".match"))
+                if (auto info = ReadMatchFile(ReadFile(*file)))
+                {
+                    // the options the match was played with, to start from
+                    ini.SetInt(Section, "Speed control", int(info->options.speed));
+                    ini.SetInt(Section, "Pause control", int(info->options.pause));
+                    ini.SetBool(Section, "Skip briefings", info->options.skipBriefings);
+                }
+            ShowMenu(MpHostMenu(), CmdMultiplayer);
+            return true;
+        case CmdMpOption:
+            switch (command.param)
+            {
+            case 0: if (!mpLoadSlot) ini.SetInt(Section, "Campaign", 1 - std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 1)); break;
+            case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 2), 0, 3) + 1) % 4); break;
+            case 2: ini.SetInt(Section, "Pause control", (std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2) + 1) % 3); break;
+            case 3: ini.SetBool(Section, "Skip briefings", !ini.GetBool(Section, "Skip briefings", false)); break;
+            case 4: case 5: ini.SetBool(Section, "Relay", !ini.GetBool(Section, "Relay", false)); break;
+            default: break;
+            }
+            if (command.param == 5) ShowMenu(MpJoinMenu(), CmdMultiplayer);
+            else ShowMenu(MpHostMenu(), CmdMultiplayer);
+            return true;
+        case CmdMpHost: ShowMenu(MpHostMenu(), CmdMultiplayer); return true;
+        case CmdMpHostStart: HostMatch(); return true;
+        case CmdMpWaiting: Show(MpWaitingMenu()); return true;
+        case CmdMpRefresh: if (screen && screen->Id() == CmdMpJoin) ShowMenu(MpJoinMenu(), CmdMultiplayer); return true;
+        case CmdMpJoinGo:
+        {
+            std::string where = ini.GetString(Section, "Join", "");
+            if (command.param >= 0 && netMatch && size_t(command.param) < netMatch->lanGames.size()) where = netMatch->lanGames[size_t(command.param)].first;
+            JoinMatch(where);
+            return true;
+        }
+        case CmdMpAccept:
+            if (netMatch && netMatch->session && netMatch->session->Setup() && !netMatch->host)
+            {
+                if (!StartMatchGame())
+                {
+                    EndMatch("the other player's game couldn't be built", true);
+                    Show(MpMessage(MpText(enginetext::MpEnded), "The match's start couldn't be written to SaveGame."));
+                    return true;
+                }
+                netMatch->session->SendReady();
+            }
+            return true;
+        case CmdMpLeave:
+            EndMatch({}, true);
+            Execute({ CmdMultiplayer, 0 });
+            return true;
+        case CmdMpPause:
+            RequestMatchPause();
+            if (screen && screen->Id() == WarMap::Id) return true;
+            Execute({ Commands::Back, 0 });
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // ---- the match's updates ----
+
+    void FrontEnd::NetUpdate()
+    {
+        if (!netMatch) return;
+        NetMatch& n = *netMatch;
+        const uint64_t now = NowMs();
+        for (auto& note : n.notes) note.ticks--;
+        n.notes.erase(std::remove_if(n.notes.begin(), n.notes.end(), [](const NetMatch::Note& x) { return x.ticks <= 0; }), n.notes.end());
+        // the join menu: the games announced on this network
+        if (!n.host && !n.session)
+        {
+            bool changed = false;
+            while (n.lan)
+            {
+                auto d = n.lan->Receive();
+                if (!d) break;
+                const size_t tag = sizeof LanTag - 1;
+                if (d->data.size() < tag + 2 || std::memcmp(d->data.data(), LanTag, tag) != 0) continue;
+                const uint16_t port = uint16_t(d->data[tag] | d->data[tag + 1] << 8);
+                std::string text(d->data.begin() + std::ptrdiff_t(tag + 2), d->data.end());
+                if (text.size() > 40) text.resize(40);
+                const std::string address = d->from + ":" + std::to_string(port);
+                if (std::none_of(n.lanGames.begin(), n.lanGames.end(), [&](const auto& g) { return g.first == address; }))
+                {
+                    n.lanGames.emplace_back(address, text);
+                    changed = true;
+                }
+            }
+            if (changed && screen && screen->Id() == CmdMpJoin) ShowMenu(MpJoinMenu(), CmdMultiplayer);
+            return;
+        }
+        // the host: its game announced each second, and the other player's connection taken
+        if (n.host && n.listener)
+        {
+            if (n.lan && now - n.lanSent >= 1000)
+            {
+                n.lanSent = now;
+                std::vector<uint8_t> body(LanTag, LanTag + sizeof LanTag - 1);
+                body.push_back(uint8_t(n.listener->Port()));
+                body.push_back(uint8_t(n.listener->Port() >> 8));
+                body.insert(body.end(), n.setup.name.begin(), n.setup.name.end());
+                n.lan->Broadcast(LanPort, body);
+            }
+            if (auto socket = n.listener->Accept())
+            {
+                SDL_Log("Network match: %s connected", socket->PeerAddress().c_str());
+                n.session = net::Session::Host(net::Link::Direct(std::move(socket)), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() }, n.setup);
+                n.listener.reset();
+                n.lan.reset();
+                n.status = MpText(enginetext::MpPlayerJoined);
+                if (screen && screen->Id() == CmdMpWaiting) Show(MpWaitingMenu());
+            }
+        }
+        if (!n.session) return;
+        n.session->Pump(now);
+        if (n.host && n.relay && n.where.empty() && n.session->GetLink() && !n.session->GetLink()->Code().empty())
+        {
+            n.where = n.session->GetLink()->Code();
+            SDL_Log("Network match: the relay's code is %s", n.where.c_str());
+            if (screen && screen->Id() == CmdMpWaiting) Show(MpWaitingMenu());
+        }
+        if (n.session->GetState() == net::Session::State::Ended)
+        {
+            const std::string why = n.session->Ended();
+            EndMatch(why, false);
+            Show(MpMessage(MpText(enginetext::MpEnded), why));
+            return;
+        }
+        // the joining player: the host's match has come; the side and the speed checked, then the question
+        if (!n.host && !n.setupSeen && n.session->Setup())
+        {
+            n.setupSeen = true;
+            const net::MatchSetup& s = *n.session->Setup();
+            const bool civil = IsCivilWar(Campaign(s.campaignWord & CampaignFlags::KindMask));
+            const bool wanted = civil ? s.hostHuman != 0 : s.hostHuman == 0;
+            std::string problem;
+            if (wanted != res.Human())
+            {
+                const std::string side = MpText(wanted ? enginetext::MpHumans : enginetext::MpMartians);
+                problem = MpText(enginetext::MpWrongSide);
+                for (int k = 0; k < 2; k++)
+                    if (auto at = problem.find("%s"); at != std::string::npos) problem.replace(at, 2, side);
+            }
+            else if (s.gameFrequency != settings.gameFrequency)
+            {
+                problem = MpText(enginetext::MpFrequency);
+                char a[16], b[16];
+                std::snprintf(a, sizeof a, "%d", settings.gameFrequency);
+                std::snprintf(b, sizeof b, "%d", int(s.gameFrequency));
+                if (auto at = problem.find("%d"); at != std::string::npos) problem.replace(at, 2, a);
+                if (auto at = problem.find("%d"); at != std::string::npos) problem.replace(at, 2, b);
+            }
+            if (!problem.empty())
+            {
+                EndMatch(problem, true);
+                Show(MpMessage(MpText(enginetext::JoinGame), problem));
+                return;
+            }
+            SDL_Log("Network match: the host's is %s, from %s %s", s.name.c_str(), n.session->Peer().system.c_str(), n.session->Peer().version.c_str());
+            if (n.acceptAtOnce) { Execute({ CmdMpAccept, 1 }); if (!netMatch) return; }
+            else { Show(MpAcceptMenu()); return; }
+        }
+        // the host: the other player has taken the match; its own game now, then both start
+        if (n.host && !n.built && n.session->PeerReady())
+        {
+            if (!StartMatchGame())
+            {
+                EndMatch("the host's game couldn't be built", true);
+                Show(MpMessage(MpText(enginetext::MpEnded), "The match's start couldn't be read back from SaveGame."));
+                return;
+            }
+            n.session->SendReady();
+        }
+        if (!n.playing && n.built && n.session->BothReady())
+        {
+            n.playing = true;
+            n.lastRun = now;
+            SDL_Log("Network match: both games ready, the first tick");
+        }
+        if (!n.playing) return;
+        for (std::string& line : n.session->TakeChat()) NetNote("> " + line);
+        // (N3.4: a minute without a word from the other machine ends the match, saved)
+        if (n.session->Silence(now) > 60000)
+        {
+            EndMatch("the connection was lost", true);
+            Show(MpMessage(MpText(enginetext::MpEnded), "The connection was lost: nothing came from the other player for a minute."));
+            return;
+        }
+        // between stages: on once both are through
+        if (n.live == 0)
+        {
+            if (n.stageReady && n.session->PeerStage() >= n.stage) NetBeginStage();
+            return;
+        }
+        Screen* sc = n.live == 1 ? static_cast<Screen*>(ActiveWarMap())
+                                 : screen && screen->Id() == BattleMap::Id ? screen.get() : battleMap.get();
+        if (!sc || !n.step) return;
+        WarMap* wm = n.live == 1 ? static_cast<WarMap*>(sc) : nullptr;
+        BattleMap* bm = n.live == 2 ? static_cast<BattleMap*>(sc) : nullptr;
+        // this player's orders, sent for a few ticks on; the other's taken in
+        for (game::Command& c : wm ? wm->TakeIssued() : bm->TakeIssued()) n.pending.push_back(std::move(c));
+        if (n.step->Tick() + uint32_t(Delay) > n.submitted)
+        {
+            const uint32_t done = n.step->Tick() - 1;
+            const uint64_t check = done > 0 && done % ChecksumEvery == 0 ? (wm ? wm->Checksum() : bm->Checksum()) : 0;
+            if (auto p = n.step->Submit(std::exchange(n.pending, {}), check))
+            {
+                n.submitted = p->tick;
+                n.session->SendTick(*p, n.stage);
+            }
+        }
+        for (game::Packet& p : n.session->TakeTicks(n.stage)) n.step->Receive(std::move(p));
+        auto commands = n.step->Next();
+        if (!commands)
+        {
+            n.waiting = now - n.lastRun > 3000;
+            return;
+        }
+        n.waiting = false;
+        n.lastRun = now;
+        const uint32_t tick = n.step->Tick() - 1;
+        n.ticksRun++;
+        std::vector<game::Command> due = n.match->Process(*commands, tick);
+        for (const game::Match::Notice& note : n.match->TakeNotices())
+            if (note.to == n.step->LocalPlayer()) NetNote(MpText(note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
+        // (a map under a menu: the mouse isn't on it, so it doesn't scroll by itself)
+        if (sc != screen.get()) sc->OnMouseMove(-1, -1);
+        if (wm) { wm->SetDue(std::move(due)); if (n.match->Paused()) wm->ApplyDueOnly(); else wm->Update(); }
+        else { bm->SetDue(std::move(due)); if (n.match->Paused()) bm->ApplyDueOnly(); else bm->Update(); }
+        if (n.step->Desync() && !n.desync)
+        {
+            n.desync = n.step->Desync();
+            SDL_Log("Network match: OUT OF STEP at stage %u tick %u", n.stage, *n.desync);
+            NetNote(Format(MpText(enginetext::MpOutOfStep), (long long)*n.desync));
+        }
+        if (checksumLog)
+            std::fprintf(checksumLog, "N %u %u %016llx\n", n.stage, tick, static_cast<unsigned long long>(wm ? wm->Checksum() : bm->Checksum()));
+        if (sc != screen.get()) for (int id : sc->TakeSounds()) sound.Play(id);
+        // what the map sent: a battle, or the battle's end, ends the stage here, on the same tick on both machines
+        if (auto c = sc->TakeCommand())
+        {
+            const bool ends = wm ? c->id == WarMap::BattleCommand || c->id == CmdGameOver
+                                 : c->id == BattleMap::ReturnCommand || c->id == BattleMap::EndCommand || c->id == BattleMap::ResolveCommand;
+            if (ends)
+            {
+                SDL_Log("Network match: stage %u ends at tick %u (command 0x%X)", n.stage, tick, c->id);
+                n.live = 0;
+                n.stage++;
+                n.stageReady = false;
+                n.step.reset();
+                n.submitted = 0;
+                n.pending.clear();
+                n.waiting = false;
+                // the war map back in front of its menus for the briefing's transition
+                if (wm && warMap && screen.get() != wm) { std::unique_ptr<Screen> keep = std::move(warMap); Show(std::move(keep)); }
+            }
+            if (c->id == CmdGameOver) EndMatch({}, false);
+            Dispatch(*c, true);
+        }
+    }
+
+    // This machine through its briefing (or its debriefing): the other told, and the wait shown until it is too
+    void FrontEnd::NetStageReady()
+    {
+        if (!netMatch) return;
+        NetMatch& n = *netMatch;
+        n.stageReady = true;
+        n.session->SendBattleReady(n.stage);
+        SDL_Log("Network match: ready for stage %u", n.stage);
+        if (n.session->PeerStage() >= n.stage) { NetBeginStage(); return; }
+        auto m = std::make_unique<Menu>(CmdMpStageWait, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(MpText(enginetext::MpWaitingPlayer));
+        m->AddBottomButtonText(CmdMpLeave, MpText(enginetext::MpLeave));
+        m->SetPrevious(CmdMpStageWait);
+        Show(std::move(m));
+    }
+
+    // Both through: the next stage's map, from the same state and the same random stream on both machines
+    void FrontEnd::NetBeginStage()
+    {
+        NetMatch& n = *netMatch;
+        n.stageReady = false;
+        random::StartMatch(n.setup.seed + n.stage);
+        n.step = std::make_unique<game::Lockstep>(n.host ? 0 : 1, Delay);
+        n.submitted = 0;
+        n.pending.clear();
+        n.lastRun = NowMs();
+        SDL_Log("Network match: stage %u begins", n.stage);
+        if (n.stage % 2 == 0)
+        {
+            if (StartBattleMap()) { n.live = 2; return; }
+            // (no battle map for the sector: settled at once, as in single player)
+            n.step.reset();
+            n.stage++;
+            Execute({ BattleMap::EndCommand, 1 });
+            return;
+        }
+        ResumeWarMap();
+        n.live = 1;
+    }
+
+    // ---- what's shown over the game: the wait, the pause, the question, the notes, the chat line ----
+
+    void FrontEnd::DrawNetOverlay(Canvas& canvas) const
+    {
+        if (!netMatch || !netMatch->playing) return;
+        const NetMatch& n = *netMatch;
+        std::vector<std::string> lines;
+        if (n.waiting) lines.push_back(MpText(enginetext::MpWaitingPlayer));
+        if (n.match && n.match->Paused()) lines.push_back(MpText(enginetext::MpPaused));
+        if (n.match && n.step)
+            if (auto q = n.match->AskedOf(n.step->LocalPlayer()))
+            {
+                std::string what;
+                switch (q->kind)
+                {
+                case game::Match::Speed:
+                    what = Format(MpText(enginetext::MpAskSpeed), (long long)(q->value < 0 ? -1 - q->value : q->value));
+                    break;
+                case game::Match::Time: what = MpText(q->value ? enginetext::MpAskTimeOn : enginetext::MpAskTimeOff); break;
+                case game::Match::Advance: what = MpText(enginetext::MpAskAdvance); break;
+                case game::Match::Pause: what = MpText(q->value ? enginetext::MpAskPause : enginetext::MpAskResume); break;
+                case game::Match::Return: what = MpText(enginetext::MpAskReturn); break;
+                case game::Match::Resolve: what = MpText(enginetext::MpAskResolve); break;
+                default: break;
+                }
+                lines.push_back(Format(MpText(enginetext::MpAsks), what));
+            }
+        for (const NetMatch::Note& note : n.notes) lines.push_back(note.text);
+        if (n.chatting) lines.push_back(Format(MpText(enginetext::MpSay), n.chatLine + "_"));
+        const Font* font = res.GetFont(0x6F);
+        if (!font || lines.empty()) return;
+        const uint32_t fill = res.Human() ? 0xC0C0C0 : 0;
+        const uint32_t outline = res.Human() ? 0 : 0x30AA10;
+        int y = 6;
+        for (const std::string& line : lines)
+        {
+            const int w = font->Measure(line) + 8, h = font->Height() + 4;
+            const Rect box{ (canvas.Width() - w) / 2, y, w, h };
+            uint32_t* out = canvas.Pixels();
+            for (int py = std::max(0, box.y); py < std::min(canvas.Height(), box.y + box.h); py++)
+                for (int px = std::max(0, box.x); px < std::min(canvas.Width(), box.x + box.w); px++)
+                {
+                    const bool edge = px == box.x || py == box.y || px == box.x + box.w - 1 || py == box.y + box.h - 1;
+                    out[size_t(py) * size_t(canvas.Width()) + size_t(px)] = edge ? outline : fill;
+                }
+            canvas.DrawString(0x6F, line, box, TextCentreX | TextCentreY);
+            y += h + 2;
+        }
+    }
+
+    // The keys a match takes first: the question's Y and N, and the chat line (Enter opens it on a map, Enter
+    // sends it, Escape drops it)
+    bool FrontEnd::NetKey(int key)
+    {
+        if (!netMatch || !netMatch->playing || !netMatch->step) return false;
+        NetMatch& n = *netMatch;
+        if (n.chatting)
+        {
+            if (key == int(SDLK_RETURN) || key == int(SDLK_KP_ENTER))
+            {
+                if (!n.chatLine.empty()) { n.session->SendChat(n.chatLine); NetNote(n.chatLine); }
+                n.chatting = false;
+                n.chatLine.clear();
+            }
+            else if (key == int(SDLK_ESCAPE)) { n.chatting = false; n.chatLine.clear(); }
+            else if (key == int(SDLK_BACKSPACE) && !n.chatLine.empty()) n.chatLine.pop_back();
+            return true;
+        }
+        if (n.match)
+            if (auto q = n.match->AskedOf(n.step->LocalPlayer()))
+                if (key == int(SDLK_Y) || key == int(SDLK_N))
+                {
+                    n.pending.push_back(game::Command{ game::MatchAnswer, 0, {}, { q->kind, key == int(SDLK_Y) ? 1 : 0 } });
+                    return true;
+                }
+        const bool onMap = screen && ((screen->Id() == WarMap::Id && !static_cast<WarMap*>(screen.get())->BoxShowing()) ||
+                                      (screen->Id() == BattleMap::Id && !static_cast<BattleMap*>(screen.get())->BoxShowing()));
+        if (onMap && (key == int(SDLK_RETURN) || key == int(SDLK_KP_ENTER))) { n.chatting = true; return true; }
+        return false;
+    }
+
+    bool FrontEnd::NetText(const char* utf8)
+    {
+        if (!netMatch || !netMatch->chatting) return false;
+        for (const char* c = utf8; *c; c++)
+            if (static_cast<unsigned char>(*c) >= 32 && netMatch->chatLine.size() < 80) netMatch->chatLine += *c;
+        return true;
+    }
+}

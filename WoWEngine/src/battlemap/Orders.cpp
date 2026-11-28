@@ -73,6 +73,10 @@ namespace wow
             if (setup.build)
                 if (const int kill = setup.build->BuildAction(a, b, c.args[2]); kill >= 0) KillGroupOf(kill);
             break;
+        // (update 282) a network match's Return to Warmap and Auto Resolve, agreed: the battle map is left on this
+        // tick on both machines (param 1: carried out, not asked)
+        case game::BattleReturn: sent = ::wow::Command{ ReturnCommand, 1 }; break;
+        case game::BattleResolve: sent = ::wow::Command{ ResolveCommand, 1 }; break;
         default: break;
         }
         // (a placement adds a group: the player's selection grows with it, the new group not selected)

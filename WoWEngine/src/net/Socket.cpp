@@ -71,6 +71,29 @@ namespace wow::net
 #endif
     }
 
+    std::string LocalAddress()
+    {
+        Startup();
+        const intptr_t s = intptr_t(socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP));
+        if (s == Invalid) return {};
+        const auto ss = decltype(socket(0, 0, 0))(s);
+        sockaddr_in a{};
+        a.sin_family = AF_INET;
+        a.sin_port = htons(53);
+        inet_pton(AF_INET, "192.0.2.1", &a.sin_addr);     // (TEST-NET-1: never answers, and nothing is sent)
+        std::string out;
+        if (connect(ss, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0)
+        {
+            sockaddr_in mine{};
+            SockLen len = sizeof mine;
+            char host[INET_ADDRSTRLEN] = {};
+            if (getsockname(ss, reinterpret_cast<sockaddr*>(&mine), &len) == 0 && inet_ntop(AF_INET, &mine.sin_addr, host, sizeof host))
+                out = host;
+        }
+        CloseFd(s);
+        return out == "0.0.0.0" ? std::string() : out;
+    }
+
     // ---- TCP ----
 
     TcpSocket::TcpSocket(intptr_t s, bool c) : fd(s), connecting(c) {}

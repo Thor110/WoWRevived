@@ -916,6 +916,7 @@ namespace wow
 
     std::string FrontEnd::SlotGamePath(int slot) const
     {
+        if (netMatch) return SaveSlot::NetworkPath(slot);     // (update 282: a network match's)
         return customCampaign ? SaveSlot::CustomPath(slot) : SaveSlot::GamePath(res.Human(), slot, IsCivilWar(campaign));
     }
 
@@ -1135,7 +1136,9 @@ namespace wow
             std::vector<uint8_t> aiData((std::istreambuf_iterator<char>(in)), {});
             // each weight times the side's multiplier as the file's read (0x441625: fild, fmul, ftol). (The player's
             // faction picks it, as in the game; in a civil war the computer plays the same faction.)
-            const float mult = res.Human() ? ini.GetFloat("Tweak", "AI strength table Human multiplier", 1.0f)
+            // (a network match: the host's faction on both machines, as the simulation's)
+            const bool simHuman = netMatch ? netMatch->setup.hostHuman != 0 : res.Human();
+            const float mult = simHuman ? ini.GetFloat("Tweak", "AI strength table Human multiplier", 1.0f)
                                            : ini.GetFloat("Tweak", "AI strength table Martian multiplier", 2.0f);
             try
             {
@@ -1147,7 +1150,7 @@ namespace wow
                 }
                 // the computer player's sites: the side not being played (0x518814); MODERN: its faction's, which in a
                 // civil war is the player's own
-                for (const auto& [sector, rules] : table.rules[OtherHuman(campaign, res.Human()) ? 0 : 1])
+                for (const auto& [sector, rules] : table.rules[OtherHuman(campaign, simHuman) ? 0 : 1])
                     for (const AiRule& r : rules)
                     {
                         WarMap::AiSite site{ int16_t(r.words[0]), int16_t(r.words[1]), int16_t(r.words[2]), 0, 0 };
@@ -1227,7 +1230,13 @@ namespace wow
         map->SetAi(aiTweaks, std::move(weights), std::move(sites));
         if (exact) map->UseSave(std::move(*exact));
         // (MODERN, update 249: "Bridges stay broken") the broken bridges kept beside the save, the save unchanged
-        if (auto kept = files.Resolve(gamePath + ".bridges"))
+        // (a network match: the joining player's come with the host's match)
+        if (netMatch && !netMatch->host)
+        {
+            const std::string& r = netMatch->setup.rules;
+            if (auto at = r.find(BridgesMarker); at != std::string::npos) map->ReadBrokenBridges(r.substr(at + std::strlen(BridgesMarker)));
+        }
+        else if (auto kept = files.Resolve(gamePath + ".bridges"))
         {
             std::ifstream in(*kept, std::ios::binary);
             map->ReadBrokenBridges(std::string((std::istreambuf_iterator<char>(in)), {}));
@@ -1237,6 +1246,12 @@ namespace wow
         modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f);
         modifiers.martianFriend = ini.GetFloat("Tweak", "MartianFriend Research Modifier", 0.75f);
         modifiers.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Research Modifier", 0.75f);
+        // (update 282) a network match: the joining player's view is the other side's; the orders go by the lockstep
+        if (netMatch)
+        {
+            map->SetMatchView(!netMatch->host, netMatch->setup.hostHuman != 0);
+            map->SetLockstep(true);
+        }
         map->StartResearch(modifiers);
         if (loaded) map->Message(res.String(0x465)); // 0x80B3: "Game Loaded"
         Show(std::move(map));
@@ -1274,6 +1289,31 @@ namespace wow
         Show(std::make_unique<MovieScreen>(res, std::move(movie), next, 1.0f));
     }
 
+    // 0x419AA2: back to the war map. Every sound fades out over 30 ticks, the ambient sound goes, and the music comes
+    // back with 0x8147 30 ticks later (0x41B070); then the view's set-up announces the result (0x808D) and the
+    // events waiting go on (0x41E730)
+    void FrontEnd::ResumeWarMap()
+    {
+        // 0x419AA2: back to the war map. Every sound fades out over 30 ticks, the ambient sound goes, and the
+        // music comes back with 0x8147 30 ticks later (0x41B070); then the view's set-up announces the result
+        // (0x808D) and the events waiting go on (0x41E730)
+        if (warMap)
+        {
+            sound.FadeOutAll(30);
+            warAmbient = clockSound = 0;
+            clockSpeed = -1;
+            inBattle = false;
+            musicTimer = 30;
+            WarMap* map = static_cast<WarMap*>(warMap.get());
+            Show(std::move(warMap));
+            map->ReturnFromBattle();
+            // the campaign saved in its slot with the battle settled, as the game does on the way back (the
+            // owner, update 265: so a crash or a quit loses no battle; *provisional*: where the game writes it
+            // isn't traced, 0x4042D0's only caller being 0x80B4)
+            SaveCampaign();
+        }
+    }
+
     std::unique_ptr<Screen> FrontEnd::WarMapMenu()
     {
         // 0x49B980, "Warmap menu": drawn over the map, with the war map's palette group
@@ -1287,6 +1327,9 @@ namespace wow
         m->AddButton(CmdSoundControl, 0x411);
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md)
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
+        // (MODERN, update 282) a network match's pause, by its option
+        if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
+            m->AddButtonText(0x901A, res.String(netMatch->match->Paused() ? enginetext::MpResumeMatch : enginetext::MpPauseMatch));
         m->AddBottomButton(CmdQuitMenu, 0x404);        // "Save & Exit Game"
         m->SetPrevious(WarMap::Id);
         return m;
@@ -1313,6 +1356,8 @@ namespace wow
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay));
         // MODERN (update 270, the owner): Auto Resolve Battle, the rest of the fight settled on the war map (the
         // battle map's losses kept, then the side with more men left takes the sector, WarMap::FightBattle)
+        if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
+            m->AddButtonText(0x901A, res.String(netMatch->match->Paused() ? enginetext::MpResumeMatch : enginetext::MpPauseMatch));
         m->AddBottomButtonText(CmdAutoResolve, res.String(enginetext::AutoResolve));
         m->SetPrevious(BattleMap::Id);
         return m;
@@ -1334,17 +1379,21 @@ namespace wow
         // screen aside before its update would have passed them on
         if (screen) for (int id : screen->TakeSounds()) sound.Play(id);
         if (screen && screen->Handle(command)) return;
+        // MODERN (update 282): the multiplayer menus' commands (frontend/Multiplayer.cpp)
+        if (MatchCommand(command)) return;
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
         switch (command.id)
         {
         case CmdMainMenu:
+            // (a network match left: the other player told, the match saved, update 282)
+            if (netMatch) EndMatch({}, true);
             // leaving the war map saves the campaign in its slot first (0x41CD50: 0x90 -> 0x80B4)
             SaveCampaign();
             topMenu = CmdMainMenu; warMap.reset(); playingSlot = 0; Show(MainMenu()); break;
         case CmdOptions: { int back = BackTo(command.id, current); ShowMenu(GameOptions(back), back); } break;
         case CmdQuitMenu: { int back = BackTo(command.id, current); ShowMenu(QuitGame(back), back); } break;
-        case CmdQuitGame: SaveCampaign(); quit = true; break; // 0x70 -> 0x80B4 as well
+        case CmdQuitGame: if (netMatch) EndMatch({}, true); SaveCampaign(); quit = true; break; // 0x70 -> 0x80B4 as well
         case CmdSoundControl: { int back = BackTo(command.id, current); ShowMenu(SoundControl(back), back); } break;
         case CmdDisplaySettings: { int back = BackTo(command.id, current); ShowMenu(DisplaySettings(back), back); } break;
         case CmdCriticalEvents: { int back = BackTo(command.id, current); ShowMenu(CriticalEvents(back), back); } break;
@@ -1395,17 +1444,6 @@ namespace wow
             m->AddBottomButton(CmdMainMenu, 0x530);
             m->FocusLast();
             ShowMenu(std::move(m), CmdMainMenu);
-            break;
-        }
-        case CmdMultiplayerPart:
-        {
-            static const int Headings[3] = { enginetext::HostGame, enginetext::JoinGame, enginetext::LoadMultiplayer };
-            auto m = std::make_unique<Menu>(CmdMultiplayerPart, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
-            m->AddHeadingText(res.String(Headings[std::clamp(command.param, 0, 2)]));
-            m->AddTextBlock(m->WrapBlock(res.String(enginetext::NotBuiltYet)));
-            m->AddBottomButton(CmdMultiplayer, 0x40F);
-            m->FocusLast();
-            ShowMenu(std::move(m), CmdMultiplayer);
             break;
         }
         // MODERN (update 246, docs/CUSTOM.md): the custom campaigns
@@ -1589,7 +1627,9 @@ namespace wow
                 c.glowFirst = settings.colours.glowFirst;
                 c.glowLast = settings.colours.glowLast;
                 const int rate = res.Human() ? ini.GetInt("Research", "Human Open Rate", 20) : ini.GetInt("Research", "Martian Open Rate", 10);
-                Show(std::make_unique<ResearchScreen>(res, *map->LocalResearch(), researchPages, c, rate));
+                auto rs = std::make_unique<ResearchScreen>(res, *map->LocalResearch(), researchPages, c, rate);
+                if (netMatch && netMatch->playing) rs->SetChoose([map](int item) { map->IssueResearch(item); return true; });
+                Show(std::move(rs));
             }
             break;
         case ResearchScreen::CloseCommand:
@@ -1624,8 +1664,9 @@ namespace wow
                 if (screen && screen->Id() == WarMap::Id) warMap.reset(screen.release());
                 pendingBattle.reset();
                 briefingTicks = 0;
-                // (MODERN, update 266, "Skip briefings": on to the battle map at once, 0x71)
-                if (ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x71, 0 }); break; }
+                // (MODERN, update 266, "Skip briefings": on to the battle map at once, 0x71; a network match's own
+                // option, update 282)
+                if (netMatch ? netMatch->setup.options.skipBriefings : ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x71, 0 }); break; }
                 Show(std::make_unique<Briefing>(res, BattleColoursFromIni(), map->Briefing(), ini.GetInt("Briefing", "Delay", 30)));
             }
             break;
@@ -1634,12 +1675,32 @@ namespace wow
             // 0x41A082: on to the battle map (0x98 flushes the queue first, 0x435600, taking the waiting 0x71 with
             // it). The battle map shows the sector's ground; leaving it (0x97) settles the battle. Without the map's
             // files the battle is settled at once.
+            // (MODERN, update 282: in a network match the battle begins once both players are through the briefing)
+            if (netMatch && netMatch->playing) { NetStageReady(); break; }
             if (ActiveWarMap() && StartBattleMap()) break;
             [[fallthrough]];
         case BattleMap::ReturnCommand:  // Return to Warmap: 0x76 to the world flushes the queues and sends 0x97
         case BattleMap::EndCommand:
         case CmdAutoResolve:            // (MODERN, update 270: the same, the rest of the fight settled on the war map)
         {
+            // (MODERN, update 282) in a network match Return to Warmap and Auto Resolve are asked of the other player
+            // and carried out on both machines when agreed (param 1); a battle that's decided is left at once
+            if (netMatch && netMatch->playing && command.param == 0 && command.id != BattleMap::EndCommand)
+            {
+                BattleMap* bm = screen && screen->Id() == BattleMap::Id ? static_cast<BattleMap*>(screen.get()) : static_cast<BattleMap*>(battleMap.get());
+                if (bm && netMatch->live == 2)
+                {
+                    if (command.id == BattleMap::ReturnCommand && bm->Decided()) netMatch->pending.push_back(game::Command{ game::BattleReturn, 0, {}, {} });
+                    else
+                    {
+                        const int kind = command.id == CmdAutoResolve ? game::Match::Resolve : game::Match::Return;
+                        netMatch->pending.push_back(game::Command{ game::MatchPropose, 0, {}, { kind, 0 } });
+                        NetNote(res.String(enginetext::MpAsked));
+                    }
+                    if (battleMap && screen.get() != battleMap.get()) { std::unique_ptr<Screen> keep = std::move(battleMap); Show(std::move(keep)); }
+                }
+                break;
+            }
             const bool resolve = command.id == CmdAutoResolve;
             // what the battle map's fight left (the war map objects whose units all went), when there was one
             std::optional<std::vector<int>> lost;
@@ -1696,7 +1757,7 @@ namespace wow
                 briefingSound = 0;
                 map->FightBattle(lost ? &*lost : nullptr, lost ? &retreated : nullptr, controlLevel, controlByPlayer, forfeit, resolve);
                 // (MODERN, update 266, "Skip briefings": no Debriefing, straight back to the war map, its 0x99)
-                if (ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x99, 0 }); break; }
+                if (netMatch ? netMatch->setup.options.skipBriefings : ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x99, 0 }); break; }
                 auto d = std::make_unique<Debriefing>(res, BattleColoursFromIni(), map->Debriefing(), ini.GetInt("Debriefing", "Delay", 300));
                 const int h = sound.Play(d->Sound());   // +0x98, faded in over 60 ticks (0x464E60)
                 sound.FadeIn(h, 60);
@@ -1706,24 +1767,9 @@ namespace wow
         }
         case 0x99:
         case 0x8017:
-            // 0x419AA2: back to the war map. Every sound fades out over 30 ticks, the ambient sound goes, and the
-            // music comes back with 0x8147 30 ticks later (0x41B070); then the view's set-up announces the result
-            // (0x808D) and the events waiting go on (0x41E730)
-            if (warMap)
-            {
-                sound.FadeOutAll(30);
-                warAmbient = clockSound = 0;
-                clockSpeed = -1;
-                inBattle = false;
-                musicTimer = 30;
-                WarMap* map = static_cast<WarMap*>(warMap.get());
-                Show(std::move(warMap));
-                map->ReturnFromBattle();
-                // the campaign saved in its slot with the battle settled, as the game does on the way back (the
-                // owner, update 265: so a crash or a quit loses no battle; *provisional*: where the game writes it
-                // isn't traced, 0x4042D0's only caller being 0x80B4)
-                SaveCampaign();
-            }
+            // (MODERN, update 282: in a network match the war map goes on once both players are through the debriefing)
+            if (netMatch && netMatch->playing) { NetStageReady(); break; }
+            ResumeWarMap();
             break;
         case 0x79:
             // 0x402D31 (WGame 0x79): byte_4D2530 set, the network players shut down (0x449F40, 0x44AB40) and the
@@ -1804,6 +1850,7 @@ namespace wow
     void FrontEnd::Update()
     {
         frames++;                // 0x403749, before the screens' updates
+        NetUpdate();             // (MODERN, update 282: a network match's connection and its tick)
         // the sprites made for the view size are the ones read (the setting can change in Display Settings)
         {
             const std::string size = ini.GetString("Screen", "Size", "640,480");
@@ -1858,10 +1905,12 @@ namespace wow
             return;
         }
         if (fadeIn > 0) { fadeIn--; overlay = fadeIn; }
-        screen->Update();
+        // (in a network match the maps run by the lockstep's ticks, in NetUpdate)
+        if (!(netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))) screen->Update();
         // the battle map built behind the Briefing once its first picture has been shown (the original loads it as the
         // Briefing goes, 0x439770; here it's done while the Briefing's up, so nothing of it shows being put together)
-        if (screen->Id() == Briefing::Id && !pendingBattle && ++briefingTicks == 2) pendingBattle = BuildBattleMap();
+        // (not in a network match: there it's built as both players' battle begins, from the stage's random stream)
+        if (screen->Id() == Briefing::Id && !pendingBattle && !netMatch && ++briefingTicks == 2) pendingBattle = BuildBattleMap();
         stillTicks++;
         UpdateTooltip();
         for (int id : screen->TakeSounds()) sound.Play(id);
@@ -1877,7 +1926,7 @@ namespace wow
                 rs->SetSpeechId(id);
             }
         }
-        if (checksumLog)
+        if (checksumLog && !netMatch)
         {
             if (screen->Id() == BattleMap::Id)
             {
@@ -2022,7 +2071,11 @@ namespace wow
             s.damage = d.grid;
         }
         s.damageDivisor = ini.GetInt("BattleMap", "Damage reduction divisor", 500);
-        s.frame = &frames;
+        // (a network match: the battle's own tick count, which both machines share; the frame counter runs on
+        // through the menus and the briefing, more on one than the other)
+        s.frame = netMatch ? nullptr : &frames;
+        s.network = netMatch != nullptr;
+        s.viewOther = netMatch && !netMatch->host;
         s.fogEnabled = ini.GetInt("BattleMap", "EnableFogOfWar", 1) != 0 && !cheats.noFog;   // 0x434744
         s.clearDamage = cheats.shym;        // byte_4D25A0, cleared once it's used (0x405059)
         cheats.shym = false;
@@ -2048,7 +2101,7 @@ namespace wow
         // The Martian Civil War's Resistance (update 261): in a sector it holds the weed still grows (the burnt roll
         // goes by the count) but the land and the nature are drawn unspoilt: green growth, not red weed.
         {
-            int infestation = map->MartianInfestation(b.sector, res.Human());
+            int infestation = map->MartianInfestation(b.sector, map->PlayersHuman());
             if (map->CampaignKind() == Campaign::MartianCivilWar)
             {
                 const int holder = map->SectorOwner(b.sector);      // 0 the player's side, 1 the other's
@@ -2057,9 +2110,11 @@ namespace wow
             }
             s.shadeClass = Landscape::ShadeClass(infestation);
         }
-        s.human = res.Human();
+        // (the simulation's faction, the players' side's: the host's in a network match; the screen's own looks
+        // go by res.Human())
+        s.human = map->PlayersHuman();
         s.quickCancelTimeout = ini.GetInt("Tweak", "Quick Cancel Timeout", 5);
-        s.enemyCount = map->MartianInfestation(b.sector, res.Human());
+        s.enemyCount = map->MartianInfestation(b.sector, map->PlayersHuman());
         s.pod = map->TakePod(b.sector);
         s.loadScenery = ini.GetBool("Debug", "Load scenery", true);
         s.units = &map->Units();
@@ -2116,7 +2171,7 @@ namespace wow
         for (const WarMap::ReinforcementSource& r : map->ReinforcementSources()) s.sources.push_back({ r.sector, r.players, r.hq });
         s.hasRoom = [this](bool land, int sector, int count, bool players) { WarMap* wm = ActiveWarMap(); return !wm || wm->HasRoom(land, sector, count, players); };
         // the owner as a faction (0x43CA30): the side being played, the other, or no one
-        const int owner = map->SectorOwner(b.sector), played = res.Human() ? 0 : 1;
+        const int owner = map->SectorOwner(b.sector), played = map->PlayersHuman() ? 0 : 1;
         s.ownerFaction = owner == 2 ? 2 : owner == 0 ? played : 1 - played;
         s.noBuildBorder = ini.GetInt("Tweak", "No-build border width (vertices)", 16);
         s.vehicles.maxAcc = ini.GetFloat("Vehicles", "maxAcc", 1.0f);
@@ -2403,6 +2458,7 @@ namespace wow
             else DrawTooltip(canvas);
         }
         canvas.SetOrigin(0, 0);
+        DrawNetOverlay(canvas);     // (MODERN, update 282: a network match's lines over the game)
         // (bigBlack is 640 x 480: on a larger picture it is laid side by side until the picture is covered)
         if (overlay)
             if (const IndexedImage* black = res.GetFrame(0x5C, 0); black && black->width > 0 && black->height > 0)
@@ -2646,6 +2702,7 @@ namespace wow
 
     void FrontEnd::OnKey(int key)
     {
+        if (NetKey(key)) return;    // (MODERN, update 282: a network match's question and chat line)
         // (0x401000 isn't called in a network game, byte_4D256C: no cheats there; MODERN: networkGame, for when
         // network play is in)
         if (key >= int(SDLK_A) && key <= int(SDLK_Z) && !networkGame)

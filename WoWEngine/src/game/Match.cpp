@@ -45,6 +45,8 @@ namespace wow::game
             timeOn = false;
             break;
         case Pause: paused = value != 0; break;
+        case Return: out.push_back(Command{ BattleReturn, 0, {}, {} }); break;
+        case Resolve: out.push_back(Command{ BattleResolve, 0, {}, {} }); break;
         default: break;
         }
     }
@@ -54,7 +56,7 @@ namespace wow::game
         std::vector<Command> out;
         if (pending && tick - pending->since > RequestTicks)
         {
-            notices.push_back(Notice{ pending->from, pending->kind, pending->value, false });
+            notices.push_back(Notice{ pending->from, pending->kind, pending->value, false, true });
             pending.reset();
         }
         auto request = [&](const Command& c, int kind, int value) {
