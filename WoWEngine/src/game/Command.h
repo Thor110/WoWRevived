@@ -40,6 +40,10 @@ namespace wow::game
         MapAdvance = 0x221,         // a click on the calendar: an hour on
         MapRetreat = 0x222,         // the popup's retreat: a the counter
         MapBusy = 0x223,            // the popup's suspend / resume: a the factory's ref, b the queue's busy flag to set
+        // the match (game::Match, docs/NETWORK.md "The match options"), never reaching the maps as they are
+        MatchPropose = 0x301,       // a the kind (Match::Kind), b the value: a request for the other player to answer
+        MatchAnswer = 0x302,        // a the kind, b 1 accepted, 0 declined
+        MatchPause = 0x303,         // a 1 pause, 0 resume (the Either pause, or as the Agreed one asks)
     };
 
     struct Command

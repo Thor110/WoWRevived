@@ -66,7 +66,7 @@ namespace wow
 
     bool BattleMap::CivilOwnLook(int gtype, int unit) const
     {
-        if (!setup.civilWar || !setup.textures || unit < 0 || size_t(unit) >= units.size() || units[size_t(unit)].players) return false;
+        if (!setup.civilWar || !setup.textures || unit < 0 || size_t(unit) >= units.size() || Own(units[size_t(unit)].players)) return false;
         auto folder = setup.textureFolders.find(gtype);
         const GType* g = res.FindGType(gtype);
         return folder != setup.textureFolders.end() && g && setup.textures->Find(folder->second, textures::Stem(g->file), true).has_value();

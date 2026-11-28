@@ -66,8 +66,17 @@ add_library(wowcore STATIC
     src/core/WofView.cpp
     src/core/AiTable.cpp
     src/game/Command.cpp
+    src/game/Lockstep.cpp
+    src/game/Match.cpp
+    src/net/Socket.cpp
+    src/net/Link.cpp
+    src/net/Session.cpp
 )
 target_include_directories(wowcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR}/generated)
+# (update 281) the network game's sockets: Winsock on Windows
+if(WIN32)
+    target_link_libraries(wowcore PUBLIC ws2_32)
+endif()
 # (update 248) the Ogg Vorbis decoder, Sean Barrett's public-domain stb_vorbis v1.22, as it comes; its warnings aren't ours
 # (update 270) and dr_mp3 v0.7.4 (public domain or MIT-0) for a custom campaign's briefing narration, as it comes
 set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_party/dr_mp3.c PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
@@ -94,6 +103,7 @@ if(WOW_BUILD_TESTS)
         tests/CoreTests.cpp
         tests/SaveTests.cpp
         tests/WarMapTests.cpp
+        tests/NetTests.cpp
         tests/IniTests.cpp
         tests/TextureTests.cpp
     )
@@ -118,6 +128,10 @@ if(WOW_BUILD_TOOLS)
     target_link_libraries(wowdump PRIVATE wowcore)
     target_include_directories(wowdump PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../WoWPatches/Common)   # IniStore.h, for --default-ini
 endif()
+
+# --- wowrelay: the network game's relay server (update 281; docs/NETWORK.md, README-RELAY.txt): no SDL ---
+add_executable(wowrelay src/relay/main.cpp)
+target_link_libraries(wowrelay PRIVATE wowcore)
 
 # --- the engine itself ---
 find_package(SDL3 CONFIG QUIET)

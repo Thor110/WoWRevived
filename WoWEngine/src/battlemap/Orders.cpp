@@ -26,6 +26,7 @@ namespace wow
     {
         // the side that gave it: 0 the host's (the single player's, whose units are `players`), 1 the other
         auto ofPlayer = [&](bool players) { return (players ? 0 : 1) == c.player; };
+        orderSide = c.player == 0;
         std::vector<bool> own = std::move(selected);
         selected.assign(own.size(), false);
         for (int32_t g : c.ids)
@@ -77,5 +78,6 @@ namespace wow
         // (a placement adds a group: the player's selection grows with it, the new group not selected)
         own.resize(selected.size(), false);
         selected = std::move(own);
+        orderSide = true;
     }
 }

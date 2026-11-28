@@ -93,12 +93,15 @@ namespace wow
             // MODERN (update 266, [Modern] "Enemy bases outlast their HQ"): the computer's side losing its command
             // building keeps its other buildings, resources and (in a home sector) units, rather than KeyBuildingLost
             bool keepBases = false;
+            // (update 281, docs/NETWORK.md) a network match: both sides human (no battle AI, no cheats), both sides'
+            // reinforcement points made and both sides' building sites marked, as the simulation is the same for each
+            bool network = false;
             // MODERN ([Modern] "Bridges stay broken", update 249): the sector's bridges down from earlier battles, by
             // their place; one being rebuilt has the building site's corner flags at its ends
             struct BrokenBridge { int x = 0, y = 0; bool rebuilding = false; };
             std::vector<BrokenBridge> brokenBridges;
             // 0x43AC40 on a sector: room there for `count` more of the player's land objects (else boats)
-            std::function<bool(bool land, int sector, int count)> hasRoom;
+            std::function<bool(bool land, int sector, int count, bool players)> hasRoom;
             int noBuildBorder = 16;     // [Tweak] "No-build border width (vertices)" (dword_59D93C)
             // [Vehicles] (each setting's value at its object's +0x14)
             struct Vehicles
@@ -417,7 +420,7 @@ namespace wow
         void RetreatVia(int group, size_t point);               // 0x480EF0's / 0x481170's going
         void RetreatToMarker(int group, size_t point);          // 0x481F70's type 0x3DB case
         int MarkerAt(int x, int y) const;                       // a reinforcement point's marker under the screen point
-        int NearestPoint(int x, int y, int moveClass, int count = 0) const; // 0x43D3F0
+        int NearestPoint(int x, int y, int moveClass, int count = 0, bool players = true) const; // 0x43D3F0 (players: whose points)
         std::vector<int> groupRetreat;                          // the sector a group's retreating to (0x80BB), 0 none
         std::vector<bool> groupLeft;                            // a group with a unit that left the map
         std::vector<std::pair<int, int>> deadUnits;                      // the units destroyed, for the war map's objects and the report
@@ -514,7 +517,7 @@ namespace wow
         // the war map objects that have left by each sector this battle (dword_4F86B8 land, dword_4F76F0 boats: the
         // war map object's 0x80B9 case, 0x429453, once its last unit has gone), which the room check adds (0x43AC40)
         std::map<int, int> leftLand, leftBoats;
-        bool HasRoom(bool land, int sector, int count) const;
+        bool HasRoom(bool land, int sector, int count, bool players = true) const;
         uint32_t GroupBits(int group) const;     // +0x1D8 bits 8 (a member of move class 5 / 6) and 9 (1-4), 0x4802E0
         bool begun = false;
         std::vector<std::array<int, 3>> heldSounds;             // sounds made before Begin (the pod's blasts): id, x, y
@@ -774,6 +777,9 @@ namespace wow
         int ticks = 0;
         std::vector<game::Command> issued, due;
         bool lockstep = false;
+        bool viewOther = false;
+        // the side a command being carried out is for (Apply): its player's units are `players` == orderSide
+        bool orderSide = true;
         void Apply(const game::Command& c);     // carried out as the player had ordered it, on the groups it names
         std::vector<int32_t> SelectedGroups() const;
         int Frame() const { return setup.frame ? *setup.frame : ticks; }   // dword_4D2558
@@ -790,6 +796,12 @@ namespace wow
         std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
         void SetLockstep(bool on) { lockstep = on; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
+        // (docs/NETWORK.md, update 281) in a network match the battle runs in the host's order on both machines (its
+        // `players` the host's side); the other player's machine views it from the other side: what's shown and
+        // what the mouse can pick are the local player's (Own). In single player, and on the host's machine, Own
+        // is `players`.
+        void SetViewOther(bool other) { viewOther = other; }
+        bool Own(bool players) const { return players != viewOther; }
     private:
         // The fog of war (WFogOfWar at the world's +0x84): the [BattleMap] keys, the FogMap and the stamps
         struct FogOfWar

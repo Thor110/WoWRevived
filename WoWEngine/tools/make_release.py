@@ -87,11 +87,14 @@ def main():
     files = [
         (build_dir / ('WoWEngine' + EXE), True),
         (build_dir / ('WoWLauncher' + EXE), True),
+        # (update 281) the network game's relay server, for anyone who runs one (README-RELAY.txt)
+        (build_dir / ('wowrelay' + EXE), False),
         (build_dir / 'launcher.bmp', True),
         (ROOT / 'README.md', True),
         # the players' and modders' guides (update 247): plain text, beside the programs
         (ROOT / 'readme' / 'README-OVERRIDE.txt', True),
         (ROOT / 'readme' / 'README-CUSTOM-CAMPAIGNS.txt', True),
+        (ROOT / 'readme' / 'README-RELAY.txt', True),
         (ROOT / 'readme' / 'README-TEXTURE-PACKS.txt', True),
         (ROOT / 'readme' / 'README-SOUNDS.txt', True),
         # every setting with its description and default, nothing set (update 248): beside, not in place of, a

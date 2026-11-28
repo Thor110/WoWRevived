@@ -97,13 +97,13 @@ namespace wow
 
     // 0x43AC40 (land, count): the same, for `count` more (0x43AC10 asks for 1; the battle map's reinforcement
     // points and Retreat ask too, 0x43D150 / 0x43D3F0)
-    bool WarMap::HasRoom(bool land, int sector, int count) const
+    bool WarMap::HasRoom(bool land, int sector, int count, bool players) const
     {
         const bool boat = !land;
         int n = 0;
         for (const Counter& c : counters)
         {
-            if (c.kind != 0 || !c.players) continue;
+            if (c.kind != 0 || c.players != players) continue;
             const bool isBoat = c.Travelling() ? c.naval : c.moveClass == 3;
             if (isBoat != boat) continue;
             if (c.Travelling() ? c.path.back() == sector : c.sector == sector) n += c.count;

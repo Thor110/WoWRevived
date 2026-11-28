@@ -194,7 +194,16 @@ isn't updating in single player).
 - N1.9 The whole single-player game checked: the regression screenshots, a campaign played through a few battles,
   the tests.
 
-### Phase 2: lockstep in one process
+### Phase 2: lockstep in one process — update 281
+
+Done: `game::Lockstep` and `game::Packet` (src/game/Lockstep.h: what's ordered in tick k is sent for k + delay; a
+tick runs when both packets are in, the host's commands first; each packet carries the sender's checksum after its
+last tick, a mismatch reported as the first tick out of step) and `game::Match` (src/game/Match.h: the speed and
+pause options carried out on the tick's commands, requests and answers, a request lapsing after 30 seconds). Unit
+tests: two made-up machines through a slow, reordering link run the same commands on the same ticks; a machine that
+changes on its own is found; the rules each way. N2.3's two games in one process are left to the two-engine test
+(Phase 7), which tests the same with the real maps.
+
 - N2.1 The scheduler: tick k carries both players' records for k; a player's records are sent for tick k + d (d,
   the input delay, from the measured round trip, 2 to 8 ticks); a tick runs only when both are in, the host's side
   first. While waiting the screen goes on drawing and nothing moves (the original's wait).
@@ -206,7 +215,25 @@ isn't updating in single player).
   host's result).
 - N2.5 Tests: the scheduler, the proposals, a desync forced and recovered, all in `tests/`.
 
-### Phase 3: transport, session and relay
+### Phase 3: transport, session and relay — update 281
+
+Done: `net::TcpSocket`, `TcpListener`, `UdpSocket` (src/net/Socket.h: Winsock and POSIX, non-blocking, pumped each
+update); `net::Link` (src/net/Link.h: framed messages, direct or through a relay, a keep-alive each second, the
+relay's last word read before its close); `net::Session` (src/net/Session.h: hello with the versions and systems, the
+host's MatchSetup with the start file's bytes and the seed, ready, ticks, chat, leave); `wowrelay` (src/relay: codes,
+the open games list, pairing, forwarding, a client silent 15 seconds dropped and its partner told; README-RELAY.txt;
+shipped by the release script). Tests: a direct link over this machine, a whole session (a 250 KB start file, ticks
+through two schedulers, chat, leave); the relay tried with its program (code, pairing, forwarding both ways, a wrong
+code refused, the partner told when the host leaves). Left: the LAN announcement (UdpSocket is there) and the
+engine's use of all of it (Phase 4).
+
+The battle map's side of one simulation order (task "one simulation order on both machines"): `SetViewOther`,
+`Own(players)` for what's shown and picked (the fog, selection, the cursor, the minimap, group icons, popups,
+speech, markers, the civil war's look), `orderSide` for the order functions under a command; in a match
+(`Setup::network`) no battle AI, both sides' reinforcement points (each its side's, only the local player's
+marked), both sides' building sites marked, and Enemy bases outlast their HQ for both. Speech and the building-hit
+alert take their chances from the view's stream.
+
 - N3.1 `net::Socket`: TCP listen / connect / send / receive, non-blocking, IPv4 and IPv6, Windows and POSIX; UDP
   broadcast for the LAN list.
 - N3.2 `net::Link`: direct (a TCP connection) or relayed (a connection to the relay with a game code); one

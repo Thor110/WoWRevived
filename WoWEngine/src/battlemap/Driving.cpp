@@ -156,7 +156,7 @@ namespace wow
             if (g < groupHomeX.size()) { groupHomeX[g] = x; groupHomeY[g] = y; }
             std::vector<size_t> members;
             for (size_t i = 0; i < units.size(); i++)
-                if (units[i].players && units[i].vehicle && units[i].group == int(g)) members.push_back(i);
+                if (units[i].players == orderSide && units[i].vehicle && units[i].group == int(g)) members.push_back(i);
             if (g < groupOrdered.size()) groupOrdered[g] = true;    // packet 0x0E: bit 3 (0x481E4E)
             OrderGroupMove(int(g), members, x, y);
         }
@@ -172,7 +172,7 @@ namespace wow
         if (group < 0 || size_t(group) >= groupOrdered.size() || !groupOrdered[size_t(group)]) return false;
         if (size_t(group) >= groupPlayers.size() || !groupPlayers[size_t(group)]) return false;
         for (const Unit& u : units)
-            if (u.group == group) return u.players;     // 0x4831B3 / 0x483370: the first member's +0x24 0
+            if (u.group == group) return Own(u.players);     // 0x4831B3 / 0x483370: the first member's +0x24 0 (the view's)
         return false;
     }
 
@@ -363,7 +363,7 @@ namespace wow
             for (const Unit& u : units)
             {
                 if (u.group != int(g)) continue;
-                players = players || u.players;
+                players = players || u.players == orderSide;
                 sx = int(u.x + float(sx));
                 sy = int(u.y + float(sy));
                 count++;

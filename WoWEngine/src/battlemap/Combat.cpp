@@ -186,7 +186,7 @@ namespace wow
         const int z = int(double(u.drive.lift) - double(t->second.size41) * -1.414);
         Explode(t->second.field98, int(u.x), int(u.y), z);
         const bool key = u.type == (setup.sector == 3 ? 0x33E : 0x78) || u.type == (setup.sector == 30 ? 0x116 : 0x3A);
-        if (key && setup.sound) setup.sound->Play(u.players ? 0x112 : 0x13B, 1.0f);
+        if (key && setup.sound) setup.sound->Play(Own(u.players) ? 0x112 : 0x13B, 1.0f);
         if (key && t->second.category != 1 && u.group >= 0) KeyBuildingLost(u.players);
     }
 
@@ -223,7 +223,7 @@ namespace wow
     {
         // (MODERN, update 266, "Enemy bases outlast their HQ": the computer's side's base stands, to be fought; a
         // home sector's battle still ends the campaign when the war map settles it)
-        if (setup.keepBases && !players) return;
+        if (setup.keepBases && (!players || setup.network)) return;
         auto wipe = [&](int kind) {
             for (size_t g = 0; g < setup.groups.size(); g++)
                 if (setup.groups[g].Players() == players && setup.groups[g].list / 2 == kind) StaggerDeaths(int(g), ticks + 1);

@@ -1,0 +1,187 @@
+#include "net/Session.h"
+
+namespace wow::net
+{
+    namespace
+    {
+        void PutU(std::vector<uint8_t>& out, uint64_t v, int bytes) { for (int b = 0; b < bytes; b++) out.push_back(uint8_t(v >> (8 * b))); }
+        void PutStr(std::vector<uint8_t>& out, const std::string& s)
+        {
+            PutU(out, s.size(), 4);
+            out.insert(out.end(), s.begin(), s.end());
+        }
+        struct Reader
+        {
+            const std::vector<uint8_t>& d;
+            size_t pos = 0;
+            bool ok = true;
+            uint64_t U(int bytes)
+            {
+                if (pos + size_t(bytes) > d.size()) { ok = false; return 0; }
+                uint64_t v = 0;
+                for (int b = 0; b < bytes; b++) v |= uint64_t(d[pos + size_t(b)]) << (8 * b);
+                pos += size_t(bytes);
+                return v;
+            }
+            std::string Str()
+            {
+                const size_t n = size_t(U(4));
+                if (!ok || pos + n > d.size() || n > MaxMessage) { ok = false; return {}; }
+                std::string s(d.begin() + std::ptrdiff_t(pos), d.begin() + std::ptrdiff_t(pos + n));
+                pos += n;
+                return s;
+            }
+        };
+    }
+
+    void MatchSetup::Write(std::vector<uint8_t>& out) const
+    {
+        options.Write(out);
+        PutU(out, hostHuman, 1);
+        PutU(out, seed, 4);
+        PutU(out, gameFrequency, 2);
+        PutU(out, campaignWord, 4);
+        PutStr(out, name);
+        PutStr(out, rules);
+        PutStr(out, std::string(start.begin(), start.end()));
+    }
+
+    std::optional<MatchSetup> MatchSetup::Read(const std::vector<uint8_t>& data)
+    {
+        MatchSetup s;
+        size_t pos = 0;
+        auto o = game::MatchOptions::Read(data, pos);
+        if (!o) return std::nullopt;
+        s.options = *o;
+        Reader r{ data, pos };
+        s.hostHuman = uint8_t(r.U(1));
+        s.seed = uint32_t(r.U(4));
+        s.gameFrequency = uint16_t(r.U(2));
+        s.campaignWord = uint32_t(r.U(4));
+        s.name = r.Str();
+        s.rules = r.Str();
+        const std::string start = r.Str();
+        if (!r.ok || r.pos != data.size() || s.hostHuman > 1 || s.gameFrequency == 0) return std::nullopt;
+        s.start.assign(start.begin(), start.end());
+        return s;
+    }
+
+    std::unique_ptr<Session> Session::Host(std::unique_ptr<Link> link, Hello mine, MatchSetup setup)
+    {
+        auto s = std::unique_ptr<Session>(new Session());
+        s->link = std::move(link);
+        s->host = true;
+        s->mine = std::move(mine);
+        s->setup = std::move(setup);
+        return s;
+    }
+
+    std::unique_ptr<Session> Session::Join(std::unique_ptr<Link> link, Hello mine)
+    {
+        auto s = std::unique_ptr<Session>(new Session());
+        s->link = std::move(link);
+        s->mine = std::move(mine);
+        return s;
+    }
+
+    void Session::End(const std::string& why)
+    {
+        if (state == State::Ended) return;
+        state = State::Ended;
+        ended = why;
+    }
+
+    void Session::Leave(const std::string& why)
+    {
+        if (link && state != State::Ended) { link->Send(MsgLeave, std::vector<uint8_t>(why.begin(), why.end())); link->Pump(0); }
+        End(why);
+    }
+
+    void Session::Pump(uint64_t nowMs)
+    {
+        if (!link || state == State::Ended) return;
+        link->Pump(nowMs);
+        if (link->Closed()) { End(link->Error().empty() ? "the connection was lost" : link->Error()); return; }
+        if (!link->Ready()) return;
+        if (!helloSent)
+        {
+            std::vector<uint8_t> body;
+            PutU(body, mine.protocol, 2);
+            PutStr(body, mine.version);
+            PutStr(body, mine.system);
+            link->Send(MsgHello, body);
+            helloSent = true;
+            state = State::Handshake;
+        }
+        while (auto m = link->Receive())
+        {
+            switch (m->type)
+            {
+            case MsgHello:
+            {
+                Reader r{ m->body };
+                peer.protocol = uint16_t(r.U(2));
+                peer.version = r.Str();
+                peer.system = r.Str();
+                if (!r.ok) { End("the other engine's hello couldn't be read"); return; }
+                if (peer.protocol != ProtocolVersion)
+                {
+                    Leave("the two engines don't speak the same version (" + mine.version + " and " + peer.version + ")");
+                    return;
+                }
+                if (host && setup)
+                {
+                    std::vector<uint8_t> body;
+                    setup->Write(body);
+                    link->Send(MsgSetup, body);
+                    state = State::Setup;
+                }
+                break;
+            }
+            case MsgSetup:
+                if (host) break;
+                setup = MatchSetup::Read(m->body);
+                if (!setup) { Leave("the host's match couldn't be read"); return; }
+                state = State::Setup;
+                break;
+            case MsgReady: readyHeard = true; break;
+            case MsgTick:
+                if (auto p = game::Packet::Read(m->body)) ticks.push_back(std::move(*p));
+                else { Leave("a tick from the other engine couldn't be read"); return; }
+                break;
+            case MsgChat: chat.emplace_back(m->body.begin(), m->body.end()); break;
+            case MsgBattleReady: { Reader r{ m->body }; battleReady = uint32_t(r.U(4)); break; }
+            case MsgLeave: End(m->body.empty() ? "the other player left" : std::string(m->body.begin(), m->body.end())); return;
+            default: break;
+            }
+        }
+        if (BothReady()) state = State::Playing;
+        else if (readySent) state = State::Ready;
+    }
+
+    void Session::SendReady()
+    {
+        if (!link || readySent) return;
+        link->Send(MsgReady, {});
+        readySent = true;
+    }
+
+    void Session::SendTick(const game::Packet& p)
+    {
+        std::vector<uint8_t> body;
+        p.Write(body);
+        link->Send(MsgTick, body);
+    }
+
+    void Session::SendChat(const std::string& text)
+    {
+        link->Send(MsgChat, std::vector<uint8_t>(text.begin(), text.end()));
+    }
+
+    void Session::SendBattleReady(uint32_t tick)
+    {
+        std::vector<uint8_t> body;
+        PutU(body, tick, 4);
+        link->Send(MsgBattleReady, body);
+    }
+}

@@ -100,7 +100,7 @@ namespace wow
             FogRevealOwn();
         }
         for (Unit& u : units)
-            if (!u.players) u.fogged = !(FogLevel(u) > fog.darkness);
+            if (!Own(u.players)) u.fogged = !(FogLevel(u) > fog.darkness);
     }
 
     void BattleMap::FogRevealOwn()
@@ -109,7 +109,7 @@ namespace wow
         auto vertex = [&](int v) { return int((int64_t(int32_t(uint32_t(v) << 16)) + half) / cell); };
         for (const Unit& u : units)
         {
-            if (!u.players) continue;
+            if (!Own(u.players)) continue;
             auto t = setup.units->find(u.type);
             if (t == setup.units->end()) continue;
             const int sight = ObjOjd::Vision(t->second, setup.armour);

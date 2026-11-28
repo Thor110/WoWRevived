@@ -44,14 +44,17 @@ namespace wow
                 if (top < left && top < right && top < bottom) { y = 100; arrow = 0; }
                 if (right < left && right < top && right < bottom) { x = w - 100; arrow = 1; }
                 if (bottom < left && bottom < top && bottom < right) { y = h - 100; arrow = 2; }
-                if (!src.players && !setup.mat) continue;      // ("or the debug flag")
+                // ("or the debug flag"; MODERN, update 281: in a network match the other side's too, each kept as its
+                // side's, and only the local player's marked)
+                if (!src.players && !setup.mat && !setup.network) continue;
                 if (setup.hasRoom)
                 {
                     auto rt = setup.units->find(kind == 5 ? 19 : 1);
                     const bool land = rt == setup.units->end() || rt->second.moveClass != 3;
-                    if (!setup.hasRoom(land, src.sector, 1)) continue;
+                    if (!setup.hasRoom(land, src.sector, 1, src.players)) continue;
                 }
                 rpoints.push_back({ x, y, src.sector, kind, src.players });
+                if (setup.network && !Own(src.players)) continue;
                 // its marker (type 0x3DB, a sprite: GType 862)
                 if (auto u = setup.units->find(0x3DB); u != setup.units->end())
                     if (const GType* g = res.FindGType(u->second.field28); g && g->gclass == 0 && res.GetFrame(u->second.field28, 0))
@@ -74,7 +77,7 @@ namespace wow
     // check's "not land" flag; 0 and 1 as they are); of the table's points of that kind the player holds, the nearest
     // (0x43FF00 from the point, under 1000000); with a count, the room check (0x43AC40) on its sector.
     // moveClass -1 takes any kind (the engine's own, for a unit's arrival).
-    int BattleMap::NearestPoint(int x, int y, int moveClass, int count) const
+    int BattleMap::NearestPoint(int x, int y, int moveClass, int count, bool players) const
     {
         int kind = moveClass;
         if (moveClass == 2 || moveClass == 3 || moveClass == 4 || moveClass == 7) kind = 1;
@@ -83,22 +86,22 @@ namespace wow
         for (size_t i = 0; i < rpoints.size(); i++)
         {
             const ReinforcePoint& p = rpoints[i];
-            if ((moveClass >= 0 && p.kind != kind) || !p.owned) continue;
+            if ((moveClass >= 0 && p.kind != kind) || p.owned != players) continue;
             const int a = std::abs(p.x - x), b = std::abs(p.y - y);
             const int d = b - (std::min(a, b) >> 1) + a;
             if (d < bestD) { bestD = d; best = int(i); }
         }
-        if (best >= 0 && count && !HasRoom(!(moveClass == 5 || moveClass == 6), rpoints[size_t(best)].sector, count))
+        if (best >= 0 && count && !HasRoom(!(moveClass == 5 || moveClass == 6), rpoints[size_t(best)].sector, count, players))
             return -1;
         return best;
     }
 
-    bool BattleMap::HasRoom(bool land, int sector, int count) const
+    bool BattleMap::HasRoom(bool land, int sector, int count, bool players) const
     {
         if (!setup.hasRoom) return true;
         const auto& left = land ? leftLand : leftBoats;
         const auto it = left.find(sector);
-        return setup.hasRoom(land, sector, count + (it == left.end() ? 0 : it->second));
+        return setup.hasRoom(land, sector, count + (it == left.end() ? 0 : it->second), players);
     }
 
     uint32_t BattleMap::GroupBits(int group) const
@@ -130,12 +133,12 @@ namespace wow
         const Unit* first = nullptr;
         for (const Unit& u : units)
             if (u.group == group) { first = &u; break; }
-        if (!first || !first->players) return;
+        if (!first || first->players != orderSide) return;
         auto t = setup.units->find(first->type);
         if (t == setup.units->end()) return;
         // with both +0x1D8 bits 8 and 9 (boats and land vehicles together) it can't; the room for the group's battle
         // units (0x4216D0, 0x480F22)
-        const int k = (GroupBits(group) & 0x300) == 0x300 ? -1 : NearestPoint(int(first->x), int(first->y), t->second.field52, GroupCount(group));
+        const int k = (GroupBits(group) & 0x300) == 0x300 ? -1 : NearestPoint(int(first->x), int(first->y), t->second.field52, GroupCount(group), first->players);
         if (k < 0)
         {
             Speak(0x121, group);
@@ -207,12 +210,13 @@ namespace wow
     // marker's point, +0x78 / +0x7C). Otherwise speech 0x121 in the group's voice (0x449120) and its leader told.
     void BattleMap::RetreatToMarker(int group, size_t k)
     {
+        if (k >= rpoints.size() || rpoints[k].owned != orderSide) return;   // (a point of the ordering player's side)
         const ReinforcePoint& p = rpoints[k];
         bool ok = false;
         const uint32_t bits = GroupBits(group);
         const int count = GroupCount(group);
-        if (p.kind == 1 || p.kind == 7) ok = !(bits & 0x100) && HasRoom(true, p.sector, count);
-        else if (p.kind == 5) ok = !(bits & 0x200) && HasRoom(false, p.sector, count);
+        if (p.kind == 1 || p.kind == 7) ok = !(bits & 0x100) && HasRoom(true, p.sector, count, p.owned);
+        else if (p.kind == 5) ok = !(bits & 0x200) && HasRoom(false, p.sector, count, p.owned);
         if (!ok) { Speak(0x121, group); return; }
         RetreatVia(group, k);
     }
@@ -230,6 +234,7 @@ namespace wow
         for (size_t i = 0; i < rpoints.size(); i++)
         {
             const ReinforcePoint& p = rpoints[i];
+            if (!Own(p.owned)) continue;
             const int sx = p.x - g->hotX - scrollX, sy = land.ProjectY(p.y, land.HeightAt(p.x, p.y)) - g->hotY - scrollY;
             if (x >= sx && x < sx + image->width && y >= sy && y < sy + image->height && sy > bestY) { best = int(i); bestY = sy; }
         }

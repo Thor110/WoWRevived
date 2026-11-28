@@ -1,0 +1,130 @@
+#include "game/Match.h"
+
+namespace wow::game
+{
+    void MatchOptions::Write(std::vector<uint8_t>& out) const
+    {
+        out.push_back(uint8_t(speed));
+        out.push_back(uint8_t(pause));
+        out.push_back(skipBriefings ? 1 : 0);
+    }
+
+    std::optional<MatchOptions> MatchOptions::Read(const std::vector<uint8_t>& d, size_t& pos)
+    {
+        if (pos + 3 > d.size() || d[pos] > 3 || d[pos + 1] > 2 || d[pos + 2] > 1) return std::nullopt;
+        MatchOptions o;
+        o.speed = SpeedControl(d[pos]);
+        o.pause = PauseControl(d[pos + 1]);
+        o.skipBriefings = d[pos + 2] != 0;
+        pos += 3;
+        return o;
+    }
+
+    std::optional<Match::Request> Match::AskedOf(int player) const
+    {
+        if (pending && pending->from != player) return pending;
+        return std::nullopt;
+    }
+
+    void Match::Carry(int kind, int value, std::vector<Command>& out)
+    {
+        auto both = [&](uint16_t code, int a) {
+            out.push_back(Command{ code, 0, {}, { a } });
+            out.push_back(Command{ code, 1, {}, { a } });
+        };
+        switch (kind)
+        {
+        case Speed:
+            out.push_back(Command{ MapSpeed, 0, {}, { value, 0 } });
+            if (value == 0) both(MapTime, 0);
+            break;
+        case Time: timeOn = value != 0; both(MapTime, value != 0 ? 1 : 0); break;
+        case Advance:
+            out.push_back(Command{ MapAdvance, 0, {}, {} });
+            out.push_back(Command{ MapTime, 1, {}, { 0 } });
+            timeOn = false;
+            break;
+        case Pause: paused = value != 0; break;
+        default: break;
+        }
+    }
+
+    std::vector<Command> Match::Process(const std::vector<Command>& in, uint32_t tick)
+    {
+        std::vector<Command> out;
+        if (pending && tick - pending->since > RequestTicks)
+        {
+            notices.push_back(Notice{ pending->from, pending->kind, pending->value, false });
+            pending.reset();
+        }
+        auto request = [&](const Command& c, int kind, int value) {
+            pending = Request{ c.player, kind, value, tick };
+        };
+        for (const Command& c : in)
+        {
+            const int a = c.args[0], b = c.args[1];
+            switch (c.code)
+            {
+            case MapSpeed:
+            case MapTime:
+            case MapAdvance:
+            {
+                const int kind = c.code == MapSpeed ? Speed : c.code == MapTime ? Time : Advance;
+                const int value = c.code == MapAdvance ? 0 : a;
+                switch (opts.speed)
+                {
+                case SpeedControl::Original:
+                    // each player's switch is their own vote (0x8050 / 0x8054), and two "on"s run the clock at
+                    // speed 10 (0x419D5B); the slider and Advance Time do nothing
+                    if (c.code == MapTime)
+                    {
+                        out.push_back(c);
+                        if (a) out.push_back(Command{ MapSpeed, 0, {}, { 10, 0 } });
+                    }
+                    break;
+                case SpeedControl::Host:
+                    if (c.player == 0)
+                    {
+                        Carry(kind, value, out);
+                        if (c.code == MapSpeed && b) Carry(Time, 1, out);
+                    }
+                    break;
+                case SpeedControl::Either:
+                    Carry(kind, value, out);
+                    if (c.code == MapSpeed && b) Carry(Time, 1, out);
+                    break;
+                case SpeedControl::Agreed:
+                    // the digits ask for the speed with time on: asked as the speed, and time on with it
+                    request(c, kind, c.code == MapSpeed && b ? -1 - value : value);
+                    break;
+                }
+                break;
+            }
+            case MatchPause:
+                if (opts.pause == PauseControl::Either) paused = a != 0;
+                else if (opts.pause == PauseControl::Agreed && (a != 0) != paused) request(c, Pause, a != 0 ? 1 : 0);
+                break;
+            case MatchPropose:
+                request(c, a, b);
+                break;
+            case MatchAnswer:
+                if (pending && pending->from != c.player && pending->kind == a)
+                {
+                    if (b)
+                    {
+                        const int v = pending->value;
+                        if (pending->kind == Speed && v < 0) { Carry(Speed, -1 - v, out); Carry(Time, 1, out); }
+                        else Carry(pending->kind, v, out);
+                    }
+                    notices.push_back(Notice{ pending->from, pending->kind, pending->value, b != 0 });
+                    pending.reset();
+                }
+                break;
+            default:
+                out.push_back(c);
+                break;
+            }
+        }
+        return out;
+    }
+}

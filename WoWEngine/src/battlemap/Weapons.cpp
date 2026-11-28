@@ -210,7 +210,7 @@ namespace wow
         {
             if (!selected[g]) continue;
             bool members = false;
-            for (const Unit& u : units) if (u.players && u.group == int(g) && !u.guns.empty()) members = true;
+            for (const Unit& u : units) if (u.players == orderSide && u.group == int(g) && !u.guns.empty()) members = true;
             if (!members) continue;
             ForceFireGroup(int(g), x, y);
             groupOrdered[g] = true;     // packet 0x13: bit 3 (0x48167F)
@@ -363,7 +363,7 @@ namespace wow
             const Unit* first = nullptr;
             for (const Unit& u : units)
                 if (u.group == int(g)) { first = &u; break; }
-            if (!first || !first->players) continue;
+            if (!first || first->players != orderSide) continue;
             auto ft = setup.units->find(first->type);
             // in mode 1 (Force Fire from the popup) the object's point is the target, and the mode 0 (0x481423);
             // otherwise the mode stays (a special chosen fires at it)
@@ -548,8 +548,9 @@ namespace wow
         if (!pick) pick = key ? key : last;
         if (!pick) return;
         const int g = u.group;
-        if (u.players)
-            if (auto pt = setup.units->find(pick->type); pt != setup.units->end() && pt->second.category == 1 && random::Rand() < 5000)
+        // (the speech the view's: its chance from the view's stream, update 281, so it can't move the game's)
+        if (Own(u.players))
+            if (auto pt = setup.units->find(pick->type); pt != setup.units->end() && pt->second.category == 1 && random::ViewRand() < 5000)
                 Speak(0x10F, g);
         GroupTarget& gt = groupTargets[size_t(g)];
         gt = GroupTarget{};
@@ -578,8 +579,8 @@ namespace wow
         Unit& u = units[index];
         const bool mine = u.type >= 0x273 && u.type <= 0x276;
         if (!mine && !Sinker(u.type)) return;
-        const bool detected = u.Detected() && !u.players && u.statusTime != 1;
-        const bool want = detected || (!mine && u.players && u.under);
+        const bool detected = u.Detected() && !Own(u.players) && u.statusTime != 1;
+        const bool want = detected || (!mine && Own(u.players) && u.under);
         if (want == u.marked) return;
         u.marked = want;
         if (!want)
@@ -613,15 +614,15 @@ namespace wow
         if (Sinker(u.type) && u.under && (by < 718 || by > 720)) return;
         if (u.vehicle)
         {
-            if (u.players && random::Rand() < 2000 && attacker != 0) Speak(0x110, u.group);
+            if (Own(u.players) && random::ViewRand() < 2000 && attacker != 0) Speak(0x110, u.group);
             Retaliate(u.group, index, attacker);
         }
-        else if (IsBuilding(u) && u.players)
+        else if (IsBuilding(u) && Own(u.players))
         {
             // a building's vt+0xC0 (0x48F030): the player's (+0x24 0), when rand() is under 500 or it's still at full
             // health (0x47DA20), hit by an object of another side (0x440110, 0x4406E0): its last 0x111 cut off if it's
             // still playing, then 0x111 at the listener (+0xEC)
-            if (random::Rand() < 500 || u.health == MaxHealth(u.type, u.players))
+            if (random::ViewRand() < 500 || u.health == MaxHealth(u.type, u.players))
                 if (const Unit* a = attacker ? UnitById(attacker) : nullptr; a && a->players != u.players && setup.sound)
                 {
                     if (u.alertSound && setup.sound->Active(u.alertSound)) setup.sound->Stop(u.alertSound);

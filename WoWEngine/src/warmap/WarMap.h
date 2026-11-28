@@ -60,7 +60,8 @@ namespace wow
         // (HUNI, AUNI, HCON, ACON, HRES, ARES), each object with its battle units' saved places
         std::vector<BattleGroup> BattleGroups(int sector) const;
         // who holds the sector: 0 the side being played, 1 the other side, 2 no one
-        bool HasRoom(bool land, int sector, int count) const; // 0x43AC40: room for `count` more of the player's
+        // (players: whose; update 281: a network match's other side asks for its own)
+        bool HasRoom(bool land, int sector, int count, bool players = true) const; // 0x43AC40: room for `count` more of the player's
         int SectorOwner(int sector) const { return sector >= 0 && sector <= warmap::SectorCount ? owner[size_t(sector)] : 2; }
         const std::map<int, ObjOjd::UnitData>& Units() const { return unitData; }
         // a side's unit table: the player's, or (MODERN) the other side's copy

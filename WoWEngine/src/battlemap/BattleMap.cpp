@@ -124,7 +124,7 @@ namespace wow
         {
             FogRevealOwn();
             for (Unit& u : units)
-                if (!u.players) u.fogged = !(FogLevel(u) > fog.darkness);
+                if (!Own(u.players)) u.fogged = !(FogLevel(u) > fog.darkness);
         }
         // the first decay last (0x439D95, after the deployment's reveals), so the revealed start at 255 less the
         // return rate
@@ -256,7 +256,7 @@ namespace wow
             if (u.fogged || u.hidden) continue;
             auto d = setup.units->find(u.type);
             const bool vehicle = d != setup.units->end() && d->second.category == 1;
-            const uint32_t colour = !u.players ? enemyColour : vehicle ? vehicleColour : otherColour;
+            const uint32_t colour = !Own(u.players) ? enemyColour : vehicle ? vehicleColour : otherColour;
             const int x = int(int16_t(miniW * int(u.x) / W)), y = int(int16_t(miniH * int(u.y) / H));
             // 0x4A1D80 keeps the dot as x, y and a colour word, and builds the word as the 16-bit colour OR its
             // own low byte moved up (mov dh, al; or edx, eax). A colour with nothing in its low byte is unchanged
@@ -318,7 +318,7 @@ namespace wow
             std::vector<int> hits;
             for (const Unit& u : units)
             {
-                if (!u.players || !vehicle(u)) continue;
+                if (!Own(u.players) || !vehicle(u)) continue;
                 int sx, sy;
                 UnitScreen(u, sx, sy);
                 if (sx >= l && sx < r && sy >= t && sy < b && std::find(hits.begin(), hits.end(), u.ref) == hits.end()) hits.push_back(u.ref);
@@ -362,7 +362,7 @@ namespace wow
             // several selected groups narrows the selection to it
             // With the developers' flag Mat (byte_4D1279, 0x49769D) the other side's are taken too, and (0x4976F5)
             // the object itself is selected by packet 5, with Shift's state, not its war map object's group.
-            if (!best->players && !setup.mat) return;
+            if (!Own(best->players) && !setup.mat) return;
             if (ctrl && !vehicle(*best)) return;
             if (setup.mat)
             {
@@ -383,7 +383,7 @@ namespace wow
             const int wy = land.ScreenYToWorldY(wx, y + scrollY);
             Issue({ game::BattleForceFire, 0, SelectedGroups(), { wx, wy } });
         }
-        else if (best->players)
+        else if (Own(best->players))
         {
             const int ref = best->ref;
             if (AddingToSelection() && vehicle(*best)) SelectMore({ ref });     // MODERN: Shift adds it
@@ -431,9 +431,9 @@ namespace wow
         if (const Unit* u = HotspotAt(x, y))
         {
             // mode 0 over the other side's (0x4971B7-0x4971C3): handled with no cursor set, so the last one stays
-            if (mode == 0 && !u->players && !setup.mat) return lastCursor;     // (with Mat they are picked as the player's are)
+            if (mode == 0 && !Own(u->players) && !setup.mat) return lastCursor;     // (with Mat they are picked as the player's are)
             if (mode == 0) cursor = 1;
-            if (mode == 1) cursor = (!u->players || ctrl) ? 5 : 1;
+            if (mode == 1) cursor = (!Own(u->players) || ctrl) ? 5 : 1;
         }
         lastCursor = cursor;
         return cursor;
@@ -447,7 +447,7 @@ namespace wow
         int minX = 0, maxX = 0, minY = 0, maxY = 0;
         for (const Unit& u : units)
         {
-            if (!u.players || !selected[size_t(u.group)]) continue;
+            if (!Own(u.players) || !selected[size_t(u.group)]) continue;
             const int x = int(u.x), y = int(u.y);
             if (!any) { minX = maxX = x; minY = maxY = y; any = true; }
             minX = std::min(minX, x); maxX = std::max(maxX, x);
@@ -545,7 +545,7 @@ namespace wow
         for (const Unit& u : units)
         {
             // (0x4972F0 returns at once for an object that isn't the player's, unless Mat is set)
-            if ((!u.players && !setup.mat) || !selected[size_t(u.group)]) continue;
+            if ((!Own(u.players) && !setup.mat) || !selected[size_t(u.group)]) continue;
             const int half = Selectable(u);
             int sx, sy;
             UnitScreen(u, sx, sy);
@@ -774,7 +774,7 @@ namespace wow
         // the look round's count (+0xDA) rand() % 30 (0x4957A2), so the units don't all look on one update: drawn
         // after the base start (0x495785 -> 0x48A8B0) has started the parts, the light parts' rolls among them
         units[index].scanCount = random::Rand() % 30;
-        if (IsBuilding(u) && unfinished && u.players) AddCorners(index);
+        if (IsBuilding(u) && unfinished && (u.players || setup.network)) AddCorners(index);   // (both sides' in a match)
         // vt+0xE4: the mines' class (0x273-0x276, 0x48C8E0) has its own (0x48CB10): only once built (+0xC0 bit 0),
         // the vertices within its type's +0x46 get flag 8, not 2, which the ground's cost refuses to the groups
         // of the sector's owner (0x480680): a side keeps off its own minefield
@@ -1606,7 +1606,7 @@ namespace wow
         if (!font) return;
         for (const Unit& u : units)
         {
-            if (!u.players || !u.under || !Sinker(u.type)) continue;
+            if (!Own(u.players) || !u.under || !Sinker(u.type)) continue;
             auto t = setup.units->find(u.type);
             if (t == setup.units->end() || !t->second.nameText) continue;
             const std::string& name = res.String(t->second.nameText);
@@ -1644,7 +1644,7 @@ namespace wow
         if (!setup.units) { groupIcons.clear(); return; }
         auto add = [&](size_t gi) {
             const BattleGroup& g = setup.groups[gi];
-            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && u.players; });
+            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && Own(u.players); });
             if (!alive) return;
             GroupIcon icon;
             icon.ref = int(gi);
@@ -1705,7 +1705,7 @@ namespace wow
         GroupIcon& icon = groupIcons[index];
         const int since = Frame() - icon.clicked;
         icon.clicked = Frame();
-        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == icon.ref && u.players && selected[size_t(u.group)]; });
+        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == icon.ref && Own(u.players) && selected[size_t(u.group)]; });
         if (Mode() == 1 && isSelected)
         {
             if (since > 0 && since < 10) CentreOnSelection();
@@ -1733,7 +1733,7 @@ namespace wow
             std::vector<int> frames;
             for (const Unit& u : units)
             {
-                if (u.ref != icon.ref || !u.players) continue;
+                if (u.ref != icon.ref || !Own(u.players)) continue;
                 if (selected[size_t(u.group)]) isSelected = true;
                 const int max = MaxHealth(u.type, u.players);
                 frames.push_back(max > 0 ? int(0.5 - double(float(u.health) / float(max)) * -9.0) : 0);
@@ -1760,7 +1760,7 @@ namespace wow
     {
         std::vector<int> refs;
         for (const Unit& u : units)
-            if (u.players && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] &&
+            if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] &&
                 std::find(refs.begin(), refs.end(), u.ref) == refs.end()) refs.push_back(u.ref);
         return refs;
     }
@@ -1772,7 +1772,7 @@ namespace wow
         if (!setup.selectionKeys || !(SDL_GetModState() & SDL_KMOD_SHIFT) || !setup.units) return false;
         bool any = false;
         for (const Unit& u : units)
-            if (u.players && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
+            if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
             {
                 auto d = setup.units->find(u.type);
                 if (d == setup.units->end() || d->second.category != 1) return false;
@@ -1811,7 +1811,7 @@ namespace wow
         ClearSelection();
         std::vector<size_t> members;
         for (size_t i = 0; i < units.size(); i++)
-            if (units[i].players && std::find(refs.begin(), refs.end(), units[i].ref) != refs.end()) members.push_back(i);
+            if (Own(units[i].players) && std::find(refs.begin(), refs.end(), units[i].ref) != refs.end()) members.push_back(i);
         if (members.empty()) return;
         // already one whole group: it's the selection (0x4480F0 moves nothing)
         const int first = units[members[0]].group;
@@ -2434,7 +2434,7 @@ namespace wow
         for (const Unit& u : units)
             if (u.group == group)
             {
-                if (u.players && u.vehicle) Speak(0x109, group);
+                if (Own(u.players) && u.vehicle) Speak(0x109, group);
                 return;
             }
     }
@@ -2625,7 +2625,7 @@ namespace wow
         // *Provisional*: "one kind" taken as one type; the world's own items (0x485EFD) aren't traced
         std::vector<const Unit*> members;
         for (const Unit& u : units)
-            if (u.players && selected[size_t(u.group)]) members.push_back(&u);
+            if (Own(u.players) && selected[size_t(u.group)]) members.push_back(&u);
         if (!members.empty())
         {
             const size_t base = popup.size();
@@ -2654,7 +2654,7 @@ namespace wow
         popupInfoText = 0;
         {
             const Unit* asked = HotspotAt(x, y);
-            if (asked && !asked->players) asked = nullptr;
+            if (asked && !Own(asked->players)) asked = nullptr;
             bool oneKind = !members.empty();
             for (const Unit* m : members) if (m->type != members[0]->type) oneKind = false;
             if (!asked && oneKind) asked = members[0];
@@ -3129,7 +3129,7 @@ namespace wow
                 if (!shade) continue;
                 // MODERN (the civil wars): the other side's units in their faction's colours turned, so the two sides
                 // can be told apart (a copy of each slot's table, made once)
-                if (setup.civilWar && !o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size() && !units[size_t(o.unit)].players)
+                if (setup.civilWar && !o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size() && !Own(units[size_t(o.unit)].players))
                 {
                     auto ot = otherSideTables.find(slot);
                     if (ot == otherSideTables.end()) ot = otherSideTables.emplace(slot, shade->HueRotated(OtherSideHue)).first;
