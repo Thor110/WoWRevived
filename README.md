@@ -765,6 +765,8 @@ Thanks to Z-Fighter for help testing the project and providing a never-ending su
 
 As well as providing a custom campaign and numerous ideas for improving the new version of the game engine.
 
+Thanks to "that dutch guy" for help testing and for reminding me to add a skirmish mode to the multiplayer.
+
 Thanks to Sulus for posting a video of the violent geometry tearing on the airship model when it turns around.
 
 Thanks to FunkyFr3sh for cnc-ddraw, which provides the DirectDraw translation layer for modern systems. See ddraw-license.txt for the full MIT license.
