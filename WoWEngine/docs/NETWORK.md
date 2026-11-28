@@ -315,6 +315,19 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 284: civil war sides and custom campaigns in a match
+
+Host Game's Campaign cycles a new campaign, the side's civil war, and each of this side's custom campaigns
+(`[Multiplayer]` "Campaign" 0 / 1 / 2, "Custom campaign" the file); a civil war has a Side row below it ("Civil
+side": the first side, the Rebels or the Resistance, or the second), made as the single-player civil war makes it
+(`PlayOtherSide`, the campaign word's OtherSide flag). The joining player's Accept screen names the two sides. A
+custom campaign's file goes with the match (`MatchSetup::customFile`, protocol 3), written beside the joining
+player's save as `.campaign` so its own files (movies, reskins) are used where it's installed; the lookup now takes
+either faction's campaigns. The joining player's war map is laid out again for its side (`SetMatchView`:
+`LayoutAll`) and its view starts where most of its counters are (`OwnHeartland`): before, it opened on the host's
+home and its own counters weren't shown until a view change. Tested with two processes: a Martian civil war with
+the host on the second side, and Dead London (a Human custom campaign) with a Martian player, in step.
+
 ### Update 283: paused visits, the recovery, and what could put two games out of step
 
 **A look at a sector while paused** (the owner's): in a paused match, "View map" in a sector's popup takes the

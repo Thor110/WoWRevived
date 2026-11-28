@@ -255,7 +255,11 @@ namespace wow
             if (hostHuman != PlayersHuman())
                 for (int& o : owner) if (o == 0 || o == 1) o = 1 - o;
             viewOther = other; localPlayer = other ? 1 : 0; matchPlayersHuman = hostHuman; match = true;
+            // (update 284) the joining player's view starts on their own home, not on the host's as the save has it
+            if (other) { LayoutAll(); CentreOnSector(OwnHeartland()); }     // (laid out again for this side)
         }
+        void CentreOnSector(int sector);
+        int OwnHeartland() const;     // the sector where most of this player's counters are
         bool InMatch() const { return match; }
         // [Tweak] "Distance Crippler VX" and "VY" (0.5) and "Resource Buffer" (30)
         void SetEconomy(float vx, float vy, float buffer) { crippleX = vx; crippleY = vy; resourceBuffer = buffer; }

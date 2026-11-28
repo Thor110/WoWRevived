@@ -56,6 +56,13 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer: sides and custom campaigns (update 284)
+
+- Host Game: Campaign cycles through a new campaign, the civil war and your side's custom campaigns; a civil war
+  shows Side below it. The joining player's screen names both sides; each player's war map opens on their own
+  home with their own counters.
+- A custom campaign the other player also has in Campaigns: its movies and reskins on both.
+
 ## Multiplayer: visits, the recovery (update 283)
 
 - Pause a match (either pause option), then "View map" on one of your sectors: its battle map, "Paused" at the

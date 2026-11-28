@@ -61,7 +61,8 @@ namespace wow::enginetext
         MpLeave, MpAsked, MpCantHost, MpCantJoin, MpPlayerJoined, MpChatHint,   // 1504-1564
         MpResynced = 1565,                                                                                // 1565 (283)
         MpVisitBlocks = 1566, MpOtherVisiting, MpPausedToBuild,                                           // 1566-1568 (283)
-        Last = 1568,
+        MpSide = 1569, MpCivilSides,                                                                      // 1569-1570 (284)
+        Last = 1570,
     };
 
     struct Entry { int id; const char* text[Languages]; };
@@ -306,6 +307,8 @@ namespace wow::enginetext
         { MpVisitBlocks, { "Not while a player is on a battle map: the match goes on once both are back on the war map.", "Pas tant qu'un joueur est sur une carte de bataille : la partie reprend quand les deux sont revenus sur la carte de guerre.", "Nicht, solange ein Spieler auf einer Schlachtkarte ist: Das Spiel geht weiter, wenn beide wieder auf der Kriegskarte sind.", "Non mentre un giocatore è su una mappa di battaglia: la partita riprende quando entrambi sono tornati sulla mappa di guerra.", "No mientras un jugador esté en un mapa de batalla: la partida sigue cuando ambos vuelvan al mapa de guerra." } },
         { MpOtherVisiting, { "The other player is on a battle map.", "L'autre joueur est sur une carte de bataille.", "Der andere Spieler ist auf einer Schlachtkarte.", "L'altro giocatore è su una mappa di battaglia.", "El otro jugador está en un mapa de batalla." } },
         { MpPausedToBuild, { "Paused: View map in a sector's menu goes to its battle map to build.", "En pause : Voir la carte, dans le menu d'un secteur, mène à sa carte de bataille pour construire.", "Angehalten: Karte ansehen im Menü eines Sektors führt zu seiner Schlachtkarte, um dort zu bauen.", "In pausa: Vedi mappa, nel menu di un settore, porta alla sua mappa di battaglia per costruire.", "En pausa: Ver mapa, en el menú de un sector, lleva a su mapa de batalla para construir." } },
+        { MpSide, { "Side: %s", "Camp : %s", "Seite: %s", "Schieramento: %s", "Bando: %s" } },
+        { MpCivilSides, { "The host plays %s; you play %s.", "L'hôte joue %s ; vous jouez %s.", "Der Gastgeber spielt %s, du spielst %s.", "L'host gioca con %s; tu giochi con %s.", "El anfitrión juega con %s; tú juegas con %s." } },
         { Multiplayer, { "Multiplayer", "Multijoueur", "Mehrspieler", "Multigiocatore", "Multijugador" } },
         { HostGame, { "Host Game", "Héberger une partie", "Spiel eröffnen", "Ospita una partita", "Crear partida" } },
         { JoinGame, { "Join Game", "Rejoindre une partie", "Spiel beitreten", "Unisciti a una partita", "Unirse a una partida" } },

@@ -178,6 +178,7 @@ namespace wow
         std::unique_ptr<Screen> MpLoadMenu();
         std::unique_ptr<Screen> MpMessage(const std::string& heading, const std::string& text);
         std::string MpText(int id) const;
+        std::optional<CustomCampaign> MatchCustom() const;
         int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
         void ResumeWarMap();                        // back to the war map after a battle (0x99)
 
@@ -267,7 +268,7 @@ namespace wow
         int customPage = 0;
         bool customLoad = false;
         static constexpr int CustomSlot = 2000;
-        std::vector<CustomCampaign> FindCustomCampaigns() const;
+        std::vector<CustomCampaign> FindCustomCampaigns(bool anyFaction = false) const;  // (this faction's, or every one)
         // the custom saves: this faction's (mine), or every one (the numbers taken)
         std::vector<int> CustomSlots(bool mine) const;
         std::string SlotGamePath(int slot) const;           // "SaveGame\..." for the campaign being started or played

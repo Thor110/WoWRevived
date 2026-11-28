@@ -201,12 +201,28 @@ namespace wow
         auto m = std::make_unique<Menu>(CmdMpHost, res, settings.colours, 0x36F, res.Human() ? 0x2F6 : 0x2F7, 2);
         m->AddHeadingText(MpText(enginetext::HostGame));
         std::string what;
+        bool civil = false;
         if (mpLoadSlot)
             what = SaveSlot::NameAt(files, SaveSlot::NetworkPath(mpLoadSlot)).value_or("?");
         else
-            what = ini.GetInt(Section, "Campaign", 0) == 1 ? res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar)
-                                                           : MpText(enginetext::MpNewCampaign);
+        {
+            // (update 284) a new campaign, the side's civil war, or one of the custom campaigns
+            const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
+            const std::optional<CustomCampaign> custom = kind == 2 ? MatchCustom() : std::nullopt;
+            if (custom) what = custom->name;
+            else if (kind == 1) { what = res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar); civil = true; }
+            else what = MpText(enginetext::MpNewCampaign);
+        }
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpCampaign), what), 0);
+        // (update 284, the owner) a civil war's side for the host; the other player plays the other
+        if (civil)
+        {
+            const bool second = ini.GetInt(Section, "Civil side", 0) == 1;
+            const int first = res.Human() ? enginetext::HumanRebels : enginetext::MartianResistance;
+            const int other = res.Human() ? enginetext::HumanLoyalists : enginetext::MartianImperialists;
+            m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSide), res.String(second ? other : first)), 6);
+            m->SetLastTip(res.String((second ? other : first) + enginetext::TipOffset));
+        }
         static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
         static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSpeed), MpText(Speeds[std::clamp(ini.GetInt(Section, "Speed control", 2), 0, 3)])), 1);
@@ -289,9 +305,20 @@ namespace wow
             static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
             static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
             std::string text = Format(MpText(enginetext::MpCampaign), s.name) + "\n";
-            std::string sides = MpText(enginetext::MpSides);
-            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, hostSide);
-            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, mySide);
+            std::string sides = MpText(civil ? enginetext::MpCivilSides : enginetext::MpSides);
+            std::string hostName = hostSide, myName = mySide;
+            if (civil)
+            {
+                // (update 284) a civil war's two sides by name: the host's the second when its start was made for it
+                const bool martian = Campaign(s.campaignWord & CampaignFlags::KindMask) == Campaign::MartianCivilWar;
+                const int first = martian ? enginetext::MartianResistance : enginetext::HumanRebels;
+                const int second = martian ? enginetext::MartianImperialists : enginetext::HumanLoyalists;
+                const bool hostSecond = (s.campaignWord & CampaignFlags::OtherSide) != 0;
+                hostName = res.String(hostSecond ? second : first);
+                myName = res.String(hostSecond ? first : second);
+            }
+            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, hostName);
+            if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, myName);
             text += sides + "\n";
             text += Format(MpText(enginetext::MpSpeed), MpText(Speeds[int(s.options.speed) & 3])) + "\n";
             text += Format(MpText(enginetext::MpPause), MpText(Pauses[std::min(int(s.options.pause), 2)])) + "\n";
@@ -337,6 +364,14 @@ namespace wow
         return m;
     }
 
+    // (update 284) the custom campaign Host Game has picked ([Multiplayer] "Custom campaign"), of those this side has
+    std::optional<CustomCampaign> FrontEnd::MatchCustom() const
+    {
+        const std::string file = ini.GetString(Section, "Custom campaign", "");
+        for (const CustomCampaign& c : FindCustomCampaigns()) if (c.file == file) return c;
+        return std::nullopt;
+    }
+
     // ---- setting up ----
 
     void FrontEnd::HostMatch(std::optional<uint16_t> port)
@@ -354,10 +389,14 @@ namespace wow
         if (!n.slot) n.slot = SaveSlot::First;
         if (!mpLoadSlot)
         {
-            campaign = ini.GetInt(Section, "Campaign", 0) == 1 ? CivilWarHere() : Campaign::Regular;
-            customCampaign = false;
-            civilOtherSide = false;
-            const std::string name = MpText(enginetext::Multiplayer) + " " + std::to_string(n.slot);
+            // (update 284) the campaign picked: a new one, the side's civil war on the side picked, or a custom one
+            const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
+            const std::optional<CustomCampaign> custom = kind == 2 ? MatchCustom() : std::nullopt;
+            campaign = custom ? custom->kind : kind == 1 ? CivilWarHere() : Campaign::Regular;
+            customCampaign = custom.has_value();
+            if (custom) { customChosen = *custom; n.setup.customFile = custom->file; }
+            civilOtherSide = !custom && kind == 1 && ini.GetInt(Section, "Civil side", 0) == 1;
+            const std::string name = custom ? custom->name : MpText(enginetext::Multiplayer) + " " + std::to_string(n.slot);
             if (!NewCampaignFile(n.slot, name))
             {
                 const std::string why = MpText(enginetext::MpCantHost);
@@ -479,6 +518,11 @@ namespace wow
                 if (!files.Resolve(SaveSlot::NetworkPath(slot))) n.slot = slot;
             if (!n.slot) n.slot = SaveSlot::Max;
             if (!WriteSaveFile(SlotFile(n.slot), s.start)) return false;
+            // (update 284) a custom campaign's own files (movies, reskins), found by its file where it's installed here too
+            const std::filesystem::path link = SlotFile(n.slot).string() + ".campaign";
+            std::error_code ec;
+            if (!s.customFile.empty()) WriteSaveFile(link, std::vector<uint8_t>(s.customFile.begin(), s.customFile.end()));
+            else std::filesystem::remove(link, ec);
         }
         WriteSaveFile(SlotFile(n.slot).string() + ".match", MatchFile(n.setup.options, n.setup.hostHuman != 0, n.host));
         ini.SetOverlay(ParseRules(n.setup.rules));
@@ -577,7 +621,26 @@ namespace wow
         case CmdMpOption:
             switch (command.param)
             {
-            case 0: if (!mpLoadSlot) ini.SetInt(Section, "Campaign", 1 - std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 1)); break;
+            case 0:
+                // (update 284) a new campaign, the civil war, then each custom campaign of this side in turn
+                if (!mpLoadSlot)
+                {
+                    const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
+                    const std::vector<CustomCampaign> list = FindCustomCampaigns();
+                    if (kind == 0) ini.SetInt(Section, "Campaign", 1);
+                    else if (kind == 1 && !list.empty()) { ini.SetInt(Section, "Campaign", 2); ini.SetString(Section, "Custom campaign", list.front().file); }
+                    else if (kind == 1) ini.SetInt(Section, "Campaign", 0);
+                    else
+                    {
+                        const std::string at = ini.GetString(Section, "Custom campaign", "");
+                        size_t i = 0;
+                        while (i < list.size() && list[i].file != at) i++;
+                        if (i + 1 < list.size()) ini.SetString(Section, "Custom campaign", list[i + 1].file);
+                        else ini.SetInt(Section, "Campaign", 0);
+                    }
+                }
+                break;
+            case 6: ini.SetInt(Section, "Civil side", 1 - std::clamp(ini.GetInt(Section, "Civil side", 0), 0, 1)); break;
             case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 2), 0, 3) + 1) % 4); break;
             case 2: ini.SetInt(Section, "Pause control", (std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2) + 1) % 3); break;
             case 3: ini.SetBool(Section, "Skip briefings", !ini.GetBool(Section, "Skip briefings", false)); break;

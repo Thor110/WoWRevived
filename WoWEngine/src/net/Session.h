@@ -15,7 +15,7 @@
 
 namespace wow::net
 {
-    constexpr uint16_t ProtocolVersion = 2;     // (2: update 283, the stages and the resync)
+    constexpr uint16_t ProtocolVersion = 3;     // (2: update 283, the stages and the resync; 3: update 284, the custom campaign)
 
     enum SessionType : uint8_t
     {
@@ -49,6 +49,7 @@ namespace wow::net
         uint16_t gameFrequency = 30;
         uint32_t campaignWord = 0;      // the campaign's kind and flags (core/Campaign.h)
         std::string name;               // the campaign's name, for both players' saves
+        std::string customFile;         // (update 284) a custom campaign's definition file, for its own files where installed
         std::string rules;              // the game-changing settings, "section|key=value" lines (NETWORK.md N0.4)
         std::vector<uint8_t> start;     // the start file or save, whole
 

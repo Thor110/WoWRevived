@@ -369,7 +369,7 @@ namespace wow
     // folder's Campaigns (update 247; dat\Campaigns before), then in the engine's own Campaigns beside the program or
     // in the source folder (the places its loose dat comes from, so none with --no-loose; a name the game's folder
     // has hides it), read now, those without a kind or of the other faction left out, in the order of their names
-    std::vector<CustomCampaign> FrontEnd::FindCustomCampaigns() const
+    std::vector<CustomCampaign> FrontEnd::FindCustomCampaigns(bool anyFaction) const
     {
         std::vector<CustomCampaign> found;
         std::vector<std::string> seen;
@@ -409,7 +409,7 @@ namespace wow
                 CustomCampaign c = CustomCampaign::Parse(body, path.filename().string(), warnings, ok);
                 c.folder = folder;
                 for (const std::string& w : warnings) SDL_Log("Custom campaign %s: %s", path.filename().string().c_str(), w.c_str());
-                if (ok && c.human == res.Human()) found.push_back(std::move(c));
+                if (ok && (anyFaction || c.human == res.Human())) found.push_back(std::move(c));
             }
         }
         std::sort(found.begin(), found.end(), [](const CustomCampaign& a, const CustomCampaign& b) { return a.name < b.name; });
@@ -1067,7 +1067,8 @@ namespace wow
                 std::string wanted((std::istreambuf_iterator<char>(in)), {});
                 while (!wanted.empty() && (wanted.back() == '\n' || wanted.back() == '\r' || wanted.back() == ' ')) wanted.pop_back();
                 auto lower = [](std::string s) { for (char& c : s) c = char(std::tolower(static_cast<unsigned char>(c))); return s; };
-                for (const CustomCampaign& c : FindCustomCampaigns())
+                // (update 284: either faction's: a network match's other player has the other faction's campaign)
+                for (const CustomCampaign& c : FindCustomCampaigns(true))
                     if (lower(c.file) == lower(wanted)) { activeCustom = c; break; }
                 SDL_Log(activeCustom ? "Custom campaign's files: %s" : "Custom campaign %s isn't in Campaigns: played without its own files", wanted.c_str());
             }

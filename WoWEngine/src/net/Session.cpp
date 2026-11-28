@@ -45,6 +45,7 @@ namespace wow::net
         PutU(out, gameFrequency, 2);
         PutU(out, campaignWord, 4);
         PutStr(out, name);
+        PutStr(out, customFile);
         PutStr(out, rules);
         PutStr(out, std::string(start.begin(), start.end()));
     }
@@ -62,6 +63,7 @@ namespace wow::net
         s.gameFrequency = uint16_t(r.U(2));
         s.campaignWord = uint32_t(r.U(4));
         s.name = r.Str();
+        s.customFile = r.Str();
         s.rules = r.Str();
         const std::string start = r.Str();
         if (!r.ok || r.pos != data.size() || s.hostHuman > 1 || s.gameFrequency == 0) return std::nullopt;

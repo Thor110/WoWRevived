@@ -13,7 +13,10 @@ Hosting a match
 
 Multiplayer, Host Game. Click an option to change it:
 
-  Campaign       a new campaign, or your side's civil war
+  Campaign       a new campaign, your side's civil war, or one of your side's custom campaigns (in the
+                 Campaigns folder; the other player needs it there too for its own movies and looks, but
+                 the match plays without it)
+  Side           (a civil war) the side you play: the other player plays the other
   Speed          who sets the war map's clock:
                    as the original - each player's time switch is a vote, and the clock runs at speed 10 when
                                      both are on (the calendar flashes while one player waits for the other)

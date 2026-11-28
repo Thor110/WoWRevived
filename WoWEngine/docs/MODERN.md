@@ -896,6 +896,12 @@ once the engine is complete.
   start. Calling it when the Modern Options box changes may be all it takes; to check, the sprites something holds
   on to past a frame (the war map's and battle map's own copies, if any).
 
+- **Skirmish** (the owner, update 284). A multiplayer (and later single player) mode on one battle map: a "Map"
+  option below Campaign in Host Game picks a custom map, and the match is that one battle, with no war map. Waits
+  for custom maps to be set up, which wants a map editor (F2) and some other pieces first: a map format of its own
+  (the land, the scenery, each side's starting groups and reinforcement points), how a skirmish is won, and the
+  starting resources and build lists without a war map behind them.
+
 ## Ideas from players
 
 ### Z-Fighter

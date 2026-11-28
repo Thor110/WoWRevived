@@ -1664,7 +1664,7 @@ namespace wow
             // 0x42B8C5-0x42B8D7: the player's unfinished constructions and resources (categories 2 and 3); 0x42BA20: the
             // other side's once its intel is under 0xA8, and from then on (nothing clears the bit while the sprite lives)
             if (!Own(k.players) && k.intel < 0xA8) k.dimmed = true;
-            const bool dim = (k.players && (k.kind == 1 || k.kind == 2) && k.unfinished) || (!k.players && k.dimmed);
+            const bool dim = (Own(k.players) && (k.kind == 1 || k.kind == 2) && k.unfinished) || (!Own(k.players) && k.dimmed);   // (update 284: the screen's side)
             canvas.DrawSprite(0x77, k.frame, x, y, 0, dim ? Canvas::Blend::Translucent : Canvas::Blend::Opaque);
             if (Selected(int(&k - counters.data())) || k.inBand) canvas.DrawSprite(0x54, 0, x, y); // cselecth.spr
             // the production icon (+0xA0, GType 0x76, 0x42BC90): an object with a factory (+0xB5) with something queued
@@ -3161,6 +3161,25 @@ namespace wow
             if (match) { visitWanted = true; return; }
             sent = Command{ BattleCommand, param };
         }
+    }
+
+    // (update 284) where the view's side has the most counters (its objects counted): a civil war's sides start
+    // wherever the layout put them, so this, not the regular game's two capitals
+    int WarMap::OwnHeartland() const
+    {
+        std::array<int, warmap::SectorCount + 1> n{};
+        for (const Counter& k : counters)
+            if (Own(k.players) && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::SectorCount) n[size_t(k.sector)] += std::max(1, k.count);
+        int best = 0;
+        for (int s = 1; s <= warmap::SectorCount; s++) if (n[size_t(s)] > n[size_t(best)]) best = s;
+        return best ? best : OtherHome();
+    }
+
+    void WarMap::CentreOnSector(int sector)
+    {
+        if (sector < 1 || sector > warmap::SectorCount) return;
+        const warmap::SectorInfo& r = warmap::Sectors[sector];
+        CentreOn((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     }
 
     void WarMap::OnMouseMove(int px, int py)
