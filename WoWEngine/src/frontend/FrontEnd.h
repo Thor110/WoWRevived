@@ -4,6 +4,7 @@
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
+#include "core/Random.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/Briefing.h"
 #include "frontend/CdPlayer.h"
@@ -140,11 +141,27 @@ namespace wow
             bool chatting = false;
             std::string chatLine;
             std::string ended;                      // why the match ended (shown once it's gone)
+            // (update 283) out of step: the host's war map sent, and both games built again from it
+            std::string bridges;                    // the broken bridges the war map is built with
+            bool rebuilt = false;                   // the war map built from the host's: the next stage starts on it
+            bool resyncAfterSettle = false;         // (the host, in a battle) the battle settled, then the war map sent
+            bool resyncWanted = false;              // (the host) the other player's game asked for it
+            bool awaitingResync = false;            // (the joining player) stopped, waiting for the host's war map
+            int resyncs = 0;
+            // (update 283) this player on a sector's battle map while the match is paused, to build there
+            bool visiting = false;
+            random::Saved visitRandom;              // its random numbers, apart from the game's
         };
         std::unique_ptr<NetMatch> netMatch;
         bool MatchCommand(const Command& command);  // the multiplayer menus' commands; true if it was one
         void NetUpdate();                           // every update: the connection, and the lockstep's tick
         void NetBeginStage();                       // both through to the next stage: the map started on both
+        void NetStartResync();                      // (the host) out of step: its war map to both
+        void NetSendResync();
+        void NetApplyResync(const net::Session::Resync& r);
+        void StartVisit();                          // (update 283) a paused match's look at a sector's battle map
+        void EndVisit();
+        BattleMap* VisitMap() const;
         void NetStageReady();                       // this machine through its briefing or debriefing
         void EndMatch(const std::string& why, bool tell);
         void NetNote(std::string text);

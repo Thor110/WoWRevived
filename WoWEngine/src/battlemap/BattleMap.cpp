@@ -37,7 +37,7 @@ namespace wow
     BattleMap::BattleMap(Resources& res, const Setup& s) : Screen(Id, res, 0, 0x2F0), setup(s)
     {
         viewOther = s.viewOther;
-        lockstep = s.network;
+        lockstep = s.network && !s.visit;
         viewW = picW = hudW = s.viewW;
         viewH = picH = hudH = s.viewH;
         // WLandscape::CreateTerrain (0x47B900): maps\<name>, its extension swapped for .atm
@@ -2455,9 +2455,23 @@ namespace wow
         setup.sound->Play(id, 1.0f, voice);
     }
 
+    // (update 283) a paused network match's update: the commands carried out and the view kept going (scrolling,
+    // the placement tool, the popup), nothing of the battle moving
+    void BattleMap::PausedUpdate()
+    {
+        viewTicks++;
+        for (const game::Command& c : std::exchange(due, {})) Apply(c);
+        UpdatePlacing();
+        if (rightDownAt >= 0 && popup.empty() && viewTicks - rightDownAt == setup.quickCancelTimeout && mouseX >= 0)
+            OpenPopup(mouseX, mouseY);
+        EdgeScroll();
+        ZoomTick();
+    }
+
     void BattleMap::Update()
     {
         Crumb("battle map: update");
+        viewTicks++;
         ticks++;
         // the game loop (0x403680): the players' updates (the computer player's), then the queued messages (0x434FA0:
         // the delayed 0x80A0 deaths, posted by 0x48AB20, and the 0x80F4 posts), then the screen (0x43A980: the fog's
@@ -2518,7 +2532,7 @@ namespace wow
         // the listener (dword_4E9250 / dy): the view's centre
         if (setup.sound) setup.sound->SetListener(scrollX + viewW / 2, scrollY + viewH / 2);
         // the right button held for [Tweak] "Quick Cancel Timeout" updates opens the popup (0x805B -> 0x485DE0)
-        if (rightDownAt >= 0 && popup.empty() && ticks - rightDownAt == setup.quickCancelTimeout && mouseX >= 0)
+        if (rightDownAt >= 0 && popup.empty() && viewTicks - rightDownAt == setup.quickCancelTimeout && mouseX >= 0)
             OpenPopup(mouseX, mouseY);
         EdgeScroll();
         ZoomTick();
@@ -2967,7 +2981,7 @@ namespace wow
         if (command == 0x813E && setup.build && popupBuildRef >= 0)
         {
             if (param == 0x8065) setup.build->OpenBattleWindow(popupBuildRef, hudH);
-            else if (param == 0x813F) setup.build->ToggleSuspend(popupBuildRef);
+            else if (param == 0x813F) Issue({ game::BattleSuspend, 0, {}, { popupBuildRef } });     // (update 283: a command)
             return std::nullopt;
         }
         if (command == 0x808C)
@@ -3031,7 +3045,7 @@ namespace wow
             if (!down) return ActivatePopupItem(size_t(item));
             return std::nullopt;
         }
-        if (down) rightDownAt = ticks;
+        if (down) rightDownAt = viewTicks;     // (update 283: the view's updates, which go on through a paused match)
         else
         {
             // 0x205 let go before the popup came: the drag rectangle goes and 0x73 (Cancel) clears the selection

@@ -1,3 +1,4 @@
+#include "core/DetMath.h"
 #include "warmap/WarMap.h"
 #include "core/Hash.h"
 #include "frontend/PanelLayer.h"
@@ -1473,7 +1474,13 @@ namespace wow
             }
     }
 
-    void WarMap::Update()
+    void WarMap::Update() { Tick(false); }
+
+    // (update 283) a paused network match's update: the commands carried out and the view kept going (the popup,
+    // scrolling, the mouse's sector), nothing of the game moving
+    void WarMap::PausedUpdate() { Tick(true); }
+
+    void WarMap::Tick(bool paused)
     {
         Crumb("war map: update");
         if (infoPage && infoPage->speechIn > 0 && --infoPage->speechIn == 0) infoSpeechStart = res.Text().Extra(infoPage->textId);
@@ -1490,8 +1497,11 @@ namespace wow
         }
 
         // the right button held for [Tweak] "Quick Cancel Timeout" updates opens the Warmap menu (0x805B -> 0x41D120)
-        if (rightDownAt >= 0 && popup.empty() && animation - rightDownAt == quickCancelTimeout && mouseX >= 0)
+        // (update 283: counted in the view's updates, which go on through a paused match)
+        if (rightDownAt >= 0 && popup.empty() && viewTicks - rightDownAt == quickCancelTimeout && mouseX >= 0)
             OpenWarmapMenu(mouseX, mouseY);
+        viewTicks++;        // (where the game's own count, animation, went on: after the popup's test)
+        if (paused) { ViewTick(); return; }
         // the game over (byte_4D2530): nothing moves, and the game is told when the time comes
         if (ending)
         {
@@ -1513,7 +1523,11 @@ namespace wow
         // a waiting calendar is hidden every other pair of updates (0x4271E0: the tick count's bit 1), its wheels
         // standing still then
         if (!calendarWaiting || !(animation & 2)) TurnCalendar();
+        ViewTick();
+    }
 
+    void WarMap::ViewTick()
+    {
         // 0x484DF0 (the war map view's tick): with the mouse within the border of an edge, the view moves by the
         // mouse's distance from the centre over (half the width / Scroll Speed), both ways at once (0x7A)
         // *Provisional*: the border is the full-screen one (4); in a window the game uses 32
@@ -1917,8 +1931,9 @@ namespace wow
             return std::nullopt;
         }
         if (!popup.empty() || infoBox) { rightDownAt = -1; return std::nullopt; }
-        if (down) { SetTimeRunning(false); rightDownAt = animation; return std::nullopt; } // 0x204: 0x41A6C0(0)
-        bool quick = rightDownAt >= 0 && animation - rightDownAt <= quickCancelTimeout;
+        // (update 283: in a network match the popup doesn't stop the clock: it's this player's alone)
+        if (down) { AutoStop(); rightDownAt = viewTicks; return std::nullopt; } // 0x204: 0x41A6C0(0)
+        bool quick = rightDownAt >= 0 && viewTicks - rightDownAt <= quickCancelTimeout;
         rightDownAt = -1;
         if (quick && !(SDL_GetModState() & SDL_KMOD_CTRL)) ClearSelection(); // 0x73 -> the player's action 2
         return std::nullopt;
@@ -2155,7 +2170,7 @@ namespace wow
         case SDLK_DOWN: scrollTo(cameraX, cameraY + (ctrl ? h / 8 : h / 16)); break;
         case SDLK_LEFT: scrollTo(cameraX - (ctrl ? w / 3 : w / 7), cameraY); break;
         case SDLK_RIGHT: scrollTo(cameraX + (ctrl ? w / 3 : w / 7), cameraY); break;
-        case SDLK_R: SetTimeRunning(false); return Command{ ResearchCommand, 0 }; // the research screen (0x7D)
+        case SDLK_R: AutoStop(); return Command{ ResearchCommand, 0 }; // the research screen (0x7D)
         case SDLK_BACKSPACE: SetTimeRunning(false); break;     // stops the clock (0x41A6C0(0))
         case SDLK_M: ToggleHistory(); break;                     // the message history (0x6C / 0x6D)
         // the world (0x41A450)
@@ -2611,6 +2626,9 @@ namespace wow
     // one up; any other runs at once.
     void WarMap::RaiseEvent(int event, int param, std::string text)
     {
+        // (update 282) in a network match what an event changes in the game happens now, on both machines alike;
+        // only what's shown (the box, the message, the sound) waits for this player's boxes before it
+        if (match) EventEffects(event, param);
         if (Critical(event))
         {
             if (boxUp) { eventQueue.push_back({ event, param, std::move(text) }); return; }
@@ -2619,6 +2637,34 @@ namespace wow
             return;
         }
         RunEvent(event, param, text);
+    }
+
+    // (update 282) a network match's events' effects on the game, as RunEvent makes them, at once: the battle
+    // marked in its sector (a pod in a sector the Martians don't hold: by the simulation's faction, not the screen's),
+    // the pod's mark gone from a sector lost undefended, and the game's end
+    void WarMap::EventEffects(int event, int param)
+    {
+        const bool sector = param >= 1 && param <= warmap::SectorCount;
+        switch (event)
+        {
+        case BattleInSector: if (sector) battle[size_t(param)] = true; break;
+        case PodLanded:
+            if (sector && owner[size_t(param)] != (PlayersHuman() ? 1 : 0)) battle[size_t(param)] = true;
+            break;
+        case UndefendedSectorLost: if (sector) podFlag[size_t(param)] = false; break;
+        case EndGameWon:
+            ending = true;
+            endingCode = EndCode();
+            endingDelay = 30 + 150;     // (the victory sound's length is each machine's own file's: a fixed wait)
+            break;
+        case EndGameLost:
+            ending = true;
+            endingCode = forfeited ? (res.Human() ? 0x80FB : 0x80FD) : EndCode();
+            forfeited = false;
+            endingDelay = 30;
+            break;
+        default: break;
+        }
     }
 
     // The tests (0x41E420-0x41E4C0): the [Event] options (0x41E160-0x41E3E0; "Entered Neutral Sector" isn't in
@@ -2655,7 +2701,7 @@ namespace wow
         case BattleInSector: // 0x41E850
         {
             const int sector = param;
-            battle[size_t(sector)] = true;
+            if (!match) battle[size_t(sector)] = true;
             if (owner[size_t(sector)] == 0)
             {
                 OpenBox(res.String(0x4AF), sector, res.String(0x4B2), 0x8072); // "Enemy have attacked" / "Defend"
@@ -2740,7 +2786,7 @@ namespace wow
         {
             const int sector = param;
             if (!human) SetView(1);
-            const bool martians = owner[size_t(sector)] == (human ? 1 : 0);
+            const bool martians = owner[size_t(sector)] == (PlayersHuman() ? 1 : 0);   // (who holds it: by the simulation's faction)
             std::string text;
             if (martians)
             {
@@ -2750,7 +2796,7 @@ namespace wow
             }
             else
             {
-                battle[size_t(sector)] = true;
+                if (!match) battle[size_t(sector)] = true;
                 sounds.push_back(0x1B3);
                 text = res.String(human ? 0x420 : 0x41F) + ": " + name(sector);
                 if (!noBoxes) OpenBox(text, sector, res.String(human ? 0x4B2 : 0x4B1), 0x8072);    // (0x41F12B, 0x41F16F)
@@ -2774,7 +2820,7 @@ namespace wow
             if (!noBoxes) OpenBox(box, sector, {}, 0x8122);     // (0x41EA2E; with it goes 0x41A730, not traced)
             SetView(1);
             Log(line);
-            podFlag[size_t(sector)] = false;
+            if (!match) podFlag[size_t(sector)] = false;
             break;
         }
         case EndGameWon: // 0x41F400: "Victory is ours!", sound 0x13E; the world stops and the game hears 0x80FE with
@@ -2783,6 +2829,7 @@ namespace wow
             OpenBox(res.String(0x533), param, {}, 0x8122);
             Log(res.String(0x533));
             sounds.push_back(0x13E);
+            if (match) break;
             ending = true;
             endingCode = EndCode();
             endingDelay = 30 + (soundLength ? soundLength(0x13E) : 150);  // 0x41F400: the sound's length, then 30
@@ -2790,6 +2837,7 @@ namespace wow
         case EndGameLost: // 0x41F4B0: the world stops and the game hears 0x80FE after 30 ticks; forfeited
                           // (byte_4E9B94), the ending is the player's defeat, 0x80FB Human or 0x80FD Martian
             SetView(1);
+            if (match) break;
             ending = true;
             endingCode = forfeited ? (PlayersHuman() ? 0x80FB : 0x80FD) : EndCode();
             forfeited = false;
@@ -2828,7 +2876,7 @@ namespace wow
     {
         infoBox = InfoBoxState{ std::move(text), std::move(text2), command, false, sector };
         // (update 282: in a network match a box is only this player's, and the clock is the match's, so it runs on)
-        if (!match) SetTimeRunning(false);
+        AutoStop();
         if (sector >= 1 && sector <= warmap::SectorCount)
         {
             const warmap::SectorInfo& r = warmap::Sectors[sector];
@@ -3060,7 +3108,8 @@ namespace wow
         // original a unit on its way shows Cancel, Cancel move and Information, and no View map.
         const bool hotAnswered = hot >= 0 && Own(counters[size_t(hot)].players);
         // (not in a network match: a look at a sector's map would leave the other player's war map waiting)
-        if (!hotAnswered && !match && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
+        // (update 283: in a paused match, a look at the sector's battle map, to build there)
+        if (!hotAnswered && (!match || matchPaused) && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
         LayOutPopupRows(popup, x, y, hudW, hudH);
         popupOpenRow = -1;
         sounds.push_back(0x193);
@@ -3107,6 +3156,9 @@ namespace wow
         if (command == BattleCommand && selected >= 1 && selected <= warmap::SectorCount)
         {
             battleSector = selected;
+            // (update 283) in a paused network match, this player's own look at the sector (FrontEnd::StartVisit),
+            // not a battle for both
+            if (match) { visitWanted = true; return; }
             sent = Command{ BattleCommand, param };
         }
     }
@@ -3252,7 +3304,7 @@ namespace wow
         if (!down && researchHeld)
         {
             researchHeld = false;
-            if (panel.research.Contains(x, y)) { SetTimeRunning(false); return Command{ ResearchCommand, 0 }; }
+            if (panel.research.Contains(x, y)) { AutoStop(); return Command{ ResearchCommand, 0 }; }
             return std::nullopt;
         }
         // the speed slider (a Scrollbar, 0x431E30): pressing it sets the position under the mouse, and moving
@@ -3295,7 +3347,7 @@ namespace wow
         {
             // a counter of the player's takes the mouse (0x42BEB0 0x201); otherwise the band starts (0x201); either
             // way time stops (0x41A6C0(0))
-            SetTimeRunning(false);
+            AutoStop();
             // the Build List closes with a press on the map off it, as the battle map's does when its building
             // is no longer selected (the owner, update 265; the game's stays open until its background is clicked)
             if (buildWindow && !buildWindow->battle) buildWindow.reset();
@@ -3622,13 +3674,14 @@ namespace wow
         constexpr double TurnRadians = 6.283185307179586 / 4096.0; // headings are 4096ths of a turn
         int Heading(float x0, float y0, float x1, float y1) // 0x43FDA0
         {
-            double a = std::atan2(double(y1 - y0), double(x1 - x0)) / TurnRadians;
+            // (update 282: the engine's own arctangent, alike on every system: a travelling counter's place)
+            double a = detmath::Atan2(double(y1 - y0), double(x1 - x0)) / TurnRadians;
             return (int(std::lround(a)) % 4096 + 4096) % 4096;
         }
         std::pair<float, float> Polar(int heading, float distance) // 0x43FE90
         {
             double a = heading * TurnRadians;
-            return { float(std::cos(a) * distance), float(std::sin(a) * distance) };
+            return { float(detmath::Cos(a) * distance), float(detmath::Sin(a) * distance) };
         }
         int AngleDiff(int a, int b) // 0x43FF30: a - b in -2048..2047
         {
@@ -3662,12 +3715,12 @@ namespace wow
                 const P& a = p[size_t(i)];
                 const P& b = p[size_t(i + step)];
                 float mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-                float length = std::hypot(b.x - a.x, b.y - a.y);
+                float length = float(detmath::Hypot(double(b.x - a.x), double(b.y - a.y)));
                 int h = Heading(a.x, a.y, b.x, b.y);
                 float vx = 0, vy = 0;
                 int terms = 0;
                 auto offset = [&](int diff) {
-                    float o = float(std::tan(diff * TurnRadians)) * length * 0.5f;
+                    float o = float(detmath::Tan(diff * TurnRadians)) * length * 0.5f;
                     return std::clamp(o, -length / 2, length / 2);
                 };
                 if (i > 0)

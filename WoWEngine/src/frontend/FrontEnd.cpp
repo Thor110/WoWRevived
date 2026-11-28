@@ -1230,12 +1230,8 @@ namespace wow
         map->SetAi(aiTweaks, std::move(weights), std::move(sites));
         if (exact) map->UseSave(std::move(*exact));
         // (MODERN, update 249: "Bridges stay broken") the broken bridges kept beside the save, the save unchanged
-        // (a network match: the joining player's come with the host's match)
-        if (netMatch && !netMatch->host)
-        {
-            const std::string& r = netMatch->setup.rules;
-            if (auto at = r.find(BridgesMarker); at != std::string::npos) map->ReadBrokenBridges(r.substr(at + std::strlen(BridgesMarker)));
-        }
+        // (a network match: the host's, which came with the match or with the war map sent again)
+        if (netMatch) map->ReadBrokenBridges(netMatch->bridges);
         else if (auto kept = files.Resolve(gamePath + ".bridges"))
         {
             std::ifstream in(*kept, std::ios::binary);
@@ -1250,6 +1246,7 @@ namespace wow
         if (netMatch)
         {
             map->SetMatchView(!netMatch->host, netMatch->setup.hostHuman != 0);
+            map->SetMatchVotes(netMatch->setup.options.speed == game::SpeedControl::Original);
             map->SetLockstep(true);
         }
         map->StartResearch(modifiers);
@@ -1683,6 +1680,8 @@ namespace wow
         case BattleMap::EndCommand:
         case CmdAutoResolve:            // (MODERN, update 270: the same, the rest of the fight settled on the war map)
         {
+            // (MODERN, update 283) leaving a paused match's look at a sector: straight back, nothing settled
+            if (netMatch && netMatch->visiting) { EndVisit(); break; }
             // (MODERN, update 282) in a network match Return to Warmap and Auto Resolve are asked of the other player
             // and carried out on both machines when agreed (param 1); a battle that's decided is left at once
             if (netMatch && netMatch->playing && command.param == 0 && command.id != BattleMap::EndCommand)
@@ -1756,6 +1755,9 @@ namespace wow
                 battleMusicTimer = -1;
                 briefingSound = 0;
                 map->FightBattle(lost ? &*lost : nullptr, lost ? &retreated : nullptr, controlLevel, controlByPlayer, forfeit, resolve);
+                // (MODERN, update 283: a network match out of step in a battle: the host's battle settled, then its
+                // war map sent to both)
+                if (netMatch && netMatch->resyncAfterSettle) { netMatch->resyncAfterSettle = false; NetSendResync(); break; }
                 // (MODERN, update 266, "Skip briefings": no Debriefing, straight back to the war map, its 0x99)
                 if (netMatch ? netMatch->setup.options.skipBriefings : ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x99, 0 }); break; }
                 auto d = std::make_unique<Debriefing>(res, BattleColoursFromIni(), map->Debriefing(), ini.GetInt("Debriefing", "Delay", 300));
@@ -1906,7 +1908,16 @@ namespace wow
         }
         if (fadeIn > 0) { fadeIn--; overlay = fadeIn; }
         // (in a network match the maps run by the lockstep's ticks, in NetUpdate)
-        if (!(netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))) screen->Update();
+        // (update 283: a paused match's look at a sector's battle map runs here, with random numbers of its own)
+        if (netMatch && screen->Id() == BattleMap::Id && static_cast<BattleMap*>(screen.get())->Visit())
+        {
+            const random::Saved game = random::Save();
+            random::Restore(netMatch->visitRandom);
+            screen->Update();
+            netMatch->visitRandom = random::Save();
+            random::Restore(game);
+        }
+        else if (!(netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))) screen->Update();
         // the battle map built behind the Briefing once its first picture has been shown (the original loads it as the
         // Briefing goes, 0x439770; here it's done while the Briefing's up, so nothing of it shows being put together)
         // (not in a network match: there it's built as both players' battle begins, from the stage's random stream)
@@ -2115,7 +2126,9 @@ namespace wow
         s.human = map->PlayersHuman();
         s.quickCancelTimeout = ini.GetInt("Tweak", "Quick Cancel Timeout", 5);
         s.enemyCount = map->MartianInfestation(b.sector, map->PlayersHuman());
-        s.pod = map->TakePod(b.sector);
+        // (a paused match's look at a sector takes nothing from the war map, update 283)
+        s.visit = netMatch && netMatch->visiting;
+        s.pod = s.visit ? false : map->TakePod(b.sector);
         s.loadScenery = ini.GetBool("Debug", "Load scenery", true);
         s.units = &map->Units();
         s.otherUnits = &map->Units(false);

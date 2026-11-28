@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include <SDL3/SDL_log.h>
+
 namespace wow
 {
     void WarMap::Issue(game::Command c)
@@ -77,6 +79,12 @@ namespace wow
         case game::MapRetreat: if (counterOf(a)) Retreat(a); break;
         case game::MapBusy: SetBusy(a, b != 0); break;
         case game::MapBuild: BuildAction(a, b, c.args[2]); break;
+        // (update 283) the building orders from a paused match's look at a sector's battle map
+        case game::BattlePlace:
+            if (auto g = PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5]); g && c.player == localPlayer) visitPlaced.push_back(*g);
+            break;
+        case game::BattleBuild: BuildAction(a, b, c.args[2]); break;
+        case game::BattleSuspend: ToggleSuspend(a); break;
         case game::MapBattle:
             // (update 282) the battle box answered by either player: the battle waiting, or the box's sector
             if (!pendingBattle) pendingBattle = a;
@@ -86,7 +94,11 @@ namespace wow
             sent = ::wow::Command{ BattleCommand, 0x8019 };
             break;
         case game::MapResearch:
-            if (auto& r = research[c.player == 1 ? 1 : 0]) r->Choose(a);
+            if (auto& r = research[c.player == 1 ? 1 : 0])
+            {
+                const bool ok = r->Choose(a);
+                SDL_Log("Research: player %d picks item %d%s", int(c.player), a, ok ? "" : " (not available)");
+            }
             break;
         default: break;
         }

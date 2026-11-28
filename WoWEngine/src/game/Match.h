@@ -45,7 +45,7 @@ namespace wow::game
         // A request waiting for an answer: who asked, what, and since which tick
         struct Request { int from = -1; int kind = 0; int value = 0; uint32_t since = 0; };
         // What happened that a player is told of: a request lapsed or declined, or accepted
-        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; };
+        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; bool blocked = false; };
 
         Match(MatchOptions options) : opts(options) {}
         const MatchOptions& Options() const { return opts; }
@@ -54,6 +54,10 @@ namespace wow::game
         std::vector<Command> Process(const std::vector<Command>& in, uint32_t tick);
 
         bool Paused() const { return paused; }
+        // (update 283) a player on a sector's battle map while paused: the match isn't resumed, the clock not run
+        // or sped up, and no battle begun until both are back on the war map
+        bool Visiting(int player) const { return player == 0 || player == 1 ? visiting[player] : false; }
+        bool AnyVisiting() const { return visiting[0] || visiting[1]; }
         // the request waiting for this player's answer, if any
         std::optional<Request> AskedOf(int player) const;
         std::vector<Notice> TakeNotices() { return std::exchange(notices, {}); }
@@ -64,7 +68,8 @@ namespace wow::game
     private:
         MatchOptions opts;
         bool paused = false;
-        bool timeOn = false;                // (the Original, Host and Either rules' shared switch)
+        bool timeOn = false;
+        bool visiting[2] = { false, false };                // (the Original, Host and Either rules' shared switch)
         std::optional<Request> pending;     // one request at a time: a new one replaces it
         std::vector<Notice> notices;
         void Carry(int kind, int value, std::vector<Command>& out);   // a change made for both players

@@ -35,6 +35,11 @@ namespace wow::random
         return int((ViewState() >> 16) & 0x7FFF);
     }
     inline int ViewRandom(int n) { return n != -1 ? ViewRand() % (n + 1) : 0; }   // 0 to n, as Random(n)
+    // (update 283) the game's stream and table as they stand, and put back: a network match's paused look at a
+    // sector's battle map is one player's alone, so what it draws comes from a stream of its own
+    struct Saved { uint32_t state = 1; Table table; };
+    inline Saved Save() { return { State(), GameTable() }; }
+    inline void Restore(const Saved& s) { State() = s.state; GameTable() = s.table; }
     // Fills the table from rand() (WGame 0x402630).
     inline void FillTable()
     {

@@ -58,7 +58,11 @@ carried out a tenth of a second after it's given, on both computers together.
   - Your menus, the research screen and the information pages are your own: the match goes on behind them
     (unless it's paused). The Pause key, or Pause Match in the war map's menu or in Battle Options, pauses it as
     the Pause option allows.
-  - The event boxes are your own too, and don't stop the clock in a match.
+  - The event boxes are your own too, and don't stop the clock in a match. Nor does a click on the map, the
+    popup or the research screen, unless Speed is "as the original" (where your switch is your own vote).
+  - While the match is paused, "View map" in a sector's menu takes you to its battle map to build there: what
+    you place is ordered for both games. The match can't be resumed, the clock run or a battle started until
+    both players are back on the war map (you're told if you try); the other player sees that you're there.
   - A question from the other player (a speed change, a pause, leaving a battle) shows at the top of the screen:
     Y to accept, N to decline. Unanswered, it lapses after 30 seconds.
   - Enter on the war map or in a battle (with no box up) opens a line to say something to the other player;
@@ -84,7 +88,9 @@ Known limits
     Frequency.
   - The two games must compute exactly the same things. Built from the same source with the same settings they
     do. Between different systems (Windows, Linux, macOS) they should, but that hasn't been shown for every case
-    yet. If the two ever differ, "The two games are out of step" shows, and WoWEngine.log has the tick.
+    yet. If the two ever differ, "The two games are out of step" shows, the host's war map is sent to the other
+    player, and both go on from it (a battle under way is settled first, as Auto Resolve, from the host's).
+    WoWEngine.log has the tick: please send both players' logs.
   - Cheats are off in a match.
   - A match is a new campaign, a civil war, or a match carried on: the custom campaigns can't be played as a
     match yet.

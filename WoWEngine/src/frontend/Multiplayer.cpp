@@ -383,7 +383,8 @@ namespace wow
         if (auto bridges = files.Resolve(SaveSlot::NetworkPath(n.slot) + ".bridges"))
         {
             const auto b = ReadFile(*bridges);
-            n.setup.rules += BridgesMarker + std::string(b.begin(), b.end());
+            n.bridges.assign(b.begin(), b.end());
+            n.setup.rules += BridgesMarker + n.bridges;
         }
         if (n.setup.start.empty())
         {
@@ -473,6 +474,7 @@ namespace wow
         if (!n.host)
         {
             n.setup = s;
+            if (auto at = s.rules.find(BridgesMarker); at != std::string::npos) n.bridges = s.rules.substr(at + std::strlen(BridgesMarker));
             for (int slot = SaveSlot::First; slot <= SaveSlot::Max && !n.slot; slot++)
                 if (!files.Resolve(SaveSlot::NetworkPath(slot))) n.slot = slot;
             if (!n.slot) n.slot = SaveSlot::Max;
@@ -481,6 +483,7 @@ namespace wow
         WriteSaveFile(SlotFile(n.slot).string() + ".match", MatchFile(n.setup.options, n.setup.hostHuman != 0, n.host));
         ini.SetOverlay(ParseRules(n.setup.rules));
         random::StartMatch(n.setup.seed);
+        n.visitRandom = random::Save();
         n.match = std::make_unique<game::Match>(n.setup.options);
         n.step = std::make_unique<game::Lockstep>(n.host ? 0 : 1, Delay);
         n.stage = 1;
@@ -528,6 +531,8 @@ namespace wow
     {
         if (!netMatch || !netMatch->playing || !netMatch->match || netMatch->setup.options.pause == game::PauseControl::Off) return;
         const bool paused = netMatch->match->Paused();
+        // (update 283) not while a player is on a battle map
+        if (paused && netMatch->match->AnyVisiting()) { NetNote(MpText(enginetext::MpVisitBlocks)); return; }
         // (local orders between stages wait for the next stage's first tick)
         if (WarMap* map = netMatch->live == 1 ? ActiveWarMap() : nullptr) map->Issue({ game::MatchPause, 0, {}, { paused ? 0 : 1 } });
         else if (netMatch->live == 2)
@@ -748,6 +753,11 @@ namespace wow
             Show(MpMessage(MpText(enginetext::MpEnded), "The connection was lost: nothing came from the other player for a minute."));
             return;
         }
+        // (update 283) out of step: the host's war map, sent to both
+        if (!n.host)
+            if (auto r = n.session->TakeResync()) { NetApplyResync(*r); return; }
+        if (n.host && n.session->TakeResyncAsk()) n.resyncWanted = true;
+        if (n.host && n.resyncWanted && n.live != 0) { n.resyncWanted = false; NetStartResync(); return; }
         // between stages: on once both are through
         if (n.live == 0)
         {
@@ -759,8 +769,18 @@ namespace wow
         if (!sc || !n.step) return;
         WarMap* wm = n.live == 1 ? static_cast<WarMap*>(sc) : nullptr;
         BattleMap* bm = n.live == 2 ? static_cast<BattleMap*>(sc) : nullptr;
+        // (update 283) "View map" in a paused match: this player's look at the sector
+        if (wm && wm->TakeVisitWanted() && !n.visiting)
+        {
+            if (n.match->Paused()) { StartVisit(); return; }
+            wm->ClearBattleSector();
+        }
         // this player's orders, sent for a few ticks on; the other's taken in
         for (game::Command& c : wm ? wm->TakeIssued() : bm->TakeIssued()) n.pending.push_back(std::move(c));
+        // (update 283) the building orders made on a paused look at a sector's battle map, for the war map
+        if (wm && n.visiting)
+            if (BattleMap* vm = VisitMap())
+                for (game::Command& c : vm->TakeForwarded()) n.pending.push_back(std::move(c));
         if (n.step->Tick() + uint32_t(Delay) > n.submitted)
         {
             const uint32_t done = n.step->Tick() - 1;
@@ -784,16 +804,45 @@ namespace wow
         n.ticksRun++;
         std::vector<game::Command> due = n.match->Process(*commands, tick);
         for (const game::Match::Notice& note : n.match->TakeNotices())
-            if (note.to == n.step->LocalPlayer()) NetNote(MpText(note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
+            if (note.to == n.step->LocalPlayer())
+                NetNote(MpText(note.blocked ? enginetext::MpVisitBlocks : note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
         // (a map under a menu: the mouse isn't on it, so it doesn't scroll by itself)
         if (sc != screen.get()) sc->OnMouseMove(-1, -1);
-        if (wm) { wm->SetDue(std::move(due)); if (n.match->Paused()) wm->ApplyDueOnly(); else wm->Update(); }
-        else { bm->SetDue(std::move(due)); if (n.match->Paused()) bm->ApplyDueOnly(); else bm->Update(); }
+        // (a developers' aid for the recovery: WOWENGINE_FORCE_DESYNC=n puts the joining player's game out of step at
+        // the match's tick n, one random number drawn that the host's doesn't)
+        if (!n.host)
+            if (const char* force = std::getenv("WOWENGINE_FORCE_DESYNC"); force && n.ticksRun == uint32_t(std::atoi(force))) random::Rand();
+        if (wm)
+        {
+            wm->SetDue(std::move(due));
+            if (n.match->Paused()) wm->PausedUpdate(); else wm->Update();
+            wm->SetMatchPaused(n.match->Paused() && n.setup.options.pause != game::PauseControl::Off);
+            // (update 283) the constructions this player placed on their look at a sector, now on the war map: on
+            // the battle map they're on too
+            std::vector<BattleGroup> placed = wm->TakeVisitPlaced();
+            if (BattleMap* vm = n.visiting ? VisitMap() : nullptr)
+            {
+                const random::Saved game = random::Save();
+                random::Restore(n.visitRandom);
+                for (const BattleGroup& g : placed) vm->AddPlaced(g);
+                n.visitRandom = random::Save();
+                random::Restore(game);
+            }
+        }
+        else { bm->SetDue(std::move(due)); if (n.match->Paused()) bm->PausedUpdate(); else bm->Update(); }
         if (n.step->Desync() && !n.desync)
         {
+            // (update 283) the host's game is taken for both: the host sends its war map (a battle settled first),
+            // the joining player's game stops and asks for it
             n.desync = n.step->Desync();
             SDL_Log("Network match: OUT OF STEP at stage %u tick %u", n.stage, *n.desync);
             NetNote(Format(MpText(enginetext::MpOutOfStep), (long long)*n.desync));
+            if (n.host) { NetStartResync(); return; }
+            n.session->SendResyncAsk(n.stage);
+            n.live = 0;
+            n.step.reset();
+            n.awaitingResync = true;
+            return;
         }
         if (checksumLog)
             std::fprintf(checksumLog, "N %u %u %016llx\n", n.stage, tick, static_cast<unsigned long long>(wm ? wm->Checksum() : bm->Checksum()));
@@ -857,8 +906,140 @@ namespace wow
             Execute({ BattleMap::EndCommand, 1 });
             return;
         }
-        ResumeWarMap();
+        // (the war map built again from the host's after the games went out of step: it's already up)
+        if (n.rebuilt) n.rebuilt = false;
+        else ResumeWarMap();
         n.live = 1;
+    }
+
+    // ---- out of step (update 283) ----
+
+    // The host: a battle is settled (as Auto Resolve, from the host's battle map), then the war map sent
+    void FrontEnd::NetStartResync()
+    {
+        NetMatch& n = *netMatch;
+        SDL_Log("Network match: sending the host's game (stage %u, live %d)", n.stage, n.live);
+        if (n.live == 2)
+        {
+            n.live = 0;
+            n.step.reset();
+            n.resyncAfterSettle = true;
+            Execute({ BattleMap::ResolveCommand, 1 });
+            return;
+        }
+        NetSendResync();
+    }
+
+    void FrontEnd::NetSendResync()
+    {
+        NetMatch& n = *netMatch;
+        WarMap* map = ActiveWarMap();
+        auto data = map ? map->SaveData() : std::nullopt;
+        if (!data)
+        {
+            EndMatch("the host's game couldn't be sent", true);
+            Show(MpMessage(MpText(enginetext::MpEnded), "The games went out of step and the host's couldn't be sent."));
+            return;
+        }
+        net::Session::Resync r;
+        r.stage = n.stage % 2 ? n.stage + 2 : n.stage + 1;     // the next war map stage
+        r.save = std::move(*data);
+        r.bridges = map->BrokenBridgesText();
+        n.session->SendResync(r);
+        NetApplyResync(r);
+    }
+
+    // Both: the war map built again from the host's (what's showing, a battle too, left), then the next stage once
+    // both are ready. The clock is stopped (the save doesn't keep it running).
+    void FrontEnd::NetApplyResync(const net::Session::Resync& r)
+    {
+        NetMatch& n = *netMatch;
+        SDL_Log("Network match: the war map built again from the host's, %zu bytes, stage %u", r.save.size(), r.stage);
+        n.stage = r.stage;
+        n.live = 0;
+        n.step.reset();
+        n.submitted = 0;
+        n.pending.clear();
+        n.desync.reset();
+        n.awaitingResync = false;
+        n.waiting = false;
+        n.resyncs++;
+        const bool wasVisiting = n.visiting;
+        n.visiting = false;
+        pendingBattle.reset();
+        battleMap.reset();
+        inBattle = false;
+        battleMusicTimer = -1;
+        if (!WriteSaveFile(SlotFile(n.slot), r.save))
+        {
+            EndMatch("the host's game couldn't be written", true);
+            Show(MpMessage(MpText(enginetext::MpEnded), "The games went out of step and the host's couldn't be written to SaveGame."));
+            return;
+        }
+        n.bridges = r.bridges;
+        random::StartMatch(n.setup.seed ^ (r.stage * 2654435761u));
+        StartWarMap(SlotGamePath(n.slot), n.setup.name, n.slot);
+        n.rebuilt = true;
+        NetNote(MpText(enginetext::MpResynced));
+        if (wasVisiting) n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 0 } });
+        n.stageReady = true;
+        n.session->SendBattleReady(n.stage);
+    }
+
+    // ---- a paused match's look at a sector's battle map (update 283, the owner) ----
+
+    BattleMap* FrontEnd::VisitMap() const
+    {
+        if (screen && screen->Id() == BattleMap::Id && static_cast<BattleMap*>(screen.get())->Visit()) return static_cast<BattleMap*>(screen.get());
+        if (battleMap && static_cast<BattleMap*>(battleMap.get())->Visit()) return static_cast<BattleMap*>(battleMap.get());
+        return nullptr;
+    }
+
+    // "View map" in a paused match: the sector's battle map on this machine alone, built and run with random numbers
+    // of its own, nothing taken from the war map; what's built there is ordered through the war map's lockstep. The
+    // other player is told (MatchVisit), and the match stays paused until both are back on the war map.
+    void FrontEnd::StartVisit()
+    {
+        NetMatch& n = *netMatch;
+        if (!n.match || !n.match->Paused()) return;
+        n.visiting = true;
+        n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 1 } });
+        BriefingTransition();
+        sound.FadeOut(briefingSound, 60);
+        briefingSound = 0;
+        const random::Saved game = random::Save();
+        random::Restore(n.visitRandom);
+        std::unique_ptr<BattleMap> battle = BuildBattleMap();
+        if (battle) battle->Begin();
+        n.visitRandom = random::Save();
+        random::Restore(game);
+        if (!battle) { EndVisit(); return; }
+        SDL_Log("Network match: a look at sector %d's battle map", ActiveWarMap() ? ActiveWarMap()->BattleSector() : 0);
+        Show(std::move(battle));
+        BattleMusicStep();
+    }
+
+    void FrontEnd::EndVisit()
+    {
+        NetMatch& n = *netMatch;
+        n.visiting = false;
+        n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 0 } });
+        battleMap.reset();
+        sound.FadeOutAll(30);
+        if (battleMusicTimer >= 0) music.Stop();
+        battleMusicTimer = -1;
+        ResetCdPosition();
+        inBattle = false;
+        warAmbient = clockSound = 0;
+        clockSpeed = -1;
+        musicTimer = 30;
+        if (warMap)
+        {
+            static_cast<WarMap*>(warMap.get())->ClearBattleSector();
+            std::unique_ptr<Screen> keep = std::move(warMap);
+            Show(std::move(keep));
+        }
+        SDL_Log("Network match: back on the war map");
     }
 
     // ---- what's shown over the game: the wait, the pause, the question, the notes, the chat line ----
@@ -869,7 +1050,8 @@ namespace wow
         const NetMatch& n = *netMatch;
         std::vector<std::string> lines;
         if (n.waiting) lines.push_back(MpText(enginetext::MpWaitingPlayer));
-        if (n.match && n.match->Paused()) lines.push_back(MpText(enginetext::MpPaused));
+        if (n.match && n.match->Paused())
+            lines.push_back(MpText(screen && screen->Id() == WarMap::Id && !n.match->AnyVisiting() ? enginetext::MpPausedToBuild : enginetext::MpPaused));
         if (n.match && n.step)
             if (auto q = n.match->AskedOf(n.step->LocalPlayer()))
             {
@@ -888,6 +1070,7 @@ namespace wow
                 }
                 lines.push_back(Format(MpText(enginetext::MpAsks), what));
             }
+        if (n.match && n.step && n.match->Visiting(1 - n.step->LocalPlayer())) lines.push_back(MpText(enginetext::MpOtherVisiting));
         for (const NetMatch::Note& note : n.notes) lines.push_back(note.text);
         if (n.chatting) lines.push_back(Format(MpText(enginetext::MpSay), n.chatLine + "_"));
         const Font* font = res.GetFont(0x6F);

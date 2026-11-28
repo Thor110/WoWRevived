@@ -155,6 +155,7 @@ namespace
                         else if (k == "ctrl") o.keys.push_back(SDLK_LCTRL);
                         else if (k == "nomods") o.keys.push_back(SDLK_LALT);
                         else if (k == "comma") o.keys.push_back(SDLK_COMMA);
+                        else if (k == "pause") o.keys.push_back(SDLK_PAUSE);   // (update 283: a network match's pause)
                         else if (k == "period") o.keys.push_back(SDLK_PERIOD);
                         else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') o.keys.push_back(int(SDLK_F1) + (k[1] - '1'));
                         else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') o.keys.push_back(int(SDLK_0) + (k[0] - '0'));
@@ -711,6 +712,7 @@ int main(int argc, char** argv)
                     frontEnd.OnMouseButton(cx, cy, false);
                     continue;
                 }
+                if (key == int(SDLK_PAUSE)) { frontEnd.RequestMatchPause(); continue; }
                 frontEnd.OnKey(key);
                 // letters are typed too, as SDL's text input would send them
                 if (key >= int(SDLK_A) && key <= int(SDLK_Z)) { char text[2] = { char('a' + (key - int(SDLK_A))), 0 }; frontEnd.OnText(text); }

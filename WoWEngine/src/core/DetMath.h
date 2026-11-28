@@ -68,6 +68,72 @@ namespace wow::detmath
         }
     }
 
+    inline double Tan(double x) { return Sin(x) / Cos(x); }
+
+    // (update 282) fdlibm's arctangent (s_atan.c): the argument cut to one of four ranges about 7/16, 11/16, 19/16
+    // and 39/16, and an odd polynomial of degree 11 on what's left
+    inline double Atan(double x)
+    {
+        static constexpr double AtanHi[4] = { 4.63647609000806093515e-01, 7.85398163397448278999e-01,
+                                              9.82793723247329054082e-01, 1.57079632679489655800e+00 };
+        static constexpr double AtanLo[4] = { 2.26987774529616870924e-17, 3.06161699786838301793e-17,
+                                              1.39033110312309984516e-17, 6.12323399573676603587e-17 };
+        static constexpr double AT[11] = { 3.33333333333329318027e-01, -1.99999999998764832476e-01,
+                                           1.42857142725034663711e-01, -1.11111104054623557880e-01,
+                                           9.09088713343650656196e-02, -7.69187620504482999495e-02,
+                                           6.66107313738753120669e-02, -5.83357013379057348645e-02,
+                                           4.97687799461593236017e-02, -3.65315727442169155270e-02,
+                                           1.62858201153657823623e-02 };
+        if (x != x) return x;
+        const bool negative = x < 0.0;
+        double a = negative ? -x : x;
+        if (a >= 7.3786976294838206464e19) return negative ? -(AtanHi[3] + AtanLo[3]) : AtanHi[3] + AtanLo[3];   // 2^66
+        int id;
+        if (a < 0.4375)
+        {
+            if (a < 3.7252902984e-09) return x;     // 2^-28
+            id = -1;
+        }
+        else if (a < 1.1875)
+        {
+            if (a < 0.6875) { id = 0; a = (2.0 * a - 1.0) / (2.0 + a); }
+            else { id = 1; a = (a - 1.0) / (a + 1.0); }
+        }
+        else if (a < 2.4375) { id = 2; a = (a - 1.5) / (1.0 + 1.5 * a); }
+        else { id = 3; a = -1.0 / a; }
+        const double z = a * a, w = z * z;
+        const double s1 = z * (AT[0] + w * (AT[2] + w * (AT[4] + w * (AT[6] + w * (AT[8] + w * AT[10])))));
+        const double s2 = w * (AT[1] + w * (AT[3] + w * (AT[5] + w * (AT[7] + w * AT[9]))));
+        double r;
+        if (id < 0) r = a - a * (s1 + s2);
+        else r = AtanHi[id] - ((a * (s1 + s2) - AtanLo[id]) - a);
+        return negative ? -r : r;
+    }
+
+    // fdlibm's e_atan2.c for finite arguments: the quadrant from the signs, the angle from Atan(|y / x|)
+    inline double Atan2(double y, double x)
+    {
+        constexpr double Pi = 3.1415926535897931160E+00, PiLo = 1.2246467991473531772E-16, PiO2 = 1.5707963267948965580E+00;
+        if (x != x || y != y) return x + y;
+        if (y == 0.0) return x >= 0.0 && !std::signbit(x) ? y : (std::signbit(y) ? -Pi : Pi);
+        if (x == 0.0) return y < 0.0 ? -PiO2 : PiO2;
+        const double z = Atan(std::fabs(y / x));
+        if (x > 0.0) return y < 0.0 ? -z : z;
+        const double r = Pi - (z - PiLo);
+        return y < 0.0 ? -r : r;
+    }
+
+    // the arcsine as the angle of (sqrt(1 - x^2), x); |x| above 1 taken as 1
+    inline double Asin(double x)
+    {
+        if (x > 1.0) x = 1.0;
+        if (x < -1.0) x = -1.0;
+        return Atan2(x, std::sqrt((1.0 - x) * (1.0 + x)));
+    }
+
+    // the length of (x, y): a square root is the same everywhere (IEEE), the library's hypot isn't
+    inline double Hypot(double x, double y) { return std::sqrt(x * x + y * y); }
+
     // a whole power by repeated multiplying (the library's pow can differ in the last place)
     inline double PowInt(double base, int n)
     {

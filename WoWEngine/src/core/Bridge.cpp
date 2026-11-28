@@ -1,3 +1,4 @@
+#include "core/DetMath.h"
 #include "core/Bridge.h"
 #include <cmath>
 
@@ -15,7 +16,7 @@ namespace wow
         }
         length = float(std::sqrt(double(sq)));
         // asin of dy over the length, as 4096 a turn; mirrored for a leftward run, then kept to -2048..2047
-        double h = std::asin(double(dy) / double(length)) * 0.1591549430964443 * 4096.0;
+        double h = detmath::Asin(double(dy) / double(length)) * 0.1591549430964443 * 4096.0;   // (update 282: the engine's own)
         if (dx < 0.0f) h = 2048.0 - h;
         while (h < -2048.0) h -= -4096.0;
         while (h > 2047.0) h -= 4096.0;

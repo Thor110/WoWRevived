@@ -15,7 +15,7 @@
 
 namespace wow::net
 {
-    constexpr uint16_t ProtocolVersion = 1;
+    constexpr uint16_t ProtocolVersion = 2;     // (2: update 283, the stages and the resync)
 
     enum SessionType : uint8_t
     {
@@ -28,6 +28,9 @@ namespace wow::net
         MsgBattleReady = 7, // ready for the next stage (u32 its number): through the briefing, the battle may start;
                             // through the debriefing, the war map goes on. A stage is a run of ticks on one map, each
                             // with a lockstep of its own counted from 1 (update 282)
+        MsgResync = 8,      // (update 283) the host's war map after the games went out of step: u32 the stage both go
+                            // on from, the war map as a save (its length, u32, then its bytes), the broken bridges
+        MsgResyncAsk = 9,   // (update 283) the joining player's game found them out of step: u32 the stage
     };
 
     struct Hello
@@ -83,6 +86,11 @@ namespace wow::net
         // the highest stage the other player is ready for (0 none yet)
         uint32_t PeerStage() const { return battleReady; }
         void Leave(const std::string& why);
+        struct Resync { uint32_t stage = 0; std::vector<uint8_t> save; std::string bridges; };
+        void SendResync(const Resync& r);
+        std::optional<Resync> TakeResync() { return std::exchange(resync, std::nullopt); }
+        void SendResyncAsk(uint32_t stage);
+        std::optional<uint32_t> TakeResyncAsk() { return std::exchange(resyncAsk, std::nullopt); }
 
         // why it ended (the other player left, the connection was lost, the versions differ)
         const std::string& Ended() const { return ended; }
@@ -99,6 +107,8 @@ namespace wow::net
         std::vector<std::pair<uint32_t, game::Packet>> ticks;
         std::vector<std::string> chat;
         uint32_t battleReady = 0;
+        std::optional<Resync> resync;
+        std::optional<uint32_t> resyncAsk;
         std::string ended;
         void End(const std::string& why);
     };

@@ -98,6 +98,9 @@ namespace wow
             // reinforcement points made and both sides' building sites marked, as the simulation is the same for each
             bool network = false;
             bool viewOther = false;     // (update 282) the joining player's machine: its view is the other side's
+            // (update 283) a network match's paused look at a sector: the building orders go to the war map's
+            // lockstep (TakeForwarded), not to the war map at once
+            bool visit = false;
             // MODERN ([Modern] "Bridges stay broken", update 249): the sector's bridges down from earlier battles, by
             // their place; one being rebuilt has the building site's corner flags at its ends
             struct BrokenBridge { int x = 0, y = 0; bool rebuilding = false; };
@@ -777,7 +780,7 @@ namespace wow
         int scrollX = 0, scrollY = 0;
         int mouseX = -1, mouseY = -1;
         int ticks = 0;
-        std::vector<game::Command> issued, due;
+        std::vector<game::Command> issued, due, forwarded;
         bool lockstep = false;
         bool viewOther = false;
         // the side a command being carried out is for (Apply): its player's units are `players` == orderSide
@@ -799,7 +802,10 @@ namespace wow
         void SetLockstep(bool on) { lockstep = on; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 282) a paused match's tick: the commands carried out, nothing else moves
-        void ApplyDueOnly() { for (const game::Command& c : std::exchange(due, {})) Apply(c); }
+        void PausedUpdate();
+        std::vector<game::Command> TakeForwarded() { return std::exchange(forwarded, {}); }
+        bool Visit() const { return setup.visit; }
+        void AddPlaced(const BattleGroup& g) { AddGroup(g); }    // (update 283) a visit's construction, placed by the war map
         // (docs/NETWORK.md, update 281) in a network match the battle runs in the host's order on both machines (its
         // `players` the host's side); the other player's machine views it from the other side: what's shown and
         // what the mouse can pick are the local player's (Own). In single player, and on the host's machine, Own
@@ -830,6 +836,7 @@ namespace wow
         void FogRevealOwn();                            // each of the player's objects' vt+0x100 (0x4964B0 / 0x48C570)
         std::set<int> encountered;      // byte_51A19C by type: 0x47F630, 0x488C00
         int rightDownAt = -1;
+        int viewTicks = 0;      // (update 283) updates, whether the battle moves or not
         // an item's row and place in it (0x432D70 / 0x432E90: the row whose first item has its command, +0x28)
         struct PopupItem { int command, icon, text; Rect rect; int param = 0; int row = 0, col = 0; };
         std::vector<PopupItem> popup;       // "Battlemap menu" (WPopupMenu 0x432C60, 0x485DE0)

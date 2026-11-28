@@ -212,6 +212,27 @@ TEST("match: Either pause and Off; other commands pass as they are")
     CHECK(!off.Paused());
 }
 
+TEST("match: a player on a battle map keeps it paused: no resume, speed, clock or battle until both are back")
+{
+    Match m({ SpeedControl::Either, PauseControl::Either, false });
+    m.Process({ Command{ MatchVisit, 0, {}, { 1 } } }, 1);
+    CHECK(m.Paused());                      // (entering pauses it)
+    CHECK(m.Visiting(0) && !m.Visiting(1) && m.AnyVisiting());
+    auto out = m.Process({ Command{ MatchPause, 1, {}, { 0 } }, Command{ MapSpeed, 1, {}, { 5, 1 } },
+                           Command{ MapTime, 1, {}, { 1 } }, Command{ MapBattle, 1, {}, { 9 } },
+                           Command{ BattlePlace, 0, {}, { 3, 47, 10, 10, 20, 20 } } }, 2);
+    CHECK(m.Paused());
+    CHECK_EQ(int(out.size()), 1);           // only the building order goes through
+    CHECK_EQ(Count(out, BattlePlace), 1);
+    auto notices = m.TakeNotices();
+    CHECK_EQ(int(notices.size()), 4);
+    CHECK(notices[0].blocked && notices[0].to == 1);
+    m.Process({ Command{ MatchVisit, 0, {}, { 0 } } }, 3);
+    CHECK(!m.AnyVisiting());
+    m.Process({ Command{ MatchPause, 1, {}, { 0 } } }, 4);
+    CHECK(!m.Paused());
+}
+
 TEST("link: a direct connection over this machine carries messages both ways, framed")
 {
     std::string error;

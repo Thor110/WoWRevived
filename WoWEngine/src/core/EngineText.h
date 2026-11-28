@@ -59,7 +59,9 @@ namespace wow::enginetext
         MpAskPause, MpAskResume, MpAskSpeed, MpAskTimeOn, MpAskTimeOff, MpAskAdvance, MpAskReturn,
         MpAskResolve, MpDeclined, MpAgreed, MpLapsed, MpPauseMatch, MpResumeMatch, MpPaused, MpSay, MpNoSaves,
         MpLeave, MpAsked, MpCantHost, MpCantJoin, MpPlayerJoined, MpChatHint,   // 1504-1564
-        Last = 1564,
+        MpResynced = 1565,                                                                                // 1565 (283)
+        MpVisitBlocks = 1566, MpOtherVisiting, MpPausedToBuild,                                           // 1566-1568 (283)
+        Last = 1568,
     };
 
     struct Entry { int id; const char* text[Languages]; };
@@ -300,6 +302,10 @@ namespace wow::enginetext
         { MpCantJoin, { "Can't join the match: %s", "Impossible de rejoindre la partie : %s", "Dem Spiel kann nicht beigetreten werden: %s", "Impossibile unirsi alla partita: %s", "No se puede unir a la partida: %s" } },
         { MpPlayerJoined, { "The other player is looking at the match.", "L'autre joueur examine la partie.", "Der andere Spieler sieht sich das Spiel an.", "L'altro giocatore sta guardando la partita.", "El otro jugador está mirando la partida." } },
         { MpChatHint, { "Enter: say something to the other player", "Entrée : parler à l'autre joueur", "Eingabe: dem anderen Spieler etwas sagen", "Invio: scrivi all'altro giocatore", "Intro: decir algo al otro jugador" } },
+        { MpResynced, { "The two games were out of step: both go on from the host's.", "Les deux jeux étaient désynchronisés : tous deux repartent de celui de l'hôte.", "Die beiden Spiele liefen auseinander: Beide machen mit dem des Gastgebers weiter.", "I due giochi non erano allineati: entrambi riprendono da quello dell'host.", "Los dos juegos se habían desincronizado: ambos siguen desde el del anfitrión." } },
+        { MpVisitBlocks, { "Not while a player is on a battle map: the match goes on once both are back on the war map.", "Pas tant qu'un joueur est sur une carte de bataille : la partie reprend quand les deux sont revenus sur la carte de guerre.", "Nicht, solange ein Spieler auf einer Schlachtkarte ist: Das Spiel geht weiter, wenn beide wieder auf der Kriegskarte sind.", "Non mentre un giocatore è su una mappa di battaglia: la partita riprende quando entrambi sono tornati sulla mappa di guerra.", "No mientras un jugador esté en un mapa de batalla: la partida sigue cuando ambos vuelvan al mapa de guerra." } },
+        { MpOtherVisiting, { "The other player is on a battle map.", "L'autre joueur est sur une carte de bataille.", "Der andere Spieler ist auf einer Schlachtkarte.", "L'altro giocatore è su una mappa di battaglia.", "El otro jugador está en un mapa de batalla." } },
+        { MpPausedToBuild, { "Paused: View map in a sector's menu goes to its battle map to build.", "En pause : Voir la carte, dans le menu d'un secteur, mène à sa carte de bataille pour construire.", "Angehalten: Karte ansehen im Menü eines Sektors führt zu seiner Schlachtkarte, um dort zu bauen.", "In pausa: Vedi mappa, nel menu di un settore, porta alla sua mappa di battaglia per costruire.", "En pausa: Ver mapa, en el menú de un sector, lleva a su mapa de batalla para construir." } },
         { Multiplayer, { "Multiplayer", "Multijoueur", "Mehrspieler", "Multigiocatore", "Multijugador" } },
         { HostGame, { "Host Game", "Héberger une partie", "Spiel eröffnen", "Ospita una partita", "Crear partida" } },
         { JoinGame, { "Join Game", "Rejoindre une partie", "Spiel beitreten", "Unisciti a una partita", "Unirse a una partida" } },

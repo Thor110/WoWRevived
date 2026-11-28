@@ -194,9 +194,20 @@ namespace wow
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 282) a network match's research pick, as a command
         bool BoxShowing() const { return infoBox.has_value(); }  // (update 282: Enter is the box's then, not the chat's)
+        // (update 283) a paused match's look at a sector's battle map: the building orders made there, carried out
+        // here on both machines, and the constructions this player placed, for the battle map they're on
+        std::vector<BattleGroup> TakeVisitPlaced() { return std::exchange(visitPlaced, {}); }
+        void SetMatchPaused(bool on) { matchPaused = on; }
+        void ClearBattleSector() { battleSector = 0; }
+        bool TakeVisitWanted() { return std::exchange(visitWanted, false); }
+        // (update 283) the time switch turned off by what the player does (a press on the map, the popup, a box, the
+        // research screen): in a network match only under the original's clock, where it's this player's own vote;
+        // with the other options it would stop both players' clocks
+        void SetMatchVotes(bool on) { matchVotes = on; }
+        void AutoStop() { if (!match || matchVotes) SetTimeRunning(false); }
         void IssueResearch(int item) { Issue({ game::MapResearch, 0, {}, { item } }); }
         // (update 282) a paused match's tick: the commands carried out (a resume among them), nothing else moves
-        void ApplyDueOnly() { for (const game::Command& c : std::exchange(due, {})) Apply(c); }
+        void PausedUpdate();
         int BuildAction(int action, int ref, int value) override;
         void SetArrowTypes(std::map<int, ObjOjd::ArrowType> types) { arrowTypes = std::move(types); }
         // the [Event] options (the Critical event options menu): the setting's name and its default
@@ -316,6 +327,10 @@ namespace wow
         int localPlayer = 0;             // the local player's side in the commands (0 the host's, 1 the other)
         bool viewOther = false;
         bool match = false;              // a network match: both sides players, no computer player
+        bool matchPaused = false;        // (update 283) paused: "View map" offered
+        bool visitWanted = false;
+        bool matchVotes = false;
+        std::vector<BattleGroup> visitPlaced;
         std::optional<bool> matchPlayersHuman;
         int requestedSpeed = 0;
         void RequestSpeed(int index, bool run = false);
@@ -541,7 +556,10 @@ namespace wow
         // who holds each sector: 0 the side being played, 1 the other side, 2 no one
         std::array<int, warmap::SectorCount + 1> owner{};
         int viewMode = 1;                // 1 units, 2 constructions, 3 resources (0x419810, the WWarMapWorld's +0x70)
-        int rightDownAt = -1;            // the update the right button went down on
+        int rightDownAt = -1;            // the update the right button went down on (in viewTicks)
+        int viewTicks = 0;               // (update 283) updates, counted whether the game moves or not
+        void Tick(bool paused);
+        void ViewTick();
         int quickCancelTimeout = 5;      // [Tweak] "Quick Cancel Timeout"
         int hotButton = -1;              // the panel button under the mouse (3: the Research button)
         bool researchHeld = false;       // the Research button, pressed
@@ -668,6 +686,7 @@ namespace wow
                      EnteringNeutralSector, UndefendedSectorLost, EndGameWon, EndGameLost };
         // param: a sector, a counter (the object's), or as each event takes it; text: the research events' name
         void RaiseEvent(int event, int param, std::string text = {});
+        void EventEffects(int event, int param);    // (update 282) a network match's, at once
         // Battles (0x41AB00): the sector waiting for its battle (dword_4E9B98), 0 for none
         int pendingBattle = 0;
         void DetectBattles();

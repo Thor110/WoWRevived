@@ -159,6 +159,19 @@ namespace wow::net
             }
             case MsgChat: chat.emplace_back(m->body.begin(), m->body.end()); break;
             case MsgBattleReady: { Reader r{ m->body }; battleReady = std::max(battleReady, uint32_t(r.U(4))); break; }
+            case MsgResync:
+            {
+                Reader r{ m->body };
+                Resync x;
+                x.stage = uint32_t(r.U(4));
+                const size_t n = size_t(r.U(4));
+                if (!r.ok || r.pos + n > m->body.size()) { Leave("the host's game couldn't be read"); return; }
+                x.save.assign(m->body.begin() + std::ptrdiff_t(r.pos), m->body.begin() + std::ptrdiff_t(r.pos + n));
+                x.bridges.assign(m->body.begin() + std::ptrdiff_t(r.pos + n), m->body.end());
+                resync = std::move(x);
+                break;
+            }
+            case MsgResyncAsk: { Reader r{ m->body }; resyncAsk = uint32_t(r.U(4)); break; }
             case MsgLeave: End(m->body.empty() ? "the other player left" : std::string(m->body.begin(), m->body.end())); return;
             default: break;
             }
@@ -196,6 +209,23 @@ namespace wow::net
     void Session::SendChat(const std::string& text)
     {
         link->Send(MsgChat, std::vector<uint8_t>(text.begin(), text.end()));
+    }
+
+    void Session::SendResync(const Resync& x)
+    {
+        std::vector<uint8_t> body;
+        PutU(body, x.stage, 4);
+        PutU(body, x.save.size(), 4);
+        body.insert(body.end(), x.save.begin(), x.save.end());
+        body.insert(body.end(), x.bridges.begin(), x.bridges.end());
+        link->Send(MsgResync, body);
+    }
+
+    void Session::SendResyncAsk(uint32_t stage)
+    {
+        std::vector<uint8_t> body;
+        PutU(body, stage, 4);
+        link->Send(MsgResyncAsk, body);
     }
 
     void Session::SendBattleReady(uint32_t tick)

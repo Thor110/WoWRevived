@@ -64,17 +64,23 @@ namespace wow
                     if (selected[g]) RetreatToMarker(int(g), size_t(a));
             break;
         case game::BattlePlace:
+            if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)
                 if (auto g = setup.build->PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5])) AddGroup(*g);
             break;
         case game::BattleKill: KillGroupOf(a); break;
         case game::BattleBuild:
             // the Build List's action on the war map (BuildHost::BuildAction); a cancelled construction dies here
+            if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)
                 if (const int kill = setup.build->BuildAction(a, b, c.args[2]); kill >= 0) KillGroupOf(kill);
             break;
         // (update 282) a network match's Return to Warmap and Auto Resolve, agreed: the battle map is left on this
         // tick on both machines (param 1: carried out, not asked)
+        case game::BattleSuspend:
+            if (setup.visit) { forwarded.push_back(c); break; }
+            if (setup.build) setup.build->ToggleSuspend(a);
+            break;
         case game::BattleReturn: sent = ::wow::Command{ ReturnCommand, 1 }; break;
         case game::BattleResolve: sent = ::wow::Command{ ResolveCommand, 1 }; break;
         default: break;

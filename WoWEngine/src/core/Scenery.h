@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <span>
 #include <vector>
+#include "core/DetMath.h"
 #include "core/Random.h"
 #include <algorithm>
 #include <cmath>
@@ -129,7 +130,7 @@ namespace wow
                 int dist = r ? random::Rand() % r : random::Rand();
                 // 0x43FE90: x4096-of-a-turn angle to radians, cos and sin times the distance, as floats
                 double a = double(angle) * 0.000244140625 * 6.283185307;
-                float dx = float(std::cos(a) * float(dist)), dy = float(std::sin(a) * float(dist));
+                float dx = float(detmath::Cos(a) * float(dist)), dy = float(detmath::Sin(a) * float(dist));   // (update 282: the engine's own)
                 angle += step;
                 int type = random::Rand() % kinds + first;
                 type = scenery::Burnt(type, enemyCount);

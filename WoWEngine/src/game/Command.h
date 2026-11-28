@@ -31,7 +31,8 @@ namespace wow::game
         BattlePlace = 0x126,        // 0x16: a the builder's ref, b the type, c d e f the two points
         BattleKill = 0x127,         // a construction cancelled from the Build List: a the ref
         BattleReturn = 0x129,       // (a network match) Return to Warmap, both players' battle maps left together
-        BattleResolve = 0x12A,      // (a network match) Auto Resolve Battle, agreed: both left, the rest settled
+        BattleResolve = 0x12A,
+        BattleSuspend = 0x12B,      // (update 283) the popup's Suspend / Resume of a factory in a battle: a its ref      // (a network match) Auto Resolve Battle, agreed: both left, the rest settled
         BattleBuild = 0x128,        // the Build List in a battle: a the action (BuildAction), b the factory's ref, c the type or slot
         // the war map
         MapSend = 0x208,            // 8 / 0x18: a the number of routes; ids each route's counter count, counters, path
@@ -48,6 +49,7 @@ namespace wow::game
         MatchPropose = 0x301,       // a the kind (Match::Kind), b the value: a request for the other player to answer
         MatchAnswer = 0x302,        // a the kind, b 1 accepted, 0 declined
         MatchPause = 0x303,         // a 1 pause, 0 resume (the Either pause, or as the Agreed one asks)
+        MatchVisit = 0x304,         // (update 283) a player on a sector's battle map while paused (a 1), or back (a 0)
     };
 
     struct Command

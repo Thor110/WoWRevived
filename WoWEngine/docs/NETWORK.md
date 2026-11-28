@@ -315,6 +315,51 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 283: paused visits, the recovery, and what could put two games out of step
+
+**A look at a sector while paused** (the owner's): in a paused match, "View map" in a sector's popup takes the
+player to that sector's battle map on their own machine, to build there. Nothing of it is the other player's: it's
+built and run with a random stream of its own (`random::Save` / `Restore` around it), takes nothing from the war
+map (no pod), and settles nothing when it's left. Its building orders (BattlePlace, BattleBuild, BattleSuspend)
+aren't carried out on the battle map: they're passed to the war map's lockstep (`BattleMap::TakeForwarded`), carried
+out by the war map on both machines, and the constructions this player placed come back to the battle map they're
+on (`TakeVisitPlaced`, `AddPlaced`). `MatchVisit` tells the other player: while either player is on a battle map
+the match stays paused (entering pauses it, should a resume have crossed it), and a resume, a speed or clock change,
+Advance Time or a battle's start are refused with a note ("Not while a player is on a battle map..."); the other
+player sees "The other player is on a battle map." Leaving (Return to Warmap, or Battle Options' bottom button)
+goes straight back to the war map. While paused, the maps' view goes on (`WarMap::PausedUpdate`,
+`BattleMap::PausedUpdate`: the popup, scrolling, the placement tool) and the commands are carried out.
+
+**The clock in a match**: the time switch turned off by what a player does (a press on the map, the popup, the
+research screen, an event box) only counts under the "as the original" speed option, where it's that player's own
+vote (`WarMap::AutoStop`); with the other options it would have stopped both players' clocks at every click.
+Backspace, the slider, the digits and the calendar are the clock's controls.
+
+**Out of step: the recovery.** When the checksums differ, the host's game is taken for both: the host sends its war
+map as a save (`MsgResync`, with the broken bridges), both build the war map again from those bytes (the clock
+stopped: the save doesn't keep it running), and the match goes on from the next war map stage. In a battle the
+host's battle is settled first (as Auto Resolve, from the host's battle map) and the joining player's battle left.
+The joining player's game, finding it first, stops and asks (`MsgResyncAsk`). A note says so on both. The protocol
+is version 2.
+
+**What could put them out of step, found and fixed** (each tested with two processes, the joining player's screen at
+1920 x 1080):
+- An event raised while a box was up waited for the player to close the box, and some change the game when they
+  run (a battle marked in its sector, a pod's mark, the ending): in a match those effects happen as the event is
+  raised (`WarMap::EventEffects`), the box, message and sound waiting as before. The pod's event also took "a
+  Martian sector" by the screen's faction; now by the simulation's.
+- The battle popup's Suspend / Resume changed the war map at once: now a command (BattleSuspend).
+- The war map's route curves (where a travelling counter stands), the bridges' slopes and the scenery's circles
+  used the C library's arctangent, arcsine, tangent, hypot, sine and cosine, which can differ in the last place
+  between systems: now core/DetMath.h's (fdlibm's arctangent; the arcsine and tangent from it and the sine and
+  cosine; the length by a square root, which IEEE makes the same everywhere). A unit test pins their bits, so
+  GitHub's Windows and macOS runs show any system that differs.
+- Checked and clean: no unordered containers in the game, the one sort in the game has a full ordering, no other
+  library maths in what the game computes, rand() only the engine's own.
+
+Not reproduced here: a desync on two real computers. If one shows, both players' WoWEngine.log (the stage and tick)
+and saves are what's needed; the recovery should carry the match on meanwhile.
+
 ### Phase 4: menus and setting up a match
 - N4.1 **Multiplayer** on the main menu (no "Enable Network Version" needed; MODERN.md "Game modes"): Host Game,
   Join Game, Load Multiplayer Campaign.

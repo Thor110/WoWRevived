@@ -56,6 +56,18 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer: visits, the recovery (update 283)
+
+- Pause a match (either pause option), then "View map" on one of your sectors: its battle map, "Paused" at the
+  top; build there with a construction vehicle (not tried headless: no start puts one on a sector's battle map
+  that a script can reach). The other player: "The other player is on a battle map", and Pause / Resume, the
+  speed digits and the clock refused with a note. Leave it (Return to Warmap): the building is on the war map for
+  both, and resuming works.
+- The clock: under "either player's" or "the host's" speed, clicks on the map and the popup no longer stop it.
+- "The two games are out of step" shouldn't show; if it does, the match should go on from the host's war map
+  (both players told). Developers: `WOWENGINE_FORCE_DESYNC=n` on the joining player's engine puts it out of step at
+  tick n (tried on the war map and in a battle: both go on in step); the script's `pause` key pauses.
+
 ## Multiplayer (update 282)
 
 Two computers (or two copies of the game on one, each with its own game folder, as below), one started as the

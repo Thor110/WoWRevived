@@ -464,3 +464,25 @@ TEST("detmath: sine and cosine the same bits everywhere")
     CHECK(std::fabs(detmath::Sin(1.0) - std::sin(1.0)) < 1e-15);
     CHECK(std::fabs(detmath::Cos(-2.5) - std::cos(-2.5)) < 1e-15);
 }
+
+// (update 282) the arctangent, arcsine and tangent the same way: a grid of points' angles (the war map's headings,
+// the bridges' slopes), against the library's within an ulp or so
+TEST("detmath: arctangent and arcsine the same bits everywhere")
+{
+    Hash h;
+    for (int y = -40; y <= 40; y++)
+        for (int x = -40; x <= 40; x++)
+        {
+            const double a = detmath::Atan2(double(y) * 3.7, double(x) * 2.9);
+            h.Bytes(&a, 8);
+            CHECK(std::fabs(a - std::atan2(double(y) * 3.7, double(x) * 2.9)) < 1e-15);
+        }
+    for (int k = -1000; k <= 1000; k++)
+    {
+        const double s = detmath::Asin(double(k) / 1000.0), t = detmath::Tan(double(k) / 700.0);
+        h.Bytes(&s, 8);
+        h.Bytes(&t, 8);
+        CHECK(std::fabs(s - std::asin(double(k) / 1000.0)) < 1e-14);
+    }
+    CHECK_EQ(h.Value(), 0x3a0ab2d74f3653e1ull);
+}

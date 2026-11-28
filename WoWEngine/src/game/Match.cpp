@@ -65,6 +65,18 @@ namespace wow::game
         for (const Command& c : in)
         {
             const int a = c.args[0], b = c.args[1];
+            // (update 283) while a player is on a battle map: nothing that would run the game on
+            if (AnyVisiting())
+            {
+                const bool runs = (c.code == MapSpeed) || (c.code == MapTime && a) || c.code == MapAdvance || c.code == MapBattle ||
+                                  (c.code == MatchPause && !a) || (c.code == MatchPropose && a == Pause && !b) ||
+                                  (c.code == MatchAnswer && b && pending && pending->kind == Pause && !pending->value);
+                if (runs)
+                {
+                    notices.push_back(Notice{ c.player, c.code == MatchPause ? int(Pause) : 0, 0, false, false, true });
+                    continue;
+                }
+            }
             switch (c.code)
             {
             case MapSpeed:
@@ -105,6 +117,11 @@ namespace wow::game
             case MatchPause:
                 if (opts.pause == PauseControl::Either) paused = a != 0;
                 else if (opts.pause == PauseControl::Agreed && (a != 0) != paused) request(c, Pause, a != 0 ? 1 : 0);
+                break;
+            case MatchVisit:
+                // (entering pauses the match, should a resume have crossed it)
+                if (c.player <= 1) visiting[c.player] = a != 0;
+                if (a) paused = true;
                 break;
             case MatchPropose:
                 request(c, a, b);
