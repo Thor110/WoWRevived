@@ -24,6 +24,17 @@ namespace wow::random
         uint32_t next = 0;                // dword_4D2580
     };
     inline Table& GameTable() { static Table t; return t; }
+    // MODERN FIX (update 279, the network game, docs/NETWORK.md N0.2): a second stream for what's only seen or heard
+    // and may be skipped by a local setting or the local view (smoke, emitters, water glints, the counters' blink,
+    // the ground's dither, sounds), so the game's own stream above is drawn alike on every machine whatever their
+    // settings. The game took these from rand() and the table too; the numbers drawn here are the same kind.
+    inline uint32_t& ViewState() { static uint32_t state = 1; return state; }
+    inline int ViewRand()                                                // 0-32767
+    {
+        ViewState() = ViewState() * 214013u + 2531011u;
+        return int((ViewState() >> 16) & 0x7FFF);
+    }
+    inline int ViewRandom(int n) { return n != -1 ? ViewRand() % (n + 1) : 0; }   // 0 to n, as Random(n)
     // Fills the table from rand() (WGame 0x402630).
     inline void FillTable()
     {
@@ -31,6 +42,9 @@ namespace wow::random
         for (int& v : t.values) v = Rand();
         t.next = 0;
     }
+    // A match's start (docs/NETWORK.md N0.3): the stream and the table made from a seed both machines share, in
+    // place of the start-up clock
+    inline void StartMatch(uint32_t seed) { Seed(seed); FillTable(); }
     // 0x4025F0: the next table value, 0 to n.
     inline int Random(int n)
     {

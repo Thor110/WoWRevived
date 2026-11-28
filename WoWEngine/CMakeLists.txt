@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 # The version, for the programs (Version.h) and the release (tools/make_release.py reads it from here).
 # Change it only here.
-project(WoWEngine VERSION 0.3.0 LANGUAGES C CXX)
+project(WoWEngine VERSION 0.3.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,6 +13,9 @@ set(WOW_SDL_TAG "release-3.2.30" CACHE STRING "SDL3 release used when downloadin
 
 if(MSVC)
     add_compile_options(/W4 /utf-8 /permissive-)
+    # (update 279, the network game, docs/NETWORK.md N0.8) floating-point sums kept as written: no contracting a
+    # multiply and an add into one, so every build of the engine computes the battle alike
+    add_compile_options(/fp:precise /fp:contract-)
     # (update 258) a Release build has its debug information too, in WoWEngine.pdb beside the program, which a
     # release ships: a crash's lines in WoWEngine.log then name the routines (main.cpp, LogStack). /Z7 keeps it in
     # the objects until the link (no shared .pdb for parallel compiles); /OPT:REF and /OPT:ICF keep the program as
@@ -21,6 +24,8 @@ if(MSVC)
     add_link_options($<$<CONFIG:Release>:/DEBUG> $<$<CONFIG:Release>:/OPT:REF> $<$<CONFIG:Release>:/OPT:ICF>)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic)
+    # (update 279, N0.8) the same: no fused multiply-add, the sums kept in the order written
+    add_compile_options(-ffp-contract=off)
 endif()
 
 # --- core: file formats and game data, no SDL so the tools and the Sieve can use it on their own ---

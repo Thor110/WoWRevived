@@ -71,9 +71,9 @@ namespace wow
                 {
                     size_t at = size_t(e.set) * 256 + size_t(k) * 64 + size_t(i);
                     if (at >= t.values.size()) continue;
-                    if (random::Random(0x7FFF) < limit - e.cut)
+                    if (random::ViewRandom(0x7FFF) < limit - e.cut)
                     {
-                        int v = random::Random(0x7FFF);
+                        int v = random::ViewRandom(0x7FFF);
                         int q = range ? 0x8000 / range : 0;
                         int lv = (q ? v / q : 0) + e.low;
                         t.values[at] = -std::abs(lv); // stored as -|levels x 0x200|

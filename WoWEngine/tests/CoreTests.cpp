@@ -1,6 +1,9 @@
 // The file formats and the game's numbers (src/core), on data made here: no game files are needed.
 #include "Test.h"
+#include "core/DetMath.h"
+#include "core/Hash.h"
 #include "core/Wav.h"
+#include <cmath>
 #include <cstdlib>
 #include "core/Bytes.h"
 #include "core/EngineText.h"
@@ -440,4 +443,24 @@ TEST("ogg: decoded and made the sample's rate; something that isn't Ogg says why
     const uint8_t junk[] = { 'O', 'g', 'g', 'S', 0, 0, 0, 0 };
     CHECK(!DecodeOgg(junk, 22050, error).has_value());
     CHECK(!DecodeOgg(std::vector<uint8_t>{ 'R', 'I', 'F', 'F' }, 22050, error).has_value());
+}
+
+// (update 279, the network game, docs/NETWORK.md N0.8) the game's own sine and cosine give the same bits on every
+// system: the 4096 headings' values (and a whole power) hashed against what Linux's GCC and Clang builds give; a
+// different hash on Windows or macOS means a lockstep game between them would go out of step
+TEST("detmath: sine and cosine the same bits everywhere")
+{
+    Hash h;
+    for (int k = 0; k < 4096; k++)
+    {
+        const double a = double(k) * 0.000244140625 * 6.283185307;
+        const double s = detmath::Sin(a), c = detmath::Cos(a);
+        h.Bytes(&s, 8);
+        h.Bytes(&c, 8);
+    }
+    const double p = detmath::PowInt(1.37, 8);
+    h.Bytes(&p, 8);
+    CHECK_EQ(h.Value(), 0x9ff2973162ffed15ull);
+    CHECK(std::fabs(detmath::Sin(1.0) - std::sin(1.0)) < 1e-15);
+    CHECK(std::fabs(detmath::Cos(-2.5) - std::cos(-2.5)) < 1e-15);
 }

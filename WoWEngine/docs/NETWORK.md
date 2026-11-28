@@ -112,7 +112,31 @@ Each machine's system and build are exchanged in the hello, and the menu warns w
 
 Each item is an update or a few. Every update leaves the single-player game as it was to the player.
 
-### Phase 0: determinism (nothing seen changes)
+### Phase 0: determinism (nothing seen changes) — done in update 279
+
+What was found and done:
+- N0.1: the simulation's periodic work already counts each map's own ticks (the battle's `ticks`); the frame counter
+  (`Frame()`, dword_4D2558) is read only for what's seen: the smoke's every 15th tick, the fog's drawing and a
+  double-click. Nothing to change.
+- N0.2: `random::ViewRand()` / `ViewRandom(n)` (core/Random.h), a stream of its own for what a local setting or the
+  local view can skip: the war map's ambient sound and counter blink, a building's sound, water glints, emitters,
+  smoke, the ground's dither. Everything else stays on the game's stream as the game has it.
+- N0.3: `random::StartMatch(seed)`, for a match to seed the stream and fill the table alike on both machines.
+- N0.4: the settings the game itself reads, which a match takes from the host: [BattleMap] "Damage reduction
+  divisor", [Tweak] "Quick Cancel Timeout", "Audible radius multiplier" (the look round's sight), "No-build border
+  width (vertices)", "Pod Interval (hours)", the AI tweaks, [Vehicles] (all), [Debug] "Load scenery", "Game
+  Frequency", the Modern Gameplay rules and Mat. Only seen, each player's own: the fog's settings, shadows, lights,
+  brightness, smoke, glints, the zoomer, sticky popups, selection keys. (Taken from the host in Phase 4.)
+- N0.5: `WarMap::Checksum()` and `BattleMap::Checksum()` (core/Hash.h, FNV-1a 64).
+- N0.6: the text dump is left until a desync needs one (the checksum log, below, finds the tick).
+- N0.7: `--checksums <file>` writes each update's checksum; the same script run twice gives the same file, and with
+  smoke and glints off the same again (the Oxford battle, 795 updates; the Martian battle with a box select and a
+  move, 673 updates, 638 different states).
+- N0.8: built with no fused multiply-add (`-ffp-contract=off`, MSVC `/fp:precise /fp:contract-`); the game's sine
+  and cosine are the engine's own (core/DetMath.h, within 1.1e-16 of the library's), for the steering, the shells,
+  the placing, the units' parts and the models' poses; GCC Debug, GCC Release and Clang give the same checksums
+  for the Martian battle. A unit test hashes the 4096 headings' sines and cosines: GitHub runs it on Windows,
+  Linux and macOS, so a system that differs shows there.
 - N0.1 A game tick counter (the simulation's), apart from the frame counter (dword_4D2558): the periodic work of
   both maps and the delayed messages counted in game ticks, which don't move while waiting or paused.
 - N0.2 Every `random::Rand()` and `Random(n)` call read against the listing and sorted: the game's stream (what

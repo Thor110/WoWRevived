@@ -772,6 +772,13 @@ namespace wow
         int mouseX = -1, mouseY = -1;
         int ticks = 0;
         int Frame() const { return setup.frame ? *setup.frame : ticks; }   // dword_4D2558
+    public:
+        // (the network game, docs/NETWORK.md N0.5) the battle's state as a hash, alike on every machine in step:
+        // the tick, every unit's id, type, place, heading, height, health and pending death, the groups' targets
+        // and the game's random state; not the effects that are only seen (smoke, glints)
+        uint64_t Checksum() const;
+        int Tick() const { return ticks; }
+    private:
         // The fog of war (WFogOfWar at the world's +0x84): the [BattleMap] keys, the FogMap and the stamps
         struct FogOfWar
         {

@@ -95,6 +95,7 @@ namespace
         bool record = false, playback = false;  // --record / --playback: the game's playback recordings (core/Playback.h)
         bool noLoose = false;                   // --no-loose: the engine's own DAT and MAPS files aren't used (the game's files only)
         fs::path frames;                        // --frames <folder>: with --screenshot, every update's picture saved there
+        fs::path checksums;                     // --checksums <file>: each update's map state checksum (docs/NETWORK.md N0.7)
     };
 
     Options ParseOptions(int argc, char** argv)
@@ -110,6 +111,7 @@ namespace
             else if (arg == "--record") o.record = true;
             else if (arg == "--no-loose") o.noLoose = true;
             else if (arg == "--frames" && i + 1 < argc) o.frames = argv[++i];
+            else if (arg == "--checksums" && i + 1 < argc) o.checksums = argv[++i];
             else if (arg == "--playback") o.playback = true;
             else if (arg == "--load" && i + 1 < argc) { o.open = 0x80B3; o.openParam = std::atoi(argv[++i]); }
             else if (arg == "--then" && i + 1 < argc) o.then = int(std::strtol(argv[++i], nullptr, 0));
@@ -531,6 +533,7 @@ int main(int argc, char** argv)
         const wow::FrontEndSettings settings = ReadSettings(*files);
         TickNs = uint64_t(1000 / settings.gameFrequency) * 1'000'000ull;
         wow::FrontEnd frontEnd(resources, settings, ini, vfs.Files());
+        if (!options.checksums.empty()) frontEnd.SetChecksumLog(options.checksums.string());
 
         // MODERN FIX: the first start takes the desktop's resolution (docs/MODERN.md "Resolution"). With no [Screen]
         // "Size" yet, the view size is worked out from the desktop's and kept; after that the setting is the

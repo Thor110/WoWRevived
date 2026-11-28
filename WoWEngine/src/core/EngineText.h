@@ -47,7 +47,10 @@ namespace wow::enginetext
         CdMusicVolume = 1496,                                                                             // 1496 (268): Sound Control's slider
         AutoResolve = 1497,                                                                               // 1497 (270): Battle Options' bottom button
         DesignedBy = 1498,                                                                                // 1498 (272): a custom campaign's author, %s
-        Last = 1498,
+        // the multiplayer game (update 279, docs/NETWORK.md): the main menu's entry, its menu, and the note shown
+        // while a part isn't built yet
+        Multiplayer = 1499, HostGame, JoinGame, LoadMultiplayer, NotBuiltYet,                             // 1499-1503
+        Last = 1503,
     };
 
     struct Entry { int id; const char* text[Languages]; };
@@ -227,6 +230,15 @@ namespace wow::enginetext
             "Wird das feindliche Kommandogebäude zerstört, bleiben seine anderen Gebäude und Einheiten stehen und müssen bekämpft werden, statt zu explodieren.",
             "Quando l'edificio di comando nemico è distrutto, gli altri edifici e le unità restano da combattere invece di esplodere.",
             "Cuando se destruye el edificio de mando enemigo, sus demás edificios y unidades siguen en pie para combatirlos, en vez de estallar." } },
+        { Multiplayer, { "Multiplayer", "Multijoueur", "Mehrspieler", "Multigiocatore", "Multijugador" } },
+        { HostGame, { "Host Game", "Héberger une partie", "Spiel eröffnen", "Ospita una partita", "Crear partida" } },
+        { JoinGame, { "Join Game", "Rejoindre une partie", "Spiel beitreten", "Unisciti a una partita", "Unirse a una partida" } },
+        { LoadMultiplayer, { "Load Multiplayer Campaign", "Charger une campagne multijoueur", "Mehrspieler-Feldzug laden", "Carica campagna multigiocatore", "Cargar campaña multijugador" } },
+        { NotBuiltYet, { "This part of the multiplayer game isn't ready yet: it's on its way in a coming update.",
+            "Cette partie du jeu multijoueur n'est pas encore prête : elle arrive dans une prochaine mise à jour.",
+            "Dieser Teil des Mehrspielerspiels ist noch nicht fertig: Er kommt mit einem der nächsten Updates.",
+            "Questa parte del gioco multigiocatore non è ancora pronta: arriverà con un prossimo aggiornamento.",
+            "Esta parte del juego multijugador aún no está lista: llegará en una próxima actualización." } },
         { DesignedBy, { "Designed by %s", "Conçu par %s", "Entworfen von %s", "Ideato da %s", "Diseñado por %s" } },
         { AutoResolve, { "Auto Resolve Battle", "Résolution automatique", "Schlacht automatisch entscheiden", "Risolvi automaticamente", "Resolver automáticamente" } },
         { CdMusicVolume, { "CD Music Volume", "Volume de la musique CD", "CD-Musiklautstärke", "Volume musica CD", "Volumen de la música del CD" } },

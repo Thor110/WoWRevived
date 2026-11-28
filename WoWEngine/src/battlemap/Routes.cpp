@@ -1,5 +1,6 @@
 // The battle map's route finder (WRouteFinder 0x493DF0-0x494960 on the A* 0x44EE70, with the BatRoute cost
 // 0x499420-0x4998D0) and a vehicle following a route (0x802E: 0x4911B0, 0x491790). See docs/BATTLEMAP.md "Routes".
+#include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
 
 #include <SDL3/SDL.h>
@@ -129,7 +130,7 @@ namespace wow
         bridgeLinks.push_back(b);
         const int link = int(bridgeLinks.size());
         const double a = double(bridge.Heading()) * 0.000244140625 * 6.283185307;
-        const float ox = float(std::cos(a) * 48.0), oy = float(std::sin(a) * 48.0);
+        const float ox = float(detmath::Cos(a) * 48.0), oy = float(detmath::Sin(a) * 48.0);
         const int32_t cell = land.Cell(), half = land.HalfCell();
         auto vertex = [&](float v) { return int((int64_t(int32_t(uint32_t(int(v)) << 16)) + half) / cell); };
         const int na = InsertNode(vertex(float(double(b.ax) - ox)), vertex(float(double(b.ay) - oy)), link);

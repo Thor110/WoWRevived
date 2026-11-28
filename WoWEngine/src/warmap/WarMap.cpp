@@ -1,4 +1,5 @@
 #include "warmap/WarMap.h"
+#include "core/Hash.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
 
@@ -4104,7 +4105,7 @@ namespace wow
         for (int n = 0; n < objects; n++)
         {
             k.iconPhase = 8;
-            k.iconSince = animation + (random::Rand() & 7);
+            k.iconSince = animation + (random::ViewRand() & 7);   // (the view's stream: N0.2)
         }
     }
 
@@ -4267,5 +4268,25 @@ namespace wow
             k.stepX = d > 0 ? dx / d * cluntingSpeed : 0;
             k.stepY = d > 0 ? dy / d * cluntingSpeed : 0;
         }
+    }
+}
+
+namespace wow
+{
+    uint64_t WarMap::Checksum() const
+    {
+        Hash h;
+        if (auto data = SaveData()) h.Bytes(*data);
+        h.Int(speed); h.Int(timeRunning); h.Int(timeVotes); h.Int(forcedHours); h.Int(podHours); h.Int(pods);
+        h.Int(int64_t(counters.size()));
+        for (const Counter& k : counters)
+        {
+            h.Int(k.sector); h.Int(k.count);
+            for (int ref : k.refs) h.Int(ref);
+            for (int s : k.path) h.Int(s);
+            h.Int(k.segment); h.Float(k.remaining); h.Float(k.hoursLeft); h.Float(k.segmentLeft);
+        }
+        h.Int(random::State());
+        return h.Value();
     }
 }

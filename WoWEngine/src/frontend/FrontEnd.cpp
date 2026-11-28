@@ -70,6 +70,8 @@ namespace wow
         constexpr int CmdCustomIntro = 0x900B;      // the engine's own (update 264): a new custom campaign's intro movie
         constexpr int CmdCustomBriefing = 0x900C;   // the same: its briefing, param 0 the first page, +1 / -1 a page on or back
         constexpr int CmdAutoResolve = 0x900D;      // the engine's own (update 270): Battle Options' Auto Resolve Battle
+        constexpr int CmdMultiplayer = 0x900E;      // the engine's own (update 279): the Multiplayer menu
+        constexpr int CmdMultiplayerPart = 0x900F;  // the same: one of its entries, param 0 host, 1 join, 2 load
         constexpr int CmdNewCivilWar = 0x9003;    // the engine's own: Start New Campaign for the side's civil war
         constexpr int CmdSlotPage = 0x9002;       // the engine's own: the Load / Save menu's page, param +1 or -1
         constexpr int CmdSaveMenu = 0x6E;
@@ -531,6 +533,8 @@ namespace wow
             m->AddButtonText(CmdNewCivilWar, res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar));
             // MODERN (update 246, docs/CUSTOM.md): the custom campaigns, under the civil war
             m->AddButtonText(CmdCustomCampaigns, res.String(enginetext::CustomCampaigns));
+            // (update 279, the owner: under Custom Campaigns; docs/NETWORK.md)
+            m->AddButtonText(CmdMultiplayer, res.String(enginetext::Multiplayer));
         }
         m->AddButton(CmdOptions, 0x401);
         m->AddButton(CdPlayer::Id, 0x402);
@@ -1380,6 +1384,30 @@ namespace wow
             slotPage = 0;
             Show(SaveGame(CmdNewCivilWar));
             break;
+        // MODERN (update 279, docs/NETWORK.md): the multiplayer game's menu
+        case CmdMultiplayer:
+        {
+            auto m = std::make_unique<Menu>(CmdMultiplayer, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
+            m->AddHeadingText(res.String(enginetext::Multiplayer));
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::HostGame), 0);
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::JoinGame), 1);
+            m->AddButtonText(CmdMultiplayerPart, res.String(enginetext::LoadMultiplayer), 2);
+            m->AddBottomButton(CmdMainMenu, 0x530);
+            m->FocusLast();
+            ShowMenu(std::move(m), CmdMainMenu);
+            break;
+        }
+        case CmdMultiplayerPart:
+        {
+            static const int Headings[3] = { enginetext::HostGame, enginetext::JoinGame, enginetext::LoadMultiplayer };
+            auto m = std::make_unique<Menu>(CmdMultiplayerPart, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
+            m->AddHeadingText(res.String(Headings[std::clamp(command.param, 0, 2)]));
+            m->AddTextBlock(m->WrapBlock(res.String(enginetext::NotBuiltYet)));
+            m->AddBottomButton(CmdMultiplayer, 0x40F);
+            m->FocusLast();
+            ShowMenu(std::move(m), CmdMultiplayer);
+            break;
+        }
         // MODERN (update 246, docs/CUSTOM.md): the custom campaigns
         case CmdCustomCampaigns:
             if (!screen || screen->Id() != CmdSaveMenu) customPage = 0;
@@ -1849,6 +1877,16 @@ namespace wow
                 rs->SetSpeechId(id);
             }
         }
+        if (checksumLog)
+        {
+            if (screen->Id() == BattleMap::Id)
+            {
+                const auto* bm = static_cast<const BattleMap*>(screen.get());
+                std::fprintf(checksumLog, "B %d %016llx\n", bm->Tick(), static_cast<unsigned long long>(bm->Checksum()));
+            }
+            else if (screen->Id() == WarMap::Id)
+                std::fprintf(checksumLog, "W %d %016llx\n", frames, static_cast<unsigned long long>(static_cast<const WarMap*>(screen.get())->Checksum()));
+        }
         if (battleMusicTimer > 0 && screen->Id() == BattleMap::Id && --battleMusicTimer == 0) BattleMusicStep();
         if (WarMap* map = ActiveWarMap()) { if (!inBattle) WarMapSounds(*map); }
         else if (musicTimer >= 0) StopWarMapSounds();
@@ -2200,6 +2238,12 @@ namespace wow
         }
     }
 
+    void FrontEnd::SetChecksumLog(const std::string& path)
+    {
+        if (checksumLog) std::fclose(checksumLog);
+        checksumLog = std::fopen(path.c_str(), "w");
+    }
+
     WarMap* FrontEnd::ActiveWarMap() const
     {
         if (screen && screen->Id() == WarMap::Id) return static_cast<WarMap*>(screen.get());
@@ -2260,7 +2304,7 @@ namespace wow
             musicTimer = -1;    // (10 seconds or less, or none: no step is posted again, 0x41B11A)
             return;
         }
-        warAmbient = sound.Play(0xFD + random::Rand() % 3);
+        warAmbient = sound.Play(0xFD + random::ViewRand() % 3);   // (the view's stream: N0.2)
         sound.FadeIn(warAmbient, 60);
         musicTimer = TenSeconds;
     }

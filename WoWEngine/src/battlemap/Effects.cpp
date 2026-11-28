@@ -1,6 +1,7 @@
 // The battle map's flying objects (0x487730 and its classes: WAnimEffect, WExplosion, the smoke, the mortars'
 // shells): their update (0x489050 / 0x487890), their emitters (0x47F050), their step (0x47F770), and the smoke a
 // damaged object gives off (0x48AEF0 / 0x48ADD0). See docs/BATTLEMAP.md "Flying objects and emitters".
+#include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
 #include "core/Random.h"
 #include <algorithm>
@@ -14,8 +15,8 @@ namespace wow
         void Polar(int angle, float length, float& x, float& y)
         {
             const double a = double(angle) * 0.000244140625 * 6.283185307;
-            x = float(std::cos(a) * length);
-            y = float(std::sin(a) * length);
+            x = float(detmath::Cos(a) * length);
+            y = float(detmath::Sin(a) * length);
         }
     }
 
@@ -32,14 +33,14 @@ namespace wow
         const int64_t cell = land.Cell(), half = land.HalfCell();
         for (int n = 0; n < setup.waterTwinkles; n++)
         {
-            const int x = random::Rand() % w + 20;
-            const int y = random::Rand() % h + 20;
+            const int x = random::ViewRand() % w + 20;
+            const int y = random::ViewRand() % h + 20;
             const int vx = std::clamp(int((int64_t(int32_t(uint32_t(x) << 16)) + half) / cell), 0, land.Width() - 1);
             const int vy = std::clamp(int((int64_t(int32_t(uint32_t(y) << 16)) + half) / cell), 0, land.Height() - 1);
             const int atm = land.At(vx, vy).atm;
             if (atm <= 0 || atm >= 4) continue;
-            if (random::Rand() < (atm - 1) * 10000) continue;
-            const int i = SpawnEffect(0x3CA + random::Rand() % 3, float(x), float(y), 0.0f, 0.5f, 0.5f, 0.0f, 0.0f);
+            if (random::ViewRand() < (atm - 1) * 10000) continue;
+            const int i = SpawnEffect(0x3CA + random::ViewRand() % 3, float(x), float(y), 0.0f, 0.5f, 0.5f, 0.0f, 0.0f);
             if (i < 0) continue;
             effects[size_t(i)].frameStep = 100;
             effects[size_t(i)].depth = 8;
@@ -252,12 +253,12 @@ namespace wow
             for (int k = 0; k < whole; k++)
             {
                 const int spread = int16_t(m.b);
-                const int up = spread != 0 ? random::Rand() % spread : 0;
-                const int r = random::Rand();
+                const int up = spread != 0 ? random::ViewRand() % spread : 0;
+                const int r = random::ViewRand();
                 const float speed = float(double(r) * double(0.000030601626f) * double(m.f[1] - m.f[0]) + double(m.f[0]));
                 float across = 0, vz = 0;
                 Polar(up, speed, across, vz);
-                const int dir = random::Rand() & 0xFFF;
+                const int dir = random::ViewRand() & 0xFFF;
                 float vx = 0, vy = 0;
                 Polar(dir, across, vx, vy);
                 const Effect& e = effects[index];
@@ -369,7 +370,7 @@ namespace wow
         if (level <= 0) return;
         level = std::min(level, 4);
         const int top = 0x16F + level - 1;
-        if (random::Rand() < 0xCCC) Puff(1000, u.type, u.x, u.y, u.drive.lift, u.drive.radius);
+        if (random::ViewRand() < 0xCCC) Puff(1000, u.type, u.x, u.y, u.drive.lift, u.drive.radius);
         if (u.vehicle) Puff(top, u.type, u.x, u.y, u.drive.lift, u.drive.radius);
         else
             for (int t = 0x16F; t <= top; t++) Puff(t, u.type, units[index].x, units[index].y, units[index].drive.lift, units[index].drive.radius);
@@ -381,11 +382,11 @@ namespace wow
     {
         const int r = radius / 3 + 1;
         const float fr = float(r);
-        const int x = int(float(random::Rand() % (2 * r)) + px - fr);
-        const int y = int(float(random::Rand() % (2 * r)) + py - fr);
+        const int x = int(float(random::ViewRand() % (2 * r)) + px - fr);
+        const int y = int(float(random::ViewRand() % (2 * r)) + py - fr);
         auto t = setup.units->find(ownType);
         const int size = t != setup.units->end() ? t->second.size41 : 0;
-        const int z = int(double(float(random::Rand() % r) + lift) - double(size) * -1.414);
+        const int z = int(double(float(random::ViewRand() % r) + lift) - double(size) * -1.414);
         SpawnEffect(type, float(x), float(y), float(z));
     }
 
@@ -404,7 +405,7 @@ namespace wow
         const int top = 0x16F + level - 1;
         auto t = setup.units->find(p.type);
         const int radius = t != setup.units->end() ? Radius44(p.type) : 0;
-        if (random::Rand() < 0xCCC) Puff(1000, p.type, props[index].x, props[index].y, props[index].z, radius);
+        if (random::ViewRand() < 0xCCC) Puff(1000, p.type, props[index].x, props[index].y, props[index].z, radius);
         for (int k = 0x16F; k <= top; k++) Puff(k, p.type, props[index].x, props[index].y, props[index].z, radius);
     }
 }

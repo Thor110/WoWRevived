@@ -56,6 +56,14 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer groundwork (update 279)
+
+- The main menu's Multiplayer, under Custom Campaigns: its menu (Host Game, Join Game, Load Multiplayer Campaign),
+  each saying it isn't ready yet.
+- Nothing else should look or play differently: the smoke, glints and ground's dither now take their random numbers
+  from a stream of their own, and the game's sines and cosines are the engine's own (the same to 16 places).
+- GitHub's test run on Windows and macOS: "detmath: sine and cosine the same bits everywhere" passing there too.
+
 ## Buildings going up; civil war research (update 276)
 
 - A building placed on the battle map, and one under construction in a saved sector: its model, its first parts

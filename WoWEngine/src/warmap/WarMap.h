@@ -179,6 +179,10 @@ namespace wow
         void Message(std::string text) { Log(std::move(text)); }
         // The war map as a save (0x41AD80), or nothing if it didn't come from one read exactly.
         std::optional<std::vector<uint8_t>> SaveData() const;
+        // (the network game, docs/NETWORK.md N0.5) the war map's state as a hash, alike on every machine in step:
+        // the save's bytes, then what the save leaves out (routes on their way, the clock's running, the pods'
+        // count, the game's random state)
+        uint64_t Checksum() const;
         void SetArrowTypes(std::map<int, ObjOjd::ArrowType> types) { arrowTypes = std::move(types); }
         // the [Event] options (the Critical event options menu): the setting's name and its default
         void SetEventOptions(std::function<bool(const char*, bool)> get) { eventOption = std::move(get); }

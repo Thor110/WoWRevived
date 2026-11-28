@@ -1,3 +1,4 @@
+#include "core/DetMath.h"
 #include "core/WofView.h"
 #include "core/Bytes.h"
 #include <algorithm>
@@ -41,7 +42,7 @@ namespace wow
             // *Provisional* to the last bit: the game keeps some of these as floats between steps
             const double k = 0.001533980787841797;
             const double r0 = int16_t(a0) * k, r1 = int16_t(a1) * k, r2 = int16_t(a2) * k;
-            const double c0 = std::cos(r0), s0 = std::sin(r0), c1 = std::cos(r1), s1 = std::sin(r1), c2 = std::cos(r2), s2 = std::sin(r2);
+            const double c0 = detmath::Cos(r0), s0 = detmath::Sin(r0), c1 = detmath::Cos(r1), s1 = detmath::Sin(r1), c2 = detmath::Cos(r2), s2 = detmath::Sin(r2);
             auto f = [](double v) { return int32_t(v * 4096.0); };
             out[0] = f(c2 * c1);
             out[3] = f(-(s2 * c1));

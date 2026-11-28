@@ -3,6 +3,7 @@
 // (0x4913B0): every third update (vt+0x148) the steering behaviours add their accelerations within the maxAcc
 // budget (0x492F40), then every update the speed is controlled (0x492DE0), the heading turned within its limit,
 // the step taken and the arrival checked (0x491870).
+#include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
 #include "platform/Sound.h"
 #include "core/Bridge.h"
@@ -27,8 +28,8 @@ namespace wow
         void Polar(int angle, float length, float& x, float& y)
         {
             const double a = double(angle) * 0.000244140625 * 6.283185307;
-            x = float(std::cos(a) * length);
-            y = float(std::sin(a) * length);
+            x = float(detmath::Cos(a) * length);
+            y = float(detmath::Sin(a) * length);
         }
     }
 
@@ -53,7 +54,7 @@ namespace wow
     // (vt+0x9C), starts again at its point; then the puppet's update (0x4967E0)
     void BattleMap::BuildingTick(Unit& u)
     {
-        if (!IsBuilding(u) || random::Rand() >= 100) return;
+        if (!IsBuilding(u) || random::ViewRand() >= 100) return;   // (the view's stream: N0.2)
         if (u.ambientSound && setup.sound) setup.sound->Stop(u.ambientSound);
         u.ambientSound = 0;
         if (!u.fogged) BuildingSound(u);
@@ -1203,7 +1204,7 @@ namespace wow
                 float base = 0;
                 if (setup.moveSlopes)
                     if (auto m = setup.moveSlopes->find(c); m != setup.moveSlopes->end()) base = m->second.second;
-                for (int k = 1; k <= 8; k++) grounds[i].slopeCost[c * 8 + k - 1] = int(std::pow(double(base), double(k)));
+                for (int k = 1; k <= 8; k++) grounds[i].slopeCost[c * 8 + k - 1] = int(detmath::PowInt(double(base), k));
             }
         }
     }

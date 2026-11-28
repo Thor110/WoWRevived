@@ -2,6 +2,7 @@
 // 0x48A5A0), the death message 0x80A0 (0x489FA0) and WExplosion (0x488180, Init 0x488350, Detonate 0x488200).
 // See docs/BATTLEMAP.md "Damage and death".
 #include "battlemap/BattleMap.h"
+#include "core/Hash.h"
 #include "core/Random.h"
 #include "platform/Sound.h"
 #include <SDL3/SDL.h>
@@ -595,5 +596,24 @@ namespace wow
         controlLevel = p.level;
         controlByPlayer = firer->players;
         Speak(0x115, u->group);
+    }
+}
+
+namespace wow
+{
+    uint64_t BattleMap::Checksum() const
+    {
+        Hash h;
+        h.Int(ticks);
+        h.Int(int64_t(units.size()));
+        for (const Unit& u : units)
+        {
+            h.Int(u.id); h.Int(u.type); h.Float(u.x); h.Float(u.y); h.Int(u.heading); h.Float(u.drive.lift);
+            h.Int(u.health); h.Int(u.dieAt); h.Int(u.group);
+        }
+        for (const GroupTarget& g : groupTargets) { h.Int(g.target); h.Int(g.x); h.Int(g.y); }
+        h.Int(random::State());
+        h.Int(random::GameTable().next);
+        return h.Value();
     }
 }

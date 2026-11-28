@@ -54,6 +54,9 @@ namespace wow
         bool RecordWanted() const { return recordWanted; }
         bool PlayWanted() const { return playWanted; }
         void SetPlaybackState(bool recording, bool playing) { recordWanted = recording; playWanted = playing; }
+        // (docs/NETWORK.md N0.7) each update the active map's state checksum written to this file, a line each:
+        // the map ("W" war map, "B" battle map), its tick and the checksum; two runs from the same input compared
+        void SetChecksumLog(const std::string& path);
         void OnKey(int sdlKey);
         void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
         void OnText(const char* utf8) { if (screen) screen->OnText(utf8); }
@@ -221,6 +224,7 @@ namespace wow
         int delayTicks = 0;
         // the cursor's sprite and its frame, 8.8 (0x40CD30 / 0x40CDC0): half a frame a tick, round again at the end
         mutable int cursorGtype = 0, cursorFrame = 0;
+        std::FILE* checksumLog = nullptr;
         int frames = 0;          // dword_4D2558: the game's frame counter (0x403749), carried from screen to screen
         int fadeIn = 0;
         int overlay = 0;

@@ -2,6 +2,7 @@
 // WMortar 0x488930, 0x488460 and 0x48DBE0), their fire cycle (0x494DB0), aim (0x494FD0) and landing (0x4886A0 /
 // 0x488830 -> 0x487F50), the mortars' shells (0x4889D0, 0x488F00), and the group's target (0x4826D0) with force fire (packet 0x13). See docs/BATTLEMAP.md
 // "Weapons".
+#include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
 #include "core/Bridge.h"
 #include "core/Random.h"
@@ -23,8 +24,8 @@ namespace wow
         void Polar(int angle, float length, float& x, float& y)
         {
             const double a = double(angle) * 0.000244140625 * 6.283185307;
-            x = float(std::cos(a) * length);
-            y = float(std::sin(a) * length);
+            x = float(detmath::Cos(a) * length);
+            y = float(detmath::Sin(a) * length);
         }
 
         bool IsTurret(int t) { return (t >= 0x2E6 && t <= 0x313) || (t >= 0x389 && t <= 0x38C); }
@@ -1003,7 +1004,7 @@ namespace wow
             const int dir = random::Rand() % (2 * s) + heading - s;
             const int up = random::Rand() % (2 * s) - s + 0x200;
             const double a = double(up) * 0.001533980787841797;
-            const float speed = float(std::sqrt(double(-(reach * e.f[2])) / (std::sin(a) * std::cos(a) * 2.0)));
+            const float speed = float(std::sqrt(double(-(reach * e.f[2])) / (detmath::Sin(a) * detmath::Cos(a) * 2.0)));
             float across = 0, upward = 0;
             Polar(up, speed, across, upward);
             const int count = int(double(length / across) - -1.0);

@@ -1,3 +1,4 @@
+#include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
@@ -854,7 +855,7 @@ namespace wow
             float a = 0.0f;
             for (int i = 0; i <= m && !found; i++)
             {
-                const int tx = int(std::cos(double(a)) * r + cx), ty = int(std::sin(double(a)) * r + cy);
+                const int tx = int(detmath::Cos(double(a)) * r + cx), ty = int(detmath::Sin(double(a)) * r + cy);
                 const int vx = toVertex(tx), vy = toVertex(ty);
                 bool ok;
                 if (vehicle)
@@ -1289,7 +1290,7 @@ namespace wow
     void BattleMap::PoseParts(Unit& u)
     {
         const double a = double(u.heading & 0xFFF) * 0.000244140625 * 6.283185307;
-        const double c = std::cos(a), s = std::sin(a);
+        const double c = detmath::Cos(a), s = detmath::Sin(a);
         for (Attached& p : u.attached)
         {
             if (p.light >= 0 && size_t(p.light) < lights.size())
@@ -1337,7 +1338,7 @@ namespace wow
     void BattleMap::PoseChildren(Unit& u)
     {
         const double a = double(u.heading & 0xFFF) * 0.000244140625 * 6.283185307;
-        const double c = std::cos(a), s = std::sin(a);
+        const double c = detmath::Cos(a), s = detmath::Sin(a);
         const int ground = land.HeightAt(int(u.x), int(u.y)) + int(u.drive.lift);
         for (size_t k = 0; k < u.turrets.size(); k++)
         {
@@ -1364,7 +1365,7 @@ namespace wow
             }
             if (int w[3]; g.piece >= 0 && parent && parent->WorldPoint(g.piece, g.vertex, w)) { g.x = w[0]; g.y = w[1]; g.z = w[2]; continue; }
             const double b = double(heading & 0xFFF) * 0.000244140625 * 6.283185307;
-            const double cb = std::cos(b), sb = std::sin(b);
+            const double cb = detmath::Cos(b), sb = detmath::Sin(b);
             g.x = int(float(px) + float(g.ox * cb - g.oy * sb));
             g.y = int(float(py) + float(g.ox * sb + g.oy * cb));
             g.z = pz + g.oz;
