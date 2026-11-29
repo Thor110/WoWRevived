@@ -305,6 +305,7 @@ namespace wow
             static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
             static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
             std::string text = Format(MpText(enginetext::MpCampaign), s.name) + "\n";
+            if (netMatch->switchedSide) text = Format(MpText(enginetext::MpSwitchedSide), MpText(res.Human() ? enginetext::MpHumans : enginetext::MpMartians)) + "\n" + text;
             std::string sides = MpText(civil ? enginetext::MpCivilSides : enginetext::MpSides);
             std::string hostName = hostSide, myName = mySide;
             if (civil)
@@ -764,6 +765,12 @@ namespace wow
             const bool civil = IsCivilWar(Campaign(s.campaignWord & CampaignFlags::KindMask));
             const bool wanted = civil ? s.hostHuman != 0 : s.hostHuman == 0;
             std::string problem;
+            // (update 293, the owner) the side the match wants: switched to, as H on the main menu does
+            if (wanted != res.Human() && !warMap && !battleMap)
+            {
+                SwitchSide(wanted);
+                n.switchedSide = true;
+            }
             if (wanted != res.Human())
             {
                 const std::string side = MpText(wanted ? enginetext::MpHumans : enginetext::MpMartians);

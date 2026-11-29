@@ -2711,6 +2711,20 @@ namespace wow
     // p punyhumans, a atchooo), the next letter count (dword_4D1134) at 1; each code's own handler (0x4011F0,
     // 0x401280, ..., 0x4014F0; s and d inline) takes the next letter when it's the right one and does the cheat at
     // the last, and any wrong letter ends it (dword_4D1130 0, the letter not tried as a first one).
+    // (update 293) the other side's game: its strings, graphics, sounds and look, from the main menu or as a network
+    // match is joined (the joining player's side is the other one, or the same in a civil war). The music stops; the
+    // menus' palette group is loaded again as the next screen shows.
+    void FrontEnd::SwitchSide(bool human)
+    {
+        if (human == res.Human()) return;
+        music.Stop();
+        res.SetHuman(human);
+        sound.SetHuman(human);
+        ambient = 0;
+        loadedGroup = -1;
+        SDL_Log("Side: %s", human ? "Humans" : "Martians");
+    }
+
     static constexpr const char* CheatCodes[9] = { nullptr, "youlikeit", "englishrose", "shym", "datsun", "curtains",
                                                    "icomeback", "punyhumans", "atchooo" };
 
@@ -2740,6 +2754,14 @@ namespace wow
             else cheatCode = 0;
         }
         if (!screen) return;
+        // MODERN (update 293, the owner): H on the main menu switches between the Humans' game and the Martians'
+        // (not while it's part of a cheat code being typed: "englishrose")
+        if (key == int(SDLK_H) && cheatCode == 0 && screen->Id() == CmdMainMenu && !netMatch && !warMap && !battleMap)
+        {
+            SwitchSide(!res.Human());
+            Show(MainMenu());
+            return;
+        }
         // a key's command fades out as a click does: Escape's back too (0x40A1B0 sends 0x8123, then the previous
         // command, which the menu hands its Fullscreen View, 0x40A1ED -> 0x40A272 -> 0x40A245 -> 0x4065E0)
         // MODERN: the maps' keys as [Keys] has them (a key with nothing bound to it any more does nothing)

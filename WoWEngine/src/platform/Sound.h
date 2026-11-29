@@ -23,6 +23,8 @@ namespace wow
     {
     public:
         Sound(const GameFiles& files, bool human);
+        // (update 293) the other side's sound table (and its loose voices); every sound stops
+        void SetHuman(bool human);
         ~Sound();
         Sound(const Sound&) = delete;
         Sound& operator=(const Sound&) = delete;
@@ -110,6 +112,7 @@ namespace wow
         void Mix(float* out, int frames);
         std::shared_ptr<const std::vector<int16_t>> Sample(const SoundSample& sample, bool stereo);
 
+        const GameFiles& files;
         SoundTable table;
         SoundLibrary library;
         std::map<std::pair<std::string, bool>, std::shared_ptr<const std::vector<int16_t>>> cache;   // by name and stereo

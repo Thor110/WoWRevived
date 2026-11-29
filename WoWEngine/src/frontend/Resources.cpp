@@ -29,6 +29,26 @@ namespace wow
         SDL_Log("Loaded %zu strings and %zu graphics entries", text.Count(), gtypes.size());
     }
 
+    void Resources::SetHuman(bool h)
+    {
+        if (h == human) return;
+        human = h;
+        text = TextTable::Load(Require(vfs, "Text.OJD"), h);
+        std::vector<int> ids;
+        for (const auto& [id, s] : sprites) ids.push_back(id);
+        for (const auto& [id, r] : raws) ids.push_back(id);
+        for (const auto& [id, f] : readFrom) ids.push_back(id);
+        for (int id : ids) Retire(id);
+        RetireFrames();
+        for (auto& [id, f] : fonts) if (f) retiredFonts.push_back(std::move(f));
+        fonts.clear();
+        for (auto& [name, img] : fileImages) retiredFileImages.push_back(std::move(img));
+        fileImages.clear();
+        gtypes = ObjOjd::LoadGTypes(Require(vfs, "obj.ojd"), h);
+        generation++;
+        SDL_Log("Now the %s' game: %zu strings and %zu graphics entries", h ? "Humans" : "Martians", text.Count(), gtypes.size());
+    }
+
     void Resources::Missing(const std::string& what)
     {
         if (reported.insert(what).second) SDL_Log("Missing: %s", what.c_str());

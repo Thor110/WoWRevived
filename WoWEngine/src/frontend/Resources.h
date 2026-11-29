@@ -26,6 +26,10 @@ namespace wow
         Resources(Vfs& vfs, bool human);
 
         bool Human() const { return human; }
+        // (update 293) the other side's game: its strings and graphics entries read again and every sprite, frame,
+        // font and picture let go (kept, as Enhanced assets toggled keeps them), read again as they're next used;
+        // the shade tables are the caller's to load again (LoadShadeGroup)
+        void SetHuman(bool h);
         const TextTable& Text() const { return text; }
         // (MODERN: one of the engine's own strings that the install's TEXT.ojd doesn't have is its built-in English)
         const std::string& String(int id) const;
@@ -95,6 +99,8 @@ namespace wow
         std::vector<decltype(frames)::node_type> retiredFrames;
         std::vector<decltype(colourFrames)::node_type> retiredColourFrames;
         std::vector<std::unique_ptr<Sprite>> retiredSprites;
+        std::vector<std::unique_ptr<Font>> retiredFonts;
+        std::vector<std::optional<IndexedImage>> retiredFileImages;
         std::vector<std::optional<std::vector<uint8_t>>> retiredRaws;
         int generation = 0;
         void Retire(int id);                    // one entry's sprite, raw data and frames

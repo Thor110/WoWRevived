@@ -316,6 +316,21 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 293: switching sides (H, and on joining)
+
+The owner's suggestion: one copy of WoWEngine plays either side without a restart. `FrontEnd::SwitchSide` reloads
+the side's strings (TEXT.ojd keeps one side's), graphics table, sprites, fonts and sound table
+(`Resources::SetHuman`, `Sound::SetHuman`), stops the music and has the next screen load its palette group again.
+The images and fonts already in use are kept for the rest of the run (the "retired" lists), as the palette
+changes already did.
+- **H on the main menu** switches, unless it's part of a cheat code being typed ("englishrose"). Not while a war
+  map, battle or match is in progress (the main menu doesn't show then anyway).
+- **Joining:** where the join check said "this match needs the other side", the joining game now switches to it
+  (`NetMatch::switchedSide`) and the Accept screen's first line says so (EngineText 1574, MpSwitchedSide). The
+  faction error is left for a game that can't switch (a war map or battle still loaded).
+- Tested: H twice on the main menu (Martians and back); a regular campaign hosted and joined with both started as
+  `--martian`: the joining game switched to the Humans, and 300 ticks' checksums matched.
+
 ### Update 292: after building on a visit
 
 The owner's two-computer test: both players went into their sectors' maps, built an HQ, came back, and the match

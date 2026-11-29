@@ -62,7 +62,8 @@ namespace wow::enginetext
         MpSide = 1569, MpCivilSides,                                                                      // 1569-1570 (284)
         MpAsksBox = 1571,                                                                                 // 1571 (285)
         MpVisitPausing = 1572, MpVisitNoPause,                                                            // 1572-1573 (291)
-        Last = 1573,
+        MpSwitchedSide = 1574,                                                                            // 1574 (293)
+        Last = 1574,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -318,6 +319,7 @@ namespace wow::enginetext
         { MpPausedToBuild, { "Paused: View map in a sector's menu goes in to build. P (or Pause) asks to resume.", "En pause : Voir la carte, dans le menu d'un secteur, permet d'y construire. P (ou Pause) demande la reprise.", "Angehalten: Karte ansehen im Menü eines Sektors führt hinein, um zu bauen. P (oder Pause) bittet ums Weiterspielen.", "In pausa: Vedi mappa, nel menu di un settore, porta dentro per costruire. P (o Pausa) chiede di riprendere.", "En pausa: Ver mapa, en el menú de un sector, entra para construir. P (o Pausa) pide reanudar." } },
         { MpSide, { "Side: %s", "Camp : %s", "Seite: %s", "Schieramento: %s", "Bando: %s" } },
         { MpCivilSides, { "The host plays %s; you play %s.", "L'hôte joue %s ; vous jouez %s.", "Der Gastgeber spielt %s, du spielst %s.", "L'host gioca con %s; tu giochi con %s.", "El anfitrión juega con %s; tú juegas con %s." } },
+        { MpSwitchedSide, { "Switched to the %s for this match (H on the main menu switches back).", "Passé aux %s pour cette partie (H au menu principal pour revenir).", "Zu den %s gewechselt für dieses Spiel (H im Hauptmenü wechselt zurück).", "Lato cambiato per questa partita: %s (H nel menu principale per tornare).", "Cambiado a los %s para esta partida (H en el menú principal vuelve)." } },
         { MpVisitPausing, { "Asked the other player to pause: the sector's map opens once the match is paused.", "Pause demandée à l'autre joueur : la carte du secteur s'ouvre dès que la partie est en pause.", "Den anderen Spieler um eine Pause gebeten: Die Karte des Sektors öffnet sich, sobald das Spiel angehalten ist.", "Pausa chiesta all'altro giocatore: la mappa del settore si apre appena la partita è in pausa.", "Pausa pedida al otro jugador: el mapa del sector se abre en cuanto la partida esté en pausa." } },
         { MpVisitNoPause, { "Going into a sector needs the match paused, and this match has no pause.", "Entrer dans un secteur demande que la partie soit en pause, et cette partie n'a pas de pause.", "Um einen Sektor zu betreten, muss das Spiel angehalten sein, und dieses Spiel hat keine Pause.", "Per entrare in un settore la partita deve essere in pausa, e questa partita non ha la pausa.", "Entrar en un sector requiere la partida en pausa, y esta partida no tiene pausa." } },
         { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },

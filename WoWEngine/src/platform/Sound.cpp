@@ -24,7 +24,7 @@ namespace wow
         }
     }
 
-    Sound::Sound(const GameFiles& files, bool human) : table(LoadTable(files, human)), library(files, human)
+    Sound::Sound(const GameFiles& f, bool human) : files(f), table(LoadTable(f, human)), library(f, human)
     {
         // as the game's primary buffer (0x465C40): 22050 Hz, 16-bit stereo
         library.log = [](const std::string& line) { SDL_Log("%s", line.c_str()); };
@@ -32,6 +32,17 @@ namespace wow
         stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, Feed, this);
         if (!stream) { SDL_Log("Sound effects are off, the audio device can't be opened: %s", SDL_GetError()); return; }
         SDL_ResumeAudioStreamDevice(stream);
+    }
+
+    void Sound::SetHuman(bool human)
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        voices.clear();
+        speechQueue.clear();
+        cache.clear();
+        nextVariation.clear();
+        table = LoadTable(files, human);
+        library.SetHuman(human);
     }
 
     Sound::~Sound()

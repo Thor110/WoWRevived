@@ -3,8 +3,9 @@ WoWRevived multiplayer
 
 Two players, one on each side: the Humans and the Martians, over the war map and every battle. (A civil war is
 played by two players of the same faction.) Each player runs WoWEngine on their own computer, as their own side:
-the host plays the side WoWEngine was started as, and the other player must start it as the other side (in
-WoWLauncher, the other disc's side; for a civil war, the same side).
+the host plays the side WoWEngine is on (started from WoWLauncher as that side, or switched with H on the main
+menu), and the joining player's game switches itself to the side the match needs: the other side, or the same one
+in a civil war. The Accept screen says when it has. H on the main menu switches back afterwards.
 
 Network Campaign is on the main menu, under Custom Campaigns (the original game's own captions: Network
 Campaign, Start Network Game, Join Network Campaign, Load Network Campaign).

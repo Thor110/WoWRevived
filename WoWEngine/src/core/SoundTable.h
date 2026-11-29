@@ -101,6 +101,7 @@ namespace wow
         // [Sound] "Search Libraries First" (0x465EB0; byte_58FE78, read at 0x4660D4): the library's entry before a
         // loose file, which is then only used for a sample the libraries don't have
         void SetSearchLibrariesFirst(bool on) { librariesFirst = on; }
+        void SetHuman(bool h) { human = h; }     // (update 293) the side's loose voices first
         // where the loose files it uses, or can't read, are noted (the log; core has no SDL)
         std::function<void(const std::string&)> log;
 

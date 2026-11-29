@@ -151,6 +151,7 @@ namespace wow
             // (update 283) this player on a sector's battle map while the match is paused, to build there
             bool visiting = false;
             bool visitPending = false;
+            bool switchedSide = false;              // (update 293) joining switched this machine to the other side
             int visitMismatch = 0;                  // (update 292) updates this player's visit and the match's have differed              // (update 291) View map clicked unpaused: it opens once paused
             // (update 285) the question in the game's box: the request it answered (its tick), and whether it's in a box
             std::optional<uint32_t> answered;
@@ -187,7 +188,8 @@ namespace wow
         std::string MpText(int id) const;
         std::optional<CustomCampaign> MatchCustom() const;
         int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
-        void ResumeWarMap();                        // back to the war map after a battle (0x99)
+        void ResumeWarMap();
+        void SwitchSide(bool human);                // (update 293) the Humans' game or the Martians'                        // back to the war map after a battle (0x99)
 
         void Execute(const Command& command);
         void Show(std::unique_ptr<Screen> next);
