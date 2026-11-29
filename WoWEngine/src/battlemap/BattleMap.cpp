@@ -3541,6 +3541,7 @@ namespace wow
             {
                 const Unit& u = units[i];
                 if (Own(u.players) != own || u.health <= 0 || !u.started) continue;
+                if (!own && (u.fogged || u.hidden)) continue;     // (update 300: only what the player can see)
                 auto& g = groups[u.group];
                 if (g.first++ == 0) g.second = i;
             }

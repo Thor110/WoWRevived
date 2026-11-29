@@ -2816,7 +2816,9 @@ namespace wow
         case UndefendedSectorLost: // 0x41E960: told before the sector goes over
         {
             const int sector = param;
-            const int what = owner[size_t(sector)] == 0 ? 0x49E : 0x49F; // "Undefended Sector Lost" / "... captured"
+            // (update 300, the agents' review: by the side looking, not the host's, so a match's joining player is told
+            // they lost a sector, not that it was captured)
+            const int what = Mine(sector) ? 0x49E : 0x49F; // "Undefended Sector Lost" / "... captured"
             std::string box, line;
             if (podFlag[size_t(sector)])
             {

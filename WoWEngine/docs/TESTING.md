@@ -30,13 +30,15 @@ throughout; the battles pair's every battle went out of step. Fixed after it:
   answer the box at the bottom too, as the state file said they did.
 - After a recovery the joining player keeps their own view: where the map was, its view, and their messages (the
   host's came with its save: the Humans saw "Battle in Sector 4").
+- (update 301) "Undefended Sector Lost" or "... captured" went by the host's side: the civil war's joining player
+  was told "captured" when they lost Northumberland, the Martians "Lost" when their pod took Sector 9. It goes by
+  the side looking now (`Mine`). The battle's state file listed the other side's units hidden in the fog; it
+  lists only those seen.
 - Agent mode: `=text` types spaces, capitals and digits (chat came through as one word); the guide's gaps (event
   boxes holding the keyboard, the command building a move needs, the war map minimap's click, own scripts kept in
   one's own folder).
 
 Seen, not yet looked at:
-- "Undefended Sector Lost: Sector 9" told to the Martians when their own pod took Sector 9 (build pair, join turn
-  63): maybe the event's wording for the side that gained it.
 - A construction cancelled from the battle's Build List queue slot may still have counted: two Rapid Heat Rays
   placed, one cancelled, the war map's count went from 6 to 8 (build pair, join turns 53-55).
 - Building placement red over much open ground near the Command Post (Lake District: no green found); compare with
