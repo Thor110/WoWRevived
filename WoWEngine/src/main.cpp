@@ -101,7 +101,83 @@ namespace
         // joined at an address (the host's match taken without the question), for the two-process test
         int hostMatch = 0;
         std::string joinMatch;
+        // (update 298, docs/PLAYTEST.md) headless play in turns, by an agent: each turn's picture and state written
+        // to the folder (step-NNNN.png, step-NNNN.txt), then its keys read from keys-NNNN.txt; the game runs on
+        // agentStep updates after each turn's keys (in a match, until the match has run that many more ticks)
+        fs::path agent;
+        int agentStep = 30;
     };
+
+    // The script's keys (--screenshot's list, an agent's turn): comma separated, newlines taken as commas
+    std::vector<int> ParseKeys(std::string text)
+    {
+        for (char& c : text) if (c == '\n' || c == '\r') c = ',';
+        std::vector<int> keys;
+        size_t start = 0;
+        while (start <= text.size())
+        {
+            size_t end = text.find(',', start);
+            std::string k = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+            while (!k.empty() && (k.front() == ' ' || k.front() == '\t')) k.erase(k.begin());
+            while (!k.empty() && (k.back() == ' ' || k.back() == '\t')) k.pop_back();
+            if (k == "up") keys.push_back(SDLK_UP);
+            else if (k == "down") keys.push_back(SDLK_DOWN);
+            else if (k == "enter") keys.push_back(SDLK_RETURN);
+            else if (k == "escape") keys.push_back(SDLK_ESCAPE);
+            else if (k == "left") keys.push_back(SDLK_LEFT);
+            else if (k == "right") keys.push_back(SDLK_RIGHT);
+            else if (k == "backspace") keys.push_back(SDLK_BACKSPACE);
+            else if (k == "home") keys.push_back(SDLK_HOME);
+            else if (k == "plus") keys.push_back(SDLK_EQUALS);
+            else if (k == "minus") keys.push_back(SDLK_MINUS);
+            // shift / ctrl hold that key for the steps after it, nomods lets go
+            else if (k == "shift") keys.push_back(SDLK_LSHIFT);
+            else if (k == "ctrl") keys.push_back(SDLK_LCTRL);
+            else if (k == "nomods") keys.push_back(SDLK_LALT);
+            else if (k == "comma") keys.push_back(SDLK_COMMA);
+            else if (k == "pause") keys.push_back(SDLK_PAUSE);   // (update 283: a network match's pause)
+            else if (k == "period") keys.push_back(SDLK_PERIOD);
+            else if (k == "space") keys.push_back(SDLK_SPACE);         // (update 298, for the agents)
+            else if (k == "tab") keys.push_back(SDLK_TAB);
+            else if (k == "pageup") keys.push_back(SDLK_PAGEUP);
+            else if (k == "pagedown") keys.push_back(SDLK_PAGEDOWN);
+            else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') keys.push_back(int(SDLK_F1) + (k[1] - '1'));
+            else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') keys.push_back(int(SDLK_0) + (k[0] - '0'));
+            else if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') keys.push_back(int(SDLK_A) + (k[0] - 'a'));   // (update 282)
+            else if (k == "click") keys.push_back(-1); // a left click where --mouse put the mouse
+            else if (k.rfind("nett:", 0) == 0)   // nett:n: on until the network match has run n ticks
+                keys.push_back(NetTickKey - std::max(0, std::atoi(k.c_str() + 5)));
+            else if (k == "netwait")             // until the network match is playing
+                keys.push_back(NetTickKey);
+            else if (k.rfind("wait:", 0) == 0)   // wait:n runs n updates
+                keys.push_back(WaitKey - std::max(0, std::atoi(k.c_str() + 5)));
+            else if (k.rfind("move:", 0) == 0 || k.rfind("down:", 0) == 0 || k.rfind("up:", 0) == 0 ||
+                     k.rfind("rdown:", 0) == 0 || k.rfind("rup:", 0) == 0)
+            {
+                // move:x:y moves the mouse there; down:x:y and up:x:y press and let go the left button there
+                size_t at = k.find(':') + 1;
+                int mx = std::atoi(k.c_str() + at), my = 0;
+                if (auto colon = k.find(':', at); colon != std::string::npos) my = std::atoi(k.c_str() + colon + 1);
+                int base = k[0] == 'm' ? MoveKey : k[0] == 'd' ? DownKey : k[0] == 'u' ? UpKey : k[1] == 'd' ? RightDownKey : RightUpKey;
+                keys.push_back(base - (mx << 12 | my));
+            }
+            else if (k.rfind("click:", 0) == 0)   // click:x:y clicks there
+            {
+                int cx = std::atoi(k.c_str() + 6), cy = 0;
+                if (auto colon = k.find(':', 6); colon != std::string::npos) cy = std::atoi(k.c_str() + colon + 1);
+                keys.push_back(-2 - (cx << 12 | cy)); // packed into a negative "key"
+            }
+            else if (k.size() > 1 && k[0] == '=') // =text types the letters
+                for (char c : k.substr(1))
+                {
+                    if (c >= 'a' && c <= 'z') keys.push_back(int(SDLK_A + (c - 'a')));
+                    else if (c >= '0' && c <= '9') keys.push_back(int(SDLK_0 + (c - '0')));    // (and digits, update 280)
+                }
+            if (end == std::string::npos) break;
+            start = end + 1;
+        }
+        return keys;
+    }
 
     Options ParseOptions(int argc, char** argv)
     {
@@ -129,73 +205,19 @@ namespace
                 o.mouseX = std::atoi(at.c_str());
                 if (auto comma = at.find(','); comma != std::string::npos) o.mouseY = std::atoi(at.c_str() + comma + 1);
             }
+            else if (arg == "--agent" && i + 1 < argc) o.agent = argv[++i];
+            else if (arg == "--agent-step" && i + 1 < argc) o.agentStep = std::max(0, std::atoi(argv[++i]));
             else if (arg == "--screenshot" && i + 1 < argc)
             {
                 o.screenshot = argv[++i];
                 if (i + 1 < argc && argv[i + 1][0] != '-')
                 {
-                    std::string keys = argv[++i];
-                    size_t start = 0;
-                    while (start <= keys.size())
-                    {
-                        size_t end = keys.find(',', start);
-                        std::string k = keys.substr(start, end == std::string::npos ? std::string::npos : end - start);
-                        if (k == "up") o.keys.push_back(SDLK_UP);
-                        else if (k == "down") o.keys.push_back(SDLK_DOWN);
-                        else if (k == "enter") o.keys.push_back(SDLK_RETURN);
-                        else if (k == "escape") o.keys.push_back(SDLK_ESCAPE);
-                        else if (k == "left") o.keys.push_back(SDLK_LEFT);
-                        else if (k == "right") o.keys.push_back(SDLK_RIGHT);
-                        else if (k == "backspace") o.keys.push_back(SDLK_BACKSPACE);
-                        else if (k == "home") o.keys.push_back(SDLK_HOME);
-                        else if (k == "plus") o.keys.push_back(SDLK_EQUALS);
-                        else if (k == "minus") o.keys.push_back(SDLK_MINUS);
-                        // shift / ctrl hold that key for the steps after it, nomods lets go
-                        else if (k == "shift") o.keys.push_back(SDLK_LSHIFT);
-                        else if (k == "ctrl") o.keys.push_back(SDLK_LCTRL);
-                        else if (k == "nomods") o.keys.push_back(SDLK_LALT);
-                        else if (k == "comma") o.keys.push_back(SDLK_COMMA);
-                        else if (k == "pause") o.keys.push_back(SDLK_PAUSE);   // (update 283: a network match's pause)
-                        else if (k == "period") o.keys.push_back(SDLK_PERIOD);
-                        else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') o.keys.push_back(int(SDLK_F1) + (k[1] - '1'));
-                        else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') o.keys.push_back(int(SDLK_0) + (k[0] - '0'));
-                        else if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') o.keys.push_back(int(SDLK_A) + (k[0] - 'a'));   // (update 282)
-                        else if (k == "click") o.keys.push_back(-1); // a left click where --mouse put the mouse
-                        else if (k.rfind("nett:", 0) == 0)   // nett:n: on until the network match has run n ticks
-                            o.keys.push_back(NetTickKey - std::max(0, std::atoi(k.c_str() + 5)));
-                        else if (k == "netwait")             // until the network match is playing
-                            o.keys.push_back(NetTickKey);
-                        else if (k.rfind("wait:", 0) == 0)   // wait:n runs n updates
-                            o.keys.push_back(WaitKey - std::max(0, std::atoi(k.c_str() + 5)));
-                        else if (k.rfind("move:", 0) == 0 || k.rfind("down:", 0) == 0 || k.rfind("up:", 0) == 0 ||
-                                 k.rfind("rdown:", 0) == 0 || k.rfind("rup:", 0) == 0)
-                        {
-                            // move:x:y moves the mouse there; down:x:y and up:x:y press and let go the left button there
-                            size_t at = k.find(':') + 1;
-                            int mx = std::atoi(k.c_str() + at), my = 0;
-                            if (auto colon = k.find(':', at); colon != std::string::npos) my = std::atoi(k.c_str() + colon + 1);
-                            int base = k[0] == 'm' ? MoveKey : k[0] == 'd' ? DownKey : k[0] == 'u' ? UpKey : k[1] == 'd' ? RightDownKey : RightUpKey;
-                            o.keys.push_back(base - (mx << 12 | my));
-                        }
-                        else if (k.rfind("click:", 0) == 0)   // click:x:y clicks there
-                        {
-                            int cx = std::atoi(k.c_str() + 6), cy = 0;
-                            if (auto colon = k.find(':', 6); colon != std::string::npos) cy = std::atoi(k.c_str() + colon + 1);
-                            o.keys.push_back(-2 - (cx << 12 | cy)); // packed into a negative "key"
-                        }
-                        else if (k.size() > 1 && k[0] == '=') // =text types the letters
-                            for (char c : k.substr(1))
-                            {
-                                if (c >= 'a' && c <= 'z') o.keys.push_back(int(SDLK_A + (c - 'a')));
-                                else if (c >= '0' && c <= '9') o.keys.push_back(int(SDLK_0 + (c - '0')));    // (and digits, update 280)
-                            }
-                        if (end == std::string::npos) break;
-                        start = end + 1;
-                    }
+                    o.keys = ParseKeys(argv[++i]);
                 }
             }
             else o.gameFolder = arg;
         }
+        if (!o.agent.empty() && o.screenshot.empty()) o.screenshot = o.agent / "last.bmp";   // (headless, as a script)
         return o;
     }
 
@@ -674,7 +696,8 @@ int main(int argc, char** argv)
             // a script draws nothing until its end, so it is drawn before each mouse step, as a running game would
             // have drawn it, or a click at 1920 x 1080 would land where a 640 x 480 picture's controls are
             auto sync = [&]() { if (options.frames.empty()) { fitPicture(); frontEnd.Draw(canvas); } };
-            for (int key : options.keys)
+            auto runKeys = [&](const std::vector<int>& keyList) {
+            for (int key : keyList)
             {
                 if (key <= NetTickKey)
                 {
@@ -717,7 +740,69 @@ int main(int argc, char** argv)
                 // letters are typed too, as SDL's text input would send them
                 if (key >= int(SDLK_A) && key <= int(SDLK_Z)) { char text[2] = { char('a' + (key - int(SDLK_A))), 0 }; frontEnd.OnText(text); }
             }
+            };
+            runKeys(options.keys);
             for (int t = 0; t < options.ticks; t++) update();
+            // (update 298, docs/PLAYTEST.md) the agent's turns. In a match the two games only go on together, so
+            // the wait for a turn's ticks is also the wait for the other player's agent; the match waits half an
+            // hour for a quiet player rather than a minute.
+            if (!options.agent.empty())
+            {
+                std::error_code ec;
+                fs::create_directories(options.agent, ec);
+                frontEnd.SetPatientMatch(true);
+                for (int step = 0;; step++)
+                {
+                    char base[32];
+                    std::snprintf(base, sizeof base, "step-%04d", step);
+                    fitPicture();
+                    frontEnd.Draw(canvas);
+                    wow::WritePng(options.agent / (std::string(base) + ".png"), video.Pixels(), video.Width(), video.Height());
+                    {
+                        std::ofstream state(options.agent / (std::string(base) + ".tmp"));
+                        state << "step: " << step << "\n" << frontEnd.AgentState();
+                        char next[32];
+                        std::snprintf(next, sizeof next, "keys-%04d.txt", step);
+                        state << "next: write " << next << " (\"quit\" to stop)\n";
+                    }
+                    fs::rename(options.agent / (std::string(base) + ".tmp"), options.agent / (std::string(base) + ".txt"), ec);
+                    SDL_Log("Agent: turn %d written; waiting for its keys", step);
+                    char keysName[32];
+                    std::snprintf(keysName, sizeof keysName, "keys-%04d.txt", step);
+                    const fs::path keysFile = options.agent / keysName;
+                    while (!fs::exists(keysFile)) SDL_Delay(100);
+                    SDL_Delay(50);   // (a file being written)
+                    std::string text;
+                    {
+                        std::ifstream in(keysFile);
+                        text.assign(std::istreambuf_iterator<char>(in), {});
+                    }
+                    SDL_Log("Agent: turn %d's keys: %s", step, text.c_str());
+                    if (text.find("quit") != std::string::npos) break;
+                    runKeys(ParseKeys(text));
+                    if (frontEnd.MatchPlaying())
+                    {
+                        // the next of the ticks 1 + k x the step: the same for both games, whatever a turn's own
+                        // keys ran (a wait:n while the other game was running too), so their turns stay paired
+                        const uint32_t stepTicks = uint32_t(std::max(1, options.agentStep));
+                        const uint32_t now = frontEnd.MatchTicksRun();
+                        const uint32_t want = (now == 0 ? 0 : (now - 1) / stepTicks + 1) * stepTicks + 1;
+                        const uint64_t until = SDL_GetTicks() + 1800000;
+                        uint64_t told = SDL_GetTicks();
+                        while (frontEnd.InMatch() && frontEnd.MatchPlaying() && frontEnd.MatchTicksRun() < want && SDL_GetTicks() < until)
+                        {
+                            update();
+                            SDL_Delay(1);
+                            if (SDL_GetTicks() - told > 10000)
+                            {
+                                told = SDL_GetTicks();
+                                SDL_Log("Agent: turn %d waits for the match: %u of %u ticks (the other player's turn?)", step, frontEnd.MatchTicksRun(), want);
+                            }
+                        }
+                    }
+                    else for (int t = 0; t < options.agentStep; t++) update();
+                }
+            }
             if (options.then) { frontEnd.Open(options.then); for (int t = 0; t < 10; t++) update(); }
             fitPicture();
             frontEnd.Draw(canvas);

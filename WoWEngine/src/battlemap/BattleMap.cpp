@@ -3505,4 +3505,54 @@ namespace wow
         }
         return out;
     }
+
+    std::string BattleMap::AgentSummary() const
+    {
+        std::string out;
+        char line[256];
+        std::snprintf(line, sizeof line, "battle map: sector %d, battle %s, view at %d,%d (picture %d x %d)\n", setup.sector,
+                      battleDecided ? "decided" : battleOn ? "on" : "not on (a visit)", scrollX, scrollY, viewW, viewH);
+        out += line;
+        auto list = [&](bool own) {
+            std::map<int, std::pair<int, size_t>> groups;   // group: count, its first unit
+            for (size_t i = 0; i < units.size(); i++)
+            {
+                const Unit& u = units[i];
+                if (Own(u.players) != own || u.health <= 0 || !u.started) continue;
+                auto& g = groups[u.group];
+                if (g.first++ == 0) g.second = i;
+            }
+            int n = 0;
+            for (const auto& [group, g] : groups)
+            {
+                const Unit& u = units[g.second];
+                const int sx = int(u.x) - scrollX, sy = land.ProjectY(int(u.y), land.HeightAt(int(u.x), int(u.y))) - scrollY;
+                const bool onScreen = sx >= 0 && sy >= 0 && sx < viewW && sy < viewH;
+                if (!own && !onScreen) continue;
+                auto t = setup.units->find(u.type);
+                const std::string name = t == setup.units->end() ? std::to_string(u.type) : res.String(t->second.nameText);
+                const bool sel = own && size_t(group) < selected.size() && selected[size_t(group)];
+                std::snprintf(line, sizeof line, "  %s%s x%d at %d,%d%s\n", sel ? "*" : "", name.c_str(), g.first, sx, sy, onScreen ? "" : " (off screen)");
+                out += line;
+                if (++n >= 30) { out += "  ...\n"; break; }
+            }
+        };
+        if (!popup.empty())
+        {
+            out += "popup (the right button still held: move onto an item and let go there, rup:x:y):\n";
+            for (size_t i = 0; i < popup.size(); i++)
+                if (PopupShown(i))
+                {
+                    const PopupItem& it = popup[i];
+                    std::snprintf(line, sizeof line, "  %s at %d,%d\n", it.text ? res.String(it.text).c_str() : std::to_string(it.command).c_str(),
+                                  it.rect.x + it.rect.w / 2, it.rect.y + it.rect.h / 2);
+                    out += line;
+                }
+        }
+        out += "your groups (x,y on screen; * selected):\n";
+        list(true);
+        out += "the other side's in view:\n";
+        list(false);
+        return out;
+    }
 }

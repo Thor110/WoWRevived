@@ -93,6 +93,10 @@ namespace wow
         bool Human() const { return res.Human(); }
         bool DiscordSetting() const { return ini.GetBool("Modern", "Discord rich presence", true); }
         int CurrentScreen() const { return screen ? screen->Id() : 0; }
+        // (update 298, docs/PLAYTEST.md) headless play by an agent: the state after a turn, as text; and a match
+        // that waits for a quiet player (an agent thinking) for half an hour, not a minute
+        std::string AgentState() const;
+        void SetPatientMatch(bool on) { patientMatch = on; }
 
         // MODERN (update 282, docs/NETWORK.md Phases 4-6): a network match. Hosting and joining as the menus do
         // (the command line's --host-match / --join-match use these); InMatch while one is set up or played, in
@@ -360,6 +364,7 @@ namespace wow
         BattleColours BattleColoursFromIni() const;
         int briefingSound = 0;
         std::map<int, std::string> sectorMaps;                  // OBJ.ojd record 8
+        bool patientMatch = false;
         std::optional<Landscape> siteLand;                      // (update 295) a sector's, for a borrowed preset site
         int siteLandSector = 0;
         std::map<int, ObjOjd::BattleTables::DayTime> dayTimes;   // OBJ.ojd record 9

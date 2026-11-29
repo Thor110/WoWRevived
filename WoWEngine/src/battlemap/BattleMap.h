@@ -187,6 +187,9 @@ namespace wow
         std::string TipText(int owner, int level) const override;
 
         int ScrollX() const { return scrollX; }
+        // (update 298, docs/PLAYTEST.md) for an agent playing headless: the sector, the battle's state, and each of
+        // this player's groups on screen and the other side's seen, with their screen points
+        std::string AgentSummary() const;
         // the view's size changed (Display Settings while the battle is on): its middle stays where it was
         void SetViewSize(int w, int h) { SetView(w, h, w, h, w, h); }
         // MODERN (the zoom and the HUD scale, docs/MODERN.md): the picture's size, the size of the land's view

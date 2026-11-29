@@ -4449,4 +4449,78 @@ namespace wow
         h.Int(random::State());
         return h.Value();
     }
+
+    std::string WarMap::AgentSummary() const
+    {
+        std::string out;
+        char line[256];
+        auto name = [&](int sector) { return sector >= 1 && sector <= warmap::SectorCount ? res.String(warmap::NameText(sector)) : std::string("-"); };
+        std::snprintf(line, sizeof line, "date: %02d/%02d/%d %02d:00, clock %s, speed %d\n", game.Day(), game.Month(), game.Year(), game.Hour(),
+                      speed == 0 ? "stopped" : "running", speed);
+        out += line;
+        static const char* const Views[4] = { "?", "units", "constructions", "resources" };
+        std::snprintf(line, sizeof line, "view: %s (camera %d,%d; picture %d x %d)\n", Views[std::clamp(viewMode, 0, 3)], cameraX, cameraY, viewW, viewH);
+        out += line;
+        if (infoBox)
+        {
+            const Rect b = BoxButtonRect();
+            std::snprintf(line, sizeof line, "box: \"%s\" / \"%s\" (its button at %d,%d; Enter presses it%s)\n", infoBox->text.c_str(), infoBox->text2.c_str(),
+                          b.x + b.w / 2, b.y + b.h / 2, infoBox->cancellable ? ", Escape cancels" : "");
+            out += line;
+        }
+        if (!popup.empty())
+        {
+            out += "popup (the right button still held: move onto an item and let go there, rup:x:y):\n";
+            for (size_t i = 0; i < popup.size(); i++)
+                if (PopupShown(i))
+                {
+                    const PopupItem& it = popup[i];
+                    std::string label = it.text ? res.String(it.text) : std::to_string(it.command);
+                    if (!it.label.empty()) label = (it.text ? label + " " : std::string()) + "(" + it.label + ")";
+                    std::snprintf(line, sizeof line, "  %s at %d,%d\n", label.c_str(), it.rect.x + it.rect.w / 2, it.rect.y + it.rect.h / 2);
+                    out += line;
+                }
+        }
+        if (buildWindow)
+        {
+            const BuildLayout l = BuildWindowLayout();
+            out += "build list (click an item to order it; its slots on the right cancel):\n";
+            for (size_t i = 0; i < l.items.size(); i++)
+            {
+                auto u = unitData.find(l.items[i].first);
+                const std::string type = u == unitData.end() ? std::to_string(l.items[i].first) : res.String(u->second.nameText);
+                const Rect& r = l.items[i].second;
+                std::snprintf(line, sizeof line, "  %s at %d,%d%s\n", type.c_str(), r.x + r.w / 2, r.y + r.h / 2,
+                              ItemEnabled(buildWindow->ref, l.items[i].first) ? "" : " (greyed)");
+                out += line;
+            }
+        }
+        out += "messages (newest last):\n";
+        for (size_t i = log.size() > 6 ? log.size() - 6 : 0; i < log.size(); i++) out += "  " + log[i].text + "\n";
+        std::string mine, theirs;
+        for (int s = 1; s <= warmap::SectorCount; s++)
+        {
+            if (Mine(s)) mine += " " + std::to_string(s) + " " + name(s) + ",";
+            else if (Theirs(s)) theirs += " " + std::to_string(s) + " " + name(s) + ",";
+        }
+        out += "your sectors:" + mine + "\nthe other side's:" + theirs + "\n";
+        out += "your counters on screen (x,y the counter's middle, to click; * selected):\n";
+        int listed = 0;
+        for (size_t i = 0; i < counters.size(); i++)
+        {
+            const Counter& k = counters[i];
+            if (!Own(k.players) || (!k.shown && !k.Travelling())) continue;
+            int x = k.x - cameraX, y = k.y - cameraY;
+            if (const IndexedImage* f = res.GetFrame(0x77, k.frame)) { x += f->width / 2; y += f->height / 2; }   // (its middle, to click)
+            if (x < 0 || y < 0 || x >= viewW || y >= viewH) continue;
+            auto u = unitData.find(k.type);
+            const std::string type = u == unitData.end() ? std::to_string(k.type) : res.String(u->second.nameText);
+            std::snprintf(line, sizeof line, "  %s%s x%d at %d,%d in %d %s%s%s\n", Selected(int(i)) ? "*" : "", type.c_str(), std::max(1, k.count), x, y,
+                          k.sector, name(k.sector).c_str(), k.Travelling() ? " (travelling)" : "", k.unfinished ? " (being built)" : "");
+            out += line;
+            if (++listed >= 40) { out += "  ...\n"; break; }
+        }
+        if (pendingBattle) out += "battle waiting in " + std::to_string(pendingBattle) + " " + name(pendingBattle) + "\n";
+        return out;
+    }
 }

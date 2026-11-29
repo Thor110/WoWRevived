@@ -819,7 +819,7 @@ namespace wow
         for (std::string& line : n.session->TakeChat()) NetNote("> " + line);
         NetQuestion();
         // (N3.4: a minute without a word from the other machine ends the match, saved)
-        if (n.session->Silence(now) > 60000)
+        if (n.session->Silence(now) > (patientMatch ? 1800000u : 60000u))
         {
             EndMatch("the connection was lost", true);
             Show(MpMessage(MpText(enginetext::MpEnded), "The connection was lost: nothing came from the other player for a minute."));
@@ -1288,5 +1288,26 @@ namespace wow
         for (const char* c = utf8; *c; c++)
             if (static_cast<unsigned char>(*c) >= 32 && netMatch->chatLine.size() < 80) netMatch->chatLine += *c;
         return true;
+    }
+
+    std::string FrontEnd::AgentState() const
+    {
+        std::string out;
+        char line[256];
+        std::snprintf(line, sizeof line, "screen: 0x%X\nside: %s\n", CurrentScreen(), res.Human() ? "Humans" : "Martians");
+        out += line;
+        if (netMatch)
+        {
+            const NetMatch& n = *netMatch;
+            std::snprintf(line, sizeof line, "match: %s, %s, stage %u (%s), %u ticks run%s%s%s\n", n.host ? "hosting" : "joined",
+                          n.playing ? "playing" : "not playing yet", n.stage, n.live == 1 ? "war map" : n.live == 2 ? "battle" : "between stages", n.ticksRun,
+                          n.match && n.match->Paused() ? ", paused" : "", n.visiting ? ", you are visiting a sector" : "",
+                          n.match && n.match->AnyVisiting() && !n.visiting ? ", the other player is visiting" : "");
+            out += line;
+            for (const auto& note : n.notes) out += "note: " + note.text + "\n";
+        }
+        if (screen && screen->Id() == BattleMap::Id) out += static_cast<const BattleMap*>(screen.get())->AgentSummary();
+        else if (const WarMap* map = ActiveWarMap(); map && screen && screen.get() == static_cast<const Screen*>(map)) out += map->AgentSummary();
+        return out;
     }
 }

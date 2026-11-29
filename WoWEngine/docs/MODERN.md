@@ -58,6 +58,10 @@ A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stag
   eight needed the fallbacks, and every ship came out on water. The game's own placing is unchanged wherever the
   block fits. (Z-Fighter's "Warrior and Invincible-class Ironclads simply vanish" in Southampton, below, may be
   this: on land in the middle, out of sight.)
+  *To look at* (the owner, update 298): the original has a bug of its own here, that of five ironclads sent to
+  some sectors (Southampton among them) only two or three appear, there being no room for the rest. To find
+  where the rest go (not deployed, or deployed and lost) and give them places, now that a fleet that fits nowhere
+  is placed one by one.
 
 ### The Modern Options menu (update 196)
 
