@@ -1009,3 +1009,21 @@ once the engine is complete.
      the enemy feeling its resource shortages too, so hit-and-run raids on its resource buildings pay off.
 4. **The Martian Handling Machine repairing Martian buildings and emplacements**, as the Humans' (Modified) Mobile
    Repair Vehicles do theirs.
+
+### Doom Slug (update 305)
+
+1. **Custom unit formations and squad sizes.** Screenshots were posted a while back of formations and squad sizes
+   changed from the game's; something of that kind in the engine, for experimenting (a sandbox element). What the
+   game has to work with: a battle group's units take their places in a block (the deployment's k x k, 0x4222C0)
+   and its move's formation (0x4808A0's spacing, `[Tweak]` "Route clunting width" / "spacing" on the war map);
+   how many units a counter brings to a battle is each type's battle units (OBJ.ojd record 23, "x5" for a lorry).
+   To settle: whether it's settings (a formation per group, the battle units per type in OBJ.ojd or an override
+   file), a menu, or orders on the battle map (line, column, wedge); and what it does to the game's balance (a
+   Modern Gameplay option, off by default).
+2. **A creative mode menu: any unit spawned at will, on either side.** Pick a unit type and the side it fights for
+   (Martian machines for the Humans and the other way round included) and put it on the battle map or in a war
+   map sector. The pieces are there: `wowdump --addunit` adds units to a save, and a civil war already gives a
+   faction's units to both sides. To settle: where it lives (the battle map's popup, a menu under Modern Options,
+   or a key), whether it's a cheat (off in a network match, as the cheats are) or a game mode of its own (a
+   "sandbox" start with no AI), and how the other side's units are drawn and voiced for the wrong side (their
+   colours are by side; their speech and sounds are their own faction's files).
