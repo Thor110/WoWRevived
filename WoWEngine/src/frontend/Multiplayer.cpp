@@ -161,7 +161,8 @@ namespace wow
     {
         static const char* const Sections[] = { "Tweak", "Vehicles", "BattleMap", "Game" };
         static const char* const Gameplay[] = { "Upgraded buildings in battle", "Unlimited building", "Bridges stay broken",
-                                                "Bridge control", "Bridges fire back", "Enemy bases outlast their HQ" };
+                                                "Bridge control", "Bridges fire back", "Enemy bases outlast their HQ",
+                                                "Building from the war map" };
         std::string out;
         for (const settingstable::Setting& s : settingstable::Settings)
         {

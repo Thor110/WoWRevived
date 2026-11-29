@@ -168,6 +168,11 @@ namespace wow
             aiWeights = std::move(weights);
             aiSites = std::move(sites);
         }
+        void SetFactionSites(std::map<int, std::vector<AiSite>> human, std::map<int, std::vector<AiSite>> martian)
+        {
+            factionSites[0] = std::move(human);
+            factionSites[1] = std::move(martian);
+        }
         void SetPodInterval(int hours) { podInterval = hours; }
         void SetZoomerSpeed(float speed) { zoomerSpeed = speed; }  // [Tweak] "Warmap Zoomer Speed" (dword_4E9F3C, 1.5)
         void SetClunting(int res, int adj) { clunRes = std::max(1, res); clunAdj = adj; for (auto& g : grids) g.size = 0; LayoutAll(); }
@@ -239,6 +244,9 @@ namespace wow
         struct BrokenBridge { int x = 0, y = 0, hours = 0; };
         static constexpr int BridgeRebuildHours = 96;   // the Military Bridge's (type 444) 4 days; *provisional*
         void SetBridgesStayBroken(bool on) { bridgesStayBroken = on; }
+        // MODERN (update 294, the owner; docs/MODERN.md "Building from the war map"): a construction vehicle's
+        // buildings ordered from the war map's Build List, each put on its faction's first free preset site
+        void SetWarMapBuilding(bool on) { warMapBuilding = on; }
         bool BridgesStayBroken() const { return bridgesStayBroken; }
         const std::vector<BrokenBridge>& BrokenBridges(int sector) const;
         // after a battle: the sector's bridges down now (those already down keep their hours)
@@ -738,6 +746,12 @@ namespace wow
         // ("Max units in sector" / "Max boats in sector"); moving into a sector still keeps to those
         bool unlimitedBuilding = false;
         bool bridgesStayBroken = false;
+        bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
+        int applyingPlayer = 0;                          // the player whose command Apply is carrying out
+        std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector
+        const AiSite* FreeSite(int sector, int type) const;
+        bool SiteTaken(int sector, const AiSite& site) const;
+        void OrderFromMap(int ref, int type);
         std::map<int, std::vector<BrokenBridge>> brokenBridges;
         void RebuildBridges(int sector, int hours);
         bool forfeited = false;     // byte_4E9B94: the battle map's key building lost with no battle on (0x48ACEF)

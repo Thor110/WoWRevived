@@ -762,6 +762,7 @@ namespace wow
             { "Unlimited building", false, enginetext::UnlimitedBuilding },
             { "Bridge control", false, enginetext::BridgesFireBack },   // (update 249; "Bridges fire back" before)
             { "Bridges stay broken", false, enginetext::BridgesStayBroken },   // (update 249)
+            { "Building from the war map", false, enginetext::WarMapBuilding }, // (update 294)
             { "Enemy bases outlast their HQ", false, enginetext::KeepBuildings }, // (update 266)
             { "Skip briefings", false, enginetext::SkipBriefings },              // (update 266)
         };
@@ -795,6 +796,7 @@ namespace wow
             map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false));
             map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false));
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
+            map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
         }
     }
 
@@ -1130,7 +1132,7 @@ namespace wow
         }
         // each object type's class (AI.ojd, 0x441580 -> 0x518B14)
         std::map<int, int> classes, weights;
-        std::map<int, std::vector<WarMap::AiSite>> sites;
+        std::map<int, std::vector<WarMap::AiSite>> sites, factionSites[2];
         if (auto ai = files.Resolve("AI.ojd"))
         {
             std::ifstream in(*ai, std::ios::binary);
@@ -1158,6 +1160,15 @@ namespace wow
                         if (r.count == 5) { site.x2 = int16_t(r.words[3]); site.y2 = int16_t(r.words[4]); }
                         sites[sector].push_back(site);
                     }
+                // (update 294) both factions' lists (rules[0] the Humans'), for "Building from the war map"
+                for (int f = 0; f < 2; f++)
+                    for (const auto& [sector, rules] : table.rules[f])
+                        for (const AiRule& r : rules)
+                        {
+                            WarMap::AiSite site{ int16_t(r.words[0]), int16_t(r.words[1]), int16_t(r.words[2]), 0, 0 };
+                            if (r.count == 5) { site.x2 = int16_t(r.words[3]); site.y2 = int16_t(r.words[4]); }
+                            factionSites[f][sector].push_back(site);
+                        }
             }
             catch (const std::exception& e) { SDL_Log("AI.ojd: %s", e.what()); }
         }
@@ -1192,6 +1203,7 @@ namespace wow
         map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false)); // the same
         map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false)); // the same (update 246)
         map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false)); // the same (update 249)
+        map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
         map->SetDeposits(std::move(deposits), ini.GetFloat("Tweak", "Resource Drop Off Rate", 3.0f));
         map->SetPodInterval(ini.GetInt("Tweak", "Pod Interval (hours)", 24));
@@ -1229,6 +1241,7 @@ namespace wow
         tweak("AI Minimum Rr", aiTweaks.minimumRr);
         tweak("AI Movement Temperature", aiTweaks.temperature);
         map->SetAi(aiTweaks, std::move(weights), std::move(sites));
+        map->SetFactionSites(std::move(factionSites[0]), std::move(factionSites[1]));
         if (exact) map->UseSave(std::move(*exact));
         // (MODERN, update 249: "Bridges stay broken") the broken bridges kept beside the save, the save unchanged
         // (a network match: the host's, which came with the match or with the war map sent again)

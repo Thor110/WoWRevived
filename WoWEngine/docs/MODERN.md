@@ -101,6 +101,21 @@ menu (command 0x9004, `FrontEnd::ModernGameplay`), laid out as Display Settings'
 | Bridges stay broken | `[Modern]` "Bridges stay broken" (249) | off | the next battle |
 | Enemy bases outlast their HQ | `[Modern]` "Enemy bases outlast their HQ" (266) | off | the next battle |
 | Skip briefings | `[Modern]` "Skip briefings" (266) | off | the next battle |
+| Building from the war map | `[Modern]` "Building from the war map" (294) | off | at once |
+
+**Building from the war map** (update 294, the owner's idea). In the original a construction vehicle's buildings
+are greyed in the war map's Build List ("This item can only be constructed on the BattleMap", 0x494) and are
+placed by hand on the battle map; only the computer player builds from the war map, each building put on the first
+free site of its type in AI.ojd's list for the sector (0x441420). With the option on, the player's construction
+vehicles can order them from the war map too (`WarMap::OrderFromMap`): each goes on the first site in AI.ojd's list
+for the building's faction and the sector, of its base type, that no object of that type (either side's) stands on;
+a command building's site is taken by any command building in the sector, as the computer player's are
+(0x440F80). The lists are the computer player's plans, so a sector offers only the types the computer would build
+there (a new Human game's Oxford has three Steel Refinery sites and none for a Vehicle Factory). With no free site
+nothing is ordered and the box at the bottom of the screen says "No free preset slots available, they have to be
+placed manually." (EngineText 1576); View map and the battle map's Build List place it as before. In a network match
+the option is the host's, like the other gameplay options; both games place the building alike, and only the
+player who ordered it sees the box.
 
 **Unlimited building.** The game keeps a sector to so many of each type (OBJ.ojd record 52, "max per sector":
 20, the turret emplacements 12, the command buildings 1). An item is offered in a factory's or construction

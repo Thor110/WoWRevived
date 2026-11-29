@@ -20,7 +20,7 @@ namespace wow
         switch (action)
         {
         case 1: AddType(ref, value); break;
-        case 2: OrderConstruction(ref, value); break;
+        case 2: OrderFromMap(ref, value); break;   // (update 294: OrderConstruction, or placed on a preset site)
         case 3: return SlotClicked(ref, value);
         case 4: PromoteEntry(ref, value); break;
         default: break;
@@ -31,6 +31,7 @@ namespace wow
     void WarMap::Apply(const game::Command& c)
     {
         const int a = c.args[0], b = c.args[1];
+        applyingPlayer = c.player;
         // a counter the player gave the order for is theirs (0 the host's side, the single player's `players`)
         auto counterOf = [&](int k) {
             return k >= 0 && size_t(k) < counters.size() && (counters[size_t(k)].players ? 0 : 1) == c.player;

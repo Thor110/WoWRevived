@@ -3,6 +3,7 @@
 #include <SDL3/SDL_log.h>
 #include <sstream>
 #include "warmap/WarMap.h"
+#include "core/EngineText.h"
 
 
 namespace wow
@@ -358,6 +359,74 @@ namespace wow
         return true;
     }
 
+    // MODERN (update 294, docs/MODERN.md "Building from the war map"): a construction vehicle's building ordered from
+    // the war map's Build List goes on the first preset site (AI.ojd's, the computer player's list for its faction)
+    // of its base type in the sector that nothing stands on, as the computer player's do (0x441420); with none free
+    // it isn't ordered, and the player who ordered it is told to place it on the battle map. Both machines of a
+    // match carry the order out alike; only the message is the one player's.
+    const WarMap::AiSite* WarMap::FreeSite(int sector, int type) const
+    {
+        auto u = unitData.find(type);
+        if (u == unitData.end() || u->second.faction > 1) return nullptr;
+        const int base = u->second.baseType ? u->second.baseType : type;
+        auto it = factionSites[u->second.faction].find(sector);
+        if (it == factionSites[u->second.faction].end()) return nullptr;
+        for (const AiSite& s : it->second)
+            if (s.type == base && s.x && s.y && !SiteTaken(sector, s)) return &s;
+        return nullptr;
+    }
+
+    // a site has an object of its type on it, either side's (a command building anywhere in the sector, 0x440F80)
+    bool WarMap::SiteTaken(int sector, const AiSite& site) const
+    {
+        const bool post = site.type == (sector == 3 ? 830 : 120) || site.type == (sector == 30 ? 278 : 58);
+        for (bool players : { true, false })
+            for (int kind = 1; kind <= 2; kind++)
+                for (int c : SectorObjects(sector, players, kind))
+                    for (int ref : counters[size_t(c)].refs)
+                    {
+                        auto u = unitData.find(table[size_t(ref)].Type());
+                        const int base = u == unitData.end() || !u->second.baseType ? table[size_t(ref)].Type() : u->second.baseType;
+                        if (base != site.type) continue;
+                        if (post) return true;
+                        float x, y;
+                        if (table[size_t(ref)].BattlePosition(x, y) && int16_t(int(x)) == int16_t(site.x) && int16_t(int(y)) == int16_t(site.y))
+                            return true;
+                    }
+        return false;
+    }
+
+    void WarMap::OrderFromMap(int ref, int type)
+    {
+        const int at = CounterOf(ref);
+        auto u = unitData.find(type);
+        const bool vehicle = at >= 0 && counters[size_t(at)].kind == 0;
+        if (!vehicle || u == unitData.end() || u->second.category == 1) { OrderConstruction(ref, type); return; }
+        if (!warMapBuilding || !ItemEnabled(ref, type)) return;
+        const AiSite* s = FreeSite(counters[size_t(at)].sector, type);
+        if (!s)
+        {
+            // (the owner: in the box at the bottom of the screen, as the game's events are)
+            if (applyingPlayer == localPlayer)
+            {
+                const std::string text = res.String(enginetext::NoFreeSite);
+                OpenBox(text, 0, {}, 0x8122);
+                Log(text);
+            }
+            return;
+        }
+        const AiSite site = *s;
+        int made = -1;
+        if (!OrderConstruction(ref, type, &made) || made < 0) return;
+        auto& q = factories[ref].queue.entries;
+        if (!q.empty()) q.back().place = { site.x, site.y, site.x2, site.y2 };
+        SaveFactory(ref);
+        table[size_t(made)].SetBattlePosition(float(site.x), float(site.y));
+        const int line[4] = { site.x, site.y, site.x2, site.y2 };
+        table[size_t(made)].SetLinePoints(line);       // (a fence's ends; nothing for anything else)
+        SDL_Log("War map: type %d ordered in sector %d, on its preset site at %d,%d", type, counters[size_t(at)].sector, site.x, site.y);
+    }
+
     // 0x45FE60: on (with something queued, and room for a vehicle at the head) makes it busy; off stops it
     void WarMap::SetBusy(int ref, bool on)
     {
@@ -556,7 +625,8 @@ namespace wow
         const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
         // (0x462770 at 0x46289C: only with the factory's +0x20 set, the war map's window; from the battle map the
         // constructor's items can be ordered)
-        const bool mapOnly = at >= 0 && counters[size_t(at)].kind == 0 && !fromBattle && !(buildWindow && buildWindow->battle && buildWindow->ref == ref);
+        // (MODERN, update 294: "Building from the war map" lets them be ordered there too)
+        const bool mapOnly = !warMapBuilding && at >= 0 && counters[size_t(at)].kind == 0 && !fromBattle && !(buildWindow && buildWindow->battle && buildWindow->ref == ref);
         if (battleMapOnly) *battleMapOnly = mapOnly;
         if (mapOnly) return false;
         const int who = owner[size_t(sector)];

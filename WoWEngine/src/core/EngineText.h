@@ -63,7 +63,8 @@ namespace wow::enginetext
         MpAsksBox = 1571,                                                                                 // 1571 (285)
         MpVisitPausing = 1572, MpVisitNoPause,                                                            // 1572-1573 (291)
         MpSwitchedSide = 1574,                                                                            // 1574 (293)
-        Last = 1574,
+        WarMapBuilding = 1575, NoFreeSite,                                                                // 1575-1576 (294); the first's tip 1595
+        Last = 1576,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -340,6 +341,14 @@ namespace wow::enginetext
             "Eine zerstörte Brücke bleibt zerstört, bis ein Baufahrzeug im Sektor ohne andere Arbeit sie wieder aufbaut.",
             "Un ponte distrutto resta tale finché un veicolo da costruzione del settore, senza altro lavoro, non lo ricostruisce.",
             "Un puente destruido sigue así hasta que un vehículo de construcción del sector, sin otro trabajo, lo reconstruye." } },
+        { WarMapBuilding, { "Building from the war map", "Construire depuis la carte de guerre", "Bauen von der Kriegskarte", "Costruire dalla mappa di guerra", "Construir desde el mapa de guerra" } },
+        { WarMapBuilding + TipOffset, {
+            "A construction vehicle's buildings can be ordered from the war map's Build List: each goes on a free preset site in the sector.",
+            "Les bâtiments d'un véhicule de construction peuvent être commandés depuis la liste de construction de la carte de guerre : chacun va sur un emplacement prévu libre du secteur.",
+            "Die Gebäude eines Baufahrzeugs können aus der Bauliste der Kriegskarte bestellt werden: jedes kommt auf einen freien vorgesehenen Platz im Sektor.",
+            "Gli edifici di un veicolo da costruzione si possono ordinare dalla lista di costruzione della mappa di guerra: ognuno va su un posto previsto libero del settore.",
+            "Los edificios de un vehículo de construcción pueden encargarse desde la lista de construcción del mapa de guerra: cada uno va a un sitio previsto libre del sector." } },
+        { NoFreeSite, { "No free preset slots available, they have to be placed manually.", "Aucun emplacement prévu libre : il faut les placer à la main.", "Keine freien vorgesehenen Plätze: Sie müssen von Hand platziert werden.", "Nessun posto previsto libero: vanno piazzati a mano.", "No hay sitios previstos libres: hay que colocarlos a mano." } },
         { SaveUnreadable, { "This campaign couldn't be read", "Impossible de lire cette campagne", "Dieser Feldzug konnte nicht gelesen werden", "Impossibile leggere questa campagna", "No se pudo leer esta campaña" } },
         { NextCampaigns, { "Next Campaigns", "Campagnes suivantes", "Weitere Feldzüge", "Campagne successive", "Campañas siguientes" } },
         { PreviousCampaigns, { "Previous Campaigns", "Campagnes précédentes", "Vorherige Feldzüge", "Campagne precedenti", "Campañas anteriores" } },
