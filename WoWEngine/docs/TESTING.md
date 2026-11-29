@@ -56,6 +56,15 @@ Modern options are the only deliberate differences.
 - **The research screens**: each page's picture behind its texts, on both sides (missing since update 181; seen
   headless, Martian at 640 x 480 and 1920 x 1080, Human at 640 x 480).
 
+## Multiplayer: the first match's reports (update 289)
+
+- The joining player sending units: no "out of step", the units arriving, "Unit/s arrived" only for the player
+  whose units they are; the host not seeing the joining player's route arrows (nor the other way round) without
+  intel; the joining player selecting their own sectors and getting the popup (Build List, View map when paused).
+- Pods landing in a long match.
+- Speed: under "either player's" (the default) a speed change by either player goes for both at once, with no
+  question; "agreed" asks.
+
 ## Multiplayer: questions in the game's box (update 285)
 
 - With Pause (or Speed) set to agreed: a pause asked by one player opens in the other's box at the bottom, on the

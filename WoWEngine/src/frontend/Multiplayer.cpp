@@ -820,7 +820,9 @@ namespace wow
         // (update 283) out of step: the host's war map, sent to both
         if (!n.host)
             if (auto r = n.session->TakeResync()) { NetApplyResync(*r); return; }
-        if (n.host && n.session->TakeResyncAsk()) n.resyncWanted = true;
+        // (update 289: a request from a stage already sent again is spent: the host's war map went with it)
+        if (n.host)
+            if (auto ask = n.session->TakeResyncAsk(); ask && *ask >= n.stage) n.resyncWanted = true;
         if (n.host && n.resyncWanted && n.live != 0) { n.resyncWanted = false; NetStartResync(); return; }
         // between stages: on once both are through
         if (n.live == 0)

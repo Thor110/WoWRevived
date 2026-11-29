@@ -378,6 +378,13 @@ namespace wow
         // (update 282, docs/NETWORK.md) the faction of the side whose lists come first (`players`): the local one, and
         // in a network match the host's on both machines; the rules ask this, the panels and sprites res.Human()
         bool PlayersHuman() const { return matchPlayersHuman ? *matchPlayersHuman : res.Human(); }
+        // (update 289) the sectors' owner codes are by the players' side (0 theirs, 1 the other's, 2 no one's): the
+        // screen's own side's code (1 on the joining player's machine in a network match), and a counter's side's.
+        // In single player both are 0, the player's.
+        int MineOwner() const { return viewOther ? 1 : 0; }
+        bool Mine(int s) const { return s >= 1 && s <= warmap::SectorCount && owner[size_t(s)] == MineOwner(); }
+        bool Theirs(int s) const { return s >= 1 && s <= warmap::SectorCount && owner[size_t(s)] == 1 - MineOwner(); }
+        static int SideOwner(bool players) { return players ? 0 : 1; }
         // what's shown and picked: the local player's (in a match on the other player's machine, not `players`)
         bool Own(bool players) const { return players != viewOther; }
         // The economy's six resource kinds per sector are its stock slots: in the game 0-2 the Humans' and 3-5 the
@@ -443,7 +450,7 @@ namespace wow
         void ReadFactories();
         void Produce(int ref, int hours);        // 0x45FC90, the factory's 0x802D
         bool PopEntry(int ref, ObjectTail& f);    // 0x45FF00
-        bool HasRoomFor(int type, int sector) const; // 0x43AC10
+        bool HasRoomFor(int type, int sector, bool players = true) const; // 0x43AC10
         int CounterOf(int ref) const;
         void StartConstruction(int ref, float hours);   // 0x80AE
         void ConstructionProgress(int ref, float hours);// 0x80AD

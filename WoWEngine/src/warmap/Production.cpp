@@ -89,10 +89,10 @@ namespace wow
     // local player's (0x446370(1, 1)): boats (move class 3) against "Max boats in sector", the rest against "Max
     // units in sector", those there and those on their way there (0x420060), plus this one, kept below the limit.
     // The game adds a count per sector from 0x4F86B8 / 0x4F76F0 too, which is still to be worked out (taken as 0).
-    bool WarMap::HasRoomFor(int type, int sector) const
+    bool WarMap::HasRoomFor(int type, int sector, bool players) const
     {
         auto unit = unitData.find(type);
-        return HasRoom(!(unit != unitData.end() && unit->second.moveClass == 3), sector, 1);
+        return HasRoom(!(unit != unitData.end() && unit->second.moveClass == 3), sector, 1, players);
     }
 
     // 0x43AC40 (land, count): the same, for `count` more (0x43AC10 asks for 1; the battle map's reinforcement
@@ -131,9 +131,9 @@ namespace wow
             auto u = unitData.find(head.type);
             head.hours = u == unitData.end() ? 0.0f : float(ObjOjd::BuildHours(u->second, ModifierHuman(players), manufacture));
             if (q.size() < 32) q.push_back(head);
-            return !(isVehicle(q.front().type) && !(players && unlimitedBuilding) && !HasRoomFor(q.front().type, sector));
+            return !(isVehicle(q.front().type) && !(players && unlimitedBuilding) && !HasRoomFor(q.front().type, sector, !match || players));
         }
-        if (players && !unlimitedBuilding && !q.empty() && isVehicle(q.front().type) && !HasRoomFor(q.front().type, sector)) return false;
+        if (players && !unlimitedBuilding && !q.empty() && isVehicle(q.front().type) && !HasRoomFor(q.front().type, sector, !match || players)) return false;
         return !q.empty();
     }
 
@@ -300,11 +300,11 @@ namespace wow
         const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
         auto u = unitData.find(type);
         if (u == unitData.end()) return false;
-        if (!players && u->second.moveClass == 3 && !HasRoomFor(type, sector)) return false;
+        if (!players && u->second.moveClass == 3 && !HasRoomFor(type, sector, !match || players)) return false;
         auto& q = f.queue.entries;
         if (u->second.category == 1)
         {
-            if (players && !unlimitedBuilding && !HasRoomFor(type, sector)) return false;
+            if (players && !unlimitedBuilding && !HasRoomFor(type, sector, !match || players)) return false;
             if (!q.empty() && q.back().type == type)
             {
                 BuildEntry& e = q.back();
@@ -375,7 +375,7 @@ namespace wow
             const int at = CounterOf(ref);
             const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
             const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
-            if (u != unitData.end() && u->second.category == 1 && !(players && unlimitedBuilding) && !HasRoomFor(type, sector)) return;
+            if (u != unitData.end() && u->second.category == 1 && !(players && unlimitedBuilding) && !HasRoomFor(type, sector, !match || players)) return;
             f.queue.busy = true;
             ShadeSectors();
         }

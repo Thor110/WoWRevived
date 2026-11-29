@@ -316,6 +316,32 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 289: the first two-computer match's reports
+
+The testers' match (a Human host, a Martian player) went out of step each time the joining player sent units, and
+the recovery ran twice each time; the joining player couldn't select their own sectors; arrivals and route arrows
+showed on the wrong side. Reproduced with two processes (the joining player's move, which no test had made), and:
+- **A false alarm:** the checksum hashed the save's object places, and a moving counter's place is where the
+  screen's layout put it, which goes by what that player can see. Left out of the checksum (`SaveData(true)`).
+  Each false alarm rebuilt both war maps mid-route, which is what the reports' vanishing counters were.
+- **One request, one recovery:** a recovery request from a stage already sent again is spent (the host's resync
+  answered it); the host acted on it a second time.
+- **The other side's sectors, by the counter's side:** the route's progress (interrupted passing the other side's
+  sector), its attack flag, the route finder (its own sectors, its own units in the goal), "an attack only on a
+  neighbour", the retreat's room, and in a match the factories' room, all took "the player's" as the host's: for
+  the joining player's units their own sectors were the other side's, so their routes were interrupted and
+  refused (`SideOwner`).
+- **The screen's side:** selecting a sector (so the joining player's popup, Build List and View map work), the
+  cursor, the sectors' shading and the unit counts behind it, the battle box's text, the briefing's heading, the
+  resource warnings went by the host's side on both machines (`Mine`, `Theirs`; in single player the same as
+  before).
+- **What's each player's own:** ArrivedInSector and TravelInterrupted only for the counter's own player, and the
+  other side's route arrows only where the player has intel on them.
+
+Tested with two processes: both players sending units at once (the host London to Oxford, the joining player
+Grampians to sector 4), arriving, each told of their own; pods landing; 1,500 ticks in step; the battle, Auto
+Resolve and the war map again in step; single player unchanged (the Martian battle twice the same, its route found).
+
 ### Update 286: the original's captions
 
 The main menu's entry and its menu use the game's own strings from TEXT.ojd, so they're in the install's language

@@ -120,7 +120,7 @@ namespace wow
         {
             const warmap::SectorInfo& b = warmap::Sectors[selected];
             CentreOn((b.left + b.right) / 2, (b.top + b.bottom) / 2);
-            if (owner[size_t(selected)] != 0) selected = 0;
+            if (!Mine(selected)) selected = 0;
         }
         else CentreOn(int(game.warMap[0]) + 320, int(game.warMap[1]) + 240);
         // the WMAP block's 4th value is the view (0x41AC40 into world +0x70, set up by 0x419810 at 0x418CA4)
@@ -565,7 +565,7 @@ namespace wow
         if (viewMode == 1)
             for (const Counter& k : counters)
                 // (a unit on a route has left the sector's container, 0x43C7C0, so it isn't counted)
-                if (!k.Travelling() && k.sector >= 1 && k.sector <= warmap::SectorCount && owner[size_t(k.sector)] == 0) v[size_t(k.sector)] += float(std::max(k.count, 1));
+                if (!k.Travelling() && Mine(k.sector)) v[size_t(k.sector)] += float(std::max(k.count, 1));
         if (viewMode == 3)
         {
             int kind = (res.Human() ? 0 : 3) + std::clamp(resourceKind, 0, 2);
@@ -581,7 +581,7 @@ namespace wow
         for (int s = 1; s <= warmap::SectorCount; s++)
         {
             int level;
-            if (owner[size_t(s)] == 0 || viewMode == 3) level = int((v[size_t(s)] - lo) / range * float(last - first) + float(first));
+            if (Mine(s) || viewMode == 3) level = int((v[size_t(s)] - lo) / range * float(last - first) + float(first));
             else if (owner[size_t(s)] == 2) level = warmap::NormalLevel;
             else level = viewMode == 1 ? 0 : warmap::NormalLevel;  // the other side's: dark only in the Unit view (0x41DAE4)
             levels[size_t(s)] = level;
@@ -604,7 +604,7 @@ namespace wow
         if (pulse > 22) pulse = 0;
         const int frame = pulse, ramp = frame > 11 ? 22 - frame : frame;
         for (int s = 1; s <= warmap::SectorCount; s++)
-            if (battle[size_t(s)]) levels[size_t(s)] = 36 + (owner[size_t(s)] != 0 ? 11 : 0) + ramp;
+            if (battle[size_t(s)]) levels[size_t(s)] = 36 + (!Mine(s) ? 11 : 0) + ramp;
     }
 
     // The calendar's tick (0x41F6C0): an hour asked for by a click on the calendar ("Advance time", +0x30), or
@@ -884,7 +884,7 @@ namespace wow
         int leastSector[3] = { 0, 0, 0 };
         for (int s = 1; s <= warmap::SectorCount; s++)
         {
-            if (owner[size_t(s)] != 0) continue;
+            if (!Mine(s)) continue;
             const SectorEconomy& e = economy[size_t(s)];
             for (int k = 0; k < 3; k++)
             {
@@ -1281,7 +1281,9 @@ namespace wow
                 if (k.moved || route)
                 {
                     o.SetSector(k.sector);
-                    if (k.refs.size() > 1 && i > 0) o.SetPosition(0, 0);
+                    // (update 289: not in the checksum: a counter's place is where this screen's layout put it, which
+                    // goes by what this player can see)
+                    if ((k.refs.size() > 1 && i > 0) || checked) o.SetPosition(0, 0);
                     else o.SetPosition(k.x, k.y);
                 }
                 if (route)
@@ -1351,11 +1353,12 @@ namespace wow
                 for (int n = k.segment; n <= last; n++)
                 {
                     int s = k.path[size_t(n)];
-                    if ((battle[size_t(s)] || owner[size_t(s)] == 1) && s != origin)
+                    // (update 289: the other side's from the counter's own, the joining player's in a match)
+                    if ((battle[size_t(s)] || owner[size_t(s)] == 1 - SideOwner(k.players)) && s != origin)
                     {
                         // the route is interrupted (+0x60), every entry of it, with the one event (0x41EF80)
                         for (Counter& o : counters) if (o.Travelling() && o.route == k.route) o.interrupted = true;
-                        RaiseEvent(TravelInterrupted, int(i));
+                        if (!match || Own(k.players)) RaiseEvent(TravelInterrupted, int(i));   // (update 289: its own player's)
                         break;
                     }
                 }
@@ -1424,7 +1427,8 @@ namespace wow
         bool others = false;
         for (size_t i = 0; i < counters.size(); i++)
             if (int(i) != index && counters[i].Travelling() && counters[i].route == k.route) others = true;
-        if (!attack && !others) RaiseEvent(ArrivedInSector, sector);
+        // (update 289: in a network match only its own player hears of it)
+        if (!attack && !others && (!match || Own(k.players))) RaiseEvent(ArrivedInSector, sector);
     }
 
     // 0x4249B0: where a travelling object would stop: the route's source (+0x24) if it hasn't set off (+0x30 0),
@@ -1633,6 +1637,8 @@ namespace wow
             {
                 const Counter& k = counters[i];
                 if (!k.Travelling() || k.kind != viewMode - 1) continue;
+                // (update 289) in a network match the other side's routes only where this player has intel on them
+                if (match && !Own(k.players) && k.intel <= 0) continue;
                 bool first = true;
                 int trim = k.trim;
                 float hours = k.labelHours;
@@ -2256,7 +2262,7 @@ namespace wow
             if (k.kind == 0) { b.units += k.count; b.vehicles += CrewOf(k); }
             else b.facilities += k.count;
         }
-        b.heading = !(mine && theirs) ? 0x497 : s >= 1 && s <= warmap::SectorCount && owner[size_t(s)] != 0 ? 0x498 : 0x499;
+        b.heading = !(mine && theirs) ? 0x497 : s >= 1 && s <= warmap::SectorCount && !Mine(s) ? 0x498 : 0x499;
         return b;
     }
 
@@ -2702,7 +2708,7 @@ namespace wow
         {
             const int sector = param;
             if (!match) battle[size_t(sector)] = true;
-            if (owner[size_t(sector)] == 0)
+            if (Mine(sector))
             {
                 OpenBox(res.String(0x4AF), sector, res.String(0x4B2), 0x8072); // "Enemy have attacked" / "Defend"
                 sounds.push_back(0x138);
@@ -3053,7 +3059,7 @@ namespace wow
         // (0x41D1FD: the sector under the mouse is only looked at with no window of the player's under it and no
         // current object)
         if (const int over = CounterAt(x, y); over >= 0 && Own(counters[size_t(over)].players)) sector = 0;
-        if (sector && (owner[size_t(sector)] == 0 || anySector) && selection.empty()) selected = sector;
+        if (sector && (Mine(sector) || anySector) && selection.empty()) selected = sector;
         auto add = [&](int command, int param, int icon, int text) {
             Rect r = SpriteRect(icon, 0, 0);
             if (r.w <= 0) r.w = r.h = 32;
@@ -3097,7 +3103,7 @@ namespace wow
             // 0x429B08: on its way (+0x70), "Cancel move" (0x80A9, icon 0x350, text 0x477) when where it would stop
             // (0x4249B0) has room for its type (0x43AC10) and isn't the other player's (0x43CA30)
             if (c.Travelling() && Own(c.players))
-                if (const int to = RetreatTo(popupCounter); to >= 1 && HasRoomFor(c.type, to) && owner[size_t(to)] != 1)
+                if (const int to = RetreatTo(popupCounter); to >= 1 && HasRoomFor(c.type, to, c.players) && owner[size_t(to)] != 1 - SideOwner(c.players))
                     add(0x80A9, 0, 0x350, 0x477);
             // then WSelectableObject's own (0x440300, which the object's handler hands on to, 0x428ECA): with a
             // page for its type (+0x18), "Information" (0x808C, icon 0x2A, text 0x478)
@@ -3286,7 +3292,7 @@ namespace wow
                     any = true;
                     const Counter& first = counters[size_t(group.front())];
                     p.shape.arrow = RouteCurve(p.path, key % 3 == 2);
-                    p.shape.attack = owner[size_t(sector)] == 1;
+                    p.shape.attack = Theirs(sector);
                     p.shape.path = p.path;
                     // the label's hours (0x4243E2): the route's length over the slowest unit's speed
                     float length = 0;
@@ -3468,7 +3474,7 @@ namespace wow
             return std::nullopt;
         }
         // otherwise the sector is selected if it's the player's (or with the cheats), and the player's action 2
-        if (sector && sector != selected && (owner[size_t(sector)] == 0 || anySector))
+        if (sector && sector != selected && (Mine(sector) || anySector))
         {
             selected = sector;
             ClearSelection();
@@ -3494,8 +3500,8 @@ namespace wow
         }
         int sector = SectorAt(x, y);
         if (!sector) return 0;
-        if (cursorMode == 0) return owner[size_t(sector)] == 0 ? 0 : 12;
-        if (cursorMode == 2) return owner[size_t(sector)] == 1 ? 5 : 4;
+        if (cursorMode == 0) return Mine(sector) ? 0 : 12;
+        if (cursorMode == 2) return Theirs(sector) ? 5 : 4;
         return 0;
     }
 
@@ -3942,6 +3948,9 @@ namespace wow
         bool atWork = false;
         for (int g : group)
             for (int ref : counters[size_t(g)].refs) atWork = atWork || Working(ref);
+        // (update 289) the group's side: its own sectors and its own units in the goal (the players' in single player)
+        const bool side = group.empty() ? true : counters[size_t(group.front())].players;
+        const int own = SideOwner(side);
         auto cost = [&](int a, int b) -> int {
             if (a == b) return 0;
             if (atWork) { reason = 0; return -1; }
@@ -3959,9 +3968,9 @@ namespace wow
             if (b != to)
             {
                 if (!HasCommandPost(b)) { reason = 4; return -1; }
-                if (owner[size_t(b)] != 0) { reason = 5; return -1; }
+                if (owner[size_t(b)] != own) { reason = 5; return -1; }
             }
-            if (!HasCommandPost(from) && owner[size_t(b)] != 0) { reason = 6; return -1; }
+            if (!HasCommandPost(from) && owner[size_t(b)] != own) { reason = 6; return -1; }
             if (b == to)
             {
                 int mine = 0;
@@ -3974,7 +3983,7 @@ namespace wow
                     if (!c.Travelling())
                     {
                         // 0x43D090 / 0x43D0F0: the player's units in the sector, boats (class 3) apart
-                        if (c.players && c.sector == to) (c.moveClass == 3 ? boats : units) += c.count;
+                        if (c.players == side && c.sector == to) (c.moveClass == 3 ? boats : units) += c.count;
                     }
                     else if (c.path.back() == to) (c.naval ? boats : units) += c.count;
                 }
@@ -4308,7 +4317,7 @@ namespace wow
         for (int s : path) through += " " + std::to_string(s);
         SDL_Log("War map: route from sector %d to %d for %d unit(s): %s", k.sector, sector, int(group.size()),
                 path.empty() ? (why ? why->c_str() : "none") : ("through" + through).c_str());
-        if (!path.empty() && owner[size_t(sector)] == 1 && path.size() != 1)
+        if (!path.empty() && owner[size_t(sector)] == 1 - SideOwner(k.players) && path.size() != 1)
         {
             path.clear();
             if (why) *why = "An attack has to be on a neighbouring sector";
@@ -4348,7 +4357,7 @@ namespace wow
         k.path = path;
         // out of its sector and into the route's list: the sector it leaves may change hands (0x43CA40)
         RecomputeOwner(path.front());
-        k.attack = owner[size_t(sector)] == 1; // +0x5E: not when the goal is the side's own or no one's
+        k.attack = owner[size_t(sector)] == 1 - SideOwner(k.players); // +0x5E: not when the goal is the side's own or no one's
         auto unit = unitData.find(k.type);
         k.naval = unit != unitData.end() && (unit->second.field52 == 5 || unit->second.field52 == 6);
         k.arrow = RouteCurve(path, k.naval);
