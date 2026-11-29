@@ -65,10 +65,13 @@ carried out a tenth of a second after it's given, on both computers together.
     the Pause option allows.
   - The event boxes are your own too, and don't stop the clock in a match. Nor does a click on the map, the
     popup or the research screen, unless Speed is "as the original" (where your switch is your own vote).
-  - While the match is paused, "View map" in a sector's menu (hold the right button on one of your own sectors,
-    or on your units there) takes you to its battle map to build there: what
-    you place is ordered for both games. The match can't be resumed, the clock run or a battle started until
-    both players are back on the war map (you're told if you try); the other player sees that you're there.
+  - "View map" in one of your own sectors' menus (hold the right button on the sector, or on your units there)
+    takes you to its battle map to build there. It needs the match paused: if it isn't, it asks the other player
+    for the pause (or pauses, if either player may), and the map opens once the match is paused. What you place
+    is ordered for both games. The match can't be resumed, the clock run or a battle started until both players
+    are back on the war map (you're told if you try); the other player sees that you're there.
+  - Two copies on one computer (for trying it out): a question opens in the other copy's window, so look there to
+    answer it.
   - A question from the other player (a speed change, a pause, leaving a battle) opens in the box at the bottom
     of the screen, as the game's messages do: its button (or Enter) accepts, Escape declines. With a menu or
     another box up it shows at the top of the screen instead: Y to accept, N or Escape to decline. Unanswered,

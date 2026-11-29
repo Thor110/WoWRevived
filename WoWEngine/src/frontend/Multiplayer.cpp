@@ -835,12 +835,29 @@ namespace wow
         if (!sc || !n.step) return;
         WarMap* wm = n.live == 1 ? static_cast<WarMap*>(sc) : nullptr;
         BattleMap* bm = n.live == 2 ? static_cast<BattleMap*>(sc) : nullptr;
-        // (update 283) "View map" in a paused match: this player's look at the sector
+        // (update 283) "View map" in a paused match: this player's look at the sector. (Update 291) Not paused: the
+        // pause asked for (or made, by the option), and the sector's map opens once the match is paused; a match with
+        // no pause can't go into a sector
         if (wm && wm->TakeVisitWanted() && !n.visiting)
         {
             if (n.match->Paused()) { StartVisit(); return; }
-            wm->ClearBattleSector();
+            if (n.setup.options.pause == game::PauseControl::Off)
+            {
+                wm->ClearBattleSector();
+                NetNote(MpText(enginetext::MpVisitNoPause));
+            }
+            else
+            {
+                n.visitPending = true;
+                if (n.setup.options.pause == game::PauseControl::Either) RequestMatchPause();
+                else
+                {
+                    n.pending.push_back(game::Command{ game::MatchPause, 0, {}, { 1 } });
+                    NetNote(MpText(enginetext::MpVisitPausing));
+                }
+            }
         }
+        if (wm && n.visitPending && !n.visiting && n.match->Paused()) { n.visitPending = false; StartVisit(); return; }
         // this player's orders, sent for a few ticks on; the other's taken in
         for (game::Command& c : wm ? wm->TakeIssued() : bm->TakeIssued()) n.pending.push_back(std::move(c));
         // (update 283) the building orders made on a paused look at a sector's battle map, for the war map
@@ -871,7 +888,15 @@ namespace wow
         std::vector<game::Command> due = n.match->Process(*commands, tick);
         for (const game::Match::Notice& note : n.match->TakeNotices())
             if (note.to == n.step->LocalPlayer())
+            {
                 NetNote(MpText(note.blocked ? enginetext::MpVisitBlocks : note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
+                // (update 291) the pause a View map waited on, declined or lapsed: no look at the sector
+                if (n.visitPending && note.kind == game::Match::Pause && !note.accepted)
+                {
+                    n.visitPending = false;
+                    if (wm) wm->ClearBattleSector();
+                }
+            }
         // (a map under a menu: the mouse isn't on it, so it doesn't scroll by itself)
         if (sc != screen.get()) sc->OnMouseMove(-1, -1);
         // (a developers' aid for the recovery: WOWENGINE_FORCE_DESYNC=n puts the joining player's game out of step at

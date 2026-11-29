@@ -150,6 +150,7 @@ namespace wow
             int resyncs = 0;
             // (update 283) this player on a sector's battle map while the match is paused, to build there
             bool visiting = false;
+            bool visitPending = false;              // (update 291) View map clicked unpaused: it opens once paused
             // (update 285) the question in the game's box: the request it answered (its tick), and whether it's in a box
             std::optional<uint32_t> answered;
             bool questionInBox = false;

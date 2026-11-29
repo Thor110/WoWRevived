@@ -316,6 +316,16 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 291: View map from an unpaused match
+
+View map is on the own sectors' menus in a match whether it's paused or not. Clicked unpaused, it asks for the
+pause (under "either player", pauses at once), notes "Asked the other player to pause: the sector's map opens once
+the match is paused", and opens the sector's map as soon as the match is paused (`NetMatch::visitPending`);
+declined or lapsed, nothing opens; a match with pause off says going into a sector needs the pause. What the
+owner met (update 290's report, two copies on one machine): the default pause is agreed, its question opened in the
+other window, the match wasn't paused, and unpaused the menu had no View map. Tested with two processes: accepted
+(London's map opens) and declined (nothing opens), in step both times; the joining player's home too.
+
 ### Update 290: agreed speed by default; View map in a paused match
 
 - The speed option's default is **agreed** (the owner): a speed change, the clock and Advance Time are asked of the

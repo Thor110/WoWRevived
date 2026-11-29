@@ -3123,11 +3123,12 @@ namespace wow
         const bool hotAnswered = hot >= 0 && Own(counters[size_t(hot)].players);
         // (not in a network match: a look at a sector's map would leave the other player's war map waiting)
         // (update 283: in a paused match, a look at the sector's battle map, to build there)
-        if (!hotAnswered && (!match || matchPaused) && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
-        // (update 290) in a paused match, where going into a sector to build is the point of the pause: the own sector
-        // under the mouse offers View map too, with units selected or the mouse on one of them (the original wants
-        // the selection cleared first, and a sector, not a counter, under the mouse)
-        else if (match && matchPaused)
+        if (!hotAnswered && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
+        // (update 290) in a match, where going into a sector to build is what the pause is for: the own sector under
+        // the mouse offers View map too, with units selected or the mouse on one of them (the original wants the
+        // selection cleared first, and a sector, not a counter, under the mouse). (Update 291: paused or not; not
+        // paused, it asks for the pause first, FrontEnd::NetUpdate.)
+        else if (match)
             if (const int here = SectorAt(x, y); Mine(here))
             {
                 selected = here;
