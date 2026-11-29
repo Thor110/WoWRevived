@@ -47,7 +47,7 @@ namespace wow::game
         // What happened that a player is told of: a request lapsed or declined, or accepted
         // (update 299) busy: not asked, the other player's question waiting for an answer; asked: put to the other player
         struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; bool blocked = false;
-                        bool busy = false; bool asked = false; };
+                        bool busy = false; bool asked = false; bool ownBusy = false; };
 
         Match(MatchOptions options) : opts(options) {}
         const MatchOptions& Options() const { return opts; }

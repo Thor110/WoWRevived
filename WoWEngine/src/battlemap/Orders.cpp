@@ -16,6 +16,20 @@ namespace wow
 
     std::vector<int32_t> BattleMap::SelectedGroups() const
     {
+        // (update 300) a network match's orders name the units
+        if (lockstep)
+        {
+            if (!pendingGroup.empty())
+            {
+                std::vector<int32_t> out = { UnitIdsMark };
+                out.insert(out.end(), pendingGroup.begin(), pendingGroup.end());
+                return out;
+            }
+            std::vector<int32_t> out = { UnitIdsMark };
+            for (const Unit& u : units)
+                if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)]) out.push_back(u.id);
+            return out;
+        }
         std::vector<int32_t> out;
         for (size_t g = 0; g < selected.size(); g++)
             if (selected[g]) out.push_back(int32_t(g));
@@ -29,9 +43,18 @@ namespace wow
         orderSide = c.player == 0;
         std::vector<bool> own = std::move(selected);
         selected.assign(own.size(), false);
-        for (int32_t g : c.ids)
-            if (g >= 0 && size_t(g) < selected.size() && size_t(g) < groupPlayers.size() && ofPlayer(groupPlayers[size_t(g)]))
-                selected[size_t(g)] = true;
+        if (!c.ids.empty() && c.ids[0] == UnitIdsMark)
+        {
+            // (update 300) the units named: the groups they're in now, the giver's own
+            for (size_t k = 1; k < c.ids.size(); k++)
+                for (const Unit& u : units)
+                    if (u.id == c.ids[k] && ofPlayer(u.players) && u.group >= 0 && size_t(u.group) < selected.size()) selected[size_t(u.group)] = true;
+        }
+        else
+            for (int32_t g : c.ids)
+                if (g >= 0 && size_t(g) < selected.size() && size_t(g) < groupPlayers.size() && ofPlayer(groupPlayers[size_t(g)]))
+                    selected[size_t(g)] = true;
+        int localGroup = -1;    // (a BattleGroup of this machine's player: their selection becomes it)
         const int a = c.args[0], b = c.args[1];
         switch (c.code)
         {
@@ -69,6 +92,20 @@ namespace wow
                 if (auto g = setup.build->PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5])) AddGroup(*g);
             break;
         case game::BattleKill: KillGroupOf(a); break;
+        case game::BattleGroup:
+        {
+            std::vector<size_t> members;
+            for (int32_t id : c.ids)
+                for (size_t i = 0; i < units.size(); i++)
+                    if (units[i].id == id && ofPlayer(units[i].players) && units[i].health > 0) { members.push_back(i); break; }
+            if (members.empty()) break;
+            const int first = units[members[0]].group;
+            const bool same = std::all_of(members.begin(), members.end(), [&](size_t i) { return units[i].group == first; }) &&
+                              GroupCount(first) == int(members.size());
+            const int g = same ? first : Regroup(members);
+            if (Own(units[members[0]].players)) localGroup = g;
+            break;
+        }
         case game::BattleBuild:
             // the Build List's action on the war map (BuildHost::BuildAction); a cancelled construction dies here
             if (setup.visit) { forwarded.push_back(c); break; }
@@ -87,6 +124,12 @@ namespace wow
         }
         // (a placement adds a group: the player's selection grows with it, the new group not selected)
         own.resize(selected.size(), false);
+        if (localGroup >= 0)
+        {
+            std::fill(own.begin(), own.end(), false);
+            own[size_t(localGroup)] = true;
+            pendingGroup.clear();
+        }
         selected = std::move(own);
         orderSide = true;
     }

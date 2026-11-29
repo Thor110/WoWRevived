@@ -191,7 +191,25 @@ namespace wow
         // (update 298, docs/PLAYTEST.md) what an agent playing headless is told after each turn: the date, the
         // view, the box, the latest messages, the selection and this player's counters with their screen points
         std::string AgentSummary() const;
-        std::string AgentBuildList() const;     // the Build List's items (the war map's or a battle's), if it's open
+        std::string AgentBuildList() const;
+        // (update 300, the agents' review) what's only this player's of the war map, kept across a network match's
+        // recovery, which builds the map again from the host's save: the view's place and kind and the messages
+        // (the host's are in its own side's words)
+        struct OwnView { int cameraX = 0, cameraY = 0, viewMode = 1; std::vector<std::string> log; };
+        OwnView TakeOwnView() const
+        {
+            OwnView v{ cameraX, cameraY, viewMode, {} };
+            for (const LogLine& l : log) v.log.push_back(l.text);
+            return v;
+        }
+        void RestoreOwnView(const OwnView& v)
+        {
+            cameraX = v.cameraX; cameraY = v.cameraY;
+            Clamp();
+            if (v.viewMode != viewMode) SetView(v.viewMode);
+            log.clear(); logPending = 0; logScrolling = false; logScroll = 0;
+            for (const std::string& t : v.log) log.push_back({ t, 0, 2, uint32_t(game.ticks) });
+        }     // the Build List's items (the war map's or a battle's), if it's open
         // The war map as a save (0x41AD80), or nothing if it didn't come from one read exactly.
         // checked: for the checksum, without what's only this player's (the view's place, the selected sector and
         // view, the message list), which the two machines of a network match each have their own of

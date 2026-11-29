@@ -961,6 +961,18 @@ once the engine is complete.
   tool that adds buildings, as `wowdump --addunit` adds units), and whether the layout files stay for custom
   campaigns.
 
+- **An auto-updater** (the owner, update 300). WoWLauncher checks for a newer release when it starts (the
+  project's GitHub releases), says what's new, and on the player's word downloads it and puts it in place, so a
+  player stays up to date as options and fixes keep coming, without extracting zips by hand. To settle: where it
+  looks (GitHub's releases API, the build for the player's system: Windows, Linux, macOS universal), checking
+  what it downloads (the release's checksums, published with it), replacing the running programs (the launcher
+  can't overwrite itself while running: a small helper, or the new launcher put beside and swapped at the next
+  start), keeping the player's own files (WoWRevived.ini, SaveGame, Campaigns, textures and overrides: only the
+  release's own files replaced, with the ini's new settings added as `wowdump --default-ini` documents them),
+  the files the install step copies (TEXT.ojd, the manual, the playlist: README "Installing"), macOS's
+  quarantine flag on what it downloads, and an "off" switch and a "check now" button for players who'd rather
+  not. A network match already refuses players on different versions, which an updater makes rarer.
+
 ## Ideas from players
 
 ### Z-Fighter

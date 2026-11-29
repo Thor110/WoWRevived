@@ -36,6 +36,9 @@ then waits for `keys-NNNN.txt` (the same NNNN). Write the turn's keys there, com
 The engine carries them out, lets the game run on (30 updates, a second of game time; in a match, until the match
 reaches the next multiple of 30 ticks), and writes turn NNNN+1. `quit` ends the session.
 
+**Keep your own helper scripts in your own folder** (beside your `turns` folder): several agents may be playing
+at once, and a script left in a shared place gets overwritten by another's.
+
 Wait for a turn's files like this (both engines are slow to start; a turn can take a while when the other player
 is thinking, since the match only goes on when both have played their turn):
 
@@ -54,7 +57,7 @@ can't go on while yours waits.
 | `rdown:x:y`, `rup:x:y` | the right button pressed or let go (popup menus: below) |
 | `wait:n` | n updates (30 a second) in the middle of a turn: a popup needs `wait:10` after `rdown` to open |
 | `enter`, `escape`, `space`, `tab`, `backspace`, `up`, `down`, `left`, `right`, `home`, `pageup`, `pagedown` | keys |
-| `a` ... `z`, `0` ... `9` | letter and digit keys; `=text` types the letters of text |
+| `a` ... `z`, `0` ... `9` | letter and digit keys; `=text` types text (spaces and capitals too: `=Hello there`) |
 | `pause` | the Pause key (P does the same in a match) |
 | `f1` ... `f9` | function keys |
 | `shift`, `ctrl` | hold that key for the keys after it; `nomods` lets go |
@@ -76,7 +79,8 @@ scrolls, for the whole of the turn's ticks.
     match: joined, playing, stage 1 (war map), 123 ticks run[, paused][, you are visiting a sector]
     note: The other player agreed.    the match's notes since your last turn (answers, chat, warnings)
     question from the other player: "..." (Enter or Y accepts, Escape or N declines)
-    date: 01/09/1898 04:00, clock running, speed 5
+    date: 01/09/1898 04:00, clock running, speed 5   (the calendar's switch: while the match is paused, the
+                                      match line says so and nothing moves, whatever this says)
     view: units (camera 150,324; picture 640 x 480)
     box: "The other player asks to set the speed to 5." / "" (its button at 298,439; Enter presses it, Escape cancels)
     popup (...): each item and where it is
@@ -97,7 +101,9 @@ in the picture.
 - **Select** a counter: click it (its point in the state file). Several: drag a box round them (`down`, `move`,
   `up`). The selected have a gold ring.
 - **Move**: with counters selected, `move:` the mouse onto a neighbouring sector (an arrow shows the route), then
-  `click:` there. The counter travels while the clock runs; with the clock stopped it doesn't move.
+  `click:` there. The counter travels while the clock runs; with the clock stopped it doesn't move. As in the
+  original, a move needs a command building (Command Post, the Martians' Communications Centre) at one end of
+  the route: from a sector without one there's no arrow and the click does nothing. Give one move order a turn.
 - **The clock**: a digit 1-9 sets the speed (0 is 10) and runs it; Backspace stops it. In a match with "agreed"
   speed (the default) a speed change is asked of the other player first.
 - **The popup**: `rdown` on one of your counters or sectors, `wait:10`: it opens, and the state file lists its
@@ -108,8 +114,13 @@ in the picture.
   here; a construction vehicle's buildings are greyed here (they're placed on the battle map, through View map),
   unless the Modern Gameplay option "Building from the war map" is on. A click on the map closes it (Escape opens
   the war map's menu instead).
-- **Event boxes** ("Pod landed", "Unit/s arrived"): Enter closes one and moves the view to the event's sector,
-  so the next turn's points are different: read the state file again before clicking.
+- **Event boxes** ("Pod landed", "Unit/s arrived", "Defend"/"Attack"): while one is up it has the keyboard and
+  the mouse (as in the original): digits, the popup and clicks on the map do nothing, Enter presses its button
+  (a battle box's starts the battle) and Escape closes only those that can be cancelled. A box can move the view
+  to its sector, before or after Enter, so the next turn's points are different: read the state file again
+  before clicking. At a high speed they come often.
+- **The minimap** (bottom right of the war map): a plain click doesn't move the view; press, `wait:3`, let go
+  (`down:x:y,wait:3,up:x:y`).
 - **Views**: F1 units, F2 constructions, F3-F5 resources (Space steps through them). The counters listed are the
   view's.
 - **Research**: R opens the research screen (Escape back).
@@ -155,8 +166,9 @@ You're testing, not trying to win. Play sensibly, try the features your brief na
   pictures, text missing);
 - a box or popup you couldn't get out of.
 
-Only one question is open at a time: asking while the other player's question waits for your answer is refused
-(you're told so); answer it first.
+Only one question is open at a time: asking while the other player's question waits for your answer, or while
+your own still waits for theirs, is refused (you're told which); answer it, or wait for the answer, first.
+Y and N answer a question in the box at the bottom as well as on the line at the top.
 
 For each: the turn number, what you did (the keys), what you expected, what happened, and the step files that
 show it. Your engine's log is `engine.log` beside your `turns` folder; `checksums.txt` there is the match's state,

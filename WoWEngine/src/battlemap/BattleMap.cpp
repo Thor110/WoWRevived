@@ -1845,14 +1845,7 @@ namespace wow
     {
         ClearSelection();
         if (index >= units.size()) return;
-        const int old = units[index].group;
-        if (GroupCount(old) == 1) { selected[size_t(old)] = true; return; }
-        const int g = AddGroup(units[index].players);
-        units[index].group = g;
-        RecomputeGroup(g);
-        RecomputeGroup(old);
-        SetUpGrounds();
-        selected[size_t(g)] = true;
+        SelectMembers({ index });
     }
 
     void BattleMap::SelectRefs(const std::vector<int>& refs)
@@ -1861,13 +1854,39 @@ namespace wow
         std::vector<size_t> members;
         for (size_t i = 0; i < units.size(); i++)
             if (Own(units[i].players) && std::find(refs.begin(), refs.end(), units[i].ref) != refs.end()) members.push_back(i);
+        SelectMembers(members);
+    }
+
+    // The members selected: already one whole group, it's the selection (0x4480F0 moves nothing); otherwise they're
+    // made a group of their own. In a network match that's asked of both machines (BattleGroup) and shown at once
+    // by their groups; the orders given meanwhile name the units, so they reach the new group.
+    void BattleMap::SelectMembers(const std::vector<size_t>& members)
+    {
+        pendingGroup.clear();
         if (members.empty()) return;
-        // already one whole group: it's the selection (0x4480F0 moves nothing)
         const int first = units[members[0]].group;
         const bool same = std::all_of(members.begin(), members.end(), [&](size_t i) { return units[i].group == first; }) &&
                           GroupCount(first) == int(members.size());
         if (same) { selected[size_t(first)] = true; return; }
-        const int g = AddGroup(true);
+        if (lockstep)
+        {
+            std::vector<int32_t> ids;
+            for (size_t i : members)
+            {
+                ids.push_back(units[i].id);
+                if (units[i].group >= 0 && size_t(units[i].group) < selected.size()) selected[size_t(units[i].group)] = true;
+            }
+            pendingGroup = ids;
+            Issue({ game::BattleGroup, 0, ids, {} });
+            return;
+        }
+        selected[size_t(Regroup(members))] = true;
+    }
+
+    int BattleMap::Regroup(const std::vector<size_t>& members)
+    {
+        // (the members' own side: the engine made every such group the host's, update 300)
+        const int g = AddGroup(units[members[0]].players);
         std::vector<int> old;
         for (size_t i : members)
         {
@@ -1877,7 +1896,7 @@ namespace wow
         RecomputeGroup(g);
         for (int o : old) RecomputeGroup(o);
         SetUpGrounds();
-        selected[size_t(g)] = true;
+        return g;
     }
 
     // 0x48E9D0, for a building not yet finished (+0xC0 bit 0 clear) of the player's side (+0x24 0): four type 0x17B
@@ -2369,6 +2388,9 @@ namespace wow
         {
             if (key == SDLK_RETURN || key == SDLK_SPACE || key == SDLK_KP_ENTER) return EndBoxCommand();
             if (key == SDLK_ESCAPE && endBox->question) { questionAnswer = false; endBox.reset(); }
+            // (update 300, the agents' review) a question's Y and N, as the line at the top has them
+            if (endBox && endBox->question && key == SDLK_Y) return EndBoxCommand();
+            if (endBox && endBox->question && key == SDLK_N) { questionAnswer = false; endBox.reset(); }
             return std::nullopt;
         }
         if (!popup.empty())

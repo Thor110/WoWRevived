@@ -790,6 +790,14 @@ namespace wow
         bool orderSide = true;
         void Apply(const game::Command& c);     // carried out as the player had ordered it, on the groups it names
         std::vector<int32_t> SelectedGroups() const;
+        // (update 300, the agents' review: every battle of a match went out of step once a player selected units that
+        // weren't one whole group) in a match a selection's new group is made by a command, on both machines at
+        // the same tick (BattleGroup), and orders name the selected units, their groups found as they're carried
+        // out: the group numbers a player's machine has are only its own until then
+        static constexpr int32_t UnitIdsMark = INT32_MIN;
+        std::vector<int32_t> pendingGroup;                  // the units of a BattleGroup sent, not yet carried out
+        int Regroup(const std::vector<size_t>& members);    // the members made one group (0x4480F0): its number
+        void SelectMembers(const std::vector<size_t>& members);
         int Frame() const { return setup.frame ? *setup.frame : ticks; }   // dword_4D2558
     public:
         // (the network game, docs/NETWORK.md N0.5) the battle's state as a hash, alike on every machine in step:

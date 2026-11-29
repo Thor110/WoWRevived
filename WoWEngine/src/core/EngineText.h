@@ -65,7 +65,8 @@ namespace wow::enginetext
         MpSwitchedSide = 1574,                                                                            // 1574 (293)
         WarMapBuilding = 1575, NoFreeSite,                                                                // 1575-1576 (294); the first's tip 1595
         MpBusy = 1577,                                                                                    // 1577 (299)
-        Last = 1577,
+        MpOwnBusy = 1578,                                                                                 // 1578 (300)
+        Last = 1578,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -323,6 +324,7 @@ namespace wow::enginetext
         { MpCivilSides, { "The host plays %s; you play %s.", "L'hôte joue %s ; vous jouez %s.", "Der Gastgeber spielt %s, du spielst %s.", "L'host gioca con %s; tu giochi con %s.", "El anfitrión juega con %s; tú juegas con %s." } },
         { MpSwitchedSide, { "Switched to the %s for this match (H on the main menu switches back).", "Passé aux %s pour cette partie (H au menu principal pour revenir).", "Zu den %s gewechselt für dieses Spiel (H im Hauptmenü wechselt zurück).", "Lato cambiato per questa partita: %s (H nel menu principale per tornare).", "Cambiado a los %s para esta partida (H en el menú principal vuelve)." } },
         { MpBusy, { "The other player's question is waiting for your answer: answer it, then ask.", "La question de l'autre joueur attend votre réponse : répondez-y, puis demandez.", "Die Frage des anderen Spielers wartet auf Ihre Antwort: beantworten Sie sie, dann fragen Sie.", "La domanda dell'altro giocatore attende la tua risposta: rispondi, poi chiedi.", "La pregunta del otro jugador espera tu respuesta: contéstala y luego pregunta." } },
+        { MpOwnBusy, { "Your question is still waiting for the other player's answer.", "Votre question attend encore la réponse de l'autre joueur.", "Ihre Frage wartet noch auf die Antwort des anderen Spielers.", "La tua domanda attende ancora la risposta dell'altro giocatore.", "Tu pregunta aún espera la respuesta del otro jugador." } },
         { MpVisitPausing, { "Asked the other player to pause: the sector's map opens once the match is paused.", "Pause demandée à l'autre joueur : la carte du secteur s'ouvre dès que la partie est en pause.", "Den anderen Spieler um eine Pause gebeten: Die Karte des Sektors öffnet sich, sobald das Spiel angehalten ist.", "Pausa chiesta all'altro giocatore: la mappa del settore si apre appena la partita è in pausa.", "Pausa pedida al otro jugador: el mapa del sector se abre en cuanto la partida esté en pausa." } },
         { MpVisitNoPause, { "Going into a sector needs the match paused, and this match has no pause.", "Entrer dans un secteur demande que la partie soit en pause, et cette partie n'a pas de pause.", "Um einen Sektor zu betreten, muss das Spiel angehalten sein, und dieses Spiel hat keine Pause.", "Per entrare in un settore la partita deve essere in pausa, e questa partita non ha la pausa.", "Entrar en un sector requiere la partida en pausa, y esta partida no tiene pausa." } },
         { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },

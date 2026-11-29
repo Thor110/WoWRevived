@@ -33,6 +33,8 @@ namespace wow::game
         BattleReturn = 0x129,       // (a network match) Return to Warmap, both players' battle maps left together
         BattleResolve = 0x12A,
         BattleSuspend = 0x12B,      // (update 283) the popup's Suspend / Resume of a factory in a battle: a its ref      // (a network match) Auto Resolve Battle, agreed: both left, the rest settled
+        BattleGroup = 0x12C,        // (update 300, a network match) ids: the units (their ids) made one group, as a
+                                    // selection does at once in single player (0x4480F0)
         BattleBuild = 0x128,        // the Build List in a battle: a the action (BuildAction), b the factory's ref, c the type or slot
         // the war map
         MapSend = 0x208,            // 8 / 0x18: a the number of routes; ids each route's counter count, counters, path

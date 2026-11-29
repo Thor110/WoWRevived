@@ -10,6 +10,43 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The agents' review (update 300)
+
+Four pairs of agents (docs/PLAYTEST.md), 50 to 100 turns each: building and visits (Humans host), battles
+(Martians host), the clock, questions and screens (Humans host), and a Human civil war. Three pairs stayed in step
+throughout; the battles pair's every battle went out of step. Fixed after it:
+- **Battles out of step** (the battles pair, all four battles): a selection that wasn't one whole group (Shift
+  adding a group, one unit picked out of its group) made it a group of its own at once, on the selecting player's
+  machine only, and every order after named group numbers the other machine didn't have. In a match the new group
+  is now made by a command on both machines at the same tick (`BattleGroup`), and orders name the units, their
+  groups found as they're carried out. Single player is as before. Found by replaying the pair's recorded turns
+  (the same seed): out of step at the first battle's tick 30 until the change; with it, a battle of selections,
+  Shift-merges, single units picked out, moves and popups ran 690 ticks in step. Also: such a group was made the
+  host's side whatever its units' (`AddGroup(true)`).
+- Questions: "Asked the other player." comes from the match once a question is really asked (a P while the other
+  player's question waited said "asked" and "answer theirs first" together); a player's second question while
+  their first waits is refused and they're told (EngineText 1578) (the clock pair: the host's pause replaced its own
+  speed question, the other player's box went on showing the speed, and Enter there answered the pause); Y and N
+  answer the box at the bottom too, as the state file said they did.
+- After a recovery the joining player keeps their own view: where the map was, its view, and their messages (the
+  host's came with its save: the Humans saw "Battle in Sector 4").
+- Agent mode: `=text` types spaces, capitals and digits (chat came through as one word); the guide's gaps (event
+  boxes holding the keyboard, the command building a move needs, the war map minimap's click, own scripts kept in
+  one's own folder).
+
+Seen, not yet looked at:
+- "Undefended Sector Lost: Sector 9" told to the Martians when their own pod took Sector 9 (build pair, join turn
+  63): maybe the event's wording for the side that gained it.
+- A construction cancelled from the battle's Build List queue slot may still have counted: two Rapid Heat Rays
+  placed, one cancelled, the war map's count went from 6 to 8 (build pair, join turns 53-55).
+- Building placement red over much open ground near the Command Post (Lake District: no green found); compare with
+  the original.
+- A factory order that did nothing with no note (probably the cost; nothing greyed).
+- No battle result on the war map after an Auto Resolve or a battle settled by a recovery (who took the sector).
+- The match ending reads "Connection reset by peer" when the other player simply leaves.
+- A queue slot's finishing time ("00am 1 Oct") clipped on its left, drawn over the Build List's frame.
+- Battles weren't fought to the end on the map by any pair (the battles pair's all broke first): to try again now.
+
 ## The agents' pilot match (update 299)
 
 Two agents played a network match (docs/PLAYTEST.md), 46 turns each, Humans hosting against Martians: moves, the

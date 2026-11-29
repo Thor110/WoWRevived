@@ -316,6 +316,29 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 300: a battle's selection, and the questions
+
+The agents' review (TESTING.md) put every battle of one match out of step. The battle map's selection follows the
+original (0x4480F0): selecting what isn't one whole group (Shift adding a group, one unit picked out of its group)
+makes it a group of its own there and then, units moved, the groups' ground costs worked out again. That's game
+state, and only the selecting player's machine did it; the orders after it name group numbers (Phase 1), which the
+other machine then didn't have. In a match (`BattleMap::lockstep`):
+- the regrouping is a command, `BattleGroup` (0x12C, the units' ids), carried out on both machines at its tick
+  (`BattleMap::Regroup`); the selecting player sees the units' groups selected meanwhile;
+- the orders name the selected units (their ids after `UnitIdsMark`), not group numbers, and each machine finds
+  their groups as it carries the order out, so an order given before the `BattleGroup` is carried out reaches the
+  new group (the commands keep their order);
+- single player regroups at once, as the original.
+
+The questions (`game::Match`): one at a time. A question while another waits is refused, its asker told whose
+waits (EngineText 1577 the other's, 1578 one's own; before, a second question replaced the first, the other
+player's box went on showing the first, and its answer answered the second). Every question asked gets its "Asked
+the other player." from the match (it was the front end's, said even when the match refused). Y and N answer the
+question's box at the bottom too.
+
+A recovery builds the joining player's war map from the host's save: they now keep their own view's place and
+kind and their messages (`WarMap::OwnView`), not the host's.
+
 ### Update 293: switching sides (H, and on joining)
 
 The owner's suggestion: one copy of WoWEngine plays either side without a restart. `FrontEnd::SwitchSide` reloads

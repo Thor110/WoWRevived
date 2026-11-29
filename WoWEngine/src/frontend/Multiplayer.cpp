@@ -588,7 +588,7 @@ namespace wow
             BattleMap* bm = screen && screen->Id() == BattleMap::Id ? static_cast<BattleMap*>(screen.get()) : static_cast<BattleMap*>(battleMap.get());
             if (bm) bm->Issue({ game::MatchPause, 0, {}, { paused ? 0 : 1 } });
         }
-        if (netMatch->setup.options.pause == game::PauseControl::Agreed) NetNote(MpText(enginetext::MpAsked));
+        // ("Asked the other player." comes from the match, once it's asked: update 300)
     }
 
     // ---- the menus' commands ----
@@ -910,9 +910,9 @@ namespace wow
         for (const game::Match::Notice& note : n.match->TakeNotices())
             if (note.to == n.step->LocalPlayer())
             {
-                NetNote(MpText(note.asked ? enginetext::MpAsked : note.busy ? enginetext::MpBusy : note.blocked ? enginetext::MpVisitBlocks :
+                NetNote(MpText(note.asked ? enginetext::MpAsked : note.busy ? enginetext::MpBusy : note.ownBusy ? enginetext::MpOwnBusy : note.blocked ? enginetext::MpVisitBlocks :
                                note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
-                if (note.asked) continue;
+                if (note.asked || note.ownBusy) continue;
                 // (update 291) the pause a View map waited on, declined or lapsed: no look at the sector
                 if (n.visitPending && note.kind == game::Match::Pause && !note.accepted)
                 {
@@ -1151,7 +1151,10 @@ namespace wow
         }
         n.bridges = r.bridges;
         random::StartMatch(n.setup.seed ^ (r.stage * 2654435761u));
+        std::optional<WarMap::OwnView> own;
+        if (const WarMap* old = ActiveWarMap(); old && !n.host) own = old->TakeOwnView();
         StartWarMap(SlotGamePath(n.slot), n.setup.name, n.slot);
+        if (WarMap* map = ActiveWarMap(); map && own) map->RestoreOwnView(*own);
         n.rebuilt = true;
         NetNote(MpText(enginetext::MpResynced));
         if (wasVisiting) n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 0 } });

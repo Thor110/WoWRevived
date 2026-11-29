@@ -2144,6 +2144,9 @@ namespace wow
         {
             if (key == SDLK_RETURN || key == SDLK_SPACE || key == SDLK_KP_ENTER) BoxCommand(infoBox->command);
             else if (key == SDLK_ESCAPE && infoBox->cancellable) BoxCommand(0x8123);
+            // (update 300, the agents' review) a question's Y and N, as the line at the top has them
+            else if (infoBox->question && key == SDLK_Y) BoxCommand(infoBox->command);
+            else if (infoBox->question && key == SDLK_N) BoxCommand(0x8123);
             return std::nullopt;
         }
         if (!popup.empty())

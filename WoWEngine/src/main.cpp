@@ -73,6 +73,7 @@ namespace
     constexpr int DownKey = -60'000'000;  // "down:x:y"
     constexpr int UpKey = -70'000'000;    // "up:x:y"
     constexpr int RightDownKey = -80'000'000; // "rdown:x:y", the right button
+    constexpr int TextKey = -40'000'000;      // (update 300) a character of "=text" only typed (spaces, capitals, punctuation), less it
     constexpr int RightUpKey = -90'000'000;   // "rup:x:y" // "Game Frequency" defaults to 30 updates a second
 
     // Command line: [game folder] [--human | --martian] [--open command] [--screenshot file.bmp [keys]]
@@ -174,6 +175,7 @@ namespace
                 {
                     if (c >= 'a' && c <= 'z') keys.push_back(int(SDLK_A + (c - 'a')));
                     else if (c >= '0' && c <= '9') keys.push_back(int(SDLK_0 + (c - '0')));    // (and digits, update 280)
+                    else if (c >= 32 && c < 127) keys.push_back(TextKey - int(uint8_t(c)));     // (the rest typed only, update 300)
                 }
             else if (!k.empty()) unknownKeys.push_back(k);
             if (end == std::string::npos) break;
@@ -729,6 +731,7 @@ int main(int argc, char** argv)
                     continue;
                 }
                 if (key <= WaitKey) { for (int t = 0; t < WaitKey - key; t++) update(); continue; }
+                if (key <= TextKey && key > TextKey - 256) { const char text[2] = { char(TextKey - key), 0 }; frontEnd.OnText(text); continue; }
                 if (key == -1) { frontEnd.OnMouseButton(options.mouseX, options.mouseY, true); frontEnd.OnMouseButton(options.mouseX, options.mouseY, false); continue; }
                 if (key <= -2)
                 {
@@ -742,6 +745,7 @@ int main(int argc, char** argv)
                 frontEnd.OnKey(key);
                 // letters are typed too, as SDL's text input would send them
                 if (key >= int(SDLK_A) && key <= int(SDLK_Z)) { char text[2] = { char('a' + (key - int(SDLK_A))), 0 }; frontEnd.OnText(text); }
+                if (key >= int(SDLK_0) && key <= int(SDLK_9)) { char text[2] = { char('0' + (key - int(SDLK_0))), 0 }; frontEnd.OnText(text); }
             }
             };
             runKeys(options.keys);

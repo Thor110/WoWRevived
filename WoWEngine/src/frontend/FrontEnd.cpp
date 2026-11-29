@@ -1727,7 +1727,6 @@ namespace wow
                     {
                         const int kind = command.id == CmdAutoResolve ? game::Match::Resolve : game::Match::Return;
                         netMatch->pending.push_back(game::Command{ game::MatchPropose, 0, {}, { kind, 0 } });
-                        NetNote(res.String(enginetext::MpAsked));
                     }
                     if (battleMap && screen.get() != battleMap.get()) { std::unique_ptr<Screen> keep = std::move(battleMap); Show(std::move(keep)); }
                 }
