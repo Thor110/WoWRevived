@@ -46,6 +46,8 @@ namespace wow::game
         MapRetreat = 0x222,         // the popup's retreat: a the counter
         MapBusy = 0x223,            // the popup's suspend / resume: a the factory's ref, b the queue's busy flag to set
         MapBattle = 0x225,          // (a network match) the battle box's Defend / Attack: a the box's sector
+        MapPlaces = 0x226,          // (update 303, a network match) the vehicles' places a look at a sector left: ids by
+                                    // fours, the object's ref, the unit's slot, x and y (the floats' bits)
         MapResearch = 0x224,        // the research screen's pick (a network match; single player picks at once): a the item
         // the match (game::Match, docs/NETWORK.md "The match options"), never reaching the maps as they are
         MatchPropose = 0x301,       // a the kind (Match::Kind), b the value: a request for the other player to answer

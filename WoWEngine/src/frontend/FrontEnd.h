@@ -156,6 +156,7 @@ namespace wow
             bool visiting = false;
             bool visitPending = false;
             bool switchedSide = false;              // (update 293) joining switched this machine to the other side
+            bool saveAfterVisit = false;            // (update 303) the match saved once this player's visit has ended
             int visitMismatch = 0;                  // (update 292) updates this player's visit and the match's have differed              // (update 291) View map clicked unpaused: it opens once paused
             // (update 285) the question in the game's box: the request it answered (its tick), and whether it's in a box
             std::optional<uint32_t> answered;

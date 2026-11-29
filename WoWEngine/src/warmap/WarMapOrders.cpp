@@ -4,6 +4,7 @@
 #include "warmap/WarMap.h"
 
 #include <algorithm>
+#include <cstring>
 
 #include <SDL3/SDL_log.h>
 
@@ -79,6 +80,20 @@ namespace wow
         }
         case game::MapRetreat: if (counterOf(a)) Retreat(a); break;
         case game::MapBusy: SetBusy(a, b != 0); break;
+        case game::MapPlaces:
+            // (update 303) the places a player's look at a sector left their vehicles in, for both machines at once
+            for (size_t k = 0; k + 3 < c.ids.size(); k += 4)
+            {
+                const int ref = c.ids[k], slot = c.ids[k + 1];
+                if (ref < 0 || size_t(ref) >= table.size()) continue;
+                const int at = CounterOf(ref);
+                if (at < 0 || !counterOf(at)) continue;      // (the giver's own)
+                float x, y;
+                std::memcpy(&x, &c.ids[k + 2], 4);
+                std::memcpy(&y, &c.ids[k + 3], 4);
+                SetUnitPlace(ref, slot, x, y);
+            }
+            break;
         case game::MapBuild: BuildAction(a, b, c.args[2]); break;
         // (update 283) the building orders from a paused match's look at a sector's battle map
         case game::BattlePlace:

@@ -316,6 +316,15 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 303: a visit's places, and its save
+
+A paused match's look at a sector (update 283) runs on the visiting player's machine alone. Where it leaves their
+vehicles goes to both machines as it ends: `MapPlaces` (0x226), the vehicles' war map object refs, slots and places
+by fours, each machine writing them into the objects (`WarMap::SetUnitPlace`) at its tick, before the `MatchVisit`
+that ends the visit. Then the match is saved (`NetMatch::saveAfterVisit`), as leaving a battle saves it. A click
+still doesn't stop a match's clock (the clock is both players'), except under "as the original", where a player's
+switch is their vote; single player stops it on a press of either button, as the game does.
+
 ### Update 300: a battle's selection, and the questions
 
 The agents' review (TESTING.md) put every battle of one match out of step. The battle map's selection follows the

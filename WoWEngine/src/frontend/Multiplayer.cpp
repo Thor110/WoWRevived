@@ -879,6 +879,9 @@ namespace wow
             }
         }
         else n.visitMismatch = 0;
+        // (update 303) the match saved once this player's visit has ended on both machines (its places carried out),
+        // as leaving a battle saves it
+        if (wm && n.saveAfterVisit && !n.visiting && !n.match->Visiting(n.step->LocalPlayer())) { n.saveAfterVisit = false; SaveCampaign(); }
         // this player's orders, sent for a few ticks on; the other's taken in
         for (game::Command& c : wm ? wm->TakeIssued() : bm->TakeIssued()) n.pending.push_back(std::move(c));
         // (update 283) the building orders made on a paused look at a sector's battle map, for the war map
@@ -1199,7 +1202,25 @@ namespace wow
     {
         NetMatch& n = *netMatch;
         n.visiting = false;
+        // (update 303, the owner: "unit positions should always save on a map") where the look at the sector left
+        // this player's vehicles, ordered for both machines (the look ran on this one alone), before the visit ends
+        if (BattleMap* vm = VisitMap())
+        {
+            std::vector<int32_t> ids;
+            auto flush = [&] { if (!ids.empty()) n.pending.push_back(game::Command{ game::MapPlaces, 0, std::exchange(ids, {}), {} }); };
+            for (const BattleMap::UnitHealth& h : vm->UnitHealths())
+            {
+                if (!h.vehicle) continue;
+                int32_t x, y;
+                std::memcpy(&x, &h.x, 4);
+                std::memcpy(&y, &h.y, 4);
+                ids.insert(ids.end(), { h.ref, h.slot, x, y });
+                if (ids.size() >= 248) flush();
+            }
+            flush();
+        }
         n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 0 } });
+        n.saveAfterVisit = true;
         battleMap.reset();
         sound.FadeOutAll(30);
         if (battleMusicTimer >= 0) music.Stop();

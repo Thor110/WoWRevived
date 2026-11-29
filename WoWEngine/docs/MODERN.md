@@ -54,9 +54,11 @@ A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stag
   (0x4222C0: unless at 0,0 or inside the no-build border). The engine's battle map works on copies, and only the
   health went back. Now each vehicle's place goes back too (`WarMap::SetUnitPlace`), and a vehicle that goes to
   another sector has its place cleared (`SaveObject::ClearVehiclePlaces`, in `WarMap::Arrive`), so it comes in at
-  the way in or the command building there, not at the old map's point. Not on a network match's look at a
-  sector (one player's alone). Tried in Oxford: the construction vehicle driven off, the war map, View map again:
-  where it was left.
+  the way in or the command building there, not at the old map's point. A network match's look at a sector runs
+  on the visiting player's machine alone, so its places are ordered for both machines as the visit ends (`MapPlaces`,
+  update 303, the owner: "unit positions should always save on a map"), and the match is saved once the visit has
+  ended, as leaving a battle saves it. Tried: in Oxford, the construction vehicle driven off, the war map (saved),
+  loaded again in a new run, View map: where it was left; in a match, the host's visit, the same, in step and saved.
 - **Boats placed on water** (update 297, a tester's report and screenshot: "the bigger Ironclads spawn ON LAND
   during offensives in a small coastal sector"; `BattleMap::Place`). The deployment's search wants open ground for
   a whole group's block, k x the type's +0x46 either way, and with none anywhere puts the group at the map's
