@@ -928,6 +928,13 @@ once the engine is complete.
   for custom maps to be set up, which wants a map editor (F2) and some other pieces first: a map format of its own
   (the land, the scenery, each side's starting groups and reinforcement points), how a skirmish is won, and the
   starting resources and build lists without a war map behind them.
+- **Improved AI** (the owner, update 296). A Modern Gameplay option for a stronger computer player, on the war map
+  and in battle, with the original's kept as the default. Waits for the computer player to be at parity first (the
+  battle AI's untraced parts, TASKS.md "Battle AI"), so the improved one is measured against the real original. To
+  settle: what "improved" means (better building and research choices, attacking where the player is weak, using
+  reinforcements and retreats, not wasting units on hopeless battles), whether it plays by the same rules and
+  information as the player (no seeing through the fog), whether it has levels, and how it's tried out (the
+  engine playing itself, with the results compared).
 
 ## Ideas from players
 
