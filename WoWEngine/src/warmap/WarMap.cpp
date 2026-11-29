@@ -685,6 +685,17 @@ namespace wow
         table[size_t(ref)].SetBattleHealth(size_t(slot), health);
     }
 
+    // MODERN FIX (update 302, a tester: "everytime i get into a combat of my own sector my units are at the spawnpoint
+    // of the area rather than the position they were last"): the game's battle objects are the war map objects' own,
+    // so a vehicle stands where the last battle (or look at the sector) left it, and the save keeps it (BAMO's place,
+    // which the deployment keeps for the player's vehicles, 0x4222C0); the engine's battle map has copies, and only
+    // the health went back. Now the place goes back too.
+    void WarMap::SetUnitPlace(int ref, int slot, float x, float y)
+    {
+        if (ref < 0 || size_t(ref) >= table.size() || slot < 0) return;
+        table[size_t(ref)].SetBattlePlace(size_t(slot), x, y);
+    }
+
     // 0x422AB0 over one of a sector's lists: of every battle unit of every object in it that isn't being repaired
     // already (+0xB8 bit 12), the one whose health / its type's is lowest, and under 1.0 (the first of equals)
     bool WarMap::MostDamaged(int sector, bool players, int kind, int& ref, int& unit) const
@@ -1417,6 +1428,11 @@ namespace wow
         const bool attack = k.attack || !announce;
         k.path.clear();
         k.arrow.clear();
+        // (update 302) a vehicle's place on the battle map it left isn't one on this sector's: cleared, so the
+        // deployment puts it at the way in (or the command building), as a new one
+        if (sector != previous)
+            for (int ref : k.refs)
+                if (ref >= 0 && size_t(ref) < table.size()) table[size_t(ref)].ClearVehiclePlaces();
         k.sector = sector;
         // the unit goes into the sector (0x429E80 -> 0x429DB0), which then belongs to whoever alone is in it
         // (0x43CA40), and is laid out again (0x43CB60); a battle, if the other side is there, is found by the

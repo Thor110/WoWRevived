@@ -68,6 +68,11 @@ namespace wow
         // from the tag.
         std::vector<int> BattleHealths() const;
         void SetBattleHealth(size_t unit, int health);
+        // (update 302) a battle unit's place (+0x78 / +0x7C, after its BAMO tag's heading), as the battle left it;
+        // and every vehicle's place cleared (heading, x, y and height 0, as a new one's), for one gone to another
+        // sector, whose map those points aren't on
+        void SetBattlePlace(size_t unit, float x, float y);
+        void ClearVehiclePlaces();
         bool RemoveBattleUnit(size_t unit);     // a vehicle destroyed: its entry out of the object's list (+0x4C)
         // A new object's battle units as the game makes them: every one at the full health its type gives
         // (health(type); 0 leaves it), and a vehicle with no place yet: heading, x, y and height 0, which is what

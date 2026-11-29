@@ -37,7 +37,7 @@ namespace wow::settingstable
         { "Debriefing", "" },
         { "BuildList", "Where the Build List opens on the war map, in pixels." },
         { "Research", "" },
-        { "BattleMap", "The battle map's fog of war and damage." },
+        { "BattleMap", "The battle map's fog of war and damage. (As everywhere in this file, a line starting with ; is only an\nexample: take the ; off for it to count.)" },
         { "Demo", "" },
         { "System", "" },
         { "Debug", "The developers' switches. Leave them off to play." },
@@ -156,7 +156,7 @@ namespace wow::settingstable
         { "Colours", "Research Heading", "17", "" }, { "Colours", "Research Proposal", "26", "" }, { "Colours", "Research Detail", "26", "" },
         { "Colours", "Research Specification", "26", "" }, { "Colours", "Research Enhancement", "26", "" },
         // [Game]
-        { "Game", "Time Of Day", "0", "With [Debug] Mat on, this hour (1 to 23) lights every battle map; 0: the war map's clock." },
+        { "Game", "Time Of Day", "0", "With the curtains cheat (or [Debug] Mat) on, this hour (1 to 23) lights every battle map, 12 noon; 0: the\nwar map's clock (a new campaign starts at midnight)." },
         { "Game", "ISO Brightness", "0.500000", "How brightly lights light the buildings and scenery." },
         { "Game", "WOF Brightness", "2.500000", "How brightly lights light the units." },
         // the rest
@@ -166,7 +166,7 @@ namespace wow::settingstable
         { "BuildList", "Left", "0", "" },
         { "Research", "Human Open Rate", "20", "How fast a research plan opens in a Human game." },
         { "Research", "Martian Open Rate", "10", "The same in a Martian game." },
-        { "BattleMap", "EnableFogOfWar", "1", "" },
+        { "BattleMap", "EnableFogOfWar", "1", "1: the fog of war over the battle map beyond your units' sight; 0: none (the datsun cheat takes it\noff too). The dark of a night battle is the hour's light, not the fog: see [Game] Time Of Day." },
         { "BattleMap", "Fog darkness", "0.700000", "" },
         { "BattleMap", "Fog return rate", "5", "" },
         { "BattleMap", "Fog update freq", "15", "" },

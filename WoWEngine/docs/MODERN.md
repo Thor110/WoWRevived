@@ -46,6 +46,17 @@ A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stag
   a battle when it is the battle type's upgrade, with the saved health scaled to the new level's and back.
   The save is still written the game's way (the battle object's type untouched), so it loads in the original.
   Off, a building fights as the level it was built as, as the original has it.
+- **Units stay where the battle left them** (update 302, a tester: "everytime i get into a combat of my own
+  sector my units are at the spawnpoint of the area rather than the position they were last"; the owner: "units
+  not being stored or saved at the same location as they were when you leave the battlemap"). The game's battle
+  objects are its war map objects' own, so a vehicle stands where the last battle (or look at the sector) left it,
+  and the save keeps that place (each battle unit's BAMO), which the deployment keeps for the player's vehicles
+  (0x4222C0: unless at 0,0 or inside the no-build border). The engine's battle map works on copies, and only the
+  health went back. Now each vehicle's place goes back too (`WarMap::SetUnitPlace`), and a vehicle that goes to
+  another sector has its place cleared (`SaveObject::ClearVehiclePlaces`, in `WarMap::Arrive`), so it comes in at
+  the way in or the command building there, not at the old map's point. Not on a network match's look at a
+  sector (one player's alone). Tried in Oxford: the construction vehicle driven off, the war map, View map again:
+  where it was left.
 - **Boats placed on water** (update 297, a tester's report and screenshot: "the bigger Ironclads spawn ON LAND
   during offensives in a small coastal sector"; `BattleMap::Place`). The deployment's search wants open ground for
   a whole group's block, k x the type's +0x46 either way, and with none anywhere puts the group at the map's

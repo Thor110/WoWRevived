@@ -159,6 +159,28 @@ namespace wow
             if (std::memcmp(&bytes[i], "BAMO", 4) == 0 && n++ == unit) { Put32(bytes, i + 20, uint32_t(health)); return; }
     }
 
+    void SaveObject::SetBattlePlace(size_t unit, float x, float y)
+    {
+        size_t n = 0;
+        for (size_t i = 0; i + 24 <= bytes.size(); i++)
+            if (std::memcmp(&bytes[i], "BAMO", 4) == 0 && n++ == unit)
+            {
+                uint32_t a, b;
+                std::memcpy(&a, &x, 4);
+                std::memcpy(&b, &y, 4);
+                Put32(bytes, i + 8, a);
+                Put32(bytes, i + 12, b);
+                return;
+            }
+    }
+
+    void SaveObject::ClearVehiclePlaces()
+    {
+        for (size_t i = 20; i + 32 <= bytes.size(); i++)
+            if (std::memcmp(&bytes[i], "BAMO", 4) == 0 && std::memcmp(&bytes[i + 24], "BATPVEHI", 8) == 0)
+                for (size_t at = i + 4; at < i + 20; at += 4) Put32(bytes, at, 0);
+    }
+
     // A vehicle of the object destroyed in a battle: it goes from the object's list of battle units (+0x4C; what
     // 0x421F90 counts for the battle report and the war map's pips show). A vehicle's entry is 52 bytes: its type,
     // SELO with its id and place, BAMO with five values, BATP, VEHI; the count after BMOL goes down by one.

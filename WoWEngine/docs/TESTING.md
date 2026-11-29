@@ -10,6 +10,18 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## Questions from players (update 302)
+
+- **Fog of war won't turn off**: `[BattleMap] EnableFogOfWar=0` does turn it off (or the datsun cheat); in the
+  documented ini every setting is a commented example, and a line still starting with `;` does nothing (the
+  section's description says so now). What looks like fog on a new campaign's battle maps is the night: the
+  campaign starts at midnight and the battle map is lit for the war map's hour. The curtains cheat with
+  `[Game] Time Of Day=12` (uncommented) lights every battle map at noon (tried: both work).
+- **Units back at the start of the map**: fixed (MODERN.md "Units stay where the battle left them").
+- To check: the Human construction vehicle took a minute to go some 300 pixels round the Command Post in Oxford
+  (a route of 6 nodes found at once): its own speed, or slow driving near buildings (an agent saw lorries there
+  barely move too).
+
 ## The agents' review (update 300)
 
 Four pairs of agents (docs/PLAYTEST.md), 50 to 100 turns each: building and visits (Humans host), battles

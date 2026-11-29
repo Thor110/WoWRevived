@@ -258,6 +258,7 @@ namespace wow
         void SetArmour(const ObjOjd::ArmourModifiers& a) { armour = a; }
         // a battle unit's health (+0xC4) put back in its war map object as a battle leaves it
         void SetUnitHealth(int ref, int slot, int health);
+        void SetUnitPlace(int ref, int slot, float x, float y);   // (update 302) where the battle left it
         void RemoveBattleUnits(const std::vector<std::pair<int, int>>& dead); // (object, slot) of each vehicle destroyed
         int battleDead[2] = { 0, 0 };    // vehicles destroyed in the battle just fought, the player's and the other side's
         void SetStatusStrip(bool on) { statusStrip = on; }   // [Modern] "War map status strip"

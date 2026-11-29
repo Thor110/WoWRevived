@@ -3498,7 +3498,7 @@ namespace wow
         std::vector<UnitHealth> out;
         for (const Unit& u : units)
             if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)
-                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health) });
+                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), u.x, u.y, u.vehicle && !u.leaving });
         return out;
     }
 

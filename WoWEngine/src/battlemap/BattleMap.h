@@ -962,7 +962,7 @@ namespace wow
         const std::vector<std::pair<int, int>>& DeadUnits() const { return deadUnits; }   // each unit destroyed: its war map object and slot
         // every battle unit still standing as the battle leaves it: its war map object, which of the object's
         // units it is, and its health, to go back into the object (+0xC4 is saved with each, 0x489F30)
-        struct UnitHealth { int ref, slot, health; };
+        struct UnitHealth { int ref, slot, health; float x = 0, y = 0; bool vehicle = false; };
         std::vector<UnitHealth> UnitHealths() const;
         // The war map objects that left by a reinforcement point, and the sector each went to
         std::vector<std::pair<int, int>> RetreatedRefs() const;

@@ -1763,7 +1763,11 @@ namespace wow
                     // objects' own, so what a battle leaves them with is what the war map and the save have)
                     if (WarMap* map = ActiveWarMap())
                     {
-                        for (const BattleMap::UnitHealth& h : bm->UnitHealths()) map->SetUnitHealth(h.ref, h.slot, h.health);
+                        for (const BattleMap::UnitHealth& h : bm->UnitHealths())
+                        {
+                            map->SetUnitHealth(h.ref, h.slot, h.health);
+                            if (h.vehicle) map->SetUnitPlace(h.ref, h.slot, h.x, h.y);   // (update 302)
+                        }
                         // then the vehicles destroyed go from their objects (after the healths: the slots are the
                         // objects' as the battle found them)
                         map->RemoveBattleUnits(bm->DeadUnits());
