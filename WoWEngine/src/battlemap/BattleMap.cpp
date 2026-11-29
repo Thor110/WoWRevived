@@ -44,7 +44,9 @@ namespace wow
         std::string base = s.mapName;
         if (auto dot = base.rfind('.'); dot != std::string::npos) base.resize(dot);
         Terrain t = Terrain::Load(Need(res, "maps\\" + base + ".cls"), Need(res, "maps\\" + base + ".atm"));
-        land = Landscape::Create(t);
+        // (update 304: [Tweak] "Max Slope For Building On" and the no-build border from the settings, 0x47B4A0; the
+        // engine had made every landscape with their defaults)
+        land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
         tiles = TerrainTiles::Load(t);
         // the sector's Damage Layer (0x439870): with none yet, one the landscape's size (+0x24 x +0x28, 0x404F50),
         // all 0; then (0x405020) unpacked and every byte less 1000 / [BattleMap] "Damage reduction divisor" (500:
@@ -960,7 +962,7 @@ namespace wow
         if (!g || g->gclass != 1) return;
         const IsoModel* m = LoadIob(u->second.field28);
         if (!m) return;
-        modelRadius[type] = int(float(std::max(2 * IsoObject::HalfWidth(m->model), IsoObject::Depth(m->model))) * 0.66f);
+        modelRadius[type] = int(float(std::max(2 * IsoObject::HalfWidth(m->model), IsoObject::Depth(m->model))) * setup.isoColRadMul);
         if (footprint) modelFootprint.insert(type);
     }
 
@@ -2157,7 +2159,7 @@ namespace wow
             const IobModel& model = m->second.model;
             // 0x47EB10: the collision radius, max(2 x half width, depth) x [Tweak] "ISO obj col rad mul" (0.66);
             // 0x47F960 keeps the object that far inside the map
-            const int r = int(float(std::max(2 * IsoObject::HalfWidth(model), IsoObject::Depth(model))) * 0.66f);
+            const int r = int(float(std::max(2 * IsoObject::HalfWidth(model), IsoObject::Depth(model))) * setup.isoColRadMul);
             // its type's +0x44 from then on, and its +0x46 for the scenery classes (vt+0xB8)
             NoteModel(o.type, SceneryClass(o.type));
             float x = o.x, y = o.y;
@@ -2482,7 +2484,7 @@ namespace wow
     void BattleMap::EdgeScroll()
     {
         if (mouseX < 0 || !popup.empty()) return;
-        const int margin = Screen::windowed ? 32 : 4, W = viewW, H = viewH;    // 0x484E2C
+        const int margin = Screen::windowed ? 32 : Screen::scrollBorder, W = viewW, H = viewH;    // 0x484E2C (update 304: the setting)
         if (mouseX > margin && mouseX < W - margin && mouseY > margin && mouseY < H - margin) return;
         const int div = (W / 2) / 40;
         ScrollTo(scrollX - (W / 2 - mouseX) / div, scrollY - (H / 2 - mouseY) / div);

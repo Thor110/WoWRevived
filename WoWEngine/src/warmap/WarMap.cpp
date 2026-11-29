@@ -27,7 +27,7 @@ namespace wow
     {
         constexpr int GameW = 640, GameH = 480;      // the game's own screen, which the save's view is measured from
         // [Screen] "Scroll Border" (dword_4BA05C) full screen; 32 in a window (byte dword_4EA364 clear)
-        inline int EdgeZoneNow() { return Screen::windowed ? 32 : 4; }
+        inline int EdgeZoneNow() { return Screen::windowed ? 32 : Screen::scrollBorder; }
         // The map's shade table has 89 levels: ramps of tints either side of the normal 11, then solid colours at
         // 59-66. 0x41D9B0 colours each border by the sectors either side of it:
         constexpr int SelectedBorderLevel = 66; // white: the selected sector's ([+0x84]+0x60)

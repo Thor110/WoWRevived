@@ -9,6 +9,14 @@ read, by its full name (core/Research.cpp).
 So every setting the original reads that changes how the game plays is read by the engine; what's left is the
 platform, the network game, the developers' switches and settings the game itself ignores.
 
+**Corrected in update 304** (a player asked for building on steeper slopes): the audit looked for each key's name
+anywhere in the source, comments included, and three named only in comments were counted as read. Done again
+with the comments stripped, a key counted only where the code reads it, they were hooked up: `[Tweak] "Max Slope
+For Building On"` (6; the landscape had been made with its default, and the no-build border's with it, in the
+placement test), `[Tweak] "ISO obj col rad mul"` (0.66, a model's collision radius) and `[Screen] "Scroll Border"`
+(4, the maps' edge scroll full screen). Left: `[Debug] "Save File ID"` (5, the save's version number, a
+developers' switch: the engine writes the game's own). Every other key of the survey's 230 is read, or below.
+
 ## Platform (the engine has its own window, timing and memory; nothing a player sees)
 
 | Section | Keys | Why |

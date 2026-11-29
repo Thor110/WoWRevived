@@ -17,6 +17,10 @@ Modern options are the only deliberate differences.
   section's description says so now). What looks like fog on a new campaign's battle maps is the night: the
   campaign starts at midnight and the battle map is lit for the war map's hour. The curtains cheat with
   `[Game] Time Of Day=12` (uncommented) lights every battle map at noon (tried: both work).
+- **Building on steeper slopes** (update 304): `[Tweak] "Max Slope For Building On"` (6) is the game's setting for
+  it, and the engine wasn't reading it (nor two others: docs/review/SETTINGS.md); it is now, and it's in the
+  documented ini. Oxford's map: 687 of 1089 squares buildable at 6, 777 at 10 or more (the rest water, no-build or
+  impassable ground, whatever the slope).
 - **Units back at the start of the map**: fixed (MODERN.md "Units stay where the battle left them").
 - To check: the Human construction vehicle took a minute to go some 300 pixels round the Command Post in Oxford
   (a route of 6 nodes found at once): its own speed, or slow driving near buildings (an agent saw lorries there

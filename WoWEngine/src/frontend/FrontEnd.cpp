@@ -1254,7 +1254,8 @@ namespace wow
             auto cls = res.LoadFile("maps\\" + base + ".cls");
             auto atm = res.LoadFile("maps\\" + base + ".atm");
             if (!cls || !atm) return nullptr;
-            try { siteLand = Landscape::Create(Terrain::Load(*cls, *atm)); }
+            try { siteLand = Landscape::Create(Terrain::Load(*cls, *atm), Landscape::Tweaks{ ini.GetInt("Tweak", "Max Slope For Building On", 6),
+                                                                                           ini.GetInt("Tweak", "No-build border width (vertices)", 16) }); }
             catch (const std::exception& e) { SDL_Log("Preset sites: %s's landscape: %s", base.c_str(), e.what()); return nullptr; }
             return &*siteLand;
         });
@@ -1895,6 +1896,7 @@ namespace wow
             int w = std::atoi(size.c_str()), h = 0;
             if (auto comma = size.find(','); comma != std::string::npos) h = std::atoi(size.c_str() + comma + 1);
             if (w != sizedW || h != sizedH) { sizedW = w; sizedH = h; res.SetViewSize(w, h); ApplyVolumes(); }
+            Screen::scrollBorder = std::max(0, ini.GetInt("Screen", "Scroll Border", 4));    // (update 304)
         }
         // the battle map's view is the view size too
         for (Screen* sc : { battleMap.get(), screen.get() })
@@ -2223,6 +2225,8 @@ namespace wow
         const int owner = map->SectorOwner(b.sector), played = map->PlayersHuman() ? 0 : 1;
         s.ownerFaction = owner == 2 ? 2 : owner == 0 ? played : 1 - played;
         s.noBuildBorder = ini.GetInt("Tweak", "No-build border width (vertices)", 16);
+        s.maxSlope = ini.GetInt("Tweak", "Max Slope For Building On", 6);
+        s.isoColRadMul = ini.GetFloat("Tweak", "ISO obj col rad mul", 0.66f);
         s.vehicles.maxAcc = ini.GetFloat("Vehicles", "maxAcc", 1.0f);
         s.vehicles.targAccWeight = ini.GetFloat("Vehicles", "targAccWeight", 0.003f);
         s.vehicles.targAccMax = ini.GetFloat("Vehicles", "targAccMax", 0.15f);

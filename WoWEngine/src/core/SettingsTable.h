@@ -106,6 +106,7 @@ namespace wow::settingstable
         { "Main", "Skip", "0", "Start straight at Start New Campaign." },
         // [Screen]
         { "Screen", "Size", "1920,1080", "The screen size (width,height), from Display Settings. Left out: the desktop's resolution on the first start." },
+        { "Screen", "Scroll Border", "4", "How near the screen's edge (in pixels) the mouse scrolls the maps, full screen (32 in a window)." },
         { "Screen", "BPP", "16", "The original's colour depth box (only with Original Display Settings; the engine always draws in full colour)." },
         { "Screen", "Scroll Speed", "40", "How fast the maps scroll." },
         { "Screen", "Tool Tip Enable", "1", "Tool tips. 1 on, 0 off." },
@@ -210,6 +211,8 @@ namespace wow::settingstable
         { "Tweak", "Audible radius multiplier", "1.000000", "" },
         { "Tweak", "Quick Cancel Timeout", "5", "How long the right button is held for the popup menu's quick cancel, in updates." },
         { "Tweak", "No-build border width (vertices)", "16", "How far from the battle map's edge nothing can be built." },
+        { "Tweak", "Max Slope For Building On", "6", "The steepest ground a building can be placed on (1 to 16, the land's slope steps; higher lets\nyou build on steeper slopes)." },
+        { "Tweak", "ISO obj col rad mul", "0.660000", "A building's or scenery object's collision radius as a share of its model's size." },
         { "Tweak", "Warmap Zoomer Speed", "1.500000", "" },
         { "Tweak", "Battlemap Zoomer Speed", "2.500000", "" },
         { "Tweak", "Clunting Speed", "7.000000", "How fast the war map's counters slide into place." },

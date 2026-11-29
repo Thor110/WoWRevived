@@ -81,6 +81,7 @@ namespace wow
         // full screen. The views' edge scrolling takes a 32-pixel border in a window and [Screen] "Scroll Border"
         // (4) full screen (0x484E2C). Kept by main as the window changes.
         static inline bool windowed = true;
+        static inline int scrollBorder = 4;     // [Screen] "Scroll Border" (dword_4BA05C, 4): the maps' edge scroll, full screen (update 304)
 
         int Id() const { return id; }
         int Background() const { return background; }

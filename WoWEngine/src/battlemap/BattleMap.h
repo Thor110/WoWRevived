@@ -108,6 +108,8 @@ namespace wow
             // 0x43AC40 on a sector: room there for `count` more of the player's land objects (else boats)
             std::function<bool(bool land, int sector, int count, bool players)> hasRoom;
             int noBuildBorder = 16;     // [Tweak] "No-build border width (vertices)" (dword_59D93C)
+            int maxSlope = 6;           // [Tweak] "Max Slope For Building On" (dword_59D95C, update 304)
+            float isoColRadMul = 0.66f; // [Tweak] "ISO obj col rad mul" (flt_59D98C, update 304): a model's radius from its size
             // [Vehicles] (each setting's value at its object's +0x14)
             struct Vehicles
             {
