@@ -812,7 +812,13 @@ namespace wow
     // units started so far and the scenery.
     // *Provisional*: whether a building's parts are in the grid as well; the walkers' pass over low scenery
     // (0x492A04) isn't applied to the scenery here; +0x188 bit 13 (a fixed place) and +0x18C aren't read.
-    void BattleMap::Place(std::vector<size_t> members, int cx, int cy)
+    // MODERN FIX (update 297, a tester: "the bigger Ironclads spawn ON LAND during offensives in a small coastal
+    // sector"): a block of vehicles that fits nowhere went to the map's middle, as in the game, whatever the ground
+    // there: the ironclads' +0x46 (161, 210, 251) asks a square of water some 500 across for even one, which a
+    // sector with a narrow strip of sea hasn't, so they stood on land. Now such a group's vehicles are placed one
+    // by one, and one that still fits nowhere is placed where its centre's ground suits it (`tight`), searched the
+    // same way; only with neither does it go to the middle.
+    void BattleMap::Place(std::vector<size_t> members, int cx, int cy, bool tight)
     {
         if (members.empty()) return;
         Unit& head = units[members[0]];
@@ -823,7 +829,7 @@ namespace wow
         const int k = int(std::sqrt(double(n)) - -0.5);
         const int span = k * size;
         const int32_t cell = land.Cell();
-        const int e = int((int64_t(int32_t(uint32_t(span) << 16)) + cell / 2) / cell);
+        const int e = tight ? 0 : int((int64_t(int32_t(uint32_t(span) << 16)) + cell / 2) / cell);
         const int step = int(double(span) * 0.7075);
         const bool vehicle = u->second.category == 1;
         bool needs = head.x == 0.0f && head.y == 0.0f;
@@ -865,6 +871,12 @@ namespace wow
                     // 0x480740: off the map fails; else every vertex's cost for the group
                     const int x0 = vx - e, y0 = vy - e, x1 = vx + e + 1, y1 = vy + e + 1;
                     ok = x0 >= 0 && y0 >= 0 && x1 <= land.Width() && y1 <= land.Height();
+                    // (the single-vertex search keeps inside the no-build border, as a player's vehicle's place must be)
+                    if (tight)
+                    {
+                        const int b = setup.noBuildBorder;
+                        ok = ok && vx >= b && vy >= b && vx <= land.Width() - b && vy <= land.Height() - b;
+                    }
                     for (int y = y0; y < y1 && ok; y++)
                         for (int x = x0; x < x1 && ok; x++)
                             if (CellCost(head.group, x, y, false) == 0) ok = false;
@@ -887,6 +899,40 @@ namespace wow
             r = float(double(r) + stepF);
             if (!(r <= float(W)) && float(H) < r) giveUp = true;
             if (step <= 0) giveUp = true;
+        }
+        // a boat (move class 5, 6) with no water it may sail anywhere near: the water vertex nearest the point,
+        // rather than the land in the middle
+        if (!found && vehicle && tight && (u->second.field52 == 5 || u->second.field52 == 6))
+        {
+            int64_t bestD = -1;
+            const int b = setup.noBuildBorder;
+            for (int pass = 0; pass < 2 && bestD < 0; pass++)   // inside the no-build border first
+            for (int y = 0; y < land.Height(); y++)
+                for (int x = 0; x < land.Width(); x++)
+                    if (Landscape::IsWater(land.At(x, y).atm & 15) &&
+                        (pass == 1 || (x >= b && y >= b && x <= land.Width() - b && y <= land.Height() - b)))
+                    {
+                        const int wx = int((int64_t(x) * cell) >> 16), wy = int((int64_t(y) * cell) >> 16);
+                        const int64_t d = int64_t(wx - cx) * (wx - cx) + int64_t(wy - cy) * (wy - cy);
+                        if (bestD < 0 || d < bestD) { bestD = d; px = wx; py = wy; }
+                    }
+            found = bestD >= 0;
+        }
+        if (!found && vehicle)
+        {
+            if (members.size() > 1)
+            {
+                SDL_Log("Deployment: no room for %d of type %d together; placed one by one", n, head.type);
+                for (size_t idx : members) Place({ idx }, cx, cy);
+                return;
+            }
+            if (!tight)
+            {
+                Place(members, cx, cy, true);
+                SDL_Log("Deployment: no room for type %d's footprint; placed by its centre's ground, at %.0f,%.0f", units[members[0]].type,
+                        double(units[members[0]].x), double(units[members[0]].y));
+                return;
+            }
         }
         if (!found) { px = W / 2; py = H / 2; }
         const int x0 = px + size - span;

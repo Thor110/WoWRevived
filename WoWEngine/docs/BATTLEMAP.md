@@ -436,7 +436,8 @@ and third, and BATP and its class's own tags (VEHI / VEHU for a vehicle). A fres
 The war map object's +0x58 is the sector a route last brought it from (0x4254A7) or the one an AI move took it out
 of (0x4219DC); the engine keeps it on the counter (not saved, so 0 after loading).
 
-**Placing** (0x4222C0): n units, size the first's type's +0x46 word, k = ftol(sqrt(n) + 0.5), the block k x size
+**Placing** (0x4222C0; the engine's fallbacks when nothing fits, update 297, are MODERN.md "Boats placed on
+water"): n units, size the first's type's +0x46 word, k = ftol(sqrt(n) + 0.5), the block k x size
 either way of its centre. They keep their saved places unless the first stands at (0, 0), or it's a vehicle
 (+0xB8 bit 0: category 1) that's the computer's, or the player's within `[Tweak] "No-build border width
 (vertices)"` of an edge (or with +0x188 bit 13, a fixed place at +0xF4 / +0xF8; or +0x18C). Then rings round the

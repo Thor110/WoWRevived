@@ -46,6 +46,18 @@ A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stag
   a battle when it is the battle type's upgrade, with the saved health scaled to the new level's and back.
   The save is still written the game's way (the battle object's type untouched), so it loads in the original.
   Off, a building fights as the level it was built as, as the original has it.
+- **Boats placed on water** (update 297, a tester's report and screenshot: "the bigger Ironclads spawn ON LAND
+  during offensives in a small coastal sector"; `BattleMap::Place`). The deployment's search wants open ground for
+  a whole group's block, k x the type's +0x46 either way, and with none anywhere puts the group at the map's
+  middle whatever the ground there (0x4222C0, BATTLEMAP.md "Placing"). The ironclads' +0x46 is 161, 210 and 251,
+  so one ironclad wants a square of water some 500 across; a coastal sector's strip of sea hasn't one, and the
+  ships stood on land in the middle. Now a group of vehicles that fits nowhere is placed one by one; a vehicle
+  that still fits nowhere is placed by the ground at its centre (the same rings, inside the no-build border); and
+  a boat with no water it may sail at all (a river too shallow for it) goes to the nearest water. Only with none
+  of these is it the middle, as before. Tried with an enemy ironclad in each of the new Human campaign's sectors:
+  eight needed the fallbacks, and every ship came out on water. The game's own placing is unchanged wherever the
+  block fits. (Z-Fighter's "Warrior and Invincible-class Ironclads simply vanish" in Southampton, below, may be
+  this: on land in the middle, out of sight.)
 
 ### The Modern Options menu (update 196)
 
@@ -935,6 +947,15 @@ once the engine is complete.
   reinforcements and retreats, not wasting units on hopeless battles), whether it plays by the same rules and
   information as the player (no seeing through the fog), whether it has levels, and how it's tried out (the
   engine playing itself, with the results compared).
+
+- **Pre-made civil war starts** (the owner, update 297, after a tester's "the Loyalist Campaign was shockingly the
+  SHORTEST campaign I've ever had"; they suggested the capital sectors start with a few defences built). The civil
+  wars start from the layout text files (MODERN.md "The civil wars"), which place the sides' sectors and units but
+  build nothing more. Better: a start save made by hand for each civil war side, with defences, buildings and
+  forces placed in each capital as the original's own start saves place the computer player's, so both sides
+  begin with something to break through. To settle: who makes them (an editor, F2, or the game itself with a
+  tool that adds buildings, as `wowdump --addunit` adds units), and whether the layout files stay for custom
+  campaigns.
 
 ## Ideas from players
 

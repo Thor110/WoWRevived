@@ -569,7 +569,7 @@ namespace wow
         std::vector<int16_t> phases;    // each unit's +0x146 as its constructor drew it (0x490943), by its index
         int startX = 0, startY = 0;                          // dword_4F742C / 4F7434: the player's deployment centre
         void Deploy();
-        void Place(std::vector<size_t> members, int cx, int cy);
+        void Place(std::vector<size_t> members, int cx, int cy, bool tight = false);
         void Muster(size_t index, int x, int y);        // 0x80C3 to a vehicle (0x490D06)
         void AddRenderer(int type, float x, float y, int heading, int unit = -1);
         // Driving (Driving.cpp): the move order (0x482E60 straight there, 0x80C2), each update's steering and step
