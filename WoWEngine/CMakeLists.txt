@@ -8,7 +8,7 @@ endif()
 
 # The version, for the programs (Version.h) and the release (tools/make_release.py reads it from here).
 # Change it only here.
-project(WoWEngine VERSION 0.3.2 LANGUAGES C CXX)
+project(WoWEngine VERSION 0.3.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

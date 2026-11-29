@@ -61,7 +61,7 @@ Both computers run the whole match, step by step, and pass each other only the p
 carried out a tenth of a second after it's given, on both computers together.
 
   - Your menus, the research screen and the information pages are your own: the match goes on behind them
-    (unless it's paused). The Pause key, or Pause Match in the war map's menu or in Battle Options, pauses it as
+    (unless it's paused). P or the Pause key, or Pause Match in the war map's menu or in Battle Options, pauses it as
     the Pause option allows.
   - The event boxes are your own too, and don't stop the clock in a match. Nor does a click on the map, the
     popup or the research screen, unless Speed is "as the original" (where your switch is your own vote).

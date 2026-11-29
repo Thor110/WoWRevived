@@ -858,6 +858,17 @@ namespace wow
             }
         }
         if (wm && n.visitPending && !n.visiting && n.match->Paused()) { n.visitPending = false; StartVisit(); return; }
+        // (update 292) this player's look at a sector as the match has it: put right if it differs for a while (its
+        // command lost to a recovery, say), else the match stays paused for a player who has left
+        if (wm && n.match->Visiting(n.step->LocalPlayer()) != n.visiting)
+        {
+            if (++n.visitMismatch > 15)
+            {
+                n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { n.visiting ? 1 : 0 } });
+                n.visitMismatch = -30;      // (then a second before it's tried again)
+            }
+        }
+        else n.visitMismatch = 0;
         // this player's orders, sent for a few ticks on; the other's taken in
         for (game::Command& c : wm ? wm->TakeIssued() : bm->TakeIssued()) n.pending.push_back(std::move(c));
         // (update 283) the building orders made on a paused look at a sector's battle map, for the war map
@@ -1255,6 +1266,8 @@ namespace wow
                     n.answered = q->since;
                     return true;
                 }
+        // (update 292) P pauses or resumes too (by the pause option): many keyboards have no Pause key
+        if (key == int(SDLK_P) && screen && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id)) { RequestMatchPause(); return true; }
         const bool onMap = screen && ((screen->Id() == WarMap::Id && !static_cast<WarMap*>(screen.get())->BoxShowing()) ||
                                       (screen->Id() == BattleMap::Id && !static_cast<BattleMap*>(screen.get())->BoxShowing()));
         if (onMap && (key == int(SDLK_RETURN) || key == int(SDLK_KP_ENTER))) { n.chatting = true; return true; }

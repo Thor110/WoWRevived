@@ -351,7 +351,7 @@ namespace wow
             e.target = uint32_t(table[size_t(target)].Id());
             StartConstruction(target, e.hours);
             if (made) *made = target;
-            if (!players) AiPlaceAtSite(target); // 0x43CD10 -> 0x441420
+            if (!players && !match) AiPlaceAtSite(target); // 0x43CD10 -> 0x441420 (the computer player's: none in a match, update 292)
         }
         else if (k >= 0) { counters[size_t(k)].unfinished = true; counters[size_t(k)].progress = 0.0f; }
         SaveFactory(ref);
@@ -561,18 +561,21 @@ namespace wow
         if (mapOnly) return false;
         const int who = owner[size_t(sector)];
         if (who == 2) return false;
+        // (update 292) whose objects count against the limits: the player's (the game's, for every factory), in a
+        // network match the factory's own side's
+        const bool own = !match || at < 0 || counters[size_t(at)].players;
         const int side = (who == 0 ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;   // the holder's faction (MODERN)
         if (u->second.faction != side) return false;
         const int kind = u->second.category - 1;
         int n = 0;
         if (kind >= 0 && kind <= 2)
             for (const Counter& c : counters)
-                if (c.players && !c.Travelling() && c.sector == sector && c.kind == kind && c.type == type) n += c.count;
+                if (c.players == own && !c.Travelling() && c.sector == sector && c.kind == kind && c.type == type) n += c.count;
         if (kind == 0)
             for (const auto& [r, f] : factories)
             {
                 const int fk = CounterOf(r);
-                if (fk < 0 || counters[size_t(fk)].sector != sector || !counters[size_t(fk)].players) continue;
+                if (fk < 0 || counters[size_t(fk)].sector != sector || counters[size_t(fk)].players != own) continue;
                 for (const BuildEntry& e : f.queue.entries) if (e.type == type) n++;
             }
         // (MODERN, "Unlimited building": no limit but the command buildings' one, 58 and 120, whose OBJ.ojd limit

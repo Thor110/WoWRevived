@@ -204,7 +204,7 @@ namespace wow
         // here on both machines, and the constructions this player placed, for the battle map they're on
         std::vector<BattleGroup> TakeVisitPlaced() { return std::exchange(visitPlaced, {}); }
         void SetMatchPaused(bool on) { matchPaused = on; }
-        void ClearBattleSector() { battleSector = 0; }
+        void ClearBattleSector() { battleSector = 0; if (buildWindow && buildWindow->battle) buildWindow.reset(); }   // (and the battle's Build List, update 292)
         bool TakeVisitWanted() { return std::exchange(visitWanted, false); }
         // (update 283) the time switch turned off by what the player does (a press on the map, the popup, a box, the
         // research screen): in a network match only under the original's clock, where it's this player's own vote;

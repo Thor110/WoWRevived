@@ -316,6 +316,22 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 292: after building on a visit
+
+The owner's two-computer test: both players went into their sectors' maps, built an HQ, came back, and the match
+stayed paused. Not reproduced here (both in, building with the digger, both out, resumed: in step), but these could
+do it and are fixed:
+- **This player's visit, as the match has it, kept right:** `MatchVisit` is a command; if it's lost (a recovery
+  clears the commands waiting to be sent), the other machine goes on thinking this player is on a battle map and
+  refuses every resume. Each machine now sends its own state again when the match's has differed for half a
+  second (`NetMatch::visitMismatch`).
+- **P pauses and resumes** in a match, as the Pause key does (many keyboards have none), and the "Paused" line says
+  so ("Paused. P (or Pause) asks to resume.").
+- The joining player's constructions went where the computer player would have put them (`AiPlaceAtSite`, for
+  every construction of the side that isn't the players'): not in a match. The Build List's limits count the
+  factory's own side's objects in a match.
+- The battle's Build List is closed on leaving a visit.
+
 ### Update 291: View map from an unpaused match
 
 View map is on the own sectors' menus in a match whether it's paused or not. Clicked unpaused, it asks for the
