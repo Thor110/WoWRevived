@@ -68,7 +68,7 @@ namespace wow::settingstable
         { "Multiplayer", "Campaign", "0", "Host Game's campaign: 0 a new campaign, 1 the side's civil war, 2 a custom campaign (below)." },
         { "Multiplayer", "Civil side", "0", "The civil war's side the host plays: 0 the first (the Rebels, the Resistance), 1 the second." },
         { "Multiplayer", "Custom campaign", "", "The custom campaign's file (in Campaigns) Host Game has picked." },
-        { "Multiplayer", "Speed control", "2", "Who sets the war map's clock: 0 as the original (both switches, speed 10), 1 the host, 2 either player,\n3 agreed (a change is asked of the other player)." },
+        { "Multiplayer", "Speed control", "3", "Who sets the war map's clock: 0 as the original (both switches, speed 10), 1 the host, 2 either player,\n3 agreed (a change is asked of the other player; the default)." },
         { "Multiplayer", "Pause control", "2", "Pausing a match: 0 off, 1 either player, 2 agreed (pausing and resuming are asked of the other player)." },
         { "Multiplayer", "Skip briefings", "0", "A match's briefings and debriefings skipped." },
         { "Multiplayer", "Relay", "0", "Host and join through a relay server (wowrelay, README-RELAY.txt) rather than directly." },

@@ -29,7 +29,7 @@ namespace wow::game
 
     struct MatchOptions
     {
-        SpeedControl speed = SpeedControl::Either;
+        SpeedControl speed = SpeedControl::Agreed;     // (the default since update 290, the owner)
         PauseControl pause = PauseControl::Agreed;
         bool skipBriefings = false;
         // written into the start message (Phase 3) and the multiplayer save

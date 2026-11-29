@@ -24,6 +24,7 @@ Network Campaign, Start Network Game. Click an option to change it:
                    the host's      - only the host's switch and speed count
                    either player's - either player's change goes for both
                    agreed          - a change is asked of the other player, and made when they accept
+                                     (the default)
   Pause          off, either player, or agreed (pausing and resuming are asked of the other player)
   Briefings      shown, or skipped (straight into the battle and back)
   Connection     direct, or through a relay server (see below)
@@ -64,7 +65,8 @@ carried out a tenth of a second after it's given, on both computers together.
     the Pause option allows.
   - The event boxes are your own too, and don't stop the clock in a match. Nor does a click on the map, the
     popup or the research screen, unless Speed is "as the original" (where your switch is your own vote).
-  - While the match is paused, "View map" in a sector's menu takes you to its battle map to build there: what
+  - While the match is paused, "View map" in a sector's menu (hold the right button on one of your own sectors,
+    or on your units there) takes you to its battle map to build there: what
     you place is ordered for both games. The match can't be resumed, the clock run or a battle started until
     both players are back on the war map (you're told if you try); the other player sees that you're there.
   - A question from the other player (a speed change, a pause, leaving a battle) opens in the box at the bottom

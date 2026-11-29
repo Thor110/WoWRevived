@@ -316,6 +316,16 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Update 290: agreed speed by default; View map in a paused match
+
+- The speed option's default is **agreed** (the owner): a speed change, the clock and Advance Time are asked of the
+  other player ([Multiplayer] "Speed control" 3; `MatchOptions::speed`).
+- View map in a paused match: the popup adds it for **your own sector under the mouse** even with units selected or
+  the mouse on one of them (`WarMap::OpenWarmapMenu`). The original offers it only for the selected sector, and a
+  sector is only selected with no counters selected and none under the mouse, so after sending units there (they
+  stay selected) a right-click on the sector, or on them, showed no View map: what the owner's test of a Martian
+  civil war met ("can't enter the sector to build, even paused"). Single player is as the original.
+
 ### Update 289: the first two-computer match's reports
 
 The testers' match (a Human host, a Martian player) went out of step each time the joining player sent units, and
