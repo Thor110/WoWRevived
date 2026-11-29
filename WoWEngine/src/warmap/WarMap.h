@@ -13,6 +13,7 @@
 #include "core/SaveGame.h"
 #include "core/ObjOjd.h"
 #include "core/BuildList.h"
+#include "core/Landscape.h"
 #include "core/Research.h"
 #include "frontend/Briefing.h"
 #include "frontend/Menu.h"
@@ -168,6 +169,8 @@ namespace wow
             aiWeights = std::move(weights);
             aiSites = std::move(sites);
         }
+        // (update 295) a sector's battle map landscape, for a borrowed site's ground (the front end loads it)
+        void SetSectorLand(std::function<const Landscape*(int sector)> f) { sectorLand = std::move(f); }
         void SetFactionSites(std::map<int, std::vector<AiSite>> human, std::map<int, std::vector<AiSite>> martian)
         {
             factionSites[0] = std::move(human);
@@ -751,6 +754,8 @@ namespace wow
         std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector
         const AiSite* FreeSite(int sector, int type) const;
         bool SiteTaken(int sector, const AiSite& site) const;
+        bool SiteRoom(int sector, const AiSite& site, int type) const;   // (295) a borrowed site fits the type
+        std::function<const Landscape*(int sector)> sectorLand;
         void OrderFromMap(int ref, int type);
         std::map<int, std::vector<BrokenBridge>> brokenBridges;
         void RebuildBridges(int sector, int hours);

@@ -360,6 +360,8 @@ namespace wow
         BattleColours BattleColoursFromIni() const;
         int briefingSound = 0;
         std::map<int, std::string> sectorMaps;                  // OBJ.ojd record 8
+        std::optional<Landscape> siteLand;                      // (update 295) a sector's, for a borrowed preset site
+        int siteLandSector = 0;
         std::map<int, ObjOjd::BattleTables::DayTime> dayTimes;   // OBJ.ojd record 9
         std::map<int, ObjOjd::BattleTables::Six> wofTypes;       // OBJ.ojd record 6
         std::map<int, ObjOjd::BattleTables::Thirteen> lightTypes; // OBJ.ojd record 13

@@ -1242,6 +1242,22 @@ namespace wow
         tweak("AI Movement Temperature", aiTweaks.temperature);
         map->SetAi(aiTweaks, std::move(weights), std::move(sites));
         map->SetFactionSites(std::move(factionSites[0]), std::move(factionSites[1]));
+        // (update 295) a sector's landscape for a borrowed site's ground, the last one kept (as the battle map loads it)
+        map->SetSectorLand([this](int sector) -> const Landscape* {
+            if (siteLand && siteLandSector == sector) return &*siteLand;
+            siteLand.reset();
+            siteLandSector = sector;
+            auto name = sectorMaps.find(sector);
+            if (name == sectorMaps.end()) return nullptr;
+            std::string base = name->second;
+            if (auto dot = base.rfind('.'); dot != std::string::npos) base.resize(dot);
+            auto cls = res.LoadFile("maps\\" + base + ".cls");
+            auto atm = res.LoadFile("maps\\" + base + ".atm");
+            if (!cls || !atm) return nullptr;
+            try { siteLand = Landscape::Create(Terrain::Load(*cls, *atm)); }
+            catch (const std::exception& e) { SDL_Log("Preset sites: %s's landscape: %s", base.c_str(), e.what()); return nullptr; }
+            return &*siteLand;
+        });
         if (exact) map->UseSave(std::move(*exact));
         // (MODERN, update 249: "Bridges stay broken") the broken bridges kept beside the save, the save unchanged
         // (a network match: the host's, which came with the match or with the war map sent again)

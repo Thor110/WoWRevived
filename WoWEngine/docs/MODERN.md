@@ -111,7 +111,19 @@ vehicles can order them from the war map too (`WarMap::OrderFromMap`): each goes
 for the building's faction and the sector, of its base type, that no object of that type (either side's) stands on;
 a command building's site is taken by any command building in the sector, as the computer player's are
 (0x440F80). The lists are the computer player's plans, so a sector offers only the types the computer would build
-there (a new Human game's Oxford has three Steel Refinery sites and none for a Vehicle Factory). With no free site
+there (a new Human game's Oxford has three Steel Refinery sites and none for a Vehicle Factory).
+
+*Borrowed sites* (update 295, the owner): for a type the faction's list for the sector has no site for at all, the
+other faction's sites of the same kind are tried, in their order: the same AI.ojd class (3 command buildings, 4
+factories, 5 other buildings, 6 resource buildings, 7 defences; never the fences), a site nothing of its own type
+stands on, and room for this type (`WarMap::SiteRoom`). Room is the battle map's placement test for the type's
+footprint, ((2 x its +0x46) + 14) & ~15 square (`BattleMap::PostOk`, 0x47B610, on the sector's landscape, loaded
+from maps\<sector's map>.cls and .atm as the battle map loads it, the last one kept), with none of the vertices it
+covers within an object's +0x46 of any building or defence already in the sector. The game's own sites aren't
+held to that test: its plans put defences closer together than it allows, and some of its sites are on ground too
+steep for a player to build on (the computer player places without it). In Oxford the Vehicle Factory takes the
+Martian factory site at 2634,2410 and the Training Centre the Martian one at 1654,2610; a second of either finds
+the borrowed site taken by the first. With no free site
 nothing is ordered and the box at the bottom of the screen says "No free preset slots available, they have to be
 placed manually." (EngineText 1576); View map and the battle map's Build List place it as before. In a network match
 the option is the host's, like the other gameplay options; both games place the building alike, and only the

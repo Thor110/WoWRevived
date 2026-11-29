@@ -369,11 +369,60 @@ namespace wow
         auto u = unitData.find(type);
         if (u == unitData.end() || u->second.faction > 1) return nullptr;
         const int base = u->second.baseType ? u->second.baseType : type;
-        auto it = factionSites[u->second.faction].find(sector);
-        if (it == factionSites[u->second.faction].end()) return nullptr;
-        for (const AiSite& s : it->second)
-            if (s.type == base && s.x && s.y && !SiteTaken(sector, s)) return &s;
+        const int own = u->second.faction;
+        if (auto it = factionSites[own].find(sector); it != factionSites[own].end())
+            for (const AiSite& s : it->second)
+                if (s.type == base && s.x && s.y && !SiteTaken(sector, s)) return &s;
+        // (update 295, the owner) none free: the other faction's sites of the same kind (AI.ojd's class: command
+        // building, factory, other building, resource building, defence), the first with room for this type.
+        // Only when the faction's own list has no site for the type at all, so a sector's own plan is kept to.
+        if (auto it = factionSites[own].find(sector); it != factionSites[own].end())
+            for (const AiSite& s : it->second)
+                if (s.type == base) return nullptr;
+        const int cls = AiClass(type);
+        if (cls == 0 || (type >= 451 && type <= 456)) return nullptr;
+        if (auto it = factionSites[1 - own].find(sector); it != factionSites[1 - own].end())
+            for (const AiSite& s : it->second)
+                if (s.x && s.y && !(s.type >= 451 && s.type <= 456) && AiClass(s.type) == cls && !SiteTaken(sector, s) && SiteRoom(sector, s, type))
+                    return &s;
         return nullptr;
+    }
+
+    // (update 295) whether the type can stand on a site meant for another: the battle map's placement test
+    // (0x4A14C0 -> 0x47B610, BattleMap::PostOk) over the sector's landscape for the type's footprint (((2 x its
+    // +0x46) + 14) & ~15 square), and none of the vertices it covers within an object's +0x46 of a building or
+    // defence already in the sector, either side's (what the battle map marks blocked, 0x48A950). The game's own
+    // sites aren't held to it: its plans put defences closer together than this allows.
+    bool WarMap::SiteRoom(int sector, const AiSite& site, int type) const
+    {
+        auto u = unitData.find(type);
+        const int half46 = u == unitData.end() ? 8 : u->second.currentHitPoints;
+        const int size = ((2 * half46) + 14) & ~15;
+        const double h = size / 2.0;
+        for (bool players : { true, false })
+            for (int kind = 1; kind <= 2; kind++)
+                for (int c : SectorObjects(sector, players, kind))
+                    for (int ref : counters[size_t(c)].refs)
+                    {
+                        const int t = table[size_t(ref)].Type();
+                        if (t >= 451 && t <= 456) continue;
+                        float x, y;
+                        if (!table[size_t(ref)].BattlePosition(x, y) || (x == 0 && y == 0)) continue;
+                        auto o = unitData.find(t);
+                        const double r = o == unitData.end() ? 8 : o->second.currentHitPoints;
+                        const double dx = std::max(std::abs(double(site.x) - x) - h, 0.0);
+                        const double dy = std::max(std::abs(double(site.y) - y) - h, 0.0);
+                        if (dx * dx + dy * dy < r * r) return false;
+                    }
+        if (sectorLand)
+            if (const Landscape* land = sectorLand(sector))
+            {
+                const int cell = std::max(1, int(land->Cell()));
+                const int tx = int((int64_t(site.x) << 16) / cell), ty = int((int64_t(site.y) << 16) / cell);
+                const int hv = int(((int64_t(size) << 16) / cell + 1) / 2);
+                if (!land->CanBuildAt(tx - hv, ty - hv, tx + hv, ty + hv, type >= 0x27 && type <= 0x29)) return false;
+            }
+        return true;
     }
 
     // a site has an object of its type on it, either side's (a command building anywhere in the sector, 0x440F80)
@@ -424,7 +473,8 @@ namespace wow
         table[size_t(made)].SetBattlePosition(float(site.x), float(site.y));
         const int line[4] = { site.x, site.y, site.x2, site.y2 };
         table[size_t(made)].SetLinePoints(line);       // (a fence's ends; nothing for anything else)
-        SDL_Log("War map: type %d ordered in sector %d, on its preset site at %d,%d", type, counters[size_t(at)].sector, site.x, site.y);
+        SDL_Log("War map: type %d ordered in sector %d, on the preset site at %d,%d%s", type, counters[size_t(at)].sector, site.x, site.y,
+                AiClass(site.type) == AiClass(type) && site.type != (u->second.baseType ? u->second.baseType : type) ? " (the other side's, borrowed)" : "");
     }
 
     // 0x45FE60: on (with something queued, and room for a vehicle at the head) makes it busy; off stops it
