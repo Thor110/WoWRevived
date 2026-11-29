@@ -1385,7 +1385,10 @@ namespace wow
         // battle map's losses kept, then the side with more men left takes the sector, WarMap::FightBattle)
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
             m->AddButtonText(0x901A, res.String(netMatch->match->Paused() ? enginetext::MpResumeMatch : enginetext::MpPauseMatch));
-        m->AddBottomButtonText(CmdAutoResolve, res.String(enginetext::AutoResolve));
+        // (update 299, the playtest) on a paused match's look at a sector there's no battle to resolve: the bottom
+        // button takes the player back to the war map, as the popup's Return to Warmap does
+        if (netMatch && netMatch->visiting) m->AddBottomButtonText(BattleMap::ReturnCommand, res.String(0x47A));
+        else m->AddBottomButtonText(CmdAutoResolve, res.String(enginetext::AutoResolve));
         m->SetPrevious(BattleMap::Id);
         return m;
     }

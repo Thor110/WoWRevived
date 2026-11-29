@@ -3123,7 +3123,14 @@ namespace wow
         const bool hotAnswered = hot >= 0 && Own(counters[size_t(hot)].players);
         // (not in a network match: a look at a sector's map would leave the other player's war map waiting)
         // (update 283: in a paused match, a look at the sector's battle map, to build there)
-        if (!hotAnswered && selected >= 1 && selected <= warmap::SectorCount) add(0x8133, 0x8019, 0x2E, 0x475);
+        if (!hotAnswered && selected >= 1 && selected <= warmap::SectorCount)
+        {
+            add(0x8133, 0x8019, 0x2E, 0x475);
+            // MODERN FIX (update 299, the playtest): the item names the sector it opens, the selected one; the
+            // game's took the name of the sector under the mouse (0x432D70), so over a sector not yours it read
+            // "View map (Sector 7)" and opened Sector 4
+            popup.back().label = res.String(warmap::NameText(selected));
+        }
         // (update 290) in a match, where going into a sector to build is what the pause is for: the own sector under
         // the mouse offers View map too, with units selected or the mouse on one of them (the original wants the
         // selection cleared first, and a sector, not a counter, under the mouse). (Update 291: paused or not; not
@@ -4156,6 +4163,10 @@ namespace wow
         }
         k.cell = -1;
         k.slideLeft = 0;
+        // (update 299, the playtest: a counter emptied by a battle stayed drawn where it was until the next full
+        // layout, which a network match's return from a battle doesn't make: a Martian Scout lost in an Auto
+        // Resolve stood on in the Humans' sector on its own player's map)
+        k.shown = false;
         placed.erase(std::remove(placed.begin(), placed.end(), index), placed.end());
     }
 
@@ -4481,20 +4492,7 @@ namespace wow
                     out += line;
                 }
         }
-        if (buildWindow)
-        {
-            const BuildLayout l = BuildWindowLayout();
-            out += "build list (click an item to order it; its slots on the right cancel):\n";
-            for (size_t i = 0; i < l.items.size(); i++)
-            {
-                auto u = unitData.find(l.items[i].first);
-                const std::string type = u == unitData.end() ? std::to_string(l.items[i].first) : res.String(u->second.nameText);
-                const Rect& r = l.items[i].second;
-                std::snprintf(line, sizeof line, "  %s at %d,%d%s\n", type.c_str(), r.x + r.w / 2, r.y + r.h / 2,
-                              ItemEnabled(buildWindow->ref, l.items[i].first) ? "" : " (greyed)");
-                out += line;
-            }
-        }
+        out += AgentBuildList();
         out += "messages (newest last):\n";
         for (size_t i = log.size() > 6 ? log.size() - 6 : 0; i < log.size(); i++) out += "  " + log[i].text + "\n";
         std::string mine, theirs;
@@ -4509,7 +4507,7 @@ namespace wow
         for (size_t i = 0; i < counters.size(); i++)
         {
             const Counter& k = counters[i];
-            if (!Own(k.players) || (!k.shown && !k.Travelling())) continue;
+            if (!Own(k.players) || k.count <= 0 || k.sector == 0 || (!k.shown && !k.Travelling())) continue;
             int x = k.x - cameraX, y = k.y - cameraY;
             if (const IndexedImage* f = res.GetFrame(0x77, k.frame)) { x += f->width / 2; y += f->height / 2; }   // (its middle, to click)
             if (x < 0 || y < 0 || x >= viewW || y >= viewH) continue;
@@ -4521,6 +4519,27 @@ namespace wow
             if (++listed >= 40) { out += "  ...\n"; break; }
         }
         if (pendingBattle) out += "battle waiting in " + std::to_string(pendingBattle) + " " + name(pendingBattle) + "\n";
+        return out;
+    }
+
+    std::string WarMap::AgentBuildList() const
+    {
+        std::string out;
+        char line[256];
+        if (buildWindow)
+        {
+            const BuildLayout l = BuildWindowLayout();
+            out += "build list (click an item to order it; its slots on the right cancel):\n";
+            for (size_t i = 0; i < l.items.size(); i++)
+            {
+                auto u = unitData.find(l.items[i].first);
+                const std::string type = u == unitData.end() ? std::to_string(l.items[i].first) : res.String(u->second.nameText);
+                const Rect& r = l.items[i].second;
+                std::snprintf(line, sizeof line, "  %s at %d,%d%s\n", type.c_str(), r.x + r.w / 2, r.y + r.h / 2,
+                              ItemEnabled(buildWindow->ref, l.items[i].first) ? "" : " (greyed)");
+                out += line;
+            }
+        }
         return out;
     }
 }

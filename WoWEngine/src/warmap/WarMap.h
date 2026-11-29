@@ -191,6 +191,7 @@ namespace wow
         // (update 298, docs/PLAYTEST.md) what an agent playing headless is told after each turn: the date, the
         // view, the box, the latest messages, the selection and this player's counters with their screen points
         std::string AgentSummary() const;
+        std::string AgentBuildList() const;     // the Build List's items (the war map's or a battle's), if it's open
         // The war map as a save (0x41AD80), or nothing if it didn't come from one read exactly.
         // checked: for the checksum, without what's only this player's (the view's place, the selected sector and
         // view, the message list), which the two machines of a network match each have their own of

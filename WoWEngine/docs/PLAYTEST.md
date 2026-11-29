@@ -61,7 +61,12 @@ can't go on while yours waits.
 | `netwait` | waits until the match is playing (the first turn, only) |
 | `quit` | ends the session |
 
-Coordinates are the picture's (0,0 top left, 640 x 480).
+Coordinates are the picture's (0,0 top left, 640 x 480). **In keys they're written `x:y`** (`click:313:211`);
+the state file prints them `x,y`, and a comma in a key splits it in two (`click:313,211` clicks at 313,0). Words
+the engine didn't understand are listed at the top of the next state file.
+
+Keep the mouse away from the picture's edges at the end of a turn: within a few pixels of an edge the map
+scrolls, for the whole of the turn's ticks.
 
 ### The state file
 
@@ -69,7 +74,8 @@ Coordinates are the picture's (0,0 top left, 640 x 480).
     screen: 0x8A                      the screen: 0x8A war map, 0x71 battle map, 0x90 main menu, others are menus
     side: Martians
     match: joined, playing, stage 1 (war map), 123 ticks run[, paused][, you are visiting a sector]
-    note: The other player agreed.    the match's notes (answers, chat, warnings)
+    note: The other player agreed.    the match's notes since your last turn (answers, chat, warnings)
+    question from the other player: "..." (Enter or Y accepts, Escape or N declines)
     date: 01/09/1898 04:00, clock running, speed 5
     view: units (camera 150,324; picture 640 x 480)
     box: "The other player asks to set the speed to 5." / "" (its button at 298,439; Enter presses it, Escape cancels)
@@ -82,7 +88,9 @@ Coordinates are the picture's (0,0 top left, 640 x 480).
       *Scout Machine - 1st Gen x1 at 407,168 in 3 Sector 3 (travelling)
 
 On the battle map instead: the sector, whether the battle is on, your groups (with screen points, * selected,
-"off screen" if not in view) and the other side's groups in view.
+"off screen" if not in view), the other side's groups in view, its popup and the Build List. On a menu, its
+buttons and where to click them (`buttons:`). Whether a building's place is good (green) or not (red) shows only
+in the picture.
 
 ## The war map
 
@@ -98,31 +106,41 @@ On the battle map instead: the sector, whether the battle is on, your groups (wi
   sector, "View map (sector)" (below).
 - **The Build List** (from the popup's Build): the state file lists the items. A factory's units can be ordered
   here; a construction vehicle's buildings are greyed here (they're placed on the battle map, through View map),
-  unless the Modern Gameplay option "Building from the war map" is on.
+  unless the Modern Gameplay option "Building from the war map" is on. A click on the map closes it (Escape opens
+  the war map's menu instead).
+- **Event boxes** ("Pod landed", "Unit/s arrived"): Enter closes one and moves the view to the event's sector,
+  so the next turn's points are different: read the state file again before clicking.
 - **Views**: F1 units, F2 constructions, F3-F5 resources (Space steps through them). The counters listed are the
   view's.
 - **Research**: R opens the research screen (Escape back).
 - **Escape** opens the war map's menu (Escape again closes it); its options include Pause Match in a match.
 - **Battles**: when your units and the other side's meet in a sector, a box asks you to Attack or Defend (Enter).
-  Each player has a briefing screen first (click through it, or Enter); the battle starts when both have left it.
+  Either player's answer starts the battle for both. Each player has a briefing screen first, which goes by
+  itself after a second (`[Briefing] Delay`, as in the original), so a turn usually passes it without you.
 
 ## View map (a match: building in your sector)
 
 In a match, "View map (sector)" on the popup of one of your sectors takes you to its battle map to build. It needs
 the match paused: unpaused, it asks the other player for the pause (or pauses, if either player may), and the map
-opens once the match is paused. While you're there, the match can't be resumed. On the battle map, select your
-construction vehicle (Humans) or Handling Machine / Digging Mechanism (Martians), right-button popup on it, Build,
-pick a building in the list, then click the ground where it shows green. Return to the war map with the popup's
-Return to Warmap (with nothing selected) or Escape's menu.
+opens once the match is paused. While you're there, the match can't be resumed (you're told so). On the battle
+map, select your construction vehicle (Humans) or Handling Machine / Digging Mechanism (Martians), right-button
+popup on it, Build, pick a building in the list (listed in the state file), then click the ground where it shows
+green. Return to the war map with the popup's Return to Warmap (with nothing selected) or the bottom button of
+Escape's menu (Battle Options), which reads Return to Warmap on a visit.
 
 ## The battle map
 
 - **Select**: click a unit, or drag a box. The icons along the top are your groups: click one to select it.
+- **Deselect**: a quick right click (`rdown` and `rup` at once, no wait) cancels the selection; a left click on
+  the ground with something selected is a move order, not a deselect.
 - **Move**: with units selected, click the ground. **Attack**: click an enemy unit.
 - **Scroll**: the arrow keys, or click the minimap (bottom right).
-- **The popup**: `rdown` + `wait:10` (on a unit: its orders and specials; with nothing selected: Return to Warmap,
-  Auto Resolve), then `move` and `rup` on an item.
-- **Leaving**: in a match, Return to Warmap and Auto Resolve Battle are asked of the other player.
+- **The popup**: `rdown` + `wait:10` (on a unit: its orders and specials), then `move` and `rup` on an item. With
+  nothing selected it offers Return to Warmap only once one side has no units left on the map, as in the
+  original; otherwise just Cancel.
+- **Leaving**: Escape opens Battle Options; its bottom button is Auto Resolve Battle. In a match, Return to Warmap
+  and Auto Resolve Battle are asked of the other player.
+- The Martians' text names some of their weapons in their own way ("KrK Rapid Heat Ray"): that's the game's.
 
 ## What to look for, and how to report it
 
@@ -136,6 +154,9 @@ You're testing, not trying to win. Play sensibly, try the features your brief na
 - things on the screen that look wrong (units on land that should be on water, things in the wrong place, broken
   pictures, text missing);
 - a box or popup you couldn't get out of.
+
+Only one question is open at a time: asking while the other player's question waits for your answer is refused
+(you're told so); answer it first.
 
 For each: the turn number, what you did (the keys), what you expected, what happened, and the step files that
 show it. Your engine's log is `engine.log` beside your `turns` folder; `checksums.txt` there is the match's state,

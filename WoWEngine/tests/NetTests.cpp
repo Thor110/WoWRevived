@@ -183,6 +183,16 @@ TEST("match: Agreed asks the other player; accepted it's done, declined or lapse
     CHECK(m.Process({ Command{ MapSpeed, 0, {}, { 3, 0 } } }, 1).empty());
     CHECK(m.AskedOf(1).has_value());
     CHECK(!m.AskedOf(0).has_value());
+    {
+        // (update 299) the asker told it's asked; a question crossing it isn't asked, its asker told why
+        auto asked = m.TakeNotices();
+        CHECK(asked.size() == 1 && asked[0].to == 0 && asked[0].asked);
+        m.Process({ Command{ MapSpeed, 1, {}, { 7, 0 } } }, 1);
+        auto busy = m.TakeNotices();
+        CHECK(busy.size() == 1 && busy[0].to == 1 && busy[0].busy);
+        CHECK(m.AskedOf(1).has_value() && m.AskedOf(1)->value == 3);
+        CHECK(!m.AskedOf(0).has_value());
+    }
     CHECK(m.Process({ Command{ MatchAnswer, 0, {}, { Match::Speed, 1 } } }, 2).empty());   // (not the asker's to answer)
     auto out = m.Process({ Command{ MatchAnswer, 1, {}, { Match::Speed, 1 } } }, 3);
     CHECK_EQ(Count(out, MapSpeed), 1);

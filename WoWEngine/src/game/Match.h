@@ -45,7 +45,9 @@ namespace wow::game
         // A request waiting for an answer: who asked, what, and since which tick
         struct Request { int from = -1; int kind = 0; int value = 0; uint32_t since = 0; };
         // What happened that a player is told of: a request lapsed or declined, or accepted
-        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; bool blocked = false; };
+        // (update 299) busy: not asked, the other player's question waiting for an answer; asked: put to the other player
+        struct Notice { int to = -1; int kind = 0; int value = 0; bool accepted = false; bool lapsed = false; bool blocked = false;
+                        bool busy = false; bool asked = false; };
 
         Match(MatchOptions options) : opts(options) {}
         const MatchOptions& Options() const { return opts; }

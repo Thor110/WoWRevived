@@ -67,6 +67,15 @@ namespace wow
         Screen(int id, Resources& res, int background, int paletteGroup)
             : id(id), background(background), paletteGroup(paletteGroup), res(res) {}
         virtual ~Screen() = default;
+        // (update 299, docs/PLAYTEST.md) the buttons with text, and where to click them, for an agent
+        std::string AgentButtons() const
+        {
+            std::string out;
+            for (const Button& b : buttons)
+                if (!b.text.empty())
+                    out += "  " + b.text + " at " + std::to_string(b.rect.x + b.rect.w / 2) + "," + std::to_string(b.rect.y + b.rect.h / 2) + "\n";
+            return out.empty() ? out : "buttons:\n" + out;
+        }
 
         // The game's display flag (byte dword_4EA364, set as the display is made, 0x42CA28): clear in a window, set
         // full screen. The views' edge scrolling takes a 32-pixel border in a window and [Screen] "Scroll Border"

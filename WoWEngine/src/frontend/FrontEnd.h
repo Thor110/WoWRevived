@@ -365,6 +365,7 @@ namespace wow
         int briefingSound = 0;
         std::map<int, std::string> sectorMaps;                  // OBJ.ojd record 8
         bool patientMatch = false;
+        mutable std::vector<std::string> agentNotes;            // (update 299) the match's notes since the agent's last turn
         std::optional<Landscape> siteLand;                      // (update 295) a sector's, for a borrowed preset site
         int siteLandSector = 0;
         std::map<int, ObjOjd::BattleTables::DayTime> dayTimes;   // OBJ.ojd record 9

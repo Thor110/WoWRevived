@@ -10,6 +10,32 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The agents' pilot match (update 299)
+
+Two agents played a network match (docs/PLAYTEST.md), 46 turns each, Humans hosting against Martians: moves, the
+clock's questions both ways (accepted, declined), a pause, View map and building on both sides, a pod's battle
+taken to Auto Resolve. The two games stayed in step throughout (all 1381 ticks' checksums alike). Fixed after it:
+- a counter emptied by a battle stayed drawn (a Martian Scout standing on in the Humans' sector after the Auto
+  Resolve, on its player's map only): `FreeCounter` hides it now;
+- "View map" named the sector under the mouse but opened the selected one ("View map (Sector 7)" opened Sector 4):
+  it names the one it opens;
+- Battle Options on a visit offered Auto Resolve Battle with no battle on: its bottom button is Return to Warmap
+  there;
+- two questions crossing: the later took the earlier's place, whose asker never heard; now a question while the
+  other player's waits isn't asked, and its asker is told (EngineText 1577); a speed asked by a digit notes
+  "Asked the other player." as the others do;
+- agent mode: notes kept until the next turn (they went by the screen's updates, which race on while a game waits
+  for the other), the question, the battle's Build List and menus' buttons in the state file, keys not understood
+  reported.
+
+Seen, not yet looked at (to check by hand):
+- the "Paused" line runs into the calendar at 640 x 480 (host step 16);
+- a new construction's finishing time ("04pm 2 Oct") drawn over the war map's Build List (host step 25);
+- armoured lorries near the Command Post barely moved for about 60 ticks after a move order though a route was
+  found (host turns 35-40), on a night map;
+- no group icons seen along the top of the battle map in the pod's battle (night; join steps 36-40);
+- after the Auto Resolve, no message on the war map of who took the sector.
+
 ## Modern options and files (updates 240-247)
 
 - **PNG sprite overrides** (OVERRIDE.md, README-OVERRIDE.txt). The shading: a PNG is drawn in full colour where the

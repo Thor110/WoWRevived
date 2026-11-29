@@ -108,7 +108,9 @@ namespace
         int agentStep = 30;
     };
 
-    // The script's keys (--screenshot's list, an agent's turn): comma separated, newlines taken as commas
+    // The script's keys (--screenshot's list, an agent's turn): comma separated, newlines taken as commas. The
+    // words not understood are kept for the agent's next state file (update 299: "click:313,211" read as two keys)
+    std::vector<std::string> unknownKeys;
     std::vector<int> ParseKeys(std::string text)
     {
         for (char& c : text) if (c == '\n' || c == '\r') c = ',';
@@ -173,6 +175,7 @@ namespace
                     if (c >= 'a' && c <= 'z') keys.push_back(int(SDLK_A + (c - 'a')));
                     else if (c >= '0' && c <= '9') keys.push_back(int(SDLK_0 + (c - '0')));    // (and digits, update 280)
                 }
+            else if (!k.empty()) unknownKeys.push_back(k);
             if (end == std::string::npos) break;
             start = end + 1;
         }
@@ -760,7 +763,15 @@ int main(int argc, char** argv)
                     wow::WritePng(options.agent / (std::string(base) + ".png"), video.Pixels(), video.Width(), video.Height());
                     {
                         std::ofstream state(options.agent / (std::string(base) + ".tmp"));
-                        state << "step: " << step << "\n" << frontEnd.AgentState();
+                        state << "step: " << step << "\n";
+                        if (!unknownKeys.empty())
+                        {
+                            state << "keys not understood last turn (coordinates are x:y):";
+                            for (const std::string& k : unknownKeys) state << " " << k;
+                            state << "\n";
+                            unknownKeys.clear();
+                        }
+                        state << frontEnd.AgentState();
                         char next[32];
                         std::snprintf(next, sizeof next, "keys-%04d.txt", step);
                         state << "next: write " << next << " (\"quit\" to stop)\n";

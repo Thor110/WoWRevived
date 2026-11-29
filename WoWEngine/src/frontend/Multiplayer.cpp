@@ -569,6 +569,8 @@ namespace wow
     {
         if (!netMatch) return;
         SDL_Log("Network match: %s", text.c_str());
+        agentNotes.push_back(text);
+        if (agentNotes.size() > 20) agentNotes.erase(agentNotes.begin());
         netMatch->notes.push_back({ std::move(text), NoteTicks });
         if (netMatch->notes.size() > 4) netMatch->notes.erase(netMatch->notes.begin());
     }
@@ -908,7 +910,9 @@ namespace wow
         for (const game::Match::Notice& note : n.match->TakeNotices())
             if (note.to == n.step->LocalPlayer())
             {
-                NetNote(MpText(note.blocked ? enginetext::MpVisitBlocks : note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
+                NetNote(MpText(note.asked ? enginetext::MpAsked : note.busy ? enginetext::MpBusy : note.blocked ? enginetext::MpVisitBlocks :
+                               note.accepted ? enginetext::MpAgreed : note.lapsed ? enginetext::MpLapsed : enginetext::MpDeclined));
+                if (note.asked) continue;
                 // (update 291) the pause a View map waited on, declined or lapsed: no look at the sector
                 if (n.visitPending && note.kind == game::Match::Pause && !note.accepted)
                 {
@@ -1304,10 +1308,22 @@ namespace wow
                           n.match && n.match->Paused() ? ", paused" : "", n.visiting ? ", you are visiting a sector" : "",
                           n.match && n.match->AnyVisiting() && !n.visiting ? ", the other player is visiting" : "");
             out += line;
-            for (const auto& note : n.notes) out += "note: " + note.text + "\n";
+            // (update 299) every note since the last turn: the shown ones go by the screen's updates, which race on
+            // while a game waits for the other's turn
+            for (const std::string& note : agentNotes) out += "note: " + note + "\n";
+            agentNotes.clear();
+            if (n.match && n.step)
+                if (auto q = n.match->AskedOf(n.step->LocalPlayer()); q && n.answered != q->since)
+                    out += "question from the other player: \"" + QuestionText(*q, false) + "\" (Enter or Y accepts, Escape or N declines)\n";
         }
-        if (screen && screen->Id() == BattleMap::Id) out += static_cast<const BattleMap*>(screen.get())->AgentSummary();
+        if (screen && screen->Id() == BattleMap::Id)
+        {
+            out += static_cast<const BattleMap*>(screen.get())->AgentSummary();
+            if (const WarMap* map = ActiveWarMap()) out += map->AgentBuildList();
+        }
         else if (const WarMap* map = ActiveWarMap(); map && screen && screen.get() == static_cast<const Screen*>(map)) out += map->AgentSummary();
+        // a menu's (or any screen's) buttons
+        if (screen) out += screen->AgentButtons();
         return out;
     }
 }

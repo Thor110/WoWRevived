@@ -59,8 +59,18 @@ namespace wow::game
             notices.push_back(Notice{ pending->from, pending->kind, pending->value, false, true });
             pending.reset();
         }
+        // (update 299, the playtest: two questions crossing, the later took the earlier's place and its asker
+        // never heard) a question while the other player's waits isn't asked; the asker is told so
         auto request = [&](const Command& c, int kind, int value) {
+            if (pending && pending->from != c.player)
+            {
+                Notice busy{ c.player, kind, value };
+                busy.busy = true;
+                notices.push_back(busy);
+                return false;
+            }
             pending = Request{ c.player, kind, value, tick };
+            return true;
         };
         for (const Command& c : in)
         {
@@ -109,7 +119,12 @@ namespace wow::game
                     break;
                 case SpeedControl::Agreed:
                     // the digits ask for the speed with time on: asked as the speed, and time on with it
-                    request(c, kind, c.code == MapSpeed && b ? -1 - value : value);
+                    if (request(c, kind, c.code == MapSpeed && b ? -1 - value : value))
+                    {
+                        Notice asked{ c.player, kind, value };      // (the digits' and the calendar's: no note of their own)
+                        asked.asked = true;
+                        notices.push_back(asked);
+                    }
                     break;
                 }
                 break;
