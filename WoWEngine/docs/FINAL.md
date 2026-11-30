@@ -30,6 +30,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 329**: M2 done; stage 3 begun: the AI on either side or both, `--arena` and `tools/arena.py`, a first
   small baseline (docs/ARENA.md); the owner's notes as PLAN I29-I33.
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
+- **Update 331**: stage 7's colours begun: each side's hue a setting (item 20's first step); the picker's design
+  noted (PLAN I10).
 
 ## Now, in order (update 328)
 
@@ -150,7 +152,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 ## Stage 7: settings screens and the editing suite (no input, except where noted)
 
-20. **Colours**: each side's hue from the settings, a skirmish's line and a custom campaign (PLAN I10), the 150
+20. (update 331: the hues as settings done; the picker next, in the war map minimap panel's look) **Colours**: each side's hue from the settings, a skirmish's line and a custom campaign (PLAN I10), the 150
     degree rule kept as the default; a colour picker in Modern Options (the engine's own menu style).
 21. **The keyboard shortcuts screen** (PLAN I9): every key of both maps listed and changeable, kept in `[Keys]`, in the
     Modern pages' size limits.

@@ -3307,11 +3307,25 @@ namespace wow
                 if (!shade) continue;
                 // MODERN (the civil wars): the other side's units in their faction's colours turned, so the two sides
                 // can be told apart (a copy of each slot's table, made once)
-                if (setup.civilWar && !o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size() && !Own(units[size_t(o.unit)].players))
+                // (update 331: each side's turn a setting, [Colours] "Hue ..."; by default the civil war's other side
+                // alone, 150 degrees, as before)
+                if (!o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size())
                 {
-                    auto ot = otherSideTables.find(slot);
-                    if (ot == otherSideTables.end()) ot = otherSideTables.emplace(slot, shade->HueRotated(OtherSideHue)).first;
-                    shade = &ot->second;
+                    const Unit& un = units[size_t(o.unit)];
+                    int hue = 0;
+                    if (setup.civilWar && !Own(un.players)) hue = setup.hueCivilOther;
+                    else
+                    {
+                        const bool unitHuman = un.players ? setup.human : !setup.human;
+                        hue = unitHuman ? setup.hueHumans : setup.hueMartians;
+                    }
+                    hue = ((hue % 360) + 360) % 360;
+                    if (hue != 0)
+                    {
+                        auto ot = otherSideTables.find({ slot, hue });
+                        if (ot == otherSideTables.end()) ot = otherSideTables.emplace(std::make_pair(slot, hue), shade->HueRotated(float(hue))).first;
+                        shade = &ot->second;
+                    }
                 }
                 if (o.wof)
                 {

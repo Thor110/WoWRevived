@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 330
+# Handoff: WoWEngine after update 331
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,12 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 331**: the colours' first step (PLAN I10): `[Colours] "Hue Humans"`, `"Hue Martians"`, `"Hue civil war
+  other side"` turn each side's battle map colours (the other side's tables made once for each slot and turn); the
+  units-to-a-group warning given its heading; PLAN notes: the picker's design (the war map's minimap panel, every
+  kind of side, custom campaigns and online play) and a Depth menu in Modern Gameplay for the deeper sliders. The
+  owner's third project after WoWEngine and ALTEngine: *Overboard!* (1997), the three an x, y and z of game state
+  spaces (SIEVE-PROJECTS.md).
 - **Update 330**: skirmishes past six units to an object ask first (`SkBeyondOriginal`, "Play it anyway"; the command
   line chooses without asking); readme/README-FAQ.txt (questions and answers for players, shipped); PLAN I34 (chains
   of saves) and I35 (pictures scaled without limit; both games in one folder safely); SAVES.md "Chains of saves". The
@@ -509,7 +515,9 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **331**.
+  - The next number is **332**.
+  - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
+    heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the
     owner's projects, read the changes they cover first and understand them fully (the code, the docs, what was
     built and what was only noted): never a feature claimed that isn't built, nor one left out that is.

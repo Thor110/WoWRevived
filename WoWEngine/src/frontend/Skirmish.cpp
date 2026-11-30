@@ -223,6 +223,7 @@ namespace wow
             if (SkirmishChoices().perObject > MostAdvisedPerObject)
             {
                 auto m = NewMenu(CmdSkirmishAnyway);
+                m->AddHeadingText(res.String(enginetext::Skirmish));     // (update 331: the heading every menu has)
                 m->AddTextBlock(m->WrapBlock(res.String(enginetext::SkBeyondOriginal)));
                 m->AddButtonText(CmdSkirmishAnyway, res.String(enginetext::SkPlayAnyway));
                 m->AddBottomButton(CmdSkirmish, 0x40F);

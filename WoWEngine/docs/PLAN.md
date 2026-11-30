@@ -225,6 +225,14 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       (Update 329, the owner: the multiplayer colour glow picker is **not built yet**; the one colour rule is still
       the 150 degree turn. The picker is to work through the game's own shade tables and palettes, take colours from
       texture packs, and reach wider palettes, with their values converted, for displays that show more colours.)
+      (Update 331: the first step built: `[Colours] "Hue Humans"`, `"Hue Martians"` and `"Hue civil war other side"`
+      (150, as before) turn each side's battle map colours; only the look, so not in the rules fingerprint. The
+      owner's design for the picker: for custom campaigns and online play, every kind of side there is (the Humans,
+      the Martians, and each civil war's two sides), its panel made from the war map's minimap panel, the Human one
+      in a Human game and the Martian in a Martian one; a menu finished to the menus' specs, its heading at the top.
+      Or (the owner, the same day) a central section for the player's own settings, on the CD player's background
+      or the research screen's, whichever suits the side (the H switch's side in the editor): what makes most sense
+      once it's tried. The same picker suits ALTEngine's multiplayer profiles (its Notes/game-hooks.md).)
 - [ ] **I11** (the owner, after 311: version manifests) A version of the settings line, the record and the hooks
       that says how many bytes each count takes, so a version 2 can carry more than 256 units to an object (the save's
       own BMOL count is already 32 bits; the 256 is only the skirmish setting's), and so on for map sizes and the
@@ -300,7 +308,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       records and sweeps. (Update 330: skirmishes past six units to an object now ask first, the original's
       numbers advised. The owner's further idea: limits past the original's saves, more than 256 units or
       buildings, locked behind a warning, and a map at twice the scale with the units as they are, as another test
-      platform for the engine's state space.)
+      platform for the engine's state space. And (update 331) all of it behind a **Depth** menu of its own in Modern
+      Gameplay: the sliders, levels, scales and resolutions of the deeper settings (map scale, unit scale, limits,
+      save version), each able to come in as a mod.)
 - [ ] **I34** (the owner, update 330) Saves chained: a series of saves strung together as deltas (as a version history
       keeps changes), and between two saves the moves that were, or could have been, made, found to some depth. In
       WoWEngine the record already keeps the moves (one state, three forms: SKIRMISH.md), so the chain is a counter

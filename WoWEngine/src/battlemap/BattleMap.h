@@ -90,7 +90,11 @@ namespace wow
             // battle on, for every neighbouring sector
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
-            bool walkAbout = false;     // [Modern] "Walk about" (update 326): F8 pauses and walks the battle map in first person
+            bool walkAbout = false;
+            // (update 331, PLAN I10: the colours' first step) the turn of each side's colours, in degrees, from
+            // [Colours]: the Humans', the Martians' (0, as the original), and a civil war's other side (150, as since
+            // update 236); the picker to come sets the same values. Only the look: not in the rules fingerprint
+            int hueHumans = 0, hueMartians = 0, hueCivilOther = 150;     // [Modern] "Walk about" (update 326): F8 pauses and walks the battle map in first person
             // [Modern] "Bridge control" ("Bridges fire back" in 246): a unit on a bridge link aims and fires (Aim) and a
             // group's move order counts it (OrderGroupMove), as off a bridge
             bool bridgeControl = false;
@@ -949,7 +953,7 @@ namespace wow
         bool CanDo(int type, int command, bool players) const;     // 0x47DA80 (MODERN: players, for a civil war's research)
         // MODERN (the civil wars): the other side's units' shade tables, each slot's turned by OtherSideHue degrees
         static constexpr float OtherSideHue = 150.0f;
-        mutable std::map<int, ShadeTable> otherSideTables;
+        mutable std::map<std::pair<int, int>, ShadeTable> otherSideTables;      // (slot, hue in degrees)
         static bool Armed(const ObjOjd::UnitData& unit); // +0x3C: children with +0xB8 bit 11
         std::vector<int> groupStance;                // each group's +0x54 (WBMGroup 0x480190: 1)
         void EdgeScroll();

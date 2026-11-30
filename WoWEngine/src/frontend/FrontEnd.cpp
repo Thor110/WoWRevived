@@ -2291,9 +2291,12 @@ namespace wow
         s.isoBrightness = ini.GetFloat("Game", "ISO Brightness", 0.5f);
         s.showSmoke = ini.GetBool("Options", "Show Smoke & particles", true);
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
-        s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);
+        s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
         s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
-        s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)       // the same
+        s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
+        s.hueHumans = ini.GetInt("Colours", "Hue Humans", 0);                       // (update 331, PLAN I10)
+        s.hueMartians = ini.GetInt("Colours", "Hue Martians", 0);
+        s.hueCivilOther = ini.GetInt("Colours", "Hue civil war other side", 150);    // (BattleMap::OtherSideHue)
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = Mat();      // the developers' flag (docs/ODDITIES.md)
