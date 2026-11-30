@@ -181,7 +181,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       voice lines that name the other faction, `add` / `remove` lines for CivilWar.txt and custom campaigns, the
       list in MODERN.md. Then network play (A9) on the same ground. Also: auto-resolving a battle (in, 270).
 - [~] **F2** Level editor; war map creator and new campaigns; save editor. (The editor and save editor are in,
-      update 310, I8; random campaigns, 309; the level editor and war map creator are left.)
+      update 310, I8; random campaigns, 309; the level editor and war map creator are left. The owner, after 318: an
+      editor is a view of the game's state space, so one editor could write a map for every engine and version that
+      can hold it, the original's among them; Alien Trilogy's cell-based levels are the first case, Potentia IDEAS
+      19.283.)
 
 ### H. The owner's later ideas (updates 245-249; all in, each behind its option)
 

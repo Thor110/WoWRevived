@@ -20,8 +20,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | 0.13.80 | 0.3.3, update 318 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN.zip` (008 the last) | `WoWEngine-update-NNN.zip` (318 the last) | `ALTEngine-update-NNN.zip` (202 the last) |
+| Version | 0.13.80 | 0.3.3, update 319 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN.zip` (009 the last) | `WoWEngine-update-NNN.zip` (319 the last) | `ALTEngine-update-NNN.zip` (203 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
@@ -92,7 +92,9 @@ the plainest platform; version manifests carrying wider counts (I11); trimming d
 sums alike; 3. a recorder (mouse look made a fixed value a tick) and replay verified; 4. saves that migrate (older
 loaded, newer refused with a reason, an unknown snapshot loaded as the level's start); 5. `--hooks` and `--padmap`
 from LevelTrim with never-read bytes kept as residue; 6. waves of agents, as WoWEngine's; 7. a modern AI option, as
-WoWEngine's, once the arena exists. Its own 1.0.1 work (tester reports, play-checks) goes first, as its handoff says.
+WoWEngine's, once the arena exists; 8. later, a level editor on its cell-based maps (Edward: "an easy-ish level
+editor through to Blender and OBJ"), making maps for every engine and version of the game, the original's DOS engine
+among them, and in time for other engines through Sieve (IDEAS 19.283). Its own 1.0.1 work (tester reports, play-checks) goes first, as its handoff says.
 
 ## Sieve: the plan for games and dimension layering
 
