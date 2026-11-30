@@ -338,9 +338,20 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       checked, saves checked, the region and language switched, the enhancements, mods and texture packs reached from
       them; in time menus that are settings, made to look and work as the original's. (The owner still makes the
       releases by hand for now.)
+- [ ] **I38** (the owner, update 333) A save's scale in its header: an expanded form (past the original's numbers)
+      names its scale in the engine's header, so every reader knows what it holds and keeps it safe (SAVES.md
+      "When a new form comes"). The original's form stays the default; there is little need to go past its scale.
+- [ ] **I39** (the owner, update 333) A testing platform of its own: the original game, WoWRevived (the patched
+      original) and WoWEngine installed side by side, run in windows by a script, the same play given to each and
+      their pictures and films compared, original against new; on Linux and macOS through a plug-in (a Windows layer
+      such as Wine for the original's executable), or a hook left for one; plug-ins and modules generally.
+- [ ] **I40** (the owner, update 333) Languages: the engine's own text is in five languages (core/EngineText.h) beside
+      the game's TEXT.ojd; the layers to add any language, real or generated, a file each, so every string of the
+      game and the engine can be translated and chosen (PLAN I7's translations, made a layer).
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
-      characters recordable, so a game's playthrough is its record.
+      characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as
+      well as by address, the local network's search or the relay's code, the ways there are now.)
 - [ ] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
       (FINAL.md "Now, in order" 2).
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight

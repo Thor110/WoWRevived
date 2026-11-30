@@ -27,7 +27,8 @@ Can I walk around the battlefield?
 
 Is there a colour picker for each side?
   Yes: Game Options, Colours. A slider turns each side's battle colours (Humans, Martians, a civil war's rivals),
-  with its colours shown as they'll look; "The original colours" puts them back.
+  with its colours shown as they'll look; "The original colours" puts them back. A custom campaign can give its own
+  colours too ("hue humans =", "hue martians =", "hue civil war other side =" in its file; README-CUSTOM-CAMPAIGNS.txt).
 
 Do I need anything else installed, such as Sieve?
   No. WoWEngine needs only the original game's files. Everything it has is its own.

@@ -64,6 +64,12 @@ The settings:
     pods    on or off: whether the Martians' pods land (human and martian kinds only).
             Optional: without it they're on. A civil war never has pods.
 
+    hue humans, hue martians, hue civil war other side
+            The campaign's own battle colours: each side's turned round the colour wheel, in degrees
+            (0 to 359), as Game Options > Colours turns them. For example
+                hue martians = 200
+            Optional: without them the player's own colours are used.
+
 A civil war also takes the same layout lines as DAT\CivilWar.txt (that file explains them), which say
 how the start is split between the two sides:
 

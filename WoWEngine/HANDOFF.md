@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 332
+# Handoff: WoWEngine after update 333
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 333**: custom campaigns' own colours (`hue humans`, `hue martians`, `hue civil war other side` in the file,
+  CUSTOM.md, README-CUSTOM-CAMPAIGNS.txt; used in its battles, the picker's changes included); PLAN I38 (a save's
+  scale in its header), I39 (a testing platform: the original, WoWRevived and WoWEngine side by side), I40 (language
+  layers); I36 gains joining at random. Checked: a skirmish always has one side defending and one attacking (the
+  Side and role row: random, or one of the four pairings), and network skirmishes are still to come (I6).
 - **Update 332**: the colour picker (frontend/Colours.cpp; Game Options and the war map's menu, Colours: sliders for
   the Humans, the Martians and a civil war's rivals, their colours shown, the original colours a button away, a
   battle under way recoloured at once (`BattleMap::SetHues`); `ShadeTable::HueTurned`); FINAL.md's list condensed
@@ -520,7 +525,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **333**.
+  - The next number is **334**.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the

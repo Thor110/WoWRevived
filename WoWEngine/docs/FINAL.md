@@ -32,6 +32,7 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 333**: custom campaigns' own colours; PLAN I38-I40 noted.
 - **Update 331**: stage 7's colours begun: each side's hue a setting (item 20's first step); the picker's design
   noted (PLAN I10).
 

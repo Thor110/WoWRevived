@@ -40,6 +40,7 @@ Anything after a `#` is a comment. The keys:
 | `kind` | `human`, `martian`, `human civil war` or `martian civil war` | none: the file isn't offered |
 | `start` | a start file in the same Campaigns folder (a name only, no folder; any extension: `Highlands.000`) | the side's own: `Human.000` or `Martian.000` |
 | `pods` | `on` or `off`: whether the Martians' pods land (the Human and Martian kinds) | `on` |
+| `hue humans`, `hue martians`, `hue civil war other side` | (update 333) the campaign's own battle colours: each side's turned round the colour wheel, in degrees (0-359), as the colour picker turns them (MODERN.md "Colours"); used in the campaign's battles in place of the player's own | the player's (Game Options, Colours) |
 
 A civil war (`human civil war`, `martian civil war`) also takes CivilWar.txt's layout lines, which say which of the
 start file's sectors stay the player's, go to the other side or are emptied, and where the player's copy of a base

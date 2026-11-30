@@ -2308,6 +2308,13 @@ namespace wow
         s.hueHumans = ini.GetInt("Colours", "Hue Humans", 0);                       // (update 331, PLAN I10)
         s.hueMartians = ini.GetInt("Colours", "Hue Martians", 0);
         s.hueCivilOther = ini.GetInt("Colours", "Hue civil war other side", 150);    // (BattleMap::OtherSideHue)
+        // (update 333) a custom campaign's own colours, where it gives them, in its battles
+        if (activeCustom && !netMatch)
+        {
+            if (activeCustom->hueHumans) s.hueHumans = *activeCustom->hueHumans;
+            if (activeCustom->hueMartians) s.hueMartians = *activeCustom->hueMartians;
+            if (activeCustom->hueCivilOther) s.hueCivilOther = *activeCustom->hueCivilOther;
+        }
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = Mat();      // the developers' flag (docs/ODDITIES.md)

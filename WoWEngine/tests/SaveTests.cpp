@@ -472,3 +472,20 @@ TEST("custom campaign: its own files beside it, found whatever their case")
     CHECK(!none.Movie("intro") && !none.Briefing() && !none.Reskins());
     fs::remove_all(folder);
 }
+
+TEST("custom campaign: its own colours (update 333)")
+{
+    std::vector<std::string> warnings;
+    bool ok = false;
+    const CustomCampaign c = CustomCampaign::Parse("name = Red Skies\nkind = martian\nhue martians = 200\nhue humans = -30\n", "Red Skies.txt", warnings, ok);
+    CHECK(ok);
+    CHECK(warnings.empty());
+    CHECK(c.hueMartians.has_value() && *c.hueMartians == 200);
+    CHECK(c.hueHumans.has_value() && *c.hueHumans == 330);
+    CHECK(!c.hueCivilOther.has_value());
+    const CustomCampaign civil = CustomCampaign::Parse("kind = human civil war\nhue civil war other side = 90\n", "Rivals.txt", warnings, ok);
+    CHECK(civil.hueCivilOther.has_value() && *civil.hueCivilOther == 90);
+    warnings.clear();
+    CustomCampaign::Parse("kind = human\nhue humans = red\n", "Bad.txt", warnings, ok);
+    CHECK(!warnings.empty());
+}

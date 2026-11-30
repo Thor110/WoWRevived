@@ -103,10 +103,17 @@ namespace wow
     // the colours taken by a battle under way (its tables made again), and by the next battle from its setup
     void FrontEnd::ApplyColours()
     {
+        int h = ini.GetInt("Colours", "Hue Humans", 0), m = ini.GetInt("Colours", "Hue Martians", 0);
+        int c = ini.GetInt("Colours", "Hue civil war other side", 150);
+        // (update 333) a custom campaign's own colours stay its own
+        if (activeCustom && !netMatch)
+        {
+            if (activeCustom->hueHumans) h = *activeCustom->hueHumans;
+            if (activeCustom->hueMartians) m = *activeCustom->hueMartians;
+            if (activeCustom->hueCivilOther) c = *activeCustom->hueCivilOther;
+        }
         for (Screen* sc : { battleMap.get(), screen.get() })
-            if (sc && sc->Id() == BattleMap::Id)
-                static_cast<BattleMap*>(sc)->SetHues(ini.GetInt("Colours", "Hue Humans", 0), ini.GetInt("Colours", "Hue Martians", 0),
-                                                     ini.GetInt("Colours", "Hue civil war other side", 150));
+            if (sc && sc->Id() == BattleMap::Id) static_cast<BattleMap*>(sc)->SetHues(h, m, c);
     }
 
     bool FrontEnd::ColourCommand(const Command& command)
