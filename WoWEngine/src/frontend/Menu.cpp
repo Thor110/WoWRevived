@@ -220,6 +220,18 @@ namespace wow
         if (handler != onText.end() && handler->second) handler->second(buttons[index].text);
     }
 
+    void Menu::SetLastPlate(int plate, int glass)
+    {
+        if (buttons.empty()) return;
+        Button& b = buttons.back();
+        const Rect now = SpriteRect(plate, 0, 0);
+        b.plate = plate;
+        b.glass = glass;
+        b.rect.x = buttons.front().rect.x;          // (in line with the rows' left, as the bottom button will be)
+        b.rect.w = now.w;
+        b.rect.h = now.h;
+    }
+
     void Menu::AddBottomButton(int command, int textId) { AddBottomButtonText(command, res.String(textId)); }
 
     void Menu::AddBottomButtonText(int command, std::string text)

@@ -91,7 +91,9 @@ namespace wow::enginetext
         CoColours = 1673, CoHumans, CoMartians, CoCivilOther, CoOriginal, CoAbout,                           // 1673-1678
         CoAboutGame, CoRandom,                                                                               // 1679-1680 (336)
         CoAlike,                                                                                             // 1681 (341)
-        Last = 1681,
+        AiMenu, AiOriginal, AiDepth, AiDepthOriginal, AiAbout,                                               // 1682-1686 (342)
+        DefaultSettings,                                                                                     // 1687 (342)
+        Last = 1687,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -407,6 +409,16 @@ namespace wow::enginetext
                          "I colori di questa partita: salvati con i suoi salvataggi (quelli di una campagna personalizzata vengono dal suo file). Dal menu principale, Colori imposta i tuoi per ogni partita.",
                          "Los colores de esta partida: guardados con sus partidas (los de una campaña personalizada vienen de su archivo). Desde el menú principal, Colores ajusta los tuyos para todas las partidas." } },
         { CoRandom, { "Random colours", "Couleurs au hasard", "Zufällige Farben", "Colori casuali", "Colores al azar" } },
+        { DefaultSettings, { "The default settings", "Les réglages par défaut", "Die Standardeinstellungen", "Le impostazioni predefinite", "Los ajustes predeterminados" } },
+        { AiMenu, { "Computer player", "Joueur ordinateur", "Computerspieler", "Giocatore computer", "Jugador del ordenador" } },
+        { AiOriginal, { "  The original's computer player", "  Le joueur ordinateur d'origine", "  Der originale Computerspieler", "  Il giocatore computer originale", "  El jugador del ordenador original" } },
+        { AiDepth, { "Depth: %s", "Profondeur : %s", "Tiefe: %s", "Profondità: %s", "Profundidad: %s" } },
+        { AiDepthOriginal, { "the original's", "celui d'origine", "der originale", "quello originale", "el original" } },
+        { AiAbout, { "The battle's computer player. The original's is the bottom of the scale; WoWEngine's own come after it, choosing their targets and planning more the deeper they go. Part of the rules: a network match plays the original's.",
+                     "Le joueur ordinateur des batailles. Celui d'origine est le bas de l'échelle ; ceux de WoWEngine viennent après, choisissant leurs cibles et planifiant davantage à mesure qu'ils sont profonds. Fait partie des règles : une partie en réseau joue celui d'origine.",
+                     "Der Computerspieler der Schlachten. Der originale ist das untere Ende der Skala; die von WoWEngine folgen, wählen ihre Ziele und planen mehr, je tiefer sie gehen. Teil der Regeln: Ein Netzwerkspiel spielt den originalen.",
+                     "Il giocatore computer delle battaglie. Quello originale è il fondo della scala; quelli di WoWEngine vengono dopo, scegliendo i bersagli e pianificando di più quanto più sono profondi. Fa parte delle regole: una partita in rete usa quello originale.",
+                     "El jugador del ordenador de las batallas. El original es el fondo de la escala; los de WoWEngine vienen después, eligiendo sus objetivos y planeando más cuanto más profundos. Forma parte de las reglas: una partida en red usa el original." } },
         { CoAlike, { "Every side alike", "Tous les camps pareils", "Alle Seiten gleich", "Tutte le parti uguali", "Todos los bandos iguales" } },
         { SkPlayAnyway, { "Play it anyway", "Jouer quand même", "Trotzdem spielen", "Gioca comunque", "Jugar de todos modos" } },
         { SkCouldNot, { "This skirmish couldn't be made from the game's start file.", "Cette escarmouche n'a pas pu être créée à partir du fichier de départ du jeu.", "Dieses Gefecht konnte aus der Startdatei des Spiels nicht erstellt werden.", "Questa schermaglia non è stata creata dal file iniziale del gioco.", "Esta escaramuza no se pudo crear con el archivo inicial del juego." } },

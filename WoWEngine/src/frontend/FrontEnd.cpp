@@ -61,6 +61,8 @@ namespace wow
         constexpr int CmdCriticalEvents = 0x8117;
         constexpr int CmdModernOptions = 0x9001;  // the engine's own menu (no such command in the game)
         constexpr int CmdModernGameplay = 0x9004; // the engine's own: Modern Options' rules of play (update 246)
+        constexpr int CmdComputerPlayer = 0x9034; // the computer player's menu, from Modern Gameplay (update 342)
+        constexpr int CmdModernDefaults = 0x9035; // Modern Gameplay's rows to their defaults (update 342)
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
@@ -769,10 +771,10 @@ namespace wow
     // MODERN (update 246): the rules of play the engine can change, in a menu of their own (docs/MODERN.md
     // "Modern Gameplay"), opened from Game Options and the war map's menu, under Modern Options; laid out as
     // Display Settings' boxes are. "Upgraded buildings in battle" is in Modern Options too.
-    std::unique_ptr<Screen> FrontEnd::ModernGameplay(int previous)
+    namespace
     {
-        struct Option { const char* name; bool on; int text; };
-        static const Option Options[] = {
+        struct ModernOption { const char* name; bool on; int text; };
+        const ModernOption GameplayRows[] = {
             { "Upgraded buildings in battle", true, enginetext::UpgradedBuildings },
             { "Unlimited building", false, enginetext::UnlimitedBuilding },
             { "Bridge control", false, enginetext::BridgesFireBack },   // (update 249; "Bridges fire back" before)
@@ -781,9 +783,13 @@ namespace wow
             { "Enemy bases outlast their HQ", false, enginetext::KeepBuildings }, // (update 266)
             { "Skip briefings", false, enginetext::SkipBriefings },              // (update 266)
         };
+    }
+
+    std::unique_ptr<Screen> FrontEnd::ModernGameplay(int previous)
+    {
         auto m = MenuOver(CmdModernGameplay, previous, 1);
         m->AddHeadingText(res.String(enginetext::ModernGameplay));
-        for (const Option& o : Options)
+        for (const ModernOption& o : GameplayRows)
         {
             const bool on = std::string(o.name) == "Bridge control" ? BridgeControl() : ini.GetBool("Modern", o.name, o.on);
             m->AddCheck(0, on, [this, o](Button& b) {
@@ -793,7 +799,68 @@ namespace wow
             m->SetLastText("  " + res.String(o.text));    // (two spaces before, as the game's own boxes' captions)
             m->SetLastTip(res.String(o.text + enginetext::TipOffset));
         }
+        // (update 342) the computer player's own menu, so this one stays its size at every resolution
+        m->AddButtonText(CmdComputerPlayer, res.String(enginetext::AiMenu));
+        m->SetLastPlate(0x38, 0x3A);
+        // (update 342, the owner: "a reset to default settings button") every row here and the computer player
+        // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
+        m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
+        m->SetLastPlate(0x38, 0x3A);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // MODERN (update 342, the owner: "the original as bottom of the ai scale and slider ... and all the modern variants
+    // after that and it should be a toggle and slider option ... under a category or sub category as all menus have
+    // to fit"): the original's computer player a toggle, and the depth a slider whose bottom is the original's. Both
+    // are one setting, [Modern] "Computer player depth": the toggle on is 0; off goes back to the depth last chosen.
+    namespace
+    {
+        // the toggle and the slider kept one setting: the toggle on puts the slider at the bottom, the original's;
+        // off, back to the depth last chosen; the slider at the bottom ticks the toggle
+        class ComputerPlayerMenu : public Menu
+        {
+        public:
+            using Menu::Menu;
+            size_t toggle = 0, slider = 0;
+            int* last = nullptr;
+        protected:
+            void Changed(size_t index) override
+            {
+                Menu::Changed(index);
+                if (index == toggle && slider < buttons.size())
+                {
+                    buttons[slider].value = buttons[toggle].value ? 0 : std::clamp(last ? *last : 5, 1, 10);
+                    Menu::Changed(slider);
+                }
+                else if (index == slider && toggle < buttons.size()) buttons[toggle].value = buttons[slider].value == 0;
+            }
+        };
+    }
+
+    std::unique_ptr<Screen> FrontEnd::ComputerPlayer(int previous)
+    {
+        int background = 0, group = 0;
+        MenuLook(previous, background, group);
+        auto m = std::make_unique<ComputerPlayerMenu>(CmdComputerPlayer, res, settings.colours, background, group, 1);
+        m->AddHeadingText(res.String(enginetext::AiMenu));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::AiAbout)));
+        const int depth = std::clamp(ini.GetInt("Modern", "Computer player depth", 0), 0, 10);
+        if (depth > 0) lastAiDepth = depth;
+        m->last = &lastAiDepth;
+        m->toggle = m->ButtonCount();
+        m->AddCheck(0, depth == 0, [](Button&) {});     // (the slider below stores it)
+        m->SetLastText(res.String(enginetext::AiOriginal));
+        const std::string format = res.String(enginetext::AiDepth), original = res.String(enginetext::AiDepthOriginal);
+        m->slider = m->ButtonCount();
+        m->AddSlider(depth, 10, [format, original](int v) { return enginetext::FillText(format, v == 0 ? original : std::to_string(v)); },
+            [this](Button& b) {
+                ini.SetInt("Modern", "Computer player depth", b.value);
+                if (b.value > 0) lastAiDepth = b.value;
+            });
+        m->WidenLast();
+        m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -1465,6 +1532,16 @@ namespace wow
         case CmdCriticalEvents: { int back = BackTo(command.id, current); ShowMenu(CriticalEvents(back), back); } break;
         case CmdModernOptions: { int back = BackTo(command.id, current); ShowMenu(ModernOptions(back), back); } break;
         case CmdModernGameplay: { int back = BackTo(command.id, current); ShowMenu(ModernGameplay(back), back); } break;
+        case CmdComputerPlayer: { int back = BackTo(command.id, current); ShowMenu(ComputerPlayer(back), back); } break;
+        case CmdModernDefaults:
+        {
+            for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
+            ini.SetInt("Modern", "Computer player depth", 0);
+            ApplyModernOptions();
+            const int back = screen ? screen->Previous() : CmdMainMenu;
+            ShowMenu(ModernGameplay(back), back);
+        }
+        break;
         case CmdLoadGame: networkLoad = false; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
         case CmdLoadNetworkGame: networkLoad = true; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
         case CmdSaveMenu: slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(SaveGame(back), back); } break;

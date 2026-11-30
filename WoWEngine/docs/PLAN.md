@@ -408,6 +408,17 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       speed, which also serves as a gauge for moving from 30 updates a second to 60 and beyond (what changes, what
       holds, each finding catalogued). The rules' tick stays the record's (`tick-hz` in every record already names
       it), so a record made at one rate says which it was.
+- [ ] **I50** (the owner, update 342) Menus as categories. The computer player is the first: the original's at the
+      bottom of the scale and every modern variant after it, as a toggle and a slider, in a menu of its own under
+      Modern Gameplay (done, update 342). The rule beside it: every menu has to fit and scale with the interface at
+      every supported resolution, so as options grow they go into categories and sub-categories rather than longer
+      menus (Easy, Medium and Hard as named steps when the trained models come, I31, I46).
+- [ ] **I51** (the owner, update 342) Presets and defaults as a series. A reset to the default settings wherever
+      settings are set (the first: Modern Gameplay's **The default settings**, update 342: its rows and the computer
+      player back to the settings table's defaults; the colours' **The original colours** is the same kind), and a
+      series of named presets beside it (the original game, the defaults, WoWEngine's recommended, the player's own
+      saved ones), growing into I46's preset sliders; a full reset of every setting kept behind a question, since it
+      reaches the screen and sound too.
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as
@@ -417,7 +428,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       group or set for each player, as plain choices that go into the match's settings, its seed and its record; and
       what the war map shows (WARMAP.md's ownership colours) made ready for more than two sides.) (Round 341, the
       owner: bots filling any sector's place a player doesn't take; and with all 30 sectors taken, handicaps that
-      apply to buildings and starting units alone.)
+      apply to buildings and starting units alone.) (Update 342, the owner: "30 players wouldn't be able to all win but maybe they could join
+      forces or refuse, like the save system allows for": alliances offered, accepted or refused in play, kept in the
+      save as sides already are, so a game of many sides can end with an alliance winning together; colours stay a
+      look and never make an alliance, I47.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or

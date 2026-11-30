@@ -281,6 +281,10 @@ namespace wow
         std::unique_ptr<Screen> CriticalEvents(int previous);
         std::unique_ptr<Screen> ModernOptions(int previous);
         std::unique_ptr<Screen> ModernGameplay(int previous);
+        // (update 342) the computer player: the original's, the bottom of the scale, as a toggle, and WoWEngine's own
+        // depths after it on a slider ([Modern] "Computer player depth", 0 the original's)
+        std::unique_ptr<Screen> ComputerPlayer(int previous);
+        int lastAiDepth = 5;            // the depth the toggle goes back to (this session's)
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
         // battle under way
         static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;

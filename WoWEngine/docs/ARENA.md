@@ -48,7 +48,8 @@ sweep alike) and 1 to 10 the engine's own. From depth 1 the AI:
   where the original sends a third, two thirds or none by its count of threats;
 - plans again every so often (every 20 seconds at depth 1, every 3 at 10) rather than only when every task is done.
 Nothing random is added, so replays and network games stay exact. `[Modern] "Computer player depth"` (0-10) sets it
-for the computer's side; it's in the rules code when not 0; a network match has none. `--arena-depth a,b` sets both
+for the computer's side (update 342: in the menus too, Modern Gameplay, **Computer player**: a toggle for the
+original's, the bottom of the scale, and a slider for the depth, 0 the original's, WoWEngine's own after it); it's in the rules code when not 0; a network match has none. `--arena-depth a,b` sets both
 sides in the arena.
 
 **Training** (`tools/train_ai.py`): each depth plays the original's AI on the same seeds on both sides, and its wins,

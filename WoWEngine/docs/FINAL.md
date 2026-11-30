@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 342** (round 344): the computer player in the menus (Modern Gameplay, Computer player: the original's a
+  toggle, the bottom of the scale, the depth a slider after it), its own menu so every menu fits (checked at
+  640 x 480 and 1024 x 768); the rule for menus as categories (PLAN I50); The default settings in Modern Gameplay,
+  presets as a series (I51); alliances in games of many sides noted (I36).
 - **Update 341** (round 343): **the configuration tests** (A1, `tools/check_config.py`: 72 cases, all right; the
   possibility space in STATESPACE.md); found and fixed by them: `--verify` said a record ending on a checksum's tick
   differed when every checksum agreed. **London's lorries (the owner's long-noted bug, PLAN A5) narrowed to one

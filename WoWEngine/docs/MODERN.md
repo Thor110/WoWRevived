@@ -301,6 +301,15 @@ The wheel isn't written to a playback recording (the keys are).
 
 ### Colours (update 332)
 
+Modern Gameplay, **Computer player** (update 342): the battle's computer player, the original's at the bottom of
+the scale and WoWEngine's own after it (docs/ARENA.md): a toggle, *The original's computer player*, and a slider,
+*Depth*, from the original's (0) to 10; the two are one setting (`[Modern] "Computer player depth"`), so ticking the
+toggle puts the slider at the bottom and unticking it goes back to the depth last chosen. Its own menu, a row of
+Modern Gameplay, so every menu keeps to a size that fits at 640 x 480 and above (checked at 640 x 480 and
+1024 x 768). Part of the rules: a network match plays the original's. Below it, **The default settings** puts
+every Modern Gameplay row and the computer player back to their defaults (the settings table's, the original's
+computer player among them).
+
 Game Options (and the war map's menu), **Colours**: a slider for each kind of side, the Humans, the Martians and a
 civil war's rivals, turning its battle map colours round the colour wheel, a degree a step (15 until update 341;
 the arrow keys move five, a drag any), with four of its colours shown beside it as they'll look; **The original

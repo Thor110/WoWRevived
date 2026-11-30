@@ -22,6 +22,12 @@ How many units can a group have?
   The original made 1 to 5; 5 or 6 run fine. Skirmishes go up to 256, but more than 6 asks first: it may run slowly
   and its saves may not load in the original. The original's numbers are the advised ones.
 
+Can the computer play harder?
+  Game Options, Modern Gameplay, Computer player. The original's computer player is the bottom of the scale and the
+  default; untick it, or move the Depth slider, for WoWEngine's own (1 to 10), which plans more the deeper it goes.
+  It's still being trained (it plays about evenly with the original's so far). Network matches use the original's.
+  Modern Gameplay's "The default settings" puts it, and every other row there, back as they started.
+
 Can I walk around the battlefield?
   Turn on [Modern] "Walk about", then press F8 on the battle map (README-WALKABOUT.txt).
 
