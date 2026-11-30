@@ -363,7 +363,15 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as
-      well as by address, the local network's search or the relay's code, the ways there are now.)
+      well as by address, the local network's search or the relay's code, the ways there are now.) (Update 339, the
+      owner: up to 30 sides need up to 30 colours, beside the classic red and green (orange and blue the first),
+      each a choice of the colour picker's kind (I10); a lobby that grows with its players; handicaps, agreed for a
+      group or set for each player, as plain choices that go into the match's settings, its seed and its record; and
+      what the war map shows (WARMAP.md's ownership colours) made ready for more than two sides.)
+- [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
+      table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
+      editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or
+      strength given by its shade. And so a control and a picture for every value the game keeps.
 - [ ] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
       (FINAL.md "Now, in order" 2).
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight

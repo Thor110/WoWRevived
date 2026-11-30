@@ -15,6 +15,10 @@ and that this is just how numbers and file formats are: every arrangement of dat
 game's state is one of them. The engine's aim, shown rather than said: perfection, the original's game in every
 detail and everything new around it working in every combination.
 
+*One scene near the very end* (the owner, update 339; not overdone): the retreat arrows under every condition, six to
+eight pictures (both campaigns, both civil wars, custom campaigns, multiplayer: TESTING.md "Retreat arrows" makes
+them), with a single line of text, "both arrows, everywhere, all working", as the last of the state-space scenes.
+
 The trailer is PLAN.md's G4. A first cut was made at update 230, entirely here: the engine's own footage
 recorded headless with `--frames`, WoWRevived's screenshots from the repository's `images` folder, and the cards
 and captions drawn by a small compositor. The tools are in `tools/trailer`, so the trailer can be cut again as the
