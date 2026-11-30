@@ -366,6 +366,18 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       way. And in first person (WALKABOUT.md's steps 2-3, I17): a unit taken in hand with its own controls (aim, fire),
       the order panel shown large over the view (as the Martians' eye or the map), the pointer's right click giving
       the group's orders.
+- [ ] **I45** (the owner, round 342) Matches of many sides, and how they look: skirmishes from one against one up to
+      four against four and on, on the battle map alone or the war map, up to 30 on each (on the battle map single
+      or paired units a side, to keep it safe); a battle-map-only skirmish needs no save at all, so it touches no save
+      format. A host with, say, two players and 28 bots, the rules and research agreed as one ruleset for both maps.
+      The look: every side its own colour (red, green, orange, blue, purple and on), or all 30 alike, or a grey or
+      black "dark" look; all Humans, all Martians or mixed. Each match's record names what it was played with (the
+      factions, the mods, the files it asked for, the colours) and says where it fell back to the base files or
+      colours because something wasn't there.
+- [ ] **I46** (the owner, round 342) A new kind of setting: named presets on a slider. A row whose steps are named
+      combinations (research presets such as "early", "mid", "late", each setting many values at once), stepped like a
+      slider and opened by a double click to show and change what each preset sets; for Modern Gameplay and for the
+      single player to multiplayer settings alike.
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as

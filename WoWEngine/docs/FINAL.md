@@ -33,6 +33,7 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
 - **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
+- **Round 342** (docs only): PLAN I45-I46.
 - **Round 341** (the engine at update 340): WoWEngine's own AI built (a depth for each side, 0 the original's) and
   trained in the arena (about even with the original's so far, ARENA.md); a review of three agents
   (docs/review/REVIEW-341.md) and its safe cleanups applied; the rest of its list as A10-A12; PLAN I36 and I44.
@@ -90,7 +91,8 @@ lorries, PLAN A5).
 **C. Ideas kept for later (PLAN I-items, not planned work)**: up to 30 players with their colours, a growing lobby and
 handicaps (I36: "Risk for The War of the Worlds"); the war map's colours as sliders (I42); limits and save versions
 as sliders behind a Depth menu (I29, I38); campaigns' versions (I41); languages as layers (I40); a side-by-side
-testing platform (I39); scaling pictures without limit (I35); chains of saves (I34); formations and build presets
+testing platform (I39); matches of many sides and their looks (I45); named presets on a slider (I46); scaling
+pictures without limit (I35); chains of saves (I34); formations and build presets
 (I32); releases and the launchers' updater (I33); new factions (I43).
 
 ## Stage 2½: music and sound in every mode (update 328)
