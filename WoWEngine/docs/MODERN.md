@@ -299,6 +299,14 @@ HUD scale. A menu's tool tips go with the menu, at the menu scale.
 What it doesn't do yet: the battle's drag box is drawn with the land, so it thickens and thins with the zoom.
 The wheel isn't written to a playback recording (the keys are).
 
+### The music plays throughout (update 328, a MODERN FIX)
+
+The original's music steps stop a track they find playing and then hold the music off until the map changes (the
+CD's position left part way: update 265); in a skirmish this stopped the battle's music as the battle began. Now a
+map's own track plays on and its step comes back as it ends, and a battle moves on to the battle's tracks at once.
+`[Modern] "Music holds as the original" = 1` keeps the original's way. The music can always be turned off: Sound, the
+music box. (docs/FINAL.md M1.)
+
 ### Walk about (update 326)
 
 `[Modern] "Walk about"` (off by default): on the battle map F8 pauses the battle and walks it in first person, the

@@ -2413,8 +2413,25 @@ namespace wow
         Crumb("battle map: the music step (a track stopped or started)");
         battleMusicTimer = -1;
         if (!ini.GetBool(SoundSection, "CD", true)) return;
+        // MODERN FIX (update 328, the owner: "the music is supposed to play during skirmishes and battles on the battle
+        // map throughout"): a track still playing is left to play, and the step comes back as it ends; entering the
+        // battle map moves on to the battle's own tracks at once. The original's hold (below) is kept behind
+        // [Modern] "Music holds as the original" = 1. (The music can always be turned off: Sound, the music box.)
+        if (!ini.GetBool("Modern", "Music holds as the original", false))
+        {
+            cdHeld = false;
+            const bool battleTrackOn = music.Playing() && !music.Finished() && (music.Track() == 4 || music.Track() == 5);
+            if (battleTrackOn)
+            {
+                const uint32_t left = music.LengthMs() > music.PositionMs() ? music.LengthMs() - music.PositionMs() : 0;
+                battleMusicTimer = int(left / 1000 + 1) * 30;
+                SDL_Log("Music: track %d plays on (%u seconds left)", music.Track(), unsigned(left / 1000));
+                return;
+            }
+            if (music.Playing() && !music.Finished()) music.Stop();     // (the war map's, or the briefing's: the battle's now)
+        }
         // (the drive's position not at a track's start: a track playing, or one stopped part way, cdHeld)
-        if ((music.Playing() && !music.Finished()) || cdHeld) { music.Stop(); cdHeld = true; battleMusicTimer = TenSeconds; return; }
+        else if ((music.Playing() && !music.Finished()) || cdHeld) { music.Stop(); cdHeld = true; battleMusicTimer = TenSeconds; return; }
         static constexpr int Tracks[2] = { 4, 5 };
         battleTrack = (battleTrack + 1) % 2;
         const int track = Tracks[battleTrack];
@@ -2479,9 +2496,21 @@ namespace wow
         constexpr int TenSeconds = 10 * 30;
         if (ini.GetBool(SoundSection, "CD", true))
         {
+            // MODERN FIX (update 328, as the battle map's above): a war map track still playing is left to play
+            if (!ini.GetBool("Modern", "Music holds as the original", false))
+            {
+                cdHeld = false;
+                if (music.Playing() && !music.Finished() && (music.Track() == 2 || music.Track() == 3))
+                {
+                    const uint32_t left = music.LengthMs() > music.PositionMs() ? music.LengthMs() - music.PositionMs() : 0;
+                    musicTimer = int(left / 1000 + 1) * 30;
+                    return;
+                }
+                if (music.Playing() && !music.Finished()) music.Stop();
+            }
             // still playing (the CD player's music, say): stop it and look again in 10 seconds
             // (the drive's position not at a track's start: a track playing, or one stopped part way, cdHeld)
-            if ((music.Playing() && !music.Finished()) || cdHeld) { music.Stop(); cdHeld = true; musicTimer = TenSeconds; return; }
+            else if ((music.Playing() && !music.Finished()) || cdHeld) { music.Stop(); cdHeld = true; musicTimer = TenSeconds; return; }
             static constexpr int Tracks[2] = { 2, 3 };  // ArgList 0x4B9DD8
             musicTrack = (musicTrack + 1) % 2;
             int track = Tracks[musicTrack];

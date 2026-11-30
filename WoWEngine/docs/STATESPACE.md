@@ -4,7 +4,8 @@ The owner: "everything is a state space", and (update 325) "everything should ai
 is WoWEngine's own, complete in itself and needing nothing outside the engine (HANDOFF.md "Sieve is optional"). The
 owner's ethos for it (update 326), which the engine follows without taking Sieve in: files and saves trimmed to what
 they hold, and save states that translate and scale, from the original engine and its architecture to new
-translations, trimmings and enhancements, as far as the systems of the day allow. Before WoWEngine is sieved (its saves and files trimmed to what they hold,
+translations, trimmings and enhancements, as far as the systems of the day allow. And for every option (update 328): a
+modern default, the original's way one setting away, and an off switch (the music, say: Sound's music box). Before WoWEngine is sieved (its saves and files trimmed to what they hold,
 its settings made ranges, its versions given a manifest: docs/HOOKS.md, Potentia's Sieve/engine/hooks.md), this is the
 inventory of what varies in it today and how far: each dimension, its range, and where it's kept. It is the base a
 version manifest is written from (HOOKS.md "Version manifests"); a dimension added later is a line added here.
@@ -74,7 +75,7 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
     manifest 1
     game wowengine 0.3.3
-    update 327
+    update 328
     hooks 1
     record game-record 1
     settings-line 1

@@ -439,3 +439,9 @@ and line. Keep the .pdb with WoWEngine.exe. Two reports are waiting on such a lo
   used in the log headless, never listened to); a replaced voice line in VOX\HUMAN and VOX\MARTIAN (not seen
   yet); one of the stereo war room sounds; a WAV at 44100 Hz and one in stereo for a mono sound;
   Search Libraries First on.
+
+## Music (update 328)
+
+- A skirmish, briefings on and off: the battle's music from the start, playing on when units are selected, and on
+  through the Escape menu and back. Then `[Modern] "Music holds as the original" = 1`: the original's way (a resume
+  from the menu stops the music for the rest of the battle). The Sound menu's music box turns it off at once.

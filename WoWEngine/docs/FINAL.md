@@ -25,6 +25,43 @@ agents (docs/WAVES.md: they report, the session fixes).
   first-person play: *walk about* (docs/WALKABOUT.md; renders and a film made with it).
 - **Update 327**: the save bridge (docs/SAVES.md: saves stay the original's form; `--check-save` names each target
   game, `--convert-save` makes a save the original's); the hooks doc made the engine's own.
+- **Update 328**: the owner's report from play: the music stopped as a skirmish's battle began. Fixed (stage 2½
+  below, item M1); the remaining list set out from there.
+
+## Now, in order (update 328)
+
+1. Stage 2½ (music and sound in every mode), M2-M4.
+2. Stage 3 (the arena), then 4 (the AI), 5 (playing and sieving), 6 (skirmishes completed, the save bridge in the
+   launchers), 7 (settings screens and the editing suite, walk about's next steps), 8 (round 2 and the handoff).
+3. Then what needs the owner (the list at the end).
+
+## Stage 2½: music and sound in every mode (update 328)
+
+The owner: "the music is supposed to play during skirmishes and battles on the battle map throughout the game's many
+now available modes." The ethos, kept for every mode to come: the music plays throughout by default, the original's
+own way is kept behind a setting, and **the music can always be turned straight off** (Sound, the music box: it acts
+at once). Every option of this engine works so: a modern default, the original's way one setting away, and an off
+switch.
+
+- [x] **M1** (update 328) *The music stopped as a skirmish's battle began.* Two causes. The skirmish went into its
+  briefing without the step a campaign's battle takes (BriefingTransition), so the war map's music timer, set as the
+  war map was made, ran on under the battle and its step, finding the battle's track playing, stopped it and held
+  the music off for good. And the original's own hold: any music step that finds a track playing stops it, and
+  nothing plays until the map changes (a resume from the battle's menu did it). Fixed: the skirmish takes the
+  briefing's step; and a MODERN FIX (on by default): a map's own track playing is left to play, the step coming back
+  as it ends, and entering a battle moves on to the battle's tracks at once. `[Modern] "Music holds as the original"
+  = 1` keeps the original's way. Tried headless: the battle's track 4 plays from the start and on through the menu
+  (before: stopped, and no music after the menu).
+- [ ] **M2** *Music in every mode, checked headless*: a script that plays each mode for a few minutes and reads the
+  log's tracks: a campaign's battle (each side), a civil war's, a custom campaign's, a skirmish (battle and random
+  campaign), a replay, the editor, a network match's battle (two engines), walk about, Auto Resolve and back to the
+  war map; each the right tracks, playing throughout, and the war map's after. Kept as a test where the game's files
+  are (as tools/check_records.py).
+- [ ] **M3** *Sound across the modes*: the briefing's sound fading as the battle starts, the battle's ambient and
+  speech in skirmishes and replays (a replay's selections speak as the player's did), the music's volume and the CD
+  player's carrying over (`CD Player Music Continues`), the window out of focus (`CD-Focus`).
+- [ ] **M4** *The owner's check in play* (TESTING.md): a skirmish with briefings on and off, the music playing
+  throughout, and through the Escape menu.
 
 ## Stage 1: look everything over (no input)
 

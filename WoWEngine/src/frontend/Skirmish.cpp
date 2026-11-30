@@ -268,6 +268,10 @@ namespace wow
         // the battle's random numbers from the seed (the game's srand and its table), so the same seed is the same
         // battle wherever it's played
         random::StartMatch(skirmish::GameSeed(s.seed));
+        // (update 328, the owner: the music stopped as the battle began) into the briefing as a campaign's battle goes:
+        // the war map's sounds and music stopped and its music step left behind, or its timer (set as the war map
+        // was made, 5 seconds) went on running under the battle and its step stopped the battle's track
+        BriefingTransition();
         Execute({ Briefing::Id, 0 });
     }
 

@@ -59,6 +59,7 @@ namespace wow::settingstable
         { "Modern", "Selection keys", "1", "In battle: Ctrl + a digit keeps a selection, the digit brings it back, Shift adds to a selection." },
         { "Modern", "More save slots", "1", "The Load and Save menus go past the game's five slots, in pages of five, up to 999." },
         { "Modern", "Battle zoom", "1", "Zoom on the battle map: +, -, the mouse wheel, R to reset." },
+        { "Modern", "Music holds as the original", "0", "1: the original's music: a step that finds a track playing stops it, and from then on the music holds\noff until the map changes (a resume from the menu does it). 0 (the default): the maps' music plays on throughout.\nThe music can always be turned off in Sound." },
         { "Modern", "Walk about", "0", "On the battle map, F8 pauses the battle and walks about it in first person (single player only;\nREADME-WALKABOUT.txt): arrows or W/S to walk and turn, A/D aside, Page Up/Down to rise, +/- to look, O to fly." },
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
