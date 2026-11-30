@@ -1,0 +1,135 @@
+# WoWEngine's final task list (before the big handoff; drawn up in update 323)
+
+The owner, after round 322: "prepare the final wowengine task list now, get and plan for as much as you can do
+including multi agent reviews, training the new sieve to wow AI and everything you can fit into the upcoming task
+list until you need input." This is that list. It replaces the order in SIEVE-PROJECTS.md "WoWEngine: what remains"
+(which now points here) and gathers PLAN.md's open items (A5-A7, E1-E2, H5, I6-I27) and TASKS.md's 19 unticked lines
+into one order. Every stage is one or more updates; each update keeps the rules: tests and a seed sweep before the
+zip, a line in SIEVE-UPDATES.md, the zips numbered as HANDOFF.md says, nothing pushed.
+
+What the session has to work with (checked in update 323): the engine builds and its 94 unit tests pass; the game's
+files are installed in the session's container, so headless battles, skirmishes and sweeps run here; Python with
+numpy is there for the training; four processor cores. The battle map's computer player (`BattleMap::Ai*`, from
+0x445010-0x445D60) plays one side only today, so an arena needs it able to play either side, or both.
+
+Each item says what it is, when it counts as done, and how it's checked. **[agents]** marks work given to a wave of
+agents (docs/WAVES.md: they report, the session fixes).
+
+## Stage 1: look everything over (no input)
+
+1. **Wave 1, reading** [agents]: five readers, one system each, against the code, the listing and the docs:
+   skirmishes and seeds (core/Skirmish, warmap/Skirmish, frontend/Skirmish); records and replays (BattleMap's
+   Record/PlayBack, checksums); the editor and save editor (frontend/Editor, both-sides play); the hooks' commands
+   (core/Hooks, main.cpp); and the shared files and build (sieve_notes.py, the workflow, make_release.py). Done when
+   every finding is fixed or answered in docs/review/, each fix with a test or a kept record.
+2. **TASKS.md and PLAN.md brought true** [agents]: one reader checks each of TASKS.md's 19 unticked lines and PLAN's
+   open items against the code (several look done: playback recordings, the players and their commands, the network
+   game); ticked, reworded or moved here. Done when every open line is open in fact.
+3. **Docs against the code** [agents]: the readmes, SKIRMISH.md, HOOKS.md, STATESPACE.md (its manifest still shows
+   update 316) and TESTING.md read against what the program does; every command in them run once. Done when each
+   command shown works as written.
+
+## Stage 2: replay and sieving tools (no input)
+
+4. **`--replay <record> --verify`**: plays a record headless, exits 0 when every checksum agrees, 1 with the first
+   tick that differs and both sums, 2 when the record can't be played (version, rules). Test: a kept record passes;
+   the same record with one order changed fails at the right tick.
+5. **Records as tests**: a folder of kept records (tests/records/) replayed by a test on every build, so a change
+   to play shows up as a failing record. Starts with the records of update 311's checks.
+6. **Sweeps that narrow**: `seed_sweep.py narrow <sweep A> <sweep B>` takes the first seed that differs and reports
+   the first tick, the units whose state differs there, and the last orders before it (a bug's address).
+
+## Stage 3: the arena (no input)
+
+7. **The computer player on either side, or both**: the battle AI's state made one per side (its threat lists,
+   tasks and plan), so `Setup` can give side 0, side 1 or both to it; the original's behaviour for the side it
+   always played is unchanged (a sweep of side-1 battles before and after: alike). The war map's AI the same for
+   random campaigns, if it fits in the stage.
+8. **`--arena`**: many skirmish seeds played headless with both sides computer players, each result a line (seed,
+   settings, rules fingerprint, winner, ticks, losses each side, the record's file); `tools/arena.py` runs it across
+   the cores and tables the results by sector, size, generation and side. Done when 500 seeds run and table, and a
+   second run gives the same table (the arena is deterministic).
+9. **The baseline**: the original AI against itself, by side and setting, written up (docs/ARENA.md). It also
+   checks skirmish balance (the force budgets were a guess: the owner's item 11 in SIEVE-PROJECTS.md), and any
+   setting where one side always wins is reported, not changed without the owner.
+
+## Stage 4: the Sieve-to-WoW AI (no input up to the decision in stage 8)
+
+10. **The modern AI, version 0 (rules)**: a computer player of the engine's own beside the original's, as a Modern
+    Gameplay option (`[Modern] "Computer player" = Original | Modern`), the original the default. Its choices
+    (which target, when to group, when to retreat, what to build) are made from settings with ranges, so the arena
+    can tune them. Its name and settings go into the record and the rules fingerprint. Done when it plays every
+    skirmish setting without stalling and its arena results are tabled against the baseline.
+11. **What a game teaches**: the records' orders and the state at each order turned into examples
+    (`tools/ai_data.py`: per decision, a fixed list of numbers describing the state, the choice made, the result of
+    the game). The format is plain text with its own version, so Sieve can pack and address it (a `games` dimension:
+    Potentia Sieve/engine/hooks.md).
+12. **The first trained AI (small, made here)**: a small model (a decision table or a small network, numpy only, a
+    few thousand numbers) trained on the arena's games to choose as the winners chose; its weights a text file with
+    its training seed, data version and rules fingerprint, so training it again gives the same file. Played in the
+    engine by plain C++ arithmetic (no library), deterministic on every machine (the network game needs that), as a
+    third choice (`Modern (trained)`). Done when it's measured in the arena against both others and replays agree.
+13. **Training as a seed** (Potentia IDEAS 19.278, the series of Sieve AIs): the arena, the data and the training
+    each from a seed, so an AI is named by its seeds and can be made again exactly; a list of the AIs made, each
+    with its arena results (docs/ARENA.md). The war map's choices the same way, after the battle map's.
+
+## Stage 5: playing and sieving (no input)
+
+14. **Wave 2, playing** [agents]: agents play in turns (PLAYTEST.md): a campaign each side, a civil war, a match
+    between two agents, skirmishes, random campaigns, the editor and save editor; each game's record kept.
+15. **Wave 3, sieving**: wave 2's records, the arena's records and a sweep replayed on the build after the fixes;
+    every difference narrowed (item 6) and kept as a test (item 5).
+16. **Wave 4, the files** [agents]: the hooks' commands over every save and archive in the container (`--check-save`,
+    `--padmap`, `--export-canonical` and back), the results checked against HOOKS.md.
+
+## Stage 6: what skirmishes still lack (no input)
+
+17. **Network skirmishes**: a battle skirmish as a match (both machines build it from the line and the seed, then
+    play in lockstep); a random campaign as the host's made save sent as the network game's save. Checked with two
+    engines on one machine, as the network tests do.
+18. **Civil war pairings, boats, and the war map's records**: a campaign replayed from its seed and record, checked
+    by its own checksums.
+19. **The save check where saves load**: the `.rules` and the manifest read back when a save loads; a save from a
+    newer build refused with a reason; the launcher's warning (C# WoWLauncher: `WoWEngine --check-save` called and
+    its verdict shown).
+
+## Stage 7: settings screens and the editing suite (no input, except where noted)
+
+20. **Colours**: each side's hue from the settings, a skirmish's line and a custom campaign (PLAN I10), the 150
+    degree rule kept as the default; a colour picker in Modern Options (the engine's own menu style).
+21. **The keyboard shortcuts screen** (PLAN I9): every key of both maps listed and changeable, kept in `[Keys]`, in the
+    Modern pages' size limits.
+22. **The editing suite** (I25): placing and removing any unit on either side in the editor; a custom campaign made
+    from the menus (sectors, sides, starting forces, saved as the CUSTOM.md format); each made file passed through
+    the save check. Map objects (scenery, buildings on the land) after, if the stage has room.
+23. **Developer options as personal options, a first step** (I26): the editor's actions offered as an overlay in a
+    single-player game the player owns, off by default, never in a network game.
+24. **Releases, the next step** (I27): `tools/make_release.py` puts the patch notes and the manifest in the release;
+    the build workflow runs the records test (item 5) and a short sweep.
+
+## Stage 8: round 2 and the handoff (no input)
+
+25. **Wave 5, reading again** [agents] over stages 2-7, as wave 1 did; fixes and tests.
+26. **The big handoff**: HANDOFF.md, PLAN.md, TASKS.md, the readmes, STATESPACE.md and its manifest, and
+    SIEVE-PROJECTS.md brought up to date; this list ticked; what's left needing the owner set out as below.
+
+## Needing the owner (when the list above runs out, in the order they unblock work)
+
+- **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
+  budgets (the arena will have measured them by then), random campaigns, network play by two.
+- **On Windows**: whether the hooks' commands print to the command prompt; the launcher's save warning.
+- **With the original game**: whether it loads what the save check says it does, renamed saves, more units to an
+  object, and a trimmed then expanded archive.
+- **The AI's next step**: whether a larger trained AI is wanted, where it would train (this container, the owner's
+  machine, GitHub), how large it may be, and how it's published (beside the release, through Sieve).
+- **Decisions**: the accessibility group (which options); menus ordered by the player (how, I22); a release and its
+  version number (0.3.3 is still the version; 0.4.0 might mark the skirmishes, records and AI).
+- **Frames of the original**: London's deployment spot (A5), the renderers (A6), combat checked by eye (A7), the Lake
+  District placement; and E1-E2 (the unused Matter Transfer Station and Railway Platform: whether to finish them).
+
+## Later, by design (noted, not in this list)
+
+Rotation and first person (I17); manuals in the game (I12); scaling to every platform and the vector consoles
+(I14, I20, I24); trimming to what the original accepts (I16); leaderboards and the RAID (I18); menus by a word (I22);
+the crossover harness with ALTEngine (I25); one Sieve program for every installed game (I21); version manifests
+with wider counts (I11).

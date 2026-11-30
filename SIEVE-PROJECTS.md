@@ -20,8 +20,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 322 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN-RRR.zip` (012-322 the last) | `WoWEngine-update-RRR.zip` (322 the last) | `ALTEngine-update-NNN-RRR.zip` (206-322 the last) |
+| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 323 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (013-323 the last) | `WoWEngine-update-RRR.zip` (323 the last) | `ALTEngine-update-NNN-RRR.zip` (207-323 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
@@ -50,60 +50,31 @@ ordering seeds don't compress (IDEAS 19.255); a game's seed does, because the en
   yet; its steps are in Notes/game-hooks.md).
 - **Sieve**: 0.13.80; nothing built for games yet by design: a reader of the hook files belongs in Sieve/engine/.
 
-## WoWEngine: what remains, in order (the session's focus)
+## WoWEngine: the final task list (the session's focus)
 
-**Without input from Edward** (each a WoWEngine update; tests and a seed sweep before each zip):
+**WoWEngine/docs/FINAL.md** (update 323) is the order now: eight stages that need nothing from Edward, then what
+does. In short:
 
-1. **Round 1 of waves, reading** (docs/WAVES.md): agents review the systems of updates 309-317 (skirmishes, the
-   editor, records and replays, the hooks' commands) against the code and docs; fixes applied, records kept as tests.
-2. **Replay verified in one step**: `--replay <record> --verify`, exit code and the first tick that differs.
-3. **An AI arena**: skirmishes with both sides played by the original computer player, headless, many seeds, the
-   results tabled (which side wins, by sector, size, generation): the baseline every new AI is measured against.
-4. **The modern AI, version 0**: a computer player of the engine's own as a Modern Gameplay option beside the
-   original's, its choices tunable by settings, tuned and measured in the arena (no learned model yet); its record
-   and rules fingerprint say which AI played.
-5. **Round 1, playing and sieving**: agents play campaigns, civil wars, matches against each other, skirmishes and
-   the editor; their records and a sweep replayed on each build (docs/WAVES.md).
-6. **Network skirmishes**: a random campaign sent as the host's made save; a battle skirmish as a match.
-7. **Skirmishes complete**: civil war pairings, boats, the war map's own records (a campaign replayed from its seed).
-8. **The save check in the launcher**, and the manifest and `.rules` beside every save read back when it loads.
-9. **The colour settings** (each side's hue, from settings and custom campaigns) and **the keyboard shortcuts
-   screen** (every key of both maps, within the Modern pages' size and resolution limits).
-10. **Round 2 of waves** on all of the above; the docs, readmes and handoffs brought up to date.
+1. Look everything over: wave 1 of agents reading the systems of updates 309-322; TASKS.md, PLAN.md and the docs
+   brought true.
+2. Replay and sieving tools: `--replay --verify`, kept records replayed as tests, sweeps that narrow a difference
+   to its tick and units.
+3. The arena: the battle AI made able to play either side or both; `--arena` and `tools/arena.py` over hundreds of
+   seeds; the original AI's baseline, which also measures skirmish balance.
+4. The Sieve-to-WoW AI: a modern AI of rules (a Modern Gameplay option, the original the default); the records turned
+   into training data in a versioned text format Sieve can pack; a small trained AI made here (numpy, its weights a
+   text file named by its seeds, played by plain arithmetic so network games stay in step); training as a seed.
+5. Playing and sieving: waves of agents playing every mode; their records, the arena's and a sweep replayed and
+   narrowed; the hooks' commands over every file.
+6. What skirmishes lack: network skirmishes, civil war pairings, boats, war map records, the save check where saves
+   load and in the launcher.
+7. Settings screens and the editing suite: colours and the picker, the keyboard screen, placing units and making
+   campaigns, a first personal-options overlay, releases carrying their notes and manifest.
+8. Wave 5 reading again, then the big handoff.
 
-**The editing suite** (without input too, after the ten above; the owner's "custom campaign creation and save
-editing to map editing suite"; status today in brackets):
-
-- **The colour picker** (not built: the only colour rule is a civil war's other side turned 150 degrees, a constant):
-  each side's hue (and later saturation and brightness) as settings, as keys of a custom campaign, and picked in the
-  editor with the result shown at once.
-- **Placing and removing** (not built; noted in MODERN.md as a player's idea, the creative mode): in the editor, any
-  unit or building put on either side, in a sector or on the battle map, and taken off again.
-- **Making a custom campaign from the menus** (not built: campaigns are text files, docs/CUSTOM.md): the editor's
-  save as its start, its name, side, pods and colours, its briefing's text, written out as a campaign file.
-- **A map's objects edited** (the editor orders both sides today; the sectors' land and scenery are the game's): the
-  objects first, the land later with a level editor (PLAN F2).
-- **Every file type behind them** (the hooks' commands read saves and archives today): the editor's results checked by
-  the save check and the manifest, so what it makes says which versions can load it.
-- **Crossovers** (ideas: PLAN I25): an automated harness that maps one game's systems onto the other's, WoWEngine's
-  first person drop-in one way and ALTEngine's levels as a strategy map the other.
-
-**Needing Edward** (in the order they'd unblock work):
-
-11. **Play in person** what TESTING.md lists: the editor's battles, a match's Build List cancel on both machines,
-    skirmish balance (the force budgets are a guess), random campaigns played for a while, network play by two.
-12. **On Windows**: whether the hooks' commands print to the command prompt (the program is a window program).
-13. **With the original game**: whether it loads the saves the check says it does, renamed saves, saves with more
-    units to an object, and a trimmed-then-expanded archive.
-14. **Decisions**: the modern AI's next step (a learned model: where it trains, how large, what it's published as);
-    the accessibility group (which options); menus ordered by the player (how); a release and its version number.
-15. **Frames of the original** still wanted for parity: London's deployment spot (PLAN A5), the renderers (A6), the
-    Lake District placement.
-
-**Later, by design** (noted, not planned): rotation, top-down a degree at a time and first person (PLAN I17);
-manuals in the game (I12); every option as one graph of nodes; pre-rendering the finest version of a game down to
-the plainest platform; version manifests carrying wider counts (I11); trimming down to what the original accepts
-(I16); leaderboards across seeds and the RAID (I18).
+**Needing Edward** (once the list runs out): play-tests; Windows checks; the original game's acceptance of files;
+the AI's next step (a larger trained model: where, how large, how published); decisions (accessibility, menus by
+the player, a release number); frames of the original.
 
 ## ALTEngine: the plan (when its sessions turn to it)
 

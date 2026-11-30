@@ -108,7 +108,7 @@ src/battlemap/  the battle map (its landscape is core/Landscape): the screen and
 src/launcher/   WoWLauncher: the installer and launcher, with its own Windows-style controls (Ui)
 src/main.cpp    start-up and the fixed-rate game loop
 tools/          command line tools
-docs/           PLAN.md (what's done and left), HANDOFF in the folder above, ENGINE-MAP.md (the exe mapped by
+docs/           PLAN.md (what's done and left), FINAL.md (the final task list), HANDOFF in the folder above, ENGINE-MAP.md (the exe mapped by
                 subsystem), FRONTEND.md, WARMAP.md, BATTLEMAP.md, MODERN.md, NETWORK.md, SKIRMISH.md, HOOKS.md,
                 TESTING.md, PLAYTEST.md, TEXTURES.md, IDA index
 ```
@@ -123,7 +123,7 @@ docs/           PLAN.md (what's done and left), HANDOFF in the folder above, ENG
 
 ## Road map
 
-Where the engine stands (update 310; `docs/PLAN.md` is the full list, and what to work on next):
+Where the engine stands (update 310; `docs/PLAN.md` is the full list; `docs/FINAL.md` the order of what remains):
 
 1. **Foundations, formats, the front end, audio**: done. Every file format the game reads is read as the game
    reads it; every menu is rebuilt; sound effects, positional sound, music and the movies play.
