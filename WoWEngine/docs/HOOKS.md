@@ -64,8 +64,10 @@ docs/ARENA.md), `--check-manifest <file>` (0 within this build, 2 beyond it, 1 n
 and `<out>.padmap`) and `--expand-canonical <content> <padmap> <out>` (1 when the pair doesn't make the file). A
 command missing its file names, or naming a file that can't be read, exits 3 (update 324).
 
-WoWEngine's padding maps so far use one kind, `fill <byte>`: the parser reads four words a range (offset, length,
-kind, byte), so the other kinds above are the format's room, not yet written or read.
+WoWEngine's padding maps so far use two kinds, `fill <byte>` and `namepad <byte>` (the archives' `*`-padded names):
+the parser reads four words a range (offset, length, kind, byte), so the other kinds above are the format's room, not
+yet written. (Round 341's review: under a compressor the trimming saves nothing, the map costing more than the bytes;
+the maps are for one canonical form of each file, docs/review/REVIEW-341.md.)
 
 ## What a catalogue could do with them (any reader; none required)
 

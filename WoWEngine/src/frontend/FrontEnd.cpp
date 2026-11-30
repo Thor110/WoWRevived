@@ -2319,6 +2319,9 @@ namespace wow
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
         s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
         s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
+        // (update 341) the computer player's depth: 0 the original's; the arena's own for each side
+        s.aiDepth[1] = netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Computer player depth", 0), 0, 10);
+        if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
         // (update 331, PLAN I10; update 336: the game's own where it has them, frontend/Colours.cpp)
         s.hueHumans = Hue(0);

@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after round 340 (the engine at update 339)
+# Handoff: WoWEngine after round 341 (the engine at update 340)
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,14 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Round 341** (the engine at update 340): **WoWEngine's own AI**: `Setup::aiDepth` per side (0 the original's,
+  untouched; 1-10 its own: the nearest, weakest threat, a share sent growing with the depth, re-planning), `[Modern]
+  "Computer player depth"` (in the rules code when not 0), `--arena-depth a,b`, `tools/train_ai.py` (each depth
+  against the original's on both sides of the same seeds; first run about even: docs/ARENA.md). A three-agent review
+  (docs/review/REVIEW-341.md): cleanups applied (one hue wrap, the walk capture keeping the guns' look counters,
+  the tools' made inis removed, comments), the rest listed (FINAL.md A10); the padding maps shown to save nothing
+  under a compressor (they're for canonical forms); the assets' round trip test still to write (A11). PLAN I36
+  (bots, handicaps on buildings and starting units) and I44 (groups' shared specials; first-person control).
 - **Round 340** (docs only; the engine stays at update 339): FINAL.md's remaining lists brought together; PLAN I43
   (new factions, one day); the trailer's note on recolouring and replacing every asset; the rule above.
 - **Update 339**: notes only: PLAN I42 (the war map's red-to-green as a slider, set on the minimap), I36 grown (30
@@ -554,7 +562,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **341** (the zips' and the rounds' number).
+  - The next number is **342** (the zips' and the rounds' number); the engine is at update 340.
   - **The engine's update number** (`WOWENGINE_UPDATE` in CMakeLists.txt, the manifest's `update`): raised only when
     the program changes (the owner, round 340). A round of docs, notes or comments alone keeps it, though its zip and
     its line in SIEVE-UPDATES.md take the next number; STATESPACE.md's manifest follows the CMake number.

@@ -29,6 +29,8 @@ namespace wow
         ShadeTable HueRotated(float degrees) const;
         // one colour (0xRRGGBB) turned as HueRotated turns each (update 332: the colour picker's samples)
         static uint32_t HueTurned(uint32_t colour, float degrees);
+        // (update 341, the review) a turn brought into 0-359 degrees, whatever its sign
+        static int NormalDegrees(int degrees) { return ((degrees % 360) + 360) % 360; }
 
     private:
         int levels = 0;

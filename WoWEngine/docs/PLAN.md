@@ -360,6 +360,12 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I41** (the owner, update 337) Campaigns' versions: room for custom campaigns' authors to send updates (the
       Discord, or the launcher one day), every version kept with the changes between them, any version fetched and
       tried from the launcher, saves kept with the version they were made in (CUSTOM.md).
+- [ ] **I44** (the owner, round 341) A group's specials shared: when a selected group holds one unit that can do a
+      special (a factory's, a handling machine's, a construction's), the group's orders offer it as if the group
+      could, and that one unit is sent to do it while the rest carry on; the skirmish's own specials offered the same
+      way. And in first person (WALKABOUT.md's steps 2-3, I17): a unit taken in hand with its own controls (aim, fire),
+      the order panel shown large over the view (as the Martians' eye or the map), the pointer's right click giving
+      the group's orders.
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as
@@ -367,7 +373,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       owner: up to 30 sides need up to 30 colours, beside the classic red and green (orange and blue the first),
       each a choice of the colour picker's kind (I10); a lobby that grows with its players; handicaps, agreed for a
       group or set for each player, as plain choices that go into the match's settings, its seed and its record; and
-      what the war map shows (WARMAP.md's ownership colours) made ready for more than two sides.)
+      what the war map shows (WARMAP.md's ownership colours) made ready for more than two sides.) (Round 341, the
+      owner: bots filling any sector's place a player doesn't take; and with all 30 sectors taken, handicaps that
+      apply to buildings and starting units alone.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or

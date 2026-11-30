@@ -71,6 +71,10 @@ namespace wow
         if (pw <= 0 || ph <= 0) return;
         std::vector<uint32_t> full(size_t(pw) * size_t(ph)), bare(full.size());
         const int keepX = scrollX, keepY = scrollY;
+        // (update 341, the review) drawing steps the guns' beam and flash counters (their look only): kept, so the
+        // battle looks after the pictures as it would have without them
+        std::vector<std::pair<float, int>> gunLook;
+        for (const Unit& u : units) for (const Gun& g : u.guns) gunLook.push_back({ g.beamPhase, g.flashFrame });
         const bool keepFog = fog.enabled;
         fog.enabled = false;            // (the whole field shown: walking is a look, not a scout)
         capturing = true;
@@ -102,6 +106,10 @@ namespace wow
             SDL_Log("Walk about: the battlefield saved to %s", dump);
         }
         scrollX = keepX; scrollY = keepY;
+        {
+            size_t k = 0;
+            for (const Unit& u : units) for (const Gun& g : u.guns) if (k < gunLook.size()) { g.beamPhase = gunLook[k].first; g.flashFrame = gunLook[k].second; k++; }
+        }
         fog.enabled = keepFog;
 
         // the ground: each texel's height and its colour where the ground picture shows that point

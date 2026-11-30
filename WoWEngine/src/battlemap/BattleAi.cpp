@@ -4,6 +4,7 @@
 #include "core/Random.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace wow
 {
@@ -120,7 +121,20 @@ namespace wow
         for (int side : { 1, 0 })
         {
             aiCur = side;
-            if (Ai().on && Ai().tasks.empty()) AiPlan();
+            if (!Ai().on) continue;
+            const int depth = setup.aiDepth[side];
+            // (update 341) the engine's own AI re-plans every so often (sooner the deeper it is), its groups back in its
+            // list and its threats active again; the original's waits until every task has gone
+            if (depth > 0 && !Ai().tasks.empty() && ticks - Ai().lastPlan >= std::max(90, 660 - 60 * depth))
+            {
+                std::vector<int> back;
+                for (const AiTask& t : Ai().tasks) if (t.own >= 0) back.push_back(t.own);
+                Ai().tasks.clear();
+                for (int g : back)
+                    if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == g; })) AiRegister(g);
+                for (AiThreat& t : Ai().threats) if (t.group >= 0) t.active = true;
+            }
+            if (Ai().tasks.empty()) { Ai().lastPlan = ticks; AiPlan(); }
         }
         aiCur = 1;
     }
@@ -204,12 +218,42 @@ namespace wow
         const int threats = AiThreatCount();
         const float r = threats == 0 ? 1.0f : float(own) / float(threats);
         int send = 0, rest = 0;
-        if (r > 5.0f) { send = int(unsigned(own) / 3u); rest = own >> 2; }
-        else if (r > 3.0f) { rest = int(unsigned(own) / 3u); send = own - rest; }
-        else if (r != 0.0f) rest = own;
         int threat = -1;
-        for (AiThreat& t : Ai().threats)
-            if (t.active) { t.active = false; threat = t.group; break; }
+        const int depth = setup.aiDepth[aiCur];
+        if (depth <= 0)
+        {
+            // the original's (0x4456B0)
+            if (r > 5.0f) { send = int(unsigned(own) / 3u); rest = own >> 2; }
+            else if (r > 3.0f) { rest = int(unsigned(own) / 3u); send = own - rest; }
+            else if (r != 0.0f) rest = own;
+            for (AiThreat& t : Ai().threats)
+                if (t.active) { t.active = false; threat = t.group; break; }
+        }
+        else
+        {
+            // (update 341) the engine's own: the threat nearest its forces and least strong, scored by distance plus
+            // strength (the deeper, the more strength counts), and a share of its groups sent at once, growing with
+            // the depth (four ninths at 1, all of them at 10), the rest roaming; nothing drawn at random
+            int64_t cx = 0, cy = 0, n = 0;
+            for (int g : Ai().own)
+                for (const Unit& u : units) if (u.group == g) { cx += int64_t(u.x); cy += int64_t(u.y); n++; break; }
+            if (n) { cx /= n; cy /= n; }
+            int64_t best = INT64_MAX;
+            AiThreat* pick = nullptr;
+            for (AiThreat& t : Ai().threats)
+            {
+                if (!t.active || t.group < 0) continue;
+                const Unit* first = nullptr;
+                for (const Unit& u : units) if (u.group == t.group) { first = &u; break; }
+                if (!first) continue;
+                const int64_t score = Octagonal(int(cx), int(cy), int(first->x), int(first->y)) + int64_t(AiValue(t.group)) * 8 * depth;
+                if (score < best) { best = score; pick = &t; }
+            }
+            if (pick) { pick->active = false; threat = pick->group; }
+            send = threat >= 0 ? std::max(1, own * (4 + depth / 2) / 9) : 0;
+            send = std::min(send, own);
+            rest = own - send;
+        }
         if (threat >= 0)
             for (int k = 0; k < send; k++)
             {

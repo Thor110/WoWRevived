@@ -351,10 +351,10 @@ namespace wow
 
 namespace wow
 {
-    // The record (docs/SKIRMISH.md "Records"): text, so it can be read, compared and kept. The first line names the
-    // format, the second the settings, the third the engine; then one order a line: the tick it was carried out on,
-    // the command's code, who gave it, its six arguments, then its ids. The one before is kept as
-    // Skirmish.previous.rec, as the logs are.
+    // The record (docs/SKIRMISH.md "Records", Game Hooks v1): text, so it can be read, compared and kept. Its header
+    // (game-record, game, update, hooks, rules, tick-hz, start, settings, cheats when any), "---", then the orders a
+    // line each (the tick it was carried out on, the command's code, who gave it, its six arguments, "|", its ids),
+    // the checksums ("=tick sum") and its end. The one before is kept as Skirmish.previous.rec, as the logs are.
     bool FrontEnd::WriteSkirmishRecord(const skirmish::Settings& s) const
     {
         const std::filesystem::path folder = SaveFolder();

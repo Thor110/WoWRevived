@@ -60,6 +60,7 @@ namespace wow::settingstable
         { "Modern", "More save slots", "1", "The Load and Save menus go past the game's five slots, in pages of five, up to 999." },
         { "Modern", "Battle zoom", "1", "Zoom on the battle map: +, -, the mouse wheel, R to reset." },
         { "Modern", "Music holds as the original", "0", "1: the original's music: a step that finds a track playing stops it, and from then on the music holds\noff until the map changes (a resume from the menu does it). 0 (the default): the maps' music plays on throughout.\nThe music can always be turned off in Sound." },
+        { "Modern", "Computer player depth", "0", "The battle's computer player: 0 the original's (the default); 1 to 10 WoWEngine's own, choosing its\ntargets and re-planning more the deeper it is (docs/ARENA.md). Part of the rules: a network match has none." },
         { "Modern", "Walk about", "0", "On the battle map, F8 pauses the battle and walks about it in first person (single player only;\nREADME-WALKABOUT.txt): arrows or W/S to walk and turn, A/D aside, Page Up/Down to rise, +/- to look, O to fly." },
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
@@ -151,7 +152,7 @@ namespace wow::settingstable
         { "Event", "Unit Arrived At Destination", "0", "" },
         { "Event", "Unit Manufactured", "0", "" },
         // [Colours]
-        { "Colours", "Hue Humans", "0", "The battle map's Human units' colours turned round the colour wheel, in degrees (0 as the original;\nthe colour picker to come sets it)." },
+        { "Colours", "Hue Humans", "0", "The battle map's Human units' colours turned round the colour wheel, in degrees (0 as the original;\nGame Options, Colours sets it)." },
         { "Colours", "Hue Martians", "0", "The same for the Martians' units." },
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
         { "Colours", "Menu Heading", "7", "" }, { "Colours", "Menu Items", "4", "" }, { "Colours", "Menu Static Text", "4", "" },

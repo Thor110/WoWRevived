@@ -10,7 +10,6 @@
 #include <fstream>
 #include <iterator>
 #include <random>
-#include <sstream>
 #include <string>
 
 #include "core/EngineText.h"
@@ -118,7 +117,7 @@ namespace wow
     {
         which = std::clamp(which, 0, 2);
         int v = gameHue[which] && InGame() ? *gameHue[which] : ini.GetInt("Colours", Rows[which].key, Rows[which].fallback);
-        return ((v % 360) + 360) % 360;
+        return ShadeTable::NormalDegrees(v);
     }
 
     bool FrontEnd::InGame() const { return !netMatch && (warMap || ActiveWarMap()); }
@@ -157,7 +156,7 @@ namespace wow
                 while (!key.empty() && key.back() == ' ') key.pop_back();
                 const int v = std::atoi(line.c_str() + eq + 1);
                 const int i = key == "hue humans" ? 0 : key == "hue martians" ? 1 : key == "hue civil war other side" ? 2 : -1;
-                if (i >= 0) gameHue[i] = ((v % 360) + 360) % 360;
+                if (i >= 0) gameHue[i] = ShadeTable::NormalDegrees(v);
             }
         }
     }
@@ -185,7 +184,7 @@ namespace wow
             const bool game = InGame();
             for (size_t r = 0; r < std::size(Rows); r++)
             {
-                const int v = command.id == CmdColourRandom ? int(pick() % 24) * Step : Rows[r].fallback;
+                const int v = command.id == CmdColourRandom ? int(pick() % uint32_t(Steps + 1)) * Step : Rows[r].fallback;
                 if (game) gameHue[r] = v;
                 else ini.SetInt("Colours", Rows[r].key, v);
             }

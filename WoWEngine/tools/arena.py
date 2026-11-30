@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The arena (update 329, docs/ARENA.md): skirmish battles with both sides played by the original's computer player,
+"""The arena (update 329, docs/ARENA.md): skirmish battles with both sides played by a computer player (the original's,
+or since update 341 WoWEngine's own at a depth: tools/train_ai.py),
 headless, many seeds at once across the processor's cores, each result a line, and the lines tabled.
 
   arena.py run <engine> <game folder> <out file> [--seeds N] [--first K] [--ticks T] [--jobs J] [--settings "..."]
@@ -21,11 +22,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seed_sweep import code, seeds  # noqa: E402
 
 
-def one(engine, game, seed_code, settings, ticks):
+def one(engine, game, seed_code, settings, ticks, depth=(0, 0)):
     env = dict(os.environ, SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
     line = f"v1 seed={seed_code} {settings}"
-    p = subprocess.run([engine, game, "--skirmish", line, "--arena", str(ticks)], env=env, capture_output=True,
-                       text=True, errors="replace", timeout=7200)
+    p = subprocess.run([engine, game, "--skirmish", line, "--arena", str(ticks), "--arena-depth", f"{depth[0]},{depth[1]}"],
+                       env=env, capture_output=True, text=True, errors="replace", timeout=7200)
     out = [l for l in p.stdout.splitlines() if l.startswith("arena ")]
     return out[-1] if out else f"arena failed seed={seed_code}"
 

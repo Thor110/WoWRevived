@@ -33,6 +33,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
 - **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
+- **Round 341** (the engine at update 340): WoWEngine's own AI built (a depth for each side, 0 the original's) and
+  trained in the arena (about even with the original's so far, ARENA.md); a review of three agents
+  (docs/review/REVIEW-341.md) and its safe cleanups applied; the rest of its list as A10-A12; PLAN I36 and I44.
 - **Round 340** (docs only, so the engine's update number stays 339): the remaining lists brought together ("Now, in
   order"); PLAN I43; the trailer's assets note.
 - **Update 338**: a seventh, a network match; the engine's strings all in five languages (checked); aiming for
@@ -70,6 +73,14 @@ own colours and random colours; custom campaigns' colours; the cheats kept in re
    menus); walk about's next steps; the colour picker's next (the war map's colours, a texture pack's, presets).
 8. **Round 2 of the reading wave**; the player readmes in all five languages; then the big handoff.
 9. **Filming, then the trailers** (last; MODES.md, TRAILER.md).
+
+10. **The review's cleanups left** (docs/review/REVIEW-341.md, nine low-risk items: the record header from the
+    manifest, the colour keys in one table, walk about's movement, one file reader and text helpers, the save checks,
+    the tools' shared setup, the headless loops, the AI's small searches, the cheat and end names).
+11. **The assets' round trip** (`wowdump --roundtrip <game>`: every archive entry decoded and encoded again, each
+    archive rebuilt and its hash compared, skipping without the game's files).
+12. **WoWEngine's own AI, on**: longer and wider training runs (ARENA.md), the choices improved from the records, then
+    small trained models (Easy, Medium, Hard) kept light for the release, larger beyond.
 
 **B. Needing the owner**: play-tests (TESTING.md: colours in custom campaigns, music, the editor, network play);
 Windows checks; the original game's acceptance of files (more than five units to an object among them); decisions

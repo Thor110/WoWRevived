@@ -3323,7 +3323,7 @@ namespace wow
                         const bool unitHuman = un.players ? setup.human : !setup.human;
                         hue = unitHuman ? setup.hueHumans : setup.hueMartians;
                     }
-                    hue = ((hue % 360) + 360) % 360;
+                    hue = ShadeTable::NormalDegrees(hue);
                     if (hue != 0)
                     {
                         auto ot = otherSideTables.find({ slot, hue });

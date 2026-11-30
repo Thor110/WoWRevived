@@ -110,6 +110,10 @@ namespace wow
         // (update 329, docs/ARENA.md) the sides the battle AI plays: bit 1 the computer's (the original's, the
         // default), bit 0 the player's side too (the arena: both sides played by the original's AI)
         int aiSides = 2;
+        // (update 341, docs/ARENA.md "WoWEngine's own AI") each side's computer player's depth: 0 the original's
+        // (the default), 1-10 the engine's own, choosing and re-planning more as it grows; [Modern] "Computer player
+        // depth" for the computer's side, the arena's --arena-depth for both
+        int aiDepth[2] = { 0, 0 };
             // (update 283) a network match's paused look at a sector: the building orders go to the war map's
             // lockstep (TakeForwarded), not to the war map at once
             bool visit = false;
@@ -984,6 +988,7 @@ namespace wow
             std::vector<AiThreat> threats;
             std::vector<int> own;
             std::vector<AiTask> tasks;
+            int lastPlan = 0;                                   // (update 341) the tick it last planned at (its own AI)
         };
         AiSide aiSide[2];
         int aiCur = 1;

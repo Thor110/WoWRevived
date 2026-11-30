@@ -112,6 +112,7 @@ namespace
         fs::path replay;                        // --replay <record>: a skirmish record played back (update 324)
         bool verify = false;                    // --verify: headless, exit 0 if every checksum agrees, 1 if not, 2 if unplayable
         int arena = 0;                          // --arena <ticks>: the skirmish played by the AI on both sides (update 329)
+        int arenaDepth[2] = { 0, 0 };           // --arena-depth a,b: each side's AI depth (update 341)
     };
 
     // (update 316, docs/HOOKS.md) the hooks' commands, answered before anything starts and without the game's files:
@@ -319,6 +320,12 @@ namespace
             else if (arg == "--replay" && i + 1 < argc) { o.replay = argv[++i]; o.open = 0x9025; }
             else if (arg == "--verify") o.verify = true;
             else if (arg == "--arena" && i + 1 < argc) o.arena = std::max(1, std::atoi(argv[++i]));
+            else if (arg == "--arena-depth" && i + 1 < argc)        // (update 341) "a,b": each side's AI depth
+            {
+                const std::string v = argv[++i];
+                o.arenaDepth[0] = std::atoi(v.c_str());
+                if (auto c = v.find(','); c != std::string::npos) o.arenaDepth[1] = std::atoi(v.c_str() + c + 1);
+            }
             else if (arg == "--ticks" && i + 1 < argc) o.ticks = std::atoi(argv[++i]);
             else if (arg == "--record") o.record = true;
             else if (arg == "--no-loose") o.noLoose = true;
@@ -807,7 +814,7 @@ int main(int argc, char** argv)
         if (!options.skirmish.empty()) frontEnd.SetSkirmishChoices(options.skirmish);
         bool done = false;
         if (!options.replay.empty()) frontEnd.SetReplayFile(options.replay);
-        if (options.arena) frontEnd.SetArena();
+        if (options.arena) { frontEnd.SetArena(); frontEnd.SetArenaDepth(options.arenaDepth[0], options.arenaDepth[1]); }
         if (options.open) frontEnd.Open(options.open, options.openParam);
         // (update 324) --replay <record> --verify: played headless to its end; the exit code says whether every one
         // of the record's checksums agreed (0), the first tick that differed (1), or that it couldn't be played (2)

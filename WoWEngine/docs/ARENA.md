@@ -38,3 +38,31 @@ settled in the time. Too few battles to say anything about balance; the force bu
 - Losses each side and the time to the end as numbers in the line (for measuring, not only who stands).
 - The war map's AI on both sides for random campaigns (a campaign played through by the computer alone).
 - Then stage 4: WoWEngine's own AI measured here against the original's.
+
+## WoWEngine's own AI (update 340, built in round 341)
+
+**The depth**: each side's computer player has a depth, 0 the original's (the default, its behaviour untouched: a
+sweep alike) and 1 to 10 the engine's own. From depth 1 the AI:
+- picks the threat nearest its forces and least strong (distance plus strength, strength counting more the deeper);
+- sends a share of its groups at once, growing with the depth (four ninths at 1, all of them at 10), the rest roaming,
+  where the original sends a third, two thirds or none by its count of threats;
+- plans again every so often (every 20 seconds at depth 1, every 3 at 10) rather than only when every task is done.
+Nothing random is added, so replays and network games stay exact. `[Modern] "Computer player depth"` (0-10) sets it
+for the computer's side; it's in the rules code when not 0; a network match has none. `--arena-depth a,b` sets both
+sides in the arena.
+
+**Training** (`tools/train_ai.py`): each depth plays the original's AI on the same seeds on both sides, and its wins,
+losses and unsettled battles are counted. The first run (round 341: depths 2, 5 and 8, four seeds each on both sides,
+4,500 ticks, `docs/arena/train-341.txt`):
+
+    depth  won  lost  open   (against the original's AI)
+        2    2     3     3
+        5    3     2     3
+        8    2     3     3
+
+**What it shows**: the first version is about even with the original's, no better yet: eight battles a depth are far
+too few to call, and three in eight weren't settled in two and a half minutes of the game. The harness works and is
+exact (the same seeds give the same lines). Next: longer battles and many more seeds (a long run), then the choices
+themselves improved where the records show them failing; then **small trained models** (Easy, Medium, Hard: PLAN I31)
+kept as small as they can be so the release stays light, larger ones possible beyond, each named by its seeds. A
+training harness in Sieve is planned as an optional plug-in reading the arena's lines; the engine never needs it.

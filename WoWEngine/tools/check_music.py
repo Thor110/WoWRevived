@@ -53,6 +53,8 @@ def run(engine, game, line, extra, keys, ini_lines):
         if os.path.exists(kept):
             shutil.copyfile(kept, ini)
             os.remove(kept)
+        elif os.path.exists(ini):
+            os.remove(ini)      # (update 341: there was none before the run, so none after)
 
 
 def main(argv):

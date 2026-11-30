@@ -173,6 +173,9 @@ namespace wow
             out += std::string(s.section) + "|" + s.name + "=" + ini.GetString(s.section, s.name, s.example) + "\n";
         }
         out += "Modern|Bridges fire back=" + ini.GetString("Modern", "Bridges fire back", "0") + "\n";
+        // (update 341) the computer player's depth, only when it isn't the original's (so no other game's code changes)
+        if (const int depth = ini.GetInt("Modern", "Computer player depth", 0); depth != 0)
+            out += "Modern|Computer player depth=" + std::to_string(depth) + "\n";
         return out;
     }
 

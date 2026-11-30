@@ -210,6 +210,8 @@ namespace wow
         // (update 329, docs/ARENA.md) the arena: a skirmish's battle with both sides played by the original's AI,
         // briefings skipped; how it stands (the battle's tick, whether decided, each side's units)
         void SetArena() { arena = true; forceSkipBriefings = true; }
+        // (update 341) each side's AI depth in the arena (0 the original's)
+        void SetArenaDepth(int side0, int side1) { arenaDepth[0] = std::clamp(side0, 0, 10); arenaDepth[1] = std::clamp(side1, 0, 10); }
         // the last skirmish's settings as they resolved (its line), for the arena's report
         std::string LastSkirmishLine() const;
         struct ArenaStatus { bool inBattle = false, decided = false; int tick = 0; int counts[2] = {}; };
@@ -218,6 +220,7 @@ namespace wow
         std::filesystem::path replayFile;
         bool forceSkipBriefings = false;
         bool arena = false;
+        int arenaDepth[2] = { 0, 0 };
         mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
         // (update 335) the typed cheats a skirmish's battle was played with (1 no fog, 2 the damage layer cleared, 4
         // the Mat flag): kept for its record, and a record's for its replay

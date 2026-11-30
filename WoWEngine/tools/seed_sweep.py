@@ -68,6 +68,8 @@ def run(engine, game, out, count=20, ticks=600, first=0, settings="kind=battle",
         if os.path.exists(kept):
             shutil.copyfile(kept, ini)
             os.remove(kept)
+        elif os.path.exists(ini):
+            os.remove(ini)      # (update 341: there was none before the sweep, so none after)
         shot = os.path.join(out, "last.bmp")
         if os.path.exists(shot):
             os.remove(shot)
