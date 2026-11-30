@@ -273,6 +273,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       (campaign text, TEXT.ojd strings, sound libraries: IDEAS 19.276).
 - [ ] **I23** (the owner) Rounds of waves: multi-wave, multi-agent testing and sieving of the engine, then of Sieve
       and ALTEngine (docs/WAVES.md); the next round starts here, with I21's look over everything.
+- [ ] **I24** (the owner, after 317) Every editor, control, option, save and store catalogued as a dimension, named by
+      the manifest (docs/STATESPACE.md is the first inventory); and pre-rendering at the finest, scaled down to the
+      plainest platform, through the same file formats and dimensions (Potentia IDEAS 19.281-19.282).
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

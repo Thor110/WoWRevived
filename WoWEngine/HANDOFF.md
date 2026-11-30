@@ -1,6 +1,7 @@
-# Handoff: WoWEngine after update 317
+# Handoff: WoWEngine after update 318
 
-A new session starts here. This file says what the project is, where things are, how it is built and tested, what
+A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
+WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
 
 ## What this is
@@ -205,6 +206,8 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 318**: SIEVE-PROJECTS.md, the shared handoff of the three projects (in each repository's top folder),
+  with WoWEngine's remaining work in order (without the owner's input, then needing it); PLAN I24.
 - **Update 317**: docs/WAVES.md (the plan for rounds of agents testing and sieving the engine); the owner's
   rotation (two options: top-down a degree at a time, and first person), Sieve AIs, menus by a word and Sieve's pages
   as content noted (PLAN I13, I17, I22, I23). The next round: I21 and I23.
@@ -443,7 +446,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **318**.
+  - The next number is **319**.
   - **The zips' names** (the owner, update 315): `WoWEngine-update-NNN.zip` here, `Potentia-update-NNN.zip` and
     `ALTEngine-update-NNN.zip` for the other two projects, each numbered on from its own last. The owner means
     these numbers to go into each project's version manifest (docs/STATESPACE.md, HOOKS.md), tying every save,
