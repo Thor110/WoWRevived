@@ -356,7 +356,11 @@ the side's strings (TEXT.ojd keeps one side's), graphics table, sprites, fonts a
 The images and fonts already in use are kept for the rest of the run (the "retired" lists), as the palette
 changes already did.
 - **H on the main menu** switches, unless it's part of a cheat code being typed ("englishrose"). Not while a war
-  map, battle or match is in progress (the main menu doesn't show then anyway).
+  map, battle or match is in progress (the main menu doesn't show then anyway). Update 308 (the owner): H works
+  the same on the CD Player, the Multiplayer menu, Load Game (also as Load Multiplayer Campaign and the custom
+  saves' Load) and Custom Campaigns, each made again for the other side where it is (its tracks, its saves, its
+  campaigns). Not on the options menus, which the war map opens too, nor on the slot pickers of a campaign being
+  started, nor Host Game or Join Game (one sets the side, the other takes typing).
 - **Joining:** where the join check said "this match needs the other side", the joining game now switches to it
   (`NetMatch::switchedSide`) and the Accept screen's first line says so (EngineText 1574, MpSwitchedSide). The
   faction error is left for a game that can't switch (a war map or battle still loaded).

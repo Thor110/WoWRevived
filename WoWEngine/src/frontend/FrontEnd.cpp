@@ -2794,12 +2794,25 @@ namespace wow
         }
         if (!screen) return;
         // MODERN (update 293, the owner): H on the main menu switches between the Humans' game and the Martians'
-        // (not while it's part of a cheat code being typed: "englishrose")
-        if (key == int(SDLK_H) && cheatCode == 0 && screen->Id() == CmdMainMenu && !netMatch && !warMap && !battleMap)
+        // (not while it's part of a cheat code being typed: "englishrose"). (update 308, the owner) Also on the menus
+        // of the main menu's chain that list or play something by side: the CD Player, the Multiplayer menu, Load
+        // Game (Load Multiplayer Campaign, the custom saves' Load) and Custom Campaigns, each made again for the other
+        // side where it is. Not on the options menus (they're the war map's too), the slot pickers of a campaign
+        // being started, nor the match's menus that take typing or the side; never with a campaign or a match about.
+        if (key == int(SDLK_H) && cheatCode == 0 && !netMatch && !warMap && !battleMap)
         {
-            SwitchSide(!res.Human());
-            Show(MainMenu());
-            return;
+            const int id = screen->Id();
+            if (id == CmdMainMenu || id == CdPlayer::Id || id == CmdMultiplayer || id == CmdLoadGame || id == CmdCustomCampaigns)
+            {
+                const int back = screen->Previous();
+                SwitchSide(!res.Human());
+                if (id == CmdMainMenu) Show(MainMenu());
+                else if (id == CdPlayer::Id) Show(std::make_unique<CdPlayer>(res, settings.colours, CmdMainMenu, music, files));
+                else if (id == CmdMultiplayer) Dispatch(Command{ CmdMultiplayer, 0 }, false);
+                else if (id == CmdLoadGame) { slotPage = 0; ShowMenu(LoadGame(back), back); }
+                else { customPage = 0; customList = FindCustomCampaigns(); ShowMenu(CustomCampaignsMenu(CmdMainMenu), CmdMainMenu); }
+                return;
+            }
         }
         // a key's command fades out as a click does: Escape's back too (0x40A1B0 sends 0x8123, then the previous
         // command, which the menu hands its Fullscreen View, 0x40A1ED -> 0x40A272 -> 0x40A245 -> 0x4065E0)
