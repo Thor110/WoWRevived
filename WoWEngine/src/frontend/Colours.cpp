@@ -6,6 +6,11 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <chrono>
+#include <fstream>
+#include <iterator>
+#include <random>
+#include <sstream>
 #include <string>
 
 #include "core/EngineText.h"
@@ -79,9 +84,12 @@ namespace wow
         MenuLook(previous, background, group);
         auto m = std::make_unique<ColourMenu>(CmdColourPicker, res, settings.colours, background, group, 0);
         m->humanSide = res.Human();
-        m->hueOf = [this](int r) { return ((ini.GetInt("Colours", Rows[r].key, Rows[r].fallback) % 360) + 360) % 360; };
+        // (update 336) in a single-player game the picker sets that game's colours (kept beside its saves); from the
+        // menus outside a game, the player's own for every game
+        const bool game = InGame();
+        m->hueOf = [this](int r) { return Hue(r); };
         m->AddHeadingText(res.String(enginetext::CoColours));
-        m->AddTextBlock(m->WrapBlock(res.String(enginetext::CoAbout)));
+        m->AddTextBlock(m->WrapBlock(res.String(game ? enginetext::CoAboutGame : enginetext::CoAbout)));
         ColourMenu* menu = m.get();
         for (size_t r = 0; r < std::size(Rows); r++)
         {
@@ -91,29 +99,74 @@ namespace wow
             menu->sliderRows.push_back(m->ButtonCount());
             m->AddSlider(std::clamp(now / Step, 0, Steps), Steps,
                 [format](int v) { return enginetext::FillText(format, std::to_string(v * Step)); },
-                [this, row](Button& b) { ini.SetInt("Colours", row.key, b.value * Step); ApplyColours(); });
+                [this, row, r, game](Button& b) {
+                    if (game) gameHue[r] = b.value * Step;
+                    else ini.SetInt("Colours", row.key, b.value * Step);
+                    ApplyColours();
+                });
             m->WidenLast();
         }
+        m->AddButtonText(CmdColourRandom, res.String(enginetext::CoRandom));
         m->AddButtonText(CmdColourOriginal, res.String(enginetext::CoOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
         m->FocusLast();
         return m;
     }
 
+    // the colours in force: the game's own where it has them, else the player's
+    int FrontEnd::Hue(int which) const
+    {
+        which = std::clamp(which, 0, 2);
+        int v = gameHue[which] && InGame() ? *gameHue[which] : ini.GetInt("Colours", Rows[which].key, Rows[which].fallback);
+        return ((v % 360) + 360) % 360;
+    }
+
+    bool FrontEnd::InGame() const { return !netMatch && (warMap || ActiveWarMap()); }
+
+    // `<save>.colours`: "hue humans = 30" lines, only the game's own; none, and the file goes
+    void FrontEnd::SaveGameColours(const std::filesystem::path& save) const
+    {
+        std::string text;
+        for (int i = 0; i < 3; i++)
+            if (gameHue[i]) text += std::string(i == 0 ? "hue humans" : i == 1 ? "hue martians" : "hue civil war other side") + " = " + std::to_string(*gameHue[i]) + "\r\n";
+        std::error_code ec;
+        const std::filesystem::path file = save.string() + ".colours";
+        if (text.empty()) { std::filesystem::remove(file, ec); return; }
+        std::ofstream out(file, std::ios::binary);
+        out << text;
+    }
+
+    void FrontEnd::LoadGameColours(const std::string& gamePath)
+    {
+        for (auto& h : gameHue) h.reset();
+        if (activeCustom)
+        {
+            gameHue[0] = activeCustom->hueHumans;
+            gameHue[1] = activeCustom->hueMartians;
+            gameHue[2] = activeCustom->hueCivilOther;
+        }
+        if (auto kept = files.Resolve(gamePath + ".colours"))
+        {
+            std::ifstream in(*kept, std::ios::binary);
+            std::string line;
+            while (std::getline(in, line))
+            {
+                const size_t eq = line.find('=');
+                if (eq == std::string::npos) continue;
+                std::string key = line.substr(0, eq);
+                while (!key.empty() && key.back() == ' ') key.pop_back();
+                const int v = std::atoi(line.c_str() + eq + 1);
+                const int i = key == "hue humans" ? 0 : key == "hue martians" ? 1 : key == "hue civil war other side" ? 2 : -1;
+                if (i >= 0) gameHue[i] = ((v % 360) + 360) % 360;
+            }
+        }
+    }
+
     // the colours taken by a battle under way (its tables made again), and by the next battle from its setup
     void FrontEnd::ApplyColours()
     {
-        int h = ini.GetInt("Colours", "Hue Humans", 0), m = ini.GetInt("Colours", "Hue Martians", 0);
-        int c = ini.GetInt("Colours", "Hue civil war other side", 150);
-        // (update 333) a custom campaign's own colours stay its own
-        if (activeCustom && !netMatch)
-        {
-            if (activeCustom->hueHumans) h = *activeCustom->hueHumans;
-            if (activeCustom->hueMartians) m = *activeCustom->hueMartians;
-            if (activeCustom->hueCivilOther) c = *activeCustom->hueCivilOther;
-        }
         for (Screen* sc : { battleMap.get(), screen.get() })
-            if (sc && sc->Id() == BattleMap::Id) static_cast<BattleMap*>(sc)->SetHues(h, m, c);
+            if (sc && sc->Id() == BattleMap::Id) static_cast<BattleMap*>(sc)->SetHues(Hue(0), Hue(1), Hue(2));
     }
 
     bool FrontEnd::ColourCommand(const Command& command)
@@ -124,11 +177,18 @@ namespace wow
             ShowMenu(ColourPicker(back), back);
             return true;
         }
-        if (command.id == CmdColourOriginal)
+        if (command.id == CmdColourOriginal || command.id == CmdColourRandom)
         {
-            ini.SetInt("Colours", "Hue Humans", 0);
-            ini.SetInt("Colours", "Hue Martians", 0);
-            ini.SetInt("Colours", "Hue civil war other side", 150);
+            // the original's (0, 0, and the civil war's 150), or each side a random turn, 15 degrees a step (the
+            // engine's own random numbers, never the game's)
+            static std::mt19937 pick(uint32_t(std::chrono::steady_clock::now().time_since_epoch().count()));
+            const bool game = InGame();
+            for (size_t r = 0; r < std::size(Rows); r++)
+            {
+                const int v = command.id == CmdColourRandom ? int(pick() % 24) * Step : Rows[r].fallback;
+                if (game) gameHue[r] = v;
+                else ini.SetInt("Colours", Rows[r].key, v);
+            }
             ApplyColours();
             const int back = screen ? screen->Previous() : 0x90;   // (0x90 the main menu)
             ShowMenu(ColourPicker(back), back);

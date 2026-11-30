@@ -42,6 +42,11 @@ Anything after a `#` is a comment. The keys:
 | `pods` | `on` or `off`: whether the Martians' pods land (the Human and Martian kinds) | `on` |
 | `hue humans`, `hue martians`, `hue civil war other side` | (update 333) the campaign's own battle colours: each side's turned round the colour wheel, in degrees (0-359), as the colour picker turns them (MODERN.md "Colours"); used in the campaign's battles in place of the player's own | the player's (Game Options, Colours) |
 
+(Update 336) A campaign's colours are where its saves' colours start: changed with the picker during the campaign,
+they're kept beside its saves (`<save>.colours`), so the campaign file is never written. **The engine never writes a
+campaign's files**: the shipped campaigns stay as they are, and new ones are shared in the Discord's custom campaigns
+section.
+
 A civil war (`human civil war`, `martian civil war`) also takes CivilWar.txt's layout lines, which say which of the
 start file's sectors stay the player's, go to the other side or are emptied, and where the player's copy of a base
 comes from and goes: `player`, `other`, `neutral`, `copy`, `copy at` (their rules are in `dat\CivilWar.txt`). What

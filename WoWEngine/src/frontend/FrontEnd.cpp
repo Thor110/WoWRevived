@@ -1021,6 +1021,7 @@ namespace wow
             // (update 249) a campaign replaced takes its broken bridges with it
             std::error_code ec;
             std::filesystem::remove(path.string() + ".bridges", ec);
+            std::filesystem::remove(path.string() + ".colours", ec);   // (update 336: and its colours)
         }
         if (!WriteSaveFile(path, data)) { SDL_Log("New campaign: can't write %s", path.string().c_str()); return false; }
         {
@@ -1056,6 +1057,7 @@ namespace wow
         }
         // (MODERN, update 249: "Bridges stay broken") the broken bridges in a file of their own beside the save, so
         // the save stays the original's; none, and the file goes
+        if (ok) SaveGameColours(SlotFile(playingSlot));      // (update 336: the game's own colours, beside it)
         const std::filesystem::path bridges = SlotFile(playingSlot).string() + ".bridges";
         const std::string text = map->BrokenBridgesText();
         std::error_code ec;
@@ -1097,6 +1099,7 @@ namespace wow
                     if (lower(c.file) == lower(wanted)) { activeCustom = c; break; }
                 SDL_Log(activeCustom ? "Custom campaign's files: %s" : "Custom campaign %s isn't in Campaigns: played without its own files", wanted.c_str());
             }
+        LoadGameColours(gamePath);      // (update 336: the campaign file's colours, then the save's own)
         try { info = SaveInfo::Read(data); }
         catch (const std::exception& e)
         {
@@ -2317,16 +2320,10 @@ namespace wow
         s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
         s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
-        s.hueHumans = ini.GetInt("Colours", "Hue Humans", 0);                       // (update 331, PLAN I10)
-        s.hueMartians = ini.GetInt("Colours", "Hue Martians", 0);
-        s.hueCivilOther = ini.GetInt("Colours", "Hue civil war other side", 150);    // (BattleMap::OtherSideHue)
-        // (update 333) a custom campaign's own colours, where it gives them, in its battles
-        if (activeCustom && !netMatch)
-        {
-            if (activeCustom->hueHumans) s.hueHumans = *activeCustom->hueHumans;
-            if (activeCustom->hueMartians) s.hueMartians = *activeCustom->hueMartians;
-            if (activeCustom->hueCivilOther) s.hueCivilOther = *activeCustom->hueCivilOther;
-        }
+        // (update 331, PLAN I10; update 336: the game's own where it has them, frontend/Colours.cpp)
+        s.hueHumans = Hue(0);
+        s.hueMartians = Hue(1);
+        s.hueCivilOther = Hue(2);
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = mat;        // the developers' flag (docs/ODDITIES.md; a replay's from its record)

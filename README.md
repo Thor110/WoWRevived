@@ -69,7 +69,7 @@ Potentially cancelled features
 
 - Add "Now Playing : Track Name" message pumped to the in-game message log.
 	- Potentially simple but means tracking down exactly how it is utilised because the last 10 message log entries are baked into save files, probably just string length would be a factor.
-- In-Game UI colour picker accessibility options.
+- In-Game UI colour picker accessibility options. ( WoWEngine has a colour picker for each side's units: see Colours above. )
 	- Requires tracking palette indexes referenced within the executable, which are then mapped to palettes through the colour entry value in the game settings via OBJ.ojd and shader tables by the executable to arrive at a colour.
 	- Colour range would be entirely limited to all of the colours across all of the palettes as changing colours within palettes could impact sprite rendering.
 	- After tracking them all down, the launcher would have to patch the executable with the new palette index and where applicable update the game settings ( WoWRevived.ini ) with the new object index.
@@ -729,14 +729,85 @@ Two new campaigns, started from the main menu under Start New Campaign: **Human 
 
 The starting layouts are a first draft and the two sides still need evening out. They are read from DAT\CivilWar.txt when a civil war begins, so which sectors each side starts with can be changed there and tried with a new campaign, no rebuild needed.
 
+### Modern Gameplay
+
+Rules the engine can change, in a menu of their own (Game Options, Modern Gameplay), all off by default but the first:
+
+| Option | Default | What it does |
+|---|---|---|
+| Upgraded buildings in battle | On | Buildings upgraded on the war map fight at their new level |
+| Unlimited building | Off | Factories and construction vehicles ignore the per-sector limits (one command building per sector) |
+| Full control on bridges | Off | Units crossing a bridge aim, return fire and take new orders |
+| Bridges stay broken | Off | A destroyed bridge stays down until a construction vehicle rebuilds it, kept beside the save |
+| Building from the war map | Off | A construction vehicle's buildings ordered from the war map's Build List |
+| Enemy bases outlast their HQ | Off | Destroying the enemy's command building doesn't blow up the rest of its base |
+| Skip briefings | Off | Straight from the war map into battle and back |
+
+The battle map also has **Auto Resolve Battle** in its options menu: the rest of the fight settled on the war map.
+
+### Custom Campaigns
+
+Main Menu, Custom Campaigns: a campaign is a small text file in the Campaigns folder saying what kind it is (Human,
+Martian or either civil war), where it starts, whether the pods land, its own colours, and optionally its own intro
+and ending movies, briefing, read-out narration and unit reskins. Seventeen come with WoWEngine: the fourteen converted
+from yereverluvinunclebert's WotW Companion Application and Z-Fighter's, and three examples ( Quiet Skies, Stranded and
+Highlands Alone ). The engine never changes the campaign files,
+so the shipped ones stay as they are; new campaigns are welcome in the Discord's custom campaigns section. How to
+write one: README-CUSTOM-CAMPAIGNS.txt.
+
+### Multiplayer
+
+Network Campaign on the main menu: a campaign, civil war or custom campaign for two players, connected directly ( the
+other machine is found on the local network by itself, or by its address ) or through the relay server with a
+four-character code. Both games play by the host's rules, stay in step tick by tick, and save as Network.nnn.
+( README-MULTIPLAYER.txt, README-RELAY.txt )
+
+### Skirmishes
+
+Main Menu, Skirmish: a single battle, or a whole random campaign, made from a seed. Each seed is a 13-character code to
+share: the same code makes the same battle. Choose the side and role, sector, hour, forces, base, each side's weapons
+generation, units to a group and Britain's balance, or leave any of them random; more than six units to a group asks
+first, as it goes beyond what the original was played with. Every skirmish battle is recorded and can be watched again,
+checked tick for tick. ( README-SKIRMISH.txt )
+
+### The Editor and the Save Editor
+
+In a single-player game, Escape, Editor: order both sides of a battle or campaign, H to switch side, with or without
+the computer playing the other. From the main menu, Options, Save editor opens any of your saves in it, multiplayer
+saves included while they aren't being played. Never in a network match.
+
+### Colours
+
+Game Options, Colours: each side's battle colours ( the Humans, the Martians, a civil war's rivals ) turned round the
+colour wheel by sliders, with the colours shown as they'll look, random colours or the original ones a button away. In
+a game it sets that game's colours, kept beside its saves; from the main menu, your own for every game; a custom
+campaign can name its own. Only the look: the rules stay the same.
+
+### Walk About
+
+With "Walk about" = 1 under [Modern] in WoWRevived.ini, F8 on the battle map pauses the battle and walks
+the battlefield in first person, the buildings and machines standing as cut-outs made from the game's own pictures.
+( README-WALKABOUT.txt )
+
+### Saves and the Original Game
+
+WoWEngine's saves stay in the original game's format wherever the original can hold what they record ( a civil war is
+the one exception ), so saves move between the original, WoWRevived and WoWEngine. `WoWEngine --check-save <save>` says
+which games load a save, and `--convert-save` makes one loadable by the original where it can. ( WoWEngine/docs/SAVES.md )
+
+### Questions
+
+README-FAQ.txt answers the usual ones: the music, saves, seeds, replays, the editor, units to a group, colours.
+
 ### Bug Reports
 
 WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line if the game crashes and a STALL line if it stops responding. The log from the previous run is kept as WoWEngine.previous.log, so please include both when reporting a problem on the Discord or in an Issue.
 
 ### Still To Do
 
-- Network skirmishes, the level and war map editors.
-- Testing everything in play.
+- Network skirmishes, placing units and making campaigns from the editor, the keyboard shortcuts screen.
+- WoWEngine's own computer player with difficulty levels, measured against the original's.
+- Testing everything in play. ( The full list: WoWEngine/docs/FINAL.md )
 
 ## Credit
 

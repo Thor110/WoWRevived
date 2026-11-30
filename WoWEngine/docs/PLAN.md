@@ -237,13 +237,20 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       for each kind of side, 15 degrees a step, with four of that side's colours shown as they'll look; "The original
       colours" puts them back; a battle under way takes them at once. A menu in the game's own look for now; the
       minimap panel's or the research screen's look, the war map's colours and texture packs' are its next steps.)
+      (Update 336: **each game's own colours**: in a single-player game the picker sets that game's colours, kept in
+      `<save>.colours` beside its saves; a custom campaign's start from its file's keys; from the main menu it sets the
+      player's own for every game. **Random colours** draws each side's turn. The owner's further ideas: colour
+      presets and ranges (as Potentia's menus keep theirs), random colours in skirmishes' Random, and a depth of
+      detail for the AI to pick colours by.)
 - [ ] **I11** (the owner, after 311: version manifests) A version of the settings line, the record and the hooks
       that says how many bytes each count takes, so a version 2 can carry more than 256 units to an object (the save's
       own BMOL count is already 32 bits; the 256 is only the skirmish setting's), and so on for map sizes and the
       rest; a game asked for more than its version can hold refuses it as gracefully as it can, and says so.
 - [ ] **I12** (the owner, after 311) The manuals in the game: the three PDF manuals the installer copies
       (`wotw-man-*-v1.pdf`, English, French, Italian) readable from the menus, as pages; later, the box, the discs and
-      the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens").
+      the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens"). (The owner, update 336:
+      a help system that opens the docs and readmes from the game, a PDF reader for the manuals if it can be done,
+      and in time a 3D model of the big box, the jewel cases or a cassette to look at.)
 - [ ] **I13** (update 324: the AI is WoWEngine's own and needs no Sieve; HANDOFF.md "Sieve is optional") (the owner, after 312; after 316: a series of Sieve AIs, scaled through the AI dimensions, Potentia
       IDEAS 19.278) A modern AI option: a computer player trained, stored and published through the
       seeds and records (SKIRMISH.md, HOOKS.md): skirmishes as its games, records as what it learns from, the rules

@@ -305,7 +305,10 @@ Game Options (and the war map's menu), **Colours**: a slider for each kind of si
 civil war's rivals, turning its battle map colours round the colour wheel, 15 degrees a step, with four of its
 colours shown beside it as they'll look; **The original colours** puts them back. A battle under way takes the new
 colours at once. Kept as `[Colours] "Hue Humans"`, `"Hue Martians"`, `"Hue civil war other side"` (0, 0 and 150 by
-default). Only the look: not part of the rules, so each player of a network match chooses their own.
+default). Only the look: not part of the rules, so each player of a network match chooses their own. (Update 336) In
+a single-player game the picker sets **that game's** colours, kept beside its saves (`<save>.colours`), a custom
+campaign's starting from its own file; from the main menu it sets the player's own, used by every game without its
+own. **Random colours** turns each side by a random step (the engine's own random numbers, never the game's).
 
 ### The music plays throughout (update 328, a MODERN FIX)
 

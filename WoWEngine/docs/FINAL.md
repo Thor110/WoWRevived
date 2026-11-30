@@ -32,6 +32,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 336**: each game's own colours kept beside its saves (a custom campaign's from its file), Random colours;
+  the main README brought up to date.
 - **Update 335**: the lock-down list's first item: a skirmish's record names the typed cheats it was played with,
   and its replay plays with them (an unknown one refused); SKIRMISH.md "Extending the ranges"; MODES.md "Switches".
 - **Update 334**: the look-over: docs/MODES.md (every mode against every option, from the code), the lock-down list

@@ -280,7 +280,15 @@ namespace wow
         std::unique_ptr<Screen> ModernGameplay(int previous);
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
         // battle under way
-        static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031;
+        static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032;
+        // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then
+        // from `<save>.colours` beside its save, then as the picker sets them in the game): the Humans', the
+        // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used
+        std::optional<int> gameHue[3];
+        int Hue(int which) const;
+        bool InGame() const;          // a single-player game under way (the picker then sets its colours)
+        void SaveGameColours(const std::filesystem::path& save) const;
+        void LoadGameColours(const std::string& gamePath);
         std::unique_ptr<Screen> ColourPicker(int previous);
         bool ColourCommand(const Command& command);
         void ApplyColours();

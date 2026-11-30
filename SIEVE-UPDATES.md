@@ -19,9 +19,9 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 335 (the round) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 336 (the round) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
-| Potentia | delivery 020 (the zips) | this log |
+| Potentia | delivery 021 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 211 | ALTEngine/VERSION, this log |
 
 So Potentia alone has four numbers (its deliveries, Sieve's program, the manifest Sieve makes, the rope), and a save,
@@ -53,3 +53,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 333 | 333 | 019-333 | - | custom campaigns' own colours; a save's scale in its header, a side-by-side testing platform, language layers noted; Edward's words in VOICES |
 | 334 | 334 | 020-334 | 211-334 | the look-over: WoWEngine's modes against its options (docs/MODES.md) and the lock-down list; filming and new trailers planned for all three |
 | 335 | 335 | - | - | WoWEngine only: cheats kept in skirmish records; the rules for extending any range; every mode as switches in their smallest form |
+| 336 | 336 | 021-336 | - | each game's own colours kept with its saves, random colours; the main README brought up to date; colour presets and ranges noted |

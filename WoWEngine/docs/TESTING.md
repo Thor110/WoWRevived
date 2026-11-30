@@ -445,3 +445,10 @@ and line. Keep the .pdb with WoWEngine.exe. Two reports are waiting on such a lo
 - A skirmish, briefings on and off: the battle's music from the start, playing on when units are selected, and on
   through the Escape menu and back. Then `[Modern] "Music holds as the original" = 1`: the original's way (a resume
   from the menu stops the music for the rest of the battle). The Sound menu's music box turns it off at once.
+
+## Colours (updates 332-336)
+
+- Game Options, Colours from the main menu: the sliders, Random colours, The original colours; a battle shows them.
+- A custom campaign with `hue martians = 200` in its file: its battles in those colours; the picker opened during it
+  says "This game's colours", a change shows at once, and after saving and loading the campaign it's still there
+  (`Custom.nnn.colours` beside the save); a new game of another campaign has its own.
