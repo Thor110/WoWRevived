@@ -3,6 +3,11 @@
 *Done (the owner, update 231)*: the trailer (6:32) and a Shorts version (0:57, 1080 x 1920) are made, with title
 cards. The Shorts version's and the title cards' scripts are not in `tools/trailer` yet.
 
+*Next (the owner, update 334)*: a new trailer, long and short, once FINAL.md's list is done: planned much more
+thoroughly than this one, showing the updates since (skirmishes from seeds, records and replays, the editor, the
+colours, walk about, network play, the modern AI), filmed from records across many instances and colourings
+(docs/MODES.md "Filming"). No rush. Sieve is mentioned only as a fellow link among the owner's work.
+
 The trailer is PLAN.md's G4. A first cut was made at update 230, entirely here: the engine's own footage
 recorded headless with `--frames`, WoWRevived's screenshots from the repository's `images` folder, and the cards
 and captions drawn by a small compositor. The tools are in `tools/trailer`, so the trailer can be cut again as the

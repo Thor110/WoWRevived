@@ -32,6 +32,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 334**: the look-over: docs/MODES.md (every mode against every option, from the code), the lock-down list
+  (item 0 below), filming and the trailers planned.
 - **Update 333**: custom campaigns' own colours; PLAN I38-I40 noted.
 - **Update 331**: stage 7's colours begun: each side's hue a setting (item 20's first step); the picker's design
   noted (PLAN I10).
@@ -41,6 +43,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 Done since the list was made: wave 1 and its fixes, the replay tools, walk about, the save bridge, the music in
 every mode, the AI on either side and the arena, the warning past six units, the colour picker. What's left:
 
+0. **The lock-down list** (docs/MODES.md, update 334): the modes against the options as the code has them, and the
+   crossovers to bolt down first, starting with cheats typed during a recorded skirmish (not in its record).
 1. **The automated configuration tests** (new, the owner's "automated series of tests to sieve out the last
    potential problems"): a tool that walks the settings' combinations headless and checks each: every skirmish
    setting (side, role, sector, size, base, both sides' research generations, units to an object, balance), each
@@ -59,7 +63,10 @@ every mode, the AI on either side and the arena, the warning past six units, the
    from the menus); walk about's next steps; the colour picker's next steps (the war map's colours, custom campaigns'
    own, a texture pack's).
 7. **Stage 8**: round 2 of the reading wave, then the big handoff.
-8. **Needing the owner**: play-tests, Windows checks, the original game's acceptance of files (units to an object
+8. **Filming, then the trailers** (last of all; MODES.md "Filming" and "The trailers"): preview footage from many
+   instances, colourings, multi-agent skirmishes and the modern AI; then new trailers, long and short, planned
+   thoroughly, with no rush.
+9. **Needing the owner**: play-tests, Windows checks, the original game's acceptance of files (units to an object
    above 5 among them), the decisions, frames of the original (London's lorries, PLAN A5).
 
 ## Stage 2½: music and sound in every mode (update 328)

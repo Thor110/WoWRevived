@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 333
+# Handoff: WoWEngine after update 334
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 334**: the look-over: **docs/MODES.md**, every mode (campaign, civil war, custom, skirmish battle and
+  random campaign, replay, editor, network match, arena, walk about) against every option (Modern Gameplay, Skip
+  briefings, cheats, Mat, the editor, walk about, colours, units to an object, save slots, music, records) as the
+  code has them; the lock-down list (cheats in a recorded skirmish first: not in its record); filming and the new
+  trailers planned (TRAILER.md "Next"). FINAL.md item 0 and 8.
 - **Update 333**: custom campaigns' own colours (`hue humans`, `hue martians`, `hue civil war other side` in the file,
   CUSTOM.md, README-CUSTOM-CAMPAIGNS.txt; used in its battles, the picker's changes included); PLAN I38 (a save's
   scale in its header), I39 (a testing platform: the original, WoWRevived and WoWEngine side by side), I40 (language
@@ -525,7 +530,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **334**.
+  - The next number is **335**.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the

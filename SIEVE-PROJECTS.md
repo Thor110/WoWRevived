@@ -21,6 +21,13 @@ Each project aims first at its own state space, complete in itself (Edward, roun
 round 325 the sessions work on WoWEngine only; Potentia and ALTEngine are changed again only when Edward asks
 (ALTEngine's copy of this file and of SIEVE-UPDATES.md stays at round 324 until then).
 
+## The trailers (Edward, round 334)
+
+Each project had a trailer not long ago; when the work in hand is done each gets a new one, long and short, showing
+its updates, planned much more thoroughly, with no rush. Sieve's trailer and description explain state-space
+programming, with WoWEngine and ALTEngine as its examples; the games' descriptions link Sieve only as a fellow project
+of Edward's. WoWEngine's filming plan: its docs/MODES.md.
+
 ## The third game: *Overboard!* (Edward, round 331)
 
 After WoWEngine and ALTEngine, Edward's planned third rebuild is *Overboard!* (Psygnosis, 1997; *Shipwreckers!* in
@@ -43,8 +50,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 333 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN-RRR.zip` (019-333 the last) | `WoWEngine-update-RRR.zip` (333 the last) | `ALTEngine-update-NNN-RRR.zip` (210-332 the last) |
+| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 334 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (020-334 the last) | `WoWEngine-update-RRR.zip` (334 the last) | `ALTEngine-update-NNN-RRR.zip` (211-334 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
