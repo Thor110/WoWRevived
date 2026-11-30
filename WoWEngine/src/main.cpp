@@ -140,7 +140,7 @@ namespace
         const wow::hooks::Manifest ours = wow::hooks::CurrentManifest(WOWENGINE_VERSION, WOWENGINE_UPDATE);
         if (cmd == "--hooks") { std::fputs(ours.Text().c_str(), stdout); return 0; }
         // (update 324, wave 1) a command without its files, or a file that can't be read, says so (exit 3)
-        static const std::pair<const char*, int> needs[] = { { "--check-save", 3 }, { "--padmap", 3 }, { "--export-canonical", 4 },
+        static const std::pair<const char*, int> needs[] = { { "--check-save", 3 }, { "--convert-save", 4 }, { "--padmap", 3 }, { "--export-canonical", 4 },
                                                              { "--expand-canonical", 5 }, { "--check-manifest", 3 } };
         for (const auto& [name, n] : needs)
         {
@@ -161,7 +161,32 @@ namespace
             std::printf("%s: %s\n  %s\n", argv[2], wow::hooks::VerdictName(c.verdict), c.reason.c_str());
             if (!c.renameTo.empty()) std::printf("  rename to: %s\n", c.renameTo.c_str());
             for (const std::string& w : c.cautions) std::printf("  caution: %s\n", w.c_str());
+            // (update 327, docs/SAVES.md) each target game, as the launchers would ask it
+            if (c.verdict != wow::hooks::Verdict::NotASave)
+            {
+                const auto o = wow::hooks::ConvertForOriginal(argv[2], b);
+                std::printf("  for WoW.exe and WoW_patched.exe: %s\n", c.verdict == wow::hooks::Verdict::Original ? "loads as it is"
+                            : o.ok ? ("--convert-save makes it " + o.name).c_str() : "no");
+                std::printf("  for WoWEngine: loads as it is\n");
+            }
             return c.verdict == wow::hooks::Verdict::NotASave ? 1 : 0;
+        }
+        // (update 327, docs/SAVES.md) --convert-save <save> <out> [--slot n]: the save in the original's form, written
+        // to <out> (a folder: under the name the original loads it by); never over a file that's there
+        if (cmd == "--convert-save" && argc >= 4)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            int slot = 0;
+            for (int i = 4; i + 1 < argc; i++) if (std::string(argv[i]) == "--slot") slot = std::atoi(argv[i + 1]);
+            const auto o = wow::hooks::ConvertForOriginal(argv[2], b, slot);
+            if (!o.ok) { std::printf("%s: not made for the original: %s\n", argv[2], o.reason.c_str()); return 1; }
+            fs::path out = argv[3];
+            if (fs::is_directory(out)) out /= o.name;
+            if (fs::exists(out)) { std::printf("%s: %s is already there: not written over\n", argv[2], out.string().c_str()); return 1; }
+            if (!WriteAllBytes(out, o.bytes)) { std::printf("%s: couldn't write %s\n", argv[2], out.string().c_str()); return 1; }
+            std::printf("%s: written as %s (%s)\n", argv[2], out.string().c_str(), o.reason.c_str());
+            for (const std::string& w : o.cautions) std::printf("  caution: %s\n", w.c_str());
+            return 0;
         }
         if (cmd == "--padmap" && argc >= 3)
         {

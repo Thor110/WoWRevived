@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 326
+# Handoff: WoWEngine after update 327
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -14,7 +14,12 @@ is WoWEngine's own too: made, stored and played by the engine, at most a data an
 work on WoWEngine only from update 325. One way to think of Sieve and Potentia here (the owner, update 326): the
 owner's architecture and ethos for files and trimming data, followed without integrating Sieve, aiming at save
 states that translate and scale, from the original engine and architecture to new translations, trimmings and
-enhancements, as the systems of the day allow (docs/STATESPACE.md).
+enhancements, as the systems of the day allow (docs/STATESPACE.md). New docs describe the engine's state space in its
+own terms and avoid naming Sieve at all (update 327): everything forms its own state space natively; a catalogue may
+read it, never the other way round. **Saves: original first, expanded later, the bridge in the middle**
+(docs/SAVES.md): saves stay in the original's form (save v1) for as long as possible, and a new form comes only when
+the launchers' save scanner is in place. (A note for Potentia when the owner next asks for it there: it might record
+"save v1" in its metadata notes for this game.)
 
 ## What this is
 
@@ -218,6 +223,10 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 327**: the save bridge (docs/SAVES.md, core/Hooks `ConvertForOriginal`): `--check-save` names each target
+  game (WoW.exe and WoW_patched.exe, WoWEngine), `--convert-save <save> <out> [--slot n]` makes a save the original's
+  (the engine's header off a tagged custom campaign's, the original's name; a civil war refused; never over a file);
+  HOOKS.md made the engine's own. 98 tests.
 - **Update 326**: *walk about* (`[Modern] "Walk about"`, F8 on the battle map: the battle paused and walked in first
   person, docs/WALKABOUT.md, src/battlemap/Walk.cpp, README-WALKABOUT.txt; `WOWENGINE_WALK` for renders and films);
   wave 1's records report applied (docs/review/WAVE1.md: the record's version, separator, tick rate, start and
@@ -483,7 +492,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **327**.
+  - The next number is **328**.
   - **Syncing the other two repositories** (a lesson of update 320): set local changes aside only while pulling,
     and bring them back unless the owner's commit already has them; a change not yet applied is otherwise lost.
   - **The zips' names** (the owner, updates 315 and 321): `WoWEngine-update-NNN.zip` here; the other two projects'

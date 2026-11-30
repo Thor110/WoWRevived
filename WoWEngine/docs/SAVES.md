@@ -1,0 +1,60 @@
+# Saves: the original's form first, expanded forms later, the bridge in the middle (update 327)
+
+The owner (after update 326): "original state spaces first, expanded state spaces later, bridge in the middle." Every
+game, form and architecture has its own natural and native shape; WoWEngine's saves keep the original game's, so the
+two never fall out of step, and the engine itself carries the bridge between the forms. This is the plan and what is
+built of it. It is the engine's own and leans on nothing outside it.
+
+## The forms there are
+
+| Form | What it is | Who loads it |
+| --- | --- | --- |
+| **Save v1: the original's layout** | the game's own save, as WoW.exe writes it (`Human.00n`, `Martian.00n`; `.000` the start files) | WoW.exe, WoW_patched.exe (the WoWRevived patches keep the original's saves), WoWEngine |
+| The original's layout, other names | the same bytes as `Custom.nnn`, `Network.nnn`, or a slot past 5 (More save slots) | WoWEngine; the original once renamed |
+| The engine's header + v1 | `WOWE`, the engine's save version, the campaign word, then the original's layout: a civil war (both sides one faction) or a tagged custom campaign | WoWEngine only |
+| Beside a save | `<save>.rules` (the rules fingerprint), `<save>.bridges` (Bridges stay broken), `<save>.match` (a network match's) | WoWEngine; the original ignores them |
+
+**The rule:** a save is written in the original's form wherever the original can hold what it records. The engine's
+header is used only where it can't (a civil war), and things the original has no room for are kept beside the save,
+never inside it. So for now everything is **save v1**, with the engine's header the one exception, and the save
+format doesn't move.
+
+## When a new form comes
+
+Only with the launchers' outer check in place (stage 6, item 19 of docs/FINAL.md): a save scanner in WoWLauncher (and
+the engine's own launcher) that knows every version and asks before anything loads, so no game is ever handed a
+save it can't read. Then, and only then, an expanded form (wider counts, the version manifest's ranges: HOOKS.md
+"Version manifests") may be written, always with the way back to v1 built beside it. Until then: v1.
+
+## The bridge (built in update 327)
+
+- **The scan**: `WoWEngine --check-save <save>` gives the save's form, why, cautions (an object with more than the
+  five battle units the original made), and now a line for each target game: WoW.exe and WoW_patched.exe ("loads as
+  it is", "--convert-save makes it Human.001", or "no"), and WoWEngine ("loads as it is": the engine reads every form
+  above).
+- **The conversion**: `WoWEngine --convert-save <save> <out> [--slot n]` writes the save in the original's form: the
+  engine's header taken off a tagged custom campaign's save (the original's layout under it, byte for byte), any save
+  named for the original (`Human.00n` or `Martian.00n` by its side, slot 1-5), never over a file that's there. A civil
+  war is refused with the reason: the original has no way to hold one faction on both sides.
+- Tested: a tagged Martian custom campaign's save made `Martian.001`, the same bytes as the original's layout and
+  judged "loads in the original as it is"; a civil war refused; an original save kept byte for byte.
+
+## Next (in this order)
+
+1. **The launchers** (FINAL.md item 19): WoWLauncher calls `--check-save` over the save folder before starting
+   WoW.exe or WoW_patched.exe, lists what each will load, and offers `--convert-save` for the rest (a prompt, never a
+   silent change); the engine's own launcher the same for WoWEngine.
+2. **Saves read back with their notes**: the `.rules` and the version beside each save compared when it loads, and
+   said when they differ (a way to tell, not a lock).
+3. **The other way**: a save of the original's loaded by WoWEngine is already v1; a WoWEngine save with more battle
+   units to an object than the original made could be offered to the original with the extras taken off (asked
+   first: it changes the game).
+4. **Test suites over saves**: scanners run over every save in a folder, and save-to-mod checks (a save made with
+   one set of Modern options, texture packs or custom campaigns, scanned for what another set can load), each a
+   test the build runs.
+
+## The motto, for every form to come
+
+Original first, expanded later, the bridge in the middle: a conversion that is only numbers scaled between a minimum
+and a maximum, organised by tags, so any form can be reached from any other where the target can hold it, and is
+refused, with the reason, where it can't. Nothing is forced: the original's form stays the default.

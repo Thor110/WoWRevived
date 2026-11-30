@@ -108,7 +108,7 @@ src/battlemap/  the battle map (its landscape is core/Landscape): the screen and
 src/launcher/   WoWLauncher: the installer and launcher, with its own Windows-style controls (Ui)
 src/main.cpp    start-up and the fixed-rate game loop
 tools/          command line tools
-docs/           PLAN.md (what's done and left), FINAL.md (the final task list), HANDOFF in the folder above, ENGINE-MAP.md (the exe mapped by
+docs/           PLAN.md (what's done and left), FINAL.md (the final task list), SAVES.md (the saves and their bridge), WALKABOUT.md, HANDOFF in the folder above, ENGINE-MAP.md (the exe mapped by
                 subsystem), FRONTEND.md, WARMAP.md, BATTLEMAP.md, MODERN.md, NETWORK.md, SKIRMISH.md, HOOKS.md,
                 TESTING.md, PLAYTEST.md, TEXTURES.md, IDA index
 ```

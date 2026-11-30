@@ -1,12 +1,13 @@
-# Game hooks (update 310): a game as a seed and a record, for Sieve
+# Game hooks (update 310; made the engine's own in update 327): a game as a seed and a record
 
-The owner's aim (updates 308-310; Potentia's Sieve/docs/IDEAS.md 19.257-19.261): every game is a seed; a played
-game is its seed and a record of what was done; and a store such as Sieve can keep any of them, check them by replay,
-and sieve them to their minimum "through not just compression but procedural nature game style save systems and
-design systems". This file is the plan for the small, engine-neutral **hooks** that let an engine hand that to Sieve:
-the same for WoWEngine and for ALTEngine (Alien Trilogy Resurrection, the owner's other rebuild). Nothing here
-compresses anything; that waits until each game is right (Sieve's engine/README.md: game formats stay out of
-Sieve's core; a hook reader is a tool beside it).
+Every game already has its own state space, in its own native shape; these files are WoWEngine's description of
+its own, in the engine's own words: a played game as its seed and a record of what was done (checked by replay), the
+rules beside each save, the padding in its files, the save versions it knows, and a manifest of how far each of its
+numbers reaches. They need nothing outside the engine and serve the engine first: replays, tests, save checks, the
+save bridge (docs/SAVES.md) and the launchers. Any catalogue may read them as they are; none is required. (Until
+update 327 this file was written toward one such catalogue, the owner's Sieve; that is now only one possible reader,
+optional and never on: HANDOFF.md "Sieve is optional". The sections below keep their history.) The same kind of
+files suit ALTEngine (Alien Trilogy Resurrection, the owner's other rebuild), in its own native shape.
 
 ## What each engine has already
 
@@ -57,14 +58,15 @@ each engine's tests prove it. A JSON save exports with its keys sorted and no sp
 **On the command line, headless:** `--hooks` (the version manifest: the game, version, update, hooks version and
 each range), `--replay <rec> --verify` (exit 0 when every checksum matches, 1 with the first tick that differs, 2 when
 the record can't be played), `--check-manifest <file>` (0 within this build, 2 beyond it, 1 not a manifest),
-`--check-save <file>` (1 when it isn't a save), `--padmap <file>`, `--export-canonical <file> <out>` (writes `<out>`
+`--check-save <file>` (1 when it isn't a save; a line for each target game since update 327), `--convert-save <save>
+<out> [--slot n]` (the save in the original's form, docs/SAVES.md; 1 when it can't be), `--padmap <file>`, `--export-canonical <file> <out>` (writes `<out>`
 and `<out>.padmap`) and `--expand-canonical <content> <padmap> <out>` (1 when the pair doesn't make the file). A
 command missing its file names, or naming a file that can't be read, exits 3 (update 324).
 
 WoWEngine's padding maps so far use one kind, `fill <byte>`: the parser reads four words a range (offset, length,
 kind, byte), so the other kinds above are the format's room, not yet written or read.
 
-## What Sieve would do with them
+## What a catalogue could do with them (any reader; none required)
 
 - A record: stored as a text line, named by its SHA-256 and its header; the same header and orders are the same
   game, kept once. A folder of records is a test suite (IDEAS 19.258): replayed against each build, keeping the

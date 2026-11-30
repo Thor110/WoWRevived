@@ -213,6 +213,59 @@ namespace wow::hooks
         return c;
     }
 
+    // ---------------------------------------------------------------- the save bridge (update 327)
+
+    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot)
+    {
+        Conversion out;
+        const SaveCheck c = CheckSave(fileName, bytes);
+        out.cautions = c.cautions;
+        if (c.verdict == Verdict::NotASave) { out.reason = c.reason; return out; }
+        const bool tagged = bytes.size() >= EngineSaveHeader && std::memcmp(bytes.data(), EngineSaveTag, 4) == 0;
+        std::span<const uint8_t> body = tagged ? bytes.subspan(EngineSaveHeader) : bytes;
+        bool human = true;
+        if (tagged)
+        {
+            const uint32_t word = uint32_t(bytes[8]) | uint32_t(bytes[9]) << 8 | uint32_t(bytes[10]) << 16 | uint32_t(bytes[11]) << 24;
+            const Campaign kind = Campaign(word & CampaignFlags::KindMask);
+            if (IsCivilWar(kind))
+            {
+                out.reason = "a civil war: both sides are one faction, which the original has no way to hold (it stays a WoWEngine save)";
+                return out;
+            }
+            human = !(word & CampaignFlags::Martian);
+        }
+        else
+        {
+            // the side from the name the original gives it, else from the objects (as the custom campaigns' list does)
+            std::string lower = fileName.substr(fileName.find_last_of("/\\") == std::string::npos ? 0 : fileName.find_last_of("/\\") + 1);
+            for (char& ch : lower) ch = char(std::tolower(static_cast<unsigned char>(ch)));
+            if (lower.rfind("martian", 0) == 0) human = false;
+            else if (lower.rfind("human", 0) != 0)
+            {
+                std::optional<bool> guess;
+                try { guess = PlayerHumanIn(SaveFile::Parse(body)); } catch (...) {}
+                if (!guess) { out.reason = "its side can't be told (no name of the original's, and no player's objects to tell it by)"; return out; }
+                human = *guess;
+            }
+        }
+        if (slot < 1 || slot > 5)
+        {
+            const size_t dot = fileName.rfind('.');
+            const std::string digits = dot == std::string::npos ? "" : fileName.substr(dot + 1);
+            const int had = digits.size() == 3 && std::all_of(digits.begin(), digits.end(), [](char ch) { return ch >= '0' && ch <= '9'; }) ? std::atoi(digits.c_str()) : 0;
+            slot = had >= 1 && had <= 5 && !tagged && c.verdict == Verdict::Original ? had : 1;
+        }
+        char name[32];
+        std::snprintf(name, sizeof name, "%s.%03d", human ? "Human" : "Martian", slot);
+        out.ok = true;
+        out.bytes.assign(body.begin(), body.end());
+        out.name = name;
+        out.reason = tagged ? "the engine's header taken off: the original's layout under it, as the original writes it"
+                            : c.verdict == Verdict::Original ? "already the original's: the same bytes" : "the original's layout: the same bytes, under the original's name";
+        return out;
+    }
+
     // ---------------------------------------------------------------- padding maps
 
     uint64_t HashOf(std::span<const uint8_t> bytes)

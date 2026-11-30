@@ -23,6 +23,8 @@ agents (docs/WAVES.md: they report, the session fixes).
   narrow`). Findings and fixes: docs/review/WAVE1.md.
 - **Update 326**: wave 1's fifth report (records and replays) applied; and, at the owner's asking, a first step of
   first-person play: *walk about* (docs/WALKABOUT.md; renders and a film made with it).
+- **Update 327**: the save bridge (docs/SAVES.md: saves stay the original's form; `--check-save` names each target
+  game, `--convert-save` makes a save the original's); the hooks doc made the engine's own.
 
 ## Stage 1: look everything over (no input)
 
@@ -101,7 +103,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     engines on one machine, as the network tests do.
 18. **Civil war pairings, boats, and the war map's records**: a campaign replayed from its seed and record, checked
     by its own checksums.
-19. **The save check where saves load**: the `.rules` and the manifest read back when a save loads; a save from a
+19. **The save check where saves load** (the bridge's scan and conversion built in update 327: docs/SAVES.md): the `.rules` and the manifest read back when a save loads; a save from a
     newer build refused with a reason; the launcher's warning (C# WoWLauncher: `WoWEngine --check-save` called and
     its verdict shown).
 

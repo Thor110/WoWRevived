@@ -158,3 +158,27 @@ TEST("hooks: a manifest's sizes are compared part by part; what can't be read is
     CHECK_EQ(with("tick-hz", "60"), size_t(1));
     CHECK_EQ(with("view", "800x600..1024x768"), size_t(0));
 }
+
+TEST("hooks: the save bridge makes a save the original's (update 327, docs/SAVES.md)")
+{
+    const std::vector<uint8_t> save = MakeSaveBytes();
+    // a tagged custom campaign's save (Martian): the header off, named for the Martians' first slot
+    std::vector<uint8_t> tagged(EngineSaveTag, EngineSaveTag + 4);
+    tagged.resize(EngineSaveHeader, 0);
+    tagged[4] = uint8_t(EngineSaveVersion);
+    const uint32_t word = CampaignFlags::Custom | CampaignFlags::Martian;
+    for (int k = 0; k < 4; k++) tagged[size_t(8 + k)] = uint8_t(word >> (8 * k));
+    tagged.insert(tagged.end(), save.begin(), save.end());
+    const auto c = hooks::ConvertForOriginal("Custom.012", tagged);
+    CHECK(c.ok);
+    CHECK(c.bytes == save);
+    CHECK_EQ(c.name, std::string("Martian.001"));
+    CHECK(hooks::CheckSave(c.name, c.bytes).verdict == hooks::Verdict::Original);
+    // a civil war's isn't (the original can't hold one faction on both sides); an original's stays as it is
+    std::vector<uint8_t> civil = tagged;
+    civil[8] = uint8_t(Campaign::HumanCivilWar); civil[9] = civil[10] = civil[11] = 0;
+    CHECK(!hooks::ConvertForOriginal("HumanCW.001", civil).ok);
+    const auto same = hooks::ConvertForOriginal("Human.004", save);
+    CHECK(same.ok && same.bytes == save && same.name == "Human.004");
+    CHECK_EQ(hooks::ConvertForOriginal("Human.012", save, 3).name, std::string("Human.003"));
+}

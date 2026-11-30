@@ -39,6 +39,21 @@ namespace wow::hooks
     SaveCheck CheckSave(const std::string& fileName, std::span<const uint8_t> bytes);
     const char* VerdictName(Verdict v);
 
+    // ---- (update 327, docs/SAVES.md) the save bridge: a save made into the form a target game loads ----
+    // The targets: the original game (WoW.exe, and WoW_patched.exe, the WoWRevived patches, whose saves are the
+    // original's), and WoWEngine (which loads every form the check knows). The original's form is the first form:
+    // a save is only ever in another where the original has no way to hold it (a civil war).
+    struct Conversion
+    {
+        bool ok = false;
+        std::string reason;                 // why not, or what was done
+        std::vector<uint8_t> bytes;         // the save in the target's form
+        std::string name;                   // the name it loads under there ("Human.001")
+        std::vector<std::string> cautions;  // as the check's
+    };
+    // slot: the original's slot to name it for (1-5); 0 keeps a slot it already has, else 1
+    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot = 0);
+
     // ---- Padding maps ("padmap 1") ----
     struct PadRange { size_t offset = 0, length = 0; std::string kind; uint8_t value = 0; };   // kind: fill, namepad
     struct PadMap
