@@ -245,7 +245,7 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       the engine reading the trimmed forms directly, and finding out what the original game accepts (untried: it
       reads its tables by fixed sizes). The same for every game, and in the long run across systems: 32 to 64 bit,
       and digital to analog (oscilloscope Pong at one end) as designs in the state space.
-- [ ] **I17** (the owner) Rotation: the battle map is 2.5D (models seen from one angle, buildings pre-rendered);
+- [ ] **I17** (update 326: a first step, *walk about*, docs/WALKABOUT.md: the battle paused and walked in first person, the objects as cut-outs) (the owner) Rotation: the battle map is 2.5D (models seen from one angle, buildings pre-rendered);
       the idea is to use the models' unused BSP data, their triangles and mirroring to let the view turn; and sprite
       generation at any scale for modding (a Doom-like sprite set as the example). Two Modern Gameplay options (the
       owner, after 316), each with its parameters:

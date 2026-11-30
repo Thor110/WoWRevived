@@ -21,6 +21,8 @@ agents (docs/WAVES.md: they report, the session fixes).
   the records reader's next), the docs brought true (HOOKS.md, SKIRMISH.md, STATESPACE.md, TASKS.md: ten lines ticked,
   five reworded); stage 2 done (`--replay --verify`, `tools/check_records.py` and `tests/records/`, `seed_sweep.py
   narrow`). Findings and fixes: docs/review/WAVE1.md.
+- **Update 326**: wave 1's fifth report (records and replays) applied; and, at the owner's asking, a first step of
+  first-person play: *walk about* (docs/WALKABOUT.md; renders and a film made with it).
 
 ## Stage 1: look everything over (no input)
 

@@ -1,0 +1,307 @@
+// MODERN (update 326, docs/WALKABOUT.md): walking about the battle map in first person, the battle paused.
+//
+// The trick: the battle map is 2.5D (an isometric land of height cells, buildings as pre-rendered pictures, vehicles
+// as models seen from one angle), so there is no 3D scene to walk through. Instead the game's own renderer draws the
+// whole battlefield twice from its usual angle, once with only the ground and once with everything, into pictures
+// the size of the map. The ground picture gives each point of the land its colour (its height is the landscape's);
+// where the two pictures differ, something stands there: each column of those pixels is stood up at the point of the
+// ground it rises from, its pixels stacked by the iso projection's height scale (a screen row is 1 / 0.691 of a
+// world unit of height). The first-person view is then drawn as the early 1990s' landscape renderers drew theirs:
+// each screen column a ray over the height map, front to back, filling upward from the last row drawn. The objects
+// come out as cut-outs facing the way the original camera looked, the trick the sprite games of that time used too.
+// Nothing here touches the battle's state: walking is a view of a paused battle.
+#include "battlemap/BattleMap.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_log.h>
+
+#include "frontend/Canvas.h"
+
+namespace wow
+{
+    namespace
+    {
+        constexpr double Pi = 3.14159265358979323846;
+        constexpr float HeightPerRow = 1.0f / 0.691f;     // the iso projection: a screen row is this much height
+        uint32_t Mix(uint32_t a, uint32_t b, float t)
+        {
+            auto ch = [&](int s) { return uint32_t(float((a >> s) & 255) * (1 - t) + float((b >> s) & 255) * t) & 255; };
+            return 0xFF000000u | ch(16) << 16 | ch(8) << 8 | ch(0);
+        }
+    }
+
+    void BattleMap::SetWalkCamera(const std::string& line) { walk.camera = line; }
+
+    void BattleMap::WalkToggle()
+    {
+        if (walk.on) { walk.on = false; walk.fly = false; SDL_Log("Walk about: back to the battle"); return; }
+        WalkCapture();
+        walk.on = true;
+        // the camera: from the line given (WOWENGINE_WALK or SetWalkCamera), else over the middle of the view,
+        // looking the way the original camera does (up the map)
+        const int cx = scrollX + viewW / 2;
+        const int cy = land.ScreenYToWorldY(cx, scrollY + viewH / 2);
+        walk.x = float(cx);
+        walk.y = float(cy + 300);
+        walk.eye = 60;
+        walk.angle = 270;
+        walk.pitch = 0;
+        std::string line = walk.camera.value_or("");
+        if (line.empty()) if (const char* e = std::getenv("WOWENGINE_WALK")) line = e;
+        if (!line.empty())
+        {
+            float v[6] = { walk.x, walk.y, walk.eye, walk.angle, walk.pitch, 0 };
+            std::sscanf(line.c_str(), "%f,%f,%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
+            walk.x = v[0]; walk.y = v[1]; walk.eye = v[2]; walk.angle = v[3]; walk.pitch = v[4]; walk.fly = v[5] != 0;
+        }
+        SDL_Log("Walk about: at %.0f,%.0f, eye %.0f, facing %.0f (arrows or W/S to walk and turn, A/D to step aside, "
+                "Page Up/Down to rise, +/- to look, O to fly, F8 or Escape to go back)", double(walk.x), double(walk.y),
+                double(walk.eye), double(walk.angle));
+    }
+
+    void BattleMap::WalkCapture()
+    {
+        const int pw = land.WorldWidth(), ph = land.WorldHeight();
+        if (pw <= 0 || ph <= 0) return;
+        std::vector<uint32_t> full(size_t(pw) * size_t(ph)), bare(full.size());
+        const int keepX = scrollX, keepY = scrollY;
+        const bool keepFog = fog.enabled;
+        fog.enabled = false;            // (the whole field shown: walking is a look, not a scout)
+        capturing = true;
+        // the pictures drawn a view at a time, as the game draws them, and laid side by side
+        const int tw = std::max(64, viewW), th = std::max(64, viewH);
+        std::vector<uint32_t> tile(size_t(tw) * size_t(th));
+        for (int pass = 0; pass < 2; pass++)
+        {
+            captureGroundOnly = pass == 0;
+            std::vector<uint32_t>& into = pass == 0 ? bare : full;
+            for (int y = 0; y < ph; y += th)
+                for (int x = 0; x < pw; x += tw)
+                {
+                    scrollX = x; scrollY = y;
+                    Canvas c(tile.data(), tw, th, res);
+                    DrawLand(c);
+                    for (int j = 0; j < th && y + j < ph; j++)
+                        std::copy_n(&tile[size_t(j) * size_t(tw)], std::min(tw, pw - x), &into[size_t(y + j) * size_t(pw) + size_t(x)]);
+                }
+        }
+        capturing = captureGroundOnly = false;
+        scrollX = keepX; scrollY = keepY;
+        fog.enabled = keepFog;
+
+        // the ground: each texel's height and its colour where the ground picture shows that point
+        const int step = Walk::Step;
+        const int depth = int((int64_t(land.Height() - 1) * land.Cell()) >> 16);
+        walk.texW = pw / step;
+        walk.texH = std::max(1, depth / step);
+        const size_t n = size_t(walk.texW) * size_t(walk.texH);
+        walk.ground.assign(n, 0xFF000000u);
+        walk.height.assign(n, 0);
+        walk.spanAt.assign(n, -1);
+        walk.spans.clear();
+        for (int j = 0; j < walk.texH; j++)
+            for (int i = 0; i < walk.texW; i++)
+            {
+                const int wx = i * step, wy = j * step;
+                const int h = land.HeightAt(wx, wy);
+                const int sy = land.ProjectY(wy, h);
+                const size_t k = size_t(j) * size_t(walk.texW) + size_t(i);
+                walk.height[k] = int16_t(std::clamp(h, -32000, 32000));
+                if (sy >= 0 && sy < ph && wx < pw) walk.ground[k] = bare[size_t(sy) * size_t(pw) + size_t(wx)] | 0xFF000000u;
+            }
+        // what stands: the pixels that differ from the ground picture, in connected pieces (an object, or objects
+        // that touch); each piece stood up on one line of the ground, where its lowest pixel meets it, as a flat
+        // cut-out (the sprite games' trick), each of its columns stacked bottom up from there
+        const size_t total = size_t(pw) * size_t(ph);
+        std::vector<int32_t> piece(total, -1);
+        std::vector<int> pieceBottom;
+        auto differs = [&](size_t at) { return ((full[at] ^ bare[at]) & 0xFFFFFF) != 0; };
+        std::vector<size_t> stack;
+        for (size_t at = 0; at < total; at++)
+        {
+            if (piece[at] >= 0 || !differs(at)) continue;
+            const int32_t id = int32_t(pieceBottom.size());
+            int bottom = 0;
+            stack.push_back(at);
+            piece[at] = id;
+            while (!stack.empty())
+            {
+                const size_t p = stack.back();
+                stack.pop_back();
+                const int x = int(p % size_t(pw)), y = int(p / size_t(pw));
+                bottom = std::max(bottom, y);
+                const size_t next[4] = { x > 0 ? p - 1 : p, x + 1 < pw ? p + 1 : p, y > 0 ? p - size_t(pw) : p, y + 1 < ph ? p + size_t(pw) : p };
+                for (size_t q : next)
+                    if (q != p && piece[q] < 0 && differs(q)) { piece[q] = id; stack.push_back(q); }
+            }
+            pieceBottom.push_back(bottom);
+        }
+        for (int sx = 0; sx < pw; sx++)
+        {
+            int sy = ph - 1;
+            while (sy >= 0)
+            {
+                const int32_t id = piece[size_t(sy) * size_t(pw) + size_t(sx)];
+                if (id < 0) { sy--; continue; }
+                const int bottom = sy;
+                while (sy >= 0 && piece[size_t(sy) * size_t(pw) + size_t(sx)] == id) sy--;
+                const int top = sy + 1;
+                // the piece's line: its lowest row; this column's pixels start as far above it as they are on screen
+                const int line = pieceBottom[size_t(id)];
+                const int wy = land.ScreenYToWorldY(sx, line);
+                const int i = sx / step, j = wy / step;
+                if (i < 0 || j < 0 || i >= walk.texW || j >= walk.texH) continue;
+                WalkSpan span;
+                span.base = walk.height[size_t(j) * size_t(walk.texW) + size_t(i)];
+                for (int y = line; y > bottom; y--) span.colours.push_back(0);     // (clear below this column's run)
+                for (int y = bottom; y >= top; y--) span.colours.push_back(full[size_t(y) * size_t(pw) + size_t(sx)] | 0xFF000000u);
+                for (int dj = 0; dj <= 1; dj++)
+                {
+                    if (j - dj < 0) continue;
+                    const size_t k = size_t(j - dj) * size_t(walk.texW) + size_t(i);
+                    int32_t& at = walk.spanAt[k];
+                    if (at >= 0 && walk.spans[size_t(at)].colours.size() >= span.colours.size()) continue;
+                    if (at < 0) { at = int32_t(walk.spans.size()); walk.spans.push_back(span); }
+                    else walk.spans[size_t(at)] = span;
+                }
+            }
+        }
+        SDL_Log("Walk about: the field drawn (%d x %d), %d x %d texels, %zu standing columns", pw, ph, walk.texW, walk.texH, walk.spans.size());
+    }
+
+    void BattleMap::WalkStep(int forward, int side, int turn, int rise, int look)
+    {
+        const double a = double(walk.angle) * Pi / 180.0;
+        walk.x += float((std::cos(a) * forward - std::sin(a) * side) * 24.0);
+        walk.y += float((std::sin(a) * forward + std::cos(a) * side) * 24.0);
+        walk.angle = std::fmod(walk.angle + float(turn) * 5.0f + 360.0f, 360.0f);
+        walk.eye = std::clamp(walk.eye + float(rise) * 16.0f, 8.0f, 4000.0f);
+        walk.pitch = std::clamp(walk.pitch + float(look) * 12.0f, -400.0f, 400.0f);
+        const float w = float(walk.texW * Walk::Step), h = float(walk.texH * Walk::Step);
+        walk.x = std::clamp(walk.x, 0.0f, std::max(0.0f, w - 1));
+        walk.y = std::clamp(walk.y, 0.0f, std::max(0.0f, h - 1));
+    }
+
+    void BattleMap::WalkUpdate()
+    {
+        // held keys move smoothly with a window to read them from (a script's keys come one at a time to OnKey)
+        if (const bool* keys = SDL_GetKeyboardState(nullptr))
+        {
+            const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+            const float s = fast ? 0.6f : 0.15f;
+            float f = 0, side = 0, turn = 0, rise = 0;
+            if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) f += s;
+            if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) f -= s;
+            if (keys[SDL_SCANCODE_A]) side -= s;
+            if (keys[SDL_SCANCODE_D]) side += s;
+            if (keys[SDL_SCANCODE_LEFT]) turn -= 0.4f;
+            if (keys[SDL_SCANCODE_RIGHT]) turn += 0.4f;
+            if (keys[SDL_SCANCODE_PAGEUP]) rise += s;
+            if (keys[SDL_SCANCODE_PAGEDOWN]) rise -= s;
+            if (f != 0 || side != 0 || turn != 0 || rise != 0)
+            {
+                const double a = double(walk.angle) * Pi / 180.0;
+                walk.x += float((std::cos(a) * f - std::sin(a) * side) * 24.0);
+                walk.y += float((std::sin(a) * f + std::cos(a) * side) * 24.0);
+                walk.angle = std::fmod(walk.angle + turn * 5.0f + 360.0f, 360.0f);
+                walk.eye = std::clamp(walk.eye + rise * 16.0f, 8.0f, 4000.0f);
+            }
+        }
+        // flying: on and round, a slow circle (for a film: --frames records each update's picture)
+        if (walk.fly)
+        {
+            const double a = double(walk.angle) * Pi / 180.0;
+            walk.x += float(std::cos(a) * 3.0);
+            walk.y += float(std::sin(a) * 3.0);
+            walk.angle = std::fmod(walk.angle + 0.25f, 360.0f);
+        }
+        const float w = float(walk.texW * Walk::Step), h = float(walk.texH * Walk::Step);
+        walk.x = std::clamp(walk.x, 0.0f, std::max(0.0f, w - 1));
+        walk.y = std::clamp(walk.y, 0.0f, std::max(0.0f, h - 1));
+    }
+
+    void BattleMap::DrawWalk(Canvas& canvas) const
+    {
+        uint32_t* px = canvas.Pixels();
+        const int W = canvas.Width(), H = canvas.Height();
+        if (walk.texW <= 0 || walk.texH <= 0) { canvas.Clear(0); return; }
+        // the sky: the time of day's ambient light from the landscape's sun, a pale haze at the horizon
+        const float light = std::clamp(sun.ambient + sun.strength * 0.5f, 0.15f, 1.0f);
+        const uint32_t skyTop = Mix(0xFF0A0F1Eu, 0xFF5A82B4u, light), haze = Mix(0xFF1E1E28u, 0xFFB4C3CDu, light);
+        const float horizon = float(H) * 0.5f + walk.pitch * float(H) / 480.0f;
+        for (int y = 0; y < H; y++)
+        {
+            const float t = std::clamp(float(y) / std::max(1.0f, horizon), 0.0f, 1.0f);
+            const uint32_t c = Mix(skyTop, haze, t);
+            std::fill_n(px + size_t(y) * size_t(W), W, c);
+        }
+        const int step = Walk::Step;
+        auto groundHeight = [&](float x, float y) {
+            const int i = std::clamp(int(x) / step, 0, walk.texW - 1), j = std::clamp(int(y) / step, 0, walk.texH - 1);
+            return float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
+        };
+        const float camZ = groundHeight(walk.x, walk.y) + walk.eye;
+        const double fov = 70.0 * Pi / 180.0;
+        const float focal = float(W) * 0.5f / float(std::tan(fov * 0.5));
+        const float maxDist = 3000.0f;
+        const double a0 = double(walk.angle) * Pi / 180.0;
+        for (int c = 0; c < W; c++)
+        {
+            const double a = a0 + std::atan((double(c) - W * 0.5) / focal);
+            // (the column's ray, its distance measured along the view so the land doesn't bow)
+            const float dx = float(std::cos(a)), dy = float(std::sin(a));
+            const float along = float(std::cos(a - a0));
+            float yb = float(H);
+            for (float d = 2.0f; d < maxDist && yb > 0; d += 1.0f + d * 0.006f)
+            {
+                const float x = walk.x + dx * d, y = walk.y + dy * d;
+                if (x < 0 || y < 0 || x >= float(walk.texW * step) || y >= float(walk.texH * step)) continue;
+                const size_t k = size_t(int(y) / step) * size_t(walk.texW) + size_t(int(x) / step);
+                const float depth = d * along;
+                const float scale = focal / depth;
+                const float fogT = std::clamp((d - maxDist * 0.45f) / (maxDist * 0.55f), 0.0f, 1.0f);
+                const float gh = float(walk.height[k]);
+                const float yg = horizon + (camZ - gh) * scale;
+                if (yg < yb)
+                {
+                    const uint32_t col = fogT > 0 ? Mix(walk.ground[k], haze, fogT) : walk.ground[k];
+                    for (int y2 = std::max(0, int(yg)); y2 < int(yb); y2++) px[size_t(y2) * size_t(W) + size_t(c)] = col;
+                    yb = std::max(0.0f, yg);
+                }
+                const int32_t s = walk.spanAt[k];
+                if (s < 0) continue;
+                const WalkSpan& span = walk.spans[size_t(s)];
+                const float top = float(span.base) + float(span.colours.size()) * HeightPerRow;
+                const float yt = horizon + (camZ - top) * scale;
+                if (yt >= yb) continue;
+                for (int y2 = std::min(int(yb), H) - 1; y2 >= std::max(0, int(yt)); y2--)
+                {
+                    const float z = camZ - (float(y2) - horizon) / scale;
+                    const int idx = int((z - float(span.base)) / HeightPerRow);
+                    if (idx < 0 || idx >= int(span.colours.size())) continue;
+                    const uint32_t col = span.colours[size_t(idx)];
+                    if (col == 0) continue;     // (see-through: below this column's part of its piece)
+                    px[size_t(y2) * size_t(W) + size_t(c)] = fogT > 0 ? Mix(col, haze, fogT) : col;
+                }
+                // (the rows under a see-through stretch stay open for what's behind)
+                int firstSolid = int(span.colours.size());
+                for (int q = 0; q < int(span.colours.size()); q++) if (span.colours[size_t(q)] != 0) { firstSolid = q; break; }
+                const float solidBase = float(span.base) + float(firstSolid) * HeightPerRow;
+                const float ys = horizon + (camZ - solidBase) * scale;
+                if (ys >= yb - 1) yb = std::max(0.0f, yt);
+            }
+        }
+        // a small sight in the middle
+        const int mx = W / 2, my = int(horizon);
+        for (int k = -4; k <= 4; k++)
+        {
+            if (my >= 0 && my < H && mx + k >= 0 && mx + k < W) px[size_t(my) * size_t(W) + size_t(mx + k)] = 0xFFE0E0E0u;
+            if (my + k >= 0 && my + k < H) px[size_t(my + k) * size_t(W) + size_t(mx)] = 0xFFE0E0E0u;
+        }
+    }
+}

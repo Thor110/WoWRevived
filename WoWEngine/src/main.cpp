@@ -786,13 +786,22 @@ int main(int argc, char** argv)
         if (!options.replay.empty() && options.verify)
         {
             const auto& r = frontEnd.Replay();
+            bool stopped = false;
             for (int t = 0; t < 30 * 60 * 120 && !r.over && !(r.started && r.expected && r.compared >= r.expected && r.firstDifference >= 0); t++)
             {
+                // (update 326, wave 1: a signal to stop, as timeout sends, is heard)
+                SDL_Event e;
+                while (SDL_PollEvent(&e)) if (e.type == SDL_EVENT_QUIT) stopped = true;
+                if (stopped) break;
+                if (r.started && r.expected == 0) break;        // (nothing to check it against)
                 frontEnd.Update();
                 if (t > 30 * 60 && !r.started) break;       // a minute of the game's time and no battle: not playable
             }
             int code = 0;
-            if (!r.started) { std::printf("replay %s: not played (the log says why)\n", options.replay.string().c_str()); code = 2; }
+            if (stopped) { std::printf("replay %s: stopped\n", options.replay.string().c_str()); code = 2; }
+            else if (!r.started) { std::printf("replay %s: not played (the log says why)\n", options.replay.string().c_str()); code = 2; }
+            else if (r.expected == 0) { std::printf("replay %s: the record has no checksums to check\n", options.replay.string().c_str()); code = 2; }
+            else if (frontEnd.ReplayRulesDiffer()) { std::printf("replay %s: made under rules %s, this game's are %s: not judged\n", options.replay.string().c_str(), frontEnd.ReplayRules().c_str(), frontEnd.GameRules().c_str()); code = 2; }
             else if (r.firstDifference >= 0) { std::printf("replay %s: differs from tick %d (%zu of %zu checksums compared)\n", options.replay.string().c_str(), r.firstDifference, r.compared, r.expected); code = 1; }
             else if (r.compared < r.expected) { std::printf("replay %s: ended at tick %d with %zu of %zu checksums compared\n", options.replay.string().c_str(), r.lastTick, r.compared, r.expected); code = 1; }
             else std::printf("replay %s: every checksum agrees (%zu, to tick %d)\n", options.replay.string().c_str(), r.compared, r.lastTick);

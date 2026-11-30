@@ -1,0 +1,58 @@
+# Walk about: the battle map in first person (begun in update 326)
+
+The owner (after update 325): "some fun little renders and some trickery and first person exploration ... a pause to
+video record mode, and a Doom-like gameplay enabler to unit control, in theory a mod layer ... at first just a fun
+pause and walk about the battle map, then more complicated steps." This is the first step: a Modern option,
+`[Modern] "Walk about"` (off by default, so the game stays 1:1), single player only.
+
+## Using it
+
+On the battle map, **F8** pauses the battle and puts you on the ground in the middle of the view. **Arrows** or
+**W / S** walk and turn, **A / D** (or , and .) step aside, **Page Up / Page Down** rise and fall, **+ / -** look up
+and down, **Home** levels the view, **O** flies (on and slowly round: for filming), **Shift** goes faster, **F8** or
+**Escape** goes back to the battle exactly where it was. Nothing in the battle moves or changes while you walk.
+
+For renders and films: `WOWENGINE_WALK="x,y,eye,angle,pitch,fly"` in the environment starts the walk there (world
+units; degrees, 270 looking up the map; screen rows; 1 to fly), and `--frames <folder>` saves every update's
+picture (docs/TRAILER.md), so
+
+    WOWENGINE_WALK="2584,3200,140,270,-30,1" WoWEngine <game> --skirmish "v1 seed=4F2A-91C3-0000-2 kind=battle hour=12" \
+        --screenshot last.bmp "wait:120,f8" --ticks 300 --frames frames/
+
+films the battle's own view for four seconds, then ten seconds of flying over it (update 326's film was made so).
+
+## How it works (the trick)
+
+The battle map has no 3D scene: the land is height cells drawn from one angle, buildings are pictures drawn from that
+angle, vehicles are models seen from it (BATTLEMAP.md). So the engine's own renderer draws the whole battlefield
+twice from its usual angle, into pictures the size of the map: once with only the ground, once with everything (fog
+and lights left out of both). Then:
+
+- **the ground**: every 2 world units, the land's height (the landscape's own) and its colour where the ground
+  picture shows that point (the iso projection: screen y = 0.707 y - 0.691 height);
+- **what stands**: the pixels where the two pictures differ, in connected pieces; each piece stands on one line of
+  the ground, where its lowest pixel meets the land, and each of its columns is stacked upward from there, a screen
+  row being 1 / 0.691 of a world unit of height. So every building, tree, tripod and vehicle becomes a flat cut-out
+  facing the way the original camera looked: the trick the sprite games of the early 1990s used;
+- **the view**: each screen column a ray over that height map, front to back, filling each column upward from the
+  last row drawn (the landscape renderers of the same years), the cut-outs drawn where they rise above the ground,
+  a haze toward the distance and a sky by the hour's light.
+
+`src/battlemap/Walk.cpp`; the pictures are made once, when F8 is pressed (a second or so for a large map).
+
+## What it isn't yet, and the next steps
+
+Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things
+stand where their shadow-less picture is, and the field is as it was when F8 was pressed. The steps after, each a
+Modern option of its own, in order:
+
+1. **Pictures kept fresh**: the walk with the battle running, the moving units drawn each frame as cut-outs of
+   their own (their own sprite or model drawn into a small picture) over the captured ground.
+2. **Riding a unit**: the camera on a selected unit, looking where it faces, as it moves under the player's orders.
+3. **Driving a unit** (the "Doom-like" control): the keys steer the unit ridden, its orders made from them, so a
+   record keeps them and replays them as any other orders (the record is the game's state: SKIRMISH.md "One state,
+   three forms").
+4. **Models seen from any side**: the vehicles' WOF models drawn at the view's own angle rather than as cut-outs,
+   and the buildings rebuilt from their IOB pictures where they can be (PLAN I17's rotation options).
+5. **A mod layer**: what is drawn, and how, as settings of their own (render styles, colours, sprite sets), each a
+   dimension of the engine's own state space (docs/STATESPACE.md).

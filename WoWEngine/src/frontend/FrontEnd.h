@@ -201,11 +201,16 @@ namespace wow
         // (update 324, docs/SKIRMISH.md "Checking a record") `--replay <file> --verify`: the record read from a file
         // of one's own, briefings skipped, and how the replay went so far
         struct ReplayProgress { bool started = false, over = false; int firstDifference = -1; size_t compared = 0, expected = 0; int lastTick = 0; };
+        // the record's rules differ from this game's (a difference is then no proof of a fault)
+        bool ReplayRulesDiffer() const { return !replayRules.empty() && replayRules != RulesFingerprint(); }
+        std::string ReplayRules() const { return replayRules; }
+        std::string GameRules() const { return RulesFingerprint(); }
         void SetReplayFile(std::filesystem::path p) { replayFile = std::move(p); forceSkipBriefings = true; }
         const ReplayProgress& Replay() const { return replayProgress; }
     private:
         std::filesystem::path replayFile;
         bool forceSkipBriefings = false;
+        mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
         ReplayProgress replayProgress;
         BattleMap::Sums skirmishSums, skirmishReplaySums;       // (update 310) the record's checksums
         int skirmishEndTick = -1, skirmishEndCommand = 0;       // how the battle was left (Auto Resolve, Return), and when

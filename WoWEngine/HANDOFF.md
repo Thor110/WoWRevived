@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 325
+# Handoff: WoWEngine after update 326
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -11,7 +11,10 @@ harness, never ticked on, never required, and barely a side note in this project
 an eventual full-scale Sieve system is engaged. Everything the engine has, records, replays, saves, manifests, padding
 maps, the hooks' commands and patch notes, is its own and works without Sieve. The trained AI (docs/FINAL.md stage 4)
 is WoWEngine's own too: made, stored and played by the engine, at most a data anchor Sieve could point at. Sessions
-work on WoWEngine only from update 325.
+work on WoWEngine only from update 325. One way to think of Sieve and Potentia here (the owner, update 326): the
+owner's architecture and ethos for files and trimming data, followed without integrating Sieve, aiming at save
+states that translate and scale, from the original engine and architecture to new translations, trimmings and
+enhancements, as the systems of the day allow (docs/STATESPACE.md).
 
 ## What this is
 
@@ -215,6 +218,10 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 326**: *walk about* (`[Modern] "Walk about"`, F8 on the battle map: the battle paused and walked in first
+  person, docs/WALKABOUT.md, src/battlemap/Walk.cpp, README-WALKABOUT.txt; `WOWENGINE_WALK` for renders and films);
+  wave 1's records report applied (docs/review/WAVE1.md: the record's version, separator, tick rate, start and
+  lines checked, rules compared, `--verify` exit 2 for nothing to check or other rules, and it hears a stop).
 - **Update 325**: notes only: the engine aims at its own state space (docs/STATESPACE.md); the last round with a
   Potentia zip; from update 326 WoWEngine-only zips (the shared files' WoWEngine copies still get each round's line).
 - **Update 324**: docs/FINAL.md stages 1 and 2: wave 1 of five reading agents and their fixes (docs/review/WAVE1.md:
@@ -476,7 +483,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **326**.
+  - The next number is **327**.
   - **Syncing the other two repositories** (a lesson of update 320): set local changes aside only while pulling,
     and bring them back unless the owner's commit already has them; a change not yet applied is otherwise lost.
   - **The zips' names** (the owner, updates 315 and 321): `WoWEngine-update-NNN.zip` here; the other two projects'

@@ -19,7 +19,7 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 325 (the round) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 326 (the round) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
 | Potentia | delivery 015 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 208 | ALTEngine/VERSION, this log |
@@ -43,3 +43,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 323 | 323 | 013-323 | 207-323 | WoWEngine's final task list (docs/FINAL.md): reviews, tools, the arena, the Sieve-to-WoW AI, then the handoff |
 | 324 | 324 | 014-324 | 208-324 | WoWEngine's final list begun: wave 1 of agents read and fixed, `--replay --verify`, kept records as tests, sweeps that narrow; one state, three forms noted; **Sieve optional, never on, in both engines (the standing rule); from 325 WoWEngine only** |
 | 325 | 325 | 015-325 | - | each project its own state space noted (Potentia IDEAS 19.293); from here WoWEngine only, Potentia and ALTEngine untouched until Edward asks (ALTEngine's copies of these files stay at round 324) |
+| 326 | 326 | - | - | WoWEngine only: walk about (the battle map in first person, paused); the records review applied (this copy only: Potentia's and ALTEngine's catch up when Edward asks) |

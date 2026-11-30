@@ -391,12 +391,32 @@ namespace wow
         };
         if (!next()) return false;
         std::optional<skirmish::Settings> parsed;
+        bool separated = false;
+        replayRules.clear();
         if (line.rfind("game-record", 0) == 0)
         {
-            // (update 316, HOOKS.md "Version manifests") a record this build can't hold is refused, and the log says why
-            while (next() && line != "---")
+            // (update 326, wave 1: the first line's own number, which the loop below never sees)
+            if (std::atoi(line.c_str() + 11) > 1)
             {
+                SDL_Log("Skirmish: the record is of format %s, newer than this build's 1: not played", line.c_str() + 12);
+                return false;
+            }
+            // (update 316, HOOKS.md "Version manifests") a record this build can't hold is refused, and the log says why
+            while (next())
+            {
+                if (line == "---") { separated = true; break; }
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
+                else if (line.rfind("rules ", 0) == 0) replayRules = line.substr(6);
+                else if (line.rfind("tick-hz ", 0) == 0 && std::atoi(line.c_str() + 8) != 30)
+                {
+                    SDL_Log("Skirmish: the record is at %s ticks a second, not this build's 30: not played", line.c_str() + 8);
+                    return false;
+                }
+                else if (line.rfind("start ", 0) == 0 && line != "start seed")
+                {
+                    SDL_Log("Skirmish: the record starts from %s, which this build can't make: not played", line.c_str() + 6);
+                    return false;
+                }
                 else if (line.rfind("game-record ", 0) == 0 && std::atoi(line.c_str() + 12) > 1)
                 {
                     SDL_Log("Skirmish: the record is of format %s, newer than this build's 1: not played", line.c_str() + 12);
@@ -418,8 +438,14 @@ namespace wow
         {
             if (next()) parsed = skirmish::Parse(line);
             next();     // the engine
+            separated = true;
+            SDL_Log("Skirmish: an update 309 record (no checksums, groups by number): it may not play back the same");
         }
         if (!parsed) return false;
+        if (!separated) { SDL_Log("Skirmish: the record has no \"---\" line after its header: not played"); return false; }
+        // (update 326, wave 1) a record made under other rules may well play differently: said, and kept for --verify
+        if (!replayRules.empty() && replayRules != RulesFingerprint())
+            SDL_Log("Skirmish: the record was made under rules %s, this game's are %s: it may play differently", replayRules.c_str(), RulesFingerprint().c_str());
         s = *parsed;
         r.clear();
         while (next())
@@ -437,24 +463,33 @@ namespace wow
                 }
                 continue;
             }
+            // (update 326, wave 1) a line that can't be read refuses the record, rather than playing something else
+            auto bad = [&](const char* why) { SDL_Log("Skirmish: the record's line \"%s\" %s: not played", line.c_str(), why); return false; };
             if (line[0] == '=')
             {
-                if (!sums) continue;
                 int tick = 0;
                 char hex[32] = {};
-                if (std::sscanf(line.c_str() + 1, "%d %31s", &tick, hex) == 2) sums->push_back({ tick, std::strtoull(hex, nullptr, 16) });
+                if (std::sscanf(line.c_str() + 1, "%d %31s", &tick, hex) != 2) return bad("isn't a checksum");
+                char* end = nullptr;
+                const unsigned long long sum = std::strtoull(hex, &end, 16);
+                if (!end || *end != 0 || end == hex) return bad("has a checksum that isn't hexadecimal");
+                if (sums && !sums->empty() && tick <= sums->back().first) return bad("is out of tick order");
+                if (sums) sums->push_back({ tick, sum });
                 continue;
             }
             std::istringstream words(line);
             int tick = 0, code = 0, player = 0;
             game::Command c;
-            if (!(words >> tick >> code >> player)) continue;
+            if (!(words >> tick >> code >> player)) return bad("isn't an order");
             c.code = uint16_t(code);
             c.player = uint8_t(player);
             for (int32_t& a : c.args) words >> a;
             std::string bar;
             words >> bar;
+            if (!words || bar != "|") return bad("has arguments that aren't numbers");
             for (int32_t id; words >> id;) c.ids.push_back(id);
+            if (!words.eof()) return bad("has ids that aren't numbers");
+            if (!r.empty() && tick < r.back().first) return bad("is out of tick order");
             r.push_back({ tick, std::move(c) });
         }
         return true;

@@ -90,6 +90,7 @@ namespace wow
             // battle on, for every neighbouring sector
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
+            bool walkAbout = false;     // [Modern] "Walk about" (update 326): F8 pauses and walks the battle map in first person
             // [Modern] "Bridge control" ("Bridges fire back" in 246): a unit on a bridge link aims and fires (Aim) and a
             // group's move order counts it (OrderGroupMove), as off a bridge
             bool bridgeControl = false;
@@ -1035,5 +1036,31 @@ namespace wow
         // 0 for none) and whether the player's side fired it (dword_4E9B60)
         int ControlLevel() const { return controlLevel; }
         bool ControlByPlayer() const { return controlByPlayer; }
+
+    // ---- (update 326, docs/WALKABOUT.md) walking about the battle map in first person, paused ----
+    public:
+        bool Walking() const { return walk.on; }
+        // the view's camera from a line "x,y,eye,angle,pitch[,fly]" (WOWENGINE_WALK, for renders and videos)
+        void SetWalkCamera(const std::string& line);
+    private:
+        struct WalkSpan { int16_t base = 0; std::vector<uint32_t> colours; };   // an object's pixels, bottom up
+        struct Walk
+        {
+            bool on = false, fly = false;
+            float x = 0, y = 0, eye = 120, angle = 0, pitch = 0;    // world units; degrees; screen rows
+            int texW = 0, texH = 0;                                 // the picture's grid, a texel every Step world units
+            std::vector<uint32_t> ground;                           // the ground's colour at each texel
+            std::vector<int16_t> height;                            // and its height
+            std::vector<int32_t> spanAt;                            // the texel's span (an object standing there), -1 none
+            std::vector<WalkSpan> spans;
+            std::optional<std::string> camera;                      // a camera to start from (SetWalkCamera)
+            static constexpr int Step = 2;
+        } walk;
+        mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
+        void WalkToggle();
+        void WalkCapture();
+        void WalkStep(int forward, int side, int turn, int rise, int look);
+        void WalkUpdate();
+        void DrawWalk(Canvas& canvas) const;
     };
 }

@@ -59,6 +59,7 @@ namespace wow::settingstable
         { "Modern", "Selection keys", "1", "In battle: Ctrl + a digit keeps a selection, the digit brings it back, Shift adds to a selection." },
         { "Modern", "More save slots", "1", "The Load and Save menus go past the game's five slots, in pages of five, up to 999." },
         { "Modern", "Battle zoom", "1", "Zoom on the battle map: +, -, the mouse wheel, R to reset." },
+        { "Modern", "Walk about", "0", "On the battle map, F8 pauses the battle and walks about it in first person (single player only;\nREADME-WALKABOUT.txt): arrows or W/S to walk and turn, A/D aside, Page Up/Down to rise, +/- to look, O to fly." },
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
         { "Modern", "Enhanced assets", "0", "WoWRevived's enhanced sprites (DAT\\extra\\HD), texture packs (TEXTURES) and PNG sprite overrides\n(README-OVERRIDE.txt, README-TEXTURE-PACKS.txt)." },

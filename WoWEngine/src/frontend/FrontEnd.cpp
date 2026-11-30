@@ -2291,7 +2291,8 @@ namespace wow
         s.isoBrightness = ini.GetFloat("Game", "ISO Brightness", 0.5f);
         s.showSmoke = ini.GetBool("Options", "Show Smoke & particles", true);
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
-        s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
+        s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);
+        s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)       // the same
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = Mat();      // the developers' flag (docs/ODDITIES.md)

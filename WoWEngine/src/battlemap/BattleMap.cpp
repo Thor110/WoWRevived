@@ -2420,6 +2420,31 @@ namespace wow
             if (key == SDLK_ESCAPE) ClosePopup(true);
             return std::nullopt;
         }
+        // (update 326, [Modern] "Walk about") F8 pauses the battle and walks it in first person; never in a network match
+        if (key == SDLK_F8 && setup.walkAbout && !setup.network && !lockstep) { WalkToggle(); return std::nullopt; }
+        if (walk.on)
+        {
+            const bool fast = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+            const int step = fast ? 4 : 1;
+            switch (key)
+            {
+            case SDLK_ESCAPE: WalkToggle(); break;
+            case SDLK_UP: case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
+            case SDLK_DOWN: case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;
+            case SDLK_LEFT: WalkStep(0, 0, -step, 0, 0); break;
+            case SDLK_RIGHT: WalkStep(0, 0, step, 0, 0); break;
+            case SDLK_A: case SDLK_COMMA: WalkStep(0, -step, 0, 0, 0); break;
+            case SDLK_D: case SDLK_PERIOD: WalkStep(0, step, 0, 0, 0); break;
+            case SDLK_PAGEUP: WalkStep(0, 0, 0, step, 0); break;
+            case SDLK_PAGEDOWN: WalkStep(0, 0, 0, -step, 0); break;
+            case SDLK_EQUALS: WalkStep(0, 0, 0, 0, step); break;
+            case SDLK_MINUS: WalkStep(0, 0, 0, 0, -step); break;
+            case SDLK_HOME: walk.pitch = 0; break;
+            case SDLK_O: walk.fly = !walk.fly; break;
+            default: break;
+            }
+            return std::nullopt;
+        }
         const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
         const int32_t w = land.WorldWidth(), h = land.WorldHeight();
         // the steps as the compiler wrote them: h / 16 or h / 8; w / 7 or w / 3 (magic multiplies, rounded to 0)
@@ -2562,6 +2587,7 @@ namespace wow
     void BattleMap::Update()
     {
         Crumb("battle map: update");
+        if (walk.on) { WalkUpdate(); return; }      // (update 326: walking about, the battle paused)
         viewTicks++;
         ticks++;
         // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every
@@ -3221,6 +3247,7 @@ namespace wow
     {
         Crumb("battle map: drawing");
         const int cw = canvas.Width(), ch = canvas.Height();
+        if (walk.on) { DrawWalk(canvas); return; }
         if (viewW == cw && viewH == ch) DrawLand(canvas);
         else
         {
@@ -3263,8 +3290,10 @@ namespace wow
             for (; next < objects.size() && objects[next].key < limit; next++)
             {
                 const ViewObject& o = objects[next];
+                if (captureGroundOnly) continue;                   // (update 326: the walk's ground picture)
                 beamsTo(o.key);
                 if (o.unit >= 0 && size_t(o.unit) < units.size() && units[size_t(o.unit)].fogged) continue;   // 0x48B2D0
+                if (capturing && o.light >= 0) continue;           // (the walk's pictures: lights left out of both)
                 if (o.light >= 0)
                 {
                     const Light& l = lights[size_t(o.light)];
@@ -3389,6 +3418,7 @@ namespace wow
         // darkness +0x90)
         TerrainView::Fog fogView{ fog.map.empty() ? nullptr : fog.map.data(), land.Width(), fog.smooth, fog.darkness };
         TerrainView::Render(land, tiles, table, levels, dither, t, -scrollX, -scrollY, fog.enabled ? &fogView : nullptr, between, &window);
+        if (capturing) { if (!captureGroundOnly) { beamsTo(0x7FFFFFFF); DrawWires(canvas); } return; }
         beamsTo(0x7FFFFFFF);
         DrawWires(canvas);
         DrawSelection(canvas);

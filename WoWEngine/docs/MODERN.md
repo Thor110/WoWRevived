@@ -299,6 +299,11 @@ HUD scale. A menu's tool tips go with the menu, at the menu scale.
 What it doesn't do yet: the battle's drag box is drawn with the land, so it thickens and thins with the zoom.
 The wheel isn't written to a playback recording (the keys are).
 
+### Walk about (update 326)
+
+`[Modern] "Walk about"` (off by default): on the battle map F8 pauses the battle and walks it in first person, the
+objects as cut-outs made from the game's own pictures. Single player only. docs/WALKABOUT.md, README-WALKABOUT.txt.
+
 ### Key bindings (update 209)
 
 The two maps' keys can be changed in WoWRevived.ini, section `[Keys]`: an entry for an action with the key's

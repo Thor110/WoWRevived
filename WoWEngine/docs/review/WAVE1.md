@@ -56,5 +56,20 @@ is a finding as reported, then what was done. "Kept" means a test now holds it.
 - Ten of TASKS.md's 19 open lines were done in the code: ticked with the evidence. Five reworded to what's left.
   PLAN's open items checked: still open, except I11, I24, I25, I27 (partly).
 
-## Records and replays
-- (the reader's report is applied in the next update)
+## Records and replays (applied in update 326)
+- Held up: orders, BattleGroup (300) included, record and replay exactly; three recorded battles (Auto Resolve,
+  Return, a box selection over two objects) replayed with every checksum agreeing; briefing time doesn't matter.
+- The `game-record N` check could never fire (the first line was read before it). **Fixed**: the first line's own
+  number checked; `tick-hz` other than 30 and a `start` other than `seed` refused too.
+- A record with no checksums "agreed"; one with no `---` played unattended for hours. **Fixed**: `--verify` exits 2
+  when there's nothing to check; a record without its `---` isn't played.
+- A record made under other rules was reported as a desync. **Fixed**: the log says the rules differ, and `--verify`
+  exits 2 ("not judged") rather than 1.
+- Malformed lines (a checksum that isn't hexadecimal, an order whose numbers don't read, lines out of tick order)
+  were played as something else. **Fixed**: the record is refused with the line in the log.
+- `--verify` ignored SIGTERM (timeout's default). **Fixed**: the loop hears the quit event; "stopped", exit 2.
+- Update 309's records (groups by number, no checksums) are still read, now with a warning in the log.
+- Left: the checksum leaves out group stances and orders, targets and reloads, shells in flight and the Build List's
+  state, so an order that changes only those goes unseen until it moves or hurts something (a wider checksum would
+  change every record's and network game's sums: a version of its own, later); a cancelled selection can come back
+  on screen while recording (the record is unaffected).
