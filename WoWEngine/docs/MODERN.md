@@ -71,10 +71,14 @@ A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stag
   eight needed the fallbacks, and every ship came out on water. The game's own placing is unchanged wherever the
   block fits. (Z-Fighter's "Warrior and Invincible-class Ironclads simply vanish" in Southampton, below, may be
   this: on land in the middle, out of sight.)
-  *To look at* (the owner, update 298): the original has a bug of its own here, that of five ironclads sent to
-  some sectors (Southampton among them) only two or three appear, there being no room for the rest. To find
-  where the rest go (not deployed, or deployed and lost) and give them places, now that a fleet that fits nowhere
-  is placed one by one.
+  *Found* (update 306; the owner, update 298: of five ironclads sent to some sectors, Southampton among them, only
+  two or three appear): they're deployed, and lost. With no room for the block, the game puts them in the map's
+  middle, on land, and an ironclad off water takes 10 damage every other update or so (0x80C1, `Sinking.cpp`), so
+  they're gone within moments. Since update 297 they're placed on water; tried with five in Southampton, they were
+  then all put on one spot (the single-spot search didn't see the ships placed already) and pushed each other
+  ashore, two sinking. Now each keeps clear of the vehicles placed before it by their two drive radii, the last
+  resort's nearest water too: all five came in on water, spread out. (A computer ship's roam to a random point it
+  can't reach still drives straight at it, the game's "GOING STRAIGHT THERE", and can run aground: the original's.)
 
 ### The Modern Options menu (update 196)
 

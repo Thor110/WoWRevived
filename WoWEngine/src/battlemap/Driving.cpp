@@ -197,14 +197,14 @@ namespace wow
         return 0;
     }
 
-    void BattleMap::OrderGroupMove(int group, const std::vector<size_t>& members, int x, int y)
+    void BattleMap::OrderGroupMove(int group, const std::vector<size_t>& members, int x, int y, bool setBits)
     {
         if (members.empty()) return;
         // a move order (0x482510 / 0x480EB0) sets +0x1D8 bit 0 and clears bit 2 before it sends 0x804F (the group's
         // own periodic moves set bit 2 again after, GroupTick); bit 0 goes when they've all arrived (0x8081). So a
         // move put off below leaves the group busy while it waits, and its roam and home (0x483BD7) don't run
         // (update 244: the engine set it after the test)
-        if (group >= 0 && size_t(group) < groupBusy.size()) { groupBusy[size_t(group)] = true; groupSelfMove[size_t(group)] = false; }
+        if (setBits && group >= 0 && size_t(group) < groupBusy.size()) { groupBusy[size_t(group)] = true; groupSelfMove[size_t(group)] = false; }
         // 0x482E60's first test: the route finder busy with another group's search, this move is put off: 0x804F
         // posted to the group again, with the point, 10 updates on
         if (finder.group >= 0 && finder.group != group)
@@ -1333,7 +1333,7 @@ namespace wow
         if (const int g = u.group; g >= 0 && size_t(g) < groupArrived.size())
         {
             const int count = GroupCount(g);
-            if (++groupArrived[size_t(g)] >= count)
+            if (++groupArrived[size_t(g)] == count)     // (exactly, 0x480B51: update 306)
             {
                 groupArrived[size_t(g)] = 0;
                 if (size_t(g) < groupBusy.size()) groupBusy[size_t(g)] = false;

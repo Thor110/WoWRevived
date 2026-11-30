@@ -378,6 +378,9 @@ namespace wow
                 t = GroupTarget{};
                 t.target = id;
                 if (g < groupHomeX.size()) { groupHomeX[g] = int(target->x); groupHomeY[g] = int(target->y); }
+                // (update 306) 0x482960: bit 0 set (0x480EB0(1), bit 2 cleared): the group attacking, its roam and home
+                // held until its move arrives
+                if (g < groupBusy.size()) { groupBusy[g] = true; groupSelfMove[g] = false; }
                 Engage(int(g));     // vt+0x38
             }
             if (!any && ft != setup.units->end() && ft->second.category == 1) Speak(0x10C, int(g));
@@ -395,19 +398,25 @@ namespace wow
     {
         if (g < 0 || size_t(g) >= groupTargets.size()) return;
         GroupTarget& t = groupTargets[size_t(g)];
-        if (t.target == 0) return;
-        if (t.target != -1 && !UnitById(t.target))
+        // (update 306, the AI review: with no target only the gone test and the aim are passed over, 0x48376F; the
+        // halted count below always runs)
+        if (t.target != 0)
         {
-            StopAttacking(g);
-            if (size_t(g) < groupBusy.size()) groupBusy[size_t(g)] = false;
-        }
-        const int id = t.target, x = t.x, y = t.y, z = t.z;
-        for (Unit& u : units)
-            if (u.group == g)
+            if (t.target != -1 && !UnitById(t.target))
             {
-                if (id == -1) Aim(u, x, y, z);
-                else if (const Unit* o = UnitById(id)) Approach(u, *o);
+                StopAttacking(g);
+                // 0x480EB0(0): bit 0 cleared, and with it the arrivals (+0x56 = 0, update 306)
+                if (size_t(g) < groupBusy.size()) groupBusy[size_t(g)] = false;
+                if (size_t(g) < groupArrived.size()) groupArrived[size_t(g)] = 0;
             }
+            const int id = t.target, x = t.x, y = t.y, z = t.z;
+            for (Unit& u : units)
+                if (u.group == g)
+                {
+                    if (id == -1) Aim(u, x, y, z);
+                    else if (const Unit* o = UnitById(id)) Approach(u, *o);
+                }
+        }
         // bit 1: more than 10, or more than half the members (+0x24, halved unsigned), halted (vt+0xA8, +0xE4 bit 0)
         int halted = 0, members = 0;
         for (const Unit& u : units)
@@ -725,6 +734,8 @@ namespace wow
             if (!a || a->players == m.players || !Targetable(*a)) return;
             gt = GroupTarget{};
             gt.target = attacker;
+            groupBusy[size_t(g)] = true;            // (0x480EB0(1), update 306)
+            groupSelfMove[size_t(g)] = false;
             Engage(g);              // vt+0x38
             return;
         }
@@ -785,14 +796,21 @@ namespace wow
                 if (!object) { StopAttacking(int(g)); return; }
                 if (object->drive.lift < 0.0f)
                 {
+                    // each member 0x805A (0x48271D: vt+0xCC, the stand-down, and not halted), every update while
+                    // the target is under (update 306: the engine had only stood the guns down)
                     for (Unit& u : units)
                         if (u.group == int(g))
+                        {
+                            StandDown(u);
+                            u.drive.flags &= ~0x200u;
+                            for (Turret& tr : u.turrets) tr.aiming = false;
                             for (Gun& gun : u.guns)
                             {
                                 gun.armed = false;
                                 if (gun.state != 0) gun.state = 4;
                                 gun.flags |= 1;
                             }
+                        }
                     // and +0x1D8 bit 0 cleared and +0x56 0 (0x4826D0); the target and its point are kept
                     if (g < groupBusy.size()) groupBusy[g] = false;
                     if (g < groupArrived.size()) groupArrived[g] = 0;
@@ -809,7 +827,7 @@ namespace wow
             std::vector<size_t> members;
             for (size_t i = 0; i < units.size(); i++)
                 if (units[i].group == int(g) && units[i].vehicle) members.push_back(i);
-            OrderGroupMove(int(g), members, t.x, t.y);  // the range as the route's radius (0x4830FD)
+            OrderGroupMove(int(g), members, t.x, t.y, false);  // the range as the route's radius (0x4830FD); the chase's 0x804F leaves +0x1D8 as it is (0x482811, update 306)
             const int id = t.target;
             for (Unit& u : units)
                 if (u.group == int(g))

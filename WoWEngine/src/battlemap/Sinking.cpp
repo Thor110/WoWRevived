@@ -125,7 +125,7 @@ namespace wow
             if (o.unit > int(index)) o.unit--;
         NoteDead(u);
         units.erase(units.begin() + std::ptrdiff_t(index));
-        if (std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.group == u.group; })) GroupGone(u.group);
+        if (u.ref >= 0 && std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == u.ref; })) ObjectGone(u.ref);   // (update 306)
     }
 
     // The cheats punyhumans (0x806C) and atchooo (0x806D) at the sector (0x43B15C): by the local player's faction (its

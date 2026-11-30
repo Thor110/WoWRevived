@@ -575,6 +575,7 @@ namespace wow
         int startX = 0, startY = 0;                          // dword_4F742C / 4F7434: the player's deployment centre
         void Deploy();
         void Place(std::vector<size_t> members, int cx, int cy, bool tight = false);
+        bool ClearOfVehicles(size_t index, int x, int y) const;
         void Muster(size_t index, int x, int y);        // 0x80C3 to a vehicle (0x490D06)
         void AddRenderer(int type, float x, float y, int heading, int unit = -1);
         // Driving (Driving.cpp): the move order (0x482E60 straight there, 0x80C2), each update's steering and step
@@ -634,7 +635,9 @@ namespace wow
         void SetWaypoint(Unit& u, int index);                                           // 0x491790
         std::vector<MoveOrder> orders;
         void OrderMove(int x, int y);
-        void OrderGroupMove(int group, const std::vector<size_t>& members, int x, int y);
+        // setBits: an order's (0x482510: +0x1D8 bit 0 set, bit 2 cleared); the chase's 0x804F and a held move posted
+        // again (0x482E60) leave the bits as they are (update 306)
+        void OrderGroupMove(int group, const std::vector<size_t>& members, int x, int y, bool setBits = true);
         int NearestPassable(int group, int vx, int vy, int& ox, int& oy) const;   // 0x482B00
         void Halt();
         void Drive(size_t index);
@@ -819,6 +822,7 @@ namespace wow
         std::vector<game::Command> TakeForwarded() { return std::exchange(forwarded, {}); }
         bool Visit() const { return setup.visit; }
         void AddPlaced(const BattleGroup& g) { AddGroup(g); }    // (update 283) a visit's construction, placed by the war map
+        void KillPlaced(int ref) { KillGroupOf(ref); }          // (update 307) and one cancelled from its Build List
         // (docs/NETWORK.md, update 281) in a network match the battle runs in the host's order on both machines (its
         // `players` the host's side); the other player's machine views it from the other side: what's shown and
         // what the mouse can pick are the local player's (Own). In single player, and on the host's machine, Own
@@ -921,6 +925,8 @@ namespace wow
         // objects (+0x540 list, +0x544 their count) wait for a task; a task (+0x4BC, 32; +0x478 their count) puts
         // one of them on a threat (none: Roam and Attack)
         struct AiThreat { int group = -1; bool active = true; };
+        int AiThreatCount() const;
+        void AiThreatAdd(int group);
         struct AiTask { int threat = -1, own = -1; };
         bool aiOn = false, aiHolder = false;                    // +0x450: the AI holds the sector
         std::vector<AiThreat> aiThreats;
@@ -954,7 +960,7 @@ namespace wow
         bool controlByPlayer = false;
         void ControlArrives(const ControlPost& p);              // 0x495CB0's case 0x80F4
         void GroupTick(int group);
-        void GroupGone(int group);                              // its last unit gone: the AI told
+        void ObjectGone(int ref);                               // a war map object's last battle unit gone: the AI told (update 306)
     public:
         // The war map objects whose battle units are all gone (each group stands for one), for the war map
         std::vector<int> LostRefs() const;
@@ -972,6 +978,7 @@ namespace wow
         bool Forfeited() const { return forfeit; }
         bool Decided() const { return battleDecided; }
         bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)
+        bool HandsBusy() const { return !popup.empty() || dragging; }   // (update 307) a popup open or a drag under way
         // (update 285) a network match's question in the battle's box: its button accepts, Escape declines
         void ShowQuestion(std::string text) { if (!endBox) endBox = EndBox{ std::move(text), 0, true }; }
         bool QuestionShowing() const { return endBox && endBox->question; }

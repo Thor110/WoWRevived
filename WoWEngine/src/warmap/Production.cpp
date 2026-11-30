@@ -126,15 +126,16 @@ namespace wow
         const int at = CounterOf(ref);
         const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
         const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
+        const bool human = players || match;       // (update 307: a match's players both, as AddType)
         auto isVehicle = [&](int type) { auto u = unitData.find(type); return u != unitData.end() && u->second.category == 1; };
         if (head.repeat != 0)
         {
             auto u = unitData.find(head.type);
             head.hours = u == unitData.end() ? 0.0f : float(ObjOjd::BuildHours(u->second, ModifierHuman(players), manufacture));
             if (q.size() < 32) q.push_back(head);
-            return !(isVehicle(q.front().type) && !(players && unlimitedBuilding) && !HasRoomFor(q.front().type, sector, !match || players));
+            return !(isVehicle(q.front().type) && !(human && unlimitedBuilding) && !HasRoomFor(q.front().type, sector, !match || players));
         }
-        if (players && !unlimitedBuilding && !q.empty() && isVehicle(q.front().type) && !HasRoomFor(q.front().type, sector, !match || players)) return false;
+        if (human && !unlimitedBuilding && !q.empty() && isVehicle(q.front().type) && !HasRoomFor(q.front().type, sector, !match || players)) return false;
         return !q.empty();
     }
 
@@ -301,11 +302,14 @@ namespace wow
         const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
         auto u = unitData.find(type);
         if (u == unitData.end()) return false;
-        if (!players && u->second.moveClass == 3 && !HasRoomFor(type, sector, !match || players)) return false;
+        // (the owner's player object's +0x24: a player at the machine, not the computer; update 307: in a match both
+        // sides are, and the joining player's vehicles were never refused for room)
+        const bool human = players || match;
+        if (!human && u->second.moveClass == 3 && !HasRoomFor(type, sector, !match || players)) return false;
         auto& q = f.queue.entries;
         if (u->second.category == 1)
         {
-            if (players && !unlimitedBuilding && !HasRoomFor(type, sector, !match || players)) return false;
+            if (human && !unlimitedBuilding && !HasRoomFor(type, sector, !match || players)) return false;
             if (!q.empty() && q.back().type == type)
             {
                 BuildEntry& e = q.back();
@@ -579,7 +583,7 @@ namespace wow
     // A queue slot clicked (0x4625B0, either button): a repeat less (0x461EB0: for ever goes to 3); at none, an
     // entry working on a construction is cancelled (0x462120: on the war map the construction goes from the sector
     // and the entry with it; on the battle map the object hears 0x80A0), any other just goes.
-    int WarMap::SlotClicked(int ref, int index)
+    int WarMap::SlotClicked(int ref, int index, bool battle)
     {
         auto it = factories.find(ref);
         if (it == factories.end()) return -1;
@@ -597,8 +601,9 @@ namespace wow
             const int target = RefOfId(e.target);
             if (target >= 0)
             {
-                if (buildWindow && buildWindow->battle) kill = target;
-                else if (int k = CounterOf(target); k >= 0) RemoveObject(k, target);
+                kill = target;
+                if (!battle)
+                    if (int k = CounterOf(target); k >= 0) RemoveObject(k, target);
             }
         }
         RemoveEntry(ref, index);

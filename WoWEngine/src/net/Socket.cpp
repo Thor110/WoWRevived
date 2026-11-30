@@ -21,6 +21,7 @@ namespace
     bool WouldBlock(int e) { return e == WSAEWOULDBLOCK || e == WSAEINPROGRESS || e == WSAEALREADY; }
     void SetNonBlocking(intptr_t s) { u_long on = 1; ioctlsocket(SOCKET(s), FIONBIO, &on); }
     std::string Describe(int e) { return "socket error " + std::to_string(e); }
+    bool Reset(int e) { return e == WSAECONNRESET || e == WSAECONNABORTED; }
 }
 #else
 #include <arpa/inet.h>
@@ -41,6 +42,7 @@ namespace
     bool WouldBlock(int e) { return e == EWOULDBLOCK || e == EAGAIN || e == EINPROGRESS; }
     void SetNonBlocking(intptr_t s) { const int f = fcntl(int(s), F_GETFL, 0); fcntl(int(s), F_SETFL, f | O_NONBLOCK); }
     std::string Describe(int e) { return std::strerror(e); }
+    bool Reset(int e) { return e == ECONNRESET || e == EPIPE || e == ECONNABORTED; }
 }
 #endif
 
@@ -174,7 +176,9 @@ namespace wow::net
             const auto n = send(s, reinterpret_cast<const char*>(out.data()), int(std::min<size_t>(out.size(), 1 << 16)), SendFlags);
             if (n > 0) { out.erase(out.begin(), out.begin() + n); continue; }
             if (n < 0 && WouldBlock(LastError())) break;
-            Fail("the connection was lost (" + Describe(LastError()) + ")");
+            // (update 307) a reset is the other side's program closing its end: said so, not as the system's error
+            if (const int e = LastError(); Reset(e)) Fail("the other side closed the connection");
+            else Fail("the connection was lost (" + Describe(e) + ")");
             return;
         }
         uint8_t buffer[1 << 14];
@@ -184,7 +188,9 @@ namespace wow::net
             if (n > 0) { in.insert(in.end(), buffer, buffer + n); continue; }
             if (n == 0) { Fail("the other side closed the connection"); return; }
             if (WouldBlock(LastError())) break;
-            Fail("the connection was lost (" + Describe(LastError()) + ")");
+            // (update 307) a reset is the other side's program closing its end: said so, not as the system's error
+            if (const int e = LastError(); Reset(e)) Fail("the other side closed the connection");
+            else Fail("the connection was lost (" + Describe(e) + ")");
             return;
         }
     }

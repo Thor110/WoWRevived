@@ -106,7 +106,15 @@ namespace wow::net
     {
         if (!link || state == State::Ended) return;
         link->Pump(nowMs);
-        if (link->Closed()) { End(link->Error().empty() ? "the connection was lost" : link->Error()); return; }
+        if (link->Closed())
+        {
+            // (update 307) a player leaving sends why and closes at once, and the close can come as a reset ("Connection
+            // reset by peer") on the heels of the message: the message, if it came, says it, else the close
+            while (auto m = link->Receive())
+                if (m->type == MsgLeave) { End(m->body.empty() ? "the other player left" : std::string(m->body.begin(), m->body.end())); return; }
+            End(link->Error().empty() ? "the connection was lost" : link->Error());
+            return;
+        }
         if (!link->Ready()) return;
         if (!helloSent)
         {

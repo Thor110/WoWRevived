@@ -22,7 +22,7 @@ namespace wow
         {
         case 1: AddType(ref, value); break;
         case 2: OrderFromMap(ref, value); break;   // (update 294: OrderConstruction, or placed on a preset site)
-        case 3: return SlotClicked(ref, value);
+        case 3: { const bool battle = buildWindow && buildWindow->battle; const int gone = SlotClicked(ref, value, battle); return battle ? gone : -1; }
         case 4: PromoteEntry(ref, value); break;
         default: break;
         }
@@ -99,7 +99,17 @@ namespace wow
         case game::BattlePlace:
             if (auto g = PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5]); g && c.player == localPlayer) visitPlaced.push_back(*g);
             break;
-        case game::BattleBuild: BuildAction(a, b, c.args[2]); break;
+        case game::BattleBuild:
+            // (update 307) a look at a sector's Build List: a cancelled construction is taken out of the sector on
+            // both machines (it went on counting, and only on the other player's, where no battle window is open),
+            // and off the battle map of the player looking
+            if (a == 3)
+            {
+                if (const int gone = SlotClicked(b, c.args[2], false); gone >= 0 && c.player == localPlayer) visitKilled.push_back(gone);
+                break;
+            }
+            BuildAction(a, b, c.args[2]);
+            break;
         case game::BattleSuspend: ToggleSuspend(a); break;
         case game::MapBattle:
             // (update 282) the battle box answered by either player: the battle waiting, or the box's sector

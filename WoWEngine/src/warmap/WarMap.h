@@ -192,6 +192,13 @@ namespace wow
         // view, the box, the latest messages, the selection and this player's counters with their screen points
         std::string AgentSummary() const;
         std::string AgentBuildList() const;
+        // (update 306) the bottom of the message lines at the top left, in the picture's rows (the match's notes go under)
+        int MessageBottom() const
+        {
+            int y = 4 + logScroll;
+            for (const LogLine& line : log) if (line.life > 0 || line.state == 1) y += 16;
+            return hudH > 0 ? y * viewH / hudH : y;
+        }
         // (update 300, the agents' review) what's only this player's of the war map, kept across a network match's
         // recovery, which builds the map again from the host's save: the view's place and kind and the messages
         // (the host's are in its own side's words)
@@ -225,6 +232,7 @@ namespace wow
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 282) a network match's research pick, as a command
         bool BoxShowing() const { return infoBox.has_value(); }  // (update 282: Enter is the box's then, not the chat's)
+        bool HandsBusy() const { return !popup.empty() || dragging; }   // (update 307) a popup open or a drag under way
         // (update 285) a network match's question in the game's own box: its button accepts, Escape declines
         void ShowQuestion(std::string text);
         bool QuestionShowing() const { return infoBox && infoBox->question; }
@@ -233,6 +241,7 @@ namespace wow
         // (update 283) a paused match's look at a sector's battle map: the building orders made there, carried out
         // here on both machines, and the constructions this player placed, for the battle map they're on
         std::vector<BattleGroup> TakeVisitPlaced() { return std::exchange(visitPlaced, {}); }
+        std::vector<int> TakeVisitKilled() { return std::exchange(visitKilled, {}); }   // (update 307) the cancelled
         void SetMatchPaused(bool on) { matchPaused = on; }
         void ClearBattleSector() { battleSector = 0; if (buildWindow && buildWindow->battle) buildWindow.reset(); }   // (and the battle's Build List, update 292)
         bool TakeVisitWanted() { return std::exchange(visitWanted, false); }
@@ -376,6 +385,7 @@ namespace wow
         bool matchVotes = false;
         std::optional<bool> questionAnswer;
         std::vector<BattleGroup> visitPlaced;
+        std::vector<int> visitKilled;
         std::optional<bool> matchPlayersHuman;
         int requestedSpeed = 0;
         void RequestSpeed(int index, bool run = false);
@@ -494,7 +504,7 @@ namespace wow
         void SetBusy(int ref, bool on);                 // 0x45FE60
         void RemoveEntry(int ref, int index);           // 0x460080
         void PromoteEntry(int ref, int index);          // 0x4605A0
-        int SlotClicked(int ref, int index);            // 0x4625B0 (in battle mode, the construction to kill)
+        int SlotClicked(int ref, int index, bool battle); // 0x4625B0: the construction cancelled (battle: for the battle to kill; else taken out here)
         // fromBattle: as the battle's Build List has it, whichever window is open (update 280: a placement's command)
         bool ItemEnabled(int ref, int type, bool* battleMapOnly = nullptr, bool fromBattle = false) const; // 0x462DC0
         void SaveFactory(int ref);
@@ -565,6 +575,8 @@ namespace wow
         int AiFirstBuildableSite(int sector, int cls) const; // 0x441310
         const AiSite* AiFreeSite(int sector, int type) const; // 0x4411B0 / 0x441290
         float AiEfficiency(int type, int sector) const; // 0x4607C0
+        double AiEfficiencyExact(int type, int sector) const;
+        int BaseTypeOf(int type) const { auto u = unitData.find(type); return u == unitData.end() || !u->second.baseType ? type : u->second.baseType; }
         bool AiReachable(int from, int to) const;
         void AiSendToBuild(int counter, int sector, int type); // 0x444510
         void AiPlaceAtSite(int ref);                    // 0x441420
@@ -800,8 +812,10 @@ namespace wow
         void SlideCounters();            // 0x4209E0
         void SendTo(int counter, int sector);
 
+        uint64_t enterSeq = 0;      // (update 306) the order objects came into their sectors (Counter::entered)
         struct Counter
         {
+            uint64_t entered = 0;        // when it came into its sector: the sector's list's order (0x47D190)
             int x = 0, y = 0, frame = 0, count = 0;
             bool players = false;
             int kind = 0;                // 0 units, 1 constructions, 2 resources

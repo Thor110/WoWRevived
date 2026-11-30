@@ -180,7 +180,7 @@ namespace wow
         for (ViewObject& o : objects)
             if (o.unit > int(index)) o.unit--;
         units.erase(units.begin() + std::ptrdiff_t(index));
-        if (std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.group == u.group; })) GroupGone(u.group);
+        if (u.ref >= 0 && std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == u.ref; })) ObjectGone(u.ref);   // (update 306)
         // its war map object's last gone (0x429453: +0x60 up to its count): one more left for the sector it went to,
         // as a boat when its type's +0x4E (word_51A13E) is 3 (the war map's move class)
         if (u.ref >= 0 && size_t(u.ref) < groupRetreat.size() && std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == u.ref; }))

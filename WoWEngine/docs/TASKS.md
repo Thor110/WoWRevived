@@ -24,20 +24,19 @@ that was still open or partly done and says here where each now stands.
 | Display Settings | the resolution taken at once (191-195, PLAN.md B5) |
 | Playback recordings | 183, 197 (MODERN.md "Playback recordings") |
 | Debug log | WoWEngine.log, with Dave's lines (228, PLAN.md A8) |
-| The units' headlights; the scenery's and bridges' object scale | PLAN.md 2.5 |
+| The units' headlights; the scenery's and bridges' object scale | in (PLAN.md 2.5) |
 | `.mp4` movies | the owner, 218: they play at their own size (PLAN.md G1) |
 | Release scripts tried from a clean checkout | 234 (`make_release.py --build` from a fresh clone, on Linux; README "Release") |
 | Tests: unit tests for the decoders, the save, the war map's rules | 235 (`tests/`, and the GitHub workflow) |
 
 **Still open** (PLAN.md's letters):
 
-- **The players and their commands**, and the commands handled one queue pass later (A2, with the network game).
-- **The network game** (A9).
+- (The players and their commands, A2, and the network game, A9: in, updates 279-301.)
 - **Combat checked by eye** (A7): the owner's and the testers' reports.
 - **Deployment's leftovers** and **the provisional renderers** (A5, A6): waiting on frames of the original.
-- **Battle AI**: the parts not yet traced (the planner, the specials and the groups' stance work are in).
+- (Battle AI: all in, and reviewed against the listing again in update 306, BATTLEMAP.md.)
 - (The route finder over updates and the tree circles' lifetime: done, PLAN 2.1 and update 244.)
-- **Auto-resolving a battle** and the other modes; the editors (F1, F2).
+- The editors (F1, F2). (Auto-resolving a battle: in, update 270.)
 - **The two buildings the game names and never offers** (E1, E2).
 - (The settings: audited in update 244, docs/review/SETTINGS.md: every one the original reads that changes play
   is read.)
@@ -259,16 +258,17 @@ docs/REVIEW.md, with the full per-range reports in docs/review/.
       losses taken back to the war map, is in.) (The scenery's damage and death, 0x489E20 / 0x48AB20 / 0x48A9A0,
       lights, 0x48DDC0 / 0x48E100, area blasts
       and the timed statuses with what they do (frozen, stance 0, turned), 0x487B50 / 0x495CB0 / 0x496100, are in.)
-- [~] **Battle AI** (0x445010): the computer player's battle part (threats, own list, the planner 0x4456B0, tasks,
+- [x] **Battle AI** (0x445010): the computer player's battle part (threats, own list, the planner 0x4456B0, tasks,
       objects gone) and the groups' periodic stance work (0x483B70: roaming, going home) are in; the computer's
-      specials (0x482570) are in too — 07
+      specials (0x482570) are in too; compared again with the listing line by line in update 306 (BATTLEMAP.md) — 07
 - [x] **Battle map music**: CD tracks 4 / 5 in turn (0x4861E0, update 142) — 11
-- [~] **Reported**: the power bars' colour (frame 0 at full health), the units' size (the object's scale,
+- [x] **Reported**: the power bars' colour (frame 0 at full health), the units' size (the object's scale,
       +0xA4 from record 25), the briefing sound's 120-tick fade into the battle map, the popup items' hover and click sounds (0x194 / 0x195,
       the click into the battle map), the popup held open by the right button as the game's (the old way kept as
       `[Modern] "Sticky popup menus"`) and "Save & Exit Game" over the
-      war map are fixed (update 98). Still to do: the units' headlights (their light parts, 334-346, so the lorries
-      at night show lit as in the original), the scenery's and bridges' object scale. Ideas and modern options are in
+      war map are fixed (update 98). The units' headlights (their light parts, 334-346, and the masks they lay on
+      the ground, 0x47C900 / 0x47CAB0) and the scenery's and bridges' object scale (+0xA4 from the type's +0xA8,
+      0x47EE24) are in too (PLAN.md 2.5; this line was out of date until update 307). Ideas and modern options are in
       docs/MODERN.md
 - [x] **Positional sound**: listener at the view centre, inner / outer rects, pan 4·dx (0x464FF0), opcode 18's cull,
       variation groups as voices (platform/Sound); to do: quiet voices let go and taken back, alternate-update volume

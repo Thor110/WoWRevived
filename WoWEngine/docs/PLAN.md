@@ -10,13 +10,14 @@ custom campaigns, the Modern Gameplay options, and modding in common formats (H,
 everything left; the stages further down stay the full inventory with the history. Tick here and there as each is
 done. What still needs seeing in play is listed in docs/TESTING.md.
 
-**Version 0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
+**Version 0.3.2** now (0.3.0 with the network game); **0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
 
 **The order suggested for what is left** (update 249): 1. whatever the owner's and testers' play turns up
 (TESTING.md, A7), first as it comes; 2. A5, A6 and A10's provisional points as frames of the original arrive;
 3. F1's last items (CivilWar.txt `add` / `remove` lines, the civil wars' balance and voice lines); 4. E1 / E2, the
 two unused buildings; 5. D5's last (AVFoundation for Macs without ffmpeg, full-colour textures lit by the engine);
-6. F2, the editors; 7. A9 with A2, the network game, last (agreed), as a menu option.
+6. F2, the editors; 7. A9 with A2, the network game, last (agreed), as a menu option. (Update 307: A2 and A9 are
+in; the battle AI and the war map AI were reviewed against the listing again in update 306.)
 
 ### A. The original, finished (parity first, as always)
 
@@ -26,7 +27,7 @@ two unused buildings; 5. D5's last (AVFoundation for Macs without ffmpeg, full-c
       owner, which follows the last list. Left for later: a fence's two ends are written as 0 (the war map
       can't place one); a new building has no battle place until the deployment or the computer player's site
       gives it one, as in the game.
-- [ ] **A2 The players and their commands** (4.5): the local, computer and network player objects; the command
+- [x] **A2 The players and their commands** (4.5; done with the network game, update 280: docs/NETWORK.md Phase 1): the local, computer and network player objects; the command
       records (0x4460A0); the commands the world handles one queue pass later (0x95, 0x419A24; was 3.7).
       In a one-player game these change nothing that is seen (the engine's orders go straight to what they
       order), so this is done with the network game, A9, which is what needs it.
@@ -51,7 +52,7 @@ two unused buildings; 5. D5's last (AVFoundation for Macs without ffmpeg, full-c
       reinforcement points with no battle on); Mat's time of day (179); Edit functionality's war map half
       (190); Dave as lines in the log (228). Not built, with the reasons in ODDITIES.md: Edit functionality's
       battle half (it only serves the editor), the loose-sound flag (with D1).
-- [ ] **A9 The network game** (4.7), last of the original (planned in update 277: docs/NETWORK.md, with what the
+- [x] **A9 The network game** (4.7; in, updates 279-301, version 0.3.0 on: docs/NETWORK.md, README-MULTIPLAYER.txt; what play turns up is in TESTING.md), last of the original (planned in update 277: docs/NETWORK.md, with what the
       original does in docs/network/; A2 is its Phase 1): the menus' lists, the lockstep packets. The owner's
       reading of what the network build needs: its timer out, network play itself, the start files not saved
       over (already so). In the long run (the owner, update 238) network play is another entry in the menus,
@@ -69,8 +70,11 @@ two unused buildings; 5. D5's last (AVFoundation for Macs without ffmpeg, full-c
       - *provisional, wants a frame of the original*: the placement outline and the fences' wires drawn over the
         land's objects, where the game puts each piece in the view's list at its own depth; the posts' heading
         (not set); the plasma fence's fourth wire (not read);
-      - *provisional, wants a trace*: whether the popup's Build is offered is asked of the battle's objects ("both
-        sides in the sector"), where the game asks the war map's sector lists (0x43D010);
+      - traced (update 307): whether the popup's Build is offered (0x43D010, one side's unit and construction
+        lists both empty) is asked of the battle's objects, which are those lists in a battle (a unit's war map
+        object goes as it dies);
+      - fixed (update 307): a construction cancelled from the Build List on a match's look at a sector went on
+        counting (TESTING.md);
       - *not looked at*: the Build List and the information page on a large battle view (above 640 x 480);
       - *in play* (TESTING.md): each kind of building, turret, mine and fence placed and finished; the specials
         each seen working with enemies present (they're in the popup and fire through the guns' modes; begun
@@ -334,7 +338,8 @@ Small and independent; most need one routine traced.
 - [x] 3.5 (closed, 190: see A4) The popup as child windows; the sector's and objects' remaining items; the remaining tool tips.
 - [x] 3.6 The battle report's own counters (update 167): 0x439C88 / 0x43A800 / 0x4212F0 traced; vehicles lost
       are every vehicle destroyed, and a destroyed vehicle leaves its war map object.
-- [ ] 3.7 (with A2 / A9) Commands one queue pass later (0x95) where the order matters.
+- [x] 3.7 (with A2 / A9, update 280) Commands one queue pass later (0x95) where the order matters: every order is a
+      command, carried out at the start of the next update on every machine (NETWORK.md Phase 1).
 
 ## Stage 4: the rest of the original (laid out afresh in update 177)
 

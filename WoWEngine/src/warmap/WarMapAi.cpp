@@ -43,8 +43,10 @@ namespace wow
         return it == objectClasses.end() ? 0 : it->second;
     }
 
-    // The objects in a sector's lists (the sector's +0x4C-0x58: units and constructions, each side's), in the
-    // order the engine keeps them (*provisional*: the game's lists keep the order objects came in)
+    // The objects in a sector's lists (the sector's +0x4C-0x58: units and constructions, each side's), in the order
+    // they came into the sector: an object going in is put at the list's end (0x47D190, update 306, the AI review;
+    // the engine had kept the order the counters were made in, which changed which of two equal units the AI moved
+    // first and what its invasions' shuffle started from)
     std::vector<int> WarMap::SectorObjects(int sector, bool players, int kind) const
     {
         std::vector<int> out;
@@ -53,6 +55,7 @@ namespace wow
             const Counter& c = counters[i];
             if (c.sector == sector && c.players == players && c.kind == kind && !c.Travelling() && c.count > 0) out.push_back(int(i));
         }
+        std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return counters[size_t(a)].entered < counters[size_t(b)].entered; });
         return out;
     }
 
@@ -184,6 +187,7 @@ namespace wow
         FreeCounter(counter);
         k.previous = from;  // 0x4219DC
         k.sector = sector;
+        k.entered = ++enterSeq;     // (at the list's end, update 306)
         k.moved = true;
         RecomputeOwner(from);
         RecomputeOwner(sector);
@@ -554,7 +558,11 @@ namespace wow
 
     // 0x4607C0: how well a sector could run one more of the type for the side: 1 / the product over its three
     // kinds of (spread demand + the type's work use, record 47) / spread supply, each at least 1
-    float WarMap::AiEfficiency(int type, int sector) const
+    float WarMap::AiEfficiency(int type, int sector) const { return float(AiEfficiencyExact(type, sector)); }
+
+    // (update 306, the AI review) the value as the game compares it: left on the FPU, not rounded to a float (0x443D72
+    // against the best, 0x443F49 against the double 0.4); a 0 / 0 ratio (NaN) is taken as 1 (fcom's C0)
+    double WarMap::AiEfficiencyExact(int type, int sector) const
     {
         if (sector < 1 || sector > warmap::SectorCount) return 0;
         const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
@@ -565,10 +573,10 @@ namespace wow
         {
             const double use = u == unitData.end() ? 0.0 : double(u->second.activity[size_t(k)]);
             double r = (double(e.effDemand[size_t(base + k)]) + use - double(e.effSupply[size_t(base + k)])) / double(e.effSupply[size_t(base + k)]) + 1.0;
-            if (r < 1.0) r = 1.0;
+            if (!(r >= 1.0)) r = 1.0;
             product *= r;
         }
-        return float(1.0 / product);
+        return 1.0 / product;
     }
 
     bool WarMap::AiReachable(int from, int to) const // the sector's path (0x43C090) has more than its start, or it's itself
@@ -605,7 +613,7 @@ namespace wow
         if (at < 0 || counters[size_t(at)].players) return;
         const int sector = counters[size_t(at)].sector;
         for (const AiSite& s : AiSites(sector))
-            if (s.type == table[size_t(ref)].Type() && AiSiteObject(sector, s, ref) < 0)
+            if (s.type == BaseTypeOf(table[size_t(ref)].Type()) && AiSiteObject(sector, s, ref) < 0)   // (by the base type, as 0x4411B0: update 306)
             {
                 table[size_t(ref)].SetBattlePosition(float(s.x), float(s.y));
                 // 0x441420 sends the object the site's first point (0x80D1, its +4 / +6) and its second (0x80D2,
@@ -648,7 +656,6 @@ namespace wow
                 aiSectors[size_t(s)].constructors++;
                 if (!Working(ref) && AiCanBuild(k.type, post)) ai.groups.push_back(c);
             }
-        aiResource.clear();
         for (int v = 1; v <= warmap::SectorCount; v++)
         {
             if (owner[size_t(v)] != 1 || aiSectors[size_t(v)].use[0] != 1.0f) continue;
@@ -692,6 +699,9 @@ namespace wow
             for (int s = 1; s <= warmap::SectorCount; s++)
                 if (aiSectors[size_t(s)].use[0] == 2.0f)
                     for (int k = 0; k < 3; k++) aiSectors[size_t(s)].use[k] = use[k];
+            // (update 306, the AI review) the candidates cleared for each network (0x4439AA, inside the networks' loop):
+            // only the last network's go to the sort and phase 3 (the engine had kept every network's)
+            aiResource.clear();
             const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
             for (int s = 1; s <= warmap::SectorCount; s++)
             {
@@ -702,8 +712,9 @@ namespace wow
                 for (int k = 0; k < 3; k++)
                 {
                     const float gain = ResourceGain(s, base + k);
-                    const float d = float(double(e.effDemand[size_t(base + k)]) + double(r.use[k]));
-                    aiPriority[size_t(s)][size_t(k)] = float((double(d) - double(e.effSupply[size_t(base + k)]) + double(aiTweaks.resfacEagerness)) * double(gain));
+                    // (the sum kept at the FPU's precision, 0x443A75: stored as a float but not used rounded, update 306)
+                    const double d = double(e.effDemand[size_t(base + k)]) + double(r.use[k]);
+                    aiPriority[size_t(s)][size_t(k)] = float((d - double(e.effSupply[size_t(base + k)]) + double(aiTweaks.resfacEagerness)) * double(gain));
                 }
                 for (int k = 0; k < 3; k++)
                     if (aiPriority[size_t(s)][size_t(k)] > 0.0f) aiResource.push_back({ ResourceGain(s, base + k), s, k });
@@ -748,13 +759,16 @@ namespace wow
             {
                 if (!AiReachable(here, s) || !HasCommandPost(s)) continue;
                 const int t = AiFirstBuildableSite(s, 4);
-                const float e = AiEfficiency(t, s);
-                if (t && e > best) { best = e; type = t; target = s; }
+                const double e = AiEfficiencyExact(t, s);
+                if (t && e > double(best)) { best = float(e); type = t; target = s; }
             }
             if (best > aiTweaks.effThreshold)
             {
                 AiSendToBuild(g, target, type);
-                for (int s = 1; s <= warmap::SectorCount; s++) if (AiReachable(here, s)) aiSectors[size_t(s)].factoryBuilding = true;
+                // (update 306, the AI review: from where the constructor is now, after the move, 0x443DC0, or its old sector)
+                const int now = counters[size_t(g)].sector;
+                for (int s = 1; s <= warmap::SectorCount; s++)
+                    if (s == here || (s != now && AiReachable(now, s))) aiSectors[size_t(s)].factoryBuilding = true;
                 return done();
             }
         }
@@ -763,7 +777,7 @@ namespace wow
             if (!AiReachable(here, s)) continue;
             AiSector& r = aiSectors[size_t(s)];
             if (!r.needsPost || !(s == here || r.constructors == 0)) continue;
-            if (AiEfficiency(k.type, here) > 0.4f)
+            if (AiEfficiencyExact(k.type, here) > 0.4)
             {
                 r.needsPost = false;
                 AiSendToBuild(g, s, post);

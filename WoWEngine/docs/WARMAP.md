@@ -710,6 +710,16 @@ room check; where among the world's objects the factories' 0x802D comes (after t
 
 ## The computer player
 
+**Reviewed again against the listing in update 306** (the turn, moves and invasions matched; the economy almost).
+Put right then: the resource candidates are cleared for each network (0x4439AA), so only the last network's go to
+the sort and phase 3; after a factory build the networks marked are the ones the constructor's new sector has
+paths to (0x443DC0); the priority's demand + use and the efficiency are compared at the FPU's precision, and a
+0 / 0 efficiency ratio counts as 1; an AI construction's site is matched by its base type (0x4411B0); and a
+sector's objects are in the order they came in (0x47D190: a unit moving in goes to its list's end), which is the
+order the gathering's ties and the invasions' shuffle start from. 0x441420 is only the 0x8112 relink, which
+nothing sends: the AI's buildings are placed by 0x4411B0's point in the order (0x444510 -> 0x460240 -> 0x43CD10).
+
+
 The other side is played by the AI player (0x442890, vtable 0x4AA680, handler 0x442AC0; `warmap/WarMapAi.cpp`).
 Every game hour the world's 0x802D (0x419E9D) goes, in order, to the routes, the local player, the AI, both
 sides' research (0x458BD0), the pods (0x41A330), then each sector (0x43B6C9: its objects, the factories among them,

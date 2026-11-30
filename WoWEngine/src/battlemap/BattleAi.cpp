@@ -21,10 +21,27 @@ namespace wow
     // it is one. Nothing is planned there and then; the planner takes it up when it next runs.
     void BattleMap::AiThreatSeen(int group)
     {
-        if (!aiOn || group < 0 || size_t(group) >= setup.groups.size() || aiThreats.size() >= 16) return;
+        if (!aiOn || group < 0 || size_t(group) >= setup.groups.size() || AiThreatCount() >= 16) return;
         for (const AiThreat& t : aiThreats)
             if (t.group == group) return;
-        aiThreats.push_back({ group, true });
+        AiThreatAdd(group);
+    }
+
+    // (update 306, the AI review) the threats are the player's 16 slots (+0x47C): one gone leaves its slot empty
+    // (0x445B90), a new one takes the first empty slot (0x445D60, 0x445210), and the planner goes through them in slot
+    // order; the count (+0x474) is of the slots in use
+    int BattleMap::AiThreatCount() const
+    {
+        int n = 0;
+        for (const AiThreat& t : aiThreats) if (t.group >= 0) n++;
+        return n;
+    }
+
+    void BattleMap::AiThreatAdd(int group)
+    {
+        for (AiThreat& t : aiThreats)
+            if (t.group < 0) { t = { group, true }; return; }
+        if (aiThreats.size() < 16) aiThreats.push_back({ group, true });
     }
 
     // 0x441E70: an object's strength, its battle units (0x4216D0) times its type's weight (word_518B10)
@@ -63,8 +80,8 @@ namespace wow
         aiHolder = setup.ownerFaction == aiFaction;
         if (aiHolder)
             for (int list : { 3, 5 })   // its own constructions, then its own resources (0x446370(2,0) / (3,0))
-                for (size_t g = 0; g < setup.groups.size() && aiThreats.size() < 16; g++)
-                    if (setup.groups[g].list == list) aiThreats.push_back({ int(g), true });
+                for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < 16; g++)
+                    if (setup.groups[g].list == list) AiThreatAdd(int(g));
         for (size_t g = 0; g < setup.groups.size(); g++)
         {
             if (setup.groups[g].list != 1) continue;
@@ -113,6 +130,11 @@ namespace wow
         GroupTarget& gt = groupTargets[size_t(g)];
         gt = GroupTarget{};
         gt.target = target->id;     // (the group's mode as it is: 0x482880 leaves it)
+        // (update 306, the AI review) 0x480942: +0x1D8 bit 0 set, so bit 2 cleared, and vt+0x38 at once: the members
+        // aim at it now, not an update later
+        if (size_t(g) < groupBusy.size()) groupBusy[size_t(g)] = true;          // bit 0
+        if (size_t(g) < groupSelfMove.size()) groupSelfMove[size_t(g)] = false;
+        Engage(g);
     }
 
     // 0x4456B0, with its own list not empty:
@@ -150,7 +172,8 @@ namespace wow
                 int best = -1, bestValue = 0;
                 for (int g : aiOwn)
                     // (0x44578B-0x4457EE: best from 0, taken only when worth more, so one worth 0 is never chosen)
-                    if (const int v = AiValue(g); v > bestValue) { best = g; bestValue = v; }
+                    // (update 306: compared unsigned, as the original's fild of the value with a zero high dword)
+                    if (const int v = AiValue(g); uint32_t(v) > uint32_t(bestValue)) { best = g; bestValue = v; }
                 if (best >= 0)
                 {
                     takeOwn(best);
@@ -160,7 +183,8 @@ namespace wow
             }
         }
         const int own = int(aiOwn.size());
-        const float r = aiThreats.empty() ? 1.0f : float(own) / float(aiThreats.size());
+        const int threats = AiThreatCount();
+        const float r = threats == 0 ? 1.0f : float(own) / float(threats);
         int send = 0, rest = 0;
         if (r > 5.0f) { send = int(unsigned(own) / 3u); rest = own >> 2; }
         else if (r > 3.0f) { rest = int(unsigned(own) / 3u); send = own - rest; }
@@ -207,7 +231,8 @@ namespace wow
         aiTasks.erase(std::remove_if(aiTasks.begin(), aiTasks.end(), [&](const AiTask& t) { return t.threat == group; }), aiTasks.end());
         for (int g : back)
             if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == g; })) AiRegister(g);
-        aiThreats.erase(std::remove_if(aiThreats.begin(), aiThreats.end(), [&](const AiThreat& t) { return t.group == group; }), aiThreats.end());
+        for (AiThreat& t : aiThreats)
+            if (t.group == group) t = { -1, false };     // (its slot left empty, update 306)
     }
 
     // 0x483B70's periodic part, every group: +0x58 counts up past +0x5C (the members' +0x92 averaged), then (vt+0x38 first):
@@ -223,45 +248,57 @@ namespace wow
         if (size_t(g) >= groupTicks.size()) return;
         // 0x483B70: with members, the chase (0x4826D0) when it has a target, before the counter
         // with none, a search that's still its own is let go (0x494960)
-        if (GroupCount(g) == 0) { if (finder.group == g) finder.group = -1; return; }
-        PollRoute(g);       // 0x483B8C, before the chase
-        ChaseTarget(size_t(g));
+        // (update 306, the AI review: an empty group goes on to its counter and vt+0x38 as the original does)
+        const int n = GroupCount(g);
+        if (n == 0) { if (finder.group == g) finder.group = -1; }
+        else
+        {
+            PollRoute(g);       // 0x483B8C, before the chase
+            ChaseTarget(size_t(g));
+        }
         const int count = groupTicks[size_t(g)]++;
         if (count <= groupInterval[size_t(g)]) return;
         groupTicks[size_t(g)] = 0;
         Engage(g);      // vt+0x38 first
         const int stance = groupStance[size_t(g)];
-        const bool attacking = groupTargets[size_t(g)].target != 0 || groupBusy[size_t(g)];
-        std::vector<size_t> members;
+        // (update 306, the AI review) only +0x1D8 bit 0 (0x483BD7 / 0x483C48): a group that has reached its target
+        // (bit 0 cleared on arrival) roams or goes home though it still holds the target; every member counts
+        // (+0x24, +0x20), the vehicles alone going on the move
+        if (groupBusy[size_t(g)] || n == 0) return;
+        std::vector<size_t> vehicles;
         for (size_t i = 0; i < units.size(); i++)
-            if (units[i].group == g && units[i].vehicle) members.push_back(i);
-        if (attacking || members.empty()) return;
+            if (units[i].group == g && units[i].vehicle) vehicles.push_back(i);
+        auto move = [&](int x, int y) {
+            // 0x482510: bit 0 set, bit 2 cleared, 0x804F; then bit 2 set (0x483DCB)
+            groupBusy[size_t(g)] = true;
+            OrderGroupMove(g, vehicles, x, y, false);
+            groupSelfMove[size_t(g)] = true;
+        };
         if (stance == 3)
         {
             const int w = land.WorldWidth(), h = int((int64_t(land.Height()) * land.Cell()) >> 16);
             const int x = random::Rand() % (w - 200) + 100;
             const int y = random::Rand() % (h - 200) + 100;
-            OrderGroupMove(g, members, x, y);
-            groupSelfMove[size_t(g)] = true;   // bit 2 (0x483DCB)
+            move(x, y);
             return;
         }
         if (stance != 1 && stance != 2) return;
         int sx = 0, sy = 0;
-        for (size_t i : members) { sx += int(units[i].x); sy += int(units[i].y); }
-        const int cx = int(unsigned(sx) / unsigned(members.size())), cy = int(unsigned(sy) / unsigned(members.size()));
+        for (const Unit& u : units)
+            if (u.group == g) { sx = int(u.x + float(sx)); sy = int(u.y + float(sy)); }
+        const int cx = int(unsigned(sx) / unsigned(n)), cy = int(unsigned(sy) / unsigned(n));
         int& hx = groupHomeX[size_t(g)];
         int& hy = groupHomeY[size_t(g)];
         if (hx == 0 && hy == 0) { hx = cx; hy = cy; }
-        if (Octagonal(cx, cy, hx, hy) > 400)
-        {
-            OrderGroupMove(g, members, hx, hy);
-            groupSelfMove[size_t(g)] = true;   // bit 2 (0x483DCB)
-        }
+        if (Octagonal(cx, cy, hx, hy) > 400) move(hx, hy);
     }
 
-    // A group's last unit gone (0x8057 from its war map object's last battle unit): the AI player told (0x807A)
-    void BattleMap::GroupGone(int group)
+    // A war map object's last battle unit gone (0x42A0B0: its list's count at 0): the AI player told (0x807A) with the
+    // object. (Update 306, the AI review: the engine told it when a battle group emptied, which a player's regrouping
+    // made a different thing: a threat that died in a group of the player's making stayed, and the planner, which
+    // waits for every task to go, never ran again.)
+    void BattleMap::ObjectGone(int ref)
     {
-        AiObjectGone(group);
+        AiObjectGone(ref);
     }
 }

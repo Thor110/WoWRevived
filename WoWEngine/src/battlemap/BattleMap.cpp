@@ -878,6 +878,9 @@ namespace wow
                     {
                         const int b = setup.noBuildBorder;
                         ok = ok && vx >= b && vy >= b && vx <= land.Width() - b && vy <= land.Height() - b;
+                        // (update 306) and clear of the vehicles placed already, by the two drive radii: the grid's
+                        // test let five ironclads go on one spot, where they pushed each other ashore and sank
+                        ok = ok && ClearOfVehicles(members[0], tx, ty);
                     }
                     for (int y = y0; y < y1 && ok; y++)
                         for (int x = x0; x < x1 && ok; x++)
@@ -908,13 +911,15 @@ namespace wow
         {
             int64_t bestD = -1;
             const int b = setup.noBuildBorder;
-            for (int pass = 0; pass < 2 && bestD < 0; pass++)   // inside the no-build border first
+            // inside the no-build border and clear of the vehicles placed first, then inside it, then anywhere
+            for (int pass = 0; pass < 3 && bestD < 0; pass++)
             for (int y = 0; y < land.Height(); y++)
                 for (int x = 0; x < land.Width(); x++)
                     if (Landscape::IsWater(land.At(x, y).atm & 15) &&
-                        (pass == 1 || (x >= b && y >= b && x <= land.Width() - b && y <= land.Height() - b)))
+                        (pass == 2 || (x >= b && y >= b && x <= land.Width() - b && y <= land.Height() - b)))
                     {
                         const int wx = int((int64_t(x) * cell) >> 16), wy = int((int64_t(y) * cell) >> 16);
+                        if (pass == 0 && !ClearOfVehicles(members[0], wx, wy)) continue;
                         const int64_t d = int64_t(wx - cx) * (wx - cx) + int64_t(wy - cy) * (wy - cy);
                         if (bestD < 0 || d < bestD) { bestD = d; px = wx; py = wy; }
                     }
@@ -950,6 +955,20 @@ namespace wow
             x += 2 * size;
             if (++col == k) { col = 0; y += 2 * size; x = x0; }
         }
+    }
+
+    // (update 306) a point for the unit clear of every vehicle placed already, by the two drive radii
+    bool BattleMap::ClearOfVehicles(size_t index, int x, int y) const
+    {
+        const int r = Radius44(units[index].type);
+        for (size_t i = 0; i < units.size(); i++)
+        {
+            const Unit& o = units[i];
+            if (i == index || !o.started || !o.vehicle) continue;
+            const int need = r + Radius44(o.type);
+            if (Octagonal(x, y, int(o.x), int(o.y)) < need) return false;
+        }
+        return true;
     }
 
     // 0x47EB10 (see BattleMap.h): the radius an IOB object takes from its model, kept by type as the game's write
@@ -1640,7 +1659,7 @@ namespace wow
             n++;
         }
         groupRange[size_t(group)] = int16_t(range);    // a word (+0x4E): a group with no vehicle keeps 100000 as 0x86A0
-        if (n) groupInterval[size_t(group)] = sum / n;
+        groupInterval[size_t(group)] = n ? sum / n : 0;     // (an empty group's +0x5C 0, 0x4802E0: update 306)
         if (n && size_t(group) >= setup.groups.size()) groupStance[size_t(group)] = int(double(stances) + 0.5) / n;
     }
 
@@ -2596,7 +2615,7 @@ namespace wow
             std::vector<size_t> members;
             for (size_t i = 0; i < units.size(); i++)
                 if (units[i].group == h.group && std::find(h.ids.begin(), h.ids.end(), units[i].id) != h.ids.end()) members.push_back(i);
-            OrderGroupMove(h.group, members, h.x, h.y);
+            OrderGroupMove(h.group, members, h.x, h.y, false);   // (0x482E60 posted again: the bits as they are, update 306)
         }
         FogTick();
         WaterTwinkles();
@@ -2890,7 +2909,9 @@ namespace wow
             popup.push_back({ command, icon, text, r, param });
         };
         // Build (0x47E1E0): its war map object (+0x48) has a factory (+0x54), the sector doesn't hold both sides
-        // (0x43D010, *provisional*: asked of the battle's objects, where the game asks the sector's lists), and it's
+        // (0x43D010: one side's two lists, units +0x4C / +0x50 and constructions +0x54 / +0x58, both empty; traced
+        // in update 307. Asked here of the battle's objects, which are those lists: a unit's war map object goes as
+        // it dies, 0x47EB00, and a dead unit leaves `units`; the markers are view objects, not units), and it's
         // a vehicle or a finished construction (0x42AA70); then, with something queued (+0x128), Suspend while
         // it's busy (+0x12C) or Resume
         popupBuildRef = -1;

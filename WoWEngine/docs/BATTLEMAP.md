@@ -1484,6 +1484,29 @@ arrival, vt+0x168, is the same as every vehicle's 0x491FA0, only not inlined.)
 
 ## The battle AI (the computer player 0x442890: 0x445210, 0x4455D0, 0x4456B0, 0x445010, 0x445B90; the groups' 0x483B70; `battlemap/BattleAi.cpp`)
 
+**Reviewed again against the listing in update 306** (five readers, each part instruction by instruction; the
+planner, the task constructor and the update matched). Put right then:
+- *Object gone* (0x807A) is per war map object (0x42A0B0: its battle units' list empty), not per battle group: a
+  threat killed in a group the player had made stayed, and the planner, which runs only with no tasks, never ran
+  again (`BattleMap::ObjectGone`).
+- The threats are 16 slots (+0x47C): one gone leaves its slot empty, a new one takes the first empty one, and the
+  planner goes through them in slot order (`AiThreatCount`, `AiThreatAdd`).
+- 0x807F (every battle map's close) starts the war map AI's turn again from phase 0 (+0x43C).
+- The other side's task (0x80C0, 0x480942): bit 0 set, bit 2 cleared and vt+0x38 at once.
+- Roam and Attack (0x80B2 with 3, 0x480CEF -> 0x483AE0) sets the group's home to its members' middle.
+- A group's periodic roam and home (0x483B70) test only +0x1D8 bit 0 (not a target held), count every member and
+  move the vehicles; the chase's 0x804F (0x482811) and a held move posted again (0x482E60) leave the bits as they
+  are; an attack (0x482960) and a retaliation set bit 0; arrivals clear it at exactly the count (0x480B51).
+- A target under the ground (0x48271D): each member stood down (0x805A), every update.
+- vt+0x38 (0x483760) always counts the halted (only the gone test and the aim are passed over with no target), and
+  a gone target's 0x480EB0(0) zeroes the arrivals (+0x56).
+- An empty group goes on to its counter and vt+0x38, its interval (+0x5C) 0.
+- The strongest object compared unsigned (0x44578B).
+Left as they are, with the reasons: the own-side test by side rather than the type's faction (the same in the
+campaigns, right for the civil wars); 0x445B90's other-side gate on AI.ojd's class of type 0 or 1 (a slip in the
+original; it only touches unarmed threats, and type 1 is armed).
+
+
 The battle's computer side is played by the war map's computer player (vtable 0x4AA680), through its handler
 (0x442AC0): 0x8075 (the battle begun, 0x445210), 0x807F (ended, 0x445620: all cleared), 0x807A (an object gone,
 0x445B90), 0x80B1 (a threat seen, 0x445D60: one of its units' look round has seen an unarmed object of the other

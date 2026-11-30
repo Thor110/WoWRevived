@@ -937,11 +937,13 @@ namespace wow
             // (update 283) the constructions this player placed on their look at a sector, now on the war map: on
             // the battle map they're on too
             std::vector<BattleGroup> placed = wm->TakeVisitPlaced();
+            const std::vector<int> killed = wm->TakeVisitKilled();
             if (BattleMap* vm = n.visiting ? VisitMap() : nullptr)
             {
                 const random::Saved game = random::Save();
                 random::Restore(n.visitRandom);
                 for (const BattleGroup& g : placed) vm->AddPlaced(g);
+                for (int ref : killed) vm->KillPlaced(ref);
                 n.visitRandom = random::Save();
                 random::Restore(game);
             }
@@ -1026,7 +1028,9 @@ namespace wow
             n.answered = q->since;
             q.reset();
         }
-        // the box: shown while there's a question and the map's box is free, closed once there isn't
+        // the box: shown while there's a question and the map's box is free, closed once there isn't. (update 307) Not
+        // opened while the player has a popup open or a drag under way: the box takes the mouse, and the popup's item
+        // or the drag's end was lost to it (the question is on the line at the top meanwhile, and Y / N answer it)
         n.questionInBox = false;
         auto closeAll = [&] {
             if (WarMap* m = ActiveWarMap()) m->CloseQuestion();
@@ -1036,12 +1040,12 @@ namespace wow
         if (!q) { closeAll(); return; }
         if (wm)
         {
-            if (!wm->BoxShowing()) wm->ShowQuestion(QuestionText(*q, false));
+            if (!wm->BoxShowing() && !wm->HandsBusy()) wm->ShowQuestion(QuestionText(*q, false));
             n.questionInBox = wm->QuestionShowing();
         }
         else if (bm)
         {
-            if (!bm->BoxShowing()) bm->ShowQuestion(QuestionText(*q, false));
+            if (!bm->BoxShowing() && !bm->HandsBusy()) bm->ShowQuestion(QuestionText(*q, false));
             n.questionInBox = bm->QuestionShowing();
         }
     }
@@ -1155,9 +1159,23 @@ namespace wow
         n.bridges = r.bridges;
         random::StartMatch(n.setup.seed ^ (r.stage * 2654435761u));
         std::optional<WarMap::OwnView> own;
-        if (const WarMap* old = ActiveWarMap(); old && !n.host) own = old->TakeOwnView();
+        int foughtIn = 0;
+        if (const WarMap* old = ActiveWarMap(); old && !n.host) { own = old->TakeOwnView(); foughtIn = old->BattleSector(); }
         StartWarMap(SlotGamePath(n.slot), n.setup.name, n.slot);
-        if (WarMap* map = ActiveWarMap(); map && own) map->RestoreOwnView(*own);
+        if (WarMap* map = ActiveWarMap(); map && own)
+        {
+            map->RestoreOwnView(*own);
+            // (update 306) a battle settled by the recovery has no debriefing on this machine: who holds its sector now
+            if (foughtIn >= 1 && foughtIn <= warmap::SectorCount)
+            {
+                std::string text = MpText(enginetext::MpBattleSettled);
+                const std::string parts[2] = { res.String(warmap::NameText(foughtIn)),
+                    MpText(map->Mine(foughtIn) ? enginetext::MpHeldByYou : map->Theirs(foughtIn) ? enginetext::MpHeldByThem : enginetext::MpHeldByNoOne) };
+                for (const std::string& part : parts)
+                    if (auto at = text.find("%s"); at != std::string::npos) text.replace(at, 2, part);
+                map->Message(text);
+            }
+        }
         n.rebuilt = true;
         NetNote(MpText(enginetext::MpResynced));
         if (wasVisiting) n.pending.push_back(game::Command{ game::MatchVisit, 0, {}, { 0 } });
@@ -1258,8 +1276,30 @@ namespace wow
         if (!font || lines.empty()) return;
         const uint32_t fill = res.Human() ? 0xC0C0C0 : 0;
         const uint32_t outline = res.Human() ? 0 : 0x30AA10;
+        // (update 306, the agents' pilot: the "Paused" line ran into the calendar and over the messages) each note
+        // wrapped to the room between them, under the war map's message lines
         int y = 6;
+        if (const WarMap* map = ActiveWarMap(); map && screen && screen.get() == static_cast<const Screen*>(map)) y = std::max(y, map->MessageBottom() + 2);
+        const int room = std::max(200, canvas.Width() - 2 * 140);
+        std::vector<std::string> wrapped;
         for (const std::string& line : lines)
+        {
+            if (font->Measure(line) + 8 <= room) { wrapped.push_back(line); continue; }
+            std::string cur;
+            size_t at = 0;
+            while (at < line.size())
+            {
+                size_t sp = line.find(' ', at);
+                const std::string word = line.substr(at, sp == std::string::npos ? std::string::npos : sp - at);
+                const std::string next = cur.empty() ? word : cur + " " + word;
+                if (!cur.empty() && font->Measure(next) + 8 > room) { wrapped.push_back(cur); cur = word; }
+                else cur = next;
+                if (sp == std::string::npos) break;
+                at = sp + 1;
+            }
+            if (!cur.empty()) wrapped.push_back(cur);
+        }
+        for (const std::string& line : wrapped)
         {
             const int w = font->Measure(line) + 8, h = font->Height() + 4;
             const Rect box{ (canvas.Width() - w) / 2, y, w, h };

@@ -141,7 +141,8 @@ namespace wow
         // 0x8058 to the groups whose target it was (0x4807F0 -> 0x4821F0)
         for (size_t g = 0; g < groupTargets.size(); g++)
             if (u.id != 0 && groupTargets[g].target == u.id) TargetGone(int(g), u, last);
-        if (groupEmpty) GroupGone(u.group);
+        (void)groupEmpty;
+        if (last && u.ref >= 0) ObjectGone(u.ref);   // (update 306: by the war map object, 0x42A0B0)
         // (update 265) a builder's last unit: its queue cancelled, the constructions it had under way sent 0x80A0
         // (posted, dying at the next update's deaths as a fence's posts do)
         if (last && setup.build && u.ref >= 0 && size_t(u.ref) < setup.groups.size() && setup.groups[size_t(u.ref)].ref >= 0)
@@ -552,6 +553,17 @@ namespace wow
         groupStance[size_t(group)] = stance;
         for (Unit& m : units)
             if (m.group == group) m.stance = stance;
+        // (update 306, the AI review) Roam and Attack sets the group's home to its members' middle (0x480CEF ->
+        // 0x483AE0: each place added as a float and cut to whole, the sums divided unsigned by the count), which a
+        // later stance 1 or 2 pulls it back to
+        if (stance == 3 && size_t(group) < groupHomeX.size())
+        {
+            int sx = 0, sy = 0;
+            uint32_t count = 0;
+            for (const Unit& u : units)
+                if (u.group == group) { sx = int(u.x + float(sx)); sy = int(u.y + float(sy)); count++; }
+            if (count) { groupHomeX[size_t(group)] = int(uint32_t(sx) / count); groupHomeY[size_t(group)] = int(uint32_t(sy) / count); }
+        }
     }
 
     // 0x496100, as 0x80F7 arrives (before its status is set): every vehicle (+0xB8 bit 0) of its own side (0x4406E0)

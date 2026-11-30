@@ -1043,6 +1043,7 @@ namespace wow
         k.sector = sector;
         k.shared = shared;
         k.finishedCount = 1;        // (a construction's is set by StartConstruction / FinishConstruction)
+        k.entered = ++enterSeq;     // (update 306: the sector's list's end)
         if (kind != 0) k.speed = 0;
         if (ref >= 0) k.refs.push_back(ref);
         counters.push_back(k);
@@ -1434,6 +1435,7 @@ namespace wow
             for (int ref : k.refs)
                 if (ref >= 0 && size_t(ref) < table.size()) table[size_t(ref)].ClearVehiclePlaces();
         k.sector = sector;
+        k.entered = ++enterSeq;     // (update 306: at the sector's list's end, 0x47D190)
         // the unit goes into the sector (0x429E80 -> 0x429DB0), which then belongs to whoever alone is in it
         // (0x43CA40), and is laid out again (0x43CB60); a battle, if the other side is there, is found by the
         // next tick's check (0x41AB00)
@@ -2485,6 +2487,10 @@ namespace wow
     {
         Crumb("war map: back from a battle (the announcement and the queued events)");
         if (buildWindow && buildWindow->battle) buildWindow.reset();   // (the battle's Build List goes with it)
+        // (update 306, the AI review) 0x807F to the computer player as the battle map closes (0x439ED0, every close):
+        // its war map turn starts again from its first phase (+0x43C = 0), its groups gathered afresh
+        ai.phase = 0;
+        ai.cursor = 0;
         for (auto& r : research) if (r) r->UpdateTriggers(encountered, IsCivilWar(campaign)); // the view's set-up, 0x418D17
         if (debriefing.fought || forfeited) AnnounceBattleResult();   // (0x808D comes either way; 0x41AED0 checks the forfeit first)
         battleSector = 0;

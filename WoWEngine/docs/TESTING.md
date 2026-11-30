@@ -22,9 +22,15 @@ Modern options are the only deliberate differences.
   documented ini. Oxford's map: 687 of 1089 squares buildable at 6, 777 at 10 or more (the rest water, no-build or
   impassable ground, whatever the slope).
 - **Units back at the start of the map**: fixed (MODERN.md "Units stay where the battle left them").
-- To check: the Human construction vehicle took a minute to go some 300 pixels round the Command Post in Oxford
-  (a route of 6 nodes found at once): its own speed, or slow driving near buildings (an agent saw lorries there
-  barely move too).
+- **The slow construction vehicle** (update 306): checked against the listing. Its speed (its type's base speed
+  at +0x54, the slope table filled from +0xB4, the ground's cost) is worked out as the original does it. Oxford's
+  ground round the Command Post costs 56 to 336 against the divisor of 25, so the vehicle crawls there in the
+  original too. Not changed.
+- **Red placements round the Oxford HQ** (update 306): the placement test is the original's: no-build or
+  impassable ground, a slope over `Max Slope For Building On`, or ground already taken (objects, the vehicles'
+  footprints, mines and fence posts) shows red. Round the HQ, 29 of the 650 nearest squares are steeper than 6,
+  and the HQ's own parts and the scenery next to it take more. Nothing found that the original allows and the
+  engine refuses; a screenshot of the same spot in the original would settle it.
 
 ## The agents' review (update 300)
 
@@ -56,12 +62,25 @@ throughout; the battles pair's every battle went out of step. Fixed after it:
 
 Seen, not yet looked at:
 - A construction cancelled from the battle's Build List queue slot may still have counted: two Rapid Heat Rays
-  placed, one cancelled, the war map's count went from 6 to 8 (build pair, join turns 53-55).
+  placed, one cancelled, the war map's count went from 6 to 8 (build pair, join turns 53-55). *Found* (update
+  307): on a look at a sector, the cancel was carried out on the war map, but only the other player's game took
+  the construction out of the sector; the looking player's, its Build List being the battle's, left it for a
+  battle to kill and nothing did. The two games went out of step there too. Now both take it out, and it goes
+  off the looking player's battle map. *Provisional*: not yet seen in a match.
 - Building placement red over much open ground near the Command Post (Lake District: no green found); compare with
   the original.
-- A factory order that did nothing with no note (probably the cost; nothing greyed).
+- A factory order that did nothing with no note (probably the cost; nothing greyed). *Looked at* (update 307): a
+  vehicle is refused without a word when its sector has no room for it (0x4603B0, the original's way). What the
+  original checks is whether the factory's owner is a player rather than the computer; the engine asked which
+  side it was, so in a match the joining player's vehicles were never refused for room and the host's were. Both
+  are now, at the order and as a repeat comes round.
 - No battle result on the war map after an Auto Resolve or a battle settled by a recovery (who took the sector).
-- The match ending reads "Connection reset by peer" when the other player simply leaves.
+- The match ending reads "Connection reset by peer" when the other player simply leaves. *Fixed* (update 307):
+  the leaving player's message is read even when the close comes on its heels, and a reset reads "the other side
+  closed the connection".
+- (update 307) A question arriving while the player had a popup open or a drag under way took the mouse, and the
+  popup's item or the drag was lost: the box now waits for the popup to close or the drag to end (the question is
+  on the line at the top meanwhile, and Y / N answer it).
 - A queue slot's finishing time ("00am 1 Oct") clipped on its left, drawn over the Build List's frame.
 - Battles weren't fought to the end on the map by any pair (the battles pair's all broke first): to try again now.
 

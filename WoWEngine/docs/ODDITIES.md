@@ -210,3 +210,8 @@ width / 640 and height / 480. The other sides stay as set. So on a larger screen
 keep full volume further out than sounds to the right and below, and fade out sooner on the left and top than
 on the right and bottom. It reads like a slip (each border half done). The engine does the same (update 194);
 scaling all four sides would be a modern fix, not made.
+
+## Midnight and noon show as 00 (update 306)
+
+The war map's clock prints the hour as the hour mod 12, in two digits, with am or pm after it. So midnight reads
+00am and noon 00pm, where 12am and 12pm would be usual. This is the original's own behaviour, and the engine keeps it.
