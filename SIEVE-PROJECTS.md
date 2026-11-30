@@ -17,7 +17,9 @@ files. The one exception planned now is WoWEngine's trained AI, and even that is
 stored and played by WoWEngine without Sieve, and is at most a Sieve data anchor or note (an artifact Sieve could
 point at, never a dependency).
 
-From round 325 the sessions work on WoWEngine only.
+Each project aims first at its own state space, complete in itself (Edward, round 325; Potentia IDEAS 19.293). From
+round 325 the sessions work on WoWEngine only; Potentia and ALTEngine are changed again only when Edward asks
+(ALTEngine's copy of this file and of SIEVE-UPDATES.md stays at round 324 until then).
 
 ## The principle
 
@@ -34,8 +36,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 324 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN-RRR.zip` (014-324 the last) | `WoWEngine-update-RRR.zip` (324 the last) | `ALTEngine-update-NNN-RRR.zip` (208-324 the last) |
+| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 325 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (015-325 the last) | `WoWEngine-update-RRR.zip` (325 the last) | `ALTEngine-update-NNN-RRR.zip` (208-324 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
