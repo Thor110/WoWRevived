@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 350** (round 352, worked as a task list): the Keys screen (Game Options, Keys: every map key shown and
+  changed, PLAN I9); four of the review's cleanups (A10: 2, 4, 8, 9); M3 looked at (left by ear); a first step of
+  the AI's fighting measured (focus fire, ARENA.md); crowded battles' bucket lists set aside (exactness).
 - **Update 349** (round 351): A11, the assets' round trip, done (every archive rebuilt byte for byte, every
   compressed entry compressed again the same; the archives' last unknown, a 32-byte label before each entry, found);
   docs/REMAINING.md, everything still open in one place.
@@ -161,7 +164,9 @@ switch.
   campaign), a replay, the editor, a network match's battle (two engines), walk about, Auto Resolve and back to the
   war map; each the right tracks, playing throughout, and the war map's after. Kept as a test where the game's files
   are (as tools/check_records.py).
-- [ ] **M3** *Sound across the modes*: the briefing's sound fading as the battle starts, the battle's ambient and
+- [ ] **M3** (update 350: the CD player's music carrying over and Music playback out of focus are settings already,
+  `CD Player Music Continues` and `CD-Focus`; the briefing's sound fades over 120 ticks as the battle starts; what's
+  left is by ear, the owner's with M4) *Sound across the modes*: the briefing's sound fading as the battle starts, the battle's ambient and
   speech in skirmishes and replays (a replay's selections speak as the player's did), the music's volume and the CD
   player's carrying over (`CD Player Music Continues`), the window out of focus (`CD-Focus`).
 - [ ] **M4** *The owner's check in play* (TESTING.md): a skirmish with briefings on and off, the music playing

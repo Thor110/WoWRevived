@@ -1,4 +1,5 @@
 #include "core/SoundTable.h"
+#include "core/FileBytes.h"
 #include "core/Bytes.h"
 
 #include <algorithm>
@@ -186,8 +187,7 @@ namespace wow
             {
                 auto path = files.Resolve(folder + sample.name + ext);
                 if (!path) continue;
-                std::ifstream in(*path, std::ios::binary);
-                std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+                std::vector<uint8_t> bytes = ReadFileBytes(*path);
                 if (bytes.empty()) continue;
                 if (ext[1] == 'o')
                 {

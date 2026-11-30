@@ -369,7 +369,11 @@ objects as cut-outs made from the game's own pictures. Single player only. docs/
 The two maps' keys can be changed in WoWRevived.ini, section `[Keys]`: an entry for an action with the key's
 name (SDL's names: `Up`, `Backspace`, `F1`, `R`, `=`, `Keypad +` ...). An action with no entry keeps the
 game's key. The game's key for an action that has been given another does nothing, unless another action is
-given it. `FrontEnd::BoundKey`. There is no menu for it (the owner: the ini is enough for now).
+given it. `FrontEnd::BoundKey`. (Update 350, PLAN I9) **Game Options, Keys** shows and changes them: five pages
+(each map's actions in two halves so every page fits at 640 x 480, and the keys that don't move), each row an action
+and its key; a row pressed waits for the next key and keeps it in `[Keys]` (Escape keeps the old one; the game's own
+key is kept as no entry); More keys steps through the pages; The game's own keys clears the page's map
+(`frontend/Keys.cpp`).
 
 | War map action | Game's key | Battle action | Game's key |
 |---|---|---|---|

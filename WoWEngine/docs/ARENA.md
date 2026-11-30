@@ -92,14 +92,21 @@ eight seeds on both sides, 9,000 ticks (`docs/arena/variants-348-*.txt`):
     hold       5     7     4
     near       4     7     5
     both       5     7     4
+    focus      3     7     6   (update 350: the armed one with the least health in sight, not the first)
 
-None does better than what's there, so the depth's choices stay as they are (the switch, unset, changes nothing:
+None does better than what's there (focus fire, the first step in the fighting itself, worse: the original's
+first-seen choice spreads fire across the threats that are shooting, which the original's battles may suit), so the
+depth's choices stay as they are (the switch, unset, changes nothing:
 sweeps and records the same). What that says: the planner's few choices aren't where the battles are decided; the
 groups' own fighting (where they stand, when they pull back, which unit they fire at) is the original's in both
 players, and that's where a stronger computer player must differ. Next: those, a step at a time, measured the same way;
 then the small trained models (PLAN I31).
 
 ## Limits (update 344, MODES.md's lock-down list 4)
+
+(Update 350: the grid's buckets kept as lists as units move, to take the square away, set aside for now: within an
+update units move one at a time and each look sees the places as they are then, so exact lists need every write of
+a place hooked across the battle's code; the risk to exact replays outweighs it until that's done with care.)
 
 `tools/check_limits.py <engine> <game> [--ticks T] [--per 1,6,...] [--limit S]` plays one skirmish's battle in the
 arena at each count of units to an object and times it (one run at a time; seconds include starting up; 30 updates a

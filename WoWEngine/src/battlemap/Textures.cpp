@@ -4,6 +4,7 @@
 // where there's a picture there, as separate copies of the models (their keys marked OtherKey), drawn without the
 // hue turn.
 #include "battlemap/BattleMap.h"
+#include "core/FileBytes.h"
 #include "core/WofMesh.h"
 #include "core/ShadeTable.h"
 
@@ -28,8 +29,7 @@ namespace wow
         auto warn = [&](const std::string& why) {
             if (packWarned.insert(name).second) SDL_Log("Texture pack: %s.png %s; the game's is used", name.c_str(), why.c_str());
         };
-        std::ifstream in(*path, std::ios::binary);
-        const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+        const std::vector<uint8_t> bytes = ReadFileBytes(*path);
         PngImage png;
         try { png = DecodePng(bytes); }
         catch (const std::exception& e) { warn(std::string("can't be read (") + e.what() + ")"); return std::nullopt; }
@@ -102,8 +102,7 @@ namespace wow
         auto path = setup.textures->FindModel(folder->second, stem, civilOther);
         if (!path) return;
         const std::string name = (civilOther ? "civilwar/" : "") + folder->second + "/" + path->filename().string();
-        std::ifstream in(*path, std::ios::binary);
-        const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+        const std::vector<uint8_t> bytes = ReadFileBytes(*path);
         std::vector<std::string> warnings;
         std::string ext = path->extension().string();
         for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));

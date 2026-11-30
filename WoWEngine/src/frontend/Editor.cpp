@@ -6,6 +6,7 @@
 // of the settings that change play, kept beside saves and in skirmish records, so two games can be compared. It tries
 // to show when rules differ; it can't stop anyone changing them, and editing is welcome anyway.
 #include "frontend/FrontEnd.h"
+#include "core/FileBytes.h"
 
 #include <cstdio>
 #include <algorithm>
@@ -39,8 +40,7 @@ namespace wow
 
         std::vector<uint8_t> ReadAll(const std::filesystem::path& p)
         {
-            std::ifstream in(p, std::ios::binary);
-            return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+            return ReadFileBytes(p);
         }
     }
 

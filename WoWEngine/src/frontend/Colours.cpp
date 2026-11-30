@@ -31,11 +31,13 @@ namespace wow
         constexpr uint32_t MartianSamples[] = { 0x2840C8, 0x3CD250, 0xE6E1D2, 0xBE9650, 0x6450B4, 0x8C8C9B };
         constexpr uint32_t HumanSamples[] = { 0x607040, 0x806038, 0xC8AA5A, 0xB03020, 0x40583C, 0x9A9AA6 };
 
-        struct Row { const char* key; int text; int fallback; };
+        // (update 350, REVIEW-341 item 2) the colour keys in one table: the ini's, the `<save>.colours` file's (and a
+        // custom campaign's, core/CustomCampaign), the picker's caption and the original's value
+        struct Row { const char* key; const char* fileKey; int text; int fallback; };
         constexpr Row Rows[] = {
-            { "Hue Humans", enginetext::CoHumans, 0 },
-            { "Hue Martians", enginetext::CoMartians, 0 },
-            { "Hue civil war other side", enginetext::CoCivilOther, 150 },
+            { "Hue Humans", "hue humans", enginetext::CoHumans, 0 },
+            { "Hue Martians", "hue martians", enginetext::CoMartians, 0 },
+            { "Hue civil war other side", "hue civil war other side", enginetext::CoCivilOther, 150 },
         };
 
         // the menu, drawn as any of the game's, then each slider's strip beside it
@@ -131,7 +133,7 @@ namespace wow
     {
         std::string text;
         for (int i = 0; i < 3; i++)
-            if (gameHue[i]) text += std::string(i == 0 ? "hue humans" : i == 1 ? "hue martians" : "hue civil war other side") + " = " + std::to_string(*gameHue[i]) + "\r\n";
+            if (gameHue[i]) text += std::string(Rows[i].fileKey) + " = " + std::to_string(*gameHue[i]) + "\r\n";
         std::error_code ec;
         const std::filesystem::path file = save.string() + ".colours";
         if (text.empty()) { std::filesystem::remove(file, ec); return; }
@@ -159,7 +161,8 @@ namespace wow
                 std::string key = line.substr(0, eq);
                 while (!key.empty() && key.back() == ' ') key.pop_back();
                 const int v = std::atoi(line.c_str() + eq + 1);
-                const int i = key == "hue humans" ? 0 : key == "hue martians" ? 1 : key == "hue civil war other side" ? 2 : -1;
+                int i = -1;
+                for (int k = 0; k < 3; k++) if (key == Rows[k].fileKey) i = k;
                 if (i >= 0) gameHue[i] = ShadeTable::NormalDegrees(v);
             }
         }

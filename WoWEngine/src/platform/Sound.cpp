@@ -1,4 +1,5 @@
 #include "platform/Sound.h"
+#include "core/FileBytes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,8 +18,7 @@ namespace wow
         {
             auto path = files.Resolve("SFX.ojd");
             if (!path) return {};
-            std::ifstream in(*path, std::ios::binary);
-            std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), {});
+            std::vector<uint8_t> data = ReadFileBytes(*path);
             try { return SoundTable::Load(data, human); }
             catch (const std::exception& e) { SDL_Log("SFX.ojd: %s", e.what()); return {}; }
         }

@@ -1,4 +1,5 @@
 #include "frontend/FrontEnd.h"
+#include "core/FileBytes.h"
 #include "core/Wav.h"
 #include "core/EngineText.h"
 
@@ -405,8 +406,7 @@ namespace wow
             }
             for (const std::filesystem::path& path : texts)
             {
-                std::ifstream in(path, std::ios::binary);
-                const std::string body((std::istreambuf_iterator<char>(in)), {});
+                const std::string body = ReadFileText(path);
                 std::vector<std::string> warnings;
                 bool ok = false;
                 CustomCampaign c = CustomCampaign::Parse(body, path.filename().string(), warnings, ok);
@@ -448,8 +448,7 @@ namespace wow
                 {
                     // (update 264) a save without the engine's tag (the original game's or a save editor's, named
                     // Custom.nnn): its faction from its objects; one that can't be read or told isn't listed
-                    std::ifstream in(entry.path(), std::ios::binary);
-                    const std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), {});
+                    const std::vector<uint8_t> data = ReadFileBytes(entry.path());
                     std::optional<bool> guess;
                     try { guess = PlayerHumanIn(SaveFile::Parse(data)); }
                     catch (const std::exception&) {}
@@ -558,6 +557,7 @@ namespace wow
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md), above the credits
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
+        m->AddButtonText(0x9037, res.String(enginetext::KyMenu));                      // (update 350, the Keys screen, Keys.cpp)
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -1092,8 +1092,7 @@ namespace wow
         if (!start) SDL_Log("New campaign: no %s", startPath.c_str());
         else if (ownStart) SDL_Log("Custom campaign's start file: %s", start->string().c_str());
         if (!start || slot < SaveSlot::First || slot > SaveSlot::Max) return false;
-        std::ifstream in(*start, std::ios::binary);
-        std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), {});
+        std::vector<uint8_t> data = ReadFileBytes(*start);
         try
         {
             // a new GAME header with the name, then the start file's body as it is (0x44EBB0)
@@ -1106,8 +1105,7 @@ namespace wow
                 CivilWarLayout layout = CivilWarLayout::Default(campaign);
                 if (auto path = files.Resolve("dat\\CivilWar.txt"))
                 {
-                    std::ifstream text(*path, std::ios::binary);
-                    const std::string body((std::istreambuf_iterator<char>(text)), {});
+                    const std::string body = ReadFileText(*path);
                     std::vector<std::string> warnings;
                     layout = CivilWarLayout::Parse(body, campaign, warnings);
                     SDL_Log("Civil war layout: %s", path->string().c_str());
@@ -1201,8 +1199,7 @@ namespace wow
         if (customCampaign)
             if (auto link = files.Resolve(gamePath + ".campaign"))
             {
-                std::ifstream in(*link, std::ios::binary);
-                std::string wanted((std::istreambuf_iterator<char>(in)), {});
+                std::string wanted = ReadFileText(*link);
                 while (!wanted.empty() && (wanted.back() == '\n' || wanted.back() == '\r' || wanted.back() == ' ')) wanted.pop_back();
                 auto lower = [](std::string s) { for (char& c : s) c = char(std::tolower(static_cast<unsigned char>(c))); return s; };
                 // (update 284: either faction's: a network match's other player has the other faction's campaign)
@@ -1243,8 +1240,7 @@ namespace wow
         std::map<int, std::array<int, 6>> deposits;
         if (auto obj = files.Resolve("OBJ.ojd"))
         {
-            std::ifstream in(*obj, std::ios::binary);
-            std::vector<uint8_t> objData((std::istreambuf_iterator<char>(in)), {});
+            std::vector<uint8_t> objData = ReadFileBytes(*obj);
             try { units = ObjOjd::LoadUnits(objData); }
             catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
             try { arrows = ObjOjd::LoadArrowTypes(objData); }
@@ -1272,8 +1268,7 @@ namespace wow
         std::map<int, std::vector<WarMap::AiSite>> sites, factionSites[2];
         if (auto ai = files.Resolve("AI.ojd"))
         {
-            std::ifstream in(*ai, std::ios::binary);
-            std::vector<uint8_t> aiData((std::istreambuf_iterator<char>(in)), {});
+            std::vector<uint8_t> aiData = ReadFileBytes(*ai);
             // each weight times the side's multiplier as the file's read (0x441625: fild, fmul, ftol). (The player's
             // faction picks it, as in the game; in a civil war the computer plays the same faction.)
             // (a network match: the host's faction on both machines, as the simulation's)
@@ -1554,6 +1549,7 @@ namespace wow
         if (SkirmishCommand(command)) return;
         if (EditorCommand(command)) return;
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
+        if (KeysCommand(command)) return;       // (update 350, the Keys screen)
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
         switch (command.id)
@@ -1754,8 +1750,7 @@ namespace wow
                 // Speech; it goes as the campaign begins
                 if (auto path = customChosen.Narration())
                 {
-                    std::ifstream in(*path, std::ios::binary);
-                    const std::vector<uint8_t> data((std::istreambuf_iterator<char>(in)), {});
+                    const std::vector<uint8_t> data = ReadFileBytes(*path);
                     std::string error;
                     if (auto pcm = DecodeAudio(data, 44100, error, 2))
                         narration.Play(*pcm, 44100, 2, ini.GetFloat(SoundSection, "Master", 1.0f) * ini.GetFloat(SoundSection, "Speech", 1.0f));
@@ -2921,24 +2916,12 @@ namespace wow
     // (unless another action has been given it).
     int FrontEnd::BoundKey(int key, bool battle) const
     {
+        const auto& table = KeyActions(battle);     // (update 350: the table shared with the Keys screen, Keys.cpp)
         struct Action { const char* name; int key; };
-        static const Action War[] = {
-            { "War map scroll up", SDLK_UP }, { "War map scroll down", SDLK_DOWN }, { "War map scroll left", SDLK_LEFT },
-            { "War map scroll right", SDLK_RIGHT }, { "War map top", SDLK_PAGEUP }, { "War map bottom", SDLK_PAGEDOWN },
-            { "War map centre on sector", SDLK_HOME }, { "War map unit view", SDLK_F1 }, { "War map construction view", SDLK_F2 },
-            { "War map resource view 1", SDLK_F3 }, { "War map resource view 2", SDLK_F4 }, { "War map resource view 3", SDLK_F5 },
-            { "War map next view", SDLK_SPACE }, { "War map research", SDLK_R }, { "War map stop time", SDLK_BACKSPACE },
-            { "War map message history", SDLK_M }, { "War map panel", SDLK_TAB },
-        };
-        static const Action Battle[] = {
-            { "Battle scroll up", SDLK_UP }, { "Battle scroll down", SDLK_DOWN }, { "Battle scroll left", SDLK_LEFT },
-            { "Battle scroll right", SDLK_RIGHT }, { "Battle top", SDLK_PAGEUP }, { "Battle bottom", SDLK_PAGEDOWN },
-            { "Battle centre on selection", SDLK_HOME }, { "Battle previous unit", SDLK_COMMA }, { "Battle next unit", SDLK_PERIOD },
-            { "Battle halt", SDLK_BACKSPACE }, { "Battle minimap", SDLK_TAB }, { "Battle zoom in", SDLK_EQUALS },
-            { "Battle zoom out", SDLK_MINUS }, { "Battle zoom reset", SDLK_R },
-        };
-        const Action* actions = battle ? Battle : War;
-        const size_t count = battle ? std::size(Battle) : std::size(War);
+        std::vector<Action> list;
+        for (const KeyAction& a : table) list.push_back({ a.name, a.key });
+        const Action* actions = list.data();
+        const size_t count = list.size();
         bool freed = false;         // the key is the game's for an action that has been given another
         for (size_t i = 0; i < count; i++)
         {
@@ -3054,6 +3037,7 @@ namespace wow
     void FrontEnd::OnKey(int key)
     {
         if (NetKey(key)) return;    // (MODERN, update 282: a network match's question and chat line)
+        if (KeysKey(key)) return;   // (update 350: a Keys row waiting for its key)
         // (0x401000 isn't called in a network game, byte_4D256C: no cheats there; MODERN: networkGame, for when
         // network play is in)
         if (key >= int(SDLK_A) && key <= int(SDLK_Z) && !networkGame)

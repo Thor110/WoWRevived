@@ -5,6 +5,10 @@ trimmings, notes, and a look at decompressing and recompressing the games' asset
 
 ## Duplication and cleanup (WoWEngine's recent code)
 
+(Update 350: items 2, 4, 8 and 9 below applied: the colour keys in one table; `core/FileBytes.h`'s ReadFileBytes and
+ReadFileText for 14 of the 21 copies, the rest checking the stream, in text mode or in the installer; FirstUnitOf
+and the AI's limits named; the cheat and end names in one table each. 1, 3, 5, 6 and 7 left.)
+
 Applied in round 341:
 - the hue wrap to 0-359 written once (`ShadeTable::NormalDegrees`), used by the picker, the battle map;
 - Random colours draws over the sliders' own steps (`Steps + 1`, not a typed 24); an unused include gone;

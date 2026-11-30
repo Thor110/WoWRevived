@@ -33,6 +33,11 @@ namespace wow
     {
         constexpr int CmdMainMenu = 0x90;
         constexpr int CmdBadSave = 0x9009;
+        // (update 350, REVIEW-341 item 9) a record's names, each in one table: the typed cheats' (the flag, its
+        // word in the `cheats` line) and the battle's end (the command, its word in the `end` line)
+        struct Named { int value; const char* word; };
+        constexpr Named CheatNames[] = { { 1, "no-fog" }, { 2, "clear-damage" }, { 4, "mat" } };
+        constexpr Named EndNames[] = { { 0x900D, "resolve" }, { 0x76, "return" } };
         constexpr int CmdSkirmish = 0x9020;         // the menu (and back to it)
         constexpr int CmdSkirmishOption = 0x9021;   // a row's value stepped on: param the row
         constexpr int CmdSkirmishStart = 0x9022;
@@ -384,9 +389,7 @@ namespace wow
         if (skirmishCheats)
         {
             out << "cheats";
-            if (skirmishCheats & 1) out << " no-fog";
-            if (skirmishCheats & 2) out << " clear-damage";
-            if (skirmishCheats & 4) out << " mat";
+            for (const Named& c : CheatNames) if (skirmishCheats & c.value) out << " " << c.word;
             out << "\r\n";
         }
         out << "---\r\n";
@@ -416,7 +419,9 @@ namespace wow
         }
         // how it ended: Auto Resolve or Return at that tick (a replay leaves the same way), else the battle decided
         if (skirmishEndTick >= 0) last = std::max(last, skirmishEndTick);
-        out << "end " << last << (skirmishEndCommand == 0x900D ? " resolve" : skirmishEndCommand == 0x76 ? " return" : "") << "\r\n";
+        out << "end " << last;
+        for (const Named& e : EndNames) if (skirmishEndCommand == e.value) out << " " << e.word;
+        out << "\r\n";
         SDL_Log("Skirmish: the record written (%zu orders, %zu checksums)", skirmishRecord.size(), skirmishSums.size());
         return bool(out);
     }
@@ -461,9 +466,9 @@ namespace wow
                     std::istringstream words(line.substr(6));
                     for (std::string w; words >> w;)
                     {
-                        if (w == "no-fog") skirmishReplayCheats |= 1;
-                        else if (w == "clear-damage") skirmishReplayCheats |= 2;
-                        else if (w == "mat") skirmishReplayCheats |= 4;
+                        int flag = 0;
+                        for (const Named& c : CheatNames) if (w == c.word) flag = c.value;
+                        if (flag) skirmishReplayCheats |= flag;
                         else { SDL_Log("Skirmish: the record's cheat \"%s\" isn't one this build knows: not played", w.c_str()); return refuse(3); }
                     }
                 }
@@ -519,7 +524,8 @@ namespace wow
                 if (n == 2 && endTick && endCommand)
                 {
                     *endTick = tick;
-                    *endCommand = std::string(how) == "resolve" ? 0x900D : std::string(how) == "return" ? 0x76 : 0;
+                    *endCommand = 0;
+                    for (const Named& e : EndNames) if (std::string(how) == e.word) *endCommand = e.value;
                 }
                 continue;
             }

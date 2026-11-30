@@ -15,6 +15,16 @@ namespace wow
             const int a = std::abs(x1 - x0), b = std::abs(y1 - y0);
             return b - (std::min(a, b) >> 1) + a;
         }
+
+        // (update 350, REVIEW-341 item 8) the AI's lists' limits, as the original's: 16 threats, 32 tasks
+        constexpr size_t MaxThreats = 16, MaxTasks = 32;
+
+        // the first unit (in the units' order) of a group, or none
+        template <class Units> auto FirstUnitOf(Units& units, int group) -> decltype(&units[0])
+        {
+            for (auto& u : units) if (u.group == group) return &u;
+            return nullptr;
+        }
     }
 
     // 0x80B1 to the AI player (0x445D60), one of its units having seen an unarmed object of the other side
@@ -24,7 +34,7 @@ namespace wow
     {
         if (side < 0 || side > 1 || !(setup.aiSides & (1 << side))) return;
         aiCur = side;
-        if (Ai().on && group >= 0 && size_t(group) < setup.groups.size() && AiThreatCount() < 16 &&
+        if (Ai().on && group >= 0 && size_t(group) < setup.groups.size() && AiThreatCount() < int(MaxThreats) &&
             std::none_of(Ai().threats.begin(), Ai().threats.end(), [&](const AiThreat& t) { return t.group == group; }))
             AiThreatAdd(group);
         aiCur = 1;
@@ -44,7 +54,7 @@ namespace wow
     {
         for (AiThreat& t : Ai().threats)
             if (t.group < 0) { t = { group, true }; return; }
-        if (Ai().threats.size() < 16) Ai().threats.push_back({ group, true });
+        if (Ai().threats.size() < MaxThreats) Ai().threats.push_back({ group, true });
     }
 
     // 0x441E70: an object's strength, its battle units (0x4216D0) times its type's weight (word_518B10)
@@ -91,7 +101,7 @@ namespace wow
             const int unitList = side == 1 ? 1 : 0;
             if (Ai().holder)
                 for (int list : { unitList + 2, unitList + 4 })   // its own constructions, then its own resources (0x446370(2,0) / (3,0))
-                    for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < 16; g++)
+                    for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < int(MaxThreats); g++)
                         if (setup.groups[g].list == list) AiThreatAdd(int(g));
             for (size_t g = 0; g < setup.groups.size(); g++)
             {
@@ -149,7 +159,7 @@ namespace wow
         if (g < 0) return;
         if (t.threat < 0) { SetStance(g, 3); return; }
         const Unit* target = nullptr;
-        for (const Unit& u : units) if (u.group == t.threat) { target = &u; break; }
+        target = FirstUnitOf(units, t.threat);
         if (!target) return;
         if (target->players == setup.groups[size_t(g)].Players())
         {
@@ -183,7 +193,7 @@ namespace wow
     {
         if (Ai().own.empty()) return;
         auto addTask = [&](int threat, int own) {
-            if (Ai().tasks.size() >= 32) return;
+            if (Ai().tasks.size() >= MaxTasks) return;
             AiTask t{ threat, own };
             Ai().tasks.push_back(t);
             AiRunTask(t);
@@ -236,7 +246,7 @@ namespace wow
             // the depth (four ninths at 1, all of them at 10), the rest roaming; nothing drawn at random
             int64_t cx = 0, cy = 0, n = 0;
             for (int g : Ai().own)
-                for (const Unit& u : units) if (u.group == g) { cx += int64_t(u.x); cy += int64_t(u.y); n++; break; }
+                if (const Unit* u = FirstUnitOf(units, g)) { cx += int64_t(u->x); cy += int64_t(u->y); n++; }
             if (n) { cx /= n; cy /= n; }
             // (update 348, a developer's for the arena only: WOWENGINE_AI_TRY = hold, near or both, variants measured
             // against the original's before one is kept; ARENA.md "Variants")
@@ -247,8 +257,7 @@ namespace wow
             for (AiThreat& t : Ai().threats)
             {
                 if (!t.active || t.group < 0) continue;
-                const Unit* first = nullptr;
-                for (const Unit& u : units) if (u.group == t.group) { first = &u; break; }
+                const Unit* first = FirstUnitOf(units, t.group);
                 if (!first) continue;
                 const int64_t score = Octagonal(int(cx), int(cy), int(first->x), int(first->y)) + (tryNear ? 0 : int64_t(AiValue(t.group)) * 8 * depth);
                 if (score < best) { best = score; pick = &t; }
@@ -264,14 +273,14 @@ namespace wow
         if (threat >= 0)
             for (int k = 0; k < send; k++)
             {
-                if (Ai().tasks.size() >= 32 || Ai().own.empty()) continue;
+                if (Ai().tasks.size() >= MaxTasks || Ai().own.empty()) continue;
                 const int g = Ai().own.front();
                 takeOwn(g);
                 addTask(threat, g);
             }
         for (int k = 0; k < rest; k++)
         {
-            if (Ai().tasks.size() >= 32 || Ai().own.empty()) continue;
+            if (Ai().tasks.size() >= MaxTasks || Ai().own.empty()) continue;
             const int g = Ai().own.front();
             takeOwn(g);
             addTask(-1, g);

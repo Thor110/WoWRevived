@@ -542,6 +542,14 @@ namespace wow
         const Unit* key = nullptr;
         const Unit* last = nullptr;
         const Unit* pick = nullptr;
+        // (update 350, the arena's WOWENGINE_AI_TRY=focus, measured before kept: ARENA.md) WoWEngine's own computer
+        // player (a side the AI plays at a depth of 1 or more) takes the armed one with the least health in sight,
+        // the nearest of those on a tie, rather than the first
+        static const bool tryFocus = [] { const char* t = std::getenv("WOWENGINE_AI_TRY"); return t && std::string(t) == "focus"; }();
+        const int side = u.players ? 0 : 1;
+        const bool focus = tryFocus && (setup.aiSides & (1 << side)) && setup.aiDepth[side] > 0;
+        float leastHealth = 0.0f;
+        int leastDistance = 0;
         for (const Unit& o : units)
         {
             if (Octagonal(int(u.x), int(u.y), int(o.x), int(o.y)) >= sight) continue;
@@ -549,7 +557,18 @@ namespace wow
             // construction isn't done (0x48E9D0), so a building site isn't picked; its health isn't asked
             if (IsBuilding(o) && double(Progress(o)) <= 0.9999) continue;
             if (o.players == u.players || !Targetable(o)) continue;
-            if (!o.guns.empty()) { pick = &o; break; }
+            if (!o.guns.empty())
+            {
+                if (!focus) { pick = &o; break; }
+                const int d = Octagonal(int(u.x), int(u.y), int(o.x), int(o.y));
+                if (!pick || o.health < leastHealth || (o.health == leastHealth && d < leastDistance))
+                {
+                    pick = &o;
+                    leastHealth = o.health;
+                    leastDistance = d;
+                }
+                continue;
+            }
             if (!u.players) AiThreatSeen(o.ref);
             else if (setup.aiSides & 1) AiThreatSeen(o.ref, 0);     // (update 329: the arena's AI on the player's side)
             last = &o;

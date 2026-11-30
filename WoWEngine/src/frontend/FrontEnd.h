@@ -391,6 +391,14 @@ namespace wow
         int battleZoom = 0;
         void PanelSize(int w, int h, int& panelW, int& panelH) const;
         int BoundKey(int key, bool battle) const;     // MODERN: [Keys], the maps' keys as the player set them
+        // (update 350, PLAN I9) the Keys screen (Keys.cpp): each map's actions, their keys shown and changed
+        struct KeyAction { const char* name; int key; int text; };
+        static const std::vector<KeyAction>& KeyActions(bool battle);
+        std::unique_ptr<Screen> KeysMenu(int page, int previous);
+        bool KeysCommand(const Command& command);
+        bool KeysKey(int key);              // a key pressed while a row waits for one
+        int keyCapture = -1;                // the row waiting for a key (-1 none)
+        int keysPage = 0, keysBack = 0x8E;
         void BattleView(const BattleMap& battle, int zoom, int w, int h, int& landW, int& landH, int& panelW, int& panelH) const;
         void ZoomBattle(int steps);
         int LastSlot() const;

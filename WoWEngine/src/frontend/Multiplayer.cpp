@@ -9,6 +9,7 @@
 // Everything the two games do alike goes by the lockstep's commands; what's only this player's (the menus, the
 // research screen, the information pages, the boxes) is their own, and the game runs on behind it.
 #include "frontend/FrontEnd.h"
+#include "core/FileBytes.h"
 #include "core/EngineText.h"
 #include "core/Random.h"
 #include "core/SaveGame.h"
@@ -134,8 +135,7 @@ namespace wow
 
         std::vector<uint8_t> ReadFile(const std::filesystem::path& path)
         {
-            std::ifstream in(path, std::ios::binary);
-            return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+            return ReadFileBytes(path);
         }
 
         std::string SystemName()
