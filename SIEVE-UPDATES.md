@@ -19,7 +19,7 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 347 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 348 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
 | Potentia | delivery 028 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 212 | ALTEngine/VERSION, this log |
@@ -67,3 +67,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 347 | 347 (the engine at 345) | - | - | WoWEngine only: one base difficulty (Modern Gameplay, Difficulty: five steps, the original's in the middle; skirmishes and their records take it) |
 | 348 | 348 (the engine at 346) | - | - | WoWEngine only: menus' descriptions on a darkened panel; the arena's long run (WoWEngine's own AI still about even with the original's) |
 | 349 | 349 (the engine at 347) | - | - | WoWEngine only: the menus' backings square but for the last row; the save editor's new save from the start; Credits' caption from the engine where a copy's text lacks it |
+| 350 | 350 (the engine at 348) | - | - | WoWEngine only: three variants of the engine's own AI planner measured against the original's (none better; the fighting is where battles are decided) |

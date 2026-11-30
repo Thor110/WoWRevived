@@ -82,6 +82,23 @@ does ours). What it says for the next step: the depth alone isn't enough to win;
 threat is taken (the nearest and weakest at present) and when to hold back (ours sends a share at once, the
 original's waits for a lead of three to one or five to one). Those, measured the same way, before any trained model.
 
+**Variants** (update 348): the two choices the long run pointed at, tried behind a developer's switch
+(`WOWENGINE_AI_TRY`, the arena's only: `hold` waits for its groups to be at least twice the threats before sending,
+as the original waits for three to one; `near` takes the nearest threat whatever its strength; `both`), depth 5,
+eight seeds on both sides, 9,000 ticks (`docs/arena/variants-348-*.txt`):
+
+    variant  won  lost  open
+    current    5     6     5
+    hold       5     7     4
+    near       4     7     5
+    both       5     7     4
+
+None does better than what's there, so the depth's choices stay as they are (the switch, unset, changes nothing:
+sweeps and records the same). What that says: the planner's few choices aren't where the battles are decided; the
+groups' own fighting (where they stand, when they pull back, which unit they fire at) is the original's in both
+players, and that's where a stronger computer player must differ. Next: those, a step at a time, measured the same way;
+then the small trained models (PLAN I31).
+
 ## Limits (update 344, MODES.md's lock-down list 4)
 
 `tools/check_limits.py <engine> <game> [--ticks T] [--per 1,6,...] [--limit S]` plays one skirmish's battle in the

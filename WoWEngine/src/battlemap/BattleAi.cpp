@@ -238,6 +238,10 @@ namespace wow
             for (int g : Ai().own)
                 for (const Unit& u : units) if (u.group == g) { cx += int64_t(u.x); cy += int64_t(u.y); n++; break; }
             if (n) { cx /= n; cy /= n; }
+            // (update 348, a developer's for the arena only: WOWENGINE_AI_TRY = hold, near or both, variants measured
+            // against the original's before one is kept; ARENA.md "Variants")
+            static const std::string tryWhat = [] { const char* t = std::getenv("WOWENGINE_AI_TRY"); return std::string(t ? t : ""); }();
+            const bool tryHold = tryWhat == "hold" || tryWhat == "both", tryNear = tryWhat == "near" || tryWhat == "both";
             int64_t best = INT64_MAX;
             AiThreat* pick = nullptr;
             for (AiThreat& t : Ai().threats)
@@ -246,11 +250,14 @@ namespace wow
                 const Unit* first = nullptr;
                 for (const Unit& u : units) if (u.group == t.group) { first = &u; break; }
                 if (!first) continue;
-                const int64_t score = Octagonal(int(cx), int(cy), int(first->x), int(first->y)) + int64_t(AiValue(t.group)) * 8 * depth;
+                const int64_t score = Octagonal(int(cx), int(cy), int(first->x), int(first->y)) + (tryNear ? 0 : int64_t(AiValue(t.group)) * 8 * depth);
                 if (score < best) { best = score; pick = &t; }
             }
             if (pick) { pick->active = false; threat = pick->group; }
             send = threat >= 0 ? std::max(1, own * (4 + depth / 2) / 9) : 0;
+            // (hold: as the original waits for a lead, its own groups at least twice the threats, else all roam and
+            // the threat stays for the next plan)
+            if (tryHold && threat >= 0 && r <= 2.0f) { if (pick) pick->active = true; threat = -1; send = 0; }
             send = std::min(send, own);
             rest = own - send;
         }
