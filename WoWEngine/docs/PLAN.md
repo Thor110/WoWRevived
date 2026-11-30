@@ -237,6 +237,17 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I15** (the owner) Sieving bugs as a layer of the game: a menu over the records and checksums (SKIRMISH.md
       "Sieving out bugs") to replay a record, find the first tick that differs, keep it as a test, and from bugs to
       features: the same records showing what a change does to play.
+- [ ] **I16** (the owner, after 314) Trimming every padding byte: the saves' and archives' padding maps (HOOKS.md),
+      the engine reading the trimmed forms directly, and finding out what the original game accepts (untried: it
+      reads its tables by fixed sizes). The same for every game, and in the long run across systems: 32 to 64 bit,
+      and digital to analog (oscilloscope Pong at one end) as designs in the state space.
+- [ ] **I17** (the owner) Rotation: the battle map is 2.5D (models seen from one angle, buildings pre-rendered);
+      the idea is to use the models' unused BSP data, their triangles and mirroring to let the view turn, toward
+      Quake- or Doom-like views; and sprite generation at any scale for modding (a Doom-like sprite set as the
+      example).
+- [ ] **I18** (the owner) Leaderboards across the seeds: a skirmish's seed, rules fingerprint and result as an entry,
+      comparable wherever the same seed and rules were played; in time across every game that joins the sieve, and
+      kept in Sieve's infinite RAID (whether it can be turned on for this is a question for Potentia).
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 
