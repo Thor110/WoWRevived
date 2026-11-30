@@ -20,8 +20,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | 0.13.80 | 0.3.3, update 319 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN.zip` (009 the last) | `WoWEngine-update-NNN.zip` (319 the last) | `ALTEngine-update-NNN.zip` (203 the last) |
+| Version | 0.13.80 | 0.3.3, update 320 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN.zip` (010 the last) | `WoWEngine-update-NNN.zip` (320 the last) | `ALTEngine-update-NNN.zip` (204 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
@@ -68,6 +68,23 @@ ordering seeds don't compress (IDEAS 19.255); a game's seed does, because the en
 9. **The colour settings** (each side's hue, from settings and custom campaigns) and **the keyboard shortcuts
    screen** (every key of both maps, within the Modern pages' size and resolution limits).
 10. **Round 2 of waves** on all of the above; the docs, readmes and handoffs brought up to date.
+
+**The editing suite** (without input too, after the ten above; the owner's "custom campaign creation and save
+editing to map editing suite"; status today in brackets):
+
+- **The colour picker** (not built: the only colour rule is a civil war's other side turned 150 degrees, a constant):
+  each side's hue (and later saturation and brightness) as settings, as keys of a custom campaign, and picked in the
+  editor with the result shown at once.
+- **Placing and removing** (not built; noted in MODERN.md as a player's idea, the creative mode): in the editor, any
+  unit or building put on either side, in a sector or on the battle map, and taken off again.
+- **Making a custom campaign from the menus** (not built: campaigns are text files, docs/CUSTOM.md): the editor's
+  save as its start, its name, side, pods and colours, its briefing's text, written out as a campaign file.
+- **A map's objects edited** (the editor orders both sides today; the sectors' land and scenery are the game's): the
+  objects first, the land later with a level editor (PLAN F2).
+- **Every file type behind them** (the hooks' commands read saves and archives today): the editor's results checked by
+  the save check and the manifest, so what it makes says which versions can load it.
+- **Crossovers** (ideas: PLAN I25): an automated harness that maps one game's systems onto the other's, WoWEngine's
+  first person drop-in one way and ALTEngine's levels as a strategy map the other.
 
 **Needing Edward** (in the order they'd unblock work):
 

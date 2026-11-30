@@ -279,6 +279,11 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I24** (the owner, after 317) Every editor, control, option, save and store catalogued as a dimension, named by
       the manifest (docs/STATESPACE.md is the first inventory); and pre-rendering at the finest, scaled down to the
       plainest platform, through the same file formats and dimensions (Potentia IDEAS 19.281-19.282).
+- [ ] **I25** (the owner, after 319) The editing suite: the colour picker (I10), placing and removing any unit on
+      either side in the editor, making a custom campaign from the menus, a map's objects edited, all checked by the
+      save check and the manifest (SIEVE-PROJECTS.md "The editing suite"); and crossovers with ALTEngine: an automated
+      harness mapping one game's systems onto the other's (first person here, a strategy view of its levels there),
+      every game held in its bounds like a shell (Potentia IDEAS 19.284-19.286).
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 
