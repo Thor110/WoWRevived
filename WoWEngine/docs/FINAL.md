@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 345** (round 347): A3, one base difficulty (PLAN I37): Modern Gameplay, Difficulty, five steps, the
+  original's in the middle; the computer's side's Enemy modifiers scaled; skirmishes and their records take it; in
+  the configuration tests (each end replayed, the hardest playing differently, the original's unchanged).
 - **Update 344** (round 346): A2, the rest of the lock-down list: limits timed in the arena (`tools/check_limits.py`;
   the look ahead's and the steering's searches made one pass, the same answers: 6 to an object now at the game's own
   speed, twice what it was; ARENA.md "Limits"),
@@ -92,7 +95,7 @@ run, and a frame of the original or a reading of that check settles it.
    side's retreat arrows in a network match added to them.
 2. **The rest of the lock-down list** (MODES.md 3-6; *done in updates 343-344*): a match's options with two engines;
    limits in the arena (timed: docs/ARENA.md "Limits"); modes started from modes; every refusal saying why.
-3. **One base difficulty** (PLAN I37), easy to find, skirmishes taking it too.
+3. *Done in update 345*: **One base difficulty** (PLAN I37), easy to find, skirmishes taking it too.
 4. **The arena's long runs**, then **WoWEngine's own AI** (rules, then a small trained one), toward Easy, Medium and
    Hard (PLAN I31).
 5. **Agents playing every mode**, their records and the arena's replayed on each build.

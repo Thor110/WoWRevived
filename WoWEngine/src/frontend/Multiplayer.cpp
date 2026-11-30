@@ -176,6 +176,9 @@ namespace wow
         // (update 341) the computer player's depth, only when it isn't the original's (so no other game's code changes)
         if (const int depth = ini.GetInt("Modern", "Computer player depth", 0); depth != 0)
             out += "Modern|Computer player depth=" + std::to_string(depth) + "\n";
+        // (update 345) the difficulty the same way: only when it isn't the original's
+        if (const int difficulty = std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2); difficulty != 0)
+            out += "Modern|Difficulty=" + std::to_string(difficulty) + "\n";
         return out;
     }
 

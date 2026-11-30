@@ -301,6 +301,16 @@ The wheel isn't written to a playback recording (the keys are).
 
 ### Colours (update 332)
 
+Modern Gameplay, **Difficulty** (update 345, PLAN I37): the one base difficulty for every single-player game,
+campaigns, civil wars, custom campaigns and skirmishes alike: a slider of five steps, the easiest, easier, the
+original's (the middle and the default), harder and the hardest (`[Modern] "Difficulty"`, -2 to 2). It scales the
+original's own difficulty knobs, the computer's side's Enemy modifiers in [Tweak] (its units' armour, its
+manufacture and its research), by 0.7, 0.85, 1, 1.15 or 1.3; the player's side's Friend modifiers are left alone.
+At the original's nothing changes (records, sweeps and saves the same). Part of the rules: in the rules text and so
+the fingerprint only when it isn't 0, so a skirmish's record says it was played harder, and its replay plays the same;
+a network match has none (both sides are players). The default settings put it back to the original's. The trained
+computer players to come (Easy, Medium, Hard, PLAN I31) sit beside it, not in place of it.
+
 Modern Gameplay, **Computer player** (update 342): the battle's computer player, the original's at the bottom of
 the scale and WoWEngine's own after it (docs/ARENA.md): a toggle, *The original's computer player*, and a slider,
 *Depth*, from the original's (0) to 10; the two are one setting (`[Modern] "Computer player depth"`), so ticking the

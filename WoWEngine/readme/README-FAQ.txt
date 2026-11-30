@@ -22,6 +22,11 @@ How many units can a group have?
   The original made 1 to 5; 5 or 6 run fine. Skirmishes go up to 256, but more than 6 asks first: it may run slowly
   and its saves may not load in the original. The original's numbers are the advised ones.
 
+Is there a difficulty setting?
+  Yes: Game Options, Modern Gameplay, Difficulty. Five steps, the original's in the middle (the default); easier or
+  harder changes how tough the computer's units are and how fast it builds and researches, in every single-player
+  game and skirmish. Network matches play the original's.
+
 Can the computer play harder?
   Game Options, Modern Gameplay, Computer player. The original's computer player is the bottom of the scale and the
   default; untick it, or move the Depth slider, for WoWEngine's own (1 to 10), which plans more the deeper it goes.

@@ -45,10 +45,10 @@ def battle(**fixed):
 
 
 def case(group, name, line=None, ini=None, args=None, keys="wait:240", env=None, want=(), never=(), taken=True,
-         replay=False, watch=None, match=None, fresh=None, files=None):
+         replay=False, watch=None, match=None, fresh=None, files=None, differ=False):
     return dict(group=group, name=name, line=line, ini=ini or {}, args=args or [], keys=keys, env=env or {},
                 want=list(want), never=list(never), taken=taken, replay=replay, watch=watch, match=match, fresh=fresh,
-                files=files or {})
+                files=files or {}, differ=differ)
 
 
 def battle_sums(engine, d, line, args, keys, env):
@@ -181,6 +181,11 @@ def cases(game):
     # (the briefing both ways: a replay case above has it shown; here skipped and resolved, its record replayed)
     out.append(case("modern", "Skip briefings = 1, its record replayed", battle(), ini={"Modern": {"Skip briefings": "1"}},
                     want=[BATTLE_STARTED], replay=True))
+    # (update 345) the one base difficulty: each end played, its record replayed; and the hardest changing play
+    for d in ("-2", "2"):
+        out.append(case("modern", f"Difficulty = {d}", battle(), ini={"Modern": {"Difficulty": d}}, want=[BATTLE_STARTED], replay=True))
+    out.append(case("modern", "Difficulty = 2 plays differently from the original's", battle(), ini={"Modern": {"Difficulty": "2"}},
+                    keys="wait:900", fresh=dict(line=battle(), args=[], keys="wait:900", ini={"Modern": {"Difficulty": "0"}}), differ=True))
     for scale in ("50", "300"):
         out.append(case("modern", f"HUD scale = {scale}", battle(), ini={"Modern": {"HUD scale": scale}}, want=[BATTLE_STARTED]))
     # ---- the colours ----
@@ -323,10 +328,21 @@ def run(engine, game, c):
             env2 = dict(os.environ, SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy", **c["env"])
             after, battles = battle_sums(engine, d, c["line"], c["args"], c["keys"], env2)
             f = c["fresh"]
-            first, _ = battle_sums(engine, d, f["line"], f["args"], f["keys"], env2)
+            d2 = folder_for(game, f.get("ini", c["ini"])) if "ini" in f else d
+            try:
+                first, _ = battle_sums(engine, d2, f["line"], f["args"], f["keys"], env2)
+            finally:
+                if d2 != d:
+                    shutil.rmtree(d2, ignore_errors=True)
             n = min(len(after), len(first))
             if n < 5:
                 problems.append(f"too few checksums to compare ({len(after)} and {len(first)})")
+            elif c["differ"]:
+                k = next((i for i in range(n) if after[i] != first[i]), None)
+                if k is None:
+                    problems.append(f"plays the same as the other for all {n} checksums")
+                else:
+                    note = f"differs from tick {after[k].split()[0]}"
             elif after[:n] != first[:n]:
                 k = next(i for i in range(n) if after[i] != first[i])
                 problems.append(f"differs from the fresh start at {after[k]} / {first[k]}")

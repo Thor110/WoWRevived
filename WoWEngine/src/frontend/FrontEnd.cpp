@@ -63,6 +63,7 @@ namespace wow
         constexpr int CmdModernGameplay = 0x9004; // the engine's own: Modern Options' rules of play (update 246)
         constexpr int CmdComputerPlayer = 0x9034; // the computer player's menu, from Modern Gameplay (update 342)
         constexpr int CmdModernDefaults = 0x9035; // Modern Gameplay's rows to their defaults (update 342)
+        constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
@@ -768,6 +769,21 @@ namespace wow
         return ini.GetBool("Modern", "Bridge control", ini.GetBool("Modern", "Bridges fire back", false));
     }
 
+    // MODERN (update 345, PLAN I37: one base difficulty) [Modern] "Difficulty", -2 to 2, 0 the original's: the
+    // computer's side's three Enemy modifiers ([Tweak], the original's own difficulty knobs: its units' armour, its
+    // manufacture and its research) each times 0.7, 0.85, 1, 1.15 or 1.3. Part of the rules (MatchRulesText, when
+    // not 0); none in a network match, where both sides are players.
+    int FrontEnd::Difficulty() const
+    {
+        return netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2);
+    }
+
+    float FrontEnd::DifficultyFactor() const
+    {
+        static constexpr float Factors[5] = { 0.7f, 0.85f, 1.0f, 1.15f, 1.3f };
+        return Factors[Difficulty() + 2];
+    }
+
     // MODERN (update 246): the rules of play the engine can change, in a menu of their own (docs/MODERN.md
     // "Modern Gameplay"), opened from Game Options and the war map's menu, under Modern Options; laid out as
     // Display Settings' boxes are. "Upgraded buildings in battle" is in Modern Options too.
@@ -800,6 +816,9 @@ namespace wow
             m->SetLastTip(res.String(o.text + enginetext::TipOffset));
         }
         // (update 342) the computer player's own menu, so this one stays its size at every resolution
+        // (update 345, PLAN I37) the one base difficulty, first, so it's easy to find
+        m->AddButtonText(CmdDifficulty, enginetext::FillText(res.String(enginetext::DfSlider), DifficultyName(Difficulty())));
+        m->SetLastPlate(0x38, 0x3A);
         m->AddButtonText(CmdComputerPlayer, res.String(enginetext::AiMenu));
         m->SetLastPlate(0x38, 0x3A);
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
@@ -859,6 +878,31 @@ namespace wow
                 ini.SetInt("Modern", "Computer player depth", b.value);
                 if (b.value > 0) lastAiDepth = b.value;
             });
+        m->WidenLast();
+        m->AddBottomButton(previous, 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    std::string FrontEnd::DifficultyName(int d) const
+    {
+        static const int Names[5] = { enginetext::DfEasiest, enginetext::DfEasy, enginetext::DfOriginal, enginetext::DfHard, enginetext::DfHardest };
+        return res.String(Names[std::clamp(d, -2, 2) + 2]);
+    }
+
+    // MODERN (update 345, PLAN I37): the one base difficulty, a slider from the easiest to the hardest with the
+    // original's in the middle ([Modern] "Difficulty", FrontEnd::DifficultyFactor)
+    std::unique_ptr<Screen> FrontEnd::DifficultyMenu(int previous)
+    {
+        int background = 0, group = 0;
+        MenuLook(previous, background, group);
+        auto m = std::make_unique<Menu>(CmdDifficulty, res, settings.colours, background, group, 1);
+        m->AddHeadingText(res.String(enginetext::DfMenu));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::DfAbout)));
+        const std::string format = res.String(enginetext::DfSlider);
+        m->AddSlider(std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2) + 2, 4,
+            [this, format](int v) { return enginetext::FillText(format, DifficultyName(v - 2)); },
+            [this](Button& b) { ini.SetInt("Modern", "Difficulty", b.value - 2); });
         m->WidenLast();
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
@@ -1288,9 +1332,9 @@ namespace wow
             armour.visRadMul = ini.GetFloat("Tweak", "VisRadMul", 1.5f);
             armour.scenery = ini.GetFloat("Tweak", "Scenery Armour Modifier", 1.2f);
             armour.humanFriend = ini.GetFloat("Tweak", "HumanFriend Armour Modifier", 1.8f);
-            armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f);
+            armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f) * DifficultyFactor();
             armour.martianFriend = ini.GetFloat("Tweak", "MartianFriend Armour Modifier", 1.8f);
-            armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f);
+            armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f) * DifficultyFactor();
             map->SetArmour(armour);
         }
         map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false)); // the same
@@ -1312,9 +1356,9 @@ namespace wow
         map->SetSectorLimits(ini.GetInt("Tweak", "Max units in sector", 15), ini.GetInt("Tweak", "Max boats in sector", 5));
         ObjOjd::ManufactureModifiers manufacture;
         manufacture.humanFriend = ini.GetFloat("Tweak", "HumanFriend Manufacture Modifier", 1.0f);
-        manufacture.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Manufacture Modifier", 0.85f);
+        manufacture.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
         manufacture.martianFriend = ini.GetFloat("Tweak", "MartianFriend Manufacture Modifier", 1.0f);
-        manufacture.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Manufacture Modifier", 0.85f);
+        manufacture.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
         map->SetManufacture(manufacture);
         map->SetBuildListPlace(ini.GetInt("BuildList", "Left", 0), ini.GetInt("BuildList", "Top", 70));
         WarMap::AiTweaks aiTweaks;
@@ -1363,9 +1407,9 @@ namespace wow
         }
         ObjOjd::ResearchModifiers modifiers;
         modifiers.humanFriend = ini.GetFloat("Tweak", "HumanFriend Research Modifier", 0.75f);
-        modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f);
+        modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f) * DifficultyFactor();
         modifiers.martianFriend = ini.GetFloat("Tweak", "MartianFriend Research Modifier", 0.75f);
-        modifiers.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Research Modifier", 0.75f);
+        modifiers.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Research Modifier", 0.75f) * DifficultyFactor();
         // (update 282) a network match: the joining player's view is the other side's; the orders go by the lockstep
         if (netMatch)
         {
@@ -1533,10 +1577,12 @@ namespace wow
         case CmdModernOptions: { int back = BackTo(command.id, current); ShowMenu(ModernOptions(back), back); } break;
         case CmdModernGameplay: { int back = BackTo(command.id, current); ShowMenu(ModernGameplay(back), back); } break;
         case CmdComputerPlayer: { int back = BackTo(command.id, current); ShowMenu(ComputerPlayer(back), back); } break;
+        case CmdDifficulty: { int back = BackTo(command.id, current); ShowMenu(DifficultyMenu(back), back); } break;
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
             ini.SetInt("Modern", "Computer player depth", 0);
+            ini.SetInt("Modern", "Difficulty", 0);
             ApplyModernOptions();
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);
@@ -2457,9 +2503,9 @@ namespace wow
         s.armour.visRadMul = ini.GetFloat("Tweak", "VisRadMul", 1.5f);   // 0x4373D0 (flt_4F706C), record 32
         s.armour.scenery = ini.GetFloat("Tweak", "Scenery Armour Modifier", 1.2f);
         s.armour.humanFriend = ini.GetFloat("Tweak", "HumanFriend Armour Modifier", 1.8f);
-        s.armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f);
+        s.armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f) * DifficultyFactor();
         s.armour.martianFriend = ini.GetFloat("Tweak", "MartianFriend Armour Modifier", 1.8f);
-        s.armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f);
+        s.armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f) * DifficultyFactor();
         // (update 310: each side's research by the side, whichever the view: the editor switches the view, and a
         // civil war match's joining player had the sides' research the wrong way round by side)
         s.researchDone = [this](bool side, int index) {

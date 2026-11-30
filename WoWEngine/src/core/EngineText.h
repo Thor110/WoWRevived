@@ -94,7 +94,8 @@ namespace wow::enginetext
         AiMenu, AiOriginal, AiDepth, AiDepthOriginal, AiAbout,                                               // 1682-1686 (342)
         DefaultSettings,                                                                                     // 1687 (342)
         RcHeading, RcUnreadable, RcNewer, RcCheat, RcTicks, RcStart, RcOtherGame, RcNotBattle,               // 1688-1695 (344)
-        Last = 1695,
+        DfMenu, DfSlider, DfEasiest, DfEasy, DfOriginal, DfHard, DfHardest, DfAbout,                         // 1696-1703 (345)
+        Last = 1703,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -410,6 +411,18 @@ namespace wow::enginetext
                          "I colori di questa partita: salvati con i suoi salvataggi (quelli di una campagna personalizzata vengono dal suo file). Dal menu principale, Colori imposta i tuoi per ogni partita.",
                          "Los colores de esta partida: guardados con sus partidas (los de una campaña personalizada vienen de su archivo). Desde el menú principal, Colores ajusta los tuyos para todas las partidas." } },
         { CoRandom, { "Random colours", "Couleurs au hasard", "Zufällige Farben", "Colori casuali", "Colores al azar" } },
+        { DfMenu, { "Difficulty", "Difficulté", "Schwierigkeit", "Difficoltà", "Dificultad" } },
+        { DfSlider, { "Difficulty: %s", "Difficulté : %s", "Schwierigkeit: %s", "Difficoltà: %s", "Dificultad: %s" } },
+        { DfEasiest, { "the easiest", "la plus facile", "am leichtesten", "la più facile", "la más fácil" } },
+        { DfEasy, { "easier", "plus facile", "leichter", "più facile", "más fácil" } },
+        { DfOriginal, { "the original's", "celle d'origine", "die originale", "quella originale", "la original" } },
+        { DfHard, { "harder", "plus difficile", "schwerer", "più difficile", "más difícil" } },
+        { DfHardest, { "the hardest", "la plus difficile", "am schwersten", "la più difficile", "la más difícil" } },
+        { DfAbout, { "One difficulty for every single-player game, skirmishes too. The original's is the middle; easier or harder changes how tough the computer's units are and how fast it builds and researches. Part of the rules: a network match plays the original's.",
+                     "Une seule difficulté pour toutes les parties à un joueur, escarmouches comprises. Celle d'origine est au milieu ; plus facile ou plus difficile change la résistance des unités de l'ordinateur et la vitesse à laquelle il construit et recherche. Fait partie des règles : une partie en réseau joue celle d'origine.",
+                     "Eine Schwierigkeit für alle Einzelspielerspiele, auch Gefechte. Die originale ist die Mitte; leichter oder schwerer ändert, wie widerstandsfähig die Einheiten des Computers sind und wie schnell er baut und forscht. Teil der Regeln: Ein Netzwerkspiel spielt die originale.",
+                     "Una sola difficoltà per tutte le partite in singolo, schermaglie comprese. Quella originale è al centro; più facile o più difficile cambia la resistenza delle unità del computer e la velocità con cui costruisce e ricerca. Fa parte delle regole: una partita in rete usa quella originale.",
+                     "Una sola dificultad para todas las partidas de un jugador, escaramuzas incluidas. La original está en el centro; más fácil o más difícil cambia la resistencia de las unidades del ordenador y lo rápido que construye e investiga. Forma parte de las reglas: una partida en red usa la original." } },
         { RcHeading, { "This record can't be played", "Cet enregistrement ne peut pas être lu", "Diese Aufzeichnung kann nicht abgespielt werden", "Questa registrazione non può essere riprodotta", "Esta grabación no se puede reproducir" } },
         { RcUnreadable, { "The file can't be read as a record: it may be damaged or incomplete.", "Le fichier ne peut pas être lu comme un enregistrement : il est peut-être endommagé ou incomplet.", "Die Datei kann nicht als Aufzeichnung gelesen werden: Sie ist vielleicht beschädigt oder unvollständig.", "Il file non può essere letto come registrazione: forse è danneggiato o incompleto.", "El archivo no se puede leer como grabación: quizá esté dañado o incompleto." } },
         { RcNewer, { "It was made by a newer version of WoWEngine. Update WoWEngine to play it.", "Il a été créé par une version plus récente de WoWEngine. Mettez WoWEngine à jour pour le lire.", "Sie wurde mit einer neueren Version von WoWEngine erstellt. Aktualisieren Sie WoWEngine, um sie abzuspielen.", "È stata creata da una versione più recente di WoWEngine. Aggiorna WoWEngine per riprodurla.", "Se hizo con una versión más reciente de WoWEngine. Actualiza WoWEngine para reproducirla." } },

@@ -442,8 +442,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       only: the factions stay the two (and the civil wars' sides) for now. The owner's example: the Martians' Human
       worshippers (whose opposite isn't settled). Handicaps (I36) would reach skirmishes too: "Risk for The War of the
       Worlds".
-- [ ] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
-      (FINAL.md "Now, in order" 2).
+- [x] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
+      (FINAL.md "Now, in order" 2). *Done in update 345*: [Modern] "Difficulty", -2 to 2, the original's in the middle,
+      the first row under Modern Gameplay's switches; the computer's side's Enemy modifiers (the original's own
+      difficulty knobs) scaled; skirmishes take it, their records carry it in the rules (MODERN.md "Difficulty").
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight
       stages before the big handoff; work from it.
 - [ ] **I27** (the owner, round 322) Releases: patch notes are made by every build now (`sieve_notes.py` at the top of
