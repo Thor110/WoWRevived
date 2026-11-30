@@ -364,7 +364,17 @@ namespace wow
         // (update 310) Game Hooks v1 (docs/HOOKS.md): the header, the settings, then the orders and the checksums in
         // tick order, and the end
         out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nupdate " << WOWENGINE_UPDATE << "\r\nhooks 1\r\nrules " << RulesFingerprint()
-            << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n---\r\n";
+            << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n";
+        // (update 335) the typed cheats it was played with, when any: a replay plays with the same
+        if (skirmishCheats)
+        {
+            out << "cheats";
+            if (skirmishCheats & 1) out << " no-fog";
+            if (skirmishCheats & 2) out << " clear-damage";
+            if (skirmishCheats & 4) out << " mat";
+            out << "\r\n";
+        }
+        out << "---\r\n";
         size_t o = 0, c = 0;
         int last = 0;
         char hex[24];
@@ -413,6 +423,7 @@ namespace wow
         std::optional<skirmish::Settings> parsed;
         bool separated = false;
         replayRules.clear();
+        skirmishReplayCheats = 0;
         if (line.rfind("game-record", 0) == 0)
         {
             // (update 326, wave 1: the first line's own number, which the loop below never sees)
@@ -427,6 +438,17 @@ namespace wow
                 if (line == "---") { separated = true; break; }
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
                 else if (line.rfind("rules ", 0) == 0) replayRules = line.substr(6);
+                else if (line.rfind("cheats", 0) == 0)
+                {
+                    std::istringstream words(line.substr(6));
+                    for (std::string w; words >> w;)
+                    {
+                        if (w == "no-fog") skirmishReplayCheats |= 1;
+                        else if (w == "clear-damage") skirmishReplayCheats |= 2;
+                        else if (w == "mat") skirmishReplayCheats |= 4;
+                        else { SDL_Log("Skirmish: the record's cheat \"%s\" isn't one this build knows: not played", w.c_str()); return false; }
+                    }
+                }
                 else if (line.rfind("tick-hz ", 0) == 0 && std::atoi(line.c_str() + 8) != 30)
                 {
                     SDL_Log("Skirmish: the record is at %s ticks a second, not this build's 30: not played", line.c_str() + 8);

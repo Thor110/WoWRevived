@@ -19,7 +19,7 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 334 (the round) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 335 (the round) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
 | Potentia | delivery 020 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 211 | ALTEngine/VERSION, this log |
@@ -52,3 +52,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 332 | 332 | 018-332 | 210-332 | the colour picker built; WoWEngine's final list condensed; 30 players and one base difficulty noted; ALTEngine: its font, every version (DOS, PlayStation, Saturn) and the Saturn's sound chip noted; texture packs painted by players noted |
 | 333 | 333 | 019-333 | - | custom campaigns' own colours; a save's scale in its header, a side-by-side testing platform, language layers noted; Edward's words in VOICES |
 | 334 | 334 | 020-334 | 211-334 | the look-over: WoWEngine's modes against its options (docs/MODES.md) and the lock-down list; filming and new trailers planned for all three |
+| 335 | 335 | - | - | WoWEngine only: cheats kept in skirmish records; the rules for extending any range; every mode as switches in their smallest form |

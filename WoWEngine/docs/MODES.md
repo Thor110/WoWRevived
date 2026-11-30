@@ -6,6 +6,14 @@ player, skirmish, all the simple crossovers that make many countless modes." Thi
 stands in the code: every way to play, every option, and whether each may meet each. A blank in the table is a
 crossover no rule covers yet; those are the lock-down list's work (below).
 
+## Switches, and their smallest form (the owner, update 335)
+
+Underneath, every mode is a handful of switches (single player or network, campaign or civil war or custom or
+skirmish, the editor on or off, each Modern option, each cheat), and every setting a number in a range. The modes
+are their combinations, which is why there are so many from so few. The aim: every state and configuration kept in
+its smallest form (a switch, a number, a line of text), for every mod and every way to play, so each combination is
+easy to name, test, record and replay. Extending a range follows SKIRMISH.md "Extending the ranges".
+
 ## The modes
 
 | Mode | How it starts | Its state is kept as |
@@ -27,7 +35,7 @@ crossover no rule covers yet; those are the lock-down list's work (below).
 | --- | --- | --- | --- | --- | --- | --- |
 | Modern Gameplay rules | the player's | the player's | the player's (a record made under other rules is "not judged") | the player's | **the host's, for both** | the player's |
 | Skip briefings | the player's | the player's | always skipped by `--verify` | the player's | the match's option | always skipped |
-| Typed cheats | yes | **yes, not in the record** | **not marked** | yes | **never** | no input |
+| Typed cheats | yes | yes, **in the record** (update 335) | **the record's** | yes | **never** | no input |
 | `[Debug] Mat` | in the rules code | in the rules code | compared as rules | in the rules code | fixed off | in the rules code |
 | The editor, H to switch side | single player only | **no** (its rows hidden) | no | yes | **never** | no |
 | Walk about (F8) | if on | if on | if on | if on | **never** | no |
@@ -39,7 +47,7 @@ crossover no rule covers yet; those are the lock-down list's work (below).
 
 ## The lock-down list (in order: each a test or a rule, so the crossover can't go wrong unseen)
 
-1. **Cheats in a recorded skirmish** (found in this look-over): a cheat typed during a skirmish (no fog, the cleared
+1. *Done in update 335*: **Cheats in a recorded skirmish** (found in this look-over): a cheat typed during a skirmish (no fog, the cleared
    damage layer, the Mat flag) changes play but isn't in the record, so its replay can differ and `--verify` call it a
    fault. Rule: the record names the cheats in force (`cheats` line), the replay sets them the same; a record whose
    cheats this build can't set is "not judged".

@@ -219,6 +219,10 @@ namespace wow
         bool forceSkipBriefings = false;
         bool arena = false;
         mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
+        // (update 335) the typed cheats a skirmish's battle was played with (1 no fog, 2 the damage layer cleared, 4
+        // the Mat flag): kept for its record, and a record's for its replay
+        int skirmishCheats = 0;
+        mutable int skirmishReplayCheats = 0;
         ReplayProgress replayProgress;
         BattleMap::Sums skirmishSums, skirmishReplaySums;       // (update 310) the record's checksums
         int skirmishEndTick = -1, skirmishEndCommand = 0;       // how the battle was left (Auto Resolve, Return), and when

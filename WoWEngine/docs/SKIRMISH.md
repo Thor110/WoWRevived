@@ -54,6 +54,29 @@ None of this touches the game's random numbers. Once the skirmish is made, the g
 1024-value table, core/Random.h) start from the seed (`GameSeed`: the `game` stream's first value), so the battle or
 campaign that follows is the same wherever and whenever it's played.
 
+## Extending the ranges (the owner, update 335: read this before adding anything)
+
+**A skirmish's Random draws from the whole range of every setting, and every range is meant to grow**: new sectors or
+maps, new sizes and bases, new ratios of forces, new research generations, new campaigns as starts, new kinds (a
+civil war's sides), new languages for its text. Whatever needs adding to the state space may be added, so long as
+these rules are kept, because a seed is a promise that it plays the same battle wherever and whenever:
+
+1. **A new setting gets a stream of its own** (a new name for `Stream`), so no other setting's draw changes.
+2. **A wider range of an existing setting changes what old seeds draw**: bump `skirmish::Version` (the `v1` at the
+   front of the settings line), keep the old version's draws readable for its records, and say it in the update's
+   notes. Never widen a range silently: a test pins a known seed's draws (`tests/SkirmishTests.cpp`) and must fail
+   first, then be changed on purpose.
+3. **Random takes the new values too**: the draw covers the whole new range (and the menu's row steps through it,
+   `Steps` in `frontend/Skirmish.cpp`), unless a value is beyond the original's numbers, which is only ever offered
+   behind a warning (as more than six units to an object is) and never drawn at random.
+4. **Every value reduces to its smallest form**: a setting is a number in its range or "random" (-1), written as a
+   word and a number in the line; nothing else is kept, so every combination stays one short line.
+5. **The modes keep their rules** (docs/MODES.md): a value a mode can't hold (a network match, the original game's
+   saves) is refused there with its reason, never half-applied.
+
+The same goes for campaigns, custom campaigns' keys (CUSTOM.md), the colours and the languages: each a range of
+values with a smallest form, extended by adding to its range under the same rules.
+
 ## What the settings make (`warmap/Skirmish.cpp`)
 
 On the player's faction's start file (Human.000 / Martian.000, read as a new campaign's would be):
@@ -109,6 +132,7 @@ battle's tick), and they're written at the result to `SaveGame\Skirmish.rec` (th
     tick-hz 30
     start seed
     settings v1 seed=4F2A-91C3-0000-2 kind=battle faction=0 civil=0 defends=0 sector=12 from=15 hour=1 size=1 base=1 gen=1,2 per=0 balance=3
+    cheats no-fog                (update 335: only when typed cheats were in force: no-fog, clear-damage, mat)
     ---
     =30 B43FA2B598162659
     35 300 0 0 0 0 0 0 0 | 25 26 27 28 29 33

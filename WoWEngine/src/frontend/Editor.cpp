@@ -50,7 +50,8 @@ namespace wow
         // the match's fixed ones: added only when they differ from those, so every other game's code is unchanged
         if (!netMatch)
         {
-            if (Mat()) rules += "Debug|Mat=1 (this game's)\n";
+            // (update 335: the ini's own; a typed cheat's Mat goes into a skirmish record's cheats line instead)
+            if (ini.GetBool("Debug", "Mat", false)) rules += "Debug|Mat=1 (this game's)\n";
             if (!ini.GetBool("Debug", "Load scenery", true)) rules += "Debug|Load scenery=0 (this game's)\n";
         }
         Hash h;

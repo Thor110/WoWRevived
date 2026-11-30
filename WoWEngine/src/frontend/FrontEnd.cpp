@@ -2213,8 +2213,20 @@ namespace wow
         s.viewOther = netMatch ? !netMatch->host : map->ViewingOther();    // (update 310: the editor's side)
         s.hotseat = !netMatch && map->Hotseat();
         s.editor = !netMatch && map->Editing();
-        s.fogEnabled = ini.GetInt("BattleMap", "EnableFogOfWar", 1) != 0 && !cheats.noFog;   // 0x434744
-        s.clearDamage = cheats.shym;        // byte_4D25A0, cleared once it's used (0x405059)
+        // (update 335, docs/MODES.md "The lock-down list" 1) the cheats a skirmish's battle is played with: written into
+        // its record, and a replay plays with the record's, whatever is typed now
+        bool noFog = cheats.noFog, shym = cheats.shym, mat = Mat();
+        if (skirmishActive && !netMatch)
+        {
+            if (skirmishReplay)
+            {
+                noFog = (skirmishReplayCheats & 1) != 0; shym = (skirmishReplayCheats & 2) != 0; mat = (skirmishReplayCheats & 4) != 0;
+                if (skirmishReplayCheats) SDL_Log("Skirmish: replayed with the record's cheats (%s%s%s)", noFog ? " no-fog" : "", shym ? " clear-damage" : "", mat ? " mat" : "");
+            }
+            else skirmishCheats = (noFog ? 1 : 0) | (shym ? 2 : 0) | (cheats.mat ? 4 : 0);
+        }
+        s.fogEnabled = ini.GetInt("BattleMap", "EnableFogOfWar", 1) != 0 && !noFog;   // 0x434744
+        s.clearDamage = shym;               // byte_4D25A0, cleared once it's used (0x405059)
         cheats.shym = false;
         s.fogDarkness = ini.GetFloat("BattleMap", "Fog darkness", 0.7f);
         s.fogReturnRate = ini.GetInt("BattleMap", "Fog return rate", 5);
@@ -2317,7 +2329,7 @@ namespace wow
         }
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
-        s.mat = Mat();      // the developers' flag (docs/ODDITIES.md)
+        s.mat = mat;        // the developers' flag (docs/ODDITIES.md; a replay's from its record)
         s.groups = map->BattleGroups(b.sector);
         for (const WarMap::ReinforcementSource& r : map->ReinforcementSources()) s.sources.push_back({ r.sector, r.players, r.hq });
         s.hasRoom = [this](bool land, int sector, int count, bool players) { WarMap* wm = ActiveWarMap(); return !wm || wm->HasRoom(land, sector, count, players); };

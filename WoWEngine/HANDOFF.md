@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 334
+# Handoff: WoWEngine after update 335
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 335**: a skirmish's record names the typed cheats in force when its battle began (`cheats no-fog
+  clear-damage mat`), and a replay plays with the record's, not what's typed now (an unknown cheat refused; the
+  rules code takes the ini's Mat only, the typed one being the record's); SKIRMISH.md "Extending the ranges" (the
+  rules for adding to any range: its own stream, a version bump when old draws change, Random over the whole range,
+  past the original's numbers only behind a warning); MODES.md "Switches, and their smallest form".
 - **Update 334**: the look-over: **docs/MODES.md**, every mode (campaign, civil war, custom, skirmish battle and
   random campaign, replay, editor, network match, arena, walk about) against every option (Modern Gameplay, Skip
   briefings, cheats, Mat, the editor, walk about, colours, units to an object, save slots, music, records) as the
@@ -530,7 +535,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **335**.
+  - The next number is **336**.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the
