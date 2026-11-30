@@ -248,6 +248,18 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I18** (the owner) Leaderboards across the seeds: a skirmish's seed, rules fingerprint and result as an entry,
       comparable wherever the same seed and rules were played; in time across every game that joins the sieve, and
       kept in Sieve's infinite RAID (whether it can be turned on for this is a question for Potentia).
+- [x] **I19** (316) The four after 315: the version manifest a file (`--hooks`, `--check-manifest`), the save check
+      (`--check-save`), padding maps and the canonical export, seed sweeps (`tools/seed_sweep.py`); HOOKS.md steps 3-5.
+- [ ] **I20** (the owner, after 315) The briefings, the descriptions and the movies (intros and outros) scaled with
+      the resolution, and addressed as dimensions too: each movie's frames and lines as a range, down to interlacing
+      and the analog or digital limits of a picture (a note for the dimensional potential, not a plan).
+- [ ] **I21** (the owner: the next round, after this one) Look everything over: a review of updates 309-316 and their
+      systems (skirmishes, the editor, records and replays, the hooks' commands), and the owner's tests of them in
+      play (TESTING.md). Then link the three games through one Sieve program that finds each installed game, starts
+      its engine, and reads its hooks (the manifest, the save check, records), from installing a game to reading the
+      original's files; and the owner's "mad series of ratios": the original's files read against the code
+      rebuilt, decompilation in play against static decompilation, the open-source rebuild against the commercial
+      original, each a dimension to measure. Potentia's Sieve/engine/hooks.md keeps the shared order.
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

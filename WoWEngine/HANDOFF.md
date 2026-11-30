@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 315
+# Handoff: WoWEngine after update 316
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -204,6 +204,10 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 316**: the hooks' commands (`--hooks` manifest, `--check-manifest`, `--check-save`, `--padmap`,
+  `--export-canonical`, `--expand-canonical`; src/core/Hooks.*), records naming their update and refused beyond
+  the build, `--skirmish`, seed sweeps (tools/seed_sweep.py); the update number in CMakeLists.txt (`WOWENGINE_UPDATE`,
+  raise it with each update); PLAN I19-I21.
 - **Update 315**: docs/STATESPACE.md (every dimension of the engine as it stands, and a first manifest); the zips'
   names fixed for all three projects; the owner's ideas on trimming, rotation and scale noted (PLAN I16-I18).
 - **Update 314**: the three projects written up together (this file, "The three projects"; HOOKS.md "Save
@@ -435,7 +439,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **316**.
+  - The next number is **317**.
   - **The zips' names** (the owner, update 315): `WoWEngine-update-NNN.zip` here, `Potentia-update-NNN.zip` and
     `ALTEngine-update-NNN.zip` for the other two projects, each numbered on from its own last. The owner means
     these numbers to go into each project's version manifest (docs/STATESPACE.md, HOOKS.md), tying every save,

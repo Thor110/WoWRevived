@@ -53,6 +53,7 @@ add_library(wowcore STATIC
     src/core/ObjOjd.cpp
     src/core/Research.cpp
     src/core/Skirmish.cpp
+    src/core/Hooks.cpp
     src/core/Font.cpp
     src/core/Vfs.cpp
     src/core/Bmp.cpp
@@ -94,6 +95,9 @@ endif()
 # (update 248) the Ogg Vorbis decoder, Sean Barrett's public-domain stb_vorbis v1.22, as it comes; its warnings aren't ours
 # (update 270) and dr_mp3 v0.7.4 (public domain or MIT-0) for a custom campaign's briefing narration, as it comes
 set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_party/dr_mp3.c PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
+# (update 316, docs/HOOKS.md) the update this build is: the number of its delivery (WoWEngine-update-NNN.zip), kept
+# in its version manifest so saves, records and builds name it
+set(WOWENGINE_UPDATE 316)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -121,6 +125,7 @@ if(WOW_BUILD_TESTS)
         tests/IniTests.cpp
         tests/TextureTests.cpp
         tests/SkirmishTests.cpp
+        tests/HooksTests.cpp
     )
     target_link_libraries(wowtests PRIVATE wowcore)
     target_include_directories(wowtests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/../WoWPatches/Common)

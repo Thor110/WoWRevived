@@ -68,6 +68,8 @@ namespace wow
         // (docs/NETWORK.md N0.7) each update the active map's state checksum written to this file, a line each:
         // the map ("W" war map, "B" battle map), its tick and the checksum; two runs from the same input compared
         void SetChecksumLog(const std::string& path);
+        // (update 316) a skirmish's settings line given on the command line (--skirmish), as the menu's choices
+        void SetSkirmishChoices(const std::string& line) { if (auto s = skirmish::Parse(line)) KeepSkirmishChoices(*s); }
         void OnKey(int sdlKey);
         void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
         void OnText(const char* utf8) { if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }

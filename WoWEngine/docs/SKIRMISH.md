@@ -129,6 +129,15 @@ version it names (a change to the battle's rules can change what the same orders
 **Checking a seed.** `WOWENGINE_BATTLE_CHECKSUMS=1` in the environment writes the battle's state (`Checksum`, the
 network game's) to the log every 30 ticks. Two runs of one seed gave the same 49 checksums over 1,470 ticks.
 
+## Sweeps (update 316)
+
+`tools/seed_sweep.py run <engine> <game folder> <out> --seeds N --ticks T` plays N fixed seeds (the same ones each
+time) headless, each battle for T ticks with the briefing skipped, and keeps each seed's resolved settings and its
+checksums; `seed_sweep.py compare A B` says which seeds' battles differ between two sweeps and from which tick. So a
+change to the engine shows exactly which battles it changes. `--skirmish "<settings line>"` (WoWEngine's own
+switch, also 316) starts any skirmish straight from its line. Tried: 4 seeds, 300 ticks, swept twice: all alike;
+the game's ini kept and put back.
+
 ## The history
 
 `SaveGame\Skirmish.txt`: one line a skirmish played (replays aren't): the date, the settings' line, the result, and

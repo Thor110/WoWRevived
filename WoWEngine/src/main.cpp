@@ -1,6 +1,7 @@
 // WoW Engine - an SDL3 rebuild of the engine from Jeff Wayne's 'The War Of The Worlds' (Rage Software, 1998).
 // Needs the original game files, which the installer copies from the two discs.
 #include "Version.h"
+#include "core/Hooks.h"
 #include "platform/Launch.h"
 #include "core/Bmp.h"
 #include "core/GameFiles.h"
@@ -107,7 +108,81 @@ namespace
         // agentStep updates after each turn's keys (in a match, until the match has run that many more ticks)
         fs::path agent;
         int agentStep = 30;
+        std::string skirmish;                   // --skirmish "<settings line>"
     };
+
+    // (update 316, docs/HOOKS.md) the hooks' commands, answered before anything starts and without the game's files:
+    // --hooks (this build's manifest), --check-save <file>, --padmap <file>, --export-canonical <file> <out>,
+    // --expand-canonical <content> <padmap> <out>, --check-manifest <file>. -1 when the arguments are none of them.
+    std::vector<uint8_t> ReadAllBytes(const fs::path& p)
+    {
+        std::ifstream in(p, std::ios::binary);
+        return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+    }
+    bool WriteAllBytes(const fs::path& p, const std::vector<uint8_t>& b)
+    {
+        std::ofstream out(p, std::ios::binary);
+        out.write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size()));
+        return bool(out);
+    }
+    wow::hooks::PadMap MapFor(const fs::path& p, const std::vector<uint8_t>& b)
+    {
+        const std::string name = p.filename().string();
+        return b.size() >= 4 && std::memcmp(b.data(), "KAT!", 4) == 0 ? wow::hooks::MapKat(name, b) : wow::hooks::MapSave(name, b);
+    }
+    int RunHooksCommand(int argc, char** argv)
+    {
+        if (argc < 2) return -1;
+        const std::string cmd = argv[1];
+        const wow::hooks::Manifest ours = wow::hooks::CurrentManifest(WOWENGINE_VERSION, WOWENGINE_UPDATE);
+        if (cmd == "--hooks") { std::fputs(ours.Text().c_str(), stdout); return 0; }
+        if (cmd == "--check-save" && argc >= 3)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            const wow::hooks::SaveCheck c = wow::hooks::CheckSave(argv[2], b);
+            std::printf("%s: %s\n  %s\n", argv[2], wow::hooks::VerdictName(c.verdict), c.reason.c_str());
+            if (!c.renameTo.empty()) std::printf("  rename to: %s\n", c.renameTo.c_str());
+            for (const std::string& w : c.cautions) std::printf("  caution: %s\n", w.c_str());
+            return c.verdict == wow::hooks::Verdict::NotASave ? 1 : 0;
+        }
+        if (cmd == "--padmap" && argc >= 3)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            const wow::hooks::PadMap m = MapFor(argv[2], b);
+            std::fputs(m.Text().c_str(), stdout);
+            std::fprintf(stderr, "%zu of %zu bytes are padding\n", m.Padding(), b.size());
+            return 0;
+        }
+        if (cmd == "--export-canonical" && argc >= 4)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            const wow::hooks::PadMap m = MapFor(argv[2], b);
+            const std::string text = m.Text();
+            const bool ok = WriteAllBytes(argv[3], wow::hooks::Trim(b, m)) &&
+                            WriteAllBytes(fs::path(argv[3]).string() + ".padmap", std::vector<uint8_t>(text.begin(), text.end()));
+            std::printf("%s: %zu bytes, %zu of them padding: content and map written\n", argv[2], b.size(), m.Padding());
+            return ok ? 0 : 1;
+        }
+        if (cmd == "--expand-canonical" && argc >= 5)
+        {
+            const std::vector<uint8_t> content = ReadAllBytes(argv[2]), mapBytes = ReadAllBytes(argv[3]);
+            const auto m = wow::hooks::PadMap::Parse(std::string(mapBytes.begin(), mapBytes.end()));
+            const auto back = m ? wow::hooks::Expand(content, *m) : std::nullopt;
+            if (!back) { std::printf("the content and its map don't make the file back (wrong pair, or changed)\n"); return 1; }
+            return WriteAllBytes(argv[4], *back) ? 0 : 1;
+        }
+        if (cmd == "--check-manifest" && argc >= 3)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            const auto theirs = wow::hooks::Manifest::Parse(std::string(b.begin(), b.end()));
+            if (!theirs) { std::printf("not a manifest\n"); return 1; }
+            const auto why = wow::hooks::Beyond(*theirs, ours);
+            if (why.empty()) std::printf("within this build (update %d)\n", WOWENGINE_UPDATE);
+            for (const std::string& w : why) std::printf("beyond this build: %s\n", w.c_str());
+            return why.empty() ? 0 : 2;
+        }
+        return -1;
+    }
 
     // The script's keys (--screenshot's list, an agent's turn): comma separated, newlines taken as commas. The
     // words not understood are kept for the agent's next state file (update 299: "click:313,211" read as two keys)
@@ -193,6 +268,8 @@ namespace
             if (arg == "--human") o.side = 1;
             else if (arg == "--martian") o.side = 0;
             else if (arg == "--open" && i + 1 < argc) o.open = int(std::strtol(argv[++i], nullptr, 0));
+            // (update 316, docs/SKIRMISH.md) a skirmish from its settings line, started at once
+            else if (arg == "--skirmish" && i + 1 < argc) { o.skirmish = argv[++i]; o.open = 0x9022; }
             else if (arg == "--ticks" && i + 1 < argc) o.ticks = std::atoi(argv[++i]);
             else if (arg == "--record") o.record = true;
             else if (arg == "--no-loose") o.noLoose = true;
@@ -471,6 +548,7 @@ namespace
 
 int main(int argc, char** argv)
 {
+    if (const int r = RunHooksCommand(argc, argv); r >= 0) return r;   // (update 316: the hooks' commands, no window)
     StartLogFile();
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
     {
@@ -677,6 +755,7 @@ int main(int argc, char** argv)
         SDL_StartTextInput(video.Window());
         // the game draws its own cursor over the picture
         if (frontEnd.GameCursor()) SDL_HideCursor();
+        if (!options.skirmish.empty()) frontEnd.SetSkirmishChoices(options.skirmish);
         if (options.open) frontEnd.Open(options.open, options.openParam);
         if (options.hostMatch) frontEnd.HostMatch(options.hostMatch > 0 ? std::optional<uint16_t>(uint16_t(options.hostMatch)) : std::nullopt);
         if (!options.joinMatch.empty()) frontEnd.JoinMatch(options.joinMatch, true);

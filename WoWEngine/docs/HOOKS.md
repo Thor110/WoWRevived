@@ -76,11 +76,27 @@ games yet, by design.
 WoWEngine:
 1. The record's header (`hooks`, `tick-hz`, `start`) and its checksum lines, the old record still read. *Done in
    update 310* (format `record 2`, below).
-2. `--replay <rec> --verify` headless, and a test.
-3. `--hooks`; the save-version check (the table above) as a command and a page of the launcher.
-4. A padding map for saves (the SELO pairs' `0xCD`; the name's tail once checked) and for `KAT!` archives, with a
-   round-trip test.
-5. The canonical export, and a version manifest file (`manifest 1`) naming each count's width.
+2. Replays checked headless: a record played back logs whether every checksum agrees (update 310); many seeds
+   swept and compared across builds by `tools/seed_sweep.py` (update 316, SKIRMISH.md "Sweeps"). Still to come: a
+   one-step `--replay <rec> --verify` with an exit code.
+3. *Done in update 316*: `--hooks` prints this build's version manifest (`manifest 1`: the version, the update number,
+   each range); `--check-manifest <file>` says whether a file's manifest is within this build, and why not;
+   `--check-save <file>` gives the save's verdict (loads in the original as it is / once renamed, and to what / in
+   WoWEngine only / not a save), why, and cautions (an object with more battle units than the original made). Still
+   to come: the same as a page of the launcher.
+4. *Done in update 316*: padding maps (`--padmap <file>`): a save's (each battle object's two unset values, still
+   `0xCD`) and a `KAT!` archive's (each table entry's `0xCD` fill and the `*` padding of each entry's name), every
+   range holding only its value, so the content plus the map makes the file again byte for byte (checked by the
+   whole file's FNV-1a 64; tests, and the game's own archives: Dat.wow 59,229 of 25,282,853 bytes padding, MAPS.WoW
+   5,160 of 116,160,871, Human.000 928 of 19,312, each expanded back identical).
+5. *Done in update 316*: the canonical export (`--export-canonical <file> <out>`: the content and `<out>.padmap`) and
+   back (`--expand-canonical <content> <padmap> <out>`, refused if the pair doesn't make the file). The padding map
+   names its hash `fnv1a64` (the spec above said sha256: the engine has no SHA-256, and the map only has to know its
+   own file again).
+
+All of these run before anything starts and need no game files (`src/core/Hooks.*`, `main.cpp`). Records name their
+update (`update 316`) and are refused, with the reason in the log, when their hooks version is newer than the build's
+or another game made them.
 
 The order across the three projects (Sieve's reader, ALTEngine's first hooks, the launchers' harness) is in
 Potentia's `Sieve/engine/hooks.md`, "The tasks that tie them".

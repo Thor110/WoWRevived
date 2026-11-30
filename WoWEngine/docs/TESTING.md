@@ -10,6 +10,15 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The hooks' commands (update 316, docs/HOOKS.md)
+
+Tried here: `--hooks`; `--check-save` on the start files (as they are), a civil war save (engine only) and a slot
+past five (renamed); `--padmap`, `--export-canonical` and `--expand-canonical` on Dat.wow, MAPS.WoW and Human.000
+(each back identical); `tools/seed_sweep.py` twice over 4 seeds (alike). To see: the commands on Windows (the
+program is a window program: whether its printed lines reach the command prompt there), and `--check-save` on the
+owner's own saves, edited ones with more units to an object among them; whether the original game loads a save
+the check says it does.
+
 ## The review (update 311)
 
 Five agents reviewed the code, the network game, the docs, duplication and the hooks for Sieve and ALTEngine.

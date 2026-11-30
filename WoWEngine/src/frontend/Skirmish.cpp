@@ -335,7 +335,7 @@ namespace wow
         if (!out) return false;
         // (update 310) Game Hooks v1 (docs/HOOKS.md): the header, the settings, then the orders and the checksums in
         // tick order, and the end
-        out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nhooks 1\r\nrules " << RulesFingerprint()
+        out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nupdate " << WOWENGINE_UPDATE << "\r\nhooks 1\r\nrules " << RulesFingerprint()
             << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n---\r\n";
         size_t o = 0, c = 0;
         int last = 0;
@@ -385,8 +385,21 @@ namespace wow
         std::optional<skirmish::Settings> parsed;
         if (line.rfind("game-record", 0) == 0)
         {
+            // (update 316, HOOKS.md "Version manifests") a record this build can't hold is refused, and the log says why
             while (next() && line != "---")
+            {
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
+                else if (line.rfind("hooks ", 0) == 0 && std::atoi(line.c_str() + 6) > 1)
+                {
+                    SDL_Log("Skirmish: the record is of hooks version %s, newer than this build's 1: not played", line.c_str() + 6);
+                    return false;
+                }
+                else if (line.rfind("game ", 0) == 0 && line.rfind("game wowengine", 0) != 0)
+                {
+                    SDL_Log("Skirmish: the record is another game's (%s): not played", line.c_str() + 5);
+                    return false;
+                }
+            }
         }
         else if (line.rfind("WoWEngine skirmish record", 0) == 0)
         {

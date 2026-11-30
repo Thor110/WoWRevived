@@ -66,21 +66,28 @@ Whether the original game accepts a file with its padding trimmed (or zeroed) is
 the tables by fixed sizes, so a trimmed archive would have to be expanded back before the original sees it. The
 engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
-## A first manifest (draft, not yet a file)
+## The manifest (a file since update 316: `WoWEngine --hooks`)
 
     manifest 1
     game wowengine 0.3.3
-    update 315
-    view 640x480..1920x1080 sizes 13
+    update 316
+    hooks 1
+    record game-record 1
+    settings-line 1
+    view 640x480..1920x1080
     hud-scale 50..300
     tick-hz 30
     sectors 30
     generations 3
-    units-per-object 32bit (skirmish 1..256)
-    save-slots 1..999 (original 1..5)
-    rules-fingerprint fnv1a64/8hex
-    settings-line v1
-    record game-record 1, hooks 1
+    units-per-object 1..4294967295
+    skirmish-units-per-object 1..256
+    save-slots 1..999
+    original-save-slots 1..5
+    rules-fingerprint fnv1a64-8hex
+    padmap 1
+
+(`src/core/Hooks.cpp` `CurrentManifest`; the update number is `WOWENGINE_UPDATE` in CMakeLists.txt, raised with each
+update. `--check-manifest <file>` compares another manifest with it, range by range.)
 
 ## The numbers that tie it together
 
