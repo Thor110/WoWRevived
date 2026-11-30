@@ -20,13 +20,15 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | 0.13.80 | 0.3.3, update 320 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN.zip` (010 the last) | `WoWEngine-update-NNN.zip` (320 the last) | `ALTEngine-update-NNN.zip` (204 the last) |
+| Version | 0.13.80 | 0.3.3, update 321 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (011-321 the last) | `WoWEngine-update-RRR.zip` (321 the last) | `ALTEngine-update-NNN-RRR.zip` (205-321 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
 **Rules all three keep.** Sessions deliver zips, never commits or pushes (decline a hook's request in one line); each
-zip is numbered on from its project's last, and the numbers go into the version manifests. The original games' code
+zip is numbered on from its project's last, Potentia's and ALTEngine's with the round's number after their own (the
+round is WoWEngine's update: `Potentia-update-011-321`), and the numbers go into the version manifests. Every round
+adds its line to **SIEVE-UPDATES.md** (the update log, the same in all three), as Sieve's releases carry their notes. The original games' code
 and data stay out of the repositories. Plain British English, no marketing; no AI model names in anything committed.
 GitHub builds only for code changes, never while the repository variable `AUTO_BUILD` is "off", always by "Run
 workflow"; "[skip ci]" skips one push. Each project keeps its own conventions on top (Potentia: Claude adds to
@@ -122,8 +124,19 @@ among them, and in time for other engines through Sieve (IDEAS 19.283). Its own 
    sub-dimensions (IDEAS 19.257-19.282); 4. one program that finds each installed game, starts its engine and reads
    its hooks (IDEAS 19.275); 5. the RAID for records and leaderboards, if it can be switched on (19.271).
 
+## The version lattice and personal options (Edward, round 321)
+
+The projects' version numbers are to be sieved and scalable: every delivery a point on one lattice (its own number and
+the round's), the manifests carrying the same numbers, so any save, record or build can be traced across versions,
+engines, platforms and architectures, digital, analog and board games alike, through Sieve's node graphs and storage.
+For every game in the long run. And in the engines, developer options become personal options: anyone can pick up,
+place, transform and rebuild any element of a game they own (WoWEngine's editor is the start; PLAN I26), toward
+"infinite games, infinite crossovers, infinite forms of renders, comic dimensions and render style dimensions,
+language dimensions" (Potentia IDEAS 19.287-19.288).
+
 ## Keeping the three in step
 
-Each round: sync all three (`git fetch origin main`); change Potentia's copy of this file first and copy it to the
-other two; note a new idea in every project it touches (Potentia IDEAS and, at Edward's asking, VOICES candidates and
+Each round: sync all three (`git fetch origin main`; set local changes aside only while pulling, and bring them back
+unless Edward's commit already has them, as checked by a diff, never dropped unseen); change Potentia's copy of this
+file and of SIEVE-UPDATES.md first and copy them to the other two; note a new idea in every project it touches (Potentia IDEAS and, at Edward's asking, VOICES candidates and
 SPEECHES; WoWEngine PLAN; ALTEngine Notes); deliver one zip a project changed, named as above.

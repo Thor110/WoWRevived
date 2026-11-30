@@ -284,6 +284,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       save check and the manifest (SIEVE-PROJECTS.md "The editing suite"); and crossovers with ALTEngine: an automated
       harness mapping one game's systems onto the other's (first person here, a strategy view of its levels there),
       every game held in its bounds like a shell (Potentia IDEAS 19.284-19.286).
+- [ ] **I26** (the owner, round 321) Developer options as personal options: an overlay (or the editor grown) in which a
+      player picks up, places, transforms and rebuilds any element of the game (units, buildings, scenery, the land,
+      the menus), built on the editor and the creative mode (I25); and the version lattice: each update's number in
+      the manifest and the shared log (SIEVE-UPDATES.md), so saves and builds are traced across versions.
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

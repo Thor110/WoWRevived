@@ -91,7 +91,8 @@ update. `--check-manifest <file>` compares another manifest with it, range by ra
 
 ## The numbers that tie it together
 
-Each delivery is numbered: **WoWEngine-update-NNN** (here), **Potentia-update-NNN** and **ALTEngine-update-NNN**
-(the owner, update 315). The owner's intent: these numbers go into each project's manifest, so a save, a record or a
+Each delivery is numbered: **WoWEngine-update-NNN** (here), **Potentia-update-NNN-RRR** and
+**ALTEngine-update-NNN-RRR** (the owner, updates 315 and 321; RRR is the round, this engine's update), each round a
+line in the shared log, SIEVE-UPDATES.md at the top of all three repositories. The owner's intent: these numbers go into each project's manifest, so a save, a record or a
 build names the update it came from, and the sieve can work backwards and forwards through every version of every
 game that joins it.
