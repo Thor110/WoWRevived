@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 316
+# Handoff: WoWEngine after update 317
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -153,6 +153,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   are `readme/README-*.txt`, which ship with the release (247): a change to the rules goes in both.
 - `docs/TESTING.md` (247): what still needs seeing in play, and what helps a report.
 - `docs/PLAYTEST.md` (298): agents playing headless in turns, alone or as a network match's two players.
+- `docs/WAVES.md` (317): how the rounds of agents go (reading, playing, sieving, the files).
 - `docs/STATESPACE.md` (315): every dimension of the engine as it stands (the picture, the rules, the game, the
   seeds, the files and their padding), and a first version manifest.
 - `docs/SKIRMISH.md` (309-310): seeds, skirmishes and random campaigns, records and replays, the editor and save
@@ -204,6 +205,9 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 317**: docs/WAVES.md (the plan for rounds of agents testing and sieving the engine); the owner's
+  rotation (two options: top-down a degree at a time, and first person), Sieve AIs, menus by a word and Sieve's pages
+  as content noted (PLAN I13, I17, I22, I23). The next round: I21 and I23.
 - **Update 316**: the hooks' commands (`--hooks` manifest, `--check-manifest`, `--check-save`, `--padmap`,
   `--export-canonical`, `--expand-canonical`; src/core/Hooks.*), records naming their update and refused beyond
   the build, `--skirmish`, seed sweeps (tools/seed_sweep.py); the update number in CMakeLists.txt (`WOWENGINE_UPDATE`,
@@ -439,7 +443,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **317**.
+  - The next number is **318**.
   - **The zips' names** (the owner, update 315): `WoWEngine-update-NNN.zip` here, `Potentia-update-NNN.zip` and
     `ALTEngine-update-NNN.zip` for the other two projects, each numbered on from its own last. The owner means
     these numbers to go into each project's version manifest (docs/STATESPACE.md, HOOKS.md), tying every save,

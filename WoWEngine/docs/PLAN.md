@@ -226,7 +226,8 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I12** (the owner, after 311) The manuals in the game: the three PDF manuals the installer copies
       (`wotw-man-*-v1.pdf`, English, French, Italian) readable from the menus, as pages; later, the box, the discs and
       the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens").
-- [ ] **I13** (the owner, after 312) A modern AI option: a computer player trained, stored and published through the
+- [ ] **I13** (the owner, after 312; after 316: a series of Sieve AIs, scaled through the AI dimensions, Potentia
+      IDEAS 19.278) A modern AI option: a computer player trained, stored and published through the
       seeds and records (SKIRMISH.md, HOOKS.md): skirmishes as its games, records as what it learns from, the rules
       fingerprint saying what it was trained under; the original's AI stays the default (`[Modern]` would choose).
       The same for ALTEngine. Agents already play the game headless (PLAYTEST.md), which is where it starts.
@@ -242,9 +243,16 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       reads its tables by fixed sizes). The same for every game, and in the long run across systems: 32 to 64 bit,
       and digital to analog (oscilloscope Pong at one end) as designs in the state space.
 - [ ] **I17** (the owner) Rotation: the battle map is 2.5D (models seen from one angle, buildings pre-rendered);
-      the idea is to use the models' unused BSP data, their triangles and mirroring to let the view turn, toward
-      Quake- or Doom-like views; and sprite generation at any scale for modding (a Doom-like sprite set as the
-      example).
+      the idea is to use the models' unused BSP data, their triangles and mirroring to let the view turn; and sprite
+      generation at any scale for modding (a Doom-like sprite set as the example). Two Modern Gameplay options (the
+      owner, after 316), each with its parameters:
+      - *Top-down rotation*: the view turned all the way round, a degree at a time, with its own controls (the
+        models turn as they are; the pre-rendered buildings and scenery need views from other angles: mirrored,
+        rebuilt from the models' data, or generated);
+      - *First person*: the view down among the units in the Doom manner, "with some trickery and testing", as other
+        games and AI projects have done with sprites made for other systems.
+      Every option, retro or modern (controls, rendering, art styles, mods), as one graph of nodes (Potentia IDEAS
+      19.279).
 - [ ] **I18** (the owner) Leaderboards across the seeds: a skirmish's seed, rules fingerprint and result as an entry,
       comparable wherever the same seed and rules were played; in time across every game that joins the sieve, and
       kept in Sieve's infinite RAID (whether it can be turned on for this is a question for Potentia).
@@ -260,6 +268,11 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       original's files; and the owner's "mad series of ratios": the original's files read against the code
       rebuilt, decompilation in play against static decompilation, the open-source rebuild against the commercial
       original, each a dimension to measure. Potentia's Sieve/engine/hooks.md keeps the shared order.
+- [ ] **I22** (the owner, after 316) Menus split and ordered as each player prefers, reorderable by a word to a
+      trained AI: a menu's order as one more setting (Potentia IDEAS 19.277); and Sieve's pages as a game's content
+      (campaign text, TEXT.ojd strings, sound libraries: IDEAS 19.276).
+- [ ] **I23** (the owner) Rounds of waves: multi-wave, multi-agent testing and sieving of the engine, then of Sieve
+      and ALTEngine (docs/WAVES.md); the next round starts here, with I21's look over everything.
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 
