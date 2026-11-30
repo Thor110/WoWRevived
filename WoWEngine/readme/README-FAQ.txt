@@ -27,7 +27,8 @@ Can I walk around the battlefield?
 
 Is there a colour picker for each side?
   Yes: Game Options, Colours. A slider turns each side's battle colours (Humans, Martians, a civil war's rivals),
-  with its colours shown as they'll look; "Random colours" and "The original colours" are a button away. In a game it
+  any of the 360 degrees, with its colours shown as they'll look; "Random colours", "Every side alike" and "The
+  original colours" are a button away. Colours are only a look: two sides alike are still enemies. In a game it
   sets that game's colours (kept with its saves); from the main menu, your own for every game. A custom campaign can
   give its own colours too (README-CUSTOM-CAMPAIGNS.txt).
 

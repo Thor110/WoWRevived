@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 341** (round 343): **the configuration tests** (A1, `tools/check_config.py`: 72 cases, all right; the
+  possibility space in STATESPACE.md); found and fixed by them: `--verify` said a record ending on a checksum's tick
+  differed when every checksum agreed. **London's lorries (the owner's long-noted bug, PLAN A5) narrowed to one
+  check** by a deployment trace. Colours a degree a step and "Every side alike"; PLAN I47-I49.
 - **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
 - **Round 342** (docs only): PLAN I45-I46.
 - **Round 341** (the engine at update 340): WoWEngine's own AI built (a depth for each side, 0 the original's) and
@@ -58,8 +62,16 @@ music in every mode; the AI on either side and the arena; the warning past six u
 own colours and random colours; custom campaigns' colours; the cheats kept in records; the modes against the options
 (MODES.md); the retreat arrows checked in seven combinations; the main README brought up to date. What's left:
 
+**Kept in view: London's lorries** (the owner's long-noted bug, PLAN A5): a new Human campaign's five lorries
+start south of Big Ben in the engine, north-east of it in the original. Update 341 narrowed it to one check
+(Westminster Bridge's last segment missing the fourth lorry by 3 units); the configuration tests watch it on every
+run, and a frame of the original or a reading of that check settles it.
+
 **A. To finish and lock down (no input needed)**
-1. **The automated configuration tests**: every skirmish setting, each Modern Gameplay option, the colours,
+1. **The automated configuration tests** (*begun in update 341*: `tools/check_config.py`, 72 cases right: the
+   skirmish settings, the Modern switches, the colours, briefings both ways, replays, the start files, walk about
+   forbidden and allowed, London watched; to add: a match of two engines with the Martian arrows, research's
+   scaling, the editor's rows hidden): every skirmish setting, each Modern Gameplay option, the colours,
    briefings on and off, replays, music, headless, each mode's forbidden options checked as forbidden (MODES.md);
    research's scaling in skirmishes checked on the way; then campaigns' and civil wars' start files. The Martian
    side's retreat arrows in a network match added to them.

@@ -855,6 +855,15 @@ namespace wow
             return;
         }
         auto toVertex = [&](int v) { return int(int32_t(uint32_t(v) << 16) / cell); };
+        // (update 341, a developer's: WOWENGINE_DEPLOY_TRACE=1 logs every spot the search tries and why each is
+        // refused, for London's open question (PLAN A5: the original takes ring 95's 288 degree spot, the engine its
+        // 72); WOWENGINE_DEPLOY_ANGLES=reverse runs the angles the other way, a hypothesis to compare, never for play)
+        // (=2: the rest of the ring the spot was found on is tried too, for the log only)
+        static const int trace = [] { const char* t = std::getenv("WOWENGINE_DEPLOY_TRACE"); return t ? std::atoi(t) : 0; }();
+        static const bool reverse = [] { const char* t = std::getenv("WOWENGINE_DEPLOY_ANGLES"); return t && std::string(t) == "reverse"; }();
+        if (trace)
+            SDL_Log("Deployment trace: %d of type %d (%s), round %d,%d, block %d x %d, size %d, e %d, step %d%s", n, head.type,
+                    head.players ? "the player's" : "the computer's", cx, cy, k, k, size, e, step, reverse ? ", angles reversed" : "");
         int px = W / 2, py = H / 2;
         bool found = false, giveUp = false;
         float r = 0.0f;
@@ -864,16 +873,18 @@ namespace wow
             const int m = stepF != 0.0f ? int(r / stepF) : 0;
             const float angleStep = float(6.283185307 / double(m));
             float a = 0.0f;
-            for (int i = 0; i <= m && !found; i++)
+            for (int i = 0; i <= m && (!found || trace >= 2); i++)
             {
-                const int tx = int(detmath::Cos(double(a)) * r + cx), ty = int(detmath::Sin(double(a)) * r + cy);
+                const int tx = int(detmath::Cos(double(a)) * r + cx), ty = int((reverse ? -1.0 : 1.0) * detmath::Sin(double(a)) * r + cy);
                 const int vx = toVertex(tx), vy = toVertex(ty);
                 bool ok;
+                std::string why;     // (the trace's: the first thing that refused the spot)
                 if (vehicle)
                 {
                     // 0x480740: off the map fails; else every vertex's cost for the group
                     const int x0 = vx - e, y0 = vy - e, x1 = vx + e + 1, y1 = vy + e + 1;
                     ok = x0 >= 0 && y0 >= 0 && x1 <= land.Width() && y1 <= land.Height();
+                    if (!ok && trace) why = "off the map";
                     // (the single-vertex search keeps inside the no-build border, as a player's vehicle's place must be)
                     if (tight)
                     {
@@ -882,10 +893,15 @@ namespace wow
                         // (update 306) and clear of the vehicles placed already, by the two drive radii: the grid's
                         // test let five ironclads go on one spot, where they pushed each other ashore and sank
                         ok = ok && ClearOfVehicles(members[0], tx, ty);
+                        if (!ok && trace && why.empty()) why = "the border or a vehicle";
                     }
                     for (int y = y0; y < y1 && ok; y++)
                         for (int x = x0; x < x1 && ok; x++)
-                            if (CellCost(head.group, x, y, false) == 0) ok = false;
+                            if (CellCost(head.group, x, y, false) == 0)
+                            {
+                                ok = false;
+                                if (trace) why = "the ground at vertex " + std::to_string(x) + "," + std::to_string(y);
+                            }
                     // each member's place in the block, asked by that member of the world's grid (0x4225B5 ->
                     // 0x47FE10: ObjectAt): the units started so far, the scenery, the buildings' parts and the
                     // bridges' segments
@@ -893,13 +909,27 @@ namespace wow
                     for (int j = 0; j < n && ok; j++)
                     {
                         Obstacle found;
-                        if (ObjectAt(units[members[size_t(j)]], bx, by, size, found)) ok = false;
+                        if (ObjectAt(units[members[size_t(j)]], bx, by, size, found))
+                        {
+                            ok = false;
+                            if (trace)
+                                why = "member " + std::to_string(j) + " at " + std::to_string(bx) + "," + std::to_string(by) + " meets type " +
+                                      std::to_string(found.type) + " (radius " + std::to_string(found.radius) + ") at " +
+                                      std::to_string(int(found.x)) + "," + std::to_string(int(found.y));
+                        }
                         bx += 2 * size;
                         if (++col == k) { col = 0; by += 2 * size; bx = size + tx - span; }
                     }
                 }
-                else ok = land.CanBuildAt(vx - e, vy - e, vx + e + 1, vy + e + 1, false);
-                if (ok) { found = true; px = tx; py = ty; }
+                else
+                {
+                    ok = land.CanBuildAt(vx - e, vy - e, vx + e + 1, vy + e + 1, false);
+                    if (!ok && trace) why = "no building ground";
+                }
+                if (ok && !found) { found = true; px = tx; py = ty; }
+                if (trace)
+                    SDL_Log("Deployment trace:   ring %.0f, angle %.0f (%d of %d): %d,%d %s%s", double(r), double(a) * 57.29577951308232, i, m,
+                            tx, ty, ok ? (found && px == tx && py == ty ? "taken" : "would pass") : "refused: ", why.c_str());
                 a = float(double(angleStep) + a);
             }
             r = float(double(r) + stepF);

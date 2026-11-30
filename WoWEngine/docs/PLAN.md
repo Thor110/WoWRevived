@@ -42,6 +42,17 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       in transit (157), the tool tips (154, 155). Nothing is left under either.
 - [ ] **A5 Deployment's leftovers** (1.2): London's deployment spot (the lorries at ring 95's 288 degree spot in
       the original, 72 in the engine); the update order of the start lists. *Needs the owner's frame* (below).
+      **The owner's long-noted bug, kept prominent** (FINAL.md, HANDOFF.md): a new Human campaign's lorries start
+      south of Big Ben in the engine, north-east of it in the original. **Narrowed in update 341** by the deployment
+      trace (`WOWENGINE_DEPLOY_TRACE=2`, the configuration tests' parity case): on ring 95 the engine refuses 0, 144
+      and 216 degrees for the ground (the river), as the original must, so **the original refuses exactly one spot
+      the engine takes: 72 degrees**, and the only thing near it is Westminster Bridge's last segment (type 462,
+      radius 48, at 4407,2978), which misses the block's fourth lorry by 3 (65 against 62, update 144). So the
+      cause is one check: the segment a little wider or placed a little nearer in the original, or the distance
+      measured a little shorter. In a London skirmish (a fortress, ring 145) the same segment does refuse 72 and the
+      lorries take 288, the original's side. Ruled out: the angles running the other way
+      (`WOWENGINE_DEPLOY_ANGLES=reverse` puts London's block exactly on the original's 4331,2789 but moves
+      Southampton's, sector 28, off the owner's frame, which the forward order matches).
 - [ ] **A6 The provisional renderers** (2.9): the WOF triangle filler, the blitter modes, the bm shade group's
       other slots. The owner's frames match closely, so each waits for a frame that shows a difference.
 - [ ] **A7 Combat checked by eye** (5.2, 5.3): quiet kills, damage rounding, the firer's sparing, retaliation,
@@ -378,6 +389,25 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       combinations (research presets such as "early", "mid", "late", each setting many values at once), stepped like a
       slider and opened by a double click to show and change what each preset sets; for Modern Gameplay and for the
       single player to multiplayer settings alike.
+- [ ] **I47** (the owner, update 341) Colours as every player's own, for every kind of game. Any colour, flowing
+      freely (update 341: the picker turns a degree at a time); none, the original colours, as a plain preset; the
+      same colours as anyone else without being their ally (a look, never a side); "Every side alike" (update 341) the
+      first preset of that kind. A lobby's default each player a random colour; each player able to keep a colour, or
+      a rule for choosing one, for any setup or configuration (by faction, by mode, by number of sides, a civil war,
+      a crossover), almost a small language of colour preferences kept in the ini like any other preference. Not all
+      written at once: each one kept as it's met, so the catalogue grows from play (the saves', records' and players'
+      state space) rather than being listed ahead. The general rule beside it: every setting freely controllable
+      where it can be, and where it can't yet, look for a way to make it so.
+- [ ] **I48** (the owner, update 341) The trailer's colour blend: from a record, a battle of a minute or so (two
+      Martian sides, two Human, both, or a crossover) played back while the colours turn from white to black through
+      every colour (the picker's turn changed a little each frame; the record keeps play the same whatever the
+      look), then shots showing a player with no colours of their own (the original's), and two players with the
+      same colours who aren't allied (MODES.md "Filming", TRAILER.md).
+- [ ] **I49** (the owner, update 341) Time control. A server's host could have complete control of time (the speed
+      of the war map and the battles, for both); first, for the fun of it, the host's control of the battle map's
+      speed, which also serves as a gauge for moving from 30 updates a second to 60 and beyond (what changes, what
+      holds, each finding catalogued). The rules' tick stays the record's (`tick-hz` in every record already names
+      it), so a record made at one rate says which it was.
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as
@@ -462,7 +492,7 @@ and compare with the original section by section.
   doing), and the music file's reader can no longer loop on a bad chunk length. Wait for the next log.
   The owner tried again (update 176) and it didn't happen; they are keeping an eye out. The log's CRASH and
   STALL lines stay in for release, by the owner's wish, for players' reports.
-- **London's deployment spot** (updates 143, 144). The original puts the lorries at ring 95's 288 degree spot,
+- **London's deployment spot** (updates 143, 144; narrowed to one check in update 341, A5 above). The original puts the lorries at ring 95's 288 degree spot,
   the engine at its 72 degree one. N2 (148) didn't settle it: with the parts and segments in the grid the engine
   still takes the 72 degree spot. Worth a fresh frame from the owner on the discs' start files, a new Human
   campaign's first look at London: the Martian frame of the same day turned out to be of a saved state (update

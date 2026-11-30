@@ -1,6 +1,9 @@
 // MODERN (update 332, PLAN I10): the colour picker. Each kind of side's battle map colours turned round the colour
 // wheel ([Colours] "Hue Humans", "Hue Martians", "Hue civil war other side", update 331), as sliders of 15 degrees,
-// each with a strip of its side's colours as they'll look beside it; "The original colours" puts them back. Opened
+// each with a strip of its side's colours as they'll look beside it; "The original colours" puts them back.
+// (Update 341, the owner: "freely customisable and flowing": a degree a step, any of the 360, the arrow keys five at
+// a time; and "Every side alike", every side turned as the Humans are, so a civil war's two sides look the same, for
+// fun, beside the original colours and random ones.) Opened
 // from Modern Gameplay (and from the battle's own menus through it); a battle under way takes the new colours at once.
 // Only the look: not in the rules fingerprint, so each player of a network match may choose their own.
 #include "frontend/FrontEnd.h"
@@ -20,7 +23,7 @@ namespace wow
 {
     namespace
     {
-        constexpr int Step = 15;           // degrees a slider step
+        constexpr int Step = 1;            // degrees a slider step (15 until update 341)
         constexpr int Steps = 360 / Step - 1;
 
         // each kind of side's colours to show, as its units have them (sampled from the battle map: the Martians'
@@ -106,6 +109,7 @@ namespace wow
             m->WidenLast();
         }
         m->AddButtonText(CmdColourRandom, res.String(enginetext::CoRandom));
+        m->AddButtonText(CmdColourAlike, res.String(enginetext::CoAlike));
         m->AddButtonText(CmdColourOriginal, res.String(enginetext::CoOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
         m->FocusLast();
@@ -176,15 +180,17 @@ namespace wow
             ShowMenu(ColourPicker(back), back);
             return true;
         }
-        if (command.id == CmdColourOriginal || command.id == CmdColourRandom)
+        if (command.id == CmdColourOriginal || command.id == CmdColourRandom || command.id == CmdColourAlike)
         {
-            // the original's (0, 0, and the civil war's 150), or each side a random turn, 15 degrees a step (the
-            // engine's own random numbers, never the game's)
+            // the original's (0, 0, and the civil war's 150), each side a random turn (the engine's own random
+            // numbers, never the game's), or every side the Humans' turn
             static std::mt19937 pick(uint32_t(std::chrono::steady_clock::now().time_since_epoch().count()));
             const bool game = InGame();
+            const int alike = Hue(0);
             for (size_t r = 0; r < std::size(Rows); r++)
             {
-                const int v = command.id == CmdColourRandom ? int(pick() % uint32_t(Steps + 1)) * Step : Rows[r].fallback;
+                const int v = command.id == CmdColourRandom ? int(pick() % uint32_t(Steps + 1)) * Step
+                            : command.id == CmdColourAlike ? alike : Rows[r].fallback;
                 if (game) gameHue[r] = v;
                 else ini.SetInt("Colours", Rows[r].key, v);
             }

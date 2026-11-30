@@ -247,7 +247,8 @@ namespace wow
             if (key == SDLK_SPACE) return std::nullopt;
         }
         if (slider && (key == SDLK_LEFT || key == SDLK_RIGHT))
-            SetValue(selected, buttons[size_t(selected)].value + (key == SDLK_RIGHT ? 1 : -1));
+            // (MODERN, update 341: a slider of many steps, the colours' 360, moves five a press; a drag any one)
+            SetValue(selected, buttons[size_t(selected)].value + (key == SDLK_RIGHT ? 1 : -1) * (buttons[size_t(selected)].max >= 180 ? 5 : 1));
         else if (key == SDLK_UP || key == SDLK_LEFT || (key == SDLK_TAB && (SDL_GetModState() & SDL_KMOD_SHIFT)))
             selected = NextUsable(std::max(selected, 0), -1); // Shift+Tab: 0x8008 (WControl 0x433F20)
         else if (key == SDLK_DOWN || key == SDLK_RIGHT || key == SDLK_TAB) selected = NextUsable(std::max(selected, 0), 1);

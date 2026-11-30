@@ -1778,6 +1778,18 @@ namespace wow
         case BattleMap::EndCommand:
         case CmdAutoResolve:            // (MODERN, update 270: the same, the rest of the fight settled on the war map)
         {
+            // (update 341, found by the configuration tests) a replay's progress taken once more as its battle ends:
+            // the last checksum is compared on the tick the record's Auto Resolve or Return comes, after the frame's
+            // look, so a record ending on a checksum's tick was counted one short and --verify said it differed
+            for (Screen* sc : { battleMap.get(), screen.get() })
+                if (sc && sc->Id() == BattleMap::Id && static_cast<BattleMap*>(sc)->PlayingBack() && !replayFile.empty())
+                {
+                    const BattleMap* battle = static_cast<BattleMap*>(sc);
+                    replayProgress.firstDifference = battle->FirstDifference();
+                    replayProgress.compared = battle->ChecksumsCompared();
+                    replayProgress.expected = battle->ChecksumsExpected();
+                    replayProgress.lastTick = battle->Tick();
+                }
             // (MODERN, update 283) leaving a paused match's look at a sector: straight back, nothing settled
             if (netMatch && netMatch->visiting) { EndVisit(); break; }
             // (MODERN, update 282) in a network match Return to Warmap and Auto Resolve are asked of the other player

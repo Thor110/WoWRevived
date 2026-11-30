@@ -470,3 +470,21 @@ Update 338: a seventh, **multiplayer**: the network battle above (sector 10), th
 four arrows, red, each pointing off its edge; the two games in step. The whole battlefield saved at a battle's tick
 in any game, a match's too: `WOWENGINE_DUMP_TICK=<tick>` with `WOWENGINE_WALK_DUMP=<file.bmp>`. Still to see: a Martian
 player's arrows in a match (in this battle the Martians hold no neighbouring sector, so have none).
+
+## The configuration tests (update 341)
+
+`python3 tools/check_config.py <engine> <game folder> [--jobs n] [--only word] [--list]`: 72 cases headless, each in a
+folder of its own (the game's files linked, the ini copied with the case's settings), about two minutes on four
+cores. Groups: skirmish (every setting across its range), modern (each switch from its default, the depths, the HUD's
+scales), colours, starts (a battle from each start file), replays (records made in the cases and the kept ones, each
+with `--verify`), forbidden (walk about off and on), parity (London's lorries, reported against the original's spot,
+never failed). Exit 0 when all are right. First run: all right after one fix (a record ending on a checksum's tick
+verified as differing).
+
+**The deployment trace**: `WOWENGINE_DEPLOY_TRACE=1` logs every spot the war map units' deployment tries and what
+refused each (the ground at a vertex, a unit or a building's part or a bridge's segment, with its type, radius and
+place); `=2` tries the rest of the ring the spot was found on as well, for the log. `WOWENGINE_DEPLOY_ANGLES=reverse`
+runs the angles the other way, a hypothesis to compare against, never for play. London (a new Human campaign,
+sector 30): `--human --open 0x8A` and the keys `wait:60,click:600:400,wait:10,rdown:600:400,wait:15,move:600:442,
+rup:600:442,wait:120,enter,wait:30` (the war map at 1024 x 768, London's View map).
+

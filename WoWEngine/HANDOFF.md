@@ -1,8 +1,13 @@
-# Handoff: WoWEngine after round 342 (the engine at update 340)
+# Handoff: WoWEngine after round 343 (the engine at update 341)
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
+
+**Kept in view (the owner's long-noted bug):** a new Human campaign's lorries start south of Big Ben in the engine,
+north-east of it in the original (PLAN A5, FINAL.md). Narrowed to one check in update 341. **The configuration
+tests** (`tools/check_config.py`, TESTING.md) run before each zip from round 343 on, beside the unit tests, the
+records and a seed sweep.
 
 ## Sieve is optional (the owner, update 324: a standing rule)
 
@@ -116,7 +121,9 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
 - **Reference frames of the original** (the owner's, updates 143 and 144): a new Human game with London opened,
   the same with sector 28 opened, and a new Martian game's first battle; nothing moved, 640 x 480, 16-bit colour.
   PARITY.md's update 143 and 144 entries list what they showed. Sector 28 and the Martian start match; London's
-  deployment spot is still open (what has been ruled out is listed there, don't repeat it).
+  deployment spot is still open (what has been ruled out is listed there, don't repeat it). **Update 341 narrowed it
+  to one check** (PLAN A5: Westminster Bridge's last segment against the fourth lorry, 3 units short; the trace
+  `WOWENGINE_DEPLOY_TRACE=2`); `tools/check_config.py` watches it on every run.
   Ask the owner for more of these: they settle things reading can't.
 - **A battle with fighting in it, start to finish (update 168; Stage 5.1).** A new Martian campaign's first pod
   lands in a Human sector (9, with the discs' start files and no change of view), and the whole loop runs

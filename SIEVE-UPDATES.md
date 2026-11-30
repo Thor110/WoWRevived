@@ -19,9 +19,9 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 340 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 341 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
-| Potentia | delivery 027 (the zips) | this log |
+| Potentia | delivery 028 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 212 | ALTEngine/VERSION, this log |
 
 So Potentia alone has four numbers (its deliveries, Sieve's program, the manifest Sieve makes, the rope), and a save,
@@ -60,3 +60,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 340 | 340 (docs; the engine at 339) | 025-340 | - | the remaining lists brought together; new factions as an idea; every asset replaceable noted |
 | 341 | 341 (the engine at 340) | 026-341 | 212-341 | WoWEngine's own AI built and trained (about even with the original's so far); a three-agent review and its cleanups; the two engines' shared principles written up; bots, handicaps and groups' specials noted |
 | 342 | 342 (docs; the engine at 340) | 027-342 | - | notes: matches of many sides (1v1 to 4v4 and on, up to 30, bots) and their looks; named presets on a slider |
+| 343 | 343 (the engine at 341) | 028-343 | - | WoWEngine's configuration tests (72 cases) and its possibility space; London's lorries narrowed to one check; colours a degree a step, every side alike; colour preferences, the trailer's colour blend and time control noted |

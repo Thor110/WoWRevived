@@ -75,7 +75,7 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
     manifest 1
     game wowengine 0.3.3
-    update 340
+    update 341
     hooks 1
     record game-record 1
     settings-line 1
@@ -93,6 +93,53 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
 (`src/core/Hooks.cpp` `CurrentManifest`; the update number is `WOWENGINE_UPDATE` in CMakeLists.txt, raised with each
 update. `--check-manifest <file>` compares another manifest with it, range by range.)
+
+## The possibility space (update 341)
+
+The owner (update 341): WoWEngine's state space as a possibility space, the base framework of the engine being every
+game it can be. Each switch and each range below is a corner of it; `tools/check_config.py` (the configuration
+tests) walks those corners a case at a time, and every case it finds wrong is a bug found before a player meets it.
+
+**One battle skirmish's settings**, each a single byte or less, with the counts of each range:
+
+| Setting | Range | Values |
+| --- | --- | --- |
+| faction | Humans, Martians | 2 |
+| defends | attacks, defends | 2 |
+| sector | 1-30 | 30 |
+| from | the sector's neighbours | about 4 |
+| hour | 0-23 | 24 |
+| size, base | 0-2 each | 3 x 3 |
+| each side's weapons | 1-3 each | 3 x 3 |
+| units to an object | 0 (the type's own), 1-256 | 257 |
+
+About 2.4 x 10^8 battles to a seed, and a seed is 64 bits: some 4 x 10^27 battles before a single order is given. A
+random campaign adds its four balances. Over them sit the switches: some 17 Modern Gameplay and Modern Options
+switches (2^17 = 131,072 ways), the computer player's depth for each side (11 x 11), the colours (360 to each of
+three kinds of side, 4.7 x 10^7), the HUD and menu scales, the cheats, single player or a match, briefings shown or
+skipped. Multiplied out, the configurations alone pass 10^40, and every order a player gives forks each again.
+
+**The single byte's limits, and 2 to 30.** The original keeps most of these counts in a byte or less, and a skirmish
+draws each from its own stream within the original's range; extending one is SKIRMISH.md "Extending the ranges". The
+planned growth goes the same way: sides from 2 up to 30, one to each sector (PLAN I36, I45), so a "Random, everyone
+against the computer" skirmish would draw the number of sides (2-30), each side's faction, colour and handicap, and
+which are players and which bots, from its seed, each from a stream of its own, and the whole match is still one
+line of settings and a record.
+
+**What the tests cover so far** (update 341, 72 cases, all right): every skirmish setting across its range, a random
+campaign's four balances, each Modern switch turned from its default, the depths, the HUD's scales, the colours at
+their ends, a battle from each start file (both campaigns, both civil wars, the custom campaigns found), records made
+in five of the cases replayed with every checksum agreeing, walk about allowed and forbidden, and London's deployment
+watched against the original (PLAN A5). Still to come: a match of two engines (MODES.md lock-down 3), limits in the
+arena (4), modes started from modes (5), every refusal saying why (6).
+
+**How the owner put it** (update 341, kept for the documentation): "focusing on wowengine's state space potential
+within the base framework of the game engine being the potential or possibility space ... all other configuration
+combinations that make up basic single byte basic limitations for all potential between 2 and 30 as the dice roll
+ranges for the random preset skirmish vs all ai button would achieve as an example." And of time control: "with time
+control the nature of the message would just fill in to its own state space and infinite folds." The description
+held up well as a working brief: switches, ranges, their sizes, and one example to test against, which is the form
+this section and the tests took.
 
 ## The numbers that tie it together
 

@@ -90,7 +90,8 @@ namespace wow::enginetext
         // the colour picker (update 332, PLAN I10)
         CoColours = 1673, CoHumans, CoMartians, CoCivilOther, CoOriginal, CoAbout,                           // 1673-1678
         CoAboutGame, CoRandom,                                                                               // 1679-1680 (336)
-        Last = 1680,
+        CoAlike,                                                                                             // 1681 (341)
+        Last = 1681,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -406,6 +407,7 @@ namespace wow::enginetext
                          "I colori di questa partita: salvati con i suoi salvataggi (quelli di una campagna personalizzata vengono dal suo file). Dal menu principale, Colori imposta i tuoi per ogni partita.",
                          "Los colores de esta partida: guardados con sus partidas (los de una campaña personalizada vienen de su archivo). Desde el menú principal, Colores ajusta los tuyos para todas las partidas." } },
         { CoRandom, { "Random colours", "Couleurs au hasard", "Zufällige Farben", "Colori casuali", "Colores al azar" } },
+        { CoAlike, { "Every side alike", "Tous les camps pareils", "Alle Seiten gleich", "Tutte le parti uguali", "Todos los bandos iguales" } },
         { SkPlayAnyway, { "Play it anyway", "Jouer quand même", "Trotzdem spielen", "Gioca comunque", "Jugar de todos modos" } },
         { SkCouldNot, { "This skirmish couldn't be made from the game's start file.", "Cette escarmouche n'a pas pu être créée à partir du fichier de départ du jeu.", "Dieses Gefecht konnte aus der Startdatei des Spiels nicht erstellt werden.", "Questa schermaglia non è stata creata dal file iniziale del gioco.", "Esta escaramuza no se pudo crear con el archivo inicial del juego." } },
         { SkVictory, { "Victory", "Victoire", "Sieg", "Vittoria", "Victoria" } },

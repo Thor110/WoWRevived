@@ -302,8 +302,10 @@ The wheel isn't written to a playback recording (the keys are).
 ### Colours (update 332)
 
 Game Options (and the war map's menu), **Colours**: a slider for each kind of side, the Humans, the Martians and a
-civil war's rivals, turning its battle map colours round the colour wheel, 15 degrees a step, with four of its
-colours shown beside it as they'll look; **The original colours** puts them back. A battle under way takes the new
+civil war's rivals, turning its battle map colours round the colour wheel, a degree a step (15 until update 341;
+the arrow keys move five, a drag any), with four of its colours shown beside it as they'll look; **The original
+colours** puts them back; **Every side alike** (update 341) turns every side as the Humans are, so a civil war's two
+sides look the same (a look only: no one becomes anyone's ally). A battle under way takes the new
 colours at once. Kept as `[Colours] "Hue Humans"`, `"Hue Martians"`, `"Hue civil war other side"` (0, 0 and 150 by
 default). Only the look: not part of the rules, so each player of a network match chooses their own. (Update 336) In
 a single-player game the picker sets **that game's** colours, kept beside its saves (`<save>.colours`), a custom

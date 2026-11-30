@@ -283,7 +283,7 @@ namespace wow
         std::unique_ptr<Screen> ModernGameplay(int previous);
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
         // battle under way
-        static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032;
+        static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;
         // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then
         // from `<save>.colours` beside its save, then as the picker sets them in the game): the Humans', the
         // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used
