@@ -21,6 +21,9 @@ settings, an empty SaveGame), so cases run side by side and the game folder is n
   match      (update 343) a network match of two engines on this machine (a Martian host, a Human joining, sector 10's
              battle): the two in step tick by tick (their --checksums alike) with each player's own Modern Gameplay
              and colours, so the rules are the host's; F8 and a typed cheat doing nothing in a match
+  modes      (update 344) modes started from modes, each starting clean: a skirmish after a campaign, a skirmish
+             after a skirmish, a replay played twice (each one's battle checksums those of the same started fresh),
+             and a campaign after a skirmish (its own start file and name, the skirmish's left behind)
   parity     known differences from the original, watched (PLAN A5: London's lorries): reported, not failed
 
 Exit 0 when every case is right. Needs the game's files, so it runs where they are, not in CI.
@@ -42,9 +45,20 @@ def battle(**fixed):
 
 
 def case(group, name, line=None, ini=None, args=None, keys="wait:240", env=None, want=(), never=(), taken=True,
-         replay=False, watch=None, match=None):
+         replay=False, watch=None, match=None, fresh=None, files=None):
     return dict(group=group, name=name, line=line, ini=ini or {}, args=args or [], keys=keys, env=env or {},
-                want=list(want), never=list(never), taken=taken, replay=replay, watch=watch, match=match)
+                want=list(want), never=list(never), taken=taken, replay=replay, watch=watch, match=match, fresh=fresh,
+                files=files or {})
+
+
+def battle_sums(engine, d, line, args, keys, env):
+    """the last battle's checksums in a run (WOWENGINE_BATTLE_CHECKSUMS), from its last tick-30 line on"""
+    env = dict(env, WOWENGINE_BATTLE_CHECKSUMS="1")
+    p = subprocess.run([engine, d] + (["--skirmish", line] if line else []) + args + ["--screenshot", os.path.join(d, "shot.bmp"), keys],
+                       env=env, capture_output=True, text=True, errors="replace", timeout=1800)
+    sums = re.findall(r"Battle checksum (\d+ \w+)", p.stdout + p.stderr)
+    starts = [i for i, x in enumerate(sums) if x.startswith("30 ")]
+    return sums[starts[-1]:] if starts else [], len(starts)
 
 
 # a match: the host's keys take both into sector 10's battle (docs/TESTING.md, the network recipe); 640 x 480, the
@@ -194,6 +208,18 @@ def cases(game):
                     want=[BATTLE_STARTED, r"Editor: not in a skirmish"], never=[r"Editor on"]))
     out.append(case("forbidden", "the editor in a campaign: on", None, args=["--human", "--open", "0x8A", "--then", "0x9026"],
                     keys="wait:60", want=[r"Editor on"]))
+    # (update 344, lock-down 6: every refusal says why) records this build can't play, each refused with its reason
+    kept = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "records", "4F2A-91C3-0000-2-auto-resolve.rec"),
+                encoding="latin-1").read()
+    bad = {"another game's": (re.sub(r"(?m)^game wowengine.*$", "game altengine 1.0.1", kept), r"another game's"),
+           "a newer format": (re.sub(r"(?m)^hooks 1$", "hooks 9", kept), r"newer than this build's"),
+           "an unknown cheat": (kept.replace("---", "cheats no-fog warp-drive\n---", 1), r"isn't one this build knows"),
+           "another tick rate": (re.sub(r"(?m)^tick-hz 30$", "tick-hz 60", kept), r"not this build's 30"),
+           "no separator": (kept.replace("---\n", "", 1).replace("---\r\n", "", 1), r"no \"---\" line")}
+    for what, (text, why) in bad.items():
+        out.append(case("forbidden", f"a record of {what}: refused, the reason shown", None, args=["--open", "0x9025"],
+                        keys="wait:20", files={os.path.join("SaveGame", "Skirmish.rec"): text}, want=[why],
+                        never=[BATTLE_STARTED]))
     # ---- a network match of two engines ----
     out.append(case("match", "both as they come: in step", None, match={}))
     out.append(case("match", "each player's own rules set differently: the host's for both", None,
@@ -207,6 +233,18 @@ def cases(game):
                     match={"host": {"Modern": {"Walk about": "1"}}, "join": {"Modern": {"Walk about": "1"}},
                            "join_keys": "netwait,nett:400,f8,s,h,y,m,nett:1000"},
                     never=[r"Walk about: at ", r"Cheat: "]))
+    # ---- modes started from modes ----
+    rec = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "records", "4F2A-91C3-0000-2-auto-resolve.rec")
+    line = battle()
+    out.append(case("modes", "a skirmish after a campaign: as fresh", line, args=["--open", "0x8A", "--then", "0x902A", "--then-ticks", "400"],
+                    keys="wait:90", taken=False, fresh=dict(line=line, args=[], keys="wait:400")))
+    out.append(case("modes", "a skirmish after a skirmish: as fresh", line, args=["--then", "0x902A", "--then-ticks", "400"],
+                    keys="wait:200", fresh=dict(line=line, args=[], keys="wait:400")))
+    out.append(case("modes", "a replay played twice: as the first", None, args=["--replay", rec, "--then", "0x9025", "--then-ticks", "260"],
+                    keys="wait:300,enter,wait:30,enter,wait:260", taken=False,
+                    fresh=dict(line=None, args=["--replay", rec], keys="wait:300,enter,wait:30,enter,wait:260")))
+    out.append(case("modes", "a campaign after a skirmish: its own start", battle(faction=0), args=["--then", "0x8A", "--then-ticks", "30"],
+                    keys="wait:200", want=[r'War map from Human\.000: "Skirmish"', r'War map from Human\.000: "SaveGame.Human\.\d+"']))
     # ---- known differences from the original, watched ----
     out.append(case("parity", "London's lorries (PLAN A5)", None, args=["--human", "--open", "0x8A"],
                     keys="wait:60,click:600:400,wait:10,rdown:600:400,wait:15,move:600:442,rup:600:442,wait:120,enter,wait:30",
@@ -254,6 +292,9 @@ def run(engine, game, c):
     if c["replay"]:
         c = dict(c, keys=RESOLVE)
     d = folder_for(game, c["ini"])
+    for rel, text in c["files"].items():
+        with open(os.path.join(d, rel), "w", encoding="latin-1", newline="") as f:
+            f.write(text)
     try:
         env = dict(os.environ, SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy", **c["env"])
         args = [engine, d] + (["--skirmish", c["line"]] if c["line"] else []) + c["args"] + ["--screenshot", os.path.join(d, "shot.bmp"), c["keys"]]
@@ -277,6 +318,20 @@ def run(engine, game, c):
                     if f" {k}={v}" not in " " + started.group(1):
                         problems.append(f"{k}={v} not taken")
         note = ""
+        # a mode started from a mode: its battle's checksums those of the same started fresh
+        if c["fresh"] and not problems:
+            env2 = dict(os.environ, SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy", **c["env"])
+            after, battles = battle_sums(engine, d, c["line"], c["args"], c["keys"], env2)
+            f = c["fresh"]
+            first, _ = battle_sums(engine, d, f["line"], f["args"], f["keys"], env2)
+            n = min(len(after), len(first))
+            if n < 5:
+                problems.append(f"too few checksums to compare ({len(after)} and {len(first)})")
+            elif after[:n] != first[:n]:
+                k = next(i for i in range(n) if after[i] != first[i])
+                problems.append(f"differs from the fresh start at {after[k]} / {first[k]}")
+            else:
+                note = f"{n} checksums alike, {battles} battles in the run"
         if c["watch"]:
             m = re.search(c["watch"][0], log)
             note = c["watch"][1].format(*m.groups()) if m else "not seen"

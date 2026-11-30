@@ -876,12 +876,25 @@ namespace wow
         // 0x492A90: the heights compared are the objects' own (+0x80, the ground plus the lift), so a deck and what's
         // under it don't steer round each other
         const int z = land.HeightAt(px, py) + int(u.drive.lift);
-        for (auto [gx, gy] : cells)
-            for (const Unit& o : units)
+        // (update 344, the limits timed) the units sorted into the buckets in one pass, each bucket's in the units'
+        // order, then taken bucket by bucket as before: the same sums in the same order, with the position tested
+        // before the type's lookups (Collides has no side effects)
+        const int nb = int(cells.size());
+        static thread_local std::vector<const Unit*> inBucket[4];
+        for (int k = 0; k < nb; k++) inBucket[k].clear();
+        for (const Unit& o : units)
+        {
+            if (&o == &u) continue;
+            const int gx = clampTo(int(o.x) / size, cols), gy = clampTo(int(o.y) / size, rows);
+            for (int k = 0; k < nb; k++)
+                if (cells[size_t(k)].first == gx && cells[size_t(k)].second == gy) inBucket[k].push_back(&o);   // (a bucket can be listed twice, its units then counted twice, as before)
+        }
+        for (int k = 0; k < nb; k++)
+            for (const Unit* op : inBucket[k])
             {
-                if (&o == &u || !Collides(u, o)) continue;
+                const Unit& o = *op;
+                if (!Collides(u, o)) continue;
                 const int ox = int(o.x), oy = int(o.y);
-                if (clampTo(ox / size, cols) != gx || clampTo(oy / size, rows) != gy) continue;
                 if (std::abs(land.HeightAt(ox, oy) + int(o.drive.lift) - z) > 64) continue;
                 if (o.type >= 0x273 && o.type <= 0x276) continue;
                 const float ddx = float(double(u.x) - o.x), ddy = float(double(u.y) - o.y);
@@ -977,81 +990,108 @@ namespace wow
     // move with them) aren't put in here.
     bool BattleMap::ObjectAt(const Unit& u, int px, int py, int reach, Obstacle& out) const
     {
+        // (update 344, the limits timed: this was most of a crowded battle's time) the same answer as the game's
+        // bucket by bucket search (0x47FE10: the buckets in BucketCells' order, each the nearest object within
+        // reach, the first bucket with one answering), found in one pass over the objects rather than one a bucket,
+        // and each object's position tested before its type is looked up; the tests skipped have no side effects,
+        // so the object found is the same (records and sweeps unchanged)
         const int size = setup.zMapRes;
         const int cols = (land.WorldWidth() + size - 1) / size;
         const int rows = (int((int64_t(land.Cell()) * land.Height()) >> 16) + size - 1) / size;
         auto clampTo = [](int v, int count) { return v < 0 ? 0 : v >= count ? count - 1 : v; };
-        for (auto [gx, gy] : BucketCells(px, py))
+        const auto cells = BucketCells(px, py);
+        const int nb = int(cells.size());
+        int best[4] = { 10000, 10000, 10000, 10000 };
+        bool any[4] = { false, false, false, false };
+        Obstacle found[4];
+        // the bucket an object is in, among the ones searched (-1 none)
+        auto bucketOf = [&](int ox, int oy) {
+            const int gx = clampTo(ox / size, cols), gy = clampTo(oy / size, rows);
+            for (int k = 0; k < nb; k++) if (cells[size_t(k)].first == gx && cells[size_t(k)].second == gy) return k;
+            return -1;
+        };
+        auto distance = [&](int ox, int oy) {
+            const int a = std::abs(px - ox), b = std::abs(py - oy);
+            return b - (std::min(a, b) >> 1) + a;
+        };
+        for (const Unit& o : units)
         {
-            bool any = false;
-            int best = 10000;
-            auto consider = [&](int ox, int oy, int radius) {
-                if (clampTo(ox / size, cols) != gx || clampTo(oy / size, rows) != gy) return false;
-                const int a = std::abs(px - ox), b = std::abs(py - oy);
-                const int d = b - (std::min(a, b) >> 1) + a;
-                if (!(d < radius + reach && d < best)) return false;
-                best = d;
-                return true;
-            };
-            for (const Unit& o : units)
-            {
-                if (&o == &u || !o.started || !Collides(u, o)) continue;
-                if (!consider(int(o.x), int(o.y), o.drive.radius)) continue;
-                any = true;
-                out = { &o, o.x, o.y, o.drive.radius, land.HeightAt(int(o.x), int(o.y)) + int(o.drive.lift), o.type };
-            }
-            // a building's parts still standing (its children, lost from the last: LoseParts)
-            for (const Unit& o : units)
-            {
-                if (&o == &u || !o.started || o.vehicle) continue;
-                auto ot = setup.units->find(o.type);
-                if (ot == setup.units->end()) continue;
-                const int count = std::min(o.partsLeft, int(ot->second.parts.size()));
-                for (int k = 0; k < count; k++)
-                {
-                    const auto& part = ot->second.parts[size_t(k)];
-                    Prop child;
-                    child.type = part.a;
-                    child.x = o.x + float(int16_t(part.b));
-                    child.y = o.y + float(int16_t(part.c));
-                    if (!CollidesProp(u, child)) continue;
-                    const int radius = Radius44(part.a);
-                    if (!consider(int(child.x), int(child.y), radius)) continue;
-                    any = true;
-                    out = { nullptr, child.x, child.y, radius, land.HeightAt(int(o.x), int(o.y)) + int16_t(part.d), part.a };
-                }
-            }
-            // a bridge (at its own point) and its segments (each at its own)
-            for (const BridgeLink& b : bridgeLinks)
-            {
-                if (b.gone) continue;
-                Prop child;
-                child.type = b.type;
-                if (CollidesProp(u, child) && consider(b.x, b.y, Radius44(b.type)))
-                {
-                    any = true;
-                    out = { nullptr, float(b.x), float(b.y), Radius44(b.type), land.HeightAt(b.x, b.y), b.type };
-                }
-                child.type = b.segmentType;
-                if (!CollidesProp(u, child)) continue;
-                const int radius = Radius44(b.segmentType);
-                for (const auto& [sx, sy] : b.segmentAt)
-                {
-                    if (!consider(sx, sy, radius)) continue;
-                    any = true;
-                    out = { nullptr, float(sx), float(sy), radius, land.HeightAt(sx, sy), b.segmentType };
-                }
-            }
-            for (const Prop& p : props)
-            {
-                if (!p.alive || p.circle >= 0 || !CollidesProp(u, p)) continue;
-                const int radius = Radius44(p.type);
-                if (!consider(int(p.x), int(p.y), radius)) continue;
-                any = true;
-                out = { nullptr, p.x, p.y, radius, land.HeightAt(int(p.x), int(p.y)) + int(p.z), p.type };
-            }
-            if (any) return true;
+            if (&o == &u || !o.started) continue;
+            const int k = bucketOf(int(o.x), int(o.y));
+            if (k < 0) continue;
+            const int d = distance(int(o.x), int(o.y));
+            if (!(d < o.drive.radius + reach && d < best[k]) || !Collides(u, o)) continue;
+            best[k] = d;
+            any[k] = true;
+            found[k] = { &o, o.x, o.y, o.drive.radius, land.HeightAt(int(o.x), int(o.y)) + int(o.drive.lift), o.type };
         }
+        // a building's parts still standing (its children, lost from the last: LoseParts)
+        for (const Unit& o : units)
+        {
+            if (&o == &u || !o.started || o.vehicle) continue;
+            auto ot = setup.units->find(o.type);
+            if (ot == setup.units->end()) continue;
+            const int count = std::min(o.partsLeft, int(ot->second.parts.size()));
+            for (int k2 = 0; k2 < count; k2++)
+            {
+                const auto& part = ot->second.parts[size_t(k2)];
+                Prop child;
+                child.type = part.a;
+                child.x = o.x + float(int16_t(part.b));
+                child.y = o.y + float(int16_t(part.c));
+                const int k = bucketOf(int(child.x), int(child.y));
+                if (k < 0 || !CollidesProp(u, child)) continue;
+                const int radius = Radius44(part.a);
+                const int d = distance(int(child.x), int(child.y));
+                if (!(d < radius + reach && d < best[k])) continue;
+                best[k] = d;
+                any[k] = true;
+                found[k] = { nullptr, child.x, child.y, radius, land.HeightAt(int(o.x), int(o.y)) + int16_t(part.d), part.a };
+            }
+        }
+        // a bridge (at its own point) and its segments (each at its own)
+        for (const BridgeLink& b : bridgeLinks)
+        {
+            if (b.gone) continue;
+            Prop child;
+            child.type = b.type;
+            if (const int k = bucketOf(b.x, b.y); k >= 0 && CollidesProp(u, child))
+            {
+                const int radius = Radius44(b.type), d = distance(b.x, b.y);
+                if (d < radius + reach && d < best[k])
+                {
+                    best[k] = d;
+                    any[k] = true;
+                    found[k] = { nullptr, float(b.x), float(b.y), radius, land.HeightAt(b.x, b.y), b.type };
+                }
+            }
+            child.type = b.segmentType;
+            if (!CollidesProp(u, child)) continue;
+            const int radius = Radius44(b.segmentType);
+            for (const auto& [sx, sy] : b.segmentAt)
+            {
+                const int k = bucketOf(sx, sy);
+                if (k < 0) continue;
+                const int d = distance(sx, sy);
+                if (!(d < radius + reach && d < best[k])) continue;
+                best[k] = d;
+                any[k] = true;
+                found[k] = { nullptr, float(sx), float(sy), radius, land.HeightAt(sx, sy), b.segmentType };
+            }
+        }
+        for (const Prop& p : props)
+        {
+            if (!p.alive || p.circle >= 0) continue;
+            const int k = bucketOf(int(p.x), int(p.y));
+            if (k < 0 || !CollidesProp(u, p)) continue;
+            const int radius = Radius44(p.type), d = distance(int(p.x), int(p.y));
+            if (!(d < radius + reach && d < best[k])) continue;
+            best[k] = d;
+            any[k] = true;
+            found[k] = { nullptr, p.x, p.y, radius, land.HeightAt(int(p.x), int(p.y)) + int(p.z), p.type };
+        }
+        for (int k = 0; k < nb; k++)
+            if (any[k]) { out = found[k]; return true; }
         return false;
     }
 

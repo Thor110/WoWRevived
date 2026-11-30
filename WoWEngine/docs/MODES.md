@@ -65,9 +65,18 @@ large to measure, kept for the fun of it.
    engines on one machine: the rules the host's on both, the colours each player's own, the checksums alike.
 4. **Limits**: units to an object 1-256 played in the arena, the slow ones timed; saves with more than 5 checked by
    `--check-save` (its caution) and, with the owner, by the original (PLAN I29, I38).
-5. **Modes started from modes**: a skirmish after a campaign (the campaign's state not carried over), a replay after a
+5. *Done in update 344* (the configuration tests' modes group; `--then <command> --then-ticks <n>` starts a second
+   mode in one run): a skirmish after a campaign and after a skirmish, each battle's checksums those of the same
+   skirmish started fresh; a replay played twice, the second as the first; a campaign after a skirmish from its own
+   start file and name. (A replay after a match and the editor after a skirmish: the editor is refused in a skirmish,
+   update 343; a match can't be left for a replay in one run, so that pair is the owner's in play.)
+   **Modes started from modes**: a skirmish after a campaign (the campaign's state not carried over), a replay after a
    match, the editor after a skirmish, Again after a replay: each starts clean (wave 1 checked the skirmish ones).
-6. **Every refusal says why**: a record, a save, a manifest or a setting the build can't take is refused with its
+6. *Done in update 344 for the menus' cases*: a record the build can't play is refused on screen with its reason (the
+   last skirmish's replay: unreadable, newer, an unknown cheat, another tick rate, another start, another game's, not
+   a battle; five of them in the tests), as the log already said; the skirmish that can't be made, a save that can't
+   be loaded and the hooks' commands already said why; the editor's refusal in a skirmish or match is the log's
+   (its row isn't shown there). **Every refusal says why**: a record, a save, a manifest or a setting the build can't take is refused with its
    reason, in the log and, where a player sees it, on screen (the hooks' commands do; the menus' cases to list).
 
 ## Filming and preview footage (when the AI and the tests are ready)

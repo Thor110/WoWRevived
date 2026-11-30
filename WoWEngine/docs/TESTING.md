@@ -495,3 +495,10 @@ nothing), research at each generation (rising: 28, 61, 79 of 90 items for the pl
 skirmish ("Editor: not in a skirmish") and on in a campaign, a cheat taken in a skirmish. The match cases take about
 three minutes each; `--only match` runs them alone.
 
+Update 344: 92 checks. Added: **modes** (a skirmish after a campaign and after a skirmish, a replay played twice,
+each battle's checksums those of a fresh start; a campaign after a skirmish from its own start file), started in one
+run with `--then <command> --then-ticks <n>` (the second mode played n updates); and five records the build can't
+play (another game's, a newer format, an unknown cheat, another tick rate, no separator), each refused with its
+reason, now on screen too ("This record can't be played" and why). `tools/check_limits.py` times the arena at each
+count of units to an object (docs/ARENA.md "Limits").
+

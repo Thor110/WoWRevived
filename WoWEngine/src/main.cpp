@@ -92,6 +92,7 @@ namespace
         int open = 0;
         int openParam = 0;   // --load: the slot
         int then = 0;        // --then: a command after the ticks (before the screenshot)
+        int thenTicks = 10;  // --then-ticks: the updates run after it (update 344: a mode started from a mode, played)
         int ticks = 0;
         int mouseX = -1, mouseY = -1;
         int side = -1; // 1 Human, 0 Martian, -1 not given
@@ -337,6 +338,7 @@ namespace
             else if (arg == "--playback") o.playback = true;
             else if (arg == "--load" && i + 1 < argc) { o.open = 0x80B3; o.openParam = std::atoi(argv[++i]); }
             else if (arg == "--then" && i + 1 < argc) o.then = int(std::strtol(argv[++i], nullptr, 0));
+            else if (arg == "--then-ticks" && i + 1 < argc) o.thenTicks = std::max(0, std::atoi(argv[++i]));
             else if (arg == "--mouse" && i + 1 < argc)
             {
                 std::string at = argv[++i];
@@ -1007,7 +1009,7 @@ int main(int argc, char** argv)
                     else for (int t = 0; t < options.agentStep; t++) update();
                 }
             }
-            if (options.then) { frontEnd.Open(options.then); for (int t = 0; t < 10; t++) update(); }
+            if (options.then) { frontEnd.Open(options.then); for (int t = 0; t < options.thenTicks; t++) update(); }
             fitPicture();
             frontEnd.Draw(canvas);
             wow::WriteBmp(options.screenshot, video.Pixels(), video.Width(), video.Height());

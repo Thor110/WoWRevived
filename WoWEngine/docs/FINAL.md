@@ -32,6 +32,11 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 344** (round 346): A2, the rest of the lock-down list: limits timed in the arena (`tools/check_limits.py`;
+  the look ahead's and the steering's searches made one pass, the same answers: 6 to an object now at the game's own
+  speed, twice what it was; ARENA.md "Limits"),
+  modes started from modes (each as fresh), a refused record's reason on screen in five languages; the
+  configuration tests at 92 checks.
 - **Update 343** (round 345): A1 finished: the configuration tests grown to 83 cases with a match of two engines
   (the rules in play now logged on both, the host's), research's scaling and the editor; found by them: the editor's
   command was refused in a match only, its rows hidden in a skirmish too, now refused in both with the reason logged.
@@ -85,8 +90,8 @@ run, and a frame of the original or a reading of that check settles it.
    briefings on and off, replays, music, headless, each mode's forbidden options checked as forbidden (MODES.md);
    research's scaling in skirmishes checked on the way; then campaigns' and civil wars' start files. The Martian
    side's retreat arrows in a network match added to them.
-2. **The rest of the lock-down list** (MODES.md 3-6): a match's options with two engines; limits in the arena; modes
-   started from modes; every refusal saying why.
+2. **The rest of the lock-down list** (MODES.md 3-6; *done in updates 343-344*): a match's options with two engines;
+   limits in the arena (timed: docs/ARENA.md "Limits"); modes started from modes; every refusal saying why.
 3. **One base difficulty** (PLAN I37), easy to find, skirmishes taking it too.
 4. **The arena's long runs**, then **WoWEngine's own AI** (rules, then a small trained one), toward Easy, Medium and
    Hard (PLAN I31).

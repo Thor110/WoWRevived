@@ -246,8 +246,20 @@ namespace wow
             skirmish::Settings s;
             BattleMap::Record r;
             skirmishReplaySums.clear();
-            if (!ReadSkirmishRecord(s, r, &skirmishReplaySums, &skirmishReplayEndTick, &skirmishReplayEndCommand)) return true;
-            if (s.kind != skirmish::Kind::Battle) return true;     // (a record is of a battle; a campaign is its save)
+            const bool read = ReadSkirmishRecord(s, r, &skirmishReplaySums, &skirmishReplayEndTick, &skirmishReplayEndCommand);
+            if (read && s.kind != skirmish::Kind::Battle) recordRefusal = 8;   // (a record is of a battle; a campaign is its save)
+            if (!read || recordRefusal)
+            {
+                // (update 344, MODES.md lock-down 6: every refusal says why) on screen, not only in the log
+                static const int Reasons[9] = { 0, enginetext::RcUnreadable, enginetext::RcNewer, enginetext::RcCheat, enginetext::RcTicks,
+                                                enginetext::RcStart, enginetext::RcOtherGame, enginetext::RcUnreadable, enginetext::RcNotBattle };
+                auto m = NewMenu(CmdBadSave);
+                m->AddHeadingText(res.String(enginetext::RcHeading));
+                m->AddTextBlock(m->WrapBlock(res.String(Reasons[std::clamp(recordRefusal, 1, 8)])));
+                m->AddBottomButton(CmdSkirmish, 0x40F);
+                Show(std::move(m));
+                return true;
+            }
             skirmishReplay = std::move(r);
             const skirmish::Settings keep = SkirmishChoices();
             StartSkirmish(s);
@@ -413,6 +425,9 @@ namespace wow
     // second line, no checksums)
     bool FrontEnd::ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r, BattleMap::Sums* sums, int* endTick, int* endCommand) const
     {
+        recordRefusal = 0;
+        // (update 344, MODES.md lock-down 6) why a record is refused, for the menu to say as well as the log
+        auto refuse = [this](int why) { recordRefusal = why; return false; };
         if (endTick) *endTick = -1;
         if (endCommand) *endCommand = 0;
         std::ifstream in(replayFile.empty() ? SaveFolder() / "Skirmish.rec" : replayFile, std::ios::binary);
@@ -422,7 +437,7 @@ namespace wow
             while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
             return true;
         };
-        if (!next()) return false;
+        if (!next()) return refuse(1);
         std::optional<skirmish::Settings> parsed;
         bool separated = false;
         replayRules.clear();
@@ -433,7 +448,7 @@ namespace wow
             if (std::atoi(line.c_str() + 11) > 1)
             {
                 SDL_Log("Skirmish: the record is of format %s, newer than this build's 1: not played", line.c_str() + 12);
-                return false;
+                return refuse(2);
             }
             // (update 316, HOOKS.md "Version manifests") a record this build can't hold is refused, and the log says why
             while (next())
@@ -449,33 +464,33 @@ namespace wow
                         if (w == "no-fog") skirmishReplayCheats |= 1;
                         else if (w == "clear-damage") skirmishReplayCheats |= 2;
                         else if (w == "mat") skirmishReplayCheats |= 4;
-                        else { SDL_Log("Skirmish: the record's cheat \"%s\" isn't one this build knows: not played", w.c_str()); return false; }
+                        else { SDL_Log("Skirmish: the record's cheat \"%s\" isn't one this build knows: not played", w.c_str()); return refuse(3); }
                     }
                 }
                 else if (line.rfind("tick-hz ", 0) == 0 && std::atoi(line.c_str() + 8) != 30)
                 {
                     SDL_Log("Skirmish: the record is at %s ticks a second, not this build's 30: not played", line.c_str() + 8);
-                    return false;
+                    return refuse(4);
                 }
                 else if (line.rfind("start ", 0) == 0 && line != "start seed")
                 {
                     SDL_Log("Skirmish: the record starts from %s, which this build can't make: not played", line.c_str() + 6);
-                    return false;
+                    return refuse(5);
                 }
                 else if (line.rfind("game-record ", 0) == 0 && std::atoi(line.c_str() + 12) > 1)
                 {
                     SDL_Log("Skirmish: the record is of format %s, newer than this build's 1: not played", line.c_str() + 12);
-                    return false;
+                    return refuse(2);
                 }
                 else if (line.rfind("hooks ", 0) == 0 && std::atoi(line.c_str() + 6) > 1)
                 {
                     SDL_Log("Skirmish: the record is of hooks version %s, newer than this build's 1: not played", line.c_str() + 6);
-                    return false;
+                    return refuse(2);
                 }
                 else if (line.rfind("game ", 0) == 0 && line.rfind("game wowengine", 0) != 0)
                 {
                     SDL_Log("Skirmish: the record is another game's (%s): not played", line.c_str() + 5);
-                    return false;
+                    return refuse(6);
                 }
             }
         }
@@ -486,8 +501,8 @@ namespace wow
             separated = true;
             SDL_Log("Skirmish: an update 309 record (no checksums, groups by number): it may not play back the same");
         }
-        if (!parsed) return false;
-        if (!separated) { SDL_Log("Skirmish: the record has no \"---\" line after its header: not played"); return false; }
+        if (!parsed) return refuse(1);
+        if (!separated) { SDL_Log("Skirmish: the record has no \"---\" line after its header: not played"); return refuse(7); }
         // (update 326, wave 1) a record made under other rules may well play differently: said, and kept for --verify
         if (!replayRules.empty() && replayRules != RulesFingerprint())
             SDL_Log("Skirmish: the record was made under rules %s, this game's are %s: it may play differently", replayRules.c_str(), RulesFingerprint().c_str());

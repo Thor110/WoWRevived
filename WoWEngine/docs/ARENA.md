@@ -67,3 +67,30 @@ exact (the same seeds give the same lines). Next: longer battles and many more s
 themselves improved where the records show them failing; then **small trained models** (Easy, Medium, Hard: PLAN I31)
 kept as small as they can be so the release stays light, larger ones possible beyond, each named by its seeds. A
 training harness in Sieve is planned as an optional plug-in reading the arena's lines; the engine never needs it.
+
+## Limits (update 344, MODES.md's lock-down list 4)
+
+`tools/check_limits.py <engine> <game> [--ticks T] [--per 1,6,...] [--limit S]` plays one skirmish's battle in the
+arena at each count of units to an object and times it (one run at a time; seconds include starting up; 30 updates a
+second is the game's own speed). Seed 4F2A-91C3-0000-2, 150 ticks, four cores, headless:
+
+| Units to an object | Units (each side) | Before update 344 | Update 344 |
+| --- | --- | --- | --- |
+| 1 | 168, 14 | 55.6 a second | 64.3 |
+| 6 | 238, 84 | 16.2 | 31.9 |
+| 12 | 322, 168 | 7.4 | 18.1 |
+| 24 | 490, 336 | - | 7.6 |
+| 32 | 601, 448 | - | 5.8 |
+| 64 | 1050, 896 | under 0.7 (600 ticks not done in 15 minutes) | 1.0 |
+| 128 | | | under 0.17 (150 ticks not done in 15 minutes) |
+| 256 | | | not timed (the run was stopped; slower still) |
+
+What the timing found: the look ahead's search for the nearest object (0x47FE10, `ObjectAt`) went over every unit
+once for each of the four buckets it looks in, with the type's table looked up for each, and the steering's
+neighbours (`Gather`) the same; both now go over the units once, the cheap test of place first, and give the same
+answers in the same order (battles of 6 to an object checked checksum by checksum against the old code, five seeds: identical;
+the sweeps and records unchanged). So 6 to an object, the most the original's numbers advise, now plays at the game's
+own speed; past it the battle slows as the count of units squared (the original's grid of buckets is the same size
+whatever the count), which is why the skirmish asks first past 6. Kept for later: the buckets as lists kept as units
+move (the original's own grid, 0x449920) would take the rest of that square away.
+
