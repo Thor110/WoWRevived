@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 343** (round 345): A1 finished: the configuration tests grown to 83 cases with a match of two engines
+  (the rules in play now logged on both, the host's), research's scaling and the editor; found by them: the editor's
+  command was refused in a match only, its rows hidden in a skirmish too, now refused in both with the reason logged.
+  MODES.md's lock-down item 3 (the match's options) done with them.
 - **Update 342** (round 344): the computer player in the menus (Modern Gameplay, Computer player: the original's a
   toggle, the bottom of the scale, the depth a slider after it), its own menu so every menu fits (checked at
   640 x 480 and 1024 x 768); the rule for menus as categories (PLAN I50); The default settings in Modern Gameplay,
@@ -72,10 +76,12 @@ start south of Big Ben in the engine, north-east of it in the original. Update 3
 run, and a frame of the original or a reading of that check settles it.
 
 **A. To finish and lock down (no input needed)**
-1. **The automated configuration tests** (*begun in update 341*: `tools/check_config.py`, 72 cases right: the
-   skirmish settings, the Modern switches, the colours, briefings both ways, replays, the start files, walk about
-   forbidden and allowed, London watched; to add: a match of two engines with the Martian arrows, research's
-   scaling, the editor's rows hidden): every skirmish setting, each Modern Gameplay option, the colours,
+1. **The automated configuration tests** (*done in update 343*, `tools/check_config.py`, 83 cases: the skirmish
+   settings, research's scaling with the generation, the Modern switches, the colours, briefings both ways, replays,
+   the start files, walk about and the editor forbidden and allowed, cheats in a skirmish, a match of two engines
+   (in step, the host's rules on both, each player's colours, F8 and cheats doing nothing), London watched. *Left*:
+   the Martian side's retreat arrows in a match, which wait for network skirmishes (item 6), as no battle a script
+   reaches gives the Martians a neighbouring sector): every skirmish setting, each Modern Gameplay option, the colours,
    briefings on and off, replays, music, headless, each mode's forbidden options checked as forbidden (MODES.md);
    research's scaling in skirmishes checked on the way; then campaigns' and civil wars' start files. The Martian
    side's retreat arrows in a network match added to them.

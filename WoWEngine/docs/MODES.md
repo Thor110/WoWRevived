@@ -56,11 +56,12 @@ large to measure, kept for the fun of it.
    damage layer, the Mat flag) changes play but isn't in the record, so its replay can differ and `--verify` call it a
    fault. Rule: the record names the cheats in force (`cheats` line), the replay sets them the same; a record whose
    cheats this build can't set is "not judged".
-2. **The configuration tests** (*begun in update 341*: `tools/check_config.py`, 72 cases; walk about's F8 checked
-   forbidden when off; the match's rows and the editor's hidden rows still to add) (FINAL.md "Now, in order" 1): every row of the table above run headless against each
+2. *Done in update 343*: **The configuration tests** (`tools/check_config.py`, 83 cases: walk about's F8 forbidden
+   when off and in a match, cheats taken in a skirmish and ignored in a match, the editor refused in a skirmish and a
+   match, its reason logged) (FINAL.md "Now, in order" 1): every row of the table above run headless against each
    mode it allows, and each mode it forbids checked as forbidden (the editor's rows hidden in a skirmish, F8 doing
    nothing in a match, cheats ignored in a match).
-3. **The network match's options**: each Modern Gameplay rule, Skip briefings and the colours checked in a match of two
+3. *Done in update 343* (the configuration tests' match group): **The network match's options**: each Modern Gameplay rule, Skip briefings and the colours checked in a match of two
    engines on one machine: the rules the host's on both, the colours each player's own, the checksums alike.
 4. **Limits**: units to an object 1-256 played in the arena, the slow ones timed; saves with more than 5 checked by
    `--check-save` (its caution) and, with the owner, by the original (PLAN I29, I38).

@@ -533,7 +533,16 @@ namespace wow
             else std::filesystem::remove(link, ec);
         }
         WriteSaveFile(SlotFile(n.slot).string() + ".match", MatchFile(n.setup.options, n.setup.hostHuman != 0, n.host));
+        // (update 343, the configuration tests: the rules in play logged beside the player's own, so a test can see
+        // the host's taken by both; a hash of each rules text, the bridges' part left out)
+        auto rulesHash = [](const std::string& t) {
+            uint32_t h = 2166136261u;
+            for (unsigned char c : t) { h ^= c; h *= 16777619u; }
+            return h;
+        };
+        const uint32_t own = rulesHash(MatchRulesText());
         ini.SetOverlay(ParseRules(n.setup.rules));
+        SDL_Log("Network match: the rules in play %08X (this player's own %08X)", rulesHash(MatchRulesText()), own);
         random::StartMatch(n.setup.seed);
         n.visitRandom = random::Save();
         n.match = std::make_unique<game::Match>(n.setup.options);

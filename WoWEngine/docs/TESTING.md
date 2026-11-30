@@ -488,3 +488,10 @@ runs the angles the other way, a hypothesis to compare against, never for play. 
 sector 30): `--human --open 0x8A` and the keys `wait:60,click:600:400,wait:10,rdown:600:400,wait:15,move:600:442,
 rup:600:442,wait:120,enter,wait:30` (the war map at 1024 x 768, London's View map).
 
+Update 343: 83 cases. Added: **match** (two engines on this machine, a Martian host and a Human joining sector 10's
+battle, the network recipe above: their `--checksums` alike tick by tick, both logging the same "rules in play",
+the host's, while the joiner's own differ; each player's own colours; walk about's F8 and a typed cheat doing
+nothing), research at each generation (rising: 28, 61, 79 of 90 items for the player's side), the editor refused in a
+skirmish ("Editor: not in a skirmish") and on in a campaign, a cheat taken in a skirmish. The match cases take about
+three minutes each; `--only match` runs them alone.
+

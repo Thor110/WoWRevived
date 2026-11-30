@@ -67,6 +67,11 @@ namespace wow
                     if (item.kind == Research::TriggerItem) return g >= 2;
                     return item.type != 0 && SkirmishGeneration(item.type) <= g;
                 });
+                // (update 343, the configuration tests: research scaling with the generation, in the log)
+                int done = 0;
+                for (const Research::Item& item : r.Items()) if (item.state == 2) done++;
+                SDL_Log("Skirmish: research, %s side, generation %d: %d of %zu items done", side == 0 ? "the player's" : "the other",
+                        g, done, r.Items().size());
             }
     }
 

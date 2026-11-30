@@ -126,7 +126,14 @@ namespace wow
         switch (command.id)
         {
         case CmdEditor:
-            if (WarMap* map = ActiveWarMap(); map && !netMatch)
+            // (update 343, the configuration tests: its rows were hidden in a skirmish and a match, but the command
+            // itself was refused in a match only; now in both, and the log says why)
+            if (netMatch || skirmishActive)
+            {
+                SDL_Log("Editor: not in a %s", netMatch ? "network match" : "skirmish");
+                return true;
+            }
+            if (WarMap* map = ActiveWarMap(); map)
             {
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));

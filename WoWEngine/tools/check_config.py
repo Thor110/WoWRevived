@@ -16,7 +16,11 @@ settings, an empty SaveGame), so cases run side by side and the game folder is n
   colours    the colours at their ends (0, 359), all alike, a battle drawn in them
   starts     a battle built from each start file: both campaigns, both civil wars, the custom campaigns found
   replays    the kept records (tests/records) and records made here played back with --verify, each agreeing
-  forbidden  what a mode forbids, checked as forbidden: walk about off, F8 does nothing; on, it walks
+  forbidden  what a mode forbids, checked as forbidden: walk about off, F8 does nothing; on, it walks; a cheat
+             typed in a skirmish taken
+  match      (update 343) a network match of two engines on this machine (a Martian host, a Human joining, sector 10's
+             battle): the two in step tick by tick (their --checksums alike) with each player's own Modern Gameplay
+             and colours, so the rules are the host's; F8 and a typed cheat doing nothing in a match
   parity     known differences from the original, watched (PLAN A5: London's lorries): reported, not failed
 
 Exit 0 when every case is right. Needs the game's files, so it runs where they are, not in CI.
@@ -38,9 +42,78 @@ def battle(**fixed):
 
 
 def case(group, name, line=None, ini=None, args=None, keys="wait:240", env=None, want=(), never=(), taken=True,
-         replay=False, watch=None):
+         replay=False, watch=None, match=None):
     return dict(group=group, name=name, line=line, ini=ini or {}, args=args or [], keys=keys, env=env or {},
-                want=list(want), never=list(never), taken=taken, replay=replay, watch=watch)
+                want=list(want), never=list(never), taken=taken, replay=replay, watch=watch, match=match)
+
+
+# a match: the host's keys take both into sector 10's battle (docs/TESTING.md, the network recipe); 640 x 480, the
+# briefings skipped and speed control off, as a script can't agree to a speed
+MATCH_INI = {"Screen": {"Size": "640,480"}, "Multiplayer": {"Skip briefings": "1", "Speed control": "1"}}
+HOST_KEYS = "netwait,nett:30,8,nett:200,click:320:445,nett:250,click:320:445,nett:1400"
+JOIN_KEYS = "netwait,nett:1400"
+_port = [47300]
+
+
+def merged(*inis):
+    out = {}
+    for ini in inis:
+        for sec, keys in (ini or {}).items():
+            out.setdefault(sec, {}).update(keys)
+    return out
+
+
+def run_match(engine, game, c):
+    m = c["match"]
+    _port[0] += 1
+    port = _port[0]
+    host, join = folder_for(game, merged(MATCH_INI, m.get("host"))), folder_for(game, merged(MATCH_INI, m.get("join")))
+    try:
+        env = dict(os.environ, SDL_VIDEO_DRIVER="dummy", SDL_AUDIO_DRIVER="dummy", WOWENGINE_MATCH_SEED="12345")
+        hp = subprocess.Popen([engine, host, "--martian", "--host-match", str(port), "--checksums", os.path.join(host, "sums.txt"),
+                               "--screenshot", os.path.join(host, "shot.bmp"), m.get("host_keys", HOST_KEYS)],
+                              env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        import time
+        time.sleep(3)
+        jp = subprocess.Popen([engine, join, "--human", "--join-match", f"127.0.0.1:{port}", "--checksums", os.path.join(join, "sums.txt"),
+                               "--screenshot", os.path.join(join, "shot.bmp"), m.get("join_keys", JOIN_KEYS)],
+                              env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        hlog, _ = hp.communicate(timeout=1800)
+        jlog, _ = jp.communicate(timeout=1800)
+        problems = []
+        for who, log in (("host", hlog), ("joiner", jlog)):
+            if FAULT.search(log):
+                problems.append(f"{who}: fault {FAULT.search(log).group(0)}")
+            if "OUT OF STEP" in log:
+                problems.append(f"{who}: out of step")
+            if not re.search(r"Battle map: sector 10", log):
+                problems.append(f"{who}: no battle")
+            problems += [f"{who}: unwanted /{n}/" for n in c["never"] if re.search(n, log)]
+        # the rules in play the same on both (the host's), and, where the case set them apart, the joiner's own other
+        in_play = [re.search(r"the rules in play (\w+) \(this player's own (\w+)\)", log) for log in (hlog, jlog)]
+        if not all(in_play):
+            problems.append("no 'rules in play' line")
+        else:
+            if in_play[0].group(1) != in_play[1].group(1):
+                problems.append(f"rules in play differ: host {in_play[0].group(1)}, joiner {in_play[1].group(1)}")
+            if in_play[0].group(1) != in_play[0].group(2):
+                problems.append("the host's rules in play aren't its own")
+            if m.get("own_rules_differ") and in_play[1].group(2) == in_play[1].group(1):
+                problems.append("the joiner's own rules were meant to differ from the host's")
+        sums = []
+        for d in (host, join):
+            f = os.path.join(d, "sums.txt")
+            sums.append(open(f).read().splitlines() if os.path.exists(f) else [])
+        n = min(len(sums[0]), len(sums[1]))
+        differ = next((i for i in range(n) if sums[0][i] != sums[1][i]), None)
+        if n == 0:
+            problems.append("no checksums")
+        elif differ is not None:
+            problems.append(f"checksums differ at line {differ + 1}: {sums[0][differ]} / {sums[1][differ]}")
+        return problems, f"{n} ticks alike" if not problems else ""
+    finally:
+        shutil.rmtree(host, ignore_errors=True)
+        shutil.rmtree(join, ignore_errors=True)
 
 
 BATTLE_STARTED = r"Battle map: sector \d+"
@@ -61,7 +134,14 @@ def cases(game):
         out.append(case("skirmish", f"base {base}", battle(base=base, defends=1), want=[BATTLE_STARTED]))
     for gen in ("1,1", "3,3", "1,3", "3,1"):
         out.append(case("skirmish", f"generations {gen}", battle(gen=gen), want=[BATTLE_STARTED]))
+    # research's scaling: each generation's share of the research done, the player's side and the other's
+    for gen in ("1,1", "2,2", "3,3"):
+        a, b = gen.split(",")
+        out.append(case("skirmish", f"research at generations {gen}", battle(gen=gen), keys="wait:30",
+                        want=[rf"research, the player's side, generation {a}: \d+ of", rf"research, the other side, generation {b}: \d+ of"],
+                        watch=(r"research, the player's side, generation \d: (\d+) of (\d+)", "the player's side {0} of {1} done")))
     for hour in (0, 12, 23):
+
         out.append(case("skirmish", f"hour {hour}", battle(hour=hour), want=[BATTLE_STARTED]))
     for per in (1, 6, 7, 12):
         out.append(case("skirmish", f"units to an object {per}", battle(per=per), want=[BATTLE_STARTED], replay=per == 7))
@@ -108,6 +188,25 @@ def cases(game):
                     keys="wait:120,f8,wait:30", want=[BATTLE_STARTED], never=[r"Walk about: at "]))
     out.append(case("forbidden", "walk about on: F8 walks", battle(), ini={"Modern": {"Walk about": "1"}},
                     keys="wait:120,f8,wait:30", want=[BATTLE_STARTED, r"Walk about: at "]))
+    out.append(case("forbidden", "a cheat typed in a skirmish: taken", battle(), keys="wait:120,s,h,y,m,wait:30",
+                    want=[BATTLE_STARTED, r"Cheat: shym"]))
+    out.append(case("forbidden", "the editor in a skirmish: refused", battle(), args=["--then", "0x9026"],
+                    want=[BATTLE_STARTED, r"Editor: not in a skirmish"], never=[r"Editor on"]))
+    out.append(case("forbidden", "the editor in a campaign: on", None, args=["--human", "--open", "0x8A", "--then", "0x9026"],
+                    keys="wait:60", want=[r"Editor on"]))
+    # ---- a network match of two engines ----
+    out.append(case("match", "both as they come: in step", None, match={}))
+    out.append(case("match", "each player's own rules set differently: the host's for both", None,
+                    match={"host": {"Modern": {"Unlimited building": "1", "Bridge control": "1", "Computer player depth": "7"}},
+                           "join": {"Modern": {"Enemy bases outlast their HQ": "1", "Upgraded buildings in battle": "0"}},
+                           "own_rules_differ": True}))
+    out.append(case("match", "each player's own colours", None,
+                    match={"host": {"Colours": {"Hue Humans": "200", "Hue Martians": "90"}},
+                           "join": {"Colours": {"Hue Humans": "359", "Hue Martians": "0"}}}))
+    out.append(case("match", "walk about on, F8 and a cheat typed: nothing", None,
+                    match={"host": {"Modern": {"Walk about": "1"}}, "join": {"Modern": {"Walk about": "1"}},
+                           "join_keys": "netwait,nett:400,f8,s,h,y,m,nett:1000"},
+                    never=[r"Walk about: at ", r"Cheat: "]))
     # ---- known differences from the original, watched ----
     out.append(case("parity", "London's lorries (PLAN A5)", None, args=["--human", "--open", "0x8A"],
                     keys="wait:60,click:600:400,wait:10,rdown:600:400,wait:15,move:600:442,rup:600:442,wait:120,enter,wait:30",
@@ -150,6 +249,8 @@ def folder_for(game, ini):
 
 
 def run(engine, game, c):
+    if c["match"] is not None:
+        return run_match(engine, game, c)
     if c["replay"]:
         c = dict(c, keys=RESOLVE)
     d = folder_for(game, c["ini"])
@@ -226,11 +327,22 @@ def main(argv):
         bad += 0 if ok or watched else 1
         mark = "ok  " if ok else ("note" if watched else "FAIL")
         print(f"{mark} {c['group']:9} {c['name']}" + (f": {'; '.join(problems)}" if problems else "") + (f" ({note})" if note else ""))
+    # research rises with the generation (1 < 2 < 3)
+    done, extra = [], 0
+    for c, (problems, note) in zip(todo, results):
+        m = re.match(r"the player's side (\d+) of", note or "")
+        if c["name"].startswith("research at generations") and m:
+            done.append(int(m.group(1)))
+    if len(done) == 3:
+        rising = done[0] < done[1] < done[2]
+        bad += 0 if rising else 1
+        extra += 1
+        print(f"{'ok  ' if rising else 'FAIL'} skirmish  research rises with the generation: {done[0]}, {done[1]}, {done[2]}")
     if not only or only in "replays":
         problems, line = kept_records(engine, game)
         bad += 1 if problems else 0
         print(f"{'ok  ' if not problems else 'FAIL'} replays   tests/records: {line}")
-    total = len(todo) + (1 if not only or only in "replays" else 0)
+    total = len(todo) + extra + (1 if not only or only in "replays" else 0)
     print(f"{total - bad} of {total} configuration cases right")
     return 0 if bad == 0 else 1
 

@@ -75,7 +75,7 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
     manifest 1
     game wowengine 0.3.3
-    update 342
+    update 343
     hooks 1
     record game-record 1
     settings-line 1
@@ -126,11 +126,11 @@ against the computer" skirmish would draw the number of sides (2-30), each side'
 which are players and which bots, from its seed, each from a stream of its own, and the whole match is still one
 line of settings and a record.
 
-**What the tests cover so far** (update 341, 72 cases, all right): every skirmish setting across its range, a random
+**What the tests cover so far** (update 341, 72 cases; update 343, 83, adding research by generation, the editor, cheats and a match of two engines; all right): every skirmish setting across its range, a random
 campaign's four balances, each Modern switch turned from its default, the depths, the HUD's scales, the colours at
 their ends, a battle from each start file (both campaigns, both civil wars, the custom campaigns found), records made
 in five of the cases replayed with every checksum agreeing, walk about allowed and forbidden, and London's deployment
-watched against the original (PLAN A5). Still to come: a match of two engines (MODES.md lock-down 3), limits in the
+watched against the original (PLAN A5). Still to come: limits in the
 arena (4), modes started from modes (5), every refusal saying why (6).
 
 **How the owner put it** (update 341, kept for the documentation): "focusing on wowengine's state space potential
