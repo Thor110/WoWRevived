@@ -268,7 +268,10 @@ namespace wow
         if (s.kind == skirmish::Kind::WarMap) { StartSkirmishCampaign(s); return; }
         if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
         skirmishActive.reset();
-        StartWarMap(res.Human() ? "Human.000" : "Martian.000", res.String(enginetext::Skirmish));
+        // (update 337, a developer's: WOWENGINE_SKIRMISH_START names another start file, a civil war's or a custom
+        // campaign's, to build the battle from: for checking how its battles look; docs/TESTING.md "Retreat arrows")
+        const char* startOverride = std::getenv("WOWENGINE_SKIRMISH_START");
+        StartWarMap(startOverride && *startOverride ? startOverride : res.Human() ? "Human.000" : "Martian.000", res.String(enginetext::Skirmish));
         WarMap* map = ActiveWarMap();
         if (!map || !map->MakeSkirmishBattle(s))
         {

@@ -14,6 +14,11 @@ are their combinations, which is why there are so many from so few. The aim: eve
 its smallest form (a switch, a number, a line of text), for every mod and every way to play, so each combination is
 easy to name, test, record and replay. Extending a range follows SKIRMISH.md "Extending the ranges".
 
+**The rule of state spaces** (the owner, update 337), short enough to keep: there is no end to the states or their
+combinations; give each its smallest form, keep every version, refuse what a mode can't hold and say why, and add to
+any range freely by the rules for adding. The whole could be given a value by equations and ratios, but a value too
+large to measure, kept for the fun of it.
+
 ## The modes
 
 | Mode | How it starts | Its state is kept as |

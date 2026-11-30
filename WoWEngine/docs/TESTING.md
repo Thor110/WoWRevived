@@ -452,3 +452,14 @@ and line. Keep the .pdb with WoWEngine.exe. Two reports are waiting on such a lo
 - A custom campaign with `hue martians = 200` in its file: its battles in those colours; the picker opened during it
   says "This game's colours", a change shows at once, and after saving and loading the campaign it's still there
   (`Custom.nnn.colours` beside the save); a new game of another campaign has its own.
+
+## Retreat arrows (update 337: checked in six combinations)
+
+The arrows (the reinforcement and exit markers, type 0x3DB) were black and all pointing up until update 265. Checked
+again in update 337: the Human and Martian campaigns, both civil wars and a Human and a Martian custom campaign
+(Dead London, Initial Incompetence), each a skirmish's battle built from that start file
+(`WOWENGINE_SKIRMISH_START=<start file>`) and the whole battlefield saved (`WOWENGINE_WALK_DUMP=<file.bmp>` with F8;
+the log names each arrow's place, "a retreat arrow at"). All six right: red for the Humans, purple for the Martians,
+each pointing off the edge it's by. The arrows are drawn at the interface table's level 0, so the fog doesn't darken
+them, and the colour picker doesn't turn them (they aren't units). To repeat: the two settings above, and a sector
+where the player holds a neighbour (the arrows come from those).

@@ -355,6 +355,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I40** (the owner, update 333) Languages: the engine's own text is in five languages (core/EngineText.h) beside
       the game's TEXT.ojd; the layers to add any language, real or generated, a file each, so every string of the
       game and the engine can be translated and chosen (PLAN I7's translations, made a layer).
+- [ ] **I41** (the owner, update 337) Campaigns' versions: room for custom campaigns' authors to send updates (the
+      Discord, or the launcher one day), every version kept with the changes between them, any version fetched and
+      tried from the launcher, saves kept with the version they were made in (CUSTOM.md).
 - [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
       grown from two to as many as the war map has sectors, each a side of its own; every player's units and
       characters recordable, so a game's playthrough is its record. (Update 333: and joining a game at random, as

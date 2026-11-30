@@ -45,7 +45,9 @@ Anything after a `#` is a comment. The keys:
 (Update 336) A campaign's colours are where its saves' colours start: changed with the picker during the campaign,
 they're kept beside its saves (`<save>.colours`), so the campaign file is never written. **The engine never writes a
 campaign's files**: the shipped campaigns stay as they are, and new ones are shared in the Discord's custom campaigns
-section.
+section. (The owner, update 337: room is left for a campaign's authors to send updates of their campaigns, through
+the Discord or one day the launcher; every version kept, never written over, with the changes between them, so any
+old, new or modded version can be fetched and played, and saves of each stay with the version they were made in.)
 
 A civil war (`human civil war`, `martian civil war`) also takes CivilWar.txt's layout lines, which say which of the
 start file's sectors stay the player's, go to the other side or are emptied, and where the player's copy of a base

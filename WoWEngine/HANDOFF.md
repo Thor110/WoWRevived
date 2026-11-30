@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 336
+# Handoff: WoWEngine after update 337
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 337**: the retreat arrows checked in six combinations (both campaigns, both civil wars, a Human and a
+  Martian custom campaign): all red for the Humans, purple for the Martians (TESTING.md "Retreat arrows"); two
+  developer's settings for such checks: `WOWENGINE_SKIRMISH_START` (a skirmish's battle built from another start
+  file) and `WOWENGINE_WALK_DUMP` (the whole battlefield saved); the log names each arrow. PLAN I41 (campaigns'
+  versions); MODES.md "The rule of state spaces".
 - **Update 336**: each game's own colours (`FrontEnd::gameHue`, `Hue()`, `<save>.colours` beside its saves, a custom
   campaign's from its file; the picker sets the game's in a game, the player's from the main menu); Random colours;
   the main README's WoWEngine section brought up to date (Modern Gameplay, custom campaigns, multiplayer, skirmishes,
@@ -540,7 +545,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **337**.
+  - The next number is **338**.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the

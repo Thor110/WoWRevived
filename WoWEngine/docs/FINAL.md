@@ -32,6 +32,7 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
 - **Update 336**: each game's own colours kept beside its saves (a custom campaign's from its file), Random colours;
   the main README brought up to date.
 - **Update 335**: the lock-down list's first item: a skirmish's record names the typed cheats it was played with,

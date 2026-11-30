@@ -20,6 +20,7 @@
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_log.h>
 
+#include "core/Bmp.h"
 #include "frontend/Canvas.h"
 
 namespace wow
@@ -91,6 +92,15 @@ namespace wow
                 }
         }
         capturing = captureGroundOnly = false;
+        // (update 337, a developer's) WOWENGINE_WALK_DUMP=<file.bmp>: the whole battlefield as drawn, saved, for checking
+        // what stands at the map's edges (the retreat arrows) without scrolling to each
+        if (const char* dump = std::getenv("WOWENGINE_WALK_DUMP"); dump && *dump)
+        {
+            std::vector<uint32_t> copy(full.size());
+            for (size_t i = 0; i < full.size(); i++) copy[i] = full[i] | 0xFF000000u;
+            WriteBmp(dump, copy.data(), pw, ph);
+            SDL_Log("Walk about: the battlefield saved to %s", dump);
+        }
         scrollX = keepX; scrollY = keepY;
         fog.enabled = keepFog;
 

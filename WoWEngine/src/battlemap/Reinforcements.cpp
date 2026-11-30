@@ -1,5 +1,6 @@
 // The battle map's reinforcement points (0x43D150) and the Retreat order (0x480EF0, 0x43D3F0). See docs/BATTLEMAP.md
 // "Reinforcement points and Retreat".
+#include <SDL3/SDL_log.h>
 #include "battlemap/BattleMap.h"
 #include "core/Random.h"
 #include "platform/Sound.h"
@@ -68,6 +69,8 @@ namespace wow
                         // the arrow points off the edge the point is by.
                         objects.back().level = 0;
                         objects.back().frame = arrow;
+                        SDL_Log("Battle map: a retreat arrow at %d,%d (screen %d,%d), pointing %d, from sector %d", x, y, x,
+                                land.ProjectY(y, land.HeightAt(x, y)), arrow, src.sector);
                     }
             }
         }
