@@ -67,7 +67,14 @@ namespace wow::enginetext
         MpBusy = 1577,                                                                                    // 1577 (299)
         MpOwnBusy = 1578,                                                                                 // 1578 (300)
         MpBattleSettled = 1579, MpHeldByYou, MpHeldByThem, MpHeldByNoOne,                                 // 1579-1582 (306)
-        Last = 1582,
+        // the skirmishes (docs/SKIRMISH.md, update 309): the menu's rows and values, and the result
+        Skirmish = 1610, SkSide, SkRole, SkDefend, SkAttack, SkSector, SkTime, SkForces, SkSmall, SkMedium,  // 1610-1619
+        SkLarge, SkBase, SkOutpost, SkBaseFull, SkFortress, SkYourWeapons, SkTheirWeapons, SkGeneration,     // 1620-1627
+        SkPerObject, SkTypesOwn, SkSeed, SkNewSeed, SkStart, SkRandom, SkHumans, SkMartians,                 // 1628-1635
+        SkHeld, SkFell, SkTook, SkRepelled, SkAgain, SkNewBattle, SkCouldNot, SkVictory, SkDefeat,           // 1636-1644
+        SkWarMap, SkBalance, SkEven, SkAhead, SkBehind, SkFoothold, SkBattle, SkKind,                        // 1645-1652
+        SkReplay = 1653, SkLastReplay,                                                                       // 1653-1654
+        Last = 1654,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -330,6 +337,51 @@ namespace wow::enginetext
         { MpHeldByYou, { "it's yours", "il est à vous", "er gehört Ihnen", "è tuo", "es tuyo" } },
         { MpHeldByThem, { "it's the other side's", "il est à l'autre camp", "er gehört der anderen Seite", "è dell'altra parte", "es del otro bando" } },
         { MpHeldByNoOne, { "no one holds it", "personne ne le tient", "niemand hält ihn", "nessuno lo tiene", "nadie lo controla" } },
+        { Skirmish, { "Skirmish", "Escarmouche", "Gefecht", "Schermaglia", "Escaramuza" } },
+        { SkSide, { "Your side: %s", "Votre camp : %s", "Ihre Seite: %s", "Il tuo schieramento: %s", "Tu bando: %s" } },
+        { SkRole, { "You: %s", "Vous : %s", "Sie: %s", "Tu: %s", "Tú: %s" } },
+        { SkDefend, { "defend the base", "défendez la base", "verteidigen die Basis", "difendi la base", "defiendes la base" } },
+        { SkAttack, { "attack the base", "attaquez la base", "greifen die Basis an", "attacchi la base", "atacas la base" } },
+        { SkSector, { "Sector: %s", "Secteur : %s", "Sektor: %s", "Settore: %s", "Sector: %s" } },
+        { SkTime, { "Time: %s", "Heure : %s", "Uhrzeit: %s", "Ora: %s", "Hora: %s" } },
+        { SkForces, { "Forces: %s", "Forces : %s", "Truppen: %s", "Forze: %s", "Fuerzas: %s" } },
+        { SkSmall, { "small", "petites", "klein", "piccole", "pequeñas" } },
+        { SkMedium, { "medium", "moyennes", "mittel", "medie", "medianas" } },
+        { SkLarge, { "large", "grandes", "groß", "grandi", "grandes" } },
+        { SkBase, { "Base: %s", "Base : %s", "Basis: %s", "Base: %s", "Base: %s" } },
+        { SkOutpost, { "outpost", "avant-poste", "Außenposten", "avamposto", "puesto avanzado" } },
+        { SkBaseFull, { "base", "base", "Basis", "base", "base" } },
+        { SkFortress, { "fortress", "forteresse", "Festung", "fortezza", "fortaleza" } },
+        { SkYourWeapons, { "Your weapons: %s", "Vos armes : %s", "Ihre Waffen: %s", "Le tue armi: %s", "Tus armas: %s" } },
+        { SkTheirWeapons, { "Their weapons: %s", "Leurs armes : %s", "Deren Waffen: %s", "Le loro armi: %s", "Sus armas: %s" } },
+        { SkGeneration, { "generation %s", "génération %s", "Generation %s", "generazione %s", "generación %s" } },
+        { SkPerObject, { "Units per counter: %s", "Unités par pion : %s", "Einheiten pro Spielstein: %s", "Unità per segnalino: %s", "Unidades por ficha: %s" } },
+        { SkTypesOwn, { "as the game has them", "comme dans le jeu", "wie im Spiel", "come nel gioco", "como en el juego" } },
+        { SkSeed, { "Seed:", "Graine :", "Startwert:", "Seme:", "Semilla:" } },
+        { SkNewSeed, { "New seed", "Nouvelle graine", "Neuer Startwert", "Nuovo seme", "Nueva semilla" } },
+        { SkStart, { "Start", "Commencer", "Starten", "Inizia", "Empezar" } },
+        { SkRandom, { "random", "au hasard", "zufällig", "a caso", "al azar" } },
+        { SkHumans, { "Humans", "Humains", "Menschen", "Umani", "Humanos" } },
+        { SkMartians, { "Martians", "Martiens", "Marsianer", "Marziani", "Marcianos" } },
+        { SkHeld, { "You held %s.", "Vous avez tenu %s.", "Sie haben %s gehalten.", "Hai tenuto %s.", "Has resistido en %s." } },
+        { SkFell, { "%s fell.", "%s est tombé.", "%s ist gefallen.", "%s è caduto.", "%s ha caído." } },
+        { SkTook, { "You took %s.", "Vous avez pris %s.", "Sie haben %s eingenommen.", "Hai preso %s.", "Has tomado %s." } },
+        { SkRepelled, { "Your attack on %s was repelled.", "Votre attaque sur %s a été repoussée.", "Ihr Angriff auf %s wurde zurückgeschlagen.", "Il tuo attacco a %s è stato respinto.", "Tu ataque a %s fue rechazado." } },
+        { SkAgain, { "Again (the same seed)", "Rejouer (même graine)", "Nochmal (gleicher Startwert)", "Ancora (stesso seme)", "Otra vez (misma semilla)" } },
+        { SkNewBattle, { "A new seed", "Une nouvelle graine", "Ein neuer Startwert", "Un nuovo seme", "Una semilla nueva" } },
+        { SkCouldNot, { "This skirmish couldn't be made from the game's start file.", "Cette escarmouche n'a pas pu être créée à partir du fichier de départ du jeu.", "Dieses Gefecht konnte aus der Startdatei des Spiels nicht erstellt werden.", "Questa schermaglia non è stata creata dal file iniziale del gioco.", "Esta escaramuza no se pudo crear con el archivo inicial del juego." } },
+        { SkVictory, { "Victory", "Victoire", "Sieg", "Vittoria", "Victoria" } },
+        { SkDefeat, { "Defeat", "Défaite", "Niederlage", "Sconfitta", "Derrota" } },
+        { SkWarMap, { "Random campaign", "Campagne au hasard", "Zufällige Kampagne", "Campagna casuale", "Campaña al azar" } },
+        { SkBalance, { "Britain: %s", "La Grande-Bretagne : %s", "Großbritannien: %s", "Gran Bretagna: %s", "Gran Bretaña: %s" } },
+        { SkEven, { "evenly held", "partagée également", "gleich verteilt", "divisa equamente", "repartida por igual" } },
+        { SkAhead, { "you're ahead", "vous menez", "Sie führen", "sei in vantaggio", "vas por delante" } },
+        { SkBehind, { "you're behind", "vous êtes en retard", "Sie liegen zurück", "sei in svantaggio", "vas por detrás" } },
+        { SkFoothold, { "a foothold", "une tête de pont", "ein Brückenkopf", "una testa di ponte", "una cabeza de puente" } },
+        { SkBattle, { "One battle", "Une bataille", "Eine Schlacht", "Una battaglia", "Una batalla" } },
+        { SkReplay, { "Watch it again (the replay)", "Revoir (le replay)", "Nochmal ansehen (Wiederholung)", "Rivedi (il replay)", "Volver a verlo (repetición)" } },
+        { SkLastReplay, { "Watch the last skirmish again", "Revoir la dernière escarmouche", "Das letzte Gefecht nochmal ansehen", "Rivedi l'ultima schermaglia", "Volver a ver la última escaramuza" } },
+        { SkKind, { "Skirmish: %s", "Escarmouche : %s", "Gefecht: %s", "Schermaglia: %s", "Escaramuza: %s" } },
         { MpVisitPausing, { "Asked the other player to pause: the sector's map opens once the match is paused.", "Pause demandée à l'autre joueur : la carte du secteur s'ouvre dès que la partie est en pause.", "Den anderen Spieler um eine Pause gebeten: Die Karte des Sektors öffnet sich, sobald das Spiel angehalten ist.", "Pausa chiesta all'altro giocatore: la mappa del settore si apre appena la partita è in pausa.", "Pausa pedida al otro jugador: el mapa del sector se abre en cuanto la partida esté en pausa." } },
         { MpVisitNoPause, { "Going into a sector needs the match paused, and this match has no pause.", "Entrer dans un secteur demande que la partie soit en pause, et cette partie n'a pas de pause.", "Um einen Sektor zu betreten, muss das Spiel angehalten sein, und dieses Spiel hat keine Pause.", "Per entrare in un settore la partita deve essere in pausa, e questa partita non ha la pausa.", "Entrar en un sector requiere la partida en pausa, y esta partida no tiene pausa." } },
         { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },

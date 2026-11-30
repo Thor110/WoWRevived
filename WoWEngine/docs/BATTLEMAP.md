@@ -44,6 +44,47 @@ is kept between 0 and the world's size less the view's less 1 (0x42F6F0 / 0x40E5
   icon 0x2C, 0x47A), then the items of whoever answers 0x805C. Return to Warmap goes to the world, which ends the
   battle map (0x97); with no objects on the map it's always offered. The Debriefing then follows as before.
 
+## What the battle takes from the war map, and gives back (the lens, update 309)
+
+Everything a battle is made from comes from the war map, through `BattleMap::Setup` (filled by
+`FrontEnd::BuildBattleMap`); the settings and the game's tables come too, but those are the same for every battle.
+This is the list a seed has to decide for a battle to be any battle the war map could start (docs/SKIRMISH.md).
+
+| What | Where it comes from | The original |
+| --- | --- | --- |
+| The sector (its map, scenery, entry points, sites) | the battle's sector | EnterBattleMap 0x439770 |
+| The hour (the light, the night's headlights) | the calendar's hours | +0x28, LightTheMap 0x47BD80 |
+| Which side is the player's | the war map's side | 0x4EAE1C |
+| The objects: each war map object of the sector's six lists (units, constructions, resources, each side's), in the order they came into the sector | `WarMap::BattleGroups` | the sector's +0x4C-0x60, 0x47D190 |
+| Per object: its type (the one its battle objects were made with), the sector it came from, its battle units' places and health, a construction's progress, a fence's two ends | `WarMap::GroupOf` | BMOL / BAMO / BATP, +0x78 / +0x7C |
+| How many battle units an object has | its BMOL count: any number (the type's own count for a new one, `battleUnits`; a save may hold more) | 0x42A220 |
+| Who holds the sector | the war map | 0x43CA30 |
+| A pod landed there since the last battle | the sector's +0x64 | 0x41A3BC |
+| The reinforcement points' sources: each neighbour, its holder, its command building finished | the war map's sectors | 0x43D150 |
+| Research: each side's items done and its improvement multipliers | `Research` | 0x45B890 |
+| The Martians' infestation (the shade digit and burnt trees) | the sector's Martian constructions | dword_4F7430 |
+| The damage layer (scorch) | the sector's saved layer | FFUH, docs/WARMAP.md |
+| Broken bridges (Modern) | the war map's list | none in the original |
+
+**And back** (the battle's end, "The battle's end" below): each object's battle units' places and health written to
+its war map object, destroyed vehicles taken out of their object (an object whose last unit died goes), a
+construction's progress, who holds the sector, the damage layer, and the report's counters (0x439C88 / 0x43A800 /
+0x4212F0).
+
+**Units per object.** An object's battle units are its BMOL list, whatever its length: the deployment spreads any
+number (`Deploy`, one place each), and nothing in the battle has a fixed limit on a group's members. A type's own
+count is only what a new object is made with. Saves edited to hold more (two vehicles to a handling machine, six or
+more tripods to one counter, as the owner did early on) play as they are; the skirmish generator can make up to 256
+to an object (docs/SKIRMISH.md), and the war map writes them back as it reads them.
+
+**A construction made in a sector outside a battle** (0x43D4F0, traced in update 309): whichever side's, it is put on
+the first free site of its base type in its faction's list (0x4411B0: the first site of the type whose cached object,
++0xC, is empty), sent the site's two points (0x80D1 / 0x80D2), and the list's sites are matched to their objects again
+(0x440EA0: 0x440F80 for each, the result cached at +0xC; the engine works the same out when asked, `AiSiteObject`).
+With a battle on in the sector (+0x18) it isn't: the placement tool gives the place. The engine does this for the
+computer player's constructions (`AiPlaceAtSite`) and, with the Modern option, the player's (`FreeSite`); the
+skirmish generator places both sides' buildings this way.
+
 ## The landscape (WLandscape, 0x47AF10-0x47CCF0)
 
 `core/Landscape` (`wowdump --landscape` builds one from a map's CLS and ATM, runs the queries over every vertex and,

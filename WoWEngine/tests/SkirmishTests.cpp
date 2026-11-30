@@ -1,0 +1,72 @@
+// Skirmish seeds and settings (src/core/Skirmish, docs/SKIRMISH.md): no game files are needed.
+#include "Test.h"
+#include "core/Skirmish.h"
+
+#include <set>
+
+using namespace wow;
+
+namespace
+{
+    std::vector<int> TwoNeighbours(int sector) { return { sector % 30 + 1, (sector + 1) % 30 + 1 }; }
+}
+
+TEST("skirmish: a seed's code reads back as the seed")
+{
+    for (uint64_t seed : { uint64_t(0), uint64_t(1), uint64_t(0xFFFFFFFFFFFFFFFFull), uint64_t(0x0123456789ABCDEFull) })
+    {
+        const std::string code = skirmish::Code(seed);
+        CHECK_EQ(code.size(), size_t(16));
+        CHECK(skirmish::ParseCode(code) == seed);
+    }
+    CHECK(!skirmish::ParseCode("not a code!"));
+    CHECK(skirmish::ParseCode("0000-0000-000l-1") == skirmish::ParseCode("0000-0000-0001-1"));   // (l read as 1)
+}
+
+TEST("skirmish: the same seed resolves the same, every draw from its own stream")
+{
+    skirmish::Settings a;
+    a.seed = 0x5EED;
+    const skirmish::Settings r1 = skirmish::Resolve(a, TwoNeighbours), r2 = skirmish::Resolve(a, TwoNeighbours);
+    CHECK_EQ(skirmish::Describe(r1), skirmish::Describe(r2));
+    // fixing one setting leaves the others' draws as they were
+    skirmish::Settings b = a;
+    b.size = 2;
+    const skirmish::Settings r3 = skirmish::Resolve(b, TwoNeighbours);
+    CHECK_EQ(r3.sector, r1.sector);
+    CHECK_EQ(r3.hour, r1.hour);
+    CHECK_EQ(r3.size, 2);
+}
+
+TEST("skirmish: the draws cover their ranges")
+{
+    std::set<int> sectors, hours, factions;
+    for (uint64_t seed = 1; seed <= 2000; seed++)
+    {
+        skirmish::Settings s;
+        s.seed = seed * 0x9E3779B97F4A7C15ull;
+        const skirmish::Settings r = skirmish::Resolve(s, TwoNeighbours);
+        sectors.insert(r.sector);
+        hours.insert(r.hour);
+        factions.insert(r.faction);
+        CHECK(r.sector >= 1 && r.sector <= 30);
+        CHECK(r.from == r.sector % 30 + 1 || r.from == (r.sector + 1) % 30 + 1);
+        CHECK(r.generation[0] >= 1 && r.generation[0] <= 3);
+    }
+    CHECK_EQ(sectors.size(), size_t(30));
+    CHECK_EQ(hours.size(), size_t(24));
+    CHECK_EQ(factions.size(), size_t(2));
+}
+
+TEST("skirmish: the settings' line reads back")
+{
+    skirmish::Settings s;
+    s.seed = 0xABCDEF;
+    s.sector = 12;
+    s.generation[0] = 3;
+    s.generation[1] = 1;
+    s.perObject = 256;
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(skirmish::Describe(*back), skirmish::Describe(s));
+}

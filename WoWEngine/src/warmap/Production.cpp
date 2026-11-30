@@ -282,7 +282,7 @@ namespace wow
         if (post)
         {
             pathsBuilt = false;
-            if (Own(players)) RaiseEvent(CommandCentreBuilt, sector);
+            if (Own(players) && !makingSkirmish) RaiseEvent(CommandCentreBuilt, sector);   // (not for a skirmish's own, update 309)
         }
         else if (sector >= 1 && sector <= warmap::SectorCount) RefreshSector(sector);
     }

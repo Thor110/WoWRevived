@@ -1,0 +1,88 @@
+// Skirmishes (docs/SKIRMISH.md, update 309): one seed and a block of settings decide a whole battle or a whole war
+// map. Every setting is either fixed by the player or drawn from the seed, each from a stream of its own keyed by
+// its name, so a setting added later never changes what an old seed draws for the others. This file has no
+// dependencies on the maps: it only resolves the settings and turns seeds into codes and back. What the settings
+// make (the sector's objects, the research, the hour) is the war map's (warmap/Skirmish.cpp), through the game's
+// own systems, so a skirmish is a state the original's war map could have reached.
+#pragma once
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace wow::skirmish
+{
+    constexpr int Version = 1;       // the settings' layout and the draws' order; a record names it
+
+    enum class Kind : int { Battle = 0, WarMap = 1 };
+
+    // -1 in any of these: drawn from the seed
+    struct Settings
+    {
+        int version = Version;
+        uint64_t seed = 0;
+        Kind kind = Kind::Battle;
+        int faction = -1;         // the player's faction: 0 Humans, 1 Martians
+        int civilWar = -1;        // 1: the other side is the player's faction too
+        int defends = -1;         // (battle) 1: the player holds the base, 0: the player attacks it
+        int sector = -1;          // (battle) 1-30
+        int from = -1;            // (battle) the neighbour the attackers come from (drawn among the sector's)
+        int hour = -1;            // 0-23
+        int size = -1;            // 0 small, 1 medium, 2 large: the forces' budget
+        int base = -1;            // (battle) 0 outpost, 1 base, 2 fortress: how much of the sector's site plan stands
+        int generation[2] = { -1, -1 };  // each side's weapons, 1-3 (index 0 the player's side)
+        int perObject = 0;        // battle units to each unit object: 0 the type's own, else 1-256 (as edited saves have)
+        int balance = -1;         // (war map) 0 even, 1 the player ahead, 2 the player behind, 3 a foothold
+    };
+
+    // The seed's stream for one setting: splitmix64 over the seed and the name's FNV-1a hash
+    class Stream
+    {
+    public:
+        Stream(uint64_t seed, const char* name);
+        uint64_t Next();
+        int Below(int n);                      // 0 to n-1
+        int Between(int lo, int hi) { return lo + Below(hi - lo + 1); }
+    private:
+        uint64_t state;
+    };
+
+    // Every -1 drawn, in the documented order (SKIRMISH.md "The draws"); `neighbours` gives a sector's neighbours
+    template <class Neighbours> Settings Resolve(Settings s, Neighbours neighbours);
+
+    // The seed as a code of 13 characters in four groups (Crockford's base 32: no I, L, O or U), and back
+    std::string Code(uint64_t seed);
+    std::optional<uint64_t> ParseCode(const std::string& text);
+    // A new seed from the clock and a counter (the player's Random)
+    uint64_t FreshSeed();
+    // The game's random numbers for the skirmish (srand), from the seed
+    uint32_t GameSeed(uint64_t seed);
+
+    // The settings as one line of text ("v1 seed=... kind=battle faction=0 ..."), for the record and the history,
+    // and back
+    std::string Describe(const Settings& s);
+    std::optional<Settings> Parse(const std::string& line);
+
+    // ---- the draws ----
+    template <class Neighbours> Settings Resolve(Settings s, Neighbours neighbours)
+    {
+        const uint64_t k = s.seed;
+        if (s.faction < 0) s.faction = Stream(k, "faction").Below(2);
+        s.civilWar = 0;     // (the civil wars' skirmishes are to come: SKIRMISH.md "Still to do"; none drawn yet)
+        if (s.defends < 0) s.defends = Stream(k, "defends").Below(2);
+        if (s.sector < 0) s.sector = Stream(k, "sector").Between(1, 30);
+        if (s.from < 0)
+        {
+            const std::vector<int> n = neighbours(s.sector);
+            s.from = n.empty() ? 0 : n[size_t(Stream(k, "from").Below(int(n.size())))];
+        }
+        if (s.hour < 0) s.hour = Stream(k, "hour").Below(24);
+        if (s.size < 0) s.size = Stream(k, "size").Below(3);
+        if (s.base < 0) s.base = Stream(k, "base").Below(3);
+        if (s.generation[0] < 0) s.generation[0] = Stream(k, "gen0").Between(1, 3);
+        if (s.generation[1] < 0) s.generation[1] = Stream(k, "gen1").Between(1, 3);
+        if (s.balance < 0) s.balance = Stream(k, "balance").Below(4);
+        if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
+        return s;
+    }
+}

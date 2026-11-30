@@ -957,7 +957,7 @@ namespace wow
 
     // An object made in a sector (0x43CD10 / 0x43CEB0), copied from a saved one of the type in the same kind of
     // list (0 units, 2 constructions, 4 resources) so it can be saved, with ids of its own
-    int WarMap::AddObject(int type, int sector, bool players, int kind)
+    int WarMap::AddObject(int type, int sector, bool players, int kind, int vehicles)
     {
         int ref = -1;
         if (save)
@@ -975,7 +975,7 @@ namespace wow
                 const int list = kind + (players ? 0 : 1);
                 SaveObject o;
                 if (kind == 0)
-                    o = SaveObject::MakeUnit(type, list, sector, u == unitData.end() ? 1 : std::max(1, u->second.battleUnits),
+                    o = SaveObject::MakeUnit(type, list, sector, vehicles > 0 ? vehicles : u == unitData.end() ? 1 : std::max(1, u->second.battleUnits),
                                              UnitMaxHealth(type, players), factory);
                 else
                 {

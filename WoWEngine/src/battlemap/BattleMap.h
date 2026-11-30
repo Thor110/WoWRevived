@@ -34,6 +34,7 @@ namespace wow
     {
     public:
         static constexpr int Id = 0x71;
+        using Record = std::vector<std::pair<int, game::Command>>;     // (update 309) a skirmish's orders by tick
         // The command that ends the battle map (0x97, the battle's end, 0x41A0DC)
         static constexpr int EndCommand = 0x97;
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
@@ -789,6 +790,10 @@ namespace wow
         int mouseX = -1, mouseY = -1;
         int ticks = 0;
         std::vector<game::Command> issued, due, forwarded;
+        Record* recordTo = nullptr;
+        Record playback;
+        size_t playbackAt = 0;
+        bool playingBack = false;
         bool lockstep = false;
         bool viewOther = false;
         // the side a command being carried out is for (Apply): its player's units are `players` == orderSide
@@ -817,6 +822,11 @@ namespace wow
         std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
         void SetLockstep(bool on) { lockstep = on; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
+        // (update 309, docs/SKIRMISH.md "Records") a skirmish's record: each order with the tick it was carried out
+        // on, written to `to` as it happens; or a record's orders carried out in place of the player's
+        void RecordTo(Record* to) { recordTo = to; }
+        void PlayBack(Record r) { playback = std::move(r); playbackAt = 0; playingBack = true; }
+        bool PlayingBack() const { return playingBack; }
         // (update 282) a paused match's tick: the commands carried out, nothing else moves
         void PausedUpdate();
         std::vector<game::Command> TakeForwarded() { return std::exchange(forwarded, {}); }

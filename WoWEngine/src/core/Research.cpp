@@ -440,6 +440,19 @@ namespace wow
         notifications = was;
     }
 
+    void Research::CompleteWhere(const std::function<bool(const Item&)>& pick)
+    {
+        const bool was = notifications;
+        notifications = false;
+        for (Item& item : items)
+        {
+            if (!pick(item)) continue;
+            if (item.state == Locked) { item.state = Available; item.fresh = 0; }
+            Complete(item);
+        }
+        notifications = was;
+    }
+
     bool Research::Load(std::span<const uint8_t> data, size_t& pos)
     {
         auto u32 = [&](uint32_t& v) {

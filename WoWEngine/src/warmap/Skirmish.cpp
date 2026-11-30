@@ -1,0 +1,215 @@
+// Skirmishes on the war map (docs/SKIRMISH.md, update 309): sectors emptied and made again through the war map's own
+// ways of making things, so what follows is a state the original's war map could have reached:
+// - a base: its side's faction's site plan for the sector (AI.ojd, the lists 0x4411B0 walks), taken in its order,
+//   each building on its site as a construction made in a sector is (0x43D4F0: the first free site of its base type,
+//   its two points), the command building first;
+// - a force: vehicles drawn from the faction's types at the side's generation (each type's upgrade chain, +0x88),
+//   against a budget of build days, each a new war map object (0x42A220) of the type's own units or the settings'
+//   count (1-256: BMOL holds any);
+// - the research: each side's items for types of its generation or below done, and that share of its enhancements;
+// - the hour.
+// The draws here are the settings' streams (core/Skirmish.h), never the game's random numbers, which the game then
+// starts from the seed's own srand.
+#include "warmap/WarMap.h"
+
+#include <algorithm>
+#include <cmath>
+#include <deque>
+
+#include <SDL3/SDL_log.h>
+
+#include "core/Deployment.h"
+#include "warmap/WarMapData.h"
+
+namespace wow
+{
+    void WarMap::SetHour(int hour)
+    {
+        const double day = std::floor(game.ticks / 24.0);
+        game.ticks = float(day * 24.0 + std::clamp(hour, 0, 23));
+    }
+
+    int WarMap::SkirmishType(int base, int generation) const
+    {
+        int t = base;
+        for (int i = 1; i < generation; i++)
+        {
+            auto u = unitData.find(t);
+            if (u == unitData.end() || u->second.upgrade == 0 || u->second.upgrade == t) break;
+            t = u->second.upgrade;
+        }
+        return t;
+    }
+
+    int WarMap::SkirmishGeneration(int type) const
+    {
+        auto u = unitData.find(type);
+        if (u == unitData.end()) return 1;
+        const int base = u->second.baseType ? u->second.baseType : type;
+        for (int g = 1; g <= 3; g++) if (SkirmishType(base, g) == type) return g;
+        return 1;
+    }
+
+    void WarMap::SkirmishResearch(const skirmish::Settings& s)
+    {
+        for (int side = 0; side < 2; side++)
+            if (research[size_t(side)])
+            {
+                const int g = std::clamp(s.generation[side], 1, 3);
+                Research& r = *research[size_t(side)];
+                int enhancements = 0;
+                for (const Research::Item& item : r.Items()) if (item.kind == Research::EnhancementItem) enhancements++;
+                const int enhanceDone = (enhancements * (g - 1) + 1) / 2;
+                int seen = 0;
+                r.CompleteWhere([&](const Research::Item& item) {
+                    if (item.kind == Research::EnhancementItem) return seen++ < enhanceDone;
+                    if (item.kind == Research::TriggerItem) return g >= 2;
+                    return item.type != 0 && SkirmishGeneration(item.type) <= g;
+                });
+            }
+    }
+
+    int WarMap::SkirmishBase(int sector, bool players, int level, int generation)
+    {
+        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+        auto it = factionSites[f].find(sector);
+        if (it == factionSites[f].end()) return 0;
+        std::vector<AiSite> plan;
+        const int hq = f == 0 ? deploy::HumanHq(sector) : deploy::MartianHq(sector);
+        for (const AiSite& site : it->second) if (site.type == hq && site.x && site.y) plan.push_back(site);
+        for (const AiSite& site : it->second) if (site.type != hq && site.x && site.y) plan.push_back(site);
+        const size_t take = level >= 2 ? plan.size() : (plan.size() * size_t(std::max(0, level) + 1) + 2) / 3;
+        int made = 0;
+        for (size_t i = 0; i < plan.size() && i < take; i++)
+        {
+            const int type = SkirmishType(plan[i].type, generation);
+            auto u = unitData.find(type);
+            if (u == unitData.end() || u->second.category < 2) continue;
+            const size_t before = table.size();
+            if (AddObject(type, sector, players, u->second.category == 3 ? 4 : 2) < 0 || table.size() == before) continue;
+            const int ref = int(table.size()) - 1;
+            FinishConstruction(ref);
+            table[size_t(ref)].SetBattlePosition(float(plan[i].x), float(plan[i].y));
+            if (plan[i].type >= 451 && plan[i].type <= 456)
+            {
+                const int line[4] = { plan[i].x, plan[i].y, plan[i].x2, plan[i].y2 };
+                table[size_t(ref)].SetLinePoints(line);
+            }
+            made++;
+        }
+        return made;
+    }
+
+    int WarMap::SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject)
+    {
+        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+        std::vector<int> kinds;
+        for (const auto& [t, u] : unitData)
+            if (u.category == 1 && u.faction == f && (u.baseType == 0 || u.baseType == t) && u.moveClass != 3 && u.builders[0] != 0)
+                kinds.push_back(SkirmishType(t, generation));
+        if (kinds.empty() || budget <= 0) return 0;
+        skirmish::Stream pick(seed, stream);
+        int made = 0;
+        double spent = 0;
+        for (int guard = 0; guard < 400; guard++)
+        {
+            const int type = kinds[size_t(pick.Below(int(kinds.size())))];
+            const double cost = std::max(1.0, double(unitData.at(type).buildDays));
+            if (made > 0 && spent + cost > budget) { if (spent >= budget * 0.8) break; continue; }
+            if (!HasRoom(unitData.at(type).moveClass != 3, sector, 1, players)) break;      // (the sector's limit, 0x43AC40)
+            const int k = AddObject(type, sector, players, 0, perObject);
+            if (k < 0) break;
+            counters[size_t(k)].previous = from;
+            spent += cost;
+            made++;
+        }
+        return made;
+    }
+
+    static constexpr double Budgets[3] = { 80, 200, 400 };
+
+    bool WarMap::MakeSkirmishBattle(const skirmish::Settings& s)
+    {
+        if (s.sector < 1 || s.sector > warmap::SectorCount) return false;
+        const int sector = s.sector;
+        const bool defenders = s.defends != 0;          // the base's side: true the player's
+        auto generationOf = [&](bool players) { return std::clamp(players ? s.generation[0] : s.generation[1], 1, 3); };
+        makingSkirmish = true;
+        ClearSide(sector, true);
+        ClearSide(sector, false);
+        SkirmishResearch(s);
+        const int buildings = SkirmishBase(sector, defenders, s.base, generationOf(defenders));
+        RecomputeOwner(sector);
+        const double budget = Budgets[std::clamp(s.size, 0, 2)];
+        const int garrison = SkirmishForces(s.seed, "garrison", sector, defenders, budget * 0.6, 0, generationOf(defenders), s.perObject);
+        const int attackers = SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject);
+        makingSkirmish = false;
+        SetHour(s.hour);
+        RefreshSector(sector);
+        pendingBattle = sector;
+        battleSector = sector;
+        SDL_Log("Skirmish: sector %d, %d buildings and %d units defending, %d attacking from sector %d", sector, buildings, garrison, attackers, s.from);
+        return attackers > 0;
+    }
+
+    // Random campaigns: each sector's balance from -1 (the other side's, firmly) to 1 (the player's): the two homes'
+    // distances along the route graph (0x4BD260) give the front, the settings' balance moves it (ahead +0.35, behind
+    // -0.35; a foothold leaves the other side its home and its neighbours only), and each sector's own draw stirs it
+    // by up to 0.3. Over 0.15 the player's, under -0.15 the other side's, between them no one's. A held sector's
+    // base level and garrison grow with how firmly it's held; each home is a fortress with a full garrison.
+    bool WarMap::MakeSkirmishCampaign(const skirmish::Settings& s)
+    {
+        const int home = PlayerHome(), away = OtherHome();
+        auto distances = [](int from) {
+            std::array<int, warmap::SectorCount + 1> d;
+            d.fill(99);
+            std::deque<int> q{ from };
+            d[size_t(from)] = 0;
+            while (!q.empty())
+            {
+                const int a = q.front(); q.pop_front();
+                for (const int* n = warmap::Neighbours(a); *n >= 0; n++)
+                    if (*n >= 1 && *n <= warmap::SectorCount && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
+            }
+            return d;
+        };
+        const auto dHome = distances(home), dAway = distances(away);
+        skirmish::Stream stir(s.seed, "balance-sectors");
+        const double budget = Budgets[std::clamp(s.size, 0, 2)];
+        SkirmishResearch(s);
+        makingSkirmish = true;
+        int held[3] = { 0, 0, 0 };
+        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        {
+            ClearSide(sector, true);
+            ClearSide(sector, false);
+            const double a = dHome[size_t(sector)], b = dAway[size_t(sector)];
+            double v = a + b > 0 ? (b - a) / (a + b) : 0.0;
+            if (s.balance == 1) v += 0.35;
+            else if (s.balance == 2) v -= 0.35;
+            v += (double(stir.Below(1001)) / 1000.0 - 0.5) * 0.6;
+            if (s.balance == 3) v = b <= 1 ? -1.0 : std::max(v, 0.2);
+            if (sector == home) v = 1.0;
+            if (sector == away) v = -1.0;
+            v = std::clamp(v, -1.0, 1.0);
+            const double firm = std::fabs(v);
+            if (firm <= 0.15) { held[2]++; RecomputeOwner(sector); continue; }
+            const bool players = v > 0;
+            const int g = std::clamp(s.generation[players ? 0 : 1], 1, 3);
+            const bool capital = sector == home || sector == away;
+            const int level = capital ? 2 : firm > 0.75 ? 2 : firm > 0.45 ? 1 : 0;
+            SkirmishBase(sector, players, level, g);
+            const std::string name = "garrison-" + std::to_string(sector);
+            SkirmishForces(s.seed, name.c_str(), sector, players, budget * (capital ? 1.0 : firm), 0, g, s.perObject);
+            RecomputeOwner(sector);
+            RefreshSector(sector);
+            held[players ? 0 : 1]++;
+        }
+        makingSkirmish = false;
+        SetHour(s.hour);
+        pathsBuilt = false;
+        ShadeSectors();
+        SDL_Log("Skirmish campaign: %d sectors the player's, %d the other side's, %d no one's", held[0], held[1], held[2]);
+        return held[0] > 0 && held[1] > 0;
+    }
+}

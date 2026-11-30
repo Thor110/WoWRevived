@@ -194,6 +194,20 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **H5** Left of the owner's ideas, noted in MODERN.md: separate war map counters for a civil war's other side
       (not needed, the owner, 246); bridges rebuilt during a battle as well as between them.
 
+### I. Skirmishes and seeds (update 309, docs/SKIRMISH.md)
+
+- [x] **I1** The lens: the battle's inputs from the war map and what it gives back, as one table (BATTLEMAP.md);
+      0x43D4F0 / 0x4411B0 / 0x440EA0 traced (a construction made outside a battle goes on its faction's first free
+      site); units per object any number (up to 256 tried).
+- [x] **I2** Seeds and settings (`core/Skirmish`): each setting fixed or drawn from its own stream; codes; the
+      settings' line; the game's random numbers from the seed. Tests.
+- [x] **I3** One battle: the base on the sector's site plan, both forces, research, the hour; the result; the history.
+- [x] **I4** Random campaigns: 30 sectors from the seed's balance, saved as any campaign.
+- [x] **I5** Records and replays of a battle skirmish; the battle checksums in the log (`WOWENGINE_BATTLE_CHECKSUMS`).
+- [ ] **I6** Network skirmishes; civil war pairings; boats; war map records (SKIRMISH.md "Still to do").
+- [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
+      the Sieve harness.
+
 ### G. Release
 
 - [~] **G1** The Windows-only code built and tried on Windows: the owner builds and runs each update there. Not

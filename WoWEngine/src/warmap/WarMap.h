@@ -6,6 +6,7 @@
 // with a shade level for every sector map value. Not yet: the exact scroll rules, the HUD's own controls, the
 // units, the clock running, and everything the war map does.
 #pragma once
+#include "core/Skirmish.h"
 #include "game/Command.h"
 #include "battlemap/BuildHost.h"
 #include "core/Deployment.h"
@@ -117,6 +118,21 @@ namespace wow
         // byte a landscape vertex, kept between battles and saved as DMGL; empty (0 x 0) until its first battle
         struct DamageLayer { int width = 0, height = 0; std::vector<uint8_t> grid; };
         int BattleSector() const { return battleSector; }
+        // (update 309, docs/SKIRMISH.md) a battle skirmish: the settings' sector cleared and made again (the base on
+        // its faction's sites, both forces, the research, the hour), and its battle waiting; false if it can't be
+        bool MakeSkirmishBattle(const skirmish::Settings& s);
+        void SetHour(int hour);                 // the clock to that hour of its day
+        // (update 309) a war map skirmish: every sector made again from the settings' balance (SKIRMISH.md "Random
+        // campaigns"); the campaign then plays as any other
+        bool MakeSkirmishCampaign(const skirmish::Settings& s);
+    private:
+        bool makingSkirmish = false;                                // (its buildings' events not raised)
+        int SkirmishType(int base, int generation) const;           // a chain's type at a generation (1-3)
+        int SkirmishGeneration(int type) const;
+        void SkirmishResearch(const skirmish::Settings& s);
+        int SkirmishBase(int sector, bool players, int level, int generation);    // level 0-2; the buildings made
+        int SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject);
+    public:
         DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCount))]; }
         void Encounter(const std::set<int>& types) { encountered.insert(types.begin(), types.end()); } // byte_51A19C from the battle map
         void OnMouseMove(int x, int y) override;
@@ -407,7 +423,7 @@ namespace wow
         std::array<bool, warmap::SectorCount + 1> battle{};  // a sector's +0x124: a battle there
         int AddUnit(int type, int sector, bool players); // the new counter, or -1
         int AddCounter(int type, int sector, bool players, int ref, int kind = 0); // kind 0 units, 1 constructions, 2 resources
-        int AddObject(int type, int sector, bool players, int kind); // kind as a save list: 0, 2 or 4
+        int AddObject(int type, int sector, bool players, int kind, int vehicles = 0); // kind as a save list: 0, 2 or 4; vehicles 0: the type's own
         // the save it came from, and its objects (counters hold indices into it)
         std::optional<SaveFile> save;
         // MODERN (docs/MODERN.md "The civil wars"): the kind of campaign, from the save. The other side is the other

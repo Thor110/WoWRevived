@@ -142,6 +142,8 @@ namespace wow
         void UpdateTriggers(const std::set<int>& encountered, bool allMet = false);
         // 0x458460, the cheat: everything made available and done, with notifications off
         void CompleteAll();
+        // (update 309, docs/SKIRMISH.md) the same for the items the test picks: a skirmish's research level
+        void CompleteWhere(const std::function<bool(const Item&)>& pick);
 
         // 0x4584C0 after the tag; false if the data runs out
         bool Load(std::span<const uint8_t> data, size_t& pos);

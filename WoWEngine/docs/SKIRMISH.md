@@ -1,0 +1,155 @@
+# Skirmishes: seeds, settings, records (update 309)
+
+The owner's idea (updates 308-309): every game is a seed. One seed and a short block of settings decide a whole
+battle or a whole war map, the same everywhere; a record is that and the orders given; replaying it is the same game
+tick for tick. So everything is one line, from the seed to the state to the record, through the game's own systems:
+a skirmish is a state the original's war map could have reached, made by the war map's own ways of making things,
+and played by the ordinary battle and war map code. There is no second engine.
+
+Two kinds, from Skirmish on the main menu (and in the network version's Single Player menu):
+
+- **One battle**: a built-up base and the force sent against it, in one sector, then the result. Nothing is saved
+  and no campaign is touched.
+- **Random campaign**: all 30 sectors made from the seed's balance; it then plays, saves and loads as any campaign
+  (it goes through Start New Campaign's slot and name, named after its seed).
+
+## The settings
+
+Each is fixed in the menu or left random (drawn from the seed). The menu keeps the last choices in the ini
+(`[Skirmish] Choices`, the settings' line below).
+
+| Setting | Values | Kind |
+| --- | --- | --- |
+| Kind | one battle, random campaign | both |
+| Your side | Humans, Martians | both |
+| You | defend the base, attack it | battle |
+| Sector | 1-30 | battle |
+| (from) | the neighbour the attackers come from: drawn among the sector's (0x4BD260), their entry edge 0x436050 | battle |
+| Time | the hour, 0-23 (the menu steps by 3) | both |
+| Forces | small, medium, large: a budget of build days, 80 / 200 / 400 (the defenders' garrison 60% of it) | both |
+| Base | outpost, base, fortress: a third, two thirds or all of the sector's site plan | battle |
+| Your weapons, Their weapons | generation 1-3 (each type's upgrade chain) | both |
+| Units per counter | the game's own (the type's +0x58), or 2-256 to every unit object | both |
+| Britain | evenly held, you're ahead, you're behind, a foothold | campaign |
+| Seed | 13 characters in groups, Crockford's base 32 (`4F2A-91C3-0000-1`); I, L and O read as 1, 1, 0 | both |
+
+Civil war pairings (Humans against Humans, Martians against Martians) are in the settings' layout (`civil`) but
+not drawn yet: they need the civil war's own war map under the skirmish (still to do, below).
+
+**The settings' line** (`core/Skirmish.h` `Describe` / `Parse`), used in the ini, the record and the history:
+
+    v1 seed=4F2A-91C3-0000-1 kind=battle faction=1 civil=0 defends=0 sector=19 from=23 hour=6 size=1 base=2 gen=2,3 per=0 balance=0
+
+`-1` in any field is "drawn from the seed".
+
+## The draws
+
+Each setting left random is drawn from a stream of its own: splitmix64 seeded with the seed XOR the FNV-1a hash of
+the setting's name (`faction`, `defends`, `sector`, `from`, `hour`, `size`, `base`, `gen0`, `gen1`, `balance`). So
+fixing one setting, or adding a new setting in a later version, never changes what a seed draws for the others
+(tested: `tests/SkirmishTests.cpp`). The forces draw from streams of their own too (`garrison`, `attackers`, and
+`garrison-<sector>` for each sector of a random campaign), and the campaign's balance from `balance-sectors`.
+
+None of this touches the game's random numbers. Once the skirmish is made, the game's own (its srand and the
+1024-value table, core/Random.h) start from the seed (`GameSeed`: the `game` stream's first value), so the battle or
+campaign that follows is the same wherever and whenever it's played.
+
+## What the settings make (`warmap/Skirmish.cpp`)
+
+On the player's faction's start file (Human.000 / Martian.000, read as a new campaign's would be):
+
+- **The sector emptied**: both sides' units, constructions and resources there go (`ClearSide`).
+- **The research**: for each side, every item whose type is of its generation or lower is done, triggers from
+  generation 2, and a share of its enhancements (none, half, all), in the tree's order (`Research::CompleteWhere`,
+  the cheat's completion 0x458460 for those items only). Nothing is kept: a battle skirmish's war map is thrown away.
+- **The base**: the defenders' faction's site plan for the sector (AI.ojd, the lists 0x4411B0 walks), the command
+  building's site first, then the rest in the plan's order, as many as the base level takes. Each building is the
+  site's type at the defenders' generation, made finished, on its site as a construction made in a sector outside a
+  battle is put (0x43D4F0: the first free site of its base type, its two points; a fence's both ends). This is the
+  system that puts every building of a sector's plan in its place, from the war map to the battle map.
+- **The forces**: each side's vehicles, drawn from its faction's land types (category 1, built by some factory;
+  boats left out: they need a coast and a water edge to come in by) at its generation, until the budget of build
+  days (record 43) is spent; each a new war map object made as the game makes one (0x42A220), within the sector's
+  limit (0x43AC40). The attackers' objects come from the drawn neighbour, so the deployment brings them in at its
+  edge, as an invasion's.
+- **The hour**: the clock set to that hour of its day (the battle's light, and the night's headlights).
+
+Then for one battle the sector's battle waits there (as `DetectBattles` leaves one) and the briefing comes: from
+there it is the game's own way to the battle, the battle itself (the battle AI as the original's, the deployment,
+the fog, Auto Resolve), and the debriefing. After the debriefing the result takes the war map's place: who holds the
+sector now, against which side the player was (held / fell / took / repelled), with Again (the same seed), A new
+seed, and Watch it again (the replay).
+
+**Random campaigns**: each sector's balance from -1 (the other side's, firmly) to 1 (the player's): the two homes'
+distances along the route graph give the front ((b - a) / (a + b), a and b the steps from the player's home and the
+other's), the setting moves it (ahead +0.35, behind -0.35; a foothold leaves the other side only its home and its
+neighbours), and each sector's own draw stirs it by up to 0.3. Over 0.15 it's the player's, under -0.15 the other
+side's, between them no one's. A held sector's base (outpost, base, fortress over 0.45 and 0.75) and garrison (the
+budget times how firmly it's held) grow with it; each home is a fortress with a full garrison. The campaign is saved
+in its slot at once, and from there it's a campaign like any other: the war map AI, research, pods and the rest run
+as they always do. A random campaign has no intro movie (it has no story to introduce).
+
+**Units per object.** An object's battle units are its BMOL list, whatever its length (BATTLEMAP.md "What the
+battle takes from the war map"): the owner's early saves, edited to hold more vehicles to a handling machine or six
+or more tripods to a counter, play as they are. The setting makes 2 to 256 to every unit object. Tried: four objects
+of 256 deployed (the deployment places them one by one when they don't fit together) and played; 300 ticks of some
+2,000 units took four minutes headless, so very large counts are slow.
+
+## Records
+
+A skirmish's battle records its orders as they're carried out (the commands of NETWORK.md Phase 1, each with the
+battle's tick), and they're written at the result to `SaveGame\Skirmish.rec` (the one before kept as
+`Skirmish.previous.rec`, as the logs are). Text, so it can be read, compared and kept:
+
+    WoWEngine skirmish record 1
+    v1 seed=4F2A-91C3-0000-2 kind=battle faction=0 civil=0 defends=0 sector=12 from=15 hour=1 size=1 base=1 gen=1,2 per=0 balance=3
+    engine 0.3.3
+    36 270 0 3780 5771 0 0 0 0 | 0
+    134 270 0 3860 5551 0 0 0 0 | 0
+
+(the tick, the command's code, who gave it, its six arguments, `|`, its ids). **Watch it again** (on the result)
+and **Watch the last skirmish again** (on the menu) play the record back: the same settings made again and the
+record's orders carried out at their ticks in place of the player's. Tried: a battle with orders given, then its
+replay: the battle's state alike at all 23 of their shared checkpoints (690 ticks). A record is good for the engine
+version it names (a change to the battle's rules can change what the same orders lead to).
+
+**Checking a seed.** `WOWENGINE_BATTLE_CHECKSUMS=1` in the environment writes the battle's state (`Checksum`, the
+network game's) to the log every 30 ticks. Two runs of one seed gave the same 49 checksums over 1,470 ticks.
+
+## The history
+
+`SaveGame\Skirmish.txt`: one line a skirmish played (replays aren't): the date, the settings' line, the result, and
+how long it took. Small, and kept for ever.
+
+## Still to do
+
+- **Network skirmishes**: a random campaign can go to the other player as the host's made save (the match sends the
+  war map's bytes already); a battle skirmish needs the match's start to be a war map with a battle waiting. Both
+  need the host's flow to make the skirmish before the match starts.
+- **Civil war pairings**: the skirmish made on the faction's civil war start (its sides' tables and texts).
+- **Boats** in the forces, where the sector has a coast and the attackers a water edge.
+- **War map records**: the war map's orders (its commands are the same kind) recorded with its ticks, so a random
+  campaign's whole history replays from its seed.
+
+## Later: the owner's ideas, kept here (updates 308-309)
+
+Not built; written down so the design leaves room for them, and so they're found again.
+
+- **The editor is the seed system.** Every game is a seed plus its edits: the save editor, the campaign editor and
+  the map editor are views of the same settings and objects, and can live in the menus (a sector's objects, a
+  side's research, the hour, each as a setting). One mode: play both sides, with building at once, no cost, and
+  research stepped up or down by plus and minus. It replaces the way campaigns were made by hand: playing a save,
+  renaming it from Human to Martian, playing the other side to make its moves, and back.
+- **Every save, of any kind** (single player, custom, multiplayer, civil war): easy to pick up, edit, record,
+  check and log, as the skirmishes are.
+- **A scripted harness around seeds** that ties into git (a seed and its record as small text files that diff and
+  merge) and later Sieve.
+- **Translations**: a translation syntax for campaigns and custom campaigns, to encourage translating them into at
+  least the five regions' languages, and in time any spoken language.
+- **Releases**: an auto-updater that builds, tests and publishes a new version only when all three platforms'
+  builds succeed, keeping version increases to the fewest.
+- **Sieve** (Potentia): the game as Sieve's proof. Every game has its smallest and largest saves and playthroughs;
+  a seed and a record are the game's address in its state space, so a future harness can treat them as any line,
+  trim what's padding (the archives' `0xCD` fill and `*`-padded names, Sieve/engine/wow.md; each padded field the
+  format docs meet, recorded as met) and pack the rest to its minimum. Nothing of this is built until the game is
+  right; the records and the settings' line are kept text, versioned and modular so it can be.

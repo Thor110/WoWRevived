@@ -1,6 +1,8 @@
 // The front end: the screens and the command handling that moves between them (WGame's command handler, vanilla
 // 0x402B80). Commands are the ids the game's buttons send.
 #pragma once
+#include <chrono>
+#include "core/Skirmish.h"
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
@@ -165,6 +167,21 @@ namespace wow
         };
         std::unique_ptr<NetMatch> netMatch;
         bool MatchCommand(const Command& command);  // the multiplayer menus' commands; true if it was one
+        // (update 309, docs/SKIRMISH.md) the skirmishes: the menu's choices kept in the ini, the one being played
+        bool SkirmishCommand(const Command& command);
+        std::unique_ptr<Screen> SkirmishMenu();
+        skirmish::Settings SkirmishChoices() const;
+        void KeepSkirmishChoices(const skirmish::Settings& s);
+        void StartSkirmish(const skirmish::Settings& choices);
+        void StartSkirmishCampaign(const skirmish::Settings& s);
+        void ShowSkirmishResult();
+        std::optional<skirmish::Settings> skirmishActive;
+        std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
+        BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out
+        std::optional<BattleMap::Record> skirmishReplay;        // a record being played back
+        bool WriteSkirmishRecord(const skirmish::Settings& s) const;
+        bool ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r) const;
+        std::chrono::steady_clock::time_point skirmishStarted;
         void NetUpdate();                           // every update: the connection, and the lockstep's tick
         void NetBeginStage();                       // both through to the next stage: the map started on both
         void NetStartResync();                      // (the host) out of step: its war map to both

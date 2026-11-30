@@ -533,6 +533,8 @@ namespace wow
             m->AddButtonText(CmdNewCivilWar, res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar));
             // MODERN (update 246, docs/CUSTOM.md): the custom campaigns, under the civil war
             m->AddButtonText(CmdCustomCampaigns, res.String(enginetext::CustomCampaigns));
+            // (update 309, the owner: docs/SKIRMISH.md) the skirmishes, under Custom Campaigns
+            m->AddButtonText(0x9020, res.String(enginetext::Skirmish));
             // (update 279, the owner: under Custom Campaigns; docs/NETWORK.md)
             m->AddButtonText(CmdMultiplayer, res.String(enginetext::gametext::NetworkCampaign));
         }
@@ -822,6 +824,7 @@ namespace wow
         m->AddButton(CmdInsertCd, 0x40C, CmdIntro);    // "Start New Campaign": straight to the intro, via the disc check
         m->FocusLast();
         m->AddButton(CmdLoadGame, 0x406);              // "Resume Campaign"
+        m->AddButtonText(0x9020, res.String(enginetext::Skirmish));   // (update 309) the skirmishes
         m->AddButton(CmdOptions, 0x401);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         return m;
@@ -1412,11 +1415,14 @@ namespace wow
         if (screen && screen->Handle(command)) return;
         // MODERN (update 282): the multiplayer menus' commands (frontend/Multiplayer.cpp)
         if (MatchCommand(command)) return;
+        if (SkirmishCommand(command)) return;
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
         switch (command.id)
         {
         case CmdMainMenu:
+            skirmishCampaign.reset();       // (update 309: a random campaign not started after all)
+            skirmishActive.reset();
             // (a network match left: the other player told, the match saved, update 282)
             if (netMatch) EndMatch({}, true);
             // leaving the war map saves the campaign in its slot first (0x41CD50: 0x90 -> 0x80B4)
@@ -1514,6 +1520,13 @@ namespace wow
             campaignSlot = command.param;
             if (auto name = SaveSlot::NameAt(files, SlotGamePath(campaignSlot))) { campaignName = *name; Show(ReplaceCampaign(CmdNewCampaign)); }
             else { campaignName.clear(); Execute({ CmdReplaceCampaign, 0 }); }
+            // (update 309) a random campaign's name is its seed's, whatever the slot held
+            if (skirmishCampaign)
+            {
+                campaignName = res.String(enginetext::SkWarMap) + " " + skirmish::Code(skirmishCampaign->seed);
+                if (campaignName.size() > SaveSlot::NameLength) campaignName.resize(SaveSlot::NameLength);
+                if (screen && screen->Id() == CmdEditCampaign) Show(EditCampaign(screen->Previous()));
+            }
             break;
         case CmdReplaceCampaign: Show(EditCampaign(CmdNewCampaign)); break;
         case CmdEditCampaign:
@@ -1522,7 +1535,8 @@ namespace wow
             // (MODERN: a civil war has no intro: the faction's tells of the Martians' coming)
             // (and a custom campaign none: it starts where its start file says, update 246)
             // (update 264: a custom campaign's own intro and briefing, where it has them)
-            Execute({ CmdInsertCd, customCampaign ? CmdCustomIntro : IsCivilWar(campaign) ? CmdStartCampaign : CmdIntro });
+            // (update 309: a random campaign has no story to introduce: straight to its war map, as a civil war)
+            Execute({ CmdInsertCd, customCampaign ? CmdCustomIntro : IsCivilWar(campaign) || skirmishCampaign ? CmdStartCampaign : CmdIntro });
             break;
         // MODERN (update 264, the owner): a new custom campaign's intro movie and briefing, each where it has one
         case CmdCustomIntro:
@@ -1622,6 +1636,18 @@ namespace wow
                 campaign = Campaign::Regular;   // (MODERN: a civil war needs its slot's file, made from the start file)
                 customCampaign = false;         // (and a custom campaign)
                 StartWarMap(res.Human() ? "Human.000" : "Martian.000", campaignName);
+            }
+            // (update 309, docs/SKIRMISH.md) a random campaign: its sectors made from its seed on the new campaign, its
+            // game's random numbers from the seed, and saved in its slot at once: from here it's a campaign like any
+            if (skirmishCampaign)
+            {
+                if (WarMap* map = ActiveWarMap(); map && map->MakeSkirmishCampaign(*skirmishCampaign))
+                {
+                    random::StartMatch(skirmish::GameSeed(skirmishCampaign->seed));
+                    map->Message(res.String(enginetext::SkWarMap) + ": " + skirmish::Code(skirmishCampaign->seed));
+                    SaveCampaign();
+                }
+                skirmishCampaign.reset();
             }
             break;
         case CmdLoadSlot:
@@ -1808,6 +1834,8 @@ namespace wow
         case 0x8017:
             // (MODERN, update 282: in a network match the war map goes on once both players are through the debriefing)
             if (netMatch && netMatch->playing) { NetStageReady(); break; }
+            // (update 309) a battle skirmish's result, in place of the war map
+            if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle) { ShowSkirmishResult(); break; }
             ResumeWarMap();
             break;
         case 0x79:
@@ -2310,6 +2338,12 @@ namespace wow
         // 0x41B360 (from EnterBattleMap 0x439EB4): the briefing sound faded out over 120 ticks (0x464EB0, 0x78)
         sound.FadeOut(briefingSound, 120);
         briefingSound = 0;
+        // (update 309, docs/SKIRMISH.md "Records") a skirmish's battle records its orders, or plays a record back
+        if (skirmishActive)
+        {
+            if (skirmishReplay) battle->PlayBack(*skirmishReplay);
+            else { skirmishRecord.clear(); battle->RecordTo(&skirmishRecord); }
+        }
         battle->Begin();
         Show(std::move(battle));
         BattleMusicStep();      // 0x439DBE: 0x813C to the battle's view as the battle map is entered

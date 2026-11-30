@@ -10,6 +10,7 @@
 #include "core/Crumb.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <cmath>
 #include <cstdio>
@@ -2563,6 +2564,10 @@ namespace wow
         Crumb("battle map: update");
         viewTicks++;
         ticks++;
+        // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every
+        // 30 ticks in the log, so two runs of one seed can be compared line by line
+        static const bool checksums = std::getenv("WOWENGINE_BATTLE_CHECKSUMS") != nullptr;
+        if (checksums && ticks % 30 == 0) SDL_Log("Battle checksum %d %016llx", ticks, static_cast<unsigned long long>(Checksum()));
         // the game loop (0x403680): the players' updates (the computer player's), then the queued messages (0x434FA0:
         // the delayed 0x80A0 deaths, posted by 0x48AB20, and the 0x80F4 posts), then the screen (0x43A980: the fog's
         // decay, the twinkles, the end check, then its children in start order)
@@ -2573,7 +2578,16 @@ namespace wow
         // opponent's, after the computer player's update and before the queued messages)
         {
             std::vector<game::Command> now = lockstep ? std::exchange(due, {}) : std::exchange(issued, {});
-            for (const game::Command& c : now) Apply(c);
+            if (playingBack)
+            {
+                now.clear();
+                while (playbackAt < playback.size() && playback[playbackAt].first <= ticks) now.push_back(playback[playbackAt++].second);
+            }
+            for (const game::Command& c : now)
+            {
+                if (recordTo) recordTo->push_back({ ticks, c });
+                Apply(c);
+            }
         }
         UpdatePlacing();
         // the Build List closed once its builder isn't selected (a tester, update 253; *provisional*: the original

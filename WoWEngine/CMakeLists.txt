@@ -52,6 +52,7 @@ add_library(wowcore STATIC
     src/core/TextOjd.cpp
     src/core/ObjOjd.cpp
     src/core/Research.cpp
+    src/core/Skirmish.cpp
     src/core/Font.cpp
     src/core/Vfs.cpp
     src/core/Bmp.cpp
@@ -119,6 +120,7 @@ if(WOW_BUILD_TESTS)
         tests/NetTests.cpp
         tests/IniTests.cpp
         tests/TextureTests.cpp
+        tests/SkirmishTests.cpp
     )
     target_link_libraries(wowtests PRIVATE wowcore)
     target_include_directories(wowtests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/../WoWPatches/Common)
@@ -180,6 +182,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/Credits.cpp
         src/frontend/FrontEnd.cpp
         src/frontend/Multiplayer.cpp
+        src/frontend/Skirmish.cpp
         src/frontend/MovieScreen.cpp
         src/frontend/Splash.cpp
         src/platform/Movie.cpp
@@ -202,6 +205,7 @@ if(TARGET SDL3::SDL3)
         src/warmap/BuildWindow.cpp
         src/warmap/WarMapOrders.cpp
         src/warmap/WarMapAi.cpp
+        src/warmap/Skirmish.cpp
     )
     if(WIN32)
         # WoWRevived's .mp4 movies through Media Foundation

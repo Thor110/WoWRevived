@@ -10,6 +10,19 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## Skirmishes (update 309, docs/SKIRMISH.md)
+
+Tried headless: one battle from several seeds (bases from outpost to an 86-building fortress, both sides, dawn and
+night); the result, the history line and Again; a seed run twice alike (49 checksums); a battle with orders and its
+replay alike; 256 units to an object; a random campaign made, saved, and run on. To see in play:
+- whether the bases and forces feel right for each size and generation (the budgets are the engine's own guess:
+  80 / 200 / 400 build days);
+- the attackers' entry: they come in by the edge of the sector they're drawn from, as an invasion's, but some
+  sectors' edges are close to the base;
+- a random campaign played for a while: the war map AI's response to a map it didn't build, pods, the research
+  levels;
+- the menu at the larger screen sizes, and in the other languages (its texts are in all five).
+
 ## Questions from players (update 302)
 
 - **Fog of war won't turn off**: `[BattleMap] EnableFogOfWar=0` does turn it off (or the datsun cheat); in the
