@@ -99,6 +99,8 @@ namespace wow
             // reinforcement points made and both sides' building sites marked, as the simulation is the same for each
             bool network = false;
             bool viewOther = false;     // (update 282) the joining player's machine: its view is the other side's
+        bool hotseat = false;       // (update 310) the editor's: both sides the player's, no battle AI
+        bool editor = false;        // (update 310) a game in the editor: H switches the side ordered
             // (update 283) a network match's paused look at a sector: the building orders go to the war map's
             // lockstep (TakeForwarded), not to the war map at once
             bool visit = false;
@@ -827,6 +829,16 @@ namespace wow
         void RecordTo(Record* to) { recordTo = to; }
         void PlayBack(Record r) { playback = std::move(r); playbackAt = 0; playingBack = true; }
         bool PlayingBack() const { return playingBack; }
+        // (update 310, docs/SKIRMISH.md "The editor") the side the player orders and sees, switched (only in the editor)
+        bool EditorSwitchSide()
+        {
+            if (!setup.editor) return false;
+            viewOther = !viewOther;
+            std::fill(selected.begin(), selected.end(), false);
+            popup.clear();
+            tool.reset();
+            return true;
+        }
         // (update 282) a paused match's tick: the commands carried out, nothing else moves
         void PausedUpdate();
         std::vector<game::Command> TakeForwarded() { return std::exchange(forwarded, {}); }

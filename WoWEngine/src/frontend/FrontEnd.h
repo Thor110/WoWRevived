@@ -176,6 +176,13 @@ namespace wow
         void StartSkirmishCampaign(const skirmish::Settings& s);
         void ShowSkirmishResult();
         std::optional<skirmish::Settings> skirmishActive;
+        // (update 310) the editor: its rows in Game Options, the save editor's list (a page of it), a multiplayer save
+        // open in it (written back to its own file)
+        void AddEditorRows(Menu& m);
+        std::unique_ptr<Screen> SaveEditorMenu(int page);
+        bool editingNetwork = false;
+        bool EditorCommand(const Command& command);
+        std::string RulesFingerprint() const;   // (update 310) the settings that change play, as a short code
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
         BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out
         std::optional<BattleMap::Record> skirmishReplay;        // a record being played back

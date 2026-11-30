@@ -204,6 +204,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [x] **I3** One battle: the base on the sector's site plan, both forces, research, the hour; the result; the history.
 - [x] **I4** Random campaigns: 30 sectors from the seed's balance, saved as any campaign.
 - [x] **I5** Records and replays of a battle skirmish; the battle checksums in the log (`WOWENGINE_BATTLE_CHECKSUMS`).
+- [x] **I8** (310) The editor: both sides of a single-player game, hotseat or with the computer, H in the editor only;
+      the save editor (multiplayer saves while not played); the rules fingerprint beside saves and in records; each
+      side's research by side (a civil war match fault put right).
 - [ ] **I6** Network skirmishes; civil war pairings; boats; war map records (SKIRMISH.md "Still to do").
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.

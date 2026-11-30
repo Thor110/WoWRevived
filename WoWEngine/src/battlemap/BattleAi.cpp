@@ -103,7 +103,7 @@ namespace wow
     // (+0x470) moves on, round the 32 slots, to the next task (the tasks act when they're made, 0x445010)
     void BattleMap::AiUpdate()
     {
-        if (!aiOn || setup.network) return;     // (a network match: both sides are players, update 281)
+        if (!aiOn || setup.network || setup.hotseat) return;     // (a network match: both sides are players, update 281; the editor's hotseat, 310)
         if (aiTasks.empty()) AiPlan();
     }
 

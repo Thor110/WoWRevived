@@ -74,7 +74,10 @@ namespace wow::enginetext
         SkHeld, SkFell, SkTook, SkRepelled, SkAgain, SkNewBattle, SkCouldNot, SkVictory, SkDefeat,           // 1636-1644
         SkWarMap, SkBalance, SkEven, SkAhead, SkBehind, SkFoothold, SkBattle, SkKind,                        // 1645-1652
         SkReplay = 1653, SkLastReplay,                                                                       // 1653-1654
-        Last = 1654,
+        // the editor (update 310, docs/SKIRMISH.md "The editor")
+        EdEditor = 1655, EdOn, EdOff, EdComputer, EdHotseat, EdComputerPlays, EdSaveEditor, EdChooseSave,    // 1655-1662
+        EdNoSaves, EdSwitched, EdMultiplayer, EdCivil, EdCustom, EdNext, EdOpened,                          // 1663-1669
+        Last = 1669,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -382,6 +385,21 @@ namespace wow::enginetext
         { SkReplay, { "Watch it again (the replay)", "Revoir (le replay)", "Nochmal ansehen (Wiederholung)", "Rivedi (il replay)", "Volver a verlo (repetición)" } },
         { SkLastReplay, { "Watch the last skirmish again", "Revoir la dernière escarmouche", "Das letzte Gefecht nochmal ansehen", "Rivedi l'ultima schermaglia", "Volver a ver la última escaramuza" } },
         { SkKind, { "Skirmish: %s", "Escarmouche : %s", "Gefecht: %s", "Schermaglia: %s", "Escaramuza: %s" } },
+        { EdEditor, { "Editor: %s", "Éditeur : %s", "Editor: %s", "Editor: %s", "Editor: %s" } },
+        { EdOn, { "on (both sides are yours; H switches)", "activé (les deux camps sont à vous ; H change)", "an (beide Seiten gehören Ihnen; H wechselt)", "attivo (entrambi gli schieramenti sono tuoi; H cambia)", "activado (ambos bandos son tuyos; H cambia)" } },
+        { EdOff, { "off", "désactivé", "aus", "disattivato", "desactivado" } },
+        { EdComputer, { "The other side: %s", "L'autre camp : %s", "Die andere Seite: %s", "L'altro schieramento: %s", "El otro bando: %s" } },
+        { EdHotseat, { "yours too (no computer)", "à vous aussi (sans ordinateur)", "auch Ihre (ohne Computer)", "anche tuo (senza computer)", "también tuyo (sin ordenador)" } },
+        { EdComputerPlays, { "the computer plays it", "l'ordinateur le joue", "der Computer spielt sie", "lo gioca il computer", "lo juega el ordenador" } },
+        { EdSaveEditor, { "Save editor", "Éditeur de sauvegardes", "Spielstand-Editor", "Editor dei salvataggi", "Editor de partidas" } },
+        { EdChooseSave, { "Open a save in the editor", "Ouvrir une sauvegarde dans l'éditeur", "Einen Spielstand im Editor öffnen", "Apri un salvataggio nell'editor", "Abrir una partida en el editor" } },
+        { EdNoSaves, { "No saves to open.", "Aucune sauvegarde à ouvrir.", "Keine Spielstände zum Öffnen.", "Nessun salvataggio da aprire.", "No hay partidas que abrir." } },
+        { EdSwitched, { "Editor: now ordering the %s.", "Éditeur : vous commandez maintenant les %s.", "Editor: Sie befehligen jetzt die %s.", "Editor: ora comandi i %s.", "Editor: ahora mandas a los %s." } },
+        { EdMultiplayer, { "%s (multiplayer)", "%s (multijoueur)", "%s (Mehrspieler)", "%s (multigiocatore)", "%s (multijugador)" } },
+        { EdCivil, { "%s (civil war)", "%s (guerre civile)", "%s (Bürgerkrieg)", "%s (guerra civile)", "%s (guerra civil)" } },
+        { EdCustom, { "%s (custom)", "%s (personnalisée)", "%s (eigene)", "%s (personalizzata)", "%s (personalizada)" } },
+        { EdNext, { "More saves", "Autres sauvegardes", "Weitere Spielstände", "Altri salvataggi", "Más partidas" } },
+        { EdOpened, { "Opened in the editor: both sides are yours to order. H switches between them; the Escape menu turns the editor off.", "Ouvert dans l'éditeur : vous commandez les deux camps. H passe de l'un à l'autre ; le menu d'Échap désactive l'éditeur.", "Im Editor geöffnet: Sie befehligen beide Seiten. H wechselt zwischen ihnen; das Escape-Menü schaltet den Editor aus.", "Aperto nell'editor: comandi entrambi gli schieramenti. H passa dall'uno all'altro; il menu di Esc disattiva l'editor.", "Abierto en el editor: mandas a ambos bandos. H cambia entre ellos; el menú de Escape desactiva el editor." } },
         { MpVisitPausing, { "Asked the other player to pause: the sector's map opens once the match is paused.", "Pause demandée à l'autre joueur : la carte du secteur s'ouvre dès que la partie est en pause.", "Den anderen Spieler um eine Pause gebeten: Die Karte des Sektors öffnet sich, sobald das Spiel angehalten ist.", "Pausa chiesta all'altro giocatore: la mappa del settore si apre appena la partita è in pausa.", "Pausa pedida al otro jugador: el mapa del sector se abre en cuanto la partida esté en pausa." } },
         { MpVisitNoPause, { "Going into a sector needs the match paused, and this match has no pause.", "Entrer dans un secteur demande que la partie soit en pause, et cette partie n'a pas de pause.", "Um einen Sektor zu betreten, muss das Spiel angehalten sein, und dieses Spiel hat keine Pause.", "Per entrare in un settore la partita deve essere in pausa, e questa partita non ha la pausa.", "Entrar en un sector requiere la partida en pausa, y esta partida no tiene pausa." } },
         { MpAsksBox, { "The other player asks to %s.", "L'autre joueur demande de %s.", "Der andere Spieler möchte %s.", "L'altro giocatore chiede di %s.", "El otro jugador pide %s." } },

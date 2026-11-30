@@ -33,3 +33,17 @@ Files (in SaveGame):
   Skirmish.txt            one line for every skirmish played: the date, the seed and settings, the result
   Skirmish.rec            the last battle's record (its settings and every order), for the replay
   Skirmish.previous.rec   the one before
+
+The editor
+----------
+
+Any single-player game can be opened so that both sides are yours, as people once did by renaming a save from Human
+to Martian and back. In a game, press Escape: "Editor" is under Modern Gameplay. With it on, H switches the side you
+order and see, on the war map and in battles, and "The other side" chooses whether the computer still plays its side
+or not at all. From the main menu, Options, "Save editor" opens any of your saves straight into the editor, a
+multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor. A network
+match never offers it.
+
+Each save gets a small file beside it, <save>.rules, with a code for the rules it was played with (the settings
+that change play). The same code means the same rules. It is a way to tell, not a lock: your files are yours to
+change.

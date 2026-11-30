@@ -257,7 +257,8 @@ namespace wow
             const std::filesystem::path folder = SlotFile(1).parent_path();
             std::filesystem::create_directories(folder, ec);
             std::ofstream out(folder / "Skirmish.txt", std::ios::app | std::ios::binary);
-            out << date << "  " << skirmish::Describe(s) << "  result=" << (won ? "won" : "lost") << " seconds=" << seconds << "\r\n";
+            out << date << "  " << skirmish::Describe(s) << "  result=" << (won ? "won" : "lost") << " seconds=" << seconds
+                << " rules=" << RulesFingerprint() << "\r\n";
         }
         SDL_Log("Skirmish: %s (%s)", won ? "won" : "lost", text.c_str());
         const bool replayed = skirmishReplay.has_value();
@@ -306,7 +307,7 @@ namespace wow
         if (std::filesystem::exists(file)) std::filesystem::rename(file, previous, ec);
         std::ofstream out(file, std::ios::binary);
         if (!out) return false;
-        out << "WoWEngine skirmish record 1\r\n" << skirmish::Describe(s) << "\r\nengine " << WOWENGINE_VERSION << "\r\n";
+        out << "WoWEngine skirmish record 1\r\n" << skirmish::Describe(s) << "\r\nengine " << WOWENGINE_VERSION << " rules " << RulesFingerprint() << "\r\n";
         for (const auto& [tick, c] : skirmishRecord)
         {
             out << tick << ' ' << c.code << ' ' << int(c.player);

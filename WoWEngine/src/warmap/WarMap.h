@@ -311,6 +311,31 @@ namespace wow
         // read from the save when there is one (HRSH, MRSH), and the war map view's trigger update (0x418D17)
         void StartResearch(const ObjOjd::ResearchModifiers& modifiers);
         Research* LocalResearch() { return research[viewOther ? 1 : 0].get(); }
+        // a side's research by the side, not the view (0 the players' side on every machine, update 310)
+        Research* SideResearch(bool players) { return research[players ? 0 : 1].get(); }
+        // (update 310, docs/SKIRMISH.md "The editor") a single-player game opened in the editor: both sides the
+        // player's to order, one at a time (the side it shows, switched with H there); hotseat: the computer plays
+        // neither, else it goes on playing its own side
+        void SetEditor(bool on, bool hotseatOn)
+        {
+            if (match) return;
+            editing = on;
+            hotseat = hotseatOn;
+            if (!on && viewOther) EditorSwitchSide();
+        }
+        bool Editing() const { return editing; }
+        bool Hotseat() const { return editing && hotseat; }
+        bool ViewingOther() const { return viewOther; }
+        void EditorSwitchSide()
+        {
+            if (match || (!editing && !viewOther)) return;
+            viewOther = !viewOther;
+            localPlayer = viewOther ? 1 : 0;
+            selection.clear();
+            buildWindow.reset();
+            LayoutAll();
+            CentreOnSector(OwnHeartland());
+        }
         Research* OtherResearch() { return research[viewOther ? 0 : 1].get(); }
         // (update 282) a network match: whose side this machine shows, and the host's faction
         // (the sectors' owners were made relative to this machine's faction as the map was built: made again by the
@@ -395,6 +420,7 @@ namespace wow
         bool requestedTime = false;      // what the local player last asked for
         int localPlayer = 0;             // the local player's side in the commands (0 the host's, 1 the other)
         bool viewOther = false;
+        bool editing = false, hotseat = true;   // (update 310) the editor
         bool match = false;              // a network match: both sides players, no computer player
         bool matchPaused = false;        // (update 283) paused: "View map" offered
         bool visitWanted = false;

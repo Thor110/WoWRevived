@@ -121,6 +121,54 @@ network game's) to the log every 30 ticks. Two runs of one seed gave the same 49
 `SaveGame\Skirmish.txt`: one line a skirmish played (replays aren't): the date, the settings' line, the result, and
 how long it took. Small, and kept for ever.
 
+## The editor (update 310)
+
+The owner: people made campaigns by playing a save, renaming it from Human to Martian, playing the other side to make
+its moves, and back. The editor is that without the renaming: both sides of one game are the player's to order, one
+at a time. It is reached only on purpose and is never the first thing in a menu:
+
+- **In a single-player game** (a campaign, a civil war, a custom campaign, a random campaign): the war map's Escape
+  menu has *Editor: off / on* under Modern Gameplay, and, while it's on, *The other side: yours too (no computer) /
+  the computer plays it*. Hotseat (the first) is the default: the computer plays neither side, on the war map
+  (`AiTurn`) or in its battles (the battle AI). The second leaves the computer playing its own side while the player
+  can still step over and order it.
+- **H** switches the side being ordered and seen, on the war map (its counters, Build List, research, view and fog,
+  the view moved to that side's heartland) and in a battle (the side whose groups are selected and ordered). Only
+  in the editor: in a game played as it is, single player or a match, H does nothing on the maps, so it can't be
+  pressed by chance. (The war map's side switch is the joining player's view of a network match, `viewOther`.)
+- **The save editor**: the main menu's Options has *Save editor*: every save of this side (the campaigns, the civil
+  wars, the custom campaigns, and the multiplayer saves of matches hosted as this side), opened straight into the
+  editor. A multiplayer save opens while it isn't being played and is written back to its own file (Network.nnn).
+- **Not in a network match**: none of it is offered while a match is played (both machines must stay in step, and
+  neither player may take the other's side). A skirmish's own battle doesn't offer it either.
+- **Saving** is the game's own, to the save's own file, editor or not: nothing in the save says it was edited. The
+  editor's state isn't saved; each opening chooses it.
+
+Each side's research is now looked up by the side, not by the side being viewed (the editor flips the view). That
+also put right a fault in civil war matches: the joining player's battles had the two sides' research the wrong way
+round (`researchDoneBySide`, `researchMultiplierBySide`), which would have put the games out of step once research
+differed.
+
+## The rules fingerprint (update 310)
+
+A short code (8 hex digits, the FNV-1a hash of every setting that changes play, the list a network match sends, its
+`MatchRulesText`) kept beside each save as `<save>.rules` (the code, then the settings themselves), in each
+skirmish's history line (`rules=`) and record (its third line), and in the log when a save is opened in the editor.
+Two games with the same code were played by the same rules. **It is a check, not a guarantee**: anyone can change
+their own files, and editing is welcome. It can show that rules differ; it can't stop it. A future version may sign
+saves (Sieve's hashing), still as a way to tell, not to forbid.
+
+## Sieving out bugs (the owner, update 310)
+
+A record and its checksums are already a bug's address: the network game found its desyncs by replaying recorded
+turns and comparing checksums tick by tick. Any fault that can be recorded (a skirmish's battle, in time any game)
+can be replayed, narrowed to the tick it starts on by the first checksum that differs from a good run, and kept as a
+test that the fix holds. The settings' line plus the record are small text; a collection of them is a suite. In time
+the same goes for every game the Sieve harness meets: its seeds and records, sieved for the states that break it. Agents
+playing the game (docs/PLAYTEST.md) are the natural testers here: each agent's game comes with its seed and record,
+so a fault an agent meets arrives with its own replay. (And, the owner's wish, one day to play against an AI, and to
+keep every AI model through the same state-space records: Potentia's own aim.)
+
 ## Still to do
 
 - **Network skirmishes**: a random campaign can go to the other player as the host's made save (the match sends the
@@ -135,7 +183,7 @@ how long it took. Small, and kept for ever.
 
 Not built; written down so the design leaves room for them, and so they're found again.
 
-- **The editor is the seed system.** Every game is a seed plus its edits: the save editor, the campaign editor and
+- **The editor is the seed system** (begun in update 310, "The editor" above). Every game is a seed plus its edits: the save editor, the campaign editor and
   the map editor are views of the same settings and objects, and can live in the menus (a sector's objects, a
   side's research, the hour, each as a setting). One mode: play both sides, with building at once, no cost, and
   research stepped up or down by plus and minus. It replaces the way campaigns were made by hand: playing a save,

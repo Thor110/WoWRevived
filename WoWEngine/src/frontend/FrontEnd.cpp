@@ -554,6 +554,10 @@ namespace wow
         m->AddButton(0x8117, 0x412);  // Critical event options
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md), above the credits
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
+        // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
+        // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
+        // Not in a network match (a save of one opens here once it isn't being played).
+        AddEditorRows(*m);
         m->AddButton(0x80CA, 0x534);  // Credits
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         return m;
@@ -921,7 +925,7 @@ namespace wow
 
     std::string FrontEnd::SlotGamePath(int slot) const
     {
-        if (netMatch) return SaveSlot::NetworkPath(slot);     // (update 282: a network match's)
+        if (netMatch || editingNetwork) return SaveSlot::NetworkPath(slot);     // (update 282: a network match's; 310: one in the editor)
         return customCampaign ? SaveSlot::CustomPath(slot) : SaveSlot::GamePath(res.Human(), slot, IsCivilWar(campaign));
     }
 
@@ -1034,6 +1038,13 @@ namespace wow
         if (!data) { SDL_Log("The war map didn't come from a save it can write, so it isn't saved"); return; }
         bool ok = WriteSaveFile(SlotFile(playingSlot), *data);
         SDL_Log(ok ? "Saving game to slot %d" : "Saving game to slot %d failed", playingSlot);
+        // (update 310, docs/SKIRMISH.md "The rules fingerprint") the rules it was played with, beside it: the code, then
+        // the settings themselves (the save itself stays the original's)
+        if (ok)
+        {
+            const std::string rules = RulesFingerprint() + "\r\n" + MatchRulesText();
+            WriteSaveFile(SlotFile(playingSlot).string() + ".rules", std::vector<uint8_t>(rules.begin(), rules.end()));
+        }
         // (MODERN, update 249: "Bridges stay broken") the broken bridges in a file of their own beside the save, so
         // the save stays the original's; none, and the file goes
         const std::filesystem::path bridges = SlotFile(playingSlot).string() + ".bridges";
@@ -1358,6 +1369,7 @@ namespace wow
         m->AddButton(CmdSoundControl, 0x411);
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md)
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
+        AddEditorRows(*m);      // (update 310: the editor, in a single-player game; docs/SKIRMISH.md)
         // (MODERN, update 282) a network match's pause, by its option
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
             m->AddButtonText(0x901A, res.String(netMatch->match->Paused() ? enginetext::MpResumeMatch : enginetext::MpPauseMatch));
@@ -1416,6 +1428,7 @@ namespace wow
         // MODERN (update 282): the multiplayer menus' commands (frontend/Multiplayer.cpp)
         if (MatchCommand(command)) return;
         if (SkirmishCommand(command)) return;
+        if (EditorCommand(command)) return;
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
         switch (command.id)
@@ -1427,6 +1440,7 @@ namespace wow
             if (netMatch) EndMatch({}, true);
             // leaving the war map saves the campaign in its slot first (0x41CD50: 0x90 -> 0x80B4)
             SaveCampaign();
+            editingNetwork = false;         // (update 310: a multiplayer save opened in the editor, written back)
             topMenu = CmdMainMenu; warMap.reset(); playingSlot = 0; Show(MainMenu()); break;
         case CmdOptions: { int back = BackTo(command.id, current); ShowMenu(GameOptions(back), back); } break;
         case CmdQuitMenu: { int back = BackTo(command.id, current); ShowMenu(QuitGame(back), back); } break;
@@ -2152,7 +2166,9 @@ namespace wow
         // through the menus and the briefing, more on one than the other)
         s.frame = netMatch ? nullptr : &frames;
         s.network = netMatch != nullptr;
-        s.viewOther = netMatch && !netMatch->host;
+        s.viewOther = netMatch ? !netMatch->host : map->ViewingOther();    // (update 310: the editor's side)
+        s.hotseat = !netMatch && map->Hotseat();
+        s.editor = !netMatch && map->Editing();
         s.fogEnabled = ini.GetInt("BattleMap", "EnableFogOfWar", 1) != 0 && !cheats.noFog;   // 0x434744
         s.clearDamage = cheats.shym;        // byte_4D25A0, cleared once it's used (0x405059)
         cheats.shym = false;
@@ -2287,16 +2303,18 @@ namespace wow
         s.armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f);
         s.armour.martianFriend = ini.GetFloat("Tweak", "MartianFriend Armour Modifier", 1.8f);
         s.armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f);
-        s.researchDone = [this, human = res.Human()](bool side, int index) {
+        // (update 310: each side's research by the side, whichever the view: the editor switches the view, and a
+        // civil war match's joining player had the sides' research the wrong way round by side)
+        s.researchDone = [this](bool side, int index) {
             WarMap* wm = ActiveWarMap();
             if (!wm) return false;
-            Research* r = side == human ? wm->LocalResearch() : wm->OtherResearch();
+            Research* r = wm->SideResearch(side == wm->PlayersHuman());
             if (!r || index < 0 || size_t(index) >= r->Items().size()) return false;
             return r->Items()[size_t(index)].state == 2;
         };
-        s.researchMultiplier = [this, human = res.Human()](bool side, int type) {
+        s.researchMultiplier = [this](bool side, int type) {
             WarMap* wm = ActiveWarMap();
-            Research* r = wm ? (side == human ? wm->LocalResearch() : wm->OtherResearch()) : nullptr;
+            Research* r = wm ? wm->SideResearch(side == wm->PlayersHuman()) : nullptr;
             return r ? r->Multiplier(type) : 1.0f;
         };
         // MODERN (the civil wars): research by side, as both sides are one faction
@@ -2304,13 +2322,13 @@ namespace wow
         if (s.civilWar) s.otherHome = map->OtherHome();     // (update 261: the side the player chose)
         s.researchDoneBySide = [this](bool players, int index) {
             WarMap* wm = ActiveWarMap();
-            Research* r = wm ? (players ? wm->LocalResearch() : wm->OtherResearch()) : nullptr;
+            Research* r = wm ? wm->SideResearch(players) : nullptr;
             if (!r || index < 0 || size_t(index) >= r->Items().size()) return false;
             return r->Items()[size_t(index)].state == 2;
         };
         s.researchMultiplierBySide = [this](bool players, int type) {
             WarMap* wm = ActiveWarMap();
-            Research* r = wm ? (players ? wm->LocalResearch() : wm->OtherResearch()) : nullptr;
+            Research* r = wm ? wm->SideResearch(players) : nullptr;
             return r ? r->Multiplier(type) : 1.0f;
         };
         if (s.zMapRes < 1) s.zMapRes = 400;
@@ -2827,6 +2845,23 @@ namespace wow
             else cheatCode = 0;
         }
         if (!screen) return;
+        // (update 310, docs/SKIRMISH.md "The editor") H in a game opened in the editor: the other side to order. Only
+        // there: in a game played as it is (single player or a match) H does nothing, so it can't be pressed by chance
+        if (key == int(SDLK_H) && cheatCode == 0 && !netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))
+            if (WarMap* map = ActiveWarMap(); map && map->Editing())
+            {
+                bool switched = true;
+                if (screen->Id() == BattleMap::Id) switched = static_cast<BattleMap*>(screen.get())->EditorSwitchSide();
+                if (switched)
+                {
+                    map->EditorSwitchSide();        // (the war map's view goes with the battle's)
+                    const bool human = map->ViewingOther() ? map->OtherIsHuman() : map->PlayersHuman();
+                    std::string t = res.String(enginetext::EdSwitched);
+                    if (auto at = t.find("%s"); at != std::string::npos) t.replace(at, 2, res.String(human ? enginetext::SkHumans : enginetext::SkMartians));
+                    map->Message(t);
+                }
+                return;
+            }
         // MODERN (update 293, the owner): H on the main menu switches between the Humans' game and the Martians'
         // (not while it's part of a cheat code being typed: "englishrose"). (update 308, the owner) Also on the menus
         // of the main menu's chain that list or play something by side: the CD Player, the Multiplayer menu, Load

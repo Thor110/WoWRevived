@@ -1,0 +1,156 @@
+// The editor (docs/SKIRMISH.md "The editor", update 310): a single-player game opened so that both sides are the
+// player's to order, one at a time (H switches which), with the computer playing neither (hotseat) or still playing
+// its own side. It is reached only on purpose, under Options: a game's own Options turn it on and off; the main
+// menu's open any save of this side in it, a multiplayer save among them while it isn't being played. In a network
+// match it isn't offered. Saving is the game's own, to the save's own file. And the rules fingerprint: a short code
+// of the settings that change play, kept beside saves and in skirmish records, so two games can be compared. It tries
+// to show when rules differ; it can't stop anyone changing them, and editing is welcome anyway.
+#include "frontend/FrontEnd.h"
+
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+
+#include <SDL3/SDL_log.h>
+
+#include "core/EngineText.h"
+#include "core/Hash.h"
+#include "core/SaveGame.h"
+#include "warmap/WarMap.h"
+
+namespace wow
+{
+    namespace
+    {
+        constexpr int CmdEditor = 0x9026;           // the editor on or off (a game's own Options)
+        constexpr int CmdEditorAi = 0x9027;         // the other side: the player's too, or the computer's
+        constexpr int CmdSaveEditor = 0x9028;       // the save editor's list: param the page
+        constexpr int CmdEditorOpen = 0x9029;       // a save opened in it: param kind x 10000 + slot
+        constexpr int PerPage = 8;
+        enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3 };
+
+        std::vector<uint8_t> ReadAll(const std::filesystem::path& p)
+        {
+            std::ifstream in(p, std::ios::binary);
+            return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+        }
+    }
+
+    std::string FrontEnd::RulesFingerprint() const
+    {
+        const std::string rules = MatchRulesText();
+        Hash h;
+        h.Bytes(rules.data(), rules.size());
+        char buf[20];
+        std::snprintf(buf, sizeof buf, "%08X", unsigned(h.Value() >> 32) ^ unsigned(h.Value()));
+        return buf;
+    }
+
+    void FrontEnd::AddEditorRows(Menu& m)
+    {
+        if (netMatch || skirmishActive) return;
+        auto fill = [&](int id, int value) {
+            std::string t = res.String(id);
+            if (auto at = t.find("%s"); at != std::string::npos) t.replace(at, 2, res.String(value));
+            return t;
+        };
+        if (WarMap* map = ActiveWarMap())
+        {
+            m.AddButtonText(CmdEditor, fill(enginetext::EdEditor, map->Editing() ? enginetext::EdOn : enginetext::EdOff));
+            if (map->Editing())
+                m.AddButtonText(CmdEditorAi, fill(enginetext::EdComputer, map->Hotseat() ? enginetext::EdHotseat : enginetext::EdComputerPlays));
+        }
+        else m.AddButtonText(CmdSaveEditor, res.String(enginetext::EdSaveEditor), 0);
+    }
+
+    std::unique_ptr<Screen> FrontEnd::SaveEditorMenu(int page)
+    {
+        // every save of this side: the campaigns, the civil wars, the custom campaigns, and the multiplayer ones this
+        // machine hosted as this side (as Load Multiplayer Campaign lists them)
+        struct Entry { int command; std::string name; };
+        std::vector<Entry> all;
+        const bool human = res.Human();
+        for (int kind = Regular; kind <= Network; kind++)
+            for (int slot = SaveSlot::First; slot <= SaveSlot::Max; slot++)
+            {
+                const std::string path = kind == Regular ? SaveSlot::GamePath(human, slot, false) : kind == Civil ? SaveSlot::GamePath(human, slot, true)
+                                       : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+                if (!files.Resolve(path)) continue;
+                if (kind == Network)
+                {
+                    auto match = files.Resolve(path + ".match");
+                    const std::vector<uint8_t> d = match ? ReadAll(*match) : std::vector<uint8_t>{};
+                    // (the match file's last two bytes: the host's faction, whether this machine hosted it)
+                    if (d.size() < 7 || std::memcmp(d.data(), "WOWM", 4) != 0 || (d[d.size() - 2] != 0) != human) continue;
+                }
+                const std::string name = SaveSlot::NameAt(files, path).value_or("?");
+                const int label = kind == Civil ? enginetext::EdCivil : kind == Custom ? enginetext::EdCustom : kind == Network ? enginetext::EdMultiplayer : 0;
+                std::string text = name;
+                if (label) { text = res.String(label); if (auto at = text.find("%s"); at != std::string::npos) text.replace(at, 2, name); }
+                all.push_back({ kind * 10000 + slot, text });
+            }
+        auto m = NewMenu(CmdSaveEditor);
+        m->AddHeadingText(res.String(enginetext::EdChooseSave));
+        if (all.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoSaves)));
+        const int pages = std::max(1, int((all.size() + PerPage - 1) / PerPage));
+        page = std::clamp(page, 0, pages - 1);
+        for (size_t i = size_t(page) * PerPage; i < all.size() && i < size_t(page + 1) * PerPage; i++)
+            m->AddButtonText(CmdEditorOpen, all[i].name, all[i].command);
+        if (pages > 1) m->AddButtonText(CmdSaveEditor, res.String(enginetext::EdNext), (page + 1) % pages);
+        m->AddBottomButton(0x8E, 0x40F);    // back to Options
+        m->SetPrevious(0x8E);
+        return m;
+    }
+
+    bool FrontEnd::EditorCommand(const Command& command)
+    {
+        // the menu the row was on, made again with its new value
+        auto ShowAgain = [this]() {
+            if (screen && screen->Id() == 0x80B5) Show(WarMapMenu());
+            else ShowMenu(GameOptions(screen ? screen->Previous() : 0x90), screen ? screen->Previous() : 0x90);
+        };
+        switch (command.id)
+        {
+        case CmdEditor:
+            if (WarMap* map = ActiveWarMap(); map && !netMatch)
+            {
+                map->SetEditor(!map->Editing(), true);
+                if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
+                SDL_Log("Editor %s", map->Editing() ? "on" : "off");
+                ShowAgain();
+            }
+            return true;
+        case CmdEditorAi:
+            if (WarMap* map = ActiveWarMap(); map && map->Editing())
+            {
+                map->SetEditor(true, !map->Hotseat());
+                ShowAgain();
+            }
+            return true;
+        case CmdSaveEditor:
+            ShowMenu(SaveEditorMenu(command.param), 0x8E);
+            return true;
+        case CmdEditorOpen:
+        {
+            const int kind = command.param / 10000, slot = command.param % 10000;
+            editingNetwork = kind == Network;
+            campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
+            customCampaign = kind == Custom;
+            const std::string path = kind == Regular ? SaveSlot::GamePath(res.Human(), slot, false) : kind == Civil ? SaveSlot::GamePath(res.Human(), slot, true)
+                                   : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+            StartWarMap(path, {}, slot, true);
+            if (WarMap* map = ActiveWarMap())
+            {
+                map->SetEditor(true, true);
+                map->Message(res.String(enginetext::EdOpened));
+                SDL_Log("Editor: %s opened (rules %s)", path.c_str(), RulesFingerprint().c_str());
+            }
+            else editingNetwork = false;
+            return true;
+        }
+        default:
+            return false;
+        }
+    }
+}

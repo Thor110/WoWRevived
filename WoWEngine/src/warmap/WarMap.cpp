@@ -838,7 +838,7 @@ namespace wow
         Crumb("war map hour: routes");
         MoveRoutes(hours);
         Crumb("war map hour: the computer player's turn");
-        if (!match) AiTurn(hours);     // (a network match has no computer player, update 282)
+        if (!match && !Hotseat()) AiTurn(hours);     // (a network match has no computer player, update 282; nor the editor's hotseat, 310)
         Crumb("war map hour: research");
         for (auto& r : research) if (r) r->Advance(hours);
         Crumb("war map hour: pods");

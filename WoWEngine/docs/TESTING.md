@@ -10,6 +10,14 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The editor (update 310, docs/SKIRMISH.md "The editor")
+
+Tried headless: the editor turned on from the war map's menu, H switching the war map to the Martians (their home,
+counters and colours), H doing nothing with the editor off, the save editor listing and opening a civil war save.
+To see in play: a battle in the editor (both sides' groups by H, no battle AI in hotseat), the computer-plays toggle,
+a multiplayer save opened, edited and then played as a match again, and the .rules file beside saves. Also: a civil
+war match's battles after research differs (the research-by-side fix).
+
 ## Skirmishes (update 309, docs/SKIRMISH.md)
 
 Tried headless: one battle from several seeds (bases from outpost to an 86-building fortress, both sides, dawn and

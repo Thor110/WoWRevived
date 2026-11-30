@@ -183,6 +183,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/FrontEnd.cpp
         src/frontend/Multiplayer.cpp
         src/frontend/Skirmish.cpp
+        src/frontend/Editor.cpp
         src/frontend/MovieScreen.cpp
         src/frontend/Splash.cpp
         src/platform/Movie.cpp
