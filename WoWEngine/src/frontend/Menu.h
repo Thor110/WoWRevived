@@ -53,6 +53,7 @@ namespace wow
         void AddGap(int pixels) { nextY += pixels; }
         // Gives the last row added the keyboard focus (0x42EBE0 on the control just made).
         void FocusLast() { if (!buttons.empty()) Focus(buttons.size() - 1); }
+        size_t ButtonCount() const { return buttons.size(); }      // (the next row added is this one)
 
         // Rows that change a value; changed is called with the control after every change.
         using OnChange = std::function<void(Button&)>;

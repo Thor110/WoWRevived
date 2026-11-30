@@ -27,6 +27,8 @@ namespace wow
         // MODERN (docs/MODERN.md "The civil wars"): a copy with every colour's hue turned by degrees, its saturation
         // and brightness kept (greys stay grey), for the other side's units when both sides are one faction
         ShadeTable HueRotated(float degrees) const;
+        // one colour (0xRRGGBB) turned as HueRotated turns each (update 332: the colour picker's samples)
+        static uint32_t HueTurned(uint32_t colour, float degrees);
 
     private:
         int levels = 0;

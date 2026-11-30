@@ -19,10 +19,10 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 331 (the round) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 332 (the round) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
-| Potentia | delivery 017 (the zips) | this log |
-| ALTEngine | version 1.0.1; delivery 209 | ALTEngine/VERSION, this log |
+| Potentia | delivery 018 (the zips) | this log |
+| ALTEngine | version 1.0.1; delivery 210 | ALTEngine/VERSION, this log |
 
 So Potentia alone has four numbers (its deliveries, Sieve's program, the manifest Sieve makes, the rope), and a save,
 level, scenario or record can name every one it depends on: the combination, not one number, is its version
@@ -49,3 +49,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 329 | 329 | - | - | WoWEngine only: music checked in every mode a script reaches; the AI on either side or both, the arena and a first baseline; limits, save version, save correction, AI difficulty, formations and releases noted (PLAN I29-I33) |
 | 330 | 330 | 016-330 | - | a warning past six units to an object; a FAQ for players; chains of saves, pictures scaled without limit, state-space gaming noted (WoWEngine PLAN I34-I35, Potentia IDEAS 19.294-19.297) |
 | 331 | 331 | 017-331 | 209-331 | each side's battle colours a setting (the picker's first step); the picker's design and a Depth menu noted; Overboard! (1997) the planned third game; ALTEngine: profile colours noted |
+| 332 | 332 | 018-332 | 210-332 | the colour picker built; WoWEngine's final list condensed; 30 players and one base difficulty noted; ALTEngine: its font, every version (DOS, PlayStation, Saturn) and the Saturn's sound chip noted; texture packs painted by players noted |

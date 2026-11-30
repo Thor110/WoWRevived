@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 331
+# Handoff: WoWEngine after update 332
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 332**: the colour picker (frontend/Colours.cpp; Game Options and the war map's menu, Colours: sliders for
+  the Humans, the Martians and a civil war's rivals, their colours shown, the original colours a button away, a
+  battle under way recoloured at once (`BattleMap::SetHues`); `ShadeTable::HueTurned`); FINAL.md's list condensed
+  ("Now, in order", the automated configuration tests first); PLAN I36 (30 players, one a sector) and I37 (one base
+  difficulty).
 - **Update 331**: the colours' first step (PLAN I10): `[Colours] "Hue Humans"`, `"Hue Martians"`, `"Hue civil war
   other side"` turn each side's battle map colours (the other side's tables made once for each slot and turn); the
   units-to-a-group warning given its heading; PLAN notes: the picker's design (the war map's minimap panel, every
@@ -515,7 +520,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **332**.
+  - The next number is **333**.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the

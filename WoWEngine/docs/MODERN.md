@@ -299,6 +299,14 @@ HUD scale. A menu's tool tips go with the menu, at the menu scale.
 What it doesn't do yet: the battle's drag box is drawn with the land, so it thickens and thins with the zoom.
 The wheel isn't written to a playback recording (the keys are).
 
+### Colours (update 332)
+
+Game Options (and the war map's menu), **Colours**: a slider for each kind of side, the Humans, the Martians and a
+civil war's rivals, turning its battle map colours round the colour wheel, 15 degrees a step, with four of its
+colours shown beside it as they'll look; **The original colours** puts them back. A battle under way takes the new
+colours at once. Kept as `[Colours] "Hue Humans"`, `"Hue Martians"`, `"Hue civil war other side"` (0, 0 and 150 by
+default). Only the look: not part of the rules, so each player of a network match chooses their own.
+
 ### The music plays throughout (update 328, a MODERN FIX)
 
 The original's music steps stop a track they find playing and then hold the music off until the map changes (the

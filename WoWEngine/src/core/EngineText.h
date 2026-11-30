@@ -87,7 +87,9 @@ namespace wow::enginetext
         EdNoSaves, EdSwitched, EdMultiplayer, EdCivil, EdCustom, EdNext, EdOpened,                          // 1663-1669
         SkWeapons = 1670,                                                                                    // 1670 (310)
         SkBeyondOriginal = 1671, SkPlayAnyway,                                                               // 1671-1672 (330)
-        Last = 1672,
+        // the colour picker (update 332, PLAN I10)
+        CoColours = 1673, CoHumans, CoMartians, CoCivilOther, CoOriginal, CoAbout,                           // 1673-1678
+        Last = 1678,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -387,6 +389,16 @@ namespace wow::enginetext
                               "Mehr als sechs Einheiten pro Gruppe gehen über das Originalspiel hinaus: Die Schlacht kann langsam laufen, und ihre Spielstände laden im Original vielleicht nicht. Empfohlen sind die Zahlen des Originals.",
                               "Più di sei unità per gruppo va oltre il gioco originale: la battaglia può rallentare e i salvataggi potrebbero non caricarsi nell'originale. Si consigliano i numeri originali.",
                               "Más de seis unidades por grupo supera lo que permitía el juego original: la batalla puede ir lenta y sus partidas guardadas pueden no cargar en el original. Se aconsejan las cifras originales." } },
+        { CoColours, { "Colours", "Couleurs", "Farben", "Colori", "Colores" } },
+        { CoHumans, { "Humans: turned %s", "Humains : tournés de %s", "Menschen: gedreht um %s", "Umani: ruotati di %s", "Humanos: girados %s" } },
+        { CoMartians, { "Martians: turned %s", "Martiens : tournés de %s", "Marsianer: gedreht um %s", "Marziani: ruotati di %s", "Marcianos: girados %s" } },
+        { CoCivilOther, { "Civil war rivals: turned %s", "Rivaux (guerre civile) : %s", "Bürgerkriegsgegner: %s", "Rivali (guerra civile): %s", "Rivales (guerra civil): %s" } },
+        { CoOriginal, { "The original colours", "Les couleurs d'origine", "Die Originalfarben", "I colori originali", "Los colores originales" } },
+        { CoAbout, { "Each side's units on the battle map, their colours turned round the colour wheel. Only the look: the rules stay as they are.",
+                     "Les unités de chaque camp sur la carte de bataille, leurs couleurs tournées sur le cercle chromatique. Seulement l'apparence : les règles ne changent pas.",
+                     "Die Einheiten jeder Seite auf der Schlachtkarte, ihre Farben auf dem Farbkreis gedreht. Nur das Aussehen: Die Regeln bleiben, wie sie sind.",
+                     "Le unità di ogni parte sulla mappa di battaglia, i loro colori ruotati sulla ruota dei colori. Solo l'aspetto: le regole restano le stesse.",
+                     "Las unidades de cada bando en el mapa de batalla, sus colores girados en la rueda de colores. Solo el aspecto: las reglas no cambian." } },
         { SkPlayAnyway, { "Play it anyway", "Jouer quand même", "Trotzdem spielen", "Gioca comunque", "Jugar de todos modos" } },
         { SkCouldNot, { "This skirmish couldn't be made from the game's start file.", "Cette escarmouche n'a pas pu être créée à partir du fichier de départ du jeu.", "Dieses Gefecht konnte aus der Startdatei des Spiels nicht erstellt werden.", "Questa schermaglia non è stata creata dal file iniziale del gioco.", "Esta escaramuza no se pudo crear con el archivo inicial del juego." } },
         { SkVictory, { "Victory", "Victoire", "Sieg", "Vittoria", "Victoria" } },

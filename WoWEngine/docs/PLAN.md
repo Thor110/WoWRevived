@@ -233,6 +233,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       Or (the owner, the same day) a central section for the player's own settings, on the CD player's background
       or the research screen's, whichever suits the side (the H switch's side in the editor): what makes most sense
       once it's tried. The same picker suits ALTEngine's multiplayer profiles (its Notes/game-hooks.md).)
+      (Update 332: **the picker built**, frontend/Colours.cpp: Game Options and the war map's menu, Colours; a slider
+      for each kind of side, 15 degrees a step, with four of that side's colours shown as they'll look; "The original
+      colours" puts them back; a battle under way takes them at once. A menu in the game's own look for now; the
+      minimap panel's or the research screen's look, the war map's colours and texture packs' are its next steps.)
 - [ ] **I11** (the owner, after 311: version manifests) A version of the settings line, the record and the hooks
       that says how many bytes each count takes, so a version 2 can carry more than 256 units to an object (the save's
       own BMOL count is already 32 bits; the 256 is only the skirmish setting's), and so on for map sizes and the
@@ -334,6 +338,11 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       checked, saves checked, the region and language switched, the enhancements, mods and texture packs reached from
       them; in time menus that are settings, made to look and work as the original's. (The owner still makes the
       releases by hand for now.)
+- [ ] **I36** (the owner, update 332) Up to 30 players, one to a sector ("ultimate WoWEngine risk"): the network game
+      grown from two to as many as the war map has sectors, each a side of its own; every player's units and
+      characters recordable, so a game's playthrough is its record.
+- [ ] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
+      (FINAL.md "Now, in order" 2).
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight
       stages before the big handoff; work from it.
 - [ ] **I27** (the owner, round 322) Releases: patch notes are made by every build now (`sieve_notes.py` at the top of

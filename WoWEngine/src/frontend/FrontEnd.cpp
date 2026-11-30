@@ -554,6 +554,7 @@ namespace wow
         m->AddButton(0x8117, 0x412);  // Critical event options
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md), above the credits
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
+        m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -565,6 +566,14 @@ namespace wow
 
     // A menu opened from the war map's or the battle map's own menu is drawn over that map, as that menu is
     // (backdrop 0 and the map's palette group: the war map's, or 0x2F0); from the front end, on the menu backdrop
+    void FrontEnd::MenuLook(int previous, int& background, int& group) const
+    {
+        if (previous == CmdWarMapMenu) { background = 0; group = warmap::PaletteGroup; return; }
+        if (previous == BattleMap::MenuCommand) { background = 0; group = 0x2F0; return; }
+        background = MenuBackdrop;
+        group = res.Human() ? 0x2F6 : 0x2F7;
+    }
+
     std::unique_ptr<Menu> FrontEnd::MenuOver(int id, int previous, int style)
     {
         if (previous == CmdWarMapMenu) return std::make_unique<Menu>(id, res, settings.colours, 0, warmap::PaletteGroup, style);
@@ -1369,6 +1378,7 @@ namespace wow
         m->AddButton(CmdSoundControl, 0x411);
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md)
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
+        m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
         AddEditorRows(*m);      // (update 310: the editor, in a single-player game; docs/SKIRMISH.md)
         // (MODERN, update 282) a network match's pause, by its option
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
@@ -1429,6 +1439,7 @@ namespace wow
         if (MatchCommand(command)) return;
         if (SkirmishCommand(command)) return;
         if (EditorCommand(command)) return;
+        if (ColourCommand(command)) return;     // (update 332, the colour picker)
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
         switch (command.id)

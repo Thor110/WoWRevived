@@ -30,15 +30,36 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 329**: M2 done; stage 3 begun: the AI on either side or both, `--arena` and `tools/arena.py`, a first
   small baseline (docs/ARENA.md); the owner's notes as PLAN I29-I33.
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
+- **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
+  the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
 - **Update 331**: stage 7's colours begun: each side's hue a setting (item 20's first step); the picker's design
   noted (PLAN I10).
 
-## Now, in order (update 328)
+## Now, in order (condensed in update 332: the list to finish WoWEngine)
 
-1. Stage 2½ (music and sound in every mode), M2-M4.
-2. Stage 3 (the arena), then 4 (the AI), 5 (playing and sieving), 6 (skirmishes completed, the save bridge in the
-   launchers), 7 (settings screens and the editing suite, walk about's next steps), 8 (round 2 and the handoff).
-3. Then what needs the owner (the list at the end).
+Done since the list was made: wave 1 and its fixes, the replay tools, walk about, the save bridge, the music in
+every mode, the AI on either side and the arena, the warning past six units, the colour picker. What's left:
+
+1. **The automated configuration tests** (new, the owner's "automated series of tests to sieve out the last
+   potential problems"): a tool that walks the settings' combinations headless and checks each: every skirmish
+   setting (side, role, sector, size, base, both sides' research generations, units to an object, balance), each
+   Modern Gameplay option on and off, the colours, briefings on and off, a replay of each, the music; each run's
+   checksums kept, a run that stalls, crashes or differs on replay reported with its line. Research's scaling in
+   skirmishes checked on the way: each generation's research set as the settings say, random draws spread over all
+   three (STATESPACE.md "The seeds"). Then the same over campaigns' and civil wars' start files.
+2. **One base difficulty** (the owner, update 332): a single, easily found setting for the original campaign and
+   the game overall (as WoWLauncher's AI settings already set the war map's values, [Tweak]), its levels the
+   original's and the launcher's presets; skirmishes take it too.
+3. **The arena's long runs** and stage 4, **WoWEngine's own AI** (rules first, then a small trained one), leading
+   to PLAN I31's Easy / Medium / Hard.
+4. **Stage 5**: agents play every mode; their records, the arena's and the configuration tests replayed on each build.
+5. **Stage 6**: network skirmishes; civil war pairings, boats, war map records; the save bridge in the launchers.
+6. **Stage 7**: the keyboard shortcuts screen; the editing suite (placing and removing units, making campaigns
+   from the menus); walk about's next steps; the colour picker's next steps (the war map's colours, custom campaigns'
+   own, a texture pack's).
+7. **Stage 8**: round 2 of the reading wave, then the big handoff.
+8. **Needing the owner**: play-tests, Windows checks, the original game's acceptance of files (units to an object
+   above 5 among them), the decisions, frames of the original (London's lorries, PLAN A5).
 
 ## Stage 2½: music and sound in every mode (update 328)
 
@@ -152,7 +173,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 ## Stage 7: settings screens and the editing suite (no input, except where noted)
 
-20. (update 331: the hues as settings done; the picker next, in the war map minimap panel's look) **Colours**: each side's hue from the settings, a skirmish's line and a custom campaign (PLAN I10), the 150
+20. (update 331: the hues as settings; update 332: the picker, docs/MODERN.md "Colours") **Colours**: each side's hue from the settings, a skirmish's line and a custom campaign (PLAN I10), the 150
     degree rule kept as the default; a colour picker in Modern Options (the engine's own menu style).
 21. **The keyboard shortcuts screen** (PLAN I9): every key of both maps listed and changeable, kept in `[Keys]`, in the
     Modern pages' size limits.

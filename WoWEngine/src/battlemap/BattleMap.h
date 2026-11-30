@@ -1037,6 +1037,12 @@ namespace wow
         bool Fought() const { return battleOn; }
         bool Forfeited() const { return forfeit; }
         bool Decided() const { return battleDecided; }
+        // (update 332, the colour picker) the sides' colours changed while the battle is on: its turned tables made again
+        void SetHues(int humans, int martians, int civilOther)
+        {
+            setup.hueHumans = humans; setup.hueMartians = martians; setup.hueCivilOther = civilOther;
+            otherSideTables.clear();
+        }
         // (update 329, the arena) the units standing on each side: [0] the player's side, [1] the computer's
         void SideCounts(int counts[2]) const { counts[0] = counts[1] = 0; for (const Unit& u : units) counts[u.players ? 0 : 1]++; }
         bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)

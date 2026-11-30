@@ -27,31 +27,33 @@ namespace wow
         return t;
     }
 
+    uint32_t ShadeTable::HueTurned(uint32_t c, float degrees)
+    {
+        const float turn = degrees / 60.0f;
+        const float r = float((c >> 16) & 255) / 255.0f, g = float((c >> 8) & 255) / 255.0f, b = float(c & 255) / 255.0f;
+        const float mx = std::max({ r, g, b }), mn = std::min({ r, g, b }), d = mx - mn;
+        if (d <= 0.0f) return c;                          // a grey: no hue to turn
+        float h = mx == r ? std::fmod((g - b) / d, 6.0f) : mx == g ? (b - r) / d + 2.0f : (r - g) / d + 4.0f;
+        h = std::fmod(h + turn + 12.0f, 6.0f);
+        const float x = d * (1.0f - std::fabs(std::fmod(h, 2.0f) - 1.0f));
+        float rr = 0, gg = 0, bb = 0;
+        switch (int(h))
+        {
+        case 0: rr = d; gg = x; break;
+        case 1: rr = x; gg = d; break;
+        case 2: gg = d; bb = x; break;
+        case 3: gg = x; bb = d; break;
+        case 4: rr = x; bb = d; break;
+        default: rr = d; bb = x; break;
+        }
+        auto byte = [&](float v) { return uint32_t(std::clamp((v + mn) * 255.0f + 0.5f, 0.0f, 255.0f)); };
+        return byte(rr) << 16 | byte(gg) << 8 | byte(bb);
+    }
+
     ShadeTable ShadeTable::HueRotated(float degrees) const
     {
         ShadeTable t = *this;
-        const float turn = degrees / 60.0f;
-        for (uint32_t& c : t.colours)
-        {
-            const float r = float((c >> 16) & 255) / 255.0f, g = float((c >> 8) & 255) / 255.0f, b = float(c & 255) / 255.0f;
-            const float mx = std::max({ r, g, b }), mn = std::min({ r, g, b }), d = mx - mn;
-            if (d <= 0.0f) continue;                          // a grey: no hue to turn
-            float h = mx == r ? std::fmod((g - b) / d, 6.0f) : mx == g ? (b - r) / d + 2.0f : (r - g) / d + 4.0f;
-            h = std::fmod(h + turn + 12.0f, 6.0f);
-            const float x = d * (1.0f - std::fabs(std::fmod(h, 2.0f) - 1.0f));
-            float rr = 0, gg = 0, bb = 0;
-            switch (int(h))
-            {
-            case 0: rr = d; gg = x; break;
-            case 1: rr = x; gg = d; break;
-            case 2: gg = d; bb = x; break;
-            case 3: gg = x; bb = d; break;
-            case 4: rr = x; bb = d; break;
-            default: rr = d; bb = x; break;
-            }
-            auto byte = [&](float v) { return uint32_t(std::clamp((v + mn) * 255.0f + 0.5f, 0.0f, 255.0f)); };
-            c = byte(rr) << 16 | byte(gg) << 8 | byte(bb);
-        }
+        for (uint32_t& c : t.colours) c = HueTurned(c, degrees);     // (as before: a grey kept whole, the rest made 0xRRGGBB)
         return t;
     }
 

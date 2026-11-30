@@ -26,8 +26,8 @@ Can I walk around the battlefield?
   Turn on [Modern] "Walk about", then press F8 on the battle map (README-WALKABOUT.txt).
 
 Is there a colour picker for each side?
-  Not yet, but each side's battle colours can be turned in WoWRevived.ini: [Colours] "Hue Humans", "Hue Martians"
-  and "Hue civil war other side" (degrees round the colour wheel). The picker itself is planned.
+  Yes: Game Options, Colours. A slider turns each side's battle colours (Humans, Martians, a civil war's rivals),
+  with its colours shown as they'll look; "The original colours" puts them back.
 
 Do I need anything else installed, such as Sieve?
   No. WoWEngine needs only the original game's files. Everything it has is its own.

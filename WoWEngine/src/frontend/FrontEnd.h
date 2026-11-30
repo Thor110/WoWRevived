@@ -274,6 +274,14 @@ namespace wow
         std::unique_ptr<Screen> CriticalEvents(int previous);
         std::unique_ptr<Screen> ModernOptions(int previous);
         std::unique_ptr<Screen> ModernGameplay(int previous);
+        // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
+        // battle under way
+        static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031;
+        std::unique_ptr<Screen> ColourPicker(int previous);
+        bool ColourCommand(const Command& command);
+        void ApplyColours();
+        // a menu's backdrop and palette group, opened over the screen it came from (as MenuOver makes them)
+        void MenuLook(int previous, int& background, int& group) const;
         bool BridgeControl() const;
         bool recordWanted = false, playWanted = false;
         void ApplyModernOptions();  // 0x8117, 0x409DE0
