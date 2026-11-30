@@ -238,6 +238,11 @@ namespace wow
 
     const std::string& Resources::String(int id) const
     {
+        // (update 347, found by the owner in a test's picture: an older Italian Text.ojd ends at 0x533, so its
+        // Options had a Credits button with no caption; WoWRevived's own TEXT-IT.ojd has it) a game string this copy of the game lacks takes the engine's own, in the game's
+        // language, where there is one
+        if (id < enginetext::First && !text.Has(id))
+            if (const int own = enginetext::GameFallback(id)) return String(own);
         if (id < enginetext::First || text.Has(id)) return text.Get(id);
         static std::map<int, std::string> english;
         auto it = english.find(id);

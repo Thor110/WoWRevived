@@ -28,6 +28,7 @@ namespace wow
         constexpr int CmdEditorAi = 0x9027;         // the other side: the player's too, or the computer's
         constexpr int CmdSaveEditor = 0x9028;       // the save editor's list: param the page
         constexpr int CmdEditorOpen = 0x9029;       // a save opened in it: param kind x 10000 + slot
+        constexpr int CmdEditorNew = 0x902B;        // (update 347) a new save from the side's start file, opened in it
         constexpr int PerPage = 8;
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3 };
         std::string KindPath(int kind, bool human, int slot)
@@ -105,6 +106,8 @@ namespace wow
             }
         auto m = NewMenu(CmdSaveEditor);
         m->AddHeadingText(res.String(enginetext::EdChooseSave));
+        // (update 347, the owner: the first time in, something to open) a new save from the side's start file, first
+        m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewSave));
         if (all.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoSaves)));
         const int pages = std::max(1, int((all.size() + PerPage - 1) / PerPage));
         page = std::clamp(page, 0, pages - 1);
@@ -151,6 +154,27 @@ namespace wow
         case CmdSaveEditor:
             ShowMenu(SaveEditorMenu(command.param), 0x8E);
             return true;
+        case CmdEditorNew:
+        {
+            // the first free campaign slot, made as a new campaign is (the side's start file, named as the editor's)
+            campaign = Campaign::Regular;
+            customCampaign = false;
+            int slot = 0;
+            for (int s = SaveSlot::First; s <= SaveSlot::Max && !slot; s++)
+                if (!files.Resolve(KindPath(Regular, res.Human(), s))) slot = s;
+            if (!slot || !NewCampaignFile(slot, res.String(enginetext::EdNewSaveName)))
+            {
+                SDL_Log("Editor: no new save could be made (%s)", slot ? "the start file couldn't be written" : "every slot is taken");
+                auto m = NewMenu(0x9009);           // (the bad save's menu, FrontEnd.cpp's CmdBadSave)
+                m->AddHeadingText(res.String(enginetext::EdChooseSave));
+                m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoNewSave)));
+                m->AddBottomButton(CmdSaveEditor, 0x40F);
+                Show(std::move(m));
+                return true;
+            }
+            SDL_Log("Editor: a new save made in slot %d", slot);
+            return EditorCommand({ CmdEditorOpen, Regular * 10000 + slot });
+        }
         case CmdEditorOpen:
         {
             const int kind = command.param / 10000, slot = command.param % 10000;

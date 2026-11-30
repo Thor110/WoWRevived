@@ -818,13 +818,13 @@ namespace wow
         // (update 342) the computer player's own menu, so this one stays its size at every resolution
         // (update 345, PLAN I37) the one base difficulty, first, so it's easy to find
         m->AddButtonText(CmdDifficulty, enginetext::FillText(res.String(enginetext::DfSlider), DifficultyName(Difficulty())));
-        m->SetLastPlate(0x38, 0x3A);
+        m->SetLastPlate(0x38, 0x39);
         m->AddButtonText(CmdComputerPlayer, res.String(enginetext::AiMenu));
-        m->SetLastPlate(0x38, 0x3A);
+        m->SetLastPlate(0x38, 0x39);
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
         // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
         m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
-        m->SetLastPlate(0x38, 0x3A);
+        m->SetLastPlate(0x38, 0x39);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();
         return m;
@@ -862,7 +862,7 @@ namespace wow
     {
         int background = 0, group = 0;
         MenuLook(previous, background, group);
-        auto m = std::make_unique<ComputerPlayerMenu>(CmdComputerPlayer, res, settings.colours, background, group, 1);
+        auto m = std::make_unique<ComputerPlayerMenu>(CmdComputerPlayer, res, settings.colours, background, group, 0);
         m->AddHeadingText(res.String(enginetext::AiMenu));
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::AiAbout)));
         const int depth = std::clamp(ini.GetInt("Modern", "Computer player depth", 0), 0, 10);
@@ -896,7 +896,7 @@ namespace wow
     {
         int background = 0, group = 0;
         MenuLook(previous, background, group);
-        auto m = std::make_unique<Menu>(CmdDifficulty, res, settings.colours, background, group, 1);
+        auto m = std::make_unique<Menu>(CmdDifficulty, res, settings.colours, background, group, 0);
         m->AddHeadingText(res.String(enginetext::DfMenu));
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::DfAbout)));
         const std::string format = res.String(enginetext::DfSlider);

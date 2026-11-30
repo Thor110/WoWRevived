@@ -32,6 +32,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 347** (round 349): the menus' backings square but for the last row (the owner); the save editor's new
+  save from the start; a game string a copy lacks taken from the engine's own (Credits).
 - **Update 346** (round 348): every menu's description on a darkened panel (the owner: as the custom campaign's
   briefing); A4 begun: the arena's long run (72 battles of five minutes: still about even, ARENA.md).
 - **Update 345** (round 347): A3, one base difficulty (PLAN I37): Modern Gameplay, Difficulty, five steps, the

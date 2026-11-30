@@ -301,6 +301,21 @@ The wheel isn't written to a playback recording (the keys are).
 
 ### Colours (update 332)
 
+**The menus' backings** (update 347, the owner): every row but a menu's last has the square see-through backing,
+as the main menu's and the custom campaign's briefing's rows do; only the last (the bottom button) has the rounded
+one. Modern Gameplay's Difficulty, Computer player and The default settings rows had the rounded one (fixed); the
+Computer player and Difficulty menus take the main menu's look (style 0), their descriptions on its square backing.
+The original's own menus (Display Settings among them) keep their own. Checked by a sheet of every menu the engine
+adds (0x9001-0x9036) and the original's: every menu ends on a bottom button, none has a row after it.
+
+**The save editor's new save** (update 347, the owner): its list starts with *A new save from the start*, so the
+first time in there's something to open: the side's start file made into the first free campaign slot, named
+"Editor", and opened in the editor at once (as New Campaign makes one); if no slot is free it says so.
+
+**Game strings a copy lacks** (update 347): a TEXT.ojd string the game's file hasn't got takes the engine's own in
+its place (`enginetext::GameFallback`): 0x534, Options' Credits, missing from an older Italian Text.ojd (WoWRevived's
+own TEXT-IT.ojd has it, "Crediti").
+
 **Descriptions in the menus** (update 346, the owner): every block of text in a menu (a custom campaign's
 briefing, the Colours, Computer player and Difficulty menus' descriptions) has a darkened panel behind it, under the
 rows' see-through backing, as the briefing's text frame had over the menus' backdrop, so its words read the same over

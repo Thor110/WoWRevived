@@ -95,7 +95,9 @@ namespace wow::enginetext
         DefaultSettings,                                                                                     // 1687 (342)
         RcHeading, RcUnreadable, RcNewer, RcCheat, RcTicks, RcStart, RcOtherGame, RcNotBattle,               // 1688-1695 (344)
         DfMenu, DfSlider, DfEasiest, DfEasy, DfOriginal, DfHard, DfHardest, DfAbout,                         // 1696-1703 (345)
-        Last = 1703,
+        EdNewSave, EdNewSaveName, EdNoNewSave,                                                               // 1704-1706 (347)
+        GmCredits,                                                                                           // 1707 (347)
+        Last = 1707,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -411,6 +413,10 @@ namespace wow::enginetext
                          "I colori di questa partita: salvati con i suoi salvataggi (quelli di una campagna personalizzata vengono dal suo file). Dal menu principale, Colori imposta i tuoi per ogni partita.",
                          "Los colores de esta partida: guardados con sus partidas (los de una campaña personalizada vienen de su archivo). Desde el menú principal, Colores ajusta los tuyos para todas las partidas." } },
         { CoRandom, { "Random colours", "Couleurs au hasard", "Zufällige Farben", "Colori casuali", "Colores al azar" } },
+        { GmCredits, { "Credits", "Crédits", "Mitwirkende", "Riconoscimenti", "Créditos" } },
+        { EdNewSave, { "A new save from the start", "Une nouvelle sauvegarde depuis le début", "Ein neuer Spielstand vom Anfang", "Un nuovo salvataggio dall'inizio", "Una partida nueva desde el principio" } },
+        { EdNewSaveName, { "Editor", "Éditeur", "Editor", "Editor", "Editor" } },
+        { EdNoNewSave, { "A new save couldn't be made: every slot is taken, or the game's start file can't be read or written.", "Impossible de créer une nouvelle sauvegarde : tous les emplacements sont pris, ou le fichier de départ du jeu ne peut pas être lu ou écrit.", "Ein neuer Spielstand konnte nicht erstellt werden: Alle Plätze sind belegt, oder die Startdatei des Spiels kann nicht gelesen oder geschrieben werden.", "Impossibile creare un nuovo salvataggio: tutti gli slot sono occupati, oppure il file iniziale del gioco non può essere letto o scritto.", "No se pudo crear una partida nueva: todas las ranuras están ocupadas, o el archivo inicial del juego no se puede leer ni escribir." } },
         { DfMenu, { "Difficulty", "Difficulté", "Schwierigkeit", "Difficoltà", "Dificultad" } },
         { DfSlider, { "Difficulty: %s", "Difficulté : %s", "Schwierigkeit: %s", "Difficoltà: %s", "Dificultad: %s" } },
         { DfEasiest, { "the easiest", "la plus facile", "am leichtesten", "la più facile", "la más fácil" } },
@@ -529,6 +535,18 @@ namespace wow::enginetext
             "La dimensione dei menu, fin dove lo schermo lo permette: 200% raddoppia ogni pixel.",
             "El tamaño de los menús, hasta lo que cabe en la pantalla: 200 % duplica cada píxel." } },
     };
+
+    // (update 347) the engine's own string for a game string (TEXT.ojd) some copies of the game lack: 0x534, the
+    // Options menu's Credits, isn't in an older Italian TEXT.ojd (WoWRevived's own TEXT-IT.ojd has it, "Crediti");
+    // 0 when there's none
+    inline int GameFallback(int gameId)
+    {
+        switch (gameId)
+        {
+        case 0x534: return GmCredits;
+        default: return 0;
+        }
+    }
 
     inline const char* Find(int id, Language language = English)
     {

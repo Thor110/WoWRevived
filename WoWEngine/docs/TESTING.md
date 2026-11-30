@@ -502,3 +502,7 @@ play (another game's, a newer format, an unknown cheat, another tick rate, no se
 reason, now on screen too ("This record can't be played" and why). `tools/check_limits.py` times the arena at each
 count of units to an object (docs/ARENA.md "Limits").
 
+Update 347: the session's test folder's Text.ojd was an older Italian file (ending at 0x533); it now links
+WoWRevived's own TEXT-IT.ojd, as an install has. To see: Options, its Credits row captioned (Crediti in Italian);
+the save editor's first row, A new save from the start, opening a new campaign's save in the editor.
+
