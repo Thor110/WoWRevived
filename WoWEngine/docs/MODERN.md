@@ -301,6 +301,11 @@ The wheel isn't written to a playback recording (the keys are).
 
 ### Colours (update 332)
 
+**Descriptions in the menus** (update 346, the owner): every block of text in a menu (a custom campaign's
+briefing, the Colours, Computer player and Difficulty menus' descriptions) has a darkened panel behind it, under the
+rows' see-through backing, as the briefing's text frame had over the menus' backdrop, so its words read the same over
+the war map or a battle (where the menu is opened from the map's own menu).
+
 Modern Gameplay, **Difficulty** (update 345, PLAN I37): the one base difficulty for every single-player game,
 campaigns, civil wars, custom campaigns and skirmishes alike: a slider of five steps, the easiest, easier, the
 original's (the middle and the default), harder and the hardest (`[Modern] "Difficulty"`, -2 to 2). It scales the

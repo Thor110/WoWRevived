@@ -68,6 +68,20 @@ themselves improved where the records show them failing; then **small trained mo
 kept as small as they can be so the release stays light, larger ones possible beyond, each named by its seeds. A
 training harness in Sieve is planned as an optional plug-in reading the arena's lines; the engine never needs it.
 
+**The long run** (round 348, FINAL.md A4; possible since update 344 made crowded battles twice as fast): depths 2,
+5 and 10, twelve seeds each on both sides, 9,000 ticks (five minutes of the game), `docs/arena/train-346.txt`:
+
+    depth  won  lost  open   (against the original's AI, each seed on both sides)
+        2    5     9    10
+        5    7     7    10
+       10    6     7    11
+
+Still about even with the original's at 5 and 10, a little worse at 2; and with twice the time, two in five battles
+still unsettled, so the battles themselves are long (the original's AI keeps a garrison and attacks in waves, and so
+does ours). What it says for the next step: the depth alone isn't enough to win; the choices to improve are which
+threat is taken (the nearest and weakest at present) and when to hold back (ours sends a share at once, the
+original's waits for a lead of three to one or five to one). Those, measured the same way, before any trained model.
+
 ## Limits (update 344, MODES.md's lock-down list 4)
 
 `tools/check_limits.py <engine> <game> [--ticks T] [--per 1,6,...] [--limit S]` plays one skirmish's battle in the

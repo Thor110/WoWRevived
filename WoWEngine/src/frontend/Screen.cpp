@@ -58,6 +58,22 @@ namespace wow
         // MODERN: a backing wider than the control on it is centred under it (a loose hugeslda.spr made 540 wide,
         // the full rows' width, under the 520 wide slider hugesld.spr); one narrower than the row asks for
         // (Button::widen) has its middle repeated to that width
+        // (update 346, the owner: a panel behind a description, as the custom campaign's briefing has) a text block
+        // (a tall backing that takes no input) darkens what's behind it first, so its words read the same over the
+        // menus' backdrop, the war map or a battle
+        if (b.tallGlass && !b.focusable)
+        {
+            uint32_t* px = canvas.Pixels();
+            const int W = canvas.Width(), H = canvas.Height();
+            const int x0 = std::max(0, canvas.OriginX() + b.rect.x), x1 = std::min(W, canvas.OriginX() + b.rect.x + b.rect.w);
+            const int y0 = std::max(0, canvas.OriginY() + b.rect.y), y1 = std::min(H, canvas.OriginY() + b.rect.y + b.rect.h);
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    uint32_t& c = px[size_t(y) * size_t(W) + size_t(x)];
+                    c = (c & 0xFF000000u) | (((c >> 16 & 0xFF) * 3 / 8) << 16) | (((c >> 8 & 0xFF) * 3 / 8) << 8) | ((c & 0xFF) * 3 / 8);
+                }
+        }
         if (b.glass)
         {
             const Rect glass = SpriteRect(b.glass, 0, 0);

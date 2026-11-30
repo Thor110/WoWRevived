@@ -19,7 +19,7 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 345 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 346 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
 | Potentia | delivery 028 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 212 | ALTEngine/VERSION, this log |
@@ -65,3 +65,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 345 | 345 (the engine at 343) | - | - | WoWEngine only: the configuration tests finished (83 cases: a match of two engines, research by generation, the editor and cheats where forbidden); the editor refused in a skirmish |
 | 346 | 346 (the engine at 344) | - | - | WoWEngine only: the lock-down list finished: limits timed in the arena (crowded battles twice as fast, the same results), modes started from modes each as fresh, a refused record's reason on screen |
 | 347 | 347 (the engine at 345) | - | - | WoWEngine only: one base difficulty (Modern Gameplay, Difficulty: five steps, the original's in the middle; skirmishes and their records take it) |
+| 348 | 348 (the engine at 346) | - | - | WoWEngine only: menus' descriptions on a darkened panel; the arena's long run (WoWEngine's own AI still about even with the original's) |
