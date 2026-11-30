@@ -29,6 +29,7 @@ agents (docs/WAVES.md: they report, the session fixes).
   below, item M1); the remaining list set out from there.
 - **Update 329**: M2 done; stage 3 begun: the AI on either side or both, `--arena` and `tools/arena.py`, a first
   small baseline (docs/ARENA.md); the owner's notes as PLAN I29-I33.
+- **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 
 ## Now, in order (update 328)
 

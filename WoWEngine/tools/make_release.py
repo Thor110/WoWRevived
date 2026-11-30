@@ -97,6 +97,7 @@ def main():
         (ROOT / 'readme' / 'README-MULTIPLAYER.txt', True),   # (update 282) playing a network match
         (ROOT / 'readme' / 'README-SKIRMISH.txt', True),      # (update 309) skirmishes, seeds and replays
         (ROOT / 'readme' / 'README-WALKABOUT.txt', True),     # (update 326) walking about the battle map
+        (ROOT / 'readme' / 'README-FAQ.txt', True),           # (update 330) questions and answers
         (ROOT / 'readme' / 'README-RELAY.txt', True),
         (ROOT / 'readme' / 'README-TEXTURE-PACKS.txt', True),
         (ROOT / 'readme' / 'README-SOUNDS.txt', True),

@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 329
+# Handoff: WoWEngine after update 330
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 330**: skirmishes past six units to an object ask first (`SkBeyondOriginal`, "Play it anyway"; the command
+  line chooses without asking); readme/README-FAQ.txt (questions and answers for players, shipped); PLAN I34 (chains
+  of saves) and I35 (pictures scaled without limit; both games in one folder safely); SAVES.md "Chains of saves". The
+  owner's encouragement for every game: state-space gaming (each game's settings, seeds, records and saves as its
+  own state space).
 - **Update 329**: stage 2½'s M2 (`tools/check_music.py`: the music in four modes, all right); stage 3 begun: the
   battle AI made one player for each side it plays (`Setup::aiSides`, side 1 the original's one as before: 8 of 8
   seeds alike), `--skirmish "<line>" --arena <ticks>` (both sides the original's AI, headless, one result line) and
@@ -504,7 +509,7 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **330**.
+  - The next number is **331**.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the
     owner's projects, read the changes they cover first and understand them fully (the code, the docs, what was
     built and what was only noted): never a feature claimed that isn't built, nor one left out that is.

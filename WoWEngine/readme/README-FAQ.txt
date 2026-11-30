@@ -1,0 +1,36 @@
+WOWENGINE: QUESTIONS AND ANSWERS (update 330)
+
+Does WoWEngine change my saves?
+  No. Saves stay in the original game's format, so the original keeps loading them. The one exception is a civil
+  war (the original can't hold one faction on both sides). "WoWEngine --check-save <save>" says which games load a
+  save; "--convert-save" makes one loadable by the original where it can.
+
+Can I turn the music off?
+  Always: Sound, the music box, at once. Battle music now plays all the way through; [Modern] "Music holds as the
+  original" = 1 brings back the original's way (the music stopping after a while).
+
+What's a skirmish seed?
+  A 13-character code. The same code makes the same battle or random campaign, so you can share it.
+
+Can I watch a battle again?
+  Every skirmish battle is recorded; "Watch it again" plays it back, checked tick for tick.
+
+How do I play both sides, or edit a save?
+  Single player: Escape, Editor (H switches side). Options, Save editor opens any save. Never in multiplayer.
+
+How many units can a group have?
+  The original made 1 to 5; 5 or 6 run fine. Skirmishes go up to 256, but more than 6 asks first: it may run slowly
+  and its saves may not load in the original. The original's numbers are the advised ones.
+
+Can I walk around the battlefield?
+  Turn on [Modern] "Walk about", then press F8 on the battle map (README-WALKABOUT.txt).
+
+Is there a colour picker for each side?
+  Not yet. It's planned, through the game's own shade tables and palettes.
+
+Do I need anything else installed, such as Sieve?
+  No. WoWEngine needs only the original game's files. Everything it has is its own.
+
+Is anything known to be different from the original?
+  A few things, listed in the docs. One you may see: in London, the Human lorries start south of Big Ben rather
+  than north-east of it.

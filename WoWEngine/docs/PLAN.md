@@ -297,7 +297,18 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       chosen game can't take (docs/SAVES.md). The same for a save's version: WoWEngine's save form can be raised past
       the original's (more units and buildings), never by default, and the cheats, options, modes and their menus
       held to what each setting can carry, so no combination breaks the game; what slips through is caught by the
-      records and sweeps.
+      records and sweeps. (Update 330: skirmishes past six units to an object now ask first, the original's
+      numbers advised. The owner's further idea: limits past the original's saves, more than 256 units or
+      buildings, locked behind a warning, and a map at twice the scale with the units as they are, as another test
+      platform for the engine's state space.)
+- [ ] **I34** (the owner, update 330) Saves chained: a series of saves strung together as deltas (as a version history
+      keeps changes), and between two saves the moves that were, or could have been, made, found to some depth. In
+      WoWEngine the record already keeps the moves (one state, three forms: SKIRMISH.md), so the chain is a counter
+      the engine can keep itself; finding the moves between two saves without a record is the deeper part.
+- [ ] **I35** (the owner, update 330) Scaling the pictures without limit: the game's pictures rebuilt at any
+      resolution by working back from the projection (walk about's trick is a first step: WALKABOUT.md), with work by
+      hand where the gaps need it; and both the original game and WoWEngine installed in one folder safely, the
+      launchers keeping each to what it can load (SAVES.md).
 - [ ] **I30** (the owner, update 329) Save scanning and correction as an option (on or off): saves scanned as they
       load and, where a fault of the original's save structure is found (one is suspected, not yet confirmed), put
       right, with the change said.

@@ -58,3 +58,10 @@ save it can't read. Then, and only then, an expanded form (wider counts, the ver
 Original first, expanded later, the bridge in the middle: a conversion that is only numbers scaled between a minimum
 and a maximum, organised by tags, so any form can be reached from any other where the target can hold it, and is
 refused, with the reason, where it can't. Nothing is forced: the original's form stays the default.
+
+## Chains of saves (the owner, update 330)
+
+Saves strung together as deltas, and the moves between two of them found to some depth (PLAN I34). WoWEngine already
+keeps the moves themselves in its records (SKIRMISH.md "One state, three forms"), so a chain of a save, a record, the
+next save is the engine's own counter; working out the moves between two saves made without a record is the harder
+part, and not begun. Most players will keep to the original's save shapes and sizes, which is as it should be.

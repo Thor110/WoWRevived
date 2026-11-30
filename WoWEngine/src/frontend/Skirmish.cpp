@@ -39,6 +39,8 @@ namespace wow
         constexpr int CmdSkirmishAgain = 0x9023;    // the result's Again: the same settings, the same seed
         constexpr int CmdSkirmishNew = 0x9024;      // the result's new seed, the same choices
         constexpr int CmdSkirmishReplay = 0x9025;   // the last record played back
+        constexpr int CmdSkirmishAnyway = 0x902A;   // (update 330) started past the warning: beyond the original's numbers
+        constexpr int MostAdvisedPerObject = 6;     // (the owner's tests: 5 or 6 to an object ran fine; the original made 1-5)
         constexpr const char* Section = "Skirmish";
 
         // each row's values in turn (-1 drawn from the seed)
@@ -217,6 +219,19 @@ namespace wow
             return true;
         }
         case CmdSkirmishStart:
+            // (update 330, the owner) past the original's numbers only through a warning, the original's the advised
+            if (SkirmishChoices().perObject > MostAdvisedPerObject)
+            {
+                auto m = NewMenu(CmdSkirmishAnyway);
+                m->AddTextBlock(m->WrapBlock(res.String(enginetext::SkBeyondOriginal)));
+                m->AddButtonText(CmdSkirmishAnyway, res.String(enginetext::SkPlayAnyway));
+                m->AddBottomButton(CmdSkirmish, 0x40F);
+                m->FocusLast();
+                Show(std::move(m));
+                return true;
+            }
+            [[fallthrough]];
+        case CmdSkirmishAnyway:
             skirmishReplay.reset();
             StartSkirmish(SkirmishChoices());
             return true;

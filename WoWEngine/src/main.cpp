@@ -314,7 +314,7 @@ namespace
             else if (arg == "--martian") o.side = 0;
             else if (arg == "--open" && i + 1 < argc) o.open = int(std::strtol(argv[++i], nullptr, 0));
             // (update 316, docs/SKIRMISH.md) a skirmish from its settings line, started at once
-            else if (arg == "--skirmish" && i + 1 < argc) { o.skirmish = argv[++i]; o.open = 0x9022; }
+            else if (arg == "--skirmish" && i + 1 < argc) { o.skirmish = argv[++i]; o.open = 0x902A; }   // (0x902A: the command line chose its numbers, no warning)
             // (update 324, docs/SKIRMISH.md "Checking a record") a record played back from a file; --verify checks it
             else if (arg == "--replay" && i + 1 < argc) { o.replay = argv[++i]; o.open = 0x9025; }
             else if (arg == "--verify") o.verify = true;

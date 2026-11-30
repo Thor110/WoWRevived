@@ -86,7 +86,8 @@ namespace wow::enginetext
         EdEditor = 1655, EdOn, EdOff, EdComputer, EdHotseat, EdComputerPlays, EdSaveEditor, EdChooseSave,    // 1655-1662
         EdNoSaves, EdSwitched, EdMultiplayer, EdCivil, EdCustom, EdNext, EdOpened,                          // 1663-1669
         SkWeapons = 1670,                                                                                    // 1670 (310)
-        Last = 1670,
+        SkBeyondOriginal = 1671, SkPlayAnyway,                                                               // 1671-1672 (330)
+        Last = 1672,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -381,6 +382,12 @@ namespace wow::enginetext
         { SkRepelled, { "Your attack on %s was repelled.", "Votre attaque sur %s a été repoussée.", "Ihr Angriff auf %s wurde zurückgeschlagen.", "Il tuo attacco a %s è stato respinto.", "Tu ataque a %s fue rechazado." } },
         { SkAgain, { "Again (the same seed)", "Rejouer (même graine)", "Nochmal (gleicher Startwert)", "Ancora (stesso seme)", "Otra vez (misma semilla)" } },
         { SkNewBattle, { "A new seed", "Une nouvelle graine", "Ein neuer Startwert", "Un nuovo seme", "Una semilla nueva" } },
+        { SkBeyondOriginal, { "More than six units to a group goes beyond what the original game was played with: the battle may run slowly, and saves made from it may not load in the original. The original's own numbers are the advised ones.",
+                              "Plus de six unités par groupe dépasse ce que le jeu original permettait : la bataille peut ralentir et ses sauvegardes peuvent ne pas se charger dans le jeu original. Les nombres d'origine sont conseillés.",
+                              "Mehr als sechs Einheiten pro Gruppe gehen über das Originalspiel hinaus: Die Schlacht kann langsam laufen, und ihre Spielstände laden im Original vielleicht nicht. Empfohlen sind die Zahlen des Originals.",
+                              "Più di sei unità per gruppo va oltre il gioco originale: la battaglia può rallentare e i salvataggi potrebbero non caricarsi nell'originale. Si consigliano i numeri originali.",
+                              "Más de seis unidades por grupo supera lo que permitía el juego original: la batalla puede ir lenta y sus partidas guardadas pueden no cargar en el original. Se aconsejan las cifras originales." } },
+        { SkPlayAnyway, { "Play it anyway", "Jouer quand même", "Trotzdem spielen", "Gioca comunque", "Jugar de todos modos" } },
         { SkCouldNot, { "This skirmish couldn't be made from the game's start file.", "Cette escarmouche n'a pas pu être créée à partir du fichier de départ du jeu.", "Dieses Gefecht konnte aus der Startdatei des Spiels nicht erstellt werden.", "Questa schermaglia non è stata creata dal file iniziale del gioco.", "Esta escaramuza no se pudo crear con el archivo inicial del juego." } },
         { SkVictory, { "Victory", "Victoire", "Sieg", "Vittoria", "Victoria" } },
         { SkDefeat, { "Defeat", "Défaite", "Niederlage", "Sconfitta", "Derrota" } },
