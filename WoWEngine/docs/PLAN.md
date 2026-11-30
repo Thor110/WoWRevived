@@ -288,6 +288,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       player picks up, places, transforms and rebuilds any element of the game (units, buildings, scenery, the land,
       the menus), built on the editor and the creative mode (I25); and the version lattice: each update's number in
       the manifest and the shared log (SIEVE-UPDATES.md), so saves and builds are traced across versions.
+- [ ] **I27** (the owner, round 322) Releases: patch notes are made by every build now (`sieve_notes.py` at the top of
+      the repository, the "Patch notes" step); next, heavy tests (waves, sweeps) run now and then, releases drawn from
+      the builds' kept files with their notes, a release manifest naming every number, and the manuals and docs
+      unpacked into the game's help pages and languages (Potentia IDEAS 19.290).
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

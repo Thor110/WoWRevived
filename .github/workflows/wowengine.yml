@@ -65,6 +65,25 @@ jobs:
         working-directory: WoWEngine
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50 # (enough history for the patch notes)
+
+      # Patch notes made by the build (round 322: the shared sieve_notes.py at the top of the repository): the version
+      # numbers, the update log's newest round and the commits, on the run's page and kept as "patch-notes".
+      - name: Patch notes
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          python3 sieve_notes.py notes > PATCH-NOTES.md
+          cat PATCH-NOTES.md >> "$GITHUB_STEP_SUMMARY"
+          python3 sieve_notes.py check || echo "::warning::$(python3 sieve_notes.py check)"
+      - name: Keep the patch notes
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-notes
+          path: PATCH-NOTES.md
 
       - name: Visual Studio's compiler on the PATH (Windows)
         if: runner.os == 'Windows'

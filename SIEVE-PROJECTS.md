@@ -20,8 +20,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | 0.13.80 | 0.3.3, update 321 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN-RRR.zip` (011-321 the last) | `WoWEngine-update-RRR.zip` (321 the last) | `ALTEngine-update-NNN-RRR.zip` (205-321 the last) |
+| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 322 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (012-322 the last) | `WoWEngine-update-RRR.zip` (322 the last) | `ALTEngine-update-NNN-RRR.zip` (206-322 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
@@ -134,9 +134,24 @@ place, transform and rebuild any element of a game they own (WoWEngine's editor 
 "infinite games, infinite crossovers, infinite forms of renders, comic dimensions and render style dimensions,
 language dimensions" (Potentia IDEAS 19.287-19.288).
 
+## Patch notes and releases (Edward, round 322)
+
+Every build now makes its own patch notes: `sieve_notes.py` (the same in all three, at the top) reads each project's
+numbers from its code, the update log's newest round and the commits, and the build workflows put the result on the
+run's page and keep it as `patch-notes` (Linux runs only, once a build). The hand-written notes stay the fuller
+account. Edward's wider aim, noted, not built: from notes made automatically, to heavy testing run now and then
+(the waves, seed sweeps, test harnesses), to releases handed out from the builds' kept files with their notes, to
+release manifests in Sieve's state space and packing that name every number a file depends on and unpack to any
+system, architecture, engine or platform; and the projects' docs and manuals unpacked into help pages, menus and
+languages, each a ratio of the others (IDEAS 19.289-19.290). Version numbers combine: Potentia has four (deliveries,
+Sieve's program, its manifest, its rope), so saves, levels, scenarios, states and resolutions name the combination.
+
+**With round 322 the preparation of ALTEngine and Sieve for games is closed** (their notes, plans and hooks
+written); the next rounds are WoWEngine's final task list, then the big handoff.
+
 ## Keeping the three in step
 
 Each round: sync all three (`git fetch origin main`; set local changes aside only while pulling, and bring them back
 unless Edward's commit already has them, as checked by a diff, never dropped unseen); change Potentia's copy of this
-file and of SIEVE-UPDATES.md first and copy them to the other two; note a new idea in every project it touches (Potentia IDEAS and, at Edward's asking, VOICES candidates and
+file, SIEVE-UPDATES.md and sieve_notes.py first and copy them to the other two; note a new idea in every project it touches (Potentia IDEAS and, at Edward's asking, VOICES candidates and
 SPEECHES; WoWEngine PLAN; ALTEngine Notes); deliver one zip a project changed, named as above.

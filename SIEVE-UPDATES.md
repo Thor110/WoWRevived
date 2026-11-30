@@ -10,6 +10,24 @@ engines and platforms. Each project keeps its own fuller notes too (Potentia's C
 HANDOFF.md, ALTEngine's PATCH-NOTES.md and Notes/what-remains.md). Every round adds its line here; it is part of
 making the round, as Sieve's notes are part of its releases.
 
+**Made by the builds too (round 322).** `sieve_notes.py`, beside this file in all three, reads every version number
+from where its project keeps it and writes patch notes (the numbers, this log's newest round, the commits and the
+folders they touched); each build runs it and puts the notes on the run's page and in a kept file, `patch-notes`.
+`python3 sieve_notes.py check` says whether this log has the round the code is at.
+
+**The numbers each project has** (they move independently, so a round can show a mismatch, and that is expected):
+
+| Project | Numbers | Where they're kept |
+| --- | --- | --- |
+| WoWEngine | version 0.3.3; update 322 (the round) | WoWEngine/CMakeLists.txt |
+| Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
+| Potentia | delivery 012 (the zips) | this log |
+| ALTEngine | version 1.0.1; delivery 206 | ALTEngine/VERSION, this log |
+
+So Potentia alone has four numbers (its deliveries, Sieve's program, the manifest Sieve makes, the rope), and a save,
+level, scenario or record can name every one it depends on: the combination, not one number, is its version
+(Potentia IDEAS 19.289).
+
 | Round | WoWEngine | Potentia | ALTEngine | What |
 | --- | --- | --- | --- | --- |
 | 313 | 313 | (unnumbered) | (unnumbered) | builds on GitHub only when needed in all three (`AUTO_BUILD`); a modern AI, scaling and sieving bugs noted |
@@ -21,3 +39,4 @@ making the round, as Sieve's notes are part of its releases.
 | 319 | 319 | 009 | 203 | one editor for every engine (Alien Trilogy's cell levels first) noted |
 | 320 | 320 | 010 | 204 | the editing suite laid out with its status; crossovers noted |
 | 321 | 321 | 011-321 | 205-321 | this log; the paired numbers; the version lattice; developer options as personal options noted |
+| 322 | 322 | 012-322 | 206-322 | patch notes made by every build (`sieve_notes.py`); every project's numbers tabled; the release pipeline noted; ALTEngine's and Sieve's preparation closed |
