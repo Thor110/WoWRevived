@@ -229,7 +229,7 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I12** (the owner, after 311) The manuals in the game: the three PDF manuals the installer copies
       (`wotw-man-*-v1.pdf`, English, French, Italian) readable from the menus, as pages; later, the box, the discs and
       the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens").
-- [ ] **I13** (the owner, after 312; after 316: a series of Sieve AIs, scaled through the AI dimensions, Potentia
+- [ ] **I13** (update 324: the AI is WoWEngine's own and needs no Sieve; HANDOFF.md "Sieve is optional") (the owner, after 312; after 316: a series of Sieve AIs, scaled through the AI dimensions, Potentia
       IDEAS 19.278) A modern AI option: a computer player trained, stored and published through the
       seeds and records (SKIRMISH.md, HOOKS.md): skirmishes as its games, records as what it learns from, the rules
       fingerprint saying what it was trained under; the original's AI stays the default (`[Modern]` would choose).

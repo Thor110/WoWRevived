@@ -1,4 +1,4 @@
-# WoWEngine's state space, as it stands (update 315)
+# WoWEngine's state space, as it stands (update 315; the manifest brought up to date in update 324)
 
 The owner: "everything is a state space". Before WoWEngine is sieved (its saves and files trimmed to what they hold,
 its settings made ranges, its versions given a manifest: docs/HOOKS.md, Potentia's Sieve/engine/hooks.md), this is the
@@ -70,7 +70,7 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 
     manifest 1
     game wowengine 0.3.3
-    update 316
+    update 324
     hooks 1
     record game-record 1
     settings-line 1

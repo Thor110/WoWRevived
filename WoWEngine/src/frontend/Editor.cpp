@@ -8,6 +8,7 @@
 #include "frontend/FrontEnd.h"
 
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -44,7 +45,14 @@ namespace wow
 
     std::string FrontEnd::RulesFingerprint() const
     {
-        const std::string rules = MatchRulesText();
+        std::string rules = MatchRulesText();
+        // (update 324, wave 1) outside a network match the [Debug] settings that change play are the ini's own, not
+        // the match's fixed ones: added only when they differ from those, so every other game's code is unchanged
+        if (!netMatch)
+        {
+            if (Mat()) rules += "Debug|Mat=1 (this game's)\n";
+            if (!ini.GetBool("Debug", "Load scenery", true)) rules += "Debug|Load scenery=0 (this game's)\n";
+        }
         Hash h;
         h.Bytes(rules.data(), rules.size());
         char buf[20];
@@ -72,11 +80,15 @@ namespace wow
         struct Entry { int command; std::string name; };
         std::vector<Entry> all;
         const bool human = res.Human();
+        // (update 324, wave 1) the custom campaigns of this side only, as their Load list has them: a save of the
+        // other faction opened here would be read as this side's and tagged so
+        const std::vector<int> customs = CustomSlots(true);
         for (int kind = Regular; kind <= Network; kind++)
             for (int slot = SaveSlot::First; slot <= SaveSlot::Max; slot++)
             {
                 const std::string path = KindPath(kind, human, slot);
                 if (!files.Resolve(path)) continue;
+                if (kind == Custom && std::find(customs.begin(), customs.end(), slot) == customs.end()) continue;
                 if (kind == Network)
                 {
                     auto match = files.Resolve(path + ".match");

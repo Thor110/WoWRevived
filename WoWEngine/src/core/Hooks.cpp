@@ -72,18 +72,43 @@ namespace wow::hooks
     namespace
     {
         // "a..b" (or one number) to its two ends
-        bool Range(const std::string& s, uint64_t& lo, uint64_t& hi)
+        // (update 324, wave 1) one end of a range: a whole number, or a size such as 1920x1080 (each part kept), read
+        // to its end: anything left over, a fraction or an overflow is not a number
+        bool Parts(const std::string& s, std::vector<uint64_t>& out)
+        {
+            out.clear();
+            size_t at = 0;
+            while (true)
+            {
+                if (at >= s.size() || s[at] < '0' || s[at] > '9') return false;
+                uint64_t v = 0;
+                while (at < s.size() && s[at] >= '0' && s[at] <= '9')
+                {
+                    const uint64_t d = uint64_t(s[at++] - '0');
+                    if (v > (UINT64_MAX - d) / 10) return false;
+                    v = v * 10 + d;
+                }
+                out.push_back(v);
+                if (at == s.size()) return true;
+                if (s[at] != 'x') return false;
+                at++;
+            }
+        }
+        bool Range(const std::string& s, std::vector<uint64_t>& lo, std::vector<uint64_t>& hi)
         {
             const size_t dots = s.find("..");
-            try
-            {
-                lo = std::stoull(dots == std::string::npos ? s : s.substr(0, dots));
-                hi = dots == std::string::npos ? lo : std::stoull(s.substr(dots + 2));
-            }
-            catch (...) { return false; }
-            return true;
+            if (!Parts(dots == std::string::npos ? s : s.substr(0, dots), lo)) return false;
+            if (dots == std::string::npos) { hi = lo; return true; }
+            return Parts(s.substr(dots + 2), hi) && hi.size() == lo.size();
         }
         int Number(const std::string& s) { try { return std::stoi(s); } catch (...) { return -1; } }
+        // a slot number as the original writes it (%03d): three digits and nothing else
+        int Slot(const std::string& s)
+        {
+            if (s.size() != 3) return -1;
+            for (char c : s) if (c < '0' || c > '9') return -1;
+            return std::atoi(s.c_str());
+        }
     }
 
     std::vector<std::string> Beyond(const Manifest& theirs, const Manifest& ours)
@@ -101,10 +126,15 @@ namespace wow::hooks
         for (const auto& [k, v] : theirs.fields)
         {
             const std::string o = ours.Get(k);
-            uint64_t tl, th, ol, oh;
-            if (o.empty() || !Range(v, tl, th) || !Range(o, ol, oh)) continue;
-            if (k == "update" || k == "hooks" || k == "settings-line" || k == "tick-hz") continue;
-            if (th > oh || tl < ol) why.push_back(k + " " + v + " is outside this build's " + o);
+            std::vector<uint64_t> tl, th, ol, oh;
+            if (o.empty() || k == "update" || k == "hooks" || k == "settings-line") continue;
+            if (!Range(o, ol, oh)) continue;       // (a field of ours that isn't a number: compared below, if at all)
+            if (!Range(v, tl, th) || tl.size() != ol.size()) { why.push_back(k + " " + v + " can't be read as this build's " + o); continue; }
+            bool outside = false;
+            for (size_t i = 0; i < tl.size(); i++) if (th[i] > oh[i] || tl[i] < ol[i]) outside = true;
+            // (a record of another tick rate can't be replayed at this one's)
+            if (k == "tick-hz" && tl != ol) outside = true;
+            if (outside) why.push_back(k + " " + v + " is outside this build's " + o);
         }
         if (const std::string g = theirs.Get("game"); !g.empty() && g.rfind("wowengine", 0) != 0)
             why.push_back("made by another game (" + g + ")");
@@ -132,7 +162,7 @@ namespace wow::hooks
         for (char& ch : lower) ch = char(std::tolower(static_cast<unsigned char>(ch)));
         const size_t dot = lower.rfind('.');
         const std::string stem = dot == std::string::npos ? lower : lower.substr(0, dot);
-        const int slot = dot == std::string::npos ? -1 : Number(lower.substr(dot + 1));
+        const int slot = dot == std::string::npos ? -1 : Slot(lower.substr(dot + 1));      // (update 324: three digits)
         const bool tagged = bytes.size() >= EngineSaveHeader && std::memcmp(bytes.data(), EngineSaveTag, 4) == 0;
         // the original's layout under it
         std::span<const uint8_t> body = tagged ? bytes.subspan(EngineSaveHeader) : bytes;
@@ -141,6 +171,10 @@ namespace wow::hooks
         if (!save) { c.verdict = Verdict::NotASave; c.reason = "the bytes aren't a War of the Worlds save the engine can read"; return c; }
         if (tagged)
         {
+            // (update 324, wave 1) the header read as the engine reads it: a version or campaign it can't hold refused
+            bool loads = false;
+            try { (void)SaveFile::Parse(bytes); loads = true; } catch (...) {}
+            if (!loads) { c.verdict = Verdict::NotASave; c.reason = "the engine's header names a version or campaign this build can't load"; return c; }
             c.verdict = Verdict::EngineOnly;
             c.reason = "it starts with the engine's header (a civil war or a tagged custom campaign: both sides can be one faction, "
                        "which the original has no way to hold)";
@@ -170,7 +204,8 @@ namespace wow::hooks
         char to[32];
         std::snprintf(to, sizeof to, "%s.%03d", martian ? "Martian" : "Human", slot >= 1 && slot <= 5 ? slot : 1);
         c.renameTo = to;
-        if (human || martian) c.reason = "the original's layout, in a slot past the five the original lists";
+        if ((human || martian) && slot < 0) c.reason = "the original's layout under a name without the original's slot number (.000 to .005)";
+        else if (human || martian) c.reason = "the original's layout, in a slot past the five the original lists";
         else if (stem == "custom") c.reason = "a custom campaign's save in the original's layout: renamed Human.00n or Martian.00n by its side";
         else if (stem == "network") c.reason = "a network match's save (the host's side) in the original's layout";
         else c.reason = "the original's layout under a name the original doesn't list";
@@ -189,9 +224,10 @@ namespace wow::hooks
 
     std::string PadMap::Text() const
     {
-        char head[160];
-        std::snprintf(head, sizeof head, "padmap 1\nfile %s size %zu fnv1a64 %016llX\n", file.c_str(), size, static_cast<unsigned long long>(hash));
-        std::string out = head;
+        // (update 324, wave 1) the name may hold spaces and be any length: it runs from "file " to the last " size "
+        char tail[96];
+        std::snprintf(tail, sizeof tail, " size %zu fnv1a64 %016llX\n", size, static_cast<unsigned long long>(hash));
+        std::string out = "padmap 1\nfile " + file + tail;
         char line[96];
         for (const PadRange& r : ranges)
         {
@@ -209,9 +245,13 @@ namespace wow::hooks
         PadMap m;
         if (!std::getline(in, line)) return std::nullopt;
         {
-            std::istringstream f(line);
-            std::string w, sizeWord, hashWord, hex;
-            if (!(f >> w >> m.file >> sizeWord >> m.size >> hashWord >> hex) || w != "file") return std::nullopt;
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            const size_t at = line.rfind(" size ");
+            if (line.rfind("file ", 0) != 0 || at == std::string::npos || at < 5) return std::nullopt;
+            m.file = line.substr(5, at - 5);
+            std::istringstream f(line.substr(at));
+            std::string sizeWord, hashWord, hex;
+            if (!(f >> sizeWord >> m.size >> hashWord >> hex)) return std::nullopt;
             m.hash = std::strtoull(hex.c_str(), nullptr, 16);
         }
         while (std::getline(in, line))
@@ -323,6 +363,16 @@ namespace wow::hooks
 
     std::optional<std::vector<uint8_t>> Expand(std::span<const uint8_t> content, const PadMap& map)
     {
+        // (update 324, wave 1) a map that can't be this content's is refused before anything is made: the ranges in
+        // order, inside the file, and the content plus the padding exactly the file's size
+        size_t padding = 0, end = 0;
+        for (const PadRange& r : map.ranges)
+        {
+            if (r.offset < end || r.length > map.size || r.offset > map.size - r.length) return std::nullopt;
+            end = r.offset + r.length;
+            padding += r.length;
+        }
+        if (padding > map.size || content.size() != map.size - padding) return std::nullopt;
         std::vector<uint8_t> out;
         out.reserve(map.size);
         size_t from = 0;

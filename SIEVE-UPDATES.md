@@ -19,10 +19,10 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 323 (the round) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 324 (the round) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
-| Potentia | delivery 013 (the zips) | this log |
-| ALTEngine | version 1.0.1; delivery 207 | ALTEngine/VERSION, this log |
+| Potentia | delivery 014 (the zips) | this log |
+| ALTEngine | version 1.0.1; delivery 208 | ALTEngine/VERSION, this log |
 
 So Potentia alone has four numbers (its deliveries, Sieve's program, the manifest Sieve makes, the rope), and a save,
 level, scenario or record can name every one it depends on: the combination, not one number, is its version
@@ -41,3 +41,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 321 | 321 | 011-321 | 205-321 | this log; the paired numbers; the version lattice; developer options as personal options noted |
 | 322 | 322 | 012-322 | 206-322 | patch notes made by every build (`sieve_notes.py`); every project's numbers tabled; the release pipeline noted; ALTEngine's and Sieve's preparation closed |
 | 323 | 323 | 013-323 | 207-323 | WoWEngine's final task list (docs/FINAL.md): reviews, tools, the arena, the Sieve-to-WoW AI, then the handoff |
+| 324 | 324 | 014-324 | 208-324 | WoWEngine's final list begun: wave 1 of agents read and fixed, `--replay --verify`, kept records as tests, sweeps that narrow; one state, three forms noted; **Sieve optional, never on, in both engines (the standing rule); from 325 WoWEngine only** |

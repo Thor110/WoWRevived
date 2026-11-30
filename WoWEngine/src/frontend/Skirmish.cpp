@@ -15,6 +15,7 @@
 
 #include <SDL3/SDL_log.h>
 
+#include "core/Deployment.h"
 #include "core/EngineText.h"
 #include "core/Random.h"
 #include "core/SaveGame.h"
@@ -88,8 +89,15 @@ namespace wow
         {
             std::vector<int> out;
             if (sector < 1 || sector > warmap::SectorCount) return out;
+            // (update 324, wave 1) only neighbours the attackers can come in from by land: the forces are land units,
+            // and 32 of the war map's pairs (sea routes) have no land entry point (0x436050: 0, 0)
             for (const int* n = warmap::Neighbours(sector); *n >= 0; n++)
-                if (*n >= 1 && *n <= warmap::SectorCount) out.push_back(*n);
+            {
+                if (*n < 1 || *n > warmap::SectorCount) continue;
+                int x = 0, y = 0;
+                deploy::EntryPoint(*n, sector, 0, x, y);
+                if (x != 0 || y != 0) out.push_back(*n);
+            }
             return out;
         }
     }
@@ -374,7 +382,7 @@ namespace wow
     {
         if (endTick) *endTick = -1;
         if (endCommand) *endCommand = 0;
-        std::ifstream in(SaveFolder() / "Skirmish.rec", std::ios::binary);
+        std::ifstream in(replayFile.empty() ? SaveFolder() / "Skirmish.rec" : replayFile, std::ios::binary);
         std::string line;
         auto next = [&]() {
             if (!std::getline(in, line)) return false;
@@ -389,6 +397,11 @@ namespace wow
             while (next() && line != "---")
             {
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
+                else if (line.rfind("game-record ", 0) == 0 && std::atoi(line.c_str() + 12) > 1)
+                {
+                    SDL_Log("Skirmish: the record is of format %s, newer than this build's 1: not played", line.c_str() + 12);
+                    return false;
+                }
                 else if (line.rfind("hooks ", 0) == 0 && std::atoi(line.c_str() + 6) > 1)
                 {
                     SDL_Log("Skirmish: the record is of hooks version %s, newer than this build's 1: not played", line.c_str() + 6);

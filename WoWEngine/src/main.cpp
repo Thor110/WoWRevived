@@ -109,14 +109,17 @@ namespace
         fs::path agent;
         int agentStep = 30;
         std::string skirmish;                   // --skirmish "<settings line>"
+        fs::path replay;                        // --replay <record>: a skirmish record played back (update 324)
+        bool verify = false;                    // --verify: headless, exit 0 if every checksum agrees, 1 if not, 2 if unplayable
     };
 
     // (update 316, docs/HOOKS.md) the hooks' commands, answered before anything starts and without the game's files:
     // --hooks (this build's manifest), --check-save <file>, --padmap <file>, --export-canonical <file> <out>,
     // --expand-canonical <content> <padmap> <out>, --check-manifest <file>. -1 when the arguments are none of them.
-    std::vector<uint8_t> ReadAllBytes(const fs::path& p)
+    std::vector<uint8_t> ReadAllBytes(const fs::path& p, bool* ok = nullptr)
     {
         std::ifstream in(p, std::ios::binary);
+        if (ok) *ok = bool(in) && fs::is_regular_file(p);
         return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
     }
     bool WriteAllBytes(const fs::path& p, const std::vector<uint8_t>& b)
@@ -136,6 +139,21 @@ namespace
         const std::string cmd = argv[1];
         const wow::hooks::Manifest ours = wow::hooks::CurrentManifest(WOWENGINE_VERSION, WOWENGINE_UPDATE);
         if (cmd == "--hooks") { std::fputs(ours.Text().c_str(), stdout); return 0; }
+        // (update 324, wave 1) a command without its files, or a file that can't be read, says so (exit 3)
+        static const std::pair<const char*, int> needs[] = { { "--check-save", 3 }, { "--padmap", 3 }, { "--export-canonical", 4 },
+                                                             { "--expand-canonical", 5 }, { "--check-manifest", 3 } };
+        for (const auto& [name, n] : needs)
+        {
+            if (cmd != name) continue;
+            if (argc < n) { std::printf("%s: missing its file name(s) (docs/HOOKS.md)\n", name); return 3; }
+            const int inputs = cmd == "--expand-canonical" ? 2 : 1;
+            for (int i = 2; i < 2 + inputs; i++)
+            {
+                bool ok = false;
+                ReadAllBytes(argv[i], &ok);
+                if (!ok) { std::printf("%s: can't read %s\n", name, argv[i]); return 3; }
+            }
+        }
         if (cmd == "--check-save" && argc >= 3)
         {
             const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
@@ -160,7 +178,8 @@ namespace
             const std::string text = m.Text();
             const bool ok = WriteAllBytes(argv[3], wow::hooks::Trim(b, m)) &&
                             WriteAllBytes(fs::path(argv[3]).string() + ".padmap", std::vector<uint8_t>(text.begin(), text.end()));
-            std::printf("%s: %zu bytes, %zu of them padding: content and map written\n", argv[2], b.size(), m.Padding());
+            if (ok) std::printf("%s: %zu bytes, %zu of them padding: content and map written\n", argv[2], b.size(), m.Padding());
+            else std::printf("%s: couldn't write %s or its .padmap\n", argv[2], argv[3]);
             return ok ? 0 : 1;
         }
         if (cmd == "--expand-canonical" && argc >= 5)
@@ -270,6 +289,9 @@ namespace
             else if (arg == "--open" && i + 1 < argc) o.open = int(std::strtol(argv[++i], nullptr, 0));
             // (update 316, docs/SKIRMISH.md) a skirmish from its settings line, started at once
             else if (arg == "--skirmish" && i + 1 < argc) { o.skirmish = argv[++i]; o.open = 0x9022; }
+            // (update 324, docs/SKIRMISH.md "Checking a record") a record played back from a file; --verify checks it
+            else if (arg == "--replay" && i + 1 < argc) { o.replay = argv[++i]; o.open = 0x9025; }
+            else if (arg == "--verify") o.verify = true;
             else if (arg == "--ticks" && i + 1 < argc) o.ticks = std::atoi(argv[++i]);
             else if (arg == "--record") o.record = true;
             else if (arg == "--no-loose") o.noLoose = true;
@@ -756,11 +778,31 @@ int main(int argc, char** argv)
         // the game draws its own cursor over the picture
         if (frontEnd.GameCursor()) SDL_HideCursor();
         if (!options.skirmish.empty()) frontEnd.SetSkirmishChoices(options.skirmish);
+        bool done = false;
+        if (!options.replay.empty()) frontEnd.SetReplayFile(options.replay);
         if (options.open) frontEnd.Open(options.open, options.openParam);
+        // (update 324) --replay <record> --verify: played headless to its end; the exit code says whether every one
+        // of the record's checksums agreed (0), the first tick that differed (1), or that it couldn't be played (2)
+        if (!options.replay.empty() && options.verify)
+        {
+            const auto& r = frontEnd.Replay();
+            for (int t = 0; t < 30 * 60 * 120 && !r.over && !(r.started && r.expected && r.compared >= r.expected && r.firstDifference >= 0); t++)
+            {
+                frontEnd.Update();
+                if (t > 30 * 60 && !r.started) break;       // a minute of the game's time and no battle: not playable
+            }
+            int code = 0;
+            if (!r.started) { std::printf("replay %s: not played (the log says why)\n", options.replay.string().c_str()); code = 2; }
+            else if (r.firstDifference >= 0) { std::printf("replay %s: differs from tick %d (%zu of %zu checksums compared)\n", options.replay.string().c_str(), r.firstDifference, r.compared, r.expected); code = 1; }
+            else if (r.compared < r.expected) { std::printf("replay %s: ended at tick %d with %zu of %zu checksums compared\n", options.replay.string().c_str(), r.lastTick, r.compared, r.expected); code = 1; }
+            else std::printf("replay %s: every checksum agrees (%zu, to tick %d)\n", options.replay.string().c_str(), r.compared, r.lastTick);
+            std::fflush(stdout);
+            exitCode = code;
+            done = true;        // (left the normal way, below: the game's objects closed before SDL)
+        }
         if (options.hostMatch) frontEnd.HostMatch(options.hostMatch > 0 ? std::optional<uint16_t>(uint16_t(options.hostMatch)) : std::nullopt);
         if (!options.joinMatch.empty()) frontEnd.JoinMatch(options.joinMatch, true);
-        bool done = false;
-        if (!options.screenshot.empty())
+        if (!done && !options.screenshot.empty())
         {
             if (options.mouseX >= 0) frontEnd.OnMouseMove(options.mouseX, options.mouseY);
             // --frames: each update's picture is saved as a numbered BMP (000000.bmp ...), 30 to the second of the

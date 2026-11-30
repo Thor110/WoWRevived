@@ -27,6 +27,7 @@ namespace wow
     {
         const double day = std::floor(game.ticks / 24.0);
         game.ticks = float(day * 24.0 + std::clamp(hour, 0, 23));
+        game.dateTime[2] = uint16_t(std::clamp(hour, 0, 23));     // (update 324, wave 1: the briefing's clock reads this)
     }
 
     int WarMap::SkirmishType(int base, int generation) const

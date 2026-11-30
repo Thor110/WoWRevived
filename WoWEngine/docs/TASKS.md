@@ -72,8 +72,9 @@ The war map runs from a save but nothing is kept: these make it a real game stat
 - [x] **War map menu**: the original's items (Resume, Return to Main Menu, Critical event options, Sound Control,
       Save & Exit), the war map paused while it's open (0x49B980, 0x41CD50) — 03, 13
 - [x] **"Skip" setting**: `[Main] Skip=1` goes straight to Start New Campaign (0x402A30) — 01
-- [ ] **Route progress**: a unit on its way is saved with the route but sent on again from where it set out; the
+- [x] **Route progress**: a unit on its way is saved with the route but sent on again from where it set out; the
       route's progress (+0x34) and the units' places along it, as the game keeps them (0x425080, 0x4257C0) — 04
+      (done, checked in update 324's wave 1: WarMap.cpp puts each unit back on its route from the save; saves from before update 137 start from the beginning)
 - [~] **Sector flags kept**: the battle (+0x124) and pod (+0x64) flags, which live in the sector's part of the save
       the engine carries unchanged (0x43C5E0); the economy is written — 03, 04
 - [ ] **Commands one queue pass later** (0x95) where the order matters (comes with the research screen, battles and
@@ -83,8 +84,7 @@ The war map runs from a save but nothing is kept: these make it a real game stat
 
 - [x] **Economy**: the five phases, one an update, all five at the start (0x41A760); supply from finished
       facilities, demand from unit upkeep, spread by the sector paths, the ratios; saved with each sector — 03, 04
-- [ ] **Hourly step**: the rest of 0x802D's fan-out (routes, players, both sides' research); and the economy's
-      inputs still to come: damaged facilities (hp / maxHP), the work demand while repairing or building — 03, 04
+- [ ] **Hourly step**: what's left of it, the work demand of an object being repaired (+0x50) in the economy — 03, 04 (update 324's wave 1: WarMap::Hourly covers routes, the AI, both sides' research, pods, repairs and production)
 - [x] **View shading**: the Construction view from the economy (table 1, levels 67-77) (0x4192F0) — 03
 - [x] **Resource warnings / alerts**: thresholds 0.3 / 0.8, counters 336 / 504, events 13 / 14 with their sounds
       (0x4198C0 at 0x419EFB); the event box for critical events comes with Milestone 3 — 03
@@ -114,16 +114,19 @@ The war map runs from a save but nothing is kept: these make it a real game stat
       a speed change (0x41AEA0 → 0x43D010) — 03, 04
 - [~] **Tool tips**: done: units (0x428D70) and constructions (0x42A4B0) with their levels; to do: the task lines
       (with construction), resource facilities (0x426430 / 0x426AE0), the owner position query 0x80D0 — 04, 05
-- [ ] **Repair** (MRV / workshops) and **construction** progress and completion, CommandCentreBuilt (0x4297C0,
+- [x] **Repair** (MRV / workshops) and **construction** progress and completion, CommandCentreBuilt (0x4297C0,
       0x42A4B0) — 04
-- [ ] **Context buttons**: factory panel, Suspend / Resume, Retreat (0x429A70) — 04
+      (done, checked in update 324: RepairStep (0x4297C0), Produce, CommandCentreBuilt)
+- [x] **Context buttons**: factory panel, Suspend / Resume, Retreat (0x429A70) — 04
+      (done, checked in update 324: as the popup's items (BuildWindow, ToggleSuspend, Retreat))
 - [x] **Intel ageing and war map fog**: the other side's objects shown only with intel, ageing every hour, 50% under
       168 h, the post-battle reveal of the sector and 1-3 neighbours by research (0x421630, 0x429B80, 0x418E17;
       the reveal waits for battles, the research count for research, the network case for the network) — 03, 04
 - [x] **Research button**: its tool tip shows the current research and its time (0x45BEB0, 0x45B750); the screen
       it opens is Milestone 4
-- [ ] **Players**: local / AI / network player objects and the command recording `{01,01,code,04}` (0x4460A0) for
+- [x] **Players**: local / AI / network player objects and the command recording `{01,01,code,04}` (0x4460A0) for
       playback and the network — 03, 07
+      (done in the engine's own form, checked in update 324: game/Command.h, the computer player, net/Session and the lockstep; the original's byte format replaced on purpose (MODERN))
 
 ## Milestone 3: events, battles announced, the game won and lost
 
@@ -281,25 +284,29 @@ docs/REVIEW.md, with the full per-range reports in docs/review/.
       flags (0x401000, 0x401320; `byte_4D1249` / `4D1261` / `4D1279`, `byte_58913C`) — 01, 03
 - [x] **Speech queue** (update 111): opcode-6 sounds one at a time, no duplicates (0x4652B0) — 09
 - [x] **Virtual voices** (update 111) that resume at the right place when they get a voice back (0x4654E0) — 09
-- [ ] **Speech attached to text ids** (0x414700) — 02
-- [ ] **`[Sound]` settings**: Minimum Audible Volume, Search Libraries First, Unload Limit; the library-before-loose-
-      file order — 09, 10
-- [ ] **CD player seek** ±5 s (transport 4 / 6) (0x4081D0, 0x412660-) — 01, 02
-- [ ] **Animated cursors** (the wait cursor) and the busy icon while loading (0x40CDC0, 0x44E4B0) — 01, 08
-- [ ] **Display Settings** as the original: the resolution list (512×384 to 1280×1024, only available modes) and the
+- [x] **Speech attached to text ids** (0x414700) — 02
+      (done, checked in update 324: Text().Extra(textId) played with its text)
+- [ ] **`[Sound]` Unload Limit** (the rest of the [Sound] settings are read) — 09, 10 (update 324's wave 1: Minimum Audible Volume and Search Libraries First are read)
+- [x] **CD player seek** ±5 s (transport 4 / 6) (0x4081D0, 0x412660-) — 01, 02
+      (done, checked in update 324: CdPlayer's ±5 s seek; no button sends it, as in the original)
+- [ ] **The busy icon while loading** (0x44E4B0) — 01, 08 (update 324's wave 1: the wait cursor animates)
+- [x] **Display Settings** as the original: the resolution list (512×384 to 1280×1024, only available modes) and the
       colour depth (0x409AD0); the engine still draws at 640 × 480 — 01
-- [ ] **The settings**: the ~229 registry / INI settings with their defaults, all read (list in part 14) — 14
-- [ ] **Network game**: the network menus (0xA0 / 0xA4), the lockstep order packets and player command queue
+      (done in the engine's form, checked in update 324: the view sizes 640 × 480 to 1920 × 1080, the colour depth behind [Modern] Original Display Settings)
+- [ ] **The settings the engine ignores** (docs/review/SETTINGS.md): decide each — 14 (update 324's wave 1: 196 settings read (core/SettingsTable.h))
+- [x] **Network game**: the network menus (0xA0 / 0xA4), the lockstep order packets and player command queue
       (0x438C90, 0x4460A0), "Messages Guaranteed" — 01, 06, 07
-- [ ] **Playback recordings** (`playback.%d`, 0x42D290) — 04, 10
+      (done in the engine's form, checked in update 324: Multiplayer.cpp, net/Session, the lockstep; not the original's 0xA0/0xA4 menus or "Messages Guaranteed")
+- [x] **Playback recordings** (`playback.%d`, 0x42D290) — 04, 10
+      (done, checked in update 324: core/Playback.h, --record / --playback, [Demo] Playback Files)
 - [ ] **Debug log** (`[Debug] "Log Debug Output"`, 0x417C30); optional, WoWEngine.log covers it for now — 03
 
 ## Engine and tooling
 
-- [ ] **Tests**: unit tests for the decoders (save, SMK, NV12, OBJ.ojd records), the war map rules (routes, pods with
-      srand(1), shading) and the menus' input, run in CI
-- [ ] **Release scripts**: `make_release.bat` and `install-wowrevived.bat` tested from a clean checkout; the
+- [ ] **Tests** still missing: the SMK, NV12 and OBJ.ojd record decoders, pods, shading and the menus' input (update 324: 97 tests, run in CI)
+- [x] **Release scripts**: `make_release.bat` and `install-wowrevived.bat` tested from a clean checkout; the
       WoWRevived version in the default movie path taken from the folder instead of fixed at v1.1.2
+      (update 324's wave 1: make_release.py runs in CI from a clean checkout; install-wowrevived.bat no longer exists and v1.1.2 is no longer fixed in the code)
 - [ ] **.mp4 movies**: scale large movies in the decoder (Media Foundation's advanced video processing) if a slow
       machine can't keep up; drop the per-piece sound logging once it has been confirmed on more files
 - [ ] **Docs**: keep FRONTEND.md, WARMAP.md and this list up to date with each update

@@ -5,6 +5,20 @@ Thor110/AlienTrilogyResurrection); Potentia's copy is the one to change first, a
 the same round. A new session on any of the three reads this first, then that project's own handoff. Each project's
 working detail stays in its own documents; this file says how they fit, where each stands, and what's next.
 
+## Sieve is optional
+
+**Sieve is optional, never on by default (Edward, round 324: a standing rule).** WoWEngine and ALTEngine keep their
+own status and their own natural state space. Sieve is an optional attachment or harness, never ticked on, never
+required, and in their documents barely a side note. It is only ever implemented in them if an eventual Sieve
+full-scale infinite RAID ratio system is engaged (connecting everything to all potential at one point in time,
+through simulation and state space), and Sieve is meant to be fully open source and free for humanity. Nothing in
+either engine depends on Sieve: their records, saves, manifests, padding maps and patch notes are their own plain
+files. The one exception planned now is WoWEngine's trained AI, and even that is the engine's own: it is made,
+stored and played by WoWEngine without Sieve, and is at most a Sieve data anchor or note (an artifact Sieve could
+point at, never a dependency).
+
+From round 325 the sessions work on WoWEngine only.
+
 ## The principle
 
 Edward (the owner): **everything is a seed**, and everything is a state space. "I only want us to seed everything such
@@ -20,8 +34,8 @@ plainest platform, and sieved to its minimum.
 | --- | --- | --- | --- |
 | What | exact addresses for every line, packing that comes back byte for byte, replayable training, the RAID | *The War of the Worlds* (1998) rebuilt from its executable, 1:1 with the original, modern options beside | *Alien Trilogy* (1996) ported, 1:1 with every Modern option off |
 | Built with | C++20, SDL3 (the hallway) | C++20, SDL3 | C++20, SDL3 |
-| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 323 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
-| Deliveries | `Potentia-update-NNN-RRR.zip` (013-323 the last) | `WoWEngine-update-RRR.zip` (323 the last) | `ALTEngine-update-NNN-RRR.zip` (207-323 the last) |
+| Version | Sieve 0.13.80, manifest v34 (v35 draft), rope 17 | 0.3.3, update 324 (`WOWENGINE_UPDATE`) | 1.0.1 (`ALTEngine/VERSION`) |
+| Deliveries | `Potentia-update-NNN-RRR.zip` (014-324 the last) | `WoWEngine-update-RRR.zip` (324 the last) | `ALTEngine-update-NNN-RRR.zip` (208-324 the last) |
 | Its handoff | Sieve/docs/HANDOFF.md | WoWEngine/HANDOFF.md, docs/PLAN.md | HANDOFF.md, Notes/what-remains.md |
 | Read next | Sieve/engine/hooks.md (how games join Sieve) | docs/STATESPACE.md, HOOKS.md, SKIRMISH.md, WAVES.md | Notes/game-hooks.md |
 
@@ -61,8 +75,8 @@ does. In short:
    to its tick and units.
 3. The arena: the battle AI made able to play either side or both; `--arena` and `tools/arena.py` over hundreds of
    seeds; the original AI's baseline, which also measures skirmish balance.
-4. The Sieve-to-WoW AI: a modern AI of rules (a Modern Gameplay option, the original the default); the records turned
-   into training data in a versioned text format Sieve can pack; a small trained AI made here (numpy, its weights a
+4. WoWEngine's own AI (no Sieve needed): a modern AI of rules (a Modern Gameplay option, the original the default);
+   the records turned into training data in a versioned text format of the engine's own; a small trained AI made here (numpy, its weights a
    text file named by its seeds, played by plain arithmetic so network games stay in step); training as a seed.
 5. Playing and sieving: waves of agents playing every mode; their records, the arena's and a sweep replayed and
    narrowed; the hooks' commands over every file.
@@ -71,6 +85,8 @@ does. In short:
 7. Settings screens and the editing suite: colours and the picker, the keyboard screen, placing units and making
    campaigns, a first personal-options overlay, releases carrying their notes and manifest.
 8. Wave 5 reading again, then the big handoff.
+
+**Progress**: update 324 did stage 1's wave 1 (fixes in WoWEngine/docs/review/WAVE1.md) and stage 2.
 
 **Needing Edward** (once the list runs out): play-tests; Windows checks; the original game's acceptance of files;
 the AI's next step (a larger trained model: where, how large, how published); decisions (accessibility, menus by

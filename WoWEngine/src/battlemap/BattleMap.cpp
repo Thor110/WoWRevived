@@ -2568,6 +2568,13 @@ namespace wow
         // 30 ticks in the log, so two runs of one seed can be compared line by line
         static const bool checksums = std::getenv("WOWENGINE_BATTLE_CHECKSUMS") != nullptr;
         if (checksums && ticks % 30 == 0) SDL_Log("Battle checksum %d %016llx", ticks, static_cast<unsigned long long>(Checksum()));
+        // (update 324, docs/SKIRMISH.md "Sweeps that narrow") each unit's part of the checksum, a line a unit, so two
+        // runs that differ can be told apart unit by unit (WOWENGINE_BATTLE_UNITS=1 beside the checksums)
+        static const bool unitLines = std::getenv("WOWENGINE_BATTLE_UNITS") != nullptr;
+        if (checksums && unitLines && ticks % 30 == 0)
+            for (const Unit& u : units)
+                SDL_Log("Battle unit %d id=%d type=%d at=%.3f,%.3f heading=%d lift=%.3f health=%d dieAt=%d group=%d", ticks, u.id, u.type,
+                        double(u.x), double(u.y), u.heading, double(u.drive.lift), u.health, u.dieAt, u.group);
         // the game loop (0x403680): the players' updates (the computer player's), then the queued messages (0x434FA0:
         // the delayed 0x80A0 deaths, posted by 0x48AB20, and the 0x80F4 posts), then the screen (0x43A980: the fog's
         // decay, the twinkles, the end check, then its children in start order)
@@ -3526,7 +3533,10 @@ namespace wow
         }
         if (ours != 0 && theirs != 0) return;
         battleDecided = true;
-        const int playerSide = res.Human() ? 0 : 1;
+        // (update 324, wave 1) in the editor the side looked at is the player's for the box (outside a civil war, where
+        // both sides are one faction): "ours" above is counted for that side too
+        const bool viewHuman = setup.editor && viewOther && !setup.civilWar ? !res.Human() : res.Human();
+        const int playerSide = viewHuman ? 0 : 1;
         const bool held = setup.ownerFaction == playerSide;
         EndBox box;
         if (ours == 0)
@@ -3538,7 +3548,7 @@ namespace wow
         {
             // the other side's home: the Martians' (3) for a Human player, London for a Martian one; MODERN: the
             // other way round in a civil war (core/CivilWar.h)
-            const bool gameOver = setup.sector == (setup.otherHome ? setup.otherHome : res.Human() != setup.civilWar ? 3 : 30);
+            const bool gameOver = setup.sector == (setup.otherHome ? setup.otherHome : viewHuman != setup.civilWar ? 3 : 30);
             box.text = res.String(held ? 0x49C : 0x49A);
             box.command = !held && gameOver ? ReturnCommand : 0x8024;
         }

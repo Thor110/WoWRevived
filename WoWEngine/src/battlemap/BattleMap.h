@@ -843,6 +843,9 @@ namespace wow
             playbackEnd = endTick; playbackEndCommand = endCommand;
         }
         int FirstDifference() const { return firstDifference; }     // -1 none yet
+        // (update 324, --replay --verify) how many of the record's checksums have been compared, of how many
+        size_t ChecksumsCompared() const { return expectAt; }
+        size_t ChecksumsExpected() const { return expect.size(); }
         bool PlayingBack() const { return playingBack; }
         // (update 310, docs/SKIRMISH.md "The editor") the side the player orders and sees, switched (only in the editor)
         bool EditorSwitchSide()

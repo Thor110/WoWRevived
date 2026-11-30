@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <algorithm>
 #include <vector>
 
 namespace wow::skirmish
@@ -71,6 +72,12 @@ namespace wow::skirmish
         s.civilWar = 0;     // (the civil wars' skirmishes are to come: SKIRMISH.md "Still to do"; none drawn yet)
         if (s.defends < 0) s.defends = Stream(k, "defends").Below(2);
         if (s.sector < 0) s.sector = Stream(k, "sector").Between(1, 30);
+        // (update 324, wave 1) a fixed neighbour that isn't one (a line kept from another sector) is drawn again
+        if (s.from >= 0)
+        {
+            const std::vector<int> n = neighbours(s.sector);
+            if (std::find(n.begin(), n.end(), s.from) == n.end()) s.from = -1;
+        }
         if (s.from < 0)
         {
             const std::vector<int> n = neighbours(s.sector);

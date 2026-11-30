@@ -69,7 +69,15 @@ namespace wow
         // the map ("W" war map, "B" battle map), its tick and the checksum; two runs from the same input compared
         void SetChecksumLog(const std::string& path);
         // (update 316) a skirmish's settings line given on the command line (--skirmish), as the menu's choices
-        void SetSkirmishChoices(const std::string& line) { if (auto s = skirmish::Parse(line)) KeepSkirmishChoices(*s); }
+        // (update 324, wave 1) a line without a seed gets a fresh one, not seed 0
+        void SetSkirmishChoices(const std::string& line)
+        {
+            if (auto s = skirmish::Parse(line))
+            {
+                if (line.find("seed=") == std::string::npos) s->seed = skirmish::FreshSeed();
+                KeepSkirmishChoices(*s);
+            }
+        }
         void OnKey(int sdlKey);
         void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
         void OnText(const char* utf8) { if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }
@@ -189,6 +197,16 @@ namespace wow
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
         BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out
         std::optional<BattleMap::Record> skirmishReplay;        // a record being played back
+    public:
+        // (update 324, docs/SKIRMISH.md "Checking a record") `--replay <file> --verify`: the record read from a file
+        // of one's own, briefings skipped, and how the replay went so far
+        struct ReplayProgress { bool started = false, over = false; int firstDifference = -1; size_t compared = 0, expected = 0; int lastTick = 0; };
+        void SetReplayFile(std::filesystem::path p) { replayFile = std::move(p); forceSkipBriefings = true; }
+        const ReplayProgress& Replay() const { return replayProgress; }
+    private:
+        std::filesystem::path replayFile;
+        bool forceSkipBriefings = false;
+        ReplayProgress replayProgress;
         BattleMap::Sums skirmishSums, skirmishReplaySums;       // (update 310) the record's checksums
         int skirmishEndTick = -1, skirmishEndCommand = 0;       // how the battle was left (Auto Resolve, Return), and when
         int skirmishReplayEndTick = -1, skirmishReplayEndCommand = 0;

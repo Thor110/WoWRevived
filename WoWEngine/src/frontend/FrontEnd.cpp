@@ -1747,7 +1747,7 @@ namespace wow
                 briefingTicks = 0;
                 // (MODERN, update 266, "Skip briefings": on to the battle map at once, 0x71; a network match's own
                 // option, update 282)
-                if (netMatch ? netMatch->setup.options.skipBriefings : ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x71, 0 }); break; }
+                if (netMatch ? netMatch->setup.options.skipBriefings : (forceSkipBriefings || ini.GetBool("Modern", "Skip briefings", false))) { Execute({ 0x71, 0 }); break; }
                 Show(std::make_unique<Briefing>(res, BattleColoursFromIni(), map->Briefing(), ini.GetInt("Briefing", "Delay", 30)));
             }
             break;
@@ -1855,7 +1855,7 @@ namespace wow
                 // war map sent to both)
                 if (netMatch && netMatch->resyncAfterSettle) { netMatch->resyncAfterSettle = false; NetSendResync(); break; }
                 // (MODERN, update 266, "Skip briefings": no Debriefing, straight back to the war map, its 0x99)
-                if (netMatch ? netMatch->setup.options.skipBriefings : ini.GetBool("Modern", "Skip briefings", false)) { Execute({ 0x99, 0 }); break; }
+                if (netMatch ? netMatch->setup.options.skipBriefings : (forceSkipBriefings || ini.GetBool("Modern", "Skip briefings", false))) { Execute({ 0x99, 0 }); break; }
                 auto d = std::make_unique<Debriefing>(res, BattleColoursFromIni(), map->Debriefing(), ini.GetInt("Debriefing", "Delay", 300));
                 const int h = sound.Play(d->Sound());   // +0x98, faded in over 60 ticks (0x464E60)
                 sound.FadeIn(h, 60);
@@ -1960,6 +1960,12 @@ namespace wow
             Screen::scrollBorder = std::max(0, ini.GetInt("Screen", "Scroll Border", 4));    // (update 304)
         }
         // the battle map's view is the view size too
+        if (replayProgress.started && !replayProgress.over)
+        {
+            bool inBattle = false;
+            for (Screen* sc : { battleMap.get(), screen.get() }) if (sc && sc->Id() == BattleMap::Id) inBattle = true;
+            if (!inBattle) replayProgress.over = true;      // (the replayed battle has ended)
+        }
         for (Screen* sc : { battleMap.get(), screen.get() })
             if (sc && sc->Id() == BattleMap::Id)
             {
@@ -1967,6 +1973,14 @@ namespace wow
                 for (const Mode& mode : Modes) if (mode.w == sizedW && mode.h == sizedH) { w = mode.w; h = mode.h; }
                 // (MODERN: the zoom and the HUD scale)
                 BattleMap* battle = static_cast<BattleMap*>(sc);
+                if (battle->PlayingBack() && !replayFile.empty())
+                {
+                    replayProgress.started = true;
+                    replayProgress.firstDifference = battle->FirstDifference();
+                    replayProgress.compared = battle->ChecksumsCompared();
+                    replayProgress.expected = battle->ChecksumsExpected();
+                    replayProgress.lastTick = battle->Tick();
+                }
                 int lw = w, lh = h, pw = w, ph = h;
                 BattleView(*battle, battleZoom, w, h, lw, lh, pw, ph);
                 battle->SetView(w, h, lw, lh, pw, ph);

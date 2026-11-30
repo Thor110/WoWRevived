@@ -54,7 +54,7 @@ namespace wow::skirmish
     std::optional<uint64_t> ParseCode(const std::string& text)
     {
         uint64_t v = 0;
-        int n = 0;
+        int n = 0, first = 0;
         for (char c : text)
         {
             if (c == '-' || c == ' ') continue;
@@ -64,11 +64,13 @@ namespace wow::skirmish
             int d = -1;
             for (int i = 0; i < 32; i++) if (Digits[i] == c) d = i;
             if (d < 0 || ++n > 13) return std::nullopt;
+            if (n == 1) first = d;
             v = (v << 5) | uint64_t(d);
         }
         if (n == 0) return std::nullopt;
         // (update 310, the review) 13 digits hold 65 bits: the first may be at most 15, so each seed has one code
-        if (n == 13 && (v >> 60) > 15) return std::nullopt;
+        // (update 324, wave 1: the check read the value after its top bit had been shifted out; now the digit itself)
+        if (n == 13 && first > 15) return std::nullopt;
         return v;
     }
 
@@ -107,7 +109,12 @@ namespace wow::skirmish
             const int n = std::atoi(value.c_str());
             any = true;
             if (key == "seed") { if (auto v = ParseCode(value)) s.seed = *v; else return std::nullopt; }
-            else if (key == "kind") s.kind = value == "warmap" ? Kind::WarMap : Kind::Battle;
+            else if (key == "kind")
+            {
+                std::string v = value;
+                for (char& c : v) if (c >= 'A' && c <= 'Z') c = char(c + 32);
+                s.kind = v == "warmap" ? Kind::WarMap : Kind::Battle;
+            }
             else if (key == "faction") s.faction = n;
             else if (key == "civil") s.civilWar = n;
             else if (key == "defends") s.defends = n;
@@ -121,6 +128,8 @@ namespace wow::skirmish
             else if (key == "balance") s.balance = n;
         }
         if (!any) return std::nullopt;
+        // (update 324, wave 1; HOOKS.md "Version manifests") a line of a newer format than this build's is refused
+        if (s.version > Version) return std::nullopt;
         // (update 310, the review) anything out of its range (a hand-edited line) is left to the seed
         auto within = [](int& v, int lo, int hi) { if (v != -1 && (v < lo || v > hi)) v = -1; };
         within(s.faction, 0, 1); within(s.civilWar, 0, 1); within(s.defends, 0, 1); within(s.sector, 1, 30);

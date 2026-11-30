@@ -15,6 +15,13 @@ numpy is there for the training; four processor cores. The battle map's computer
 Each item says what it is, when it counts as done, and how it's checked. **[agents]** marks work given to a wave of
 agents (docs/WAVES.md: they report, the session fixes).
 
+## Progress
+
+- **Update 324**: stage 1's wave 1 (five readers; four reports applied: skirmishes, hooks, the editor, TASKS/PLAN;
+  the records reader's next), the docs brought true (HOOKS.md, SKIRMISH.md, STATESPACE.md, TASKS.md: ten lines ticked,
+  five reworded); stage 2 done (`--replay --verify`, `tools/check_records.py` and `tests/records/`, `seed_sweep.py
+  narrow`). Findings and fixes: docs/review/WAVE1.md.
+
 ## Stage 1: look everything over (no input)
 
 1. **Wave 1, reading** [agents]: five readers, one system each, against the code, the listing and the docs:
@@ -53,7 +60,11 @@ agents (docs/WAVES.md: they report, the session fixes).
    checks skirmish balance (the force budgets were a guess: the owner's item 11 in SIEVE-PROJECTS.md), and any
    setting where one side always wins is reported, not changed without the owner.
 
-## Stage 4: the Sieve-to-WoW AI (no input up to the decision in stage 8)
+## Stage 4: WoWEngine's own AI (no input up to the decision in stage 8)
+
+Everything here is the engine's own and needs nothing from Sieve (HANDOFF.md "Sieve is optional"): the arena, the
+data, the training scripts and the weights live in this repository and play in the engine. The trained AI is an
+artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 10. **The modern AI, version 0 (rules)**: a computer player of the engine's own beside the original's, as a Modern
     Gameplay option (`[Modern] "Computer player" = Original | Modern`), the original the default. Its choices
@@ -62,14 +73,13 @@ agents (docs/WAVES.md: they report, the session fixes).
     skirmish setting without stalling and its arena results are tabled against the baseline.
 11. **What a game teaches**: the records' orders and the state at each order turned into examples
     (`tools/ai_data.py`: per decision, a fixed list of numbers describing the state, the choice made, the result of
-    the game). The format is plain text with its own version, so Sieve can pack and address it (a `games` dimension:
-    Potentia Sieve/engine/hooks.md).
+    the game). The format is plain text with its own version, the engine's own.
 12. **The first trained AI (small, made here)**: a small model (a decision table or a small network, numpy only, a
     few thousand numbers) trained on the arena's games to choose as the winners chose; its weights a text file with
     its training seed, data version and rules fingerprint, so training it again gives the same file. Played in the
     engine by plain C++ arithmetic (no library), deterministic on every machine (the network game needs that), as a
     third choice (`Modern (trained)`). Done when it's measured in the arena against both others and replays agree.
-13. **Training as a seed** (Potentia IDEAS 19.278, the series of Sieve AIs): the arena, the data and the training
+13. **Training as a seed**: the arena, the data and the training
     each from a seed, so an AI is named by its seeds and can be made again exactly; a list of the AIs made, each
     with its arena results (docs/ARENA.md). The war map's choices the same way, after the battle map's.
 
@@ -121,7 +131,7 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **With the original game**: whether it loads what the save check says it does, renamed saves, more units to an
   object, and a trimmed then expanded archive.
 - **The AI's next step**: whether a larger trained AI is wanted, where it would train (this container, the owner's
-  machine, GitHub), how large it may be, and how it's published (beside the release, through Sieve).
+  machine, GitHub), how large it may be, and how it's published (beside the release).
 - **Decisions**: the accessibility group (which options); menus ordered by the player (how, I22); a release and its
   version number (0.3.3 is still the version; 0.4.0 might mark the skirmishes, records and AI).
 - **Frames of the original**: London's deployment spot (A5), the renderers (A6), combat checked by eye (A7), the Lake
@@ -131,5 +141,5 @@ agents (docs/WAVES.md: they report, the session fixes).
 
 Rotation and first person (I17); manuals in the game (I12); scaling to every platform and the vector consoles
 (I14, I20, I24); trimming to what the original accepts (I16); leaderboards and the RAID (I18); menus by a word (I22);
-the crossover harness with ALTEngine (I25); one Sieve program for every installed game (I21); version manifests
+the crossover harness with ALTEngine (I25); version manifests
 with wider counts (I11).

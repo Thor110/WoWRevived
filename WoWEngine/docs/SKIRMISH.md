@@ -103,6 +103,7 @@ battle's tick), and they're written at the result to `SaveGame\Skirmish.rec` (th
 
     game-record 1
     game wowengine 0.3.3
+    update 323
     hooks 1
     rules 14D9864C
     tick-hz 30
@@ -125,6 +126,26 @@ and **Watch the last skirmish again** (on the menu) play the record back: the sa
 record's orders carried out at their ticks in place of the player's. Tried: a battle with orders given, then its
 replay: the battle's state alike at all 23 of their shared checkpoints (690 ticks). A record is good for the engine
 version it names (a change to the battle's rules can change what the same orders lead to).
+
+**Checking a record** (update 324). `WoWEngine <game folder> --replay <record> --verify` plays a record headless
+(briefings skipped) to its end and exits 0 when every one of its checksums agrees, 1 with the first tick that
+differs, 2 when it can't be played (another game's, a newer format, no battle). Tried: a recorded Auto Resolve
+battle agreed (13 checksums, to tick 404); the same record with one checksum changed failed at tick 150; another
+game's record was refused.
+
+**Kept records as tests** (update 324). `tests/records/` keeps records; `tools/check_records.py <engine> <game
+folder>` plays each with `--verify` and says which no longer agree (it needs the game's files, so it runs where they
+are, not on GitHub). A change that alters play shows up as a record that differs, at its first tick.
+
+**Sweeps that narrow** (update 324). `seed_sweep.py run ... --units 1` keeps every unit's place, heading, health and
+group every 30 ticks beside the checksums (`WOWENGINE_BATTLE_UNITS=1`); `seed_sweep.py narrow <A> <B>` then names,
+for each seed that differs, the first tick and the units that differ there, each as both sweeps had it.
+
+**One state, three forms** (the owner, update 324). A record, a game being played and a save are the same state in
+this engine: a seed and settings, orders by tick, checksums; a save is that state at one moment, a replay is the
+orders carried out again, a game is the orders arriving from a player. So a game kept as its record can be played
+back at any view size, zoom or frame rate (the ticks don't change with the picture), and the same method of time
+serves scaling: a game's state is resolution-free, only its drawing is not.
 
 **Checking a seed.** `WOWENGINE_BATTLE_CHECKSUMS=1` in the environment writes the battle's state (`Checksum`, the
 network game's) to the log every 30 ticks. Two runs of one seed gave the same 49 checksums over 1,470 ticks.
@@ -176,7 +197,7 @@ differed.
 
 A short code (8 hex digits, the FNV-1a hash of every setting that changes play, the list a network match sends, its
 `MatchRulesText`) kept beside each save as `<save>.rules` (the code, then the settings themselves), in each
-skirmish's history line (`rules=`) and record (its third line), and in the log when a save is opened in the editor.
+skirmish's history line (`rules=`) and record (its `rules` line, the fifth), and in the log when a save is opened in the editor.
 Two games with the same code were played by the same rules. **It is a check, not a guarantee**: anyone can change
 their own files, and editing is welcome. It can show that rules differ; it can't stop it. A future version may sign
 saves (Sieve's hashing), still as a way to tell, not to forbid.

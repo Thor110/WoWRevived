@@ -46,7 +46,8 @@ namespace wow
                 if (bottom < left && bottom < top && bottom < right) { y = h - 100; arrow = 2; }
                 // ("or the debug flag"; MODERN, update 281: in a network match the other side's too, each kept as its
                 // side's, and only the local player's marked)
-                if (!src.players && !setup.mat && !setup.network) continue;
+                // (update 324, wave 1: and in the editor, where the player orders both sides)
+                if (!src.players && !setup.mat && !setup.network && !setup.editor) continue;
                 if (setup.hasRoom)
                 {
                     auto rt = setup.units->find(kind == 5 ? 19 : 1);

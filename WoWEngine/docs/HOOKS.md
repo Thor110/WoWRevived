@@ -54,9 +54,15 @@ with `kind` one of `fill <byte>` (as `CD`), `zero`, `namepad <byte>` (as `2A`, `
 rest kept, or put in a `.residue`), such that expanding the content with the map gives the file back byte for byte;
 each engine's tests prove it. A JSON save exports with its keys sorted and no spaces.
 
-**On the command line, headless:** `--hooks` (the game, version, hooks version and rules fingerprint),
-`--replay <rec> --verify` (exit 0 when every checksum matches, else the first tick that differs), `--checksums
-<file>`, `--padmap <file>`, `--export-canonical <file> <out>`.
+**On the command line, headless:** `--hooks` (the version manifest: the game, version, update, hooks version and
+each range), `--replay <rec> --verify` (exit 0 when every checksum matches, 1 with the first tick that differs, 2 when
+the record can't be played), `--check-manifest <file>` (0 within this build, 2 beyond it, 1 not a manifest),
+`--check-save <file>` (1 when it isn't a save), `--padmap <file>`, `--export-canonical <file> <out>` (writes `<out>`
+and `<out>.padmap`) and `--expand-canonical <content> <padmap> <out>` (1 when the pair doesn't make the file). A
+command missing its file names, or naming a file that can't be read, exits 3 (update 324).
+
+WoWEngine's padding maps so far use one kind, `fill <byte>`: the parser reads four words a range (offset, length,
+kind, byte), so the other kinds above are the format's room, not yet written or read.
 
 ## What Sieve would do with them
 
@@ -75,10 +81,10 @@ games yet, by design.
 
 WoWEngine:
 1. The record's header (`hooks`, `tick-hz`, `start`) and its checksum lines, the old record still read. *Done in
-   update 310* (format `record 2`, below).
+   update 310* (format `game-record 1`, below).
 2. Replays checked headless: a record played back logs whether every checksum agrees (update 310); many seeds
-   swept and compared across builds by `tools/seed_sweep.py` (update 316, SKIRMISH.md "Sweeps"). Still to come: a
-   one-step `--replay <rec> --verify` with an exit code.
+   swept and compared across builds by `tools/seed_sweep.py` (update 316, SKIRMISH.md "Sweeps"); *done in update
+   324*: `--replay <rec> --verify`, one step with an exit code (SKIRMISH.md "Checking a record").
 3. *Done in update 316*: `--hooks` prints this build's version manifest (`manifest 1`: the version, the update number,
    each range); `--check-manifest <file>` says whether a file's manifest is within this build, and why not;
    `--check-save <file>` gives the save's verdict (loads in the original as it is / once renamed, and to what / in
@@ -95,7 +101,7 @@ WoWEngine:
    own file again).
 
 All of these run before anything starts and need no game files (`src/core/Hooks.*`, `main.cpp`). Records name their
-update (`update 316`) and are refused, with the reason in the log, when their hooks version is newer than the build's
+update (`update 324` now) and are refused, with the reason in the log, when their hooks version is newer than the build's
 or another game made them.
 
 The order across the three projects (Sieve's reader, ALTEngine's first hooks, the launchers' harness) is in
@@ -120,7 +126,8 @@ Each hook file names its version (`game-record 1`, `hooks 1`, `padmap 1`). The o
 for up to 65,536, and so on), the map sizes, the resolutions and the rest, so files scale "from min to max bytes per
 the version manifest", and a reader that meets a version beyond what a game can hold refuses it gracefully and
 says why (where a game can't tell, an outer check, Sieve's or an AI's, may have to). The manifest's own version is
-then a gauge of how far each game's numbers reach. Not built; the version words in each file leave the room.
+then a gauge of how far each game's numbers reach. Partly built: `--hooks` gives each range and `--check-manifest`
+compares them (sizes such as `1920x1080` part by part since update 324); the widths of each count are not yet in it.
 
 ## Save versions and the original game (the owner, after update 313)
 
@@ -128,7 +135,8 @@ The owner, re-emphasised: version numbers have to "pan out" to the original game
 (the C# WoWLauncher, the engine's own launcher, in time Sieve's harness round any game) records, checks and tells the
 player when a save won't work with the original game, prevents loading a save of the wrong version, and where it
 can, updates an imported save of a newer or older version to the nearest state the target can hold ("semi equal in
-game state"), so the save still works. Nothing of this is built; what is known now for WoWEngine:
+game state"), so the save still works. Built so far: `--check-save` (update 316; the engine's own header checked as
+the engine reads it since update 324). What is known now for WoWEngine:
 
 | A save | Loads in the original game? | Why |
 | --- | --- | --- |

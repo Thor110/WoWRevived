@@ -2,6 +2,7 @@
 #include "Test.h"
 #include "core/Skirmish.h"
 
+#include <algorithm>
 #include <set>
 
 using namespace wow;
@@ -80,4 +81,22 @@ TEST("skirmish: a known seed draws what it always has (the format is fixed)")
     CHECK_EQ(r.sector, 12);
     CHECK_EQ(r.hour, 1);
     CHECK_EQ(r.faction, 1);     // (its own draw; the run in the docs had it fixed to 0)
+}
+
+TEST("skirmish: a 13-digit code's first digit is at most F; newer lines are refused (wave 1, update 324)")
+{
+    CHECK(!skirmish::ParseCode("G000-0000-0000-0").has_value());
+    CHECK(!skirmish::ParseCode("Z000-0000-0000-1").has_value());
+    CHECK(skirmish::ParseCode("F000-0000-0000-1").has_value());
+    CHECK(!skirmish::Parse("v2 seed=0000-0000-0000-1 kind=battle").has_value());
+    const auto w = skirmish::Parse("v1 kind=WarMap");
+    CHECK(w.has_value() && w->kind == skirmish::Kind::WarMap);
+    // a fixed neighbour that isn't one of the sector's is drawn again from the sector's own
+    skirmish::Settings s;
+    s.seed = 7;
+    s.sector = 5;
+    s.from = 29;
+    const skirmish::Settings r = skirmish::Resolve(s, TwoNeighbours);
+    const auto n = TwoNeighbours(5);
+    CHECK(std::find(n.begin(), n.end(), r.from) != n.end());
 }

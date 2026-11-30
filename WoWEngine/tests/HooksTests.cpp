@@ -53,8 +53,20 @@ TEST("hooks: the save check sorts saves by what the original loads")
     CHECK(hooks::CheckSave("Custom.002", save).verdict == hooks::Verdict::Renamed);
     std::vector<uint8_t> tagged(EngineSaveTag, EngineSaveTag + 4);
     tagged.resize(EngineSaveHeader, 0);
+    tagged[4] = uint8_t(EngineSaveVersion);     // the engine's header: its version, then the campaign (a Human civil war)
+    tagged[8] = uint8_t(Campaign::HumanCivilWar);
     tagged.insert(tagged.end(), save.begin(), save.end());
     CHECK(hooks::CheckSave("HumanCW.001", tagged).verdict == hooks::Verdict::EngineOnly);
+    // (update 324, wave 1) a header the engine can't load isn't "WoWEngine only": its version, or no campaign
+    std::vector<uint8_t> newer = tagged;
+    newer[4] = 99;
+    CHECK(hooks::CheckSave("HumanCW.009", newer).verdict == hooks::Verdict::NotASave);
+    std::vector<uint8_t> none = tagged;
+    none[8] = 0;
+    CHECK(hooks::CheckSave("HumanCW.009", none).verdict == hooks::Verdict::NotASave);
+    // (and a slot as the original writes it: three digits)
+    CHECK(hooks::CheckSave("Human.1abc", save).verdict == hooks::Verdict::Renamed);
+    CHECK(hooks::CheckSave("Human.01", save).verdict == hooks::Verdict::Renamed);
     CHECK(hooks::CheckSave("Human.001", std::vector<uint8_t>{ 1, 2, 3 }).verdict == hooks::Verdict::NotASave);
     CHECK(!hooks::CheckSave("Human.001", MakeSaveBytes(12)).cautions.empty());     // more than the original's 5
 }
@@ -108,4 +120,41 @@ TEST("hooks: a KAT! archive's padding map trims and expands back byte for byte")
 TEST("hooks: the start files load in the original as they are")
 {
     CHECK(hooks::CheckSave("Human.000", MakeSaveBytes()).verdict == hooks::Verdict::Original);
+}
+
+TEST("hooks: a padding map with spaces or a long name in its file name reads back; a bad map is refused")
+{
+    const std::vector<uint8_t> save = MakeSaveBytes();
+    for (const std::string name : { std::string("My Save.000"), std::string(150, 'a') + ".000" })
+    {
+        const hooks::PadMap m = hooks::MapSave(name, save);
+        const auto back = hooks::PadMap::Parse(m.Text());
+        CHECK(back.has_value());
+        if (!back) continue;
+        CHECK_EQ(back->file, name);
+        const auto again = hooks::Expand(hooks::Trim(save, m), *back);
+        CHECK(again.has_value() && *again == save);
+    }
+    // a range far past the file, and a size the content can't make: refused, not allocated
+    hooks::PadMap bad = hooks::MapSave("x.000", save);
+    bad.ranges.push_back({ 0, size_t(-1), "fill", 0xCD });
+    CHECK(!hooks::Expand(save, bad).has_value());
+    hooks::PadMap big = hooks::MapSave("x.000", save);
+    big.size = size_t(-1);
+    CHECK(!hooks::Expand(save, big).has_value());
+}
+
+TEST("hooks: a manifest's sizes are compared part by part; what can't be read is beyond")
+{
+    const hooks::Manifest ours = hooks::CurrentManifest("0.3.3", 324);
+    auto with = [&](const char* key, const char* value) {
+        hooks::Manifest m = ours;
+        for (auto& [k, v] : m.fields) if (k == key) v = value;
+        return hooks::Beyond(m, ours).size();
+    };
+    CHECK_EQ(with("view", "640x480..1920x4000"), size_t(1));
+    CHECK_EQ(with("units-per-object", "1..99999999999999999999"), size_t(1));
+    CHECK_EQ(with("skirmish-units-per-object", "1.5..256"), size_t(1));
+    CHECK_EQ(with("tick-hz", "60"), size_t(1));
+    CHECK_EQ(with("view", "800x600..1024x768"), size_t(0));
 }
