@@ -255,6 +255,8 @@ Humans and one as the Martians: readme/README-MULTIPLAYER.txt says how to play. 
   `WOWENGINE_MATCH_SEED` fixes the match's seed. Two game folders made with `cp -al` and their own SaveGame and
   WoWRevived.ini keep the two copies apart. A battle: a Martian host with `[Multiplayer] Skip briefings=1`,
   seed 12345, `netwait,nett:30,8,nett:200,click:320:445,nett:250,click:320:445,nett:3300` (the battle at tick 254).
+  (Update 338: with `[Multiplayer] Speed control=1` in both folders, since the default became "agreed" and a script
+  doesn't agree; sector 10's battle follows.)
 
 ## Multiplayer groundwork (update 279)
 
@@ -463,3 +465,8 @@ the log names each arrow's place, "a retreat arrow at"). All six right: red for 
 each pointing off the edge it's by. The arrows are drawn at the interface table's level 0, so the fog doesn't darken
 them, and the colour picker doesn't turn them (they aren't units). To repeat: the two settings above, and a sector
 where the player holds a neighbour (the arrows come from those).
+
+Update 338: a seventh, **multiplayer**: the network battle above (sector 10), the Human player (the one joining) with
+four arrows, red, each pointing off its edge; the two games in step. The whole battlefield saved at a battle's tick
+in any game, a match's too: `WOWENGINE_DUMP_TICK=<tick>` with `WOWENGINE_WALK_DUMP=<file.bmp>`. Still to see: a Martian
+player's arrows in a match (in this battle the Martians hold no neighbouring sector, so have none).

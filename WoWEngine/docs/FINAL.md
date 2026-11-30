@@ -33,6 +33,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
 - **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
+- **Update 338**: a seventh, a network match; the engine's strings all in five languages (checked); aiming for
+  perfection written into the handoff; the trailer's theme noted.
 - **Update 336**: each game's own colours kept beside its saves (a custom campaign's from its file), Random colours;
   the main README brought up to date.
 - **Update 335**: the lock-down list's first item: a skirmish's record names the typed cheats it was played with,
@@ -67,7 +69,8 @@ every mode, the AI on either side and the arena, the warning past six units, the
 6. **Stage 7**: the keyboard shortcuts screen; the editing suite (placing and removing units, making campaigns
    from the menus); walk about's next steps; the colour picker's next steps (the war map's colours, custom campaigns'
    own, a texture pack's).
-7. **Stage 8**: round 2 of the reading wave, then the big handoff.
+7. **Stage 8**: round 2 of the reading wave, then the big handoff. (And the readmes for players, README-*.txt, are in
+   English only: translating them into the other four languages, as the engine's own text is, belongs here.)
 8. **Filming, then the trailers** (last of all; MODES.md "Filming" and "The trailers"): preview footage from many
    instances, colourings, multi-agent skirmishes and the modern AI; then new trailers, long and short, planned
    thoroughly, with no rush.

@@ -2588,6 +2588,10 @@ namespace wow
     {
         Crumb("battle map: update");
         if (walk.on) { WalkUpdate(); return; }      // (update 326: walking about, the battle paused)
+        // (update 338, a developer's) WOWENGINE_DUMP_TICK=<tick> with WOWENGINE_WALK_DUMP=<file.bmp>: the whole
+        // battlefield saved at that tick of any battle, a network match's too (only drawn: nothing in play changes)
+        static const int dumpTick = std::getenv("WOWENGINE_DUMP_TICK") ? std::atoi(std::getenv("WOWENGINE_DUMP_TICK")) : -1;
+        if (dumpTick >= 0 && ticks == dumpTick) WalkCapture();
         viewTicks++;
         ticks++;
         // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every

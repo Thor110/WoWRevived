@@ -319,7 +319,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       records and sweeps. (Update 330: skirmishes past six units to an object now ask first, the original's
       numbers advised. The owner's further idea: limits past the original's saves, more than 256 units or
       buildings, locked behind a warning, and a map at twice the scale with the units as they are, as another test
-      platform for the engine's state space. And (update 331) all of it behind a **Depth** menu of its own in Modern
+      platform for the engine's state space. (Update 338: the counts' widths, a byte to two bytes and on, as I11's
+      manifest names them, are where such a scale-up is said; the "overkill" scales kept as notes, the original's
+      always the default.) And (update 331) all of it behind a **Depth** menu of its own in Modern
       Gameplay: the sliders, levels, scales and resolutions of the deeper settings (map scale, unit scale, limits,
       save version), each able to come in as a mod.)
 - [ ] **I34** (the owner, update 330) Saves chained: a series of saves strung together as deltas (as a version history

@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 337
+# Handoff: WoWEngine after update 338
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,10 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 338**: the retreat arrows' seventh combination, a network match (the Human player's four, red; the games in
+  step); `WOWENGINE_DUMP_TICK` (the whole battlefield saved at a tick of any battle); TESTING.md's headless network
+  battle brought up to date (Speed control=1). Checked: all 200 of the engine's strings in all five languages. Notes:
+  aiming for perfection (above); the trailer's theme (TRAILER.md); scale beyond the original (PLAN I11, I29).
 - **Update 337**: the retreat arrows checked in six combinations (both campaigns, both civil wars, a Human and a
   Martian custom campaign): all red for the Humans, purple for the Martians (TESTING.md "Retreat arrows"); two
   developer's settings for such checks: `WOWENGINE_SKIRMISH_START` (a skirmish's battle built from another start
@@ -545,7 +549,11 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **338**.
+  - The next number is **339**.
+  - **Aim for perfection** (the owner, update 338): the original's game in every detail, and every new mode, menu and
+    option working in every combination with the rest; each new menu and message given all five languages (English,
+    French, German, Italian, Spanish: core/EngineText.h, which a test holds to); each change checked in the modes
+    it touches (docs/MODES.md), and its patch notes and the trailer's notes kept up with it.
   - **Menus to their specs** (the owner, update 331): every new menu or box is finished as the game's are, its
     heading at the top (`AddHeadingText`), its text, its buttons, its bottom button.
   - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the

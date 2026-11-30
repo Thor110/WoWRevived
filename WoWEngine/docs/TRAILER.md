@@ -8,6 +8,13 @@ thoroughly than this one, showing the updates since (skirmishes from seeds, reco
 colours, walk about, network play, the modern AI), filmed from records across many instances and colourings
 (docs/MODES.md "Filming"). No rush. Sieve is mentioned only as a fellow link among the owner's work.
 
+*To highlight in it, when the engine is 100% finished (the owner, update 338)*: the flexibility of the game's state
+space: every mode a combination of simple choices (a side, a faction, a kind of campaign, single player or two),
+every number in its range, and the ranges free to grow (more players, larger counts, a byte to two bytes and on);
+and that this is just how numbers and file formats are: every arrangement of data already exists as a number, and a
+game's state is one of them. The engine's aim, shown rather than said: perfection, the original's game in every
+detail and everything new around it working in every combination.
+
 The trailer is PLAN.md's G4. A first cut was made at update 230, entirely here: the engine's own footage
 recorded headless with `--frames`, WoWRevived's screenshots from the repository's `images` folder, and the cards
 and captions drawn by a small compositor. The tools are in `tools/trailer`, so the trailer can be cut again as the
