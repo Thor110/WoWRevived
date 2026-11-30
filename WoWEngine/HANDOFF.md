@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 328
+# Handoff: WoWEngine after update 329
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,13 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 329**: stage 2½'s M2 (`tools/check_music.py`: the music in four modes, all right); stage 3 begun: the
+  battle AI made one player for each side it plays (`Setup::aiSides`, side 1 the original's one as before: 8 of 8
+  seeds alike), `--skirmish "<line>" --arena <ticks>` (both sides the original's AI, headless, one result line) and
+  `tools/arena.py` (seeds across the cores, tabled), a first small baseline (docs/ARENA.md). PLAN I29-I33 (limits
+  and the save version as sliders, save scanning and correction, the AI's difficulty, formations and build
+  presets, releases and the launchers' updater); I10 says the colour picker isn't built. A5 (London's lorries south
+  of Big Ben, not north-east) seen again by the owner in play: still open, needs the original to check against.
 - **Update 328**: the music stopped as a skirmish's battle began (the owner, from play): the skirmish now takes the
   briefing's step (its war map's music timer no longer runs under the battle), and a MODERN FIX keeps a map's track
   playing (`[Modern] "Music holds as the original"` keeps the original's hold). docs/FINAL.md: "Now, in order" and
@@ -497,7 +504,13 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **329**.
+  - The next number is **330**.
+  - **Patch notes** (the owner, update 329): whenever patch notes are written or brought up to date, in any of the
+    owner's projects, read the changes they cover first and understand them fully (the code, the docs, what was
+    built and what was only noted): never a feature claimed that isn't built, nor one left out that is.
+  - **The engine's sovereignty** (the owner, update 329): everything stays modular and dynamic inside the engine's
+    own framework; the original's state space first, conversion layers beside it, nothing outside the engine ever
+    required. A catalogue such as Sieve may one day attach, as an option a player chooses, never forced.
   - **Syncing the other two repositories** (a lesson of update 320): set local changes aside only while pulling,
     and bring them back unless the owner's commit already has them; a change not yet applied is otherwise lost.
   - **The zips' names** (the owner, updates 315 and 321): `WoWEngine-update-NNN.zip` here; the other two projects'

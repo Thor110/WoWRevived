@@ -27,6 +27,8 @@ agents (docs/WAVES.md: they report, the session fixes).
   game, `--convert-save` makes a save the original's); the hooks doc made the engine's own.
 - **Update 328**: the owner's report from play: the music stopped as a skirmish's battle began. Fixed (stage 2½
   below, item M1); the remaining list set out from there.
+- **Update 329**: M2 done; stage 3 begun: the AI on either side or both, `--arena` and `tools/arena.py`, a first
+  small baseline (docs/ARENA.md); the owner's notes as PLAN I29-I33.
 
 ## Now, in order (update 328)
 
@@ -52,7 +54,8 @@ switch.
   as it ends, and entering a battle moves on to the battle's tracks at once. `[Modern] "Music holds as the original"
   = 1` keeps the original's way. Tried headless: the battle's track 4 plays from the start and on through the menu
   (before: stopped, and no music after the menu).
-- [ ] **M2** *Music in every mode, checked headless*: a script that plays each mode for a few minutes and reads the
+- [x] **M2** (update 329: `tools/check_music.py`, four modes a script reaches: a skirmish with and without its briefing,
+  the battle's menu and back, a replay: all right; the rest are M4's) *Music in every mode, checked headless*: a script that plays each mode for a few minutes and reads the
   log's tracks: a campaign's battle (each side), a civil war's, a custom campaign's, a skirmish (battle and random
   campaign), a replay, the editor, a network match's battle (two engines), walk about, Auto Resolve and back to the
   war map; each the right tracks, playing throughout, and the war map's after. Kept as a test where the game's files
@@ -89,11 +92,11 @@ switch.
 
 ## Stage 3: the arena (no input)
 
-7. **The computer player on either side, or both**: the battle AI's state made one per side (its threat lists,
+7. (update 329: done for the battle map, docs/ARENA.md) **The computer player on either side, or both**: the battle AI's state made one per side (its threat lists,
    tasks and plan), so `Setup` can give side 0, side 1 or both to it; the original's behaviour for the side it
    always played is unchanged (a sweep of side-1 battles before and after: alike). The war map's AI the same for
    random campaigns, if it fits in the stage.
-8. **`--arena`**: many skirmish seeds played headless with both sides computer players, each result a line (seed,
+8. (update 329: `--arena` and `tools/arena.py` built; a first 12-seed baseline, the 500 left for a long run) **`--arena`**: many skirmish seeds played headless with both sides computer players, each result a line (seed,
    settings, rules fingerprint, winner, ticks, losses each side, the record's file); `tools/arena.py` runs it across
    the cores and tables the results by sector, size, generation and side. Done when 500 seeds run and table, and a
    second run gives the same table (the arena is deterministic).

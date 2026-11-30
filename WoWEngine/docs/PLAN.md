@@ -222,6 +222,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       constant). First step: that turn, and one for the player's side, as settings (`[Modern]`) and as keys of a
       custom campaign, so any colours go to either side, in any war; then the war map's side colours from the same
       keys, and glows or shade changes as further palette and shade table rules. Kept in the rules fingerprint.
+      (Update 329, the owner: the multiplayer colour glow picker is **not built yet**; the one colour rule is still
+      the 150 degree turn. The picker is to work through the game's own shade tables and palettes, take colours from
+      texture packs, and reach wider palettes, with their values converted, for displays that show more colours.)
 - [ ] **I11** (the owner, after 311: version manifests) A version of the settings line, the record and the hooks
       that says how many bytes each count takes, so a version 2 can carry more than 256 units to an object (the save's
       own BMOL count is already 32 bits; the 256 is only the skirmish setting's), and so on for map sizes and the
@@ -288,6 +291,28 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       player picks up, places, transforms and rebuilds any element of the game (units, buildings, scenery, the land,
       the menus), built on the editor and the creative mode (I25); and the version lattice: each update's number in
       the manifest and the shared log (SIEVE-UPDATES.md), so saves and builds are traced across versions.
+- [ ] **I29** (the owner, update 329) Limits as a slider: the build limits (OBJ.ojd's per-sector counts, the turrets'
+      and the rest) from the original's and the recommended values up through larger ones toward none, with the
+      original the default and the higher settings marked not advised; the launchers correct a save or setting that a
+      chosen game can't take (docs/SAVES.md). The same for a save's version: WoWEngine's save form can be raised past
+      the original's (more units and buildings), never by default, and the cheats, options, modes and their menus
+      held to what each setting can carry, so no combination breaks the game; what slips through is caught by the
+      records and sweeps.
+- [ ] **I30** (the owner, update 329) Save scanning and correction as an option (on or off): saves scanned as they
+      load and, where a fault of the original's save structure is found (one is suspected, not yet confirmed), put
+      right, with the change said.
+- [ ] **I31** (the owner, update 329) The AI's difficulty: a Modern slider, Easy, Medium and Hard, each a trained model
+      (FINAL.md stage 4), and a Difficulties folder from which more can be added; the original's AI stays the
+      default.
+- [ ] **I32** (the owner, update 329) Formations and build presets: units' formations and patterns as settings, and
+      preset build orders from factories (a sideways strip beside the Build List: preset groups, the first to the
+      last, kept as states the original's game holds, and scaled for the engine's), keeping to what the original's
+      maps and unit counts hold.
+- [ ] **I33** (the owner, update 329) Releases made by the builds: the workflow's artifacts gathered and a release
+      made when one is asked for (for every platform and architecture), and the launchers' automatic update: files
+      checked, saves checked, the region and language switched, the enhancements, mods and texture packs reached from
+      them; in time menus that are settings, made to look and work as the original's. (The owner still makes the
+      releases by hand for now.)
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight
       stages before the big handoff; work from it.
 - [ ] **I27** (the owner, round 322) Releases: patch notes are made by every build now (`sieve_notes.py` at the top of

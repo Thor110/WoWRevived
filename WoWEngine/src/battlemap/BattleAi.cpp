@@ -19,12 +19,14 @@ namespace wow
     // 0x80B1 to the AI player (0x445D60), one of its units having seen an unarmed object of the other side
     // (0x49668B): the object's war map object (+0x48) becomes a threat, active, unless there are 16 already or
     // it is one. Nothing is planned there and then; the planner takes it up when it next runs.
-    void BattleMap::AiThreatSeen(int group)
+    void BattleMap::AiThreatSeen(int group, int side)
     {
-        if (!aiOn || group < 0 || size_t(group) >= setup.groups.size() || AiThreatCount() >= 16) return;
-        for (const AiThreat& t : aiThreats)
-            if (t.group == group) return;
-        AiThreatAdd(group);
+        if (side < 0 || side > 1 || !(setup.aiSides & (1 << side))) return;
+        aiCur = side;
+        if (Ai().on && group >= 0 && size_t(group) < setup.groups.size() && AiThreatCount() < 16 &&
+            std::none_of(Ai().threats.begin(), Ai().threats.end(), [&](const AiThreat& t) { return t.group == group; }))
+            AiThreatAdd(group);
+        aiCur = 1;
     }
 
     // (update 306, the AI review) the threats are the player's 16 slots (+0x47C): one gone leaves its slot empty
@@ -33,15 +35,15 @@ namespace wow
     int BattleMap::AiThreatCount() const
     {
         int n = 0;
-        for (const AiThreat& t : aiThreats) if (t.group >= 0) n++;
+        for (const AiThreat& t : Ai().threats) if (t.group >= 0) n++;
         return n;
     }
 
     void BattleMap::AiThreatAdd(int group)
     {
-        for (AiThreat& t : aiThreats)
+        for (AiThreat& t : Ai().threats)
             if (t.group < 0) { t = { group, true }; return; }
-        if (aiThreats.size() < 16) aiThreats.push_back({ group, true });
+        if (Ai().threats.size() < 16) Ai().threats.push_back({ group, true });
     }
 
     // 0x441E70: an object's strength, its battle units (0x4216D0) times its type's weight (word_518B10)
@@ -59,11 +61,10 @@ namespace wow
     // (Before update 102 the engine took lists 2 and 3, the player's constructions and its own, and no stance 2.)
     void BattleMap::AiStart()
     {
-        aiThreats.clear();
-        aiOwn.clear();
-        aiTasks.clear();
+        for (AiSide& a : aiSide) a = AiSide{};
         // 0x439DF4-0x439E8D: 0x8075 goes only when both sides have something: each side's vehicles in its unit list
         // (0x422860, category 1) and buildings in its construction list (0x4228B0, category 2 or 3), by war map object
+        bool both = false;
         {
             int side[2] = {};
             for (const BattleGroup& g : setup.groups)
@@ -73,21 +74,32 @@ namespace wow
                 if ((g.list <= 1 && category == 1) || ((g.list == 2 || g.list == 3) && (category == 2 || category == 3)))
                     side[g.Players() ? 0 : 1]++;
             }
-            aiOn = side[0] != 0 && side[1] != 0;
+            both = side[0] != 0 && side[1] != 0;
         }
-        if (!aiOn) return;
-        const int aiFaction = setup.human ? 1 : 0;
-        aiHolder = setup.ownerFaction == aiFaction;
-        if (aiHolder)
-            for (int list : { 3, 5 })   // its own constructions, then its own resources (0x446370(2,0) / (3,0))
-                for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < 16; g++)
-                    if (setup.groups[g].list == list) AiThreatAdd(int(g));
-        for (size_t g = 0; g < setup.groups.size(); g++)
+        if (!both) return;
+        // (update 329) each side the AI plays, the computer's first, as the original's one: its faction, whether it
+        // holds the sector, and its lists (the computer's: units 1, constructions 3, resources 5; the player's side
+        // in the arena: 0, 2, 4)
+        for (int side : { 1, 0 })
         {
-            if (setup.groups[g].list != 1) continue;
-            if (AiValue(int(g)) == 0 && std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == int(g); })) continue;
-            AiRegister(int(g));
+            if (!(setup.aiSides & (1 << side))) continue;
+            aiCur = side;
+            Ai().on = true;
+            const int aiFaction = (side == 1) == setup.human ? 1 : 0;
+            Ai().holder = setup.ownerFaction == aiFaction;
+            const int unitList = side == 1 ? 1 : 0;
+            if (Ai().holder)
+                for (int list : { unitList + 2, unitList + 4 })   // its own constructions, then its own resources (0x446370(2,0) / (3,0))
+                    for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < 16; g++)
+                        if (setup.groups[g].list == list) AiThreatAdd(int(g));
+            for (size_t g = 0; g < setup.groups.size(); g++)
+            {
+                if (setup.groups[g].list != unitList) continue;
+                if (AiValue(int(g)) == 0 && std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == int(g); })) continue;
+                AiRegister(int(g));
+            }
         }
+        aiCur = 1;
     }
 
     // 0x445500, an own object put in the AI's list: one of AI class 2 is set to stance 0 (Avoid, 0x80B2) and left
@@ -96,15 +108,21 @@ namespace wow
     {
         if (setup.groups[size_t(g)].aiClass == 2) { SetStance(g, 0); return; }
         SetStance(g, 2);
-        if (std::find(aiOwn.begin(), aiOwn.end(), g) == aiOwn.end()) aiOwn.push_back(g);
+        if (std::find(Ai().own.begin(), Ai().own.end(), g) == Ai().own.end()) Ai().own.push_back(g);
     }
 
     // 0x4455D0, each update: +0x45C counts up; with no tasks the planner runs (0x4456B0); otherwise the cursor
     // (+0x470) moves on, round the 32 slots, to the next task (the tasks act when they're made, 0x445010)
     void BattleMap::AiUpdate()
     {
-        if (!aiOn || setup.network || setup.hotseat) return;     // (a network match: both sides are players, update 281; the editor's hotseat, 310)
-        if (aiTasks.empty()) AiPlan();
+        if (setup.network || setup.hotseat) return;     // (a network match: both sides are players, update 281; the editor's hotseat, 310)
+        // (update 329) each side the AI plays, the computer's first (the original's one alone by default)
+        for (int side : { 1, 0 })
+        {
+            aiCur = side;
+            if (Ai().on && Ai().tasks.empty()) AiPlan();
+        }
+        aiCur = 1;
     }
 
     // 0x445010, a task made: its group the own object's first battle unit's (0x47D600 -> 0x47EB00). With no threat,
@@ -149,40 +167,40 @@ namespace wow
     // *Provisional*: the strongest is taken as the first of the greatest.
     void BattleMap::AiPlan()
     {
-        if (aiOwn.empty()) return;
+        if (Ai().own.empty()) return;
         auto addTask = [&](int threat, int own) {
-            if (aiTasks.size() >= 32) return;
+            if (Ai().tasks.size() >= 32) return;
             AiTask t{ threat, own };
-            aiTasks.push_back(t);
+            Ai().tasks.push_back(t);
             AiRunTask(t);
         };
-        auto takeOwn = [&](int g) { aiOwn.erase(std::remove(aiOwn.begin(), aiOwn.end(), g), aiOwn.end()); };
-        if (aiHolder)
+        auto takeOwn = [&](int g) { Ai().own.erase(std::remove(Ai().own.begin(), Ai().own.end(), g), Ai().own.end()); };
+        if (Ai().holder)
         {
             int key = -1;
-            for (size_t i = 0; i < aiThreats.size(); i++)
+            for (size_t i = 0; i < Ai().threats.size(); i++)
             {
-                if (!aiThreats[i].active) continue;
-                const int type = setup.groups[size_t(aiThreats[i].group)].type;
+                if (!Ai().threats[i].active) continue;
+                const int type = setup.groups[size_t(Ai().threats[i].group)].type;
                 if (type == (setup.sector == 3 ? 0x33E : 0x78) || type == (setup.sector == 30 ? 0x116 : 0x3A)) { key = int(i); break; }
             }
             if (key >= 0)
             {
-                aiThreats[size_t(key)].active = false;
+                Ai().threats[size_t(key)].active = false;
                 int best = -1, bestValue = 0;
-                for (int g : aiOwn)
+                for (int g : Ai().own)
                     // (0x44578B-0x4457EE: best from 0, taken only when worth more, so one worth 0 is never chosen)
                     // (update 306: compared unsigned, as the original's fild of the value with a zero high dword)
                     if (const int v = AiValue(g); uint32_t(v) > uint32_t(bestValue)) { best = g; bestValue = v; }
                 if (best >= 0)
                 {
                     takeOwn(best);
-                    addTask(aiThreats[size_t(key)].group, best);
+                    addTask(Ai().threats[size_t(key)].group, best);
                 }
-                else aiThreats[size_t(key)].active = true;
+                else Ai().threats[size_t(key)].active = true;
             }
         }
-        const int own = int(aiOwn.size());
+        const int own = int(Ai().own.size());
         const int threats = AiThreatCount();
         const float r = threats == 0 ? 1.0f : float(own) / float(threats);
         int send = 0, rest = 0;
@@ -190,20 +208,20 @@ namespace wow
         else if (r > 3.0f) { rest = int(unsigned(own) / 3u); send = own - rest; }
         else if (r != 0.0f) rest = own;
         int threat = -1;
-        for (AiThreat& t : aiThreats)
+        for (AiThreat& t : Ai().threats)
             if (t.active) { t.active = false; threat = t.group; break; }
         if (threat >= 0)
             for (int k = 0; k < send; k++)
             {
-                if (aiTasks.size() >= 32 || aiOwn.empty()) continue;
-                const int g = aiOwn.front();
+                if (Ai().tasks.size() >= 32 || Ai().own.empty()) continue;
+                const int g = Ai().own.front();
                 takeOwn(g);
                 addTask(threat, g);
             }
         for (int k = 0; k < rest; k++)
         {
-            if (aiTasks.size() >= 32 || aiOwn.empty()) continue;
-            const int g = aiOwn.front();
+            if (Ai().tasks.size() >= 32 || Ai().own.empty()) continue;
+            const int g = Ai().own.front();
             takeOwn(g);
             addTask(-1, g);
         }
@@ -215,23 +233,33 @@ namespace wow
     // was it (+0x474 down).
     void BattleMap::AiObjectGone(int group)
     {
-        if (!aiOn || group < 0 || size_t(group) >= setup.groups.size()) return;
-        const bool own = !setup.groups[size_t(group)].Players();
+        if (group < 0 || size_t(group) >= setup.groups.size()) return;
+        // (update 329) told to each side the AI plays, the computer's first
+        for (int side : { 1, 0 })
+        {
+            aiCur = side;
+            if (Ai().on) AiObjectGoneFor(group, SideOf(group) == side);
+        }
+        aiCur = 1;
+    }
+
+    void BattleMap::AiObjectGoneFor(int group, bool own)
+    {
         if (own)
         {
-            aiTasks.erase(std::remove_if(aiTasks.begin(), aiTasks.end(), [&](const AiTask& t) { return t.own == group; }), aiTasks.end());
-            aiOwn.erase(std::remove(aiOwn.begin(), aiOwn.end(), group), aiOwn.end());
+            Ai().tasks.erase(std::remove_if(Ai().tasks.begin(), Ai().tasks.end(), [&](const AiTask& t) { return t.own == group; }), Ai().tasks.end());
+            Ai().own.erase(std::remove(Ai().own.begin(), Ai().own.end(), group), Ai().own.end());
             return;
         }
         // each task on it goes; its destructor (0x4451A0) puts its own object back in the list (0x445500), so the
         // planner can use it again once the tasks run out
         std::vector<int> back;
-        for (const AiTask& t : aiTasks)
+        for (const AiTask& t : Ai().tasks)
             if (t.threat == group && t.own >= 0) back.push_back(t.own);
-        aiTasks.erase(std::remove_if(aiTasks.begin(), aiTasks.end(), [&](const AiTask& t) { return t.threat == group; }), aiTasks.end());
+        Ai().tasks.erase(std::remove_if(Ai().tasks.begin(), Ai().tasks.end(), [&](const AiTask& t) { return t.threat == group; }), Ai().tasks.end());
         for (int g : back)
             if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == g; })) AiRegister(g);
-        for (AiThreat& t : aiThreats)
+        for (AiThreat& t : Ai().threats)
             if (t.group == group) t = { -1, false };     // (its slot left empty, update 306)
     }
 

@@ -2292,6 +2292,7 @@ namespace wow
         s.showSmoke = ini.GetBool("Options", "Show Smoke & particles", true);
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
         s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);
+        s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)       // the same
         s.bridgeControl = BridgeControl();     // the same (update 246; 249 with the orders)
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)

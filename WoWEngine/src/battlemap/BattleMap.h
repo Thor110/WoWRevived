@@ -103,6 +103,9 @@ namespace wow
             bool viewOther = false;     // (update 282) the joining player's machine: its view is the other side's
         bool hotseat = false;       // (update 310) the editor's: both sides the player's, no battle AI
         bool editor = false;        // (update 310) a game in the editor: H switches the side ordered
+        // (update 329, docs/ARENA.md) the sides the battle AI plays: bit 1 the computer's (the original's, the
+        // default), bit 0 the player's side too (the arena: both sides played by the original's AI)
+        int aiSides = 2;
             // (update 283) a network match's paused look at a sector: the building orders go to the war map's
             // lockstep (TakeForwarded), not to the war map at once
             bool visit = false;
@@ -969,16 +972,28 @@ namespace wow
         int AiThreatCount() const;
         void AiThreatAdd(int group);
         struct AiTask { int threat = -1, own = -1; };
-        bool aiOn = false, aiHolder = false;                    // +0x450: the AI holds the sector
-        std::vector<AiThreat> aiThreats;
-        void AiThreatSeen(int group);                           // 0x80B1 to the AI player, 0x445D60
-        std::vector<int> aiOwn;
-        std::vector<AiTask> aiTasks;
+        // (update 329, docs/ARENA.md) one such player for each side it plays: side 1 the computer's (the original's
+        // one), side 0 the player's side when the arena gives it to the AI too; aiCur the one at work
+        struct AiSide
+        {
+            bool on = false, holder = false;                    // +0x450: the AI holds the sector
+            std::vector<AiThreat> threats;
+            std::vector<int> own;
+            std::vector<AiTask> tasks;
+        };
+        AiSide aiSide[2];
+        int aiCur = 1;
+        AiSide& Ai() { return aiSide[aiCur]; }
+        const AiSide& Ai() const { return aiSide[aiCur]; }
+        // the side a group is on: 0 the player's (Players() set), 1 the computer's
+        int SideOf(int group) const { return setup.groups[size_t(group)].Players() ? 0 : 1; }
+        void AiThreatSeen(int group, int side = 1);             // 0x80B1 to the AI player, 0x445D60
         void AiStart();                                         // 0x445210
         void AiUpdate();                                        // 0x4455D0
         void AiPlan();                                          // 0x4456B0
         void AiRunTask(const AiTask& t);                        // 0x445010
-        void AiObjectGone(int group);                           // 0x445B90
+        void AiObjectGone(int group);
+        void AiObjectGoneFor(int group, bool own);                           // 0x445B90
         void AiRegister(int group);                            // 0x445500
         int AiValue(int group) const;                           // 0x441E70
         // Each group's periodic stance work (0x483B70: +0x58 counting to +0x5C, 90): Roam and Attack (3) wanders to a
@@ -1018,6 +1033,8 @@ namespace wow
         bool Fought() const { return battleOn; }
         bool Forfeited() const { return forfeit; }
         bool Decided() const { return battleDecided; }
+        // (update 329, the arena) the units standing on each side: [0] the player's side, [1] the computer's
+        void SideCounts(int counts[2]) const { counts[0] = counts[1] = 0; for (const Unit& u : units) counts[u.players ? 0 : 1]++; }
         bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)
         bool HandsBusy() const { return !popup.empty() || dragging; }   // (update 307) a popup open or a drag under way
         // (update 285) a network match's question in the battle's box: its button accepts, Escape declines

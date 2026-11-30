@@ -111,6 +111,7 @@ namespace
         std::string skirmish;                   // --skirmish "<settings line>"
         fs::path replay;                        // --replay <record>: a skirmish record played back (update 324)
         bool verify = false;                    // --verify: headless, exit 0 if every checksum agrees, 1 if not, 2 if unplayable
+        int arena = 0;                          // --arena <ticks>: the skirmish played by the AI on both sides (update 329)
     };
 
     // (update 316, docs/HOOKS.md) the hooks' commands, answered before anything starts and without the game's files:
@@ -317,6 +318,7 @@ namespace
             // (update 324, docs/SKIRMISH.md "Checking a record") a record played back from a file; --verify checks it
             else if (arg == "--replay" && i + 1 < argc) { o.replay = argv[++i]; o.open = 0x9025; }
             else if (arg == "--verify") o.verify = true;
+            else if (arg == "--arena" && i + 1 < argc) o.arena = std::max(1, std::atoi(argv[++i]));
             else if (arg == "--ticks" && i + 1 < argc) o.ticks = std::atoi(argv[++i]);
             else if (arg == "--record") o.record = true;
             else if (arg == "--no-loose") o.noLoose = true;
@@ -805,10 +807,35 @@ int main(int argc, char** argv)
         if (!options.skirmish.empty()) frontEnd.SetSkirmishChoices(options.skirmish);
         bool done = false;
         if (!options.replay.empty()) frontEnd.SetReplayFile(options.replay);
+        if (options.arena) frontEnd.SetArena();
         if (options.open) frontEnd.Open(options.open, options.openParam);
         // (update 324) --replay <record> --verify: played headless to its end; the exit code says whether every one
         // of the record's checksums agreed (0), the first tick that differed (1), or that it couldn't be played (2)
-        if (!options.replay.empty() && options.verify)
+        // (update 329, docs/ARENA.md) --skirmish "<line>" --arena <ticks>: played headless until the battle is decided or
+        // has run that many ticks; one line: the settings, the tick, who stands, each side's units
+        if (options.arena && !options.skirmish.empty())
+        {
+            bool stopped = false, seen = false;
+            wow::FrontEnd::ArenaStatus a;
+            for (int t = 0; t < options.arena + 30 * 60 * 5; t++)
+            {
+                SDL_Event e;
+                while (SDL_PollEvent(&e)) if (e.type == SDL_EVENT_QUIT) stopped = true;
+                if (stopped) break;
+                frontEnd.Update();
+                const auto now = frontEnd.Arena();
+                if (now.inBattle) { a = now; seen = true; }
+                if (seen && (a.decided || a.tick >= options.arena || !now.inBattle)) break;
+                if (!seen && t > 30 * 60 * 5) break;
+            }
+            const char* how = !seen ? "not played" : stopped ? "stopped" : a.decided ? "decided" : "undecided";
+            const char* standing = !seen ? "-" : a.counts[0] && !a.counts[1] ? "player-side" : a.counts[1] && !a.counts[0] ? "computer-side" : "both";
+            std::printf("arena %s tick=%d %s stands=%s units=%d,%d\n", how, a.tick, frontEnd.LastSkirmishLine().c_str(), standing, a.counts[0], a.counts[1]);
+            std::fflush(stdout);
+            exitCode = seen ? 0 : 2;
+            done = true;
+        }
+        if (!done && !options.replay.empty() && options.verify)
         {
             const auto& r = frontEnd.Replay();
             bool stopped = false;

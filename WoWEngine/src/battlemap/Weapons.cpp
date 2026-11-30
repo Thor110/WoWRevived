@@ -551,6 +551,7 @@ namespace wow
             if (o.players == u.players || !Targetable(o)) continue;
             if (!o.guns.empty()) { pick = &o; break; }
             if (!u.players) AiThreatSeen(o.ref);
+            else if (setup.aiSides & 1) AiThreatSeen(o.ref, 0);     // (update 329: the arena's AI on the player's side)
             last = &o;
             if (o.type == (setup.sector == 3 ? 0x33E : 0x78) || o.type == (setup.sector == 30 ? 0x116 : 0x3A)) key = &o;
         }

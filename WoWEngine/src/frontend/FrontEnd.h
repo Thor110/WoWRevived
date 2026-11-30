@@ -207,9 +207,17 @@ namespace wow
         std::string GameRules() const { return RulesFingerprint(); }
         void SetReplayFile(std::filesystem::path p) { replayFile = std::move(p); forceSkipBriefings = true; }
         const ReplayProgress& Replay() const { return replayProgress; }
+        // (update 329, docs/ARENA.md) the arena: a skirmish's battle with both sides played by the original's AI,
+        // briefings skipped; how it stands (the battle's tick, whether decided, each side's units)
+        void SetArena() { arena = true; forceSkipBriefings = true; }
+        // the last skirmish's settings as they resolved (its line), for the arena's report
+        std::string LastSkirmishLine() const;
+        struct ArenaStatus { bool inBattle = false, decided = false; int tick = 0; int counts[2] = {}; };
+        ArenaStatus Arena() const;
     private:
         std::filesystem::path replayFile;
         bool forceSkipBriefings = false;
+        bool arena = false;
         mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
         ReplayProgress replayProgress;
         BattleMap::Sums skirmishSums, skirmishReplaySums;       // (update 310) the record's checksums

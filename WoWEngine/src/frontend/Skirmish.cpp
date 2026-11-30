@@ -499,3 +499,25 @@ namespace wow
         return true;
     }
 }
+
+namespace wow
+{
+    FrontEnd::ArenaStatus FrontEnd::Arena() const
+    {
+        ArenaStatus a;
+        for (Screen* sc : { battleMap.get(), screen.get() })
+            if (sc && sc->Id() == BattleMap::Id)
+            {
+                const auto* b = static_cast<const BattleMap*>(sc);
+                a.inBattle = true;
+                a.decided = b->Decided();
+                a.tick = b->Tick();
+                b->SideCounts(a.counts);
+            }
+        return a;
+    }
+    std::string FrontEnd::LastSkirmishLine() const
+    {
+        return skirmishActive ? skirmish::Describe(*skirmishActive) : skirmishLast ? skirmish::Describe(*skirmishLast) : std::string("-");
+    }
+}
