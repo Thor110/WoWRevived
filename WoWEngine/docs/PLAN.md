@@ -226,6 +226,17 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
 - [ ] **I12** (the owner, after 311) The manuals in the game: the three PDF manuals the installer copies
       (`wotw-man-*-v1.pdf`, English, French, Italian) readable from the menus, as pages; later, the box, the discs and
       the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens").
+- [ ] **I13** (the owner, after 312) A modern AI option: a computer player trained, stored and published through the
+      seeds and records (SKIRMISH.md, HOOKS.md): skirmishes as its games, records as what it learns from, the rules
+      fingerprint saying what it was trained under; the original's AI stays the default (`[Modern]` would choose).
+      The same for ALTEngine. Agents already play the game headless (PLAYTEST.md), which is where it starts.
+- [ ] **I14** (the owner) Scaling every way: resolution and frame rate from the largest screens down to the fewest
+      lines drawn (as the vector consoles of the early 1980s drew them: which one the owner means isn't settled),
+      and player counts, map sizes and networking likewise, across WoWEngine, ALTEngine and Sieve, each a range in
+      a state space rather than a fixed number (I11's version manifests say how far each reaches).
+- [ ] **I15** (the owner) Sieving bugs as a layer of the game: a menu over the records and checksums (SKIRMISH.md
+      "Sieving out bugs") to replay a record, find the first tick that differs, keep it as a test, and from bugs to
+      features: the same records showing what a change does to play.
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

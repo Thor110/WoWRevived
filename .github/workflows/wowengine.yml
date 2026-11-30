@@ -6,17 +6,25 @@
 # release (tools/make_release.py) and keeps it as the run's artifact. No game files are needed or used: the tests run
 # on data made in the tests themselves. macOS builds plain programs, not .app bundles (WOW_MACOS_BUNDLE=OFF), and its
 # artifact is the release's .zip rather than the folder: an artifact keeps no file permissions, and the zip keeps the
-# programs runnable (unzipped, they are; the folder's would need chmod +x).
+# programs runnable (unzipped, they are; the folder's would need chmod +x).#
+# Building as seldom as possible (the owner, 30 November 2026): pushes start a build only when they change the
+# project's code (docs and .md files don't); the repository variable AUTO_BUILD set to "off" (Settings, Secrets and
+# variables, Actions, Variables) stops pushes and pull requests building at all, for times of testing and editing;
+# "Run workflow" on the Actions tab always builds; and "[skip ci]" in a commit message skips that one push.
 name: WoWEngine
 
 on:
   push:
     paths:
       - 'WoWEngine/**'
+      - '!WoWEngine/docs/**'
+      - '!WoWEngine/**/*.md'
       - '.github/workflows/wowengine.yml'
   pull_request:
     paths:
       - 'WoWEngine/**'
+      - '!WoWEngine/docs/**'
+      - '!WoWEngine/**/*.md'
       - '.github/workflows/wowengine.yml'
   workflow_dispatch:
 
@@ -27,6 +35,8 @@ concurrency:
 jobs:
   build:
     name: ${{ matrix.name }}
+    # (AUTO_BUILD "off": only builds started by hand)
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_BUILD != 'off'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
