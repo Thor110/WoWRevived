@@ -2,7 +2,10 @@
 //
 // KAT! (DAT\Dat.wow, MAPS\MAPS.WoW): "KAT!", int32 count, then 44 bytes per entry:
 //   int32 unknown, int32 offset, int32 length, char[12] name (null terminated, 0xCD filled), 20 bytes of 0xCD.
-//   Entries may be FFUH compressed, see Ffuh.h.
+//   Entries may be FFUH compressed, see Ffuh.h. (Update 349, `wowdump --roundtrip`) each entry's bytes are preceded
+//   by a label of 32: its name, then '*' to the end, no zero; a name of all twelve has its zero in the fill's first
+//   byte. With those, Dat.wow, MAPS.WoW and sfx.wow rebuild byte for byte, and every FFUH entry compresses again to
+//   the same bytes with the game's encoder.
 // SfxL (sound effect libraries): "SfxL", int32 count, then 16 bytes per entry:
 //   char[8] name, int32 length, int32 offset. Data is raw 16-bit mono PCM.
 #pragma once

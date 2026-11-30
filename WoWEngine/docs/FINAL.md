@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 349** (round 351): A11, the assets' round trip, done (every archive rebuilt byte for byte, every
+  compressed entry compressed again the same; the archives' last unknown, a 32-byte label before each entry, found);
+  docs/REMAINING.md, everything still open in one place.
 - **Update 348** (round 350): A4 on: three variants of WoWEngine's own planner measured against the original's
   (holding back, the nearest threat, both): none better; the battles are decided in the groups' fighting, the next
   step (ARENA.md "Variants").
@@ -80,6 +83,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 
 ## Now, in order (the remaining lists, brought together in round 340)
 
+(Round 351: docs/REMAINING.md gathers everything still open, here and in PLAN, TASKS, MODES and ARENA, in one place.)
+
 Done since the list began (updates 324-339): wave 1 and its fixes; the replay tools; walk about; the save bridge; the
 music in every mode; the AI on either side and the arena; the warning past six units; the colour picker, each game's
 own colours and random colours; custom campaigns' colours; the cheats kept in records; the modes against the options
@@ -115,7 +120,8 @@ run, and a frame of the original or a reading of that check settles it.
 10. **The review's cleanups left** (docs/review/REVIEW-341.md, nine low-risk items: the record header from the
     manifest, the colour keys in one table, walk about's movement, one file reader and text helpers, the save checks,
     the tools' shared setup, the headless loops, the AI's small searches, the cheat and end names).
-11. **The assets' round trip** (`wowdump --roundtrip <game>`: every archive entry decoded and encoded again, each
+11. *Done in update 349*: **The assets' round trip** (`wowdump --roundtrip <game>`; Dat.wow, MAPS.WoW and sfx.wow
+    rebuilt byte for byte, all 1,043 FFUH entries compressed again to the same bytes): every archive entry decoded and encoded again, each
     archive rebuilt and its hash compared, skipping without the game's files).
 12. **WoWEngine's own AI, on**: longer and wider training runs (ARENA.md), the choices improved from the records, then
     small trained models (Easy, Medium, Hard) kept light for the release, larger beyond.

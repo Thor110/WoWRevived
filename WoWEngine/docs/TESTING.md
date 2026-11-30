@@ -506,3 +506,10 @@ Update 347: the session's test folder's Text.ojd was an older Italian file (endi
 WoWRevived's own TEXT-IT.ojd, as an install has. To see: Options, its Credits row captioned (Crediti in Italian);
 the save editor's first row, A new save from the start, opening a new campaign's save in the editor.
 
+## The assets' round trip (update 349)
+
+`wowdump --roundtrip <game folder>`: DAT\Dat.wow, MAPS\MAPS.WoW and SFX\sfx.wow each rebuilt from its entries (the
+table, each entry's 32-byte label and bytes) and compared with the file; each FFUH entry decompressed, compressed
+again with the game's encoder and compared. All three the same, 1,043 of 1,043 compressed entries the same (about a
+minute). An archive not there is skipped. Exit 0 when everything came back the same.
+

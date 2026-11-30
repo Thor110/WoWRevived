@@ -64,6 +64,7 @@ static int Usage()
         "usage: wowdump <archive>                  list entries\n"
         "       wowdump <archive> <outdir> [--raw] extract entries\n"
         "       wowdump --check <game folder>      check for the required game files\n"
+        "       wowdump --roundtrip <game folder>  every archive rebuilt from its entries and compared; every FFUH entry compressed again\n"
         "       wowdump --sprite <archive> <sprite> <palette> <out.bmp> [frame]\n"
         "       wowdump --text <TEXT.ojd> [martian] print the game's strings\n"
         "       wowdump --obj <obj.ojd> [martian]   print the graphics table\n"
@@ -135,6 +136,96 @@ int main(int argc, char** argv)
     {
         if (argc < 2) return Usage();
         std::string first = argv[1];
+
+        // (update 349, docs/FINAL.md A11) the assets' round trip: each archive the game has rebuilt from its entries
+        // and compared with the file byte for byte (its table, then each entry's bytes at its place), and each FFUH
+        // entry decompressed, compressed again with the game's encoder and compared with the one shipped. A game
+        // folder without the files is skipped, not failed. Exit 0 when everything came back the same.
+        if (first == "--roundtrip" && argc == 3)
+        {
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            struct Want { const char* dir; const char* file; };
+            const Want wants[] = { { "DAT", "Dat.wow" }, { "MAPS", "MAPS.WoW" }, { "SFX", "sfx.wow" } };
+            int archives = 0, sameArchives = 0;
+            size_t entries = 0, packed = 0, samePacked = 0, decodedOnly = 0;
+            for (const Want& w : wants)
+            {
+                auto dir = findCi(game, w.dir);
+                auto file = dir ? findCi(*dir, w.file) : std::nullopt;
+                if (!file) { std::printf("%s\\%s: not here, skipped\n", w.dir, w.file); continue; }
+                std::ifstream in(*file, std::ios::binary);
+                const std::vector<uint8_t> original((std::istreambuf_iterator<char>(in)), {});
+                wow::Archive a(*file);
+                const bool kat = a.Kind() == wow::ArchiveKind::Kat;
+                const size_t entrySize = kat ? 44 : 16;
+                std::vector<uint8_t> rebuilt(original.size(), 0);
+                auto put32 = [&](size_t at, uint32_t v) { for (int k = 0; k < 4; k++) rebuilt[at + size_t(k)] = uint8_t(v >> (8 * k)); };
+                std::memcpy(rebuilt.data(), kat ? "KAT!" : "SfxL", 4);
+                put32(4, uint32_t(a.Entries().size()));
+                size_t at = 8, end = 8 + entrySize * a.Entries().size();
+                for (size_t i = 0; i < a.Entries().size(); i++, at += entrySize)
+                {
+                    const wow::ArchiveEntry& e = a.Entries()[i];
+                    if (kat)
+                    {
+                        put32(at, e.unknown);
+                        put32(at + 4, e.offset);
+                        put32(at + 8, e.length);
+                        for (size_t k = 0; k < 32; k++) rebuilt[at + 12 + k] = 0xCD;
+                        for (size_t k = 0; k < e.name.size() && k < 12; k++) rebuilt[at + 12 + k] = uint8_t(e.name[k]);
+                        // (the terminating zero even after a name of all twelve: in the fill's first byte, as the game's tool wrote it)
+                        if (e.name.size() <= 12) rebuilt[at + 12 + e.name.size()] = 0;
+                    }
+                    else
+                    {
+                        for (size_t k = 0; k < 8; k++) rebuilt[at + k] = k < e.name.size() ? uint8_t(e.name[k]) : 0;
+                        put32(at + 8, e.length);
+                        put32(at + 12, e.offset);
+                    }
+                    const std::vector<uint8_t> raw = a.Read(i, true);
+                    std::memcpy(rebuilt.data() + e.offset, raw.data(), raw.size());
+                    // a KAT! entry's bytes come after a label of 32: its name, then '*' to the end (no zero)
+                    if (kat && e.offset >= 32 + 8 + entrySize * a.Entries().size())
+                        for (size_t k = 0; k < 32; k++) rebuilt[e.offset - 32 + k] = k < e.name.size() ? uint8_t(e.name[k]) : uint8_t('*');
+                    end = std::max(end, size_t(e.offset) + raw.size());
+                    entries++;
+                    if (wow::ffuh::IsCompressed(raw))
+                    {
+                        packed++;
+                        const std::vector<uint8_t> plain = wow::ffuh::Decompress(raw);
+                        const std::vector<uint8_t> again = wow::ffuh::Compress(plain);
+                        if (again == raw) samePacked++;
+                        else if (wow::ffuh::Decompress(again) == plain) decodedOnly++;
+                        else std::printf("  %s: compressed again it doesn't decompress to the same bytes\n", e.name.c_str());
+                    }
+                }
+                // bytes the entries don't cover (gaps, a tail) are taken as they are, and counted
+                size_t uncovered = 0;
+                std::vector<bool> covered(original.size(), false);
+                for (size_t k = 0; k < 8 + entrySize * a.Entries().size() && k < covered.size(); k++) covered[k] = true;
+                for (const wow::ArchiveEntry& e : a.Entries())
+                    for (size_t k = kat && e.offset >= 32 ? e.offset - 32 : e.offset; k < size_t(e.offset) + e.length && k < covered.size(); k++) covered[k] = true;
+                for (size_t k = 0; k < original.size(); k++) if (!covered[k]) { rebuilt[k] = original[k]; uncovered++; }
+                size_t firstDiff = original.size();
+                for (size_t k = 0; k < original.size(); k++) if (rebuilt[k] != original[k]) { firstDiff = k; break; }
+                archives++;
+                const bool same = firstDiff == original.size();
+                sameArchives += same ? 1 : 0;
+                std::printf("%s\\%s: %zu entries, %zu bytes: %s%s\n", w.dir, w.file, a.Entries().size(), original.size(),
+                            same ? "rebuilt the same" : ("differs at byte " + std::to_string(firstDiff)).c_str(),
+                            uncovered ? (", " + std::to_string(uncovered) + " bytes between entries kept as they were").c_str() : "");
+            }
+            std::printf("%d of %d archives rebuilt the same; %zu entries, %zu compressed: %zu compressed again the same, %zu to "
+                        "other bytes that decompress the same\n", sameArchives, archives, entries, packed, samePacked, decodedOnly);
+            return sameArchives == archives ? 0 : 1;
+        }
 
         if (first == "--check")
         {

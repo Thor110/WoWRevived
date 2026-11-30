@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after round 350 (the engine at update 348)
+# Handoff: WoWEngine after round 351 (the engine at update 349)
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -158,6 +158,8 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
 
 ## Where the knowledge is
 
+- `docs/REMAINING.md` (round 351): everything still open, in one place and in order: what needs no input, what
+  needs the owner, the ideas kept for later. Read it first; docs/FINAL.md is the working list behind it.
 - `docs/PLAN.md`: the staged plan and task list for what's left. Its first section ("Where things stand") is the
   working order and the open questions being tracked. Start with it.
 - `docs/MODERN.md`, "Modern fixes": the deliberate departures that are on by default (the owner's WoWRevived
