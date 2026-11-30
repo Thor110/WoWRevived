@@ -189,6 +189,8 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 312**: the owner's ideas after 311 written down: the colour dimension (each side's colours free to set,
+  PLAN I10), version manifests (I11, HOOKS.md), the manuals in the game (I12), attribution (HOOKS.md).
 - **Update 311**: the five-agent review's fixes (TESTING.md "The review"), HOOKS.md, the readmes and plan brought up
   to date.
 - **Update 310**: the editor (both sides of a single-player game, hotseat or with the computer; H in the editor
@@ -411,7 +413,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **312**.
+  - The next number is **313**.
   - The start files are the same on every release's disc. The owner's testing folder had a day-old pair (the
     game's slot 0 save overwrites them, docs/ODDITIES.md): frames from updates 157 to 159 were taken from that
     state, kept in the scratch notes as the owner's pair. The test install uses the discs'.

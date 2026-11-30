@@ -214,6 +214,18 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       past what the resolution allows, so at 640 x 480 it stays as it is), locked only during live play; then the
       same "change anything from anywhere, unless you shouldn't" for the other settings, tied to the rules
       fingerprint.
+- [ ] **I10** (the owner, after 311: the colour dimension) Each side's colours free to set: today the other side
+      of a civil war is its shade tables turned 150 degrees (`BattleMap::OtherSideHue`, `ShadeTable::HueRotated`, a
+      constant). First step: that turn, and one for the player's side, as settings (`[Modern]`) and as keys of a
+      custom campaign, so any colours go to either side, in any war; then the war map's side colours from the same
+      keys, and glows or shade changes as further palette and shade table rules. Kept in the rules fingerprint.
+- [ ] **I11** (the owner, after 311: version manifests) A version of the settings line, the record and the hooks
+      that says how many bytes each count takes, so a version 2 can carry more than 256 units to an object (the save's
+      own BMOL count is already 32 bits; the 256 is only the skirmish setting's), and so on for map sizes and the
+      rest; a game asked for more than its version can hold refuses it as gracefully as it can, and says so.
+- [ ] **I12** (the owner, after 311) The manuals in the game: the three PDF manuals the installer copies
+      (`wotw-man-*-v1.pdf`, English, French, Italian) readable from the menus, as pages; later, the box, the discs and
+      the machines it ran on as models to look at (Potentia's Sieve, "Every view a lens").
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

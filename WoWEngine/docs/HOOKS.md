@@ -94,6 +94,22 @@ To wait: any compression, or Sieve code that knows a game's formats; WoWEngine's
 signed saves; ALTEngine's lockstep and full snapshots; the layers of detail (IDEAS 19.259) and the auto-updater
 (19.260).
 
+## Version manifests (the owner, after update 311)
+
+Each hook file names its version (`game-record 1`, `hooks 1`, `padmap 1`). The owner's idea goes further: a
+**version manifest** that says, for each version, how wide each count is (a byte for up to 256 units to an object, two
+for up to 65,536, and so on), the map sizes, the resolutions and the rest, so files scale "from min to max bytes per
+the version manifest", and a reader that meets a version beyond what a game can hold refuses it gracefully and
+says why (where a game can't tell, an outer check, Sieve's or an AI's, may have to). The manifest's own version is
+then a gauge of how far each game's numbers reach. Not built; the version words in each file leave the room.
+
+## Attribution
+
+The owner: Sieve aims to record every contribution as exactly as it records everything else, from the libraries and
+their licences (SDL3, stb_vorbis, cgltf: readme/THIRD-PARTY.txt), the people and the AIs who built each part, to the
+testers' reports and the players' suggestions (named in docs/TESTING.md and MODERN.md "Ideas from players"). A hook
+file can carry it the same way: a `by` line naming who made a record, a campaign or a padding map.
+
 ## The record format in WoWEngine (update 310)
 
 `Skirmish.rec` now writes the v1 header above with `game-record 1` and `game wowengine <version>`, then the settings
