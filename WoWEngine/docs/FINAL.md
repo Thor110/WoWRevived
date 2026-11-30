@@ -33,6 +33,8 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
 - **Update 337**: the retreat arrows checked in six combinations, all right; PLAN I41.
+- **Round 340** (docs only, so the engine's update number stays 339): the remaining lists brought together ("Now, in
+  order"); PLAN I43; the trailer's assets note.
 - **Update 338**: a seventh, a network match; the engine's strings all in five languages (checked); aiming for
   perfection written into the handoff; the trailer's theme noted.
 - **Update 336**: each game's own colours kept beside its saves (a custom campaign's from its file), Random colours;
@@ -45,37 +47,40 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 331**: stage 7's colours begun: each side's hue a setting (item 20's first step); the picker's design
   noted (PLAN I10).
 
-## Now, in order (condensed in update 332: the list to finish WoWEngine)
+## Now, in order (the remaining lists, brought together in round 340)
 
-Done since the list was made: wave 1 and its fixes, the replay tools, walk about, the save bridge, the music in
-every mode, the AI on either side and the arena, the warning past six units, the colour picker. What's left:
+Done since the list began (updates 324-339): wave 1 and its fixes; the replay tools; walk about; the save bridge; the
+music in every mode; the AI on either side and the arena; the warning past six units; the colour picker, each game's
+own colours and random colours; custom campaigns' colours; the cheats kept in records; the modes against the options
+(MODES.md); the retreat arrows checked in seven combinations; the main README brought up to date. What's left:
 
-0. **The lock-down list** (docs/MODES.md, update 334): the modes against the options as the code has them, and the
-   crossovers to bolt down first, starting with cheats typed during a recorded skirmish (not in its record).
-1. **The automated configuration tests** (new, the owner's "automated series of tests to sieve out the last
-   potential problems"): a tool that walks the settings' combinations headless and checks each: every skirmish
-   setting (side, role, sector, size, base, both sides' research generations, units to an object, balance), each
-   Modern Gameplay option on and off, the colours, briefings on and off, a replay of each, the music; each run's
-   checksums kept, a run that stalls, crashes or differs on replay reported with its line. Research's scaling in
-   skirmishes checked on the way: each generation's research set as the settings say, random draws spread over all
-   three (STATESPACE.md "The seeds"). Then the same over campaigns' and civil wars' start files.
-2. **One base difficulty** (the owner, update 332): a single, easily found setting for the original campaign and
-   the game overall (as WoWLauncher's AI settings already set the war map's values, [Tweak]), its levels the
-   original's and the launcher's presets; skirmishes take it too.
-3. **The arena's long runs** and stage 4, **WoWEngine's own AI** (rules first, then a small trained one), leading
-   to PLAN I31's Easy / Medium / Hard.
-4. **Stage 5**: agents play every mode; their records, the arena's and the configuration tests replayed on each build.
-5. **Stage 6**: network skirmishes; civil war pairings, boats, war map records; the save bridge in the launchers.
-6. **Stage 7**: the keyboard shortcuts screen; the editing suite (placing and removing units, making campaigns
-   from the menus); walk about's next steps; the colour picker's next steps (the war map's colours, custom campaigns'
-   own, a texture pack's).
-7. **Stage 8**: round 2 of the reading wave, then the big handoff. (And the readmes for players, README-*.txt, are in
-   English only: translating them into the other four languages, as the engine's own text is, belongs here.)
-8. **Filming, then the trailers** (last of all; MODES.md "Filming" and "The trailers"): preview footage from many
-   instances, colourings, multi-agent skirmishes and the modern AI; then new trailers, long and short, planned
-   thoroughly, with no rush.
-9. **Needing the owner**: play-tests, Windows checks, the original game's acceptance of files (units to an object
-   above 5 among them), the decisions, frames of the original (London's lorries, PLAN A5).
+**A. To finish and lock down (no input needed)**
+1. **The automated configuration tests**: every skirmish setting, each Modern Gameplay option, the colours,
+   briefings on and off, replays, music, headless, each mode's forbidden options checked as forbidden (MODES.md);
+   research's scaling in skirmishes checked on the way; then campaigns' and civil wars' start files. The Martian
+   side's retreat arrows in a network match added to them.
+2. **The rest of the lock-down list** (MODES.md 3-6): a match's options with two engines; limits in the arena; modes
+   started from modes; every refusal saying why.
+3. **One base difficulty** (PLAN I37), easy to find, skirmishes taking it too.
+4. **The arena's long runs**, then **WoWEngine's own AI** (rules, then a small trained one), toward Easy, Medium and
+   Hard (PLAN I31).
+5. **Agents playing every mode**, their records and the arena's replayed on each build.
+6. **Network skirmishes**; civil war pairings, boats, war map records; the save bridge in the launchers.
+7. **The keyboard shortcuts screen**; the editing suite (placing and removing units, making campaigns from the
+   menus); walk about's next steps; the colour picker's next (the war map's colours, a texture pack's, presets).
+8. **Round 2 of the reading wave**; the player readmes in all five languages; then the big handoff.
+9. **Filming, then the trailers** (last; MODES.md, TRAILER.md).
+
+**B. Needing the owner**: play-tests (TESTING.md: colours in custom campaigns, music, the editor, network play);
+Windows checks; the original game's acceptance of files (more than five units to an object among them); decisions
+(the AI's next step, accessibility, menus by the player, a release number); frames of the original (London's
+lorries, PLAN A5).
+
+**C. Ideas kept for later (PLAN I-items, not planned work)**: up to 30 players with their colours, a growing lobby and
+handicaps (I36: "Risk for The War of the Worlds"); the war map's colours as sliders (I42); limits and save versions
+as sliders behind a Depth menu (I29, I38); campaigns' versions (I41); languages as layers (I40); a side-by-side
+testing platform (I39); scaling pictures without limit (I35); chains of saves (I34); formations and build presets
+(I32); releases and the launchers' updater (I33); new factions (I43).
 
 ## Stage 2½: music and sound in every mode (update 328)
 

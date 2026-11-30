@@ -18,6 +18,8 @@ detail and everything new around it working in every combination.
 *One scene near the very end* (the owner, update 339; not overdone): the retreat arrows under every condition, six to
 eight pictures (both campaigns, both civil wars, custom campaigns, multiplayer: TESTING.md "Retreat arrows" makes
 them), with a single line of text, "both arrows, everywhere, all working", as the last of the state-space scenes.
+The same line can add (round 340) that the arrows and every other asset (models, textures, colours, backgrounds, theme
+tracks, CD music, sounds) can be recoloured or replaced, by mods, up to whole new factions.
 
 The trailer is PLAN.md's G4. A first cut was made at update 230, entirely here: the engine's own footage
 recorded headless with `--frames`, WoWRevived's screenshots from the repository's `images` folder, and the cards

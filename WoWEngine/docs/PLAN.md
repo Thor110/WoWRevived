@@ -372,6 +372,12 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or
       strength given by its shade. And so a control and a picture for every value the game keeps.
+- [ ] **I43** (the owner, round 340) New factions, one day: everything about a side (its units' looks, models and
+      textures, its arrows and markers, its colours, its backgrounds, its theme tracks and CD music, its sounds) can be
+      recoloured or replaced already, so a new faction is in reach as a mod, a set of files beside the game's. An idea
+      only: the factions stay the two (and the civil wars' sides) for now. The owner's example: the Martians' Human
+      worshippers (whose opposite isn't settled). Handicaps (I36) would reach skirmishes too: "Risk for The War of the
+      Worlds".
 - [ ] **I37** (the owner, update 332) One base difficulty for the original campaign and the game overall, easy to find
       (FINAL.md "Now, in order" 2).
 - [ ] **I28** (update 323) The final task list: docs/FINAL.md orders everything open here and in TASKS.md into eight

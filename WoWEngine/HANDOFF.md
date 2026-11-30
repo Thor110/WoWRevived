@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 339
+# Handoff: WoWEngine after round 340 (the engine at update 339)
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -223,6 +223,8 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Round 340** (docs only; the engine stays at update 339): FINAL.md's remaining lists brought together; PLAN I43
+  (new factions, one day); the trailer's note on recolouring and replacing every asset; the rule above.
 - **Update 339**: notes only: PLAN I42 (the war map's red-to-green as a slider, set on the minimap), I36 grown (30
   sides' colours, a growing lobby, handicaps for a group or a player as choices in the match's seed and record);
   TRAILER.md's arrows scene (one scene, six to eight pictures, one line, at the end).
@@ -552,7 +554,10 @@ the owner asks, in its candidates block). All three build on GitHub only when ne
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **340**.
+  - The next number is **341** (the zips' and the rounds' number).
+  - **The engine's update number** (`WOWENGINE_UPDATE` in CMakeLists.txt, the manifest's `update`): raised only when
+    the program changes (the owner, round 340). A round of docs, notes or comments alone keeps it, though its zip and
+    its line in SIEVE-UPDATES.md take the next number; STATESPACE.md's manifest follows the CMake number.
   - **Aim for perfection** (the owner, update 338): the original's game in every detail, and every new mode, menu and
     option working in every combination with the rest; each new menu and message given all five languages (English,
     French, German, Italian, Spanish: core/EngineText.h, which a test holds to); each change checked in the modes
