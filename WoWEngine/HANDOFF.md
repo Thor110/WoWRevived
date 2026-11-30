@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 311
+# Handoff: WoWEngine after update 314
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -161,6 +161,19 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
 - Code comments follow the same convention: each routine names the original's address it ports, and says
   *Provisional* where it guesses.
 
+## The three projects (update 314)
+
+WoWEngine is one of three projects the owner means to fit together, all C++20 and SDL3: Potentia's Sieve (exact
+archiving and addresses; github.com/Thor110/Potentia) and ALTEngine (Alien Trilogy, 1996, rebuilt;
+github.com/Thor110/AlienTrilogyResurrection). The principle: everything is a seed ("seed everything such that saves
+and storage is efficient, proper, prim, simple, procedural and straightforward"). WoWEngine's part so far: seeds and
+records (docs/SKIRMISH.md) and the spec of the hooks a game gives Sieve (docs/HOOKS.md, "Game Hooks v1", with the
+table of which saves the original game loads). How the three fit, the two meanings of "seed" (Sieve's ordering seeds
+don't compress; a game's seed does, because the engine rebuilds the state), and the tasks in order are in Potentia's
+`Sieve/engine/hooks.md`. Each project keeps its own conventions: here one zip an update; ALTEngine numbered zips
+(zip 200 the last) under its HANDOFF.md; Potentia per its Sieve/docs/HANDOFF.md (Claude adds to VOICES.md only what
+the owner asks, in its candidates block). All three build on GitHub only when needed (`AUTO_BUILD`, above in 313).
+
 ## State after update 311
 
 - **Phase 1 (structure), Phase 2 (high-severity behaviour) and Phase 3 (the rest) of PARITY.md are done.** The
@@ -189,6 +202,8 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
   without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 314**: the three projects written up together (this file, "The three projects"; HOOKS.md "Save
+  versions and the original game"; Potentia's Sieve/engine/hooks.md; ALTEngine's zip 200).
 - **Update 313**: GitHub builds as seldom as possible (the workflow: code changes only, the `AUTO_BUILD` variable "off"
   stops push builds, "Run workflow" always builds, "[skip ci]"); the modern AI option, scaling every way and sieving
   bugs as a layer noted (PLAN I13-I15).
@@ -416,7 +431,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **314**.
+  - The next number is **315**.
   - The start files are the same on every release's disc. The owner's testing folder had a day-old pair (the
     game's slot 0 save overwrites them, docs/ODDITIES.md): frames from updates 157 to 159 were taken from that
     state, kept in the scratch notes as the owner's pair. The test install uses the discs'.

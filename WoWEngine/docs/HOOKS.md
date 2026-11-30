@@ -77,10 +77,13 @@ WoWEngine:
 1. The record's header (`hooks`, `tick-hz`, `start`) and its checksum lines, the old record still read. *Done in
    update 310* (format `record 2`, below).
 2. `--replay <rec> --verify` headless, and a test.
-3. `--hooks`.
+3. `--hooks`; the save-version check (the table above) as a command and a page of the launcher.
 4. A padding map for saves (the SELO pairs' `0xCD`; the name's tail once checked) and for `KAT!` archives, with a
    round-trip test.
-5. The canonical export.
+5. The canonical export, and a version manifest file (`manifest 1`) naming each count's width.
+
+The order across the three projects (Sieve's reader, ALTEngine's first hooks, the launchers' harness) is in
+Potentia's `Sieve/engine/hooks.md`, "The tasks that tie them".
 
 ALTEngine (written to its Notes, for its own sessions):
 1. A recorder: each tick's input to a `.rec`, played back the way `DemoPlayback` plays; first settle how analogue
@@ -102,6 +105,30 @@ for up to 65,536, and so on), the map sizes, the resolutions and the rest, so fi
 the version manifest", and a reader that meets a version beyond what a game can hold refuses it gracefully and
 says why (where a game can't tell, an outer check, Sieve's or an AI's, may have to). The manifest's own version is
 then a gauge of how far each game's numbers reach. Not built; the version words in each file leave the room.
+
+## Save versions and the original game (the owner, after update 313)
+
+The owner, re-emphasised: version numbers have to "pan out" to the original games' saves, so that an outer layer
+(the C# WoWLauncher, the engine's own launcher, in time Sieve's harness round any game) records, checks and tells the
+player when a save won't work with the original game, prevents loading a save of the wrong version, and where it
+can, updates an imported save of a newer or older version to the nearest state the target can hold ("semi equal in
+game state"), so the save still works. Nothing of this is built; what is known now for WoWEngine:
+
+| A save | Loads in the original game? | Why |
+| --- | --- | --- |
+| `SaveGame\Human.001`-`005` / `Martian.001`-`005` written by the engine | yes | the original's layout, read and written byte for byte (tests: SaveTests) |
+| the same names past 005 (the Modern "More saves", up to 999) | no: the original lists slots 1-5 only | the file is the original's layout; renamed into 1-5 it loads |
+| `HumanCW.nnn` / `MartianCW.nnn` (civil wars) | no | the engine's 12-byte header (`WOWE`, its version, the campaign: core/Campaign.h) before the original's layout, and both sides one faction |
+| `Custom.nnn` | as its tag says: a regular campaign's yes once renamed (`Human.00n`), a civil war's no | the same header when the campaign needs it |
+| `Network.nnn` | the host's side, as a regular save, once renamed | the original's layout; the `.match` file beside it is the engine's |
+| side files `.rules`, `.bridges`, `.match`, `.campaign` | ignored by the original | the save itself stays the original's |
+| a save with more units to an object than the original ever made, or types it never has | probably (BMOL is 32 bits; untested in the original) | the "version manifest" (above) would say what each version holds |
+
+A check would read the first four bytes (`WOWE` or not), the file's name and slot, the campaign tag, and the counts
+and types in the objects against what the original makes, and say: works in the original as it is / works once
+renamed / works in the engine only (why) / can be brought down (what would change: a civil war's other side to the
+other faction, counts cut to the original's). The C# WoWLauncher (WoWLauncher/, Windows) already sets up the original
+game's registry and patches; a save check is a page it could gain, and the engine's WoWLauncher (src/launcher) too.
 
 ## Attribution
 
