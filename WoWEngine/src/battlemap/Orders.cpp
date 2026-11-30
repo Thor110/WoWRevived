@@ -10,14 +10,17 @@ namespace wow
 {
     void BattleMap::Issue(game::Command c)
     {
-        c.player = 0;       // (the local player; a network game's lockstep marks the side)
+        // (the local player; a network game's lockstep marks the side; update 310, the review: in the editor, the side
+        // H switched to, whose orders were dropped as the other's)
+        c.player = !lockstep && viewOther ? 1 : 0;
         issued.push_back(std::move(c));
     }
 
     std::vector<int32_t> BattleMap::SelectedGroups() const
     {
-        // (update 300) a network match's orders name the units
-        if (lockstep)
+        // (update 300) a network match's orders name the units; (update 310, the review) so do a recorded or replayed
+        // battle's, whose groups made by a selection would otherwise be missing from the record
+        if (NamesUnits())
         {
             if (!pendingGroup.empty())
             {
@@ -110,7 +113,7 @@ namespace wow
             // the Build List's action on the war map (BuildHost::BuildAction); a cancelled construction dies here
             if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)
-                if (const int kill = setup.build->BuildAction(a, b, c.args[2]); kill >= 0) KillGroupOf(kill);
+                if (const int kill = setup.build->BuildAction(a, b, c.args[2], true); kill >= 0) KillGroupOf(kill);
             break;
         // (update 282) a network match's Return to Warmap and Auto Resolve, agreed: the battle map is left on this
         // tick on both machines (param 1: carried out, not asked)

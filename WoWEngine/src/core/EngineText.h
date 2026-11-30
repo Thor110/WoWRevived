@@ -12,9 +12,17 @@
 #pragma once
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 namespace wow::enginetext
 {
+    // (update 310) a text's first `token` (the game's and the engine's texts use %s) replaced by the value
+    inline std::string FillText(std::string text, std::string_view value, std::string_view token = "%s")
+    {
+        if (const auto at = text.find(token); at != std::string::npos) text.replace(at, token.size(), value);
+        return text;
+    }
+
     enum Language { English, French, German, Italian, Spanish, Languages };
 
     enum Id
@@ -77,7 +85,8 @@ namespace wow::enginetext
         // the editor (update 310, docs/SKIRMISH.md "The editor")
         EdEditor = 1655, EdOn, EdOff, EdComputer, EdHotseat, EdComputerPlays, EdSaveEditor, EdChooseSave,    // 1655-1662
         EdNoSaves, EdSwitched, EdMultiplayer, EdCivil, EdCustom, EdNext, EdOpened,                          // 1663-1669
-        Last = 1669,
+        SkWeapons = 1670,                                                                                    // 1670 (310)
+        Last = 1670,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -384,6 +393,7 @@ namespace wow::enginetext
         { SkBattle, { "One battle", "Une bataille", "Eine Schlacht", "Una battaglia", "Una batalla" } },
         { SkReplay, { "Watch it again (the replay)", "Revoir (le replay)", "Nochmal ansehen (Wiederholung)", "Rivedi (il replay)", "Volver a verlo (repetición)" } },
         { SkLastReplay, { "Watch the last skirmish again", "Revoir la dernière escarmouche", "Das letzte Gefecht nochmal ansehen", "Rivedi l'ultima schermaglia", "Volver a ver la última escaramuza" } },
+        { SkWeapons, { "Weapons: yours %s, theirs %s", "Armes : les vôtres %s, les leurs %s", "Waffen: Ihre %s, deren %s", "Armi: le tue %s, le loro %s", "Armas: las tuyas %s, las suyas %s" } },
         { SkKind, { "Skirmish: %s", "Escarmouche : %s", "Gefecht: %s", "Schermaglia: %s", "Escaramuza: %s" } },
         { EdEditor, { "Editor: %s", "Éditeur : %s", "Editor: %s", "Editor: %s", "Editor: %s" } },
         { EdOn, { "on (both sides are yours; H switches)", "activé (les deux camps sont à vous ; H change)", "an (beide Seiten gehören Ihnen; H wechselt)", "attivo (entrambi gli schieramenti sono tuoi; H cambia)", "activado (ambos bandos son tuyos; H cambia)" } },

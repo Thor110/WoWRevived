@@ -269,7 +269,7 @@ namespace wow
         void IssueResearch(int item) { Issue({ game::MapResearch, 0, {}, { item } }); }
         // (update 282) a paused match's tick: the commands carried out (a resume among them), nothing else moves
         void PausedUpdate();
-        int BuildAction(int action, int ref, int value) override;
+        int BuildAction(int action, int ref, int value, bool fromBattle) override;
         void SetArrowTypes(std::map<int, ObjOjd::ArrowType> types) { arrowTypes = std::move(types); }
         // the [Event] options (the Critical event options menu): the setting's name and its default
         void SetEventOptions(std::function<bool(const char*, bool)> get) { eventOption = std::move(get); }

@@ -115,7 +115,9 @@ The briefing is plain text (UTF-8 or Latin-1). A blank line starts a new paragra
 
 A start file is a saved campaign in the game's own form, so you can make one with a save editor
 (WoWViewer's) from a copy of Human.000 or Martian.000, or copy one of your own saves (SaveGame\Human.003,
-say) to begin from where it stood. Any name and extension will do.
+say) to begin from where it stood. Any name and extension will do. The engine's own editor helps here too:
+Options, Save editor opens a save with both sides yours to move, build and fight with (README-SKIRMISH.txt,
+"The editor"), and a custom campaign can be hosted as a network match (README-MULTIPLAYER.txt).
 
 It must be your side's: a Human start file for a Human campaign or Human Civil War, a Martian one for the
 Martians'. For a civil war, the layout lines above are applied to it as the campaign starts.

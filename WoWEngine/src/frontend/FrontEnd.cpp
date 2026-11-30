@@ -1436,6 +1436,7 @@ namespace wow
         case CmdMainMenu:
             skirmishCampaign.reset();       // (update 309: a random campaign not started after all)
             skirmishActive.reset();
+            skirmishReplay.reset();
             // (a network match left: the other player told, the match saved, update 282)
             if (netMatch) EndMatch({}, true);
             // leaving the war map saves the campaign in its slot first (0x41CD50: 0x90 -> 0x80B4)
@@ -1453,7 +1454,7 @@ namespace wow
         case CmdLoadGame: networkLoad = false; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
         case CmdLoadNetworkGame: networkLoad = true; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
         case CmdSaveMenu: slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(SaveGame(back), back); } break;
-        case CmdSinglePlayer: topMenu = CmdSinglePlayer; Show(SinglePlayer(CmdMainMenu)); break;
+        case CmdSinglePlayer: skirmishCampaign.reset(); topMenu = CmdSinglePlayer; Show(SinglePlayer(CmdMainMenu)); break;
         case CmdNetwork: Show(ServiceProvider(CmdMainMenu, res.Human() ? CmdNetworkHost : CmdJoinNetwork)); break;
         case CmdNetworkHost: topMenu = CmdNetworkHost; Show(NetworkHost(CmdNetwork)); break;
         case CmdNewNetworkGame: Show(WaitingForPlayer(CmdNetworkHost)); break;
@@ -1475,6 +1476,7 @@ namespace wow
             break;
         // MODERN (update 261, the owner): a civil war: Choose Side, then the slot
         case CmdNewCivilWar:
+            skirmishCampaign.reset();       // (update 310, the review: not a random campaign's name or sectors)
             campaign = CivilWarHere();
             customCampaign = false;
             ShowMenu(ChooseSideMenu(topMenu), topMenu);
@@ -1508,6 +1510,7 @@ namespace wow
             ShowMenu(CustomCampaignsMenu(CmdMainMenu), CmdMainMenu);
             break;
         case CmdCustomStart:
+            skirmishCampaign.reset();
             if (command.param < 0 || size_t(command.param) >= customList.size()) break;
             customChosen = customList[size_t(command.param)];
             campaign = customChosen.kind;
@@ -1640,6 +1643,9 @@ namespace wow
         case CmdTitle: PlayMovie("TITLE", { CmdMainMenu, 0 }); break;
         case CmdIntro: PlayMovie("INTRO", { CmdStartCampaign, 0 }); break;
         case CmdStartCampaign:
+            skirmishActive.reset();
+            skirmishReplay.reset();
+            editingNetwork = false;
             narration.Stop();       // (update 270: the briefing's narration ends with it)
             // a new campaign plays from its slot, set up from Human.000 or Martian.000 (0x404660); if that
             // couldn't be written, from the start file itself, unsaved
@@ -1665,6 +1671,10 @@ namespace wow
             }
             break;
         case CmdLoadSlot:
+            skirmishActive.reset();         // (update 310, the review: no skirmish or editor state carried into a loaded game)
+            skirmishCampaign.reset();
+            skirmishReplay.reset();
+            editingNetwork = false;
         {
             // MODERN: a civil war's slot comes as its number + CivilSlot
             // (and a custom campaign's as its number + CustomSlot; StartWarMap takes the kind from the save's tag)
@@ -1774,6 +1784,15 @@ namespace wow
                 break;
             }
             const bool resolve = command.id == CmdAutoResolve;
+            // (update 310) a skirmish's battle left by Auto Resolve or Return: when, for its record
+            if (skirmishActive && !skirmishReplay)
+                for (Screen* sc : { battleMap.get(), screen.get() })
+                    if (auto* bm = dynamic_cast<BattleMap*>(sc))
+                    {
+                        skirmishEndTick = bm->Tick();
+                        skirmishEndCommand = command.id == BattleMap::EndCommand ? 0 : command.id;
+                        break;
+                    }
             // what the battle map's fight left (the war map objects whose units all went), when there was one
             std::optional<std::vector<int>> lost;
             std::vector<std::pair<int, int>> retreated;
@@ -2357,10 +2376,10 @@ namespace wow
         sound.FadeOut(briefingSound, 120);
         briefingSound = 0;
         // (update 309, docs/SKIRMISH.md "Records") a skirmish's battle records its orders, or plays a record back
-        if (skirmishActive)
+        if (skirmishActive && !netMatch)
         {
-            if (skirmishReplay) battle->PlayBack(*skirmishReplay);
-            else { skirmishRecord.clear(); battle->RecordTo(&skirmishRecord); }
+            if (skirmishReplay) battle->PlayBack(*skirmishReplay, skirmishReplaySums, skirmishReplayEndTick, skirmishReplayEndCommand);
+            else { skirmishRecord.clear(); skirmishSums.clear(); skirmishEndTick = -1; skirmishEndCommand = 0; battle->RecordTo(&skirmishRecord, &skirmishSums); }
         }
         battle->Begin();
         Show(std::move(battle));
@@ -2856,9 +2875,7 @@ namespace wow
                 {
                     map->EditorSwitchSide();        // (the war map's view goes with the battle's)
                     const bool human = map->ViewingOther() ? map->OtherIsHuman() : map->PlayersHuman();
-                    std::string t = res.String(enginetext::EdSwitched);
-                    if (auto at = t.find("%s"); at != std::string::npos) t.replace(at, 2, res.String(human ? enginetext::SkHumans : enginetext::SkMartians));
-                    map->Message(t);
+                    map->Message(enginetext::FillText(res.String(enginetext::EdSwitched), res.String(human ? enginetext::SkHumans : enginetext::SkMartians)));
                 }
                 return;
             }

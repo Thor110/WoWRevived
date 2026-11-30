@@ -512,6 +512,8 @@ Not reproduced here: a desync on two real computers. If one shows, both players'
 and saves are what's needed; the recovery should carry the match on meanwhile.
 
 ### Phase 4: menus and setting up a match
+- (The menus are named with the original's own captions since update 286: Network Campaign, Start Network Game, Join
+  Network Campaign, Load Network Campaign; the names below are the plan's.)
 - N4.1 **Multiplayer** on the main menu (no "Enable Network Version" needed; MODERN.md "Game modes"): Host Game,
   Join Game, Load Multiplayer Campaign.
 - N4.2 Host Game: the match options screen (campaign, side, speed control, pause, Modern Gameplay rules, Skip

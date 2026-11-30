@@ -168,7 +168,7 @@ The road map for this project.
 - [✅ 7 : Font Viewer](#font-viewer) ( 100% Complete )
 	- Font viewer can export .FNT files to .png images.
 	- Ability to import edited fonts.
-- [❌ 8 : Save Editor](#save-editor) ( 25% Complete )
+- [❌ 8 : Save Editor (WoWViewer's; the engine has its own, below)](#save-editor) ( 25% Complete )
 	- Save Name, Time & Date editing functionality implemented, along with Swap Sides and Delete Save buttons.
 	- Override standard limit of 1753 as the minimum date and set the year manually to as low as year zero.
 	- Sector & Area names loaded dynamically from TEXT.ojd to support the regional releases.
@@ -210,7 +210,7 @@ The road map for this project.
 			- Remaining sprite files include mouse cursors, visual effects and parts of menus where there is very little space to add any detail.
 - [✅ 15 : Decomp/Recomp](#decomprecomp---wowengine) ( 90% Complete )
 	- WoWEngine built.
-		- An SDL3 / C++20 rebuild of the game's engine, written routine by routine from the disassembly of the original executable. ( about 34,000 lines of code )
+		- An SDL3 / C++20 rebuild of the game's engine, written routine by routine from the disassembly of the original executable. ( about 47,000 lines of code )
 		- Runs natively on Windows, macOS and Linux as a 64-bit program, no compatibility layers, DirectDraw wrappers or DirectPlay setup required.
 		- Contains no game data, it runs on the files from the original Human and Martian discs.
 		- Aims for 1:1 parity with the original: the same rules, numbers, draw order and random number use.
@@ -243,25 +243,31 @@ The road map for this project.
 			- Unlimited building: your factories and construction vehicles ignore the per-sector limits from OBJ.ojd ( turrets, mines, fences, buildings and units ), except one command building per sector.
 			- Full control on bridges: in the original a unit heading for or crossing a bridge can't aim or take a new order until it's off it.
 			- Bridges stay broken: a destroyed bridge stays down until a construction vehicle in the sector with nothing else to build rebuilds it; kept beside the save, so the save format is unchanged.
+			- Enemy bases outlast their HQ, Skip briefings, and Building from the war map.
+		- Auto Resolve Battle, at the bottom of the battle's Battle Options menu.
 	- Civil wars ( work in progress ): a Human Civil War and a Martian Civil War, each faction against itself, with no pods.
 		- The start layouts are a text file, DAT\CivilWar.txt, for balancing without rebuilding.
 		- The other side is told apart on the battle map by its colours, and on the war map by the side colours.
 	- Custom campaigns: a Custom Campaigns entry on the main menu, under the civil war.
 		- Each campaign is a text file in the Campaigns folder of the main folder: a Human or Martian campaign or either civil war, from the game's start or a start file of your own ( any save, e.g. one made with WoWViewer's save editor ), with or without pods.
 		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
+		- Guide: README-CUSTOM-CAMPAIGNS.txt.
+	- Network play: Network Campaign on the main menu ( Start Network Game, Join Network Campaign, Load Network Campaign ), a campaign, civil war or custom campaign for two players, connected directly ( found on the local network by itself ) or through the relay server wowrelay with a four-character code. Both games play by the host's rules; matches save as Network.nnn. ( README-MULTIPLAYER.txt, README-RELAY.txt )
+	- Skirmishes: Skirmish on the main menu, made from a seed you can share. One battle ( a built-up base and the force sent against it, in a sector, hour, size and weapons you choose or leave to the seed ) or a random campaign of all thirty sectors. After a battle: play it again, a new seed, or watch the replay. ( README-SKIRMISH.txt )
+	- The editor: in any single-player game, Escape, Editor lets you order both sides ( H switches between them ), with or without the computer; Options, Save editor opens any of your saves in it, multiplayer saves included while they aren't being played.
+	- The rules fingerprint: each save gets a small .rules file with a code for the rules it was played with, a way to tell, not a lock.
 	- Modding without converting files to the game's formats. ( each with a guide shipped beside the programs )
 		- PNG pictures in place of any sprite, frame by frame, named as WoWViewer exports them, at 1x, 2x, 4x or 8x the size. ( README-OVERRIDE.txt )
 		- Texture packs for the battle map's units, buildings and scenery, including separate looks for a civil war's other side. ( README-TEXTURE-PACKS.txt )
 		- Loose sound files: WAV or OGG ( or the game's own .snd ) in SFX and VOX in place of any sound effect or voice line. ( README-SOUNDS.txt )
 		- Unit models from OBJ, glTF or GLB in a texture pack, part by part, keeping the game's animation. ( README-TEXTURE-PACKS.txt )
-	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher and kept as the game saves settings; WoWRevived.default.ini ships beside the programs.
-		- Custom campaigns. ( README-CUSTOM-CAMPAIGNS.txt )
 		- Buildings stay as they are: they aren't 3D models but pictures rendered beforehand and cut into pieces, so they're reworked with texture packs and PNGs rather than replaced as models.
+	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher and kept as the game saves settings; WoWRevived.default.ini ships beside the programs.
 	- Building on the battle map as in the original: construction vehicles place buildings, turrets, mines and fences, with the green and red placement outline; fences laid post by post and shot down post by post.
 	- Breakable bridges, and the route finder spread over the game's updates as in the original.
 	- A log file that records crashes and stalls, to make bug reports easier.
 	- WoWRevived's 1080p movies ship separately: they play on Windows, and on macOS and Linux through ffmpeg when it's installed (the original movies otherwise), so the original movies are kept.
-	- Still to do: network play ( last, as a menu option ), parts of the computer player, the 1080p movies on macOS and Linux, and testing everything in play.
+	- Still to do: network skirmishes, the level and war map editors, and testing everything in play.
 
 This might not all happen but I wanted to create a more accessible guide for running the game on modern systems, while the information exists much of it is scattered across the internet.
 
@@ -729,11 +735,8 @@ WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line 
 
 ### Still To Do
 
-- Saving during a battle.
-- Repairing units and buildings.
-- Breakable bridges.
-- Network play.
-- Parts of the computer player.
+- Network skirmishes, the level and war map editors.
+- Testing everything in play.
 
 ## Credit
 

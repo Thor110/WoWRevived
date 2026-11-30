@@ -13,24 +13,23 @@ Two kinds (the first row of the menu):
 
 Each row steps through its values when clicked; "random" leaves it to the seed:
 
-  Your side        Humans or Martians (the game switches to that side, as H on the main menu does)
-  You              defend the base, or attack it (one battle)
+  You              your side, and whether you defend the base or attack it (one battle, one row); in a random
+                   campaign, just your side. The game switches to that side, as H on the main menu does
   Sector           which of the thirty (one battle)
   Time             the hour of the day: night battles are dark, and lit by the vehicles' lights
   Forces           small, medium or large armies
   Base             an outpost, a base or a fortress: how much of the sector's own building plan stands (one battle)
   Britain          evenly held, you ahead, you behind, or the enemy holding only a foothold (random campaign)
-  Your weapons /
-  Their weapons    generation 1, 2 or 3: each side's machines and research
-  Units per counter
-                   the game's own, or 2 to 256 machines to every unit (very large numbers are slow)
-  Seed             type a seed to play it, or New seed for another
+  Weapons          each side's generation, 1, 2 or 3: its machines and research ("yours 2, theirs 3")
+  Units per counter  the game's own, or 2 to 256 machines to every unit (very large numbers are slow)
+  Seed             the seed's code: type one to play it, or New seed for another; then Start
 
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again
 replays the battle you just fought, order for order. The menu's "Watch the last skirmish again" does the same.
 
 Files (in SaveGame):
-  Skirmish.txt            one line for every skirmish played: the date, the seed and settings, the result
+  Skirmish.txt            one line for every skirmish played: the date, the seed and settings, the result, and
+                          the rules it was played with (rules=, the same code as a save's .rules)
   Skirmish.rec            the last battle's record (its settings and every order), for the replay
   Skirmish.previous.rec   the one before
 
@@ -38,7 +37,7 @@ The editor
 ----------
 
 Any single-player game can be opened so that both sides are yours, as people once did by renaming a save from Human
-to Martian and back. In a game, press Escape: "Editor" is under Modern Gameplay. With it on, H switches the side you
+to Martian and back. In a game, press Escape: "Editor" is below Modern Gameplay. With it on, H switches the side you
 order and see, on the war map and in battles, and "The other side" chooses whether the computer still plays its side
 or not at all. From the main menu, Options, "Save editor" opens any of your saves straight into the editor, a
 multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor. A network

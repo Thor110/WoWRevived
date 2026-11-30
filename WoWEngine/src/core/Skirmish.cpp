@@ -3,12 +3,16 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <sstream>
 
 namespace wow::skirmish
 {
     namespace
     {
+        // The names' hash: FNV-1a's prime with the offset basis 1469598103934665603, one digit short of the standard
+        // 14695981039346656037 (core/Hash.h's). A slip in update 309, kept: it is part of the format, and every seed
+        // made since draws through it (changing it would change what each seed makes). Not core/Hash.h for that reason.
         uint64_t Fnv(const char* s)
         {
             uint64_t h = 1469598103934665603ull;
@@ -63,6 +67,8 @@ namespace wow::skirmish
             v = (v << 5) | uint64_t(d);
         }
         if (n == 0) return std::nullopt;
+        // (update 310, the review) 13 digits hold 65 bits: the first may be at most 15, so each seed has one code
+        if (n == 13 && (v >> 60) > 15) return std::nullopt;
         return v;
     }
 
@@ -115,6 +121,12 @@ namespace wow::skirmish
             else if (key == "balance") s.balance = n;
         }
         if (!any) return std::nullopt;
+        // (update 310, the review) anything out of its range (a hand-edited line) is left to the seed
+        auto within = [](int& v, int lo, int hi) { if (v != -1 && (v < lo || v > hi)) v = -1; };
+        within(s.faction, 0, 1); within(s.civilWar, 0, 1); within(s.defends, 0, 1); within(s.sector, 1, 30);
+        within(s.from, 0, 30); within(s.hour, 0, 23); within(s.size, 0, 2); within(s.base, 0, 2);
+        within(s.generation[0], 1, 3); within(s.generation[1], 1, 3); within(s.balance, 0, 3);
+        if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
         return s;
     }
 }

@@ -1890,7 +1890,7 @@ namespace wow
         const bool same = std::all_of(members.begin(), members.end(), [&](size_t i) { return units[i].group == first; }) &&
                           GroupCount(first) == int(members.size());
         if (same) { selected[size_t(first)] = true; return; }
-        if (lockstep)
+        if (NamesUnits())
         {
             std::vector<int32_t> ids;
             for (size_t i : members)
@@ -2580,6 +2580,8 @@ namespace wow
             std::vector<game::Command> now = lockstep ? std::exchange(due, {}) : std::exchange(issued, {});
             if (playingBack)
             {
+                // (update 310, the review) the battle left as the record's was, at its tick
+                if (playbackEnd >= 0 && ticks >= playbackEnd && playbackEndCommand) { sent = ::wow::Command{ playbackEndCommand, 1 }; playbackEnd = -1; }
                 now.clear();
                 while (playbackAt < playback.size() && playback[playbackAt].first <= ticks) now.push_back(playback[playbackAt++].second);
             }
@@ -2587,6 +2589,23 @@ namespace wow
             {
                 if (recordTo) recordTo->push_back({ ticks, c });
                 Apply(c);
+            }
+            // (update 310, docs/HOOKS.md) every 30 ticks the state's checksum, after the tick's orders: kept with a
+            // record, or compared with the one being played back
+            if (ticks % 30 == 0 && (sumsTo || expectAt < expect.size()))
+            {
+                const uint64_t sum = Checksum();
+                if (sumsTo) sumsTo->push_back({ ticks, sum });
+                while (expectAt < expect.size() && expect[expectAt].first < ticks) expectAt++;
+                if (expectAt < expect.size() && expect[expectAt].first == ticks)
+                {
+                    if (expect[expectAt].second != sum && firstDifference < 0)
+                    {
+                        firstDifference = ticks;
+                        SDL_Log("Replay: the state differs from the record's at tick %d", ticks);
+                    }
+                    if (++expectAt == expect.size() && firstDifference < 0) SDL_Log("Replay: every checksum agrees with the record's (to tick %d)", ticks);
+                }
             }
         }
         UpdatePlacing();

@@ -48,7 +48,9 @@ namespace wow
         // (update 280) a Build List click's action carried out (as a command, on every machine): 1 a vehicle added,
         // 2 a construction ordered, 3 a slot clicked (an entry's repeat off or the entry out), 4 an entry promoted;
         // the ref of a construction that's to die with it (a cancelled one), or -1
-        virtual int BuildAction(int action, int ref, int value) = 0;
+        // (update 310, the review: whether it comes from a battle's Build List is said by the caller, never read from a
+        // window only one machine of a match has open)
+        virtual int BuildAction(int action, int ref, int value, bool fromBattle) = 0;
         // a construction's state (+0x7C / +0x78) now, for the battle's object of it
         virtual float Progress(int ref) const = 0;
         // (update 265) a builder's war map object gone in the battle (0x42A0B0 -> 0x460140, its queue cancelled):

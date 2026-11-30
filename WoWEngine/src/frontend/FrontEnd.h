@@ -183,11 +183,16 @@ namespace wow
         bool editingNetwork = false;
         bool EditorCommand(const Command& command);
         std::string RulesFingerprint() const;   // (update 310) the settings that change play, as a short code
+        std::filesystem::path SaveFolder() const { return SlotFile(1).parent_path(); }  // SaveGame, as on disk
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
         BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out
         std::optional<BattleMap::Record> skirmishReplay;        // a record being played back
+        BattleMap::Sums skirmishSums, skirmishReplaySums;       // (update 310) the record's checksums
+        int skirmishEndTick = -1, skirmishEndCommand = 0;       // how the battle was left (Auto Resolve, Return), and when
+        int skirmishReplayEndTick = -1, skirmishReplayEndCommand = 0;
+        std::optional<skirmish::Settings> skirmishLast;         // the last played (Again plays it)
         bool WriteSkirmishRecord(const skirmish::Settings& s) const;
-        bool ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r) const;
+        bool ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r, BattleMap::Sums* sums = nullptr, int* endTick = nullptr, int* endCommand = nullptr) const;
         std::chrono::steady_clock::time_point skirmishStarted;
         void NetUpdate();                           // every update: the connection, and the lockstep's tick
         void NetBeginStage();                       // both through to the next stage: the map started on both

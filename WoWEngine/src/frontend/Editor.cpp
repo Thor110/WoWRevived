@@ -29,6 +29,11 @@ namespace wow
         constexpr int CmdEditorOpen = 0x9029;       // a save opened in it: param kind x 10000 + slot
         constexpr int PerPage = 8;
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3 };
+        std::string KindPath(int kind, bool human, int slot)
+        {
+            return kind == Regular ? SaveSlot::GamePath(human, slot, false) : kind == Civil ? SaveSlot::GamePath(human, slot, true)
+                 : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+        }
 
         std::vector<uint8_t> ReadAll(const std::filesystem::path& p)
         {
@@ -50,11 +55,7 @@ namespace wow
     void FrontEnd::AddEditorRows(Menu& m)
     {
         if (netMatch || skirmishActive) return;
-        auto fill = [&](int id, int value) {
-            std::string t = res.String(id);
-            if (auto at = t.find("%s"); at != std::string::npos) t.replace(at, 2, res.String(value));
-            return t;
-        };
+        auto fill = [&](int id, int value) { return enginetext::FillText(res.String(id), res.String(value)); };
         if (WarMap* map = ActiveWarMap())
         {
             m.AddButtonText(CmdEditor, fill(enginetext::EdEditor, map->Editing() ? enginetext::EdOn : enginetext::EdOff));
@@ -74,20 +75,19 @@ namespace wow
         for (int kind = Regular; kind <= Network; kind++)
             for (int slot = SaveSlot::First; slot <= SaveSlot::Max; slot++)
             {
-                const std::string path = kind == Regular ? SaveSlot::GamePath(human, slot, false) : kind == Civil ? SaveSlot::GamePath(human, slot, true)
-                                       : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+                const std::string path = KindPath(kind, human, slot);
                 if (!files.Resolve(path)) continue;
                 if (kind == Network)
                 {
                     auto match = files.Resolve(path + ".match");
                     const std::vector<uint8_t> d = match ? ReadAll(*match) : std::vector<uint8_t>{};
                     // (the match file's last two bytes: the host's faction, whether this machine hosted it)
-                    if (d.size() < 7 || std::memcmp(d.data(), "WOWM", 4) != 0 || (d[d.size() - 2] != 0) != human) continue;
+                    // (the joining player's copy too: the editor gives both sides anyway; it's the same game)
+                    if (d.size() < 7 || std::memcmp(d.data(), "WOWM", 4) != 0 || d[4] != 1 || (d[d.size() - 2] != 0) != human) continue;
                 }
                 const std::string name = SaveSlot::NameAt(files, path).value_or("?");
                 const int label = kind == Civil ? enginetext::EdCivil : kind == Custom ? enginetext::EdCustom : kind == Network ? enginetext::EdMultiplayer : 0;
-                std::string text = name;
-                if (label) { text = res.String(label); if (auto at = text.find("%s"); at != std::string::npos) text.replace(at, 2, name); }
+                const std::string text = label ? enginetext::FillText(res.String(label), name) : name;
                 all.push_back({ kind * 10000 + slot, text });
             }
         auto m = NewMenu(CmdSaveEditor);
@@ -137,8 +137,7 @@ namespace wow
             editingNetwork = kind == Network;
             campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
             customCampaign = kind == Custom;
-            const std::string path = kind == Regular ? SaveSlot::GamePath(res.Human(), slot, false) : kind == Civil ? SaveSlot::GamePath(res.Human(), slot, true)
-                                   : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+            const std::string path = KindPath(kind, res.Human(), slot);
             StartWarMap(path, {}, slot, true);
             if (WarMap* map = ActiveWarMap())
             {

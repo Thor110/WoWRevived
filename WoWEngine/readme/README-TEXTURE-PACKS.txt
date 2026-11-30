@@ -1,8 +1,8 @@
 WoW Engine - texture packs for the battle map
 =============================================
 
-A texture pack gives the battle map's units, buildings and scenery new pictures, and units new shapes (8). It's a folder of PNGs,
-laid out the same way the engine's texture export writes them, so an exported set can be reworked and
+A texture pack gives the battle map's units, buildings and scenery new pictures, and units new shapes (8). It's
+a folder of PNGs, laid out the same way the engine's texture export writes them, so an exported set can be reworked and
 dropped straight back in.
 
 The interface's sprites (menus, buttons, panels, icons, the war map's counters) are replaced another way,

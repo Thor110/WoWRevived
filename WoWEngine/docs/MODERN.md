@@ -857,8 +857,9 @@ Two new campaigns, each one faction against itself (PLAN.md F1).
 - **Level editor**: the battle maps' ground and scenery, and the war map's sectors.
 - **War map creator and new campaigns** (the owner's idea): with the level editor, a tool to make a war map
   (the map, its sectors, links and starting forces), so whole new campaigns can be built and played.
-- **Save editor**: the war map's objects, research and resources in a save.
-- **Texture packs** (the owner, update 237; planned; the folders and the rules for the files are in docs/TEXTURES.md,
+- **Save editor**: the war map's objects, research and resources in a save. (Begun in update 310 as the editor:
+  both sides of a game to order, and Options' Save editor to open any save in it; docs/SKIRMISH.md "The editor".)
+- **Texture packs** (the owner, update 237; in since 240; the folders and the rules for the files are in docs/TEXTURES.md,
   update 238): new textures for both sides' units and buildings, which would
   also give the civil wars' two sides looks of their own (the other side's from its unit table, above). The first
   step is done: `wowdump --textures <game folder> <outdir> [level]` writes every unit's and building's texture as
@@ -956,7 +957,8 @@ once the engine is complete.
   start. Calling it when the Modern Options box changes may be all it takes; to check, the sprites something holds
   on to past a frame (the war map's and battle map's own copies, if any).
 
-- **Skirmish** (the owner, update 284). A multiplayer (and later single player) mode on one battle map: a "Map"
+- **Skirmish** (the owner, update 284; built as seeded skirmishes on the game's own sectors in update 309,
+  docs/SKIRMISH.md; the custom-map version below is still open). A multiplayer (and later single player) mode on one battle map: a "Map"
   option below Campaign in Host Game picks a custom map, and the match is that one battle, with no war map. Waits
   for custom maps to be set up, which wants a map editor (F2) and some other pieces first: a map format of its own
   (the land, the scenery, each side's starting groups and reinforcement points), how a skirmish is won, and the

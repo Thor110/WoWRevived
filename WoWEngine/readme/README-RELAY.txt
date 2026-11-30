@@ -15,8 +15,8 @@ It needs nothing else: no game files, no window. It runs on Windows, Linux and m
 Let the port in (TCP 29899 by default) through the firewall and, at home, forward it on the router to the machine
 running it. It writes a line for each connection, game and pairing to the console.
 
-Players point their game at it in Host Game or Join Game (Connection: through a relay, then the relay's address),
-which keeps it in WoWRevived.ini as
+Players point their game at it in Start Network Game or Join Network Campaign (Connection: through a relay, then
+the relay's address), which keeps it in WoWRevived.ini as
 
     [Multiplayer]
     Relay=1

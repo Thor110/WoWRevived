@@ -70,3 +70,14 @@ TEST("skirmish: the settings' line reads back")
     CHECK(back.has_value());
     CHECK_EQ(skirmish::Describe(*back), skirmish::Describe(s));
 }
+
+TEST("skirmish: a known seed draws what it always has (the format is fixed)")
+{
+    // (update 310: a review's suggestion to hash the names with core/Hash.h would have changed every seed; see Fnv)
+    skirmish::Settings s;
+    s.seed = *skirmish::ParseCode("4F2A-91C3-0000-2");
+    const skirmish::Settings r = skirmish::Resolve(s, TwoNeighbours);
+    CHECK_EQ(r.sector, 12);
+    CHECK_EQ(r.hour, 1);
+    CHECK_EQ(r.faction, 1);     // (its own draw; the run in the docs had it fixed to 0)
+}

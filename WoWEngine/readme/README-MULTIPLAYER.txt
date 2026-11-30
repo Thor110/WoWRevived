@@ -32,7 +32,7 @@ Network Campaign, Start Network Game. Click an option to change it:
   Connection     direct, or through a relay server (see below)
 
 Then Host. The waiting screen shows what the other player needs: your address and port for a direct match, or a
-four-letter code for a relayed one. When they've joined and accepted, the match begins on both computers.
+four-character code for a relayed one. When they've joined and accepted, the match begins on both computers.
 
 Your settings that change the game (the [Tweak], [Vehicles], [BattleMap] and [Game] sections, and the Modern
 Gameplay options) are used by both games for the whole match. The other player's own settings are left alone
@@ -41,20 +41,20 @@ and come back afterwards.
 Joining a match
 ---------------
 
-Network Campaign, Join Network Campaign. Type the host's address (with :port if it isn't 29898), or the relay's code, and click
-Join. A match hosted on your own network is listed there by itself. You're shown the host's match (the campaign,
-the sides, the options); Accept to play it.
+Network Campaign, Join Network Campaign. Type the host's address (with :port if it isn't 29898), or the relay's
+code, and click Join. A match hosted on your own network is listed there by itself. You're shown the host's
+match (the campaign, the sides, the options); Accept to play it.
 
 Direct or relayed
 -----------------
 
-Direct: the host's computer must be reachable on TCP port 29898 (the Port line in Host Game changes it). On the
+Direct: the host's computer must be reachable on TCP port 29898 (the Port line in Start Network Game changes it). On the
 same network that's usually so; over the internet the host forwards the port on their router. Matches on the
 same network are announced on UDP port 29897.
 
 Relayed: both players connect out to a relay server, so neither forwards anything. Set Connection to "through a
-relay" and type the relay's address in Host Game or Join Game (both players the same one). Anyone can run a
-relay: see README-RELAY.txt.
+relay" and type the relay's address in Start Network Game or Join Network Campaign (both players the same one).
+Anyone can run a relay: see README-RELAY.txt.
 
 Playing
 -------
@@ -105,5 +105,4 @@ Known limits
     player, and both go on from it (a battle under way is settled first, as Auto Resolve, from the host's).
     WoWEngine.log has the tick: please send both players' logs.
   - Cheats are off in a match.
-  - A match is a new campaign, a civil war, or a match carried on: the custom campaigns can't be played as a
-    match yet.
+  - A match is a new campaign, a civil war, a custom campaign, or a match carried on.

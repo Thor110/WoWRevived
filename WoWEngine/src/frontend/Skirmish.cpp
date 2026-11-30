@@ -6,6 +6,8 @@
 #include "frontend/FrontEnd.h"
 
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -15,6 +17,7 @@
 
 #include "core/EngineText.h"
 #include "core/Random.h"
+#include "core/SaveGame.h"
 #include "core/Skirmish.h"
 #include "frontend/Briefing.h"
 #include "battlemap/BattleMap.h"
@@ -94,9 +97,12 @@ namespace wow
     skirmish::Settings FrontEnd::SkirmishChoices() const
     {
         skirmish::Settings s;
-        if (auto parsed = skirmish::Parse(ini.GetString(Section, "Choices", ""))) s = *parsed;
+        const std::string line = ini.GetString(Section, "Choices", "");
+        if (auto parsed = skirmish::Parse(line)) s = *parsed;
         s.version = skirmish::Version;
-        if (s.seed == 0) s.seed = skirmish::FreshSeed();
+        // (update 310, the review: a seed of 0 is a seed like any other; a fresh one only when the line has none,
+        // and the menu keeps it, so the seed shown is the seed played)
+        if (line.find("seed=") == std::string::npos) s.seed = skirmish::FreshSeed();
         return s;
     }
 
@@ -105,23 +111,23 @@ namespace wow
     std::unique_ptr<Screen> FrontEnd::SkirmishMenu()
     {
         const skirmish::Settings s = SkirmishChoices();
+        KeepSkirmishChoices(s);
         auto m = NewMenu(CmdSkirmish);
         auto text = [&](int id) { return res.String(id); };
-        auto fill = [&](int id, const std::string& value) {
-            std::string t = text(id);
-            if (auto at = t.find("%s"); at != std::string::npos) t.replace(at, 2, value);
-            return t;
-        };
+        auto fill = [&](int id, const std::string& value) { return enginetext::FillText(text(id), value); };
         const std::string random = text(enginetext::SkRandom);
         const bool battle = s.kind == skirmish::Kind::Battle;
         m->AddHeadingText(text(enginetext::Skirmish));
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkKind, text(battle ? enginetext::SkBattle : enginetext::SkWarMap)), 0);
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSide, s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians)), 1);
+        // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
+        const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
         if (battle)
         {
-            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkRole, s.defends < 0 ? random : text(s.defends ? enginetext::SkDefend : enginetext::SkAttack)), 2);
+            const std::string role = s.faction < 0 || s.defends < 0 ? random : side + ", " + text(s.defends ? enginetext::SkDefend : enginetext::SkAttack);
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkRole, role), 11);
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSector, s.sector < 1 ? random : res.String(warmap::NameText(s.sector))), 3);
         }
+        else m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSide, side), 1);
         char hour[16];
         std::snprintf(hour, sizeof hour, "%02d:00", s.hour);
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkTime, s.hour < 0 ? random : hour), 4);
@@ -137,17 +143,17 @@ namespace wow
             static const int Balances[4] = { enginetext::SkEven, enginetext::SkAhead, enginetext::SkBehind, enginetext::SkFoothold };
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkBalance, s.balance < 0 ? random : text(Balances[s.balance])), 10);
         }
-        auto generation = [&](int g) { return g < 1 ? random : fill(enginetext::SkGeneration, std::to_string(g)); };
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkYourWeapons, generation(s.generation[0])), 7);
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkTheirWeapons, generation(s.generation[1])), 8);
+        {
+            auto gen = [&](int g) { return g < 1 ? random : std::to_string(g); };
+            m->AddButtonText(CmdSkirmishOption, enginetext::FillText(enginetext::FillText(text(enginetext::SkWeapons), gen(s.generation[0])), gen(s.generation[1])), 12);
+        }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
-        m->AddTextBlock(text(enginetext::SkSeed));
         m->AddTextEntry(skirmish::Code(s.seed), 16, 0, [this](const std::string& t) {
             if (auto v = skirmish::ParseCode(t)) { skirmish::Settings c = SkirmishChoices(); c.seed = *v; KeepSkirmishChoices(c); }
         });
         m->AddButtonText(CmdSkirmishOption, text(enginetext::SkNewSeed), 20);
         m->AddButtonText(CmdSkirmishStart, text(enginetext::SkStart));
-        if (std::filesystem::exists(SlotFile(1).parent_path() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
+        if (std::filesystem::exists(SaveFolder() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
         m->AddBottomButton(CmdMainMenu, 0x530);
         m->FocusLast();
         m->SetPrevious(CmdMainMenu);
@@ -160,13 +166,27 @@ namespace wow
         {
         case CmdSkirmish:
             skirmishActive.reset();
+            skirmishReplay.reset();
+            skirmishCampaign.reset();
             warMap.reset();
             ShowMenu(SkirmishMenu(), CmdMainMenu);
             return true;
         case CmdSkirmishOption:
         {
             skirmish::Settings s = SkirmishChoices();
+            // (the shared rows: the side with the role, and both sides' weapons, each stepping through their pairs)
+            static const int Roles[5][2] = { { -1, -1 }, { 0, 1 }, { 0, 0 }, { 1, 1 }, { 1, 0 } };
+            static const int Weapons[10][2] = { { -1, -1 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 1, 2 }, { 2, 1 }, { 1, 3 }, { 3, 1 }, { 2, 3 }, { 3, 2 } };
+            auto step = [](const int (*pairs)[2], int count, int& a, int& b) {
+                int at = 0;
+                for (int i = 0; i < count; i++) if (pairs[i][0] == a && pairs[i][1] == b) at = i;
+                at = (at + 1) % count;
+                a = pairs[at][0];
+                b = pairs[at][1];
+            };
             if (command.param == 20) s.seed = skirmish::FreshSeed();
+            else if (command.param == 11) step(Roles, 5, s.faction, s.defends);
+            else if (command.param == 12) step(Weapons, 10, s.generation[0], s.generation[1]);
             else
             {
                 const std::vector<int>& steps = Steps(command.param);
@@ -189,19 +209,25 @@ namespace wow
             return true;
         }
         case CmdSkirmishStart:
-        case CmdSkirmishAgain:
             skirmishReplay.reset();
             StartSkirmish(SkirmishChoices());
+            return true;
+        case CmdSkirmishAgain:
+            // the last skirmish played (a replay's own settings too), its seed and all
+            skirmishReplay.reset();
+            StartSkirmish(skirmishLast ? *skirmishLast : SkirmishChoices());
             return true;
         case CmdSkirmishReplay:
         {
             skirmish::Settings s;
             BattleMap::Record r;
-            if (!ReadSkirmishRecord(s, r)) return true;
+            skirmishReplaySums.clear();
+            if (!ReadSkirmishRecord(s, r, &skirmishReplaySums, &skirmishReplayEndTick, &skirmishReplayEndCommand)) return true;
+            if (s.kind != skirmish::Kind::Battle) return true;     // (a record is of a battle; a campaign is its save)
             skirmishReplay = std::move(r);
             const skirmish::Settings keep = SkirmishChoices();
             StartSkirmish(s);
-            KeepSkirmishChoices(keep);      // (the menu's own choices stay as they were)
+            KeepSkirmishChoices(keep);      // (the menu's own choices stay as they were; Again plays the replay's)
             return true;
         }
         default:
@@ -213,6 +239,7 @@ namespace wow
     {
         KeepSkirmishChoices(choices);       // (its seed kept: Again plays the same one)
         const skirmish::Settings s = skirmish::Resolve(choices, NeighboursOf);
+        skirmishLast = choices;
         SDL_Log("Skirmish: starting %s", skirmish::Describe(s).c_str());
         if (s.kind == skirmish::Kind::WarMap) { StartSkirmishCampaign(s); return; }
         if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
@@ -244,8 +271,7 @@ namespace wow
         const bool mine = map && map->Mine(s.sector);
         const bool won = mine;      // (defending, the base held; attacking, it taken)
         const int line = s.defends ? (mine ? enginetext::SkHeld : enginetext::SkFell) : (mine ? enginetext::SkTook : enginetext::SkRepelled);
-        std::string text = res.String(line);
-        if (auto at = text.find("%s"); at != std::string::npos) text.replace(at, 2, res.String(warmap::NameText(s.sector)));
+        const std::string text = enginetext::FillText(res.String(line), res.String(warmap::NameText(s.sector)));
         // the history: one line a skirmish (docs/SKIRMISH.md "The history"); a replay isn't one
         if (!skirmishReplay)
         {
@@ -254,7 +280,7 @@ namespace wow
             char date[32] = {};
             std::strftime(date, sizeof date, "%Y-%m-%d %H:%M", std::localtime(&now));
             std::error_code ec;
-            const std::filesystem::path folder = SlotFile(1).parent_path();
+            const std::filesystem::path folder = SaveFolder();
             std::filesystem::create_directories(folder, ec);
             std::ofstream out(folder / "Skirmish.txt", std::ios::app | std::ios::binary);
             out << date << "  " << skirmish::Describe(s) << "  result=" << (won ? "won" : "lost") << " seconds=" << seconds
@@ -287,7 +313,7 @@ namespace wow
         if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
         skirmishCampaign = s;
         campaignName = res.String(enginetext::SkWarMap) + " " + skirmish::Code(s.seed);
-        if (campaignName.size() > 36) campaignName.resize(36);
+        if (campaignName.size() > SaveSlot::NameLength) campaignName.resize(SaveSlot::NameLength);
         Execute({ 0x8138, 0 });     // Start New Campaign
     }
 }
@@ -300,44 +326,99 @@ namespace wow
     // Skirmish.previous.rec, as the logs are.
     bool FrontEnd::WriteSkirmishRecord(const skirmish::Settings& s) const
     {
-        const std::filesystem::path folder = SlotFile(1).parent_path();
+        const std::filesystem::path folder = SaveFolder();
         std::error_code ec;
         std::filesystem::create_directories(folder, ec);
         const std::filesystem::path file = folder / "Skirmish.rec", previous = folder / "Skirmish.previous.rec";
         if (std::filesystem::exists(file)) std::filesystem::rename(file, previous, ec);
         std::ofstream out(file, std::ios::binary);
         if (!out) return false;
-        out << "WoWEngine skirmish record 1\r\n" << skirmish::Describe(s) << "\r\nengine " << WOWENGINE_VERSION << " rules " << RulesFingerprint() << "\r\n";
-        for (const auto& [tick, c] : skirmishRecord)
+        // (update 310) Game Hooks v1 (docs/HOOKS.md): the header, the settings, then the orders and the checksums in
+        // tick order, and the end
+        out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nhooks 1\r\nrules " << RulesFingerprint()
+            << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n---\r\n";
+        size_t o = 0, c = 0;
+        int last = 0;
+        char hex[24];
+        while (o < skirmishRecord.size() || c < skirmishSums.size())
         {
-            out << tick << ' ' << c.code << ' ' << int(c.player);
-            for (int32_t a : c.args) out << ' ' << a;
-            out << " |";
-            for (int32_t id : c.ids) out << ' ' << id;
-            out << "\r\n";
+            const bool order = o < skirmishRecord.size() && (c >= skirmishSums.size() || skirmishRecord[o].first <= skirmishSums[c].first);
+            if (order)
+            {
+                const auto& [tick, cmd] = skirmishRecord[o++];
+                out << tick << ' ' << cmd.code << ' ' << int(cmd.player);
+                for (int32_t a : cmd.args) out << ' ' << a;
+                out << " |";
+                for (int32_t id : cmd.ids) out << ' ' << id;
+                out << "\r\n";
+                last = std::max(last, tick);
+            }
+            else
+            {
+                std::snprintf(hex, sizeof hex, "%016llX", static_cast<unsigned long long>(skirmishSums[c].second));
+                out << '=' << skirmishSums[c].first << ' ' << hex << "\r\n";
+                last = std::max(last, skirmishSums[c].first);
+                c++;
+            }
         }
-        SDL_Log("Skirmish: the record written (%zu orders)", skirmishRecord.size());
+        // how it ended: Auto Resolve or Return at that tick (a replay leaves the same way), else the battle decided
+        if (skirmishEndTick >= 0) last = std::max(last, skirmishEndTick);
+        out << "end " << last << (skirmishEndCommand == 0x900D ? " resolve" : skirmishEndCommand == 0x76 ? " return" : "") << "\r\n";
+        SDL_Log("Skirmish: the record written (%zu orders, %zu checksums)", skirmishRecord.size(), skirmishSums.size());
         return bool(out);
     }
 
-    bool FrontEnd::ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r) const
+    // Both forms: Game Hooks v1 ("game-record 1") and update 309's ("WoWEngine skirmish record 1": the settings on its
+    // second line, no checksums)
+    bool FrontEnd::ReadSkirmishRecord(skirmish::Settings& s, BattleMap::Record& r, BattleMap::Sums* sums, int* endTick, int* endCommand) const
     {
-        std::ifstream in(SlotFile(1).parent_path() / "Skirmish.rec", std::ios::binary);
+        if (endTick) *endTick = -1;
+        if (endCommand) *endCommand = 0;
+        std::ifstream in(SaveFolder() / "Skirmish.rec", std::ios::binary);
         std::string line;
         auto next = [&]() {
             if (!std::getline(in, line)) return false;
             while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
             return true;
         };
-        if (!next() || line.rfind("WoWEngine skirmish record", 0) != 0) return false;
         if (!next()) return false;
-        auto parsed = skirmish::Parse(line);
+        std::optional<skirmish::Settings> parsed;
+        if (line.rfind("game-record", 0) == 0)
+        {
+            while (next() && line != "---")
+                if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
+        }
+        else if (line.rfind("WoWEngine skirmish record", 0) == 0)
+        {
+            if (next()) parsed = skirmish::Parse(line);
+            next();     // the engine
+        }
         if (!parsed) return false;
         s = *parsed;
-        next();     // the engine
         r.clear();
         while (next())
         {
+            if (line.empty()) continue;
+            if (line.rfind("end", 0) == 0)
+            {
+                int tick = -1;
+                char how[16] = {};
+                const int n = std::sscanf(line.c_str() + 3, "%d %15s", &tick, how);
+                if (n == 2 && endTick && endCommand)
+                {
+                    *endTick = tick;
+                    *endCommand = std::string(how) == "resolve" ? 0x900D : std::string(how) == "return" ? 0x76 : 0;
+                }
+                continue;
+            }
+            if (line[0] == '=')
+            {
+                if (!sums) continue;
+                int tick = 0;
+                char hex[32] = {};
+                if (std::sscanf(line.c_str() + 1, "%d %31s", &tick, hex) == 2) sums->push_back({ tick, std::strtoull(hex, nullptr, 16) });
+                continue;
+            }
             std::istringstream words(line);
             int tick = 0, code = 0, player = 0;
             game::Command c;

@@ -22,14 +22,14 @@ Each is fixed in the menu or left random (drawn from the seed). The menu keeps t
 | --- | --- | --- |
 | Kind | one battle, random campaign | both |
 | Your side | Humans, Martians | both |
-| You | defend the base, attack it | battle |
+| You (in one battle the side and this share a row) | defend the base, attack it | battle |
 | Sector | 1-30 | battle |
 | (from) | the neighbour the attackers come from: drawn among the sector's (0x4BD260), their entry edge 0x436050 | battle |
 | Time | the hour, 0-23 (the menu steps by 3) | both |
 | Forces | small, medium, large: a budget of build days, 80 / 200 / 400 (the defenders' garrison 60% of it) | both |
 | Base | outpost, base, fortress: a third, two thirds or all of the sector's site plan | battle |
-| Your weapons, Their weapons | generation 1-3 (each type's upgrade chain) | both |
-| Units per counter | the game's own (the type's +0x58), or 2-256 to every unit object | both |
+| Weapons (yours, theirs: one row, stepping through the pairs) | generation 1-3 (each type's upgrade chain) | both |
+| Units per counter | the game's own (the type's +0x58), or 1-256 to every unit object (the menu steps 2-256) | both |
 | Britain | evenly held, you're ahead, you're behind, a foothold | campaign |
 | Seed | 13 characters in groups, Crockford's base 32 (`4F2A-91C3-0000-1`); I, L and O read as 1, 1, 0 | both |
 
@@ -101,13 +101,26 @@ A skirmish's battle records its orders as they're carried out (the commands of N
 battle's tick), and they're written at the result to `SaveGame\Skirmish.rec` (the one before kept as
 `Skirmish.previous.rec`, as the logs are). Text, so it can be read, compared and kept:
 
-    WoWEngine skirmish record 1
-    v1 seed=4F2A-91C3-0000-2 kind=battle faction=0 civil=0 defends=0 sector=12 from=15 hour=1 size=1 base=1 gen=1,2 per=0 balance=3
-    engine 0.3.3
-    36 270 0 3780 5771 0 0 0 0 | 0
-    134 270 0 3860 5551 0 0 0 0 | 0
+    game-record 1
+    game wowengine 0.3.3
+    hooks 1
+    rules 14D9864C
+    tick-hz 30
+    start seed
+    settings v1 seed=4F2A-91C3-0000-2 kind=battle faction=0 civil=0 defends=0 sector=12 from=15 hour=1 size=1 base=1 gen=1,2 per=0 balance=3
+    ---
+    =30 B43FA2B598162659
+    35 300 0 0 0 0 0 0 0 | 25 26 27 28 29 33
+    40 270 0 3810 5711 0 0 0 0 | -2147483648 25 26 27 28 29 33
+    =60 A79B8DBFD5CDA308
+    ...
+    end 448 resolve
 
-(the tick, the command's code, who gave it, its six arguments, `|`, its ids). **Watch it again** (on the result)
+(Game Hooks v1, docs/HOOKS.md, since update 310: the header; then the orders, each the tick, the command's code,
+who gave it, its six arguments, `|`, its ids; a group made by a selection is an order of its own (300), and orders
+name their units, as a match's do, so the record has every group they name; `=tick` lines are the battle's checksum
+every 30 ticks; `end` says when and how the battle was left, Auto Resolve or Return, and a replay leaves it the same
+way. Update 309's older form, `WoWEngine skirmish record 1`, is still read.) **Watch it again** (on the result)
 and **Watch the last skirmish again** (on the menu) play the record back: the same settings made again and the
 record's orders carried out at their ticks in place of the player's. Tried: a battle with orders given, then its
 replay: the battle's state alike at all 23 of their shared checkpoints (690 ticks). A record is good for the engine
@@ -128,7 +141,7 @@ its moves, and back. The editor is that without the renaming: both sides of one 
 at a time. It is reached only on purpose and is never the first thing in a menu:
 
 - **In a single-player game** (a campaign, a civil war, a custom campaign, a random campaign): the war map's Escape
-  menu has *Editor: off / on* under Modern Gameplay, and, while it's on, *The other side: yours too (no computer) /
+  menu has *Editor: off / on* below Modern Gameplay, and, while it's on, *The other side: yours too (no computer) /
   the computer plays it*. Hotseat (the first) is the default: the computer plays neither side, on the war map
   (`AiTurn`) or in its battles (the battle AI). The second leaves the computer playing its own side while the player
   can still step over and order it.
@@ -137,12 +150,13 @@ at a time. It is reached only on purpose and is never the first thing in a menu:
   in the editor: in a game played as it is, single player or a match, H does nothing on the maps, so it can't be
   pressed by chance. (The war map's side switch is the joining player's view of a network match, `viewOther`.)
 - **The save editor**: the main menu's Options has *Save editor*: every save of this side (the campaigns, the civil
-  wars, the custom campaigns, and the multiplayer saves of matches hosted as this side), opened straight into the
-  editor. A multiplayer save opens while it isn't being played and is written back to its own file (Network.nnn).
+  wars, the custom campaigns, and the multiplayer saves of this side's matches, the joining player's copies too),
+  opened straight into the editor. A multiplayer save opens while it isn't being played and is written back to its own file (Network.nnn).
 - **Not in a network match**: none of it is offered while a match is played (both machines must stay in step, and
   neither player may take the other's side). A skirmish's own battle doesn't offer it either.
 - **Saving** is the game's own, to the save's own file, editor or not: nothing in the save says it was edited. The
-  editor's state isn't saved; each opening chooses it.
+  editor's state isn't saved; each opening chooses it. (Known: the research screen's alerts, "research done" and
+  idle, stay with the side the game was opened as; each side's Research object keeps its own listener.)
 
 Each side's research is now looked up by the side, not by the side being viewed (the editor flips the view). That
 also put right a fault in civil war matches: the joining player's battles had the two sides' research the wrong way

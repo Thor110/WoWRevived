@@ -446,7 +446,7 @@ namespace wow
         notifications = false;
         for (Item& item : items)
         {
-            if (!pick(item)) continue;
+            if (item.state == Done || item.state == Obsolete || !pick(item)) continue;   // (update 310, the review)
             if (item.state == Locked) { item.state = Available; item.fresh = 0; }
             Complete(item);
         }

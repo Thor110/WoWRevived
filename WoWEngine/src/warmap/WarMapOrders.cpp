@@ -16,13 +16,14 @@ namespace wow
         issued.push_back(std::move(c));
     }
 
-    int WarMap::BuildAction(int action, int ref, int value)
+    int WarMap::BuildAction(int action, int ref, int value, bool fromBattle)
     {
         switch (action)
         {
         case 1: AddType(ref, value); break;
         case 2: OrderFromMap(ref, value); break;   // (update 294: OrderConstruction, or placed on a preset site)
-        case 3: { const bool battle = buildWindow && buildWindow->battle; const int gone = SlotClicked(ref, value, battle); return battle ? gone : -1; }
+        // (update 310, the review: a match's machines diverged here when only one had the battle's window open)
+        case 3: { const int gone = SlotClicked(ref, value, fromBattle); return fromBattle ? gone : -1; }
         case 4: PromoteEntry(ref, value); break;
         default: break;
         }
@@ -94,7 +95,7 @@ namespace wow
                 SetUnitPlace(ref, slot, x, y);
             }
             break;
-        case game::MapBuild: BuildAction(a, b, c.args[2]); break;
+        case game::MapBuild: BuildAction(a, b, c.args[2], false); break;
         // (update 283) the building orders from a paused match's look at a sector's battle map
         case game::BattlePlace:
             if (auto g = PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5]); g && c.player == localPlayer) visitPlaced.push_back(*g);
@@ -108,7 +109,7 @@ namespace wow
                 if (const int gone = SlotClicked(b, c.args[2], false); gone >= 0 && c.player == localPlayer) visitKilled.push_back(gone);
                 break;
             }
-            BuildAction(a, b, c.args[2]);
+            BuildAction(a, b, c.args[2], false);
             break;
         case game::BattleSuspend: ToggleSuspend(a); break;
         case game::MapBattle:

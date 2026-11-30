@@ -10,6 +10,19 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The review (update 311)
+
+Five agents reviewed the code, the network game, the docs, duplication and the hooks for Sieve and ALTEngine.
+Fixed: a battle Build List cancel in a match carried out differently on the two machines (one killed the unit on
+the battle map, the other took it off the war map: the window open on one only decided it); in the editor, a
+battle's orders for the side H switched to were dropped; a replay went wrong after a selection of part of a group
+(the new group wasn't in the record: now a group made by a selection is an order of its own, as in a match);
+Auto Resolve and Return now recorded and replayed at their tick; a random campaign's or skirmish's state carried
+into another game; the seed shown wasn't always the seed played; out-of-range ini values; a seed code with two
+spellings; research already done or obsolete marked done again. Tried: a recorded battle with a drag selection,
+orders and Auto Resolve replays with every checksum agreeing and the same result. To see in play: an editor battle
+with orders to both sides, and a match battle's Build List cancel on both machines.
+
 ## The editor (update 310, docs/SKIRMISH.md "The editor")
 
 Tried headless: the editor turned on from the war map's menu, H switching the war map to the Martians (their home,

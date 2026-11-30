@@ -35,6 +35,7 @@ namespace wow
     public:
         static constexpr int Id = 0x71;
         using Record = std::vector<std::pair<int, game::Command>>;     // (update 309) a skirmish's orders by tick
+        using Sums = std::vector<std::pair<int, uint64_t>>;            // (update 310) its state checksums by tick
         // The command that ends the battle map (0x97, the battle's end, 0x41A0DC)
         static constexpr int EndCommand = 0x97;
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
@@ -793,6 +794,11 @@ namespace wow
         int ticks = 0;
         std::vector<game::Command> issued, due, forwarded;
         Record* recordTo = nullptr;
+        Sums* sumsTo = nullptr;
+        Sums expect;
+        size_t expectAt = 0;
+        int firstDifference = -1;
+        int playbackEnd = -1, playbackEndCommand = 0;   // (update 310) the record's Auto Resolve or Return, at its tick
         Record playback;
         size_t playbackAt = 0;
         bool playingBack = false;
@@ -823,11 +829,20 @@ namespace wow
         void Issue(game::Command c);
         std::vector<game::Command> TakeIssued() { return std::exchange(issued, {}); }
         void SetLockstep(bool on) { lockstep = on; }
+        // a group made by a selection is a command (BattleGroup), and orders name their units: in a match, and in a
+        // skirmish's recorded or replayed battle (update 310), so the record has every group its orders name
+        bool NamesUnits() const { return lockstep || recordTo || playingBack; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 309, docs/SKIRMISH.md "Records") a skirmish's record: each order with the tick it was carried out
         // on, written to `to` as it happens; or a record's orders carried out in place of the player's
-        void RecordTo(Record* to) { recordTo = to; }
-        void PlayBack(Record r) { playback = std::move(r); playbackAt = 0; playingBack = true; }
+        void RecordTo(Record* to, Sums* sums = nullptr) { recordTo = to; sumsTo = sums; }
+        // (update 310, docs/HOOKS.md) a record's checksums compared as it plays back: the first tick that differs logged
+        void PlayBack(Record r, Sums expected = {}, int endTick = -1, int endCommand = 0)
+        {
+            playback = std::move(r); playbackAt = 0; playingBack = true; expect = std::move(expected); expectAt = 0;
+            playbackEnd = endTick; playbackEndCommand = endCommand;
+        }
+        int FirstDifference() const { return firstDifference; }     // -1 none yet
         bool PlayingBack() const { return playingBack; }
         // (update 310, docs/SKIRMISH.md "The editor") the side the player orders and sees, switched (only in the editor)
         bool EditorSwitchSide()

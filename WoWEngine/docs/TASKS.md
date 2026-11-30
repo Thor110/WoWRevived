@@ -36,7 +36,8 @@ that was still open or partly done and says here where each now stands.
 - **Deployment's leftovers** and **the provisional renderers** (A5, A6): waiting on frames of the original.
 - (Battle AI: all in, and reviewed against the listing again in update 306, BATTLEMAP.md.)
 - (The route finder over updates and the tree circles' lifetime: done, PLAN 2.1 and update 244.)
-- The editors (F1, F2). (Auto-resolving a battle: in, update 270.)
+- The level and war map editors (F2; the editor and save editor are in since 310, SKIRMISH.md "The editor").
+  (Auto-resolving a battle: in, update 270.)
 - **The two buildings the game names and never offers** (E1, E2).
 - (The settings: audited in update 244, docs/review/SETTINGS.md: every one the original reads that changes play
   is read.)

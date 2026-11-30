@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after update 305
+# Handoff: WoWEngine after update 311
 
 A new session starts here. This file says what the project is, where things are, how it is built and tested, what
 state it is in, and how the owner likes work delivered.
@@ -10,7 +10,7 @@ It is written from the original executable's disassembly. The aim is **1:1 parit
 rules, numbers, draw order and random-number use, routine by routine. Modern extras sit behind `[Modern]` ini options
 that are off by default (docs/MODERN.md). The engine contains no game data; it runs on the original discs' files.
 
-About 30,000 lines of C++ in `src/` and 3,800 lines of docs in `docs/`. The repository's other folders (WoWLauncher,
+About 47,000 lines of C++ in `src/` and 8,000 lines of docs in `docs/`. The repository's other folders (WoWLauncher,
 WoWPatches, WoWViewer, WoWArt, Shared, WoWDecomp) are the owner's related projects; work has been in `WoWEngine/`.
 
 ## What you need besides the repository
@@ -31,7 +31,7 @@ These were in the previous session's scratch space, not in the repository. Ask t
    a battle with lorries by Big Ben and a bridge).
    The item's `WOW_CD1.zip` and `WOW_CD2.zip` are `.bin/.cue` images of the Italian discs (the other languages'
    releases, linked in the repository's main readme, are `.iso`). The engine's own installer makes the game
-   folder from them, music included: `wowinstall-cli <game folder> "Wow Human.cue" "WoW Martian.cue"`. A folder
+   folder from them, music included: `wowinstall-cli <game folder> "Wow Human.cue" "WoW Martian.cue"`.
    The owner has also supplied the English `TEXT.ojd` (drop it over the folder's `Text.ojd`: English menus and
    messages in the screenshots). `WoWEngine/dat` and `WoWEngine/maps` in the repository are the owner's fixed
    files for this version (docs/MODERN.md, "Files"): the `dat` ones can be copied into the game's `DAT` folder
@@ -153,12 +153,15 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   are `readme/README-*.txt`, which ship with the release (247): a change to the rules goes in both.
 - `docs/TESTING.md` (247): what still needs seeing in play, and what helps a report.
 - `docs/PLAYTEST.md` (298): agents playing headless in turns, alone or as a network match's two players.
+- `docs/SKIRMISH.md` (309-310): seeds, skirmishes and random campaigns, records and replays, the editor and save
+  editor, the rules fingerprint. `docs/HOOKS.md` (310): the hooks a game gives Sieve (Game Hooks v1), shared with
+  ALTEngine.
 - `docs/TRAILER.md`: the trailer (first cut at update 230) and how to cut it again with `tools/trailer`; `--frames`
   records a scripted run's every update as pictures.
 - Code comments follow the same convention: each routine names the original's address it ports, and says
   *Provisional* where it guesses.
 
-## State after update 305
+## State after update 311
 
 - **Phase 1 (structure), Phase 2 (high-severity behaviour) and Phase 3 (the rest) of PARITY.md are done.** The
   exceptions are the items listed under "Deferred" there. Each of those needs a missing engine piece (bridges that
@@ -169,7 +172,8 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   - network play is in since update 282 (NETWORK.md); a real two-computer test by the owner is next
   - (the route finder runs over updates since PLAN 2.1, refined in 244; the bridges break since PLAN 2.2)
   - parts of the computer player (TASKS.md, Battle AI)
-  - the two buildings the game names and never offers (E1, E2); the editors (F2); the civil wars' balance and the
+  - the two buildings the game names and never offers (E1, E2); the level and war map editors (F2; the editor and
+    save editor are in, 310); network skirmishes (PLAN I6); the civil wars' balance and the
     rest of their list (F1, MODERN.md "The civil wars")
 
   Repair is in (WARMAP.md "Repair"). A battle is never saved part way in the original (its menu has no save), so
@@ -184,7 +188,20 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
   BMPs into PNGs (or take the owner's zip), put them in `build/textures` (the program's folder), set `[Modern]
   "Enhanced assets"=1` in the test install's ini (restore it after) and run without `--no-loose`; `wowdump
   --texcheck <game> <pack>` checks a pack reads back as the game's. A frame with an unchanged pack is the same as
-  without. Next: the rest of A10. The version is 0.3.0 (269; 0.2.9 before, 0.2.6 from 247).
+  without. Next: the rest of A10. The version is 0.3.3 (0.3.0 from 269, 0.2.9 before, 0.2.6 from 247).
+- **Update 311**: the five-agent review's fixes (TESTING.md "The review"), HOOKS.md, the readmes and plan brought up
+  to date.
+- **Update 310**: the editor (both sides of a single-player game, hotseat or with the computer; H in the editor
+  only; the save editor, multiplayer saves while not played), the rules fingerprint (`<save>.rules`), research by
+  side (a civil war match fault), records in Game Hooks v1 with checksums and how the battle ended, replays checked
+  as they play (HOOKS.md). A five-agent review (code, network, docs, duplication, hooks) and its fixes: a battle
+  Build List cancel that diverged in matches, editor battles dropping the other side's orders, replays after a
+  partial selection, state leaking between skirmishes and games, seed codes and ini ranges.
+- **Update 309**: skirmishes (SKIRMISH.md): one battle or a random campaign from a seed, the result and history,
+  records and replays; the lens on the battle's inputs (BATTLEMAP.md); 0x43D4F0 traced.
+- **Updates 306-308**: the battle and war map AI reviewed against the listing again; ironclads spread on water;
+  leaving players, questions waiting for popups, vehicle room for both match players, a cancelled visit construction
+  taken out on both machines; H on the CD Player, Multiplayer, Load Game and Custom Campaigns menus.
 - **Update 305**: Doom Slug's two ideas noted (MODERN.md "Ideas from players": custom formations and squad
   sizes; a creative mode to spawn any unit on either side).
 - **Update 304**: three of the game's settings that weren't read are: `[Tweak] "Max Slope For Building On"`, `"ISO
@@ -394,7 +411,7 @@ SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/WoWEngine <game folder> [o
     (`WoWEngine-update-136.zip/WoWEngine/src/...`)
 
   Send it over and describe what changed. No patches, no pushing.
-  - The next number is **311**.
+  - The next number is **312**.
   - The start files are the same on every release's disc. The owner's testing folder had a day-old pair (the
     game's slot 0 save overwrites them, docs/ODDITIES.md): frames from updates 157 to 159 were taken from that
     state, kept in the scratch notes as the owner's pair. The test install uses the discs'.

@@ -2,8 +2,8 @@ WoW Engine on macOS
 ===================
 
 This release is a folder of plain programs (WoWLauncher and WoWEngine) with the SDL3 library and the engine's
-files beside them. They're universal: the same programs run on Apple Silicon Macs and on Intel Macs (64-bit). Keep them together: the programs look for everything in their own folder, and the game is
-installed into it.
+files beside them. They're universal: the same programs run on Apple Silicon Macs and on Intel Macs (64-bit).
+Keep them together: the programs look for everything in their own folder, and the game is installed into it.
 
 
 1. FIRST START: THE PROGRAMS AREN'T SIGNED

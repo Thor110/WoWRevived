@@ -1,4 +1,4 @@
-# Plan after update 136
+# Plan (begun after update 136; kept up to date to update 310)
 
 ## Where things stand (update 249) and what remains
 
@@ -10,7 +10,7 @@ custom campaigns, the Modern Gameplay options, and modding in common formats (H,
 everything left; the stages further down stay the full inventory with the history. Tick here and there as each is
 done. What still needs seeing in play is listed in docs/TESTING.md.
 
-**Version 0.3.2** now (0.3.0 with the network game); **0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
+**Version 0.3.3** now (0.3.2 from update 291, 0.3.1 from 283, 0.3.0 from 269); **0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
 
 **The order suggested for what is left** (update 249): 1. whatever the owner's and testers' play turns up
 (TESTING.md, A7), first as it comes; 2. A5, A6 and A10's provisional points as frames of the original arrive;
@@ -52,7 +52,7 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       reinforcement points with no battle on); Mat's time of day (179); Edit functionality's war map half
       (190); Dave as lines in the log (228). Not built, with the reasons in ODDITIES.md: Edit functionality's
       battle half (it only serves the editor), the loose-sound flag (with D1).
-- [x] **A9 The network game** (4.7; in, updates 279-301, version 0.3.0 on: docs/NETWORK.md, README-MULTIPLAYER.txt; what play turns up is in TESTING.md), last of the original (planned in update 277: docs/NETWORK.md, with what the
+- [x] **A9 The network game** (4.7; in, updates 279-301: docs/NETWORK.md, README-MULTIPLAYER.txt; what play turns up is in TESTING.md), last of the original (planned in update 277: docs/NETWORK.md, with what the
       original does in docs/network/; A2 is its Phase 1): the menus' lists, the lockstep packets. The owner's
       reading of what the network build needs: its timer out, network play itself, the start files not saved
       over (already so). In the long run (the owner, update 238) network play is another entry in the menus,
@@ -179,8 +179,9 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       dat\CivilWar.txt, no ending movies; (g) 246-247: custom campaigns (docs/CUSTOM.md: a text file each in the
       main folder's Campaigns, Custom.nnn saves). Left: the balance (the owner trials layouts with the file), the
       voice lines that name the other faction, `add` / `remove` lines for CivilWar.txt and custom campaigns, the
-      list in MODERN.md. Then network play (A9) on the same ground. Also: auto-resolving a battle.
-- [ ] **F2** Level editor; war map creator and new campaigns; save editor.
+      list in MODERN.md. Then network play (A9) on the same ground. Also: auto-resolving a battle (in, 270).
+- [~] **F2** Level editor; war map creator and new campaigns; save editor. (The editor and save editor are in,
+      update 310, I8; random campaigns, 309; the level editor and war map creator are left.)
 
 ### H. The owner's later ideas (updates 245-249; all in, each behind its option)
 
@@ -208,6 +209,11 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       the save editor (multiplayer saves while not played); the rules fingerprint beside saves and in records; each
       side's research by side (a civil war match fault put right).
 - [ ] **I6** Network skirmishes; civil war pairings; boats; war map records (SKIRMISH.md "Still to do").
+- [ ] **I9** (after this round, the owner's idea) A keyboard shortcuts screen: every key of both maps changeable
+      in a menu, laid out by the Modern pages' rules and the resolution and HUD scale limits (the HUD never scaled
+      past what the resolution allows, so at 640 x 480 it stays as it is), locked only during live play; then the
+      same "change anything from anywhere, unless you shouldn't" for the other settings, tied to the rules
+      fingerprint.
 - [ ] **I7** Later (SKIRMISH.md "Later"): the editors as views of the seed system, translations, the auto-updater,
       the Sieve harness.
 

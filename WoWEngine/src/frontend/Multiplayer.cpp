@@ -15,7 +15,6 @@
 #include "core/SettingsTable.h"
 #include "frontend/Briefing.h"
 #include "frontend/Menu.h"
-#include "frontend/ResearchScreen.h"
 #include "warmap/WarMap.h"
 #include "battlemap/BattleMap.h"
 #include "Version.h"
@@ -510,6 +509,10 @@ namespace wow
     // machine's slot, the host's rules in place of this machine's settings, the shared seed, then the war map
     bool FrontEnd::StartMatchGame()
     {
+        skirmishActive.reset();     // (update 310, the review: nothing of a skirmish or the editor in a match)
+        skirmishReplay.reset();
+        skirmishCampaign.reset();
+        editingNetwork = false;
         NetMatch& n = *netMatch;
         const net::MatchSetup& s = n.host ? n.setup : *n.session->Setup();
         if (!n.host)
