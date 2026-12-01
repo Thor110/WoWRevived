@@ -445,7 +445,11 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       apply to buildings and starting units alone.) (Update 342, the owner: "30 players wouldn't be able to all win but maybe they could join
       forces or refuse, like the save system allows for": alliances offered, accepted or refused in play, kept in the
       save as sides already are, so a game of many sides can end with an alliance winning together; colours stay a
-      look and never make an alliance, I47.)
+      look and never make an alliance, I47.) (Round 360, the owner: "could it not work easily with 28 bots and 2
+      players? or have 30 players be at a steady progressing time? or an option for a constant time game through
+      relay": a match's clock that runs on at a set pace whoever is busy, the host's or the relay's, as a fourth
+      Speed control beside Original, Host, Either and Agreed; the first step toward many sides being two players and
+      bots holding the other sectors' sides.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or

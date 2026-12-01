@@ -152,6 +152,9 @@ endif()
 # --- wowrelay: the network game's relay server (update 281; docs/NETWORK.md, README-RELAY.txt): no SDL ---
 add_executable(wowrelay src/relay/main.cpp)
 target_link_libraries(wowrelay PRIVATE wowcore)
+if(WIN32)
+    target_sources(wowrelay PRIVATE resources/wowrelay.rc)   # (round 360) WoWViewer's icon, from the game's files
+endif()
 
 # --- the engine itself ---
 find_package(SDL3 CONFIG QUIET)

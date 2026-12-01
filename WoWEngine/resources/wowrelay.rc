@@ -1,0 +1,3 @@
+// The icon of wowrelay.exe (round 360, the owner): WoWViewer's, IconGroup131 from the game's own files, the same
+// file WoWViewer.csproj uses as its ApplicationIcon.
+1 ICON "wowrelay.ico"
