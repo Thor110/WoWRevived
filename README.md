@@ -789,6 +789,8 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 ### The Editor and the Save Editor
 
+In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ).
+
 In a single-player game, Escape, Editor: order both sides of a battle or campaign, H to switch side, with or without
 the computer playing the other. From the main menu, Options, **Save editor** opens any save of either side in it
 ( multiplayer saves included while they aren't being played ), or a new save from either side's start. Never in a
@@ -846,7 +848,9 @@ for now, each sector borrowing one. Its saves go in a GameSave folder beside Sav
 them; each folder has a README.txt saying what it holds. Its earth editor draws the earth beside its settings ( seed,
 sectors, size, land, islands, roughness ) and makes it again as you change them, the mouse wheel running through seeds;
 an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod. Experimentally, each
-sector's battle map can be made too: new hills and water painted with an original map's ground.
+sector's battle map can be made too: new hills and water painted with an original map's ground, with its own
+mini-map; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
+Ctrl+V, so seeds can be copied and pasted.
 ( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
 
 ### Leaving a Sector

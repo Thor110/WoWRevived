@@ -92,7 +92,13 @@ namespace wow
             for (char& c : path) c = char(std::tolower(static_cast<unsigned char>(c)));
             generatedFiles[path] = std::move(bytes);
         }
-        void ClearGeneratedFiles() { generatedFiles.clear(); }
+        void ClearGeneratedFiles() { generatedFiles.clear(); generatedImages.clear(); }
+        // (round 373) a picture made by the engine in place of a file's first frame (a made battle map's mini-map)
+        void SetGeneratedImage(std::string path, IndexedImage image)
+        {
+            for (char& c : path) c = char(std::tolower(static_cast<unsigned char>(c)));
+            generatedImages[path] = std::move(image);
+        }
         // Loads a palette group's shade tables into their slots, as LoadShadeTables does (see ShadeGroups.h).
         void LoadShadeGroup(int paletteGType);
         const ShadeTable* GetShade(int slot) const;
@@ -119,6 +125,7 @@ namespace wow
         std::vector<std::map<std::pair<int, int>, IndexedImage>> retiredGenerated;
         std::map<int, std::string> stringOverrides;
         std::map<std::string, std::vector<uint8_t>> generatedFiles;     // (round 372)
+        std::map<std::string, IndexedImage> generatedImages;            // (round 373)
         std::map<std::pair<int, int>, ColourImage> colourFrames;   // MODERN: the PNG overrides found
         std::set<std::pair<int, int>> pngChecked;                  // frames already looked for
         void ApplyPngOverride(int id, int frame, IndexedImage& image);

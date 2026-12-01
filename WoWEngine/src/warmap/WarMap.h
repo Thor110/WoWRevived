@@ -551,7 +551,8 @@ namespace wow
         void StartConstruction(int ref, float hours);   // 0x80AE
         void ConstructionProgress(int ref, float hours);// 0x80AD
         void FinishConstruction(int ref);               // 0x80AC (0x42A980)
-        bool AddType(int ref, int type);                // 0x4603B0
+        bool AddType(int ref, int type);
+        void BuildAtOnce(int ref);      // (round 373) the editor's: a factory's vehicles made at once                // 0x4603B0
         bool OrderConstruction(int ref, int type, int* made = nullptr); // 0x460240 (made: the construction's ref)
         void SetBusy(int ref, bool on);                 // 0x45FE60
         void RemoveEntry(int ref, int index);           // 0x460080

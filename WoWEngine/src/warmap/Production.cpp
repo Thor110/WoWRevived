@@ -331,6 +331,7 @@ namespace wow
                 if (e.repeat < 3) e.repeat++;
                 else if (e.repeat == 3) e.repeat = 4;
                 SaveFactory(ref);
+                if (editing) BuildAtOnce(ref);
                 return true;
             }
         }
@@ -342,7 +343,21 @@ namespace wow
         q.push_back(e);
         if (!f.queue.busy) { f.queue.busy = true; ShadeSectors(); }
         SaveFactory(ref);
+        if (editing && u->second.category == 1) BuildAtOnce(ref);
         return true;
+    }
+
+    // (round 373, the owner: "if you try to build a unit it could or should be instant, unless you toggle to infinite
+    // then it should bounce back to 3 and build them so that you cant spam infinite ... unless in-game") In the editor
+    // a factory's vehicles are made at once, as many as their counts say; a count of for ever goes back to 3 there
+    // first, so the editor never builds without end (a game being played keeps for ever).
+    void WarMap::BuildAtOnce(int ref)
+    {
+        auto it = factories.find(ref);
+        if (it == factories.end()) return;
+        for (BuildEntry& e : it->second.queue.entries) if (e.repeat == 4) e.repeat = 3;
+        for (int round = 0; round < 8 && !it->second.queue.entries.empty() && it->second.queue.busy; round++) Produce(ref, 1000000);
+        SaveFactory(ref);
     }
 
     // 0x460240, a construction ordered from the war map (command 0x16, its placement all 0: the war map has no

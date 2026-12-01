@@ -4,6 +4,7 @@
 #include "core/TerrainView.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <map>
@@ -71,6 +72,37 @@ namespace wow::landmaker
                 l.atm[size_t(y) * size_t(width - 1) + size_t(x)] = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
             }
         return l;
+    }
+
+    IndexedImage MakeMiniMap(const Land& land, const Terrain& original, const IndexedImage& mini)
+    {
+        IndexedImage out{ mini.width, mini.height, std::vector<uint8_t>(mini.pixels.size(), 0) };
+        if (mini.width <= 0 || mini.height <= 0) return out;
+        auto cellOf = [&](int x, int y, int w, int h) {
+            const int cx = std::clamp(x * (w - 1) / mini.width, 0, w - 2), cy = std::clamp(y * (h - 1) / mini.height, 0, h - 2);
+            return size_t(cy) * size_t(w - 1) + size_t(cx);
+        };
+        auto wetType = [](uint8_t b) { const int t = b & 15; return t >= 1 && t <= 3; };
+        std::array<int, 256> wetCount{}, dryCount{};
+        for (int y = 0; y < mini.height; y++)
+            for (int x = 0; x < mini.width; x++)
+            {
+                const size_t c = cellOf(x, y, original.width, original.height);
+                const uint8_t p = mini.pixels[size_t(y) * size_t(mini.width) + size_t(x)];
+                if (c < original.tiles.size()) (wetType(original.tiles[c]) ? wetCount : dryCount)[p]++;
+            }
+        const uint8_t wet = uint8_t(std::max_element(wetCount.begin(), wetCount.end()) - wetCount.begin());
+        const uint8_t dry = uint8_t(std::max_element(dryCount.begin(), dryCount.end()) - dryCount.begin());
+        for (int y = 0; y < mini.height; y++)
+            for (int x = 0; x < mini.width; x++)
+            {
+                const size_t i = size_t(y) * size_t(mini.width) + size_t(x);
+                const size_t c = cellOf(x, y, land.width, land.height), o = cellOf(x, y, original.width, original.height);
+                const bool ours = c < land.atm.size() && wetType(land.atm[c]);
+                const bool theirs = o < original.tiles.size() && wetType(original.tiles[o]);
+                out.pixels[i] = ours ? (wetCount[wet] ? wet : mini.pixels[i]) : (!theirs ? mini.pixels[i] : dry);
+            }
+        return out;
     }
 
     uint8_t SlopeNibble(int h0, int h1, int h2, int h3)
@@ -197,12 +229,15 @@ namespace wow::landmaker
         std::map<std::string, uint16_t> known, shapes;
         std::vector<std::string> patches;
         std::vector<uint16_t> map(size_t(w * 2 - 2) * size_t(h - 1), 0xFFFF);
-        struct V { int x, y, corner; };
+        struct V { int x, y, corner; double h = 0; };
         for (int row = 0; row + 1 < h; row++)
             for (int col = 0; col + 1 < w; col++)
             {
                 const int x0 = Mul(land.cell, col) >> 16, x1 = Mul(land.cell, col + 1) >> 16;
-                const V tl{ x0, proj(row, col), 0 }, tr{ x1, proj(row, col + 1), 1 }, bl{ x0, proj(row + 1, col), 2 }, br{ x1, proj(row + 1, col + 1), 3 };
+                const V tl{ x0, proj(row, col), 0, double(height(row, col)) }, tr{ x1, proj(row, col + 1), 1, double(height(row, col + 1)) };
+                const V bl{ x0, proj(row + 1, col), 2, double(height(row + 1, col)) }, br{ x1, proj(row + 1, col + 1), 3, double(height(row + 1, col + 1)) };
+                // (a shore: some corners at the water's level and some not) each pixel wet or dry by its own height
+                const bool shore = std::min({ tl.h, tr.h, bl.h, br.h }) < 1.0 && std::max({ tl.h, tr.h, bl.h, br.h }) >= 1.0;
                 const int type = land.atm[size_t(row) * size_t(w - 1) + size_t(col)] & 15;
                 const bool wet = type >= 1 && type <= 3;
                 for (int half = 0; half < 2; half++)
@@ -266,7 +301,20 @@ namespace wow::landmaker
                         bytes.push_back(char(uint8_t(count)));
                         for (int i = 0; i < count; i++)
                         {
-                            bytes.push_back(char(texelAt(xs + i, top + line + 400, wet)));
+                            bool here = wet;
+                            if (shore)
+                            {
+                                // the height at the pixel, from its triangle's corners (barycentric)
+                                const double px = xs + i + 0.5, py = yc;
+                                const double d = double(t[1].y - t[2].y) * (t[0].x - t[2].x) + double(t[2].x - t[1].x) * (t[0].y - t[2].y);
+                                if (d != 0)
+                                {
+                                    const double l0 = (double(t[1].y - t[2].y) * (px - t[2].x) + double(t[2].x - t[1].x) * (py - t[2].y)) / d;
+                                    const double l1 = (double(t[2].y - t[0].y) * (px - t[2].x) + double(t[0].x - t[2].x) * (py - t[2].y)) / d;
+                                    here = l0 * t[0].h + l1 * t[1].h + (1 - l0 - l1) * t[2].h < 2.0;
+                                }
+                            }
+                            bytes.push_back(char(texelAt(xs + i, top + line + 400, here)));
                         }
                         widest = std::max(widest, offset + count);
                     }

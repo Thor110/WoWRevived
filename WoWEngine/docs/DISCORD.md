@@ -39,3 +39,6 @@ new lines go at the end.
 - Multiverse earths can be islands and of any size, wider or taller than the British Isles; the mini-map fits the whole earth.
 - The earth editor: change the seed, sectors, size, land, islands and roughness and watch the earth made again beside them; the mouse wheel runs through seed after seed; play it, dump its seed to a text file, or dump it as a mod.
 - Experimental: Multiverse battle maps of their own (the earth editor's Battle maps: made): each sector's battle map made the first time it's fought on, new hills and water painted with an original map's ground.
+- The editor: vehicles ordered in the editor are built at once (a count of for ever becomes 3 there).
+- Made battle maps have their own mini-map, and their shores are smoother.
+- Every text box, the seed boxes included, takes Ctrl+C, Ctrl+X and Ctrl+V; seed codes can be typed with their dashes.

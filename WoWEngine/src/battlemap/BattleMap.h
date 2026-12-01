@@ -172,6 +172,7 @@ namespace wow
             // fought on, and this turns a unit's war map sector before into the original's neighbour it comes in
             // from (nothing: the sector as it is)
             std::function<int(int)> entryFrom;
+            std::string miniMapFile;    // (round 373) a made land's mini-map (empty: maps\hmin<sector>.spr / mmin)
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
             int viewW = 640, viewH = 480;   // the view's size (the screen's in the original)

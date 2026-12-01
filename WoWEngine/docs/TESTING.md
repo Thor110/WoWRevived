@@ -620,3 +620,7 @@ writer's check); `... <out> <seed> 181 18` makes a new land; `wowdump --terrain 
 draws it. In a game: `WOWENGINE_MULTIVERSE_BATTLE=5` with `lands=1` in the line: "Multiverse: sector 5's battle map made
 (251 x 251, its ground land04's)", "Battle map: sector 4, mv05.cls". Still to see by hand: a whole battle fought on a
 made land (routes, building, the AI), Martian ground, a coast's sea.
+
+Update 368: the made sector 5's battle with its own mini-map (its water where the made land's is). Still to try by
+hand: Ctrl+C / Ctrl+V in the Skirmish seed box and a save's name; in the editor (Game Options, the editor on), a
+factory's Build List: a vehicle made at once, a count clicked to for ever made 3 at once.

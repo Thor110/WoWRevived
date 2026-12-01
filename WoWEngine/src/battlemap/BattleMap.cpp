@@ -214,7 +214,7 @@ namespace wow
         char name[32];
         // (the screen's own faction: setup.human is the simulation's, the host's in a network match)
         std::snprintf(name, sizeof(name), res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", setup.sector);
-        miniPicture = res.GetFileImage(name);
+        miniPicture = res.GetFileImage(setup.miniMapFile.empty() ? std::string(name) : setup.miniMapFile);
         if (!miniPicture) return;
         miniW = miniPicture->width;
         miniH = miniPicture->height;

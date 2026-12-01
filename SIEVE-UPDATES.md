@@ -90,3 +90,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 370 | 370 (the engine at 365) | - | - | WoWEngine only: Multiverse earths painted from the side's own map; Game Options, Presets (as the original game, defaults, every modern option on) |
 | 371 | 371 (the engine at 366) | - | - | WoWEngine only: Multiverse islands and war maps of any size; the earth editor (live preview, seeds by the wheel, dumps) |
 | 372 | 372 (the engine at 367) | - | - | WoWEngine only: Multiverse battle maps made from numbers (experimental); the Discord list; README section 15 up to date |
+| 373 | 373 (the engine at 368) | - | - | WoWEngine only: the editor's builds at once; made battle maps' mini-maps; copy and paste in text boxes; the owner's task list X1-X6 |

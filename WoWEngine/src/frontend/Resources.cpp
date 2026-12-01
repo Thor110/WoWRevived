@@ -268,6 +268,12 @@ namespace wow
 
     const IndexedImage* Resources::GetFileImage(const std::string& file, int frame)
     {
+        if (!generatedImages.empty() && frame == 0)
+        {
+            std::string lower = file;
+            for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+            if (auto g = generatedImages.find(lower); g != generatedImages.end()) return &g->second;
+        }
         const std::string key = frame ? file + "#" + std::to_string(frame) : file;
         auto it = fileImages.find(key);
         if (it == fileImages.end())

@@ -2462,13 +2462,23 @@ namespace wow
                         made.heightScale = int32_t(src.header[11]);
                         res.SetGeneratedFile(base + ".cls", landmaker::WriteCls(made, ground, seed));
                         res.SetGeneratedFile(base + ".atm", landmaker::WriteAtm(made));
+                        // its mini-map, from the borrowed one's colours (the side's own: hmin or mmin)
+                        char mini[48];
+                        std::snprintf(mini, sizeof mini, res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", s.sector);
+                        if (const IndexedImage* original = res.GetFileImage(mini))
+                            res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), landmaker::MakeMiniMap(made, src, *original));
                         SDL_Log("Multiverse: sector %d's battle map made (%d x %d, its ground %s's)", b.sector, made.width, made.height, borrowed.c_str());
                     }
                     catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's battle map not made: %s", b.sector, e.what()); }
                 }
                 else SDL_Log("Multiverse: sector %d's battle map not made: %s's files not read", b.sector, borrowed.c_str());
             }
-            if (res.LoadFile(base + ".cls")) { madeLand = std::string(file) + ".cls"; s.loadScenery = false; }
+            if (res.LoadFile(base + ".cls"))
+            {
+                madeLand = std::string(file) + ".cls";
+                s.loadScenery = false;
+                if (res.GetFileImage(base + (res.Human() ? "h.spr" : "m.spr"))) s.miniMapFile = base + (res.Human() ? "h.spr" : "m.spr");
+            }
         }
         s.mapName = madeLand.empty() ? name->second : madeLand;
         if (WarMap* wm = ActiveWarMap())

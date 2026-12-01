@@ -1,6 +1,8 @@
 #include "frontend/Screen.h"
 
+#include <SDL3/SDL_clipboard.h>
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_keycode.h>
 
 #include <algorithm>
@@ -178,6 +180,25 @@ namespace wow
         case SDLK_BACKSPACE:
             if (c > 0) { b.text.erase(size_t(c - 1), 1); c--; TextChanged(size_t(selected)); }
             return true;
+        // (round 373, the owner: "make the seed boxes all accept ctrl c and ctrl v") the box's text copied, cut, or the
+        // clipboard's pasted at the caret (as typed: what a box can't hold is left out)
+        case SDLK_C:
+        case SDLK_X:
+            if (!ctrl) return false;
+            SDL_SetClipboardText(b.text.c_str());
+            if (key == SDLK_X && n > 0) { b.text.clear(); c = 0; TextChanged(size_t(selected)); }
+            return true;
+        case SDLK_V:
+            if (!ctrl) return false;
+            if (char* clip = SDL_GetClipboardText())
+            {
+                std::string text = clip;
+                SDL_free(clip);
+                for (char& ch : text) if (ch == '\r' || ch == '\n' || ch == '\t') ch = ' ';
+                while (!text.empty() && text.back() == ' ') text.pop_back();
+                OnText(text);
+            }
+            return true;
         case SDLK_HOME: c = 0; return true;
         case SDLK_END: c = n; return true;
         case SDLK_LEFT:
@@ -340,7 +361,7 @@ namespace wow
                 continue;
             }
             // WM_CHAR (0x431500) takes isalnum (ASCII) and space ! " # $ & ' ( ) * . : ; < = > ? ^ _
-            static constexpr std::string_view Allowed = " !\"#$&'()*.:;<=>?^_";
+            static constexpr std::string_view Allowed = " !\"#$&'()*.:;<=>?^_-";   // (round 373: "-" too, a seed code's)
             bool alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
             if (!alnum && (c > 0x7F || Allowed.find(char(c)) == std::string_view::npos)) continue;
             // inserted at the caret, the text then cut to the field's length (0x431C30); at or past the length

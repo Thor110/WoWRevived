@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "core/Models.h"
+#include "core/Sprite.h"
 
 namespace wow::landmaker
 {
@@ -50,4 +51,7 @@ namespace wow::landmaker
     // A land from a seed: rolling hills from noise, `water` percent of it under the sea's level (heights 0, ATM 1), the
     // rest land (ATM 4 or 5 by a second noise), each cell's slope from its corners
     Land MakeLand(uint64_t seed, int width, int height, int water);
+    // (round 373) the land's mini-map (maps\hmin / mmin), the original's size and colours: its water the original's
+    // commonest water colour, its land the original's own picture where that is land too, else its commonest land's
+    IndexedImage MakeMiniMap(const Land& land, const Terrain& original, const IndexedImage& originalMini);
 }

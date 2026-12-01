@@ -87,7 +87,21 @@ maps: made"): a sector's battle map made from numbers the first time it's fought
   the borrowed sites checked against the new land. `wowdump --landgen <cls> <atm> <out> <seed> [size] [water%]` makes
   one; `wowdump --terrain` draws it.
 
-Next, in order: the battle maps' mini-maps, scenery, shores and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
+**Round 373**: a made battle map's own mini-map (`landmaker::MakeMiniMap`: the borrowed mini-map's colours, its
+water where the new water is; `Setup::miniMapFile`); shores painted pixel by pixel by the height there (a little
+smoother; the land's own heights still step at the coast); **seeds kept**: a made map's seed is the earth's seed and
+the sector's number, so it's made again the same from the settings line kept beside the save, nothing more to save.
+In the editor, vehicles are built at once and a count of for ever goes back to 3 (`WarMap::BuildAtOnce`). Every
+text box takes Ctrl+C (its text), Ctrl+X and Ctrl+V (at the caret); a seed code's "-" can be typed.
+
+The task list from the owner's round 373 ("build everything up as a task list ... a really wild christmas present"):
+X1 the editor's instant builds (done), X2 made maps' mini-maps, shores, seeds kept (done, shores in part), X3 a
+battle map editor (terrain brush: raise, lower, flatten, water; a pod placer; kept with the sector), X4 war map
+border tools (roughen between two points, roughen all, drag a sector's points; kept with the earth), X5 the editors
+linked (save editor, campaign maker, earth editor, battle map editor reaching each other), X6 seeds everywhere
+(Ctrl+C / Ctrl+V done; loading seeds back from every place the game saves one; seed chains).
+
+Next, in order: X3, X4, X5, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
 ## The owner's notes for it (rounds 368-371), kept
