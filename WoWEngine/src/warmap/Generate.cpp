@@ -283,6 +283,29 @@ namespace wow::warmap
             std::nth_element(sample.begin(), sample.begin() + std::ptrdiff_t(k), sample.end());
             threshold = sample[k];
         }
+        // (round 383, the owner: "drag one off so that it is an island on its own") a sector's point moved out to sea
+        // raises an island under it, about a sector's size
+        std::vector<size_t> keepPieces;
+        {
+            const double R = std::sqrt(double(W) * H * landShare / std::max(2, sectors)) * 0.42;
+            for (const EarthSettings::Move& m : settings.moves)
+            {
+                const int mx = std::clamp(m.x, 0, W - 1), my = std::clamp(m.y, 0, H - 1);
+                keepPieces.push_back(idx(mx, my));
+                if (elevation[idx(mx, my)] > threshold) continue;
+                const int r = int(R);
+                for (int y = std::max(0, my - r); y <= std::min(H - 1, my + r); y++)
+                    for (int x = std::max(0, mx - r); x <= std::min(W - 1, mx + r); x++)
+                    {
+                        const double d2 = (double(x - mx) * (x - mx) + double(y - my) * (y - my)) / (R * R);
+                        if (d2 >= 1) continue;
+                        // a dome above the sea's level, its coast roughened by a noise of its own
+                        float& e = elevation[idx(x, y)];
+                        const double n = Fbm(Mix(seed ^ 0x15A1Dull), x / 45.0, y / 45.0, 3) - 0.5;
+                        e = std::max(e, float(threshold + 0.1 * (1 - d2) - 0.04 + n * 0.09));
+                    }
+            }
+        }
         std::vector<uint8_t> land(N);
         for (size_t i = 0; i < N; i++) land[i] = elevation[i] > threshold ? 1 : 0;
         // one land mass (the largest piece), and its lakes filled
@@ -322,7 +345,10 @@ namespace wow::warmap
             int total = 0;
             for (int n : sizes) total += n;
             const int least = islands > 0 ? std::max(400, total / (sectors * 50)) : 1 << 30;
-            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && sizes[size_t(comp[i])] < least) land[i] = 0;
+            // (round 383) and the pieces a moved point stands on, kept whatever their size
+            std::vector<bool> kept(sizes.size(), false);
+            for (size_t k : keepPieces) if (land[k] && comp[k] >= 0) kept[size_t(comp[k])] = true;
+            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && !kept[size_t(comp[i])] && sizes[size_t(comp[i])] < least) land[i] = 0;
             sizes = components(0, comp);
             const int ocean = comp[0];      // (the corner is always sea)
             for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean) land[i] = 1;
@@ -370,6 +396,18 @@ namespace wow::warmap
         // (round 382, the owner: sectors that grow and shrink) each kept point's pull, 1 its plain share: a pixel goes
         // to the point whose distance over its pull is least, so a stronger sector reaches further
         std::vector<double> pull(points.size(), 1.0);
+        // (round 383) the pull from the land: a sector on high ground reaches further, one on the low coast less
+        if (settings.landPull > 0)
+        {
+            float top = threshold;
+            for (float e : elevation) top = std::max(top, e);
+            const double k = settings.landPull / 100.0;
+            for (size_t i = 0; i < points.size(); i++)
+            {
+                const double h = std::clamp(double(elevation[idx(points[i].first, points[i].second)] - threshold) / std::max(1e-6, double(top - threshold)), 0.0, 1.0);
+                pull[i] *= std::clamp(1.0 + (h - 0.35) * 1.6 * k, 0.4, 2.5);
+            }
+        }
         for (const EarthSettings::Grow& gr : settings.grow)
             for (size_t i = 0; i < origin.size(); i++)
                 if (origin[i] == gr.point) pull[i] = std::clamp(gr.percent, 25, 400) / 100.0;
@@ -401,6 +439,21 @@ namespace wow::warmap
                     if (d < bestD) { bestD = d; best = int(s) + 1; }
                 }
                 label[size_t(p)] = uint8_t(best);
+            }
+        }
+        // (round 383) an island a moved point stands on, apart from the main land, is wholly that point's sector
+        {
+            std::vector<int> comp;
+            auto sizes = components(1, comp);
+            const int mainPiece = sizes.empty() ? -1 : int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
+            for (const EarthSettings::Move& m : settings.moves)
+            {
+                const size_t at = idx(std::clamp(m.x, 0, W - 1), std::clamp(m.y, 0, H - 1));
+                if (!land[at] || comp[at] < 0 || comp[at] == mainPiece) continue;
+                int mine = 0;
+                for (size_t i = 0; i < origin.size(); i++) if (origin[i] == m.point) mine = int(i) + 1;
+                if (!mine) continue;
+                for (int p : landPixels) if (comp[size_t(p)] == comp[at]) label[size_t(p)] = uint8_t(mine);
             }
         }
         // each sector in one piece: a piece apart from its sector's largest goes to the sector it borders most
@@ -485,6 +538,13 @@ namespace wow::warmap
             sectors = int(order.size());
         }
         g->count = sectors;
+        // (round 383) each drawn point's place, by its number (-1 where cut), for the editors' jelly drag
+        g->points.assign(size_t(settings.sectors > 0 ? std::max(settings.sectors, int(origin.empty() ? 0 : origin.back() + 1)) : 0), { -1, -1 });
+        for (size_t i = 0; i < points.size(); i++)
+        {
+            if (size_t(origin[i]) >= g->points.size()) g->points.resize(size_t(origin[i]) + 1, { -1, -1 });
+            g->points[size_t(origin[i])] = points[i];
+        }
 
         // ---- 3. the sector map: borders where two sectors meet, coastlines where one meets the sea ----
         std::map<std::pair<int, int>, int> pairPixels;

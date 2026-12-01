@@ -27,7 +27,9 @@ Three kinds (the first row of the menu):
                    the pack for the original game.
                    War map editor (or a double click on the earth) shows the earth as the war map does: drag a
                    sector to move it, A adds one, Delete cuts one, + and - size it, [ and ] change its shape,
-                   the wheel over a sector grows or shrinks it, R resets the hand edits, N a new seed,
+                   the wheel over a sector grows or shrinks it (Shift: its whole side), neighbours follow a
+                   dragged sector like jelly (J off), one dragged to sea becomes an island, L the land's pull,
+                   R resets the hand edits, N a new seed,
                    H the other side's look,
                    Backspace steps back through every change, Escape back to the earth editor.
                    From there: play it, dump its seed to Multiverse\Seeds\<seed>.txt, or dump it as a mod

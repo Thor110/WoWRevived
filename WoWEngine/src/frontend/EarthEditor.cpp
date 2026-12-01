@@ -351,6 +351,8 @@ namespace wow
                 if (key == SDLK_LEFTBRACKET) return Command{ CmdEarthSize, 3 };
                 if (key == SDLK_H) return Command{ CmdEarthSide, 0 };
                 if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
+                if (key == SDLK_J) return Command{ CmdEarthReset, 2 };     // (round 383: the jelly drag on and off)
+                if (key == SDLK_L) return Command{ CmdEarthReset, 3 };     // (round 383: the pull from the land, a step)
                 if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };
                 if (key == SDLK_ESCAPE) return Command{ CmdEarthEditor, 0 };
@@ -567,7 +569,8 @@ namespace wow
             if (steps == 0 || m->mouseX < 0 || !m->ToEarth(m->mouseX, m->mouseY, ex, ey)) return std::nullopt;
             const int s = m->SectorAt(ex, ey);
             if (s <= 0 || s > warmap::SectorCount) return std::nullopt;
-            return Command{ CmdEarthGrow, (earthShown->pointOf[size_t(s)] << 8) | (steps > 0 ? 1 : 0) };
+            const bool side = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;     // (round 383: Shift, all of its side)
+            return Command{ CmdEarthGrow, (earthShown->pointOf[size_t(s)] << 8) | (side ? 2 : 0) | (steps > 0 ? 1 : 0) };
         }
         if (!screen || screen->Id() != CmdEarthEditor) return std::nullopt;
         return static_cast<EarthMenu*>(screen.get())->Step(steps);
@@ -812,11 +815,33 @@ namespace wow
             skirmish::Settings s = before;
             auto grow = warmap::ParseGrow(s.grow);
             const int point = command.param >> 8;
+            // the points to step: the one under the mouse, or with Shift every sector on its side (nearer the same
+            // home: the Humans' or the Martians')
+            std::vector<int> which{ point };
+            const warmap::Geography* g = earthShown.get();
+            if ((command.param & 2) && g)
+            {
+                auto way = [&](int sector) { return std::pair<int, int>{ g->info[size_t(sector - 1)].ax, g->info[size_t(sector - 1)].ay }; };
+                auto d2 = [](std::pair<int, int> a, std::pair<int, int> b) { return double(a.first - b.first) * (a.first - b.first) + double(a.second - b.second) * (a.second - b.second); };
+                auto humanSide = [&](int sector) { return d2(way(sector), way(g->humanHome)) <= d2(way(sector), way(g->martianHome)); };
+                int under = 0;
+                for (int sector = 1; sector <= g->count; sector++) if (g->pointOf[size_t(sector)] == point) under = sector;
+                if (under)
+                {
+                    which.clear();
+                    for (int sector = 1; sector <= g->count; sector++) if (humanSide(sector) == humanSide(under)) which.push_back(g->pointOf[size_t(sector)]);
+                }
+            }
             int percent = 100;
-            for (const auto& g : grow) if (g.point == point) percent = g.percent;
-            percent = std::clamp(percent + ((command.param & 1) ? 10 : -10), 25, 400);
-            std::erase_if(grow, [&](const warmap::EarthSettings::Grow& g) { return g.point == point; });
-            grow.push_back({ point, percent });
+            for (const int p : which)
+            {
+                int pc = 100;
+                for (const auto& gr : grow) if (gr.point == p) pc = gr.percent;
+                pc = std::clamp(pc + ((command.param & 1) ? 10 : -10), 25, 400);
+                std::erase_if(grow, [&](const warmap::EarthSettings::Grow& gr) { return gr.point == p; });
+                grow.push_back({ p, pc });
+                if (p == point) percent = pc;
+            }
             s.grow = warmap::GrowText(grow);
             earthStatus = enginetext::FillText(res.String(enginetext::EeGrown), std::to_string(percent) + "%");
             earthWarn = false;
@@ -827,8 +852,22 @@ namespace wow
         {
             // R: the moves and cuts gone; N: a new seed (its shape kept); both on the history, so Backspace brings
             // back what was
+            if (command.param == 2)
+            {
+                earthJelly = !earthJelly;
+                earthStatus = res.String(earthJelly ? enginetext::EeJellyOn : enginetext::EeJellyOff);
+                return true;
+            }
             const skirmish::Settings before = EarthChoices();
             skirmish::Settings s = before;
+            if (command.param == 3)
+            {
+                s.landPull = (s.landPull / 25 * 25 + 25) % 125;
+                earthStatus = enginetext::FillText(res.String(enginetext::EeLandPull), std::to_string(s.landPull) + "%");
+                earthWarn = false;
+                EarthEdited(before, s);
+                return true;
+            }
             if (command.param) s.seed = skirmish::FreshSeed();
             else { s.moves.clear(); s.cut.clear(); s.grow.clear(); }
             earthStatus = res.String(command.param ? enginetext::EeNewSeed : enginetext::EeReset);
@@ -856,7 +895,29 @@ namespace wow
                 moves.push_back({ point, x, y });
                 s.moves = warmap::MovesText(moves);
             };
-            if (command.id == CmdEarthDrag) { place(command.param >> 24, (command.param >> 12) & 4095, command.param & 4095); earthStatus = res.String(enginetext::EeMoved); }
+            if (command.id == CmdEarthDrag)
+            {
+                const int point = command.param >> 24, nx = (command.param >> 12) & 4095, ny = command.param & 4095;
+                // (round 383, the owner: "like semi solid jelly ... you could move one sector around and the other would
+                // fall behind it") the points near the one dragged follow it, less the further they are; J turns it off
+                const warmap::Geography* g = earthShown.get();
+                if (earthJelly && g && size_t(point) < g->points.size() && g->points[size_t(point)].first >= 0)
+                {
+                    const auto [ox, oy] = g->points[size_t(point)];
+                    const double sigma = std::sqrt(double(g->width) * g->height * 0.42 / std::max(2, g->count)) * 0.8;
+                    for (size_t j = 0; j < g->points.size(); j++)
+                    {
+                        const auto [px, py] = g->points[j];
+                        if (int(j) == point || px < 0) continue;
+                        const double d2 = double(px - ox) * (px - ox) + double(py - oy) * (py - oy);
+                        const double w = std::exp(-d2 / (2 * sigma * sigma)) * 0.7;
+                        if (w < 0.06) continue;
+                        place(int(j), std::clamp(int(px + (nx - ox) * w), 0, g->width - 1), std::clamp(int(py + (ny - oy) * w), 0, g->height - 1));
+                    }
+                }
+                place(point, nx, ny);
+                earthStatus = res.String(enginetext::EeMoved);
+            }
             else if (command.id == CmdEarthAdd)
             {
                 // a new point after the drawn ones (the earlier ones come out as they were), put where the mouse is

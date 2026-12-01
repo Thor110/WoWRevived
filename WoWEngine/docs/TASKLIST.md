@@ -41,7 +41,12 @@ of what the engine is; this is the list to work from.
     only the British Isles' shape), or the 1921-wide extended picture (the original's with 423 columns of sea, for
     views wider than 1498: MODERN.md "The war map's background") when it's that layout; the extended Europe kept for
     the wide views and the original for the narrow ones and the restore-the-original toggle.
-10. [ ] **Viewfinders** (X10): a battle map's square at the original's largest size; a war map's square or circle,
+9c. [ ] **The original map previewed like a made one** (round 383, the owner): the British Isles' 30 sectors each in
+    its own colour in the earth editor's preview (read from the game's own sector map), with its player and bot
+    counts (1 or 2 players, 28 or 29 bots), so the original is chosen and seen the same way as any earth.
+10. [ ] **Viewfinders** (X10), **two movements** (round 383, the owner): for the exports to the original game, a cut
+    (grab a piece at the original's size) and a scale (the viewfinder grows to take the whole land and it's shrunk
+    to fit, its shape kept), and anything between the two, from min to max; a battle map's square at the original's largest size; a war map's square or circle,
     its radius zoomed within bounds, cutting out 30 sectors as a new earth; the warning that what's outside isn't
     kept; the file before kept as `.previous`.
 11. [ ] **Export in the original's formats** (X8, X16): the war map pictures (HWMHI / MWMHI, the sector map, the
@@ -65,8 +70,9 @@ of what the engine is; this is the list to work from.
 17a. [~] **Restore defaults, in chains** (round 381, the owner; round 382 in: Game Options, Presets, Restore every
     setting, a second click to do it): WoWRevived.ini made again from the table, keeping the sections `[Restore]
     Keep` lists (the screen, the language, the keys, the colours, the mods, the skirmish's choices by default); a
-    section taken off the list is reset with the rest, one added is kept. Next: the chain shown as checkboxes, and
-    the Colours and Keys resets joined to it.
+    section taken off the list is reset with the rest, one added is kept. Round 383: the chain as a menu (Presets,
+    Restore every setting: what's kept), each section a click between kept and reset. Next: the Colours and Keys
+    resets joined to it.
 17b. [ ] **The original game's menus only** (round 381, the owner): one Options switch that shows the original's
     menus and features alone, with one extra button there to switch everything new back on.
 17d. [ ] **Menus as data** (round 382, the owner): each menu an ini-like layout a mod can change: rows added,
@@ -100,6 +106,8 @@ of what the engine is; this is the list to work from.
     when compatible; every fixed table made by count.
 26. [ ] **Sector names**: a name-to-place generator (the earth's syllables grown); the Martians name sectors by
     number always.
+27a. [ ] **Bots scalable and hookable** (round 383, the owner): any number of bot sides, the same on every system
+    (lockstep, records), and every part (bots, scripts, new units, utilities) able to hook into any other (HOOKS.md).
 27. [ ] **Factions and players by count** (X13, M3): two live players at most, any number of bot factions; nothing
     fixed at two; side numbers on both maps.
 28. [ ] **The network game's rest** (M1, M2, M4, M5, M6): background battles, joining a battle under way, peace
@@ -128,6 +136,11 @@ Every setting here is a setting the player can change and one the seed line can 
     a sector, 10% a step; R resets it with the moves): each sector's pull, its share of the land as a weight, the
     borders a weighted division of it (a pixel goes to the point whose distance over its pull is least). A grown
     sector takes its neighbours' land; a shrunk one becomes an enclave. Next: the pull from buildings (40).
+39a. [x] **Jelly drag, islands, the land's pull, a side's growth** (round 383): a dragged sector's neighbours follow
+    it (J); dragged to sea it raises an island of its own; `landpull=` (L) sets each sector's pull by its height;
+    Shift with the wheel grows every sector on one side. Restore's Keep chain as a menu of toggles (17a).
+39b. [ ] **Territory over time** (round 383, the owner agreed): in a campaign, a sector held grows a step a day, so
+    the borders move as the war goes; a gentler first form of 40.
 40. [ ] **Living borders**, a mode: the borders formed in play by each side's buildings and fences, each sector's
     weight its constructions' (bounded, so none grows past a share), made again as they're built or lost; the war
     map's sector shapes changing through a campaign.
@@ -151,6 +164,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 383: jelly drag; islands by dragging to sea; landpull; Shift+wheel a side; Restore's Keep menu.
 
 - Round 382: sectors' pull (`grow=`, the war map editor's wheel); Restore every setting with its Keep chain.
 

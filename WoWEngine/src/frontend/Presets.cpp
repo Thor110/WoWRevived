@@ -27,6 +27,11 @@ namespace wow
     namespace
     {
         constexpr int CmdPresets = 0x9052;      // the menu
+        constexpr int CmdRestoreKeep = 0x9066;  // (round 383) what Restore every setting keeps: the menu
+        constexpr int CmdRestoreToggle = 0x9067; // param: the section's place in Chainable
+        // the sections a restore can keep or reset, in the order shown; [Restore] Keep holds the kept ones
+        constexpr const char* Chainable[] = { "Screen", "WoW Engine", "Keys", "Colours", "Mods", "Skirmish", "Modern",
+                                              "Sound\\Volume", "Sound", "Options", "Event", "Multiplayer" };
         constexpr int CmdPresetApply = 0x9053;  // param: 0 the original, 1 the defaults, 2 every modern option on
         constexpr int CmdOptions = 0x8E;
 
@@ -43,14 +48,52 @@ namespace wow
         // (round 382) every setting to its default, the file made again; a second click to do it
         m->AddButtonText(CmdPresetApply, res.String(restoreArmed ? enginetext::PrRestoreSure : enginetext::PrRestore), 3);
         if (restoreArmed) m->WarnLast();
+        m->AddButtonText(CmdRestoreKeep, res.String(enginetext::PrKeepMenu));
         if (!presetDone.empty()) m->AddTextBlock(m->WrapBlock(presetDone));
         m->AddBottomButton(CmdOptions, 0x40F);
         m->SetPrevious(CmdOptions);
         return m;
     }
 
+    // (round 383, the owner: resets "attached to other reset chains") each section a restore can keep: a click turns it
+    // between kept and reset; the list is [Restore] Keep, which the restore reads
+    std::unique_ptr<Screen> FrontEnd::RestoreKeepMenu()
+    {
+        auto m = NewMenu(CmdRestoreKeep);
+        m->AddHeadingText(res.String(enginetext::PrKeepMenu));
+        const std::string keep = "|" + ini.GetString("Restore", "Keep", Settings::DefaultKeep) + "|";
+        for (size_t i = 0; i < std::size(Chainable); i++)
+        {
+            const bool kept = keep.find(std::string("|") + Chainable[i] + "|") != std::string::npos;
+            m->AddButtonText(CmdRestoreToggle, enginetext::FillText(res.String(kept ? enginetext::PrKept : enginetext::PrReset), Chainable[i]), int(i));
+        }
+        m->AddBottomButton(CmdPresets, 0x40F);
+        m->SetPrevious(CmdPresets);
+        return m;
+    }
+
     bool FrontEnd::PresetsCommand(const Command& command)
     {
+        if (command.id == CmdRestoreKeep) { ShowMenu(RestoreKeepMenu(), CmdPresets); return true; }
+        if (command.id == CmdRestoreToggle)
+        {
+            const std::string name = Chainable[size_t(std::clamp(command.param, 0, int(std::size(Chainable)) - 1))];
+            std::string keep = ini.GetString("Restore", "Keep", Settings::DefaultKeep), out;
+            bool found = false;
+            for (size_t at = 0; at <= keep.size();)
+            {
+                const size_t end = std::min(keep.find('|', at), keep.size());
+                const std::string part = keep.substr(at, end - at);
+                if (part == name) found = true;
+                else if (!part.empty()) out += (out.empty() ? "" : "|") + part;
+                at = end + 1;
+            }
+            if (!found) out += (out.empty() ? "" : "|") + name;
+            if (out.find("Restore") == std::string::npos) out += "|Restore";     // (the list itself always kept)
+            ini.SetString("Restore", "Keep", out);
+            ShowMenu(RestoreKeepMenu(), CmdPresets);
+            return true;
+        }
         if (command.id == CmdPresets)
         {
             presetDone.clear();

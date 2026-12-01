@@ -43,6 +43,8 @@ namespace wow::warmap
         // (round 382) sectors grown or shrunk: a point (its number as drawn) and its pull in percent (25-400; 100 plain)
         struct Grow { int point, percent; };
         std::vector<Grow> grow;
+        // (round 383) how much the land's height sets each sector's pull (0-100; 0 none)
+        int landPull = 0;
     };
     // a line's grow= ("3:150,7:60") and back
     std::vector<EarthSettings::Grow> ParseGrow(const std::string& text);
@@ -67,6 +69,7 @@ namespace wow::warmap
         if (s.fractalPower) e.fractalPower = s.fractalPower;
         e.fractalUse = s.fractalUse;
         e.grow = ParseGrow(s.grow);
+        e.landPull = s.landPull;
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

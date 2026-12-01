@@ -341,6 +341,7 @@ namespace wow
         // (round 369, Presets.cpp) Game Options, Presets: the original game, the engine's defaults, every modern
         // option on, set by each setting's type; what the last one did, shown under them
         std::unique_ptr<Screen> PresetsMenu();
+        std::unique_ptr<Screen> RestoreKeepMenu();
         bool PresetsCommand(const Command& command);
         std::string presetDone;
         bool restoreArmed = false;      // (round 382) Restore every setting clicked once: the next click does it
@@ -370,6 +371,7 @@ namespace wow
         std::vector<uint32_t> earthPainted;
         const warmap::Geography* earthPaintedOf = nullptr;
         std::vector<std::string> earthHistory;
+        bool earthJelly = true;     // (round 383) a dragged sector's neighbours follow it (J)
         void EarthEdited(const skirmish::Settings& before, const skirmish::Settings& after);
         void PaintEarthIfShown();
         std::optional<Command> EarthWheel(int steps);

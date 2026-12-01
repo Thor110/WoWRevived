@@ -262,7 +262,7 @@ The road map for this project.
 		- Loose sound files: WAV, OGG, MP3 or FLAC ( or the game's own .snd ) in SFX and VOX in place of any sound effect or voice line. ( README-SOUNDS.txt )
 		- Unit models from OBJ, glTF or GLB in a texture pack, part by part, keeping the game's animation. ( README-TEXTURE-PACKS.txt )
 		- Buildings stay as they are: they aren't 3D models but pictures rendered beforehand and cut into pieces, so they're reworked with texture packs and PNGs rather than replaced as models.
-	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher or the game, whichever starts first, and kept as the game saves settings; delete it and it's made again with every setting at its default, or use Game Options, Presets, Restore every setting, which keeps the screen, the language, the keys, the colours, the mods and the skirmish's choices ( [Restore] Keep lists them ).
+	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher or the game, whichever starts first, and kept as the game saves settings; delete it and it's made again with every setting at its default, or use Game Options, Presets, Restore every setting, which keeps the screen, the language, the keys, the colours, the mods and the skirmish's choices ( Presets, Restore every setting: what's kept, turns each on or off ).
 	- Building on the battle map as in the original: construction vehicles place buildings, turrets, mines and fences, with the green and red placement outline; fences laid post by post and shot down post by post.
 	- Breakable bridges, and the route finder spread over the game's updates as in the original.
 	- A log file that records crashes and stalls, to make bug reports easier.
@@ -867,7 +867,9 @@ Fractals folder ( a mod can add its own ). The earth editor lays one over the ea
 or bending the borders, the mouse wheel running through them; in the battle map editor F stamps the chosen one into
 the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The war map editor ( the earth editor's War map editor row, or a double click on its
 earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
-[ and ] change its shape, the mouse wheel over a sector grows or shrinks it, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
+[ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), its neighbours follow a dragged sector like
+jelly ( J turns that off ), a sector dragged out to sea becomes an island of its own, L sets how much the land's height
+pulls, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in
 layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
 Skirmish menu marks a made earth "Custom:" in red. Together these are a level editor for WoW Engine: free by default, with the

@@ -378,3 +378,33 @@ TEST("earth: a grown sector takes more land, and grow= reads back")
     const auto grown = wow::warmap::GenerateEarth(e);
     CHECK(pixelsOf(*grown, 4) > pixelsOf(*plain, 4) * 2);
 }
+
+// (round 383) a sector dragged out to sea becomes an island of its own; the land's pull changes the shares
+TEST("earth: a point moved to sea raises an island that is wholly its sector; landpull changes the shares")
+{
+    wow::warmap::EarthSettings e;
+    e.seed = 0x15A4Dull;
+    e.sectors = 10;
+    e.width = e.height = 900;
+    e.moves = { { 3, 60, 840 } };       // (the far corner: deep sea)
+    const auto g = wow::warmap::GenerateEarth(e);
+    int sector = 0;
+    for (int s = 1; s <= g->count; s++) if (g->pointOf[size_t(s)] == 3) sector = s;
+    CHECK(sector > 0);
+    size_t mine = 0, round = 0;
+    for (int y = 790; y < 890; y++)
+        for (int x = 10; x < 110; x++)
+        {
+            const int l = g->labels[size_t(y) * 900 + size_t(x)];
+            if (l > 0 && l <= 30) { round++; mine += l == sector ? 1 : 0; }
+        }
+    CHECK(round > 500);
+    CHECK(mine == round);
+    wow::warmap::EarthSettings p;
+    p.seed = 0x15A4Dull;
+    p.sectors = 10;
+    p.width = p.height = 900;
+    const auto plain = wow::warmap::GenerateEarth(p);
+    p.landPull = 100;
+    CHECK(wow::warmap::GenerateEarth(p)->labels != plain->labels);
+}

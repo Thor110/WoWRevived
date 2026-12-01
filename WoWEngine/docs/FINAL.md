@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 376** (round 383): jelly drag (J), islands raised under a point dragged to sea and given wholly to it,
+  `landpull=` (L), Shift+wheel a side, `Geography::points`; Restore's Keep chain as a menu (Presets); two tests.
+  wowtests 110.
 - **Update 375** (round 382): sectors' pull (`grow=`, the war map editor's wheel; a test); Restore every setting
   (Presets, two clicks; `Settings::RestoreDefaults`, `[Restore] Keep`; IniStore's `Values` and `Path`); the
   owner's living borders, roads and 3D buildings notes (TASKLIST.md phase 6b). wowtests 109.

@@ -56,3 +56,5 @@ new lines go at the end.
 - WoWRevived.ini is made by the game too if it's missing; delete it to have every setting at its default again.
 - The war map editor: the mouse wheel over a sector grows or shrinks it; grown sectors take their neighbours' land, shrunk ones become enclaves.
 - Game Options, Presets, Restore every setting: everything back to its defaults (two clicks), keeping the screen, language, keys, colours, mods and skirmish choices.
+- The war map editor: sectors drag like jelly, their neighbours following (J turns it off); drag one out to sea and it becomes an island of its own; Shift+wheel grows a whole side; L lets the land's height pull.
+- Restore every setting has a menu of what it keeps: each section a click between kept and reset.

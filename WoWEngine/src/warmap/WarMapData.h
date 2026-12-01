@@ -344,6 +344,7 @@ namespace wow::warmap
         double miniScale = 0;
         int miniX = 0, miniY = 0;
         std::array<int, SectorCount + 1> pointOf{};         // generated: each sector's point's number, as drawn (the moves')
+        std::vector<std::pair<int, int>> points;            // (round 383) generated: each drawn point's place (-1, -1 cut)
     };
 
     inline const Geography& OriginalGeography()
