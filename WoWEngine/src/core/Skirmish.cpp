@@ -1,5 +1,6 @@
 #include "core/Skirmish.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -84,14 +85,18 @@ namespace wow::skirmish
 
     uint32_t GameSeed(uint64_t seed) { return uint32_t(Stream(seed, "game").Next() & 0xFFFFFFFFu); }
 
-    std::string Describe(const Settings& s)
+    std::string Describe(const Settings& s, bool all)
     {
         char buf[512];
+        const bool old = s.OldForces();
         std::snprintf(buf, sizeof buf,
                       "v%d seed=%s kind=%s faction=%d civil=%d defends=%d sector=%d from=%d hour=%d size=%d base=%d gen=%d,%d per=%d balance=%d",
-                      s.version, Code(s.seed).c_str(), s.kind == Kind::Battle ? "battle" : "warmap", s.faction, s.civilWar, s.defends,
-                      s.sector, s.from, s.hour, s.size, s.base, s.generation[0], s.generation[1], s.perObject, s.balance);
-        return buf;
+                      old ? std::min(s.version, 1) : std::max(s.version, 2), Code(s.seed).c_str(), s.kind == Kind::Battle ? "battle" : "warmap",
+                      s.faction, s.civilWar, s.defends, s.sector, s.from, s.hour, s.size, s.base, s.generation[0], s.generation[1],
+                      s.perObject, s.balance);
+        std::string out = buf;
+        if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
+        return out;
     }
 
     std::optional<Settings> Parse(const std::string& line)
@@ -126,6 +131,8 @@ namespace wow::skirmish
             else if (key == "gen") { s.generation[0] = n; if (auto c = value.find(','); c != std::string::npos) s.generation[1] = std::atoi(value.c_str() + c + 1); }
             else if (key == "per") s.perObject = n;
             else if (key == "balance") s.balance = n;
+            else if (key == "attack") s.attack = n;
+            else if (key == "garrison") s.garrison = n;
         }
         if (!any) return std::nullopt;
         // (update 324, wave 1; HOOKS.md "Version manifests") a line of a newer format than this build's is refused
@@ -136,6 +143,8 @@ namespace wow::skirmish
         within(s.from, 0, 30); within(s.hour, 0, 23); within(s.size, 0, 2); within(s.base, 0, 2);
         within(s.generation[0], 1, 3); within(s.generation[1], 1, 3); within(s.balance, 0, 3);
         if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
+        s.attack = std::clamp(s.attack, 25, 1000);
+        s.garrison = std::clamp(s.garrison, 0, 1000);
         return s;
     }
 }

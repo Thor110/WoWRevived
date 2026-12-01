@@ -72,6 +72,25 @@ TEST("skirmish: the settings' line reads back")
     CHECK_EQ(skirmish::Describe(*back), skirmish::Describe(s));
 }
 
+TEST("skirmish: attack= and garrison= (update 355): v1's values keep a v1 line, others make it v2")
+{
+    skirmish::Settings s;
+    s.seed = 0xABCDEF;
+    const std::string v1 = skirmish::Describe(s);
+    CHECK(v1.rfind("v1 ", 0) == 0);
+    CHECK(v1.find("attack=") == std::string::npos);
+    const auto old = skirmish::Parse("v1 seed=0000-0000-0ABC-1 kind=battle");
+    CHECK(old.has_value() && old->attack == 100 && old->garrison == 60);
+    s.attack = 300;
+    s.garrison = 0;
+    const std::string v2 = skirmish::Describe(s);
+    CHECK(v2.rfind("v2 ", 0) == 0);
+    const auto back = skirmish::Parse(v2);
+    CHECK(back.has_value() && back->attack == 300 && back->garrison == 0);
+    CHECK(skirmish::Describe(skirmish::Settings{}, true).find("attack=100 garrison=60") != std::string::npos);
+    CHECK(skirmish::Parse("v1 seed=0000-0000-0ABC-1 attack=5")->attack == 25);   // (kept to its range)
+}
+
 TEST("skirmish: a known seed draws what it always has (the format is fixed)")
 {
     // (update 310: a review's suggestion to hash the names with core/Hash.h would have changed every seed; see Fnv)
@@ -88,7 +107,7 @@ TEST("skirmish: a 13-digit code's first digit is at most F; newer lines are refu
     CHECK(!skirmish::ParseCode("G000-0000-0000-0").has_value());
     CHECK(!skirmish::ParseCode("Z000-0000-0000-1").has_value());
     CHECK(skirmish::ParseCode("F000-0000-0000-1").has_value());
-    CHECK(!skirmish::Parse("v2 seed=0000-0000-0000-1 kind=battle").has_value());
+    CHECK(!skirmish::Parse("v3 seed=0000-0000-0000-1 kind=battle").has_value());   // (v2 this build's from update 355)
     const auto w = skirmish::Parse("v1 kind=WarMap");
     CHECK(w.has_value() && w->kind == skirmish::Kind::WarMap);
     // a fixed neighbour that isn't one of the sector's is drawn again from the sector's own

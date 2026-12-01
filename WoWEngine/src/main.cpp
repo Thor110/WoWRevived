@@ -252,6 +252,8 @@ namespace
             else if (k == "left") keys.push_back(SDLK_LEFT);
             else if (k == "right") keys.push_back(SDLK_RIGHT);
             else if (k == "backspace") keys.push_back(SDLK_BACKSPACE);
+            else if (k == "insert") keys.push_back(SDLK_INSERT);          // (update 353, the editor's battle map keys)
+            else if (k == "delete") keys.push_back(SDLK_DELETE);
             else if (k == "home") keys.push_back(SDLK_HOME);
             else if (k == "plus") keys.push_back(SDLK_EQUALS);
             else if (k == "minus") keys.push_back(SDLK_MINUS);

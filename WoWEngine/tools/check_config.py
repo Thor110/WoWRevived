@@ -159,6 +159,10 @@ def cases(game):
         out.append(case("skirmish", f"hour {hour}", battle(hour=hour), want=[BATTLE_STARTED]))
     for per in (1, 6, 7, 12):
         out.append(case("skirmish", f"units to an object {per}", battle(per=per), want=[BATTLE_STARTED], replay=per == 7))
+    # (update 355) the attackers' and defenders' strengths: taken, and the stacked forces made
+    for attack, garrison in ((300, 60), (200, 0)):
+        out.append(case("skirmish", f"attackers {attack}%, defenders {garrison}%", battle(attack=attack, garrison=garrison),
+                        want=[BATTLE_STARTED, rf"the attackers' budget {attack}%, the defenders' {garrison}%", r"Skirmish: attackers: \d+ objects drawn"]))
     for sector in (1, 3, 15, 30):
         out.append(case("skirmish", f"sector {sector}", battle(sector=sector), want=[BATTLE_STARTED]))
     for balance in (0, 1, 2, 3):
@@ -213,6 +217,10 @@ def cases(game):
                     want=[BATTLE_STARTED, r"Editor: not in a skirmish"], never=[r"Editor on"]))
     out.append(case("forbidden", "the editor in a campaign: on", None, args=["--human", "--open", "0x8A", "--then", "0x9026"],
                     keys="wait:60", want=[r"Editor on"]))
+    # (update 354) the campaign maker: a random map made in the editor from the preface, then saved as a campaign
+    out.append(case("forbidden", "the campaign maker: a random map saved as a campaign", None, ini={"Screen": {"Size": "640,480"}},
+                    args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:371,wait:200",
+                    want=[r"Campaign maker: a random map from seed", r"Campaign maker: .+\.txt and .+\.000 written"]))
     # (update 344, lock-down 6: every refusal says why) records this build can't play, each refused with its reason
     kept = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "records", "4F2A-91C3-0000-2-auto-resolve.rec"),
                 encoding="latin-1").read()
@@ -282,6 +290,12 @@ def folder_for(game, ini):
     for n in os.listdir(game):
         if n.lower() in ("wowrevived.ini", "savegame") or n.endswith(".log"):
             continue
+        if n.lower() == "campaigns" and os.path.isdir(os.path.join(game, n)):
+            # (update 354) a folder of its own, its files linked: the campaign maker writes new campaigns into it
+            os.mkdir(os.path.join(d, n))
+            for f in os.listdir(os.path.join(game, n)):
+                os.symlink(os.path.abspath(os.path.join(game, n, f)), os.path.join(d, n, f))
+            continue
         os.symlink(os.path.abspath(os.path.join(game, n)), os.path.join(d, n))
     os.mkdir(os.path.join(d, "SaveGame"))
     src = os.path.join(game, "WoWRevived.ini")
@@ -314,7 +328,7 @@ def run(engine, game, c):
         problems += [f"unwanted /{n}/" for n in c["never"] if re.search(n, log)]
         # the line's fixed values taken (each word of the case's line in the started line)
         if c["line"] and c["taken"]:
-            started = re.search(r"Skirmish: starting (v1 .*)", log)
+            started = re.search(r"Skirmish: starting (v\d .*)", log)
             if not started:
                 problems.append("no 'Skirmish: starting' line")
             else:

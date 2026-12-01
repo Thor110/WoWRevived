@@ -523,3 +523,26 @@ seen on the map at once and kept in the save (loading it again shows it). Checke
 added to London (the save's AUNI list, and the game raised the battle at once), the armoured car removed, London's
 holder changed, each in the saved file (`wowdump --save`).
 
+Update 352: Edit sector, Add: a unit, construction or resource for either side (a Human vehicle factory added to
+London, finished, in the save's HCON with work 1 and 1); the war map's menu, Edit the game: the date a day or a month
+on (a month on read back: 1/10/1898, 720 hours elapsed), Human research's level 2 vehicle factory set done (read back
+done after loading the save again; level 1 obsolete, shown done).
+
+Update 353: the editor's battle map: select units and press Delete (gone, and gone from the save after returning),
+or Insert with the mouse elsewhere (the selected vehicles moved there, and still there after saving and opening the
+battle map again). The headless script's keys now include `insert` and `delete`.
+
+
+Update 354: the campaign maker: Options, Save editor, Make a campaign (the preface fits at 640 x 480), A random map
+as the Humans (the seed's map in a new save, opened in the editor), the war map's menu, Save as a campaign, a name
+and an author typed, Save it: `Campaigns/<name>.000` and `<name>.txt` written, the campaign listed under Custom
+Campaigns, begun from its start file with "Designed by" its author and none of the editor's messages. A civil war's
+save refused with its reason. The configuration tests' 96th check runs the random map and the save from the command
+line (`--open 0x9045`, a click, `--then 0x9048`); each case's Campaigns folder is now its own (the game's files
+linked into it), so nothing is written into the game folder.
+
+Update 355: the skirmish's More choices (Skirmish, More choices: both menus fit at 640 x 480): the attackers'
+strength and the defenders' units stepped and kept in `[Skirmish] Choices`; a line from before takes 200%. The
+configuration tests add two cases (attackers 300%, defenders 60%; attackers 200%, no defenders), each checked as
+taken and its stacked forces made. A unit test reads v1 and v2 lines (v1's values keep a line v1). The strengths
+measured in the arena (docs/ARENA.md, "Skirmish strengths").

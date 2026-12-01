@@ -30,6 +30,9 @@ Each is fixed in the menu or left random (drawn from the seed). The menu keeps t
 | Base | outpost, base, fortress: a third, two thirds or all of the sector's site plan | battle |
 | Weapons (yours, theirs: one row, stepping through the pairs) | generation 1-3 (each type's upgrade chain) | both |
 | Units per counter | the game's own (the type's +0x58), or 1-256 to every unit object (the menu steps 2-256) | both |
+| Attackers' strength (More choices; update 355) | the attackers' budget, percent of the Forces': 100, 150, 200 (the menu's default), 300, 400 (`attack=`, 25-1000) | battle |
+| Defenders' units (More choices; update 355) | the garrison's budget, percent of the Forces': 0, 30, 60 (as before), 100, 150 (`garrison=`, 0-1000) | battle |
+| Attackers come from (More choices; update 355) | random, or one of the sector's land neighbours (the `from` field, once the sector is chosen) | battle |
 | Britain | evenly held, you're ahead, you're behind, a foothold | campaign |
 | Seed | 13 characters in groups, Crockford's base 32 (`4F2A-91C3-0000-1`); I, L and O read as 1, 1, 0 | both |
 
@@ -41,6 +44,22 @@ not drawn yet: they need the civil war's own war map under the skirmish (still t
     v1 seed=4F2A-91C3-0000-1 kind=battle faction=1 civil=0 defends=0 sector=19 from=23 hour=6 size=1 base=2 gen=2,3 per=0 balance=0
 
 `-1` in any field is "drawn from the seed".
+
+(Update 355, the owner: "make the invading forces stronger ... the enemy has a base ... more options ... defaults
+should also offer stronger invading forces".) **v2** adds `attack=` and `garrison=` (neither drawn from the seed):
+the attackers' and the garrison's budgets as percents of the Forces' size. A line with both at v1's values (100,
+60) is still written `v1` and without them, and makes its forces exactly as before (`SkirmishForces`), so every
+older line, record and seed plays as it did; a line without them reads as those values. Any other value makes the
+forces with `WarMap::SkirmishForcesStacked`: the same draws from the same stream, the whole budget kept, and past
+the sector's room for objects (the original's 15 a side, 0x43AC40) the objects there's room for stand for more
+units each, the plan's units shared over them in proportion (each at least its own, at most 6 up to 200%, then
+in proportion, 9 at 300% and 12 at 400%, or the settings' units per counter if more: measured, at 6 a counter 300%
+played as 200%). Measured at medium forces over twelve seeds (docs/ARENA.md, "Skirmish strengths"): the
+attackers won 1 at 100%, 4 at 200%, 6 at 300% and 9 at 400% (lost 3, 2, 1 and 0). The menu's own line keeps the
+two always (Describe's `all`), and a kept line from before update 355 takes the new default, 200%: the invaders
+stronger by default, the first skirmishes' 100% a click away. The More choices page (the menu fits 640 x 480) has
+them, where the attack comes from, and the units per counter; its row on the Skirmish menu says the attack's
+strength.
 
 ## The draws
 
@@ -218,8 +237,39 @@ at a time. It is reached only on purpose and is never the first thing in a menu:
   whether the computer plays kept). So an edited save is the game's own form, loadable where the numbers allow.
   The save editor's list has both sides' saves, each named with its side, and starts with **A new Human save** and
   **A new Martian save** (the side's start file in the first free slot, opened in the editor).
-  *Still to come* (PLAN I25, the editing suite): research ticked done or not, resources and the date, constructions
-  added, the battle map's units placed and removed.
+  (Update 352) Edit sector's **Add** chooses a unit, a construction or a resource facility for either side, each
+  of that kind's types (a page at a time), made live as the game makes a new object (`WarMap::AddObject`: its ids,
+  a factory if its type builds, full health; a construction or resource finished, its work values 1 and 1 as the
+  start files' are), the sector's holder worked out again as the game does, and the slot written. The resources are
+  the facilities (the economy comes from them; there's no stock to set). The war map's menu has **Edit the game**
+  while the editor is on: the date a day or a month on (the clock and the calendar together, `warmap::AdvanceDate`),
+  and each side's research: every item with done or not yet (an earlier level made obsolete by the next counts as
+  done), one pressed set done, or **Everything done** (the cheat's way, without its messages). Research only goes
+  forward in the game, so nothing done is undone.
+  (Update 353) **On the battle map** (a sector's View map, or a battle, in the editor): **Delete** takes the selected
+  groups off the field (quietly, no explosion), and **Insert** moves the selected vehicles to the point under the
+  mouse as they stand round their middle. Both go back to the war map and the save the way a battle's losses and
+  places do (each vehicle's place and health with its war map object, the units gone taken from it, an object with
+  none left gone): checked headless, London's lorries moved to the road and still there after saving and opening
+  the battle map again, and taken off (gone from the save). A unit added on the war map is placed on its battle map
+  by the deployment; Insert then puts it where it should stand. (Buildings keep their places: a battle doesn't move
+  them, so their place isn't sent back; Delete removes them.)
+  (Update 354, the owner: "the campaign editor could just flow into the save editor ... with a random seed as the
+  main map ... a preface") **Make a campaign**, first in the save editor's list: a preface page (what a campaign made
+  here is, the steps, and README-CUSTOM-CAMPAIGNS.txt for the rest: briefings, movies, colours), then its start:
+  **From the Humans' start** / **From the Martians' start** (a new save from the side's start file, as A new save),
+  or a **random map** from the seed shown (typed, or **New seed**), as the Humans or the Martians: the new save made
+  over by the skirmish's random campaign maker (`WarMap::MakeSkirmishCampaign`, its settings drawn from the seed as
+  the Skirmish menu's War map draws them, so the same seed and side make the same map there). It opens in the editor,
+  edited as any save. The war map's menu then has **Save as a campaign** (with the editor on): its name and author
+  typed, and **Save it** writes `Campaigns\<name>.000` (the war map's state as the game saves it, the message pad
+  emptied so the editor's own lines don't carry over) and `Campaigns\<name>.txt` (name, author, kind from the side,
+  start, pods as the save has them; comments for the seed of a random map, the colour lines and the briefing file),
+  in the main folder's Campaigns, made if it isn't there. It's offered under Custom Campaigns at once (the folder is
+  read each time that menu opens). Saving again under the same name writes both again. A civil war's save is refused
+  with the reason: a civil war's start file is split between the sides again as it begins, so its save would be
+  split twice (to come: a civil war written with layout lines that keep it as it stands). Checked headless (a random
+  map saved, listed, begun from its start file with "Designed by" its author; the configuration tests' 96th check).
 - **Not in a network match**: none of it is offered while a match is played (both machines must stay in step, and
   neither player may take the other's side). A skirmish's own battle doesn't offer it either.
 - **Saving** is the game's own, to the save's own file, editor or not: nothing in the save says it was edited. The

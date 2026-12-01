@@ -21,7 +21,15 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
   Base             an outpost, a base or a fortress: how much of the sector's own building plan stands (one battle)
   Britain          evenly held, you ahead, you behind, or the enemy holding only a foothold (random campaign)
   Weapons          each side's generation, 1, 2 or 3: its machines and research ("yours 2, theirs 3")
-  Units per counter  the game's own, or 2 to 256 machines to every unit (very large numbers are slow)
+  More choices     (one battle) a page of its own:
+                     Attackers' strength  100% to 400% of the forces' size (200% unless you change it: the
+                                          defenders have their base as well); past the sector's room for
+                                          counters, each counter stands for more machines (up to 6,
+                                          9 at 300%, 12 at 400%: those are slower)
+                     Defenders' units     none, 30%, 60% (the first skirmishes'), 100% or 150%
+                     Attackers come from  random, or one of the chosen sector's neighbours
+                     Units per counter    the game's own, or 2 to 256 machines to every unit (very large
+                                          numbers are slow)
   Seed             the seed's code: type one to play it, or New seed for another; then Start
 
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again
@@ -42,6 +50,14 @@ order and see, on the war map and in battles, and "The other side" chooses wheth
 or not at all. From the main menu, Options, "Save editor" opens any of your saves straight into the editor, a
 multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor. A network
 match never offers it.
+
+Making a campaign: the save editor's first row, "Make a campaign", explains the steps and offers a start: the
+Humans' or the Martians' start, or a random map from a seed (the same seed and side always make the same map, as
+the Skirmish menu's War map does). It opens in the editor; change what you like, then in the war map's menu
+(Escape) choose "Save as a campaign", type its name and author, and "Save it". Two files are written in the
+Campaigns folder of the main folder, <name>.000 and <name>.txt, and the campaign is offered under Custom Campaigns
+straight away. README-CUSTOM-CAMPAIGNS.txt says what else it can have: a briefing, movies, its own colours. (A civil
+war's save can't be made a campaign yet.)
 
 Each save gets a small file beside it, <save>.rules, with a code for the rules it was played with (the settings
 that change play). The same code means the same rules. It is a way to tell, not a lock: your files are yours to

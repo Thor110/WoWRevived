@@ -132,3 +132,22 @@ own speed; past it the battle slows as the count of units squared (the original'
 whatever the count), which is why the skirmish asks first past 6. Kept for later: the buckets as lists kept as units
 move (the original's own grid, 0x449920) would take the rest of that square away.
 
+
+## Skirmish strengths (update 355, round 357)
+
+The owner: "make the invading forces stronger in the skirmishes as the enemy has a base". The attackers had the
+forces' budget and the defenders 60% of it plus their base, and the attackers were cut off at the sector's 14
+objects. Measured with `--skirmish "v2 seed=4F2A-91C3-000<d>-2 kind=battle size=1 attack=<a> garrison=60" --arena
+9000` (both sides the original's computer player, medium forces, everything else drawn from twelve seeds `d` =
+0-9, A, B; the attackers' result from where they stand at the end, undecided after 9000 ticks):
+
+| attack | attackers won | lost | undecided | attackers' units left (sum) | defenders' units and buildings left |
+| --- | --- | --- | --- | --- | --- |
+| 100% (v1, as before) | 1 | 3 | 8 | 66 | 997 |
+| 200% (the menu's default) | 4 | 2 | 6 | 170 | 795 |
+| 300% | 6 | 1 | 5 | 405 | 606 |
+| 400% | 9 | 0 | 3 | 630 | 268 |
+
+(A first run with every stacked counter held to 6 units played 300% as 200%, 4 won and 2 lost; the most a counter
+stands for now grows past 200%: 9 at 300%, 12 at 400%.) 200% leaves the base the better of it on most seeds, so
+the default is a fight; 300% and 400% are for an invasion that should win.

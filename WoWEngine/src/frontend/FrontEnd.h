@@ -182,6 +182,7 @@ namespace wow
         // (update 309, docs/SKIRMISH.md) the skirmishes: the menu's choices kept in the ini, the one being played
         bool SkirmishCommand(const Command& command);
         std::unique_ptr<Screen> SkirmishMenu();
+        std::unique_ptr<Screen> SkirmishMoreMenu();    // (update 355)
         skirmish::Settings SkirmishChoices() const;
         void KeepSkirmishChoices(const skirmish::Settings& s);
         void StartSkirmish(const skirmish::Settings& choices);
@@ -294,9 +295,23 @@ namespace wow
         // (update 351, the owner: a proper save editor; Editor.cpp) a sector edited from the war map: its holder,
         // its objects removed, units added, each through the save's own form and the game opened again
         std::unique_ptr<Screen> EditSectorMenu(int sector);
-        std::unique_ptr<Screen> EditAddMenu(int faction, int page);
+        std::unique_ptr<Screen> EditAddMenu(int faction, int kind, int page);
+        std::unique_ptr<Screen> EditAddKindMenu();
+        std::unique_ptr<Screen> EditGameMenu();
+        std::unique_ptr<Screen> EditResearchMenu(int faction, int page);
+        bool WriteEditedSlot();             // the war map's state to its slot, as an edit made live leaves it
         bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit);
         int editSector = 0;
+        // (update 354, the owner: the campaign editor flows into the save editor) Make a campaign: a preface, a start
+        // (a side's start file, or a random map from a seed), the editor, then Save as a campaign writing
+        // Campaigns\<name>.000 and <name>.txt
+        std::unique_ptr<Screen> CampaignMakerMenu();
+        std::unique_ptr<Screen> SaveAsCampaignMenu();
+        bool WriteCampaignFiles(std::string& written, int& refusal);
+        std::optional<uint64_t> makerSeed;  // the random map's seed shown in the maker
+        int makerSeedSlot = 0;              // the slot a random map was made in (its seed goes in the campaign file)
+        uint64_t makerSeedUsed = 0;
+        std::string makerName, makerAuthor;
         std::string lastGamePath;           // the game path the war map was last started from
         mutable int recordRefusal = 0;  // (update 344) why the last record read was refused: 0 none, 1-8 (Skirmish.cpp)            // the depth the toggle goes back to (this session's)
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a

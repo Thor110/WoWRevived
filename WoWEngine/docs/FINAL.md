@@ -32,6 +32,19 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 355** (round 357, the owner: "make the invading forces stronger ... more options ... defaults should
+  also offer stronger invading forces"): the skirmish's More choices page: the attackers' strength (100-400% of the
+  forces' size, 200% by default), the defenders' units (0-150%), where the attack comes from, the units per counter;
+  past the sector's room for counters, each counter stands for more units. Settings line v2 (`attack=`,
+  `garrison=`); every v1 line, record and seed plays as before. Measured in the arena (docs/ARENA.md).
+- **Update 354** (round 356, the owner): campaigns made from the menus: the save editor's **Make a campaign** (a
+  preface, a start from either side's start file or a random map from a seed), edited in the editor, then **Save as
+  a campaign** in the war map's menu writing `Campaigns\<name>.000` and `<name>.txt`. The editing suite's planned
+  pieces done (a civil war's save as a campaign to come).
+- **Update 353** (round 355): the save editor on the battle map: Delete takes the selected units off, Insert moves
+  the selected vehicles to the mouse; both kept in the save. The editor's war map and battle map editing done.
+- **Update 352** (round 354): the save editor's rest on the war map: constructions and resources added (finished)
+  as well as units, through the game's own object maker; Edit the game: the date, each side's research.
 - **Update 351** (round 353, the owner: "a proper save editor"): the editor shows every side's counters; the save
   editor lists both sides' saves with a new save for each; a line on the war map saying which side is ordered; Edit
   sector from the right-click popup (the holder, objects removed, units added), each edit through the save itself.
@@ -118,8 +131,8 @@ run, and a frame of the original or a reading of that check settles it.
    Hard (PLAN I31).
 5. **Agents playing every mode**, their records and the arena's replayed on each build.
 6. **Network skirmishes**; civil war pairings, boats, war map records; the save bridge in the launchers.
-7. **The keyboard shortcuts screen**; the editing suite (placing and removing units, making campaigns from the
-   menus); walk about's next steps; the colour picker's next (the war map's colours, a texture pack's, presets).
+7. *Done in updates 350-354*: **The keyboard shortcuts screen**; the editing suite (placing and removing units,
+   making campaigns from the menus). Left: walk about's next steps; the colour picker's next (the war map's colours, a texture pack's, presets).
 8. **Round 2 of the reading wave**; the player readmes in all five languages; then the big handoff.
 9. **Filming, then the trailers** (last; MODES.md, TRAILER.md).
 

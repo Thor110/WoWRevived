@@ -19,7 +19,7 @@ folders they touched); each build runs it and puts the notes on the run's page a
 
 | Project | Numbers | Where they're kept |
 | --- | --- | --- |
-| WoWEngine | version 0.3.3; update 351 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
+| WoWEngine | version 0.3.3; update 353 (the engine; the rounds go on: a round of docs alone keeps it) | WoWEngine/CMakeLists.txt |
 | Sieve (in Potentia) | program 0.13.80; manifest v34 (v35 in draft); rope 17 | Sieve/CMakeLists.txt, tools/cli/draft.hpp, pack.hpp |
 | Potentia | delivery 028 (the zips) | this log |
 | ALTEngine | version 1.0.1; delivery 212 | ALTEngine/VERSION, this log |
@@ -71,3 +71,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 351 | 351 (the engine at 349) | - | - | WoWEngine only: the assets' round trip (every archive rebuilt byte for byte, every compressed entry the same); everything that remains written up (docs/REMAINING.md) |
 | 352 | 352 (the engine at 350) | - | - | WoWEngine only: the Keys screen; four of the review's cleanups; sound across the modes looked at; focus fire measured (worse, not kept) |
 | 353 | 353 (the engine at 351) | - | - | WoWEngine only: the save editor made a proper one's start: every side shown, both sides' saves, Edit sector (holder, remove, add units) through the save itself |
+| 354 | 354 (the engine at 352) | - | - | WoWEngine only: the save editor's rest on the war map: constructions and resources added, the date, each side's research |
+| 355 | 355 (the engine at 353) | - | - | WoWEngine only: the save editor on the battle map (Delete takes units off, Insert moves vehicles to the mouse, both kept in the save) |
+| 356 | 356 (the engine at 354) | - | - | WoWEngine only: campaigns made from the menus: the save editor's Make a campaign (a start from either side or a random map from a seed), Save as a campaign writing the campaign file and its start file |
+| 357 | 357 (the engine at 355) | - | - | WoWEngine only: skirmishes' invaders stronger by default (200%), and More choices: the attackers' and defenders' strengths, where the attack comes from, units per counter |

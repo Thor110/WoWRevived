@@ -45,6 +45,7 @@ namespace wow
         constexpr int CmdSkirmishNew = 0x9024;      // the result's new seed, the same choices
         constexpr int CmdSkirmishReplay = 0x9025;   // the last record played back
         constexpr int CmdSkirmishAnyway = 0x902A;   // (update 330) started past the warning: beyond the original's numbers
+        constexpr int CmdSkirmishMore = 0x9049;     // (update 355) More choices: the forces' strengths, where the attack comes from
         constexpr int MostAdvisedPerObject = 6;     // (the owner's tests: 5 or 6 to an object ran fine; the original made 1-5)
         constexpr const char* Section = "Skirmish";
 
@@ -118,10 +119,13 @@ namespace wow
         // (update 310, the review: a seed of 0 is a seed like any other; a fresh one only when the line has none,
         // and the menu keeps it, so the seed shown is the seed played)
         if (line.find("seed=") == std::string::npos) s.seed = skirmish::FreshSeed();
+        // (update 355, the owner: stronger invaders by default) a line from before attack= was kept takes the new
+        // default; the menu's line always keeps it (Describe's all), so a choice of 100% stays 100%
+        if (line.find("attack=") == std::string::npos) s.attack = skirmish::DefaultAttack;
         return s;
     }
 
-    void FrontEnd::KeepSkirmishChoices(const skirmish::Settings& s) { ini.SetString(Section, "Choices", skirmish::Describe(s)); }
+    void FrontEnd::KeepSkirmishChoices(const skirmish::Settings& s) { ini.SetString(Section, "Choices", skirmish::Describe(s, true)); }
 
     std::unique_ptr<Screen> FrontEnd::SkirmishMenu()
     {
@@ -162,7 +166,9 @@ namespace wow
             auto gen = [&](int g) { return g < 1 ? random : std::to_string(g); };
             m->AddButtonText(CmdSkirmishOption, enginetext::FillText(enginetext::FillText(text(enginetext::SkWeapons), gen(s.generation[0])), gen(s.generation[1])), 12);
         }
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
+        // (update 355) the attackers' and defenders' strengths, where the attack comes from and the units to an
+        // object on a page of their own (the menu fits 640 x 480); the row says the attack's strength
+        m->AddButtonText(CmdSkirmishMore, battle ? fill(enginetext::SkMore, std::to_string(s.attack) + "%") : text(enginetext::SkMoreWarMap));
         m->AddTextEntry(skirmish::Code(s.seed), 16, 0, [this](const std::string& t) {
             if (auto v = skirmish::ParseCode(t)) { skirmish::Settings c = SkirmishChoices(); c.seed = *v; KeepSkirmishChoices(c); }
         });
@@ -172,6 +178,31 @@ namespace wow
         m->AddBottomButton(CmdMainMenu, 0x530);
         m->FocusLast();
         m->SetPrevious(CmdMainMenu);
+        return m;
+    }
+
+    // (update 355, the owner: more control over a skirmish, stronger invaders) the forces' strengths, where the
+    // attackers come from, and the units to an object
+    std::unique_ptr<Screen> FrontEnd::SkirmishMoreMenu()
+    {
+        const skirmish::Settings s = SkirmishChoices();
+        auto m = NewMenu(CmdSkirmishMore);
+        auto text = [&](int id) { return res.String(id); };
+        auto fill = [&](int id, const std::string& value) { return enginetext::FillText(text(id), value); };
+        m->AddHeadingText(text(enginetext::SkMoreHeading));
+        if (s.kind == skirmish::Kind::Battle)
+        {
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkAttackStrength, std::to_string(s.attack) + "%"), 30);
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkDefenders, std::to_string(s.garrison) + "%"), 31);
+            const std::string from = s.sector < 1 ? text(enginetext::SkFromAnySector) : s.from < 1 ? text(enginetext::SkRandom)
+                                                   : res.String(warmap::NameText(s.from));
+            if (s.sector >= 1) m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkAttackFrom, from), 32);
+            else m->AddTextBlock(m->WrapBlock(fill(enginetext::SkAttackFrom, from)));
+        }
+        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
+        m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
+        m->AddBottomButton(CmdSkirmish, 0x40F);
+        m->SetPrevious(CmdSkirmish);
         return m;
     }
 
@@ -199,6 +230,27 @@ namespace wow
                 a = pairs[at][0];
                 b = pairs[at][1];
             };
+            static const int Attacks[] = { 100, 150, 200, 300, 400 }, Garrisons[] = { 0, 30, 60, 100, 150 };
+            auto cycle = [](const int* values, int count, int& v) {
+                int at = -1;
+                for (int i = 0; i < count; i++) if (values[i] == v) at = i;
+                v = values[(at + 1) % count];
+            };
+            if (command.param >= 30 && command.param <= 32)
+            {
+                // (update 355) the More choices page's rows
+                if (command.param == 30) cycle(Attacks, 5, s.attack);
+                else if (command.param == 31) cycle(Garrisons, 5, s.garrison);
+                else
+                {
+                    const std::vector<int> n = NeighboursOf(s.sector);
+                    auto at = std::find(n.begin(), n.end(), s.from);
+                    s.from = n.empty() ? -1 : at == n.end() ? n.front() : at + 1 == n.end() ? -1 : *(at + 1);
+                }
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
             if (command.param == 20) s.seed = skirmish::FreshSeed();
             else if (command.param == 11) step(Roles, 5, s.faction, s.defends);
             else if (command.param == 12) step(Weapons, 10, s.generation[0], s.generation[1]);
@@ -210,11 +262,16 @@ namespace wow
                 value = at == steps.end() || at + 1 == steps.end() ? steps.front() : *(at + 1);
                 if (command.param == 0) s.kind = skirmish::Kind(value);
                 else Field(s, command.param) = value;
+                if (command.param == 3) s.from = -1;    // (update 355: a new sector, its attack from any neighbour)
             }
             KeepSkirmishChoices(s);
-            ShowMenu(SkirmishMenu(), CmdMainMenu);
+            if (command.param == 9) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            else ShowMenu(SkirmishMenu(), CmdMainMenu);
             return true;
         }
+        case CmdSkirmishMore:
+            ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            return true;
         case CmdSkirmishNew:
         {
             skirmish::Settings s = SkirmishChoices();

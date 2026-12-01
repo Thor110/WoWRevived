@@ -229,6 +229,21 @@ namespace wow
 
     // The construction's side (WMOB 0x42A4B0): 0x80AE, started, sets +0x78 to the whole time and +0x7C to 0; 0x80AD
     // adds the hours to +0x7C; the counter shows +0x7C / +0x78 done.
+    // (update 352, the save editor) a construction or resource added finished, its two values (the work it takes and
+    // the work done) 1 and 1 as the start files' buildings have them; a unit as the game makes one
+    int WarMap::EditorAdd(int type, int sector, bool players, int kind)
+    {
+        if (!editing) return -1;
+        const size_t before = table.size();
+        const int k = AddObject(type, sector, players, kind);
+        if (kind != 0 && table.size() > before)
+        {
+            table.back().SetValue(0, 1.0f);
+            table.back().SetValue(1, 1.0f);
+        }
+        return k;
+    }
+
     void WarMap::StartConstruction(int ref, float hours)
     {
         if (ref < 0 || size_t(ref) >= table.size()) return;

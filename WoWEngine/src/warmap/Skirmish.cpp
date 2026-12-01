@@ -132,7 +132,53 @@ namespace wow
         return made;
     }
 
+    int WarMap::SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most)
+    {
+        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+        std::vector<int> kinds;
+        for (const auto& [t, u] : unitData)
+            if (u.category == 1 && u.faction == f && (u.baseType == 0 || u.baseType == t) && u.moveClass != 3 && u.builders[0] != 0)
+                kinds.push_back(SkirmishType(t, generation));
+        if (kinds.empty() || budget <= 0) return 0;
+        // the draws as SkirmishForces makes them (the same stream, the same rule for the budget), without the room
+        skirmish::Stream pick(seed, stream);
+        std::vector<int> plan;
+        double spent = 0;
+        for (int guard = 0; guard < 1000; guard++)
+        {
+            const int type = kinds[size_t(pick.Below(int(kinds.size())))];
+            const double cost = std::max(1.0, double(unitData.at(type).buildDays));
+            if (!plan.empty() && spent + cost > budget) { if (spent >= budget * 0.8) break; continue; }
+            plan.push_back(type);
+            spent += cost;
+        }
+        int room = 0;
+        while (room < 256 && HasRoom(true, sector, room + 1, players)) room++;
+        if (room == 0) return 0;
+        auto own = [&](int type) { return perObject > 0 ? perObject : std::max(1, unitData.at(type).battleUnits); };
+        // the units the whole plan stands for, shared over the objects there's room for (each at least its own)
+        double wanted = 0, kept = 0;
+        for (size_t i = 0; i < plan.size(); i++) { wanted += own(plan[i]); if (int(i) < room) kept += own(plan[i]); }
+        const double scale = kept > 0 ? std::max(1.0, wanted / kept) : 1.0;
+        int made = 0, units = 0;
+        for (size_t i = 0; i < plan.size() && int(i) < room; i++)
+        {
+            const int base = own(plan[i]), top = std::max(base, std::max(most, perObject));
+            const int vehicles = std::clamp(int(std::lround(base * scale)), base, top);
+            const int k = AddObject(plan[i], sector, players, 0, vehicles);
+            if (k < 0) break;
+            counters[size_t(k)].previous = from;
+            made++;
+            units += vehicles;
+        }
+        SDL_Log("Skirmish: %s: %zu objects drawn, %d made (room for %d), %d units", stream, plan.size(), made, room, units);
+        return made;
+    }
+
     static constexpr double Budgets[3] = { 80, 200, 400 };
+    // (update 355, measured: at 6 units to a counter 300% played as 200%) the most units a counter stands for when a
+    // force is stacked: 6 (the advised, the game's speed) up to 200%, then in proportion: 9 at 300%, 12 at 400%
+    static int StackMost(int percent) { return std::max(6, (6 * percent + 199) / 200); }
 
     bool WarMap::MakeSkirmishBattle(const skirmish::Settings& s)
     {
@@ -147,14 +193,20 @@ namespace wow
         const int buildings = SkirmishBase(sector, defenders, s.base, generationOf(defenders));
         RecomputeOwner(sector);
         const double budget = Budgets[std::clamp(s.size, 0, 2)];
-        const int garrison = SkirmishForces(s.seed, "garrison", sector, defenders, budget * 0.6, 0, generationOf(defenders), s.perObject);
-        const int attackers = SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject);
+        // (update 355, the owner: the invaders stronger, as the defenders have a base) the settings' attack= and
+        // garrison= share the size's budget; at v1's values (100 and 60) the forces are made exactly as before
+        const bool old = s.OldForces();
+        const int garrison = old ? SkirmishForces(s.seed, "garrison", sector, defenders, budget * 0.6, 0, generationOf(defenders), s.perObject)
+                                 : SkirmishForcesStacked(s.seed, "garrison", sector, defenders, budget * s.garrison / 100.0, 0, generationOf(defenders), s.perObject, StackMost(s.garrison));
+        const int attackers = old ? SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject)
+                                  : SkirmishForcesStacked(s.seed, "attackers", sector, !defenders, budget * s.attack / 100.0, s.from, generationOf(!defenders), s.perObject, StackMost(s.attack));
         makingSkirmish = false;
         SetHour(s.hour);
         RefreshSector(sector);
         pendingBattle = sector;
         battleSector = sector;
         SDL_Log("Skirmish: sector %d, %d buildings and %d units defending, %d attacking from sector %d", sector, buildings, garrison, attackers, s.from);
+        if (!old) SDL_Log("Skirmish: the attackers' budget %d%%, the defenders' %d%%", s.attack, s.garrison);
         return attackers > 0;
     }
 

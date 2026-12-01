@@ -2450,6 +2450,48 @@ namespace wow
             if (key == SDLK_ESCAPE) ClosePopup(true);
             return std::nullopt;
         }
+        // (update 353, the save editor) in a game opened in the editor: Delete takes the selected groups off the field
+        // (quietly, no explosion; gone from the war map and the save as units lost in a battle are), and Insert moves
+        // the selected vehicles to the point under the mouse, as they stand round their middle (their places go back
+        // to the war map with them, as a battle's do)
+        if (setup.editor && !setup.network && (key == SDLK_DELETE || key == SDLK_INSERT) && popup.empty())
+        {
+            // (the selection itself: SelectedGroups names units by id when the battle is recorded)
+            auto picked = [&](const Unit& u) { return u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] && Own(u.players); };
+            if (key == SDLK_DELETE)
+            {
+                int gone = 0;
+                for (size_t i = 0; i < units.size();)
+                    if (picked(units[i])) { Die(i, true); gone++; }
+                    else i++;
+                SDL_Log("Editor: %d units taken off the battle map", gone);
+            }
+            else if (mouseX >= 0 && mouseY >= 0)
+            {
+                const int wx = mouseX + scrollX, wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+                double cx = 0, cy = 0;
+                int n = 0;
+                for (const Unit& u : units) if (picked(u) && u.vehicle) { cx += u.x; cy += u.y; n++; }
+                if (n > 0)
+                {
+                    cx /= n;
+                    cy /= n;
+                    for (size_t i = 0; i < units.size(); i++)
+                    {
+                        Unit& u = units[i];
+                        if (!picked(u) || !u.vehicle) continue;
+                        const float x = std::clamp(float(wx + (u.x - cx)), 0.0f, float(land.WorldWidth() - 1));
+                        const float y = std::max(0.0f, float(wy + (u.y - cy)));
+                        u.x = x;
+                        u.y = y;
+                        Muster(i, int(x), int(y));      // (told to stay where it now stands)
+                    }
+                    SDL_Log("Editor: %d vehicles moved to %d,%d", n, wx, wy);
+                }
+                else SDL_Log("Editor: no vehicles selected to move");
+            }
+            return std::nullopt;
+        }
         // (update 326, [Modern] "Walk about") F8 pauses the battle and walks it in first person; never in a network match
         if (key == SDLK_F8 && setup.walkAbout && !setup.network && !lockstep) { WalkToggle(); return std::nullopt; }
         if (walk.on)

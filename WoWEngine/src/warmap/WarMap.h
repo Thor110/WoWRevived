@@ -133,6 +133,9 @@ namespace wow
         void SkirmishResearch(const skirmish::Settings& s);
         int SkirmishBase(int sector, bool players, int level, int generation);    // level 0-2; the buildings made
         int SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject);
+        // (update 355) the same draws, the whole budget kept: past the sector's room the objects made stand for more
+        // units each (up to `most`, or the settings' count if more), so a stronger force isn't cut off at the limit
+        int SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most);
     public:
         DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCount))]; }
         void Encounter(const std::set<int>& types) { encountered.insert(types.begin(), types.end()); } // byte_51A19C from the battle map
@@ -326,6 +329,9 @@ namespace wow
             LayoutAll();        // (update 351: every side's counters shown in the editor, and hidden again after)
         }
         bool Editing() const { return editing; }
+        // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
+        // type builds, full health), in the editor only; kind as a save list: 0 units, 2 constructions, 4 resources
+        int EditorAdd(int type, int sector, bool players, int kind);
         bool Hotseat() const { return editing && hotseat; }
         bool ViewingOther() const { return viewOther; }
         void EditorSwitchSide()

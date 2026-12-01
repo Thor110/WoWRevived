@@ -13,7 +13,11 @@
 
 namespace wow::skirmish
 {
-    constexpr int Version = 1;       // the settings' layout and the draws' order; a record names it
+    constexpr int Version = 2;       // the settings' layout and the draws' order; a record names it
+    // (update 355) v2 adds attack= and garrison=; a line with both at the v1 values is still written v1, so
+    // every older line, record and seed reads and plays as it did
+    constexpr int OldAttack = 100, OldGarrison = 60;   // v1's: the attackers the size's budget, the garrison 60% of it
+    constexpr int DefaultAttack = 200;                 // the menu's from update 355 (the owner: stronger invaders)
 
     enum class Kind : int { Battle = 0, WarMap = 1 };
 
@@ -34,6 +38,10 @@ namespace wow::skirmish
         int generation[2] = { -1, -1 };  // each side's weapons, 1-3 (index 0 the player's side)
         int perObject = 0;        // battle units to each unit object: 0 the type's own, else 1-256 (as edited saves have)
         int balance = -1;         // (war map) 0 even, 1 the player ahead, 2 the player behind, 3 a foothold
+        // (update 355, the owner: the invaders stronger, more to choose) never drawn from the seed
+        int attack = OldAttack;     // (battle) the attackers' budget, percent of the size's (25-1000)
+        int garrison = OldGarrison; // (battle) the defenders' units, percent of the size's budget (0-1000)
+        bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
     };
 
     // The seed's stream for one setting: splitmix64 over the seed and the name's FNV-1a hash
@@ -61,7 +69,8 @@ namespace wow::skirmish
 
     // The settings as one line of text ("v1 seed=... kind=battle faction=0 ..."), for the record and the history,
     // and back
-    std::string Describe(const Settings& s);
+    // (update 355) `all`: attack= and garrison= written even at their v1 values (the menu's own line keeps them)
+    std::string Describe(const Settings& s, bool all = false);
     std::optional<Settings> Parse(const std::string& line);
 
     // ---- the draws ----

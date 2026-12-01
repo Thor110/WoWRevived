@@ -8,6 +8,7 @@
 #include "frontend/FrontEnd.h"
 #include "core/FileBytes.h"
 
+#include <cctype>
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
@@ -18,7 +19,9 @@
 
 #include "core/EngineText.h"
 #include "core/Hash.h"
+#include "core/Random.h"
 #include "core/SaveGame.h"
+#include "core/Skirmish.h"
 #include "warmap/WarMap.h"
 
 namespace wow
@@ -36,8 +39,17 @@ namespace wow
         constexpr int CmdEditAddList = 0x903D;      // the unit types to add: param faction x 1000 + page
         constexpr int CmdEditAdd = 0x903E;          // a unit added: param faction x 100000 + type
         constexpr int CmdEditBack = 0x903F;         // back to the war map
+        constexpr int CmdEditAddKind = 0x9040;      // (update 352) what to add: a unit, a construction or a resource, a side's
+        constexpr int CmdEditGame = 0x9041;         // the game's own: the date, each side's research
+        constexpr int CmdEditDate = 0x9042;         // the date on: param 1 a day, 2 a month
+        constexpr int CmdEditResearch = 0x9043;     // a side's research list: param faction x 1000 + page
+        constexpr int CmdEditResearchDone = 0x9044; // an item set done: param faction x 10000 + its place (9999: all)
+        constexpr int CmdCampaignMaker = 0x9045;    // (update 354) Make a campaign: the preface and the starts
+        constexpr int CmdMakerStart = 0x9046;       // a start: param 1 the Humans', 0 the Martians'; + 10 a random map; 20 a new seed
+        constexpr int CmdSaveAsCampaign = 0x9047;   // the war map's Save as a campaign: the name and author
+        constexpr int CmdSaveCampaignNow = 0x9048;  // the files written
         constexpr int TypesPerPage = 8;
-        constexpr int PerPage = 6;          // (update 351: 8 before; two new-save rows above them now)
+        constexpr int PerPage = 5;          // (update 351: 8 before; two new-save rows above them now; 354: and Make a campaign)
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3 };
         std::string KindPath(int kind, bool human, int slot)
         {
@@ -77,7 +89,11 @@ namespace wow
         {
             m.AddButtonText(CmdEditor, fill(enginetext::EdEditor, map->Editing() ? enginetext::EdOn : enginetext::EdOff));
             if (map->Editing())
+            {
                 m.AddButtonText(CmdEditorAi, fill(enginetext::EdComputer, map->Hotseat() ? enginetext::EdHotseat : enginetext::EdComputerPlays));
+                m.AddButtonText(CmdEditGame, res.String(enginetext::EdGame));     // (update 352: the date, the research)
+                m.AddButtonText(CmdSaveAsCampaign, res.String(enginetext::EdSaveAsCampaign));    // (update 354)
+            }
         }
         else m.AddButtonText(CmdSaveEditor, res.String(enginetext::EdSaveEditor), 0);
     }
@@ -116,6 +132,8 @@ namespace wow
         }
         auto m = NewMenu(CmdSaveEditor);
         m->AddHeadingText(res.String(enginetext::EdChooseSave));
+        // (update 354, the owner) a campaign made here: the preface, then a start opened in the editor
+        m->AddButtonText(CmdCampaignMaker, res.String(enginetext::EdMakeCampaign));
         // (update 347, the owner: the first time in, something to open) a new save from the side's start file, first
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewHuman), 1);
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewMartian), 0);
@@ -187,6 +205,72 @@ namespace wow
             SDL_Log("Editor: a new save made in slot %d", slot);
             return EditorCommand({ CmdEditorOpen, (command.param == 1 ? 1 : 0) * 100000 + Regular * 10000 + slot });
         }
+        case CmdCampaignMaker:
+            ShowMenu(CampaignMakerMenu(), CmdSaveEditor);
+            return true;
+        case CmdMakerStart:
+        {
+            if (command.param == 20)
+            {
+                makerSeed = skirmish::FreshSeed();
+                ShowMenu(CampaignMakerMenu(), CmdSaveEditor);
+                return true;
+            }
+            const bool human = command.param % 10 == 1, randomMap = command.param >= 10;
+            makerSeedSlot = 0;
+            EditorCommand({ CmdEditorNew, human ? 1 : 0 });
+            WarMap* map = ActiveWarMap();
+            if (!map || !map->Editing()) return true;      // (no new save: CmdEditorNew said why)
+            if (randomMap)
+            {
+                // the skirmish's random campaign maker (WarMap::MakeSkirmishCampaign) on the new save, from the seed:
+                // its settings drawn as the Skirmish menu's War map draws them, so the same seed and side make the
+                // same map there and here
+                if (!makerSeed) makerSeed = skirmish::FreshSeed();
+                skirmish::Settings s;
+                s.kind = skirmish::Kind::WarMap;
+                s.seed = *makerSeed;
+                s.faction = human ? 0 : 1;
+                s = skirmish::Resolve(s, [](int) { return std::vector<int>{}; });
+                if (map->MakeSkirmishCampaign(s))
+                {
+                    random::StartMatch(skirmish::GameSeed(s.seed));
+                    map->Message(res.String(enginetext::SkWarMap) + ": " + skirmish::Code(s.seed));
+                    WriteEditedSlot();
+                    makerSeedSlot = playingSlot;
+                    makerSeedUsed = s.seed;
+                    SDL_Log("Campaign maker: a random map from seed %s in slot %d", skirmish::Code(s.seed).c_str(), playingSlot);
+                }
+                else SDL_Log("Campaign maker: the random map from seed %s couldn't be made", skirmish::Code(s.seed).c_str());
+            }
+            return true;
+        }
+        case CmdSaveAsCampaign:
+            if (WarMap* map = ActiveWarMap(); map && map->Editing())
+            {
+                if (makerName.empty()) makerName = SaveSlot::NameAt(files, lastGamePath).value_or("");
+                ShowMenu(SaveAsCampaignMenu(), 0x80B5);
+            }
+            return true;
+        case CmdSaveCampaignNow:
+        {
+            if (screen && screen->Id() == WarMap::Id) warMap.reset(static_cast<WarMap*>(screen.release()));
+            std::string written;
+            int refusal = 0;
+            const bool ok = WriteCampaignFiles(written, refusal);
+            if (!ok)
+            {
+                auto m = std::make_unique<Menu>(CmdSaveAsCampaign, res, settings.colours, 0, warmap::PaletteGroup);
+                m->AddHeadingText(res.String(enginetext::EdSaveAsCampaign));
+                m->AddTextBlock(m->WrapBlock(res.String(refusal ? refusal : enginetext::EdCampaignNotSaved)));
+                m->AddBottomButton(0x80B5, 0x40F);
+                ShowMenu(std::move(m), 0x80B5);
+                return true;
+            }
+            if (warMap) Show(std::move(warMap));
+            if (WarMap* map = ActiveWarMap()) map->Message(enginetext::FillText(res.String(enginetext::EdCampaignSaved), written));
+            return true;
+        }
         case CmdEditSector:
             if (WarMap* map = ActiveWarMap(); map && map->Editing())
             {
@@ -218,44 +302,75 @@ namespace wow
             });
             Show(EditSectorMenu(editSector));
             return true;
+        case CmdEditAddKind:
+            Show(EditAddKindMenu());
+            return true;
         case CmdEditAddList:
-            Show(EditAddMenu(command.param / 1000, command.param % 1000));
+            // param: faction x 10000 + kind x 1000 + page (kind 0 units, 1 constructions, 2 resources)
+            Show(EditAddMenu(command.param / 10000, command.param / 1000 % 10, command.param % 1000));
             return true;
         case CmdEditAdd:
         {
-            const int faction = command.param / 100000, type = command.param % 100000;
+            // param: kind x 1000000 + faction x 100000 + type; made live as the game makes a new one, then the slot written
+            const int kind = command.param / 1000000, faction = command.param / 100000 % 10, type = command.param % 100000;
             WarMap* map = ActiveWarMap();
             if (!map) return true;
-            const bool playerFaction = (faction == 0) == map->PlayersHuman();
-            int vehicles = 1;
-            if (auto u = map->Units().find(type); u != map->Units().end()) vehicles = std::max(1, u->second.battleUnits);
-            ApplySaveEdit([&](SaveFile& save) {
-                // the player's side's units in list 0 (HUNI), the other's in list 1 (AUNI), as a new one the game makes
-                const int list = playerFaction ? 0 : 1;
-                SaveObject o = SaveObject::MakeUnit(type, list, editSector, vehicles, 0, false);
-                std::vector<bool> used = save.UsedIds();
-                o.Renumber(used);
-                o.SetSector(editSector);
-                // (where it stands in the sector's battle: at the first placed object's, as wowdump --addunit puts them)
-                for (const auto& l : save.Sector(editSector).lists)
-                    for (const auto& other : l)
-                        if (!other.BattlePositions().empty() && other.BattlePositions()[0].first != 0)
-                        {
-                            o.SetBattlePosition(other.BattlePositions()[0].first, other.BattlePositions()[0].second);
-                            goto placed;
-                        }
-            placed:
-                save.Sector(editSector).lists[size_t(list)].push_back(o);
-                SDL_Log("Editor: sector %d: type %d added (%d vehicles) to list %d", editSector, type, vehicles, list);
+            const bool players = (faction == 0) == map->PlayersHuman();
+            const int made = map->EditorAdd(type, editSector, players, kind * 2);
+            SDL_Log("Editor: sector %d: type %d added as %s (%s)", editSector, type, kind == 0 ? "a unit" : kind == 1 ? "a construction" : "a resource",
+                    made >= 0 ? "made" : "not made");
+            WriteEditedSlot();
+            Show(EditSectorMenu(editSector));
+            return true;
+        }
+        case CmdEditGame:
+            if (WarMap* map = ActiveWarMap(); map && map->Editing()) ShowMenu(EditGameMenu(), 0x80B5);
+            return true;
+        case CmdEditDate:
+            ApplySaveEdit([&command](SaveFile& save) {
+                // a day or a month on, as the clock goes on (warmap::AdvanceDate: the hours elapsed, the hour, the day
+                // and the month from 0, the year), and the clock's own hours with it
+                static const int Days[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+                const int hours = 24 * (command.param == 2 ? Days[std::clamp(int(save.dateTime[4]), 0, 11)] : 1);
+                warmap::AdvanceDate(save.dateTime, hours);
+                save.hours += float(hours);
+                SDL_Log("Editor: the date now %d/%d/%d", save.dateTime[3] + 1, save.dateTime[4] + 1, save.dateTime[5]);
                 return true;
             });
-            Show(EditSectorMenu(editSector));
+            ShowMenu(EditGameMenu(), 0x80B5);
+            return true;
+        case CmdEditResearch:
+            ShowMenu(EditResearchMenu(command.param / 1000, command.param % 1000), 0x80B5);
+            return true;
+        case CmdEditResearchDone:
+        {
+            WarMap* map = ActiveWarMap();
+            if (!map) return true;
+            const int faction = command.param / 10000, at = command.param % 10000;
+            const bool players = (faction == 0) == map->PlayersHuman();
+            if (Research* r = map->SideResearch(players))
+            {
+                const bool before = Research::notifications;
+                Research::notifications = false;     // (no war map messages for each item, as the cheat does)
+                if (at == 9999) r->CompleteWhere([](const Research::Item&) { return true; });
+                else if (size_t(at) < r->Items().size())
+                {
+                    const int number = r->Items()[size_t(at)].number;
+                    r->CompleteWhere([number](const Research::Item& item) { return item.number == number; });
+                }
+                Research::notifications = before;
+                SDL_Log("Editor: %s research: %s done", faction == 0 ? "Human" : "Martian", at == 9999 ? "everything" : r->Items()[size_t(at)].name.c_str());
+                WriteEditedSlot();
+            }
+            ShowMenu(EditResearchMenu(faction, (at == 9999 ? 0 : at) / TypesPerPage), 0x80B5);
             return true;
         }
         case CmdEditorOpen:
         {
             // (update 351) param: the side (1 Humans) x 100000 + the kind x 10000 + the slot; the game switched to that side
             SwitchSide(command.param / 100000 == 1);
+            makerSeedSlot = 0;          // (update 354: a random map's seed is the save the maker made's only)
+            makerName.clear();          // (and Save as a campaign's name starts as this save's)
             const int kind = command.param / 10000 % 10, slot = command.param % 10000;
             editingNetwork = kind == Network;
             campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
@@ -340,8 +455,7 @@ namespace wow
                     m->AddButtonText(CmdEditRemove, res.String(enginetext::EdRemove) + ": " + sideName(human) + ", " + name, list * 1000 + int(i));
                 }
             }
-            m->AddButtonText(CmdEditAddList, res.String(enginetext::EdAddHuman), 0 * 1000);
-            m->AddButtonText(CmdEditAddList, res.String(enginetext::EdAddMartian), 1 * 1000);
+            m->AddButtonText(CmdEditAddKind, res.String(enginetext::EdAdd));
         }
         else m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoNewSave)));
         m->AddBottomButton(CmdEditBack, 0x40F);
@@ -349,22 +463,201 @@ namespace wow
         return m;
     }
 
-    // a faction's vehicle types (category 1, faction 0 the Humans, 1 the Martians), a page at a time
-    std::unique_ptr<Screen> FrontEnd::EditAddMenu(int faction, int page)
+    // (update 352) what to add, and for whom
+    std::unique_ptr<Screen> FrontEnd::EditAddKindMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdEditAddKind, res, settings.colours, 0, warmap::PaletteGroup);
+        m->AddHeadingText(res.String(enginetext::EdAdd) + ": " + res.String(warmap::NameText(editSector)));
+        static const int Texts[2][3] = { { enginetext::EdAddHuman, enginetext::EdAddHumanBuilding, enginetext::EdAddHumanResource },
+                                         { enginetext::EdAddMartian, enginetext::EdAddMartianBuilding, enginetext::EdAddMartianResource } };
+        for (int faction = 0; faction < 2; faction++)
+            for (int kind = 0; kind < 3; kind++)
+                m->AddButtonText(CmdEditAddList, res.String(Texts[faction][kind]), faction * 10000 + kind * 1000);
+        m->AddBottomButton(CmdEditSector, 0x40F);
+        return m;
+    }
+
+    // a faction's types of a kind (units: category 1; constructions: 2; resources: 3), a page at a time
+    std::unique_ptr<Screen> FrontEnd::EditAddMenu(int faction, int kind, int page)
     {
         WarMap* map = ActiveWarMap();
         auto m = std::make_unique<Menu>(CmdEditAddList, res, settings.colours, 0, warmap::PaletteGroup);
-        m->AddHeadingText(res.String(faction == 0 ? enginetext::EdAddHuman : enginetext::EdAddMartian));
+        static const int Texts[2][3] = { { enginetext::EdAddHuman, enginetext::EdAddHumanBuilding, enginetext::EdAddHumanResource },
+                                         { enginetext::EdAddMartian, enginetext::EdAddMartianBuilding, enginetext::EdAddMartianResource } };
+        m->AddHeadingText(res.String(Texts[std::clamp(faction, 0, 1)][std::clamp(kind, 0, 2)]));
         std::vector<int> types;
         if (map)
             for (const auto& [type, u] : map->Units())
-                if (u.category == 1 && u.faction == faction && u.nameText) types.push_back(type);
+                if (u.category == kind + 1 && u.faction == faction && u.nameText) types.push_back(type);
         const int pages = std::max(1, int((types.size() + TypesPerPage - 1) / TypesPerPage));
         page = std::clamp(page, 0, pages - 1);
         for (size_t i = size_t(page) * TypesPerPage; i < types.size() && i < size_t(page + 1) * TypesPerPage; i++)
-            m->AddButtonText(CmdEditAdd, res.String(map->Units().at(types[i]).nameText), faction * 100000 + types[i]);
-        if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::KyMore), faction * 1000 + (page + 1) % pages);
-        m->AddBottomButton(CmdEditSector, 0x40F);
+            m->AddButtonText(CmdEditAdd, res.String(map->Units().at(types[i]).nameText), kind * 1000000 + faction * 100000 + types[i]);
+        if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::KyMore), faction * 10000 + kind * 1000 + (page + 1) % pages);
+        m->AddBottomButton(CmdEditAddKind, 0x40F);
         return m;
+    }
+
+    // (update 352) the war map's state written to its slot, after an edit made on the live map
+    bool FrontEnd::WriteEditedSlot()
+    {
+        WarMap* map = ActiveWarMap();
+        if (!map || playingSlot < SaveSlot::First || playingSlot > SaveSlot::Max) return false;
+        auto data = map->SaveData();
+        return data && WriteSaveFile(SlotFile(playingSlot), *data);
+    }
+
+    // (update 352) the game's own: the date and each side's research, from the war map's menu in the editor
+    std::unique_ptr<Screen> FrontEnd::EditGameMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdEditGame, res, settings.colours, 0, warmap::PaletteGroup);
+        m->AddHeadingText(res.String(enginetext::EdGame));
+        std::string date = "?";
+        if (WarMap* map = ActiveWarMap())
+            if (auto data = map->SaveData())
+                try
+                {
+                    const SaveFile save = SaveFile::Parse(*data);
+                    date = std::to_string(save.dateTime[3] + 1) + "/" + std::to_string(save.dateTime[4] + 1) + "/" + std::to_string(save.dateTime[5]);
+                }
+                catch (const std::exception&) {}
+        m->AddButtonText(CmdEditDate, res.String(enginetext::EdDate) + ": " + date + ", " + res.String(enginetext::EdDayOn), 1);
+        m->AddButtonText(CmdEditDate, res.String(enginetext::EdDate) + ": " + date + ", " + res.String(enginetext::EdMonthOn), 2);
+        m->AddButtonText(CmdEditResearch, res.String(enginetext::EdResearchHuman), 0 * 1000);
+        m->AddButtonText(CmdEditResearch, res.String(enginetext::EdResearchMartian), 1 * 1000);
+        m->AddBottomButton(0x80B5, 0x40F);      // (back to the war map's menu)
+        return m;
+    }
+
+    // a side's research: each item and whether it's done; pressed, one not done is done (as research only goes on in
+    // the game, nothing done is undone); Everything done the cheat's way, without its messages
+    std::unique_ptr<Screen> FrontEnd::EditResearchMenu(int faction, int page)
+    {
+        auto m = std::make_unique<Menu>(CmdEditResearch, res, settings.colours, 0, warmap::PaletteGroup);
+        m->AddHeadingText(res.String(faction == 0 ? enginetext::EdResearchHuman : enginetext::EdResearchMartian));
+        WarMap* map = ActiveWarMap();
+        Research* r = map ? map->SideResearch((faction == 0) == map->PlayersHuman()) : nullptr;
+        if (r)
+        {
+            std::vector<size_t> shown;
+            for (size_t i = 0; i < r->Items().size(); i++)
+                if (r->Items()[i].type != 0) shown.push_back(i);       // (the triggers aren't shown: they follow the battles)
+            const int pages = std::max(1, int((shown.size() + TypesPerPage - 1) / TypesPerPage));
+            page = std::clamp(page, 0, pages - 1);
+            for (size_t k = size_t(page) * TypesPerPage; k < shown.size() && k < size_t(page + 1) * TypesPerPage; k++)
+            {
+                const Research::Item& item = r->Items()[shown[k]];
+                const std::string name = item.researchName ? res.String(item.researchName) : item.name;
+                const bool done = item.state >= Research::Done;     // (Obsolete too: an earlier level once the next is done)
+                m->AddButtonText(done ? 0 : CmdEditResearchDone, name + ": " + res.String(done ? enginetext::EdDone : enginetext::EdNotDone),
+                                 faction * 10000 + int(shown[k]));
+            }
+            if (pages > 1) m->AddButtonText(CmdEditResearch, res.String(enginetext::KyMore), faction * 1000 + (page + 1) % pages);
+            m->AddButtonText(CmdEditResearchDone, res.String(enginetext::EdAllDone), faction * 10000 + 9999);
+        }
+        m->AddBottomButton(CmdEditGame, 0x40F);
+        return m;
+    }
+
+    // (update 354, the owner: "the campaign editor could just flow into the save editor") the preface: what a
+    // campaign made here is and where the readme is, then its start: a side's start file, or a random map from a seed
+    std::unique_ptr<Screen> FrontEnd::CampaignMakerMenu()
+    {
+        if (!makerSeed) makerSeed = skirmish::FreshSeed();
+        auto m = NewMenu(CmdCampaignMaker);
+        m->AddHeadingText(res.String(enginetext::EdMakeCampaign));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdMakerPreface)));
+        m->AddButtonText(CmdMakerStart, res.String(enginetext::EdFromHumanStart), 1);
+        m->AddButtonText(CmdMakerStart, res.String(enginetext::EdFromMartianStart), 0);
+        m->AddTextEntry(skirmish::Code(*makerSeed), 16, 0, [this](const std::string& t) {
+            if (auto v = skirmish::ParseCode(t)) makerSeed = *v;
+        });
+        m->AddButtonText(CmdMakerStart, res.String(enginetext::SkNewSeed), 20);
+        m->AddButtonText(CmdMakerStart, res.String(enginetext::EdRandomHumans), 11);
+        m->AddButtonText(CmdMakerStart, res.String(enginetext::EdRandomMartians), 10);
+        m->AddBottomButton(CmdSaveEditor, 0x40F);
+        m->SetPrevious(CmdSaveEditor);
+        return m;
+    }
+
+    // the war map's Save as a campaign: its name and author typed, then written
+    std::unique_ptr<Screen> FrontEnd::SaveAsCampaignMenu()
+    {
+        auto m = std::make_unique<Menu>(CmdSaveAsCampaign, res, settings.colours, 0, warmap::PaletteGroup);
+        m->AddHeadingText(res.String(enginetext::EdSaveAsCampaign));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdCampaignName)));
+        m->AddTextEntry(makerName, 40, 0, [this](const std::string& t) { makerName = t; });
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdCampaignAuthor)));
+        m->AddTextEntry(makerAuthor, 40, 0, [this](const std::string& t) { makerAuthor = t; });
+        m->AddButtonText(CmdSaveCampaignNow, res.String(enginetext::EdSaveCampaignNow));
+        m->AddBottomButton(0x80B5, 0x40F);
+        return m;
+    }
+
+    // Campaigns\<name>.000 (the war map's state as the game saves it: the start file) and <name>.txt (README-CUSTOM-
+    // CAMPAIGNS.txt's form: name, author, kind, start, pods), in the main folder's Campaigns, made if it isn't there.
+    // Saving again under the same name writes them again. A civil war's save is refused: its start would be split
+    // again as the campaign began (the layout lines read with a start file, CivilWarLayout).
+    bool FrontEnd::WriteCampaignFiles(std::string& written, int& refusal)
+    {
+        refusal = 0;
+        WarMap* map = ActiveWarMap();
+        if (!map || !map->Editing()) return false;
+        if (IsCivilWar(campaign)) { refusal = enginetext::EdNoCivilCampaign; SDL_Log("Campaign maker: a civil war's save isn't made a campaign"); return false; }
+        // the file's name from the campaign's: letters, digits and a few marks kept, the rest made spaces
+        auto clean = [](std::string t) {
+            for (char& c : t)
+                if (c == '#' || c == '\r' || c == '\n' || c == '\t') c = ' ';
+            while (!t.empty() && t.back() == ' ') t.pop_back();
+            while (!t.empty() && t.front() == ' ') t.erase(t.begin());
+            return t;
+        };
+        const std::string name = clean(makerName).empty() ? res.String(enginetext::EdMakeCampaign) : clean(makerName);
+        const std::string author = clean(makerAuthor);
+        std::string stem;
+        for (const unsigned char c : name)
+            stem += (std::isalnum(c) || c >= 0x80 || c == ' ' || c == '-' || c == '_' || c == '\'' || c == '(' || c == ')' || c == ',') ? char(c) : ' ';
+        while (!stem.empty() && (stem.back() == ' ' || stem.back() == '.')) stem.pop_back();
+        if (stem.empty()) stem = "Campaign";
+        auto data = map->SaveData();
+        if (!data) { SDL_Log("Campaign maker: the war map's state couldn't be read"); return false; }
+        // the message pad emptied: the editor's own lines ("Opened in the editor", the random map's seed) aren't the
+        // campaign's to show as it starts
+        try
+        {
+            SaveFile save = SaveFile::Parse(*data);
+            save.messages.clear();
+            *data = save.Write();
+        }
+        catch (const std::exception& e) { SDL_Log("Campaign maker: the save couldn't be read (%s)", e.what()); return false; }
+        std::error_code ec;
+        std::filesystem::path folder = GameFiles::ResolveIn(files.Root(), "Campaigns").value_or(files.Root() / "Campaigns");
+        std::filesystem::create_directories(folder, ec);
+        const std::filesystem::path start = folder / (stem + ".000"), text = folder / (stem + ".txt");
+        if (!WriteSaveFile(start, *data)) { SDL_Log("Campaign maker: %s couldn't be written", start.string().c_str()); return false; }
+        // pods: as the save has them (a custom campaign's own flag; the regular game's always land)
+        bool pods = true;
+        if (auto word = SaveSlot::CampaignWord(files, lastGamePath)) pods = HasPods(Campaign(*word & CampaignFlags::KindMask), *word);
+        const bool human = map->PlayersHuman();
+        std::ofstream out(text, std::ios::binary | std::ios::trunc);
+        if (!out) { SDL_Log("Campaign maker: %s couldn't be written", text.string().c_str()); return false; }
+        out << "# Made with WoWEngine's campaign maker (Options, Save editor, Make a campaign).\r\n"
+            << "# README-CUSTOM-CAMPAIGNS.txt, beside the game, says what each line does and what else a campaign can have.\r\n"
+            << "name = " << name << "\r\n";
+        if (!author.empty()) out << "author = " << author << "\r\n";
+        out << "kind = " << (human ? "human" : "martian") << "\r\n"
+            << "start = " << stem << ".000\r\n"
+            << "pods = " << (pods ? "on" : "off") << "\r\n";
+        if (makerSeedSlot && makerSeedSlot == playingSlot)
+            out << "# made from a random map, seed " << skirmish::Code(makerSeedUsed) << " (Skirmish, War map, as the "
+                << (human ? "Humans" : "Martians") << ": the same seed makes the same map)\r\n";
+        out << "# its own colours (0 to 359 round the colour wheel), if wanted:\r\n"
+            << "# hue humans = 0\r\n# hue martians = 0\r\n"
+            << "# a briefing: a file beside this one called \"" << stem << ".briefing.txt\" (a blank line starts a paragraph)\r\n";
+        out.close();
+        if (!out) { SDL_Log("Campaign maker: %s couldn't be written", text.string().c_str()); return false; }
+        written = stem + ".txt";
+        SDL_Log("Campaign maker: %s and %s.000 written in %s", written.c_str(), stem.c_str(), folder.string().c_str());
+        return true;
     }
 }

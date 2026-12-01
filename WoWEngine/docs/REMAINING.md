@@ -1,4 +1,4 @@
-# What remains (round 353, the engine at update 351)
+# What remains (round 357, the engine at update 355)
 
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
@@ -9,7 +9,7 @@ needs the owner. FINAL.md stays the working list; this is the overview.
 The engine plays the original game 1:1 (campaigns, both sides, battles, the war map, saves in the original's form)
 with the modern extras behind settings, and adds: civil wars, custom campaigns, skirmishes from seeds with records
 and replays, network matches, the editor and save editor, walk about, colours, one base difficulty, WoWEngine's own
-computer player at ten depths, and a test harness (unit tests, the configuration tests' 95 checks, records,
+computer player at ten depths, and a test harness (unit tests, the configuration tests' 98 checks, records,
 sweeps, the arena, limits, the assets' round trip). The final list's items 1, 2, 3 and 11 are done; the rest below.
 
 ## A. Work that needs no input (in order)
@@ -26,9 +26,11 @@ sweeps, the arena, limits, the assets' round trip). The final list's items 1, 2,
    civil war pairings; boats; war map records; the save bridge in the launchers. With network skirmishes, the last
    configuration check: the Martian side's retreat arrows in a match.
 4. **The editing suite** (FINAL A7, PLAN I25; the keyboard shortcuts screen done in round 352, Game Options, Keys; the
-   save editor's first editing in round 353: every side shown, Edit sector's holder, removing and adding units). Next:
-   research ticked done or not, resources and the date, constructions added; on the battle map, placing and removing any unit; campaigns made from the menus; walk about's next steps (PLAN I17); the
-   colour picker's next (the war map's colours, a texture pack's, presets: I10, I42, I47).
+   save editor's first editing in round 353: every side shown, Edit sector's holder, removing and adding units; round
+   354: constructions and resources added, the date, research; round 355: the battle map's Delete and Insert; round
+   356: campaigns made from the menus, Make a campaign and Save as a campaign). Next: a civil war's save made a
+   campaign (layout lines that keep it as it stands); walk about's next steps (PLAN I17); the colour picker's next
+   (the war map's colours, a texture pack's, presets: I10, I42, I47).
 5. **The review's cleanups left** (FINAL A10, docs/review/REVIEW-341.md): five of nine (round 352 did the colour keys,
    the file reader, the AI's small searches, the cheat and end names); left: the record header from the manifest,
    walk about's movement, the save checks, the tools' shared setup, the headless loops.
@@ -79,4 +81,4 @@ colours; cheats in records; the modes against the options; the retreat arrows in
 WoWEngine's own AI and its training; the configuration tests (95 checks, a match of two engines among them); the
 lock-down list (limits timed, modes from modes, every refusal saying why); crowded battles twice as fast; one base
 difficulty; the computer player and difficulty in the menus with the default settings; the menus' backings and
-descriptions; the save editor's new save; the assets' round trip; the Keys screen; four of the review's cleanups.
+descriptions; the save editor's new save; the assets' round trip; the save editor's war map and battle map editing; campaigns made from the menus; the skirmishes' stronger invaders and More choices; the Keys screen; four of the review's cleanups.

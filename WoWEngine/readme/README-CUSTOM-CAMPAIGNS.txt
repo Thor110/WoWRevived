@@ -125,6 +125,12 @@ say) to begin from where it stood. Any name and extension will do. The engine's 
 Options, Save editor opens a save with both sides yours to move, build and fight with (README-SKIRMISH.txt,
 "The editor"), and a custom campaign can be hosted as a network match (README-MULTIPLAYER.txt).
 
+The quickest way: Options, Save editor, "Make a campaign". It starts from the Humans' or Martians' start, or from
+a random map made from a seed, opens it in the editor, and the war map's menu then has "Save as a campaign": type
+a name and an author and it writes <name>.000 (the start file) and <name>.txt (the campaign file, with comments
+for the colour lines and the briefing) into the Campaigns folder. Edit the .txt afterwards as section 3 says, and
+add a briefing or movies as section 3b says. (A civil war's save can't be made a campaign this way yet.)
+
 It must be your side's: a Human start file for a Human campaign or Human Civil War, a Martian one for the
 Martians'. For a civil war, the layout lines above are applied to it as the campaign starts.
 
