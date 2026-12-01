@@ -1,4 +1,4 @@
-# What remains (round 352, the engine at update 350)
+# What remains (round 353, the engine at update 351)
 
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
@@ -25,8 +25,9 @@ sweeps, the arena, limits, the assets' round trip). The final list's items 1, 2,
 3. **Network skirmishes, and the rest of the network game** (FINAL A6, PLAN I6): skirmishes between two players;
    civil war pairings; boats; war map records; the save bridge in the launchers. With network skirmishes, the last
    configuration check: the Martian side's retreat arrows in a match.
-4. **The editing suite** (FINAL A7, PLAN I25; the keyboard shortcuts screen done in round 352, Game Options, Keys):
-   placing and removing any unit; campaigns made from the menus; walk about's next steps (PLAN I17); the
+4. **The editing suite** (FINAL A7, PLAN I25; the keyboard shortcuts screen done in round 352, Game Options, Keys; the
+   save editor's first editing in round 353: every side shown, Edit sector's holder, removing and adding units). Next:
+   research ticked done or not, resources and the date, constructions added; on the battle map, placing and removing any unit; campaigns made from the menus; walk about's next steps (PLAN I17); the
    colour picker's next (the war map's colours, a texture pack's, presets: I10, I42, I47).
 5. **The review's cleanups left** (FINAL A10, docs/review/REVIEW-341.md): five of nine (round 352 did the colour keys,
    the file reader, the AI's small searches, the cheat and end names); left: the record header from the manifest,

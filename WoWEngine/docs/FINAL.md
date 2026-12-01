@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 351** (round 353, the owner: "a proper save editor"): the editor shows every side's counters; the save
+  editor lists both sides' saves with a new save for each; a line on the war map saying which side is ordered; Edit
+  sector from the right-click popup (the holder, objects removed, units added), each edit through the save itself.
 - **Update 350** (round 352, worked as a task list): the Keys screen (Game Options, Keys: every map key shown and
   changed, PLAN I9); four of the review's cleanups (A10: 2, 4, 8, 9); M3 looked at (left by ear); a first step of
   the AI's fighting measured (focus fire, ARENA.md); crowded battles' bucket lists set aside (exactness).

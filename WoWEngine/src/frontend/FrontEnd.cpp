@@ -419,7 +419,7 @@ namespace wow
         return found;
     }
 
-    std::vector<int> FrontEnd::CustomSlots(bool mine) const
+    std::vector<int> FrontEnd::CustomSlots(bool mine, int faction) const
     {
         std::vector<int> slots;
         auto folder = files.Resolve("SaveGame");
@@ -455,7 +455,7 @@ namespace wow
                     if (!guess) continue;
                     human = *guess;
                 }
-                if (human != res.Human()) continue;
+                if (human != (faction < 0 ? res.Human() : faction == 1)) continue;
             }
             slots.push_back(slot);
         }
@@ -1176,6 +1176,7 @@ namespace wow
 
     void FrontEnd::StartWarMap(const std::string& gamePath, const std::string& name, int slot, bool loaded)
     {
+        lastGamePath = gamePath;    // (update 351: the save editor's edits open it again)
         std::vector<uint8_t> data;
         if (auto path = files.Resolve(gamePath))
         {

@@ -1,11 +1,13 @@
 // The front end: the screens and the command handling that moves between them (WGame's command handler, vanilla
 // 0x402B80). Commands are the ids the game's buttons send.
 #pragma once
+#include <functional>
 #include <chrono>
 #include "core/Skirmish.h"
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
+#include "core/SaveFile.h"
 #include "core/Random.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/Briefing.h"
@@ -289,6 +291,13 @@ namespace wow
         float DifficultyFactor() const;
         std::string DifficultyName(int difficulty) const;    // the computer side's Enemy modifiers' factor
         int lastAiDepth = 5;
+        // (update 351, the owner: a proper save editor; Editor.cpp) a sector edited from the war map: its holder,
+        // its objects removed, units added, each through the save's own form and the game opened again
+        std::unique_ptr<Screen> EditSectorMenu(int sector);
+        std::unique_ptr<Screen> EditAddMenu(int faction, int page);
+        bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit);
+        int editSector = 0;
+        std::string lastGamePath;           // the game path the war map was last started from
         mutable int recordRefusal = 0;  // (update 344) why the last record read was refused: 0 none, 1-8 (Skirmish.cpp)            // the depth the toggle goes back to (this session's)
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
         // battle under way
@@ -378,7 +387,7 @@ namespace wow
         static constexpr int CustomSlot = 2000;
         std::vector<CustomCampaign> FindCustomCampaigns(bool anyFaction = false) const;  // (this faction's, or every one)
         // the custom saves: this faction's (mine), or every one (the numbers taken)
-        std::vector<int> CustomSlots(bool mine) const;
+        std::vector<int> CustomSlots(bool mine, int faction = -1) const;   // (faction: 1 Humans, 0 Martians, -1 this side)
         std::string SlotGamePath(int slot) const;           // "SaveGame\..." for the campaign being started or played
         std::unique_ptr<Screen> CustomCampaignsMenu(int previous);
         std::unique_ptr<Screen> ChooseSideMenu(int previous);   // (update 261) a civil war's two sides

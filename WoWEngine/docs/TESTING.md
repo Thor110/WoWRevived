@@ -513,3 +513,13 @@ table, each entry's 32-byte label and bytes) and compared with the file; each FF
 again with the game's encoder and compared. All three the same, 1,043 of 1,043 compressed entries the same (about a
 minute). An archive not there is skipped. Exit 0 when everything came back the same.
 
+## The save editor (update 351)
+
+To try: Options, Save editor: both sides' saves listed (Humans: ..., Martians: ...); A new Human save and A new
+Martian save each opening that side's new campaign in the editor; on the war map, the other side's counters shown,
+the line at the foot naming the side being ordered (H switches it); right-click a sector, the information icon, Edit
+sector: Held by (pressed in turn: Humans, Martians, no one), Remove on a unit, Add a Human or Martian unit; each change
+seen on the map at once and kept in the save (loading it again shows it). Checked headless: a Martian Fighting Machine
+added to London (the save's AUNI list, and the game raised the battle at once), the armoured car removed, London's
+holder changed, each in the saved file (`wowdump --save`).
+

@@ -206,6 +206,20 @@ at a time. It is reached only on purpose and is never the first thing in a menu:
 - **The save editor**: the main menu's Options has *Save editor*: every save of this side (the campaigns, the civil
   wars, the custom campaigns, and the multiplayer saves of this side's matches, the joining player's copies too),
   opened straight into the editor. A multiplayer save opens while it isn't being played and is written back to its own file (Network.nnn).
+- **Everything shown, and edited from the war map** (update 351, the owner: "we clearly need to improve it to be a
+  proper save editor"): with the editor on, every side's counters, constructions and resources are shown on the war
+  map whatever the intel (a look only; the game's intel is kept), any sector can be selected, and a line at the foot
+  of the map says which side is being ordered. The right-click popup on a sector adds **Edit sector** (the
+  information icon): its holder (pressed: the Humans, the Martians, no one, in turn), every object in it with its side
+  (pressed: removed), and **Add a Human unit** / **Add a Martian unit** (each side's vehicle types, eight to a page;
+  one picked is added as a new unit the game would make, its battle place left for the battle's deployment). Each
+  edit goes through the save's own form: the war map's state as the game would save it, changed with the same
+  `SaveFile` functions the tools use, written to the game's slot and opened again in the editor (the side shown and
+  whether the computer plays kept). So an edited save is the game's own form, loadable where the numbers allow.
+  The save editor's list has both sides' saves, each named with its side, and starts with **A new Human save** and
+  **A new Martian save** (the side's start file in the first free slot, opened in the editor).
+  *Still to come* (PLAN I25, the editing suite): research ticked done or not, resources and the date, constructions
+  added, the battle map's units placed and removed.
 - **Not in a network match**: none of it is offered while a match is played (both machines must stay in step, and
   neither player may take the other's side). A skirmish's own battle doesn't offer it either.
 - **Saving** is the game's own, to the save's own file, editor or not: nothing in the save says it was edited. The

@@ -42,6 +42,7 @@ namespace wow
         // A battle (0x8072 -> 0x41B210 -> 0x8019 -> 0x71 / 0x98 -> 0x97 -> 0x99 / 0x8017; see WARMAP.md "Battles").
         // The war map sends 0x8133 (the briefing transition and disc check) with 0x8019 (the Briefing) to follow.
         static constexpr int BattleCommand = 0x8133;
+        static constexpr int EditSectorCommand = 0x903A;    // (update 351) the editor's Edit sector, param the sector
         static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units
@@ -322,6 +323,7 @@ namespace wow
             editing = on;
             hotseat = hotseatOn;
             if (!on && viewOther) EditorSwitchSide();
+            LayoutAll();        // (update 351: every side's counters shown in the editor, and hidden again after)
         }
         bool Editing() const { return editing; }
         bool Hotseat() const { return editing && hotseat; }

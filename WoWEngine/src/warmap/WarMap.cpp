@@ -1,5 +1,6 @@
 #include "core/DetMath.h"
 #include "warmap/WarMap.h"
+#include "core/EngineText.h"
 #include "core/Hash.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
@@ -1684,11 +1685,11 @@ namespace wow
         auto drawCounter = [&](const Counter& k) {
             int x = k.x - cameraX, y = k.y - cameraY;
             if (x < -40 || y < -40 || x > canvas.Width() || y > canvas.Height()) return;
-            if (!k.shown && !(Own(k.players) && k.Travelling())) return;
+            if (!k.shown && !((Own(k.players) || editing) && k.Travelling())) return;
             // 0x42B8C5-0x42B8D7: the player's unfinished constructions and resources (categories 2 and 3); 0x42BA20: the
             // other side's once its intel is under 0xA8, and from then on (nothing clears the bit while the sprite lives)
-            if (!Own(k.players) && k.intel < 0xA8) k.dimmed = true;
-            const bool dim = (Own(k.players) && (k.kind == 1 || k.kind == 2) && k.unfinished) || (!Own(k.players) && k.dimmed);   // (update 284: the screen's side)
+            if (!Own(k.players) && k.intel < 0xA8 && !editing) k.dimmed = true;
+            const bool dim = (Own(k.players) && (k.kind == 1 || k.kind == 2) && k.unfinished) || (!Own(k.players) && k.dimmed && !editing);   // (update 284: the screen's side)
             canvas.DrawSprite(0x77, k.frame, x, y, 0, dim ? Canvas::Blend::Translucent : Canvas::Blend::Opaque);
             if (Selected(int(&k - counters.data())) || k.inBand) canvas.DrawSprite(0x54, 0, x, y); // cselecth.spr
             // the production icon (+0xA0, GType 0x76, 0x42BC90): an object with a factory (+0xB5) with something queued
@@ -1921,6 +1922,22 @@ namespace wow
                 }
         }
         if (statusStrip && !status.empty()) canvas.DrawString(0x72, status, { 8, hudH - 18, 300, 14 }, 0, colours.items);
+        // (update 351, the owner: a proper save editor) while the editor is on, a line at the foot of the map saying
+        // which side is being ordered and what to press, on a darkened band so it reads over the land and the sea
+        if (editing)
+        {
+            const std::string line = res.String((viewOther ? OtherIsHuman() : PlayersHuman()) ? enginetext::EdStatusHumans : enginetext::EdStatusMartians);
+            const int y = hudH - (statusStrip && !status.empty() ? 38 : 20), w = std::max(200, hudW - 230);
+            uint32_t* px = canvas.Pixels();
+            const int W = canvas.Width(), H = canvas.Height();
+            for (int yy = std::max(0, canvas.OriginY() + y - 2); yy < std::min(H, canvas.OriginY() + y + 16); yy++)
+                for (int xx = std::max(0, canvas.OriginX()); xx < std::min(W, canvas.OriginX() + w); xx++)
+                {
+                    uint32_t& c = px[size_t(yy) * size_t(W) + size_t(xx)];
+                    c = (c & 0xFF000000u) | (((c >> 16 & 0xFF) * 3 / 8) << 16) | (((c >> 8 & 0xFF) * 3 / 8) << 8) | ((c & 0xFF) * 3 / 8);
+                }
+            canvas.DrawString(0x72, line, { 8, y, w - 16, 14 }, 0, colours.items);
+        }
         DrawBuildWindow(canvas);
         // the popup menu over everything (z 0x61B2): each item's icon, the next frame while the mouse is on it
         // (*provisional*: the hot button's frames aren't traced)
@@ -3086,7 +3103,7 @@ namespace wow
         // (0x41D1FD: the sector under the mouse is only looked at with no window of the player's under it and no
         // current object)
         if (const int over = CounterAt(x, y); over >= 0 && Own(counters[size_t(over)].players)) sector = 0;
-        if (sector && (Mine(sector) || anySector) && selection.empty()) selected = sector;
+        if (sector && (Mine(sector) || anySector || editing) && selection.empty()) selected = sector;   // (update 351: any, in the editor)
         auto add = [&](int command, int param, int icon, int text) {
             Rect r = SpriteRect(icon, 0, 0);
             if (r.w <= 0) r.w = r.h = 32;
@@ -3169,6 +3186,13 @@ namespace wow
                 add(0x8133, 0x8019, 0x2E, 0x475);
                 popup.back().label = res.String(warmap::NameText(here));
             }
+        // (update 351, the owner: a proper save editor) in the editor, the selected sector can be edited: its holder, its
+        // objects removed, units added (FrontEnd::EditSectorMenu); the information icon, the item named for it
+        if (editing && !match && selected >= 1 && selected <= warmap::SectorCount)
+        {
+            add(EditSectorCommand, selected, 0x2A, 0x478);
+            popup.back().label = res.String(enginetext::EdEditSector) + ": " + res.String(warmap::NameText(selected));
+        }
         LayOutPopupRows(popup, x, y, hudW, hudH);
         popupOpenRow = -1;
         sounds.push_back(0x193);
@@ -3202,6 +3226,7 @@ namespace wow
     void WarMap::PopupCommand(int command, int param)
     {
         if (command == 0x73) ClearSelection();
+        if (command == EditSectorCommand) { sent = Command{ EditSectorCommand, param }; return; }
         // 0x4403A0: the object's information page, 32 right and 32 down of its point (0x4A3E60)
         if (command == 0x808C && popupInfoText) infoPage = InfoPage{ res.String(popupInfoText), popupInfoX + 0x20, popupInfoY + 0x20, popupInfoText };
         // an object's (0x428DFD): Build opens its window, the other its building tasks suspended or resumed
@@ -4235,7 +4260,7 @@ namespace wow
             g.index = 0;
         }
         placed.clear();
-        for (Counter& k : counters) { k.cell = -1; k.slideLeft = 0; k.shown = Own(k.players) && k.Travelling(); }
+        for (Counter& k : counters) { k.cell = -1; k.slideLeft = 0; k.shown = (Own(k.players) || editing) && k.Travelling(); }
         for (int s = 1; s <= warmap::SectorCount; s++)
             for (bool players : { true, false })
                 for (size_t i = 0; i < counters.size(); i++)
@@ -4275,7 +4300,9 @@ namespace wow
     bool WarMap::Visible(int counter) const
     {
         const Counter& k = counters[size_t(counter)];
-        return Own(k.players) || k.intel > 0;
+        // (update 351, the owner: the save editor should show the other side) in the editor every side's counters are
+        // seen, whatever the intel; a look only, the game's own intel kept as it is
+        return editing || Own(k.players) || k.intel > 0;
     }
 
     void WarMap::SetView(int mode)
