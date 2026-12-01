@@ -690,7 +690,9 @@ The Modern Options menu is opened from Game Options in the main menu, or from Ca
 | Discord rich presence | On | Discord rich presence |
 | Record input / Play a recording | | Record a game's input and play it back |
 
-The keys for both maps can also be changed in WoWRevived.ini under `[Keys]`.
+The keys for both maps can be changed from Game Options, **Keys**: every key of the war map and the battle map listed
+a page at a time, a row pressed waiting for the new key, the game's own keys a button away. They're kept in
+WoWRevived.ini under `[Keys]`.
 
 Battle Zoom
 
@@ -743,6 +745,15 @@ Rules the engine can change, in a menu of their own (Game Options, Modern Gamepl
 | Enemy bases outlast their HQ | Off | Destroying the enemy's command building doesn't blow up the rest of its base |
 | Skip briefings | Off | Straight from the war map into battle and back |
 
+Below the switches:
+
+- **Difficulty**: five steps, the original's in the middle. Easier or harder changes how tough the computer's units
+  are and how fast it builds and researches, in campaigns, civil wars, custom campaigns and skirmishes alike.
+- **Computer player**: the original's computer player is the default and the bottom of the scale; untick it, or move
+  the Depth slider from 1 to 10, for WoWEngine's own, which plans further the deeper it goes. Measured in hundreds of
+  headless battles against the original's: about even so far, and still being worked on.
+- **The default settings**: every switch here back as it started.
+
 The battle map also has **Auto Resolve Battle** in its options menu: the rest of the fight settled on the war map.
 
 ### Custom Campaigns
@@ -766,22 +777,40 @@ four-character code. Both games play by the host's rules, stay in step tick by t
 
 Main Menu, Skirmish: a single battle, or a whole random campaign, made from a seed. Each seed is a 13-character code to
 share: the same code makes the same battle. Choose the side and role, sector, hour, forces, base, each side's weapons
-generation, units to a group and Britain's balance, or leave any of them random; more than six units to a group asks
-first, as it goes beyond what the original was played with. Every skirmish battle is recorded and can be watched again,
-checked tick for tick. ( README-SKIRMISH.txt )
+generation and Britain's balance, or leave any of them random. **More choices** has the attackers' strength (100% to
+400% of the forces' size, 200% by default, as the defenders have their base as well), the defenders' units (none to
+150%), which neighbouring sector the attack comes from, and the units to a group; more than six units to a group asks
+first, as it goes beyond what the original was played with. Measured over twelve seeds, the attackers win 1 battle at
+100%, 4 at 200%, 6 at 300% and 9 at 400%. Every skirmish battle is recorded and can be watched again, checked tick for
+tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 ### The Editor and the Save Editor
 
 In a single-player game, Escape, Editor: order both sides of a battle or campaign, H to switch side, with or without
-the computer playing the other. From the main menu, Options, Save editor opens any of your saves in it, multiplayer
-saves included while they aren't being played. Never in a network match.
+the computer playing the other. From the main menu, Options, **Save editor** opens any save of either side in it
+( multiplayer saves included while they aren't being played ), or a new save from either side's start. Never in a
+network match.
+
+- With the editor on, every side's units, constructions and resources show on the war map, any sector can be
+  selected, and a line at the foot of the map says which side you're ordering.
+- Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
+  or resource facility of either side.
+- Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- On the battle map, **Delete** takes the selected units off the field and **Insert** moves the selected vehicles to
+  the mouse; both are kept in the save.
+- **Make a campaign** ( first in the save editor ): start from either side's start or from a random map made from a
+  seed, edit it, then Escape, **Save as a campaign**: a name and an author, and the campaign is written to the
+  Campaigns folder, ready under Custom Campaigns.
+
+Every edit goes through the save's own format, so an edited save is a save like any other.
 
 ### Colours
 
 Game Options, Colours: each side's battle colours ( the Humans, the Martians, a civil war's rivals ) turned round the
-colour wheel by sliders, with the colours shown as they'll look, random colours or the original ones a button away. In
-a game it sets that game's colours, kept beside its saves; from the main menu, your own for every game; a custom
-campaign can name its own. Only the look: the rules stay the same.
+colour wheel a degree at a time, with the colours shown as they'll look; Random colours, Every side alike and The
+original colours a button away. A battle under way changes at once. In a game it sets that game's colours, kept beside
+its saves; from the main menu, your own for every game; a custom campaign can name its own; in a network match each
+player sees their own choice. Only the look: the rules stay the same.
 
 ### Walk About
 
@@ -795,6 +824,12 @@ WoWEngine's saves stay in the original game's format wherever the original can h
 the one exception ), so saves move between the original, WoWRevived and WoWEngine. `WoWEngine --check-save <save>` says
 which games load a save, and `--convert-save` makes one loadable by the original where it can. ( WoWEngine/docs/SAVES.md )
 
+### Menus
+
+Every new menu fits at 640x480 and is in all five of the game's languages; the menus' rows have the square backing,
+the last row the rounded one, as the original's do, and descriptions sit on a darkened panel so they read over the
+war map and battles. A record the game can't play says why on screen.
+
 ### Questions
 
 README-FAQ.txt answers the usual ones: the music, saves, seeds, replays, the editor, units to a group, colours.
@@ -805,9 +840,10 @@ WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line 
 
 ### Still To Do
 
-- Network skirmishes, placing units and making campaigns from the editor, the keyboard shortcuts screen.
-- WoWEngine's own computer player with difficulty levels, measured against the original's.
-- Testing everything in play. ( The full list: WoWEngine/docs/FINAL.md )
+- WoWEngine's own computer player made stronger, toward Easy, Medium and Hard.
+- Network skirmishes and the rest of the network game; a civil war's save made a campaign.
+- London's lorries: they start south of Big Ben in WoWEngine, north of it in the original.
+- Testing everything in play. ( What remains: WoWEngine/docs/REMAINING.md )
 
 ## Credit
 

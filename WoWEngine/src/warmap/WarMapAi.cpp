@@ -486,7 +486,11 @@ namespace wow
             for (int c : SectorObjects(sector, false, kind))
                 for (int ref : counters[size_t(c)].refs)
                 {
-                    if (ref == except || table[size_t(ref)].Type() != site.type) continue;
+                    // (round 359, a player's report: the computer's factories stacked on one spot) by the base type, as
+                    // the game's link to its site (+0xC) outlasts the object's type changing: an upgrade researched
+                    // (AiApplyUpgrade, 0x442E06) makes a level 1 factory a level 2 where it stands, and matched by the
+                    // exact type its site read as free, so another was ordered onto it
+                    if (ref == except || (table[size_t(ref)].Type() != site.type && BaseTypeOf(table[size_t(ref)].Type()) != BaseTypeOf(site.type))) continue;
                     if (post) return ref;
                     float x, y;
                     if (table[size_t(ref)].BattlePosition(x, y) && int16_t(int(x)) == int16_t(site.x) && int16_t(int(y)) == int16_t(site.y))
@@ -624,8 +628,32 @@ namespace wow
                     const int line[4] = { s.x, s.y, s.x2, s.y2 };
                     table[size_t(ref)].SetLinePoints(line);
                 }
+                AiCheckStacked(sector);
                 return;
             }
+        SDL_Log("War map AI: type %d in sector %d has no free site of its own", table[size_t(ref)].Type(), sector);
+    }
+
+    // (round 359, a player's report: the computer's factories built more than once on one spot) any two of the
+    // computer's constructions in the sector standing on the same point, named in the log
+    void WarMap::AiCheckStacked(int sector) const
+    {
+        std::vector<std::pair<int, int>> seen;
+        std::vector<int> refs;
+        for (int kind = 1; kind <= 2; kind++)
+            for (int c : SectorObjects(sector, false, kind))
+                for (int r : counters[size_t(c)].refs)
+                {
+                    float x, y;
+                    if (!table[size_t(r)].BattlePosition(x, y) || (x == 0 && y == 0)) continue;
+                    const int t = table[size_t(r)].Type();
+                    if (t >= 451 && t <= 456) continue;     // (fences: posts along a line, sharing ends)
+                    for (size_t i = 0; i < seen.size(); i++)
+                        if (seen[i].first == int(x) && seen[i].second == int(y))
+                            SDL_Log("War map AI: stacked: types %d and %d both at %d,%d in sector %d", table[size_t(refs[i])].Type(), t, int(x), int(y), sector);
+                    seen.push_back({ int(x), int(y) });
+                    refs.push_back(r);
+                }
     }
 
     // Phase 2 (0x443610). Each sector's record (0x545BB0, 0x18 bytes) is cleared; the constructors (class 2 with a

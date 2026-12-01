@@ -2727,8 +2727,11 @@ namespace wow
             for (const Unit& u : units)
             {
                 if (u.group < 0 || size_t(u.group) >= selected.size() || !selected[size_t(u.group)]) continue;
-                const int groupRef = size_t(u.group) < setup.groups.size() ? setup.groups[size_t(u.group)].ref : -1;
-                if (u.ref == ref || groupRef == ref) { held = true; break; }
+                // (round 359) the unit's own war map object (u.ref is its war map group's place, not the object), so a
+                // builder in a group made on the battle map still holds its Build List
+                const int own = u.ref >= 0 ? u.ref : u.group;
+                const int objectRef = own >= 0 && size_t(own) < setup.groups.size() ? setup.groups[size_t(own)].ref : -1;
+                if (objectRef == ref) { held = true; break; }
             }
             if (!held) setup.build->CloseWindow();
         }
@@ -3057,9 +3060,13 @@ namespace wow
         // a vehicle or a finished construction (0x42AA70); then, with something queued (+0x128), Suspend while
         // it's busy (+0x12C) or Resume
         popupBuildRef = -1;
-        if (setup.build && first.group >= 0 && size_t(first.group) < setup.groups.size())
+        // (round 359, a player's report: a builder moved with other units, or made part of a battle group, lost Build
+        // until the battle map was opened again) the unit's own war map object, as the game's +0x48 is the unit's:
+        // a group made on the battle map (Regroup) has no war map object of its own, so asking the group's lost it
+        const int own = first.ref >= 0 ? first.ref : first.group;     // (the unit's war map group: setup.groups' place)
+        const int ref = own >= 0 && size_t(own) < setup.groups.size() ? setup.groups[size_t(own)].ref : -1;
+        if (setup.build && ref >= 0)
         {
-            const int ref = setup.groups[size_t(first.group)].ref;
             const BuildHost::Factory f = setup.build->FactoryOf(ref);
             bool ours = false, theirs = false;
             for (const Unit& u : units) (u.players ? ours : theirs) = true;

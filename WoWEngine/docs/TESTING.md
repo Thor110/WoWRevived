@@ -546,3 +546,11 @@ strength and the defenders' units stepped and kept in `[Skirmish] Choices`; a li
 configuration tests add two cases (attackers 300%, defenders 60%; attackers 200%, no defenders), each checked as
 taken and its stacked forces made. A unit test reads v1 and v2 lines (v1's values keep a line v1). The strengths
 measured in the arena (docs/ARENA.md, "Skirmish strengths").
+
+Update 356: the computer's factories stacked. A new Human campaign run headless with the clock at its fastest
+(`--human --open 0x8A`, keys `wait:60,9` then `wait:300,enter,9` 150 times): before the fix the log had
+`War map AI: stacked: types 97 and 96 both at 3250,1330 in sector 3` (a level 1 factory ordered onto its upgraded
+level 2); after it, none in the same run. The log line stays, so a stack in play is named. A builder's Build after
+being regrouped on the battle map: checked from the code (a group made on the battle map has no war map object, and
+Build now asks the unit's own); in play, select a construction vehicle with other units, move them, then select it
+alone: Build is in its popup and its Build List stays open.

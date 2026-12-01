@@ -75,3 +75,5 @@ level, scenario or record can name every one it depends on: the combination, not
 | 355 | 355 (the engine at 353) | - | - | WoWEngine only: the save editor on the battle map (Delete takes units off, Insert moves vehicles to the mouse, both kept in the save) |
 | 356 | 356 (the engine at 354) | - | - | WoWEngine only: campaigns made from the menus: the save editor's Make a campaign (a start from either side or a random map from a seed), Save as a campaign writing the campaign file and its start file |
 | 357 | 357 (the engine at 355) | - | - | WoWEngine only: skirmishes' invaders stronger by default (200%), and More choices: the attackers' and defenders' strengths, where the attack comes from, units per counter |
+| 358 | 358 (the engine at 355) | - | - | WoWEngine only: the owner's London frame read against the deployment path (PLAN A5): the check's arithmetic the same as the original's; what remains needs the original running |
+| 359 | 359 (the engine at 356) | - | - | WoWEngine only: players' reports fixed: a builder's Build lost after grouping; the computer's factories stacked on one spot after an upgrade; README section 15 brought up to date |

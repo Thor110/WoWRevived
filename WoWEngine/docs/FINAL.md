@@ -32,6 +32,14 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 356** (round 359, players' reports): a builder moved with other units or made part of a battle group lost
+  Build (and its Build List closed at once) until the battle map was opened again: Build now follows the unit's own
+  war map object, as the game's +0x48 does, not the group's (a group made on the battle map has none). And the
+  computer's factories stacked on one spot: an upgrade researched changes its factories' type where they stand, and
+  the engine matched a site to its building by the exact type, so the site read as free and a new factory was ordered
+  onto it; now by the base type, as the game's link to its site outlasts the type changing. Reproduced headless (a
+  level 1 factory on its upgraded level 2 in sector 3) and gone with the fix; the log names any two of the computer's
+  constructions on one point. README section 15 brought up to date.
 - **Update 355** (round 357, the owner: "make the invading forces stronger ... more options ... defaults should
   also offer stronger invading forces"): the skirmish's More choices page: the attackers' strength (100-400% of the
   forces' size, 200% by default), the defenders' units (0-150%), where the attack comes from, the units per counter;

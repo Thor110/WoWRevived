@@ -630,6 +630,7 @@ namespace wow
         bool AiReachable(int from, int to) const;
         void AiSendToBuild(int counter, int sector, int type); // 0x444510
         void AiPlaceAtSite(int ref);                    // 0x441420
+        void AiCheckStacked(int sector) const;          // (round 359) two constructions on one point, logged
         bool AiEconomy();                               // 0x443610
         bool AiBuilder();                               // 0x443CA0
         bool AiFrontline();                             // 0x4440B0

@@ -60,9 +60,11 @@ namespace wow
     // 0x441E70: an object's strength, its battle units (0x4216D0) times its type's weight (word_518B10)
     int BattleMap::AiValue(int group) const
     {
-        int n = 0;
-        for (const Unit& u : units) if (u.group == group) n++;
-        return n * setup.groups[size_t(group)].aiWeight;
+        int n = 0, own = group;
+        for (const Unit& u : units) if (u.group == group) { n++; if (u.ref >= 0) own = u.ref; }
+        // (round 359: a group made on the battle map has no war map group of its own; its members' is used)
+        if (group >= 0 && size_t(group) < setup.groups.size()) own = group;
+        return own >= 0 && size_t(own) < setup.groups.size() ? n * setup.groups[size_t(own)].aiWeight : 0;
     }
 
     // 0x8075 to the AI player (0x445210): the counts and lists cleared; +0x450 whether it holds the sector (0x43CA30

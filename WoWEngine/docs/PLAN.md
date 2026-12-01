@@ -53,6 +53,20 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       lorries take 288, the original's side. Ruled out: the angles running the other way
       (`WOWENGINE_DEPLOY_ANGLES=reverse` puts London's block exactly on the original's 4331,2789 but moves
       Southampton's, sector 28, off the owner's frame, which the forward order matches).
+      **Round 357: the owner's new frame** (a new Human campaign's London in the original, night): the lorries
+      stand beside Big Ben on its north-east, their headlights on its face, so the 288 degree spot is settled as
+      the original's on the discs' start files (not a saved state). The whole path read again against the listing,
+      each the same as the engine's: the spot's search (0x4222C0: k = ftol(sqrt(n) + 0.5), the area e rounded
+      ((span << 16) + cell / 2) / cell, the spot's vertex not rounded, the rings ftol(span x 0.7075) apart, each
+      angle's point ftol(cos x r + cx)), the block's places (size + spot - span, 2 x size apart, each member asked
+      with the reach = its +0x46), the bucket search (0x47FE10 -> 0x47FD40: the octagonal distance
+      dx + dy - min / 2 against the object's +0xAC + the reach), and +0xAC (set only by the base constructor
+      0x47D7A2 from the table's +0x44, by 0x47EC29 for IOB models, and by 0x48839E for another class), the
+      table's +0x44 being record 30 scaled (0x438159: 48 for the segment type 462). So the 3 units are not in the
+      check's arithmetic: what remains is what the grid holds when the lorries look (an object started before them
+      near the 72 degree spot, the start lists' order, A5's other half) or the segment's point as the original
+      keeps it at that moment (`Bridge::SegmentAt` puts it at the segment's middle, from 0x497900). Either needs
+      the original running (a debugger's look at the grid during 0x4222C0), not more reading.
 - [ ] **A6 The provisional renderers** (2.9): the WOF triangle filler, the blitter modes, the bm shade group's
       other slots. The owner's frames match closely, so each waits for a frame that shows a difference.
 - [ ] **A7 Combat checked by eye** (5.2, 5.3): quiet kills, damage rounding, the firer's sparing, retaliation,
