@@ -5,6 +5,72 @@ docs/FRACTALS.md), docs/REMAINING.md's lists and the session's tasks (X1-X16, M1
 where its detail is. Ticked items stay a round, then move to "Done" at the bottom. REMAINING.md stays the overview
 of what the engine is; this is the list to work from.
 
+## The order of work (round 393: every open item, in the order it's being done)
+
+The phases below hold each item's detail; this is the one list to work down, top to bottom, jumping back only where
+a later item needs an earlier one. Ticked here as they're done.
+
+**A. The editors** (Phase 1)
+- [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
+- [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
+- [ ] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4)
+- [ ] A4. Editors linked, the menu path kept (5)
+- [ ] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33)
+
+**B. Original or custom, and kept to the original when asked** (Phase 2)
+- [ ] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7)
+- [ ] B2. Defaults lead to the original (8); up to 28 bots on the original map
+- [ ] B3. The original-compatible toggle in the editors (9), two original toggles (9a), the war map's size (9b, 9c)
+  (round 393 in: Translate to the new format, the original's earth as a made one to start from, `shape=original`)
+- [ ] B4. Viewfinders: cut or scale for the exports (10)
+- [ ] B5. Export in the original's formats (11) and everything the engine writes constrainable (0l)
+- [ ] B6. The soft transfer: the sector tables patched into WoW.exe (12)
+
+**C. Files, settings, menus and keys** (Phase 3, 0h)
+- [ ] C1. Clean-up buttons and .previous files (13)
+- [ ] C2. Saves tied to what they were made on (14)
+- [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
+- [ ] C4. Menus as data (17d); keys and buttons from mods and scripts (17c, 0h)
+
+**D. Made maps that look made by hand** (Phase 4, 42)
+- [ ] D1. Catalogue the original battle maps (17)
+- [ ] D2. Made battle maps with roads, towns and scenery (18); roads as the generator's guide (42)
+- [ ] D3. Fractals as a toggle and a tool everywhere (22)
+- [ ] D4. Styles and mash-ups (19); skirmish bases (20); the fairness check (21)
+- [ ] D5. Battle maps extended at their edges (23); railways and the cut features (24)
+
+**E. More sides, more sectors** (Phase 5, 0f, 0i, 0j)
+- [ ] E1. Sectors past 30, to 999 (25); sector names (26)
+- [ ] E2. Factions and players by count (27); bots scalable and hookable (27a)
+- [ ] E3. Units and build lists across the sides (29a); units that absorb units (0j)
+- [ ] E4. The network game's rest (28); network play reads ownership only (0f)
+- [ ] E5. Crowded battles faster (29); formations and ways to move (0i)
+
+**F. The computer player, tests and mods** (Phase 6, 0m)
+- [ ] F1. WoW Engine's own AI stronger (30); agents in every mode (31); the cleanups left (32)
+- [ ] F2. Moddable AI.ojd, OBJ.ojd and TEXT.ojd in five languages (34)
+- [ ] F3. Mods packaged and shared, a leaderboard (29b); maps as Sieve's state space (0m)
+
+**G. Living borders** (Phase 6b)
+- [ ] G1. Territory over time (39b); living borders (40); moving capitals (41)
+
+**H. 3D and first person** (Phases 6b and 6c)
+- [ ] H1. The BSP buildings drawn, double-sided (43, 45); snapping back to the original (48)
+- [ ] H2. A unit played in first person (46); the tripod HUD (47)
+- [ ] H3. A simple model editor, the missing walls (44)
+
+**I. The release** (Phase 7)
+- [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first)
+- [ ] I2. R0, one last look through everything (37); the release (38, the owner)
+
+**J. The original executable too** (Phase 8, for later and for fun)
+- [ ] J1. The launcher side by side, replacing the old one on Windows (49)
+- [ ] J2. WoWViewer native (51), opening the world (52); one set of tools for both (53)
+- [ ] J3. The injection DLL (50); the original at its true limits (54)
+
+**The owner's** (whenever they come): the player's report (0c), hand checks (1), London's lorries, frames of the
+original, play-tests and Windows checks (35), filming and the trailers (36).
+
 ## Phase 0: reports and quick ones (round 384)
 
 0a. [x] **Side shortcuts**: a release has "WoW Human Game" and "WoW Martian Game" (.cmd / .command / .sh) beside
@@ -68,7 +134,9 @@ of what the engine is; this is the list to work from.
    in the war map editor roughens it a step (10), Shift+E smooths it, checked with the agent. Round 392 too: F over a border bends it along the earth's fractal, a quarter more each
    press, Shift+F none, the line's `a:b:r:f`; tested. Roughening all is the earth's own Roughness row): drag a border line itself (its points), roughen or smooth an edge between two
    points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
-3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
+3. [x] **The editor from any game** (X7; round 393: it was already in every single-player game's Escape menu, never
+   online or in a skirmish; now turned on mid-game it says what it does and waits to be meant, and every save edit
+   is kept so *Undo the last edit* takes them back one at a time, up to 200; checked with the agent): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
 4. [ ] **Placing anything on the battle map** (X7): both factions' build menus, H swapping the open one's faction,
    instant drop-in; an extra menu for every other unit, building and custom thing; drag units; the AI's preset
@@ -76,7 +144,9 @@ of what the engine is; this is the list to work from.
 5. [ ] **Editors linked** (X5): from the war map editor into a sector's battle map and back; the save editor, the
    campaign maker, the earth editor and the battle map editor each a key from the others, the menu path kept so
    Escape goes back to where it was, every change carried and cached.
-6. [ ] **Clear and recorded flow** (round 380): what's kept, reset or made again said in the status line each time;
+6. [x] **Clear and recorded flow** (round 380; round 393: R, N and Backspace on the earth editor's screen too, R
+   clearing the borders' own edits as well; the battle map editor's ground undone with Ctrl+Z, put back with Ctrl+R;
+   the save edits undone one at a time, A1): what's kept, reset or made again said in the status line each time;
    Reset and Regenerate in every editor (the war map editor's R and N done).
 
 ## Phase 2: original or not, said everywhere, and kept to when asked

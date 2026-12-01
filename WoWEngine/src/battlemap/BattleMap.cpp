@@ -2516,6 +2516,12 @@ namespace wow
         // flattens it to the middle's height, W makes it water (or land again), P lands a Martian pod there; (round
         // 378, docs/FRACTALS.md) F stamps the chosen fractal into it (raised; with Shift cut down, to water), G picks
         // the next fractal (Shift+G the one before)
+        // (round 393, TASKLIST A2) Ctrl+Z undoes the last ground edit, Ctrl+R puts the ground back as it was before
+        if (setup.editor && !setup.network && popup.empty() && (SDL_GetModState() & SDL_KMOD_CTRL) && (key == SDLK_Z || key == SDLK_R))
+        {
+            GroundBack(key == SDLK_R);
+            return std::nullopt;
+        }
         if (setup.editor && !setup.network && popup.empty() &&
             (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P || key == SDLK_F || key == SDLK_G))
         {
@@ -3831,6 +3837,10 @@ namespace wow
             if (!rs) return;
             stamp = fractal::Soften(fractal::Draw(*rs, 41, 41), 1, 1);
         }
+        // (round 393) what it was, kept to undo
+        groundUndo.push_back({ t.heights, t.tiles });
+        if (!groundFirst) groundFirst = groundUndo.back();
+        if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
         const int R = stamp ? 20 : 5;
         const int centre = t.heights[size_t(row) * size_t(t.width) + size_t(col)];
         const bool toWater = key == SDLK_W && centre > 0;
@@ -3876,6 +3886,22 @@ namespace wow
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
         if (stamp) { SDL_Log("Editor: %s stamped %s at %d,%d", templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))].name.c_str(), shift ? "down" : "up", col, row); return; }
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
+    }
+
+    // (round 393, TASKLIST A2) the ground a step back (Ctrl+Z), or as it was before the first edit (Ctrl+R); kept with
+    // the sector as an edit is
+    void BattleMap::GroundBack(bool toFirst)
+    {
+        Terrain& t = editTerrain;
+        if (toFirst ? !groundFirst : groundUndo.empty()) { SDL_Log("Editor: no ground edit to undo"); return; }
+        const GroundState back = toFirst ? *groundFirst : groundUndo.back();
+        if (toFirst) groundUndo.clear(); else groundUndo.pop_back();
+        if (back.heights.size() != t.heights.size() || back.tiles.size() != t.tiles.size()) return;
+        t.heights = back.heights;
+        t.tiles = back.tiles;
+        RebuildGround();
+        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
+        SDL_Log(toFirst ? "Editor: the ground as it was before the first edit" : "Editor: the last ground edit undone (%d left)", int(groundUndo.size()));
     }
 
     // the map's patches made again from its heights, painted with its own ground where it was (the land itself, its

@@ -217,7 +217,10 @@ at a time. It is reached only on purpose and is never the first thing in a menu:
   menu has *Editor: off / on* below Modern Gameplay, and, while it's on, *The other side: yours too (no computer) /
   the computer plays it*. Hotseat (the first) is the default: the computer plays neither side, on the war map
   (`AiTurn`) or in its battles (the battle AI). The second leaves the computer playing its own side while the player
-  can still step over and order it.
+  can still step over and order it. (Round 393, TASKLIST A1) Turned on in the middle of a game, it first says what it
+  does and waits for *Turn the editor on*; and while the game stays open, every edit made through the save (a
+  sector's owner and objects, a group's size, the date, research) is kept, *Undo the last edit (n to undo)* in the
+  Escape menu taking them back one at a time, up to 200.
 - **H** switches the side being ordered and seen, on the war map (its counters, Build List, research, view and fog,
   the view moved to that side's heartland) and in a battle (the side whose groups are selected and ordered). Only
   in the editor: in a game played as it is, single player or a match, H does nothing on the maps, so it can't be

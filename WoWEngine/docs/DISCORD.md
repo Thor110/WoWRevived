@@ -76,3 +76,6 @@ new lines go at the end.
 - The war map editor: E over a border makes it rougher, Shift+E smoother, a step at a time.
 - Planned: campaigns and mods able to give a side the other's units and change either side's build lists; guides for packaging mods; later a place to share mods and campaigns, and a leaderboard.
 - The war map editor: F over a border bends it along the earth's fractal, Shift+F takes it off.
+- The editor: turned on mid-game it now asks first, and every edit can be undone one at a time from the Escape menu.
+- The battle map editor: Ctrl+Z undoes the last change to the ground, Ctrl+R puts it back as it was. The earth editor takes R (reset), N (new seed) and Backspace (undo) on its own screen too.
+- The earth editor: Translate to the new format makes the original's British Isles into a made earth, its land and 30 sectors, to edit freely as a starting point.

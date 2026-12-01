@@ -437,6 +437,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     for now); 38a, the HD videos downloaded by the launcher; F / Shift+F a fractal along one border (Phase 1's
     border tools done); 29a-29b, units and build lists across the sides, mods packaged and shared, a leaderboard.
 
+30. **Round 393**: TASKLIST's "The order of work", every open item in one list (A-J); A1 done (the editor asks
+    first mid-game; every edit undone one at a time); A2 (undo and reset in every editor); Translate to the new
+    format, the original's earth as a made one (`shape=original`, tested, checked with the agent).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

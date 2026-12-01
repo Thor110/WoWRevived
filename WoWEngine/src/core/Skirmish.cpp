@@ -112,6 +112,7 @@ namespace wow::skirmish
             if (!s.cut.empty()) out += " cut=" + s.cut;
             if (!s.grow.empty()) out += " grow=" + s.grow;
             if (s.landPull) out += " landpull=" + std::to_string(s.landPull);
+            if (s.shape == 1) out += " shape=original";
             if (!s.edges.empty()) out += " edges=" + s.edges;
             if (!s.fractal.empty())
             {
@@ -167,6 +168,7 @@ namespace wow::skirmish
             else if (key == "lands") s.lands = std::clamp(n, 0, 1);
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
+            else if (key == "shape") s.shape = value == "original" ? 1 : 0;
             else if (key == "edges") { s.edges.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.edges += c; }
             else if (key == "grow") { s.grow.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.grow += c; }
             else if (key == "cut") { s.cut.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',') s.cut += c; }

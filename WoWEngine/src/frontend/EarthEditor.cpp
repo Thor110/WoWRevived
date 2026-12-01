@@ -69,6 +69,7 @@ namespace wow
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
+        constexpr int CmdEarthTranslate = 0x906E;   // (round 393) the original's earth as a made one, to edit
         constexpr int CmdEarthEdge = 0x906D;    // (round 392) E: a border's roughness, param a << 16 | b << 8 | 1 rougher
                                                 // (| 2: F, the fractal along it a step; | 4 with 2: Shift+F, none)
         constexpr int CmdEarthGrow = 0x9065;    // (round 382) the wheel over a sector: param point << 8 | 1 larger
@@ -214,6 +215,9 @@ namespace wow
                 if (key == SDLK_RIGHT) return Step(1);
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };   // (round 374: the last move undone)
                 if (key == SDLK_E) return Command{ 0x9028, 0 };                     // (round 374: E, the save editor)
+                // (round 393, TASKLIST A2) the war map editor's R and N here too: the hand edits reset, a new seed
+                if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
+                if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
                 return Menu::OnKey(key);
             }
         };
@@ -497,6 +501,7 @@ namespace wow
             return;
         }
         if (!parsed || !parsed->Multiverse()) return;
+        KeepOriginalShape();
         skirmish::Settings s = *parsed;
         if (s.sectors < 0) s.sectors = 12;
         auto job = std::make_shared<EarthJob>();
@@ -555,6 +560,19 @@ namespace wow
 
     // (round 384) the British Isles as a Geography the earth editor can draw: the original's tables, and its sector map
     // read from the game's own picture (HWMHI / MWMHI's sector map: 0 the sea, 1-30 the sectors, 32 and up borders)
+    // (round 393) the original's sector map, read while its pictures are the ones in use (no made earth active),
+    // handed to the generator once for shape=original
+    void FrontEnd::KeepOriginalShape()
+    {
+        if (warmap::HasOriginalShape() || !activeEarthLine.empty()) return;
+        if (const IndexedImage* os = res.GetFrame(warmap::SectorMapGType))
+        {
+            std::vector<uint8_t> labels(os->pixels.size());
+            for (size_t i = 0; i < labels.size(); i++) labels[i] = os->pixels[i] >= 1 && os->pixels[i] <= 30 ? os->pixels[i] : 0;
+            warmap::SetOriginalShape(os->width, os->height, std::move(labels));
+        }
+    }
+
     std::shared_ptr<const warmap::Geography> FrontEnd::OriginalEarthPreview()
     {
         auto g = std::make_shared<warmap::Geography>(warmap::OriginalGeography());
@@ -593,6 +611,9 @@ namespace wow
             // (round 384) the original's earth: its 30 sectors shown; nothing of its shape to change here
             m->AddButtonText(CmdEarthStep, fill(enginetext::MvSectors, text(enginetext::EeOriginalEarth)), Sectors);
             if (earthStatus.empty()) m->status = text(enginetext::EeOriginalAbout);
+            // (round 393, the owner: "a translate to new format button") the British Isles made again as a made earth:
+            // its land and its 30 sectors' middles, a place to start a map from
+            m->AddButtonText(CmdEarthTranslate, text(enginetext::EeTranslate));
             m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
             m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
             m->AddBottomButton(CmdSkirmishMenu, 0x40F);
@@ -1098,11 +1119,26 @@ namespace wow
                 return true;
             }
             if (command.param) s.seed = skirmish::FreshSeed();
-            else { s.moves.clear(); s.cut.clear(); s.grow.clear(); }
+            else { s.moves.clear(); s.cut.clear(); s.grow.clear(); s.edges.clear(); }     // (round 393: the borders' own too)
             earthStatus = res.String(command.param ? enginetext::EeNewSeed : enginetext::EeReset);
             earthWarn = false;
             EarthEdited(before, s);
             if (!screen || screen->Id() != CmdEarthMap) reshow(-1);
+            return true;
+        }
+        case CmdEarthTranslate:
+        {
+            KeepOriginalShape();
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            s.sectors = warmap::SectorCount;
+            s.shape = 1;
+            s.moves.clear(); s.cut.clear(); s.grow.clear(); s.edges.clear();
+            if (const IndexedImage* os = res.GetFrame(warmap::SectorMapGType)) { s.width = os->width; s.height = os->height; }
+            earthStatus = res.String(enginetext::EeTranslated);
+            earthWarn = false;
+            EarthEdited(before, s);
+            reshow(-1);
             return true;
         }
         case CmdEarthMap:

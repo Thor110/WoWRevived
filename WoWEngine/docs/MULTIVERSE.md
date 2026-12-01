@@ -410,3 +410,13 @@ The original's saves can't hold a generated earth, so the mode gets its own fold
 5. Past 30 sectors; more players and bots.
 6. Records, sweeps and the configuration checks for the mode (every seed a test).
 7. The showcase mod on top.
+
+## Translate to the new format (round 393, the owner)
+
+On the original's earth (Sectors: the original's), the earth editor's **Translate to the new format** row makes the
+British Isles again as a made earth: `shape=original` in the line takes the land from the original's sector map
+(every island kept, the Isle of Man among them) and puts each of the 30 sectors' points at the middle of the original
+sector, its size the original's 1498 x 2544. The borders then form round those points as a made earth's do, so it's
+what the original's map looks like in the new engine, and from there every editor tool works on it (drag, merge, add,
+grow, roughen, fractals). A place to start a map for the original's limits from, or just to see. The front end hands
+the generator the original's sector map (`warmap::SetOriginalShape`) while the original's pictures are in use.

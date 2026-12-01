@@ -314,6 +314,10 @@ namespace wow
         std::unique_ptr<Screen> EditResearchMenu(int faction, int page);
         bool WriteEditedSlot();             // the war map's state to its slot, as an edit made live leaves it
         bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit);
+        std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
+        std::string editUndoPath;                       // the game they're of
+        bool undoing = false;
+        int sureFrom = 0x90;                            // (round 393) the menu Game Options was opened from
         int editSector = 0;
         // (update 354, the owner: the campaign editor flows into the save editor) Make a campaign: a preface, a start
         // (a side's start file, or a random map from a seed), the editor, then Save as a campaign writing
@@ -377,6 +381,7 @@ namespace wow
         // the mouse; every change kept on a history Backspace steps back through
         std::unique_ptr<Screen> EarthMapEditor();
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();
+        void KeepOriginalShape();       // (round 393) the original's sector map handed to the generator (shape=original)
         std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
         bool LayeredLook() const;
         std::vector<uint32_t> earthPainted;

@@ -244,12 +244,34 @@ namespace wow::warmap
         return out;
     }
 
+    namespace
+    {
+        struct OriginalShape { int width = 0, height = 0; std::vector<uint8_t> labels; };
+        OriginalShape& Shape() { static OriginalShape s; return s; }
+    }
+
+    void SetOriginalShape(int width, int height, std::vector<uint8_t> labels)
+    {
+        if (width <= 0 || height <= 0 || labels.size() != size_t(width) * size_t(height)) return;
+        Shape() = { width, height, std::move(labels) };
+    }
+
+    bool HasOriginalShape() { return !Shape().labels.empty(); }
+
     std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings)
     {
         const uint64_t seed = settings.seed;
         int sectors = std::clamp(settings.sectors, 2, SectorCount);
         W = std::clamp(settings.width, 600, 4096);
         H = std::clamp(settings.height, 600, 4096);
+        // (round 393) the original's shape: its size, its land, its 30 sectors
+        const OriginalShape* shape = settings.originalShape && HasOriginalShape() ? &Shape() : nullptr;
+        if (shape) { W = std::clamp(shape->width, 600, 4096); H = std::clamp(shape->height, 600, 4096); sectors = SectorCount; }
+        auto shapeAt = [&](int x, int y) -> int {
+            if (!shape) return 0;
+            const int sx = x * shape->width / W, sy = y * shape->height / H;
+            return shape->labels[size_t(sy) * size_t(shape->width) + size_t(sx)];
+        };
         const double landShare = std::clamp(settings.land, 10, 80) / 100.0;
         const double islands = std::clamp(settings.islands, 0, 100) / 100.0;
         const double rough = std::clamp(settings.rough, 0, 100) / 50.0;
@@ -335,6 +357,16 @@ namespace wow::warmap
                     }
             }
         }
+        // (round 393) the original's land, its heights kept above the sea's level where it's land and below where not
+        if (shape)
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float& e = elevation[idx(x, y)];
+                    const bool isLand = shapeAt(x, y) > 0;
+                    if (isLand && e <= threshold) e = threshold + 0.01f;
+                    if (!isLand && e > threshold) e = threshold - 0.01f;
+                }
         std::vector<uint8_t> land(N);
         for (size_t i = 0; i < N; i++) land[i] = elevation[i] > threshold ? 1 : 0;
         // one land mass (the largest piece), and its lakes filled
@@ -377,7 +409,9 @@ namespace wow::warmap
             // (round 383) and the pieces a moved point stands on, kept whatever their size
             std::vector<bool> kept(sizes.size(), false);
             for (size_t k : keepPieces) if (land[k] && comp[k] >= 0) kept[size_t(comp[k])] = true;
-            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && !kept[size_t(comp[i])] && sizes[size_t(comp[i])] < least) land[i] = 0;
+            // (round 393: the original's shape keeps every island it has, the Isle of Man among them)
+            if (!shape)
+                for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && !kept[size_t(comp[i])] && sizes[size_t(comp[i])] < least) land[i] = 0;
             sizes = components(0, comp);
             const int ocean = comp[0];      // (the corner is always sea)
             for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean) land[i] = 1;
@@ -405,6 +439,26 @@ namespace wow::warmap
                     if (d > bestD) { bestD = d; best = { x, y }; }
                 }
                 points.push_back(best);
+            }
+            // (round 393) the original's: each sector's point its middle (the land pixel of it nearest its centroid)
+            if (shape)
+            {
+                std::vector<double> sx(size_t(SectorCount) + 1, 0), sy(size_t(SectorCount) + 1, 0), sn(size_t(SectorCount) + 1, 0);
+                for (int p : landPixels)
+                {
+                    const int l = shapeAt(p % W, p / W);
+                    if (l < 1 || l > SectorCount) continue;
+                    sx[size_t(l)] += p % W; sy[size_t(l)] += p / W; sn[size_t(l)]++;
+                }
+                std::vector<double> bestD(size_t(SectorCount) + 1, 1e18);
+                for (int p : landPixels)
+                {
+                    const int l = shapeAt(p % W, p / W);
+                    if (l < 1 || l > SectorCount || !sn[size_t(l)]) continue;
+                    const double cx = sx[size_t(l)] / sn[size_t(l)], cy = sy[size_t(l)] / sn[size_t(l)];
+                    const double d = (p % W - cx) * (p % W - cx) + (p / W - cy) * (p / W - cy);
+                    if (d < bestD[size_t(l)]) { bestD[size_t(l)] = d; points[size_t(l - 1)] = { p % W, p / W }; }
+                }
             }
             // (round 374) the points the earth editor moved
             for (const EarthSettings::Move& m : settings.moves)

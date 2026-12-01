@@ -33,6 +33,8 @@ namespace wow
         constexpr int CmdSaveEditor = 0x9028;       // the save editor's list: param the page
         constexpr int CmdEditorOpen = 0x9029;       // a save opened in it: param kind x 10000 + slot
         constexpr int CmdEditorNew = 0x902B;        // (update 347) a new save from the side's start file, opened in it
+        constexpr int CmdEditorUndo = 0x902C;       // (round 393) the last edit undone (the save as it was before it)
+        constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
         constexpr int CmdEditRemove = 0x903C;       // an object removed: param list x 1000 + its place in the list
@@ -93,6 +95,9 @@ namespace wow
             if (map->Editing())
             {
                 m.AddButtonText(CmdEditorAi, fill(enginetext::EdComputer, map->Hotseat() ? enginetext::EdHotseat : enginetext::EdComputerPlays));
+                // (round 393, TASKLIST A1) every edit kept, so they undo one at a time back to where the editor was opened
+                if (!editUndo.empty() && editUndoPath == lastGamePath)
+                    m.AddButtonText(CmdEditorUndo, enginetext::FillText(res.String(enginetext::EdUndo), std::to_string(editUndo.size())));
                 m.AddButtonText(CmdEditGame, res.String(enginetext::EdGame));     // (update 352: the date, the research)
                 m.AddButtonText(CmdSaveAsCampaign, res.String(enginetext::EdSaveAsCampaign));    // (update 354)
             }
@@ -167,6 +172,13 @@ namespace wow
     {
         // the menu the row was on, made again with its new value
         auto ShowAgain = [this]() {
+            // (round 393: from the editor's question, the menu it was asked from)
+            if (screen && screen->Id() == CmdEditorSure)
+            {
+                if (screen->Previous() == 0x80B5) Show(WarMapMenu());
+                else ShowMenu(GameOptions(sureFrom), sureFrom);
+                return;
+            }
             if (screen && screen->Id() == 0x80B5) Show(WarMapMenu());
             else ShowMenu(GameOptions(screen ? screen->Previous() : 0x90), screen ? screen->Previous() : 0x90);
         };
@@ -182,12 +194,43 @@ namespace wow
             }
             if (WarMap* map = ActiveWarMap(); map)
             {
+                // (round 393, TASKLIST A1) turned on mid-game: first what it does, and a second press to mean it
+                if (!map->Editing() && command.param != CmdEditorSure)
+                {
+                    const bool fromMapMenu = screen && screen->Id() == 0x80B5;
+                    sureFrom = screen ? screen->Previous() : 0x90;
+                    auto m = std::make_unique<Menu>(CmdEditorSure, res, settings.colours, 0, warmap::PaletteGroup);
+                    std::string heading = res.String(enginetext::EdEditor);
+                    heading = heading.substr(0, heading.find(':'));
+                    while (!heading.empty() && heading.back() == ' ') heading.pop_back();
+                    m->AddHeadingText(heading);
+                    m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdSureText)));
+                    m->AddButtonText(CmdEditor, res.String(enginetext::EdSureYes), CmdEditorSure);
+                    m->AddBottomButton(fromMapMenu ? 0x80B5 : 0x8E, 0x40F);
+                    m->SetPrevious(fromMapMenu ? 0x80B5 : 0x8E);
+                    Show(std::move(m));
+                    return true;
+                }
+                if (!map->Editing()) { editUndo.clear(); editUndoPath = lastGamePath; }
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
                 SDL_Log("Editor %s", map->Editing() ? "on" : "off");
                 ShowAgain();
             }
             return true;
+        case CmdEditorUndo:
+        {
+            // (round 393) the save as it was before the last edit, written back and opened again as an edit is
+            if (editUndo.empty() || editUndoPath != lastGamePath) return true;
+            std::vector<uint8_t> before = std::move(editUndo.back());
+            editUndo.pop_back();
+            undoing = true;
+            const bool done = ApplySaveEdit([&](SaveFile& save) { save = SaveFile::Parse(before); return true; });
+            undoing = false;
+            if (WarMap* map = ActiveWarMap(); map && done) map->Message(res.String(enginetext::EdUndone));
+            if (ActiveWarMap()) Show(WarMapMenu());
+            return true;
+        }
         case CmdEditorAi:
             if (WarMap* map = ActiveWarMap(); map && map->Editing())
             {
@@ -424,6 +467,7 @@ namespace wow
             campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
             customCampaign = kind == Custom;
             const std::string path = KindPath(kind, res.Human(), slot);
+            editUndo.clear();     // (round 393: a game opened afresh, nothing of another's to undo)
             StartWarMap(path, {}, slot, true);
             if (WarMap* map = ActiveWarMap())
             {
@@ -458,6 +502,13 @@ namespace wow
             if (!edit(save)) return false;
             const std::vector<uint8_t> bytes = save.Write();
             if (!WriteSaveFile(SlotFile(playingSlot), bytes)) return false;
+            // (round 393, TASKLIST A1) what it was before, kept to undo (the last 200 edits of this game)
+            if (!undoing)
+            {
+                if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoPath = lastGamePath; }
+                editUndo.push_back(*data);
+                if (editUndo.size() > 200) editUndo.erase(editUndo.begin());
+            }
         }
         catch (const std::exception& e) { SDL_Log("Editor: the edit couldn't be made (%s)", e.what()); return false; }
         const bool hotseat = map->Hotseat(), other = map->ViewingOther();

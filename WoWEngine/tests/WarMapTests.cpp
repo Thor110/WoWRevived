@@ -451,6 +451,35 @@ TEST("earth: edges= sets one border's roughness and reads back")
     wow::fractal::SetTemplates({});
 }
 
+// (round 393, the owner: "translate to new format") shape=original: the land the original's sector map's, a point in
+// each of its sectors, the line read and written back
+TEST("earth: shape=original takes the land and sectors from the original's map")
+{
+    auto line = wow::skirmish::Parse("v3 seed=1 kind=multiverse sectors=30 shape=original");
+    CHECK(line.has_value() && line->shape == 1);
+    CHECK(wow::skirmish::Describe(*line).find("shape=original") != std::string::npos);
+    // a stand-in for the original's: 800 x 900, two sectors side by side on a rectangle of land
+    const int w = 800, h = 900;
+    std::vector<uint8_t> labels(size_t(w) * h, 0);
+    for (int y = 200; y < 700; y++)
+        for (int x = 150; x < 650; x++) labels[size_t(y) * w + size_t(x)] = x < 400 ? 1 : 2;
+    wow::warmap::SetOriginalShape(w, h, labels);
+    wow::warmap::EarthSettings e = wow::warmap::EarthOf(*line);
+    const auto g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->width, w);
+    CHECK_EQ(g->height, h);
+    size_t same = 0, landHere = 0;
+    for (size_t i = 0; i < labels.size(); i++)
+    {
+        const bool l = g->labels[i] > 0 && g->labels[i] <= 30;
+        landHere += l ? 1 : 0;
+        same += (l == (labels[i] > 0)) ? 1 : 0;
+    }
+    CHECK(same > labels.size() * 99 / 100);
+    // the points of sectors 1 and 2 in their own halves
+    CHECK(g->points[0].first < 400 && g->points[1].first >= 400);
+}
+
 // (round 390) the README's banner shows the state space's two numbers: kept the same as the count, so when the
 // possibilities change the banner is brought up to date with them
 TEST("statespace: the README's banner has the counted numbers")

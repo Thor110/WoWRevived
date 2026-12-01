@@ -49,7 +49,14 @@ namespace wow::warmap
         // then (round 392, a:b:r:f) the earth's fractal along that border alone, 0-100
         struct Edge { int a, b, rough; int fractal = 0; };     // (round 392) fractal: 0-100, the earth's fractal along it
         std::vector<Edge> edges;
+        // (round 393, the owner: "translate to new format") the land and the 30 sectors' middles taken from the
+        // original's war map (its sector map, SetOriginalShape), its size too; edited from there as any made earth
+        bool originalShape = false;
     };
+    // (round 393) the original's sector map (each pixel its sector, 1-30, else 0), for originalShape: the front end gives
+    // it once the game's pictures are read; without it an originalShape earth is made as any other
+    void SetOriginalShape(int width, int height, std::vector<uint8_t> labels);
+    bool HasOriginalShape();
     // a line's grow= ("3:150,7:60") and back
     std::vector<EarthSettings::Grow> ParseGrow(const std::string& text);
     std::string GrowText(const std::vector<EarthSettings::Grow>& grow);
@@ -77,6 +84,7 @@ namespace wow::warmap
         e.grow = ParseGrow(s.grow);
         e.landPull = s.landPull;
         e.edges = ParseEdges(s.edges);
+        e.originalShape = s.shape == 1;
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

@@ -331,6 +331,7 @@ namespace wow
 
     void FrontEnd::ActivateEarth(const std::optional<skirmish::Settings>& s)
     {
+        KeepOriginalShape();    // (round 393: while the original's pictures are still the ones in use)
         if (!s || !s->Multiverse())
         {
             if (activeEarthLine.empty()) return;

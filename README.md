@@ -815,7 +815,8 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
 battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
 **End** flattens it, **W** turns it to water ( or land again ), **P** lands a Martian pod there, **F** stamps a
-fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal. The ground is
+fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal; **Ctrl+Z** undoes the last change
+and **Ctrl+R** puts the ground back as it was before the first. The ground is
 painted again from the map's own, so an original map keeps its look where it isn't changed, and the changes are kept
 with the game's save.
 
@@ -829,6 +830,8 @@ network match.
 - Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
   or resource facility of either side.
 - Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- Turned on mid-game, the editor first says what it does and asks to be meant; every edit after that can be taken
+  back one at a time with **Undo the last edit** in the Escape menu, for as long as the game is open.
 - On the battle map, **Delete** takes the selected units off the field and **Insert** moves the selected vehicles to
   the mouse; both are kept in the save.
 - **Make a campaign** ( first in the save editor ): start from either side's start or from a random map made from a
@@ -890,10 +893,10 @@ the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The wa
 earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
 [ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), a border line dragged moves it, M merges a sector into its neighbour, its neighbours follow a dragged sector like
 jelly ( J turns that off ), a sector dragged out to sea becomes an island of its own, L sets how much the land's height
-pulls, E over a border makes it rougher and Shift+E smoother ( the seed line's edges=, straight to jagged ), F bends it along the earth's fractal ( Shift+F straightens it again ), R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
+pulls ( R, N and Backspace work on the earth editor's own screen too ), E over a border makes it rougher and Shift+E smoother ( the seed line's edges=, straight to jagged ), F bends it along the earth's fractal ( Shift+F straightens it again ), R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in
 layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
-Skirmish menu marks a made earth "Custom:" in red. A war map skirmish on the original's earth has its Earth row too, showing the British Isles' 30 sectors each in its own colour, and a made earth is a step of its Sectors row away. Together these are a level editor for WoW Engine: free by default, with the
+Skirmish menu marks a made earth "Custom:" in red. A war map skirmish on the original's earth has its Earth row too, showing the British Isles' 30 sectors each in its own colour, and a made earth is a step of its Sectors row away. There, **Translate to the new format** makes the British Isles again as a made earth ( its land and a sector at the middle of each of its 30, the seed line's shape=original ): a place to start a map from, to edit as freely as any other. Together these are a level editor for WoW Engine: free by default, with the
 original game's limits as a toggle for war maps, battle maps and saves that the original executable can play ( its
 30 sectors, its map sizes and formats ); the battle maps already go across through Pack for the original game, and
 a new war map will need the executable's sector tables patched, which is planned.

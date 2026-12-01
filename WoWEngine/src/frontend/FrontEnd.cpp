@@ -3346,7 +3346,7 @@ namespace wow
         {
             if (key == SDLK_EQUALS || key == SDLK_PLUS || key == SDLK_KP_PLUS) ZoomBattle(1);
             else if (key == SDLK_MINUS || key == SDLK_KP_MINUS) ZoomBattle(-1);
-            else if (key == SDLK_R) ZoomBattle(0);
+            else if (key == SDLK_R && !(SDL_GetModState() & SDL_KMOD_CTRL)) ZoomBattle(0);     // (round 393: Ctrl+R the editor's)
         }
         if (auto command = screen->OnKey(key)) Dispatch(*command, true);
     }
