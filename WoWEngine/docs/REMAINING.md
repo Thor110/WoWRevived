@@ -1,4 +1,4 @@
-# What remains (round 366, the engine at update 362)
+# What remains (round 368, the engine at update 363)
 
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
@@ -40,7 +40,11 @@ sweeps, the arena, limits, the assets' round trip). The final list's items 1, 2,
    344; past it the battle slows with the square of the count. The buckets kept as lists as units move would take
    that away, but exact lists need every write of a unit's place hooked (set aside in round 352 for that reason).
 8. **Round 2 of the reading wave, the readmes in five languages, then the big handoff** (FINAL A8).
-9. **Filming, then the trailers** (FINAL A9, MODES.md, TRAILER.md, PLAN I48): last, when the AI and the tests are
+9. **Multiverse: procedural war maps and battle maps** (docs/MULTIVERSE.md, the owner's round 368): its own mode, an
+   earth of 2 to many sectors made from one seed line, each sector's battle map generated; the seed dumped to text
+   and reused by mods; a GameSave folder beside SaveGame for saves only the engine loads, each with a readme. After
+   the main work above and the many-sides steps; then the showcase mod with new factions.
+10. **Filming, then the trailers** (FINAL A9, MODES.md, TRAILER.md, PLAN I48): last, when the AI and the tests are
    ready; records filmed at any resolution and view, the colour blend shot.
 
 ## B. Needing the owner
