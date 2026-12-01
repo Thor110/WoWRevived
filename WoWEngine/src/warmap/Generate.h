@@ -45,7 +45,7 @@ namespace wow::warmap
         std::vector<Grow> grow;
         // (round 383) how much the land's height sets each sector's pull (0-100; 0 none)
         int landPull = 0;
-        // (round 390) a border's own roughness: the two sectors' points and 0 (straight) to 100 (50 the earth's)
+        // (round 390) a border's own roughness: the two sectors' points and 0 (straight) to 100, as rough= is (50 its default)
         struct Edge { int a, b, rough; };
         std::vector<Edge> edges;
     };

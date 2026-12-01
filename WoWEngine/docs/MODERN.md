@@ -413,6 +413,7 @@ them as they keep keys.
 | | | Jelly drag on or off / the land's pull | J / L |
 | | | Undo | Backspace |
 | | | Merge a sector | M |
+| | | Roughen a border (Shift: smooth) | E |
 
 | War map action | Game's key | Battle action | Game's key |
 |---|---|---|---|

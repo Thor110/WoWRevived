@@ -72,3 +72,5 @@ new lines go at the end.
 - The state space now leads the README: about 10^218,217 games within the original's limits, 10^218,562 within WoW Engine's, kept up to date by a test.
 - Each border between two sectors can have its own roughness in the earth's seed line (`edges=`), from straight to jagged.
 - An idea written down (not started): a side-loaded DLL for the original executable, as WoWRevived's Smackw32 already is, adding a "More..." page between the original's own menus that holds new options and loads made maps the original can read.
+- Planned for the end of the list: the launcher, editors and a native WoWViewer driving the original executable and WoW Engine side by side, and the original tested to where it really breaks, then widened to reach it.
+- The war map editor: E over a border makes it rougher, Shift+E smoother, a step at a time.

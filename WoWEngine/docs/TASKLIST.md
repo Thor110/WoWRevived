@@ -1,4 +1,4 @@
-# The task list (round 381, the engine at update 374)
+# The task list (round 381, the engine at update 374; from round 391 the standing list, worked through phase by phase)
 
 Everything still open, in the order it would be done: the owner's notes of rounds 368-381 (docs/MULTIVERSE.md,
 docs/FRACTALS.md), docs/REMAINING.md's lists and the session's tasks (X1-X16, M1-M6, MV3-MV6, R0). Each item names
@@ -44,14 +44,6 @@ of what the engine is; this is the list to work from.
     most (`[Editor] "Most to a group"`, 8); its menu makes the group one larger or smaller (1-256, the save's own
     bound), past the most saying the original would crash there, saved as asked. Next: a most for each kind
     (handling machines and diggers 4, buildings), the battle map's own placement and the .nsb limits the same way.
-0o. [ ] **WoWViewer reproduced natively** (round 387, the owner): its views (archives, sprites, models, sounds, the
-    .ojd files) in the engine's own tools for every system, AI.ojd, OBJ.ojd and TEXT.ojd edited within the original's
-    specs (as far as WoWRevived's patches go, translations later); the release folder tidied: wowrelay and the tools in
-    a tools folder, the programs and the shortcuts at the top.
-0p. [ ] **Side by side with the original** (round 388, the owner; Windows; docs/LENS.md): WoWLauncher starting the
-    original executable too, with a map manager and a mod manager whose entries say whether the original can load
-    them, moving the files the original needs into its places when it's started and back after; until then, the
-    README tells advanced players how to install WoWRevived's patched WoW.exe beside it for comparing.
 0l. [ ] **Everything the engine writes constrainable to the original** (round 386, the owner): saves (in: groups),
     maps, mini-maps, battle maps (in: the pack), war maps (the exe patch, 12), all held to the original's 30 sectors,
     British Isles size and limits when asked; one install able to start the original WoW.exe (patched, WoWRevived's)
@@ -63,10 +55,6 @@ of what the engine is; this is the list to work from.
     255 parts: the original game would crash on it, the format holds it); the save checker to warn of such a save
     for the original and mend it where it can.
 
-0q. [ ] **In theory** (round 391, the owner; an idea, not yet planned work): a plugin or injection system for the
-    original WoW.exe through a side-loaded DLL (as WoWRevived's Smackw32 and winmm already load), adding a middle-man
-    page between the original's menus (its command handler and menu builders hooked) that holds new pages, options
-    and chains, and swaps in made maps and files the original can read. LENS.md "In theory".
 
 ## Phase 1: the editors finished and checked (the map editor suite)
 
@@ -76,8 +64,8 @@ of what the engine is; this is the list to work from.
 2. [~] **War map border tools** (X4; round 388 in: a border line pressed and dragged moves it, one sector growing into
    the other by their pulls; M merges a sector into the neighbour it shares the longest border with; A splits by
    adding a sector where the mouse is; checked with the agent. Round 390: one border's own roughness, the line's
-   `edges=a:b:r` (the two sectors' points, 0 straight to 100, 50 the earth's own), tested. Next: E / Shift+E over a
-   border in the war map editor to set it by hand, a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
+   `edges=a:b:r` (the two sectors' points, 0 straight to 100 on rough='s scale), tested. Round 392: E over a border
+   in the war map editor roughens it a step (10), Shift+E smooths it, checked with the agent. Next: a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
    points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
 3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
@@ -256,6 +244,46 @@ Every part a toggle; with the toggles back at the original's, the view snaps bac
     readmes, TESTING.md, the checks (unit tests, records, sweeps, configuration), a build from a clean checkout on
     each system, the release folder's contents (`make_release.py`), README section 15 and the Discord list.
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
+38a. [ ] **The HD videos downloaded by the launcher** (round 392, the owner): the five languages' new HD MP4s
+    uploaded by the owner as zips attached to a GitHub release (release assets, up to 2 GB each, not files in the
+    repository); WoWLauncher offering the ones for the installed language, downloading (WinHTTP on Windows, curl
+    elsewhere), checking the size and a SHA-256 kept in a small list beside them, and unpacking into FMV-Human,
+    FMV-Martian and FMV, where the engine already plays MP4s from.
+
+## Phase 8: the original executable driven too, the lens as a battleground (round 391, the owner; last, after 7's review)
+
+The owner: "guide it all such that the editor and tools all make it easy to manipulate and control the original and
+new executable almost seamlessly so that the lens is a directly viewable battleground in a way through all the
+games systems." Partly planned for the launcher already; done at the end of the list, the release (7) not waiting on it.
+The owner, round 391: the idea is for the new launcher to replace WoWRevived's old one on Windows entirely, and to max
+out the original engine just for the fun of it in the long run; **the focus for now is WoW Engine's side of the lens**
+(Phases 1-7).
+
+49. [ ] **Side by side with the original** (round 388, the owner; Windows; docs/LENS.md): WoWLauncher starting the
+    original executable too, with a map manager and a mod manager whose entries say whether the original can load
+    them, moving the files the original needs into its places when it's started and back after; until then, the
+    README tells advanced players how to install WoWRevived's patched WoW.exe beside it for comparing.
+50. [ ] **In theory** (round 391, the owner; an idea, not yet planned work): a plugin or injection system for the
+    original WoW.exe through a side-loaded DLL (as WoWRevived's Smackw32 and winmm already load), adding a middle-man
+    page between the original's menus (its command handler and menu builders hooked) that holds new pages, options
+    and chains, and swaps in made maps and files the original can read. LENS.md "In theory".
+51. [ ] **WoWViewer reproduced natively** (round 387, the owner): its views (archives, sprites, models, sounds, the
+    .ojd files) in the engine's own tools for every system, AI.ojd, OBJ.ojd and TEXT.ojd edited within the original's
+    specs (as far as WoWRevived's patches go, translations later); the release folder tidied: wowrelay and the tools in
+    a tools folder, the programs and the shortcuts at the top.
+52. [ ] **WoWViewer opening the world** (round 391, the owner; not needed, for the sake of it): the native WoWViewer
+    drawn to look like the original game's own menus; an asset double clicked or opened from a right-click menu
+    ("Open with") goes to an outside program (a paint program, a sound editor, Blender for OBJs) and comes back in
+    when saved; and the other way, WoWViewer as the program the system opens the game's file kinds with.
+53. [ ] **One set of tools for both executables**: the editors (earth, war map, battle map, save), WoWViewer and the
+    launcher each able to send what they make to either game and start it there, a red mark where only WoW Engine can
+    play it, so a change is seen in both side by side with a click: the lens as a battleground both games can be
+    watched in.
+54. [ ] **The original at its true limits** (round 391, the owner: "fun to see the original engine at its true limits
+    and maybe even hijack its limits to give it its true limits"): find by test where the original executable really
+    breaks (sectors, groups, map sizes, units on a map, its tables' sizes), not where its makers stopped; then, through
+    the DLL (50) and checked patches, widen its tables so it reaches them. ENGINE_LIMITS.md gets the measured limits
+    beside the made ones.
 
 ## Done (kept a round)
 

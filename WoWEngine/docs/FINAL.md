@@ -430,7 +430,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     in first person, the tripod HUD, snapping back to the original's view).
 
 28. **Round 391**: an idea written down, an injection DLL giving the original executable a middle-man menu page
-    (LENS.md "In theory", TASKLIST 0q); not planned until the owner says.
+    (LENS.md "In theory", TASKLIST 50); round 391 made it Phase 8, the end of the list, with the launcher side by side, the native WoWViewer and the original at its true limits.
+
+29. **Round 392**: E / Shift+E over a border in the war map editor (checked with the agent); TASKLIST Phase 8 for
+    the original executable, last (the new launcher to replace the old on Windows; the focus WoW Engine's side
+    for now); 38a, the HD videos downloaded by the launcher.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

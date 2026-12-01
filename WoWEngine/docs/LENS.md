@@ -58,7 +58,7 @@ its buttons added by 0x40AA10 (the bottom one 0x40AB00), and each button's press
    any chain, as the engine's menus-as-data (TASKLIST, Phase 2) describes them; the same data could drive both.
 4. A page's buttons then do what the original has no button for: set an option the DLL keeps (its ini, IniStore.h),
    swap the files the game reads next (a made earth's MAPS.WoW and .nsb, a save converted by the bridge, an .ojd
-   inside its limits) before the original loads them, as the launcher's side-by-side plan (0p) would from outside.
+   inside its limits) before the original loads them, as the launcher's side-by-side plan (TASKLIST 49) would from outside.
 
 **Its limits.** Only what the original's code can be pointed at: new files within its formats (the crossover edge),
 options its code already reads, small patches checked byte for byte. New rules, more than 30 sectors, groups past
@@ -67,9 +67,17 @@ reached from its own menus) and WoW Engine widens the rest; both read the same s
 
 **Before any of it**: the original's builds differ (Smackw32 already tells them apart), every hook needs its
 expected bytes checked first, and a page that fails must leave the original exactly as it was. Kept as an idea
-(TASKLIST 0q) until the owner says to start.
+(TASKLIST 50, Phase 8: the end of the list, round 391) and done there.
 
-## Side by side with the original (Windows; planned, TASKLIST 0p)
+## The battleground (round 391, the owner)
+
+"Guide it all such that the editor and tools all make it easy to manipulate and control the original and new
+executable almost seamlessly so that the lens is a directly viewable battleground in a way through all the games
+systems." Every editor and tool sends what it makes to either game and starts it there, so one change is seen in
+both side by side; and, for fun, the original executable found at its true limits (where it really breaks, not
+where its makers stopped) and given them through the DLL. TASKLIST Phase 8 (49-54), the end of the list.
+
+## Side by side with the original (Windows; planned, TASKLIST 49)
 
 - WoWLauncher able to start the original executable (WoWRevived's patched WoW.exe) as well as WoW Engine, from the same
   install, for comparing the two side by side: the original with its own limits (30 sectors, its sizes, no modern

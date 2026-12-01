@@ -128,6 +128,7 @@ namespace wow::settingstable
         { "Keys", "War map editor jelly", "J", "" }, { "Keys", "War map editor land pull", "L", "" },
         { "Keys", "War map editor undo", "Backspace", "" },
         { "Keys", "War map editor merge", "M", "" },
+        { "Keys", "War map editor border roughness", "E", "" },
         // [Main]
         { "Main", "Game Frequency", "30", "Updates a second. The game is made for 30." },
         { "Main", "Enable Network Version", "0", "The network version's menus (network play isn't in the engine yet)." },

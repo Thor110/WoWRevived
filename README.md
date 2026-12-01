@@ -890,7 +890,7 @@ the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The wa
 earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
 [ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), a border line dragged moves it, M merges a sector into its neighbour, its neighbours follow a dragged sector like
 jelly ( J turns that off ), a sector dragged out to sea becomes an island of its own, L sets how much the land's height
-pulls, the seed line's edges= gives one border its own roughness ( straight to jagged ), R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
+pulls, E over a border makes it rougher and Shift+E smoother ( the seed line's edges=, straight to jagged ), R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in
 layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
 Skirmish menu marks a made earth "Custom:" in red. A war map skirmish on the original's earth has its Earth row too, showing the British Isles' 30 sectors each in its own colour, and a made earth is a step of its Sectors row away. Together these are a level editor for WoW Engine: free by default, with the

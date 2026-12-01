@@ -69,6 +69,7 @@ namespace wow
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
+        constexpr int CmdEarthEdge = 0x906D;    // (round 392) E: a border's roughness, param a << 16 | b << 8 | 1 rougher
         constexpr int CmdEarthGrow = 0x9065;    // (round 382) the wheel over a sector: param point << 8 | 1 larger
         constexpr int CmdEarthReset = 0x9064;   // (round 380) R: the hand edits gone (moves, cuts); param 1: N, a new seed
         constexpr int CmdSkirmishMenu = 0x9020;
@@ -343,17 +344,7 @@ namespace wow
                     if (onBorder)
                     {
                         int a = 0, b = 0;
-                        for (int dy = -reach * 2; dy <= reach * 2 && !b; dy++)
-                            for (int dx = -reach * 2; dx <= reach * 2 && !b; dx++)
-                            {
-                                const int xx = std::clamp(ex + dx, 0, g->width - 1), yy = std::clamp(ey + dy, 0, g->height - 1);
-                                const size_t i = size_t(yy) * size_t(g->width) + size_t(xx);
-                                if (g->sectorMap[i] > 31) continue;
-                                const int l = g->labels[i];
-                                if (l <= 0 || l > warmap::SectorCount) continue;
-                                if (!a) a = l; else if (l != a) b = l;
-                            }
-                        if (a && b) { borderA = g->pointOf[size_t(a)]; borderB = g->pointOf[size_t(b)]; borderX = ex; borderY = ey; return std::nullopt; }
+                        if (BorderPoints(ex, ey, a, b)) { borderA = a; borderB = b; borderX = ex; borderY = ey; return std::nullopt; }
                     }
                     const int s = SectorAt(ex, ey);
                     if (s > 0 && s <= warmap::SectorCount) { dragPoint = shown->get()->pointOf[size_t(s)]; dragFromX = x; dragFromY = y; }
@@ -381,10 +372,41 @@ namespace wow
                 return Command{ CmdEarthDrag, (point << 24) | (std::min(ex, 4095) << 12) | std::min(ey, 4095) };
             }
 
+            // (round 388; a helper from round 392) the points of the two sectors either side of the border near an earth
+            // pixel, false if it isn't near one
+            bool BorderPoints(int ex, int ey, int& pa, int& pb) const
+            {
+                const warmap::Geography* g = shown->get();
+                const double scale = std::max(double(g->width) / Area.w, double(g->height) / Area.h);
+                const int reach = std::max(2, int(scale));
+                int a = 0, b = 0;
+                for (int dy = -reach * 2; dy <= reach * 2 && !b; dy++)
+                    for (int dx = -reach * 2; dx <= reach * 2 && !b; dx++)
+                    {
+                        const int xx = std::clamp(ex + dx, 0, g->width - 1), yy = std::clamp(ey + dy, 0, g->height - 1);
+                        const size_t i = size_t(yy) * size_t(g->width) + size_t(xx);
+                        if (g->sectorMap[i] > 31) continue;
+                        const int l = g->labels[i];
+                        if (l <= 0 || l > warmap::SectorCount) continue;
+                        if (!a) a = l; else if (l != a) b = l;
+                    }
+                if (!a || !b) return false;
+                pa = g->pointOf[size_t(a)];
+                pb = g->pointOf[size_t(b)];
+                return true;
+            }
+
             std::optional<Command> OnKey(int key) override
             {
                 int ex, ey;
                 const bool at = mouseX >= 0 && ToEarth(mouseX, mouseY, ex, ey);
+                if (key == SDLK_E && at)                                    // (round 392: the border's roughness, Shift smoother)
+                {
+                    int a = 0, b = 0;
+                    if (BorderPoints(ex, ey, a, b))
+                        return Command{ CmdEarthEdge, (a << 16) | (b << 8) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 0 : 1) };
+                    return std::nullopt;
+                }
                 if (key == SDLK_A && at) return Command{ CmdEarthAdd, (std::min(ex, 4095) << 12) | std::min(ey, 4095) };
                 if ((key == SDLK_DELETE || key == SDLK_X) && at)
                 {
@@ -912,6 +934,25 @@ namespace wow
             }
             if (screen && screen->Id() == CmdEarthMap) { earthWanted = skirmish::Describe(EarthChoices()); PumpEarthPreview(); }
             else reshow(-1);
+            return true;
+        }
+        case CmdEarthEdge:
+        {
+            // (round 392) a border's own roughness a step (10) rougher or smoother: the line's edges=
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            auto edges = warmap::ParseEdges(s.edges);
+            const int a = command.param >> 16, b = (command.param >> 8) & 255;
+            const bool rougher = (command.param & 1) != 0;
+            int rough = s.rough ? std::clamp(s.rough, 0, 100) : 50;     // (the earth's own; 0 in the line is its 50)
+            for (const auto& e : edges) if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) rough = e.rough;
+            std::erase_if(edges, [&](const warmap::EarthSettings::Edge& e) { return (e.a == a && e.b == b) || (e.a == b && e.b == a); });
+            rough = std::clamp(rough + (rougher ? 10 : -10), 0, 100);
+            edges.push_back({ std::min(a, b), std::max(a, b), rough });
+            s.edges = warmap::EdgesText(edges);
+            earthStatus = enginetext::FillText(res.String(enginetext::EeEdgeRough), std::to_string(rough));
+            earthWarn = false;
+            EarthEdited(before, s);
             return true;
         }
         case CmdEarthBorder:

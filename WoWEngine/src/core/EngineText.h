@@ -134,7 +134,8 @@ namespace wow::enginetext
         MoMasterTurnOn, MoMasterTurnOff,                                                                      // 1899-1900 (round 387)
         EeBorderMoved, EeMerged, KyMapMerge,                                                                  // 1901-1903 (round 388)
         EeStateSpace,                                                                                         // 1904 (round 389)
-        Last = 1904,
+        EeEdgeRough, KyMapEdge,                                                                               // 1905-1906 (round 392)
+        Last = 1906,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -366,6 +367,8 @@ namespace wow::enginetext
         { EeMapHelp, { "Drag a sector to move it, the wheel to grow it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H side; Backspace undoes; Esc back.", "Glissez un secteur pour le déplacer, la molette pour l'agrandir ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N graine ; H camp ; Retour arrière annule ; Échap.", "Sektor ziehen zum Verschieben, Mausrad zum Wachsen; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurück, N Startwert; H Seite; Rücktaste rückgängig; Esc.", "Trascina un settore per spostarlo, la rotellina per ingrandirlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N seme; H fazione; Backspace annulla; Esc.", "Arrastre un sector para moverlo, la rueda para agrandarlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N semilla; H bando; Retroceso deshace; Esc." } },
         { EeStateSpace, { "About 10^%s earths and maps the original can play, 10^%s for WoW Engine.", "Environ 10^%s terres et cartes pour l'original, 10^%s pour WoW Engine.", "Etwa 10^%s Welten und Karten fürs Original, 10^%s für WoW Engine.", "Circa 10^%s terre e mappe per l'originale, 10^%s per WoW Engine.", "Unas 10^%s tierras y mapas para el original, 10^%s para WoW Engine." } },
         { EeBorderMoved, { "The border moved: one sector grew into the other.", "Frontière déplacée : un secteur a grandi sur l'autre.", "Grenze verschoben: ein Sektor wuchs in den anderen.", "Confine spostato: un settore è cresciuto nell'altro.", "Frontera movida: un sector creció sobre el otro." } },
+        { EeEdgeRough, { "Border roughness: %s of 100", "Rugosité de la frontière : %s sur 100", "Rauheit der Grenze: %s von 100", "Asperità del confine: %s su 100", "Aspereza de la frontera: %s de 100" } },
+        { KyMapEdge, { "Roughen a border (Shift: smooth)", "Frontière plus rugueuse (Maj : lisse)", "Grenze rauer (Umschalt: glatter)", "Confine più aspro (Maiusc: liscio)", "Frontera más áspera (Mayús: lisa)" } },
         { EeMerged, { "Merged into its neighbour.", "Fusionné avec son voisin.", "Mit dem Nachbarn vereint.", "Unito al vicino.", "Unido a su vecino." } },
         { KyMapMerge, { "Merge a sector", "Fusionner un secteur", "Sektor vereinen", "Unisci un settore", "Unir un sector" } },
         { MoMasterTurnOn, { "WoW Engine's options: turn them on", "Options de WoW Engine : les activer", "WoW Engine-Optionen einschalten", "Opzioni di WoW Engine: attivale", "Opciones de WoW Engine: activarlas" } },
