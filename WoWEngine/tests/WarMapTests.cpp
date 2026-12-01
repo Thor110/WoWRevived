@@ -184,3 +184,33 @@ TEST("multiverse: an earth from a seed is the same each time, each sector whole,
     CHECK(Count() == SectorCount);
     CHECK(!Geo().generated);
 }
+
+// (round 371) an earth of islands on a wider canvas: every sector still reached (by land or by sea), the canvas and
+// the mini-map's fit as asked, and the line that makes it read back the same
+TEST("multiverse: islands on a wide canvas are joined by sea, the earth's size and mini-map kept")
+{
+    wow::warmap::EarthSettings e;
+    e.seed = 0x77AA00112233ull;
+    e.sectors = 16;
+    e.width = 2600;
+    e.height = 1400;
+    e.islands = 80;
+    e.land = 30;
+    auto a = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(a->width, 2600);
+    CHECK_EQ(a->height, 1400);
+    CHECK(a->sectorMap.size() == size_t(2600) * 1400);
+    CHECK(a->miniScale >= 26.0 && a->miniX == 0 && a->miniY > 0);
+    std::set<int> seen{ 1 };
+    std::vector<int> q{ 1 };
+    for (size_t i = 0; i < q.size(); i++)
+        for (const auto& l : a->routeLinks)
+            for (auto [x, y] : { std::pair{ l.a, l.b }, std::pair{ l.b, l.a } })
+                if (x == q[i] && seen.insert(y).second) q.push_back(y);
+    CHECK(int(seen.size()) == a->count);
+    auto line = wow::skirmish::Parse("v3 seed=0000-0000-0000-1 kind=multiverse sectors=16 width=2600 height=1400 land=30 islands=80 rough=70");
+    REQUIRE(line.has_value());
+    const auto back = wow::warmap::EarthOf(*line);
+    CHECK(back.width == 2600 && back.height == 1400 && back.land == 30 && back.islands == 80 && back.rough == 70 && back.sectors == 16);
+    CHECK(wow::skirmish::Describe(*line).find("islands=80") != std::string::npos);
+}

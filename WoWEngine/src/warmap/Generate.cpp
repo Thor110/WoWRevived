@@ -16,7 +16,7 @@ namespace wow::warmap
 {
     namespace
     {
-        constexpr int W = MapWidth, H = MapHeight;
+        thread_local int W = MapWidth, H = MapHeight;     // (the canvas of the earth being made: GenerateEarth sets them; one a thread, as the editor makes its previews on its own)
 
         uint64_t Mix(uint64_t z)
         {
@@ -154,9 +154,15 @@ namespace wow::warmap
         return choice;
     }
 
-    std::shared_ptr<Geography> GenerateEarth(uint64_t seed, int sectors)
+    std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings)
     {
-        sectors = std::clamp(sectors, 2, SectorCount);
+        const uint64_t seed = settings.seed;
+        int sectors = std::clamp(settings.sectors, 2, SectorCount);
+        W = std::clamp(settings.width, 600, 4096);
+        H = std::clamp(settings.height, 600, 4096);
+        const double landShare = std::clamp(settings.land, 10, 80) / 100.0;
+        const double islands = std::clamp(settings.islands, 0, 100) / 100.0;
+        const double rough = std::clamp(settings.rough, 0, 100) / 50.0;
         auto g = std::make_shared<Geography>();
         const size_t N = size_t(W) * H;
         auto idx = [](int x, int y) { return size_t(y) * W + size_t(x); };
@@ -165,14 +171,15 @@ namespace wow::warmap
         std::vector<float> elevation(N);
         {
             const uint64_t es = Mix(seed ^ 0xE1E7ull);
-            const double scale = 1.0 / 430.0;
+            // (islands: the oval weaker and the noise finer, so the land breaks up)
+            const double scale = 1.0 / (430.0 * (1.0 - 0.55 * islands)), oval = 0.62 * (1.0 - 0.85 * islands);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
                     const double nx = (x - W * 0.5) / (W * 0.5), ny = (y - H * 0.5) / (H * 0.5);
-                    double e = Fbm(es, x * scale, y * scale, 5) - 0.62 * (nx * nx + ny * ny);
+                    double e = Fbm(es, x * scale, y * scale, 5) - oval * (nx * nx + ny * ny);
                     // (round 369) a rough coast: fine noise, its own, over the land's shape
-                    e += (Fbm(es ^ 0xC0A57ull, x / 11.0, y / 11.0, 3) - 0.5) * 0.05;
+                    e += (Fbm(es ^ 0xC0A57ull, x / 11.0, y / 11.0, 3) - 0.5) * 0.05 * rough;
                     const int edge = std::min(std::min(x, W - 1 - x), std::min(y, H - 1 - y));
                     if (edge < 90) e -= (90 - edge) * 0.01;
                     elevation[idx(x, y)] = float(e);
@@ -182,7 +189,7 @@ namespace wow::warmap
         {
             std::vector<float> sample;
             for (size_t i = 0; i < N; i += 7) sample.push_back(elevation[i]);
-            const size_t k = size_t(double(sample.size()) * (1.0 - 0.42));
+            const size_t k = size_t(double(sample.size()) * (1.0 - landShare));
             std::nth_element(sample.begin(), sample.begin() + std::ptrdiff_t(k), sample.end());
             threshold = sample[k];
         }
@@ -220,8 +227,12 @@ namespace wow::warmap
         {
             std::vector<int> comp;
             auto sizes = components(1, comp);
+            // one land mass, or with islands every piece of any size (a fiftieth of a sector's share and more)
             const int biggest = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
-            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest) land[i] = 0;
+            int total = 0;
+            for (int n : sizes) total += n;
+            const int least = islands > 0 ? std::max(400, total / (sectors * 50)) : 1 << 30;
+            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && sizes[size_t(comp[i])] < least) land[i] = 0;
             sizes = components(0, comp);
             const int ocean = comp[0];      // (the corner is always sea)
             for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean) land[i] = 1;
@@ -258,7 +269,7 @@ namespace wow::warmap
             // close up: a gentle warp at the sectors' own scale and a sharp one of a few pixels
             const uint64_t wx = Mix(seed ^ 0xA1ull), wy = Mix(seed ^ 0xB2ull), jx = Mix(seed ^ 0xC3ull), jy = Mix(seed ^ 0xD4ull);
             const double f = 1.0 / (spacing * 0.7), amp = spacing * 0.12;
-            const double fj = 1.0 / 7.0, ampJ = 7.0;
+            const double fj = 1.0 / 7.0, ampJ = 7.0 * rough;
             for (int p : landPixels)
             {
                 const int x = p % W, y = p / W;
@@ -464,7 +475,7 @@ namespace wow::warmap
                 {
                     const double dx = way[size_t(a)].first - way[size_t(b)].first, dy = way[size_t(a)].second - way[size_t(b)].second;
                     const double e = dx * dx + dy * dy;
-                    const int h = d[size_t(b)] >= 999 ? 0 : d[size_t(b)];
+                    const int h = d[size_t(b)] >= 999 ? 50 : d[size_t(b)];     // (another island: as far as any)
                     if (h > bestHops || (h == bestHops && e > bestDist)) { bestHops = h; bestDist = e; homeA = a; homeB = b; }
                 }
             }
@@ -497,7 +508,7 @@ namespace wow::warmap
         }
 
         // the sea waypoints: off the coast nearest the sector's waypoint, at least 15 pixels out
-        std::vector<std::pair<int, int>> seaWay(size_t(sectors) + 1, { 0, 0 });
+        std::vector<std::pair<int, int>> seaWay(size_t(sectors) + 1, { 0, 0 }), seaWayAny(size_t(sectors) + 1, { 0, 0 });
         {
             std::vector<std::pair<int, int>> nearestCoast(size_t(sectors) + 1, { -1, -1 });
             std::vector<double> nearestD(size_t(sectors) + 1, 1e18);
@@ -511,7 +522,7 @@ namespace wow::warmap
             }
             for (int s = 1; s <= sectors; s++)
             {
-                if (g->landlocked[size_t(s)] || nearestCoast[size_t(s)].first < 0) continue;
+                if (nearestCoast[size_t(s)].first < 0) continue;
                 const auto [cx, cy] = nearestCoast[size_t(s)];
                 double best = 1e18;
                 for (int y = std::max(0, cy - 90); y <= std::min(H - 1, cy + 90); y += 2)
@@ -520,9 +531,10 @@ namespace wow::warmap
                         const size_t i = idx(x, y);
                         if (land[i] || offshore[i] < 45) continue;
                         const double d = double(x - cx) * (x - cx) + double(y - cy) * (y - cy);
-                        if (d < best) { best = d; seaWay[size_t(s)] = { x, y }; }
+                        if (d < best) { best = d; seaWayAny[size_t(s)] = { x, y }; }
                     }
                 if (best >= 1e18) g->landlocked[size_t(s)] = true;
+                if (!g->landlocked[size_t(s)]) seaWay[size_t(s)] = seaWayAny[size_t(s)];
             }
         }
 
@@ -558,6 +570,38 @@ namespace wow::warmap
                 if (dx * dx + dy * dy > spacing * spacing * 6.25) continue;
                 if (mostlySea(pa, pb) >= (g->adjacent[size_t(a)][size_t(b)] ? 0.6 : 0.85)) seaLinked[size_t(a)][size_t(b)] = seaLinked[size_t(b)][size_t(a)] = true;
             }
+        // (round 371, islands) every sector reached: pieces of land that no border or sea route joins are joined by
+        // sea, at the nearest pair of coasts; a sector so joined takes the sea even if its borrowed map is inland
+        for (int round = 0; round < sectors; round++)
+        {
+            std::vector<bool> reached(size_t(sectors) + 1, false);
+            std::vector<int> q{ 1 };
+            reached[1] = true;
+            for (size_t i = 0; i < q.size(); i++)
+                for (int b = 1; b <= sectors; b++)
+                    if (!reached[size_t(b)] && (g->adjacent[size_t(q[i])][size_t(b)] || seaLinked[size_t(q[i])][size_t(b)])) { reached[size_t(b)] = true; q.push_back(b); }
+            if (int(q.size()) == sectors) break;
+            int bestA = 0, bestB = 0;
+            double best = 1e18;
+            for (int a = 1; a <= sectors; a++)
+                for (int b = 1; b <= sectors; b++)
+                {
+                    if (!reached[size_t(a)] || reached[size_t(b)] || !seaWayAny[size_t(a)].first || !seaWayAny[size_t(b)].first) continue;
+                    const double dx = seaWayAny[size_t(a)].first - seaWayAny[size_t(b)].first, dy = seaWayAny[size_t(a)].second - seaWayAny[size_t(b)].second;
+                    if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; bestA = a; bestB = b; }
+                }
+            if (!bestA) break;
+            for (int s : { bestA, bestB })
+                if (g->landlocked[size_t(s)])
+                {
+                    g->landlocked[size_t(s)] = false;
+                    seaWay[size_t(s)] = seaWayAny[size_t(s)];
+                    g->info[size_t(s - 1)].bx = seaWay[size_t(s)].first;
+                    g->info[size_t(s - 1)].by = seaWay[size_t(s)].second;
+                }
+            seaLinked[size_t(bestA)][size_t(bestB)] = seaLinked[size_t(bestB)][size_t(bestA)] = true;
+        }
+
         // where a land border crosses: from its middle, a step into each sector
         std::map<std::pair<int, int>, std::pair<int, int>> middle;
         {
@@ -651,6 +695,12 @@ namespace wow::warmap
         for (size_t i = 0; i < N; i++)
             g->relief[i] = land[i] ? uint8_t(std::clamp((elevation[i] - threshold) / std::max(1e-6f, top - threshold) * 255.0f, 0.0f, 255.0f))
                                    : uint8_t(std::min<int>(offshore[i] / 3, 255));
+        g->width = W;
+        g->height = H;
+        // the mini-map's 100 x 170: the whole earth in it, its shape kept, in the middle
+        g->miniScale = std::max(W / 100.0, H / 170.0);
+        g->miniX = int((100 - W / g->miniScale) / 2);
+        g->miniY = int((170 - H / g->miniScale) / 2);
         g->generated = true;
         return g;
     }

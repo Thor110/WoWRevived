@@ -32,6 +32,12 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 366** (round 371, the owner: "much more distributed islands and larger maps ... watch it grow shrink and
+  move"): the earth's shape in the seed line (width, height, land, islands, rough), islands joined by sea, war maps of
+  any size with the mini-map fitting the whole earth, the earth editor (live preview on its own thread, the wheel
+  through seeds and settings, Play, Dump the seed, Dump as a mod, Seed files). Checked: earths of islands 40-80 and
+  3600 x 2000 / 4000 x 1200 drawn; a 24-sector 3600 x 2000 archipelago played on both sides; the editor's picture,
+  a seed step, both dumps; wowtests' islands test; full checks unchanged.
 - **Updates 364-365** (rounds 369-370, the owner: "procedurally generating different earths from the multiverse in essence,
   with from 30-seedmax sectors or maybe even go as low as 2"; docs/MULTIVERSE.md "Where it stands"): the war map's
   tables made one Geography (the original's by default, so the regular game reads exactly what it did: the full

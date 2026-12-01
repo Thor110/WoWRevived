@@ -1617,6 +1617,7 @@ namespace wow
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
+        if (EarthCommand(command)) return;      // (round 371, the earth editor)
         if (KeysCommand(command)) return;       // (update 350, the Keys screen)
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
@@ -2187,6 +2188,7 @@ namespace wow
 
     void FrontEnd::Update()
     {
+        if (earthJob) PumpEarthPreview();       // (round 371: the earth editor's earth, made on its own thread)
         frames++;                // 0x403749, before the screens' updates
         NetUpdate();             // (MODERN, update 282: a network match's connection and its tick)
         // the sprites made for the view size are the ones read (the setting can change in Display Settings)
@@ -3047,7 +3049,12 @@ namespace wow
         return 0;
     }
 
-    void FrontEnd::OnWheel(int steps) { if (steps) ZoomBattle(steps); }
+    void FrontEnd::OnWheel(int steps)
+    {
+        if (!steps) return;
+        if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
+        ZoomBattle(steps);
+    }
 
     void FrontEnd::ViewSizeFor(int desktopW, int desktopH, int& width, int& height)
     {

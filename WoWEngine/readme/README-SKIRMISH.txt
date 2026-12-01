@@ -18,6 +18,13 @@ Three kinds (the first row of the menu):
                    GameSave, beside SaveGame (only WoW Engine loads them; the README.txt there says so), with its
                    settings beside each save, so loading it makes the same earth again; "Resume a Multiverse
                    game" on the Skirmish menu lists them. No Martian pods land on it yet.
+                   Its Earth row opens the earth editor: the earth drawn beside its settings (seed, sectors, width,
+                   height, land, islands, roughness), made again as you change them (click a row, roll the mouse
+                   wheel over it, or left and right; on the seed's row the wheel runs through earth after earth).
+                   From there: play it, dump its seed to Multiverse\Seeds\<seed>.txt, or dump it as a mod
+                   (Mods\Multiverse <seed>\, with its seed and its war map as pictures). Seed file reads back the
+                   seeds in Multiverse\Seeds, yours and any mod's. With islands, remember the Martians have no
+                   boats: only their fliers cross the sea.
 
 Each row steps through its values when clicked; "random" leaves it to the seed:
 

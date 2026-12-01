@@ -357,6 +357,7 @@ namespace wow
             if (other) { LayoutAll(); CentreOnSector(OwnHeartland()); }     // (laid out again for this side)
         }
         void CentreOnSector(int sector);
+        void CentreOnMini(int x, int y);
         int OwnHeartland() const;     // the sector where most of this player's counters are
         bool InMatch() const { return match; }
         // [Tweak] "Distance Crippler VX" and "VY" (0.5) and "Resource Buffer" (30)

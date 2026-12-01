@@ -115,7 +115,9 @@ namespace wow::enginetext
         MoMenu, MoAbout, MoNone, MoOn, MoOff, MoNext,                                                         // 1804-1809 (round 366)
         MvKind, MvSectors, MvResume, MvName, MvAbout,                                                         // 1810-1814 (round 369)
         PrMenu, PrAbout, PrOriginal, PrDefaults, PrAllModern, PrDone,                                         // 1815-1820 (round 369)
-        Last = 1820,
+        EeMenu, EeSeed, EeWidth, EeHeight, EeLand, EeIslands, EeRough, EePlay, EeDumpSeed, EeDumpMod,           // 1821-1830 (round 371)
+        EeFile, EeWritten, EeNone, EeHelp, EeRow, EeMaking,                                                   // 1831-1836 (round 371)
+        Last = 1836,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -328,6 +330,26 @@ namespace wow::enginetext
         { MoOff, { "off", "désactivé", "aus", "disattivato", "desactivado" } },
         { MoNext, { "More mods", "Plus de mods", "Weitere Mods", "Altri mod", "Más mods" } },
         { MvKind, { "Experimental: Multiverse", "Expérimental : Multivers", "Experimentell: Multiversum", "Sperimentale: Multiverso", "Experimental: Multiverso" } },
+        { EeMenu, { "Earth editor", "Éditeur de terre", "Welten-Editor", "Editor della terra", "Editor de tierras" } },
+        { EeSeed, { "Seed: %s", "Graine : %s", "Startwert: %s", "Seme: %s", "Semilla: %s" } },
+        { EeWidth, { "Width: %s", "Largeur : %s", "Breite: %s", "Larghezza: %s", "Anchura: %s" } },
+        { EeHeight, { "Height: %s", "Hauteur : %s", "Höhe: %s", "Altezza: %s", "Altura: %s" } },
+        { EeLand, { "Land: %s", "Terres : %s", "Land: %s", "Terra: %s", "Tierra: %s" } },
+        { EeIslands, { "Islands: %s", "Îles : %s", "Inseln: %s", "Isole: %s", "Islas: %s" } },
+        { EeRough, { "Roughness: %s", "Rugosité : %s", "Rauheit: %s", "Asperità: %s", "Aspereza: %s" } },
+        { EePlay, { "Play this earth", "Jouer cette terre", "Diese Welt spielen", "Gioca questa terra", "Jugar esta tierra" } },
+        { EeDumpSeed, { "Dump the seed", "Extraire la graine", "Startwert speichern", "Esporta il seme", "Guardar la semilla" } },
+        { EeDumpMod, { "Dump as a mod", "Extraire en mod", "Als Mod speichern", "Esporta come mod", "Guardar como mod" } },
+        { EeFile, { "Seed file: %s", "Fichier de graine : %s", "Startwert-Datei: %s", "File del seme: %s", "Archivo de semilla: %s" } },
+        { EeWritten, { "Written: %s", "Écrit : %s", "Geschrieben: %s", "Scritto: %s", "Escrito: %s" } },
+        { EeMaking, { "Making the earth...", "La terre se fait...", "Die Welt entsteht...", "La terra si fa...", "La tierra se hace..." } },
+        { EeNone, { "none", "aucun", "keine", "nessuno", "ninguno" } },
+        { EeHelp, { "Click a row, or roll the wheel over it, or left and right: the earth is made again as it changes.",
+                    "Cliquez une ligne, roulez la molette dessus, ou gauche et droite : la terre se refait à chaque changement.",
+                    "Zeile anklicken, das Mausrad darüber drehen oder links und rechts: die Welt entsteht bei jeder Änderung neu.",
+                    "Clicca una riga, gira la rotellina sopra, o sinistra e destra: la terra si rifà a ogni cambio.",
+                    "Haz clic en una fila, gira la rueda sobre ella, o izquierda y derecha: la tierra se rehace con cada cambio." } },
+        { EeRow, { "Earth: %s sectors (the editor)", "Terre : %s secteurs (l'éditeur)", "Welt: %s Sektoren (der Editor)", "Terra: %s settori (l'editor)", "Tierra: %s sectores (el editor)" } },
         { PrMenu, { "Presets", "Préréglages", "Voreinstellungen", "Preimpostazioni", "Preajustes" } },
         { PrAbout, { "Every gameplay setting at once. The screen, the language, the keys and the sound stay as they are.",
                      "Tous les réglages de jeu à la fois. L'écran, la langue, les touches et le son restent tels quels.",

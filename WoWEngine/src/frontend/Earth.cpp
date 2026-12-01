@@ -27,7 +27,7 @@ namespace wow
         constexpr int MapGType = warmap::MapGType, SectorMapGType = warmap::SectorMapGType;
         constexpr int MiniGType = warmap::MiniMapGType, MiniHiGType = warmap::MiniMapHighlightGType, MiniSectorGType = warmap::MiniSectorGType;
         constexpr int ChiGType = 0x84;
-        constexpr int MiniW = 100, MiniH = 170, MiniScale = 15;
+        constexpr int MiniW = 100, MiniH = 170;
 
         double Luminance(uint32_t c) { return 0.299 * ((c >> 16) & 0xFF) + 0.587 * ((c >> 8) & 0xFF) + 0.114 * (c & 0xFF); }
 
@@ -78,7 +78,7 @@ namespace wow
         std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g)
         {
             std::map<std::pair<int, int>, IndexedImage> out;
-            const int W = warmap::MapWidth, H = warmap::MapHeight;
+            const int W = g.width, H = g.height;     // (round 371: an earth's own canvas)
             const IndexedImage* om = res.GetFrame(MapGType);
             const IndexedImage* os = res.GetFrame(SectorMapGType);
             const ShadeTable* shade = res.ShadeFor(MapGType);
@@ -205,8 +205,11 @@ namespace wow
             for (int y = 0; y < MiniH; y++)
                 for (int x = 0; x < MiniW; x++)
                 {
-                    const int sx = std::min(W - 1, x * MiniScale + MiniScale / 2), sy = std::min(H - 1, y * MiniScale + MiniScale / 2);
-                    const size_t from = size_t(sy) * W + size_t(sx), to = size_t(y) * MiniW + size_t(x);
+                    // (round 371) the whole earth in the box, its shape kept; around it, open sea
+                    const int sx = int((x - g.miniX + 0.5) * g.miniScale), sy = int((y - g.miniY + 0.5) * g.miniScale);
+                    const size_t to = size_t(y) * MiniW + size_t(x);
+                    if (sx < 0 || sy < 0 || sx >= W || sy >= H) { mini.pixels[to] = Pick(seaRamp, 0.6); miniHi.pixels[to] = 0; continue; }
+                    const size_t from = size_t(sy) * W + size_t(sx);
                     mini.pixels[to] = big.pixels[from];
                     miniHi.pixels[to] = g.labels[from];
                 }
@@ -295,7 +298,7 @@ namespace wow
         if (line == activeEarthLine) return;
         const auto started = SDL_GetTicks();
         res.SetGenerated({});       // (the original's pictures, to take the colours from)
-        std::shared_ptr<warmap::Geography> g = warmap::GenerateEarth(s->seed, s->sectors);
+        std::shared_ptr<warmap::Geography> g = warmap::GenerateEarth(warmap::EarthOf(*s));
         g->line = line;
         res.LoadShadeGroup(warmap::PaletteGroup);
         auto pictures = Paint(res, *g);
@@ -315,6 +318,80 @@ namespace wow
         activeEarthLine = line;
         SDL_Log("Multiverse: %d sectors made from %s in %u ms; homes %d (Humans) and %d (Martians)", g->count, skirmish::Code(s->seed).c_str(),
                 unsigned(SDL_GetTicks() - started), g->humanHome, g->martianHome);
+    }
+
+    // (round 371, docs/MULTIVERSE.md) an earth's seed line, written to Multiverse\Seeds\<code>.txt in the main folder:
+    // to keep, share, or put in a mod (the earth editor's Seed file row reads them back, a mod's too)
+    bool FrontEnd::DumpEarthSeed(const skirmish::Settings& s, std::string& where)
+    {
+        const std::filesystem::path folder = files.Root() / "Multiverse" / "Seeds";
+        std::error_code ec;
+        std::filesystem::create_directories(folder, ec);
+        const std::filesystem::path file = folder / (skirmish::Code(s.seed) + ".txt");
+        const std::string line = skirmish::Describe(s) + "\r\n";
+        where = file.string();
+        if (!WriteSaveFile(file, std::vector<uint8_t>(line.begin(), line.end()))) { where = "can't write " + where; return false; }
+        SDL_Log("Multiverse: the seed written to %s", where.c_str());
+        return true;
+    }
+
+    // (round 371, the owner: "dump it as a mod and it would dump all the textures too") an earth as a mod in the Mods
+    // folder: its mod.txt, its seed file (Multiverse\Seeds, so the earth editor finds it when the mod is on), and its
+    // pictures as the side sees them and by sector (Multiverse\earth-*.png), to look at or paint over. The game's
+    // own textures are the reskin dump's (Colours, See them on their models), too large to copy into every mod.
+    bool FrontEnd::DumpEarthMod(const skirmish::Settings& s, std::string& where)
+    {
+        namespace fs = std::filesystem;
+        const std::string code = skirmish::Code(s.seed), line = skirmish::Describe(s);
+        const fs::path mod = files.Root() / "Mods" / ("Multiverse " + code);
+        std::error_code ec;
+        fs::create_directories(mod / "Multiverse" / "Seeds", ec);
+        where = mod.string();
+        {
+            std::ofstream out(mod / "mod.txt", std::ios::binary);
+            out << "name = Multiverse " << code << "\r\nabout = " << line << "\r\n";
+            if (!out) { where = "can't write " + where; return false; }
+        }
+        {
+            std::ofstream out(mod / "Multiverse" / "Seeds" / (code + ".txt"), std::ios::binary);
+            out << line << "\r\n";
+        }
+        {
+            std::ofstream out(mod / "README.txt", std::ios::binary);
+            out << "WoW Engine - an earth of the Multiverse, as a mod\r\n=================================================\r\n\r\n"
+                   "Written by the earth editor (Skirmish, Experimental: Multiverse, Earth). The earth is its seed line:\r\n\r\n    "
+                << line << "\r\n\r\n"
+                   "Multiverse\\Seeds\\" << code << ".txt holds it; with this mod on (Game Options, Mods) the earth editor's Seed file\r\n"
+                   "row offers it. Multiverse\\earth-*.png are its war map as the Humans and the Martians see it, and its sectors:\r\n"
+                   "to look at, or to paint over. The game's own textures, to reskin it, are the reskin dump's (Game Options,\r\n"
+                   "Colours, See them on their models, Dump the game for reskinning; README-MODS.txt).\r\n";
+        }
+        // the earth, made here (the one the editor shows when it's this one), painted with each side's own map
+        std::shared_ptr<const warmap::Geography> g = earthShownLine == line ? earthShown : nullptr;
+        if (!g) { skirmish::Settings t = s; if (t.sectors < 0) t.sectors = 12; g = warmap::GenerateEarth(warmap::EarthOf(t)); }
+        ActivateEarth(std::nullopt);         // (the game's own pictures, to paint with)
+        res.LoadShadeGroup(warmap::PaletteGroup);
+        if (const ShadeTable* shade = res.ShadeFor(MapGType))
+        {
+            auto pictures = Paint(res, *g);
+            const IndexedImage& m = pictures[{ MapGType, 0 }];
+            WriteIndexedPng(mod / "Multiverse" / (res.Human() ? "earth-humans.png" : "earth-martians.png"), m.pixels.data(), m.width, m.height,
+                            shade->Level(warmap::NormalLevel), false);
+        }
+        loadedGroup = -1;
+        {
+            std::vector<uint32_t> px(g->sectorMap.size());
+            for (size_t i = 0; i < px.size(); i++)
+            {
+                const int v = g->sectorMap[i], l = g->labels[i];
+                const uint32_t h = uint32_t(l) * 2654435761u;
+                px[i] = v == 0 ? 0xFF0A1E46u : v > 31 ? 0xFF1A1A1Au
+                                 : 0xFF000000u | ((((h >> 8) & 0x7F) + 80) << 16) | ((((h >> 16) & 0x7F) + 80) << 8) | (((h >> 24) & 0x7F) + 80);
+            }
+            WritePng(mod / "Multiverse" / "earth-sectors.png", px.data(), g->width, g->height);
+        }
+        SDL_Log("Multiverse: the earth written as a mod to %s", where.c_str());
+        return true;
     }
 
     std::vector<int> FrontEnd::MultiverseSlots(bool mine) const

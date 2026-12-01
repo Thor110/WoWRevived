@@ -42,10 +42,49 @@ make an earth from the seed line (`v3 ... kind=multiverse sectors=N`) and start 
   engines never take it), its settings line beside it (.multiverse), each folder's README.txt written; Resume a
   Multiverse game on the Skirmish menu. No pods on an earth yet (their landing sectors are Britain's).
 
+**Round 371** (the owner: "much more distributed islands and larger maps ... in the editor you could just scale the
+numbers around for all the settings and watch it grow shrink and move"):
+
+- **The earth's shape in the seed line** (`warmap::EarthSettings`, `EarthOf`): `width=` and `height=` (the canvas,
+  600-4096 each; 1498 x 2544 the default, the British Isles' own), `land=` (its share, 10-80%; 42), `islands=`
+  (0-100; 0 one land mass, more the oval weaker and the noise finer, and every piece of land kept), `rough=` (1-100;
+  50, the coasts' and borders' roughness). Written only when set, so every line before reads the same.
+- **Islands joined**: land no border or sea route reaches is joined by sea at the nearest coasts (a sector so joined
+  takes the sea, its borrowed battle map inland or not); the homes the farthest apart counting another island as
+  far as any. Note (the owner): **the Martians have no boats**, only fliers, so an island reached only by sea is the
+  Humans' boats' and the Martians' fliers' (as in the original's own islands: no handler gets there to build). A
+  setting to come weighs that (land bridges, or the forces leaning to fliers and boats), and a mod could add a unit
+  that carries others over.
+- **Any size of war map**: the war map reads the earth's own canvas; its mini-map holds the whole earth, its shape
+  kept and centred in the 100 x 170 (`Geography::miniScale`, `miniX`, `miniY`; `WarMap::CentreOnMini`), the view's box
+  and clicks on it to scale. The original's own mini-map arithmetic is untouched.
+- **The earth editor** (`frontend/EarthEditor.cpp`; Skirmish, Experimental: Multiverse, the Earth row): the earth on
+  the left, made again on a thread of its own whenever a row changes (the last made shown meanwhile), the homes
+  hatched blue (the Humans') and red; the rows Seed, Sectors, Width, Height, Land, Islands, Roughness each stepped by
+  a click, the mouse wheel over it (either way) or left and right, the seed's a seed at a time so the wheel runs
+  through earths; Seed file takes each file in Multiverse\Seeds (the main folder's, then every mod's) in turn; Dump
+  the seed writes Multiverse\Seeds\<code>.txt; Dump as a mod writes Mods\Multiverse <code>\ (mod.txt, its seed
+  file, its war map as the side sees it and its sectors as PNGs, a README; the game's textures are the reskin dump's);
+  Play this earth starts it. `WOWENGINE_EARTH_SYNC=1` (a developer's) makes the earth at once, for headless pictures.
+
 Next, in order: the battle maps generated (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
-## The owner's notes for it (rounds 368-369), kept
+## The owner's notes for it (rounds 368-371), kept
+
+- **Draw the earth by hand**: in the editor, drag sectors' borders, add and remove points, draw a sector's shape,
+  add, cut or join sectors, smooth or roughen an edge ("connect the dots"): an earth from the seed, then edited, its
+  edits kept with its line (a hand-made earth is a seed plus its edits).
+- **Everything one editor**: the earth editor, the save editor, the campaign maker, the reskin dump and a battle
+  map (level) editor as one workflow, down to the last pixel or joint in the long run; the battle maps are numbers
+  drawn by the renderer, so the original levels become editable the same way (study the real maps to learn how to
+  draw levels: their streets, bridges of each kind, each faction's special buildings).
+- **Scripting**: missions, mini scenarios and special tasks on the war map and the battle map; custom campaigns
+  with them.
+- **Extensible data**: OBJ.ojd's unit and building types, voices and sounds, all extendable by mods; whole new
+  factions in place of Humans and Martians, a game barely recognisable; menus and sub-menus as classes laid out from
+  text (an ini-like layout a mod can move things around in), drawn by the engine's own methods.
+- **The seed system free-flowing and infinitely extensible**: a "Christmas re-release" of the game with all of it.
 
 - The mouse wheel through seeds is the editor's (a seed being played stays as it is); the seed can always be dumped,
   and a replay notes its seed (records already name their settings line).

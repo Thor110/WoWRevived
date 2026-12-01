@@ -97,7 +97,16 @@ namespace wow::skirmish
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
-        if (s.Multiverse()) out += " sectors=" + std::to_string(s.sectors);
+        if (s.Multiverse())
+        {
+            out += " sectors=" + std::to_string(s.sectors);
+            // (round 371) the earth's shape, only what isn't its default
+            if (s.width) out += " width=" + std::to_string(s.width);
+            if (s.height) out += " height=" + std::to_string(s.height);
+            if (s.land) out += " land=" + std::to_string(s.land);
+            if (s.islands) out += " islands=" + std::to_string(s.islands);
+            if (s.rough) out += " rough=" + std::to_string(s.rough);
+        }
         return out;
     }
 
@@ -137,6 +146,11 @@ namespace wow::skirmish
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
             else if (key == "sectors") s.sectors = n == 0 ? 0 : std::clamp(n, MinSectors, MaxSectors);
+            else if (key == "width") s.width = n ? std::clamp(n, 600, 4096) : 0;
+            else if (key == "height") s.height = n ? std::clamp(n, 600, 4096) : 0;
+            else if (key == "land") s.land = n ? std::clamp(n, 10, 80) : 0;
+            else if (key == "islands") s.islands = std::clamp(n, 0, 100);
+            else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
         }
         if (!any) return std::nullopt;
         // (update 324, wave 1; HOOKS.md "Version manifests") a line of a newer format than this build's is refused

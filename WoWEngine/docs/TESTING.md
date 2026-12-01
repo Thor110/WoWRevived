@@ -607,3 +607,10 @@ the Resume menu, boats on an earth's sea routes, a sector taken and lost.
 Presets (round 369): `--then 0x9053` applies As the original game: "Presets: As the original game, 9 settings changed",
 every [Modern] switch 0 but Music holds as the original and Original Display Settings 1, Hue Humans 0, Mods Enabled
 empty; wowtests' "presets" test runs the rule over the whole table. The Presets page and Game Options fit 640 x 480.
+
+Update 366: `wowdump --earth "v3 seed=... kind=multiverse sectors=24 islands=60 width=3600 height=2000" out.bmp` draws any
+earth. The earth editor headless: `WOWENGINE_EARTH_SYNC=1 WoWEngine <game> --then 0x9054 --then-ticks 30 --screenshot ...`
+(the picture beside the rows); `--then 0x9055` steps the seed (the line kept one on), `--then 0x9057` dumps the seed,
+`--then 0x9058` the mod (Mods\Multiverse <seed>\ with mod.txt, README.txt, Multiverse\Seeds\, earth-*.png). Still to
+try by hand: the wheel over each row, left and right, Seed file with several files, Play from the editor, a
+Martian game on an island earth (the fliers only across the sea).

@@ -178,6 +178,14 @@ namespace wow
     }
 
     // the picture's size (the wider one's when it is the one read)
+    // a point on the mini-map (from its corner) as the map's centre: the original's scale, or a Multiverse earth's
+    void WarMap::CentreOnMini(int x, int y)
+    {
+        const warmap::Geography& g = warmap::Geo();
+        if (g.generated && g.miniScale > 0) CentreOn(int((x - g.miniX) * g.miniScale), int((y - g.miniY) * g.miniScale));
+        else CentreOn(x * warmap::MapWidth / MiniW, y * warmap::MapHeight / MiniH);
+    }
+
     int WarMap::MapW() const { return map ? map->width : warmap::MapWidth; }
     int WarMap::MapH() const { return map ? map->height : warmap::MapHeight; }
 
@@ -1876,8 +1884,16 @@ namespace wow
                 // short of the size (the owner's frame: 42 x 32 pixels, its top 121 down)
                 // (the mini-map is the game's picture's width, 1498, whatever is read: a wider view's box is cut off
                 // at its edge)
-                const int bw = std::min(MiniW - 2, MiniW * viewW / warmap::MapWidth), bh = std::min(MiniH - 2, MiniH * viewH / warmap::MapHeight);
+                int bw = std::min(MiniW - 2, MiniW * viewW / warmap::MapWidth), bh = std::min(MiniH - 2, MiniH * viewH / warmap::MapHeight);
                 int bx = std::max(0, cameraX * MiniW / warmap::MapWidth), by = std::max(0, cameraY * MiniH / warmap::MapHeight);
+                // (round 371) a Multiverse earth of any size: its mini-map holds it whole, its shape kept
+                if (const warmap::Geography& g = warmap::Geo(); g.generated && g.miniScale > 0)
+                {
+                    bw = std::min(MiniW - 2, int(viewW / g.miniScale));
+                    bh = std::min(MiniH - 2, int(viewH / g.miniScale));
+                    bx = std::max(0, g.miniX + int(cameraX / g.miniScale));
+                    by = std::max(0, g.miniY + int(cameraY / g.miniScale));
+                }
                 if (bx + bw > MiniW - 2) bx = MiniW - bw - 2;
                 if (by + bh > MiniH - 2) by = MiniH - bh - 2;
                 int x0 = mini.x + bx + 1, y0 = mini.y + by + 1;
@@ -2192,7 +2208,7 @@ namespace wow
         const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
         // the view's scroll keys send 0x7A with the view's new top-left: steps of the map's size, not the view's
         auto scrollTo = [&](int x, int y) { cameraX = x; cameraY = y; Clamp(); };
-        const int w = warmap::MapWidth, h = warmap::MapHeight;
+        const int w = MapW(), h = MapH();       // (round 371: a Multiverse earth's own)
         switch (key)
         {
         // the view (0x41C5E0): F1 Unit view, F2 Construction view, F3-F5 Resource view with each kind
@@ -3300,7 +3316,7 @@ namespace wow
         if (dragging)
         {
             Rect mini = MiniMapRect();
-            CentreOn((x - mini.x) * warmap::MapWidth / MiniW, (y - mini.y) * warmap::MapHeight / MiniH);
+            CentreOnMini(x - mini.x, y - mini.y);
         }
         if (leftHeld && pressedCounter < 0)
         {
@@ -3456,7 +3472,7 @@ namespace wow
         if (down && mini.Contains(x, y))
         {
             dragging = true;
-            CentreOn((x - mini.x) * warmap::MapWidth / MiniW, (y - mini.y) * warmap::MapHeight / MiniH);
+            CentreOnMini(x - mini.x, y - mini.y);
             return std::nullopt;
         }
         if (!down && dragging) { dragging = false; return std::nullopt; }

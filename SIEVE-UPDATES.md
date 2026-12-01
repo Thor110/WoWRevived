@@ -88,3 +88,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 368 | 368 (the engine at 363) | - | - | WoWEngine only: the Multiverse mode planned (docs/MULTIVERSE.md) |
 | 369 | 369 (the engine at 364) | - | - | WoWEngine only: Multiverse war maps: earths of 2-30 sectors from a seed, played on the original's battle maps, saved in GameSave |
 | 370 | 370 (the engine at 365) | - | - | WoWEngine only: Multiverse earths painted from the side's own map; Game Options, Presets (as the original game, defaults, every modern option on) |
+| 371 | 371 (the engine at 366) | - | - | WoWEngine only: Multiverse islands and war maps of any size; the earth editor (live preview, seeds by the wheel, dumps) |

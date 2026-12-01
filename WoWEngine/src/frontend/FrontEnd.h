@@ -30,6 +30,7 @@
 
 namespace wow
 {
+    namespace warmap { struct Geography; }
     struct FrontEndSettings
     {
         bool networkEnabled = false; // [Main] "Enable Network Version"
@@ -342,6 +343,21 @@ namespace wow
         std::unique_ptr<Screen> PresetsMenu();
         bool PresetsCommand(const Command& command);
         std::string presetDone;
+        // (round 371, EarthEditor.cpp) the earth editor: the earth the settings make, drawn beside them, made again on
+        // a thread of its own as they change; the dumps of an earth's seed and of it as a mod (Earth.cpp)
+        struct EarthJob;
+        std::shared_ptr<EarthJob> earthJob;
+        std::shared_ptr<const warmap::Geography> earthShown;
+        std::string earthShownLine, earthWanted, earthStatus;
+        bool earthBusy = false;
+        int earthFocus = -1, earthFileAt = -1;
+        skirmish::Settings EarthChoices() const;
+        void PumpEarthPreview();
+        std::unique_ptr<Screen> EarthEditor();
+        std::optional<Command> EarthWheel(int steps);
+        bool EarthCommand(const Command& command);
+        bool DumpEarthSeed(const skirmish::Settings& s, std::string& where);
+        bool DumpEarthMod(const skirmish::Settings& s, std::string& where);
         int modsPage = 0;     // (round 365, frontend/ReskinDump.cpp) the files written
         std::vector<uint32_t> colourCut[4];
         bool colourCutTried = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's

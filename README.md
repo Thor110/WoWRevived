@@ -842,7 +842,10 @@ the sound stay as they are. Each preset goes by the kind of setting, so options 
 Skirmish's third kind: a whole new earth made from the seed, 2 to 30 sectors of it, its land, coasts, borders, names
 and the two homes, and a random campaign played on it. Its battles are fought on the original game's battle maps
 for now, each sector borrowing one. Its saves go in a GameSave folder beside SaveGame, since only WoW Engine loads
-them; each folder has a README.txt saying what it holds. ( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
+them; each folder has a README.txt saying what it holds. Its earth editor draws the earth beside its settings ( seed,
+sectors, size, land, islands, roughness ) and makes it again as you change them, the mouse wheel running through seeds;
+an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod.
+( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
 
 ### Walk About
 

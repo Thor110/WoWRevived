@@ -338,6 +338,11 @@ namespace wow::warmap
         std::vector<uint8_t> sectorMap;                     // generated: MapWidth x MapHeight, as HWMHI.SPR's values
         std::vector<uint8_t> relief;                        // generated: the land's height and the sea's depth, 0-255
         std::vector<uint8_t> labels;                        // generated: each pixel's sector, its border lines too (0 the sea)
+        // (round 371) the canvas (the war map's picture) and the mini-map's place on its 100 x 170: map pixels a mini-map
+        // pixel, and where the picture starts in it (an earth of another shape sits in the middle)
+        int width = MapWidth, height = MapHeight;
+        double miniScale = 0;
+        int miniX = 0, miniY = 0;
     };
 
     inline const Geography& OriginalGeography()

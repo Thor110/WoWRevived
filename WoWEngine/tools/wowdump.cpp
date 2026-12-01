@@ -75,6 +75,7 @@ static int Usage()
         "       wowdump --ai <AI.ojd>              print the AI table\n"
         "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n"
                      "       wowdump --earth <seed> <sectors> <out.bmp>  a Multiverse earth (docs/MULTIVERSE.md): its sector map and tables\n"
+                     "       wowdump --earth \"<settings line>\" <out.bmp>  the same from a whole line (width=, height=, land=, islands=, rough=)\n"
         "       wowdump --default-ini <out.ini>     write the documented WoWRevived.ini (every setting, nothing set)\n"
         "       wowdump --obj <archive> <outdir>     every WOF model as OBJ + MTL (docs/MODELS.md)\n"
         "       wowdump --objcheck <archive>        each WOF to OBJ and back, checked against the game's\n"
@@ -418,12 +419,26 @@ int main(int argc, char** argv)
         }
         // (round 369, docs/MULTIVERSE.md) a Multiverse earth made from a seed: its sectors in colours, the borders
         // dark, each waypoint a white dot, and its tables printed
-        if (first == "--earth" && argc == 5)
+        // (round 371: or a whole settings line, "v3 seed=... kind=multiverse sectors=20 islands=60 width=3000")
+        if (first == "--earth" && (argc == 5 || argc == 4))
         {
-            auto seed = wow::skirmish::ParseCode(argv[2]);
-            if (!seed) { std::fprintf(stderr, "not a seed code: %s\n", argv[2]); return 1; }
-            auto g = wow::warmap::GenerateEarth(*seed, std::atoi(argv[3]));
-            const int w = wow::warmap::MapWidth, h = wow::warmap::MapHeight;
+            wow::warmap::EarthSettings e;
+            if (argc == 4)
+            {
+                auto line = wow::skirmish::Parse(argv[2]);
+                if (!line || !line->Multiverse()) { std::fprintf(stderr, "not a Multiverse settings line: %s\n", argv[2]); return 1; }
+                e = wow::warmap::EarthOf(*line);
+            }
+            else
+            {
+                auto seed = wow::skirmish::ParseCode(argv[2]);
+                if (!seed) { std::fprintf(stderr, "not a seed code: %s\n", argv[2]); return 1; }
+                e.seed = *seed;
+                e.sectors = std::atoi(argv[3]);
+            }
+            auto g = wow::warmap::GenerateEarth(e);
+            argv[4] = argv[argc - 1];
+            const int w = g->width, h = g->height;
             std::vector<uint32_t> px(size_t(w) * h);
             for (size_t i = 0; i < px.size(); i++)
             {

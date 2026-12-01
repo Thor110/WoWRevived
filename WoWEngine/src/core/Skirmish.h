@@ -47,6 +47,10 @@ namespace wow::skirmish
         // (round 369, docs/MULTIVERSE.md) a war map on an earth made from the seed: 0 the original's (the British
         // Isles), else its number of sectors, MinSectors-MaxSectors (-1: drawn). Only with kind WarMap ("multiverse")
         int sectors = 0;
+        // (round 371) the earth's shape, each 0 for its default (written only when set): the canvas in pixels
+        // (600-4096; 1498 x 2544 the default), the land's share in percent (10-80; 42), how broken into islands
+        // (0-100; 0 one land mass), the coasts' and borders' roughness (1-100; 50)
+        int width = 0, height = 0, land = 0, islands = 0, rough = 0;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

@@ -140,8 +140,9 @@ namespace wow
         m->AddHeadingText(text(enginetext::Skirmish));
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkKind, text(battle ? enginetext::SkBattle : s.Multiverse() ? enginetext::MvKind : enginetext::SkWarMap)), 0);
         // (round 369, docs/MULTIVERSE.md) a Multiverse earth's number of sectors
+        // (round 371) the earth: its sectors, and the editor for it and the rest of its shape
         if (s.Multiverse())
-            m->AddButtonText(CmdSkirmishOption, enginetext::FillText(text(enginetext::MvSectors), s.sectors < 0 ? random : std::to_string(s.sectors)), 13);
+            m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeRow), s.sectors < 0 ? random : std::to_string(s.sectors)));
         // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
         const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
         if (battle)

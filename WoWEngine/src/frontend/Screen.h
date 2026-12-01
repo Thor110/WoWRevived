@@ -135,6 +135,7 @@ namespace wow
 
         // Gives a control the keyboard focus (the game's 0x42EBE0).
         void Focus(size_t index) { if (index < buttons.size()) selected = int(index); }
+        int Selected() const { return selected; }       // (round 371: the row under the mouse or with the focus)
         // Called after an Edit control's text changed.
         virtual void TextChanged(size_t) {}
 
