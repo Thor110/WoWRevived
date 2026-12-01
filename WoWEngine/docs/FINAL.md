@@ -434,7 +434,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 29. **Round 392**: E / Shift+E over a border in the war map editor (checked with the agent); TASKLIST Phase 8 for
     the original executable, last (the new launcher to replace the old on Windows; the focus WoW Engine's side
-    for now); 38a, the HD videos downloaded by the launcher.
+    for now); 38a, the HD videos downloaded by the launcher; F / Shift+F a fractal along one border (Phase 1's
+    border tools done); 29a-29b, units and build lists across the sides, mods packaged and shared, a leaderboard.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

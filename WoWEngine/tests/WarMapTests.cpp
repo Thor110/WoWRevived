@@ -435,6 +435,20 @@ TEST("earth: edges= sets one border's roughness and reads back")
     e.edges = { { a, b, 0 } };
     const auto straight = wow::warmap::GenerateEarth(e);
     CHECK(straight->labels != plain->labels);
+    // (round 392) a:b:r:f, the earth's fractal along that border alone
+    const auto bent = wow::warmap::ParseEdges("3:7:90:50,2:5:10");
+    CHECK_EQ(bent[0].fractal, 50);
+    CHECK_EQ(bent[1].fractal, 0);
+    CHECK(wow::warmap::EdgesText(bent) == "3:7:90:50,2:5:10");
+    wow::fractal::SetTemplates({ { "koch", "Koch curve", "", "sieve-fractal-v1\nlsystem 60\naxiom F\nrule F F+F--F+F\n" } });
+    e.fractal = "koch";
+    e.fractalUse = 0;
+    e.fractalPower = 1;     // (the land barely raised, so the bend is what changes)
+    e.edges = { { a, b, 100, 0 } };
+    const auto withFractal = wow::warmap::GenerateEarth(e);
+    e.edges = { { a, b, 100, 100 } };
+    CHECK(wow::warmap::GenerateEarth(e)->labels != withFractal->labels);
+    wow::fractal::SetTemplates({});
 }
 
 // (round 390) the README's banner shows the state space's two numbers: kept the same as the count, so when the

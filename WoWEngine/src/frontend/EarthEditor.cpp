@@ -70,6 +70,7 @@ namespace wow
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
         constexpr int CmdEarthEdge = 0x906D;    // (round 392) E: a border's roughness, param a << 16 | b << 8 | 1 rougher
+                                                // (| 2: F, the fractal along it a step; | 4 with 2: Shift+F, none)
         constexpr int CmdEarthGrow = 0x9065;    // (round 382) the wheel over a sector: param point << 8 | 1 larger
         constexpr int CmdEarthReset = 0x9064;   // (round 380) R: the hand edits gone (moves, cuts); param 1: N, a new seed
         constexpr int CmdSkirmishMenu = 0x9020;
@@ -405,6 +406,13 @@ namespace wow
                     int a = 0, b = 0;
                     if (BorderPoints(ex, ey, a, b))
                         return Command{ CmdEarthEdge, (a << 16) | (b << 8) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 0 : 1) };
+                    return std::nullopt;
+                }
+                if (key == SDLK_F && at)                                    // (round 392: the earth's fractal along the border)
+                {
+                    int a = 0, b = 0;
+                    if (BorderPoints(ex, ey, a, b))
+                        return Command{ CmdEarthEdge, (a << 16) | (b << 8) | 2 | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 4 : 0) };
                     return std::nullopt;
                 }
                 if (key == SDLK_A && at) return Command{ CmdEarthAdd, (std::min(ex, 4095) << 12) | std::min(ey, 4095) };
@@ -943,14 +951,25 @@ namespace wow
             skirmish::Settings s = before;
             auto edges = warmap::ParseEdges(s.edges);
             const int a = command.param >> 16, b = (command.param >> 8) & 255;
-            const bool rougher = (command.param & 1) != 0;
+            const bool rougher = (command.param & 1) != 0, fractalStep = (command.param & 2) != 0, fractalOff = (command.param & 4) != 0;
             int rough = s.rough ? std::clamp(s.rough, 0, 100) : 50;     // (the earth's own; 0 in the line is its 50)
-            for (const auto& e : edges) if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) rough = e.rough;
+            int bend = 0;
+            for (const auto& e : edges) if ((e.a == a && e.b == b) || (e.a == b && e.b == a)) { rough = e.rough; bend = e.fractal; }
             std::erase_if(edges, [&](const warmap::EarthSettings::Edge& e) { return (e.a == a && e.b == b) || (e.a == b && e.b == a); });
-            rough = std::clamp(rough + (rougher ? 10 : -10), 0, 100);
-            edges.push_back({ std::min(a, b), std::max(a, b), rough });
+            if (fractalStep)
+            {
+                // (round 392) the earth's fractal along this border: a quarter more each press, Shift+F none
+                if (s.fractal.empty()) { earthStatus = res.String(enginetext::EeEdgeNoFractal); earthWarn = true; return true; }
+                bend = fractalOff ? 0 : std::min(100, bend + 25);
+                earthStatus = enginetext::FillText(res.String(enginetext::EeEdgeFractal), std::to_string(bend) + "%");
+            }
+            else
+            {
+                rough = std::clamp(rough + (rougher ? 10 : -10), 0, 100);
+                earthStatus = enginetext::FillText(res.String(enginetext::EeEdgeRough), std::to_string(rough));
+            }
+            edges.push_back({ std::min(a, b), std::max(a, b), rough, bend });
             s.edges = warmap::EdgesText(edges);
-            earthStatus = enginetext::FillText(res.String(enginetext::EeEdgeRough), std::to_string(rough));
             earthWarn = false;
             EarthEdited(before, s);
             return true;

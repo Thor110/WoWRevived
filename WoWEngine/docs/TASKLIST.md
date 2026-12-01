@@ -61,11 +61,12 @@ of what the engine is; this is the list to work from.
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
    Down, End, W, P, F, Shift+F, G), the instant builds, Ctrl+C / Ctrl+V, the wheel in the earth editor, the war map
    editor's drag and keys, a double click on the earth (TESTING.md gets a section for each).
-2. [~] **War map border tools** (X4; round 388 in: a border line pressed and dragged moves it, one sector growing into
+2. [x] **War map border tools** (X4; round 388 in: a border line pressed and dragged moves it, one sector growing into
    the other by their pulls; M merges a sector into the neighbour it shares the longest border with; A splits by
    adding a sector where the mouse is; checked with the agent. Round 390: one border's own roughness, the line's
    `edges=a:b:r` (the two sectors' points, 0 straight to 100 on rough='s scale), tested. Round 392: E over a border
-   in the war map editor roughens it a step (10), Shift+E smooths it, checked with the agent. Next: a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
+   in the war map editor roughens it a step (10), Shift+E smooths it, checked with the agent. Round 392 too: F over a border bends it along the earth's fractal, a quarter more each
+   press, Shift+F none, the line's `a:b:r:f`; tested. Roughening all is the earth's own Roughness row): drag a border line itself (its points), roughen or smooth an edge between two
    points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
 3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
@@ -173,6 +174,15 @@ of what the engine is; this is the list to work from.
     between sides, up to 4 sides on a battle map, network skirmishes, single player with up to 29 bots, then 30
     online.
 29. [ ] **Crowded battles faster** (REMAINING A7): the buckets kept as lists.
+29a. [ ] **Units and build lists across the sides** (round 392, the owner): a custom campaign, a save, a faction or a
+    mod able to give a side the other's units as its own (a Martian unit controlled as a friendly one), and to add or
+    remove anything from either faction's build lists, through what the .ojd files already hold (OBJ.ojd's units and
+    their sides, AI.ojd's lists) and the campaign's own files (CUSTOM.md), each a setting and kept in the seed line.
+    Done through the existing framework so each such opening adds itself to the state space (STATESPACE.md).
+29b. [ ] **Mods packaged and shared** (round 392, the owner): guided docs on how to package a mod, a custom campaign,
+    a faction or a system properly (what goes where, its manifest, what the original can load); later a central
+    place to find and install them from the launcher (beside the HD videos' downloads, 38a) and a leaderboard of
+    players' scores (REMAINING I18: across seeds, records checked by replay so a score is the game's own).
 
 ## Phase 6: the computer player, tests and the rest
 

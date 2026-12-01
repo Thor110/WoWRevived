@@ -74,3 +74,5 @@ new lines go at the end.
 - An idea written down (not started): a side-loaded DLL for the original executable, as WoWRevived's Smackw32 already is, adding a "More..." page between the original's own menus that holds new options and loads made maps the original can read.
 - Planned for the end of the list: the launcher, editors and a native WoWViewer driving the original executable and WoW Engine side by side, and the original tested to where it really breaks, then widened to reach it.
 - The war map editor: E over a border makes it rougher, Shift+E smoother, a step at a time.
+- Planned: campaigns and mods able to give a side the other's units and change either side's build lists; guides for packaging mods; later a place to share mods and campaigns, and a leaderboard.
+- The war map editor: F over a border bends it along the earth's fractal, Shift+F takes it off.

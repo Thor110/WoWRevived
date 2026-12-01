@@ -414,6 +414,7 @@ them as they keep keys.
 | | | Undo | Backspace |
 | | | Merge a sector | M |
 | | | Roughen a border (Shift: smooth) | E |
+| | | Fractal along a border (Shift: none) | F |
 
 | War map action | Game's key | Battle action | Game's key |
 |---|---|---|---|

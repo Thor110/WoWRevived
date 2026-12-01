@@ -192,8 +192,10 @@ namespace wow::warmap
         {
             const size_t end = std::min(text.find(',', at), text.size());
             int a = -1, b = -1, r = -1;
-            if (std::sscanf(text.substr(at, end - at).c_str(), "%d:%d:%d", &a, &b, &r) == 3 && a >= 0 && b >= 0 && a != b && r >= 0)
-                out.push_back({ a, b, std::clamp(r, 0, 100) });
+            int f = 0;
+            const int got = std::sscanf(text.substr(at, end - at).c_str(), "%d:%d:%d:%d", &a, &b, &r, &f);
+            if (got >= 3 && a >= 0 && b >= 0 && a != b && r >= 0)
+                out.push_back({ a, b, std::clamp(r, 0, 100), got == 4 ? std::clamp(f, 0, 100) : 0 });
             at = end + 1;
         }
         return out;
@@ -206,6 +208,7 @@ namespace wow::warmap
         {
             if (!out.empty()) out += ',';
             out += std::to_string(e.a) + ":" + std::to_string(e.b) + ":" + std::to_string(e.rough);
+            if (e.fractal > 0) out += ":" + std::to_string(e.fractal);
         }
         return out;
     }
@@ -447,13 +450,14 @@ namespace wow::warmap
             const double fj = 1.0 / 7.0, ampJ = 7.0 * rough;
             // (round 390) a border's own roughness (the line's edges=): for each pixel, the two sectors it lies between
             // (the nearest two, as their pulls weigh them) say which border it's on, and that border's jitter is used
-            std::map<std::pair<int, int>, double> edgeRough;
+            // (round 392) and its own fractal: the border bent along the earth's fractal (fractal=), with this power
+            std::map<std::pair<int, int>, std::pair<double, double>> edgeRough;
             for (const EarthSettings::Edge& ed : settings.edges)
-                edgeRough[{ std::min(ed.a, ed.b), std::max(ed.a, ed.b) }] = std::clamp(ed.rough, 0, 100) / 50.0;
+                edgeRough[{ std::min(ed.a, ed.b), std::max(ed.a, ed.b) }] = { std::clamp(ed.rough, 0, 100) / 50.0, std::clamp(ed.fractal, 0, 100) / 100.0 };
             for (int p : landPixels)
             {
                 const int x = p % W, y = p / W;
-                double jitter = ampJ;
+                double jitter = ampJ, bend = 0.0;
                 if (!edgeRough.empty())
                 {
                     int first = -1, second = -1;
@@ -467,7 +471,11 @@ namespace wow::warmap
                     if (first >= 0 && second >= 0)
                     {
                         const int a = origin[size_t(first)], b = origin[size_t(second)];
-                        if (auto it = edgeRough.find({ std::min(a, b), std::max(a, b) }); it != edgeRough.end()) jitter = 7.0 * it->second;
+                        if (auto it = edgeRough.find({ std::min(a, b), std::max(a, b) }); it != edgeRough.end())
+                        {
+                            jitter = 7.0 * it->second.first;
+                            bend = it->second.second;
+                        }
                     }
                 }
                 double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + jitter * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
@@ -478,6 +486,13 @@ namespace wow::warmap
                     const double gx = overlay[idx(x + 1, y)] - overlay[idx(x - 1, y)], gy = overlay[idx(x, y + 1)] - overlay[idx(x, y - 1)];
                     ux += gx * spacing * 4.0 * fpower;
                     uy += gy * spacing * 4.0 * fpower;
+                }
+                if (!overlay.empty() && bend > 0 && x > 0 && y > 0 && x < W - 1 && y < H - 1)
+                {
+                    // (round 392) this border alone bent along the fractal, as the borders' use bends all of them
+                    const double gx = overlay[idx(x + 1, y)] - overlay[idx(x - 1, y)], gy = overlay[idx(x, y + 1)] - overlay[idx(x, y - 1)];
+                    ux += gx * spacing * 4.0 * bend;
+                    uy += gy * spacing * 4.0 * bend;
                 }
                 int best = 0;
                 double bestD = 1e18;

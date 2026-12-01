@@ -134,8 +134,8 @@ namespace wow::enginetext
         MoMasterTurnOn, MoMasterTurnOff,                                                                      // 1899-1900 (round 387)
         EeBorderMoved, EeMerged, KyMapMerge,                                                                  // 1901-1903 (round 388)
         EeStateSpace,                                                                                         // 1904 (round 389)
-        EeEdgeRough, KyMapEdge,                                                                               // 1905-1906 (round 392)
-        Last = 1906,
+        EeEdgeRough, KyMapEdge, EeEdgeFractal, EeEdgeNoFractal, KyMapEdgeFractal,                            // 1905-1909 (round 392)
+        Last = 1909,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -368,6 +368,9 @@ namespace wow::enginetext
         { EeStateSpace, { "About 10^%s earths and maps the original can play, 10^%s for WoW Engine.", "Environ 10^%s terres et cartes pour l'original, 10^%s pour WoW Engine.", "Etwa 10^%s Welten und Karten fürs Original, 10^%s für WoW Engine.", "Circa 10^%s terre e mappe per l'originale, 10^%s per WoW Engine.", "Unas 10^%s tierras y mapas para el original, 10^%s para WoW Engine." } },
         { EeBorderMoved, { "The border moved: one sector grew into the other.", "Frontière déplacée : un secteur a grandi sur l'autre.", "Grenze verschoben: ein Sektor wuchs in den anderen.", "Confine spostato: un settore è cresciuto nell'altro.", "Frontera movida: un sector creció sobre el otro." } },
         { EeEdgeRough, { "Border roughness: %s of 100", "Rugosité de la frontière : %s sur 100", "Rauheit der Grenze: %s von 100", "Asperità del confine: %s su 100", "Aspereza de la frontera: %s de 100" } },
+        { EeEdgeFractal, { "The fractal along this border: %s", "La fractale le long de cette frontière : %s", "Das Fraktal entlang dieser Grenze: %s", "Il frattale lungo questo confine: %s", "El fractal a lo largo de esta frontera: %s" } },
+        { EeEdgeNoFractal, { "Choose the earth's fractal first (the earth editor).", "Choisissez d'abord la fractale du monde (l'éditeur du monde).", "Zuerst das Fraktal der Erde wählen (der Erd-Editor).", "Scegli prima il frattale del mondo (l'editor del mondo).", "Elige primero el fractal del mundo (el editor del mundo)." } },
+        { KyMapEdgeFractal, { "Fractal along a border (Shift: none)", "Fractale le long d'une frontière (Maj : aucune)", "Fraktal entlang einer Grenze (Umschalt: keins)", "Frattale lungo un confine (Maiusc: nessuno)", "Fractal en una frontera (Mayús: ninguno)" } },
         { KyMapEdge, { "Roughen a border (Shift: smooth)", "Frontière plus rugueuse (Maj : lisse)", "Grenze rauer (Umschalt: glatter)", "Confine più aspro (Maiusc: liscio)", "Frontera más áspera (Mayús: lisa)" } },
         { EeMerged, { "Merged into its neighbour.", "Fusionné avec son voisin.", "Mit dem Nachbarn vereint.", "Unito al vicino.", "Unido a su vecino." } },
         { KyMapMerge, { "Merge a sector", "Fusionner un secteur", "Sektor vereinen", "Unisci un settore", "Unir un sector" } },

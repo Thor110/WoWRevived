@@ -108,4 +108,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 389 | 389 (the engine at 382) | - | - | WoWEngine only: the earths' and maps' state space counted, the original's and WoW Engine's |
 | 390 | 390 (the engine at 383) | - | - | WoWEngine only: first start the original only; the state space banner; one border's roughness (edges=) |
 | 391 | 391 (the engine at 383) | - | - | WoWEngine only: in theory, an injection DLL for the original executable's menus (LENS.md) |
-| 392 | 392 (the engine at 383) | - | - | WoWEngine only: E / Shift+E a border's roughness; Phase 8 (the original executable) planned last |
+| 392 | 392 (the engine at 383) | - | - | WoWEngine only: E / Shift+E a border's roughness, F a fractal along it (Sieve's templates); Phase 8 (the original executable) planned last |
