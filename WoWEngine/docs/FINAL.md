@@ -32,6 +32,15 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 363** (round 367, the owner: "make sure mod folders accept almost any format ... splash screen movies and
+  images ... shortcuts to the engine with -modname", and "isn't flac the best and simple to implement"): mods reach
+  the movies (FMV, FMV-Human, FMV-Martian: MP4 or SMK) and the music (Music-Human, Music-Martian), GameFiles::Overlaid;
+  the music is found by `Music::Find` in every format, each mod's folder first, WAV streamed and the rest decoded into
+  memory (`Music::PlayDecoded`); FLAC read everywhere sounds are (dr_flac v0.13.5, `DecodeFlac`, told from "fLaC"),
+  and loose sounds take MP3 too (all through `DecodeAudio`); `--mod <folder>` (any number) starts with those mods in
+  place of [Mods] Enabled. The splash pictures and backdrops were already sprites a mod's dat folder replaces.
+  Checked headless: a mod's RAGELOGO.mp4 played, its OGG war map track and its FLAC battle track (20 s in place of
+  the game's 297 s); wowtests' FLAC decode and loose FLAC through a mod's SFX.
 - **Update 362** (round 366, the owner: "a mods folder too and mods menu to load in and out of mods that change up
   the entire game"): Mods in the main folder, each mod a folder laid out as the reskin dump (dat, MAPS, SFX, VOX,
   TEXTURES) with an optional mod.txt; Game Options (from the main menu), Mods turns each on or off ([Mods] Enabled),

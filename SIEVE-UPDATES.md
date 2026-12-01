@@ -84,3 +84,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 364 | 364 (the engine at 360) | - | - | WoWEngine only: the Colours menu's model page (each side's command building and construction machine, turned live) |
 | 365 | 365 (the engine at 361) | - | - | WoWEngine only: the game dumped for reskinning from the Colours menu; Constant the multiplayer default; wowdump with WoWViewer's icon |
 | 366 | 366 (the engine at 362) | - | - | WoWEngine only: Mods: a Mods folder and a Mods menu to turn whole-game mods on and off |
+| 367 | 367 (the engine at 363) | - | - | WoWEngine only: mods change the movies and music too; --mod for a shortcut; FLAC (and MP3) for sounds, music and narration |

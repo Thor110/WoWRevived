@@ -259,7 +259,7 @@ The road map for this project.
 	- Modding without converting files to the game's formats. ( each with a guide shipped beside the programs )
 		- PNG pictures in place of any sprite, frame by frame, named as WoWViewer exports them, at 1x, 2x, 4x or 8x the size. ( README-OVERRIDE.txt )
 		- Texture packs for the battle map's units, buildings and scenery, including separate looks for a civil war's other side. ( README-TEXTURE-PACKS.txt )
-		- Loose sound files: WAV or OGG ( or the game's own .snd ) in SFX and VOX in place of any sound effect or voice line. ( README-SOUNDS.txt )
+		- Loose sound files: WAV, OGG, MP3 or FLAC ( or the game's own .snd ) in SFX and VOX in place of any sound effect or voice line. ( README-SOUNDS.txt )
 		- Unit models from OBJ, glTF or GLB in a texture pack, part by part, keeping the game's animation. ( README-TEXTURE-PACKS.txt )
 		- Buildings stay as they are: they aren't 3D models but pictures rendered beforehand and cut into pieces, so they're reworked with texture packs and PNGs rather than replaced as models.
 	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher and kept as the game saves settings; WoWRevived.default.ini ships beside the programs.
@@ -815,17 +815,20 @@ battle** opening a short battle to try them on ( a battle's Escape menu has Colo
 shows each side's command building and construction machine in the colours as you change them, and its **Dump the
 game for reskinning** writes the whole game's content ( pictures, model textures, sounds, maps ) to a "Reskin dump"
 folder, each part laid out as the engine reads it back, with a README-RESKIN.txt saying which readme covers what.
+A battle under way changes at once. In a game it sets that game's colours, kept beside its saves; from the main menu,
+your own for the civil wars, skirmishes and network matches, and for the Human and Martian campaigns only when
+**Campaigns: these colours too** is set (off by default, so a campaign stays in the original colours unless you choose
+otherwise); a custom campaign can name its own; in a network match each player sees their own choice. Only the look:
+the rules stay the same.
 
 ### Mods
 
 A Mods folder in the main folder: each mod a folder laid out as the reskin dump ( pictures, model textures and new
-shapes, sounds, the battlefields' land ), with an optional mod.txt naming it. Game Options, Mods turns each on or off
-for the next start; mods on are used before the game's own files, the first listed winning where two change the same
-file, with no need for Enhanced assets. ( README-MODS.txt ) A battle under way changes at once. In a game it sets that game's colours, kept beside
-its saves; from the main menu, your own for the civil wars, skirmishes and network matches, and for the Human and
-Martian campaigns only when **Campaigns: these colours too** is set (off by default, so a campaign stays in the
-original colours unless you choose otherwise); a custom campaign can name its own; in a network match each player
-sees their own choice. Only the look: the rules stay the same.
+shapes, sounds, voices, music, movies, the battlefields' land ), with an optional mod.txt naming it. Game Options, Mods
+turns each on or off for the next start; mods on are used before the game's own files, the first listed winning where
+two change the same file, with no need for Enhanced assets. Sounds and music can be WAV, OGG, MP3 or FLAC, movies MP4
+or SMK. `WoWEngine --mod "<folder>"` ( any number of times ) starts with just those mods, for a shortcut of its own.
+( README-MODS.txt )
 
 ### Walk About
 

@@ -2617,10 +2617,10 @@ namespace wow
         const int track = Tracks[battleTrack];
         char name[64];
         std::snprintf(name, sizeof(name), "Music-%s\\%02d Track%02d.wav", res.Human() ? "Human" : "Martian", track, track);
-        auto path = files.Resolve(name);
+        auto path = Music::Find(files, name);     // (round 367: a mod's OGG or MP3 too)
         // (a track of 10 seconds or less posts no step again, 0x4862..., as the war map's 0x41B11A)
         battleMusicTimer = -1;
-        if (path && music.Play(*path) && music.LengthMs() / 1000 > 10)
+        if (path && music.PlayFile(*path) && music.LengthMs() / 1000 > 10)
         {
             music.SetTrack(track);
             SDL_Log("Playing track %d for %u seconds", track, unsigned(music.LengthMs() / 1000));
@@ -2696,8 +2696,8 @@ namespace wow
             int track = Tracks[musicTrack];
             char name[64];
             std::snprintf(name, sizeof(name), "Music-%s\\%02d Track%02d.wav", res.Human() ? "Human" : "Martian", track, track);
-            auto path = files.Resolve(name);
-            if (path && music.Play(*path) && music.LengthMs() / 1000 > 10)
+            auto path = Music::Find(files, name);     // (round 367: a mod's OGG or MP3 too)
+            if (path && music.PlayFile(*path) && music.LengthMs() / 1000 > 10)
             {
                 music.SetTrack(track);
                 SDL_Log("Playing track %d for %u seconds", track, unsigned(music.LengthMs() / 1000));

@@ -4,7 +4,10 @@
 // pack), and an optional mod.txt ("name =", "author =", "about =" lines). Game Options, Mods (from the main menu)
 // turns each on or off ([Mods] "Enabled": their folder names, a "|" apart, in the order listed); the game takes them
 // as it starts: each on mod's folder looked in before every other (main.cpp, GameFiles::AddOverlayFirst), the first
-// listed first; their sprite pictures and textures used whether or not Enhanced assets is on. README-MODS.txt.
+// listed first; their sprite pictures and textures used whether or not Enhanced assets is on.
+// (round 367) The movies (FMV, FMV-Human, FMV-Martian) and the music (Music-Human, Music-Martian) too, sounds and
+// music in WAV, OGG, MP3 or FLAC; WoWEngine --mod <folder> (any number) starts with those in place of the list here.
+// README-MODS.txt.
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>

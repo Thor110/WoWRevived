@@ -70,7 +70,7 @@ namespace wow
         // the side's own disc's music: Human.cd means the Human disc is in (0x408B70 checks for Human.cd when the
         // side flag 0x4B84C4 is set, Martian.cd otherwise), so Music-Human
         std::snprintf(name, sizeof(name), "Music-%s\\%02d Track%02d.wav", res.Human() ? "Human" : "Martian", t, t);
-        return files.Resolve(name);
+        return Music::Find(files, name);     // (round 367: a mod's OGG or MP3 too)
     }
 
     void CdPlayer::Select(int t, bool play)
@@ -80,7 +80,7 @@ namespace wow
         if (play)
         {
             auto file = TrackFile(track);
-            playing = file && music.Play(*file);
+            playing = file && music.PlayFile(*file);
             if (playing) music.SetTrack(track);
         }
         lastSeconds = 0;

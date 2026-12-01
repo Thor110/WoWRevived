@@ -102,6 +102,7 @@ namespace
         fs::path frames;                        // --frames <folder>: with --screenshot, every update's picture saved there
         fs::path checksums;                     // --checksums <file>: each update's map state checksum (docs/NETWORK.md N0.7)
         fs::path sidesPreview;                  // (round 361) --sides-preview <folder>: the war map with many sides' colours
+        std::vector<std::string> mods;          // (round 367) --mod <folder>, any number: these mods for this run, in place of the menu's
         // (update 282, docs/NETWORK.md N7.2) a network match from the command line: hosted on a port (direct), or
         // joined at an address (the host's match taken without the question), for the two-process test
         int hostMatch = 0;
@@ -337,6 +338,7 @@ namespace
             else if (arg == "--frames" && i + 1 < argc) o.frames = argv[++i];
             else if (arg == "--checksums" && i + 1 < argc) o.checksums = argv[++i];
             else if (arg == "--sides-preview" && i + 1 < argc) o.sidesPreview = argv[++i];
+            else if (arg == "--mod" && i + 1 < argc) o.mods.push_back(argv[++i]);
             // (--host-match relay: through the relay [Multiplayer] "Relay server" names)
             else if (arg == "--host-match") o.hostMatch = i + 1 < argc && argv[i + 1][0] != '-' ? (std::string(argv[++i]) == "relay" ? -1 : std::atoi(argv[i])) : 29898;
             else if (arg == "--join-match" && i + 1 < argc) o.joinMatch = argv[++i];
@@ -699,10 +701,12 @@ int main(int argc, char** argv)
         // the Mods menu's changes take effect at the next start
         std::vector<fs::path> mods;
         if (!options.noLoose)
+        {
+            std::string enabled;
             if (auto iniPath = files->Resolve("WoWRevived.ini"))
             {
                 std::ifstream in(*iniPath);
-                std::string line, enabled;
+                std::string line;
                 bool section = false;
                 while (std::getline(in, line))
                 {
@@ -710,13 +714,23 @@ int main(int argc, char** argv)
                     if (!line.empty() && line[0] == '[') { section = line == "[Mods]"; continue; }
                     if (section && line.rfind("Enabled=", 0) == 0) enabled = line.substr(8);
                 }
-                mods = wow::FrontEnd::EnabledMods(files->Root(), enabled);
-                for (size_t i = 0; i < mods.size(); i++)
-                {
-                    files->AddOverlayFirst(mods[i], i);
-                    SDL_Log("Mod: %s", mods[i].string().c_str());
-                }
             }
+            // (round 367) --mod: the mods named for this run (a shortcut's), in place of the menu's
+            if (!options.mods.empty())
+            {
+                enabled.clear();
+                for (const std::string& m : options.mods) enabled += (enabled.empty() ? "" : "|") + m;
+            }
+            mods = wow::FrontEnd::EnabledMods(files->Root(), enabled);
+            for (const std::string& m : options.mods)
+                if (std::none_of(mods.begin(), mods.end(), [&](const fs::path& p) { return p.filename().string() == m; }))
+                    SDL_Log("Mod: no folder %s in Mods", m.c_str());
+            for (size_t i = 0; i < mods.size(); i++)
+            {
+                files->AddOverlayFirst(mods[i], i);
+                SDL_Log("Mod: %s", mods[i].string().c_str());
+            }
+        }
         wow::Vfs vfs(*files);
         wow::Settings ini(vfs.Files());
         // The install's language is a setting ([WoW Engine] "Language"). An install made before that has it in

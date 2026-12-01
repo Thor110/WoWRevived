@@ -637,7 +637,7 @@ engine's next start.
   below.
 - **Modern formats** accepted for the overriding files (PNG for sprites, WAV / OGG for sounds, and so on), so a
   fix or a mod needn't be encoded in the game's own formats. *In*: PNG for sprites (246, OVERRIDE.md) and the
-  battle map's textures (240, TEXTURES.md), WAV for sounds (247), OGG (248, with stb_vorbis), units' models from
+  battle map's textures (240, TEXTURES.md), WAV for sounds (247), OGG (248, with stb_vorbis), MP3 and FLAC (363, dr_mp3, dr_flac), units' models from
   OBJ, glTF and GLB (248, docs/MODELS.md; glTF with cgltf). **Buildings stay as they are** (the owner, 248): an IOB isn't a model the game draws
   but a picture rendered beforehand from the game's one view of the battle map, cut into run-length patches (one
   for each lit triangle of a model the developers had) and lit by those triangles' normals. Replacing one with a
@@ -688,6 +688,11 @@ A sound sample can be replaced by a loose file, as a DAT file can (README-SOUNDS
 - **OGG** (update 248): `<name>.ogg` in the same places, after the `.wav` and before the `.snd`; Ogg Vorbis,
   decoded by stb_vorbis (`third_party/stb_vorbis.c`, public domain, unchanged; `DecodeOgg`) and then made the
   sample's form as a WAV is. Seen used in a battle headless (every SFX entry as an OGG).
+- **MP3 and FLAC** (update 363): `<name>.mp3` and `<name>.flac` after the `.ogg`, before the `.snd`; every format
+  but `.snd` goes through `DecodeAudio`, which tells WAV, Ogg, MP3 and FLAC from the file's first bytes (dr_mp3 and
+  dr_flac, `third_party`, public domain, unchanged). The music (Music-Human, Music-Martian: `Music::Find`, a mod's
+  folders first in every format) and a custom campaign's narration take the same four. Tested: wowtests' FLAC
+  decode and a loose FLAC through `SoundLibrary` from a mod's folder; a mod's FLAC battle track played headless.
 - **WAV** (`core/Wav`): 8, 16, 24 or 32-bit PCM or 32-bit float, any channels and rate; made the sample's rate
   (every sample in the game is 22050 Hz) by straight-line interpolation, and mono, or interleaved stereo for the
   sounds the table marks stereo (opcode 15; 0x465D10 gives those a two-channel buffer: 18 samples, the war room's

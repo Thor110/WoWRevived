@@ -1,4 +1,8 @@
 #include "platform/Music.h"
+#include "core/Wav.h"
+
+#include <fstream>
+#include <iterator>
 
 #include <algorithm>
 #include <cstring>
@@ -108,9 +112,75 @@ namespace wow
         return true;
     }
 
+    bool Music::PlayDecoded(const std::filesystem::path& path)
+    {
+        Stop();
+        std::string why;
+        std::vector<uint8_t> data;
+        {
+            std::ifstream in(path, std::ios::binary);
+            data.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        auto pcm = DecodeAudio(data, 44100, why, 2);
+        if (!pcm || pcm->empty())
+        {
+            SDL_Log("Can't play %s: %s", path.string().c_str(), why.c_str());
+            return false;
+        }
+        memory = std::move(*pcm);
+        SDL_AudioSpec spec{ SDL_AUDIO_S16LE, 2, 44100 };
+        frameSize = 4;
+        bytesPerSecond = 44100 * 4;
+        lengthBytes = uint32_t(std::min<size_t>(memory.size() * 2, 0xFFFFFFF0u));
+        lengthMs = uint32_t(uint64_t(lengthBytes) * 1000 / bytesPerSecond);
+        fed = 0;
+        paused = false;
+        stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, Feed, this);
+        if (!stream)
+        {
+            SDL_Log("Can't open the audio device: %s", SDL_GetError());
+            memory.clear();
+            lengthBytes = lengthMs = 0;
+            return false;
+        }
+        SDL_SetAudioStreamGain(stream, volume);
+        SDL_ResumeAudioStreamDevice(stream);
+        return true;
+    }
+
+    bool Music::PlayFile(const std::filesystem::path& path)
+    {
+        std::string ext = path.extension().string();
+        for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+        return ext == ".wav" ? (Play(path) || PlayDecoded(path)) : PlayDecoded(path);
+    }
+
+    std::optional<std::filesystem::path> Music::Find(const GameFiles& files, const std::string& wavGamePath)
+    {
+        // each overlay (a mod first) in any of the formats before the game's own folder: a mod's .ogg wins over the
+        // game's .wav of the same track
+        const std::string stem = wavGamePath.substr(0, wavGamePath.find_last_of('.'));
+        static constexpr const char* Exts[] = { ".wav", ".ogg", ".mp3", ".flac" };
+        for (const std::filesystem::path& folder : files.Overlays())
+            for (const char* ext : Exts)
+                if (auto p = GameFiles::ResolveIn(folder, stem + ext)) return p;
+        for (const char* ext : Exts)
+            if (auto p = GameFiles::ResolveIn(files.Root(), stem + ext)) return p;
+        return std::nullopt;
+    }
+
     void SDLCALL Music::Feed(void* self, SDL_AudioStream* stream, int additional, int)
     {
         auto* m = static_cast<Music*>(self);
+        if (!m->memory.empty() && additional > 0)
+        {
+            // (round 367) from memory: as much as is asked, to the end
+            const uint32_t want = std::min<uint32_t>(uint32_t(additional) + m->frameSize, m->lengthBytes - m->fed);
+            if (want > 0) SDL_PutAudioStreamData(stream, reinterpret_cast<const uint8_t*>(m->memory.data()) + m->fed, int(want));
+            m->fed += want;
+            if (m->fed >= m->lengthBytes) SDL_FlushAudioStream(stream);
+            return;
+        }
         if (!m->file || additional <= 0) return;
         uint8_t buffer[16384];
         while (additional > 0 && m->fed < m->lengthBytes)
@@ -133,6 +203,7 @@ namespace wow
         stream = nullptr;
         if (file) std::fclose(file);
         file = nullptr;
+        memory.clear();
         lengthBytes = lengthMs = fed = 0;
         paused = false;
     }
@@ -172,14 +243,14 @@ namespace wow
 
     void Music::Seek(int deltaMs)
     {
-        if (!stream || !file) return;
+        if (!stream || (!file && memory.empty())) return;
         const int64_t to = std::clamp<int64_t>(int64_t(PositionMs()) + deltaMs, 0, int64_t(lengthMs));
         uint64_t offset = uint64_t(to) * bytesPerSecond / 1000;
         offset -= offset % frameSize;
         offset = std::min<uint64_t>(offset, lengthBytes);
         SDL_LockAudioStream(stream);
         SDL_ClearAudioStream(stream);
-        Seek64(file, dataStart + offset);
+        if (file) Seek64(file, dataStart + offset);
         fed = uint32_t(offset);
         SDL_UnlockAudioStream(stream);
     }

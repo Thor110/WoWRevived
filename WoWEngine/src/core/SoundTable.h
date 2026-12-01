@@ -93,9 +93,10 @@ namespace wow
 
         // 16-bit mono PCM at the sample's rate, or nothing if no library or loose file has it.
         // MODERN (update 247, docs/MODERN.md "Loose sound files"): a loose file of the sample's name is used in
-        // place of the library's entry: SFX\<name>.wav or .snd for an effect; VOX\HUMAN\ (VOX\MARTIAN\ in a
-        // Martian game), then VOX\, for a voice. In the game's folders and the engine's own (GameFiles overlays).
-        // A .snd is the library's own form (16-bit mono PCM at the sample's rate); a WAV is converted (core/Wav).
+        // place of the library's entry: SFX\<name>.wav, .ogg, .mp3, .flac (MP3 and FLAC: update 363) or .snd for an
+        // effect; VOX\HUMAN\ (VOX\MARTIAN\ in a Martian game), then VOX\, for a voice. In the game's folders and the
+        // engine's own and the mods' (GameFiles overlays). A .snd is the library's own form (16-bit mono PCM at the
+        // sample's rate); the rest are converted (core/Wav, the format told from the file's first bytes).
         // (stereo: a sound the table marks stereo, whose sample is two channels interleaved)
         std::optional<std::vector<int16_t>> Load(const SoundSample& sample, bool stereo = false);
         // [Sound] "Search Libraries First" (0x465EB0; byte_58FE78, read at 0x4660D4): the library's entry before a

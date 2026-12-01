@@ -586,3 +586,10 @@ Update 362: mods: a test mod (Mods\TestMod\dat\extra\640x480\humanbd.png, a mod.
 Mods as "Test Mod (Tester): off"; with [Mods] Enabled=TestMod the main menu's backdrop is the mod's ("Mod: ..." and
 "Override: dat\extra\640x480\humanbd.png" in the log) with Enhanced assets off; without it, the game's. Game Options
 fits 640 x 480 with Mods.
+
+Update 363: a mod's movies and music, `--mod`, FLAC: `WoWEngine <game> --mod MediaTest` with
+Mods\MediaTest\FMV\RAGELOGO.mp4 ("Movie RAGELOGO: playing ...\Mods\MediaTest\FMV\RAGELOGO.mp4"), a 20-second
+Music-Human\02 Track02.ogg ("Playing track 2 for 20 seconds" at the war map) and Music-Martian\04 Track04.flac
+(a Martian skirmish battle: "Playing track 4 for 20 seconds", the game's being 297); wowtests: "flac: decoded ..."
+and "loose sounds: a FLAC ... from a mod's folder replaces the sample". Still to hear: FLAC music on Windows and
+macOS; a mod's MP3 voice line in a campaign.

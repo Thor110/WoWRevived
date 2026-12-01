@@ -183,23 +183,12 @@ namespace wow
         if (sample.vox) folders = { std::string("VOX\\") + (human ? "HUMAN\\" : "MARTIAN\\"), "VOX\\" };
         else folders = { "SFX\\" };
         for (const std::string& folder : folders)
-            for (const char* ext : { ".wav", ".ogg", ".snd" })
+            for (const char* ext : { ".wav", ".ogg", ".mp3", ".flac", ".snd" })     // (MP3, FLAC: update 363)
             {
                 auto path = files.Resolve(folder + sample.name + ext);
                 if (!path) continue;
                 std::vector<uint8_t> bytes = ReadFileBytes(*path);
                 if (bytes.empty()) continue;
-                if (ext[1] == 'o')
-                {
-                    std::string error;
-                    if (auto pcm = DecodeOgg(bytes, sample.rate, error, stereo ? 2 : 1))
-                    {
-                        if (log) log("Sound file: " + path->string());
-                        return pcm;
-                    }
-                    if (log) log("Sound file " + path->string() + ": " + error + "; not used");
-                    continue;
-                }
                 if (ext[1] == 's')
                 {
                     if (log) log("Sound file: " + path->string());
@@ -207,8 +196,8 @@ namespace wow
                     for (size_t i = 0; i < pcm.size(); i++) pcm[i] = int16_t(bytes[i * 2] | (bytes[i * 2 + 1] << 8));
                     return pcm;
                 }
-                std::string error;
-                if (auto pcm = DecodeWav(bytes, sample.rate, error, stereo ? 2 : 1))
+                std::string error;      // (the format told from the file's first bytes)
+                if (auto pcm = DecodeAudio(bytes, sample.rate, error, stereo ? 2 : 1))
                 {
                     if (log) log("Sound file: " + path->string());
                     return pcm;

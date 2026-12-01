@@ -11,6 +11,9 @@ extern "C" int stb_vorbis_decode_memory(const unsigned char* mem, int len, int* 
 // third_party/dr_mp3.c (compiled on its own): its one function this needs
 #define DR_MP3_NO_STDIO
 #include "../../third_party/dr_mp3.h"
+// third_party/dr_flac.c (compiled on its own): its one function this needs (update 363)
+#define DR_FLAC_NO_STDIO
+#include "../../third_party/dr_flac.h"
 
 namespace wow
 {
@@ -134,13 +137,28 @@ namespace wow
         return out;
     }
 
+    std::optional<std::vector<int16_t>> DecodeFlac(std::span<const uint8_t> d, int rate, std::string& error, int outChannels)
+    {
+        if (d.size() < 4 || std::memcmp(d.data(), "fLaC", 4) != 0) { error = "not a FLAC file (no fLaC)"; return std::nullopt; }
+        unsigned int channels = 0, fileRate = 0;
+        drflac_uint64 frames = 0;
+        drflac_int16* decoded = drflac_open_memory_and_read_pcm_frames_s16(d.data(), d.size(), &channels, &fileRate, &frames, nullptr);
+        if (!decoded || frames == 0) { error = "not a FLAC file this reads"; drflac_free(decoded, nullptr); return std::nullopt; }
+        if (channels == 0 || fileRate == 0) { drflac_free(decoded, nullptr); error = "no channels or rate"; return std::nullopt; }
+        const auto value = [&](size_t f, uint32_t c) { return double(decoded[f * size_t(channels) + c]) / 32768.0; };
+        std::vector<int16_t> out = Convert(value, size_t(frames), channels, fileRate, rate, outChannels);
+        drflac_free(decoded, nullptr);
+        return out;
+    }
+
     std::optional<std::vector<int16_t>> DecodeAudio(std::span<const uint8_t> d, int rate, std::string& error, int channels)
     {
         if (d.size() >= 4 && std::memcmp(d.data(), "RIFF", 4) == 0) return DecodeWav(d, rate, error, channels);
         if (d.size() >= 4 && std::memcmp(d.data(), "OggS", 4) == 0) return DecodeOgg(d, rate, error, channels);
+        if (d.size() >= 4 && std::memcmp(d.data(), "fLaC", 4) == 0) return DecodeFlac(d, rate, error, channels);
         if ((d.size() >= 3 && std::memcmp(d.data(), "ID3", 3) == 0) || (d.size() >= 2 && d[0] == 0xFF && (d[1] & 0xE0) == 0xE0))
             return DecodeMp3(d, rate, error, channels);
-        error = "not a WAV, Ogg or MP3 file";
+        error = "not a WAV, Ogg, MP3 or FLAC file";
         return std::nullopt;
     }
 }

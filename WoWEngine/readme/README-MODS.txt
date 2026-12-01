@@ -2,8 +2,8 @@ WoW Engine - mods
 =================
 
 A mod is a folder that changes the game's own files: its pictures, the battle map's units and buildings, the
-sounds and voices, the battlefields' land. Any number can sit in the Mods folder; Game Options, Mods turns each
-on or off.
+sounds, voices and music, the movies, the battlefields' land. Any number can sit in the Mods folder; Game
+Options, Mods turns each on or off.
 
 
 1. WHERE THEY GO
@@ -21,10 +21,22 @@ models, Dump the game for reskinning writes the whole game (README-RESKIN.txt in
     dat\         files that replace the game's DAT ones (a .spr, a table), and the sprites' pictures as PNG
                  (README-OVERRIDE.txt: <name>.png, or <name>_frame_NN.png for a sprite of several frames)
     MAPS\        files that replace the game's MAPS ones (a battlefield's LANDnn.CLS heights and .ATM ground)
-    SFX\         sounds, as WAV, OGG or MP3 (README-SOUNDS.txt)
+    SFX\         sounds, as WAV, OGG, MP3 or FLAC (README-SOUNDS.txt)
     VOX\HUMAN\, VOX\MARTIAN\   voices, the same way
+    Music-Human\, Music-Martian\   the music, each track named as the game's ("02 Track02"), as WAV, OGG, MP3
+                 or FLAC: tracks 2 and 3 play on the war map, 4 and 5 in battle, and the CD Player has them all
+    FMV\, FMV-Human\, FMV-Martian\   the movies, named as the game's (RAGELOGO, TITLE, the briefings ...), as
+                 MP4 (H.264 video, AAC sound) or SMK
     TEXTURES\    the battle map's units, buildings and scenery: a texture pack, and new 3D shapes
                  (README-TEXTURE-PACKS.txt)
+
+The pictures shown as the game starts (legal1, legal2) and the menus' backdrops (humanbd, martbd) are sprites
+like the rest: a PNG of the same name in the mod's dat folder, where the dump puts it, replaces each.
+
+Where a mod has a sound, a track or a movie in more than one format, the first of these is used: WAV, OGG, MP3,
+FLAC for sounds and music (MP4 before SMK for movies). A mod's music track is used before the game's whatever
+its format: a mod's "04 Track04.flac" plays in place of the game's "04 Track04.wav". FLAC is lossless and about
+half a WAV's size: the best choice for music kept exactly as made; OGG and MP3 are smaller still.
 
 A mod needs only the files it changes. The quickest way to make one: dump the game, copy the files you mean to
 change into a new folder in Mods with the same folders around them, and change them there.
@@ -49,6 +61,20 @@ Where two mods change the same file, the one higher in the list wins: a mod turn
 on. The list is kept in WoWRevived.ini as [Mods] Enabled=<folder>|<folder>|...
 
 WoWEngine.log names each mod it uses as the game starts ("Mod: ...") and each picture it uses ("Override: ...").
+
+
+2b. STARTING WITH A MOD, FROM A SHORTCUT
+----------------------------------------
+
+WoWEngine.exe takes a mod on its command line, in place of the ones turned on in Game Options:
+
+    WoWEngine.exe --mod "Red Skies"
+    WoWEngine.exe --martian --mod "Red Skies" --mod "Loud Guns"
+
+(the mod's folder name in Mods; --human or --martian picks the side as WoWLauncher does, the Humans without
+either). Give --mod more than once for more than one mod, the first winning. A shortcut with this in its Target
+starts the game with those mods and no others; the settings in Game Options, Mods are left as they were. A
+name that isn't a folder in Mods is noted in WoWEngine.log and left out.
 
 
 3. FOR ONE CUSTOM CAMPAIGN ONLY

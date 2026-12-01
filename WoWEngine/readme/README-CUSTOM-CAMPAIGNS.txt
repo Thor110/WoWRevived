@@ -106,7 +106,7 @@ optional. For a campaign file called "My War.txt":
 
     My War.intro.mp4     (or .smk)   played as the campaign starts
     My War.briefing.txt              its briefing: shown after the intro, before the war map, a page at a time
-    My War.briefing.mp3  (or .ogg, .wav)  the briefing read out while it's shown (stops when the campaign
+    My War.briefing.mp3  (or .ogg, .flac, .wav)  the briefing read out while it's shown (stops when the campaign
                                      begins); at the Master x Speech volume
     My War.outro.mp4     (or .smk)   played when the campaign is won, in place of the game's victory movie
     My War\                          new looks for its units and buildings, laid out as the TEXTURES folder

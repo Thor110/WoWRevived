@@ -23,7 +23,10 @@ namespace wow
     // the folders the overlays have: DAT and MAPS, and (MODERN, update 247: loose sound files) SFX and VOX
     bool GameFiles::Overlaid(const std::string& first)
     {
-        return EqualsNoCase(first, "dat") || EqualsNoCase(first, "maps") || EqualsNoCase(first, "sfx") || EqualsNoCase(first, "vox");
+        // (round 367, mods: the movies and the music too)
+        return EqualsNoCase(first, "dat") || EqualsNoCase(first, "maps") || EqualsNoCase(first, "sfx") || EqualsNoCase(first, "vox") ||
+               EqualsNoCase(first, "fmv") || EqualsNoCase(first, "fmv-human") || EqualsNoCase(first, "fmv-martian") ||
+               EqualsNoCase(first, "music-human") || EqualsNoCase(first, "music-martian");
     }
 
     std::optional<fs::path> GameFiles::Resolve(std::string_view gamePath) const

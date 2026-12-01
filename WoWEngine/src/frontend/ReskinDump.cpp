@@ -43,7 +43,7 @@ namespace wow
             "  MAPS\\       every file of MAPS\\MAPS.WoW: each sector's land (LAND<nn>.CLS heights, .ATM ground), the\r\n"
             "              mini maps. A loose file in the game's MAPS folder is used in place of the archive's.\r\n"
             "  SFX\\, VOX\\  every sound and voice as WAV (README-SOUNDS.txt): a changed one in the game's SFX or\r\n"
-            "              VOX\\HUMAN, VOX\\MARTIAN folder is played in its place (WAV, OGG or MP3).\r\n"
+            "              VOX\\HUMAN, VOX\\MARTIAN folder is played in its place (WAV, OGG, MP3, FLAC).\r\n"
             "\r\n"
             "As a mod (README-MODS.txt): copy the files you change into Mods\\<a name>\\ in the main folder, with the same\r\n"
             "folders around them, and turn it on in Game Options, Mods: no Enhanced assets needed, and it can be turned\r\n"
