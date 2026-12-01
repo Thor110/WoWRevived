@@ -80,3 +80,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 360 | 360 (the engine at 356) | - | - | WoWEngine only: wowrelay.exe given WoWViewer's icon (the game's own IconGroup131); the owner's 28 bots and 2 players and constant-time match noted (PLAN I36) |
 | 361 | 361 (the engine at 357) | - | - | WoWEngine only: Constant speed for network matches; Leave area on the battle map when no battle is on; a preview of many sides on the war map and mini-map (--sides-preview) |
 | 362 | 362 (the engine at 358) | - | - | WoWEngine only: the regular campaigns in the original colours unless the player chooses otherwise; real time, four-sided battles and online skirmishes planned (PLAN I36) |
+| 363 | 363 (the engine at 359) | - | - | WoWEngine only: the colours seen in a battle from the Colours menu; Colours in every battle's Escape menu; the model preview and the next steps laid out |

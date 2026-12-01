@@ -568,3 +568,7 @@ the turned ones. The Colours menu from the main menu fits at 640 x 480 with its 
 The colour presets: each photographed in a skirmish on sector 12 at noon, the Humans and then the Martians attacking
 (units) and defending (a fortress: buildings and defences), all turned with their side; Arctic and Royal changed
 after the first look (both sides blue; Martians too near Desert's).
+
+Update 359: the colours' preview battle: main menu, Colours (fits 640 x 480 with its new row), See them in a battle:
+the briefing, then sector 12's fortress at noon; Escape shows Colours; Preset there to Dusk, back and Resume: the
+base, units and fences turned at once; Auto Resolve: back to the Colours menu, no result screen, no record.

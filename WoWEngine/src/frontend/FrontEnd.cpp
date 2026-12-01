@@ -1519,6 +1519,8 @@ namespace wow
         m->AddButton(CmdSoundControl, 0x411);
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay));
+        // (round 363, the owner: the colours picked where they're seen) Colours, straight from the battle
+        m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));
         // MODERN (update 270, the owner): Auto Resolve Battle, the rest of the fight settled on the war map (the
         // battle map's losses kept, then the side with more men left takes the sector, WarMap::FightBattle)
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)

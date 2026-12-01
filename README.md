@@ -810,7 +810,8 @@ Every edit goes through the save's own format, so an edited save is a save like 
 
 Game Options, Colours: each side's battle colours ( the Humans, the Martians, a civil war's rivals ) turned round the
 colour wheel a degree at a time, with the colours shown as they'll look; Random colours, Every side alike and a
-Preset row ( the original colours, Dusk, Desert, Arctic, Royal, Forest and Ember ) a button away. A battle under way changes at once. In a game it sets that game's colours, kept beside
+Preset row ( the original colours, Dusk, Desert, Arctic, Royal, Forest and Ember ) a button away, and **See them in a
+battle** opening a short battle to try them on ( a battle's Escape menu has Colours too ). A battle under way changes at once. In a game it sets that game's colours, kept beside
 its saves; from the main menu, your own for the civil wars, skirmishes and network matches, and for the Human and
 Martian campaigns only when **Campaigns: these colours too** is set (off by default, so a campaign stays in the
 original colours unless you choose otherwise); a custom campaign can name its own; in a network match each player

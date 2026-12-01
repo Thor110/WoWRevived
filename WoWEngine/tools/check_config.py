@@ -133,7 +133,7 @@ def run_match(engine, game, c):
 
 BATTLE_STARTED = r"Battle map: sector \d+"
 # the battle's menu (Escape), its last row Auto Resolve (at 1024 x 768), the debriefing, the result: a record written
-RESOLVE = "wait:240,escape,wait:20,click:511:490,wait:90,enter,wait:90"
+RESOLVE = "wait:240,escape,wait:20,click:511:507,wait:90,enter,wait:90"   # (round 363: Colours above it)
 
 
 def cases(game):

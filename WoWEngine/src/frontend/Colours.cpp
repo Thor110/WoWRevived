@@ -15,7 +15,10 @@
 #include <random>
 #include <string>
 
+#include <SDL3/SDL_log.h>
+
 #include "core/EngineText.h"
+#include "core/Skirmish.h"
 #include "core/ShadeTable.h"
 #include "frontend/Canvas.h"
 
@@ -110,7 +113,7 @@ namespace wow
         m->humanSide = res.Human();
         // (update 336) in a single-player game the picker sets that game's colours (kept beside its saves); from the
         // menus outside a game, the player's own for every game
-        const bool game = InGame();
+        const bool game = InGame() && !colourPreview;   // (round 363: the preview battle sets the player's own)
         m->hueOf = [this](int r) { return Hue(r); };
         m->AddHeadingText(res.String(enginetext::CoColours));
         m->AddTextBlock(m->WrapBlock(res.String(game ? enginetext::CoAboutGame : enginetext::CoAbout)));
@@ -140,6 +143,9 @@ namespace wow
         // (round 362, the owner: "the regular campaign doesn't use the different colours ... unless specifically
         // instructed to, so that a careless player doesn't ... play the game in the wrong colours") from the menus:
         // whether these colours reach the Human and Martian campaigns too (off: the original colours there)
+        // (round 363, the owner) the colours seen in a battle: a short skirmish, the player's side holding a fortress at
+        // noon and a small force coming at it; its Escape menu has Colours, and leaving it comes back here
+        if (!InGame()) m->AddButtonText(CmdColourBattle, res.String(enginetext::CoSeeInBattle));
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
@@ -217,6 +223,27 @@ namespace wow
             ShowMenu(ColourPicker(back), back);
             return true;
         }
+        if (command.id == CmdColourBattle)
+        {
+            skirmish::Settings s;
+            s.kind = skirmish::Kind::Battle;
+            s.seed = *skirmish::ParseCode("4F2A-91C3-0000-2");
+            s.faction = res.Human() ? 0 : 1;
+            s.defends = 1;
+            s.sector = 12;
+            s.hour = 12;
+            s.size = 0;
+            s.base = 2;
+            s.generation[0] = s.generation[1] = 2;
+            s.attack = 100;
+            s.garrison = 30;
+            const skirmish::Settings keep = SkirmishChoices();
+            colourPreview = true;
+            SDL_Log("Colours: the preview battle");
+            StartSkirmish(s);
+            KeepSkirmishChoices(keep);      // (the Skirmish menu's own choices stay as they were)
+            return true;
+        }
         if (command.id == CmdColourPreset)
         {
             // the next preset after the one the colours are (the first when they're none)
@@ -224,7 +251,7 @@ namespace wow
             const Preset& p = Presets[size_t((now + 1) % int(std::size(Presets)))];
             for (size_t r = 0; r < std::size(Rows); r++)
             {
-                if (InGame()) gameHue[r] = p.hue[r];
+                if (InGame() && !colourPreview) gameHue[r] = p.hue[r];
                 else ini.SetInt("Colours", Rows[r].key, p.hue[r]);
             }
             ApplyColours();
@@ -244,7 +271,7 @@ namespace wow
             // the original's (0, 0, and the civil war's 150), each side a random turn (the engine's own random
             // numbers, never the game's), or every side the Humans' turn
             static std::mt19937 pick(uint32_t(std::chrono::steady_clock::now().time_since_epoch().count()));
-            const bool game = InGame();
+            const bool game = InGame() && !colourPreview;
             const int alike = Hue(0);
             for (size_t r = 0; r < std::size(Rows); r++)
             {

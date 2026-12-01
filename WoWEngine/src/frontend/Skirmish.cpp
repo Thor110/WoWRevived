@@ -211,6 +211,7 @@ namespace wow
         switch (command.id)
         {
         case CmdSkirmish:
+            colourPreview = false;
             skirmishActive.reset();
             skirmishReplay.reset();
             skirmishCampaign.reset();
@@ -371,6 +372,16 @@ namespace wow
     // After the debriefing: who holds the sector now, against which side the player was
     void FrontEnd::ShowSkirmishResult()
     {
+        // (round 363) the colours' preview battle: no history, no record, back to the Colours menu
+        if (colourPreview)
+        {
+            colourPreview = false;
+            skirmishActive.reset();
+            skirmishReplay.reset();
+            warMap.reset();
+            ShowMenu(ColourPicker(0x90), 0x90);
+            return;
+        }
         const skirmish::Settings s = *skirmishActive;
         WarMap* map = ActiveWarMap();
         const bool mine = map && map->Mine(s.sector);

@@ -109,7 +109,8 @@ namespace wow::enginetext
         BmLeaveArea,                                                                                         // 1789 (round 361)
         CoCampaignsOriginal, CoCampaignsMine,                                                                // 1790-1791 (round 362)
         CoPreset, CoPresetDusk, CoPresetDesert, CoPresetArctic, CoPresetRoyal, CoPresetForest, CoPresetEmber,   // 1792-1798 (round 362)
-        Last = 1798,
+        CoSeeInBattle,                                                                                       // 1799 (round 363)
+        Last = 1799,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -313,6 +314,7 @@ namespace wow::enginetext
         { CoPresetRoyal, { "Royal", "Royal", "Königlich", "Reale", "Real" } },
         { CoPresetForest, { "Forest", "Forêt", "Wald", "Foresta", "Bosque" } },
         { CoPresetEmber, { "Ember", "Braise", "Glut", "Brace", "Brasa" } },
+        { CoSeeInBattle, { "See them in a battle", "Les voir en bataille", "In einer Schlacht ansehen", "Vederli in battaglia", "Verlos en una batalla" } },
         { CoCampaignsOriginal, { "Campaigns: the original colours", "Campagnes : les couleurs d'origine", "Feldzüge: die Originalfarben", "Campagne: i colori originali", "Campañas: los colores originales" } },
         { CoCampaignsMine, { "Campaigns: these colours too", "Campagnes : ces couleurs aussi", "Feldzüge: auch diese Farben", "Campagne: anche questi colori", "Campañas: también estos colores" } },
         { BmLeaveArea, { "Leave area", "Quitter la zone", "Gebiet verlassen", "Lascia l'area", "Abandonar la zona" } },

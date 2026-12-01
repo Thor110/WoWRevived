@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 359** (round 363, the owner: the colours seen before a game): the Colours menu's **See them in a battle**
+  starts a short skirmish (the player's side holding a fortress on sector 12 at noon, a small force coming), its
+  Escape menu has **Colours** (in every battle now), changes show at once and are the player's own, and leaving
+  comes back to the Colours menu with no history line or record.
 - **Update 358** (round 362, the owner: "the regular campaign doesn't use the different colours ... unless specifically
   instructed to"): the Human and Martian campaigns are in the original colours unless the Colours menu's new
   **Campaigns: these colours too** is set ([Colours] "In campaigns", off by default); colours chosen in a game, or a

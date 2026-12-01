@@ -318,7 +318,8 @@ namespace wow
         // (update 332, PLAN I10, frontend/Colours.cpp) the colour picker, its commands, and the colours given to a
         // battle under way
         static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;
-        static constexpr int CmdColourCampaigns = 0x904A, CmdColourPreset = 0x904B;   // (round 362) the player's colours in the regular campaigns, or the original's
+        static constexpr int CmdColourCampaigns = 0x904A, CmdColourPreset = 0x904B, CmdColourBattle = 0x904C;
+        bool colourPreview = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's
         // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then
         // from `<save>.colours` beside its save, then as the picker sets them in the game): the Humans', the
         // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used

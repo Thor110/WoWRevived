@@ -460,6 +460,13 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       Order: battles in the background of a two-player match; joining a battle under way; the war map's mark; side
       numbers in place of "the player's or the computer's" on both maps; peace; three and four sides to a battle;
       network skirmishes of two, then four; then the war map's 30.)
+      (Round 363, the task list after the colours' preview battle: C1 the Colours menu's model page (the Human Command
+      Post 58 and construction vehicle 28, the Martian Communications Centre 120 and construction unit 89, rendered
+      once in a hidden scene as the skirmish builds one, cut out from the ground as walk about does, and turned live
+      per pixel with ShadeTable::HueTurned, the same as the battle's turned tables); M1 background battles in a
+      two-player match; M2 joining a battle under way and the war map's mark; M3 side numbers on both maps; M4 peace
+      and up to four sides to a battle; M5 network skirmishes, two then four; M6 single player with up to 29 bots,
+      then 30 online.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or
