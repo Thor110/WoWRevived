@@ -151,7 +151,10 @@ namespace wow
         const int pages = std::max(1, int((all.size() + PerPage - 1) / PerPage));
         page = std::clamp(page, 0, pages - 1);
         for (size_t i = size_t(page) * PerPage; i < all.size() && i < size_t(page + 1) * PerPage; i++)
+        {
             m->AddButtonText(CmdEditorOpen, all[i].name, all[i].command);
+            if ((all[i].command % 100000) / 10000 == Multiverse) m->WarnLast();     // (round 379: a made earth's, in red)
+        }
         if (pages > 1) m->AddButtonText(CmdSaveEditor, res.String(enginetext::EdNext), (page + 1) % pages);
         m->AddBottomButton(0x8E, 0x40F);    // back to Options
         m->SetPrevious(0x8E);

@@ -71,6 +71,8 @@ namespace wow
         // MODERN: the last row added has its backing drawn as wide as the menu's full rows, its own ends and seams
         // kept (the two-column menus' slider sprite is narrower than their other rows)
         void SetLastText(std::string text) { if (!buttons.empty()) buttons.back().text = std::move(text); }
+        // (round 379) the last row's text red: a passive note (a made earth's, not the original's)
+        void WarnLast() { if (!buttons.empty()) buttons.back().warn = true; }
         // (update 342) a row given another plate and glass, its width theirs (a button row among style 1's checks,
         // given the bottom button's plate so it lines up with it)
         void SetLastPlate(int plate, int glass);

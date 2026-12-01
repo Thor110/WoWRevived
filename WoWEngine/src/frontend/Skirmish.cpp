@@ -141,8 +141,13 @@ namespace wow
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkKind, text(battle ? enginetext::SkBattle : s.Multiverse() ? enginetext::MvKind : enginetext::SkWarMap)), 0);
         // (round 369, docs/MULTIVERSE.md) a Multiverse earth's number of sectors
         // (round 371) the earth: its sectors, and the editor for it and the rest of its shape
+        // (round 379, the owner: "it should be clear when you are loading or playing the original warmaps versus the
+        // extended warmaps") a made earth's row in red, "Custom:" before it
         if (s.Multiverse())
-            m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeRow), s.sectors < 0 ? random : std::to_string(s.sectors)));
+        {
+            m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeCustom), enginetext::FillText(text(enginetext::EeRow), s.sectors < 0 ? random : std::to_string(s.sectors))));
+            m->WarnLast();
+        }
         // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
         const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
         if (battle)

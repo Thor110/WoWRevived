@@ -49,3 +49,6 @@ new lines go at the end.
 - The earth editor lays a fractal over the earth: it raises the land, cuts the sea or bends the borders; the mouse wheel runs through them.
 - The battle map editor: F stamps the chosen fractal into the ground (Shift+F cuts it down), G picks the next.
 - The earth editor's files (seed files, the dumps, the pack for the original) are on a menu of their own, so it fits 640 x 480.
+- The war map editor (the earth editor's War map editor, or double-click its earth): the earth as the war map shows it; drag a sector to move it, A adds one, Delete cuts one, + and - size it, [ and ] change its shape, R resets, N a new seed, H shows the other side, Backspace undoes, step after step.
+- Made earths' war maps can be painted in layers by height: cleaner, with their borders; the Martians' now are by default (the old look is a Modern option).
+- A made earth is marked "Custom:" in red on the Skirmish menu, and Multiverse saves in red in the save editor.

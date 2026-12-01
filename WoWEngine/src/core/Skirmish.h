@@ -59,6 +59,7 @@ namespace wow::skirmish
         // (1-100; 0 the default, 50) and for what (0 raises land, 1 cuts sea, 2 bends the borders)
         std::string fractal;
         int fractalPower = 0, fractalUse = 0;
+        std::string cut;        // (round 379, the war map editor) the points cut ("3,7")
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

@@ -863,7 +863,15 @@ Multiverse\For the original game ( keep a copy of the game's MAPS and DAT folder
 battle maps go, as the original's war map is part of WoW.exe. Anything past the original's limits is noted in red. Fractals: the 197 charted fractals of Sieve's fractal dimension ship as templates in the
 Fractals folder ( a mod can add its own ). The earth editor lays one over the earth, raising the land, cutting the sea
 or bending the borders, the mouse wheel running through them; in the battle map editor F stamps the chosen one into
-the ground under the mouse ( Shift+F cuts it down ) and G picks the next.
+the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The war map editor ( the earth editor's War map editor row, or a double click on its
+earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
+[ and ] change its shape, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
+back through every change and Escape goes back with everything kept. A made earth's war map is painted in
+layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
+Skirmish menu marks a made earth "Custom:" in red. Together these are a level editor for WoW Engine: free by default, with the
+original game's limits as a toggle for war maps, battle maps and saves that the original executable can play ( its
+30 sectors, its map sizes and formats ); the battle maps already go across through Pack for the original game, and
+a new war map will need the executable's sector tables patched, which is planned.
 ( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md, WoWEngine/docs/FRACTALS.md, ENGINE_LIMITS.md )
 
 ### Leaving a Sector

@@ -2207,6 +2207,7 @@ namespace wow
     {
         if (earthJob) PumpEarthPreview();       // (round 371: the earth editor's earth, made on its own thread)
         if (packJob) PumpEarthPack();           // (round 376: the earth packed for the original game)
+        PaintEarthIfShown();                    // (round 379: the war map editor's picture)
         frames++;                // 0x403749, before the screens' updates
         NetUpdate();             // (MODERN, update 282: a network match's connection and its tick)
         // the sprites made for the view size are the ones read (the setting can change in Display Settings)

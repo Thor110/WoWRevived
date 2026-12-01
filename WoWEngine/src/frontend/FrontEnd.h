@@ -361,6 +361,16 @@ namespace wow
         void PumpEarthPreview();
         std::unique_ptr<Screen> EarthEditor();
         std::unique_ptr<Screen> EarthFilesMenu();
+        // (round 379) the war map editor: the earth as the war map shows it, its sectors dragged, added and cut with
+        // the mouse; every change kept on a history Backspace steps back through
+        std::unique_ptr<Screen> EarthMapEditor();
+        std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
+        bool LayeredLook() const;
+        std::vector<uint32_t> earthPainted;
+        const warmap::Geography* earthPaintedOf = nullptr;
+        std::vector<std::string> earthHistory;
+        void EarthEdited(const skirmish::Settings& before, const skirmish::Settings& after);
+        void PaintEarthIfShown();
         std::optional<Command> EarthWheel(int steps);
         bool EarthCommand(const Command& command);
         bool DumpEarthSeed(const skirmish::Settings& s, std::string& where);

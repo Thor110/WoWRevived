@@ -8,6 +8,7 @@
 //
 // The same seed and count make the same earth on any machine: integer hashing, and only + - * / and sqrt on doubles.
 #pragma once
+#include <cstdlib>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -37,6 +38,8 @@ namespace wow::warmap
         // raised, 1 sea cut, 2 the borders bent
         std::string fractal;
         int fractalPower = 50, fractalUse = 0;
+        // (round 379, the war map editor) points cut (their numbers as drawn): their land goes to their neighbours
+        std::vector<int> cut;
     };
     // a line's moves= ("3:640:1200,7:300:900") and back
     std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
@@ -57,6 +60,14 @@ namespace wow::warmap
         e.fractal = s.fractal;
         if (s.fractalPower) e.fractalPower = s.fractalPower;
         e.fractalUse = s.fractalUse;
+        for (const char* p = s.cut.c_str(); *p;)
+        {
+            char* end = nullptr;
+            const long v = std::strtol(p, &end, 10);
+            if (end == p) { p++; continue; }
+            if (v >= 0 && v < 64) e.cut.push_back(int(v));
+            p = end;
+        }
         return e;
     }
     inline std::shared_ptr<Geography> GenerateEarth(uint64_t seed, int sectors) { EarthSettings e; e.seed = seed; e.sectors = sectors; return GenerateEarth(e); }

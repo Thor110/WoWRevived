@@ -72,6 +72,8 @@ namespace wow::settingstable
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
+        { "Modern", "Layered war map, Humans", "0", "A Multiverse earth's war map, as the Humans see it, painted in layers by height (1) or from blocks of\ntheir own map's fields and hills (0)." },
+        { "Modern", "Layered war map, Martians", "1", "A Multiverse earth's war map, as the Martians see it, painted in layers by height (1) or from blocks of\ntheir own map's red rock (0)." },
         // [Multiplayer] (update 282)
         { "Multiplayer", "Campaign", "0", "Host Game's campaign: 0 a new campaign, 1 the side's civil war, 2 a custom campaign (below)." },
         { "Multiplayer", "Civil side", "0", "The civil war's side the host plays: 0 the first (the Rebels, the Resistance), 1 the second." },

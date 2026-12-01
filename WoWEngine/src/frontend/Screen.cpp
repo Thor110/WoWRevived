@@ -105,6 +105,13 @@ namespace wow
             return;
         }
         if (b.text.empty()) return;
+        // (round 379) a warning's text red: what the text changed, kept to its brightness in red
+        std::vector<uint32_t> before;
+        const int ax = canvas.OriginX() + b.rect.x, ay = canvas.OriginY() + b.rect.y;
+        auto inside = [&](int x, int y) { return x >= 0 && y >= 0 && x < canvas.Width() && y < canvas.Height(); };
+        if (b.warn)
+            for (int y = ay; y < ay + b.rect.h; y++)
+                for (int x = ax; x < ax + b.rect.w; x++) before.push_back(inside(x, y) ? canvas.Pixels()[size_t(y) * size_t(canvas.Width()) + size_t(x)] : 0);
         if (b.textOffset < 0) canvas.DrawString(b.font, b.text, b.rect, TextCentreX | TextCentreY, b.level);
         else
         {
@@ -112,6 +119,19 @@ namespace wow
             r.x += b.textOffset;
             r.w -= b.textOffset;
             canvas.DrawString(b.font, b.text, r, TextCentreY, b.level);
+        }
+        if (b.warn)
+        {
+            size_t k = 0;
+            for (int y = ay; y < ay + b.rect.h; y++)
+                for (int x = ax; x < ax + b.rect.w; x++, k++)
+                {
+                    if (!inside(x, y)) continue;
+                    uint32_t& c = canvas.Pixels()[size_t(y) * size_t(canvas.Width()) + size_t(x)];
+                    if (c == before[k]) continue;
+                    const uint32_t v = std::max({ (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF });
+                    c = 0xFF000000u | (std::min(255u, v + 40) << 16) | ((v / 4) << 8) | (v / 4);
+                }
         }
     }
 

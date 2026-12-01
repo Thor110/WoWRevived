@@ -58,6 +58,14 @@ namespace wow
         constexpr int CmdEarthUndoMove = 0x905B;
         constexpr int CmdEarthPack = 0x905C;    // (round 376) pack the battle maps for the original game
         constexpr int CmdEarthFiles = 0x905D;   // (round 378) the earth's files: seed file, the dumps, the pack
+        // (round 379) the war map editor and what it sends
+        constexpr int CmdEarthMap = 0x905E;
+        constexpr int CmdEarthDrag = 0x905F;    // param: the point << 24, the place x << 12 | y
+        constexpr int CmdEarthAdd = 0x9060;     // param: the place, x << 12 | y
+        constexpr int CmdEarthCut = 0x9061;     // param: the point
+        constexpr int CmdEarthSize = 0x9062;    // param: 1 larger, 0 smaller
+        constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
+        constexpr int CmdEarthReset = 0x9064;   // (round 380) R: the hand edits gone (moves, cuts); param 1: N, a new seed
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
@@ -175,6 +183,15 @@ namespace wow
                 const int left = r.x + (r.w - pw) / 2, top = r.y + (r.h - ph) / 2;
                 if (down && drawn && x >= left && y >= top && x < left + pw && y < top + ph)
                 {
+                    // (round 380, the owner) a double click opens the war map editor on it (the menu is made again
+                    // after each click, so the last click is kept here)
+                    static uint64_t lastTicks = 0;
+                    static int lastX = -100, lastY = -100;
+                    const uint64_t now = SDL_GetTicks();
+                    const bool twice = now - lastTicks < 450 && std::abs(x - lastX) + std::abs(y - lastY) < 6;
+                    lastTicks = twice ? 0 : now;
+                    lastX = x; lastY = y;
+                    if (twice) return Command{ CmdEarthMap, 0 };
                     const int mx = std::clamp(int((x - left + 0.5) * pscale), 0, 4095), my = std::clamp(int((y - top + 0.5) * pscale), 0, 4095);
                     return Command{ CmdEarthPick, mx * 8192 + my };
                 }
@@ -191,6 +208,152 @@ namespace wow
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };   // (round 374: the last move undone)
                 if (key == SDLK_E) return Command{ 0x9028, 0 };                     // (round 374: E, the save editor)
                 return Menu::OnKey(key);
+            }
+        };
+
+        // (round 379, docs/MULTIVERSE.md "The war map editor") the earth as the war map shows it, filling the screen:
+        // drag a sector (press on it, let go where its middle goes), A adds a sector at the mouse, Delete cuts the
+        // one under it, + and - make the canvas larger or smaller, H shows the other side's look, Backspace steps
+        // back through every change, Escape goes back to the earth editor. The earth is made again on its own
+        // thread after each change, the last one shown meanwhile.
+        class EarthMapScreen : public Screen
+        {
+        public:
+            static constexpr Rect Area{ 0, 0, 640, 440 };
+            const std::shared_ptr<const warmap::Geography>* shown = nullptr;
+            const std::vector<uint32_t>* painted = nullptr;
+            const warmap::Geography* const* paintedOf = nullptr;
+            const bool* busy = nullptr;
+            const std::string* status = nullptr;
+            std::string help, making;
+            int dragPoint = -1, dragFromX = 0, dragFromY = 0;
+            int mouseX = -1, mouseY = -1;
+
+            EarthMapScreen(Resources& res, int background, int group) : Screen(CmdEarthMap, res, background, group) {}
+
+            // the earth's pixel under a point on screen, or false
+            bool ToEarth(int x, int y, int& ex, int& ey) const
+            {
+                const warmap::Geography* g = shown ? shown->get() : nullptr;
+                if (!g) return false;
+                const double scale = std::max(double(g->width) / Area.w, double(g->height) / Area.h);
+                const int pw = int(g->width / scale), ph = int(g->height / scale);
+                const int left = Area.x + (Area.w - pw) / 2, top = Area.y + (Area.h - ph) / 2;
+                if (x < left || y < top || x >= left + pw || y >= top + ph) return false;
+                ex = std::clamp(int((x - left + 0.5) * scale), 0, g->width - 1);
+                ey = std::clamp(int((y - top + 0.5) * scale), 0, g->height - 1);
+                return true;
+            }
+            bool ToScreen(int ex, int ey, int& x, int& y) const
+            {
+                const warmap::Geography* g = shown ? shown->get() : nullptr;
+                if (!g) return false;
+                const double scale = std::max(double(g->width) / Area.w, double(g->height) / Area.h);
+                const int pw = int(g->width / scale), ph = int(g->height / scale);
+                x = Area.x + (Area.w - pw) / 2 + int(ex / scale);
+                y = Area.y + (Area.h - ph) / 2 + int(ey / scale);
+                return true;
+            }
+            int SectorAt(int ex, int ey) const
+            {
+                const warmap::Geography* g = shown->get();
+                return g->labels[size_t(ey) * size_t(g->width) + size_t(ex)];
+            }
+
+            void Draw(Canvas& canvas) const override
+            {
+                const int ox = canvas.OriginX(), oy = canvas.OriginY(), W = canvas.Width(), H = canvas.Height();
+                uint32_t* px = canvas.Pixels();
+                for (int y = oy; y < oy + 480; y++)
+                    for (int x = ox; x < ox + 640; x++)
+                        if (x >= 0 && y >= 0 && x < W && y < H) px[size_t(y) * size_t(W) + size_t(x)] = 0xFF06080Cu;
+                const warmap::Geography* g = shown ? shown->get() : nullptr;
+                if (g)
+                {
+                    const bool paint = painted && paintedOf && *paintedOf == g && painted->size() == size_t(g->width) * size_t(g->height);
+                    for (int y = Area.y; y < Area.y + Area.h; y++)
+                        for (int x = Area.x; x < Area.x + Area.w; x++)
+                        {
+                            int ex, ey;
+                            if (!ToEarth(x, y, ex, ey)) continue;
+                            const size_t i = size_t(ey) * size_t(g->width) + size_t(ex);
+                            uint32_t c;
+                            if (paint) c = (*painted)[i];
+                            else
+                            {
+                                const int v = g->sectorMap[i];
+                                c = v == 0 ? 0xFF0A1E46u : v > 31 ? 0xFF1A1A1Au : 0xFF5A7040u;
+                            }
+                            // the sector being dragged shown lighter
+                            if (dragPoint >= 0 && g->labels[i] && g->pointOf[g->labels[i]] == dragPoint)
+                                c = 0xFF000000u | (((c >> 16 & 0xFF) + 255) / 2) << 16 | (((c >> 8 & 0xFF) + 255) / 2) << 8 | ((c & 0xFF) + 255) / 2;
+                            const int sx = ox + x, sy = oy + y;
+                            if (sx >= 0 && sy >= 0 && sx < W && sy < H) px[size_t(sy) * size_t(W) + size_t(sx)] = c;
+                        }
+                    // each sector's middle, a dot; where the dragged one goes, a cross
+                    auto dot = [&](int x, int y, uint32_t c, int r) {
+                        for (int dy = -r; dy <= r; dy++)
+                            for (int dx = -r; dx <= r; dx++)
+                            {
+                                const int sx = ox + x + dx, sy = oy + y + dy;
+                                if (sx >= 0 && sy >= 0 && sx < W && sy < H) px[size_t(sy) * size_t(W) + size_t(sx)] = c;
+                            }
+                    };
+                    for (int s = 1; s <= g->count; s++)
+                    {
+                        int x, y;
+                        if (ToScreen(g->info[size_t(s - 1)].ax, g->info[size_t(s - 1)].ay, x, y))
+                            dot(x, y, s == g->humanHome ? 0xFF3060FFu : s == g->martianHome ? 0xFFFF3030u : 0xFFF0E0A0u, 1);
+                    }
+                    if (dragPoint >= 0 && mouseX >= 0)
+                        for (int k = -5; k <= 5; k++) { dot(mouseX + k, mouseY, 0xFFFFFFFFu, 0); dot(mouseX, mouseY + k, 0xFFFFFFFFu, 0); }
+                }
+                const std::string line = busy && *busy ? making : status && !status->empty() ? *status : help;
+                const Font* font = res.GetFont(0x73);
+                canvas.DrawString(0x73, font ? WrapText(*font, line, 620) : line, Rect{ 10, 442, 620, 38 }, TextCentreX, 15);
+            }
+
+            void OnMouseMove(int x, int y) override { mouseX = x; mouseY = y; }
+
+            std::optional<Command> OnMouseButton(int x, int y, bool down) override
+            {
+                mouseX = x; mouseY = y;
+                int ex, ey;
+                if (down)
+                {
+                    if (!ToEarth(x, y, ex, ey)) return std::nullopt;
+                    const int s = SectorAt(ex, ey);
+                    if (s > 0 && s <= warmap::SectorCount) { dragPoint = shown->get()->pointOf[size_t(s)]; dragFromX = x; dragFromY = y; }
+                    return std::nullopt;
+                }
+                const int point = dragPoint;
+                dragPoint = -1;
+                if (point < 0 || !ToEarth(x, y, ex, ey)) return std::nullopt;
+                if (std::abs(x - dragFromX) + std::abs(y - dragFromY) < 3) return std::nullopt;     // (a click, not a drag)
+                return Command{ CmdEarthDrag, (point << 24) | (std::min(ex, 4095) << 12) | std::min(ey, 4095) };
+            }
+
+            std::optional<Command> OnKey(int key) override
+            {
+                int ex, ey;
+                const bool at = mouseX >= 0 && ToEarth(mouseX, mouseY, ex, ey);
+                if (key == SDLK_A && at) return Command{ CmdEarthAdd, (std::min(ex, 4095) << 12) | std::min(ey, 4095) };
+                if ((key == SDLK_DELETE || key == SDLK_X) && at)
+                {
+                    const int s = SectorAt(ex, ey);
+                    if (s > 0 && s <= warmap::SectorCount) return Command{ CmdEarthCut, shown->get()->pointOf[size_t(s)] };
+                    return std::nullopt;
+                }
+                if (key == SDLK_EQUALS || key == SDLK_KP_PLUS) return Command{ CmdEarthSize, 1 };
+                if (key == SDLK_MINUS || key == SDLK_KP_MINUS) return Command{ CmdEarthSize, 0 };
+                if (key == SDLK_RIGHTBRACKET) return Command{ CmdEarthSize, 2 };
+                if (key == SDLK_LEFTBRACKET) return Command{ CmdEarthSize, 3 };
+                if (key == SDLK_H) return Command{ CmdEarthSide, 0 };
+                if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
+                if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
+                if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };
+                if (key == SDLK_ESCAPE) return Command{ CmdEarthEditor, 0 };
+                return std::nullopt;
             }
         };
 
@@ -232,6 +395,7 @@ namespace wow
             if (!earthJob->done) return;
             earthShown = earthJob->earth;
             earthShownLine = earthJob->line;
+            earthPaintedOf = nullptr;
         }
         earthJob.reset();
         earthBusy = false;
@@ -250,6 +414,7 @@ namespace wow
         {
             earthShown = warmap::GenerateEarth(e);
             earthShownLine = earthWanted;
+            earthPaintedOf = nullptr;
             earthJob.reset();
             earthBusy = false;
             return;
@@ -310,8 +475,7 @@ namespace wow
         const std::string random = text(enginetext::SkRandom);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeSeed, skirmish::Code(s.seed)), Seed);
         m->AddButtonText(CmdEarthStep, fill(enginetext::MvSectors, s.sectors < 0 ? random : std::to_string(s.sectors)), Sectors);
-        m->AddButtonText(CmdEarthStep, fill(enginetext::EeWidth, std::to_string(e.width)), Width);
-        m->AddButtonText(CmdEarthStep, fill(enginetext::EeHeight, std::to_string(e.height)), Height);
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeSize, std::to_string(e.width) + " x " + std::to_string(e.height)), Width);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
@@ -324,6 +488,7 @@ namespace wow
             const std::string how = text(use == 0 ? enginetext::EeFractalLand : use == 1 ? enginetext::EeFractalSea : enginetext::EeFractalBorders);
             m->AddButtonText(CmdEarthStep, enginetext::FillText(how, std::to_string(s.fractalPower ? s.fractalPower : 50) + "%"), FractalHow);
         }
+        m->AddButtonText(CmdEarthMap, text(enginetext::EeMapEditor));       // (round 379: the war map editor)
         // (round 378: the files' rows on a menu of their own, so the editor fits 640 x 480)
         m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
         m->warn = earthWarn;
@@ -347,6 +512,46 @@ namespace wow
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
         m->AddBottomButton(CmdEarthEditor, 0x40F);
+        m->SetPrevious(CmdEarthEditor);
+        return m;
+    }
+
+    // (round 379) a change kept: the line before on the history (the last 500), the new one kept and made
+    void FrontEnd::EarthEdited(const skirmish::Settings& before, const skirmish::Settings& after)
+    {
+        const std::string was = skirmish::Describe(before), now = skirmish::Describe(after);
+        if (was != now)
+        {
+            earthHistory.push_back(was);
+            if (earthHistory.size() > 500) earthHistory.erase(earthHistory.begin());
+        }
+        KeepSkirmishChoices(after);
+        earthWanted = now;
+        PumpEarthPreview();
+    }
+
+    // the war map editor's picture painted again when a new earth has come (on the main thread: the pictures)
+    void FrontEnd::PaintEarthIfShown()
+    {
+        if (!screen || screen->Id() != CmdEarthMap || !earthShown || earthPaintedOf == earthShown.get()) return;
+        const auto started = SDL_GetTicks();
+        earthPainted = PaintedEarth(*earthShown);
+        earthPaintedOf = earthShown.get();
+        SDL_Log("Earth editor: the war map painted in %u ms", unsigned(SDL_GetTicks() - started));
+    }
+
+    std::unique_ptr<Screen> FrontEnd::EarthMapEditor()
+    {
+        earthWanted = skirmish::Describe(EarthChoices());
+        PumpEarthPreview();
+        auto m = std::make_unique<EarthMapScreen>(res, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
+        m->shown = &earthShown;
+        m->painted = &earthPainted;
+        m->paintedOf = &earthPaintedOf;
+        m->busy = &earthBusy;
+        m->status = &earthStatus;
+        m->help = res.String(enginetext::EeMapHelp);
+        m->making = res.String(enginetext::EeMaking);
         m->SetPrevious(CmdEarthEditor);
         return m;
     }
@@ -379,8 +584,18 @@ namespace wow
             {
             case Seed: s.seed += uint64_t(int64_t(dir)); break;
             case Sectors: s.sectors = s.sectors < 0 ? 12 : step(s.sectors, 1, skirmish::MinSectors, skirmish::MaxSectors); break;
-            case Width: s.width = step(e.width, 100, 600, 4096); break;
-            case Height: s.height = step(e.height, 100, 600, 4096); break;
+            case Width:
+            case Height:
+            {
+                // (round 379) the size, its shape kept, the moved points with it
+                const double f = dir > 0 ? 1.1 : 1 / 1.1;
+                auto moves = warmap::ParseMoves(s.moves);
+                s.width = std::clamp(int(e.width * f), 600, 4096);
+                s.height = std::clamp(int(e.height * f), 600, 4096);
+                for (auto& m : moves) { m.x = std::clamp(int(m.x * double(s.width) / e.width), 0, s.width - 1); m.y = std::clamp(int(m.y * double(s.height) / e.height), 0, s.height - 1); }
+                s.moves = warmap::MovesText(moves);
+                break;
+            }
             case Land: s.land = step(e.land, 2, 10, 80); break;
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
@@ -409,7 +624,7 @@ namespace wow
             }
             default: break;
             }
-            KeepSkirmishChoices(s);
+            EarthEdited(EarthChoices(), s);
             earthStatus.clear();
             // (the row stays focused, so the wheel goes on stepping it)
             reshow(screen ? static_cast<int>(static_cast<EarthMenu*>(screen.get())->Row()) : -1);
@@ -554,7 +769,7 @@ namespace wow
                 std::erase_if(moves, [&](const warmap::EarthSettings::Move& m) { return m.point == earthPicked; });
                 moves.push_back({ earthPicked, mx, my });
                 s.moves = warmap::MovesText(moves);
-                KeepSkirmishChoices(s);
+                EarthEdited(EarthChoices(), s);
                 earthPicked = -1;
                 earthStatus = res.String(enginetext::EeMoved);
             }
@@ -563,13 +778,96 @@ namespace wow
         }
         case CmdEarthUndoMove:
         {
-            skirmish::Settings s = EarthChoices();
-            auto moves = warmap::ParseMoves(s.moves);
+            // (round 379) every change the editors made, stepped back through one at a time
             earthPicked = -1;
-            if (!moves.empty()) { moves.pop_back(); s.moves = warmap::MovesText(moves); KeepSkirmishChoices(s); earthStatus = res.String(enginetext::EeUndone); }
-            reshow(-1);
+            if (!earthHistory.empty())
+            {
+                if (auto back = skirmish::Parse(earthHistory.back())) { KeepSkirmishChoices(*back); earthStatus = res.String(enginetext::EeUndone); }
+                earthHistory.pop_back();
+            }
+            else
+            {
+                skirmish::Settings s = EarthChoices();
+                auto moves = warmap::ParseMoves(s.moves);
+                if (!moves.empty()) { moves.pop_back(); s.moves = warmap::MovesText(moves); KeepSkirmishChoices(s); earthStatus = res.String(enginetext::EeUndone); }
+            }
+            if (screen && screen->Id() == CmdEarthMap) { earthWanted = skirmish::Describe(EarthChoices()); PumpEarthPreview(); }
+            else reshow(-1);
             return true;
         }
+        case CmdEarthReset:
+        {
+            // R: the moves and cuts gone; N: a new seed (its shape kept); both on the history, so Backspace brings
+            // back what was
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            if (command.param) s.seed = skirmish::FreshSeed();
+            else { s.moves.clear(); s.cut.clear(); }
+            earthStatus = res.String(command.param ? enginetext::EeNewSeed : enginetext::EeReset);
+            earthWarn = false;
+            EarthEdited(before, s);
+            if (!screen || screen->Id() != CmdEarthMap) reshow(-1);
+            return true;
+        }
+        case CmdEarthMap:
+            earthPicked = -1;
+            earthStatus.clear();
+            ShowMenu(EarthMapEditor(), CmdEarthEditor);
+            return true;
+        case CmdEarthDrag:
+        case CmdEarthAdd:
+        case CmdEarthCut:
+        case CmdEarthSize:
+        {
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            const warmap::EarthSettings e = warmap::EarthOf(s);
+            auto moves = warmap::ParseMoves(s.moves);
+            auto place = [&](int point, int x, int y) {
+                std::erase_if(moves, [&](const warmap::EarthSettings::Move& m) { return m.point == point; });
+                moves.push_back({ point, x, y });
+                s.moves = warmap::MovesText(moves);
+            };
+            if (command.id == CmdEarthDrag) { place(command.param >> 24, (command.param >> 12) & 4095, command.param & 4095); earthStatus = res.String(enginetext::EeMoved); }
+            else if (command.id == CmdEarthAdd)
+            {
+                // a new point after the drawn ones (the earlier ones come out as they were), put where the mouse is
+                const int drawn = s.sectors < 0 ? 12 : s.sectors;
+                if (drawn >= skirmish::MaxSectors) { earthStatus = enginetext::FillText(res.String(enginetext::EeBeyond), std::to_string(skirmish::MaxSectors) + " sectors"); earthWarn = true; return true; }
+                s.sectors = drawn + 1;
+                place(drawn, (command.param >> 12) & 4095, command.param & 4095);
+                earthStatus = res.String(enginetext::EeAdded);
+            }
+            else if (command.id == CmdEarthCut)
+            {
+                const int cutNow = int(std::count(s.cut.begin(), s.cut.end(), ',')) + (s.cut.empty() ? 0 : 1);
+                const int drawn = s.sectors < 0 ? 12 : s.sectors;
+                if (drawn - cutNow <= 2) return true;
+                s.cut += (s.cut.empty() ? "" : ",") + std::to_string(command.param);
+                if (s.sectors < 0) s.sectors = drawn;
+                earthStatus = res.String(enginetext::EeCut);
+            }
+            else
+            {
+                // 1 larger, 0 smaller (its shape kept), 2 wider, 3 narrower
+                const double f = command.param == 1 ? 1.1 : command.param == 0 ? 1 / 1.1 : 1.0;
+                const double fw = command.param == 2 ? 1.1 : command.param == 3 ? 1 / 1.1 : f;
+                s.width = std::clamp(int(e.width * fw), 600, 4096);
+                s.height = std::clamp(int(e.height * f), 600, 4096);
+                // the moved points go with it
+                for (auto& m : moves) { m.x = std::clamp(int(m.x * double(s.width) / e.width), 0, s.width - 1); m.y = std::clamp(int(m.y * double(s.height) / e.height), 0, s.height - 1); }
+                s.moves = warmap::MovesText(moves);
+                earthStatus.clear();
+            }
+            earthWarn = false;
+            EarthEdited(before, s);
+            return true;
+        }
+        case CmdEarthSide:
+            SwitchSide(!res.Human());
+            earthPaintedOf = nullptr;
+            ShowMenu(EarthMapEditor(), CmdEarthEditor);
+            return true;
         case CmdEarthPlay:
         {
             skirmish::Settings s = EarthChoices();

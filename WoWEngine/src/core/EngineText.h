@@ -122,7 +122,9 @@ namespace wow::enginetext
         EdMultiverse,                                                                                         // 1843 (round 374)
         EePack, EePacking, EePacked, EeBeyond,                                                                // 1844-1847 (round 376)
         EeFractal, EeFractalLand, EeFractalSea, EeFractalBorders, EeFiles,                                    // 1848-1852 (round 378)
-        Last = 1852,
+        EeMapEditor, EeMapHelp, EeAdded, EeCut, EeSize, EeCustom,                                             // 1853-1858 (round 379)
+        EeReset, EeNewSeed,                                                                                   // 1859-1860 (round 380)
+        Last = 1860,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -350,6 +352,14 @@ namespace wow::enginetext
         { EdMultiverse, { "%s (Multiverse)", "%s (Multivers)", "%s (Multiversum)", "%s (Multiverso)", "%s (Multiverso)" } },
         { EePicked, { "%s: now click where its middle goes.", "%s : cliquez où va son centre.", "%s: jetzt dorthin klicken, wo seine Mitte hin soll.", "%s: ora clicca dove va il suo centro.", "%s: ahora haz clic donde va su centro." } },
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
+        { EeMapEditor, { "War map editor", "Éditeur de carte de guerre", "Kriegskarten-Editor", "Editor della mappa di guerra", "Editor del mapa de guerra" } },
+        { EeMapHelp, { "Drag a sector to move it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H the other side; Backspace undoes; Escape back.", "Glissez un secteur pour le déplacer ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N nouvelle graine ; H l'autre camp ; Retour arrière annule ; Échap revient.", "Sektor ziehen zum Verschieben; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurücksetzen, N neuer Startwert; H andere Seite; Rücktaste rückgängig; Esc zurück.", "Trascina un settore per spostarlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N nuovo seme; H l'altra fazione; Backspace annulla; Esc indietro.", "Arrastre un sector para moverlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N nueva semilla; H el otro bando; Retroceso deshace; Esc vuelve." } },
+        { EeReset, { "The hand edits reset (Backspace brings them back).", "Modifications manuelles remises à zéro (Retour arrière les rétablit).", "Handänderungen zurückgesetzt (Rücktaste holt sie zurück).", "Modifiche a mano azzerate (Backspace le riporta).", "Ediciones a mano restablecidas (Retroceso las recupera)." } },
+        { EeNewSeed, { "A new seed (Backspace goes back to the last).", "Nouvelle graine (Retour arrière revient à la précédente).", "Neuer Startwert (Rücktaste geht zum letzten zurück).", "Nuovo seme (Backspace torna al precedente).", "Nueva semilla (Retroceso vuelve a la anterior)." } },
+        { EeCustom, { "Custom: %s", "Personnalisé : %s", "Eigene: %s", "Personalizzata: %s", "Personalizado: %s" } },
+        { EeSize, { "Size: %s", "Taille : %s", "Größe: %s", "Dimensione: %s", "Tamaño: %s" } },
+        { EeAdded, { "A sector added.", "Secteur ajouté.", "Sektor hinzugefügt.", "Settore aggiunto.", "Sector añadido." } },
+        { EeCut, { "A sector cut: its land goes to its neighbours.", "Secteur retiré : ses terres vont à ses voisins.", "Sektor entfernt: sein Land geht an die Nachbarn.", "Settore tolto: la sua terra va ai vicini.", "Sector quitado: su tierra pasa a sus vecinos." } },
         { EeFiles, { "Files: seeds, mods, the original game", "Fichiers : graines, mods, jeu original", "Dateien: Startwerte, Mods, Originalspiel", "File: semi, mod, gioco originale", "Archivos: semillas, mods, juego original" } },
         { EeFractal, { "Fractal: %s", "Fractale : %s", "Fraktal: %s", "Frattale: %s", "Fractal: %s" } },
         { EeFractalLand, { "It raises the land: %s", "Elle élève les terres : %s", "Es hebt das Land: %s", "Alza la terra: %s", "Eleva la tierra: %s" } },
@@ -359,17 +369,17 @@ namespace wow::enginetext
         { EePacking, { "Packing the battle maps for the original game: sector %s of 30...", "Empaquetage des cartes de bataille pour le jeu original : secteur %s sur 30...", "Schlachtkarten für das Originalspiel werden gepackt: Sektor %s von 30...", "Impacchettamento delle mappe di battaglia per il gioco originale: settore %s di 30...", "Empaquetando los mapas de batalla para el juego original: sector %s de 30..." } },
         { EePacked, { "Packed in %s: its MAPS and DAT folders go over the original game's (keep a copy of the game's first). The battle maps only: the war map stays the original's.", "Empaqueté dans %s : ses dossiers MAPS et DAT remplacent ceux du jeu original (gardez d'abord une copie). Les cartes de bataille seulement : la carte de guerre reste celle de l'original.", "Gepackt in %s: seine Ordner MAPS und DAT kommen über die des Originalspiels (vorher eine Kopie behalten). Nur die Schlachtkarten: die Kriegskarte bleibt die des Originals.", "Impacchettato in %s: le sue cartelle MAPS e DAT vanno sopra quelle del gioco originale (prima tenetene una copia). Solo le mappe di battaglia: la mappa di guerra resta quella originale.", "Empaquetado en %s: sus carpetas MAPS y DAT van sobre las del juego original (guarde antes una copia). Solo los mapas de batalla: el mapa de guerra sigue siendo el original." } },
         { EeBeyond, { "Beyond the original: %s", "Au-delà de l'original : %s", "Über das Original hinaus: %s", "Oltre l'originale: %s", "Más allá del original: %s" } },
-        { EeUndone, { "The last move undone.", "Dernier déplacement annulé.", "Letzte Verschiebung rückgängig.", "Ultimo spostamento annullato.", "Último movimiento deshecho." } },
+        { EeUndone, { "The last change undone.", "Dernier changement annulé.", "Letzte Änderung rückgängig.", "Ultima modifica annullata.", "Último cambio deshecho." } },
         { EeLands, { "Battle maps: %s", "Cartes de bataille : %s", "Schlachtkarten: %s", "Mappe di battaglia: %s", "Mapas de batalla: %s" } },
         { EeLandsOriginal, { "the original's", "de l'original", "die des Originals", "dell'originale", "del original" } },
         { EeLandsMade, { "made (experimental)", "faites (expérimental)", "erzeugt (experimentell)", "create (sperimentale)", "creados (experimental)" } },
         { EeMaking, { "Making the earth...", "La terre se fait...", "Die Welt entsteht...", "La terra si fa...", "La tierra se hace..." } },
         { EeNone, { "none", "aucun", "keine", "nessuno", "ninguno" } },
-        { EeHelp, { "Click a row, or roll the wheel over it, or left and right; click a sector on the earth, then where its middle goes.",
-                    "Cliquez une ligne, roulez la molette dessus, ou gauche et droite : la terre se refait à chaque changement.",
-                    "Zeile anklicken, das Mausrad darüber drehen oder links und rechts: die Welt entsteht bei jeder Änderung neu.",
-                    "Clicca una riga, gira la rotellina sopra, o sinistra e destra: la terra si rifà a ogni cambio.",
-                    "Haz clic en una fila, gira la rueda sobre ella, o izquierda y derecha: la tierra se rehace con cada cambio." } },
+        { EeHelp, { "Click a row, roll the wheel over it, or left and right; click a sector, then where its middle goes; double-click the earth to edit it.",
+                    "Cliquez une ligne, roulez la molette, ou gauche et droite ; cliquez un secteur, puis où va son centre ; double-cliquez la terre pour l'éditer.",
+                    "Zeile anklicken, Mausrad drehen oder links und rechts; Sektor anklicken, dann wohin seine Mitte kommt; Doppelklick auf die Welt zum Bearbeiten.",
+                    "Clicca una riga, gira la rotellina, o sinistra e destra; clicca un settore, poi dove va il suo centro; doppio clic sulla terra per modificarla.",
+                    "Haz clic en una fila, gira la rueda, o izquierda y derecha; haz clic en un sector y luego donde va su centro; doble clic en la tierra para editarla." } },
         { EeRow, { "Earth: %s sectors (the editor)", "Terre : %s secteurs (l'éditeur)", "Welt: %s Sektoren (der Editor)", "Terra: %s settori (l'editor)", "Tierra: %s sectores (el editor)" } },
         { PrMenu, { "Presets", "Préréglages", "Voreinstellungen", "Preimpostazioni", "Preajustes" } },
         { PrAbout, { "Every gameplay setting at once. The screen, the language, the keys and the sound stay as they are.",

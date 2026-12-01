@@ -324,6 +324,18 @@ namespace wow::warmap
             for (const EarthSettings::Move& m : settings.moves)
                 if (m.point >= 0 && size_t(m.point) < points.size()) points[size_t(m.point)] = { std::clamp(m.x, 0, W - 1), std::clamp(m.y, 0, H - 1) };
         }
+        // (round 379, the war map editor) the points cut, the rest kept in their order (at least two); each kept
+        // point's number as drawn, for the moves and pointOf
+        std::vector<int> origin(points.size());
+        for (size_t i = 0; i < origin.size(); i++) origin[i] = int(i);
+        if (!settings.cut.empty())
+        {
+            std::vector<std::pair<int, int>> kept;
+            std::vector<int> keptOrigin;
+            for (size_t i = 0; i < points.size(); i++)
+                if (std::find(settings.cut.begin(), settings.cut.end(), int(i)) == settings.cut.end()) { kept.push_back(points[i]); keptOrigin.push_back(int(i)); }
+            if (kept.size() >= 2) { points = std::move(kept); origin = std::move(keptOrigin); sectors = int(points.size()); }
+        }
         std::vector<uint8_t> label(N, 0);
         {
             // (round 369, the owner: "more jagged at the edges ... firm up the edge with less polygons, then throw in
@@ -431,7 +443,7 @@ namespace wow::warmap
                 return sx[size_t(a)] / count[size_t(a)] < sx[size_t(b)] / count[size_t(b)];
             });
             std::vector<uint8_t> renumber(size_t(sectors) + 1, 0);
-            for (size_t i = 0; i < order.size(); i++) { renumber[size_t(order[i])] = uint8_t(i + 1); g->pointOf[i + 1] = order[i] - 1; }
+            for (size_t i = 0; i < order.size(); i++) { renumber[size_t(order[i])] = uint8_t(i + 1); g->pointOf[i + 1] = origin[size_t(order[i] - 1)]; }
             for (int p : landPixels) label[size_t(p)] = renumber[label[size_t(p)]];
             sectors = int(order.size());
         }

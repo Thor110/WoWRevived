@@ -75,7 +75,7 @@ namespace wow
             return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
         }
 
-        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g)
+        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, bool layered)
         {
             std::map<std::pair<int, int>, IndexedImage> out;
             const int W = g.width, H = g.height;     // (round 371: an earth's own canvas)
@@ -169,6 +169,28 @@ namespace wow
                 {
                     const size_t i = size_t(y) * W + size_t(x);
                     const bool land = g.labels[i] != 0;
+                    if (layered)
+                    {
+                        // (round 379, the owner: "simpler layered map and colour rules") the land in bands by its
+                        // height, each band a step along the side's own land colours, lit from the north west, a
+                        // darker line where one band meets the next; the sea in three bands by its depth
+                        const double grain = Grain(x, y);
+                        if (!land)
+                        {
+                            const int band = std::min(2, int(std::min(relief(x, y), 89.0) / 30.0));
+                            map.pixels[i] = Pick(seaRamp, 0.8 - band * 0.22 + grain * 0.02);
+                            continue;
+                        }
+                        // the earth's own borders, dark (the sector map's lines, 32 and up)
+                        if (g.sectorMap[i] > 31) { map.pixels[i] = Pick(landRamp, 0.02); continue; }
+                        constexpr int Bands = 6;
+                        auto bandAt = [&](int xx, int yy) { return std::min(Bands - 1, int(relief(xx, yy) * Bands / 256.0)); };
+                        const int band = bandAt(x, y);
+                        const bool edge = bandAt(x + 2, y) != band || bandAt(x, y + 2) != band;
+                        const double light = (relief(x - 3, y - 3) - relief(x + 3, y + 3)) * 0.004;
+                        map.pixels[i] = Pick(landRamp, std::clamp(0.3 + band * 0.12 + light + grain * 0.03 - (edge ? 0.12 : 0.0), 0.0, 1.0));
+                        continue;
+                    }
                     const std::vector<std::pair<int, int>>& blocks = land ? landBlocks : seaBlocks;
                     if (!blocks.empty())
                     {
@@ -282,6 +304,31 @@ namespace wow
             "Saves only WoW Engine loads, of its newer modes (the Multiverse), are in GameSave beside this folder.\r\n";
     }
 
+    // (round 379) whether a Multiverse earth is painted in layers by height for this side ([Modern] "Layered war map,
+    // Humans" / "... Martians"; the Martians' on by default, as their blocks of red rock came out muddy)
+    bool FrontEnd::LayeredLook() const
+    {
+        return res.Human() ? ini.GetBool("Modern", "Layered war map, Humans", false) : ini.GetBool("Modern", "Layered war map, Martians", true);
+    }
+
+    // (round 379, the war map editor) the earth painted as the war map shows it, the side's own way, as colours
+    std::vector<uint32_t> FrontEnd::PaintedEarth(const warmap::Geography& g)
+    {
+        std::vector<uint32_t> out;
+        ActivateEarth(std::nullopt);         // (the game's own pictures, to paint with)
+        res.LoadShadeGroup(warmap::PaletteGroup);
+        if (const ShadeTable* shade = res.ShadeFor(MapGType))
+        {
+            auto pictures = Paint(res, g, LayeredLook());
+            const IndexedImage& m = pictures[{ MapGType, 0 }];
+            const uint32_t* pal = shade->Level(warmap::NormalLevel);
+            out.resize(m.pixels.size());
+            for (size_t i = 0; i < out.size(); i++) out[i] = 0xFF000000u | pal[m.pixels[i]];
+        }
+        loadedGroup = -1;
+        return out;
+    }
+
     void FrontEnd::ActivateEarth(const std::optional<skirmish::Settings>& s)
     {
         if (!s || !s->Multiverse())
@@ -303,7 +350,7 @@ namespace wow
         std::shared_ptr<warmap::Geography> g = warmap::GenerateEarth(warmap::EarthOf(*s));
         g->line = line;
         res.LoadShadeGroup(warmap::PaletteGroup);
-        auto pictures = Paint(res, *g);
+        auto pictures = Paint(res, *g, LayeredLook());
         loadedGroup = -1;           // (the screen's own group loaded again as it's next drawn)
         std::map<int, std::string> names;
         for (int sector = 1; sector <= g->count; sector++) names[warmap::NameText(sector)] = g->names[size_t(sector)];
@@ -375,7 +422,7 @@ namespace wow
         res.LoadShadeGroup(warmap::PaletteGroup);
         if (const ShadeTable* shade = res.ShadeFor(MapGType))
         {
-            auto pictures = Paint(res, *g);
+            auto pictures = Paint(res, *g, LayeredLook());
             const IndexedImage& m = pictures[{ MapGType, 0 }];
             WriteIndexedPng(mod / "Multiverse" / (res.Human() ? "earth-humans.png" : "earth-martians.png"), m.pixels.data(), m.width, m.height,
                             shade->Level(warmap::NormalLevel), false);

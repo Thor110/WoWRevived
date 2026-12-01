@@ -18,13 +18,17 @@ Three kinds (the first row of the menu):
                    GameSave, beside SaveGame (only WoW Engine loads them; the README.txt there says so), with its
                    settings beside each save, so loading it makes the same earth again; "Resume a Multiverse
                    game" on the Skirmish menu lists them. No Martian pods land on it yet.
-                   Its Earth row opens the earth editor: the earth drawn beside its settings (seed, sectors, width,
-                   height, land, islands, roughness), made again as you change them (click a row, roll the mouse
+                   Its Earth row (marked Custom: in red) opens the earth editor: the earth drawn beside its settings
+                   (seed, sectors, size, land, islands, roughness), made again as you change them (click a row, roll the mouse
                    wheel over it, or left and right; on the seed's row the wheel runs through earth after earth).
                    Fractal picks one of the fractal templates (the wheel runs through them; Fractals folder,
                    README section 15) and the row under it what it does to the earth (raises the land, cuts the
                    sea or bends the borders) and how strongly. Files holds the rest: the seed files, the dumps and
                    the pack for the original game.
+                   War map editor (or a double click on the earth) shows the earth as the war map does: drag a
+                   sector to move it, A adds one, Delete cuts one, + and - size it, [ and ] change its shape,
+                   R resets the hand edits, N a new seed, H the other side's look,
+                   Backspace steps back through every change, Escape back to the earth editor.
                    From there: play it, dump its seed to Multiverse\Seeds\<seed>.txt, or dump it as a mod
                    (Mods\Multiverse <seed>\, with its seed and its war map as pictures). Seed file reads back the
                    seeds in Multiverse\Seeds, yours and any mod's. Pack for the original game makes the earth's

@@ -175,6 +175,63 @@ mini-map the made ones.
   the exe's to be patched, so that part stays WoW Engine's unless a patcher is made).
 - New ideas and modern options to be suggested as they come up, the documentation and old ideas reviewed.
 
+## The war map editor (round 379)
+
+The earth editor's **War map editor** row (or a double click on its earth, round 380) opens the earth as the war map shows it (painted the side's own way,
+filling the screen), to change it by hand and see it made again at once:
+
+- **Drag a sector**: press on it, let go where its middle should go; the borders form round it again (a move, kept
+  in the line's `moves=`).
+- **A** adds a sector where the mouse is (a new point after the drawn ones, so the others come out as they were);
+  **Delete** (or X) cuts the sector under the mouse, its land going to its neighbours (the line's `cut=`, at least
+  two kept); **+** and **-** make the earth larger or smaller, its shape kept, **[** and **]** narrower or wider (the
+  moved points go with it); **R** resets the hand edits (moves and cuts) and **N** gives a new seed (round 380); **H** shows the other side's look; **Backspace** steps back through every change, in this
+  editor and the earth editor (the last 500 lines); **Escape** goes back.
+- Every change is a line, so a hand-made earth is still a seed and its edits, saved, dumped and played as any other.
+- The earth is made on its own thread after each change and painted on the main one (about 0.6 s at the default
+  size); `WOWENGINE_EARTH_SYNC=1` makes it at once for the headless checks. Checked with the agent: a drag, an
+  added sector, a cut and its undo, H.
+
+**The looks**: a made earth's war map is painted from blocks of the side's own map, or (round 379, the owner: the
+Martians' "dont come out that nice ... try some simpler layered map and colour rules") in layers by height: six
+bands along the side's own land colours, lit from the north west, a darker line between bands, the sea in three
+bands by depth, and the earth's own borders drawn dark. `[Modern] "Layered war map, Martians"` (on) and
+`"Layered war map, Humans"` (off) choose; the blocks stay as the other choice.
+
+**Original or custom**: a made earth's row on the Skirmish menu says "Custom:" in red, and the save editor's
+Multiverse saves are red too, so what's the original's and what isn't is clear at a glance.
+
+## The owner's notes, round 380 (to be worked on next)
+
+- **A level editor for the new engine, with the original's restraints as a toggle**: everything free-flowing by
+  default; only war map editing, battle map editing and save editing held to the original game's formats when
+  "compatible with the original" is on, and then the editors keep to its bounds (30 sectors, its map sizes, one HQ,
+  its types and counts; ENGINE_LIMITS.md).
+- **Everything exported in the original's formats when compatible**: the war map pictures (HWMHI / MWMHI and the
+  sector map, the mini-maps, the borders) and textures as .SPR, the battle maps as CLS / ATM in MAPS.WoW, the
+  scenery as .nsb (in: round 376's pack). The war map's sectors and borders are tables in WoW.exe, so a new earth in
+  the original needs those tables written into the exe: a "soft transfer" patch (beside WoWPatches), the one step
+  that makes a new war map playable in the original executable. Until then the pack carries the battle maps only.
+- **Saves tied to what they were made on**: a save made on a custom campaign or a made earth is kept with it (its
+  line, its campaign) and carries its sector names.
+- **Sector names**: names made for places (the generator's, from syllables; a name-to-place generator to grow
+  from it); the Martians always call sectors by number. Sectors bounded at **999** by default (the saves' three
+  digits), a toggle past it; **30** the original's, and the bound when compatible with the original.
+
+## The owner's notes, round 379 (to be worked on next)
+
+- The war map editor to grow into the full one: drag border lines themselves (X4), merge and split, the viewfinders
+  (X10) with the warning that what's outside isn't kept and the earlier file kept as `.previous`.
+- **Clean-up buttons**, each with a clear warning: clear the logs and the `.previous` files, clear the replays (from
+  the replay menus), and settings chains throughout.
+- **Original or custom everywhere**: wherever a map, mode, player count or bot count is chosen, loaded or played,
+  the original's plain and anything else marked ("Original:" / "Custom:", red), where the text fits: the war map
+  itself, Load Game, the battle map; the counts (1 or 2 players, n bots, n sectors) said with it.
+- **Defaults flow into the original**: every default leads to the original game's own maps and rules; the made and
+  larger ones only when chosen.
+- **One last look through everything** before a release with the new features (code, menus at 640 x 480, every
+  language, the readmes, the checks).
+
 ## The owner's notes, round 378 (to be worked on next)
 
 - **Viewfinders for cutting down to the original's limits** (not built yet; round 376 noted the battle map's):

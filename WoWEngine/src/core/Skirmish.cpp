@@ -109,6 +109,7 @@ namespace wow::skirmish
             if (s.rough) out += " rough=" + std::to_string(s.rough);
             if (s.lands) out += " lands=" + std::to_string(s.lands);
             if (!s.moves.empty()) out += " moves=" + s.moves;
+            if (!s.cut.empty()) out += " cut=" + s.cut;
             if (!s.fractal.empty())
             {
                 out += " fractal=" + s.fractal;
@@ -162,6 +163,7 @@ namespace wow::skirmish
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
             else if (key == "lands") s.lands = std::clamp(n, 0, 1);
             else if (key == "moves") s.moves = value;
+            else if (key == "cut") { s.cut.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',') s.cut += c; }
             else if (key == "fractal")
             {
                 // a template's name: letters, digits and dashes only
