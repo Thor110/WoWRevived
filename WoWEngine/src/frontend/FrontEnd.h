@@ -343,6 +343,7 @@ namespace wow
         std::unique_ptr<Screen> PresetsMenu();
         bool PresetsCommand(const Command& command);
         std::string presetDone;
+        bool restoreArmed = false;      // (round 382) Restore every setting clicked once: the next click does it
         // (round 371, EarthEditor.cpp) the earth editor: the earth the settings make, drawn beside them, made again on
         // a thread of its own as they change; the dumps of an earth's seed and of it as a mod (Earth.cpp)
         struct EarthJob;

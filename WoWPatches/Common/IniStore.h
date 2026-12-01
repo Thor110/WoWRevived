@@ -22,6 +22,7 @@
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
@@ -110,6 +111,16 @@ namespace wow
             return false;
         }
 
+        // (round 382, WoWEngine's Restore defaults) a section's values (name, value), in the file's order
+        std::vector<std::pair<std::string, std::string>> Values(const std::string& section) const
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            std::vector<std::pair<std::string, std::string>> out;
+            if (const Section* s = FindSection(section))
+                for (const Entry& e : s->items) if (e.isValue) out.emplace_back(e.name, e.value);
+            return out;
+        }
+
         bool HasAnySection() const
         {
             std::lock_guard<std::mutex> lock(mutex);
@@ -122,6 +133,7 @@ namespace wow
             EnsureSectionLocked(section);
         }
 
+        const std::string& Path() const { return path; }
         bool IsDirty() const { std::lock_guard<std::mutex> lock(mutex); return dirty; }
 
         // Writes the file if anything changed: to a temporary file first, which then replaces the original.

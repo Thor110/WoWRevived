@@ -40,7 +40,13 @@ namespace wow::warmap
         int fractalPower = 50, fractalUse = 0;
         // (round 379, the war map editor) points cut (their numbers as drawn): their land goes to their neighbours
         std::vector<int> cut;
+        // (round 382) sectors grown or shrunk: a point (its number as drawn) and its pull in percent (25-400; 100 plain)
+        struct Grow { int point, percent; };
+        std::vector<Grow> grow;
     };
+    // a line's grow= ("3:150,7:60") and back
+    std::vector<EarthSettings::Grow> ParseGrow(const std::string& text);
+    std::string GrowText(const std::vector<EarthSettings::Grow>& grow);
     // a line's moves= ("3:640:1200,7:300:900") and back
     std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
     std::string MovesText(const std::vector<EarthSettings::Move>& moves);
@@ -60,6 +66,7 @@ namespace wow::warmap
         e.fractal = s.fractal;
         if (s.fractalPower) e.fractalPower = s.fractalPower;
         e.fractalUse = s.fractalUse;
+        e.grow = ParseGrow(s.grow);
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

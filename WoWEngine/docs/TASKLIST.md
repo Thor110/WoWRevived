@@ -33,6 +33,14 @@ of what the engine is; this is the list to work from.
 9. [ ] **The original-compatible toggle** (X16): the war map, battle map and save editors held to the original's
    bounds when it's on (30 sectors, its map sizes, one HQ a side, its types and counts; ENGINE_LIMITS.md); passive
    red notes past them when it's off.
+9a. [ ] **Two original toggles** (round 382, the owner): "the original original map" (the British Isles as on the
+    discs, always kept for the toggle that restores the original game) and "a 30-sector original map made here",
+    exported to override it for the original executable; the editors (save, campaign, earth, war map, battle map:
+    one utility) flowing between them.
+9b. [ ] **The war map's size held to the original's when compatible**: 1498 x 2544 (the mini-map's 100 x 170 takes
+    only the British Isles' shape), or the 1921-wide extended picture (the original's with 423 columns of sea, for
+    views wider than 1498: MODERN.md "The war map's background") when it's that layout; the extended Europe kept for
+    the wide views and the original for the narrow ones and the restore-the-original toggle.
 10. [ ] **Viewfinders** (X10): a battle map's square at the original's largest size; a war map's square or circle,
     its radius zoomed within bounds, cutting out 30 sectors as a new earth; the warning that what's outside isn't
     kept; the file before kept as `.previous`.
@@ -54,12 +62,17 @@ of what the engine is; this is the list to work from.
     away once the game is installed. Next: a real Windows .lnk with the game's icon, and a Linux .desktop file
     written by the launcher at install with its absolute path.
 
-17a. [ ] **Restore defaults, in chains** (round 381, the owner): a Restore defaults button that makes WoWRevived.ini
-    again from the table, keeping the screen's size and anything with a reset of its own (the colours, the keys);
-    each reset a link that can be turned on or off and attached to other resets' chains (Presets, Colours, Keys,
-    the Mods list), so one button can restore a chosen set.
+17a. [~] **Restore defaults, in chains** (round 381, the owner; round 382 in: Game Options, Presets, Restore every
+    setting, a second click to do it): WoWRevived.ini made again from the table, keeping the sections `[Restore]
+    Keep` lists (the screen, the language, the keys, the colours, the mods, the skirmish's choices by default); a
+    section taken off the list is reset with the rest, one added is kept. Next: the chain shown as checkboxes, and
+    the Colours and Keys resets joined to it.
 17b. [ ] **The original game's menus only** (round 381, the owner): one Options switch that shows the original's
     menus and features alone, with one extra button there to switch everything new back on.
+17d. [ ] **Menus as data** (round 382, the owner): each menu an ini-like layout a mod can change: rows added,
+    removed or reordered (a mod can drop the original-game toggle; it's only the main game's), a slider turned into
+    a text multi-toggle or back by editing it; the first and last rows always given their proper top and bottom
+    backings; new control kinds easy to add.
 17c. [ ] **Keys and buttons from mods too**: every mode, toggle and button's hotkey a binding a mod can add or change
     (its own keys file), and the player's Keys screen still over them all.
 
@@ -107,6 +120,29 @@ of what the engine is; this is the list to work from.
     the original's acceptance of files, the decisions.
 36. [ ] **Filming and the trailers** (REMAINING A10), the showcase mod.
 
+## Phase 6b: living borders, moving capitals, 3D buildings (round 382, the owner)
+
+Every setting here is a setting the player can change and one the seed line can carry.
+
+39. [x] **Sectors that grow and shrink** (round 382: `grow=` in the line, 25-400%; the war map editor's wheel over
+    a sector, 10% a step; R resets it with the moves): each sector's pull, its share of the land as a weight, the
+    borders a weighted division of it (a pixel goes to the point whose distance over its pull is least). A grown
+    sector takes its neighbours' land; a shrunk one becomes an enclave. Next: the pull from buildings (40).
+40. [ ] **Living borders**, a mode: the borders formed in play by each side's buildings and fences, each sector's
+    weight its constructions' (bounded, so none grows past a share), made again as they're built or lost; the war
+    map's sector shapes changing through a campaign.
+41. [ ] **Moving capitals**: a sector's middle (its point) drifting toward its strength through a campaign, by the
+    seed (`drift=`), the borders following.
+42. [ ] **Roads as the generator's guide**: the roads the made war maps showed (the side's own map's roads laid in
+    by the painting) came out well: use road nets to shape sectors (borders along or across them), or levels made
+    around roads alone, and merge them with the coasts' algorithm where they meet.
+43. [ ] **3D buildings from their own models**: the IOB buildings carry real 3D (their BSP planes and triangles, the
+    Human HQ's top, front and two sides; WoWViewer's IOBDecoder reads them): draw them as models with the 3D and
+    rotation toggle, the missing faces shown as they are (or mirrored where the model is symmetric) until made.
+44. [ ] **A simple model editor**: add vertices and faces, pick a texture from the building's own atlas, mirror a
+    side; finish the buildings' missing walls (the HQ's two walls and a corner; its doubled single wall where the
+    front door should be); saved as an OBJ in a texture pack.
+
 ## Phase 7: the release
 
 37. [ ] **R0, one last look through everything**: the code, every menu at 640 x 480 in the five languages, the
@@ -115,6 +151,8 @@ of what the engine is; this is the list to work from.
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 382: sectors' pull (`grow=`, the war map editor's wheel); Restore every setting with its Keep chain.
 
 - Round 381: WoWRevived.ini made by the game when missing (no default copy shipped); the WoWInstaller shortcut.
 - Round 379-380: the war map editor; the layered look; "Custom:" in red; the earth editor fits 640 x 480.

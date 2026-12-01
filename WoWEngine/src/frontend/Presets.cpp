@@ -12,6 +12,8 @@
 // presence" is the player's own and left alone.
 #include "frontend/FrontEnd.h"
 
+#include <algorithm>
+
 #include <cstring>
 #include <string>
 
@@ -38,6 +40,9 @@ namespace wow
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrOriginal), 0);
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrDefaults), 1);
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrAllModern), 2);
+        // (round 382) every setting to its default, the file made again; a second click to do it
+        m->AddButtonText(CmdPresetApply, res.String(restoreArmed ? enginetext::PrRestoreSure : enginetext::PrRestore), 3);
+        if (restoreArmed) m->WarnLast();
         if (!presetDone.empty()) m->AddTextBlock(m->WrapBlock(presetDone));
         m->AddBottomButton(CmdOptions, 0x40F);
         m->SetPrevious(CmdOptions);
@@ -49,10 +54,29 @@ namespace wow
         if (command.id == CmdPresets)
         {
             presetDone.clear();
+            restoreArmed = false;
             ShowMenu(PresetsMenu(), CmdOptions);
             return true;
         }
         if (command.id != CmdPresetApply) return false;
+        if (command.param == 3)
+        {
+            if (!restoreArmed) { restoreArmed = true; presetDone = res.String(enginetext::PrRestoreWarn); }
+            else
+            {
+                restoreArmed = false;
+                const bool ok = ini.RestoreDefaults();
+                ApplyModernOptions();
+                ApplyColours();
+                ApplyVolumes();
+                std::string keep = ini.GetString("Restore", "Keep", Settings::DefaultKeep);
+                std::replace(keep.begin(), keep.end(), '|', ',');
+                presetDone = ok ? enginetext::FillText(res.String(enginetext::PrRestored), keep) : "WoWRevived.ini ?";
+            }
+            ShowMenu(PresetsMenu(), CmdOptions);
+            return true;
+        }
+        restoreArmed = false;
         const int preset = std::clamp(command.param, 0, 2);
         int changed = 0;
         for (const settingstable::Setting& s : settingstable::Settings)

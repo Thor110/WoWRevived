@@ -65,6 +65,7 @@ namespace wow
         constexpr int CmdEarthCut = 0x9061;     // param: the point
         constexpr int CmdEarthSize = 0x9062;    // param: 1 larger, 0 smaller
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
+        constexpr int CmdEarthGrow = 0x9065;    // (round 382) the wheel over a sector: param point << 8 | 1 larger
         constexpr int CmdEarthReset = 0x9064;   // (round 380) R: the hand edits gone (moves, cuts); param 1: N, a new seed
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
@@ -558,6 +559,16 @@ namespace wow
 
     std::optional<Command> FrontEnd::EarthWheel(int steps)
     {
+        // (round 382) in the war map editor, the wheel over a sector grows or shrinks it
+        if (screen && screen->Id() == CmdEarthMap)
+        {
+            auto* m = static_cast<EarthMapScreen*>(screen.get());
+            int ex, ey;
+            if (steps == 0 || m->mouseX < 0 || !m->ToEarth(m->mouseX, m->mouseY, ex, ey)) return std::nullopt;
+            const int s = m->SectorAt(ex, ey);
+            if (s <= 0 || s > warmap::SectorCount) return std::nullopt;
+            return Command{ CmdEarthGrow, (earthShown->pointOf[size_t(s)] << 8) | (steps > 0 ? 1 : 0) };
+        }
         if (!screen || screen->Id() != CmdEarthEditor) return std::nullopt;
         return static_cast<EarthMenu*>(screen.get())->Step(steps);
     }
@@ -795,6 +806,23 @@ namespace wow
             else reshow(-1);
             return true;
         }
+        case CmdEarthGrow:
+        {
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            auto grow = warmap::ParseGrow(s.grow);
+            const int point = command.param >> 8;
+            int percent = 100;
+            for (const auto& g : grow) if (g.point == point) percent = g.percent;
+            percent = std::clamp(percent + ((command.param & 1) ? 10 : -10), 25, 400);
+            std::erase_if(grow, [&](const warmap::EarthSettings::Grow& g) { return g.point == point; });
+            grow.push_back({ point, percent });
+            s.grow = warmap::GrowText(grow);
+            earthStatus = enginetext::FillText(res.String(enginetext::EeGrown), std::to_string(percent) + "%");
+            earthWarn = false;
+            EarthEdited(before, s);
+            return true;
+        }
         case CmdEarthReset:
         {
             // R: the moves and cuts gone; N: a new seed (its shape kept); both on the history, so Backspace brings
@@ -802,7 +830,7 @@ namespace wow
             const skirmish::Settings before = EarthChoices();
             skirmish::Settings s = before;
             if (command.param) s.seed = skirmish::FreshSeed();
-            else { s.moves.clear(); s.cut.clear(); }
+            else { s.moves.clear(); s.cut.clear(); s.grow.clear(); }
             earthStatus = res.String(command.param ? enginetext::EeNewSeed : enginetext::EeReset);
             earthWarn = false;
             EarthEdited(before, s);

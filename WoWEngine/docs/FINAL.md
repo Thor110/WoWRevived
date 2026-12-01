@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 375** (round 382): sectors' pull (`grow=`, the war map editor's wheel; a test); Restore every setting
+  (Presets, two clicks; `Settings::RestoreDefaults`, `[Restore] Keep`; IniStore's `Values` and `Path`); the
+  owner's living borders, roads and 3D buildings notes (TASKLIST.md phase 6b). wowtests 109.
 - **Update 374** (round 381): WoWRevived.ini made and documented by the game too when it's missing (no
   WoWRevived.default.ini shipped any more; its test now checks the table makes the same file twice); the
   WoWInstaller shortcut (.cmd / .command / .sh) in the release, taken away by the launcher once installed;

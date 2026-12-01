@@ -185,7 +185,9 @@ filling the screen), to change it by hand and see it made again at once:
 - **A** adds a sector where the mouse is (a new point after the drawn ones, so the others come out as they were);
   **Delete** (or X) cuts the sector under the mouse, its land going to its neighbours (the line's `cut=`, at least
   two kept); **+** and **-** make the earth larger or smaller, its shape kept, **[** and **]** narrower or wider (the
-  moved points go with it); **R** resets the hand edits (moves and cuts) and **N** gives a new seed (round 380); **H** shows the other side's look; **Backspace** steps back through every change, in this
+  moved points go with it); **the mouse wheel** over a sector grows or shrinks it (round 382: its pull, 25-400%, the line's `grow=`; a grown
+  sector takes its neighbours' land, a shrunk one becomes an enclave); **R** resets the hand edits (moves, cuts and
+  pulls) and **N** gives a new seed (round 380); **H** shows the other side's look; **Backspace** steps back through every change, in this
   editor and the earth editor (the last 500 lines); **Escape** goes back.
 - Every change is a line, so a hand-made earth is still a seed and its edits, saved, dumped and played as any other.
 - The earth is made on its own thread after each change and painted on the main one (about 0.6 s at the default
@@ -200,6 +202,18 @@ bands by depth, and the earth's own borders drawn dark. `[Modern] "Layered war m
 
 **Original or custom**: a made earth's row on the Skirmish menu says "Custom:" in red, and the save editor's
 Multiverse saves are red too, so what's the original's and what isn't is clear at a glance.
+
+## The owner's notes, round 382 (to be worked on next)
+
+- **Living borders**: a mode where each side's buildings and fences dictate its borders, so the sectors' shapes
+  follow its forces (bounded, a certain amount at each place); capitals (a sector's middle) that move by the seed.
+  The first step is in: each sector's pull (`grow=`).
+- **Roads**: the roads on the made war maps (laid in from the side's own map by the painting) came out well: use
+  road nets to shape sectors, or levels made around roads, merged with the coasts' algorithm.
+- **3D buildings from their own models**: the buildings' IOB models are real 3D (the Human HQ exported to OBJ shows
+  its top, front and two sides); draw them as models with the 3D and rotation toggle, the missing faces shown as
+  they are or mirrored, and a simple in-game model editor to finish them (the HQ lacks two walls and a corner).
+- Every setting that changes anything can be the player's and can be carried in the seed.
 
 ## The owner's notes, round 380 (to be worked on next)
 

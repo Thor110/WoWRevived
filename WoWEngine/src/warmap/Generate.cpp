@@ -184,6 +184,37 @@ namespace wow::warmap
         return choice;
     }
 
+    std::vector<EarthSettings::Grow> ParseGrow(const std::string& text)
+    {
+        std::vector<EarthSettings::Grow> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            const size_t end = std::min(text.find(',', at), text.size());
+            const std::string part = text.substr(at, end - at);
+            const size_t colon = part.find(':');
+            if (colon != std::string::npos)
+            {
+                const int point = std::atoi(part.c_str()), percent = std::atoi(part.c_str() + colon + 1);
+                if (point >= 0 && point < 1000 && percent > 0) out.push_back({ point, std::clamp(percent, 25, 400) });
+            }
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string GrowText(const std::vector<EarthSettings::Grow>& grow)
+    {
+        std::string out;
+        for (const auto& g : grow)
+        {
+            if (g.percent == 100) continue;
+            if (!out.empty()) out += ',';
+            out += std::to_string(g.point) + ":" + std::to_string(g.percent);
+        }
+        return out;
+    }
+
     std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings)
     {
         const uint64_t seed = settings.seed;
@@ -336,6 +367,12 @@ namespace wow::warmap
                 if (std::find(settings.cut.begin(), settings.cut.end(), int(i)) == settings.cut.end()) { kept.push_back(points[i]); keptOrigin.push_back(int(i)); }
             if (kept.size() >= 2) { points = std::move(kept); origin = std::move(keptOrigin); sectors = int(points.size()); }
         }
+        // (round 382, the owner: sectors that grow and shrink) each kept point's pull, 1 its plain share: a pixel goes
+        // to the point whose distance over its pull is least, so a stronger sector reaches further
+        std::vector<double> pull(points.size(), 1.0);
+        for (const EarthSettings::Grow& gr : settings.grow)
+            for (size_t i = 0; i < origin.size(); i++)
+                if (origin[i] == gr.point) pull[i] = std::clamp(gr.percent, 25, 400) / 100.0;
         std::vector<uint8_t> label(N, 0);
         {
             // (round 369, the owner: "more jagged at the edges ... firm up the edge with less polygons, then throw in
@@ -360,7 +397,7 @@ namespace wow::warmap
                 double bestD = 1e18;
                 for (size_t s = 0; s < points.size(); s++)
                 {
-                    const double dx = ux - points[s].first, dy = uy - points[s].second, d = dx * dx + dy * dy;
+                    const double dx = ux - points[s].first, dy = uy - points[s].second, d = (dx * dx + dy * dy) / (pull[s] * pull[s]);
                     if (d < bestD) { bestD = d; best = int(s) + 1; }
                 }
                 label[size_t(p)] = uint8_t(best);

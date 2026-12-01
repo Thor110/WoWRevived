@@ -33,6 +33,31 @@ namespace wow
         return ini->Save();
     }
 
+    bool Settings::RestoreDefaults()
+    {
+        std::string keep;
+        if (!ini->Get("Restore", "Keep", keep)) keep = DefaultKeep;
+        std::vector<std::pair<std::string, std::vector<std::pair<std::string, std::string>>>> kept;
+        for (size_t at = 0; at <= keep.size();)
+        {
+            const size_t end = std::min(keep.find('|', at), keep.size());
+            const std::string section = keep.substr(at, end - at);
+            if (!section.empty()) kept.emplace_back(section, ini->Values(section));
+            at = end + 1;
+        }
+        const std::string path = ini->Path();
+        std::remove(path.c_str());
+        auto fresh = std::make_unique<IniStore>();
+        fresh->Load(path);
+        settingstable::Document(*fresh);
+        for (const auto& [section, values] : kept)
+            for (const auto& [name, value] : values) fresh->Set(section, name, value);
+        if (!fresh->Save()) return false;
+        ini = std::move(fresh);
+        SDL_Log("Settings: every setting restored to its default, keeping %s", keep.c_str());
+        return true;
+    }
+
     Settings::~Settings()
     {
         const char* log = std::getenv("WOWENGINE_SETTINGS_LOG");

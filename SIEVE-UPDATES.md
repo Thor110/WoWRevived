@@ -97,3 +97,5 @@ level, scenario or record can name every one it depends on: the combination, not
 | 377 | 377 (docs only) | - | - | WoWEngine only: the owner's notes on made maps shaped like the originals, crossover presets, skirmish bases, the original's lock |
 | 378 | 378 (the engine at 372) | - | - | WoWEngine takes Sieve's fractal dimension: its 197 charted rulesets (Sieve 0.13.80, Potentia e4a26f9, 30 November 2026; `sieve-fractal-v1`-`v6`, `sieve-fractal-chart-v2`) as WoWEngine\Fractals templates, read by its own core/Fractal; used for terrain and map editing (docs/FRACTALS.md) |
 | 379 | 379 (the engine at 373) | - | - | WoWEngine only: the war map editor (drag, add, cut, size, undo history); a layered war map look; made earths marked Custom: in red |
+| 381 | 381 (the engine at 374) | - | - | WoWEngine only: WoWRevived.ini made, not shipped; the WoWInstaller shortcut; docs/TASKLIST.md |
+| 382 | 382 (the engine at 375) | - | - | WoWEngine only: sectors' pull (grow=); Restore every setting with its Keep chain; living borders and 3D buildings planned |

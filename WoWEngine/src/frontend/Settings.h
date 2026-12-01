@@ -37,6 +37,13 @@ namespace wow
         // writes, whichever program starts first. Delete WoWRevived.ini and it's made again, every setting at its
         // default. False if it couldn't be written.
         bool Document();
+        // (round 382, the owner: Restore defaults "in chains") every setting back to its default, the file made again
+        // from the table, keeping the sections [Restore] "Keep" lists (by default the screen, the language, the keys,
+        // the colours, the mods and the skirmish's choices: things with their own resets, or the player's own). The
+        // list is the chain: a section added or taken away there is kept or reset with the rest. False if it
+        // couldn't be written.
+        bool RestoreDefaults();
+        static constexpr const char* DefaultKeep = "Screen|WoW Engine|Keys|Colours|Mods|Skirmish|Restore";
 
     private:
         std::unique_ptr<IniStore> ini;

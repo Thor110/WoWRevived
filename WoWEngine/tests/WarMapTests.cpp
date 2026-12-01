@@ -353,3 +353,28 @@ TEST("fractal: every family reads and draws, and an earth with one is made the s
     CHECK(wow::warmap::GenerateEarth(e)->sectorMap != a->sectorMap);
     wow::fractal::SetTemplates({});
 }
+
+// (round 382) a sector's pull: grow= read and written back, and a grown sector taking more of the land
+TEST("earth: a grown sector takes more land, and grow= reads back")
+{
+    const auto grow = wow::warmap::ParseGrow("3:150,7:60,x,2:999");
+    CHECK_EQ(int(grow.size()), 3);
+    CHECK_EQ(grow[2].percent, 400);
+    CHECK(wow::warmap::GrowText(grow) == "3:150,7:60,2:400");
+    wow::warmap::EarthSettings e;
+    e.seed = 0x6E0Bull;
+    e.sectors = 10;
+    e.width = e.height = 800;
+    const auto plain = wow::warmap::GenerateEarth(e);
+    // the sector point 4 makes, and its pixels, plain and grown
+    auto pixelsOf = [](const wow::warmap::Geography& g, int point) {
+        int sector = 0;
+        for (int s = 1; s <= g.count; s++) if (g.pointOf[size_t(s)] == point) sector = s;
+        size_t n = 0;
+        for (uint8_t l : g.labels) n += l == sector ? 1 : 0;
+        return n;
+    };
+    e.grow = { { 4, 250 } };
+    const auto grown = wow::warmap::GenerateEarth(e);
+    CHECK(pixelsOf(*grown, 4) > pixelsOf(*plain, 4) * 2);
+}
