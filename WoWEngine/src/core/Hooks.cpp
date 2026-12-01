@@ -215,7 +215,39 @@ namespace wow::hooks
 
     // ---------------------------------------------------------------- the save bridge (update 327)
 
-    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot)
+    int SplitLargeGroups(SaveFile& save, int most)
+    {
+        if (most < 1) return 0;
+        std::vector<bool> used = save.UsedIds();
+        int split = 0;
+        for (int s = 1; s <= 30; s++)
+            for (int l = 0; l < 2; l++)         // (the units' lists, HUNI and AUNI: a building has one battle object)
+            {
+                auto& list = save.Sector(s).lists[size_t(l)];
+                std::vector<SaveObject> added;
+                for (SaveObject& o : list)
+                {
+                    const size_t n = o.BattleUnitCount();
+                    if (n <= size_t(most)) continue;
+                    // the first `most` stay with it; each further `most` a copy with only its own, new ids
+                    for (size_t from = size_t(most); from < n; from += size_t(most))
+                    {
+                        SaveObject copy = o;
+                        const size_t to = std::min(n, from + size_t(most));
+                        for (size_t k = n; k-- > to;) copy.RemoveBattleUnit(k);
+                        for (size_t k = from; k-- > 0;) copy.RemoveBattleUnit(k);
+                        copy.Renumber(used);
+                        added.push_back(std::move(copy));
+                    }
+                    for (size_t k = n; k-- > size_t(most);) o.RemoveBattleUnit(k);
+                    split++;
+                }
+                for (SaveObject& a : added) list.push_back(std::move(a));
+            }
+        return split;
+    }
+
+    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot, int most)
     {
         Conversion out;
         const SaveCheck c = CheckSave(fileName, bytes);
@@ -263,6 +295,22 @@ namespace wow::hooks
         out.name = name;
         out.reason = tagged ? "the engine's header taken off: the original's layout under it, as the original writes it"
                             : c.verdict == Verdict::Original ? "already the original's: the same bytes" : "the original's layout: the same bytes, under the original's name";
+        // (round 386) groups larger than the original made, split into ones it knows
+        if (most > 0)
+        {
+            try
+            {
+                SaveFile save = SaveFile::Parse(out.bytes);
+                if (const int n = SplitLargeGroups(save, most))
+                {
+                    out.bytes = save.Write();
+                    out.reason += "; " + std::to_string(n) + (n == 1 ? " group" : " groups") + " of more than " + std::to_string(most) +
+                                  " units split into groups of " + std::to_string(most) + " (the forces kept)";
+                    out.cautions.erase(std::remove_if(out.cautions.begin(), out.cautions.end(), [](const std::string& t) { return t.find("battle units") != std::string::npos; }), out.cautions.end());
+                }
+            }
+            catch (...) {}
+        }
         return out;
     }
 

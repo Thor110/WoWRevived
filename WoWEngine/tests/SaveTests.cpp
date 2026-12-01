@@ -6,11 +6,13 @@
 #include "core/CivilWar.h"
 #include "core/CustomCampaign.h"
 #include "core/BuildList.h"
+#include "core/Hooks.h"
 
 #include <filesystem>
 #include <fstream>
 #include <optional>
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -488,4 +490,38 @@ TEST("custom campaign: its own colours (update 333)")
     warnings.clear();
     CustomCampaign::Parse("kind = human\nhue humans = red\n", "Bad.txt", warnings, ok);
     CHECK(!warnings.empty());
+}
+
+// (round 386) a group past the original's most split into groups it knows, every unit kept
+TEST("save bridge: a unit's group of 12 split into 5, 5 and 2 for the original, its forces kept")
+{
+    SaveFile s = MakeSave();
+    std::vector<bool> used = s.UsedIds();
+    SaveObject big = SaveObject::MakeUnit(12, 0, 30, 12, 100, false);
+    big.Renumber(used);
+    s.Sector(30).lists[0].push_back(big);
+    const size_t before = s.Sector(30).lists[0].size();
+    const std::vector<uint8_t> bytes = s.Write();
+    const auto c = wow::hooks::ConvertForOriginal("Human.001", bytes, 1, 5);
+    REQUIRE(c.ok);
+    const SaveFile back = SaveFile::Parse(c.bytes);
+    const auto& list = back.Sector(30).lists[0];
+    CHECK_EQ(list.size(), before + 2);
+    size_t total = 0, most = 0;
+    std::vector<size_t> ids;
+    for (const SaveObject& o : list)
+    {
+        if (o.Type() != 12) continue;
+        total += o.BattleUnitCount();
+        most = std::max(most, o.BattleUnitCount());
+        ids.push_back(size_t(o.Id()));
+    }
+    CHECK_EQ(total, size_t(12));
+    CHECK_EQ(most, size_t(5));
+    std::sort(ids.begin(), ids.end());
+    CHECK(std::adjacent_find(ids.begin(), ids.end()) == ids.end());
+    CHECK(c.reason.find("split") != std::string::npos);
+    // and nothing split with the limit off
+    const auto kept = wow::hooks::ConvertForOriginal("Human.001", bytes, 1, 0);
+    CHECK(kept.bytes == bytes);
 }

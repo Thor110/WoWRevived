@@ -692,9 +692,10 @@ The Modern Options menu is opened from Game Options in the main menu, or from Ca
 | Discord rich presence | On | Discord rich presence |
 | Record input / Play a recording | | Record a game's input and play it back |
 
-The keys for both maps can be changed from Game Options, **Keys**: every key of the war map and the battle map listed
-a page at a time, a row pressed waiting for the new key, the game's own keys a button away. They're kept in
-WoWRevived.ini under `[Keys]`.
+The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
+and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
+a row pressed waiting for the new key, the game's own keys a button away. A key can be any keyboard key, the mouse's
+middle or side buttons, or a game pad's button. They're kept in WoWRevived.ini under `[Keys]`.
 
 Battle Zoom
 
@@ -893,7 +894,7 @@ the battlefield in first person, the buildings and machines standing as cut-outs
 
 WoWEngine's saves stay in the original game's format wherever the original can hold what they record ( a civil war is
 the one exception ), so saves move between the original, WoWRevived and WoWEngine. `WoWEngine --check-save <save>` says
-which games load a save, and `--convert-save` makes one loadable by the original where it can. ( WoWEngine/docs/SAVES.md )
+which games load a save, and `--convert-save` makes one loadable by the original where it can, splitting any group of more than five units into groups of five for it ( `--group-most`; the forces are kept ). ( WoWEngine/docs/SAVES.md )
 
 ### Menus
 

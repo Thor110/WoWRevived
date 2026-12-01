@@ -46,6 +46,10 @@ namespace wow
     class FrontEnd
     {
     public:
+        // (round 385) the groups of keys the Keys screen shows and [Keys] binds, each paged by its count (Keys.cpp)
+        struct KeyAction { const char* name; int key; int text; };
+        enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeyGroups = 4 };
+        static const std::vector<KeyAction>& KeyActions(int group);
         FrontEnd(Resources& res, FrontEndSettings settings, Settings& ini, const GameFiles& files);
 
         void Update();
@@ -492,10 +496,9 @@ namespace wow
         // larger a step and scaled to the picture; the panels keep to the HUD scale
         int battleZoom = 0;
         void PanelSize(int w, int h, int& panelW, int& panelH) const;
-        int BoundKey(int key, bool battle) const;     // MODERN: [Keys], the maps' keys as the player set them
+        int BoundKey(int key, int group) const;     // MODERN: [Keys], the maps' keys as the player set them
         // (update 350, PLAN I9) the Keys screen (Keys.cpp): each map's actions, their keys shown and changed
-        struct KeyAction { const char* name; int key; int text; };
-        static const std::vector<KeyAction>& KeyActions(bool battle);
+        int KeysGroupOfPage() const;
         std::unique_ptr<Screen> KeysMenu(int page, int previous);
         bool KeysCommand(const Command& command);
         bool KeysKey(int key);              // a key pressed while a row waits for one

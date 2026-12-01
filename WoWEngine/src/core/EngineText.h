@@ -127,7 +127,10 @@ namespace wow::enginetext
         EeGrown, PrRestore, PrRestoreSure, PrRestoreWarn, PrRestored,                                         // 1861-1865 (round 382)
         EeJellyOn, EeJellyOff, EeLandPull, PrKeepMenu, PrKept, PrReset,                                       // 1866-1871 (round 383)
         EeOriginalEarth, EeOriginalAbout,                                                                     // 1872-1873 (round 384)
-        Last = 1873,
+        KyBattleEditorHeading, KyWarEditorHeading, KyEdRaise, KyEdLower, KyEdFlatten, KyEdWater, KyEdPod,     // 1874-1880 (round 385)
+        KyEdFractal, KyEdNextFractal, KyMapAdd, KyMapCut, KyMapLarger, KyMapSmaller, KyMapWider,              // 1881-1887 (round 385)
+        KyMapNarrower, KyMapReset, KyMapNewSeed, KyMapSide, KyMapJelly, KyMapLandPull, KyMapUndo,             // 1888-1894 (round 385)
+        Last = 1894,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -357,6 +360,27 @@ namespace wow::enginetext
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
         { EeMapEditor, { "War map editor", "Éditeur de carte de guerre", "Kriegskarten-Editor", "Editor della mappa di guerra", "Editor del mapa de guerra" } },
         { EeMapHelp, { "Drag a sector to move it, the wheel to grow it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H side; Backspace undoes; Esc back.", "Glissez un secteur pour le déplacer, la molette pour l'agrandir ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N graine ; H camp ; Retour arrière annule ; Échap.", "Sektor ziehen zum Verschieben, Mausrad zum Wachsen; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurück, N Startwert; H Seite; Rücktaste rückgängig; Esc.", "Trascina un settore per spostarlo, la rotellina per ingrandirlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N seme; H fazione; Backspace annulla; Esc.", "Arrastre un sector para moverlo, la rueda para agrandarlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N semilla; H bando; Retroceso deshace; Esc." } },
+        { KyBattleEditorHeading, { "The battle map editor's keys", "Touches de l'éditeur de bataille", "Tasten des Schlachtkarten-Editors", "Tasti dell'editor di battaglia", "Teclas del editor de batalla" } },
+        { KyWarEditorHeading, { "The war map editor's keys", "Touches de l'éditeur de carte de guerre", "Tasten des Kriegskarten-Editors", "Tasti dell'editor della mappa di guerra", "Teclas del editor del mapa de guerra" } },
+        { KyEdRaise, { "Raise the ground", "Élever le sol", "Boden anheben", "Alza il terreno", "Elevar el terreno" } },
+        { KyEdLower, { "Lower the ground", "Abaisser le sol", "Boden absenken", "Abbassa il terreno", "Bajar el terreno" } },
+        { KyEdFlatten, { "Flatten the ground", "Aplanir le sol", "Boden einebnen", "Spiana il terreno", "Aplanar el terreno" } },
+        { KyEdWater, { "Water or land", "Eau ou terre", "Wasser oder Land", "Acqua o terra", "Agua o tierra" } },
+        { KyEdPod, { "Land a pod", "Poser une capsule", "Kapsel landen", "Fai atterrare una capsula", "Aterrizar una cápsula" } },
+        { KyEdFractal, { "Stamp the fractal", "Appliquer la fractale", "Fraktal stempeln", "Imprimi il frattale", "Estampar el fractal" } },
+        { KyEdNextFractal, { "Next fractal", "Fractale suivante", "Nächstes Fraktal", "Frattale successivo", "Fractal siguiente" } },
+        { KyMapAdd, { "Add a sector", "Ajouter un secteur", "Sektor hinzufügen", "Aggiungi un settore", "Añadir un sector" } },
+        { KyMapCut, { "Cut a sector", "Retirer un secteur", "Sektor entfernen", "Togli un settore", "Quitar un sector" } },
+        { KyMapLarger, { "Larger", "Plus grand", "Größer", "Più grande", "Más grande" } },
+        { KyMapSmaller, { "Smaller", "Plus petit", "Kleiner", "Più piccolo", "Más pequeño" } },
+        { KyMapWider, { "Wider", "Plus large", "Breiter", "Più largo", "Más ancho" } },
+        { KyMapNarrower, { "Narrower", "Plus étroit", "Schmaler", "Più stretto", "Más estrecho" } },
+        { KyMapReset, { "Reset the hand edits", "Annuler les retouches", "Handänderungen zurücksetzen", "Azzera le modifiche", "Restablecer las ediciones" } },
+        { KyMapNewSeed, { "A new seed", "Nouvelle graine", "Neuer Startwert", "Nuovo seme", "Nueva semilla" } },
+        { KyMapSide, { "The other side's look", "L'aspect de l'autre camp", "Ansicht der anderen Seite", "L'aspetto dell'altra fazione", "El aspecto del otro bando" } },
+        { KyMapJelly, { "Jelly drag on or off", "Glissement souple oui ou non", "Weiches Ziehen an oder aus", "Trascinamento morbido sì o no", "Arrastre blando sí o no" } },
+        { KyMapLandPull, { "The land's pull", "Attraction du relief", "Zug vom Gelände", "Attrazione del terreno", "Atracción del terreno" } },
+        { KyMapUndo, { "Undo", "Annuler", "Rückgängig", "Annulla", "Deshacer" } },
         { EeOriginalEarth, { "the original's (30)", "l'original (30)", "das Original (30)", "l'originale (30)", "el original (30)" } },
         { EeOriginalAbout, { "The original game's British Isles: its 30 sectors, you against the computer. Step Sectors for a made earth.", "Les îles Britanniques du jeu original : ses 30 secteurs, vous contre l'ordinateur. Changez Secteurs pour une terre faite.", "Die Britischen Inseln des Originalspiels: 30 Sektoren, du gegen den Computer. Sektoren ändern für eine erzeugte Welt.", "Le isole britanniche del gioco originale: 30 settori, tu contro il computer. Cambia Settori per una terra creata.", "Las islas británicas del juego original: sus 30 sectores, usted contra el ordenador. Cambie Sectores para una tierra creada." } },
         { EeJellyOn, { "Jelly drag on: a dragged sector's neighbours follow it (J).", "Glissement souple activé : les voisins suivent le secteur (J).", "Weiches Ziehen an: die Nachbarn folgen dem Sektor (J).", "Trascinamento morbido attivo: i vicini seguono il settore (J).", "Arrastre blando activado: los vecinos siguen al sector (J)." } },

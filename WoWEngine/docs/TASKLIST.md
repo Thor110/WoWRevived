@@ -27,6 +27,27 @@ of what the engine is; this is the list to work from.
     other sector data than who holds each sector (so nothing can be read to cheat); a direct match sends the full
     data, as it must to stay safe.
 
+0g. [x] **Keys, every one, paged by count** (round 385): the Keys screen built from groups (war map, battle map,
+    battle map editor, war map editor), nine rows a page, as many pages as keys; the editors' keys bindable; mouse
+    middle and side buttons and game pad buttons bindable as keys.
+0h. [ ] **Keys from mods and scripts** (round 385, the owner): a mod's or a script's own key groups (a keys file in
+    the mod, read into the same tables), shown on their own pages and bound the same way.
+0i. [ ] **Formations and ways to move** (round 385, the owner; a Modern Gameplay option): formation keys, units with
+    their own formations and ways to walk and attack.
+0k. [x] **Groups kept to the original's sizes** (round 386): the save bridge splits a group past 5 units into
+    groups of 5 for the original, forces kept (`--convert-save --group-most n`; SAVES.md). Next: route objects, and
+    WoWRevived's C# launcher calling the bridge before it starts the original.
+0l. [ ] **Everything the engine writes constrainable to the original** (round 386, the owner): saves (in: groups),
+    maps, mini-maps, battle maps (in: the pack), war maps (the exe patch, 12), all held to the original's 30 sectors,
+    British Isles size and limits when asked; one install able to start the original WoW.exe (patched, WoWRevived's)
+    beside the engine, so anything made can be tried in both.
+0m. [ ] **Maps as Sieve's state space too** (round 386, the owner): the map formats and their limits a dimension Sieve
+    can walk (the two-way hook: WoW Engine took Sieve's fractals; Sieve takes WoW Engine's maps), through HOOKS.md.
+0j. [ ] **Units that absorb units** (round 385, the owner; a mod or an option): a unit taking in others of its type,
+    two tripods of three becoming one of six, up to 256 in a group, the original save format's own bound (one lead and
+    255 parts: the original game would crash on it, the format holds it); the save checker to warn of such a save
+    for the original and mend it where it can.
+
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
@@ -186,6 +207,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 385: the Keys screen by groups and pages; the editors' keys; mouse and game pad buttons as keys.
 
 - Round 384: side shortcuts; the log's start lines; the original's earth previewed in 30 colours.
 

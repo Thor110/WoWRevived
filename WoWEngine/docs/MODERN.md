@@ -375,6 +375,25 @@ and its key; a row pressed waits for the next key and keeps it in `[Keys]` (Esca
 key is kept as no entry); More keys steps through the pages; The game's own keys clears the page's map
 (`frontend/Keys.cpp`).
 
+(Round 385) The screen is built from groups (`FrontEnd::KeyActions(group)`): the war map, the battle map, the battle
+map editor and the war map editor, each cut into pages of nine rows, as many as its keys need, then the keys that
+don't move; the heading counts the pages ("(5/8)"). A new key is a row in its group's table and gets its page by
+itself. The battle map editor's keys are translated only while its editor is on (its own bindings first, then the
+battle map's); the war map editor's on its screen. A binding can be a keyboard key (SDL's name), the mouse's middle
+or side buttons (`Mouse Middle`, `Mouse 4`, `Mouse 5`) or a game pad's button (`Pad A`, `Pad D-pad Up`...): they reach
+the game as keys of their own (`core/InputNames.h`; main.cpp opens game pads as they're plugged in) and records keep
+them as they keep keys.
+
+| Battle map editor action | Game's key | War map editor action | Game's key |
+|---|---|---|---|
+| Raise / lower the ground | Page Up / Page Down | Add a sector / cut a sector | A / Delete |
+| Flatten the ground | End | Larger / smaller | `=` / `-` |
+| Water or land | W | Wider / narrower | `]` / `[` |
+| Land a pod | P | Reset the hand edits / a new seed | R / N |
+| Stamp the fractal / next fractal | F / G | The other side's look | H |
+| | | Jelly drag on or off / the land's pull | J / L |
+| | | Undo | Backspace |
+
 | War map action | Game's key | Battle action | Game's key |
 |---|---|---|---|
 | War map scroll up / down / left / right | the arrows | Battle scroll up / down / left / right | the arrows |

@@ -111,6 +111,18 @@ namespace wow::settingstable
         { "Keys", "Battle next unit", ".", "" }, { "Keys", "Battle halt", "Backspace", "" },
         { "Keys", "Battle minimap", "Tab", "" }, { "Keys", "Battle zoom in", "=", "" },
         { "Keys", "Battle zoom out", "-", "" }, { "Keys", "Battle zoom reset", "R", "" },
+        // (round 385) the battle map editor's and the war map editor's keys; a key's name may also be Mouse Middle,
+        // Mouse 4, Mouse 5 or a game pad's button (Pad A, Pad D-pad Up...)
+        { "Keys", "Battle editor raise", "PageUp", "" }, { "Keys", "Battle editor lower", "PageDown", "" },
+        { "Keys", "Battle editor flatten", "End", "" }, { "Keys", "Battle editor water", "W", "" },
+        { "Keys", "Battle editor pod", "P", "" }, { "Keys", "Battle editor fractal", "F", "" },
+        { "Keys", "Battle editor next fractal", "G", "" }, { "Keys", "War map editor add sector", "A", "" },
+        { "Keys", "War map editor cut sector", "Delete", "" }, { "Keys", "War map editor larger", "=", "" },
+        { "Keys", "War map editor smaller", "-", "" }, { "Keys", "War map editor wider", "]", "" },
+        { "Keys", "War map editor narrower", "[", "" }, { "Keys", "War map editor reset", "R", "" },
+        { "Keys", "War map editor new seed", "N", "" }, { "Keys", "War map editor other side", "H", "" },
+        { "Keys", "War map editor jelly", "J", "" }, { "Keys", "War map editor land pull", "L", "" },
+        { "Keys", "War map editor undo", "Backspace", "" },
         // [Main]
         { "Main", "Game Frequency", "30", "Updates a second. The game is made for 30." },
         { "Main", "Enable Network Version", "0", "The network version's menus (network play isn't in the engine yet)." },

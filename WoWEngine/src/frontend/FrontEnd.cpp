@@ -26,6 +26,7 @@
 #include "core/LandMaker.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
+#include "core/InputNames.h"
 
 #include <algorithm>
 #include <cmath>
@@ -3095,9 +3096,9 @@ namespace wow
     // key for an action is what the map itself answers to, so a binding is a translation: the key set for an
     // action arrives as the game's key for it, and the game's key, once its action has another, as nothing
     // (unless another action has been given it).
-    int FrontEnd::BoundKey(int key, bool battle) const
+    int FrontEnd::BoundKey(int key, int group) const
     {
-        const auto& table = KeyActions(battle);     // (update 350: the table shared with the Keys screen, Keys.cpp)
+        const auto& table = KeyActions(group);      // (update 350: the table shared with the Keys screen, Keys.cpp)
         struct Action { const char* name; int key; };
         std::vector<Action> list;
         for (const KeyAction& a : table) list.push_back({ a.name, a.key });
@@ -3108,7 +3109,7 @@ namespace wow
         {
             const std::string name = ini.GetString("Keys", actions[i].name, "");
             if (name.empty()) continue;
-            const int set = int(SDL_GetKeyFromName(name.c_str()));
+            const int set = input::KeyFromName(name);       // (round 385: a mouse or pad button too)
             if (!set || set == actions[i].key) continue;
             if (key == set) return actions[i].key;
             if (key == actions[i].key) freed = true;
@@ -3288,7 +3289,19 @@ namespace wow
         // MODERN: the maps' keys as [Keys] has them (a key with nothing bound to it any more does nothing)
         if (screen->Id() == BattleMap::Id || screen->Id() == WarMap::Id)
         {
-            key = BoundKey(key, screen->Id() == BattleMap::Id);
+            // (round 385) the battle map editor's keys first, while the editor's on: its own bindings, then the map's
+            if (screen->Id() == BattleMap::Id && static_cast<BattleMap*>(screen.get())->EditorOn())
+            {
+                key = BoundKey(key, KeysBattleEditor);
+                if (!key) return;
+            }
+            key = BoundKey(key, screen->Id() == BattleMap::Id ? KeysBattle : KeysWar);
+            if (!key) return;
+        }
+        // (round 385) the war map editor's keys as [Keys] has them
+        if (screen->Id() == 0x905E)
+        {
+            key = BoundKey(key, KeysWarEditor);
             if (!key) return;
         }
         // MODERN: the battle's zoom

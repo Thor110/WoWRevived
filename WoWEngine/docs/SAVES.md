@@ -38,6 +38,13 @@ save it can't read. Then, and only then, an expanded form (wider counts, the ver
   war is refused with the reason: the original has no way to hold one faction on both sides.
 - Tested: a tagged Martian custom campaign's save made `Martian.001`, the same bytes as the original's layout and
   judged "loads in the original as it is"; a civil war refused; an original save kept byte for byte.
+- **Groups kept to the original's sizes** (round 386, the owner: "it can scan for too many units in a group and reduce
+  them"): the original made at most 5 battle units to an object (its save format holds up to 256: one lead and 255
+  parts, which would crash it). `--convert-save ... [--group-most n]` (5 by default, 0 to leave them) splits a unit's
+  object with more into several of at most n each, every unit kept and each new object with ids of its own
+  (`hooks::SplitLargeGroups`); the check's "more than 5 battle units" caution goes with it. A test: a group of 12 made
+  5, 5 and 2. Not yet: units travelling on a war map route (their objects in the route's list are left as they are),
+  and WoWRevived's C# launcher calling it (item 1 below).
 
 ## Next (in this order)
 

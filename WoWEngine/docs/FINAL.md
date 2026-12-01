@@ -32,6 +32,13 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 379** (round 386, phase 0): the save bridge splits groups past the original's 5 into groups it knows,
+  every unit kept (`hooks::SplitLargeGroups`, `--convert-save --group-most n`, a test); the owner's constrain-to-the-
+  original and Sieve notes (TASKLIST 0k-0m). wowtests 111.
+- **Update 378** (round 385): the Keys screen by groups, nine rows a page, as many pages as keys (Keys.cpp); the
+  battle map editor's and the war map editor's keys bindable (`KeyActions(group)`, `BoundKey(key, group)`,
+  `BattleMap::EditorOn`); mouse middle / side and game pad buttons as keys (`core/InputNames.h`, main.cpp,
+  SDL_INIT_GAMEPAD); the new keys in the settings table; the owner's keys, formations and absorbing notes.
 - **Update 377** (round 384): WoW Human Game and WoW Martian Game shortcuts in the release; WoWEngine.log's
   "Started with:" and "Side at the start:"; the original's earth previewed in the earth editor (its 30 sectors in
   colours, `OriginalEarthPreview`), its Sectors row stepping to and from it, its Skirmish Earth row; the player's

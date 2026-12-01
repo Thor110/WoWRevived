@@ -879,6 +879,7 @@ namespace wow
         size_t ChecksumsExpected() const { return expect.size(); }
         bool PlayingBack() const { return playingBack; }
         // (update 310, docs/SKIRMISH.md "The editor") the side the player orders and sees, switched (only in the editor)
+        bool EditorOn() const { return setup.editor; }     // (round 385: its keys bound by the Keys screen)
         bool EditorSwitchSide()
         {
             if (!setup.editor) return false;

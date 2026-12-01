@@ -2,6 +2,7 @@
 // Needs the original game files, which the installer copies from the two discs.
 #include "Version.h"
 #include "core/Hooks.h"
+#include "core/InputNames.h"
 #include "platform/Launch.h"
 #include "core/Bmp.h"
 #include "core/GameFiles.h"
@@ -182,9 +183,14 @@ namespace
         if (cmd == "--convert-save" && argc >= 4)
         {
             const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
-            int slot = 0;
-            for (int i = 4; i + 1 < argc; i++) if (std::string(argv[i]) == "--slot") slot = std::atoi(argv[i + 1]);
-            const auto o = wow::hooks::ConvertForOriginal(argv[2], b, slot);
+            int slot = 0, most = 5;
+            for (int i = 4; i + 1 < argc; i++)
+            {
+                if (std::string(argv[i]) == "--slot") slot = std::atoi(argv[i + 1]);
+                // (round 386) the most units to a group for the original (5 its own most; 0 leaves groups as they are)
+                if (std::string(argv[i]) == "--group-most") most = std::max(0, std::atoi(argv[i + 1]));
+            }
+            const auto o = wow::hooks::ConvertForOriginal(argv[2], b, slot, most);
             if (!o.ok) { std::printf("%s: not made for the original: %s\n", argv[2], o.reason.c_str()); return 1; }
             fs::path out = argv[3];
             if (fs::is_directory(out)) out /= o.name;
@@ -615,7 +621,7 @@ int main(int argc, char** argv)
 {
     if (const int r = RunHooksCommand(argc, argv); r >= 0) return r;   // (update 316: the hooks' commands, no window)
     StartLogFile();
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
     {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return 1;
@@ -1202,7 +1208,22 @@ int main(int argc, char** argv)
                     if (down && (!inside || !active)) break;
                     if (event.button.button == SDL_BUTTON_LEFT) input(down ? 0x201 : 0x202, 0, x, y);
                     else if (event.button.button == SDL_BUTTON_RIGHT) input(down ? 0x204 : 0x205, 0, x, y);
+                    // (round 385) the middle and side buttons are keys the Keys screen can bind (core/InputNames.h)
+                    else if (event.button.button == SDL_BUTTON_MIDDLE || event.button.button == SDL_BUTTON_X1 || event.button.button == SDL_BUTTON_X2)
+                    {
+                        const int key = wow::input::MouseBase + (event.button.button == SDL_BUTTON_MIDDLE ? 0 : event.button.button == SDL_BUTTON_X1 ? 1 : 2);
+                        input(down ? 0x100 : 0x101, VirtualFromKey(key), 0, 0);
+                    }
                 }
+                    break;
+                // (round 385) a game pad: opened as it's plugged in, its buttons keys the Keys screen can bind
+                case SDL_EVENT_GAMEPAD_ADDED:
+                    if (SDL_Gamepad* pad = SDL_OpenGamepad(event.gdevice.which)) SDL_Log("Game pad: %s", SDL_GetGamepadName(pad));
+                    break;
+                case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+                case SDL_EVENT_GAMEPAD_BUTTON_UP:
+                    if (active || event.type == SDL_EVENT_GAMEPAD_BUTTON_UP)
+                        input(event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? 0x100 : 0x101, VirtualFromKey(wow::input::PadBase + int(event.gbutton.button)), 0, 0);
                     break;
                 default: break;
                 }

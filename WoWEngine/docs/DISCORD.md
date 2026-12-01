@@ -61,3 +61,5 @@ new lines go at the end.
 - A release has WoW Human Game and WoW Martian Game shortcuts beside the programs, to start as either side straight away.
 - WoWEngine.log now says how the game was started and which side it began as.
 - The earth editor shows the original British Isles too: its 30 sectors, each in its own colour.
+- The Keys screen has every key now, the editors' too, as many pages as it needs, and a key can be a mouse's middle or side button or a game pad's button.
+- WoWEngine --convert-save now splits any group of more than five units into groups of five for the original game, keeping every unit.

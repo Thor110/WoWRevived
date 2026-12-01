@@ -10,6 +10,8 @@
 #include <utility>
 #include <vector>
 
+namespace wow { struct SaveFile; }
+
 namespace wow::hooks
 {
     // ---- The version manifest ("manifest 1": one "key value" a line, in this order) ----
@@ -52,7 +54,11 @@ namespace wow::hooks
         std::vector<std::string> cautions;  // as the check's
     };
     // slot: the original's slot to name it for (1-5); 0 keeps a slot it already has, else 1
-    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot = 0);
+    // (round 386) an object with more battle units than `most` (the original made at most 5) is split into several
+    // objects of at most `most` each, so the original gets the same forces in groups it knows; 0 leaves them
+    Conversion ConvertForOriginal(const std::string& fileName, std::span<const uint8_t> bytes, int slot = 0, int most = 5);
+    // the split itself, on a save: the objects split (each new one with ids of its own); a unit's objects only
+    int SplitLargeGroups(wow::SaveFile& save, int most);
 
     // ---- Padding maps ("padmap 1") ----
     struct PadRange { size_t offset = 0, length = 0; std::string kind; uint8_t value = 0; };   // kind: fill, namepad

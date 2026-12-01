@@ -1,14 +1,18 @@
-// MODERN (update 350, PLAN I9, FINAL A7): the Keys screen. The two maps' keys, already changeable in WoWRevived.ini's
-// [Keys] (FrontEnd::BoundKey, docs/MODERN.md "Key bindings"), shown and changed from the menus: five pages (each map's
-// actions in two halves, so every page fits at 640 x 480, PLAN I50, and the keys that don't move), a row for each
-// action with its key; a row pressed waits for the next key and keeps it in [Keys] (Escape keeps the old one); The
-// game's own keys clears the page's map.
+// MODERN (update 350, PLAN I9, FINAL A7): the Keys screen. The maps' and the editors' keys, changeable in
+// WoWRevived.ini's [Keys] (FrontEnd::BoundKey, docs/MODERN.md "Key bindings"), shown and changed from the menus: each
+// group's actions cut into pages of nine (so every page fits at 640 x 480), as many pages as there are actions, then
+// the keys that don't move; a row for each action with its key; a row pressed waits for the next key (or mouse
+// button, or game pad button: core/InputNames.h) and keeps it in [Keys] (Escape keeps the old one); The game's own
+// keys clears the page's group.
 #include "frontend/FrontEnd.h"
 
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_keycode.h>
 
 #include "core/EngineText.h"
+#include "core/InputNames.h"
+
+#include <algorithm>
 
 namespace wow
 {
@@ -19,7 +23,7 @@ namespace wow
         constexpr int CmdKeysReset = 0x9039;    // the page's keys back to the game's own
     }
 
-    const std::vector<FrontEnd::KeyAction>& FrontEnd::KeyActions(bool battle)
+    const std::vector<FrontEnd::KeyAction>& FrontEnd::KeyActions(int group)
     {
         using namespace enginetext;
         static const std::vector<KeyAction> War = {
@@ -42,41 +46,92 @@ namespace wow
             { "Battle minimap", SDLK_TAB, KyMinimap }, { "Battle zoom in", SDLK_EQUALS, KyZoomIn },
             { "Battle zoom out", SDLK_MINUS, KyZoomOut }, { "Battle zoom reset", SDLK_R, KyZoomReset },
         };
-        return battle ? Battle : War;
+        // (round 385) the battle map editor's keys (the ground under the mouse; only while the editor's on)
+        static const std::vector<KeyAction> BattleEditor = {
+            { "Battle editor raise", SDLK_PAGEUP, KyEdRaise }, { "Battle editor lower", SDLK_PAGEDOWN, KyEdLower },
+            { "Battle editor flatten", SDLK_END, KyEdFlatten }, { "Battle editor water", SDLK_W, KyEdWater },
+            { "Battle editor pod", SDLK_P, KyEdPod }, { "Battle editor fractal", SDLK_F, KyEdFractal },
+            { "Battle editor next fractal", SDLK_G, KyEdNextFractal },
+        };
+        // (round 385) the war map editor's keys (EarthEditor.cpp)
+        static const std::vector<KeyAction> WarEditor = {
+            { "War map editor add sector", SDLK_A, KyMapAdd }, { "War map editor cut sector", SDLK_DELETE, KyMapCut },
+            { "War map editor larger", SDLK_EQUALS, KyMapLarger }, { "War map editor smaller", SDLK_MINUS, KyMapSmaller },
+            { "War map editor wider", SDLK_RIGHTBRACKET, KyMapWider }, { "War map editor narrower", SDLK_LEFTBRACKET, KyMapNarrower },
+            { "War map editor reset", SDLK_R, KyMapReset }, { "War map editor new seed", SDLK_N, KyMapNewSeed },
+            { "War map editor other side", SDLK_H, KyMapSide }, { "War map editor jelly", SDLK_J, KyMapJelly },
+            { "War map editor land pull", SDLK_L, KyMapLandPull }, { "War map editor undo", SDLK_BACKSPACE, KyMapUndo },
+        };
+        static const std::vector<KeyAction> None;
+        switch (group)
+        {
+        case KeysWar: return War;
+        case KeysBattle: return Battle;
+        case KeysBattleEditor: return BattleEditor;
+        case KeysWarEditor: return WarEditor;
+        default: return None;
+        }
     }
 
-    // pages 0 and 1 the war map's actions, 2 and 3 the battle map's (half a map's to a page, so each fits at 640 x
-    // 480), 4 the keys that don't move; More keys steps through them
+    namespace
+    {
+        // (round 385, the owner: "pages to the keys menu ... dynamic so that as new keys get added, new pages and keys
+        // appear") a page: a group's rows from one to another, or (group -1) the keys that don't move. Each group's
+        // rows are cut into pages of RowsPerPage (so each fits 640 x 480), however many there are
+        constexpr size_t RowsPerPage = 9;
+        struct KeysPage { int group; size_t from, to; };
+        std::vector<KeysPage> KeysPages()
+        {
+            std::vector<KeysPage> pages;
+            for (int g = 0; g < FrontEnd::KeyGroups; g++)
+            {
+                const size_t n = FrontEnd::KeyActions(g).size();
+                for (size_t at = 0; at < n; at += RowsPerPage) pages.push_back({ g, at, std::min(n, at + RowsPerPage) });
+            }
+            pages.push_back({ -1, 0, 0 });
+            return pages;
+        }
+    }
+
+    // every group's pages, then the keys that don't move; More keys steps through them
     std::unique_ptr<Screen> FrontEnd::KeysMenu(int page, int previous)
     {
-        page = ((page % 5) + 5) % 5;
+        const auto pages = KeysPages();
+        const int count = int(pages.size());
+        page = ((page % count) + count) % count;
         keysPage = page;
         keysBack = previous;
-        const bool battle = page == 2 || page == 3, second = page == 1 || page == 3;
+        const KeysPage& p = pages[size_t(page)];
         int background = 0, group = 0;
         MenuLook(previous, background, group);
         auto m = std::make_unique<Menu>(CmdKeys, res, settings.colours, background, group, 0);
-        const std::string counter = " (" + std::to_string(page + 1) + "/5)";
-        m->AddHeadingText((page == 4 ? res.String(enginetext::KyMenu) : res.String(battle ? enginetext::KyBattleHeading : enginetext::KyWarHeading)) + counter);
-        if (page == 4) m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyFixed)));
+        const std::string counter = " (" + std::to_string(page + 1) + "/" + std::to_string(count) + ")";
+        static const int Headings[KeyGroups] = { enginetext::KyWarHeading, enginetext::KyBattleHeading, enginetext::KyBattleEditorHeading, enginetext::KyWarEditorHeading };
+        m->AddHeadingText((p.group < 0 ? res.String(enginetext::KyMenu) : res.String(Headings[p.group])) + counter);
+        if (p.group < 0) m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyFixed)));
         else
         {
-            const auto& actions = KeyActions(battle);
-            const size_t half = (actions.size() + 1) / 2, from = second ? half : 0, to = second ? actions.size() : half;
-            for (size_t i = from; i < to; i++)
+            const auto& actions = KeyActions(p.group);
+            for (size_t i = p.from; i < p.to; i++)
             {
                 const KeyAction& a = actions[i];
                 const std::string set = ini.GetString("Keys", a.name, "");
                 const std::string key = int(i) == keyCapture ? res.String(enginetext::KyPress)
-                                      : !set.empty() ? set : std::string(SDL_GetKeyName(SDL_Keycode(a.key)));
+                                      : !set.empty() ? set : input::KeyName(a.key);
                 m->AddButtonText(CmdKeyRow, res.String(a.text) + ": " + key, int(i));
             }
         }
         m->AddButtonText(CmdKeys, res.String(enginetext::KyMore), page + 1);
-        if (page != 4) m->AddButtonText(CmdKeysReset, res.String(enginetext::KyReset));
+        if (p.group >= 0) m->AddButtonText(CmdKeysReset, res.String(enginetext::KyReset));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
+    }
+
+    int FrontEnd::KeysGroupOfPage() const
+    {
+        const auto pages = KeysPages();
+        return keysPage >= 0 && size_t(keysPage) < pages.size() ? pages[size_t(keysPage)].group : -1;
     }
 
     bool FrontEnd::KeysCommand(const Command& command)
@@ -93,7 +148,7 @@ namespace wow
             ShowMenu(KeysMenu(keysPage, keysBack), keysBack);
             return true;
         case CmdKeysReset:
-            for (const KeyAction& a : KeyActions(keysPage == 2 || keysPage == 3)) ini.SetString("Keys", a.name, "");
+            for (const KeyAction& a : KeyActions(KeysGroupOfPage())) ini.SetString("Keys", a.name, "");
             keyCapture = -1;
             ShowMenu(KeysMenu(keysPage, keysBack), keysBack);
             return true;
@@ -106,16 +161,16 @@ namespace wow
     bool FrontEnd::KeysKey(int key)
     {
         if (keyCapture < 0 || !screen || screen->Id() != CmdKeys) { keyCapture = -1; return false; }
-        const auto& actions = KeyActions(keysPage == 2 || keysPage == 3);
+        const auto& actions = KeyActions(KeysGroupOfPage());
         if (key != int(SDLK_ESCAPE) && size_t(keyCapture) < actions.size())
         {
             const KeyAction& a = actions[size_t(keyCapture)];
-            const char* name = SDL_GetKeyName(SDL_Keycode(key));
-            if (name && *name)
+            const std::string name = input::KeyName(key);       // (a mouse button or a pad's too, round 385)
+            if (!name.empty())
             {
                 // the game's own key kept as "nothing set", so [Keys] stays as small as it can
-                ini.SetString("Keys", a.name, key == a.key ? std::string() : std::string(name));
-                SDL_Log("Keys: %s set to %s", a.name, name);
+                ini.SetString("Keys", a.name, key == a.key ? std::string() : name);
+                SDL_Log("Keys: %s set to %s", a.name, name.c_str());
             }
         }
         keyCapture = -1;
