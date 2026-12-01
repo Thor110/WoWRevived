@@ -16,6 +16,7 @@
 #include <fstream>
 #include <iterator>
 #include "frontend/FrontEnd.h"
+#include "frontend/SidesPreview.h"
 #include "frontend/Resources.h"
 #include "frontend/Settings.h"
 #include "platform/Video.h"
@@ -100,6 +101,7 @@ namespace
         bool noLoose = false;                   // --no-loose: the engine's own DAT and MAPS files aren't used (the game's files only)
         fs::path frames;                        // --frames <folder>: with --screenshot, every update's picture saved there
         fs::path checksums;                     // --checksums <file>: each update's map state checksum (docs/NETWORK.md N0.7)
+        fs::path sidesPreview;                  // (round 361) --sides-preview <folder>: the war map with many sides' colours
         // (update 282, docs/NETWORK.md N7.2) a network match from the command line: hosted on a port (direct), or
         // joined at an address (the host's match taken without the question), for the two-process test
         int hostMatch = 0;
@@ -334,6 +336,7 @@ namespace
             else if (arg == "--no-loose") o.noLoose = true;
             else if (arg == "--frames" && i + 1 < argc) o.frames = argv[++i];
             else if (arg == "--checksums" && i + 1 < argc) o.checksums = argv[++i];
+            else if (arg == "--sides-preview" && i + 1 < argc) o.sidesPreview = argv[++i];
             // (--host-match relay: through the relay [Multiplayer] "Relay server" names)
             else if (arg == "--host-match") o.hostMatch = i + 1 < argc && argv[i + 1][0] != '-' ? (std::string(argv[++i]) == "relay" ? -1 : std::atoi(argv[i])) : 29898;
             else if (arg == "--join-match" && i + 1 < argc) o.joinMatch = argv[++i];
@@ -713,6 +716,7 @@ int main(int argc, char** argv)
         // MODERN: WoWRevived's enhanced interface sprites, from the start (docs/MODERN.md "Enhanced assets")
         resources.AllowEnhancedAssets(!options.noLoose);
         resources.SetEnhancedAssets(ini.GetBool("Modern", "Enhanced assets", false));
+        if (!options.sidesPreview.empty()) return wow::WriteSidesPreview(resources, options.sidesPreview) > 0 ? 0 : 1;
         const wow::FrontEndSettings settings = ReadSettings(*files);
         TickNs = uint64_t(1000 / settings.gameFrequency) * 1'000'000ull;
         wow::FrontEnd frontEnd(resources, settings, ini, vfs.Files());

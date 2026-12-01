@@ -105,7 +105,9 @@ namespace wow::enginetext
         EdMakeCampaign, EdMakerPreface, EdFromHumanStart, EdFromMartianStart, EdRandomHumans, EdRandomMartians,   // 1765-1770 (354)
         EdSaveAsCampaign, EdCampaignName, EdCampaignAuthor, EdSaveCampaignNow, EdCampaignSaved, EdNoCivilCampaign, EdCampaignNotSaved,   // 1771-1777 (354)
         SkMore, SkMoreWarMap, SkMoreHeading, SkAttackStrength, SkDefenders, SkAttackFrom, SkFromAnySector, SkMoreAbout, SkMoreAboutWarMap,   // 1778-1786 (355)
-        Last = 1786,
+        MpSpeedConstant, MpConstantSpeed,                                                                    // 1787-1788 (round 361)
+        BmLeaveArea,                                                                                         // 1789 (round 361)
+        Last = 1789,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -301,6 +303,9 @@ namespace wow::enginetext
         { MpSpeedHost, { "the host's", "celle de l'hôte", "die des Gastgebers", "quella dell'host", "la del anfitrión" } },
         { MpSpeedEither, { "either player's", "celle de chaque joueur", "die beider Spieler", "quella di entrambi", "la de cualquier jugador" } },
         { MpSpeedAgreed, { "agreed", "d'un commun accord", "nach Absprache", "concordata", "de mutuo acuerdo" } },
+        { MpSpeedConstant, { "constant (speed %s)", "constante (vitesse %s)", "konstant (Tempo %s)", "costante (velocità %s)", "constante (velocidad %s)" } },
+        { BmLeaveArea, { "Leave area", "Quitter la zone", "Gebiet verlassen", "Lascia l'area", "Abandonar la zona" } },
+        { MpConstantSpeed, { "Constant speed: %s", "Vitesse constante : %s", "Konstantes Tempo: %s", "Velocità costante: %s", "Velocidad constante: %s" } },
         { MpPause, { "Pause: %s", "Pause : %s", "Pause: %s", "Pausa: %s", "Pausa: %s" } },
         { MpPauseOff, { "off", "désactivée", "aus", "disattivata", "desactivada" } },
         { MpPauseEither, { "either player", "chaque joueur", "beide Spieler", "entrambi i giocatori", "cualquier jugador" } },

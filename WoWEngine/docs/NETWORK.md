@@ -60,6 +60,12 @@ so a loaded match plays by them. Each also stands in the ini as the host's defau
 - *Original*: as the retail game: time runs only when both have it on, then at speed 10; the slider does nothing.
 - *Host*: the host's slider sets both games' speed; the joiner's slider is shown but locked.
 - *Either*: either player's change takes effect on both at once.
+- *Constant* (round 361, the owner: "time progress at a prespecified rate ... an option for the host"): the clock
+  runs at the host's Constant speed (1-10, `[Multiplayer] "Constant speed"`, in the start message after the three
+  option bytes, read only with this rule so older records read as before) for the whole match: `Match::Process`
+  sets the speed and time on for both at the first tick and again each second while the match runs (not paused, no
+  one on a battle map), and drops every player's speed, time and Advance Time order. Checked with two engines: in
+  step, and at speed 2 and 10 the same ticks reached 2 and 9 September whatever the joining player pressed.
 - *Agreed*: a change is a proposal: the other player is asked ("Martian Player asks: speed 5. Accept / Decline"),
   and it takes effect on both only when accepted. Time on / off is agreed the same way: one side turning time off
   asks the other, and so does turning it back on (the original's vote, made into a question with an answer).

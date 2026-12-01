@@ -103,6 +103,7 @@ def run_match(engine, game, c):
             if not re.search(r"Battle map: sector 10", log):
                 problems.append(f"{who}: no battle")
             problems += [f"{who}: unwanted /{n}/" for n in c["never"] if re.search(n, log)]
+            problems += [f"{who}: missing /{w}/" for w in c["want"] if not re.search(w, log)]     # (round 361)
         # the rules in play the same on both (the host's), and, where the case set them apart, the joiner's own other
         in_play = [re.search(r"the rules in play (\w+) \(this player's own (\w+)\)", log) for log in (hlog, jlog)]
         if not all(in_play):
@@ -242,6 +243,11 @@ def cases(game):
     out.append(case("match", "each player's own colours", None,
                     match={"host": {"Colours": {"Hue Humans": "200", "Hue Martians": "90"}},
                            "join": {"Colours": {"Hue Humans": "359", "Hue Martians": "0"}}}))
+    # (round 361, the owner) Constant: the host's speed for the whole match, the joiner's digits doing nothing
+    out.append(case("match", "a constant clock (the host's speed 6): in step", None,
+                    match={"host": {"Multiplayer": {"Speed control": "4", "Constant speed": "6"}},
+                           "join_keys": "netwait,nett:300,1,nett:1400"},
+                    want=[r"Match: the clock constant at speed 6"]))
     out.append(case("match", "walk about on, F8 and a cheat typed: nothing", None,
                     match={"host": {"Modern": {"Walk about": "1"}}, "join": {"Modern": {"Walk about": "1"}},
                            "join_keys": "netwait,nett:400,f8,s,h,y,m,nett:1000"},

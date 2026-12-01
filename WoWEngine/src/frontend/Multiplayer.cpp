@@ -152,6 +152,13 @@ namespace wow
 
     std::string FrontEnd::MpText(int id) const { return res.String(id); }
 
+    // (round 361) a speed rule's name: Original, Host, Either, Agreed, or Constant with its speed
+    std::string FrontEnd::SpeedRuleText(int rule, const std::string& constant) const
+    {
+        static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
+        return rule == 4 ? enginetext::FillText(MpText(enginetext::MpSpeedConstant), constant) : MpText(Speeds[std::clamp(rule, 0, 3)]);
+    }
+
     // ---- the rules: the settings that change the game, the host's for both ----
 
     // Every setting of the sections that change what happens (the tuning, the vehicles, the battle map's fog and
@@ -229,9 +236,12 @@ namespace wow
             m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSide), res.String(second ? other : first)), 6);
             m->SetLastTip(res.String((second ? other : first) + enginetext::TipOffset));
         }
-        static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
+        // (round 361, the owner) Constant: the clock at the host's speed for the whole match, its speed a row of its own
+        const int speedRule = std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4);
+        const std::string constant = std::to_string(std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10));
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSpeed), SpeedRuleText(speedRule, constant)), 1);
+        if (speedRule == 4) m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConstantSpeed), constant), 7);
         static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
-        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSpeed), MpText(Speeds[std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 3)])), 1);
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpPause), MpText(Pauses[std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2)])), 2);
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpBriefings), MpText(ini.GetBool(Section, "Skip briefings", false) ? enginetext::MpSkipped : enginetext::MpShown)), 3);
         const bool relay = ini.GetBool(Section, "Relay", false);
@@ -308,7 +318,6 @@ namespace wow
             const bool civil = IsCivilWar(Campaign(s.campaignWord & CampaignFlags::KindMask));
             const std::string hostSide = MpText(s.hostHuman ? enginetext::MpHumans : enginetext::MpMartians);
             const std::string mySide = MpText((civil ? s.hostHuman : !s.hostHuman) ? enginetext::MpHumans : enginetext::MpMartians);
-            static const int Speeds[4] = { enginetext::MpSpeedOriginal, enginetext::MpSpeedHost, enginetext::MpSpeedEither, enginetext::MpSpeedAgreed };
             static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
             std::string text = Format(MpText(enginetext::MpCampaign), s.name) + "\n";
             if (netMatch->switchedSide) text = Format(MpText(enginetext::MpSwitchedSide), MpText(res.Human() ? enginetext::MpHumans : enginetext::MpMartians)) + "\n" + text;
@@ -327,7 +336,7 @@ namespace wow
             if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, hostName);
             if (auto at = sides.find("%s"); at != std::string::npos) sides.replace(at, 2, myName);
             text += sides + "\n";
-            text += Format(MpText(enginetext::MpSpeed), MpText(Speeds[int(s.options.speed) & 3])) + "\n";
+            text += Format(MpText(enginetext::MpSpeed), SpeedRuleText(std::min(int(s.options.speed), 4), std::to_string(s.options.constantSpeed))) + "\n";
             text += Format(MpText(enginetext::MpPause), MpText(Pauses[std::min(int(s.options.pause), 2)])) + "\n";
             text += Format(MpText(enginetext::MpBriefings), MpText(s.options.skipBriefings ? enginetext::MpSkipped : enginetext::MpShown));
             m->AddTextBlock(m->WrapBlock(text));
@@ -414,7 +423,8 @@ namespace wow
         }
         // the start's bytes, and with them what's kept beside the save
         n.setup.start = ReadFile(SlotFile(n.slot));
-        n.setup.options.speed = game::SpeedControl(std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 3));
+        n.setup.options.speed = game::SpeedControl(std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4));
+        n.setup.options.constantSpeed = std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10);
         n.setup.options.pause = game::PauseControl(std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2));
         n.setup.options.skipBriefings = ini.GetBool(Section, "Skip briefings", false);
         n.setup.hostHuman = res.Human() ? 1 : 0;
@@ -635,6 +645,7 @@ namespace wow
                 {
                     // the options the match was played with, to start from
                     ini.SetInt(Section, "Speed control", int(info->options.speed));
+                    if (info->options.speed == game::SpeedControl::Constant) ini.SetInt(Section, "Constant speed", info->options.constantSpeed);
                     ini.SetInt(Section, "Pause control", int(info->options.pause));
                     ini.SetBool(Section, "Skip briefings", info->options.skipBriefings);
                 }
@@ -663,7 +674,8 @@ namespace wow
                 }
                 break;
             case 6: ini.SetInt(Section, "Civil side", 1 - std::clamp(ini.GetInt(Section, "Civil side", 0), 0, 1)); break;
-            case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 3) + 1) % 4); break;
+            case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4) + 1) % 5); break;
+            case 7: ini.SetInt(Section, "Constant speed", std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10) % 10 + 1); break;
             case 2: ini.SetInt(Section, "Pause control", (std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2) + 1) % 3); break;
             case 3: ini.SetBool(Section, "Skip briefings", !ini.GetBool(Section, "Skip briefings", false)); break;
             case 4: case 5: ini.SetBool(Section, "Relay", !ini.GetBool(Section, "Relay", false)); break;

@@ -32,6 +32,11 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 357** (round 361, the owner): **Constant** speed for network matches (the host's speed, 1-10, the whole
+  match, nobody's change taking); the battle map's Escape menu says **Leave area** (back to the war map) when no
+  battle is on, Auto Resolve only for a battle; and a preview of many sides: `WoWEngine <game> --sides-preview
+  <folder>` draws the war map and mini-map with each sector in its side's colour (30 sides, 2 players and 28 bots,
+  the original two, all alike, a dark look; PLAN I36, I42).
 - **Update 356** (round 359, players' reports): a builder moved with other units or made part of a battle group lost
   Build (and its Build List closed at once) until the battle map was opened again: Build now follows the unit's own
   war map object, as the game's +0x48 does, not the group's (a group made on the battle map has none). And the

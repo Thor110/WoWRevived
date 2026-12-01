@@ -1042,6 +1042,7 @@ namespace wow
         bool Fought() const { return battleOn; }
         bool Forfeited() const { return forfeit; }
         bool Decided() const { return battleDecided; }
+        bool BattleOn() const { return battleOn; }     // (round 361) both sides' units in the sector, a battle being fought
         // (update 332, the colour picker) the sides' colours changed while the battle is on: its turned tables made again
         void SetHues(int humans, int martians, int civilOther)
         {

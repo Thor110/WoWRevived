@@ -78,3 +78,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 358 | 358 (the engine at 355) | - | - | WoWEngine only: the owner's London frame read against the deployment path (PLAN A5): the check's arithmetic the same as the original's; what remains needs the original running |
 | 359 | 359 (the engine at 356) | - | - | WoWEngine only: players' reports fixed: a builder's Build lost after grouping; the computer's factories stacked on one spot after an upgrade; README section 15 brought up to date |
 | 360 | 360 (the engine at 356) | - | - | WoWEngine only: wowrelay.exe given WoWViewer's icon (the game's own IconGroup131); the owner's 28 bots and 2 players and constant-time match noted (PLAN I36) |
+| 361 | 361 (the engine at 357) | - | - | WoWEngine only: Constant speed for network matches; Leave area on the battle map when no battle is on; a preview of many sides on the war map and mini-map (--sides-preview) |

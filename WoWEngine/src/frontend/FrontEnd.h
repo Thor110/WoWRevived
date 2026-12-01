@@ -263,6 +263,7 @@ namespace wow
         std::unique_ptr<Screen> MpLoadMenu();
         std::unique_ptr<Screen> MpMessage(const std::string& heading, const std::string& text);
         std::string MpText(int id) const;
+        std::string SpeedRuleText(int rule, const std::string& constant) const;   // (round 361)
         std::optional<CustomCampaign> MatchCustom() const;
         int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
         void ResumeWarMap();

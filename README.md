@@ -770,7 +770,9 @@ write one: README-CUSTOM-CAMPAIGNS.txt.
 
 Network Campaign on the main menu: a campaign, civil war or custom campaign for two players, connected directly ( the
 other machine is found on the local network by itself, or by its address ) or through the relay server with a
-four-character code. Both games play by the host's rules, stay in step tick by tick, and save as Network.nnn.
+four-character code. Both games play by the host's rules, stay in step tick by tick, and save as Network.nnn. The
+host chooses how the clock is run, including **Constant**: the war map's clock at a speed the host picks for the whole
+match, with no stopping and starting.
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
 
 ### Skirmishes

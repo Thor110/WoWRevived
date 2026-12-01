@@ -449,7 +449,10 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       players? or have 30 players be at a steady progressing time? or an option for a constant time game through
       relay": a match's clock that runs on at a set pace whoever is busy, the host's or the relay's, as a fourth
       Speed control beside Original, Host, Either and Agreed; the first step toward many sides being two players and
-      bots holding the other sectors' sides.)
+      bots holding the other sectors' sides.) (Round 361: Constant speed done, NETWORK.md; the look previewed,
+      `--sides-preview`. The battle map and war map cycle with many players: a battle run on every machine in the
+      lockstep while the players not in it go on on the war map, the battle's players alone on its map, as the
+      engine already runs battles headless for the arena; the clock constant, so no battle stops everyone.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or

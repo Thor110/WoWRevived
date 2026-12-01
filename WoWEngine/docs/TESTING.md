@@ -554,3 +554,10 @@ level 2); after it, none in the same run. The log line stays, so a stack in play
 being regrouped on the battle map: checked from the code (a group made on the battle map has no war map object, and
 Build now asks the unit's own); in play, select a construction vehicle with other units, move them, then select it
 alone: Build is in its popup and its Build List stays open.
+
+Update 357: Constant speed: the configuration tests' match case "a constant clock (the host's speed 6)" (two engines
+in step, the joiner pressing 1); by hand, speeds 2 and 10 over the same ticks reached 2 and 9 September, the joiner's
+1 and Backspace ignored, the clock going on under a "pod landed" box. Leave area: a new Human game, View map on
+Oxford, Escape: the bottom button reads Leave area and goes back through "Returning to war rooms". The sides
+preview: `WoWEngine <game> --sides-preview <folder>` writes ten pictures (the war map at half size, the mini-map at
+three times, five looks each).

@@ -1412,6 +1412,8 @@ namespace wow
             map->SetMatchView(!netMatch->host, netMatch->setup.hostHuman != 0);
             map->SetMatchVotes(netMatch->setup.options.speed == game::SpeedControl::Original);
             map->SetLockstep(true);
+            if (netMatch->setup.options.speed == game::SpeedControl::Constant)
+                SDL_Log("Match: the clock constant at speed %d (the host's)", netMatch->setup.options.constantSpeed);
         }
         map->StartResearch(modifiers);
         if (loaded) map->Message(res.String(0x465)); // 0x80B3: "Game Loaded"
@@ -1523,7 +1525,12 @@ namespace wow
             m->AddButtonText(0x901A, res.String(netMatch->match->Paused() ? enginetext::MpResumeMatch : enginetext::MpPauseMatch));
         // (update 299, the playtest) on a paused match's look at a sector there's no battle to resolve: the bottom
         // button takes the player back to the war map, as the popup's Return to Warmap does
+        // (round 361, the owner: "if we aren't in combat, auto resolve battle should say leave area ... as auto resolve
+        // battle is only for the actual battles"; the popup's Return to Warmap leaves too) a sector looked at with no
+        // battle on: Leave area, back to the war map
+        const BattleMap* bm = dynamic_cast<const BattleMap*>(battleMap.get());
         if (netMatch && netMatch->visiting) m->AddBottomButtonText(BattleMap::ReturnCommand, res.String(0x47A));
+        else if (bm && !bm->BattleOn()) m->AddBottomButtonText(BattleMap::ReturnCommand, res.String(enginetext::BmLeaveArea));
         else m->AddBottomButtonText(CmdAutoResolve, res.String(enginetext::AutoResolve));
         m->SetPrevious(BattleMap::Id);
         return m;

@@ -1,4 +1,4 @@
-# What remains (round 359, the engine at update 356)
+# What remains (round 361, the engine at update 357)
 
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
@@ -9,7 +9,7 @@ needs the owner. FINAL.md stays the working list; this is the overview.
 The engine plays the original game 1:1 (campaigns, both sides, battles, the war map, saves in the original's form)
 with the modern extras behind settings, and adds: civil wars, custom campaigns, skirmishes from seeds with records
 and replays, network matches, the editor and save editor, walk about, colours, one base difficulty, WoWEngine's own
-computer player at ten depths, and a test harness (unit tests, the configuration tests' 98 checks, records,
+computer player at ten depths, and a test harness (unit tests, the configuration tests' 99 checks, records,
 sweeps, the arena, limits, the assets' round trip). The final list's items 1, 2, 3 and 11 are done; the rest below.
 
 ## A. Work that needs no input (in order)

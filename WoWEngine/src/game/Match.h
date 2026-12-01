@@ -19,6 +19,10 @@ namespace wow::game
         Host,       // the host's slider and switch set both games; the other player's are ignored
         Either,     // either player's change goes for both
         Agreed,     // a change is a request; it's carried out for both once the other player accepts
+        // (round 361, the owner: "time progress at a prespecified rate ... an option for the host") the clock runs at
+        // the host's chosen speed for the whole match: set at the start, kept on, and no player's slider, time
+        // switch or Advance Time changes it; the pause rules are their own
+        Constant,
     };
     enum class PauseControl : uint8_t
     {
@@ -32,6 +36,7 @@ namespace wow::game
         SpeedControl speed = SpeedControl::Agreed;     // (the default since update 290, the owner)
         PauseControl pause = PauseControl::Agreed;
         bool skipBriefings = false;
+        int constantSpeed = 5;      // (Constant) the clock's speed, 1-10 (the war map's slider steps)
         // written into the start message (Phase 3) and the multiplayer save
         void Write(std::vector<uint8_t>& out) const;
         static std::optional<MatchOptions> Read(const std::vector<uint8_t>& data, size_t& pos);
@@ -71,7 +76,8 @@ namespace wow::game
         MatchOptions opts;
         bool paused = false;
         bool timeOn = false;
-        bool visiting[2] = { false, false };                // (the Original, Host and Either rules' shared switch)
+        bool visiting[2] = { false, false };
+        bool constantSet = false;           // (Constant) the speed set once at least                // (the Original, Host and Either rules' shared switch)
         std::optional<Request> pending;     // one request at a time: a new one replaces it
         std::vector<Notice> notices;
         void Carry(int kind, int value, std::vector<Command>& out);   // a change made for both players

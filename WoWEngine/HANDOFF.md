@@ -1,4 +1,4 @@
-# Handoff: WoWEngine after round 359 (the engine at update 356)
+# Handoff: WoWEngine after round 361 (the engine at update 357)
 
 A new session starts with `SIEVE-PROJECTS.md` in the repository's top folder (the three projects' shared handoff:
 WoWEngine's remaining work in order, the rules the three keep), then here. This file says what the project is, where things are, how it is built and tested, what
@@ -6,7 +6,7 @@ state it is in, and how the owner likes work delivered.
 
 **Kept in view (the owner's long-noted bug):** a new Human campaign's lorries start south of Big Ben in the engine,
 north-east of it in the original (PLAN A5, FINAL.md). Narrowed to one check in update 341. **The configuration
-tests** (`tools/check_config.py`, TESTING.md; 98 checks from update 355) run before each zip from round 343 on, beside the unit tests, the
+tests** (`tools/check_config.py`, TESTING.md; 99 checks from update 357) run before each zip from round 343 on, beside the unit tests, the
 records and a seed sweep.
 
 ## Sieve is optional (the owner, update 324: a standing rule)

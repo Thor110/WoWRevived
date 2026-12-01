@@ -1,5 +1,7 @@
 #include "game/Match.h"
 
+#include <algorithm>
+
 namespace wow::game
 {
     void MatchOptions::Write(std::vector<uint8_t>& out) const
@@ -7,16 +9,23 @@ namespace wow::game
         out.push_back(uint8_t(speed));
         out.push_back(uint8_t(pause));
         out.push_back(skipBriefings ? 1 : 0);
+        // (round 361) Constant's speed after them; the other rules' records are as before
+        if (speed == SpeedControl::Constant) out.push_back(uint8_t(std::clamp(constantSpeed, 1, 10)));
     }
 
     std::optional<MatchOptions> MatchOptions::Read(const std::vector<uint8_t>& d, size_t& pos)
     {
-        if (pos + 3 > d.size() || d[pos] > 3 || d[pos + 1] > 2 || d[pos + 2] > 1) return std::nullopt;
+        if (pos + 3 > d.size() || d[pos] > 4 || d[pos + 1] > 2 || d[pos + 2] > 1) return std::nullopt;
         MatchOptions o;
         o.speed = SpeedControl(d[pos]);
         o.pause = PauseControl(d[pos + 1]);
         o.skipBriefings = d[pos + 2] != 0;
         pos += 3;
+        if (o.speed == SpeedControl::Constant)
+        {
+            if (pos >= d.size() || d[pos] < 1 || d[pos] > 10) return std::nullopt;
+            o.constantSpeed = d[pos++];
+        }
         return o;
     }
 
@@ -54,6 +63,14 @@ namespace wow::game
     std::vector<Command> Match::Process(const std::vector<Command>& in, uint32_t tick)
     {
         std::vector<Command> out;
+        // (round 361) Constant: the clock at the host's speed and on, set at the start and once a second after (the
+        // war map's own stops, a battle's return, a pause ended), whenever the match runs; the same on both machines
+        if (opts.speed == SpeedControl::Constant && !paused && !AnyVisiting() && (!constantSet || tick % 30 == 0))
+        {
+            constantSet = true;
+            Carry(Speed, std::clamp(opts.constantSpeed, 1, 10), out);
+            Carry(Time, 1, out);
+        }
         if (pending && tick - pending->since > RequestTicks)
         {
             notices.push_back(Notice{ pending->from, pending->kind, pending->value, false, true });
@@ -127,6 +144,8 @@ namespace wow::game
                     // the digits ask for the speed with time on: asked as the speed, and time on with it
                     request(c, kind, c.code == MapSpeed && b ? -1 - value : value);
                     break;
+                case SpeedControl::Constant:
+                    break;      // (round 361: the host's speed for the whole match; a player's change does nothing)
                 }
                 break;
             }
