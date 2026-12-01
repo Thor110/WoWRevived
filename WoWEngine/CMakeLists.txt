@@ -101,7 +101,7 @@ endif()
 set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_party/dr_mp3.c third_party/dr_flac.c PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
 # (update 316, docs/HOOKS.md) the update this build is: the number of its delivery (WoWEngine-update-NNN.zip), kept
 # in its version manifest so saves, records and builds name it
-set(WOWENGINE_UPDATE 364)
+set(WOWENGINE_UPDATE 365)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -212,6 +212,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/ReskinDump.cpp
         src/frontend/Mods.cpp
         src/frontend/Earth.cpp
+        src/frontend/Presets.cpp
         src/battlemap/Combat.cpp
         src/battlemap/Weapons.cpp
     src/battlemap/Effects.cpp

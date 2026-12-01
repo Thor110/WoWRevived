@@ -65,6 +65,16 @@ namespace wow
             return double((h ^ (h >> 16)) & 0xFFFF) / 65535.0 * 2.0 - 1.0;
         }
 
+        // smooth noise from Grain's lattice every 48 pixels, -1 to 1 (for the patches' seams)
+        double Smooth(int x, int y, int salt)
+        {
+            const int gx = x / 48, gy = y / 48;
+            const double fx = (x % 48) / 48.0, fy = (y % 48) / 48.0;
+            const double sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+            const double a = Grain(gx + salt, gy), b = Grain(gx + 1 + salt, gy), c = Grain(gx + salt, gy + 1), d = Grain(gx + 1 + salt, gy + 1);
+            return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+        }
+
         std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g)
         {
             std::map<std::pair<int, int>, IndexedImage> out;
@@ -84,15 +94,95 @@ namespace wow
             if (const IndexedImage* f = res.GetFrame(MiniSectorGType, 1))
                 for (uint8_t p : f->pixels) if (p) { highlight = p; break; }
 
-            // the map: the land lit from the north-west by its relief, the sea darker as it deepens
+            // the map: (round 369, the owner: "look better with patterns") the side's own map's ground copied in
+            // patches, its land onto the earth's land and its sea onto the sea: each block of the earth takes a block
+            // of the original that is all land (or all sea), chosen by the earth's line, and the seams between blocks
+            // wander by a few pixels, so the fields, hills, rocks and waves are the game's own (a Martian's red rock,
+            // a Human's fields). Where the original's pixel isn't its land (a lake, a coast), the colours of its
+            // land lit by the relief, as before
             IndexedImage map{ W, H, std::vector<uint8_t>(size_t(W) * H) };
             auto relief = [&](int x, int y) { x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1); return double(g.relief[size_t(y) * W + size_t(x)]); };
+            constexpr int Block = 192;
+            // the sea's own colours (its commonest), so a block of "sea" isn't Ireland or France, which the
+            // original's sector map leaves as sea too
+            std::array<bool, 256> seaColour{};
+            if (om && os)
+            {
+                std::array<uint64_t, 256> count{};
+                uint64_t total = 0;
+                for (size_t i = 0; i < std::min(om->pixels.size(), os->pixels.size()); i++)
+                    if (os->pixels[i] == 0) { count[om->pixels[i]]++; total++; }
+                std::vector<int> order(256);
+                for (int i = 0; i < 256; i++) order[size_t(i)] = i;
+                std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return count[size_t(a)] > count[size_t(b)]; });
+                uint64_t covered = 0;
+                for (int i : order) { if (covered * 100 >= total * 80) break; seaColour[size_t(i)] = true; covered += count[size_t(i)]; }
+            }
+            std::vector<std::pair<int, int>> landBlocks, seaBlocks;
+            if (om && os && om->width == os->width && om->height == os->height)
+                for (int by = 0; by + Block <= os->height; by += Block / 4)
+                    for (int bx = 0; bx + Block <= os->width; bx += Block / 4)
+                    {
+                        int landHits = 0, seaHits = 0, n = 0;
+                        for (int sy = 0; sy < Block; sy += 8)
+                            for (int sx = 0; sx < Block; sx += 8, n++)
+                            {
+                                const int v = os->pixels[size_t(by + sy) * size_t(os->width) + size_t(bx + sx)];
+                                if (v >= 1) landHits++;     // (a border line is land in the picture)
+                                else if (v == 0 && seaColour[om->pixels[size_t(by + sy) * size_t(om->width) + size_t(bx + sx)]]) seaHits++;
+                            }
+                        if (landHits == n) landBlocks.push_back({ bx, by });
+                        if (seaHits == n) seaBlocks.push_back({ bx, by });
+                    }
+            // the land's blocks in order of their darkness (the original's hills and mountains are its darker, more
+            // broken ground), so the earth's high ground takes hill country and its lowland the plains
+            if (om && shade)
+            {
+                const uint32_t* c = shade->Level(warmap::NormalLevel);
+                auto bright = [&](std::pair<int, int> b) {
+                    double sum = 0;
+                    for (int sy = 0; sy < Block; sy += 6)
+                        for (int sx = 0; sx < Block; sx += 6) sum += Luminance(c[om->pixels[size_t(b.second + sy) * size_t(om->width) + size_t(b.first + sx)]]);
+                    return sum;
+                };
+                std::vector<std::pair<double, std::pair<int, int>>> ranked;
+                for (const auto& b : landBlocks) ranked.push_back({ -bright(b), b });
+                std::stable_sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+                landBlocks.clear();
+                for (const auto& r : ranked) landBlocks.push_back(r.second);      // (brightest first: the low ground)
+            }
+            uint64_t earthHash = 1469598103934665603ull;
+            for (char c : g.line) earthHash = (earthHash ^ uint8_t(c)) * 1099511628211ull;
+            auto pickBlock = [&](const std::vector<std::pair<int, int>>& from, int bx, int by, uint64_t salt, bool land) {
+                uint64_t h = earthHash ^ salt ^ (uint64_t(uint32_t(bx)) << 32) ^ uint64_t(uint32_t(by)) * 0x9E3779B97F4A7C15ull;
+                h ^= h >> 31; h *= 0xBF58476D1CE4E5B9ull; h ^= h >> 29;
+                if (!land) return from[size_t(h % from.size())];
+                // by the block's height: a band of the ordered blocks about its place, one of them by the hash
+                const double t = relief(bx * Block + Block / 2, by * Block + Block / 2) / 255.0;
+                const double n = double(from.size());
+                const int centre = int(std::clamp(t * 1.4, 0.0, 1.0) * (n - 1)), band = std::max(1, int(n * 0.12));
+                const int at = std::clamp(centre - band / 2 + int(h % uint64_t(band)), 0, int(n) - 1);
+                return from[size_t(at)];
+            };
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
                     const size_t i = size_t(y) * W + size_t(x);
+                    const bool land = g.labels[i] != 0;
+                    const std::vector<std::pair<int, int>>& blocks = land ? landBlocks : seaBlocks;
+                    if (!blocks.empty())
+                    {
+                        // the seams wander: the block a pixel takes from is found a few pixels off, by its grain
+                        const int jx = x + int(Smooth(x, y, 911) * 28.0), jy = y + int(Smooth(x, y, 377) * 28.0);
+                        const int bx = std::max(0, jx) / Block, by = std::max(0, jy) / Block;
+                        const auto [sx, sy] = pickBlock(blocks, bx, by, land ? 0x1A4Dull : 0x5EAull, land);
+                        const int ox = sx + std::clamp(x - bx * Block, 0, Block - 1), oy = sy + std::clamp(y - by * Block, 0, Block - 1);
+                        const size_t o = size_t(oy) * size_t(om->width) + size_t(ox);
+                        const int v = os->pixels[o];
+                        if (land ? v >= 1 : v == 0 && seaColour[om->pixels[o]]) { map.pixels[i] = om->pixels[o]; continue; }
+                    }
                     const double grain = Grain(x, y);
-                    if (g.labels[i] == 0)
+                    if (!land)
                     {
                         const double depth = std::min(relief(x, y), 90.0) / 90.0;
                         map.pixels[i] = Pick(seaRamp, 0.85 - depth * 0.6 + grain * 0.04);

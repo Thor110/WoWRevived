@@ -4,6 +4,7 @@
 #include <functional>
 #include <chrono>
 #include "core/Skirmish.h"
+#include "core/SettingsTable.h"
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
@@ -336,6 +337,11 @@ namespace wow
         std::vector<std::filesystem::path> modFolders;
         std::unique_ptr<Screen> ModsMenu(int page);
         bool ModsCommand(const Command& command);
+        // (round 369, Presets.cpp) Game Options, Presets: the original game, the engine's defaults, every modern
+        // option on, set by each setting's type; what the last one did, shown under them
+        std::unique_ptr<Screen> PresetsMenu();
+        bool PresetsCommand(const Command& command);
+        std::string presetDone;
         int modsPage = 0;     // (round 365, frontend/ReskinDump.cpp) the files written
         std::vector<uint32_t> colourCut[4];
         bool colourCutTried = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's

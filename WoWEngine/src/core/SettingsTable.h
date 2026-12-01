@@ -12,6 +12,8 @@
 // player's, then the original's tuning.
 #pragma once
 #include <string>
+#include <string_view>
+#include <string>
 #include <vector>
 
 namespace wow::settingstable
@@ -272,5 +274,32 @@ namespace wow::settingstable
             changed |= ini.Document(s.section, sectionComment, s.name, s.example, Lines(s.description));
         }
         return changed;
+    }
+
+    // (round 369, frontend/Presets.cpp) what Game Options, Presets sets a setting to (nothing: left as it is), by its
+    // type, so a setting added to the table takes its place with no line of its own: preset 0 as the original game
+    // (every [Modern] switch off but those whose names say "original", on; the multiplayer clock the original's; the
+    // colours the original's; no mods), 1 the engine's defaults (the table's own), 2 every modern option on (every
+    // [Modern] switch on but the "original" ones). A [Modern] number keeps the table's; "Discord rich presence" is
+    // the player's own.
+    inline const char* PresetValue(int preset, const Setting& s)
+    {
+        auto is = [](const char* a, const char* b) { return std::string_view(a) == b; };
+        const bool switchType = is(s.example, "0") || is(s.example, "1");
+        std::string lower = s.name;
+        for (char& c : lower) c = char(c >= 'A' && c <= 'Z' ? c + 32 : c);
+        const bool saysOriginal = lower.find("original") != std::string::npos;
+        if (is(s.section, "Modern"))
+        {
+            if (is(s.name, "Discord rich presence")) return nullptr;
+            if (!switchType || preset == 1) return s.example;
+            const bool on = preset == 2;
+            return (saysOriginal ? !on : on) ? "1" : "0";
+        }
+        if (is(s.section, "Multiplayer") && is(s.name, "Speed control")) return preset == 0 ? "0" : s.example;
+        if (is(s.section, "Multiplayer") && (is(s.name, "Constant speed") || is(s.name, "Pause control"))) return s.example;
+        if (is(s.section, "Colours") && (std::string_view(s.name).substr(0, 3) == "Hue" || is(s.name, "In campaigns"))) return preset == 2 ? nullptr : s.example;
+        if (is(s.section, "Mods") && is(s.name, "Enabled")) return preset == 2 ? nullptr : "";
+        return nullptr;
     }
 }

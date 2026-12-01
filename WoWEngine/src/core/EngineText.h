@@ -114,7 +114,8 @@ namespace wow::enginetext
         CoDump, CoDumped,                                                                                    // 1802-1803 (round 365)
         MoMenu, MoAbout, MoNone, MoOn, MoOff, MoNext,                                                         // 1804-1809 (round 366)
         MvKind, MvSectors, MvResume, MvName, MvAbout,                                                         // 1810-1814 (round 369)
-        Last = 1814,
+        PrMenu, PrAbout, PrOriginal, PrDefaults, PrAllModern, PrDone,                                         // 1815-1820 (round 369)
+        Last = 1820,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -327,6 +328,16 @@ namespace wow::enginetext
         { MoOff, { "off", "désactivé", "aus", "disattivato", "desactivado" } },
         { MoNext, { "More mods", "Plus de mods", "Weitere Mods", "Altri mod", "Más mods" } },
         { MvKind, { "Experimental: Multiverse", "Expérimental : Multivers", "Experimentell: Multiversum", "Sperimentale: Multiverso", "Experimental: Multiverso" } },
+        { PrMenu, { "Presets", "Préréglages", "Voreinstellungen", "Preimpostazioni", "Preajustes" } },
+        { PrAbout, { "Every gameplay setting at once. The screen, the language, the keys and the sound stay as they are.",
+                     "Tous les réglages de jeu à la fois. L'écran, la langue, les touches et le son restent tels quels.",
+                     "Alle Spieleinstellungen auf einmal. Bildschirm, Sprache, Tasten und Ton bleiben, wie sie sind.",
+                     "Tutte le impostazioni di gioco insieme. Schermo, lingua, tasti e suono restano come sono.",
+                     "Todos los ajustes de juego a la vez. La pantalla, el idioma, las teclas y el sonido no cambian." } },
+        { PrOriginal, { "As the original game", "Comme le jeu original", "Wie das Originalspiel", "Come il gioco originale", "Como el juego original" } },
+        { PrDefaults, { "WoW Engine's defaults", "Les réglages de WoW Engine", "Die Standards von WoW Engine", "Le predefinite di WoW Engine", "Los ajustes de WoW Engine" } },
+        { PrAllModern, { "Every modern option on", "Toutes les options modernes", "Alle modernen Optionen an", "Tutte le opzioni moderne", "Todas las opciones modernas" } },
+        { PrDone, { "Set: %s. Mods change from the next start.", "Appliqué : %s. Les mods changent au prochain démarrage.", "Gesetzt: %s. Mods ändern sich beim nächsten Start.", "Impostato: %s. I mod cambiano al prossimo avvio.", "Aplicado: %s. Los mods cambian en el próximo inicio." } },
         { MvSectors, { "Sectors: %s", "Secteurs : %s", "Sektoren: %s", "Settori: %s", "Sectores: %s" } },
         { MvResume, { "Resume a Multiverse game", "Reprendre une partie Multivers", "Multiversum-Spiel fortsetzen", "Riprendi una partita Multiverso", "Reanudar una partida Multiverso" } },
         { MvName, { "Multiverse", "Multivers", "Multiversum", "Multiverso", "Multiverso" } },

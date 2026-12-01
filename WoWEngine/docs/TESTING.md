@@ -604,3 +604,6 @@ starts a battle in sector 5 at once: "Battle map: sector 4, land04.cls" for an 8
 their side. Note: headless, a war map's clock doesn't run on the key 0 with message boxes coming (a random campaign
 the same), so a battle the computer starts isn't seen headless yet. Still to see by hand: a Martian Multiverse game,
 the Resume menu, boats on an earth's sea routes, a sector taken and lost.
+Presets (round 369): `--then 0x9053` applies As the original game: "Presets: As the original game, 9 settings changed",
+every [Modern] switch 0 but Music holds as the original and Original Display Settings 1, Hue Humans 0, Mods Enabled
+empty; wowtests' "presets" test runs the rule over the whole table. The Presets page and Game Options fit 640 x 480.

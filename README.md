@@ -830,6 +830,13 @@ two change the same file, with no need for Enhanced assets. Sounds and music can
 or SMK. `WoWEngine --mod "<folder>"` ( any number of times ) starts with just those mods, for a shortcut of its own.
 ( README-MODS.txt )
 
+### Presets
+
+Game Options, Presets ( from the main menu ): **As the original game** sets every gameplay setting as the original
+had it ( every modern option off, the multiplayer clock and the colours the original's, no mods ), **WoW Engine's
+defaults** puts them back, and **Every modern option on** turns them all on. The screen, the language, the keys and
+the sound stay as they are. Each preset goes by the kind of setting, so options added later find their place.
+
 ### Multiverse ( experimental )
 
 Skirmish's third kind: a whole new earth made from the seed, 2 to 30 sectors of it, its land, coasts, borders, names

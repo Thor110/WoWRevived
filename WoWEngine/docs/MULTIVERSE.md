@@ -26,8 +26,12 @@ make an earth from the seed line (`v3 ... kind=multiverse sectors=N`) and start 
   each waypoint the point deepest inside, sea waypoints off the coast, land links where borders cross and sea links
   between coasts within reach, numbered north to south, names from syllables. `wowdump --earth <seed> <n> <out.bmp>`
   draws one and prints its tables.
-- **The pictures** (`frontend/Earth.cpp`): the map painted in the game's own colours (the original map's commonest
-  land and sea colours, the land lit by its relief, the sea darker as it deepens), the sector map, the mini-map and its
+- **The pictures** (`frontend/Earth.cpp`): the map painted from the side's own map (round 369, the owner: "look
+  better with patterns"): blocks of the original's land laid on the earth's land, chosen by height (its darker,
+  broken ground on the earth's high ground, its plains on the low), and blocks of its open sea (only the sea's own
+  colours, so no Ireland) on the sea, the seams wandering by a smooth noise; a Human sees fields, hills and roads, a
+  Martian red rock and canyons. Where a block has no land (or sea) under a pixel, the side's colours lit by the
+  relief, the sector map, the mini-map and its
   sector map, each sector's mini-map highlight, CHI.SPR; given before the game's (`Resources::SetGenerated`), and the
   sectors' names before TEXT.ojd's. `WOWENGINE_EARTH_PNG=<file>` writes the painted map.
 - **Its battles** borrow the original's land: each sector the battle map of one of the original's (homes London's and
@@ -42,6 +46,17 @@ Next, in order: the battle maps generated (MV3), the map seed dumped and an eart
 sectors and more players (MV5), its tests and records (MV6).
 
 ## The owner's notes for it (rounds 368-369), kept
+
+- The mouse wheel through seeds is the editor's (a seed being played stays as it is); the seed can always be dumped,
+  and a replay notes its seed (records already name their settings line).
+- The mini-map must grow with the earth: an earth wider or taller than Britain needs its own mini-map box (the
+  game's 100 x 170 is shaped for Britain), scaled to the earth; with MV5.
+- Generated battle maps need their own small maps (maps\hmin / mmin) made with them.
+- Make every algorithm free-flowing and controllable (a setting each, in the seed line), so the earth, its look and
+  its art are all one seed; "even the art can become a seed".
+- Earth itself as a seed: a seed line whose land is drawn from a map of the real coasts (a height field given in
+  place of the noise) at the original's scale; Britain as one earth among the rest.
+- Plan the full-map mod with care, everything seeded.
 
 - Change the seed while looking at the map: the mouse wheel over a sector, or over several picked, stepping through
   seeds so the earth flows ("it could look fractal"); other controls to travel the state space it makes.

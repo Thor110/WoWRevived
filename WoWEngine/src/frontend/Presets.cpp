@@ -1,0 +1,72 @@
+// (round 369, the owner: "a switch in the settings or a new button that resets everything to be as if it was the
+// original game, bar maybe the resolution ... and various presets or toggle all on or off ... bound such that any new
+// options automatically find their place by type of option")
+// Game Options, Presets (from the main menu): the whole of WoWRevived.ini's gameplay set at once, by the settings
+// table (core/SettingsTable.h) and each setting's type, so a setting added later takes its place without a line here:
+//   As the original game   every [Modern] switch (an example of 0 or 1) off, but those whose names say "original",
+//                          which are on; the multiplayer clock as the original's; the colours the original's; no
+//                          mods. The screen, the window, the language, the keys and the sound are left as they are.
+//   WoW Engine's defaults  every [Modern] setting, the multiplayer clock, the colours and the mods to the table's own
+//   Every modern option on every [Modern] switch on, but the "original" ones, off
+// Numbers (the scales, the computer player's depth, the difficulty) are each preset's default; [Modern] "Discord rich
+// presence" is the player's own and left alone.
+#include "frontend/FrontEnd.h"
+
+#include <cstring>
+#include <string>
+
+#include <SDL3/SDL_log.h>
+
+#include "core/EngineText.h"
+#include "core/SettingsTable.h"
+
+namespace wow
+{
+    namespace
+    {
+        constexpr int CmdPresets = 0x9052;      // the menu
+        constexpr int CmdPresetApply = 0x9053;  // param: 0 the original, 1 the defaults, 2 every modern option on
+        constexpr int CmdOptions = 0x8E;
+
+    }
+
+    std::unique_ptr<Screen> FrontEnd::PresetsMenu()
+    {
+        auto m = NewMenu(CmdPresets);
+        m->AddHeadingText(res.String(enginetext::PrMenu));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::PrAbout)));
+        m->AddButtonText(CmdPresetApply, res.String(enginetext::PrOriginal), 0);
+        m->AddButtonText(CmdPresetApply, res.String(enginetext::PrDefaults), 1);
+        m->AddButtonText(CmdPresetApply, res.String(enginetext::PrAllModern), 2);
+        if (!presetDone.empty()) m->AddTextBlock(m->WrapBlock(presetDone));
+        m->AddBottomButton(CmdOptions, 0x40F);
+        m->SetPrevious(CmdOptions);
+        return m;
+    }
+
+    bool FrontEnd::PresetsCommand(const Command& command)
+    {
+        if (command.id == CmdPresets)
+        {
+            presetDone.clear();
+            ShowMenu(PresetsMenu(), CmdOptions);
+            return true;
+        }
+        if (command.id != CmdPresetApply) return false;
+        const int preset = std::clamp(command.param, 0, 2);
+        int changed = 0;
+        for (const settingstable::Setting& s : settingstable::Settings)
+            if (const char* v = settingstable::PresetValue(preset, s))
+            {
+                if (ini.GetString(s.section, s.name, s.example) != v) changed++;
+                ini.SetString(s.section, s.name, v);
+            }
+        ApplyModernOptions();
+        ApplyColours();
+        static const int Names[3] = { enginetext::PrOriginal, enginetext::PrDefaults, enginetext::PrAllModern };
+        presetDone = enginetext::FillText(res.String(enginetext::PrDone), res.String(Names[preset]));
+        SDL_Log("Presets: %s, %d settings changed", res.String(Names[preset]).c_str(), changed);
+        ShowMenu(PresetsMenu(), CmdOptions);
+        return true;
+    }
+}

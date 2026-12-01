@@ -585,6 +585,7 @@ namespace wow
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
         m->AddButtonText(0x9037, res.String(enginetext::KyMenu));                      // (update 350, the Keys screen, Keys.cpp)
         if (!InGame() && !netMatch) m->AddButtonText(0x904F, res.String(enginetext::MoMenu));   // (round 366, Mods.cpp)
+        if (!InGame() && !netMatch) m->AddButtonText(0x9052, res.String(enginetext::PrMenu));   // (round 369, Presets.cpp)
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -1615,6 +1616,7 @@ namespace wow
         if (EditorCommand(command)) return;
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
+        if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
         if (KeysCommand(command)) return;       // (update 350, the Keys screen)
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);

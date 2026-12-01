@@ -213,3 +213,34 @@ TEST("settings table: documenting an install's ini keeps what's set, sets nothin
     CHECK(!wow::settingstable::Document(back));
     CHECK(back.Serialize() == once);
 }
+
+// (round 369, Presets.cpp) the presets by each setting's type: every [Modern] switch has its place in each, without a
+// line of its own
+TEST("presets: the original game turns every modern switch off (the \"original\" ones on), the defaults are the table's")
+{
+    using namespace wow::settingstable;
+    int switches = 0;
+    for (const Setting& s : Settings)
+    {
+        const std::string section = s.section, name = s.name, example = s.example;
+        const char* original = PresetValue(0, s);
+        const char* defaults = PresetValue(1, s);
+        const char* modern = PresetValue(2, s);
+        if (section == "Modern" && name != "Discord rich presence")
+        {
+            REQUIRE(original && defaults && modern);
+            CHECK_EQ(std::string(defaults), example);
+            if (example == "0" || example == "1")
+            {
+                switches++;
+                const bool saysOriginal = name.find("riginal") != std::string::npos;
+                CHECK_EQ(std::string(original), std::string(saysOriginal ? "1" : "0"));
+                CHECK_EQ(std::string(modern), std::string(saysOriginal ? "0" : "1"));
+            }
+        }
+        if (section == "Multiplayer" && name == "Speed control") CHECK_EQ(std::string(original), std::string("0"));
+        if (section == "Mods") CHECK_EQ(std::string(original), std::string(""));
+        if (section == "Screen" || section == "Keys" || section == "WoW Engine" || section.rfind("Sound", 0) == 0) CHECK(!original && !defaults && !modern);
+    }
+    CHECK(switches >= 15);
+}
