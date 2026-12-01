@@ -232,6 +232,17 @@ namespace wow
             ShowMenu(ColourModelsMenu(0x90), 0x90);
             return true;
         }
+        if (command.id == CmdColourDump)
+        {
+            std::string where;
+            const int n = DumpForReskin(where);
+            auto m = NewMenu(CmdColourDump);
+            m->AddHeadingText(res.String(enginetext::CoDump));
+            m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::CoDumped), where) + " (" + std::to_string(n) + ")"));
+            m->AddBottomButton(CmdColourModels, 0x40F);
+            Show(std::move(m));
+            return true;
+        }
         if (command.id == CmdColourBattle)
         {
             skirmish::Settings s;
@@ -363,7 +374,7 @@ namespace wow
         const bool any = !colourCut[0].empty() || !colourCut[2].empty();
         // the grid's space: a block of empty lines as tall as the two rows of models
         std::string blank;
-        for (int i = 0; i < 16; i++) blank += " \n";
+        for (int i = 0; i < 14; i++) blank += " \n";
         m->AddTextBlock(any ? m->WrapBlock(blank) : m->WrapBlock(res.String(enginetext::CoModelsNone)));
         m->space = m->ButtonCount() - 1;
         for (int k = 0; k < 4; k++) m->cut[k] = &colourCut[k];
@@ -378,6 +389,7 @@ namespace wow
         }
         m->AddButtonText(CmdColourRandom, res.String(enginetext::CoRandom));
         m->AddButtonText(CmdColourBattle, res.String(enginetext::CoSeeInBattle));
+        m->AddButtonText(CmdColourDump, res.String(enginetext::CoDump));     // (round 365, the owner)
         m->AddBottomButton(CmdColourPicker, 0x40F);
         m->SetPrevious(previous);
         return m;

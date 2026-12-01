@@ -237,7 +237,7 @@ namespace wow
             m->SetLastTip(res.String((second ? other : first) + enginetext::TipOffset));
         }
         // (round 361, the owner) Constant: the clock at the host's speed for the whole match, its speed a row of its own
-        const int speedRule = std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4);
+        const int speedRule = std::clamp(ini.GetInt(Section, "Speed control", 4), 0, 4);
         const std::string constant = std::to_string(std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10));
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpSpeed), SpeedRuleText(speedRule, constant)), 1);
         if (speedRule == 4) m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConstantSpeed), constant), 7);
@@ -423,7 +423,7 @@ namespace wow
         }
         // the start's bytes, and with them what's kept beside the save
         n.setup.start = ReadFile(SlotFile(n.slot));
-        n.setup.options.speed = game::SpeedControl(std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4));
+        n.setup.options.speed = game::SpeedControl(std::clamp(ini.GetInt(Section, "Speed control", 4), 0, 4));
         n.setup.options.constantSpeed = std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10);
         n.setup.options.pause = game::PauseControl(std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2));
         n.setup.options.skipBriefings = ini.GetBool(Section, "Skip briefings", false);
@@ -674,7 +674,7 @@ namespace wow
                 }
                 break;
             case 6: ini.SetInt(Section, "Civil side", 1 - std::clamp(ini.GetInt(Section, "Civil side", 0), 0, 1)); break;
-            case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 3), 0, 4) + 1) % 5); break;
+            case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 4), 0, 4) + 1) % 5); break;
             case 7: ini.SetInt(Section, "Constant speed", std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10) % 10 + 1); break;
             case 2: ini.SetInt(Section, "Pause control", (std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2) + 1) % 3); break;
             case 3: ini.SetBool(Section, "Skip briefings", !ini.GetBool(Section, "Skip briefings", false)); break;

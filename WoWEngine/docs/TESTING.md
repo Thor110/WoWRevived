@@ -576,3 +576,8 @@ base, units and fences turned at once; Auto Resolve: back to the Colours menu, n
 Update 360: the Colours menu's model page: See them on their models: the four models drawn ("Colours: the Human models
 drawn (its command building, its construction machine)" and the Martian line in the log), each alone, cut out
 cleanly; Preset to Dusk turns them as the battle does (the Humans blue, the Martians green). Fits 640 x 480.
+
+Update 361: the reskin dump: Colours, See them on their models, Dump the game for reskinning: about 12 seconds,
+4,657 files ("Reskin dump: ... files" in the log for each part); `wowdump --texcheck <game> "<game>/Reskin dump/TEXTURES"`:
+484 the same, 0 differ; sprite PNGs looked at (counters, the clock, the backdrops); the model page still fits 640 x 480.
+New matches default to Constant speed.

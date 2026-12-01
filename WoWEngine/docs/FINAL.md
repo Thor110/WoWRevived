@@ -32,6 +32,14 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 361** (round 365, the owner: "a dump for reskin option which dumps all the game's content in the form it
+  needs to be overridden", and real time as the multiplayer default): the Colours model page's **Dump the game for
+  reskinning** writes "Reskin dump" in the main folder (about 12 seconds, 4,657 files, 380 MB): dat\ (every file of
+  Dat.wow, and every sprite's frames as the PNG overrides take them), MAPS\ (every file of MAPS.WoW), TEXTURES\ (the
+  model textures as a texture pack of paletted PNGs: wowdump --texcheck, 484 the same, 0 differ), SFX\ and VOX\ (610
+  sounds as the loose WAVs), and README-RESKIN.txt (each folder's readme, a campaign's own reskin). core/Export holds
+  the exporters, wowdump --textures among their users. New matches' speed rule is Constant by default ([Multiplayer]
+  "Speed control" 4, speed 5); wowdump has WoWViewer's icon on Windows, as wowrelay.
 - **Update 360** (round 364, the task list's C1): the Colours menu's **See them on their models**: a page with the
   Human Command Post and construction vehicle and the Martian Communications Centre and construction unit, each
   drawn once by the battle renderer in a hidden battle (as the preview battle is made; the unit alone, its parts

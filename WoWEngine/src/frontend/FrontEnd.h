@@ -322,9 +322,10 @@ namespace wow
         bool colourPreview = false;
         // (round 364) the Colours menu's model page: the Human Command Post and construction vehicle, the Martian
         // Communications Centre and construction unit, cut out of a hidden battle once and turned live
-        static constexpr int CmdColourModels = 0x904D, CutW = 180, CutH = 130, CutSmallW = 110;   // (the building's box, the machine's narrower)
+        static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
         std::unique_ptr<Screen> ColourModelsMenu(int previous);
         void CaptureColourModels();
+        int DumpForReskin(std::string& where);     // (round 365, frontend/ReskinDump.cpp) the files written
         std::vector<uint32_t> colourCut[4];
         bool colourCutTried = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's
         // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then

@@ -26,10 +26,10 @@ Network Campaign, Start Network Game. Click an option to change it:
                    the host's      - only the host's switch and speed count
                    either player's - either player's change goes for both
                    agreed          - a change is asked of the other player, and made when they accept
-                                     (the default)
                    constant        - the clock runs at the speed the host picks (Constant speed, 1 to 10)
                                      for the whole match: nobody's slider, time switch or Advance Time
-                                     changes it, so there's no stopping and starting (pausing follows Pause)
+                                     changes it, so there's no stopping and starting (pausing follows Pause;
+                                     the default)
   Pause          off, either player, or agreed (pausing and resuming are asked of the other player)
   Briefings      shown, or skipped (straight into the battle and back)
   Connection     direct, or through a relay server (see below)

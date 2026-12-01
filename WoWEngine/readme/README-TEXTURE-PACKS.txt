@@ -53,7 +53,9 @@ one there, the other side is drawn with its colours turned, as usual.
 3. GETTING THE GAME'S PICTURES TO START FROM
 -------------------------------------------
 
-The engine's tool wowdump writes every unit's and building's picture in this layout:
+The quickest way: Game Options, Colours, See them on their models, Dump the game for reskinning. It writes
+"Reskin dump" in the main folder; its TEXTURES folder is every picture in this layout, as PNGs ready to paint
+(README-RESKIN.txt there says what the other folders are). Or the engine's tool wowdump writes them as BMPs:
 
     wowdump --textures <game folder> <output folder>
 

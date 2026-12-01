@@ -111,7 +111,8 @@ namespace wow::enginetext
         CoPreset, CoPresetDusk, CoPresetDesert, CoPresetArctic, CoPresetRoyal, CoPresetForest, CoPresetEmber,   // 1792-1798 (round 362)
         CoSeeInBattle,                                                                                       // 1799 (round 363)
         CoModels, CoModelsNone,                                                                              // 1800-1801 (round 364)
-        Last = 1801,
+        CoDump, CoDumped,                                                                                    // 1802-1803 (round 365)
+        Last = 1803,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -317,6 +318,8 @@ namespace wow::enginetext
         { CoPresetEmber, { "Ember", "Braise", "Glut", "Brace", "Brasa" } },
         { CoModels, { "See them on their models", "Les voir sur leurs modèles", "An ihren Modellen ansehen", "Vederli sui modelli", "Verlos en sus modelos" } },
         { CoModelsNone, { "The models couldn't be drawn (WoWEngine.log says why).", "Les modèles n'ont pas pu être dessinés (WoWEngine.log dit pourquoi).", "Die Modelle konnten nicht gezeichnet werden (WoWEngine.log sagt, warum).", "Impossibile disegnare i modelli (WoWEngine.log spiega perché).", "No se pudieron dibujar los modelos (WoWEngine.log dice por qué)." } },
+        { CoDump, { "Dump the game for reskinning", "Extraire le jeu pour le modifier", "Spiel zum Umgestalten exportieren", "Esporta il gioco per modificarlo", "Exportar el juego para modificarlo" } },
+        { CoDumped, { "The game's content is in %s, laid out as the engine reads it back (README-RESKIN.txt there says what each folder is for).", "Le contenu du jeu est dans %s, rangé comme le moteur le relit (README-RESKIN.txt y explique chaque dossier).", "Der Inhalt des Spiels liegt in %s, so geordnet, wie die Engine ihn wieder einliest (README-RESKIN.txt dort erklärt jeden Ordner).", "Il contenuto del gioco è in %s, ordinato come il motore lo rilegge (README-RESKIN.txt lì spiega ogni cartella).", "El contenido del juego está en %s, ordenado como el motor lo vuelve a leer (README-RESKIN.txt allí explica cada carpeta)." } },
         { CoSeeInBattle, { "See them in a battle", "Les voir en bataille", "In einer Schlacht ansehen", "Vederli in battaglia", "Verlos en una batalla" } },
         { CoCampaignsOriginal, { "Campaigns: the original colours", "Campagnes : les couleurs d'origine", "Feldzüge: die Originalfarben", "Campagne: i colori originali", "Campañas: los colores originales" } },
         { CoCampaignsMine, { "Campaigns: these colours too", "Campagnes : ces couleurs aussi", "Feldzüge: auch diese Farben", "Campagne: anche questi colori", "Campañas: también estos colores" } },

@@ -82,3 +82,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 362 | 362 (the engine at 358) | - | - | WoWEngine only: the regular campaigns in the original colours unless the player chooses otherwise; real time, four-sided battles and online skirmishes planned (PLAN I36) |
 | 363 | 363 (the engine at 359) | - | - | WoWEngine only: the colours seen in a battle from the Colours menu; Colours in every battle's Escape menu; the model preview and the next steps laid out |
 | 364 | 364 (the engine at 360) | - | - | WoWEngine only: the Colours menu's model page (each side's command building and construction machine, turned live) |
+| 365 | 365 (the engine at 361) | - | - | WoWEngine only: the game dumped for reskinning from the Colours menu; Constant the multiplayer default; wowdump with WoWViewer's icon |

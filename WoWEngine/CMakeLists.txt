@@ -57,6 +57,7 @@ add_library(wowcore STATIC
     src/core/Font.cpp
     src/core/Vfs.cpp
     src/core/Bmp.cpp
+    src/core/Export.cpp
     src/core/BuildList.cpp
     src/core/ShadeTable.cpp
     src/core/SaveGame.cpp
@@ -97,7 +98,7 @@ endif()
 set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_party/dr_mp3.c PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
 # (update 316, docs/HOOKS.md) the update this build is: the number of its delivery (WoWEngine-update-NNN.zip), kept
 # in its version manifest so saves, records and builds name it
-set(WOWENGINE_UPDATE 360)
+set(WOWENGINE_UPDATE 361)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -146,6 +147,9 @@ if(WOW_BUILD_TOOLS)
     target_link_libraries(wowinstall-cli PRIVATE wowinstall)
     add_executable(wowdump tools/wowdump.cpp)
     target_link_libraries(wowdump PRIVATE wowcore)
+    if(WIN32)
+        target_sources(wowdump PRIVATE resources/wowrelay.rc)   # (round 365) WoWViewer's icon, as wowrelay's
+    endif()
     target_include_directories(wowdump PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../WoWPatches/Common)   # IniStore.h, for --default-ini
 endif()
 
@@ -202,6 +206,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/Colours.cpp
         src/frontend/Keys.cpp
         src/frontend/SidesPreview.cpp
+        src/frontend/ReskinDump.cpp
         src/battlemap/Combat.cpp
         src/battlemap/Weapons.cpp
     src/battlemap/Effects.cpp

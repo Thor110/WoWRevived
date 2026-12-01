@@ -402,7 +402,7 @@ other window, the match wasn't paused, and unpaused the menu had no View map. Te
 ### Update 290: agreed speed by default; View map in a paused match
 
 - The speed option's default is **agreed** (the owner): a speed change, the clock and Advance Time are asked of the
-  other player ([Multiplayer] "Speed control" 3; `MatchOptions::speed`).
+  other player ([Multiplayer] "Speed control" 3, and from round 365 the default 4, Constant; `MatchOptions::speed`).
 - View map in a paused match: the popup adds it for **your own sector under the mouse** even with units selected or
   the mouse on one of them (`WarMap::OpenWarmapMenu`). The original offers it only for the selected sector, and a
   sector is only selected with no counters selected and none under the mouse, so after sending units there (they
