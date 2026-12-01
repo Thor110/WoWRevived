@@ -170,7 +170,15 @@ namespace wow
     bool TexturePack::Open(const std::filesystem::path& folder)
     {
         files.clear();
-        root = folder;
+        models.clear();
+        modelsFrom.clear();
+        root.clear();
+        return Add(folder);
+    }
+
+    bool TexturePack::Add(const std::filesystem::path& folder)
+    {
+        if (root.empty()) root = folder;
         std::error_code ec;
         if (!std::filesystem::is_directory(folder, ec)) return false;
         for (auto it = std::filesystem::recursive_directory_iterator(folder, ec); !ec && it != std::filesystem::recursive_directory_iterator(); it.increment(ec))
@@ -180,11 +188,13 @@ namespace wow
             const std::string ext = Lower(p.extension().string());
             if (ext != ".png" && ext != ".obj" && ext != ".gltf" && ext != ".glb") continue;
             std::string rel = Lower(std::filesystem::relative(p, folder, ec).replace_extension().generic_string());
-            if (ext == ".png") files[rel] = p;
+            if (ext == ".png") files.emplace(rel, p);       // (an earlier folder's kept)
             else
             {
                 // (an OBJ before a glTF before a GLB, where a model has more than one)
                 const int rank = ext == ".obj" ? 0 : ext == ".gltf" ? 1 : 2;
+                if (modelsFrom.count(rel) && modelsFrom[rel] != folder) continue;     // (an earlier folder's kept)
+                modelsFrom[rel] = folder;
                 auto known = models.find(rel);
                 const int had = known == models.end() ? 3 : Lower(known->second.extension().string()) == ".obj" ? 0 : Lower(known->second.extension().string()) == ".gltf" ? 1 : 2;
                 if (rank < had) models[rel] = p;

@@ -694,6 +694,29 @@ int main(int argc, char** argv)
         // the side: as WoWLauncher says (--human / --martian), Human without either. (The game itself, 0x402630,
         // looks for Human.cd; the install doesn't copy the side markers.)
         bool human = options.side != 0;
+        // (round 366, frontend/Mods.cpp) the mods turned on ([Mods] "Enabled", read from the ini here as the files are
+        // set up before the settings are): each mod's folder looked in before every other, the first listed first;
+        // the Mods menu's changes take effect at the next start
+        std::vector<fs::path> mods;
+        if (!options.noLoose)
+            if (auto iniPath = files->Resolve("WoWRevived.ini"))
+            {
+                std::ifstream in(*iniPath);
+                std::string line, enabled;
+                bool section = false;
+                while (std::getline(in, line))
+                {
+                    while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+                    if (!line.empty() && line[0] == '[') { section = line == "[Mods]"; continue; }
+                    if (section && line.rfind("Enabled=", 0) == 0) enabled = line.substr(8);
+                }
+                mods = wow::FrontEnd::EnabledMods(files->Root(), enabled);
+                for (size_t i = 0; i < mods.size(); i++)
+                {
+                    files->AddOverlayFirst(mods[i], i);
+                    SDL_Log("Mod: %s", mods[i].string().c_str());
+                }
+            }
         wow::Vfs vfs(*files);
         wow::Settings ini(vfs.Files());
         // The install's language is a setting ([WoW Engine] "Language"). An install made before that has it in
@@ -713,6 +736,7 @@ int main(int argc, char** argv)
             if (!ini.GetString("WoW Engine", "Language", "").empty()) fs::remove(*old, ec);
         }
         wow::Resources resources(vfs, human);
+        resources.SetModsActive(!mods.empty());
         // MODERN: WoWRevived's enhanced interface sprites, from the start (docs/MODERN.md "Enhanced assets")
         resources.AllowEnhancedAssets(!options.noLoose);
         resources.SetEnhancedAssets(ini.GetBool("Modern", "Enhanced assets", false));
@@ -720,6 +744,7 @@ int main(int argc, char** argv)
         const wow::FrontEndSettings settings = ReadSettings(*files);
         TickNs = uint64_t(1000 / settings.gameFrequency) * 1'000'000ull;
         wow::FrontEnd frontEnd(resources, settings, ini, vfs.Files());
+        frontEnd.SetMods(mods);
         if (!options.checksums.empty()) frontEnd.SetChecksumLog(options.checksums.string());
 
         // MODERN FIX: the first start takes the desktop's resolution (docs/MODERN.md "Resolution"). With no [Screen]

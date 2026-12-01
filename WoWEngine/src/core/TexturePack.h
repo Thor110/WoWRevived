@@ -55,6 +55,8 @@ namespace wow
         // Every PNG under root, by its path in lower case without ".png" ("human/units/airship"), and (update 248,
         // docs/MODELS.md) every model, .obj, .gltf or .glb, the same way. False if there are none.
         bool Open(const std::filesystem::path& root);
+        // (round 366) another folder's pictures and models added, those already found kept (the first folder wins)
+        bool Add(const std::filesystem::path& folder);
         bool Empty() const { return files.empty() && models.empty(); }
         const std::filesystem::path& Root() const { return root; }
         // the file for a model (its folder and stem), in the civil war's folder for the other side if asked
@@ -70,5 +72,6 @@ namespace wow
         const TexturePack* fallback = nullptr;
         std::filesystem::path root;
         std::map<std::string, std::filesystem::path> files, models;
+        std::map<std::string, std::filesystem::path> modelsFrom;   // (round 366) the folder each model came from
     };
 }

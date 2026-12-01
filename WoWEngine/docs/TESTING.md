@@ -581,3 +581,8 @@ Update 361: the reskin dump: Colours, See them on their models, Dump the game fo
 4,657 files ("Reskin dump: ... files" in the log for each part); `wowdump --texcheck <game> "<game>/Reskin dump/TEXTURES"`:
 484 the same, 0 differ; sprite PNGs looked at (counters, the clock, the backdrops); the model page still fits 640 x 480.
 New matches default to Constant speed.
+
+Update 362: mods: a test mod (Mods\TestMod\dat\extra\640x480\humanbd.png, a mod.txt naming it) listed in Game Options,
+Mods as "Test Mod (Tester): off"; with [Mods] Enabled=TestMod the main menu's backdrop is the mod's ("Mod: ..." and
+"Override: dat\extra\640x480\humanbd.png" in the log) with Enhanced assets off; without it, the game's. Game Options
+fits 640 x 480 with Mods.

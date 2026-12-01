@@ -1,0 +1,148 @@
+// (round 366, the owner: "a mods folder too and mods menu to load in and out of mods that change up the entire game")
+// A mod is a folder in Mods (the main folder's), laid out as the reskin dump writes the game (README-RESKIN.txt):
+// dat\, MAPS\, SFX\, VOX\ (the files that replace the game's, and dat's sprite pictures), TEXTURES\ (a texture
+// pack), and an optional mod.txt ("name =", "author =", "about =" lines). Game Options, Mods (from the main menu)
+// turns each on or off ([Mods] "Enabled": their folder names, a "|" apart, in the order listed); the game takes them
+// as it starts: each on mod's folder looked in before every other (main.cpp, GameFiles::AddOverlayFirst), the first
+// listed first; their sprite pictures and textures used whether or not Enhanced assets is on. README-MODS.txt.
+#include "frontend/FrontEnd.h"
+
+#include <algorithm>
+#include <fstream>
+#include <sstream>
+
+#include <SDL3/SDL_log.h>
+
+#include "core/EngineText.h"
+#include "core/GameFiles.h"
+
+namespace wow
+{
+    namespace
+    {
+        constexpr int CmdMods = 0x904F;         // the menu: param the page
+        constexpr int CmdModToggle = 0x9050;    // a mod on or off: param its place in the list
+        constexpr int PerPage = 6;
+        constexpr int CmdOptions = 0x8E;     // (the main menu's Options)
+
+        struct Mod { std::string folder, name, author; };
+
+        std::vector<std::string> Split(const std::string& line)
+        {
+            std::vector<std::string> out;
+            std::string part;
+            std::istringstream in(line);
+            while (std::getline(in, part, '|')) if (!part.empty()) out.push_back(part);
+            return out;
+        }
+
+        // every folder in Mods, its mod.txt read: the ones on first (in their order), then the rest by name
+        std::vector<Mod> FindMods(const std::filesystem::path& root, const std::vector<std::string>& on)
+        {
+            std::vector<Mod> all;
+            auto folder = GameFiles::ResolveIn(root, "Mods");
+            std::error_code ec;
+            if (!folder || !std::filesystem::is_directory(*folder, ec)) return all;
+            for (const auto& entry : std::filesystem::directory_iterator(*folder, ec))
+            {
+                if (!entry.is_directory(ec)) continue;
+                Mod m;
+                m.folder = entry.path().filename().string();
+                m.name = m.folder;
+                std::ifstream txt(entry.path() / "mod.txt");
+                std::string line;
+                while (std::getline(txt, line))
+                {
+                    if (auto hash = line.find('#'); hash != std::string::npos) line.erase(hash);
+                    const size_t eq = line.find('=');
+                    if (eq == std::string::npos) continue;
+                    auto trim = [](std::string s) {
+                        while (!s.empty() && (s.back() == ' ' || s.back() == '\r' || s.back() == '\t')) s.pop_back();
+                        while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.erase(s.begin());
+                        return s;
+                    };
+                    std::string key = trim(line.substr(0, eq)), value = trim(line.substr(eq + 1));
+                    for (char& c : key) c = char(std::tolower(static_cast<unsigned char>(c)));
+                    if (key == "name" && !value.empty()) m.name = value;
+                    else if (key == "author") m.author = value;
+                }
+                all.push_back(m);
+            }
+            auto rank = [&](const Mod& m) {
+                auto at = std::find(on.begin(), on.end(), m.folder);
+                return at == on.end() ? int(on.size()) : int(at - on.begin());
+            };
+            std::sort(all.begin(), all.end(), [&](const Mod& a, const Mod& b) {
+                const int ra = rank(a), rb = rank(b);
+                return ra != rb ? ra < rb : a.name < b.name;
+            });
+            return all;
+        }
+    }
+
+    std::vector<std::filesystem::path> FrontEnd::EnabledMods(const std::filesystem::path& root, const std::string& enabled)
+    {
+        std::vector<std::filesystem::path> out;
+        auto folder = GameFiles::ResolveIn(root, "Mods");
+        if (!folder) return out;
+        for (const std::string& name : Split(enabled))
+        {
+            std::error_code ec;
+            const std::filesystem::path p = *folder / name;
+            if (std::filesystem::is_directory(p, ec)) out.push_back(p);
+        }
+        return out;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::ModsMenu(int page)
+    {
+        const std::vector<std::string> on = Split(ini.GetString("Mods", "Enabled", ""));
+        const std::vector<Mod> mods = FindMods(files.Root(), on);
+        auto m = NewMenu(CmdMods);
+        m->AddHeadingText(res.String(enginetext::MoMenu));
+        m->AddTextBlock(m->WrapBlock(res.String(mods.empty() ? enginetext::MoNone : enginetext::MoAbout)));
+        const int pages = std::max(1, int((mods.size() + PerPage - 1) / PerPage));
+        page = std::clamp(page, 0, pages - 1);
+        modsPage = page;
+        for (size_t i = size_t(page) * PerPage; i < mods.size() && i < size_t(page + 1) * PerPage; i++)
+        {
+            const bool isOn = std::find(on.begin(), on.end(), mods[i].folder) != on.end();
+            const std::string label = mods[i].name + (mods[i].author.empty() ? "" : " (" + mods[i].author + ")") + ": " +
+                                      res.String(isOn ? enginetext::MoOn : enginetext::MoOff);
+            m->AddButtonText(CmdModToggle, label, int(i));
+        }
+        if (pages > 1) m->AddButtonText(CmdMods, res.String(enginetext::MoNext), (page + 1) % pages);
+        m->AddBottomButton(CmdOptions, 0x40F);
+        m->SetPrevious(0x8E);
+        return m;
+    }
+
+    bool FrontEnd::ModsCommand(const Command& command)
+    {
+        if (command.id == CmdMods)
+        {
+            ShowMenu(ModsMenu(command.param), CmdOptions);
+            return true;
+        }
+        if (command.id == CmdModToggle)
+        {
+            std::vector<std::string> on = Split(ini.GetString("Mods", "Enabled", ""));
+            const std::vector<Mod> mods = FindMods(files.Root(), on);
+            if (command.param >= 0 && size_t(command.param) < mods.size())
+            {
+                const std::string& folder = mods[size_t(command.param)].folder;
+                auto at = std::find(on.begin(), on.end(), folder);
+                const bool wasOn = at != on.end();
+                if (wasOn) on.erase(at);
+                else on.push_back(folder);       // (a mod turned on goes below the others: they keep winning)
+                std::string line;
+                for (const std::string& f : on) line += (line.empty() ? "" : "|") + f;
+                ini.SetString("Mods", "Enabled", line);
+                SDL_Log("Mods: %s %s (from the next start)", folder.c_str(), wasOn ? "off" : "on");
+            }
+            ShowMenu(ModsMenu(modsPage), CmdOptions);
+            return true;
+        }
+        return false;
+    }
+}

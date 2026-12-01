@@ -814,7 +814,14 @@ Preset row ( the original colours, Dusk, Desert, Arctic, Royal, Forest and Ember
 battle** opening a short battle to try them on ( a battle's Escape menu has Colours too ). **See them on their models**
 shows each side's command building and construction machine in the colours as you change them, and its **Dump the
 game for reskinning** writes the whole game's content ( pictures, model textures, sounds, maps ) to a "Reskin dump"
-folder, each part laid out as the engine reads it back, with a README-RESKIN.txt saying which readme covers what. A battle under way changes at once. In a game it sets that game's colours, kept beside
+folder, each part laid out as the engine reads it back, with a README-RESKIN.txt saying which readme covers what.
+
+### Mods
+
+A Mods folder in the main folder: each mod a folder laid out as the reskin dump ( pictures, model textures and new
+shapes, sounds, the battlefields' land ), with an optional mod.txt naming it. Game Options, Mods turns each on or off
+for the next start; mods on are used before the game's own files, the first listed winning where two change the same
+file, with no need for Enhanced assets. ( README-MODS.txt ) A battle under way changes at once. In a game it sets that game's colours, kept beside
 its saves; from the main menu, your own for the civil wars, skirmishes and network matches, and for the Human and
 Martian campaigns only when **Campaigns: these colours too** is set (off by default, so a campaign stays in the
 original colours unless you choose otherwise); a custom campaign can name its own; in a network match each player

@@ -112,7 +112,8 @@ namespace wow::enginetext
         CoSeeInBattle,                                                                                       // 1799 (round 363)
         CoModels, CoModelsNone,                                                                              // 1800-1801 (round 364)
         CoDump, CoDumped,                                                                                    // 1802-1803 (round 365)
-        Last = 1803,
+        MoMenu, MoAbout, MoNone, MoOn, MoOff, MoNext,                                                         // 1804-1809 (round 366)
+        Last = 1809,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -318,6 +319,12 @@ namespace wow::enginetext
         { CoPresetEmber, { "Ember", "Braise", "Glut", "Brace", "Brasa" } },
         { CoModels, { "See them on their models", "Les voir sur leurs modèles", "An ihren Modellen ansehen", "Vederli sui modelli", "Verlos en sus modelos" } },
         { CoModelsNone, { "The models couldn't be drawn (WoWEngine.log says why).", "Les modèles n'ont pas pu être dessinés (WoWEngine.log dit pourquoi).", "Die Modelle konnten nicht gezeichnet werden (WoWEngine.log sagt, warum).", "Impossibile disegnare i modelli (WoWEngine.log spiega perché).", "No se pudieron dibujar los modelos (WoWEngine.log dice por qué)." } },
+        { MoMenu, { "Mods", "Mods", "Mods", "Mod", "Mods" } },
+        { MoAbout, { "Each folder in Mods (in the main folder) changes the game's files it has, laid out as the reskin dump. Turned on or off here, used from the next start; where two change one file, the higher one wins. README-MODS.txt says more.", "Chaque dossier de Mods (dans le dossier principal) remplace les fichiers du jeu qu'il contient, rangés comme l'extraction pour modification. Activé ou non ici, utilisé au prochain lancement ; si deux changent un même fichier, celui du haut l'emporte. README-MODS.txt en dit plus.", "Jeder Ordner in Mods (im Hauptordner) ersetzt die Spieldateien, die er enthält, geordnet wie der Export zum Umgestalten. Hier an- oder ausgeschaltet, ab dem nächsten Start benutzt; ändern zwei dieselbe Datei, gilt der obere. Mehr in README-MODS.txt.", "Ogni cartella in Mods (nella cartella principale) sostituisce i file del gioco che contiene, ordinati come l'esportazione per modifiche. Attivata o no qui, usata dal prossimo avvio; se due cambiano lo stesso file, vince quella più in alto. Altro in README-MODS.txt.", "Cada carpeta de Mods (en la carpeta principal) sustituye los archivos del juego que contiene, ordenados como la exportación para modificar. Activada o no aquí, usada desde el próximo inicio; si dos cambian el mismo archivo, gana la de más arriba. Más en README-MODS.txt." } },
+        { MoNone, { "No mods yet: put a mod's folder in Mods, in the main folder.", "Aucun mod : placez le dossier d'un mod dans Mods, dans le dossier principal.", "Noch keine Mods: den Ordner eines Mods in Mods im Hauptordner legen.", "Nessun mod: metti la cartella di un mod in Mods, nella cartella principale.", "Aún no hay mods: pon la carpeta de un mod en Mods, en la carpeta principal." } },
+        { MoOn, { "on", "activé", "an", "attivo", "activado" } },
+        { MoOff, { "off", "désactivé", "aus", "disattivato", "desactivado" } },
+        { MoNext, { "More mods", "Plus de mods", "Weitere Mods", "Altri mod", "Más mods" } },
         { CoDump, { "Dump the game for reskinning", "Extraire le jeu pour le modifier", "Spiel zum Umgestalten exportieren", "Esporta il gioco per modificarlo", "Exportar el juego para modificarlo" } },
         { CoDumped, { "The game's content is in %s, laid out as the engine reads it back (README-RESKIN.txt there says what each folder is for).", "Le contenu du jeu est dans %s, rangé comme le moteur le relit (README-RESKIN.txt y explique chaque dossier).", "Der Inhalt des Spiels liegt in %s, so geordnet, wie die Engine ihn wieder einliest (README-RESKIN.txt dort erklärt jeden Ordner).", "Il contenuto del gioco è in %s, ordinato come il motore lo rilegge (README-RESKIN.txt lì spiega ogni cartella).", "El contenido del juego está en %s, ordenado como el motor lo vuelve a leer (README-RESKIN.txt allí explica cada carpeta)." } },
         { CoSeeInBattle, { "See them in a battle", "Les voir en bataille", "In einer Schlacht ansehen", "Vederli in battaglia", "Verlos en una batalla" } },

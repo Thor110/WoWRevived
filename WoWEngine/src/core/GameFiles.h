@@ -4,6 +4,7 @@
 // cases (DAT\Dat.wow, MAPS\MAPS.WoW, Human.cd, MARTIAN.cd). Linux and most macOS setups are case-sensitive, so every
 // game path goes through Resolve(), which matches each part of the path without regard to case.
 #pragma once
+#include <algorithm>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -23,6 +24,8 @@ namespace wow
         // the engine's folder, where its loose files (the fixed and enhanced ones, the backgrounds made for each
         // view size, the wider war map) are shipped. Only paths that begin DAT or MAPS look there, and (update 247) SFX and VOX.
         void AddOverlay(std::filesystem::path folder) { overlays.push_back(std::move(folder)); }
+        // (round 366, the Mods menu) an overlay looked in before every other (a mod; the first mod first)
+        void AddOverlayFirst(std::filesystem::path folder, size_t at = 0) { overlays.insert(overlays.begin() + std::ptrdiff_t(std::min(at, overlays.size())), std::move(folder)); }
         const std::vector<std::filesystem::path>& Overlays() const { return overlays; }
 
         // A game path such as "DAT\\Dat.wow" (either slash) to the real file, or nothing if it doesn't exist.

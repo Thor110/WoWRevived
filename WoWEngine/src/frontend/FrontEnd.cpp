@@ -558,6 +558,7 @@ namespace wow
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
         m->AddButtonText(0x9037, res.String(enginetext::KyMenu));                      // (update 350, the Keys screen, Keys.cpp)
+        if (!InGame() && !netMatch) m->AddButtonText(0x904F, res.String(enginetext::MoMenu));   // (round 366, Mods.cpp)
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -1559,6 +1560,7 @@ namespace wow
         if (SkirmishCommand(command)) return;
         if (EditorCommand(command)) return;
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
+        if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (KeysCommand(command)) return;       // (update 350, the Keys screen)
         int current = screen ? screen->Id() : CmdMainMenu;
         SDL_Log("Command 0x%X (%d) from screen 0x%X", command.id, command.param, current);
@@ -2317,8 +2319,12 @@ namespace wow
 #ifdef WOWENGINE_SOURCE_DIR
             places.emplace_back(std::filesystem::path(WOWENGINE_SOURCE_DIR) / "textures");
 #endif
+            // (round 366) the mods' own TEXTURES first, the first mod's before the next's
+            for (const auto& mod : modFolders)
+                if (auto t = GameFiles::ResolveIn(mod, "TEXTURES"); t && texturePack->Add(*t))
+                    SDL_Log("Texture pack: the mod's %s", t->string().c_str());
             for (const auto& place : places)
-                if (texturePack->Open(place))
+                if (texturePack->Add(place))
                 {
                     SDL_Log("Texture pack: %zu pictures and %zu models in %s", texturePack->Count(), texturePack->ModelCount(), place.string().c_str());
                     break;
@@ -2417,7 +2423,7 @@ namespace wow
         // MODERN (docs/TEXTURES.md): the texture pack, with Enhanced assets on (--no-loose keeps it off)
         // (update 264) a custom campaign's reskins (its folder, laid out as TEXTURES) over the pack, Enhanced assets
         // or not: they're the campaign's own look
-        const TexturePack* pack = res.EnhancedAssets() ? Textures() : nullptr;
+        const TexturePack* pack = res.EnhancedAssets() || !modFolders.empty() ? Textures() : nullptr;     // (round 366: a mod's too)
         if (activeCustom)
             if (auto folder = activeCustom->Reskins())
             {

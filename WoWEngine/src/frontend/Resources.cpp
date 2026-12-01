@@ -201,7 +201,7 @@ namespace wow
     // table (a battle map's own slots), the indexed drawing keeps the game's frame.
     void Resources::ApplyPngOverride(int id, int frame, IndexedImage& image)
     {
-        if (!enhanced) return;
+        if (!enhanced && !mods) return;
         const GType* g = FindGType(id);
         const Sprite* sprite = GetSprite(id);
         if (!g || !sprite) return;

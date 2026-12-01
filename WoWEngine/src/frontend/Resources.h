@@ -49,6 +49,8 @@ namespace wow
         // place of the game's of the same names. Taken at once: the sprites whose file changes are read again on
         // their next use (Refresh), the others are kept. AllowEnhancedAssets(false) (--no-loose) keeps it off.
         void SetEnhancedAssets(bool on);
+        // (round 366) a mod on: its sprite pictures (PNG overrides) used whether or not Enhanced assets is
+        void SetModsActive(bool on) { mods = on; }
         // goes up each time frames or sprites are let go (Enhanced assets toggled, another file for an entry): what
         // keeps a frame's pointer gets it again when this changes, to draw the new one (the old stays valid)
         int Generation() const { return generation; }
@@ -88,6 +90,7 @@ namespace wow
         void Refresh();                        // lets go of every entry whose file would now be another
         std::string sizeFolder;              // "dat\\extra\\800x600\\", empty until a size is set
         bool enhanced = false;      // MODERN: dat\extra\HD\ looked in first
+        bool mods = false;          // (round 366) a mod is on
         bool enhancedAllowed = true;
         std::map<std::pair<int, int>, IndexedImage> frames;
         std::map<std::pair<int, int>, ColourImage> colourFrames;   // MODERN: the PNG overrides found

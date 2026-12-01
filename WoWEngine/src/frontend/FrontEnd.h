@@ -325,7 +325,18 @@ namespace wow
         static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
         std::unique_ptr<Screen> ColourModelsMenu(int previous);
         void CaptureColourModels();
-        int DumpForReskin(std::string& where);     // (round 365, frontend/ReskinDump.cpp) the files written
+        int DumpForReskin(std::string& where);
+    public:
+        // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):
+        // their TEXTURES before the program's
+        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); }
+        // the mods named on in [Mods] "Enabled" (names a "|" apart) that are folders in Mods, in that order
+        static std::vector<std::filesystem::path> EnabledMods(const std::filesystem::path& root, const std::string& enabled);
+    private:
+        std::vector<std::filesystem::path> modFolders;
+        std::unique_ptr<Screen> ModsMenu(int page);
+        bool ModsCommand(const Command& command);
+        int modsPage = 0;     // (round 365, frontend/ReskinDump.cpp) the files written
         std::vector<uint32_t> colourCut[4];
         bool colourCutTried = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's
         // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then

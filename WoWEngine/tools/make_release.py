@@ -101,6 +101,7 @@ def main():
         (ROOT / 'readme' / 'README-RELAY.txt', True),
         (ROOT / 'readme' / 'README-TEXTURE-PACKS.txt', True),
         (ROOT / 'readme' / 'README-SOUNDS.txt', True),
+        (ROOT / 'readme' / 'README-MODS.txt', True),          # (round 366) the Mods folder and menu
         # every setting with its description and default, nothing set (update 248): beside, not in place of, a
         # player's WoWRevived.ini, which WoWLauncher documents the same way
         (ROOT / 'readme' / 'WoWRevived.default.ini', True),

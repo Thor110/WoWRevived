@@ -32,6 +32,13 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 362** (round 366, the owner: "a mods folder too and mods menu to load in and out of mods that change up
+  the entire game"): Mods in the main folder, each mod a folder laid out as the reskin dump (dat, MAPS, SFX, VOX,
+  TEXTURES) with an optional mod.txt; Game Options (from the main menu), Mods turns each on or off ([Mods] Enabled),
+  used from the next start: each on mod's folder looked in before every other (GameFiles::AddOverlayFirst, the first
+  listed first), its TEXTURES first in the texture pack (TexturePack::Add), and its sprite pictures and textures used
+  without Enhanced assets. README-MODS.txt, shipped; README-RESKIN.txt points to it. Checked: a test mod's main menu
+  backdrop shown with Enhanced assets off, gone with the mod off; Game Options fits 640 x 480 with its new row.
 - **Update 361** (round 365, the owner: "a dump for reskin option which dumps all the game's content in the form it
   needs to be overridden", and real time as the multiplayer default): the Colours model page's **Dump the game for
   reskinning** writes "Reskin dump" in the main folder (about 12 seconds, 4,657 files, 380 MB): dat\ (every file of
