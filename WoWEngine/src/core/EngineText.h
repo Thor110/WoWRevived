@@ -132,7 +132,8 @@ namespace wow::enginetext
         KyMapNarrower, KyMapReset, KyMapNewSeed, KyMapSide, KyMapJelly, KyMapLandPull, KyMapUndo,             // 1888-1894 (round 385)
         EdGroupMore, EdGroupLess, EdGroupWithin, EdGroupPast,                                                 // 1895-1898 (round 387)
         MoMasterTurnOn, MoMasterTurnOff,                                                                      // 1899-1900 (round 387)
-        Last = 1900,
+        EeBorderMoved, EeMerged, KyMapMerge,                                                                  // 1901-1903 (round 388)
+        Last = 1903,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -362,6 +363,9 @@ namespace wow::enginetext
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
         { EeMapEditor, { "War map editor", "Éditeur de carte de guerre", "Kriegskarten-Editor", "Editor della mappa di guerra", "Editor del mapa de guerra" } },
         { EeMapHelp, { "Drag a sector to move it, the wheel to grow it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H side; Backspace undoes; Esc back.", "Glissez un secteur pour le déplacer, la molette pour l'agrandir ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N graine ; H camp ; Retour arrière annule ; Échap.", "Sektor ziehen zum Verschieben, Mausrad zum Wachsen; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurück, N Startwert; H Seite; Rücktaste rückgängig; Esc.", "Trascina un settore per spostarlo, la rotellina per ingrandirlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N seme; H fazione; Backspace annulla; Esc.", "Arrastre un sector para moverlo, la rueda para agrandarlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N semilla; H bando; Retroceso deshace; Esc." } },
+        { EeBorderMoved, { "The border moved: one sector grew into the other.", "Frontière déplacée : un secteur a grandi sur l'autre.", "Grenze verschoben: ein Sektor wuchs in den anderen.", "Confine spostato: un settore è cresciuto nell'altro.", "Frontera movida: un sector creció sobre el otro." } },
+        { EeMerged, { "Merged into its neighbour.", "Fusionné avec son voisin.", "Mit dem Nachbarn vereint.", "Unito al vicino.", "Unido a su vecino." } },
+        { KyMapMerge, { "Merge a sector", "Fusionner un secteur", "Sektor vereinen", "Unisci un settore", "Unir un sector" } },
         { MoMasterTurnOn, { "WoW Engine's options: turn them on", "Options de WoW Engine : les activer", "WoW Engine-Optionen einschalten", "Opzioni di WoW Engine: attivale", "Opciones de WoW Engine: activarlas" } },
         { MoMasterTurnOff, { "The original game only (WoW Engine's options off and hidden)", "Le jeu original seul (options de WoW Engine masquées)", "Nur das Originalspiel (WoW Engine-Optionen aus)", "Solo il gioco originale (opzioni di WoW Engine nascoste)", "Solo el juego original (opciones de WoW Engine ocultas)" } },
         { EdGroupMore, { "One more to the group (%s now)", "Un de plus au groupe (%s)", "Einer mehr in der Gruppe (jetzt %s)", "Uno in più nel gruppo (ora %s)", "Uno más al grupo (ahora %s)" } },

@@ -48,6 +48,10 @@ of what the engine is; this is the list to work from.
     .ojd files) in the engine's own tools for every system, AI.ojd, OBJ.ojd and TEXT.ojd edited within the original's
     specs (as far as WoWRevived's patches go, translations later); the release folder tidied: wowrelay and the tools in
     a tools folder, the programs and the shortcuts at the top.
+0p. [ ] **Side by side with the original** (round 388, the owner; Windows; docs/LENS.md): WoWLauncher starting the
+    original executable too, with a map manager and a mod manager whose entries say whether the original can load
+    them, moving the files the original needs into its places when it's started and back after; until then, the
+    README tells advanced players how to install WoWRevived's patched WoW.exe beside it for comparing.
 0l. [ ] **Everything the engine writes constrainable to the original** (round 386, the owner): saves (in: groups),
     maps, mini-maps, battle maps (in: the pack), war maps (the exe patch, 12), all held to the original's 30 sectors,
     British Isles size and limits when asked; one install able to start the original WoW.exe (patched, WoWRevived's)
@@ -64,7 +68,9 @@ of what the engine is; this is the list to work from.
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
    Down, End, W, P, F, Shift+F, G), the instant builds, Ctrl+C / Ctrl+V, the wheel in the earth editor, the war map
    editor's drag and keys, a double click on the earth (TESTING.md gets a section for each).
-2. [ ] **War map border tools** (X4): drag a border line itself (its points), roughen or smooth an edge between two
+2. [~] **War map border tools** (X4; round 388 in: a border line pressed and dragged moves it, one sector growing into
+   the other by their pulls; M merges a sector into the neighbour it shares the longest border with; A splits by
+   adding a sector where the mouse is; checked with the agent. Next: roughen or smooth one edge, a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
    points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
 3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
@@ -221,6 +227,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 388: border drag and merge in the war map editor; docs/LENS.md (the lens, side by side, the trailer).
 
 - Round 387: the save editor's group lens; Side swap; the original game only switch; groups split by the bridge (386).
 

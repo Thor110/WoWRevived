@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 381** (round 388, phase 1): the war map editor's border drag (`CmdEarthBorder`) and merge (M,
+  `CmdEarthMerge`); docs/LENS.md (the lens both ways, side by side with the original, the trailer's lines, hand-made
+  pictures beside seeds); README section 15's lens paragraph.
 - **Update 380** (round 387, phase 0): the save editor's object menu and group lens (`EditObjectMenu`, `[Editor]
   "Most to a group"`, a test); `[Modern] "Side swap"`; the original-game-only master switch (`[Modern] "Modern
   options"`, `ModernOn`, Presets' The original game only, Game Options' one button); the owner's WoWViewer and tools

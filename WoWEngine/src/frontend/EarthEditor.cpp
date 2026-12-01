@@ -9,6 +9,7 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -65,6 +66,8 @@ namespace wow
         constexpr int CmdEarthCut = 0x9061;     // param: the point
         constexpr int CmdEarthSize = 0x9062;    // param: 1 larger, 0 smaller
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
+        constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
+        constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
         constexpr int CmdEarthGrow = 0x9065;    // (round 382) the wheel over a sector: param point << 8 | 1 larger
         constexpr int CmdEarthReset = 0x9064;   // (round 380) R: the hand edits gone (moves, cuts); param 1: N, a new seed
         constexpr int CmdSkirmishMenu = 0x9020;
@@ -228,6 +231,7 @@ namespace wow
             const std::string* status = nullptr;
             std::string help, making;
             int dragPoint = -1, dragFromX = 0, dragFromY = 0;
+            int borderA = -1, borderB = -1, borderX = 0, borderY = 0;     // (round 388) a border pressed: its two sectors' points
             int mouseX = -1, mouseY = -1;
 
             EarthMapScreen(Resources& res, int background, int group) : Screen(CmdEarthMap, res, background, group) {}
@@ -323,9 +327,51 @@ namespace wow
                 if (down)
                 {
                     if (!ToEarth(x, y, ex, ey)) return std::nullopt;
+                    const warmap::Geography* g = shown->get();
+                    // (round 388) on a border line: the two sectors either side, the border to be dragged
+                    // (a press within about a screen pixel of a border line counts as on it)
+                    const double scale = std::max(double(g->width) / Area.w, double(g->height) / Area.h);
+                    const int reach = std::max(2, int(scale));
+                    bool onBorder = false;
+                    for (int dy = -reach; dy <= reach && !onBorder; dy++)
+                        for (int dx = -reach; dx <= reach && !onBorder; dx++)
+                        {
+                            const int xx = std::clamp(ex + dx, 0, g->width - 1), yy = std::clamp(ey + dy, 0, g->height - 1);
+                            onBorder = g->sectorMap[size_t(yy) * size_t(g->width) + size_t(xx)] > 31;
+                        }
+                    if (onBorder)
+                    {
+                        int a = 0, b = 0;
+                        for (int dy = -reach * 2; dy <= reach * 2 && !b; dy++)
+                            for (int dx = -reach * 2; dx <= reach * 2 && !b; dx++)
+                            {
+                                const int xx = std::clamp(ex + dx, 0, g->width - 1), yy = std::clamp(ey + dy, 0, g->height - 1);
+                                const size_t i = size_t(yy) * size_t(g->width) + size_t(xx);
+                                if (g->sectorMap[i] > 31) continue;
+                                const int l = g->labels[i];
+                                if (l <= 0 || l > warmap::SectorCount) continue;
+                                if (!a) a = l; else if (l != a) b = l;
+                            }
+                        if (a && b) { borderA = g->pointOf[size_t(a)]; borderB = g->pointOf[size_t(b)]; borderX = ex; borderY = ey; return std::nullopt; }
+                    }
                     const int s = SectorAt(ex, ey);
                     if (s > 0 && s <= warmap::SectorCount) { dragPoint = shown->get()->pointOf[size_t(s)]; dragFromX = x; dragFromY = y; }
                     return std::nullopt;
+                }
+                if (borderA >= 0)
+                {
+                    // the drag along the line from A's middle to B's: towards B, A grows into it; back, B into A
+                    const int a = borderA, b = borderB;
+                    borderA = borderB = -1;
+                    const warmap::Geography* g = shown->get();
+                    if (!ToEarth(x, y, ex, ey) || size_t(std::max(a, b)) >= g->points.size()) return std::nullopt;
+                    const auto [ax, ay] = g->points[size_t(a)];
+                    const auto [bx, by] = g->points[size_t(b)];
+                    const double lx = bx - ax, ly = by - ay, len = std::max(1.0, std::sqrt(lx * lx + ly * ly));
+                    const double along = ((ex - borderX) * lx + (ey - borderY) * ly) / len;
+                    const int amount = std::clamp(int(along / (len / 2) * 100), -100, 100);
+                    if (amount == 0) return std::nullopt;
+                    return Command{ CmdEarthBorder, (a << 16) | (b << 8) | (amount + 128) };
                 }
                 const int point = dragPoint;
                 dragPoint = -1;
@@ -353,6 +399,11 @@ namespace wow
                 if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
                 if (key == SDLK_J) return Command{ CmdEarthReset, 2 };     // (round 383: the jelly drag on and off)
                 if (key == SDLK_L) return Command{ CmdEarthReset, 3 };     // (round 383: the pull from the land, a step)
+                if (key == SDLK_M && at)                                    // (round 388: merged into its main neighbour)
+                {
+                    const int sct = SectorAt(ex, ey);
+                    if (sct > 0 && sct <= warmap::SectorCount) return Command{ CmdEarthMerge, shown->get()->pointOf[size_t(sct)] };
+                }
                 if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };
                 if (key == SDLK_ESCAPE) return Command{ CmdEarthEditor, 0 };
@@ -854,6 +905,70 @@ namespace wow
             }
             if (screen && screen->Id() == CmdEarthMap) { earthWanted = skirmish::Describe(EarthChoices()); PumpEarthPreview(); }
             else reshow(-1);
+            return true;
+        }
+        case CmdEarthBorder:
+        case CmdEarthMerge:
+        {
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            auto grow = warmap::ParseGrow(s.grow);
+            auto pullOf = [&](int p) { for (const auto& g : grow) if (g.point == p) return g.percent; return 100; };
+            auto setPull = [&](int p, int pc) {
+                std::erase_if(grow, [&](const warmap::EarthSettings::Grow& g) { return g.point == p; });
+                grow.push_back({ p, std::clamp(pc, 25, 400) });
+            };
+            const warmap::Geography* g = earthShown.get();
+            if (command.id == CmdEarthBorder)
+            {
+                // (round 388) a border dragged: one sector's pull up, the other's down, by how far it went
+                const int a = command.param >> 16, b = (command.param >> 8) & 255, amount = (command.param & 255) - 128;
+                const double f = 1.0 + std::abs(amount) / 100.0 * 0.6;
+                const int grower = amount > 0 ? a : b, shrinker = amount > 0 ? b : a;
+                setPull(grower, int(pullOf(grower) * f));
+                setPull(shrinker, int(pullOf(shrinker) / f));
+                earthStatus = res.String(enginetext::EeBorderMoved);
+            }
+            else if (g)
+            {
+                // (round 388) merged: the sector cut, the neighbour it shares the longest border with grown to its land
+                const int point = command.param;
+                int sector = 0;
+                for (int k = 1; k <= g->count; k++) if (g->pointOf[size_t(k)] == point) sector = k;
+                if (!sector) return true;
+                std::vector<size_t> touch(size_t(warmap::SectorCount) + 1, 0);
+                size_t own = 0;
+                std::vector<size_t> area(size_t(warmap::SectorCount) + 1, 0);
+                for (int y = 1; y < g->height - 1; y++)
+                    for (int x = 1; x < g->width - 1; x++)
+                    {
+                        const size_t i = size_t(y) * size_t(g->width) + size_t(x);
+                        const int l = g->labels[i];
+                        if (l > 0 && l <= warmap::SectorCount) area[size_t(l)]++;
+                        if (l != sector) continue;
+                        own++;
+                        for (const size_t n : { i - 3, i + 3, i - 3 * size_t(g->width), i + 3 * size_t(g->width) })
+                        {
+                            if (n >= g->labels.size()) continue;
+                            const int m = g->labels[n];
+                            if (m > 0 && m <= warmap::SectorCount && m != sector) touch[size_t(m)]++;
+                        }
+                    }
+                const int into = int(std::max_element(touch.begin(), touch.end()) - touch.begin());
+                if (!into || !touch[size_t(into)]) return true;
+                const int intoPoint = g->pointOf[size_t(into)];
+                const int drawn = s.sectors < 0 ? 12 : s.sectors;
+                const int cutNow = s.cut.empty() ? 0 : int(std::count(s.cut.begin(), s.cut.end(), ',')) + 1;
+                if (drawn - cutNow <= 2) return true;
+                s.cut += (s.cut.empty() ? "" : ",") + std::to_string(point);
+                if (s.sectors < 0) s.sectors = drawn;
+                const double grown = std::sqrt(double(area[size_t(into)] + own) / std::max<size_t>(1, area[size_t(into)]));
+                setPull(intoPoint, int(pullOf(intoPoint) * grown));
+                earthStatus = res.String(enginetext::EeMerged);
+            }
+            s.grow = warmap::GrowText(grow);
+            earthWarn = false;
+            EarthEdited(before, s);
             return true;
         }
         case CmdEarthGrow:

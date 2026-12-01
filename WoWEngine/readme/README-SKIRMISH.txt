@@ -27,6 +27,7 @@ Three kinds (the first row of the menu):
                    the pack for the original game.
                    War map editor (or a double click on the earth) shows the earth as the war map does: drag a
                    sector to move it, A adds one, Delete cuts one, + and - size it, [ and ] change its shape,
+                   a border line dragged moves it, M merges a sector into its neighbour,
                    the wheel over a sector grows or shrinks it (Shift: its whole side), neighbours follow a
                    dragged sector like jelly (J off), one dragged to sea becomes an island, L the land's pull,
                    R resets the hand edits, N a new seed,

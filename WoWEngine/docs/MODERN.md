@@ -408,6 +408,7 @@ them as they keep keys.
 | Stamp the fractal / next fractal | F / G | The other side's look | H |
 | | | Jelly drag on or off / the land's pull | J / L |
 | | | Undo | Backspace |
+| | | Merge a sector | M |
 
 | War map action | Game's key | Battle action | Game's key |
 |---|---|---|---|

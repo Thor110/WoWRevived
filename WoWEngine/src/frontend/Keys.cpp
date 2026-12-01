@@ -61,6 +61,7 @@ namespace wow
             { "War map editor reset", SDLK_R, KyMapReset }, { "War map editor new seed", SDLK_N, KyMapNewSeed },
             { "War map editor other side", SDLK_H, KyMapSide }, { "War map editor jelly", SDLK_J, KyMapJelly },
             { "War map editor land pull", SDLK_L, KyMapLandPull }, { "War map editor undo", SDLK_BACKSPACE, KyMapUndo },
+            { "War map editor merge", SDLK_M, KyMapMerge },
         };
         static const std::vector<KeyAction> None;
         switch (group)

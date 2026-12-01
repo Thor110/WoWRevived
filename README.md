@@ -698,6 +698,14 @@ game's values back; Game Options then has one button, **WoW Engine's options: tu
 editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
 original game would crash on it ( WoW Engine plays it ).
 
+WoW Engine works as a lens both ways ( WoWEngine/docs/LENS.md ): the original game's limits are the frame, opened up
+by its settings into a much larger engine, and anything it makes can be held to the original's limits so the original
+game plays it. An earth, its battle maps, its fractals and its hand edits are all a seed; pictures painted by hand ( a
+war map background, a texture ) are the one thing a seed can't carry, and go in a mod beside it. For comparing the two
+side by side, advanced players can install WoWRevived's own release ( its patched WoW.exe ) against the same game
+files: WoW Engine's Pack for the original game and `--convert-save` make maps and saves it loads. A launcher that does
+this for you, with a map and mod manager, is planned.
+
 The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
 a row pressed waiting for the new key, the game's own keys a button away. A key can be any keyboard key, the mouse's
@@ -874,7 +882,7 @@ Fractals folder ( a mod can add its own ). The earth editor lays one over the ea
 or bending the borders, the mouse wheel running through them; in the battle map editor F stamps the chosen one into
 the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The war map editor ( the earth editor's War map editor row, or a double click on its
 earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
-[ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), its neighbours follow a dragged sector like
+[ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), a border line dragged moves it, M merges a sector into its neighbour, its neighbours follow a dragged sector like
 jelly ( J turns that off ), a sector dragged out to sea becomes an island of its own, L sets how much the land's height
 pulls, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in

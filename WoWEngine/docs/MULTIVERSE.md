@@ -185,7 +185,8 @@ filling the screen), to change it by hand and see it made again at once:
 - **A** adds a sector where the mouse is (a new point after the drawn ones, so the others come out as they were);
   **Delete** (or X) cuts the sector under the mouse, its land going to its neighbours (the line's `cut=`, at least
   two kept); **+** and **-** make the earth larger or smaller, its shape kept, **[** and **]** narrower or wider (the
-  moved points go with it); **jelly drag** (round 383, J turns it off): the sectors near the one dragged follow it, less the further they are, so
+  moved points go with it); **a border line** pressed and dragged moves it (round 388: one sector grows into the other, by their pulls); **M**
+  merges the sector under the mouse into the neighbour it shares the longest border with; **jelly drag** (round 383, J turns it off): the sectors near the one dragged follow it, less the further they are, so
   sectors roll round each other; **a sector dragged out to sea** raises an island under it, wholly its own (a sea
   link joins it; the Martians have no boats); **L** steps the pull from the land (0-100%, `landpull=`: sectors on
   high ground reach further, those on the low coast less); **Shift with the wheel** grows or shrinks every sector on

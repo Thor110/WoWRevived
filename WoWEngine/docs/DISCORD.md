@@ -66,3 +66,4 @@ new lines go at the end.
 - The original game only (Game Options, Presets): every new option and menu entry hidden, the original's values back; one button in Game Options turns them all on again.
 - Side swap (a Modern option, off): H switches the side you play in a single-player game.
 - The save editor: a unit's group made larger or smaller; past eight it's red, with the warning that the original would crash on it.
+- The war map editor: drag a border line itself to move it; M merges a sector into its neighbour.
