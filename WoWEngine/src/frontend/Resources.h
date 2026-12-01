@@ -75,7 +75,24 @@ namespace wow
         // maps, maps\hmin%02d.spr / mmin%02d.spr, 0x4A1F90), nothing if it can't be read
         const IndexedImage* GetFileImage(const std::string& file, int frame = 0);
         // A game file by its game path (dat\..., maps\...), loose or from the archives
-        std::optional<std::vector<uint8_t>> LoadFile(const std::string& path) { return vfs.Load(path); }
+        std::optional<std::vector<uint8_t>> LoadFile(const std::string& path)
+        {
+            if (!generatedFiles.empty())
+            {
+                std::string key = path;
+                for (char& c : key) c = char(std::tolower(static_cast<unsigned char>(c)));
+                if (auto g = generatedFiles.find(key); g != generatedFiles.end()) return g->second;
+            }
+            return vfs.Load(path);
+        }
+        // (round 372) a file made by the engine in place of a game path's (a Multiverse battle map's CLS and ATM), by its
+        // game path in lower case; ClearGeneratedFiles forgets them all
+        void SetGeneratedFile(std::string path, std::vector<uint8_t> bytes)
+        {
+            for (char& c : path) c = char(std::tolower(static_cast<unsigned char>(c)));
+            generatedFiles[path] = std::move(bytes);
+        }
+        void ClearGeneratedFiles() { generatedFiles.clear(); }
         // Loads a palette group's shade tables into their slots, as LoadShadeTables does (see ShadeGroups.h).
         void LoadShadeGroup(int paletteGType);
         const ShadeTable* GetShade(int slot) const;
@@ -101,6 +118,7 @@ namespace wow
         std::map<std::pair<int, int>, IndexedImage> generated;      // (round 369) SetGenerated's
         std::vector<std::map<std::pair<int, int>, IndexedImage>> retiredGenerated;
         std::map<int, std::string> stringOverrides;
+        std::map<std::string, std::vector<uint8_t>> generatedFiles;     // (round 372)
         std::map<std::pair<int, int>, ColourImage> colourFrames;   // MODERN: the PNG overrides found
         std::set<std::pair<int, int>> pngChecked;                  // frames already looked for
         void ApplyPngOverride(int id, int frame, IndexedImage& image);

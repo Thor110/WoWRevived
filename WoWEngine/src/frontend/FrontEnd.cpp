@@ -23,6 +23,7 @@
 #include <SDL3/SDL.h>
 
 #include "warmap/Generate.h"
+#include "core/LandMaker.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2434,7 +2435,42 @@ namespace wow
         BattleMap::Setup s;
         s.sector = warmap::LandOf(b.sector);
         if (warmap::Geo().generated) s.entryFrom = [sector = b.sector](int previous) { return warmap::EntrySector(sector, previous); };
-        s.mapName = name->second;
+        // (round 372, docs/MULTIVERSE.md "Battle maps", experimental: lands=1) the sector's own land, made from the seed
+        // the first time it's fought on: the borrowed map's size (so its entry points and sites keep their scale), hills
+        // and water from the seed (more water on a coast), its ground painted from the borrowed map's; no scenery yet
+        std::string madeLand;
+        if (playingEarth && playingEarth->lands)
+        {
+            char file[32];
+            std::snprintf(file, sizeof file, "mv%02d", b.sector);
+            const std::string base = std::string("maps\\") + file;
+            if (!res.LoadFile(base + ".cls"))
+            {
+                const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
+                auto cls = res.LoadFile("maps\\" + borrowed + ".cls");
+                auto atm = res.LoadFile("maps\\" + borrowed + ".atm");
+                if (cls && atm)
+                {
+                    try
+                    {
+                        const Terrain src = Terrain::Load(*cls, *atm);
+                        const landmaker::Ground ground = landmaker::GroundImage(src);
+                        const uint64_t seed = playingEarth->seed ^ (uint64_t(uint32_t(b.sector)) * 0x9E3779B97F4A7C15ull);
+                        landmaker::Land made = landmaker::MakeLand(seed, src.width, src.height, warmap::Landlocked(b.sector) ? 6 : 22);
+                        made.cell = int32_t(src.header[9]);
+                        made.rowStep = int32_t(src.header[10]);
+                        made.heightScale = int32_t(src.header[11]);
+                        res.SetGeneratedFile(base + ".cls", landmaker::WriteCls(made, ground, seed));
+                        res.SetGeneratedFile(base + ".atm", landmaker::WriteAtm(made));
+                        SDL_Log("Multiverse: sector %d's battle map made (%d x %d, its ground %s's)", b.sector, made.width, made.height, borrowed.c_str());
+                    }
+                    catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's battle map not made: %s", b.sector, e.what()); }
+                }
+                else SDL_Log("Multiverse: sector %d's battle map not made: %s's files not read", b.sector, borrowed.c_str());
+            }
+            if (res.LoadFile(base + ".cls")) { madeLand = std::string(file) + ".cls"; s.loadScenery = false; }
+        }
+        s.mapName = madeLand.empty() ? name->second : madeLand;
         if (WarMap* wm = ActiveWarMap())
         {
             const WarMap::DamageLayer& d = wm->Damage(b.sector);
@@ -2504,7 +2540,7 @@ namespace wow
         // (a paused match's look at a sector takes nothing from the war map, update 283)
         s.visit = netMatch && netMatch->visiting;
         s.pod = s.visit ? false : map->TakePod(b.sector);
-        s.loadScenery = ini.GetBool("Debug", "Load scenery", true);
+        s.loadScenery = s.loadScenery && ini.GetBool("Debug", "Load scenery", true);    // (round 372: none on a made land)
         s.units = &map->Units();
         s.otherUnits = &map->Units(false);
         s.build = map;          // building on the battle map: the war map's factories (it stays behind the battle)

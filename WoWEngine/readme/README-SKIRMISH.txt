@@ -24,7 +24,9 @@ Three kinds (the first row of the menu):
                    From there: play it, dump its seed to Multiverse\Seeds\<seed>.txt, or dump it as a mod
                    (Mods\Multiverse <seed>\, with its seed and its war map as pictures). Seed file reads back the
                    seeds in Multiverse\Seeds, yours and any mod's. With islands, remember the Martians have no
-                   boats: only their fliers cross the sea.
+                   boats: only their fliers cross the sea. Battle maps: made (experimental) gives each sector a
+                   battle map of its own, made the first time it's fought on: new hills and water, painted with an
+                   original map's ground; no trees or buildings of its own yet.
 
 Each row steps through its values when clicked; "random" leaves it to the seed:
 

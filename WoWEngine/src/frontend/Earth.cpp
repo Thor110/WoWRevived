@@ -289,6 +289,7 @@ namespace wow
             if (activeEarthLine.empty()) return;
             warmap::SetGeography(nullptr);
             res.SetGenerated({});
+            res.ClearGeneratedFiles();
             res.SetStringOverrides({});
             activeEarthLine.clear();
             SDL_Log("Multiverse: the original's earth again");
@@ -298,6 +299,7 @@ namespace wow
         if (line == activeEarthLine) return;
         const auto started = SDL_GetTicks();
         res.SetGenerated({});       // (the original's pictures, to take the colours from)
+        res.ClearGeneratedFiles();  // (another earth's battle maps)
         std::shared_ptr<warmap::Geography> g = warmap::GenerateEarth(warmap::EarthOf(*s));
         g->line = line;
         res.LoadShadeGroup(warmap::PaletteGroup);

@@ -51,6 +51,9 @@ namespace wow::skirmish
         // (600-4096; 1498 x 2544 the default), the land's share in percent (10-80; 42), how broken into islands
         // (0-100; 0 one land mass), the coasts' and borders' roughness (1-100; 50)
         int width = 0, height = 0, land = 0, islands = 0, rough = 0;
+        // (round 372, docs/MULTIVERSE.md "Battle maps") 1: each sector's battle map made from the seed (experimental),
+        // 0: the original's it borrows
+        int lands = 0;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

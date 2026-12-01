@@ -42,6 +42,7 @@
 #include "core/WofMesh.h"
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
+#include "core/LandMaker.h"
 #include "IniStore.h"
 
 #include <cstring>
@@ -419,6 +420,39 @@ int main(int argc, char** argv)
         }
         // (round 369, docs/MULTIVERSE.md) a Multiverse earth made from a seed: its sectors in colours, the borders
         // dark, each waypoint a white dot, and its tables printed
+        // (round 372, docs/MULTIVERSE.md "Battle maps") a battle map's files made from numbers, its ground's
+        // texels from an original map: without a seed the original's own heights and ground again (the writer's
+        // check), with one a new land of rolling hills, <water> percent sea
+        if (first == "--landgen" && argc >= 5)
+        {
+            const wow::Terrain src = wow::Terrain::Load(ReadFile(argv[2]), ReadFile(argv[3]));
+            const wow::landmaker::Ground ground = wow::landmaker::GroundImage(src);
+            wow::landmaker::Land land;
+            uint64_t seed = 1;
+            if (argc >= 6)
+            {
+                auto code = wow::skirmish::ParseCode(argv[5]);
+                seed = code ? *code : std::strtoull(argv[5], nullptr, 0);
+                const int size = argc >= 7 ? std::atoi(argv[6]) : 201;
+                land = wow::landmaker::MakeLand(seed, size, size, argc >= 8 ? std::atoi(argv[7]) : 20);
+            }
+            else
+            {
+                land.width = src.width; land.height = src.height; land.heights = src.heights; land.atm = src.tiles;
+                land.cell = int32_t(src.header[9]); land.rowStep = int32_t(src.header[10]); land.heightScale = int32_t(src.header[11]);
+            }
+            const std::vector<uint8_t> cls = wow::landmaker::WriteCls(land, ground, seed);
+            const std::vector<uint8_t> atm = wow::landmaker::WriteAtm(land);
+            const std::string out = argv[4];
+            FILE* f = std::fopen((out + ".cls").c_str(), "wb");
+            if (!f) return 1;
+            std::fwrite(cls.data(), 1, cls.size(), f); std::fclose(f);
+            f = std::fopen((out + ".atm").c_str(), "wb");
+            std::fwrite(atm.data(), 1, atm.size(), f); std::fclose(f);
+            const wow::Terrain back = wow::Terrain::Load(cls, atm);
+            std::printf("%s.cls: %d x %d, %zu bytes, ground %d x %d\n", out.c_str(), back.width, back.height, cls.size(), ground.width, ground.height);
+            return 0;
+        }
         // (round 371: or a whole settings line, "v3 seed=... kind=multiverse sectors=20 islands=60 width=3000")
         if (first == "--earth" && (argc == 5 || argc == 4))
         {

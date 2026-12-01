@@ -54,6 +54,7 @@ add_library(wowcore STATIC
     src/core/Research.cpp
     src/core/Skirmish.cpp
     src/warmap/Generate.cpp
+    src/core/LandMaker.cpp
     src/core/Hooks.cpp
     src/core/Font.cpp
     src/core/Vfs.cpp
@@ -101,7 +102,7 @@ endif()
 set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_party/dr_mp3.c third_party/dr_flac.c PROPERTIES COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
 # (update 316, docs/HOOKS.md) the update this build is: the number of its delivery (WoWEngine-update-NNN.zip), kept
 # in its version manifest so saves, records and builds name it
-set(WOWENGINE_UPDATE 366)
+set(WOWENGINE_UPDATE 367)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---

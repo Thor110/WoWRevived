@@ -614,3 +614,9 @@ earth. The earth editor headless: `WOWENGINE_EARTH_SYNC=1 WoWEngine <game> --the
 `--then 0x9058` the mod (Mods\Multiverse <seed>\ with mod.txt, README.txt, Multiverse\Seeds\, earth-*.png). Still to
 try by hand: the wheel over each row, left and right, Seed file with several files, Play from the editor, a
 Martian game on an island earth (the fliers only across the sea).
+
+Update 367: `wowdump --landgen <LANDnn.CLS> <LANDnn.ATM> <out>` rebuilds an original from its own heights (the patch
+writer's check); `... <out> <seed> 181 18` makes a new land; `wowdump --terrain <out>.cls <out>.atm OBJ.ojd 12 <dat> out.bmp`
+draws it. In a game: `WOWENGINE_MULTIVERSE_BATTLE=5` with `lands=1` in the line: "Multiverse: sector 5's battle map made
+(251 x 251, its ground land04's)", "Battle map: sector 4, mv05.cls". Still to see by hand: a whole battle fought on a
+made land (routes, building, the AI), Martian ground, a coast's sea.

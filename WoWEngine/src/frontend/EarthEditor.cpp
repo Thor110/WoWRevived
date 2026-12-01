@@ -42,7 +42,7 @@ namespace wow
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands };
 
         // the earth drawn: each sector its own colour (the seed's), borders dark, the sea deep blue, homes marked
         class EarthMenu : public Menu
@@ -234,6 +234,7 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
         const auto seedFiles = SeedFiles(files);
         m->AddButtonText(CmdEarthFile, fill(enginetext::EeFile, seedFiles.empty() ? text(enginetext::EeNone) : std::to_string(seedFiles.size())));
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
@@ -275,6 +276,7 @@ namespace wow
             case Land: s.land = step(e.land, 2, 10, 80); break;
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
+            case Lands: s.lands = s.lands ? 0 : 1; break;
             default: break;
             }
             KeepSkirmishChoices(s);

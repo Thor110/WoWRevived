@@ -1,0 +1,334 @@
+// (round 372) A battle map from numbers: core/LandMaker.h.
+#include "core/LandMaker.h"
+
+#include "core/TerrainView.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <map>
+#include <string>
+
+namespace wow::landmaker
+{
+    namespace
+    {
+        int32_t Mul(int32_t a, int32_t b) { return int32_t(uint32_t(a) * uint32_t(b)); }
+        void Put32(std::vector<uint8_t>& out, size_t at, uint32_t v) { for (int i = 0; i < 4; i++) out[at + size_t(i)] = uint8_t(v >> (8 * i)); }
+
+        uint64_t Mix(uint64_t z)
+        {
+            z += 0x9E3779B97F4A7C15ull;
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+            return z ^ (z >> 31);
+        }
+    }
+
+    namespace
+    {
+        double Lattice(uint64_t seed, int x, int y) { return double(Mix(seed ^ Mix((uint64_t(uint32_t(x)) << 32) | uint32_t(y))) >> 11) * (1.0 / 9007199254740992.0); }
+        double Noise(uint64_t seed, double x, double y)
+        {
+            const double fx0 = std::floor(x), fy0 = std::floor(y);
+            const int ix = int(fx0), iy = int(fy0);
+            const double fx = x - fx0, fy = y - fy0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+            const double a = Lattice(seed, ix, iy), b = Lattice(seed, ix + 1, iy), c = Lattice(seed, ix, iy + 1), d = Lattice(seed, ix + 1, iy + 1);
+            const double t = a + (b - a) * sx, u = c + (d - c) * sx;
+            return t + (u - t) * sy;
+        }
+        double Fbm(uint64_t seed, double x, double y, int octaves)
+        {
+            double sum = 0, amp = 1, total = 0, f = 1;
+            for (int o = 0; o < octaves; o++) { sum += amp * Noise(seed + uint64_t(o) * 7919, x * f, y * f); total += amp; amp *= 0.5; f *= 2; }
+            return sum / total;
+        }
+    }
+
+    Land MakeLand(uint64_t seed, int width, int height, int water)
+    {
+        Land l;
+        l.width = width;
+        l.height = height;
+        std::vector<double> e(size_t(width) * size_t(height));
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) e[size_t(y) * size_t(width) + size_t(x)] = Fbm(Mix(seed ^ 0x1A2Dull), x / 48.0, y / 48.0, 5);
+        std::vector<double> sorted = e;
+        std::sort(sorted.begin(), sorted.end());
+        const double sea = sorted[std::min(sorted.size() - 1, sorted.size() * size_t(std::clamp(water, 0, 95)) / 100)];
+        const double top = sorted.back();
+        l.heights.resize(e.size());
+        for (size_t i = 0; i < e.size(); i++)
+            l.heights[i] = e[i] <= sea ? 0 : uint8_t(std::clamp(4.0 + (e[i] - sea) / std::max(1e-9, top - sea) * 140.0, 0.0, 255.0));
+        l.atm.resize(size_t(width - 1) * size_t(height - 1));
+        for (int y = 0; y + 1 < height; y++)
+            for (int x = 0; x + 1 < width; x++)
+            {
+                const int h0 = l.heights[size_t(y) * size_t(width) + size_t(x)], h1 = l.heights[size_t(y) * size_t(width) + size_t(x + 1)];
+                const int h2 = l.heights[size_t(y + 1) * size_t(width) + size_t(x)], h3 = l.heights[size_t(y + 1) * size_t(width) + size_t(x + 1)];
+                const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
+                const int type = wet ? 1 : Noise(Mix(seed ^ 0x7E77ull), x / 20.0, y / 20.0) < 0.5 ? 4 : 5;
+                l.atm[size_t(y) * size_t(width - 1) + size_t(x)] = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
+            }
+        return l;
+    }
+
+    uint8_t SlopeNibble(int h0, int h1, int h2, int h3)
+    {
+        const int d = std::max({ h0, h1, h2, h3 }) - std::min({ h0, h1, h2, h3 });
+        return uint8_t(d < 4 ? d : std::min(15, 3 + d / 4));
+    }
+
+    Ground GroundImage(const Terrain& t)
+    {
+        Ground g;
+        const TerrainTiles tiles = TerrainTiles::Load(t);
+        const int w = t.width, h = t.height;
+        const int32_t cell = int32_t(t.header[9]), rowStep = int32_t(t.header[10]), hs = int32_t(t.header[11]);
+        const int hOff = int32_t(t.header[12]);
+        auto proj = [&](int row, size_t v) { return ((Mul(row, rowStep) - Mul(int32_t(t.heights[v] & tiles.heightMask), hs)) >> 16) - hOff; };
+        // the picture's extent: every corner's projected y
+        int top = 1 << 30, bottom = -(1 << 30);
+        for (int row = 0; row < h; row++)
+            for (int col = 0; col < w; col++) { const int y = proj(row, size_t(row) * size_t(w) + size_t(col)); top = std::min(top, y); bottom = std::max(bottom, y); }
+        g.width = (Mul(cell, w) >> 16) + 4;
+        g.height = bottom - top + 300;
+        g.texels.assign(size_t(g.width) * size_t(g.height), 0);
+        g.water.assign(g.texels.size(), 0);
+        for (int row = 0; row + 1 < h; row++)
+            for (int tri = 0; tri < w * 2 - 2; tri++)
+            {
+                const int col = tri >> 1;
+                const size_t v = size_t(row) * size_t(w) + size_t(col);
+                const size_t ti = size_t(w * 2 - 2) * size_t(row) + size_t(tri);
+                if (ti >= tiles.map.size()) continue;
+                const uint16_t tile = tiles.map[ti];
+                if (tile == 0xFFFF || tile >= tiles.offsets.size()) continue;
+                const uint32_t off = tiles.offsets[tile];
+                if (off + 4 > tiles.patches.size()) continue;
+                const uint8_t* p = &tiles.patches[off];
+                int y;
+                switch (p[3] & 3)
+                {
+                case 0: y = proj(row, v); break;
+                case 1: y = proj(row, v + 1); break;
+                case 2: y = proj(row + 1, v + size_t(w)) - int8_t(p[1]); break;
+                default: y = proj(row + 1, v + size_t(w) + 1) - int8_t(p[1]); break;
+                }
+                y -= top;
+                const int x = Mul(cell, col) >> 16;
+                const int atm = size_t(row) * size_t(w - 1) + size_t(col) < t.tiles.size() ? t.tiles[size_t(row) * size_t(w - 1) + size_t(col)] & 15 : 4;
+                const bool wet = atm >= 1 && atm <= 3;
+                const uint8_t* r = p + 4;
+                const uint8_t* end = tiles.patches.data() + tiles.patches.size();
+                for (int line = 0; line < p[1] && r + 2 <= end; line++)
+                {
+                    const int x0 = x + r[0], raw = r[1], count = raw & 0x7F;
+                    const bool run = (raw & 0x80) != 0;
+                    const uint8_t* tx = r + 2;
+                    r += 2 + (run ? 1 : count);
+                    if (r > end) break;
+                    const int yy = y + line;
+                    if (yy < 0 || yy >= g.height) continue;
+                    for (int i = 0; i < count; i++)
+                    {
+                        const int xx = x0 + i;
+                        if (xx < 0 || xx >= g.width) continue;
+                        const size_t at = size_t(yy) * size_t(g.width) + size_t(xx);
+                        g.texels[at] = run ? tx[0] : tx[i];
+                        g.water[at] = wet ? 1 : 0;
+                    }
+                }
+            }
+        return g;
+    }
+
+    std::vector<uint8_t> WriteCls(const Land& land, const Ground& ground, uint64_t seed, int variants)
+    {
+        const int w = land.width, h = land.height;
+        constexpr int Mask = 0xF8;
+        auto height = [&](int row, int col) { return int(land.heights[size_t(row) * size_t(w) + size_t(col)]); };
+        auto proj = [&](int row, int col) { return (Mul(row, land.rowStep) - Mul(height(row, col) & Mask, land.heightScale)) >> 16; };
+
+        // the texture blocks: large square pieces of the original's ground all land, or all water (and drawn); each
+        // pixel of the new ground takes the texel at its own place in its block, so the ground runs on unbroken
+        // within a block, and the blocks' seams wander (the war map's painting's way)
+        constexpr int B = 160;
+        std::vector<std::pair<int, int>> landBlocks, waterBlocks;
+        for (int y = 0; y + B <= ground.height; y += B / 2)
+            for (int x = 0; x + B <= ground.width; x += B / 2)
+            {
+                int land0 = 0, wet = 0, n = 0;
+                for (int sy = 0; sy < B; sy += 4)
+                    for (int sx = 0; sx < B; sx += 4, n++)
+                    {
+                        const size_t i = size_t(y + sy) * size_t(ground.width) + size_t(x + sx);
+                        if (!ground.texels[i]) continue;
+                        if (ground.water[i]) wet++; else land0++;
+                    }
+                if (land0 == n) landBlocks.push_back({ x, y });
+                if (wet == n) waterBlocks.push_back({ x, y });
+            }
+        if (landBlocks.empty()) landBlocks.push_back({ 0, 0 });
+        if (waterBlocks.empty()) waterBlocks = landBlocks;
+        (void)variants;
+        // the new ground over one unbroken stretch of the original's, at an offset the seed picks, so its fields and
+        // roads run on as they were painted; where the new land meets the original's water (or the new water its
+        // land), the texel from a block of the right kind, tiled
+        const int spanX = std::max(1, ground.width - (Mul(land.cell, w) >> 16) - 8);
+        const int spanY = std::max(1, ground.height - (Mul(land.rowStep, h) >> 16) - 400);
+        const int offX = int(Mix(seed ^ 0x0FF5E7ull) % uint64_t(spanX)), offY = int(Mix(seed ^ 0x0FF5E8ull) % uint64_t(spanY));
+        const auto landBlock = landBlocks[size_t(Mix(seed ^ 0x1A4Dull) % landBlocks.size())];
+        const auto waterBlock = waterBlocks[size_t(Mix(seed ^ 0x5EAull) % waterBlocks.size())];
+        auto texelAt = [&](int X, int Y, bool wet) {
+            const int gx = X + offX, gy = Y + offY;
+            if (gx >= 0 && gy >= 0 && gx < ground.width && gy < ground.height)
+            {
+                const size_t i = size_t(gy) * size_t(ground.width) + size_t(gx);
+                if (ground.texels[i] && (ground.water[i] != 0) == wet) return ground.texels[i];
+            }
+            const auto [sx, sy] = wet ? waterBlock : landBlock;
+            const int ox = ((X % B) + B) % B, oy = ((Y % B) + B) % B;
+            const uint8_t t = ground.texels[size_t(sy + oy) * size_t(ground.width) + size_t(sx + ox)];
+            return t ? t : uint8_t(1);
+        };
+
+        // every half cell's patch, the same bytes kept once
+        std::map<std::string, uint16_t> known, shapes;
+        std::vector<std::string> patches;
+        std::vector<uint16_t> map(size_t(w * 2 - 2) * size_t(h - 1), 0xFFFF);
+        struct V { int x, y, corner; };
+        for (int row = 0; row + 1 < h; row++)
+            for (int col = 0; col + 1 < w; col++)
+            {
+                const int x0 = Mul(land.cell, col) >> 16, x1 = Mul(land.cell, col + 1) >> 16;
+                const V tl{ x0, proj(row, col), 0 }, tr{ x1, proj(row, col + 1), 1 }, bl{ x0, proj(row + 1, col), 2 }, br{ x1, proj(row + 1, col + 1), 3 };
+                const int type = land.atm[size_t(row) * size_t(w - 1) + size_t(col)] & 15;
+                const bool wet = type >= 1 && type <= 3;
+                for (int half = 0; half < 2; half++)
+                {
+                    // even: the lower-left triangle (top left, bottom left, bottom right); odd: the upper-right
+                    V t[3] = { tl, half == 0 ? bl : tr, br };
+                    std::sort(t, t + 3, [](const V& a, const V& b) { return a.y != b.y ? a.y < b.y : a.x < b.x; });
+                    const int top = t[0].y, bottom = t[2].y, rows = bottom - top;
+                    if (rows <= 0 || rows > 127) continue;
+                    V a, b, c;
+                    int split = 0;
+                    bool flag = false;
+                    if (t[0].y == t[1].y)
+                    {
+                        a = t[0].x <= t[1].x ? t[0] : t[1];
+                        c = t[0].x <= t[1].x ? t[1] : t[0];
+                        b = t[2];
+                    }
+                    else
+                    {
+                        a = t[0];
+                        const V m = t[1], e = t[2];
+                        // the middle corner right of the line from the top to the bottom: it's the right side's
+                        const long cross = long(e.x - a.x) * long(m.y - a.y) - long(e.y - a.y) * long(m.x - a.x);
+                        flag = cross < 0;
+                        if (flag) { b = e; c = m; } else { b = m; c = e; }
+                        split = m.y - a.y;
+                    }
+                    // the corner it hangs from: a top corner at its top, else a bottom corner at its bottom
+                    int hang = a.corner;
+                    if (hang > 1)
+                    {
+                        if (t[2].corner < 2) continue;      // (too steep to draw: left out, as a cliff's face)
+                        hang = t[2].corner;
+                    }
+                    std::string bytes(4, '\0');
+                    int widest = 0;
+                    for (int line = 0; line < rows; line++)
+                    {
+                        // the triangle's span on this row, at its middle
+                        const double yc = top + line + 0.5;
+                        double lo = 1e9, hi = -1e9;
+                        for (int e = 0; e < 3; e++)
+                        {
+                            const V& p = t[e];
+                            const V& q = t[(e + 1) % 3];
+                            if ((yc < p.y) == (yc < q.y)) continue;
+                            const double x = p.x + (q.x - p.x) * (yc - p.y) / double(q.y - p.y);
+                            lo = std::min(lo, x);
+                            hi = std::max(hi, x);
+                        }
+                        int xs = 0, count = 0;
+                        if (hi >= lo)
+                        {
+                            xs = std::max(x0, int(lo + 0.5));
+                            const int xe = std::min(x1, int(hi + 0.5));
+                            count = std::clamp(xe - xs, 0, 127);
+                        }
+                        const int offset = xs - x0;
+                        bytes.push_back(char(uint8_t(offset)));
+                        bytes.push_back(char(uint8_t(count)));
+                        for (int i = 0; i < count; i++)
+                        {
+                            bytes.push_back(char(texelAt(xs + i, top + line + 400, wet)));
+                        }
+                        widest = std::max(widest, offset + count);
+                    }
+                    bytes[0] = char(uint8_t((widest & 0x7F) | (flag ? 0x80 : 0)));
+                    bytes[1] = char(uint8_t(rows));
+                    bytes[2] = char(uint8_t(split));
+                    bytes[3] = char(uint8_t(hang | (a.corner << 2) | (b.corner << 4) | (c.corner << 6)));
+                    auto it = known.find(bytes);
+                    uint16_t index;
+                    // its shape alone (the four header bytes and each row's place and length), for when the file is full
+                    std::string shape = bytes.substr(0, 4) + (wet ? "w" : "l");
+                    for (size_t at = 4; at + 1 < bytes.size();) { shape += bytes[at]; shape += bytes[at + 1]; at += 2 + size_t(uint8_t(bytes[at + 1]) & 0x7F); }
+                    if (it != known.end()) index = it->second;
+                    else if (patches.size() >= 0xFFFE)
+                    {
+                        // the file's limit (65,535 patches): a patch of the same shape already written stands in
+                        auto same = shapes.find(shape);
+                        if (same == shapes.end()) continue;
+                        index = same->second;
+                    }
+                    else
+                    {
+                        index = uint16_t(patches.size());
+                        known.emplace(bytes, index);
+                        shapes.emplace(shape, index);
+                        patches.push_back(bytes);
+                    }
+                    map[size_t(w * 2 - 2) * size_t(row) + size_t(col * 2 + half)] = index;
+                }
+            }
+
+        // the file: header, heights, the patch map, the offsets, the patches
+        const size_t count = size_t(w) * size_t(h);
+        std::vector<uint8_t> out(0x44 + count, 0);
+        int minY = 1 << 30, maxY = -(1 << 30);
+        for (int row = 0; row < h; row++)
+            for (int col = 0; col < w; col++) { minY = std::min(minY, proj(row, col)); maxY = std::max(maxY, proj(row, col)); }
+        Put32(out, 0x00, uint32_t(w));
+        Put32(out, 0x04, uint32_t(h));
+        Put32(out, 0x08, uint32_t(count));
+        Put32(out, 0x0C, uint32_t((w - 1) * (h - 1) * 2));
+        Put32(out, 0x10, uint32_t((Mul(land.cell, w - 1) >> 16) + 1));
+        Put32(out, 0x14, uint32_t(maxY - minY));
+        Put32(out, 0x18, uint32_t(-minY));
+        Put32(out, 0x1C, uint32_t(-minY + 2));
+        Put32(out, 0x20, 2);
+        Put32(out, 0x24, uint32_t(land.cell));
+        Put32(out, 0x28, uint32_t(land.rowStep));
+        Put32(out, 0x2C, uint32_t(land.heightScale));
+        Put32(out, 0x30, 0);
+        Put32(out, 0x34, uint32_t(Mask));
+        std::memcpy(out.data() + 0x44, land.heights.data(), count);
+        const size_t mapAt = count;
+        for (uint16_t m : map) { out.push_back(uint8_t(m)); out.push_back(uint8_t(m >> 8)); }
+        const size_t offsAt = out.size() - 0x44;
+        uint32_t at = 0;
+        for (const std::string& p : patches) { for (int i = 0; i < 4; i++) out.push_back(uint8_t(at >> (8 * i))); at += uint32_t(p.size()); }
+        const size_t patchAt = out.size() - 0x44;
+        for (const std::string& p : patches) out.insert(out.end(), p.begin(), p.end());
+        Put32(out, 0x38, uint32_t(mapAt));
+        Put32(out, 0x3C, uint32_t(offsAt));
+        Put32(out, 0x40, uint32_t(patchAt));
+        return out;
+    }
+}

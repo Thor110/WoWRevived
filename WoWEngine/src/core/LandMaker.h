@@ -1,0 +1,53 @@
+// (round 372, docs/MULTIVERSE.md "Battle maps") A battle map made from numbers: a grid of heights and each cell's
+// ground written out as the game's own map files, a CLS (its header, the heights, and the ground's pre-drawn patch
+// for every half cell) and an ATM (each cell's ground byte), so the battle map, its lighting, its routes and the
+// building checks read it as they read the original's (docs/BATTLEMAP.md "The landscape", "Drawing the ground").
+//
+// A cell's two halves are the triangles either side of its top-left to bottom-right diagonal (the original's
+// commonest). Each half's patch is its rows on screen, from its corners' projected heights, with the light running
+// between those corners as the renderer (TerrainView) does; its texels come from the ground of an original map
+// (GroundImage: the original's patches drawn unlit), land from its land and water from its water. Patches the same
+// shape with the same texels are written once (the file holds up to 65,535), as the original's are, the heights the
+// patches line up on rounded to 8 (header 0x34) as theirs are.
+#pragma once
+#include <cstdint>
+#include <span>
+#include <vector>
+
+#include "core/Models.h"
+
+namespace wow::landmaker
+{
+    // the ground of an original map, unlit: each pixel the texel its patches draw there, and whether that pixel's
+    // cell is water; drawn with the map's top at y = 0
+    struct Ground
+    {
+        int width = 0, height = 0;
+        std::vector<uint8_t> texels;    // 0 where nothing is drawn
+        std::vector<uint8_t> water;     // 1 where the cell is water (ATM types 1-3)
+    };
+    Ground GroundImage(const Terrain& cls);
+
+    struct Land
+    {
+        int width = 0, height = 0;              // vertices (the cells one fewer each way)
+        std::vector<uint8_t> heights;           // width x height, 0-255 (0 is the water's level)
+        std::vector<uint8_t> atm;               // (width - 1) x (height - 1): the cell's ground (1 water, 8 impassable,
+                                                // 10 no building, others land) in the low nibble, the slope less 1 above
+        int32_t cell = 1310982;                 // 16.16, as the original's (20.0)
+        int32_t rowStep = 927004;               // 16.16 (14.14: the cell x sqrt 1/2)
+        int32_t heightScale = 69070;            // 16.16
+    };
+
+    // The CLS bytes of the land, its patches' texels taken from `ground` (blocks of its land for land cells, of its
+    // water for water); `variants` texture blocks for each kind, picked by the cell's place, so neighbours differ.
+    std::vector<uint8_t> WriteCls(const Land& land, const Ground& ground, uint64_t seed, int variants = 6);
+    // the ATM bytes: the land's own
+    inline std::vector<uint8_t> WriteAtm(const Land& land) { return land.atm; }
+    // the slope part of a cell's ATM byte from its corners' heights (the original's: the steepest rise over a cell, in
+    // eighths of the height range, less 1, kept to 0-15)
+    uint8_t SlopeNibble(int h0, int h1, int h2, int h3);
+    // A land from a seed: rolling hills from noise, `water` percent of it under the sea's level (heights 0, ATM 1), the
+    // rest land (ATM 4 or 5 by a second noise), each cell's slope from its corners
+    Land MakeLand(uint64_t seed, int width, int height, int water);
+}

@@ -771,8 +771,9 @@ write one: README-CUSTOM-CAMPAIGNS.txt.
 Network Campaign on the main menu: a campaign, civil war or custom campaign for two players, connected directly ( the
 other machine is found on the local network by itself, or by its address ) or through the relay server with a
 four-character code. Both games play by the host's rules, stay in step tick by tick, and save as Network.nnn. The
-host chooses how the clock is run, including **Constant**: the war map's clock at a speed the host picks for the whole
-match, with no stopping and starting.
+host chooses how the clock is run, **Constant** by default: the war map's clock at a speed the host picks for the whole
+match, with no stopping and starting ( the original's way, and the host's or either player's control, are a choice
+away ).
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
 
 ### Skirmishes
@@ -844,8 +845,14 @@ and the two homes, and a random campaign played on it. Its battles are fought on
 for now, each sector borrowing one. Its saves go in a GameSave folder beside SaveGame, since only WoW Engine loads
 them; each folder has a README.txt saying what it holds. Its earth editor draws the earth beside its settings ( seed,
 sectors, size, land, islands, roughness ) and makes it again as you change them, the mouse wheel running through seeds;
-an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod.
+an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod. Experimentally, each
+sector's battle map can be made too: new hills and water painted with an original map's ground.
 ( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
+
+### Leaving a Sector
+
+On the battle map, when no battle is on, **Leave area** ( in the Escape menu and the right-click menu ) goes back to
+the war map, for both players in a network match.
 
 ### Walk About
 

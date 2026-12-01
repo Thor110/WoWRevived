@@ -32,6 +32,11 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 367** (round 372, the owner: "go ahead with the battle maps"): battle maps made from numbers (core/LandMaker:
+  the CLS with its patches, the ATM, the ground painted from the borrowed map's), behind the seed line's lands=1 and
+  the earth editor's Battle maps row; README section 15 brought up to date (Leave area, Constant the default); the
+  Discord list (docs/DISCORD.md). Checked: land04 rebuilt from its own heights drawn; a made 181 and 251 land drawn;
+  a battle in a made sector 5 (mv05.cls); wowtests' landmaker test; full checks unchanged.
 - **Update 366** (round 371, the owner: "much more distributed islands and larger maps ... watch it grow shrink and
   move"): the earth's shape in the seed line (width, height, land, islands, rough), islands joined by sea, war maps of
   any size with the mini-map fitting the whole earth, the earth editor (live preview on its own thread, the wheel

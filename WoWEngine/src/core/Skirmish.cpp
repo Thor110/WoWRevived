@@ -106,6 +106,7 @@ namespace wow::skirmish
             if (s.land) out += " land=" + std::to_string(s.land);
             if (s.islands) out += " islands=" + std::to_string(s.islands);
             if (s.rough) out += " rough=" + std::to_string(s.rough);
+            if (s.lands) out += " lands=" + std::to_string(s.lands);
         }
         return out;
     }
@@ -151,6 +152,7 @@ namespace wow::skirmish
             else if (key == "land") s.land = n ? std::clamp(n, 10, 80) : 0;
             else if (key == "islands") s.islands = std::clamp(n, 0, 100);
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
+            else if (key == "lands") s.lands = std::clamp(n, 0, 1);
         }
         if (!any) return std::nullopt;
         // (update 324, wave 1; HOOKS.md "Version manifests") a line of a newer format than this build's is refused

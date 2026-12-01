@@ -214,3 +214,45 @@ TEST("multiverse: islands on a wide canvas are joined by sea, the earth's size a
     CHECK(back.width == 2600 && back.height == 1400 && back.land == 30 && back.islands == 80 && back.rough == 70 && back.sectors == 16);
     CHECK(wow::skirmish::Describe(*line).find("islands=80") != std::string::npos);
 }
+
+// (round 372, docs/MULTIVERSE.md "Battle maps") a made battle map reads back as the game's own files: its heights,
+// every half cell a patch inside the file, and its patches drawable rows
+#include "core/LandMaker.h"
+#include "core/TerrainView.h"
+TEST("landmaker: a made land's CLS reads back whole, its patches inside the file")
+{
+    wow::landmaker::Land land = wow::landmaker::MakeLand(0x51EEDull, 61, 47, 25);
+    // a tiny ground to paint from: land texels 5, water texels 9, half and half
+    wow::landmaker::Ground ground;
+    ground.width = 400;
+    ground.height = 400;
+    ground.texels.assign(size_t(400) * 400, 5);
+    ground.water.assign(ground.texels.size(), 0);
+    for (size_t i = 0; i < ground.texels.size(); i++) if ((i % 400) >= 200) { ground.texels[i] = 9; ground.water[i] = 1; }
+    const auto cls = wow::landmaker::WriteCls(land, ground, 7);
+    const auto atm = wow::landmaker::WriteAtm(land);
+    const wow::Terrain t = wow::Terrain::Load(cls, atm);
+    CHECK_EQ(t.width, 61);
+    CHECK_EQ(t.height, 47);
+    CHECK(t.heights == land.heights);
+    const wow::TerrainTiles tiles = wow::TerrainTiles::Load(t);
+    CHECK(tiles.map.size() == size_t(60 * 2) * 46);
+    size_t drawn = 0;
+    bool inside = true;
+    for (uint16_t m : tiles.map)
+    {
+        if (m == 0xFFFF) continue;
+        drawn++;
+        if (m >= tiles.offsets.size() || tiles.offsets[m] + 4 > tiles.patches.size()) inside = false;
+    }
+    CHECK(inside);
+    CHECK(drawn > tiles.map.size() * 9 / 10);
+    // a water cell's texels are the water's, a land cell's the land's
+    bool water = false, landT = false;
+    for (size_t k = 0; k < tiles.offsets.size(); k++)
+    {
+        const uint8_t* p = &tiles.patches[tiles.offsets[k]];
+        if (p[1] && p[5] > 0) { if (p[6] == 9) water = true; if (p[6] == 5) landT = true; }
+    }
+    CHECK(water && landT);
+}

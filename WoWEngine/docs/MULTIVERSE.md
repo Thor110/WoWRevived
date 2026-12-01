@@ -67,7 +67,27 @@ numbers around for all the settings and watch it grow shrink and move"):
   file, its war map as the side sees it and its sectors as PNGs, a README; the game's textures are the reskin dump's);
   Play this earth starts it. `WOWENGINE_EARTH_SYNC=1` (a developer's) makes the earth at once, for headless pictures.
 
-Next, in order: the battle maps generated (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
+**Round 372, battle maps** (`core/LandMaker`; experimental, the seed line's `lands=1`, the earth editor's "Battle
+maps: made"): a sector's battle map made from numbers the first time it's fought on, written as the game's own files
+(given in place of `maps\mvNN.cls` / `.atm`, `Resources::SetGeneratedFile`):
+
+- **The CLS**: a header as the originals' (the borrowed map's size, cell, row step and height scale, so its entry
+  points and sites keep their scale), the heights, and a patch for every half cell: each cell's two triangles either
+  side of its top-left to bottom-right diagonal, their rows on screen from the corners' projected heights (rounded to
+  8, as the originals'), the light between their corners as the renderer runs it. Read from the renderer
+  (TerrainView) and checked on land04's own heights (`wowdump --landgen <cls> <atm> <out>`).
+- **The ground**: the borrowed map's own painted ground (its patches drawn unlit, `GroundImage`) laid under the new
+  land in one unbroken stretch at an offset the seed picks, so its fields, roads and town streets run on; where new
+  land meets its water, or new water its land, a block of the right kind. Same-shape patches are shared past the
+  file's 65,535.
+- **The land**: rolling hills from noise, water where low (more on a coast), ground types 4 and 5, each cell's slope
+  from its corners (the originals' rule, read from land04: the rise up to 3, then 3 and a quarter of it).
+- **Not yet**: scenery (the original's trees and buildings would stand in the wrong places: off on a made land), its
+  own mini-map (the borrowed one's shown), smooth shores (they step with the cells), roads that know the new water,
+  the borrowed sites checked against the new land. `wowdump --landgen <cls> <atm> <out> <seed> [size] [water%]` makes
+  one; `wowdump --terrain` draws it.
+
+Next, in order: the battle maps' mini-maps, scenery, shores and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
 ## The owner's notes for it (rounds 368-371), kept
@@ -85,6 +105,14 @@ sectors and more players (MV5), its tests and records (MV6).
   factions in place of Humans and Martians, a game barely recognisable; menus and sub-menus as classes laid out from
   text (an ini-like layout a mod can move things around in), drawn by the engine's own methods.
 - **The seed system free-flowing and infinitely extensible**: a "Christmas re-release" of the game with all of it.
+- **Seeds everywhere** (round 372): wherever a seed can be typed or is saved, it can be loaded back from any place the
+  game saves one (the Skirmish menu's seed box, the earth editor, records, dumps); seed boxes take Ctrl+C and Ctrl+V;
+  seeds saved in chains or series, so a mod can hold several maps used together.
+- **Railways and the cut features**: the railway tracks in the original's battle maps found, tracks a placeable piece
+  and the stations only on them, what they did worked out from the economy and TEXT.ojd (economy boosters, sending
+  resources); the Matter Transfer Station; the cut units, buildings, moves and voice lines TEXT.ojd and the data keep,
+  noted and brought back where they can be.
+- **Toggles to 3D** for mods with real 3D buildings; anything changed or extended.
 
 - The mouse wheel through seeds is the editor's (a seed being played stays as it is); the seed can always be dumped,
   and a replay notes its seed (records already name their settings line).
