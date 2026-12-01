@@ -381,7 +381,8 @@ namespace wow
         // the mouse; every change kept on a history Backspace steps back through
         std::unique_ptr<Screen> EarthMapEditor();
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();
-        void KeepOriginalShape();       // (round 393) the original's sector map handed to the generator (shape=original)
+        void KeepOriginalShape();
+        std::unique_ptr<Screen> EarthExplainMenu(int page);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
         std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
         bool LayeredLook() const;
         std::vector<uint32_t> earthPainted;

@@ -79,3 +79,6 @@ new lines go at the end.
 - The editor: turned on mid-game it now asks first, and every edit can be undone one at a time from the Escape menu.
 - The battle map editor: Ctrl+Z undoes the last change to the ground, Ctrl+R puts it back as it was. The earth editor takes R (reset), N (new seed) and Backspace (undo) on its own screen too.
 - The earth editor: Translate to the new format makes the original's British Isles into a made earth, its land and 30 sectors, to edit freely as a starting point.
+- Planned: railways in steps (a Human railway platform, the original maps' tracks placed in the editor, track building, then trains and stations), the automatic updater early, and language packs that swap the five languages' voices, text and movies with a backup of the originals.
+- The earth editor: This seed, explained (Files) takes the seed line apart key by key, with what each key does in your language and red where it isn't the original game's.
+- The save editor no longer offers the Railway Platform (the original crashes on it) and marks the Matter Transfer Station red.

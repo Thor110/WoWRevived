@@ -631,11 +631,18 @@ namespace wow
         std::vector<int> types;
         if (map)
             for (const auto& [type, u] : map->Units())
-                if (u.category == kind + 1 && u.faction == faction && u.nameText) types.push_back(type);
+                // (round 394, the owner) never the Railway Platform (59): an object with no model, which the original
+                // crashes on when it's shown or clicked
+                if (u.category == kind + 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
         const int pages = std::max(1, int((types.size() + TypesPerPage - 1) / TypesPerPage));
         page = std::clamp(page, 0, pages - 1);
         for (size_t i = size_t(page) * TypesPerPage; i < types.size() && i < size_t(page + 1) * TypesPerPage; i++)
+        {
             m->AddButtonText(CmdEditAdd, res.String(map->Units().at(types[i]).nameText), kind * 1000000 + faction * 100000 + types[i]);
+            // (round 394) the Matter Transfer Station (122): the original places it and draws it, but it does nothing
+            // there, the very tip of what the original holds (docs/LENS.md "The tip"); red as past the original's
+            if (types[i] == 122) m->WarnLast();
+        }
         if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::KyMore), faction * 10000 + kind * 1000 + (page + 1) % pages);
         m->AddBottomButton(CmdEditAddKind, 0x40F);
         return m;

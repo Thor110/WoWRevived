@@ -420,3 +420,10 @@ sector, its size the original's 1498 x 2544. The borders then form round those p
 what the original's map looks like in the new engine, and from there every editor tool works on it (drag, merge, add,
 grow, roughen, fractals). A place to start a map for the original's limits from, or just to see. The front end hands
 the generator the original's sector map (`warmap::SetOriginalShape`) while the original's pictures are in use.
+
+## This seed, explained (round 394, TASKLIST A5)
+
+The earth editor's Files menu, **This seed, explained**: the line taken apart, four keys a page, each key's value as a
+row (red where the original game's value differs: the per-group count, the size, the sectors, made battle maps) and
+under it what the key is and its range, in the game's language. The texts are `core/SeedKeys.h`; a test checks that
+every key a full line can carry has one in all five languages.

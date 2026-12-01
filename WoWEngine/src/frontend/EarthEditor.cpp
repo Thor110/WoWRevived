@@ -24,6 +24,7 @@
 #include "core/Archive.h"
 #include "core/FileBytes.h"
 #include "core/Fractal.h"
+#include "core/SeedKeys.h"
 #include "core/ObjOjd.h"
 #include "core/Package.h"
 #include "core/StateSpace.h"
@@ -69,6 +70,7 @@ namespace wow
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
+        constexpr int CmdEarthExplain = 0x906F;     // (round 394) the line explained key by key: param the page
         constexpr int CmdEarthTranslate = 0x906E;   // (round 393) the original's earth as a made one, to edit
         constexpr int CmdEarthEdge = 0x906D;    // (round 392) E: a border's roughness, param a << 16 | b << 8 | 1 rougher
                                                 // (| 2: F, the fractal along it a step; | 4 with 2: Shift+F, none)
@@ -560,6 +562,44 @@ namespace wow
 
     // (round 384) the British Isles as a Geography the earth editor can draw: the original's tables, and its sector map
     // read from the game's own picture (HWMHI / MWMHI's sector map: 0 the sea, 1-30 the sectors, 32 and up borders)
+    // (round 394, TASKLIST A5, the owner: the seed's controls "explained, split apart, diagnosed, analysed, and
+    // understood") the earth's line taken apart, a key a row: its value (red where it isn't the original game's), then
+    // what it is in the game's language (core/SeedKeys.h); four keys a page
+    std::unique_ptr<Screen> FrontEnd::EarthExplainMenu(int page)
+    {
+        const std::string line = skirmish::Describe(EarthChoices(), true);
+        std::vector<std::pair<std::string, std::string>> keys;
+        for (size_t at = 0; at < line.size();)
+        {
+            const size_t end = std::min(line.find(' ', at), line.size());
+            const std::string token = line.substr(at, end - at);
+            const size_t eq = token.find('=');
+            if (!token.empty()) keys.emplace_back(eq == std::string::npos ? token.substr(0, 1) : token.substr(0, eq), eq == std::string::npos ? token.substr(1) : token.substr(eq + 1));
+            at = end + 1;
+        }
+        // the game's language: the one whose engine texts the game has
+        int language = enginetext::English;
+        for (int l = 0; l < enginetext::Languages; l++)
+            if (const char* t = enginetext::Find(enginetext::EeMenu, enginetext::Language(l)); t && enginetext::Latin1(t) == res.String(enginetext::EeMenu)) language = l;
+        constexpr int PerPage = 4;
+        const int pages = std::max(1, int((keys.size() + PerPage - 1) / PerPage));
+        page = std::clamp(page, 0, pages - 1);
+        auto m = NewMenu(CmdEarthExplain);
+        m->AddHeadingText(enginetext::FillText(res.String(enginetext::EeExplainHeading), std::to_string(page + 1) + "/" + std::to_string(pages)));
+        for (size_t i = size_t(page) * PerPage; i < keys.size() && i < size_t(page + 1) * PerPage; i++)
+        {
+            const auto& [key, value] = keys[i];
+            const seedkeys::Key* k = seedkeys::Find(key.c_str());
+            m->AddButtonText(CmdEarthExplain, key + " = " + value, page);
+            if (k && k->original && value != k->original) m->WarnLast();
+            if (k) m->AddTextBlock(m->WrapBlock(enginetext::Latin1(k->text[language])));
+        }
+        if (pages > 1) m->AddButtonText(CmdEarthExplain, res.String(enginetext::EeExplainMore), (page + 1) % pages);
+        m->AddBottomButton(CmdEarthFiles, 0x40F);
+        m->SetPrevious(CmdEarthFiles);
+        return m;
+    }
+
     // (round 393) the original's sector map, read while its pictures are the ones in use (no made earth active),
     // handed to the generator once for shape=original
     void FrontEnd::KeepOriginalShape()
@@ -658,6 +698,7 @@ namespace wow
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        m->AddButtonText(CmdEarthExplain, text(enginetext::EeExplain), 0);     // (round 394, TASKLIST A5)
         // (round 389) how many earths and maps there are to make, the original's and WoW Engine's (core/StateSpace.h)
         {
             double o = 0, e = 0;
@@ -1126,6 +1167,9 @@ namespace wow
             if (!screen || screen->Id() != CmdEarthMap) reshow(-1);
             return true;
         }
+        case CmdEarthExplain:
+            ShowMenu(EarthExplainMenu(command.param), CmdEarthFiles);
+            return true;
         case CmdEarthTranslate:
         {
             KeepOriginalShape();

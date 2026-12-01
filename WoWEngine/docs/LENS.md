@@ -69,6 +69,25 @@ reached from its own menus) and WoW Engine widens the rest; both read the same s
 expected bytes checked first, and a page that fails must leave the original exactly as it was. Kept as an idea
 (TASKLIST 50, Phase 8: the end of the list, round 391) and done there.
 
+## The tip: the Matter Transfer Station and the railways (round 394, the owner)
+
+The railways and the Matter Transfer Station exist in the original game's data but do nothing there, which makes them
+the tip of its state space, the very edge of what its save format and engine hold:
+
+- **The Matter Transfer Station** (type 122, Martian; MODERN.md has all its data): a whole building in the data, with
+  a model the save format can name. The owner once hex-edited it into a save, but through the display number (the
+  model a placed object shows), so the object stood as a proxy for the picture and wasn't the station's own type. A
+  station placed as itself may work in the original to some extent; nobody has mapped it out. WoW Engine's save editor
+  offers it (in red), as the original holds it.
+- **The Railway Platform** (type 59, Human): an object with a name and a counter but no model. In a level, or
+  clicked on, the original shows nothing and crashes, so it must never be spawned in anything made for the original;
+  the save editor leaves it out.
+- **The railway tracks** on some original battle maps (tiles, models or both: to be found).
+
+How far each goes in the original, mapped out by test with the .ojd files fully decoded (TASKLIST F2, 54), is the
+sharp edge of the lens: the original's limits tuned finely enough to see the new engine's on the other side. In WoW
+Engine they come last, as K1 (the station as a model and a resource boost) and K2 (the railway network in the editor).
+
 ## The battleground (round 391, the owner)
 
 "Guide it all such that the editor and tools all make it easy to manipulate and control the original and new

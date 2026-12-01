@@ -15,7 +15,9 @@ a later item needs an earlier one. Ticked here as they're done.
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
 - [ ] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4)
 - [ ] A4. Editors linked, the menu path kept (5)
-- [ ] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33)
+- [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
+  key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
+  Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
 - [ ] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7)
@@ -27,6 +29,9 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] B6. The soft transfer: the sector tables patched into WoW.exe (12)
 
 **C. Files, settings, menus and keys** (Phase 3, 0h)
+- [ ] C0. The automatic updater, early (round 394, the owner: "integrate the automatic updater as soon as possible"):
+  the launcher checks the releases, downloads and installs an update, and the HD videos (I1) and language packs
+  through the same path
 - [ ] C1. Clean-up buttons and .previous files (13)
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
@@ -37,7 +42,7 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] D2. Made battle maps with roads, towns and scenery (18); roads as the generator's guide (42)
 - [ ] D3. Fractals as a toggle and a tool everywhere (22)
 - [ ] D4. Styles and mash-ups (19); skirmish bases (20); the fairness check (21)
-- [ ] D5. Battle maps extended at their edges (23); railways and the cut features (24)
+- [ ] D5. Battle maps extended at their edges (23)
 
 **E. More sides, more sectors** (Phase 5, 0f, 0i, 0j)
 - [ ] E1. Sectors past 30, to 999 (25); sector names (26)
@@ -48,7 +53,9 @@ a later item needs an earlier one. Ticked here as they're done.
 
 **F. The computer player, tests and mods** (Phase 6, 0m)
 - [ ] F1. WoW Engine's own AI stronger (30); agents in every mode (31); the cleanups left (32)
-- [ ] F2. Moddable AI.ojd, OBJ.ojd and TEXT.ojd in five languages (34)
+- [ ] F2. Moddable AI.ojd, OBJ.ojd and TEXT.ojd in five languages (34); the research first (round 394): what the .ojd
+  files can hold and where the engine's limits really are in them; the original form of every language's files
+  recorded (the five releases the README lists on archive.org), so each can be put back exactly
 - [ ] F3. Mods packaged and shared, a leaderboard (29b); maps as Sieve's state space (0m)
 
 **G. Living borders** (Phase 6b)
@@ -60,7 +67,9 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] H3. A simple model editor, the missing walls (44)
 
 **I. The release** (Phase 7)
-- [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first)
+- [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first); and language packs (round
+  394): each language's voices, text and movies a pack, with a backup pack of the original's, so the five languages
+  swap in and out and back (separate files per language, through the updater, C0)
 - [ ] I2. R0, one last look through everything (37); the release (38, the owner)
 
 **J. The original executable too** (Phase 8, for later and for fun)
@@ -68,8 +77,26 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] J2. WoWViewer native (51), opening the world (52); one set of tools for both (53)
 - [ ] J3. The injection DLL (50); the original at its true limits (54)
 
+**K. Railways, at the very end** (round 394, the owner: "only note the old railway stuff as editor and you make it
+at the end of everything else")
+- [ ] K1. The railway station as a model and a resource boost for the Humans (24): small enough to ship in an early
+  release if it's ready, but last on this list. The Matter Transfer Station (122) and the Railway Platform (59) are
+  the tip of the original's limits (LENS.md "The tip"): the first placeable there but doing nothing, the second
+  crashing it if spawned (round 394: the save editor leaves 59 out and marks 122 red); mapped out with F2 and J3
+- [ ] K2. The railway network in the editor, in steps (24a): the original maps' tracks placed, then track building,
+  trains and stations
+
 **The owner's** (whenever they come): the player's report (0c), hand checks (1), London's lorries, frames of the
 original, play-tests and Windows checks (35), filming and the trailers (36).
+
+## The guiding principle (round 394, the owner)
+
+Every control flows naturally. Where an option or a button would make something easier, it shows itself as a gap: a
+variable that can't be reached, a step that takes too long. Each is filled the same way, as a setting kept in the
+seed, its default the original's. The seed's controls are to be explained, taken apart, diagnosed and understood by
+the player (A5: a screen that shows a seed line key by key, what each means and its range, the original's value beside
+it), as well as changed, saved and played, so that a player never knows it couldn't always be done this way. The
+original's files and limits are the lens for the settings, the interface, the launcher and the conversions.
 
 ## Phase 0: reports and quick ones (round 384)
 
@@ -229,6 +256,12 @@ original, play-tests and Windows checks (35), filming and the trailers (36).
     a double click to enlarge and pan.
 24. [ ] **Railways and the cut features** (REMAINING B): the tracks found, stations only on them, the Matter Transfer
     Station and the Railway Platform (new models needed).
+24a. [ ] **A railway network, in steps** (round 394, the owner; at the very end of the list, K2; every step a setting, the original's game the default):
+    first an old railway platform the Humans can build (so many to a side, a use of their own); then the tracks the
+    original maps already have (their tiles or models, or both: to be found) placed and drawn by the battle map editor,
+    the ground under them drawn, cleared and undone with the editor's tools; then a track-building system that weaves
+    through a map; then trains as units, stations, and a true train network, a step toward real time play, offered
+    and hinted at, never forced. Built so each step extends the last.
 
 ## Phase 5: more sides, more sectors
 

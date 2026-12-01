@@ -8,6 +8,7 @@
 #include "core/Archive.h"
 #include "core/Fractal.h"
 #include "core/StateSpace.h"
+#include "core/SeedKeys.h"
 #include <algorithm>
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
@@ -478,6 +479,30 @@ TEST("earth: shape=original takes the land and sectors from the original's map")
     CHECK(same > labels.size() * 99 / 100);
     // the points of sectors 1 and 2 in their own halves
     CHECK(g->points[0].first < 400 && g->points[1].first >= 400);
+}
+
+// (round 394, TASKLIST A5) every key a seed line can carry is explained (the earth editor's This seed, explained), in
+// all five languages
+TEST("seed keys: every key of a full line has its explanation")
+{
+    auto s = wow::skirmish::Parse("v3 seed=1 kind=multiverse sectors=12 width=900 height=900 land=40 islands=5 rough=60 lands=1 "
+                                  "moves=1:2:3 cut=2 grow=3:150 landpull=50 shape=original edges=1:2:30:25 fractal=koch fpower=60 fuse=2");
+    CHECK(s.has_value());
+    const std::string line = wow::skirmish::Describe(*s, true);
+    size_t keys = 0;
+    for (size_t at = 0; at < line.size();)
+    {
+        const size_t end = std::min(line.find(' ', at), line.size());
+        const std::string token = line.substr(at, end - at);
+        const size_t eq = token.find('=');
+        const std::string key = eq == std::string::npos ? token.substr(0, 1) : token.substr(0, eq);
+        const wow::seedkeys::Key* k = wow::seedkeys::Find(key.c_str());
+        CHECK(k != nullptr);
+        if (k) for (const char* t : k->text) CHECK(t && *t);
+        keys++;
+        at = end + 1;
+    }
+    CHECK(keys >= 30);
 }
 
 // (round 390) the README's banner shows the state space's two numbers: kept the same as the count, so when the

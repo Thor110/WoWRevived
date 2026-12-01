@@ -110,3 +110,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 391 | 391 (the engine at 383) | - | - | WoWEngine only: in theory, an injection DLL for the original executable's menus (LENS.md) |
 | 392 | 392 (the engine at 383) | - | - | WoWEngine only: E / Shift+E a border's roughness, F a fractal along it (Sieve's templates); Phase 8 (the original executable) planned last |
 | 393 | 393 (the engine at 383) | - | - | WoWEngine only: the task list in one order; the editor asks first and undoes every edit; undo and reset in every editor; Translate to the new format (shape=original) |
+| 394 | 394 (the engine at 383) | - | - | WoWEngine only: the seed explained key by key; the tip of the original's limits (Matter Transfer Station, railways) noted |

@@ -441,6 +441,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     first mid-game; every edit undone one at a time); A2 (undo and reset in every editor); Translate to the new
     format, the original's earth as a made one (`shape=original`, tested, checked with the agent).
 
+31. **Round 394**: the guiding principle written at the top of TASKLIST; the seed explained key by key (A5, in part);
+    the railways moved to the end (K); the updater early (C0); language packs (I1); the .ojd research (F2); the tip
+    of the original's limits (LENS.md: the Matter Transfer Station placeable but idle, the Railway Platform never
+    spawned).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
