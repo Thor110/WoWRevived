@@ -74,7 +74,7 @@ namespace wow::settingstable
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
-        { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again." },
+        { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again.\nA first start (round 390) begins with it off." },
         { "Modern", "Side swap", "0", "H switches the side you play in a single-player game, on the war map and the battle map, as the editor\ndoes (round 387; never in a network match; off so it can't be pressed by chance). The computer goes on playing\nits own side." },
         { "Modern", "Layered war map, Humans", "0", "A Multiverse earth's war map, as the Humans see it, painted in layers by height (1) or from blocks of\ntheir own map's fields and hills (0)." },
         { "Modern", "Layered war map, Martians", "1", "A Multiverse earth's war map, as the Martians see it, painted in layers by height (1) or from blocks of\ntheir own map's red rock (0)." },
@@ -91,6 +91,7 @@ namespace wow::settingstable
         { "Multiplayer", "Port", "29898", "The port a directly hosted match listens on (TCP). The LAN announcements use UDP 29897." },
         { "Multiplayer", "Join", "", "The address (host or host:port) or the relay's game code last joined." },
         // [WoW Engine]
+        { "WoW Engine", "Started", "", "Set at the first start (round 390): before it, the game starts as the original game only." },
         { "WoW Engine", "Windowed", "0", "Play in a window (Alt + Enter switches)." },
         { "WoW Engine", "Stretch", "0", "Stretch the picture to fill the screen instead of keeping its shape." },
         { "WoW Engine", "System Cursor", "0", "Use the system's mouse pointer instead of the game's." },

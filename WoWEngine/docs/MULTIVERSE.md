@@ -188,7 +188,7 @@ filling the screen), to change it by hand and see it made again at once:
   moved points go with it); **a border line** pressed and dragged moves it (round 388: one sector grows into the other, by their pulls); **M**
   merges the sector under the mouse into the neighbour it shares the longest border with; **jelly drag** (round 383, J turns it off): the sectors near the one dragged follow it, less the further they are, so
   sectors roll round each other; **a sector dragged out to sea** raises an island under it, wholly its own (a sea
-  link joins it; the Martians have no boats); **L** steps the pull from the land (0-100%, `landpull=`: sectors on
+  link joins it; the Martians have no boats); **the line's `edges=a:b:r`** (round 390) sets one border's own roughness (its two sectors' points; 0 straight, 100 rough, 50 the earth's); **L** steps the pull from the land (0-100%, `landpull=`: sectors on
   high ground reach further, those on the low coast less); **Shift with the wheel** grows or shrinks every sector on
   that side (nearer the same home); **the mouse wheel** over a sector grows or shrinks it (round 382: its pull, 25-400%, the line's `grow=`; a grown
   sector takes its neighbours' land, a shrunk one becomes an enclave); **R** resets the hand edits (moves, cuts and

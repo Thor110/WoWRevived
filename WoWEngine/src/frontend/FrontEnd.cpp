@@ -1659,14 +1659,16 @@ namespace wow
         if (command.id == CmdModernMaster)
         {
             const bool on = command.param != 0;
-            if (!on)
-                for (const settingstable::Setting& st : settingstable::Settings)
-                    if (const char* v = settingstable::PresetValue(0, st)) ini.SetString(st.section, st.name, v);
+            // off: the original game's values; on (round 390): WoW Engine's defaults, then the main menu made again so
+            // every new entry shows
+            for (const settingstable::Setting& st : settingstable::Settings)
+                if (const char* v = settingstable::PresetValue(on ? 1 : 0, st)) ini.SetString(st.section, st.name, v);
             ini.SetBool("Modern", "Modern options", on);
             ApplyModernOptions();
             ApplyColours();
             SDL_Log("WoW Engine's options %s", on ? "on" : "off: the original game only");
-            ShowMenu(GameOptions(CmdMainMenu), CmdMainMenu);
+            if (on && !InGame()) { topMenu = CmdMainMenu; Show(MainMenu()); }
+            else ShowMenu(GameOptions(CmdMainMenu), CmdMainMenu);
             return;
         }
         if (EarthCommand(command)) return;      // (round 371, the earth editor)

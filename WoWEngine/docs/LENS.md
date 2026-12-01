@@ -25,6 +25,50 @@ and the new expanded form."
 - **Sieve both ways.** WoW Engine took Sieve's fractals (FRACTALS.md); the map formats and their limits are to become a
   dimension Sieve can walk (TASKLIST 0m).
 
+## The crossover edge (round 390, the owner)
+
+Where the two meet: an earth, a battle map or an .ojd file made or edited within the original's limits is a thing
+both play. Crafting and editing maps and the .ojd files inside those limits is the crossover edge, where the new
+engine's tools make the original game's content. Anything past it is WoW Engine's own, marked in red, never locked.
+Up to 28 bots on the original map (2 players and 28 bots, one to each of its 30 sectors) is the same edge for players.
+
+## In theory: the lens's sharp end, inside the original executable (round 391, the owner; an idea, not planned work)
+
+The owner: a plugin or injection system that makes the new systems work in the original executable too, new
+options, buttons and all, by side loading, as WoWRevived's own DLLs already do; the lens's tip tightened from the
+original's side while WoW Engine scales it from the other.
+
+**What there is to build on.** WoWRevived already loads code into the original WoW.exe:
+`WoWPatches/Smackw32` (a stand-in SMACKW32.DLL the game loads for its videos; it plays the upscaled ones, finds which
+build it's in, and patches bytes only where they match what it expects, `wow::PatchIfMatches`, as its credits hook at
+0x405470 does) and `WoWPatches/_inmm` (a winmm driver). Either is a door in: code of ours running inside the game
+before its first menu.
+
+**The middle man.** FRONTEND.md has the original's menus down to their addresses: every full-screen menu is a
+WFullScreenMenu (0x40A060) built by its own function (the main menu 0x405ED0, Game Options 0x408CF0, Quit 0x409460),
+its buttons added by 0x40AA10 (the bottom one 0x40AB00), and each button's press a WM_COMMAND to WGame's handler
+(0x402B80), which opens the next menu. So:
+
+1. Hook WGame's handler (0x402B80): command ids the original never uses (WoW Engine's own, 0x9000 and up, already
+   kept apart from the original's) go to the loaded DLL; the rest go on as before.
+2. Hook a menu's builder after it adds its buttons: one more button (a "More..." page, or several) sending one of
+   those ids. That's the middle-man page: between any two of the original's pages, holding pages of its own.
+3. The DLL builds its pages with the original's own calls (0x40A060, 0x40AA10, the text at 0x40F6D0), so they look
+   and fade as the original's do, and chain to any other page, the original's or its own: any menu anywhere, with
+   any chain, as the engine's menus-as-data (TASKLIST, Phase 2) describes them; the same data could drive both.
+4. A page's buttons then do what the original has no button for: set an option the DLL keeps (its ini, IniStore.h),
+   swap the files the game reads next (a made earth's MAPS.WoW and .nsb, a save converted by the bridge, an .ojd
+   inside its limits) before the original loads them, as the launcher's side-by-side plan (0p) would from outside.
+
+**Its limits.** Only what the original's code can be pointed at: new files within its formats (the crossover edge),
+options its code already reads, small patches checked byte for byte. New rules, more than 30 sectors, groups past
+what it handles, all stay WoW Engine's. So the DLL sharpens the tip of the lens (everything the original can take,
+reached from its own menus) and WoW Engine widens the rest; both read the same settings, seeds and menu data.
+
+**Before any of it**: the original's builds differ (Smackw32 already tells them apart), every hook needs its
+expected bytes checked first, and a page that fails must leave the original exactly as it was. Kept as an idea
+(TASKLIST 0q) until the owner says to start.
+
 ## Side by side with the original (Windows; planned, TASKLIST 0p)
 
 - WoWLauncher able to start the original executable (WoWRevived's patched WoW.exe) as well as WoW Engine, from the same

@@ -45,10 +45,15 @@ namespace wow::warmap
         std::vector<Grow> grow;
         // (round 383) how much the land's height sets each sector's pull (0-100; 0 none)
         int landPull = 0;
+        // (round 390) a border's own roughness: the two sectors' points and 0 (straight) to 100 (50 the earth's)
+        struct Edge { int a, b, rough; };
+        std::vector<Edge> edges;
     };
     // a line's grow= ("3:150,7:60") and back
     std::vector<EarthSettings::Grow> ParseGrow(const std::string& text);
     std::string GrowText(const std::vector<EarthSettings::Grow>& grow);
+    std::vector<EarthSettings::Edge> ParseEdges(const std::string& text);
+    std::string EdgesText(const std::vector<EarthSettings::Edge>& edges);
     // a line's moves= ("3:640:1200,7:300:900") and back
     std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
     std::string MovesText(const std::vector<EarthSettings::Move>& moves);
@@ -70,6 +75,7 @@ namespace wow::warmap
         e.fractalUse = s.fractalUse;
         e.grow = ParseGrow(s.grow);
         e.landPull = s.landPull;
+        e.edges = ParseEdges(s.edges);
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

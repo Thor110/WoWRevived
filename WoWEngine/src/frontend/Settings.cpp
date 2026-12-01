@@ -33,6 +33,8 @@ namespace wow
         return ini->Save();
     }
 
+    bool Settings::HasValues(const char* section) const { return !ini->Values(section).empty(); }
+
     bool Settings::RestoreDefaults()
     {
         std::string keep;

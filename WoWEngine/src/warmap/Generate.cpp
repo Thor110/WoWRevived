@@ -184,6 +184,32 @@ namespace wow::warmap
         return choice;
     }
 
+    std::vector<EarthSettings::Edge> ParseEdges(const std::string& text)
+    {
+        std::vector<EarthSettings::Edge> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            const size_t end = std::min(text.find(',', at), text.size());
+            int a = -1, b = -1, r = -1;
+            if (std::sscanf(text.substr(at, end - at).c_str(), "%d:%d:%d", &a, &b, &r) == 3 && a >= 0 && b >= 0 && a != b && r >= 0)
+                out.push_back({ a, b, std::clamp(r, 0, 100) });
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string EdgesText(const std::vector<EarthSettings::Edge>& edges)
+    {
+        std::string out;
+        for (const auto& e : edges)
+        {
+            if (!out.empty()) out += ',';
+            out += std::to_string(e.a) + ":" + std::to_string(e.b) + ":" + std::to_string(e.rough);
+        }
+        return out;
+    }
+
     std::vector<EarthSettings::Grow> ParseGrow(const std::string& text)
     {
         std::vector<EarthSettings::Grow> out;
@@ -419,11 +445,33 @@ namespace wow::warmap
             const uint64_t wx = Mix(seed ^ 0xA1ull), wy = Mix(seed ^ 0xB2ull), jx = Mix(seed ^ 0xC3ull), jy = Mix(seed ^ 0xD4ull);
             const double f = 1.0 / (spacing * 0.7), amp = spacing * 0.12;
             const double fj = 1.0 / 7.0, ampJ = 7.0 * rough;
+            // (round 390) a border's own roughness (the line's edges=): for each pixel, the two sectors it lies between
+            // (the nearest two, as their pulls weigh them) say which border it's on, and that border's jitter is used
+            std::map<std::pair<int, int>, double> edgeRough;
+            for (const EarthSettings::Edge& ed : settings.edges)
+                edgeRough[{ std::min(ed.a, ed.b), std::max(ed.a, ed.b) }] = std::clamp(ed.rough, 0, 100) / 50.0;
             for (int p : landPixels)
             {
                 const int x = p % W, y = p / W;
-                double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
-                double uy = y + amp * (Fbm(wy, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jy, x * fj, y * fj, 2) - 0.5) * 2.0;
+                double jitter = ampJ;
+                if (!edgeRough.empty())
+                {
+                    int first = -1, second = -1;
+                    double d1 = 1e18, d2 = 1e18;
+                    for (size_t s = 0; s < points.size(); s++)
+                    {
+                        const double dx = x - points[s].first, dy = y - points[s].second, d = (dx * dx + dy * dy) / (pull[s] * pull[s]);
+                        if (d < d1) { d2 = d1; second = first; d1 = d; first = int(s); }
+                        else if (d < d2) { d2 = d; second = int(s); }
+                    }
+                    if (first >= 0 && second >= 0)
+                    {
+                        const int a = origin[size_t(first)], b = origin[size_t(second)];
+                        if (auto it = edgeRough.find({ std::min(a, b), std::max(a, b) }); it != edgeRough.end()) jitter = 7.0 * it->second;
+                    }
+                }
+                double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + jitter * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
+                double uy = y + amp * (Fbm(wy, x * f, y * f, 2) - 0.5) * 2.0 + jitter * (Fbm(jy, x * fj, y * fj, 2) - 0.5) * 2.0;
                 if (!overlay.empty() && settings.fractalUse == 2 && x > 0 && y > 0 && x < W - 1 && y < H - 1)
                 {
                     // (round 378) the borders bent along the fractal: each pixel looked at from further down its slope

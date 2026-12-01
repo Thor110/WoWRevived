@@ -68,3 +68,7 @@ new lines go at the end.
 - The save editor: a unit's group made larger or smaller; past eight it's red, with the warning that the original would crash on it.
 - The war map editor: drag a border line itself to move it; M merges a sector into its neighbour.
 - How many earths and maps there are to make, counted: about 10^218,217 the original game can play, 10^218,562 for WoW Engine (the earth editor's Files menu).
+- A fresh install starts as the original game only: H to swap sides on the menus, and one button in Game Options turns every modern option on, which takes you back to a main menu showing the new menus.
+- The state space now leads the README: about 10^218,217 games within the original's limits, 10^218,562 within WoW Engine's, kept up to date by a test.
+- Each border between two sectors can have its own roughness in the earth's seed line (`edges=`), from straight to jagged.
+- An idea written down (not started): a side-loaded DLL for the original executable, as WoWRevived's Smackw32 already is, adding a "More..." page between the original's own menus that holds new options and loads made maps the original can read.

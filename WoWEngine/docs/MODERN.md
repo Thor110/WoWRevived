@@ -371,8 +371,12 @@ only** turns it off: every setting the presets set takes the original game's val
 entries alone (the main menu without the civil war, custom campaigns, skirmish and the engine's network game; Game
 Options, the war map's and the battle map's menus without Modern Options, Modern Gameplay, Colours, Keys, Mods,
 Presets and the editor). Game Options then has one extra button, **WoW Engine's options: turn them on**. The presets
-never change the switch (`PresetValue` leaves it out), so As the original game doesn't hide the menus. Whether a
-first start should boot with it off is the owner's to decide.
+never change the switch (`PresetValue` leaves it out), so As the original game doesn't hide the menus. (Round 390,
+the owner) **A first start begins with it off**: the ini holding nothing of WoW Engine's own yet (no `[WoW Engine]
+Started`, no `[Modern]` value), the original's values are set and the menus are the original's, with H on the main
+menu and the one button in Game Options; turning WoW Engine's options on sets its own defaults and makes the main menu
+again so every new entry shows; after that the switch stays in Presets. An install played before keeps what it has.
+The tools' runs (screenshots, agents, the arena, records, matches, `--open`) never count as a first start.
 
 ### Side swap (round 387)
 

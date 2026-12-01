@@ -424,6 +424,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 26. **The big handoff**: HANDOFF.md, PLAN.md, TASKS.md, the readmes, STATESPACE.md and its manifest, and
     SIEVE-PROJECTS.md brought up to date; this list ticked; what's left needing the owner set out as below.
 
+27. **Round 390**: the first start is the original game only (H on the menus, one button for every modern option);
+    the state space banner in README.md kept by a test; Phase 1 begun with one border's roughness (`edges=`). Next:
+    Phase 1's E / Shift+E, a fractal along a border, the editor mid-game; then Phase 6c (BSP buildings drawn, a unit
+    in first person, the tripod HUD, snapping back to the original's view).
+
+28. **Round 391**: an idea written down, an injection DLL giving the original executable a middle-man menu page
+    (LENS.md "In theory", TASKLIST 0q); not planned until the owner says.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

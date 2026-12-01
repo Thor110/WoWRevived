@@ -62,6 +62,7 @@ namespace wow::skirmish
         std::string cut;        // (round 379, the war map editor) the points cut ("3,7")
         std::string grow;       // (round 382) sectors grown or shrunk ("3:150,7:60"; warmap::ParseGrow)
         int landPull = 0;       // (round 383) the land's height setting each sector's pull, 0-100
+        std::string edges;      // (round 390) borders' own roughness ("3:7:90,2:5:0"; warmap::ParseEdges)
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

@@ -7,6 +7,7 @@
 #include "core/ObjOjd.h"
 #include "core/Archive.h"
 #include "core/Fractal.h"
+#include "core/StateSpace.h"
 #include <algorithm>
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
@@ -407,4 +408,49 @@ TEST("earth: a point moved to sea raises an island that is wholly its sector; la
     const auto plain = wow::warmap::GenerateEarth(p);
     p.landPull = 100;
     CHECK(wow::warmap::GenerateEarth(p)->labels != plain->labels);
+}
+
+// (round 390, Phase 1) a border's own roughness: edges= read and written back, a straightened border changing only
+// the pixels near it
+TEST("earth: edges= sets one border's roughness and reads back")
+{
+    const auto edges = wow::warmap::ParseEdges("3:7:90,x,2:2:5,4:1:999");
+    CHECK_EQ(int(edges.size()), 2);
+    CHECK_EQ(edges[1].rough, 100);
+    CHECK(wow::warmap::EdgesText(edges) == "3:7:90,4:1:100");
+    wow::warmap::EarthSettings e;
+    e.seed = 0xED6Eull;
+    e.sectors = 10;
+    e.width = e.height = 800;
+    e.rough = 100;
+    const auto plain = wow::warmap::GenerateEarth(e);
+    // two sectors that meet: the first land-to-land border the plain earth has
+    int a = 0, b = 0;
+    for (size_t i = 0; i + 1 < plain->labels.size() && !a; i++)
+    {
+        const int l = plain->labels[i], r = plain->labels[i + 1];
+        if (l > 0 && l <= 30 && r > 0 && r <= 30 && l != r) { a = plain->pointOf[size_t(l)]; b = plain->pointOf[size_t(r)]; }
+    }
+    CHECK(a != b);
+    e.edges = { { a, b, 0 } };
+    const auto straight = wow::warmap::GenerateEarth(e);
+    CHECK(straight->labels != plain->labels);
+}
+
+// (round 390) the README's banner shows the state space's two numbers: kept the same as the count, so when the
+// possibilities change the banner is brought up to date with them
+TEST("statespace: the README's banner has the counted numbers")
+{
+    double o = 0, e = 0;
+    wow::statespace::Totals(wow::statespace::Rows(), o, e);
+    auto grouped = [](long long n) {
+        std::string d = std::to_string(n), out;
+        for (size_t i = 0; i < d.size(); i++) { if (i && (d.size() - i) % 3 == 0) out += ','; out += d[i]; }
+        return out;
+    };
+    std::ifstream in(std::string(WOWENGINE_SOURCE_DIR) + "/../README.md", std::ios::binary);
+    const std::string readme((std::istreambuf_iterator<char>(in)), {});
+    REQUIRE(!readme.empty());
+    CHECK(readme.find("**10^" + grouped((long long)(o + 0.5)) + "**") != std::string::npos);
+    CHECK(readme.find("**10^" + grouped((long long)(e + 0.5)) + "**") != std::string::npos);
 }

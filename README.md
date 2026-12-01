@@ -8,6 +8,8 @@ The definitive preservation patch and revival project for the classic Rage Softw
 
 **NEW : WoWEngine** - the game's engine rebuilt from the ground up in modern C++ and SDL3, natively for Windows, macOS and Linux. It runs on the original disc files, aims to play exactly like the original, and includes all of the features and file fixes made for WoWRevived, plus a Modern Options menu with battle zoom, HUD scaling, group keys, more save slots and more. See [Decomp/Recomp - WoWEngine](#decomprecomp---wowengine) below.
 
+**The state space** - how many earths and maps there are to make: about **10^218,217** within the original game's limits ( every one playable by the original executable ) and about **10^218,562** within WoW Engine's. The original's frame is the lens; WoW Engine opens it up and folds back into it. ( Counted by `wowdump --statespace` and shown on the earth editor's Files menu; WoWEngine/docs/STATESPACE.md "The earths' space". ) The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
+
 <table>
   <tr>
     <td align="center"><img src="images/wowengine/engine-warmap-640.png" alt="War Map - 640x480"><br>Original : 640x480</td>
@@ -692,8 +694,10 @@ The Modern Options menu is opened from Game Options in the main menu, or from Ca
 | Discord rich presence | On | Discord rich presence |
 | Record input / Play a recording | | Record a game's input and play it back |
 
-**The original game only** ( Game Options, Presets ) hides every new option and menu entry and puts the original
-game's values back; Game Options then has one button, **WoW Engine's options: turn them on**, to bring them all back.
+A first start is **the original game only**: its menus and its values, with H on the main menu to switch sides and one
+button in Game Options, **WoW Engine's options: turn them on**, which brings every new option and menu entry in ( the
+main menu is made again to show them ). After that, Game Options, Presets, **The original game only** turns them off
+again.
 **Side swap** ( Modern Options ) lets H switch the side you play in a single-player game, never online. In the save
 editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
 original game would crash on it ( WoW Engine plays it ).
@@ -701,7 +705,7 @@ original game would crash on it ( WoW Engine plays it ).
 WoW Engine works as a lens both ways ( WoWEngine/docs/LENS.md ): the original game's limits are the frame, opened up
 by its settings into a much larger engine, and anything it makes can be held to the original's limits so the original
 game plays it. An earth, its battle maps, its fractals and its hand edits are all a seed; pictures painted by hand ( a
-war map background, a texture ) are the one thing a seed can't carry, and go in a mod beside it. For comparing the two
+war map background, a texture ) are the one thing a seed can't carry, and go in a mod beside it. An idea for later, written down in LENS.md "In theory": a side-loaded DLL for the original executable, as WoWRevived's Smackw32.dll already is, adding a middle-man page between the original's own menus that holds new pages and options and swaps in made maps and files the original can read. For comparing the two
 side by side, advanced players can install WoWRevived's own release ( its patched WoW.exe ) against the same game
 files: WoW Engine's Pack for the original game and `--convert-save` make maps and saves it loads. A launcher that does
 this for you, with a map and mod manager, is planned. How many earths and maps there are to make, within the
@@ -886,7 +890,7 @@ the ground under the mouse ( Shift+F cuts it down ) and G picks the next. The wa
 earth ) shows the earth as the war map does: drag a sector to move it, A adds one, Delete cuts one, + and - size it,
 [ and ] change its shape, the mouse wheel over a sector grows or shrinks it ( Shift: its whole side ), a border line dragged moves it, M merges a sector into its neighbour, its neighbours follow a dragged sector like
 jelly ( J turns that off ), a sector dragged out to sea becomes an island of its own, L sets how much the land's height
-pulls, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
+pulls, the seed line's edges= gives one border its own roughness ( straight to jagged ), R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in
 layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
 Skirmish menu marks a made earth "Custom:" in red. A war map skirmish on the original's earth has its Earth row too, showing the British Isles' 30 sectors each in its own colour, and a made earth is a step of its Sectors row away. Together these are a level editor for WoW Engine: free by default, with the

@@ -63,6 +63,11 @@ of what the engine is; this is the list to work from.
     255 parts: the original game would crash on it, the format holds it); the save checker to warn of such a save
     for the original and mend it where it can.
 
+0q. [ ] **In theory** (round 391, the owner; an idea, not yet planned work): a plugin or injection system for the
+    original WoW.exe through a side-loaded DLL (as WoWRevived's Smackw32 and winmm already load), adding a middle-man
+    page between the original's menus (its command handler and menu builders hooked) that holds new pages, options
+    and chains, and swaps in made maps and files the original can read. LENS.md "In theory".
+
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
@@ -70,7 +75,9 @@ of what the engine is; this is the list to work from.
    editor's drag and keys, a double click on the earth (TESTING.md gets a section for each).
 2. [~] **War map border tools** (X4; round 388 in: a border line pressed and dragged moves it, one sector growing into
    the other by their pulls; M merges a sector into the neighbour it shares the longest border with; A splits by
-   adding a sector where the mouse is; checked with the agent. Next: roughen or smooth one edge, a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
+   adding a sector where the mouse is; checked with the agent. Round 390: one border's own roughness, the line's
+   `edges=a:b:r` (the two sectors' points, 0 straight to 100, 50 the earth's own), tested. Next: E / Shift+E over a
+   border in the war map editor to set it by hand, a fractal along it): drag a border line itself (its points), roughen or smooth an edge between two
    points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
 3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
@@ -103,7 +110,8 @@ of what the engine is; this is the list to work from.
     the wide views and the original for the narrow ones and the restore-the-original toggle.
 9c. [ ] **The original map previewed like a made one** (round 383, the owner): the British Isles' 30 sectors each in
     its own colour in the earth editor's preview (read from the game's own sector map), with its player and bot
-    counts (1 or 2 players, 28 or 29 bots), so the original is chosen and seen the same way as any earth.
+    counts (1 or 2 players, 28 or 29 bots), so the original is chosen and seen the same way as any earth. Round 390,
+    the owner: up to 28 bots are to be allowed on the original map itself (30 sectors: 2 players and 28 bots).
 10. [ ] **Viewfinders** (X10), **two movements** (round 383, the owner): for the exports to the original game, a cut
     (grab a piece at the original's size) and a scale (the viewfinder grows to take the whole land and it's shrunk
     to fit, its shape kept), and anything between the two, from min to max; a battle map's square at the original's largest size; a war map's square or circle,
@@ -224,6 +232,23 @@ Every setting here is a setting the player can change and one the seed line can 
 44. [ ] **A simple model editor**: add vertices and faces, pick a texture from the building's own atlas, mirror a
     side; finish the buildings' missing walls (the HQ's two walls and a corner; its doubled single wall where the
     front door should be); saved as an OBJ in a texture pack.
+
+## Phase 6c: the buildings in 3D, and units played in first person (round 390, the owner)
+
+Every part a toggle; with the toggles back at the original's, the view snaps back to the original's angle and its
+2.5D drawing, exactly.
+
+45. [ ] **The BSP buildings drawn** (43 first): the IOBs' planes and triangles, already read for the lighting, drawn as
+    meshes with their faces textured from the buildings' own pictures (BSP textures); seen from any angle with the
+    rotation toggle and in walk about (F8, which exists: a paused first-person view of the battle map).
+46. [ ] **A unit played in first person** (the PS1 spin-off's idea): a selected unit taken over, its weapons fired at
+    the crosshair, moved with the keys, in single player (and skirmish); the battle going on around it; Escape or the
+    key gives it back to its orders. A setting, off by default.
+47. [ ] **The tripod HUD**: the owner has seen red corner and crosshair pictures in the PC game's files, unused in its
+    play (perhaps left from the PS1 game's tripod view): find them in the DAT files (WoWViewer), and use them as the
+    first person view's HUD; drawn ones in their style until found.
+48. [ ] **Snapping back**: turning rotation, 3D buildings or first person off returns the camera to the original's
+    angle and the 2.5D pictures at once, in play, so the two can be compared side by side.
 
 ## Phase 7: the release
 

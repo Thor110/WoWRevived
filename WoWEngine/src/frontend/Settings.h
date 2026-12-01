@@ -43,6 +43,8 @@ namespace wow
         // list is the chain: a section added or taken away there is kept or reset with the rest. False if it
         // couldn't be written.
         bool RestoreDefaults();
+        // (round 390) whether a section has any value set (not only its documented examples)
+        bool HasValues(const char* section) const;
         static constexpr const char* DefaultKeep = "Screen|WoW Engine|Keys|Colours|Mods|Skirmish|Restore";
 
     private:
