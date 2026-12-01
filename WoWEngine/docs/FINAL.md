@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 377** (round 384): WoW Human Game and WoW Martian Game shortcuts in the release; WoWEngine.log's
+  "Started with:" and "Side at the start:"; the original's earth previewed in the earth editor (its 30 sectors in
+  colours, `OriginalEarthPreview`), its Sectors row stepping to and from it, its Skirmish Earth row; the player's
+  report, save swap and network notes (TASKLIST.md phase 0).
 - **Update 376** (round 383): jelly drag (J), islands raised under a point dragged to sea and given wholly to it,
   `landpull=` (L), Shift+wheel a side, `Geography::points`; Restore's Keep chain as a menu (Presets); two tests.
   wowtests 110.

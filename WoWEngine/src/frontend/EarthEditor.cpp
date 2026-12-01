@@ -384,8 +384,10 @@ namespace wow
     skirmish::Settings FrontEnd::EarthChoices() const
     {
         skirmish::Settings s = SkirmishChoices();
+        // (round 384) a war map skirmish on the original's earth stays the original's (shown as the British Isles' own
+        // 30 sectors); any other kind becomes a made earth
+        if (s.kind != skirmish::Kind::WarMap && s.sectors == 0) s.sectors = -1;
         s.kind = skirmish::Kind::WarMap;
-        if (s.sectors == 0) s.sectors = -1;
         return s;
     }
 
@@ -404,6 +406,14 @@ namespace wow
         earthBusy = false;
         if (earthWanted.empty() || earthWanted == earthShownLine) return;
         auto parsed = skirmish::Parse(earthWanted);
+        if (parsed && parsed->kind == skirmish::Kind::WarMap && parsed->sectors == 0)
+        {
+            // (round 384, the owner) the original's earth previewed as a made one is: its 30 sectors each in a colour
+            earthShown = OriginalEarthPreview();
+            earthShownLine = earthWanted;
+            earthPaintedOf = nullptr;
+            return;
+        }
         if (!parsed || !parsed->Multiverse()) return;
         skirmish::Settings s = *parsed;
         if (s.sectors < 0) s.sectors = 12;
@@ -461,6 +471,25 @@ namespace wow
         }
     }
 
+    // (round 384) the British Isles as a Geography the earth editor can draw: the original's tables, and its sector map
+    // read from the game's own picture (HWMHI / MWMHI's sector map: 0 the sea, 1-30 the sectors, 32 and up borders)
+    std::shared_ptr<const warmap::Geography> FrontEnd::OriginalEarthPreview()
+    {
+        auto g = std::make_shared<warmap::Geography>(warmap::OriginalGeography());
+        ActivateEarth(std::nullopt);
+        if (const IndexedImage* os = res.GetFrame(warmap::SectorMapGType))
+        {
+            g->width = os->width;
+            g->height = os->height;
+            g->sectorMap = os->pixels;
+            g->labels.resize(os->pixels.size());
+            for (size_t i = 0; i < os->pixels.size(); i++) g->labels[i] = os->pixels[i] >= 1 && os->pixels[i] <= 30 ? os->pixels[i] : 0;
+            for (int s = 0; s <= warmap::SectorCount; s++) g->pointOf[size_t(s)] = s - 1;
+        }
+        loadedGroup = -1;
+        return g;
+    }
+
     std::unique_ptr<Screen> FrontEnd::EarthEditor()
     {
         const skirmish::Settings s = EarthChoices();
@@ -477,6 +506,18 @@ namespace wow
         const warmap::EarthSettings e = warmap::EarthOf(s);
         const std::string random = text(enginetext::SkRandom);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeSeed, skirmish::Code(s.seed)), Seed);
+        if (s.sectors == 0)
+        {
+            // (round 384) the original's earth: its 30 sectors shown; nothing of its shape to change here
+            m->AddButtonText(CmdEarthStep, fill(enginetext::MvSectors, text(enginetext::EeOriginalEarth)), Sectors);
+            if (earthStatus.empty()) m->status = text(enginetext::EeOriginalAbout);
+            m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
+            m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
+            m->AddBottomButton(CmdSkirmishMenu, 0x40F);
+            m->SetPrevious(CmdSkirmishMenu);
+            m->FocusRow(earthFocus);
+            return m;
+        }
         m->AddButtonText(CmdEarthStep, fill(enginetext::MvSectors, s.sectors < 0 ? random : std::to_string(s.sectors)), Sectors);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeSize, std::to_string(e.width) + " x " + std::to_string(e.height)), Width);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
@@ -597,7 +638,13 @@ namespace wow
             switch (field)
             {
             case Seed: s.seed += uint64_t(int64_t(dir)); break;
-            case Sectors: s.sectors = s.sectors < 0 ? 12 : step(s.sectors, 1, skirmish::MinSectors, skirmish::MaxSectors); break;
+            case Sectors:
+                // (round 384) the original's earth below the made ones' least: 0, then 2 to 30
+                if (s.sectors < 0) s.sectors = 12;
+                else if (s.sectors == 0) s.sectors = dir > 0 ? skirmish::MinSectors : skirmish::MaxSectors;
+                else if ((s.sectors == skirmish::MinSectors && dir < 0) || (s.sectors == skirmish::MaxSectors && dir > 0)) s.sectors = 0;
+                else s.sectors = step(s.sectors, 1, skirmish::MinSectors, skirmish::MaxSectors);
+                break;
             case Width:
             case Height:
             {

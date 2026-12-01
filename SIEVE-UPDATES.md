@@ -100,3 +100,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 381 | 381 (the engine at 374) | - | - | WoWEngine only: WoWRevived.ini made, not shipped; the WoWInstaller shortcut; docs/TASKLIST.md |
 | 382 | 382 (the engine at 375) | - | - | WoWEngine only: sectors' pull (grow=); Restore every setting with its Keep chain; living borders and 3D buildings planned |
 | 383 | 383 (the engine at 376) | - | - | WoWEngine only: jelly drag, islands by dragging to sea, the land's pull, Restore's Keep menu |
+| 384 | 384 (the engine at 377) | - | - | WoWEngine only: side shortcuts; the log's start lines; the original British Isles previewed in 30 colours |

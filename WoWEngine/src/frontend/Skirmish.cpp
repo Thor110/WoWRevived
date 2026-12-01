@@ -148,6 +148,9 @@ namespace wow
             m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeCustom), enginetext::FillText(text(enginetext::EeRow), s.sectors < 0 ? random : std::to_string(s.sectors))));
             m->WarnLast();
         }
+        // (round 384) the original's earth has the editor too: its 30 sectors shown, and a made earth a step away
+        else if (s.kind == skirmish::Kind::WarMap)
+            m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeRow), "30"));
         // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
         const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
         if (battle)

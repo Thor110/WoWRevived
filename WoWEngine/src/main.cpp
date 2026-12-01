@@ -696,6 +696,13 @@ int main(int argc, char** argv)
         // the side: as WoWLauncher says (--human / --martian), Human without either. (The game itself, 0x402630,
         // looks for Human.cd; the install doesn't copy the side markers.)
         bool human = options.side != 0;
+        // (round 384) the command line and the side it gave, so a report's log says how the game was started
+        {
+            std::string line;
+            for (int i = 1; i < argc; i++) line += std::string(i > 1 ? " " : "") + argv[i];
+            SDL_Log("Started with: %s", line.empty() ? "(nothing)" : line.c_str());
+            SDL_Log("Side at the start: %s%s", human ? "Humans" : "Martians", options.side < 0 ? " (no --human or --martian given)" : "");
+        }
         // (round 366, frontend/Mods.cpp) the mods turned on ([Mods] "Enabled", read from the ini here as the files are
         // set up before the settings are): each mod's folder looked in before every other, the first listed first;
         // the Mods menu's changes take effect at the next start

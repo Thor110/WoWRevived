@@ -126,7 +126,8 @@ namespace wow::enginetext
         EeReset, EeNewSeed,                                                                                   // 1859-1860 (round 380)
         EeGrown, PrRestore, PrRestoreSure, PrRestoreWarn, PrRestored,                                         // 1861-1865 (round 382)
         EeJellyOn, EeJellyOff, EeLandPull, PrKeepMenu, PrKept, PrReset,                                       // 1866-1871 (round 383)
-        Last = 1871,
+        EeOriginalEarth, EeOriginalAbout,                                                                     // 1872-1873 (round 384)
+        Last = 1873,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -356,6 +357,8 @@ namespace wow::enginetext
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
         { EeMapEditor, { "War map editor", "Éditeur de carte de guerre", "Kriegskarten-Editor", "Editor della mappa di guerra", "Editor del mapa de guerra" } },
         { EeMapHelp, { "Drag a sector to move it, the wheel to grow it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H side; Backspace undoes; Esc back.", "Glissez un secteur pour le déplacer, la molette pour l'agrandir ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N graine ; H camp ; Retour arrière annule ; Échap.", "Sektor ziehen zum Verschieben, Mausrad zum Wachsen; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurück, N Startwert; H Seite; Rücktaste rückgängig; Esc.", "Trascina un settore per spostarlo, la rotellina per ingrandirlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N seme; H fazione; Backspace annulla; Esc.", "Arrastre un sector para moverlo, la rueda para agrandarlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N semilla; H bando; Retroceso deshace; Esc." } },
+        { EeOriginalEarth, { "the original's (30)", "l'original (30)", "das Original (30)", "l'originale (30)", "el original (30)" } },
+        { EeOriginalAbout, { "The original game's British Isles: its 30 sectors, you against the computer. Step Sectors for a made earth.", "Les îles Britanniques du jeu original : ses 30 secteurs, vous contre l'ordinateur. Changez Secteurs pour une terre faite.", "Die Britischen Inseln des Originalspiels: 30 Sektoren, du gegen den Computer. Sektoren ändern für eine erzeugte Welt.", "Le isole britanniche del gioco originale: 30 settori, tu contro il computer. Cambia Settori per una terra creata.", "Las islas británicas del juego original: sus 30 sectores, usted contra el ordenador. Cambie Sectores para una tierra creada." } },
         { EeJellyOn, { "Jelly drag on: a dragged sector's neighbours follow it (J).", "Glissement souple activé : les voisins suivent le secteur (J).", "Weiches Ziehen an: die Nachbarn folgen dem Sektor (J).", "Trascinamento morbido attivo: i vicini seguono il settore (J).", "Arrastre blando activado: los vecinos siguen al sector (J)." } },
         { EeJellyOff, { "Jelly drag off: only the dragged sector moves (J).", "Glissement souple désactivé : seul le secteur bouge (J).", "Weiches Ziehen aus: nur der Sektor bewegt sich (J).", "Trascinamento morbido disattivo: si muove solo il settore (J).", "Arrastre blando desactivado: solo se mueve el sector (J)." } },
         { EeLandPull, { "Pull from the land: %s", "Attraction du relief : %s", "Zug vom Gelände: %s", "Attrazione dal terreno: %s", "Atracción del terreno: %s" } },

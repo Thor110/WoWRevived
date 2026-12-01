@@ -134,6 +134,17 @@ def main():
         shortcut.write_bytes(b'#!/bin/sh\n# Installs the game from its discs (WoWLauncher), then this file goes.\ncd "$(dirname "$0")" && exec ./WoWLauncher "$@"\n')
         shortcut.chmod(0o755)
     print('  WoWInstaller shortcut')
+    # (round 384, the owner) a shortcut for each side, kept after the install: WoWEngine started as the Humans or the
+    # Martians straight away, the same as WoWLauncher's two buttons (H on the main menu switches sides too)
+    for side, flag in (('Human', '--human'), ('Martian', '--martian')):
+        if WINDOWS:
+            (out / f'WoW {side} Game.cmd').write_bytes(
+                f'@echo off\r\nrem Starts WoW Engine as the {side}s.\r\nstart "" "%~dp0WoWEngine.exe" {flag}\r\n'.encode())
+        else:
+            shortcut = out / (f'WoW {side} Game.command' if MACOS else f'WoW {side} Game.sh')
+            shortcut.write_bytes(f'#!/bin/sh\n# Starts WoW Engine as the {side}s.\ncd "$(dirname "$0")" && exec ./WoWEngine {flag} "$@"\n'.encode())
+            shortcut.chmod(0o755)
+    print('  WoW Human Game and WoW Martian Game shortcuts')
 
     missing = []
     for path, required in files:

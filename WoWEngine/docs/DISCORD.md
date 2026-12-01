@@ -58,3 +58,6 @@ new lines go at the end.
 - Game Options, Presets, Restore every setting: everything back to its defaults (two clicks), keeping the screen, language, keys, colours, mods and skirmish choices.
 - The war map editor: sectors drag like jelly, their neighbours following (J turns it off); drag one out to sea and it becomes an island of its own; Shift+wheel grows a whole side; L lets the land's height pull.
 - Restore every setting has a menu of what it keeps: each section a click between kept and reset.
+- A release has WoW Human Game and WoW Martian Game shortcuts beside the programs, to start as either side straight away.
+- WoWEngine.log now says how the game was started and which side it began as.
+- The earth editor shows the original British Isles too: its 30 sectors, each in its own colour.

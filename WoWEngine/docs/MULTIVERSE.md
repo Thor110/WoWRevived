@@ -204,6 +204,10 @@ bands along the side's own land colours, lit from the north west, a darker line 
 bands by depth, and the earth's own borders drawn dark. `[Modern] "Layered war map, Martians"` (on) and
 `"Layered war map, Humans"` (off) choose; the blocks stay as the other choice.
 
+**The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
+sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"
+and made earths of 2 to 30.
+
 **Original or custom**: a made earth's row on the Skirmish menu says "Custom:" in red, and the save editor's
 Multiverse saves are red too, so what's the original's and what isn't is clear at a glance.
 

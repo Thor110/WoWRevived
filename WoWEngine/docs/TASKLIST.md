@@ -5,6 +5,28 @@ docs/FRACTALS.md), docs/REMAINING.md's lists and the session's tasks (X1-X16, M1
 where its detail is. Ticked items stay a round, then move to "Done" at the bottom. REMAINING.md stays the overview
 of what the engine is; this is the list to work from.
 
+## Phase 0: reports and quick ones (round 384)
+
+0a. [x] **Side shortcuts**: a release has "WoW Human Game" and "WoW Martian Game" (.cmd / .command / .sh) beside
+    the programs, starting WoWEngine with --human or --martian; kept after the install (WoWInstaller goes).
+0b. [x] **The log says how the game started**: WoWEngine.log's "Started with:" (the command line) and "Side at the
+    start:", so a report like "Start Martian Game starts a regular game" can be settled from the log.
+0c. [ ] **A player's report** (round 384): Start Martian Game seemed to start the Humans' game; the engine and the
+    launcher both pass and read --martian correctly here (checked), so it may be the machine (security software
+    stripping the argument) or a misreading: their WoWEngine.log's two lines will say. The main menu's Custom
+    Campaigns and Civil War rows are new entries the original hasn't: the "original menus only" switch (17b) hides
+    them.
+
+0d. [x] **The original's earth previewed** (9c, round 384): the earth editor shows the British Isles' 30 sectors each
+    in its own colour (from the game's sector map) for a war map skirmish on the original's earth; its Sectors row
+    steps between "the original's (30)" and made earths of 2-30; the Skirmish menu has its Earth row for it too.
+0e. [ ] **Save swap** (round 384, the owner): a Modern option that lets H swap sides in the middle of a single-player
+    game (not only in the editor, where it already does), the computer taking over the side left; never in network
+    play, as with the cheats.
+0f. [ ] **Network play reads ownership only** (round 384, the owner): through a wowrelay server, each machine reads no
+    other sector data than who holds each sector (so nothing can be read to cheat); a direct match sends the full
+    data, as it must to stay safe.
+
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
@@ -164,6 +186,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 384: side shortcuts; the log's start lines; the original's earth previewed in 30 colours.
 
 - Round 383: jelly drag; islands by dragging to sea; landpull; Shift+wheel a side; Restore's Keep menu.
 

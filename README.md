@@ -605,7 +605,7 @@ The source code and its documentation are in the [WoWEngine](WoWEngine) folder, 
 
 WoWEngine comes with its own installer and launcher, WoWLauncher, laid out like the WoWRevived launcher. ( This is not the original game's installer, which should still not be used for the patched game. )
 
-Start with **WoWInstaller** beside the programs ( WoWInstaller.cmd on Windows, WoWInstaller.command on macOS, WoWInstaller.sh on Linux ): it opens WoWLauncher to install the game, and is taken away once the game is installed, leaving WoWLauncher to start it from then on. WoWRevived.ini is written by the launcher or the game, whichever starts first, with every setting described; delete it and it's made again with every setting at its default.
+Start with **WoWInstaller** beside the programs ( WoWInstaller.cmd on Windows, WoWInstaller.command on macOS, WoWInstaller.sh on Linux ): it opens WoWLauncher to install the game, and is taken away once the game is installed, leaving WoWLauncher to start it from then on. **WoW Human Game** and **WoW Martian Game** beside it start the game as either side straight away ( H on the main menu switches sides too ), and stay after the install. WoWRevived.ini is written by the launcher or the game, whichever starts first, with every setting described; delete it and it's made again with every setting at its default.
 
 - Insert either disc, or both, and it finds them within a couple of seconds, or choose **Use Disc Images...** to install from .iso or .bin/.cue images instead.
 - It copies the game, rips the music from the discs and copies in the updated TEXT.ojd for the language of your discs.
@@ -872,7 +872,7 @@ jelly ( J turns that off ), a sector dragged out to sea becomes an island of its
 pulls, R resets the hand edits, N gives a new seed, H shows the other side's look, Backspace steps
 back through every change and Escape goes back with everything kept. A made earth's war map is painted in
 layers by height or from blocks of the side's own map ( Modern options; the Martians' layered by default ), and the
-Skirmish menu marks a made earth "Custom:" in red. Together these are a level editor for WoW Engine: free by default, with the
+Skirmish menu marks a made earth "Custom:" in red. A war map skirmish on the original's earth has its Earth row too, showing the British Isles' 30 sectors each in its own colour, and a made earth is a step of its Sectors row away. Together these are a level editor for WoW Engine: free by default, with the
 original game's limits as a toggle for war maps, battle maps and saves that the original executable can play ( its
 30 sectors, its map sizes and formats ); the battle maps already go across through Pack for the original game, and
 a new war map will need the executable's sector tables patched, which is planned.
