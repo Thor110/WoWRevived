@@ -32,6 +32,11 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 372** (round 378): fractals (docs/FRACTALS.md): core/Fractal reads Sieve's `sieve-fractal-v1`-`v6`
+  (Sieve 0.13.80, Potentia e4a26f9) and draws a field; the 197 charted rulesets as WoWEngine\Fractals templates
+  (shipped by make_release); the earth's `fractal=`, `fpower=`, `fuse=` (land, sea, borders) and the earth editor's
+  rows; the battle map editor's F and G; `wowdump --fractal` and `--fractal-sheet`; the earth editor's files on a
+  menu of their own (it fits 640 x 480 again); the owner's round 378 notes and tasks X10-X13. wowtests 108.
 - **Update 371** (round 376): Pack for the original game (the earth editor, `wowdump --package`): the 30 sectors'
   made battle maps, their mini-maps (`EncodeSprite`) and their scenery kept off the new water (`WriteScenery`) in a
   rebuilt MAPS.WoW (`WriteKat`) the original reads; core/Package shared with the Multiverse battles; red notes past

@@ -55,6 +55,10 @@ namespace wow::skirmish
         // 0: the original's it borrows
         int lands = 0;
         std::string moves;      // (round 374) the earth editor's moved points ("3:640:1200,..."; warmap::ParseMoves)
+        // (round 378, docs/FRACTALS.md) a fractal template laid over the earth (its name; empty none), how strongly
+        // (1-100; 0 the default, 50) and for what (0 raises land, 1 cuts sea, 2 bends the borders)
+        std::string fractal;
+        int fractalPower = 0, fractalUse = 0;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

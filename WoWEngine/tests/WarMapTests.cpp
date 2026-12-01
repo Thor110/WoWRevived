@@ -6,6 +6,8 @@
 #include "core/AStar.h"
 #include "core/ObjOjd.h"
 #include "core/Archive.h"
+#include "core/Fractal.h"
+#include <algorithm>
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
 #include "core/Sprite.h"
@@ -303,4 +305,51 @@ TEST("package: a KAT! archive, a sprite and a scenery list written read back the
     CHECK_EQ(read[1].extra[0], 1234);
     CHECK_EQ(read[2].extra[3], 99);
     CHECK_EQ(read[0].y, 200);
+}
+
+// (round 378, docs/FRACTALS.md) Sieve's rulesets read and drawn: each family, and the earth made with one the same twice
+TEST("fractal: every family reads and draws, and an earth with one is made the same each time")
+{
+    const char* const rulesets[] = {
+        "sieve-fractal-v1\nlsystem 60\naxiom F\nrule F F+F--F+F\n",
+        "sieve-fractal-v1\nsubstitution\naxiom 1\nrule 0 000\nrule 1 101\n",
+        "sieve-fractal-v3\nlsystem 90\nscale 0.707107\naxiom [A]|A\nrule A F\"[+A][-A]\n",
+        "sieve-fractal-v4\nifs\nmap 0.5 0 0 0.5 0 0\nmap 0.5 0 0 0.5 0.5 0\nmap 0.5 0 0 0.5 0.25 0.5\n",
+        "sieve-fractal-v4\nescape + ^ z 2 c\nview -0.5 0 4\n",
+        "sieve-fractal-v5\nelementary 90\n",
+        "sieve-fractal-v5\nlife B3/S23\nstart 010/001/111\n",
+        "sieve-fractal-v6\nattractor\nx + - 1 * 1.4 ^ x 2 y\ny * 0.3 x\n",
+        "sieve-fractal-v6\naggregate 7\n",
+    };
+    for (const char* text : rulesets)
+    {
+        std::string why;
+        auto r = wow::fractal::Parse(text, &why);
+        CHECK(r.has_value());
+        if (!r) continue;
+        const auto f = wow::fractal::Draw(*r, 64, 64);
+        size_t lit = 0;
+        for (uint8_t v : f.v) lit += v ? 1 : 0;
+        CHECK(lit > 20);
+        CHECK(wow::fractal::Draw(*r, 64, 64).v == f.v);
+    }
+    CHECK(!wow::fractal::Parse("sieve-fractal-v9\nifs\n").has_value());
+    CHECK(!wow::fractal::Parse("not a fractal").has_value());
+    // the Koch curve, grown twice: 4 x 4 drawn steps
+    auto koch = wow::fractal::Parse(rulesets[0]);
+    const std::string w = wow::fractal::Grow(*koch, 2);
+    CHECK_EQ(int(std::count(w.begin(), w.end(), 'F')), 16);
+
+    wow::fractal::SetTemplates({ { "koch", "Koch curve", "", rulesets[0] } });
+    wow::warmap::EarthSettings e;
+    e.seed = 0xF4AC7A1ull;
+    e.sectors = 8;
+    e.width = e.height = 800;
+    e.fractal = "koch";
+    e.fractalPower = 80;
+    const auto a = wow::warmap::GenerateEarth(e), b = wow::warmap::GenerateEarth(e);
+    CHECK(a->sectorMap == b->sectorMap);
+    e.fractal.clear();
+    CHECK(wow::warmap::GenerateEarth(e)->sectorMap != a->sectorMap);
+    wow::fractal::SetTemplates({});
 }

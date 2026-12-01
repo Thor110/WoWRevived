@@ -553,6 +553,7 @@ namespace wow
         // (round 373, the battle map editor: docs/MULTIVERSE.md "Battle map editor") the ground under the mouse raised,
         // lowered, flattened or turned to water or land, the map's patches made again; the land kept (Setup::groundEdited)
         void EditGround(int key);
+        int fractalAt = 0;      // (round 378) the fractal F stamps, of fractal::Templates()
         void RebuildGround();
         Terrain editTerrain;
         std::optional<landmaker::Ground> editGround;

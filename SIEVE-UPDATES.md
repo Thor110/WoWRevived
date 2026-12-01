@@ -93,3 +93,6 @@ level, scenario or record can name every one it depends on: the combination, not
 | 373 | 373 (the engine at 368) | - | - | WoWEngine only: the editor's builds at once; made battle maps' mini-maps; copy and paste in text boxes; the owner's task list X1-X6 |
 | 374 | 374 (the engine at 369) | - | - | WoWEngine only: the battle map editor's ground tools (raise, lower, flatten, water, pods), kept with the save |
 | 375 | 375 (the engine at 370) | - | - | WoWEngine only: the earth editor's moves; the editors linked (Multiverse saves in the save editor); the full map editor's notes |
+| 376 | 376 (the engine at 371) | - | - | WoWEngine only: an earth's battle maps packed for the original game (MAPS.WoW rebuilt, scenery kept off the water); ENGINE_LIMITS.md's scenery and war map sections |
+| 377 | 377 (docs only) | - | - | WoWEngine only: the owner's notes on made maps shaped like the originals, crossover presets, skirmish bases, the original's lock |
+| 378 | 378 (the engine at 372) | - | - | WoWEngine takes Sieve's fractal dimension: its 197 charted rulesets (Sieve 0.13.80, Potentia e4a26f9, 30 November 2026; `sieve-fractal-v1`-`v6`, `sieve-fractal-chart-v2`) as WoWEngine\Fractals templates, read by its own core/Fractal; used for terrain and map editing (docs/FRACTALS.md) |

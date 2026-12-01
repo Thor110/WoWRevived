@@ -45,3 +45,7 @@ new lines go at the end.
 - The battle map editor: in the editor, Page Up and Page Down raise and lower the ground under the mouse, End flattens it, W turns it to water or land, P lands a pod; kept with the save.
 - The earth editor: click a sector, then where its middle should go, and the borders form round it again (Backspace undoes); E jumps to the save editor, which now opens Multiverse saves and has the earth editor too.
 - Pack for the original game (the earth editor): the earth's 30 battle maps and their mini-maps made into a MAPS.WoW the original game plays, the scenery kept off the new water; anything past the original's limits noted in red.
+- Fractals: the 197 charted fractals of Sieve's fractal dimension, as templates (a Fractals folder; mods add their own).
+- The earth editor lays a fractal over the earth: it raises the land, cuts the sea or bends the borders; the mouse wheel runs through them.
+- The battle map editor: F stamps the chosen fractal into the ground (Shift+F cuts it down), G picks the next.
+- The earth editor's files (seed files, the dumps, the pack for the original) are on a menu of their own, so it fits 640 x 480.

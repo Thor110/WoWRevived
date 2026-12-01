@@ -791,7 +791,8 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
 battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
-**End** flattens it, **W** turns it to water ( or land again ), and **P** lands a Martian pod there. The ground is
+**End** flattens it, **W** turns it to water ( or land again ), **P** lands a Martian pod there, **F** stamps a
+fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal. The ground is
 painted again from the map's own, so an original map keeps its look where it isn't changed, and the changes are kept
 with the game's save.
 
@@ -859,8 +860,11 @@ mini-map; everything is made again the same from the seed kept beside the save. 
 Ctrl+V, so seeds can be copied and pasted. Pack for the original game makes the earth's 30 battle maps, with
 their mini-maps, into a MAPS.WoW the original game reads, and each sector's scenery kept off the new water, in
 Multiverse\For the original game ( keep a copy of the game's MAPS and DAT folders before copying them over ); only the
-battle maps go, as the original's war map is part of WoW.exe. Anything past the original's limits is noted in red.
-( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md, ENGINE_LIMITS.md )
+battle maps go, as the original's war map is part of WoW.exe. Anything past the original's limits is noted in red. Fractals: the 197 charted fractals of Sieve's fractal dimension ship as templates in the
+Fractals folder ( a mod can add its own ). The earth editor lays one over the earth, raising the land, cutting the sea
+or bending the borders, the mouse wheel running through them; in the battle map editor F stamps the chosen one into
+the ground under the mouse ( Shift+F cuts it down ) and G picks the next.
+( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md, WoWEngine/docs/FRACTALS.md, ENGINE_LIMITS.md )
 
 ### Leaving a Sector
 

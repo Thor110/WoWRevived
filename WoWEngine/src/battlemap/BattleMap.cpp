@@ -8,6 +8,8 @@
 #include "core/Bytes.h"
 #include "core/Random.h"
 #include "core/Crumb.h"
+#include "core/Fractal.h"
+#include <optional>
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cstdlib>
@@ -2511,9 +2513,11 @@ namespace wow
             return std::nullopt;
         }
         // (round 373, the battle map editor) the ground under the mouse: Page Up raises it, Page Down lowers it, End
-        // flattens it to the middle's height, W makes it water (or land again), P lands a Martian pod there
+        // flattens it to the middle's height, W makes it water (or land again), P lands a Martian pod there; (round
+        // 378, docs/FRACTALS.md) F stamps the chosen fractal into it (raised; with Shift cut down, to water), G picks
+        // the next fractal (Shift+G the one before)
         if (setup.editor && !setup.network && popup.empty() &&
-            (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P))
+            (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P || key == SDLK_F || key == SDLK_G))
         {
             EditGround(key);
             return std::nullopt;
@@ -3804,17 +3808,46 @@ namespace wow
         if (mouseX < 0 || mouseY < 0) return;
         const int wx = mouseX + scrollX, wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
         if (key == SDLK_P) { LandPod(sun, wx, wy); SDL_Log("Editor: a pod landed at %d,%d", wx, wy); return; }
+        const bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+        const auto& templates = fractal::Templates();
+        if (key == SDLK_G)
+        {
+            if (templates.empty()) { SDL_Log("Editor: no fractal templates (the Fractals folder)"); return; }
+            const int n = int(templates.size());
+            fractalAt = ((fractalAt + (shift ? -1 : 1)) % n + n) % n;
+            SDL_Log("Editor: fractal %d of %d, %s (%s)", fractalAt + 1, n, templates[size_t(fractalAt)].name.c_str(), templates[size_t(fractalAt)].title.c_str());
+            return;
+        }
         Terrain& t = editTerrain;
         if (t.width <= 1 || t.heights.empty()) return;
         const int col = int((int64_t(wx) << 16) / land.Cell()), row = int((int64_t(wy) << 16) / land.Cell());
         if (col < 0 || row < 0 || col >= t.width || row >= t.height) return;
-        constexpr int R = 5;
+        std::optional<fractal::Field> stamp;
+        if (key == SDLK_F)
+        {
+            if (templates.empty()) { SDL_Log("Editor: no fractal templates (the Fractals folder)"); return; }
+            const fractal::Template& ft = templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))];
+            auto rs = fractal::Parse(ft.text);
+            if (!rs) return;
+            stamp = fractal::Soften(fractal::Draw(*rs, 41, 41), 1, 1);
+        }
+        const int R = stamp ? 20 : 5;
         const int centre = t.heights[size_t(row) * size_t(t.width) + size_t(col)];
         const bool toWater = key == SDLK_W && centre > 0;
         for (int dy = -R; dy <= R; dy++)
             for (int dx = -R; dx <= R; dx++)
             {
                 const int x = col + dx, y = row + dy, d2 = dx * dx + dy * dy;
+                if (stamp)
+                {
+                    // the fractal's square laid over the ground, its lines raised (or cut) by up to 40
+                    if (x < 0 || y < 0 || x >= t.width || y >= t.height) continue;
+                    const int v = stamp->At(dx + R, dy + R);
+                    if (!v) continue;
+                    uint8_t& h = t.heights[size_t(y) * size_t(t.width) + size_t(x)];
+                    h = uint8_t(std::clamp(int(h) + (shift ? -1 : 1) * (v * 40 / 255), 0, 255));
+                    continue;
+                }
                 if (x < 0 || y < 0 || x >= t.width || y >= t.height || d2 > R * R) continue;
                 const double fall = 1.0 - std::sqrt(double(d2)) / (R + 1);
                 uint8_t& h = t.heights[size_t(y) * size_t(t.width) + size_t(x)];
@@ -3841,6 +3874,7 @@ namespace wow
             }
         RebuildGround();
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
+        if (stamp) { SDL_Log("Editor: %s stamped %s at %d,%d", templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))].name.c_str(), shift ? "down" : "up", col, row); return; }
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
     }
 

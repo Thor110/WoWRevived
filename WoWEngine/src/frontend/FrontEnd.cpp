@@ -25,6 +25,7 @@
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
+#include "core/Fractal.h"
 
 #include <algorithm>
 #include <cmath>
@@ -125,6 +126,20 @@ namespace wow
         : res(r), settings(s), ini(i), files(f), sound(f, r.Human())
     {
         ApplyVolumes();
+        // (round 378, docs/FRACTALS.md) the fractal templates: the engine's Fractals (beside the program, or the
+        // source folder's in a build run), then the main folder's and each mod's, one of a name replacing the last
+        {
+            std::map<std::string, fractal::Template> byName;
+            std::vector<std::filesystem::path> places(files.Overlays().rbegin(), files.Overlays().rend());
+            places.push_back(files.Root());
+            for (const auto& place : places)
+                if (auto folder = GameFiles::ResolveIn(place, "Fractals"))
+                    for (fractal::Template& t : fractal::LoadFolder(folder->string())) byName[t.name] = std::move(t);
+            std::vector<fractal::Template> all;
+            for (auto& [name, t] : byName) all.push_back(std::move(t));
+            SDL_Log("Fractal templates: %zu", all.size());
+            fractal::SetTemplates(std::move(all));
+        }
         // start-up (WGame::Start 0x402A30): with "Skip" ([Main], byte_4D1361) set, straight to Start New Campaign;
         // otherwise 0x74, the legal splash screens, then the disc check, RAGELOGO, TITLE and the main menu
         if (ini.GetBool("Main", "Skip", false)) Execute({ CmdNewCampaign, 0 });

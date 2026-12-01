@@ -121,7 +121,8 @@ namespace wow::enginetext
         EePicked, EeMoved, EeUndone,                                                                          // 1840-1842 (round 374)
         EdMultiverse,                                                                                         // 1843 (round 374)
         EePack, EePacking, EePacked, EeBeyond,                                                                // 1844-1847 (round 376)
-        Last = 1847,
+        EeFractal, EeFractalLand, EeFractalSea, EeFractalBorders, EeFiles,                                    // 1848-1852 (round 378)
+        Last = 1852,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -349,6 +350,11 @@ namespace wow::enginetext
         { EdMultiverse, { "%s (Multiverse)", "%s (Multivers)", "%s (Multiversum)", "%s (Multiverso)", "%s (Multiverso)" } },
         { EePicked, { "%s: now click where its middle goes.", "%s : cliquez où va son centre.", "%s: jetzt dorthin klicken, wo seine Mitte hin soll.", "%s: ora clicca dove va il suo centro.", "%s: ahora haz clic donde va su centro." } },
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
+        { EeFiles, { "Files: seeds, mods, the original game", "Fichiers : graines, mods, jeu original", "Dateien: Startwerte, Mods, Originalspiel", "File: semi, mod, gioco originale", "Archivos: semillas, mods, juego original" } },
+        { EeFractal, { "Fractal: %s", "Fractale : %s", "Fraktal: %s", "Frattale: %s", "Fractal: %s" } },
+        { EeFractalLand, { "It raises the land: %s", "Elle élève les terres : %s", "Es hebt das Land: %s", "Alza la terra: %s", "Eleva la tierra: %s" } },
+        { EeFractalSea, { "It cuts the sea: %s", "Elle creuse la mer : %s", "Es schneidet das Meer: %s", "Scava il mare: %s", "Corta el mar: %s" } },
+        { EeFractalBorders, { "It bends the borders: %s", "Elle courbe les frontières : %s", "Es biegt die Grenzen: %s", "Piega i confini: %s", "Dobla las fronteras: %s" } },
         { EePack, { "Pack for the original game", "Empaqueter pour le jeu original", "Für das Originalspiel packen", "Impacchetta per il gioco originale", "Empaquetar para el juego original" } },
         { EePacking, { "Packing the battle maps for the original game: sector %s of 30...", "Empaquetage des cartes de bataille pour le jeu original : secteur %s sur 30...", "Schlachtkarten für das Originalspiel werden gepackt: Sektor %s von 30...", "Impacchettamento delle mappe di battaglia per il gioco originale: settore %s di 30...", "Empaquetando los mapas de batalla para el juego original: sector %s de 30..." } },
         { EePacked, { "Packed in %s: its MAPS and DAT folders go over the original game's (keep a copy of the game's first). The battle maps only: the war map stays the original's.", "Empaqueté dans %s : ses dossiers MAPS et DAT remplacent ceux du jeu original (gardez d'abord une copie). Les cartes de bataille seulement : la carte de guerre reste celle de l'original.", "Gepackt in %s: seine Ordner MAPS und DAT kommen über die des Originalspiels (vorher eine Kopie behalten). Nur die Schlachtkarten: die Kriegskarte bleibt die des Originals.", "Impacchettato in %s: le sue cartelle MAPS e DAT vanno sopra quelle del gioco originale (prima tenetene una copia). Solo le mappe di battaglia: la mappa di guerra resta quella originale.", "Empaquetado en %s: sus carpetas MAPS y DAT van sobre las del juego original (guarde antes una copia). Solo los mapas de batalla: el mapa de guerra sigue siendo el original." } },

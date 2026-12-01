@@ -175,6 +175,24 @@ mini-map the made ones.
   the exe's to be patched, so that part stays WoW Engine's unless a patcher is made).
 - New ideas and modern options to be suggested as they come up, the documentation and old ideas reviewed.
 
+## The owner's notes, round 378 (to be worked on next)
+
+- **Viewfinders for cutting down to the original's limits** (not built yet; round 376 noted the battle map's):
+  a battle map's viewfinder is a square the original's largest size, dragged over a large map's mini-map; a war
+  map's is a **square or a circle** (toggled), its radius zoomed in and out within bounds, dragged over a large
+  earth's mini-map, the generator doing its best to cut out **30 sectors** inside it as a new earth, with prompts
+  to save or back up and the seeds kept in the logs.
+- **Factions and players**: more than two factions, but only ever **two live players** with any number of bot
+  factions; the real-time war map and battle map play noted before could reach 30 players, and in theory more
+  players and more sectors, so everything is to flow dynamically by count, nothing fixed at two.
+- **Realistic maps first**: catalogue how the original battle maps were made (where lamp posts stand along roads,
+  which buildings line streets, boat yards in little bays) so generated maps place them the same way: "a generator
+  of sorts in the bounds and frames of those original maps", with free rein across the whole system beside it.
+- **Mash-ups**: two Grampian Mountains, or London with two Houses of Parliament and Big Bens, roads and buildings
+  placed at random within the original's rules; random single-map skirmishes on them.
+- **Fractals** (docs/FRACTALS.md): a tool and a toggle (wacky and wonderful maps), never the default; they could
+  be colours, patterns or roads; fractal sectors suit the Martians, to be emphasised.
+
 ## The owner's notes, round 377 (to be worked on next)
 
 - **Made maps shaped like the originals**: the generation steered by the original battle maps (their orientation,

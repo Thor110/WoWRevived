@@ -360,6 +360,7 @@ namespace wow
         skirmish::Settings EarthChoices() const;
         void PumpEarthPreview();
         std::unique_ptr<Screen> EarthEditor();
+        std::unique_ptr<Screen> EarthFilesMenu();
         std::optional<Command> EarthWheel(int steps);
         bool EarthCommand(const Command& command);
         bool DumpEarthSeed(const skirmish::Settings& s, std::string& where);

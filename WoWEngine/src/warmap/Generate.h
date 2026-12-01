@@ -33,6 +33,10 @@ namespace wow::warmap
         // where it goes on the canvas; the borders form round them as they would round the drawn ones
         struct Move { int point, x, y; };
         std::vector<Move> moves;
+        // (round 378, docs/FRACTALS.md) a fractal template (by name) laid over the earth: power 1-100, use 0 land
+        // raised, 1 sea cut, 2 the borders bent
+        std::string fractal;
+        int fractalPower = 50, fractalUse = 0;
     };
     // a line's moves= ("3:640:1200,7:300:900") and back
     std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
@@ -50,6 +54,9 @@ namespace wow::warmap
         e.islands = s.islands;
         if (s.rough) e.rough = s.rough;
         e.moves = ParseMoves(s.moves);
+        e.fractal = s.fractal;
+        if (s.fractalPower) e.fractalPower = s.fractalPower;
+        e.fractalUse = s.fractalUse;
         return e;
     }
     inline std::shared_ptr<Geography> GenerateEarth(uint64_t seed, int sectors) { EarthSettings e; e.seed = seed; e.sectors = sectors; return GenerateEarth(e); }

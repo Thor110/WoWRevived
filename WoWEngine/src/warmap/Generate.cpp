@@ -2,12 +2,14 @@
 #include "warmap/Generate.h"
 
 #include "core/Deployment.h"
+#include "core/Fractal.h"
 
 #include <algorithm>
 #include <cstdio>
 #include <array>
 #include <cmath>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -195,6 +197,31 @@ namespace wow::warmap
         const size_t N = size_t(W) * H;
         auto idx = [](int x, int y) { return size_t(y) * W + size_t(x); };
 
+        // (round 378, docs/FRACTALS.md) a fractal template laid over the whole canvas (its shape kept, centred),
+        // softened into ridges, 0-1: raising the land, cutting the sea or bending the borders
+        std::vector<float> overlay;
+        const double fpower = std::clamp(settings.fractalPower, 1, 100) / 100.0;
+        if (!settings.fractal.empty())
+        {
+            const fractal::Template* t = fractal::Find(settings.fractal);
+            auto rs = t ? fractal::Parse(t->text) : std::nullopt;
+            if (rs)
+            {
+                const int fw = 384, fh = std::max(32, int(384.0 * H / W));
+                const fractal::Field f = fractal::Soften(fractal::Draw(*rs, fw, fh), settings.fractalUse == 2 ? 3 : 2, 2);
+                overlay.assign(N, 0.0f);
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        const double fx = (x + 0.5) * fw / W - 0.5, fy = (y + 0.5) * fh / H - 0.5;
+                        const int x0 = int(std::floor(fx)), y0 = int(std::floor(fy));
+                        const double ax = fx - x0, ay = fy - y0;
+                        const double v = (f.At(x0, y0) * (1 - ax) + f.At(x0 + 1, y0) * ax) * (1 - ay) + (f.At(x0, y0 + 1) * (1 - ax) + f.At(x0 + 1, y0 + 1) * ax) * ay;
+                        overlay[idx(x, y)] = float(v / 255.0);
+                    }
+            }
+        }
+
         // ---- 1. the land: noise in an oval, the sea round it, cut where about 42% of the canvas is land ----
         std::vector<float> elevation(N);
         {
@@ -205,9 +232,13 @@ namespace wow::warmap
                 for (int x = 0; x < W; x++)
                 {
                     const double nx = (x - W * 0.5) / (W * 0.5), ny = (y - H * 0.5) / (H * 0.5);
-                    double e = Fbm(es, x * scale, y * scale, 5) - oval * (nx * nx + ny * ny);
+                    // (round 378) a fractal raising the land takes over from the oval as its power grows
+                    const double take = !overlay.empty() && settings.fractalUse == 0 ? fpower : 0.0;
+                    double e = Fbm(es, x * scale, y * scale, 5) * (1 - 0.5 * take) - oval * (1 - 0.8 * take) * (nx * nx + ny * ny);
                     // (round 369) a rough coast: fine noise, its own, over the land's shape
                     e += (Fbm(es ^ 0xC0A57ull, x / 11.0, y / 11.0, 3) - 0.5) * 0.05 * rough;
+                    if (!overlay.empty() && settings.fractalUse != 2)
+                        e += (settings.fractalUse == 1 ? -0.9 : 1.6) * fpower * overlay[idx(x, y)];
                     const int edge = std::min(std::min(x, W - 1 - x), std::min(y, H - 1 - y));
                     if (edge < 90) e -= (90 - edge) * 0.01;
                     elevation[idx(x, y)] = float(e);
@@ -304,8 +335,15 @@ namespace wow::warmap
             for (int p : landPixels)
             {
                 const int x = p % W, y = p / W;
-                const double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
-                const double uy = y + amp * (Fbm(wy, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jy, x * fj, y * fj, 2) - 0.5) * 2.0;
+                double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
+                double uy = y + amp * (Fbm(wy, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jy, x * fj, y * fj, 2) - 0.5) * 2.0;
+                if (!overlay.empty() && settings.fractalUse == 2 && x > 0 && y > 0 && x < W - 1 && y < H - 1)
+                {
+                    // (round 378) the borders bent along the fractal: each pixel looked at from further down its slope
+                    const double gx = overlay[idx(x + 1, y)] - overlay[idx(x - 1, y)], gy = overlay[idx(x, y + 1)] - overlay[idx(x, y - 1)];
+                    ux += gx * spacing * 4.0 * fpower;
+                    uy += gy * spacing * 4.0 * fpower;
+                }
                 int best = 0;
                 double bestD = 1e18;
                 for (size_t s = 0; s < points.size(); s++)

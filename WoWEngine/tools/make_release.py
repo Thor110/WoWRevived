@@ -165,6 +165,9 @@ def main():
     # the custom campaigns' examples (docs/CUSTOM.md, update 247): Campaigns in the main folder, beside Human.000
     if (ROOT / 'Campaigns').is_dir():
         shutil.copytree(ROOT / 'Campaigns', out / 'Campaigns', dirs_exist_ok=True)
+    # (round 378, docs/FRACTALS.md) the fractal templates, Sieve's charted rulesets, in the main folder's Fractals
+    if (ROOT / 'Fractals').is_dir():
+        shutil.copytree(ROOT / 'Fractals', out / 'Fractals', dirs_exist_ok=True)
         print('  Campaigns/')
 
     archive = ROOT / 'out' / (name + '.zip')

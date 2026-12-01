@@ -44,6 +44,7 @@
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
+#include "core/Fractal.h"
 #include "IniStore.h"
 
 #include <cstring>
@@ -69,6 +70,8 @@ static int Usage()
         "usage: wowdump <archive>                  list entries\n"
         "       wowdump <archive> <outdir> [--raw] extract entries\n"
         "       wowdump --check <game folder>      check for the required game files\n"
+        "       wowdump --fractal <ruleset.fractal> <out.png> [size] [depth]  a fractal drawn as the map tools use it\n"
+        "       wowdump --fractal-sheet <Fractals folder> <out.png> [cell]  every template on one sheet\n"
         "       wowdump --package \"<settings line>\"|<seed> <game folder> <out folder>  an earth's battle maps for the original game\n"
         "       wowdump --roundtrip <game folder>  every archive rebuilt from its entries and compared; every FFUH entry compressed again\n"
         "       wowdump --sprite <archive> <sprite> <palette> <out.bmp> [frame]\n"
@@ -513,8 +516,55 @@ int main(int argc, char** argv)
             return 0;
         }
 
+        // (round 378, docs/FRACTALS.md) a fractal ruleset drawn as the tools use it; or every template in a folder
+        // on one sheet, each named, with any that won't read listed
+        if (first == "--fractal" && (argc == 4 || argc == 5 || argc == 6))
+        {
+            std::ifstream in(argv[2], std::ios::binary);
+            const std::string text((std::istreambuf_iterator<char>(in)), {});
+            std::string why;
+            auto r = wow::fractal::Parse(text, &why);
+            if (!r) { std::fprintf(stderr, "%s: %s\n", argv[2], why.c_str()); return 1; }
+            const int size = argc >= 5 ? std::atoi(argv[4]) : 512, depth = argc == 6 ? std::atoi(argv[5]) : -1;
+            const auto f = wow::fractal::Draw(*r, size, size, depth);
+            std::vector<uint32_t> px(f.v.size());
+            for (size_t i = 0; i < px.size(); i++) px[i] = 0xFF000000u | uint32_t(f.v[i]) * 0x010101u;
+            wow::WritePng(argv[3], px.data(), f.width, f.height);
+            std::printf("v%d, depth %d, %d x %d\n", r->version, depth < 0 ? wow::fractal::AutoDepth(*r) : depth, f.width, f.height);
+            return 0;
+        }
+        if (first == "--fractal-sheet" && (argc == 4 || argc == 5))
+        {
+            const auto all = wow::fractal::LoadFolder(argv[2]);
+            const int cell = argc == 5 ? std::atoi(argv[4]) : 96, cols = 16, rows = int((all.size() + cols - 1) / cols);
+            std::vector<uint32_t> px(size_t(cols * cell) * size_t(std::max(1, rows) * cell), 0xFF101418u);
+            int bad = 0;
+            for (size_t k = 0; k < all.size(); k++)
+            {
+                std::string why;
+                auto r = wow::fractal::Parse(all[k].text, &why);
+                if (!r) { std::printf("%s: %s\n", all[k].name.c_str(), why.c_str()); bad++; continue; }
+                const auto f = wow::fractal::Draw(*r, cell - 4, cell - 4, -1, 100000);
+                const int ox = int(k % cols) * cell + 2, oy = int(k / cols) * cell + 2;
+                size_t lit = 0;
+                for (int y = 0; y < f.height; y++)
+                    for (int x = 0; x < f.width; x++)
+                    {
+                        const uint8_t v = f.v[size_t(y) * size_t(f.width) + size_t(x)];
+                        lit += v ? 1 : 0;
+                        if (v) px[size_t(oy + y) * size_t(cols * cell) + size_t(ox + x)] = 0xFF000000u | (uint32_t(v) << 16) | (uint32_t(v) << 8) | uint32_t(v / 2 + 60);
+                    }
+                if (!lit) std::printf("%s: draws nothing\n", all[k].name.c_str());
+            }
+            wow::WritePng(argv[3], px.data(), cols * cell, std::max(1, rows) * cell);
+            std::printf("%zu templates, %d not read\n", all.size(), bad);
+            return bad ? 1 : 0;
+        }
+
         if (first == "--earth" && (argc == 5 || argc == 4))
         {
+            // (round 378) a line's fractal= from the templates in WOWENGINE_FRACTALS (the Fractals folder)
+            if (const char* folder = std::getenv("WOWENGINE_FRACTALS")) wow::fractal::SetTemplates(wow::fractal::LoadFolder(folder));
             wow::warmap::EarthSettings e;
             if (argc == 4)
             {

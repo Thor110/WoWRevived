@@ -22,6 +22,7 @@
 #include "core/EngineText.h"
 #include "core/Archive.h"
 #include "core/FileBytes.h"
+#include "core/Fractal.h"
 #include "core/ObjOjd.h"
 #include "core/Package.h"
 #include "warmap/Generate.h"
@@ -56,10 +57,11 @@ namespace wow
         constexpr int CmdEarthPick = 0x905A;    // param: the canvas point clicked, x x 8192 + y
         constexpr int CmdEarthUndoMove = 0x905B;
         constexpr int CmdEarthPack = 0x905C;    // (round 376) pack the battle maps for the original game
+        constexpr int CmdEarthFiles = 0x905D;   // (round 378) the earth's files: seed file, the dumps, the pack
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow };
 
         // the earth drawn: each sector its own colour (the seed's), borders dark, the sea deep blue, homes marked
         class EarthMenu : public Menu
@@ -314,16 +316,38 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
-        const auto seedFiles = SeedFiles(files);
-        m->AddButtonText(CmdEarthFile, fill(enginetext::EeFile, seedFiles.empty() ? text(enginetext::EeNone) : std::to_string(seedFiles.size())));
-        m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
-        m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
-        m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
+        if (!s.fractal.empty())
+        {
+            const int use = std::clamp(s.fractalUse, 0, 2);
+            const std::string how = text(use == 0 ? enginetext::EeFractalLand : use == 1 ? enginetext::EeFractalSea : enginetext::EeFractalBorders);
+            m->AddButtonText(CmdEarthStep, enginetext::FillText(how, std::to_string(s.fractalPower ? s.fractalPower : 50) + "%"), FractalHow);
+        }
+        // (round 378: the files' rows on a menu of their own, so the editor fits 640 x 480)
+        m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
         m->warn = earthWarn;
         m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
         m->AddBottomButton(CmdSkirmishMenu, 0x40F);
         m->SetPrevious(CmdSkirmishMenu);
         m->FocusRow(earthFocus);
+        return m;
+    }
+
+    // (round 378) the earth's files: a seed file read, its seed or itself dumped, its battle maps packed for the
+    // original game; each goes back to the editor, its status under the earth
+    std::unique_ptr<Screen> FrontEnd::EarthFilesMenu()
+    {
+        auto text = [&](int id) { return res.String(id); };
+        auto m = NewMenu(CmdEarthFiles);
+        m->AddHeadingText(text(enginetext::EeFiles));
+        const auto seedFiles = SeedFiles(files);
+        m->AddButtonText(CmdEarthFile, enginetext::FillText(text(enginetext::EeFile), seedFiles.empty() ? text(enginetext::EeNone) : std::to_string(seedFiles.size())));
+        m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
+        m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
+        m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        m->AddBottomButton(CmdEarthEditor, 0x40F);
+        m->SetPrevious(CmdEarthEditor);
         return m;
     }
 
@@ -342,6 +366,9 @@ namespace wow
             earthStatus.clear();
             reshow(-1);
             return true;
+        case CmdEarthFiles:
+            ShowMenu(EarthFilesMenu(), CmdEarthEditor);
+            return true;
         case CmdEarthStep:
         {
             skirmish::Settings s = EarthChoices();
@@ -358,6 +385,28 @@ namespace wow
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
             case Lands: s.lands = s.lands ? 0 : 1; break;
+            case Fractal:
+            {
+                // (round 378) none, then each template in turn
+                const auto& all = fractal::Templates();
+                int at = -1;
+                for (size_t k = 0; k < all.size(); k++) if (all[k].name == s.fractal) at = int(k);
+                const int n = int(all.size()) + 1;
+                at = ((at + 1 + dir) % n + n) % n - 1;
+                s.fractal = at < 0 ? std::string() : all[size_t(at)].name;
+                break;
+            }
+            case FractalHow:
+            {
+                // what it does and how strongly, as one row: each use from 10% to 100%, then the next use
+                const int power = s.fractalPower ? s.fractalPower : 50;
+                int k = s.fractalUse * 10 + std::clamp((power + 5) / 10, 1, 10) - 1 + dir;
+                k = (k % 30 + 30) % 30;
+                s.fractalUse = k / 10;
+                s.fractalPower = (k % 10 + 1) * 10;
+                if (s.fractalPower == 50) s.fractalPower = 0;
+                break;
+            }
             default: break;
             }
             KeepSkirmishChoices(s);

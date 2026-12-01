@@ -1,0 +1,395 @@
+sieve-fractal-chart-v2
+fractal fibonacci-word Fibonacci word (the golden ratio)
+source Wikipedia, Fibonacci word (0 -> 01, 1 -> 0)
+fractal thue-morse Thue-Morse sequence
+source Wikipedia, Thue-Morse sequence (0 -> 01, 1 -> 10)
+fractal cantor-set Cantor set
+source Wikipedia, L-system, Example 3: Cantor set (A -> ABA, B -> BBB, written as 1 and 0)
+fractal koch-curve Koch curve
+source Wikipedia, Koch snowflake, Representation as Lindenmayer system
+fractal koch-snowflake Koch snowflake
+source Wikipedia, Koch snowflake, Representation as Lindenmayer system (the axiom F--F--F)
+fractal sierpinski-triangle Sierpinski triangle
+source Wikipedia, L-system, Example 5: Sierpinski triangle
+fractal dragon-curve Dragon curve
+source Wikipedia, Dragon curve, Heighway dragon as an L-system
+fractal hilbert-curve Hilbert curve
+source Wikipedia, Hilbert curve, Representation as Lindenmayer system
+fractal levy-c-curve Levy C curve
+source Wikipedia, Levy C curve, L-system construction
+fractal gosper-curve Gosper curve
+source Wikipedia, Gosper curve, its L-system (A and B, both drawn, written as F and G)
+fractal fractal-plant Fractal plant
+source Wikipedia, L-system, Example 7: Fractal plant
+fractal quadratic-koch-island Quadratic Koch island (Mandelbrot p.51)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), section 1.3, fig. 1.6
+fractal quadratic-koch-island-18 Quadratic Koch island, 18-segment generator (Mandelbrot p.52)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.7a
+fractal quadratic-koch-curve-type1 Quadratic Koch curve, type 1 (quadratic modification of the snowflake curve)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.7b
+fractal islands-and-lakes Combination of islands and lakes (Mandelbrot p.121)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.8
+fractal abop-koch-1-9a Koch curve variant (ABOP 1.9a)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9a
+fractal abop-koch-1-9b Koch curve variant (ABOP 1.9b)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9b
+fractal abop-koch-1-9c Koch curve variant (ABOP 1.9c)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9c
+fractal abop-koch-1-9d Koch curve variant (ABOP 1.9d)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9d
+fractal abop-koch-1-9e Koch curve variant (ABOP 1.9e)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9e
+fractal abop-koch-1-9f Koch curve variant (ABOP 1.9f)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.9f
+fractal quadratic-gosper-e-curve Quadratic Gosper curve (McKenna's E-curve)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.11b
+fractal fass-curve-3x3 FASS curve, 3x3 macrotile
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.16a
+fractal fass-curve-4x4 FASS curve, 4x4 macrotile
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.16b
+fractal peano-curve Peano curve (FASS, 3x3 diagonal tiles)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.17a
+fractal abop-plant-1-24a Plant-like structure (ABOP 1.24a)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24a
+fractal abop-plant-1-24b Plant-like structure (ABOP 1.24b)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24b
+fractal abop-plant-1-24c Plant-like structure / bush (ABOP 1.24c)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24c
+fractal abop-plant-1-24d Plant-like structure (ABOP 1.24d)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24d
+fractal abop-plant-1-24e Plant-like structure (ABOP 1.24e)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24e
+fractal abop-plant-1-24f Plant-like structure (ABOP 1.24f)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.24f
+fractal abop-branching-pattern Space-filling branching pattern (H-tree-like), ABOP eq. 1.9
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), section 1.10.3, eq. (1.9), fig. 1.39
+fractal compound-leaf-alternating Compound leaf with alternating branches (ABOP 5.12a)
+source Fractint fractint.l "Leaf2" (Adrian Mariano), from Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants, fig. 5.12a p.130
+fractal sierpinski-curve Sierpinski curve
+source Wikipedia, Sierpinski curve, "Representation as Lindenmayer system"
+fractal sierpinski-square-curve Sierpinski square curve
+source Wikipedia, Sierpinski curve, "Representation as Lindenmayer system" (square curve)
+fractal sierpinski-arrowhead Sierpinski arrowhead curve
+source Wikipedia, Sierpinski curve, "Arrowhead curve: Representation as Lindenmayer system"
+fractal moore-curve Moore curve
+source Wikipedia, Moore curve, "Representation as Lindenmayer system"
+fractal peano-curve-switchback Peano curve (generator form, "construction" variant)
+source Wikipedia, Peano curve, "L-system construction" (second system)
+fractal twindragon Twindragon (Davis-Knuth dragon)
+source Wikipedia, Dragon curve, "Twindragon"
+fractal terdragon Terdragon
+source Wikipedia, Dragon curve, "Terdragon"
+fractal fractal-binary-tree Fractal (binary) tree
+source Wikipedia, L-system, "Example 2: fractal (binary) tree"
+fractal cantor-set-lsystem Cantor set (L-system form)
+source Wikipedia, L-system, "Example 3: Cantor set"
+fractal koch-30-degree-island Koch island at 30 degrees (Fractint Koch2, after Mandelbrot)
+source Fractint fractint.l, "Koch2" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal koch-30-degree-triangle Koch curve on a 30 degrees lattice (Fractint Koch4, after Mandelbrot)
+source Fractint fractint.l, "Koch4" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal koch5-quadratic Quadratic Koch variant (Fractint Koch5)
+source Fractint fractint.l, "Koch5"
+fractal peano-mandelbrot-1 Peano curve (Mandelbrot form, Fractint Peano1)
+source Fractint fractint.l, "Peano1" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal peano-mandelbrot-2 Peano-type curve with root 2 steps (Fractint Peano2, after Mandelbrot)
+source Fractint fractint.l, "Peano2" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-island-1 Island with lakes (Fractint Island1, after Mandelbrot)
+source Fractint fractint.l, "Island1" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-quartet Quartet curve (Fractint Quartet, after Mandelbrot)
+source Fractint fractint.l, "Quartet" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal fractint-tree1 Binary tree with 0.6 scaling (Fractint Tree1, after Mandelbrot)
+source Fractint fractint.l, "Tree1" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal sierpinski-gasket-node Sierpinski gasket, node-rewriting form (Fractint Sierpinski1)
+source Fractint fractint.l, "Sierpinski1" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal sierpinski-gasket-sfi Sierpinski gasket (The Science of Fractal Images form, Fractint Sierpinski2)
+source Fractint fractint.l, "Sierpinski2" (from The Science of Fractal Images)
+fractal sierpinski-gasket-branching Sierpinski gasket by branching (Fractint Sierpinski3)
+source Fractint fractint.l, "Sierpinski3" (from Jim Hanan via Corbit)
+fractal sierpinski-square Square Sierpinski (Fractint SierpinskiSquare / Square)
+source Fractint fractint.l, "SierpinskiSquare" (also "Square", Adrian Mariano)
+fractal square-gasket Square gasket (Fractint SquareGasket)
+source Fractint fractint.l, "SquareGasket" (Adrian Mariano)
+fractal triangular-gasket Triangular gasket (Fractint ColorTriangGasket)
+source Fractint fractint.l, "ColorTriangGasket" (Adrian Mariano)
+fractal philip-plant-07 Plant (Ken Philip, The Science of Fractal Images p.285b)
+source Fractint fractint.l, "Plant07" (Ken Philip, from The Science of Fractal Images p.285)
+fractal philip-plant-08 Plant (Ken Philip, The Science of Fractal Images p.286)
+source Fractint fractint.l, "Plant08" (Ken Philip, from The Science of Fractal Images p.286)
+fractal penrose-rhomb-tiling Penrose tiling, P3 rhombs (Herb Savage)
+source Fractint fractint.l, "Penrose1" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers")
+fractal penrose-rhomb-star Penrose rhomb tiling, five-fold star start (Herb Savage)
+source Fractint fractint.l, "Penrose3" (Herb Savage)
+fractal penrose-kites-and-darts Penrose kites and darts, P2 (Herb Savage)
+source Iterated Dynamics tiling.l, "KitesAndDarts" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers")
+fractal spiral-tile Spiral tiling (Herb Savage, after Gardner)
+source Iterated Dynamics tiling.l, "SpiralTile" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers")
+fractal sphinx-reptile Sphinx rep-tile (Herb Savage)
+source Fractint fractint.l, "Sphinx" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers")
+fractal pentaplexity Pentaplexity (Penrose)
+source Fractint fractint.l, "PentaPlexity" (Penrose's construction translated to an L-system by Joe Saverino)
+fractal circular-tile Circular tile (Fractint CircularTile)
+source Fractint fractint.l, "CircularTile" (Adrian Mariano)
+fractal lars-cross-tree Four-way binary branching (Fractint Lars1)
+source Fractint fractint.l, "Lars1" (Jonathan Osuch, after Lars Vangsgaard)
+fractal period-doubling Period-doubling sequence
+source Wikipedia, Automatic sequence, "Period-doubling sequence" (OEIS A096268; Allouche & Shallit 2003 p.176)
+fractal rudin-shapiro Rudin-Shapiro sequence
+source Wikipedia, Rudin-Shapiro sequence and Morphic word (Lothaire 2005 p.525); OEIS A020985
+fractal regular-paperfolding Regular paperfolding (dragon curve) sequence
+source Wikipedia, Morphic word (Lothaire 2005 p.526); OEIS A014577 (cited on Wikipedia, Regular paperfolding sequence)
+fractal baum-sweet Baum-Sweet sequence
+source Wikipedia, Baum-Sweet sequence (Allouche & Shallit 2003 p.176); OEIS A086747
+fractal tribonacci-word Tribonacci word (Rauzy map)
+source Wikipedia, Rauzy fractal, "Tribonacci word" (Lothaire 2005 p.525; Pytheas Fogg 2002 p.232)
+fractal pell-silver-word Pell (silver-ratio) word
+source Wikipedia, Ammann-Beenker tiling, "Pell and silver ratio features"
+fractal orb-web Orb web (36 radii and a spiral)
+source Sieve's own construction (list X2), not a transcription: an orb web's radii from its hub and a logarithmic spiral wound across them, each chord 0.985 of the last (IDEAS 19.235)
+fractal pythagoras-tree Pythagoras tree
+source written for Sieve from the construction in Wikipedia, Pythagoras tree (Albert E. Bosman, 1942): on each square two squares 1/root 2 its side (0.707107), at 45 degrees
+fractal h-tree H tree
+source written for Sieve from the construction in Wikipedia, H tree: at each end of a segment one at right angles, 1/root 2 as long (0.707107), its middle there
+fractal cesaro-fractint Cesaro curve (Fractint Cesaro, after Mandelbrot)
+source Fractint fractint.l, "Cesaro" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal double-cesaro-fractint Double Cesaro curve (Fractint DoubleCesaro, after Mandelbrot)
+source Fractint fractint.l, "DoubleCesaro" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-snowflake-sweep-1 Mandelbrot snowflake sweep 1 (Fractint SnowFlake1)
+source Fractint fractint.l, "SnowFlake1" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-snowflake-sweep-2 Mandelbrot snowflake sweep 2 (Fractint Snowflake2)
+source Fractint fractint.l, "Snowflake2" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-snowflake-sweep-3 Mandelbrot snowflake sweep 3 (Fractint SnowFlake3)
+source Fractint fractint.l, "SnowFlake3" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-snowflake-sweep-color Mandelbrot snowflake sweep, colour version, geometry only (Fractint SnowflakeColor)
+source Fractint fractint.l, "SnowflakeColor" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal pentagram-fractint Pentagram fractal (Fractint Pentagram)
+source Fractint fractint.l, "Pentagram" (created by Adrian Mariano)
+fractal compound-leaf-delayed Compound leaf with alternating branches and delay (ABOP 5.12b, Fractint Leaf1)
+source Fractint fractint.l, "Leaf1" (Adrian Mariano), from Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants, fig. 5.12b p.130
+fractal dragon-mandelbrot-form Heighway dragon, Mandelbrot's form (Fractint Dragon)
+source Fractint fractint.l, "Dragon" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature); also the sample L-system in Fractint's help text
+fractal flowsnake-mandelbrot-form Flowsnake (Gosper curve), Mandelbrot's form (Fractint FlowSnake)
+source Fractint fractint.l, "FlowSnake" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal mandelbrot-island-2 Island with lakes, 6-scale moves (Fractint Island2, after Mandelbrot)
+source Fractint fractint.l, "Island2" (Adrian Mariano, from Mandelbrot, The Fractal Geometry of Nature)
+fractal penrose-rhomb-tiling-2 Penrose rhomb tiling, second start (Fractint Penrose2, Herb Savage)
+source Fractint fractint.l, "Penrose2" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers")
+fractal double-penrose Double Penrose (Penrose3 and Penrose4 superimposed, Herb Savage)
+source Fractint fractint.l, "DoublePenrose" (Herb Savage)
+fractal fractint-plant-10 Plant with paired branches (Fractint Plant10)
+source Fractint fractint.l, "Plant10" (Adrian Mariano)
+fractal fractint-plant-11 Plant with nested branches (Fractint Plant11)
+source Fractint fractint.l, "Plant11" (Adrian Mariano)
+fractal fractint-mytree Zigzag-branch tree (Fractint MyTree)
+source Fractint fractint.l, "MyTree" (Adrian Mariano)
+fractal daunis-man Man (Fractint Man, Ivan Daunis)
+source Fractint fractint.l, "Man" (from Ivan Daunis; "looks like man with an odd number of iterations")
+fractal daunis-lace Lace (Fractint Lace, Ivan Daunis)
+source Fractint fractint.l, "Lace" (from Ivan Daunis)
+fractal voderberg-spiral-tiling Voderberg spiral tiling (Herb Savage)
+source Iterated Dynamics tiling.l, "VoderbergTile" (Herb Savage, based on Martin Gardner's "Penrose Tiles to Trapdoor Ciphers"; a spiral tiling by Heinz Voderberg)
+fractal vertigo-spiral-46 Vertigo spiral, 46 steps a turn (Morgan Savage)
+source Iterated Dynamics tiling.l, "Vertigo1" (by Morgan Savage)
+fractal vertigo-spiral-49 Vertigo spiral, 49 steps a turn (Morgan Savage)
+source Iterated Dynamics tiling.l, "Vertigo2" (by Morgan Savage)
+fractal fass-curve-5x5 FASS curve, 5x5 diagonal macrotile
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.17b
+fractal hilbert-curve-3d Three-dimensional Hilbert curve
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.19 (after Sharp et al. [139])
+fractal abop-bush-3d Three-dimensional bush-like structure
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.25
+fractal abop-plant-3d-flowers Three-dimensional plant with flowers
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.26
+fractal abop-stochastic-plant Stochastic branching structure
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), section 1.7, fig. 1.27
+fractal abop-flower-field-plant Stochastic flowering plant (one plant of the flower field)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), section 1.7, fig. 1.28 (stochastic modification of fig. 1.26)
+fractal hogeweg-hesper-a Hogeweg and Hesper context-sensitive tree (a)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.31a (L-systems based on Hogeweg & Hesper 1974)
+fractal hogeweg-hesper-b Hogeweg and Hesper context-sensitive tree (b)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.31b (L-systems based on Hogeweg & Hesper 1974)
+fractal hogeweg-hesper-c Hogeweg and Hesper context-sensitive tree (c)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.31c (L-systems based on Hogeweg & Hesper 1974)
+fractal hogeweg-hesper-d Hogeweg and Hesper context-sensitive tree (d)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.31d (L-systems based on Hogeweg & Hesper 1974)
+fractal hogeweg-hesper-e Hogeweg and Hesper context-sensitive tree (e)
+source Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990), fig. 1.31e (L-systems based on Hogeweg & Hesper 1974)
+fractal fractint-ifs-binary Binary (Fractint IFS)
+source Fractint, fractint.ifs, "binary"
+fractal fractint-ifs-coral Coral (Fractint IFS)
+source Fractint, fractint.ifs, "coral"
+fractal fractint-ifs-crystal Crystal (Fractint IFS)
+source Fractint, fractint.ifs, "crystal"
+fractal fractint-ifs-dragon Dragon (Fractint IFS)
+source Fractint, fractint.ifs, "dragon"
+fractal fractint-ifs-floor Floor (Fractint IFS)
+source Fractint, fractint.ifs, "floor"
+fractal fractint-ifs-koch3 Koch3 (Fractint IFS)
+source Fractint, fractint.ifs, "koch3"
+fractal fractint-ifs-spiral Spiral (Fractint IFS)
+source Fractint, fractint.ifs, "spiral"
+fractal fractint-ifs-swirl5 Swirl5 (Fractint IFS)
+source Fractint, fractint.ifs, "swirl5"
+fractal fractint-ifs-tree Tree (Fractint IFS)
+source Fractint, fractint.ifs, "tree"
+fractal fractint-ifs-triangle Triangle (Fractint IFS)
+source Fractint, fractint.ifs, "triangle"
+fractal fractint-ifs-zigzag2 Zigzag2 (Fractint IFS)
+source Fractint, fractint.ifs, "zigzag2"
+fractal fractint-ifs-fractint Fractint (the program's name, by Pieter Branderhorst) (Fractint IFS)
+source Fractint, fractint.ifs, "fractint"
+fractal barnsley-fern Barnsley fern
+source Wikipedia, Barnsley fern (Barnsley, Fractals Everywhere); also Fractint's fractint.ifs "fern"
+fractal cyclosorus-fern Barnsley fern, mutated: Cyclosorus
+source Wikipedia, Barnsley fern, "Mutant varieties" (Cyclosorus or Thelypteridaceae)
+fractal heighway-dragon-ifs Heighway dragon, as an IFS
+source Wikipedia, Dragon curve, "[Heighway dragon] as an IFS": f1(z) = (1+i)z/2, f2(z) = 1 - (1-i)z/2
+fractal twindragon-ifs Twindragon (Davis-Knuth dragon), as an IFS
+source Wikipedia, Dragon curve, "Twindragon": f1(z) = (1+i)z/2, f2(z) = 1 - (1+i)z/2
+fractal terdragon-ifs Terdragon, as an IFS
+source Wikipedia, Dragon curve, "Terdragon": f1 = lz, f2 = (i/sqrt 3)z + l, f3 = lz + l*, l = 1/2 - i/(2 sqrt 3)
+fractal levy-c-curve-ifs Levy C curve, as an IFS
+source Wikipedia, Levy C curve, "IFS": f1(z) = (1-i)z/2, f2(z) = 1 + (1+i)(z-1)/2
+fractal cantor-set-ifs Cantor set, as an IFS
+source Wikipedia, Cantor set, "Self-similarity": T_L(x) = x/3, T_R(x) = (2+x)/3
+fractal sierpinski-triangle-ifs Sierpinski triangle, as an IFS
+source Wikipedia, Sierpinski triangle: three copies of itself, each of ratio 1/2
+fractal sierpinski-carpet-ifs Sierpinski carpet, as an IFS
+source Wikipedia, Sierpinski carpet: the square cut into nine, the centre taken away, and so on in each of the eight left
+fractal vicsek-fractal-ifs Vicsek fractal (cross form), as an IFS
+source Wikipedia, Vicsek fractal: the square cut into nine, the centre and the four beside it kept (the cross form)
+fractal koch-curve-ifs Koch curve, as an IFS
+source Wikipedia, Koch snowflake: von Koch's curve on a segment, its middle third replaced by two sides of a triangle
+fractal mandelbrot-set Mandelbrot set
+source Fractint, type mandel (z(n+1) = z(n)^2 + c), its default corners; Wikipedia, Mandelbrot set
+fractal fractint-julia Julia set, Fractint's default (c = 0.3 + 0.6i)
+source Fractint, type julia, its default parameters 0.3 0.6 and corners
+fractal multibrot-4 Multibrot set of degree 4
+source Fractint, type mandel4 (z(n+1) = z(n)^4 + c), its default corners; Wikipedia, Multibrot set
+fractal fractint-julia4 Julia set of z^4 + c, Fractint's default (c = 0.6 + 0.55i)
+source Fractint, type julia4, its default parameters 0.6 0.55
+fractal fractint-lambda Lambda set, Fractint's default (lambda = 0.85 + 0.6i)
+source Fractint, type lambda (z(n+1) = lambda z(n) (1 - z(n))), its default parameters 0.85 0.6 and corners
+fractal magnet-1-mandelbrot Magnet fractal, type 1 (its Mandelbrot set)
+source Fractint, type magnet1m (z(n+1) = ((z^2 + c - 1) / (2z + c - 2))^2, z(0) = 0), its default corners
+fractal magnet-1-julia Magnet fractal, type 1 (Julia set, c = 0)
+source Fractint, type magnet1j, its default parameters 0 0 and corners
+fractal magnet-2-mandelbrot Magnet fractal, type 2 (its Mandelbrot set)
+source Fractint, type magnet2m (z(n+1) = ((z^3 + 3(c-1)z + (c-1)(c-2)) / (3z^2 + 3(c-2)z + (c-1)(c-2) + 1))^2), its default corners
+fractal newton-z3-minus-1 Newton fractal of z^3 - 1
+source Fractint, type newton (degree 3, its default; z(0) = the point); Wikipedia, Newton fractal (z^3 - 1)
+fractal newton-z4-minus-1 Newton fractal of z^4 - 1
+source Fractint, type newton with degree 4 (its parameter: z^n - 1)
+fractal burning-ship Burning Ship fractal
+source Wikipedia, Burning Ship fractal (z(n+1) = (|Re z| + i|Im z|)^2 + c, z(0) = 0)
+fractal tricorn Tricorn (Mandelbar set)
+source Wikipedia, Tricorn (z -> conj(z)^2 + c)
+fractal multibrot-3 Multibrot set of degree 3
+source Wikipedia, Multibrot set (z -> z^d + c, d = 3)
+fractal julia-0-4p0-6i Julia set, c = -0.4 + 0.6i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.4 + 0.6i)
+fractal julia-0-285 Julia set, c = 0.285
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = 0.285)
+fractal julia-0-285p0-01i Julia set, c = 0.285 + 0.01i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = 0.285 + 0.01i)
+fractal julia-0-70176-0-3842i Julia set, c = -0.70176 - 0.3842i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.70176 - 0.3842i)
+fractal julia-0-835-0-2321i Julia set, c = -0.835 - 0.2321i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.835 - 0.2321i)
+fractal julia-0-8p0-156i Julia set, c = -0.8 + 0.156i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.8 + 0.156i)
+fractal julia-0-7269p0-1889i Julia set, c = -0.7269 + 0.1889i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.7269 + 0.1889i)
+fractal julia-0-8i Julia set, c = -0.8i
+source Wikipedia, Julia set, its gallery (f_c(z) = z^2 + c, c = -0.8i)
+fractal douady-corabbit Douady corabbit (the rabbit's mirror image)
+source Wikipedia, Douady rabbit, "corabbit": c ~ -0.1226 - 0.7449i
+fractal douady-rabbit Douady rabbit
+source Wikipedia, Douady rabbit: the corabbit is its mirror image (c ~ -0.1226 - 0.7449i), so the rabbit's c is that one's conjugate
+fractal julia-san-marco-dem Julia set, c = -0.75 + 0.11i
+source Wikipedia, Julia set, its distance-estimation gallery (c = -0.75 + 0.11i)
+fractal collatz-fractal Collatz fractal
+source Wikipedia, Collatz conjecture, "Iterating on real or complex numbers" (Letherman, Schleicher and Wood's f with h(z) = 0), centred at 0 with real parts -5 to 5
+fractal rule-30 Rule 30 (elementary cellular automaton)
+source Wikipedia, Rule 30 (Wolfram, 1983), from one live cell
+fractal rule-90 Rule 90 (Sierpinski triangle as an automaton)
+source Wikipedia, Rule 90 (each cell the exclusive or of its two neighbours), from one live cell
+fractal rule-110 Rule 110 (Turing-complete automaton)
+source Wikipedia, Rule 110 (Cook, 2004: universal), from one live cell
+fractal rule-150 Rule 150 (exclusive or of three cells)
+source Wikipedia, Elementary cellular automaton, Rule 150, from one live cell
+fractal rule-18 Rule 18
+source Wikipedia, Elementary cellular automaton, Rule 18 (a Sierpinski triangle from one cell), from one live cell
+fractal rule-22 Rule 22
+source Wikipedia, Elementary cellular automaton, rules 18, 22, 126 and 146 (Sierpinski-like), from one live cell
+fractal rule-126 Rule 126
+source Wikipedia, Elementary cellular automaton, rules 18, 22, 126 and 146 (Sierpinski-like), from one live cell
+fractal rule-45 Rule 45
+source Wikipedia, Elementary cellular automaton (Wolfram class 3, chaotic), from one live cell
+fractal rule-73 Rule 73
+source Wikipedia, Elementary cellular automaton (Wolfram class 3, chaotic), from one live cell
+fractal rule-54 Rule 54
+source Wikipedia, Elementary cellular automaton (Wolfram class 4, complex), from one live cell
+fractal rule-60 Rule 60
+source Wikipedia, Elementary cellular automaton (Rule 60, the additive rule of a cell and its left neighbour), from one live cell
+fractal rule-105 Rule 105
+source Wikipedia, Elementary cellular automaton (the complement of Rule 150), from one live cell
+fractal rule-184 Rule 184 (traffic flow)
+source Wikipedia, Rule 184 (traffic and particle flow); the start, a road of cars, written for Sieve
+fractal life-glider Glider (Game of Life)
+source Wikipedia, Conway's Game of Life (Gardner, Scientific American, October 1970)
+fractal life-blinker Blinker (Game of Life oscillator)
+source Wikipedia, Conway's Game of Life, its oscillators
+fractal life-toad Toad (Game of Life oscillator)
+source Wikipedia, Conway's Game of Life, its oscillators
+fractal life-beacon Beacon (Game of Life oscillator)
+source Wikipedia, Conway's Game of Life, its oscillators
+fractal life-pulsar Pulsar (Game of Life, period 3)
+source Wikipedia, Conway's Game of Life, its oscillators
+fractal life-lwss Lightweight spaceship (Game of Life)
+source Wikipedia, Conway's Game of Life, its spaceships
+fractal life-r-pentomino R-pentomino (Game of Life, a methuselah)
+source Wikipedia, Conway's Game of Life (stable at generation 1103, 116 cells)
+fractal life-acorn Acorn (Game of Life, a methuselah)
+source Wikipedia, Conway's Game of Life (Corderman; 633 cells at generation 5206)
+fractal life-diehard Diehard (Game of Life, gone at 130)
+source Wikipedia, Conway's Game of Life (vanishes after 130 generations)
+fractal life-gosper-gun Gosper glider gun (Game of Life)
+source Wikipedia, Gun (cellular automaton) (Gosper, 1970: a glider every 30 generations)
+fractal highlife-replicator Replicator (HighLife)
+source Wikipedia, Highlife (cellular automaton) (Thompson, 1994: two after 12 generations)
+fractal seeds Seeds
+source Wikipedia, Seeds (cellular automaton) (Silverman); the start, two cells, written for Sieve
+fractal day-and-night Day and Night
+source Wikipedia, Day and Night (cellular automaton) (Thompson, 1997); the start, the R-pentomino, chosen for Sieve
+fractal life-without-death Life without Death
+source Wikipedia, Life-like cellular automaton, Life without Death (cells that come alive never die); the start, the R-pentomino, chosen for Sieve
+fractal diamoeba Diamoeba
+source Wikipedia, Life-like cellular automaton, Diamoeba (Hickerson); the start, a 3 x 3 block, written for Sieve
+fractal morley Morley (Move)
+source Wikipedia, Life-like cellular automaton, Morley (Stephen Morley); the start, the R-pentomino, chosen for Sieve
+fractal fredkin-replicator Replicator (Fredkin)
+source Wikipedia, Life-like cellular automaton, Replicator (Fredkin: every pattern replaced by copies of itself), from one live cell
+fractal two-by-two 2x2
+source Wikipedia, Life-like cellular automaton, B36/S125 ("2x2"); the start, one 2 x 2 block, written for Sieve
+fractal anneal Anneal (twisted majority)
+source Wikipedia, Life-like cellular automaton, Anneal; the start written for Sieve
+fractal henon-attractor Henon attractor
+source Wikipedia, Henon map (x <- 1 - a x^2 + y, y <- b x; a = 1.4, b = 0.3), from 0 0
+fractal ikeda-attractor Ikeda attractor
+source Wikipedia, Ikeda map (u = 0.9, t = 0.4 - 6 / (1 + x^2 + y^2)), from 0 0
+fractal tinkerbell-attractor Tinkerbell attractor
+source Wikipedia, Tinkerbell map (a = 0.9, b = -0.6013, c = 2, d = 0.5, from -0.72, -0.64)
+fractal gingerbreadman Gingerbreadman map
+source Wikipedia, Gingerbreadman map (x <- 1 - y + |x|, y <- x); the start, 0.5 3.7, chosen for Sieve
+fractal duffing-attractor Duffing map
+source Wikipedia, Duffing map (a = 2.75, b = 0.2); the start, 0.1 0.1, chosen for Sieve
+fractal bogdanov-attractor Bogdanov map
+source Wikipedia, Bogdanov map (epsilon = 0, k = 1.2, mu = 0, as its figure); the start, 0.1 0, chosen for Sieve
+fractal lorenz-attractor Lorenz attractor
+source Wikipedia, Lorenz system (sigma = 10, rho = 28, beta = 8/3 rounded to 2.666667), from 1 1 1, a step of 0.01
+fractal rossler-attractor Rossler attractor
+source Wikipedia, Rossler attractor (a = 0.2, b = 0.2, c = 5.7), from 1 1 1, a step of 0.02
+fractal thomas-attractor Thomas cyclically symmetric attractor
+source Wikipedia, Thomas' cyclically symmetric attractor (b = 0.208186, where it becomes chaotic), a step of 0.05; the start, 0.1 0 0, chosen for Sieve (from 1 1 1 it stays on the line x = y = z)
+fractal diffusion-limited-aggregation Diffusion-limited aggregation
+source Wikipedia, Diffusion-limited aggregation (Witten and Sander, 1981), on a square lattice; seed 1, chosen for Sieve
