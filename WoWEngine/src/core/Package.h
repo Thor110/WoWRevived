@@ -1,0 +1,56 @@
+// (round 376, docs/MULTIVERSE.md "For the original game") A Multiverse earth's battle maps packed for the original
+// game: each of its 30 sectors' battle map made from the earth's seed (as WoW Engine makes them, landmaker), on the
+// sector's own map's size and ground, and written into a MAPS.WoW the original reads (its loose map files it never
+// reads: docs/MODERN.md "Loose map files"), with the side's mini-maps made to match. Everything else in MAPS.WoW is
+// copied as it was. The war map's shape can't go: its tables are in WoW.exe (ENGINE_LIMITS.md "War map").
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "core/LandMaker.h"
+#include "core/Models.h"
+#include "core/Sprite.h"
+
+namespace wow::package
+{
+    // the made seed of a sector's battle map (the earth's seed and the sector, as BuildBattleMap makes it)
+    inline uint64_t SectorSeed(uint64_t earthSeed, int sector) { return earthSeed ^ (uint64_t(uint32_t(sector)) * 0x9E3779B97F4A7C15ull); }
+    // the water a made map has: more on a coast
+    inline int WaterFor(bool landlocked) { return landlocked ? 6 : 22; }
+
+    struct Made
+    {
+        landmaker::Land land;
+        std::vector<uint8_t> cls, atm;          // unpacked
+    };
+    // the sector's battle map from the seed, on `src`'s size, light and ground
+    Made MakeSector(uint64_t seed, const Terrain& src, int water);
+
+    // the original's limits for a battle map (ENGINE_LIMITS.md "Terrain Format"): a note for each one it's beyond,
+    // empty when the original reads it as it reads its own
+    std::vector<std::string> BeyondTheOriginal(const Terrain& made, const Terrain& original);
+
+    struct Result
+    {
+        std::vector<uint8_t> maps;              // the new MAPS.WoW
+        std::map<int, std::vector<uint8_t>> scenery;    // sector to its dat\<sector>.nsb, kept off the new water
+        int sectors = 0;                        // battle maps made
+        std::vector<std::string> notes;         // anything past the original's limits, and what was left as it was
+    };
+    // MAPS.WoW's entries (name to stored bytes, in the archive's order) rebuilt with sectors 1-30's made maps: their
+    // LANDnn.CLS / .ATM and both sides' mini-maps (HMINnn / MMINnn.SPR), packed as the game's are. `mapOf` gives a
+    // sector's map file (OBJ.ojd's, "land04.cls"); `landlocked` whether the original's sector has no coast.
+    // `scenery` gives a sector's dat\<sector>.nsb (if any): it comes back without its bridges and without what
+    // stands in the made map's water. `progress` (if given) is told each sector as it's done.
+    Result PackMaps(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& entries, uint64_t earthSeed,
+                    const std::function<std::string(int)>& mapOf, const std::function<bool(int)>& landlocked,
+                    const std::function<std::optional<std::vector<uint8_t>>(int)>& scenery = {},
+                    const std::function<void(int)>& progress = {});
+    // the scenery kept on a made map: no bridges (their rivers have gone), nothing whose cell is water
+    std::vector<uint8_t> KeepScenery(std::span<const uint8_t> nsb, const landmaker::Land& land);
+}

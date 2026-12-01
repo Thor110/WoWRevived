@@ -94,6 +94,59 @@ Loaded by `sub_47B900`.
 
 ---
 
+### What WoW Engine's map maker keeps to (round 376, `core/LandMaker`, `core/Package`)
+
+What the made battle maps keep to, so the original reads them as its own:
+
+| Field | Limit | Evidence |
+|-------|-------|----------|
+| Width × height (header 0x00 / 0x04) | **uint32**, no check; the 30 maps on the discs are 101 to 301 vertices a side | `docs/BATTLEMAP.md` "The landscape"; arrays allocated from the header |
+| Same size as the sector's own map | **Required in practice**: the war map's sites, entry points and the sector's site plan are in the original map's coordinates | The sites and entry points come from WoW.exe and OBJ.ojd, not from the map |
+| Ground patches (header 0x08) | **65,535**: the half-cell patch map is u16 (0xFFFF = nothing drawn) | `TerrainTiles` reads the map as u16; the made maps share patches of the same shape once full |
+| Height byte | **0-255**, rounded to 8 where patches line up (header 0x34 mask 0xF8) | `WriteCls` |
+| ATM byte | low nibble the cell type (1-3 water, 8 impassable, 10 no building), high nibble the slope less 1 (0-15) | `docs/BATTLEMAP.md` "vertInf" |
+| Where the original reads maps | **Only from MAPS\MAPS.WoW**: it looks for `Map\<name>`, a folder it hasn't got, so a loose map file is never used | `docs/MODERN.md` "Loose map files" (0x414FAB) |
+
+---
+
+## Scenery Format (`DAT\<sector>.nsb`)
+
+Loaded by EnterBattleMap (0x439770) when `[Debug] "Load scenery"` is on; the world's object list's save
+(WObjectList 0x47D240 / 0x47D360). The 30 files are loose in `DAT` (not in Dat.wow), and a loose `DAT` file is read
+before the archive's in any case.
+
+| Field | Value / Limit | Evidence |
+|-------|--------------|----------|
+| Header | u32 0, the tag `BMOL`, u32 count | 0x47D240 |
+| Count | **uint32**, no cap found; the discs' files hold 243 to 3,845 objects each | `wowdump --scenery` |
+| Object | u32 type, then its class's own Load without tags | vtbl+8 |
+| Scenery (WScenery 0x4895E0) | x, y: **2 dwords**, kept on the map | `core/Scenery` |
+| Tree circles 0xCF-0xD4 (0x48F3B0) | x, y and a seed: **3 dwords**; 8, 4 or 2 trees round it | `core/Scenery` |
+| Bridges 445-447 (0x48D0A0) | **6 dwords**: x, y, the two ends | `core/Scenery` |
+| Other types | **Unknown sizes**: no class but these three is in the discs' files, so a file with another type can't be read past it | |
+| Positions | World units (vertex × the cell size, 20) | `core/Scenery` |
+
+The file holds no map size: its objects are placed in the map's world units, so a scenery file goes with the map
+of its sector. WoW Engine's pack for the original keeps a sector's scenery but drops its bridges and anything
+standing where the made map has water (`package::KeepScenery`).
+
+---
+
+## War Map (in WoW.exe)
+
+| Field | Limit | Evidence |
+|-------|-------|----------|
+| Sectors | **30** (1-30; 0 the sea), fixed tables in the exe: borders, bounds, waypoints, links, names' text ids | `warmap/WarMapData.h`, `docs/WARMAP.md` |
+| Sector map | The war map's picture and its sector-number map are files, but the tables that go with them are in the exe | |
+| Battle map of a sector | OBJ.ojd's record (`ObjOjd::LoadSectorMaps`): a file name, `landNN.cls` | |
+| Mini-maps | `maps\hmin%02d.spr` / `maps\mmin%02d.spr`, the sector's number | `%02d` |
+
+So a Multiverse earth's shape (any number of sectors, its own borders) can't go to the original without patching
+WoW.exe; its 30 battle maps can, each made on its sector's own map's size (the earth editor's Pack for the original
+game, or `wowdump --package`).
+
+---
+
 ## Sprite / Minimap Format (.SPR)
 
 Used for `maps\hmin%02d.spr` and `maps\mmin%02d.spr` (minimap sprites).

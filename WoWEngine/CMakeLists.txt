@@ -55,6 +55,7 @@ add_library(wowcore STATIC
     src/core/Skirmish.cpp
     src/warmap/Generate.cpp
     src/core/LandMaker.cpp
+    src/core/Package.cpp
     src/core/Hooks.cpp
     src/core/Font.cpp
     src/core/Vfs.cpp

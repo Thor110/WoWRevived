@@ -52,4 +52,31 @@ namespace wow
         }
         return image;
     }
+
+    std::vector<uint8_t> EncodeSprite(const IndexedImage& image)
+    {
+        std::vector<uint8_t> out;
+        auto put16 = [&](uint32_t v) { out.push_back(uint8_t(v)); out.push_back(uint8_t(v >> 8)); };
+        auto put32at = [&](size_t at, uint32_t v) { for (int k = 0; k < 4; k++) out[at + size_t(k)] = uint8_t(v >> (8 * k)); };
+        put16(uint32_t(image.width));
+        put16(uint32_t(image.height));
+        put16(1);
+        const size_t frame = 10;
+        out.resize(frame + size_t(image.height) * 4, 0);
+        put32at(6, uint32_t(frame));
+        for (int row = 0; row < image.height; row++)
+        {
+            put32at(frame + size_t(row) * 4, uint32_t(out.size() - frame));
+            const uint8_t* in = image.pixels.data() + size_t(row) * size_t(image.width);
+            for (int x = 0; x < image.width;)
+            {
+                int run = 1;
+                while (x + run < image.width && run < 255 && in[x + run] == in[x]) run++;
+                out.push_back(in[x]);
+                out.push_back(uint8_t(run));
+                x += run;
+            }
+        }
+        return out;
+    }
 }

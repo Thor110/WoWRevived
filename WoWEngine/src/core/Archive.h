@@ -54,5 +54,12 @@ namespace wow
         std::vector<ArchiveEntry> entries;
     };
 
+    // (round 376, the package for the original game) a KAT! archive of these entries, in the order given, laid out as
+    // the game's own (MAPS.WoW): the header, 44 bytes an entry (0, offset, length, the name and its zero, 0xCD fill),
+    // then each entry's bytes after its label of 32 (its name, then '*'). Names of at most 12 characters; the bytes
+    // as they are to be stored (FFUH packed or not).
+    struct KatEntry { std::string name; std::vector<uint8_t> bytes; };
+    std::vector<uint8_t> WriteKat(const std::vector<KatEntry>& entries);
+
     bool EqualsNoCase(std::string_view a, std::string_view b);
 }

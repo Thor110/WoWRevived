@@ -43,6 +43,7 @@
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
+#include "core/Package.h"
 #include "IniStore.h"
 
 #include <cstring>
@@ -68,6 +69,7 @@ static int Usage()
         "usage: wowdump <archive>                  list entries\n"
         "       wowdump <archive> <outdir> [--raw] extract entries\n"
         "       wowdump --check <game folder>      check for the required game files\n"
+        "       wowdump --package \"<settings line>\"|<seed> <game folder> <out folder>  an earth's battle maps for the original game\n"
         "       wowdump --roundtrip <game folder>  every archive rebuilt from its entries and compared; every FFUH entry compressed again\n"
         "       wowdump --sprite <archive> <sprite> <palette> <out.bmp> [frame]\n"
         "       wowdump --text <TEXT.ojd> [martian] print the game's strings\n"
@@ -454,6 +456,63 @@ int main(int argc, char** argv)
             return 0;
         }
         // (round 371: or a whole settings line, "v3 seed=... kind=multiverse sectors=20 islands=60 width=3000")
+        // (round 376) a Multiverse earth's battle maps packed for the original game: MAPS.WoW rebuilt with each of
+        // the 30 sectors' battle maps made from the seed (and their mini-maps), the rest as it was
+        if (first == "--package" && argc == 5)
+        {
+            uint64_t seed = 0;
+            if (auto line = wow::skirmish::Parse(argv[2])) seed = line->seed;
+            else if (auto code = wow::skirmish::ParseCode(argv[2])) seed = *code;
+            else { std::fprintf(stderr, "not a settings line or seed code: %s\n", argv[2]); return 1; }
+            const fs::path game = argv[3];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            auto obj = findCi(game, "OBJ.ojd");
+            if (!mapsFile || !obj) { std::fprintf(stderr, "MAPS\\MAPS.WoW or OBJ.ojd not found in %s\n", argv[3]); return 1; }
+            std::ifstream objIn(*obj, std::ios::binary);
+            const std::vector<uint8_t> objBytes((std::istreambuf_iterator<char>(objIn)), {});
+            const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            wow::Archive a(*mapsFile);
+            std::vector<std::pair<std::string, std::vector<uint8_t>>> entries;
+            for (size_t i = 0; i < a.Entries().size(); i++) entries.emplace_back(a.Entries()[i].name, a.Read(i, true));
+            const auto r = wow::package::PackMaps(entries, seed,
+                [&](int sector) { auto it = sectorMaps.find(sector); return it == sectorMaps.end() ? std::string() : it->second; },
+                [](int sector) { return wow::warmap::OriginalGeography().landlocked[size_t(sector)]; },
+                [&](int sector) -> std::optional<std::vector<uint8_t>> {
+                    auto datDir = findCi(game, "DAT");
+                    auto nsb = datDir ? findCi(*datDir, std::to_string(sector) + ".nsb") : std::nullopt;
+                    if (!nsb) return std::nullopt;
+                    std::ifstream in(*nsb, std::ios::binary);
+                    return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), {});
+                },
+                [](int sector) { std::printf("sector %d\r", sector); std::fflush(stdout); });
+            // the package: <out>\MAPS\MAPS.WoW and <out>\DAT\<sector>.nsb, laid out as the game folder is
+            const fs::path outDir = argv[4];
+            std::error_code ec;
+            fs::create_directories(outDir / "MAPS", ec);
+            fs::create_directories(outDir / "DAT", ec);
+            {
+                std::ofstream out(outDir / "MAPS" / "MAPS.WoW", std::ios::binary);
+                out.write(reinterpret_cast<const char*>(r.maps.data()), std::streamsize(r.maps.size()));
+                if (!out) { std::fprintf(stderr, "can't write %s\n", argv[4]); return 1; }
+            }
+            for (const auto& [sector, bytes] : r.scenery)
+            {
+                std::ofstream out(outDir / "DAT" / (std::to_string(sector) + ".nsb"), std::ios::binary);
+                out.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+            }
+            std::printf("%d battle maps made, MAPS.WoW %zu bytes and %zu scenery files written to %s\n", r.sectors, r.maps.size(), r.scenery.size(), argv[4]);
+            for (const std::string& n : r.notes) std::printf("beyond the original: %s\n", n.c_str());
+            return 0;
+        }
+
         if (first == "--earth" && (argc == 5 || argc == 4))
         {
             wow::warmap::EarthSettings e;

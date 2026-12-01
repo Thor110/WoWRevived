@@ -24,6 +24,7 @@
 
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
+#include "core/Package.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2190,6 +2191,7 @@ namespace wow
     void FrontEnd::Update()
     {
         if (earthJob) PumpEarthPreview();       // (round 371: the earth editor's earth, made on its own thread)
+        if (packJob) PumpEarthPack();           // (round 376: the earth packed for the original game)
         frames++;                // 0x403749, before the screens' updates
         NetUpdate();             // (MODERN, update 282: a network match's connection and its tick)
         // the sprites made for the view size are the ones read (the setting can change in Display Settings)
@@ -2454,14 +2456,12 @@ namespace wow
                     try
                     {
                         const Terrain src = Terrain::Load(*cls, *atm);
-                        const landmaker::Ground ground = landmaker::GroundImage(src);
-                        const uint64_t seed = playingEarth->seed ^ (uint64_t(uint32_t(b.sector)) * 0x9E3779B97F4A7C15ull);
-                        landmaker::Land made = landmaker::MakeLand(seed, src.width, src.height, warmap::Landlocked(b.sector) ? 6 : 22);
-                        made.cell = int32_t(src.header[9]);
-                        made.rowStep = int32_t(src.header[10]);
-                        made.heightScale = int32_t(src.header[11]);
-                        res.SetGeneratedFile(base + ".cls", landmaker::WriteCls(made, ground, seed));
-                        res.SetGeneratedFile(base + ".atm", landmaker::WriteAtm(made));
+                        // (round 376: core/Package's, which the pack for the original game makes them with too)
+                        package::Made m = package::MakeSector(package::SectorSeed(playingEarth->seed, b.sector), src,
+                                                              package::WaterFor(warmap::Landlocked(b.sector)));
+                        const landmaker::Land& made = m.land;
+                        res.SetGeneratedFile(base + ".cls", std::move(m.cls));
+                        res.SetGeneratedFile(base + ".atm", std::move(m.atm));
                         // its mini-map, from the borrowed one's colours (the side's own: hmin or mmin)
                         char mini[48];
                         std::snprintf(mini, sizeof mini, res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", s.sector);

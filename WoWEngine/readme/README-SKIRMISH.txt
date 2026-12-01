@@ -23,7 +23,11 @@ Three kinds (the first row of the menu):
                    wheel over it, or left and right; on the seed's row the wheel runs through earth after earth).
                    From there: play it, dump its seed to Multiverse\Seeds\<seed>.txt, or dump it as a mod
                    (Mods\Multiverse <seed>\, with its seed and its war map as pictures). Seed file reads back the
-                   seeds in Multiverse\Seeds, yours and any mod's. With islands, remember the Martians have no
+                   seeds in Multiverse\Seeds, yours and any mod's. Pack for the original game makes the earth's
+                   30 battle maps (with their mini-maps, and each sector's scenery kept off the new water) into
+                   Multiverse\For the original game\<seed>\: keep a copy of the original game's MAPS and DAT folders,
+                   then copy its MAPS and DAT over them (about a minute to make; only the battle maps, as the
+                   original's war map is part of WoW.exe; anything past its limits is noted in red). With islands, remember the Martians have no
                    boats: only their fliers cross the sea. Battle maps: made (experimental) gives each sector a
                    battle map of its own, made the first time it's fought on: new hills and water, painted with an
                    original map's ground; no trees or buildings of its own yet.

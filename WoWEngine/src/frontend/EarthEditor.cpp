@@ -10,7 +10,9 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
 #include <thread>
 
@@ -18,7 +20,10 @@
 #include <SDL3/SDL_log.h>
 
 #include "core/EngineText.h"
+#include "core/Archive.h"
 #include "core/FileBytes.h"
+#include "core/ObjOjd.h"
+#include "core/Package.h"
 #include "warmap/Generate.h"
 
 namespace wow
@@ -31,6 +36,15 @@ namespace wow
         std::shared_ptr<const warmap::Geography> earth;
     };
 
+    struct FrontEnd::PackJob
+    {
+        std::mutex lock;
+        bool done = false;
+        int sector = 0, shown = -1;
+        std::string where, failed;
+        std::vector<std::string> notes;
+    };
+
     namespace
     {
         constexpr int CmdEarthEditor = 0x9054;  // the editor
@@ -41,6 +55,7 @@ namespace wow
         constexpr int CmdEarthFile = 0x9059;
         constexpr int CmdEarthPick = 0x905A;    // param: the canvas point clicked, x x 8192 + y
         constexpr int CmdEarthUndoMove = 0x905B;
+        constexpr int CmdEarthPack = 0x905C;    // (round 376) pack the battle maps for the original game
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
@@ -56,6 +71,7 @@ namespace wow
             std::string status;
             const std::shared_ptr<const warmap::Geography>* shown = nullptr;
             const bool* busy = nullptr;
+            bool warn = false;          // (round 376) the status a note past the original's limits: drawn red
             std::string making;
             mutable const warmap::Geography* drawn = nullptr;
             mutable std::vector<uint32_t> picture;
@@ -83,6 +99,21 @@ namespace wow
                         const std::string line = busy && *busy ? making : status;
                         const Font* font = res.GetFont(0x73);
                         canvas.DrawString(0x73, font ? WrapText(*font, line, r.w) : line, Rect{ r.x, r.y + r.h + 6, r.w, 54 }, TextCentreX, 15);
+                        if (warn && !(busy && *busy))
+                        {
+                            // red: the text's pixels (anything but the dark ground) kept to their brightness in red
+                            uint32_t* px = canvas.Pixels();
+                            const int W = canvas.Width(), H = canvas.Height();
+                            for (int y = canvas.OriginY() + r.y + r.h + 6; y < canvas.OriginY() + r.y + r.h + 60; y++)
+                                for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++)
+                                {
+                                    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                                    uint32_t& c = px[size_t(y) * size_t(W) + size_t(x)];
+                                    if (c == 0xFF06080Cu) continue;
+                                    const uint32_t v = std::max({ (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF });
+                                    c = 0xFF000000u | (v << 16) | ((v / 5) << 8) | (v / 5);
+                                }
+                        }
                     }
                 const warmap::Geography* g = shown->get();
                 if (g && g != drawn)
@@ -229,6 +260,37 @@ namespace wow
         }).detach();
     }
 
+    // the packing's progress in the editor's status line; when done, where it went (or a note past the limits, red)
+    void FrontEnd::PumpEarthPack()
+    {
+        std::string line;
+        bool done = false, warn = false;
+        {
+            std::lock_guard<std::mutex> guard(packJob->lock);
+            if (!packJob->done && packJob->sector == packJob->shown) return;
+            packJob->shown = packJob->sector;
+            done = packJob->done;
+            if (!done) line = enginetext::FillText(res.String(enginetext::EePacking), std::to_string(std::min(30, packJob->sector + 1)));
+            else if (!packJob->failed.empty()) { line = packJob->failed; warn = true; }
+            else if (!packJob->notes.empty())
+            {
+                std::string all;
+                for (const std::string& n : packJob->notes) all += (all.empty() ? "" : "; ") + n;
+                line = enginetext::FillText(res.String(enginetext::EeBeyond), all);
+                warn = true;
+            }
+            else line = enginetext::FillText(res.String(enginetext::EePacked), packJob->where);
+        }
+        if (done) { SDL_Log("Multiverse: packed for the original game: %s", line.c_str()); packJob.reset(); }
+        earthStatus = line;
+        earthWarn = warn;
+        if (screen && screen->Id() == CmdEarthEditor)
+        {
+            earthFocus = static_cast<EarthMenu*>(screen.get())->Row();
+            ShowMenu(EarthEditor(), CmdSkirmishMenu);
+        }
+    }
+
     std::unique_ptr<Screen> FrontEnd::EarthEditor()
     {
         const skirmish::Settings s = EarthChoices();
@@ -256,6 +318,8 @@ namespace wow
         m->AddButtonText(CmdEarthFile, fill(enginetext::EeFile, seedFiles.empty() ? text(enginetext::EeNone) : std::to_string(seedFiles.size())));
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
+        m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        m->warn = earthWarn;
         m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
         m->AddBottomButton(CmdSkirmishMenu, 0x40F);
         m->SetPrevious(CmdSkirmishMenu);
@@ -332,6 +396,93 @@ namespace wow
             std::string where;
             const bool ok = command.id == CmdEarthDumpSeed ? DumpEarthSeed(s, where) : DumpEarthMod(s, where);
             earthStatus = ok ? enginetext::FillText(res.String(enginetext::EeWritten), where) : where;
+            earthWarn = false;
+            reshow(-1);
+            return true;
+        }
+        case CmdEarthPack:
+        {
+            // (round 376, docs/MULTIVERSE.md "For the original game") the 30 sectors' battle maps made from the seed
+            // into a MAPS.WoW and their scenery kept off the new water, in Multiverse\For the original game\<code>
+            if (packJob) return true;
+            const skirmish::Settings s = EarthChoices();
+            namespace fs = std::filesystem;
+            auto mapsFile = files.Resolve("MAPS\\MAPS.WoW");
+            if (!mapsFile)
+            {
+                earthStatus = "MAPS\\MAPS.WoW ?";
+                earthWarn = true;
+                reshow(-1);
+                return true;
+            }
+            std::map<int, std::string> maps = sectorMaps;
+            // (the table's read as a game starts: from the menus, read here)
+            if (maps.empty())
+                if (auto obj = files.Resolve("OBJ.ojd"))
+                {
+                    try { maps = ObjOjd::LoadSectorMaps(ReadFileBytes(*obj)); }
+                    catch (const std::exception&) {}
+                }
+            std::map<int, fs::path> nsb;
+            for (int sector = 1; sector <= 30; sector++)
+                if (auto f = files.Resolve("DAT\\" + std::to_string(sector) + ".nsb")) nsb[sector] = *f;
+            const fs::path out = files.Root() / "Multiverse" / "For the original game" / skirmish::Code(s.seed);
+            auto job = std::make_shared<PackJob>();
+            job->where = out.string();
+            packJob = job;
+            earthStatus = enginetext::FillText(res.String(enginetext::EePacking), "1");
+            earthWarn = false;
+            const std::string line = skirmish::Describe(s);
+            auto work = [job, s, line, from = *mapsFile, maps, nsb, out] {
+                std::string failed;
+                std::vector<std::string> notes;
+                try
+                {
+                    Archive a(from);
+                    std::vector<std::pair<std::string, std::vector<uint8_t>>> entries;
+                    for (size_t i = 0; i < a.Entries().size(); i++) entries.emplace_back(a.Entries()[i].name, a.Read(i, true));
+                    const package::Result r = package::PackMaps(entries, s.seed,
+                        [&](int sector) { auto it = maps.find(sector); return it == maps.end() ? std::string() : it->second; },
+                        [](int sector) { return warmap::OriginalGeography().landlocked[size_t(sector)]; },
+                        [&](int sector) -> std::optional<std::vector<uint8_t>> {
+                            auto it = nsb.find(sector);
+                            if (it == nsb.end()) return std::nullopt;
+                            return ReadFileBytes(it->second);
+                        },
+                        [&](int sector) { std::lock_guard<std::mutex> guard(job->lock); job->sector = sector; });
+                    std::error_code ec;
+                    fs::create_directories(out / "MAPS", ec);
+                    fs::create_directories(out / "DAT", ec);
+                    auto write = [](const fs::path& to, const std::vector<uint8_t>& bytes) {
+                        std::ofstream o(to, std::ios::binary);
+                        o.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+                        return bool(o);
+                    };
+                    if (!write(out / "MAPS" / "MAPS.WoW", r.maps)) failed = "can't write " + (out / "MAPS" / "MAPS.WoW").string();
+                    for (const auto& [sector, bytes] : r.scenery) write(out / "DAT" / (std::to_string(sector) + ".nsb"), bytes);
+                    std::ofstream readme(out / "README.txt", std::ios::binary);
+                    readme << "WoW Engine - a Multiverse earth's battle maps, for the original game\r\n"
+                              "===================================================================\r\n\r\n"
+                              "Written by the earth editor (Skirmish, Experimental: Multiverse, Earth, Pack for the original game)\r\n"
+                              "from the earth\r\n\r\n    " << line << "\r\n\r\n"
+                              "MAPS\\MAPS.WoW holds each of the 30 sectors' battle maps (LANDnn.CLS and .ATM) made from its seed, as WoW\r\n"
+                              "Engine makes them, and both sides' mini-maps of them (HMINnn and MMINnn.SPR); everything else in it is the\r\n"
+                              "game's own. DAT\\<sector>.nsb is each sector's scenery without its bridges and without what would stand in\r\n"
+                              "the new water. To play them in the original game (or WoWRevived): keep a copy of the game's MAPS and DAT\r\n"
+                              "folders, then copy these over them. The original reads its maps only from MAPS.WoW, so the whole archive\r\n"
+                              "goes. The war map is the original's: its sectors and their shapes are in WoW.exe (ENGINE_LIMITS.md).\r\n";
+                    for (const std::string& n : r.notes) readme << "\r\nBeyond the original: " << n;
+                    notes = r.notes;
+                }
+                catch (const std::exception& e) { failed = e.what(); }
+                std::lock_guard<std::mutex> guard(job->lock);
+                job->failed = failed;
+                job->notes = std::move(notes);
+                job->done = true;
+            };
+            // (WOWENGINE_EARTH_SYNC=1, the developer's: at once, for the headless checks)
+            if (const char* sync = std::getenv("WOWENGINE_EARTH_SYNC"); sync && *sync == '1') { work(); PumpEarthPack(); return true; }
+            std::thread(std::move(work)).detach();
             reshow(-1);
             return true;
         }

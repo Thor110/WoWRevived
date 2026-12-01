@@ -32,6 +32,11 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 371** (round 376): Pack for the original game (the earth editor, `wowdump --package`): the 30 sectors'
+  made battle maps, their mini-maps (`EncodeSprite`) and their scenery kept off the new water (`WriteScenery`) in a
+  rebuilt MAPS.WoW (`WriteKat`) the original reads; core/Package shared with the Multiverse battles; red notes past
+  the original's limits; ENGINE_LIMITS.md's scenery, war map and map-maker sections; the owner's round 376 notes in
+  MULTIVERSE.md. wowtests 107.
 - **Update 370** (round 375): the earth editor's moves (a sector's middle put by a click, the borders formed again,
   moves= in the line, Backspace undoes); the save editor opens Multiverse saves and the earth editor, the earth
   editor's E the save editor; the owner's map editor notes. Checked: an earth with two moves drawn beside its

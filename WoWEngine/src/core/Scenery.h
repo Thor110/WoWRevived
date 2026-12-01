@@ -26,6 +26,8 @@ namespace wow
 
     // Throws FormatError when the data isn't a BMOL list or runs short.
     std::vector<SceneryObject> LoadScenery(std::span<const uint8_t> data);
+    // (round 376) the list written back as the file is laid out (LoadScenery reads it again the same)
+    std::vector<uint8_t> WriteScenery(const std::vector<SceneryObject>& objects);
 
     // An object put on the battle map: its type and world position (+0x78, +0x7C, +0x84 above the ground)
     struct PlacedObject

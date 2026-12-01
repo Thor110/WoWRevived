@@ -856,8 +856,11 @@ earth and then a new place for its middle, and the borders form round it again (
 editor, which opens Multiverse saves and has the earth editor too. Experimentally, each
 sector's battle map can be made too: new hills and water painted with an original map's ground, with its own
 mini-map; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
-Ctrl+V, so seeds can be copied and pasted.
-( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
+Ctrl+V, so seeds can be copied and pasted. Pack for the original game makes the earth's 30 battle maps, with
+their mini-maps, into a MAPS.WoW the original game reads, and each sector's scenery kept off the new water, in
+Multiverse\For the original game ( keep a copy of the game's MAPS and DAT folders before copying them over ); only the
+battle maps go, as the original's war map is part of WoW.exe. Anything past the original's limits is noted in red.
+( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md, ENGINE_LIMITS.md )
 
 ### Leaving a Sector
 

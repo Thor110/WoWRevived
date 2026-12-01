@@ -131,6 +131,50 @@ Next, in order: the rest of X4 (roughen an edge between two points, merge and sp
 screen, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
+## For the original game (round 376)
+
+The earth editor's **Pack for the original game** (and `wowdump --package "<line>"|<seed> <game folder> <out>`)
+makes the earth's battle maps into files the original game reads, in `Multiverse\For the original game\<seed>\`:
+
+- `MAPS\MAPS.WoW`: the game's own archive rebuilt (`WriteKat`, laid out as the original's: the header, 44 bytes an
+  entry, each entry's bytes after its label of 32), with each of the 30 sectors' LANDnn.CLS and .ATM made from the
+  seed as WoW Engine makes them (`package::MakeSector`, the same seed for a sector as a Multiverse battle's:
+  `SectorSeed`) on the sector's own map's size, light and ground, and both sides' mini-maps of them (HMINnn and
+  MMINnn.SPR, `EncodeSprite`), all packed with the game's own FFUH encoder. Everything else is the game's. The
+  whole archive goes, as the original never reads a loose map file.
+- `DAT\<sector>.nsb`: the sector's scenery kept off the made map: its bridges dropped (their rivers have gone) and
+  anything whose cell is now water (`KeepScenery`, `WriteScenery`).
+- `README.txt`: the line, what's in it, and to keep a copy of the game's MAPS and DAT before copying these over.
+
+Only the battle maps go: the war map's sectors and borders are tables in WoW.exe (ENGINE_LIMITS.md "War Map"). The
+maps keep to the original's limits (ENGINE_LIMITS.md "What WoW Engine's map maker keeps to"): the sector's own map's
+size, at most 65,535 ground patches. Anything past one is a passive red note under the earth (and in the README),
+not a block. It takes about a minute (30 maps compressed), on a thread of its own; the status line counts the
+sectors. Checked: a battle on sector 4 played from the packed MAPS.WoW alone (`--no-loose`), its ground and
+mini-map the made ones.
+
+## The owner's notes, round 376 (to be worked on next)
+
+- **Pack made maps for the original** when within its limits: in (above). The .nsb limits documented
+  (ENGINE_LIMITS.md "Scenery Format").
+- **The map editor mid-game** from any game (not online), to "cheat" or edit; keypresses recorded heavily so a run of
+  edits and menu moves can be undone many steps back.
+- **The editor on the battle map**: enter and leave battle maps freely, drag units, spawn or build anything; both
+  factions' build menus with instant drop-in placement; H swaps the open build menu to the other faction; click and
+  place a unit, a factory, anything; an extra menu for every extra unit and building and any custom thing.
+- **The original's limits as the default bounds, a toggle past them**: larger unit and building caps, massive
+  terrain, maps above the original's sizes made and saved. Like the saves (checked, translated, kept apart by
+  origin), map files get a new version / header of the engine's own when they go past the original's; a passive
+  note at the bottom of the screen when a map saved is too large for the original (it would crash it).
+- **Cutting a large map down to the original's limits**: turning the limits toggle on in a map too large slices a
+  piece out of it (a quarter or more, as much as it must), a square viewfinder dragged over a large mini-map to pick
+  the spot; the piece carried across to the cut-down version, with prompts and warnings to save or back up, and the
+  seeds noted in the logs.
+- **A war map editor for real maps**: open the war map, scale a 30-sector earth with 30 hand-made battle maps, save
+  it and export it for the original game (the battle maps through the pack; the war map's own tables would need
+  the exe's to be patched, so that part stays WoW Engine's unless a patcher is made).
+- New ideas and modern options to be suggested as they come up, the documentation and old ideas reviewed.
+
 ## The owner's notes for it (rounds 368-371), kept
 
 - **Draw the earth by hand**: in the editor, drag sectors' borders, add and remove points, draw a sector's shape,

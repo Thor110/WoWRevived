@@ -24,6 +24,11 @@ namespace wow
         uint16_t width = 0, height = 0, frames = 0;
     };
 
+    // (round 376, the package for the original game) one frame written as a .SPR the game reads: the header, one
+    // frame offset, each row's offset, then each row's runs (a run at most 255; index 0 a transparent run). Unpacked
+    // (the caller packs it with ffuh::Compress, as the game's files are)
+    std::vector<uint8_t> EncodeSprite(const IndexedImage& image);
+
     class Sprite
     {
     public:

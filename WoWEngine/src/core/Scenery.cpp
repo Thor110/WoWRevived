@@ -23,4 +23,22 @@ namespace wow
         }
         return out;
     }
+
+    std::vector<uint8_t> WriteScenery(const std::vector<SceneryObject>& objects)
+    {
+        std::vector<uint8_t> out;
+        auto put = [&](uint32_t v) { for (int k = 0; k < 4; k++) out.push_back(uint8_t(v >> (8 * k))); };
+        put(0);
+        put(0x4C4F4D42);
+        put(uint32_t(objects.size()));
+        for (const SceneryObject& o : objects)
+        {
+            put(uint32_t(o.type));
+            put(uint32_t(o.x));
+            put(uint32_t(o.y));
+            if (o.type >= 0xCF && o.type <= 0xD4) put(uint32_t(o.extra[0]));
+            else if (o.type >= 445 && o.type <= 447) for (int e : o.extra) put(uint32_t(e));
+        }
+        return out;
+    }
 }

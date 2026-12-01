@@ -2,6 +2,8 @@
 #include "core/Bytes.h"
 #include "core/Ffuh.h"
 
+#include <cstring>
+
 namespace wow
 {
     namespace
@@ -92,5 +94,31 @@ namespace wow
         auto index = Find(name);
         if (!index) throw std::runtime_error(path.string() + ": no entry named " + std::string(name));
         return Read(*index, raw);
+    }
+
+    std::vector<uint8_t> WriteKat(const std::vector<KatEntry>& entries)
+    {
+        size_t size = 8 + 44 * entries.size();
+        for (const KatEntry& e : entries) size += 32 + e.bytes.size();
+        std::vector<uint8_t> out(size, 0);
+        auto put32 = [&](size_t at, uint32_t v) { for (int k = 0; k < 4; k++) out[at + size_t(k)] = uint8_t(v >> (8 * k)); };
+        std::memcpy(out.data(), "KAT!", 4);
+        put32(4, uint32_t(entries.size()));
+        size_t at = 8 + 44 * entries.size();
+        for (size_t i = 0; i < entries.size(); i++)
+        {
+            const KatEntry& e = entries[i];
+            const size_t row = 8 + 44 * i;
+            for (size_t k = 0; k < 32; k++) out[row + 12 + k] = 0xCD;
+            for (size_t k = 0; k < e.name.size() && k < 12; k++) out[row + 12 + k] = uint8_t(e.name[k]);
+            if (e.name.size() <= 12) out[row + 12 + e.name.size()] = 0;
+            for (size_t k = 0; k < 32; k++) out[at + k] = k < e.name.size() ? uint8_t(e.name[k]) : uint8_t('*');
+            at += 32;
+            put32(row + 4, uint32_t(at));
+            put32(row + 8, uint32_t(e.bytes.size()));
+            if (!e.bytes.empty()) std::memcpy(out.data() + at, e.bytes.data(), e.bytes.size());
+            at += e.bytes.size();
+        }
+        return out;
     }
 }

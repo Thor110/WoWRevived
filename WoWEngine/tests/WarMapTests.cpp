@@ -5,9 +5,15 @@
 #include "Test.h"
 #include "core/AStar.h"
 #include "core/ObjOjd.h"
+#include "core/Archive.h"
+#include "core/LandMaker.h"
+#include "core/Scenery.h"
+#include "core/Sprite.h"
 #include "core/Campaign.h"
 #include "warmap/WarMapData.h"
 
+#include <filesystem>
+#include <fstream>
 #include <set>
 #include <string>
 #include <vector>
@@ -255,4 +261,46 @@ TEST("landmaker: a made land's CLS reads back whole, its patches inside the file
         if (p[1] && p[5] > 0) { if (p[6] == 9) water = true; if (p[6] == 5) landT = true; }
     }
     CHECK(water && landT);
+}
+
+// (round 376, the package for the original game) the writers it uses read back as they were written
+TEST("package: a KAT! archive, a sprite and a scenery list written read back the same")
+{
+    namespace fs = std::filesystem;
+    std::vector<wow::KatEntry> entries{ { "HMIN01.SPR", { 1, 2, 3 } }, { "LAND01.ATM", std::vector<uint8_t>(100, 7) }, { "ABCDEFGHIJKL", { 9 } } };
+    const std::vector<uint8_t> kat = wow::WriteKat(entries);
+    const fs::path file = fs::temp_directory_path() / "wowtests-package.wow";
+    {
+        std::ofstream out(file, std::ios::binary);
+        out.write(reinterpret_cast<const char*>(kat.data()), std::streamsize(kat.size()));
+    }
+    {
+        wow::Archive a(file);
+        CHECK_EQ(int(a.Entries().size()), 3);
+        CHECK(a.Read("LAND01.ATM") == entries[1].bytes);
+        CHECK(a.Read("hmin01.spr") == entries[0].bytes);
+        CHECK(a.Read("ABCDEFGHIJKL") == entries[2].bytes);
+        CHECK_EQ(int(a.Entries()[0].offset), 8 + 44 * 3 + 32);
+    }
+    std::error_code ec;
+    fs::remove(file, ec);
+
+    wow::IndexedImage image;
+    image.width = 300;
+    image.height = 4;
+    image.pixels.assign(1200, 0);
+    for (size_t i = 0; i < image.pixels.size(); i++) image.pixels[i] = uint8_t(i < 600 ? 12 : (i % 7) * 30);
+    const wow::IndexedImage back = wow::Sprite(wow::EncodeSprite(image)).Decode();
+    CHECK_EQ(back.width, 300);
+    CHECK(back.pixels == image.pixels);
+
+    std::vector<wow::SceneryObject> objects(3);
+    objects[0].type = 0xD5; objects[0].x = 100; objects[0].y = 200;
+    objects[1].type = 0xCF; objects[1].x = 5; objects[1].y = 6; objects[1].extra[0] = 1234;
+    objects[2].type = 446; objects[2].x = 1; objects[2].y = 2; objects[2].extra[3] = 99;
+    const auto read = wow::LoadScenery(wow::WriteScenery(objects));
+    CHECK_EQ(int(read.size()), 3);
+    CHECK_EQ(read[1].extra[0], 1234);
+    CHECK_EQ(read[2].extra[3], 99);
+    CHECK_EQ(read[0].y, 200);
 }

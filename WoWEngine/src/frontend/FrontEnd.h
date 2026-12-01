@@ -350,6 +350,12 @@ namespace wow
         std::shared_ptr<const warmap::Geography> earthShown;
         std::string earthShownLine, earthWanted, earthStatus;
         bool earthBusy = false;
+        // (round 376) the earth's battle maps packed for the original game, on a thread of its own (a minute or so);
+        // earthWarn: the status is a note of something past the original's limits (drawn red)
+        struct PackJob;
+        std::shared_ptr<PackJob> packJob;
+        bool earthWarn = false;
+        void PumpEarthPack();
         int earthFocus = -1, earthFileAt = -1, earthPicked = -1;
         skirmish::Settings EarthChoices() const;
         void PumpEarthPreview();
