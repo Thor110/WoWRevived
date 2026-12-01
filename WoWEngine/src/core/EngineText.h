@@ -110,7 +110,8 @@ namespace wow::enginetext
         CoCampaignsOriginal, CoCampaignsMine,                                                                // 1790-1791 (round 362)
         CoPreset, CoPresetDusk, CoPresetDesert, CoPresetArctic, CoPresetRoyal, CoPresetForest, CoPresetEmber,   // 1792-1798 (round 362)
         CoSeeInBattle,                                                                                       // 1799 (round 363)
-        Last = 1799,
+        CoModels, CoModelsNone,                                                                              // 1800-1801 (round 364)
+        Last = 1801,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -314,6 +315,8 @@ namespace wow::enginetext
         { CoPresetRoyal, { "Royal", "Royal", "Königlich", "Reale", "Real" } },
         { CoPresetForest, { "Forest", "Forêt", "Wald", "Foresta", "Bosque" } },
         { CoPresetEmber, { "Ember", "Braise", "Glut", "Brace", "Brasa" } },
+        { CoModels, { "See them on their models", "Les voir sur leurs modèles", "An ihren Modellen ansehen", "Vederli sui modelli", "Verlos en sus modelos" } },
+        { CoModelsNone, { "The models couldn't be drawn (WoWEngine.log says why).", "Les modèles n'ont pas pu être dessinés (WoWEngine.log dit pourquoi).", "Die Modelle konnten nicht gezeichnet werden (WoWEngine.log sagt, warum).", "Impossibile disegnare i modelli (WoWEngine.log spiega perché).", "No se pudieron dibujar los modelos (WoWEngine.log dice por qué)." } },
         { CoSeeInBattle, { "See them in a battle", "Les voir en bataille", "In einer Schlacht ansehen", "Vederli in battaglia", "Verlos en una batalla" } },
         { CoCampaignsOriginal, { "Campaigns: the original colours", "Campagnes : les couleurs d'origine", "Feldzüge: die Originalfarben", "Campagne: i colori originali", "Campañas: los colores originales" } },
         { CoCampaignsMine, { "Campaigns: these colours too", "Campagnes : ces couleurs aussi", "Feldzüge: auch diese Farben", "Campagne: anche questi colori", "Campañas: también estos colores" } },

@@ -21,6 +21,8 @@
 #include "core/Skirmish.h"
 #include "core/ShadeTable.h"
 #include "frontend/Canvas.h"
+#include "battlemap/BattleMap.h"
+#include "warmap/WarMap.h"
 
 namespace wow
 {
@@ -145,7 +147,8 @@ namespace wow
         // whether these colours reach the Human and Martian campaigns too (off: the original colours there)
         // (round 363, the owner) the colours seen in a battle: a short skirmish, the player's side holding a fortress at
         // noon and a small force coming at it; its Escape menu has Colours, and leaving it comes back here
-        if (!InGame()) m->AddButtonText(CmdColourBattle, res.String(enginetext::CoSeeInBattle));
+        // (round 364) the models page first (the four models turned live), the battle from there
+        if (!InGame()) m->AddButtonText(CmdColourModels, res.String(enginetext::CoModels));
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
@@ -223,6 +226,12 @@ namespace wow
             ShowMenu(ColourPicker(back), back);
             return true;
         }
+        if (command.id == CmdColourModels)
+        {
+            CaptureColourModels();
+            ShowMenu(ColourModelsMenu(0x90), 0x90);
+            return true;
+        }
         if (command.id == CmdColourBattle)
         {
             skirmish::Settings s;
@@ -256,7 +265,8 @@ namespace wow
             }
             ApplyColours();
             const int back = screen ? screen->Previous() : 0x90;
-            ShowMenu(ColourPicker(back), back);
+            if (screen && screen->Id() == CmdColourModels) ShowMenu(ColourModelsMenu(back), back);
+            else ShowMenu(ColourPicker(back), back);
             return true;
         }
         if (command.id == CmdColourCampaigns)
@@ -282,9 +292,141 @@ namespace wow
             }
             ApplyColours();
             const int back = screen ? screen->Previous() : 0x90;   // (0x90 the main menu)
-            ShowMenu(ColourPicker(back), back);
+            if (screen && screen->Id() == CmdColourModels) ShowMenu(ColourModelsMenu(back), back);
+            else ShowMenu(ColourPicker(back), back);
             return true;
         }
         return false;
+    }
+
+    namespace
+    {
+        // (round 364) the models page: the four cut-outs in a 2 x 2 grid in the space the page keeps for them, each
+        // pixel turned by its side's turn as the battle's tables turn theirs (ShadeTable::HueTurned), redone when a
+        // turn changes
+        class ModelsMenu : public Menu
+        {
+        public:
+            using Menu::Menu;
+            const std::vector<uint32_t>* cut[4] = {};
+            int hue[2] = { 0, 0 };          // the Humans', the Martians'
+            int cutW = 0, cutH = 0, smallW = 0;
+            size_t space = 0;               // the text block the grid is drawn over
+            mutable std::vector<uint32_t> turned[4];
+            mutable int turnedHue[4] = { -1, -1, -1, -1 };
+
+            void Draw(Canvas& canvas) const override
+            {
+                Menu::Draw(canvas);
+                if (space >= buttons.size()) return;
+                const Rect& r = buttons[space].rect;
+                uint32_t* px = canvas.Pixels();
+                const int W = canvas.Width(), H = canvas.Height();
+                // a row a side: its command building, then its construction machine
+                const int gap = 8, ch = cutH;
+                const int left = canvas.OriginX() + r.x + (r.w - cutW - smallW - gap) / 2, top = canvas.OriginY() + r.y + (r.h - 2 * ch - gap) / 2;
+                for (int k = 0; k < 4; k++)
+                {
+                    const int cw = k % 2 == 0 ? cutW : smallW;
+                    if (!cut[k] || cut[k]->size() != size_t(cw) * size_t(ch)) continue;
+                    const int h = hue[k / 2];
+                    if (turnedHue[k] != h)
+                    {
+                        turned[k].resize(cut[k]->size());
+                        for (size_t i = 0; i < cut[k]->size(); i++)
+                        {
+                            const uint32_t c = (*cut[k])[i];
+                            turned[k][i] = c ? (0xFF000000u | ShadeTable::HueTurned(c & 0xFFFFFF, float(h))) : 0;
+                        }
+                        turnedHue[k] = h;
+                    }
+                    const int x0 = left + (k % 2) * (cutW + gap), y0 = top + (k / 2) * (ch + gap);
+                    for (int y = 0; y < ch; y++)
+                        for (int x = 0; x < cw; x++)
+                        {
+                            const uint32_t c = turned[k][size_t(y) * size_t(cw) + size_t(x)];
+                            const int sx = x0 + x, sy = y0 + y;
+                            if (!c || sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+                            px[size_t(sy) * size_t(W) + size_t(sx)] = c;
+                        }
+                }
+            }
+        };
+    }
+
+    std::unique_ptr<Screen> FrontEnd::ColourModelsMenu(int previous)
+    {
+        int background = 0, group = 0;
+        MenuLook(previous, background, group);
+        auto m = std::make_unique<ModelsMenu>(CmdColourModels, res, settings.colours, background, group, 0);
+        m->AddHeadingText(res.String(enginetext::CoColours));
+        const bool any = !colourCut[0].empty() || !colourCut[2].empty();
+        // the grid's space: a block of empty lines as tall as the two rows of models
+        std::string blank;
+        for (int i = 0; i < 16; i++) blank += " \n";
+        m->AddTextBlock(any ? m->WrapBlock(blank) : m->WrapBlock(res.String(enginetext::CoModelsNone)));
+        m->space = m->ButtonCount() - 1;
+        for (int k = 0; k < 4; k++) m->cut[k] = &colourCut[k];
+        m->cutW = CutW;
+        m->smallW = CutSmallW;
+        m->cutH = CutH;
+        m->hue[0] = Hue(0);
+        m->hue[1] = Hue(1);
+        {
+            const int now = PresetOf(Hue(0), Hue(1), Hue(2));
+            m->AddButtonText(CmdColourPreset, enginetext::FillText(res.String(enginetext::CoPreset), now >= 0 ? res.String(Presets[now].text) : "-"));
+        }
+        m->AddButtonText(CmdColourRandom, res.String(enginetext::CoRandom));
+        m->AddButtonText(CmdColourBattle, res.String(enginetext::CoSeeInBattle));
+        m->AddBottomButton(CmdColourPicker, 0x40F);
+        m->SetPrevious(previous);
+        return m;
+    }
+
+    // the four models, once a session: for each side a hidden battle made as the colours' preview battle is (its
+    // fortress on sector 12 at noon), its construction machine added, the battle map built (its deployment places
+    // them) and each drawn at the original colours and cut out; the side played, and the screen, put back after
+    void FrontEnd::CaptureColourModels()
+    {
+        if (colourCutTried) return;
+        colourCutTried = true;
+        const bool human = res.Human();
+        static constexpr int Hq[2] = { 58, 120 }, Builder[2] = { 28, 89 };
+        for (int f = 0; f < 2; f++)
+        {
+            SwitchSide(f == 0);
+            campaign = Campaign::Regular;
+            customCampaign = false;
+            StartWarMap(f == 0 ? "Human.000" : "Martian.000", res.String(enginetext::CoColours));
+            WarMap* map = ActiveWarMap();
+            if (!map) { SDL_Log("Colours: no war map to draw the models from"); continue; }
+            skirmish::Settings s;
+            s.kind = skirmish::Kind::Battle;
+            s.seed = 1;
+            s.faction = f;
+            s.defends = 1;
+            s.sector = 12;
+            s.from = 15;
+            s.hour = 12;
+            s.size = 0;
+            s.base = 2;
+            s.generation[0] = s.generation[1] = 1;
+            s.attack = 25;
+            s.garrison = 0;
+            if (!map->MakeSkirmishBattle(s)) { SDL_Log("Colours: the models' battle couldn't be made"); continue; }
+            map->SetEditor(true, true);         // (EditorAdd is the editor's)
+            map->EditorAdd(Builder[f], 12, true, 0);
+            map->SetEditor(false, false);
+            std::unique_ptr<BattleMap> bm = BuildBattleMap();
+            if (!bm) { SDL_Log("Colours: the models' battle map couldn't be built"); continue; }
+            bm->SetHues(0, 0, 150);
+            const bool a = bm->CutOut(Hq[f], CutW, CutH, colourCut[f * 2]);
+            const bool b = bm->CutOut(Builder[f], CutSmallW, CutH, colourCut[f * 2 + 1]);
+            SDL_Log("Colours: the %s models drawn (%s, %s)", f == 0 ? "Human" : "Martian", a ? "its command building" : "no command building",
+                    b ? "its construction machine" : "no construction machine");
+        }
+        warMap.reset();
+        skirmishActive.reset();
+        SwitchSide(human);
     }
 }

@@ -572,3 +572,7 @@ after the first look (both sides blue; Martians too near Desert's).
 Update 359: the colours' preview battle: main menu, Colours (fits 640 x 480 with its new row), See them in a battle:
 the briefing, then sector 12's fortress at noon; Escape shows Colours; Preset there to Dusk, back and Resume: the
 base, units and fences turned at once; Auto Resolve: back to the Colours menu, no result screen, no record.
+
+Update 360: the Colours menu's model page: See them on their models: the four models drawn ("Colours: the Human models
+drawn (its command building, its construction machine)" and the Martian line in the log), each alone, cut out
+cleanly; Preset to Dusk turns them as the battle does (the Humans blue, the Martians green). Fits 640 x 480.

@@ -323,3 +323,50 @@ namespace wow
         }
     }
 }
+
+namespace wow
+{
+    // (round 364, the Colours menu's model page) the first started unit of `type` drawn as the battle draws it, cut
+    // out of the ground: the view centred on it, drawn once with the ground alone and once with everything (as walk
+    // about's capture), the w x h box round it keeping the pixels that differ (0 where nothing stands)
+    bool BattleMap::CutOut(int type, int w, int h, std::vector<uint32_t>& out)
+    {
+        const Unit* found = nullptr;
+        for (const Unit& u : units)
+            if (u.type == type && u.started) { found = &u; break; }
+        if (found) captureUnit = int(found - units.data());
+        if (!found) return false;
+        const int keepX = scrollX, keepY = scrollY;
+        const bool keepFog = fog.enabled;
+        fog.enabled = false;
+        capturing = true;
+        const int ux = int(found->x), uy = int(found->y);
+        const int sy = land.ProjectY(uy, land.HeightAt(ux, uy));
+        const int tw = std::max(64, viewW), th = std::max(64, viewH);
+        scrollX = ux - tw / 2;
+        scrollY = sy - th / 2;
+        std::vector<uint32_t> bare(size_t(tw) * size_t(th)), full(bare.size());
+        for (int pass = 0; pass < 2; pass++)
+        {
+            captureGroundOnly = pass == 0;
+            Canvas c((pass == 0 ? bare : full).data(), tw, th, res);
+            DrawLand(c);
+        }
+        capturing = captureGroundOnly = false;
+        captureUnit = -1;
+        fog.enabled = keepFog;
+        scrollX = keepX; scrollY = keepY;
+        // the box: the object's point a little below the middle (buildings and machines rise above their point)
+        out.assign(size_t(w) * size_t(h), 0);
+        const int x0 = tw / 2 - w / 2, y0 = th / 2 - h * 2 / 3;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                const int px = x0 + x, py = y0 + y;
+                if (px < 0 || py < 0 || px >= tw || py >= th) continue;
+                const size_t at = size_t(py) * size_t(tw) + size_t(px);
+                if (((full[at] ^ bare[at]) & 0xFFFFFF) != 0) out[size_t(y) * size_t(w) + size_t(x)] = full[at] | 0xFF000000u;
+            }
+        return true;
+    }
+}

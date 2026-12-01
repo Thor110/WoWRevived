@@ -32,6 +32,12 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 360** (round 364, the task list's C1): the Colours menu's **See them on their models**: a page with the
+  Human Command Post and construction vehicle and the Martian Communications Centre and construction unit, each
+  drawn once by the battle renderer in a hidden battle (as the preview battle is made; the unit alone, its parts
+  with it, cut out of the ground: `BattleMap::CutOut`) and turned live per pixel as the battle's tables turn theirs;
+  Preset, Random and See them in a battle on the page; fits 640 x 480. And the many-sides mode, when it comes, named
+  "Experimental:" in the menus (the owner: a one-off option, not recommended).
 - **Update 359** (round 363, the owner: the colours seen before a game): the Colours menu's **See them in a battle**
   starts a short skirmish (the player's side holding a fortress on sector 12 at noon, a small force coming), its
   Escape menu has **Colours** (in every battle now), changes show at once and are the player's own, and leaving

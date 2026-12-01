@@ -3374,6 +3374,7 @@ namespace wow
             {
                 const ViewObject& o = objects[next];
                 if (captureGroundOnly) continue;                   // (update 326: the walk's ground picture)
+                if (captureUnit >= 0 && o.unit != captureUnit) continue;   // (round 364: CutOut's one unit)
                 beamsTo(o.key);
                 if (o.unit >= 0 && size_t(o.unit) < units.size() && units[size_t(o.unit)].fogged) continue;   // 0x48B2D0
                 if (capturing && o.light >= 0) continue;           // (the walk's pictures: lights left out of both)

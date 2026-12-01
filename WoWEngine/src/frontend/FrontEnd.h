@@ -319,7 +319,14 @@ namespace wow
         // battle under way
         static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;
         static constexpr int CmdColourCampaigns = 0x904A, CmdColourPreset = 0x904B, CmdColourBattle = 0x904C;
-        bool colourPreview = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's
+        bool colourPreview = false;
+        // (round 364) the Colours menu's model page: the Human Command Post and construction vehicle, the Martian
+        // Communications Centre and construction unit, cut out of a hidden battle once and turned live
+        static constexpr int CmdColourModels = 0x904D, CutW = 180, CutH = 130, CutSmallW = 110;   // (the building's box, the machine's narrower)
+        std::unique_ptr<Screen> ColourModelsMenu(int previous);
+        void CaptureColourModels();
+        std::vector<uint32_t> colourCut[4];
+        bool colourCutTried = false;     // (round 363) the colours' preview battle: the picker sets the player's own; it ends back there   // (round 362) the player's colours in the regular campaigns, or the original's
         // (update 336) the colours of the game being played, where it has its own (from a custom campaign's file, then
         // from `<save>.colours` beside its save, then as the picker sets them in the game): the Humans', the
         // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used
