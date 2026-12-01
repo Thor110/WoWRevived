@@ -26,6 +26,7 @@
 #include "core/LandMaker.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
+#include "core/SettingsTable.h"
 #include "core/InputNames.h"
 
 #include <algorithm>
@@ -575,6 +576,9 @@ namespace wow
         {
             if (AnySaveGame()) m->AddButton(CmdLoadGame, 0x406);
             m->AddButton(CmdNewCampaign, 0x40C);
+            // (round 387) with WoW Engine's options off, the original's main menu and nothing else
+            if (ModernOn())
+            {
             // MODERN (docs/MODERN.md "The civil wars"): the side's civil war, under Start New Campaign
             m->AddButtonText(CmdNewCivilWar, res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar));
             // MODERN (update 246, docs/CUSTOM.md): the custom campaigns, under the civil war
@@ -583,6 +587,7 @@ namespace wow
             m->AddButtonText(0x9020, res.String(enginetext::Skirmish));
             // (update 279, the owner: under Custom Campaigns; docs/NETWORK.md)
             m->AddButtonText(CmdMultiplayer, res.String(enginetext::gametext::NetworkCampaign));
+            }
         }
         m->AddButton(CmdOptions, 0x401);
         m->AddButton(CdPlayer::Id, 0x402);
@@ -598,6 +603,14 @@ namespace wow
         m->AddButton(0x3EF, 0x410);   // Display Settings
         m->AddButton(0x3ED, 0x411);   // Sound Control
         m->AddButton(0x8117, 0x412);  // Critical event options
+        // (round 387, the owner) WoW Engine's options off: the original's options and one button to turn them on
+        if (!ModernOn())
+        {
+            m->AddButtonText(CmdModernMaster, res.String(enginetext::MoMasterTurnOn), 1);
+            m->AddButton(0x80CA, 0x534);  // Credits
+            m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
+            return m;
+        }
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md), above the credits
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
@@ -1562,9 +1575,12 @@ namespace wow
         m->AddButton(CmdMainMenu, 0x40A);              // "Return to Main Menu"
         m->AddButton(CmdCriticalEvents, 0x412);
         m->AddButton(CmdSoundControl, 0x411);
+        if (ModernOn())     // (round 387: hidden with WoW Engine's options off)
+        {
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md)
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
+        }
         AddEditorRows(*m);      // (update 310: the editor, in a single-player game; docs/SKIRMISH.md)
         // (MODERN, update 282) a network match's pause, by its option
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
@@ -1591,10 +1607,13 @@ namespace wow
         // menu ends as the game's did, update 265, the owner; since 270 the bottom one is Auto Resolve Battle)
         m->AddButton(CmdCriticalEvents, 0x412);
         m->AddButton(CmdSoundControl, 0x411);
+        if (ModernOn())     // (round 387: hidden with WoW Engine's options off)
+        {
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay));
         // (round 363, the owner: the colours picked where they're seen) Colours, straight from the battle
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));
+        }
         // MODERN (update 270, the owner): Auto Resolve Battle, the rest of the fight settled on the war map (the
         // battle map's losses kept, then the side with more men left takes the sector, WarMap::FightBattle)
         if (netMatch && netMatch->playing && netMatch->setup.options.pause != game::PauseControl::Off && netMatch->match)
@@ -1635,6 +1654,21 @@ namespace wow
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
+        // (round 387) WoW Engine's options on (param 1) or off (0): off applies the original game's values and hides
+        // every new menu entry, leaving one button in Game Options to turn them on again
+        if (command.id == CmdModernMaster)
+        {
+            const bool on = command.param != 0;
+            if (!on)
+                for (const settingstable::Setting& st : settingstable::Settings)
+                    if (const char* v = settingstable::PresetValue(0, st)) ini.SetString(st.section, st.name, v);
+            ini.SetBool("Modern", "Modern options", on);
+            ApplyModernOptions();
+            ApplyColours();
+            SDL_Log("WoW Engine's options %s", on ? "on" : "off: the original game only");
+            ShowMenu(GameOptions(CmdMainMenu), CmdMainMenu);
+            return;
+        }
         if (EarthCommand(command)) return;      // (round 371, the earth editor)
         if (KeysCommand(command)) return;       // (update 350, the Keys screen)
         int current = screen ? screen->Id() : CmdMainMenu;
@@ -2528,6 +2562,7 @@ namespace wow
         s.viewOther = netMatch ? !netMatch->host : map->ViewingOther();    // (update 310: the editor's side)
         s.hotseat = !netMatch && map->Hotseat();
         s.editor = !netMatch && map->Editing();
+        s.sideSwap = !netMatch && !networkGame && ini.GetBool("Modern", "Side swap", false);
         // (update 335, docs/MODES.md "The lock-down list" 1) the cheats a skirmish's battle is played with: written into
         // its record, and a replay plays with the record's, whatever is typed now
         bool noFog = cheats.noFog, shym = cheats.shym, mat = Mat();
@@ -3251,7 +3286,7 @@ namespace wow
         // (update 310, docs/SKIRMISH.md "The editor") H in a game opened in the editor: the other side to order. Only
         // there: in a game played as it is (single player or a match) H does nothing, so it can't be pressed by chance
         if (key == int(SDLK_H) && cheatCode == 0 && !netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))
-            if (WarMap* map = ActiveWarMap(); map && map->Editing())
+            if (WarMap* map = ActiveWarMap(); map && (map->Editing() || (!networkGame && ini.GetBool("Modern", "Side swap", false) && (map->SetSideSwap(true), true))))
             {
                 bool switched = true;
                 if (screen->Id() == BattleMap::Id) switched = static_cast<BattleMap*>(screen.get())->EditorSwitchSide();

@@ -301,6 +301,12 @@ namespace wow
         int lastAiDepth = 5;
         // (update 351, the owner: a proper save editor; Editor.cpp) a sector edited from the war map: its holder,
         // its objects removed, units added, each through the save's own form and the game opened again
+        std::unique_ptr<Screen> EditObjectMenu();      // (round 387) an object's menu: its group, removed
+        int GroupMost() const;
+        // (round 387) WoW Engine's options shown and on ([Modern] "Modern options"); off: the original game only
+        bool ModernOn() const { return ini.GetBool("Modern", "Modern options", true); }
+        static constexpr int CmdModernMaster = 0x906A;
+        int editObject = 0;
         std::unique_ptr<Screen> EditSectorMenu(int sector);
         std::unique_ptr<Screen> EditAddMenu(int faction, int kind, int page);
         std::unique_ptr<Screen> EditAddKindMenu();

@@ -48,6 +48,8 @@ namespace wow
         constexpr int CmdMakerStart = 0x9046;       // a start: param 1 the Humans', 0 the Martians'; + 10 a random map; 20 a new seed
         constexpr int CmdSaveAsCampaign = 0x9047;   // the war map's Save as a campaign: the name and author
         constexpr int CmdSaveCampaignNow = 0x9048;  // the files written
+        constexpr int CmdEditObject = 0x9068;       // (round 387) an object's own menu: param list x 1000 + its place
+        constexpr int CmdEditGroup = 0x9069;        // a unit's group one larger (param + 100000) or one smaller
         constexpr int TypesPerPage = 8;
         constexpr int PerPage = 5;          // (update 351: 8 before; two new-save rows above them now; 354: and Make a campaign)
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3, Multiverse = 4 };     // (Multiverse: round 374)
@@ -315,6 +317,39 @@ namespace wow
             });
             Show(EditSectorMenu(editSector));
             return true;
+        case CmdEditObject:
+            editObject = command.param;
+            Show(EditObjectMenu());
+            return true;
+        case CmdEditGroup:
+        {
+            // a unit's group: one more (a copy of its last, with an id of its own) or one fewer, 1 to 256 (the save's
+            // own bound); past the original's most it's said, in red, that the original game would crash on it
+            const bool more = command.param >= 100000;
+            ApplySaveEdit([this, more](SaveFile& save) {
+                auto& list = save.Sector(editSector).lists[size_t(std::clamp(editObject / 1000, 0, 5))];
+                const size_t at = size_t(editObject % 1000);
+                if (at >= list.size()) return false;
+                SaveObject& o = list[at];
+                const size_t n = o.BattleUnitCount();
+                if (more)
+                {
+                    if (n >= 256 || !o.DuplicateLastVehicle()) return false;
+                    std::vector<bool> used = save.UsedIds();
+                    const auto ids = o.IdOffsets();
+                    if (!ids.empty())
+                    {
+                        const int id = SaveFile::TakeId(used);
+                        for (int b = 0; b < 4; b++) o.bytes[ids.back() + size_t(b)] = uint8_t(uint32_t(id) >> (8 * b));
+                    }
+                }
+                else if (n <= 1 || !o.RemoveBattleUnit(n - 1)) return false;
+                SDL_Log("Editor: sector %d: type %d's group now %zu", editSector, o.Type(), o.BattleUnitCount());
+                return true;
+            });
+            Show(EditObjectMenu());
+            return true;
+        }
         case CmdEditAddKind:
             Show(EditAddKindMenu());
             return true;
@@ -465,7 +500,12 @@ namespace wow
                     const int type = objects[i].Type();
                     auto u = map->Units().find(type);
                     const std::string name = u != map->Units().end() && u->second.nameText ? res.String(u->second.nameText) : "#" + std::to_string(type);
-                    m->AddButtonText(CmdEditRemove, res.String(enginetext::EdRemove) + ": " + sideName(human) + ", " + name, list * 1000 + int(i));
+                    // (round 387) a unit shows its group's size, red past the original's most; a click opens its menu
+                    std::string row = sideName(human) + ", " + name;
+                    const size_t group = list < 2 ? objects[i].BattleUnitCount() : 0;
+                    if (group) row += " (" + std::to_string(group) + ")";
+                    m->AddButtonText(CmdEditObject, row, list * 1000 + int(i));
+                    if (group > size_t(GroupMost())) m->WarnLast();
                 }
             }
             m->AddButtonText(CmdEditAddKind, res.String(enginetext::EdAdd));
@@ -473,6 +513,45 @@ namespace wow
         else m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoNewSave)));
         m->AddBottomButton(CmdEditBack, 0x40F);
         m->SetPrevious(WarMap::Id);
+        return m;
+    }
+
+    // (round 387, the owner: the save editor's "limit lens" for groups) an object's menu: removed, or a unit's group
+    // made larger or smaller; the original's most (8, [Editor] "Most to a group") said, and past it in red
+    int FrontEnd::GroupMost() const { return std::clamp(ini.GetInt("Editor", "Most to a group", 8), 1, 256); }
+
+    std::unique_ptr<Screen> FrontEnd::EditObjectMenu()
+    {
+        WarMap* map = ActiveWarMap();
+        auto m = std::make_unique<Menu>(CmdEditObject, res, settings.colours, 0, warmap::PaletteGroup);
+        std::optional<SaveFile> save;
+        if (map)
+            if (auto data = map->SaveData())
+                try { save = SaveFile::Parse(*data); } catch (const std::exception&) {}
+        const int list = std::clamp(editObject / 1000, 0, 5);
+        const size_t at = size_t(editObject % 1000);
+        if (!save || !map || at >= save->Sector(editSector).lists[size_t(list)].size())
+        {
+            m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoNewSave)));
+            m->AddBottomButton(CmdEditSector, 0x40F);
+            return m;
+        }
+        const SaveObject& o = save->Sector(editSector).lists[size_t(list)][at];
+        auto u = map->Units().find(o.Type());
+        const std::string name = u != map->Units().end() && u->second.nameText ? res.String(u->second.nameText) : "#" + std::to_string(o.Type());
+        m->AddHeadingText(name);
+        if (list < 2)
+        {
+            const int n = int(o.BattleUnitCount()), most = GroupMost();
+            m->AddButtonText(CmdEditGroup, enginetext::FillText(res.String(enginetext::EdGroupMore), std::to_string(n)), 100000);
+            m->AddButtonText(CmdEditGroup, enginetext::FillText(res.String(enginetext::EdGroupLess), std::to_string(n)), 0);
+            const std::string note = enginetext::FillText(enginetext::FillText(res.String(n > most ? enginetext::EdGroupPast : enginetext::EdGroupWithin), std::to_string(n)), std::to_string(most));
+            m->AddButtonText(CmdEditObject, note, editObject);
+            if (n > most) m->WarnLast();
+        }
+        m->AddButtonText(CmdEditRemove, res.String(enginetext::EdRemove), editObject);
+        m->AddBottomButton(CmdEditSector, 0x40F);
+        m->SetPrevious(CmdEditSector);
         return m;
     }
 

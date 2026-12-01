@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 380** (round 387, phase 0): the save editor's object menu and group lens (`EditObjectMenu`, `[Editor]
+  "Most to a group"`, a test); `[Modern] "Side swap"`; the original-game-only master switch (`[Modern] "Modern
+  options"`, `ModernOn`, Presets' The original game only, Game Options' one button); the owner's WoWViewer and tools
+  folder notes. wowtests 112.
 - **Update 379** (round 386, phase 0): the save bridge splits groups past the original's 5 into groups it knows,
   every unit kept (`hooks::SplitLargeGroups`, `--convert-save --group-most n`, a test); the owner's constrain-to-the-
   original and Sieve notes (TASKLIST 0k-0m). wowtests 111.

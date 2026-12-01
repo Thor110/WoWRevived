@@ -130,7 +130,9 @@ namespace wow::enginetext
         KyBattleEditorHeading, KyWarEditorHeading, KyEdRaise, KyEdLower, KyEdFlatten, KyEdWater, KyEdPod,     // 1874-1880 (round 385)
         KyEdFractal, KyEdNextFractal, KyMapAdd, KyMapCut, KyMapLarger, KyMapSmaller, KyMapWider,              // 1881-1887 (round 385)
         KyMapNarrower, KyMapReset, KyMapNewSeed, KyMapSide, KyMapJelly, KyMapLandPull, KyMapUndo,             // 1888-1894 (round 385)
-        Last = 1894,
+        EdGroupMore, EdGroupLess, EdGroupWithin, EdGroupPast,                                                 // 1895-1898 (round 387)
+        MoMasterTurnOn, MoMasterTurnOff,                                                                      // 1899-1900 (round 387)
+        Last = 1900,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -360,6 +362,12 @@ namespace wow::enginetext
         { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
         { EeMapEditor, { "War map editor", "Éditeur de carte de guerre", "Kriegskarten-Editor", "Editor della mappa di guerra", "Editor del mapa de guerra" } },
         { EeMapHelp, { "Drag a sector to move it, the wheel to grow it; A adds, Delete cuts; + - size, [ ] shape; R resets, N new seed; H side; Backspace undoes; Esc back.", "Glissez un secteur pour le déplacer, la molette pour l'agrandir ; A ajoute, Suppr retire ; + - taille, [ ] forme ; R remet, N graine ; H camp ; Retour arrière annule ; Échap.", "Sektor ziehen zum Verschieben, Mausrad zum Wachsen; A fügt hinzu, Entf entfernt; + - Größe, [ ] Form; R zurück, N Startwert; H Seite; Rücktaste rückgängig; Esc.", "Trascina un settore per spostarlo, la rotellina per ingrandirlo; A aggiunge, Canc toglie; + - dimensione, [ ] forma; R azzera, N seme; H fazione; Backspace annulla; Esc.", "Arrastre un sector para moverlo, la rueda para agrandarlo; A añade, Supr quita; + - tamaño, [ ] forma; R restablece, N semilla; H bando; Retroceso deshace; Esc." } },
+        { MoMasterTurnOn, { "WoW Engine's options: turn them on", "Options de WoW Engine : les activer", "WoW Engine-Optionen einschalten", "Opzioni di WoW Engine: attivale", "Opciones de WoW Engine: activarlas" } },
+        { MoMasterTurnOff, { "The original game only (WoW Engine's options off and hidden)", "Le jeu original seul (options de WoW Engine masquées)", "Nur das Originalspiel (WoW Engine-Optionen aus)", "Solo il gioco originale (opzioni di WoW Engine nascoste)", "Solo el juego original (opciones de WoW Engine ocultas)" } },
+        { EdGroupMore, { "One more to the group (%s now)", "Un de plus au groupe (%s)", "Einer mehr in der Gruppe (jetzt %s)", "Uno in più nel gruppo (ora %s)", "Uno más al grupo (ahora %s)" } },
+        { EdGroupLess, { "One fewer (%s now)", "Un de moins (%s)", "Einer weniger (jetzt %s)", "Uno in meno (ora %s)", "Uno menos (ahora %s)" } },
+        { EdGroupWithin, { "%s in the group: within the original game's %s", "%s dans le groupe : dans les %s du jeu original", "%s in der Gruppe: innerhalb der %s des Originalspiels", "%s nel gruppo: entro i %s del gioco originale", "%s en el grupo: dentro de los %s del juego original" } },
+        { EdGroupPast, { "%s in the group: past the original game's %s, it would crash there (WoW Engine plays it)", "%s dans le groupe : au-delà des %s du jeu original, qui planterait (WoW Engine le joue)", "%s in der Gruppe: über den %s des Originalspiels, es würde abstürzen (WoW Engine spielt es)", "%s nel gruppo: oltre i %s del gioco originale, che andrebbe in crash (WoW Engine lo gioca)", "%s en el grupo: más allá de los %s del juego original, que fallaría (WoW Engine lo juega)" } },
         { KyBattleEditorHeading, { "The battle map editor's keys", "Touches de l'éditeur de bataille", "Tasten des Schlachtkarten-Editors", "Tasti dell'editor di battaglia", "Teclas del editor de batalla" } },
         { KyWarEditorHeading, { "The war map editor's keys", "Touches de l'éditeur de carte de guerre", "Tasten des Kriegskarten-Editors", "Tasti dell'editor della mappa di guerra", "Teclas del editor del mapa de guerra" } },
         { KyEdRaise, { "Raise the ground", "Élever le sol", "Boden anheben", "Alza il terreno", "Elevar el terreno" } },

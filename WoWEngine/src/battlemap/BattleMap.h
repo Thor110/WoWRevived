@@ -108,6 +108,7 @@ namespace wow
             bool viewOther = false;     // (update 282) the joining player's machine: its view is the other side's
         bool hotseat = false;       // (update 310) the editor's: both sides the player's, no battle AI
         bool editor = false;        // (update 310) a game in the editor: H switches the side ordered
+        bool sideSwap = false;      // (round 387) [Modern] "Side swap": H switches the side in single player too
         // (update 329, docs/ARENA.md) the sides the battle AI plays: bit 1 the computer's (the original's, the
         // default), bit 0 the player's side too (the arena: both sides played by the original's AI)
         int aiSides = 2;
@@ -882,7 +883,7 @@ namespace wow
         bool EditorOn() const { return setup.editor; }     // (round 385: its keys bound by the Keys screen)
         bool EditorSwitchSide()
         {
-            if (!setup.editor) return false;
+            if (!setup.editor && !setup.sideSwap) return false;
             viewOther = !viewOther;
             std::fill(selected.begin(), selected.end(), false);
             popup.clear();

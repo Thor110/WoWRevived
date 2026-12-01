@@ -20,7 +20,10 @@ of what the engine is; this is the list to work from.
 0d. [x] **The original's earth previewed** (9c, round 384): the earth editor shows the British Isles' 30 sectors each
     in its own colour (from the game's sector map) for a war map skirmish on the original's earth; its Sectors row
     steps between "the original's (30)" and made earths of 2-30; the Skirmish menu has its Earth row for it too.
-0e. [ ] **Save swap** (round 384, the owner): a Modern option that lets H swap sides in the middle of a single-player
+0e. [x] **Save swap** (round 387: `[Modern] "Side swap"`, off: H in a single-player game switches the side you
+    order, as the editor does, never in a network match; off by default so it can't be pressed by chance; the
+    computer goes on playing its own side; a full swap, the computer taking the side left, is the next step) (round
+    384, the owner): a Modern option that lets H swap sides in the middle of a single-player
     game (not only in the editor, where it already does), the computer taking over the side left; never in network
     play, as with the cheats.
 0f. [ ] **Network play reads ownership only** (round 384, the owner): through a wowrelay server, each machine reads no
@@ -37,6 +40,14 @@ of what the engine is; this is the list to work from.
 0k. [x] **Groups kept to the original's sizes** (round 386): the save bridge splits a group past 5 units into
     groups of 5 for the original, forces kept (`--convert-save --group-most n`; SAVES.md). Next: route objects, and
     WoWRevived's C# launcher calling the bridge before it starts the original.
+0n. [x] **The save editor's group lens** (round 387): a unit's row shows its group's size, red past the original's
+    most (`[Editor] "Most to a group"`, 8); its menu makes the group one larger or smaller (1-256, the save's own
+    bound), past the most saying the original would crash there, saved as asked. Next: a most for each kind
+    (handling machines and diggers 4, buildings), the battle map's own placement and the .nsb limits the same way.
+0o. [ ] **WoWViewer reproduced natively** (round 387, the owner): its views (archives, sprites, models, sounds, the
+    .ojd files) in the engine's own tools for every system, AI.ojd, OBJ.ojd and TEXT.ojd edited within the original's
+    specs (as far as WoWRevived's patches go, translations later); the release folder tidied: wowrelay and the tools in
+    a tools folder, the programs and the shortcuts at the top.
 0l. [ ] **Everything the engine writes constrainable to the original** (round 386, the owner): saves (in: groups),
     maps, mini-maps, battle maps (in: the pack), war maps (the exe patch, 12), all held to the original's 30 sectors,
     British Isles size and limits when asked; one install able to start the original WoW.exe (patched, WoWRevived's)
@@ -116,7 +127,10 @@ of what the engine is; this is the list to work from.
     section taken off the list is reset with the rest, one added is kept. Round 383: the chain as a menu (Presets,
     Restore every setting: what's kept), each section a click between kept and reset. Next: the Colours and Keys
     resets joined to it.
-17b. [ ] **The original game's menus only** (round 381, the owner): one Options switch that shows the original's
+17b. [x] **The original game's menus only** (round 387 in: `[Modern] "Modern options"`; Presets, The original game
+    only: the original's values and menus, WoW Engine's main menu entries, option rows, colours, keys, mods, presets
+    and editor hidden, one button in Game Options to turn them on; left on by default for now, the owner to decide
+    whether a first start boots the original only) (round 381, the owner): one Options switch that shows the original's
     menus and features alone, with one extra button there to switch everything new back on.
 17d. [ ] **Menus as data** (round 382, the owner): each menu an ini-like layout a mod can change: rows added,
     removed or reordered (a mod can drop the original-game toggle; it's only the main game's), a slider turned into
@@ -207,6 +221,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 387: the save editor's group lens; Side swap; the original game only switch; groups split by the bridge (386).
 
 - Round 385: the Keys screen by groups and pages; the editors' keys; mouse and game pad buttons as keys.
 

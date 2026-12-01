@@ -364,6 +364,21 @@ music box. (docs/FINAL.md M1.)
 `[Modern] "Walk about"` (off by default): on the battle map F8 pauses the battle and walks it in first person, the
 objects as cut-outs made from the game's own pictures. Single player only. docs/WALKABOUT.md, README-WALKABOUT.txt.
 
+### The original game only (round 387)
+
+`[Modern] "Modern options"` (1 by default) is WoW Engine's master switch. Game Options, Presets, **The original game
+only** turns it off: every setting the presets set takes the original game's value, and the menus show the original's
+entries alone (the main menu without the civil war, custom campaigns, skirmish and the engine's network game; Game
+Options, the war map's and the battle map's menus without Modern Options, Modern Gameplay, Colours, Keys, Mods,
+Presets and the editor). Game Options then has one extra button, **WoW Engine's options: turn them on**. The presets
+never change the switch (`PresetValue` leaves it out), so As the original game doesn't hide the menus. Whether a
+first start should boot with it off is the owner's to decide.
+
+### Side swap (round 387)
+
+`[Modern] "Side swap"` (off): H in a single-player game switches the side you order on the war map and the battle
+map, as it does in the editor; never in a network match. The computer goes on playing its own side.
+
 ### Key bindings (update 209)
 
 The two maps' keys can be changed in WoWRevived.ini, section `[Keys]`: an entry for an action with the key's

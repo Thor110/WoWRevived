@@ -692,6 +692,12 @@ The Modern Options menu is opened from Game Options in the main menu, or from Ca
 | Discord rich presence | On | Discord rich presence |
 | Record input / Play a recording | | Record a game's input and play it back |
 
+**The original game only** ( Game Options, Presets ) hides every new option and menu entry and puts the original
+game's values back; Game Options then has one button, **WoW Engine's options: turn them on**, to bring them all back.
+**Side swap** ( Modern Options ) lets H switch the side you play in a single-player game, never online. In the save
+editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
+original game would crash on it ( WoW Engine plays it ).
+
 The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
 a row pressed waiting for the new key, the game's own keys a button away. A key can be any keyboard key, the mouse's

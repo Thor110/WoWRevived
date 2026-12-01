@@ -35,6 +35,7 @@ namespace wow::settingstable
         { "Event", "Critical event options: which events stop the war map's clock. 1 on, 0 off." },
         { "Colours", "Text colours: an index into the screen's palette." },
         { "Mods", "The mods in the Mods folder that are turned on (README-MODS.txt)." },
+        { "Editor", "The save editor's limits for the original game." },
         { "Restore", "What Game Options, Presets, Restore every setting keeps (round 382): the sections listed, split by |." },
         { "Game", "The battle map's light." },
         { "Briefing", "" },
@@ -73,6 +74,8 @@ namespace wow::settingstable
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
+        { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again." },
+        { "Modern", "Side swap", "0", "H switches the side you play in a single-player game, on the war map and the battle map, as the editor\ndoes (round 387; never in a network match; off so it can't be pressed by chance). The computer goes on playing\nits own side." },
         { "Modern", "Layered war map, Humans", "0", "A Multiverse earth's war map, as the Humans see it, painted in layers by height (1) or from blocks of\ntheir own map's fields and hills (0)." },
         { "Modern", "Layered war map, Martians", "1", "A Multiverse earth's war map, as the Martians see it, painted in layers by height (1) or from blocks of\ntheir own map's red rock (0)." },
         // [Multiplayer] (update 282)
@@ -176,6 +179,7 @@ namespace wow::settingstable
         { "Colours", "Hue Martians", "0", "The same for the Martians' units." },
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
         { "Mods", "Enabled", "", "The mods turned on: their folders in Mods (the main folder's), a \"|\" apart, the first winning where two change\none file (Game Options, Mods sets it; used from the next start; README-MODS.txt)." },
+        { "Editor", "Most to a group", "8", "The save editor's most units to a group for the original game (round 387): a group past it shows in red,\nwith the warning that the original would crash on it; still saved as asked, up to the save's own 256." },
         { "Restore", "Keep", "Screen|WoW Engine|Keys|Colours|Mods|Skirmish|Restore", "The sections Restore every setting keeps as they are, a \"|\" apart: take one away and it goes back to its\ndefaults with the rest; add one (Sound\\Volume, Modern...) and it's kept too." },
         { "Colours", "In campaigns", "0", "1: these colours in the Human and Martian campaigns too; 0: the original colours there (a game's own colours,\nset in that game or by its custom campaign, still apply). The civil wars, skirmishes and network matches always use them." },
         { "Colours", "Menu Heading", "7", "" }, { "Colours", "Menu Items", "4", "" }, { "Colours", "Menu Static Text", "4", "" },
@@ -305,6 +309,8 @@ namespace wow::settingstable
         std::string lower = s.name;
         for (char& c : lower) c = char(c >= 'A' && c <= 'Z' ? c + 32 : c);
         const bool saysOriginal = lower.find("original") != std::string::npos;
+        // (round 387) the master switch isn't a preset's: it's set by its own button, so the presets never hide the menus
+        if (is(s.section, "Modern") && is(s.name, "Modern options")) return nullptr;
         if (is(s.section, "Modern"))
         {
             if (is(s.name, "Discord rich presence")) return nullptr;

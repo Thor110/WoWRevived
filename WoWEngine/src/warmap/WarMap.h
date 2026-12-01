@@ -329,6 +329,10 @@ namespace wow
             LayoutAll();        // (update 351: every side's counters shown in the editor, and hidden again after)
         }
         bool Editing() const { return editing; }
+        // (round 387) [Modern] "Side swap": H switches the side in a single-player game, not only in the editor (the
+        // computer goes on playing its own side, as in the editor without hotseat); never in a match
+        void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }
+        bool SideSwap() const { return sideSwap; }
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
         // type builds, full health), in the editor only; kind as a save list: 0 units, 2 constructions, 4 resources
         int EditorAdd(int type, int sector, bool players, int kind);
@@ -336,7 +340,7 @@ namespace wow
         bool ViewingOther() const { return viewOther; }
         void EditorSwitchSide()
         {
-            if (match || (!editing && !viewOther)) return;
+            if (match || (!editing && !sideSwap && !viewOther)) return;
             viewOther = !viewOther;
             localPlayer = viewOther ? 1 : 0;
             selection.clear();
@@ -430,6 +434,7 @@ namespace wow
         int localPlayer = 0;             // the local player's side in the commands (0 the host's, 1 the other)
         bool viewOther = false;
         bool editing = false, hotseat = true;   // (update 310) the editor
+        bool sideSwap = false;                  // (round 387)
         bool match = false;              // a network match: both sides players, no computer player
         bool matchPaused = false;        // (update 283) paused: "View map" offered
         bool visitWanted = false;

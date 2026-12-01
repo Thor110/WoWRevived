@@ -49,6 +49,8 @@ namespace wow
         m->AddButtonText(CmdPresetApply, res.String(restoreArmed ? enginetext::PrRestoreSure : enginetext::PrRestore), 3);
         if (restoreArmed) m->WarnLast();
         m->AddButtonText(CmdRestoreKeep, res.String(enginetext::PrKeepMenu));
+        // (round 387) the original game only: every new option off and hidden, one button in Game Options back
+        m->AddButtonText(CmdModernMaster, res.String(enginetext::MoMasterTurnOff), 0);
         if (!presetDone.empty()) m->AddTextBlock(m->WrapBlock(presetDone));
         m->AddBottomButton(CmdOptions, 0x40F);
         m->SetPrevious(CmdOptions);

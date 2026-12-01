@@ -525,3 +525,25 @@ TEST("save bridge: a unit's group of 12 split into 5, 5 and 2 for the original, 
     const auto kept = wow::hooks::ConvertForOriginal("Human.001", bytes, 1, 0);
     CHECK(kept.bytes == bytes);
 }
+
+// (round 387) the save editor's group step: one more unit, a copy of the last with an id of its own, and one fewer
+TEST("save editor: a group grown by one gets a new id; shrunk by one, the count follows")
+{
+    SaveFile s = MakeSave();
+    std::vector<bool> used = s.UsedIds();
+    SaveObject o = SaveObject::MakeUnit(12, 0, 30, 3, 100, false);
+    o.Renumber(used);
+    REQUIRE(o.DuplicateLastVehicle());
+    const auto ids = o.IdOffsets();
+    const int id = SaveFile::TakeId(used);
+    for (int b = 0; b < 4; b++) o.bytes[ids.back() + size_t(b)] = uint8_t(uint32_t(id) >> (8 * b));
+    CHECK_EQ(o.BattleUnitCount(), size_t(4));
+    std::vector<uint32_t> seen;
+    for (size_t at : o.IdOffsets()) seen.push_back(uint32_t(o.bytes[at]) | uint32_t(o.bytes[at + 1]) << 8 | uint32_t(o.bytes[at + 2]) << 16 | uint32_t(o.bytes[at + 3]) << 24);
+    std::sort(seen.begin(), seen.end());
+    CHECK(std::adjacent_find(seen.begin(), seen.end()) == seen.end());
+    CHECK(o.RemoveBattleUnit(3));
+    CHECK_EQ(o.BattleUnitCount(), size_t(3));
+    s.Sector(30).lists[0].push_back(o);
+    CHECK(SaveFile::Parse(s.Write()).Sector(30).lists[0].back().BattleUnitCount() == 3);
+}

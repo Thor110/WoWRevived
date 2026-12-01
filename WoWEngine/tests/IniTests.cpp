@@ -229,7 +229,7 @@ TEST("presets: the original game turns every modern switch off (the \"original\"
         const char* original = PresetValue(0, s);
         const char* defaults = PresetValue(1, s);
         const char* modern = PresetValue(2, s);
-        if (section == "Modern" && name != "Discord rich presence")
+        if (section == "Modern" && name != "Discord rich presence" && name != "Modern options")     // (round 387: the master switch, its own button)
         {
             REQUIRE(original && defaults && modern);
             CHECK_EQ(std::string(defaults), example);

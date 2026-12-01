@@ -63,3 +63,6 @@ new lines go at the end.
 - The earth editor shows the original British Isles too: its 30 sectors, each in its own colour.
 - The Keys screen has every key now, the editors' too, as many pages as it needs, and a key can be a mouse's middle or side button or a game pad's button.
 - WoWEngine --convert-save now splits any group of more than five units into groups of five for the original game, keeping every unit.
+- The original game only (Game Options, Presets): every new option and menu entry hidden, the original's values back; one button in Game Options turns them all on again.
+- Side swap (a Modern option, off): H switches the side you play in a single-player game.
+- The save editor: a unit's group made larger or smaller; past eight it's red, with the warning that the original would crash on it.
