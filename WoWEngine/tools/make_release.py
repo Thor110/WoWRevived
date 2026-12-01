@@ -102,9 +102,8 @@ def main():
         (ROOT / 'readme' / 'README-TEXTURE-PACKS.txt', True),
         (ROOT / 'readme' / 'README-SOUNDS.txt', True),
         (ROOT / 'readme' / 'README-MODS.txt', True),          # (round 366) the Mods folder and menu
-        # every setting with its description and default, nothing set (update 248): beside, not in place of, a
-        # player's WoWRevived.ini, which WoWLauncher documents the same way
-        (ROOT / 'readme' / 'WoWRevived.default.ini', True),
+        # (round 381) no WoWRevived.default.ini: the launcher and the game each write the documented WoWRevived.ini
+        # (every setting, its description and default) when it's missing, and add new settings to it
         (ROOT / 'readme' / 'THIRD-PARTY.txt', True),          # the licences of SDL3, stb_vorbis and cgltf
         (REPO / 'LICENSE', False),
     ]
@@ -125,6 +124,16 @@ def main():
         # SDL3 built by the project sits in _deps; an installed SDL3 is found by the system instead
         for lib in sorted((build_dir / '_deps').glob('sdl3-build/libSDL3.so*')) + sorted((build_dir / '_deps').glob('sdl3-build/libSDL3*.dylib')):
             files.append((lib, False))
+
+    # (round 381, the owner) a WoWInstaller shortcut beside the programs for each system, so it's plain where to
+    # begin: it starts WoWLauncher, which installs the game from the discs and then takes the shortcut away
+    if WINDOWS:
+        (out / 'WoWInstaller.cmd').write_bytes(b'@echo off\r\nrem Installs the game from its discs (WoWLauncher), then this file goes.\r\nstart "" "%~dp0WoWLauncher.exe"\r\n')
+    else:
+        shortcut = out / ('WoWInstaller.command' if MACOS else 'WoWInstaller.sh')
+        shortcut.write_bytes(b'#!/bin/sh\n# Installs the game from its discs (WoWLauncher), then this file goes.\ncd "$(dirname "$0")" && exec ./WoWLauncher "$@"\n')
+        shortcut.chmod(0o755)
+    print('  WoWInstaller shortcut')
 
     missing = []
     for path, required in files:

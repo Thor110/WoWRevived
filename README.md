@@ -262,7 +262,7 @@ The road map for this project.
 		- Loose sound files: WAV, OGG, MP3 or FLAC ( or the game's own .snd ) in SFX and VOX in place of any sound effect or voice line. ( README-SOUNDS.txt )
 		- Unit models from OBJ, glTF or GLB in a texture pack, part by part, keeping the game's animation. ( README-TEXTURE-PACKS.txt )
 		- Buildings stay as they are: they aren't 3D models but pictures rendered beforehand and cut into pieces, so they're reworked with texture packs and PNGs rather than replaced as models.
-	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher and kept as the game saves settings; WoWRevived.default.ini ships beside the programs.
+	- A documented WoWRevived.ini: every setting with its description and default, written by the launcher or the game, whichever starts first, and kept as the game saves settings; delete it and it's made again with every setting at its default.
 	- Building on the battle map as in the original: construction vehicles place buildings, turrets, mines and fences, with the green and red placement outline; fences laid post by post and shot down post by post.
 	- Breakable bridges, and the route finder spread over the game's updates as in the original.
 	- A log file that records crashes and stalls, to make bug reports easier.
@@ -604,6 +604,8 @@ The source code and its documentation are in the [WoWEngine](WoWEngine) folder, 
 ### Installing
 
 WoWEngine comes with its own installer and launcher, WoWLauncher, laid out like the WoWRevived launcher. ( This is not the original game's installer, which should still not be used for the patched game. )
+
+Start with **WoWInstaller** beside the programs ( WoWInstaller.cmd on Windows, WoWInstaller.command on macOS, WoWInstaller.sh on Linux ): it opens WoWLauncher to install the game, and is taken away once the game is installed, leaving WoWLauncher to start it from then on. WoWRevived.ini is written by the launcher or the game, whichever starts first, with every setting described; delete it and it's made again with every setting at its default.
 
 - Insert either disc, or both, and it finds them within a couple of seconds, or choose **Use Disc Images...** to install from .iso or .bin/.cue images instead.
 - It copies the game, rips the music from the discs and copies in the updated TEXT.ojd for the language of your discs.

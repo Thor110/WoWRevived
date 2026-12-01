@@ -13,6 +13,8 @@
 
 #include <SDL3/SDL_log.h>
 
+#include "core/SettingsTable.h"
+
 #include <cstdio>
 #include <cstdlib>
 
@@ -23,6 +25,12 @@ namespace wow
         // the file is created on the first change if it isn't there yet
         auto existing = files.Resolve(IniStore::FileName());
         ini->Load((existing ? *existing : files.Root() / IniStore::FileName()).string());
+    }
+
+    bool Settings::Document()
+    {
+        if (!settingstable::Document(*ini)) return true;     // (nothing to add)
+        return ini->Save();
     }
 
     Settings::~Settings()

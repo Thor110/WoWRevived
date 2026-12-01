@@ -250,6 +250,15 @@ namespace wow::install
         if (Lower(language).rfind("en", 0) == 0) copy("wotw-man-english-v1.pdf");
     }
 
+    void RemoveInstallerShortcut(const fs::path& folder)
+    {
+        for (const char* name : { "WoWInstaller.cmd", "WoWInstaller.command", "WoWInstaller.sh" })
+        {
+            std::error_code ec;
+            if (fs::remove(folder / name, ec)) std::printf("Removed %s (the game is installed)\n", name);
+        }
+    }
+
     bool DocumentSettings(const fs::path& target)
     {
         IniStore ini;
@@ -328,6 +337,7 @@ namespace wow::install
         CopyExtras(options.target);         // (before the text, which takes the folder away when it's done)
         CopyLanguageText(options.target);
         DocumentSettings(options.target);   // (update 248) every setting's description and default in WoWRevived.ini
+        RemoveInstallerShortcut(options.target);    // (round 381: its job is done)
         wow::GameFiles files(options.target);
         if (!result.humanDisc) result.warnings.push_back("The Human disc wasn't copied, so its music (Music-Human) is missing.");
         if (!result.martianDisc) result.warnings.push_back("The Martian disc wasn't copied, so its music (Music-Martian) is missing.");

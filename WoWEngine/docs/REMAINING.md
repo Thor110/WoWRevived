@@ -2,7 +2,8 @@
 
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
-needs the owner. FINAL.md stays the working list; this is the overview.
+needs the owner. FINAL.md stays the working list; this is the overview. (Round 381) **docs/TASKLIST.md** is the list to work from
+now: everything open, the owner's Multiverse and editor notes with it, in phases.
 
 ## Where things stand
 

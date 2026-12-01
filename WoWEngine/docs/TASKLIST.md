@@ -1,0 +1,121 @@
+# The task list (round 381, the engine at update 374)
+
+Everything still open, in the order it would be done: the owner's notes of rounds 368-381 (docs/MULTIVERSE.md,
+docs/FRACTALS.md), docs/REMAINING.md's lists and the session's tasks (X1-X16, M1-M6, MV3-MV6, R0). Each item names
+where its detail is. Ticked items stay a round, then move to "Done" at the bottom. REMAINING.md stays the overview
+of what the engine is; this is the list to work from.
+
+## Phase 1: the editors finished and checked (the map editor suite)
+
+1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
+   Down, End, W, P, F, Shift+F, G), the instant builds, Ctrl+C / Ctrl+V, the wheel in the earth editor, the war map
+   editor's drag and keys, a double click on the earth (TESTING.md gets a section for each).
+2. [ ] **War map border tools** (X4): drag a border line itself (its points), roughen or smooth an edge between two
+   points, roughen all; merge two sectors and split one; a fractal dragged along a border (X12). Kept in the line.
+3. [ ] **The editor from any game** (X7): Game Options' editor reachable mid-game in single player (never online),
+   with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
+4. [ ] **Placing anything on the battle map** (X7): both factions' build menus, H swapping the open one's faction,
+   instant drop-in; an extra menu for every other unit, building and custom thing; drag units; the AI's preset
+   sites and building sites as icons.
+5. [ ] **Editors linked** (X5): from the war map editor into a sector's battle map and back; the save editor, the
+   campaign maker, the earth editor and the battle map editor each a key from the others, the menu path kept so
+   Escape goes back to where it was, every change carried and cached.
+6. [ ] **Clear and recorded flow** (round 380): what's kept, reset or made again said in the status line each time;
+   Reset and Regenerate in every editor (the war map editor's R and N done).
+
+## Phase 2: original or not, said everywhere, and kept to when asked
+
+7. [ ] **"Original:" / "Custom:" everywhere** (X15): the war map in play, Load Game, the battle map, the skirmish's
+   summary; with the counts (1 or 2 players, n bot sides, n sectors) where they fit at 640 x 480. (The Skirmish
+   menu's earth row and the save editor's Multiverse saves done in round 379.)
+8. [ ] **Defaults lead to the original**: every default gives the original's maps and rules; the made and larger
+   ones only when chosen (a check per mode in the configuration tests).
+9. [ ] **The original-compatible toggle** (X16): the war map, battle map and save editors held to the original's
+   bounds when it's on (30 sectors, its map sizes, one HQ a side, its types and counts; ENGINE_LIMITS.md); passive
+   red notes past them when it's off.
+10. [ ] **Viewfinders** (X10): a battle map's square at the original's largest size; a war map's square or circle,
+    its radius zoomed within bounds, cutting out 30 sectors as a new earth; the warning that what's outside isn't
+    kept; the file before kept as `.previous`.
+11. [ ] **Export in the original's formats** (X8, X16): the war map pictures (HWMHI / MWMHI, the sector map, the
+    mini-maps, the borders) and textures as .SPR when compatible; the battle maps (done: the pack, round 376).
+12. [ ] **The soft transfer**: the war map's sector tables written into WoW.exe (a patch beside WoWPatches), so a new
+    30-sector earth plays in the original executable. Needs the tables' exact layout (WarMapData.h has them).
+
+## Phase 3: files kept tidy
+
+13. [ ] **Clean-up buttons** (X14): clear the logs and the `.previous` files, clear the replays (from the replay
+    menus), each with a clear warning; `.nsb` and `.previous.nsb` kept as the logs are when a map is saved.
+14. [ ] **Saves tied to what they were made on** (X16): a save of a custom campaign or a made earth kept with it,
+    carrying its line, its campaign and its sector names.
+15. [ ] **Generated, not shipped** (round 381): the documented WoWRevived.ini is made by the game or the launcher
+    (done); go through the release for anything else shipped that could be made instead (the playlist, the
+    folder readmes, the fractal chart's titles).
+16. [ ] **The installer shortcut** (round 381, done): WoWInstaller.cmd / .command / .sh beside the programs, taken
+    away once the game is installed. Next: a real Windows .lnk with the game's icon, and a Linux .desktop file
+    written by the launcher at install with its absolute path.
+
+17a. [ ] **Restore defaults, in chains** (round 381, the owner): a Restore defaults button that makes WoWRevived.ini
+    again from the table, keeping the screen's size and anything with a reset of its own (the colours, the keys);
+    each reset a link that can be turned on or off and attached to other resets' chains (Presets, Colours, Keys,
+    the Mods list), so one button can restore a chosen set.
+17b. [ ] **The original game's menus only** (round 381, the owner): one Options switch that shows the original's
+    menus and features alone, with one extra button there to switch everything new back on.
+17c. [ ] **Keys and buttons from mods too**: every mode, toggle and button's hotkey a binding a mod can add or change
+    (its own keys file), and the player's Keys screen still over them all.
+
+## Phase 4: made maps that look made by hand
+
+17. [ ] **Catalogue the original battle maps** (X11): their roads, bridges, towns, lamp posts along roads, which
+    buildings line streets, boat yards in bays, the sites; written down per map.
+18. [ ] **Made battle maps with roads, towns and scenery** (MV3, X11): placed by the catalogue's rules, the
+    original's look; scenery kept on land (the pack's rule) and placed anew.
+19. [ ] **Styles and mash-ups** (round 377): Grampian, London, a larger rounder Grampian; two Londons (two Big Bens),
+    two Martian or Human settlements, London against the Grampians; presets for them.
+20. [ ] **Skirmish bases** (round 377): two built-up bases, scales for how built up and fortified and how many units,
+    or chosen by hand through the editors; the original's lock (one HQ, its types) when compatible.
+21. [ ] **A fairness check** for made skirmish maps: the arena on each, the AI on both sides, unfair ones refused.
+22. [ ] **Fractals as a toggle and a tool** (X12): a fractal map toggle wherever maps are made; fractal roads,
+    colours and patterns; the war map's fractal mouse tool; a Martian fractal style.
+23. [ ] **Battle maps extended at their edges** (X9): coastal maps wider for the ironclads; mini-maps scaled to size,
+    a double click to enlarge and pan.
+24. [ ] **Railways and the cut features** (REMAINING B): the tracks found, stations only on them, the Matter Transfer
+    Station and the Railway Platform (new models needed).
+
+## Phase 5: more sides, more sectors
+
+25. [ ] **Sectors past 30** (MV5, X16): bounded at 999 by default (the saves' three digits), a toggle past it, 30
+    when compatible; every fixed table made by count.
+26. [ ] **Sector names**: a name-to-place generator (the earth's syllables grown); the Martians name sectors by
+    number always.
+27. [ ] **Factions and players by count** (X13, M3): two live players at most, any number of bot factions; nothing
+    fixed at two; side numbers on both maps.
+28. [ ] **The network game's rest** (M1, M2, M4, M5, M6): background battles, joining a battle under way, peace
+    between sides, up to 4 sides on a battle map, network skirmishes, single player with up to 29 bots, then 30
+    online.
+29. [ ] **Crowded battles faster** (REMAINING A7): the buckets kept as lists.
+
+## Phase 6: the computer player, tests and the rest
+
+30. [ ] **WoWEngine's own AI stronger** (REMAINING A1, F10-13): the groups' fighting choices, measured in the arena;
+    small trained models for Easy, Medium and Hard.
+31. [ ] **Agents playing every mode** (REMAINING A2); the Multiverse's records, sweeps and configuration checks
+    (MV6).
+32. [ ] **The review's cleanups left** (REMAINING A5); **sound across the modes** (A6).
+33. [ ] **Seeds everywhere** (X6): every seed box loads seeds from everywhere one is saved; seed chains.
+34. [ ] **Moddable AI.ojd, OBJ.ojd and TEXT.ojd**, in the five languages; menus built from text.
+35. [ ] **Needing the owner** (REMAINING B): London's lorries, frames of the original, play-tests, Windows checks,
+    the original's acceptance of files, the decisions.
+36. [ ] **Filming and the trailers** (REMAINING A10), the showcase mod.
+
+## Phase 7: the release
+
+37. [ ] **R0, one last look through everything**: the code, every menu at 640 x 480 in the five languages, the
+    readmes, TESTING.md, the checks (unit tests, records, sweeps, configuration), a build from a clean checkout on
+    each system, the release folder's contents (`make_release.py`), README section 15 and the Discord list.
+38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
+
+## Done (kept a round)
+
+- Round 381: WoWRevived.ini made by the game when missing (no default copy shipped); the WoWInstaller shortcut.
+- Round 379-380: the war map editor; the layered look; "Custom:" in red; the earth editor fits 640 x 480.
+- Round 378: fractals (Sieve's 197 as templates); round 376: the pack for the original game.

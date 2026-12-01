@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 374** (round 381): WoWRevived.ini made and documented by the game too when it's missing (no
+  WoWRevived.default.ini shipped any more; its test now checks the table makes the same file twice); the
+  WoWInstaller shortcut (.cmd / .command / .sh) in the release, taken away by the launcher once installed;
+  docs/TASKLIST.md, everything open in phases.
 - **Update 373** (rounds 379-380): the war map editor (double click to open; drag, add, cut, size, shape, R reset, N new seed, H, undo through a history of 500
   lines; `cut=` in the line); the layered war map look and its two Modern options (the Martians' on); the earth
   editor's Size row (width and height as one, so it fits 640 x 480); "Custom:" in red (Button::warn); checked with

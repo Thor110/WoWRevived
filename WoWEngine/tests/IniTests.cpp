@@ -162,15 +162,18 @@ TEST("ini: documenting adds comments and examples once, and keeps values that ar
     CHECK(ini.Serialize().find("; The menus' size.\r\nMenu scale=125\r\n") != std::string::npos);
 }
 
-TEST("settings table: readme/WoWRevived.default.ini is the table's (wowdump --default-ini writes it)")
+TEST("settings table: a missing WoWRevived.ini is made whole from the table, and made again the same")
 {
+    // (round 381: no default copy shipped; the game and the launcher write it from the table)
     wow::IniStore ini;
-    wow::settingstable::Document(ini);
-    // (line ends aside: the checkout may have either)
-    auto lf = [](std::string t) { t.erase(std::remove(t.begin(), t.end(), '\r'), t.end()); return t; };
-    const std::string shipped = ReadAll(std::string(WOWENGINE_SOURCE_DIR) + "/readme/WoWRevived.default.ini");
-    CHECK(!shipped.empty());
-    CHECK(lf(ini.Serialize()) == lf(shipped));
+    CHECK(wow::settingstable::Document(ini));
+    const std::string made = ini.Serialize();
+    CHECK(!made.empty());
+    CHECK(!wow::settingstable::Document(ini));      // (nothing more to add)
+    CHECK(ini.Serialize() == made);
+    wow::IniStore again;
+    wow::settingstable::Document(again);
+    CHECK(again.Serialize() == made);
     // every name once in its section, and each section described
     for (size_t i = 0; i < std::size(wow::settingstable::Settings); i++)
     {

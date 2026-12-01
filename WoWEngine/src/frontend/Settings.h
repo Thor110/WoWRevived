@@ -32,6 +32,11 @@ namespace wow
         // the game, read in place of this machine's own for the match and never written to the file
         void SetOverlay(std::map<std::pair<std::string, std::string>, std::string> values) { overlay = std::move(values); }
         void ClearOverlay() { overlay.clear(); }
+        // (round 381, the owner: "generate and regenerate as per procedural rules") every setting's description and
+        // default written into the file (made if it isn't there), once, keeping what's set: the file the launcher
+        // writes, whichever program starts first. Delete WoWRevived.ini and it's made again, every setting at its
+        // default. False if it couldn't be written.
+        bool Document();
 
     private:
         std::unique_ptr<IniStore> ini;

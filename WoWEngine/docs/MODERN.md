@@ -658,9 +658,10 @@ them: the original's it uses and the engine's own) has its default and a descrip
   view; the window's size), so writing them as values would change things; as examples they can't.
 - **Who writes it**: WoWLauncher, at the end of an install and each time it starts on an installed game
   (`DocumentSettings`, `settingstable::Document`). A setting already set keeps its value and gets its description
-  above it; nothing is added twice. The engine itself doesn't write the documentation (its screenshot runs leave
-  the ini as it is). The release has `WoWRevived.default.ini` beside the programs: the same with nothing set
-  (`wowdump --default-ini`, kept the same as the table by a unit test), not in place of a player's ini.
+  above it; nothing is added twice. (Round 381) The engine does the same as it starts (`Settings::Document`; not in
+  a screenshot or agent run, which leave the ini as it is), so a missing WoWRevived.ini is made whole whichever
+  program starts first, and deleting it gives every setting its default again. No default copy is shipped any more
+  (the release's `WoWRevived.default.ini` is gone; `wowdump --default-ini` still writes one, for reference).
 - **Keeping it**: `IniStore.h` (WoWPatches/Common, shared by the engine, WoWLauncher and the patch DLLs) and
   WoWRevived's C# launcher's `Shared/GameSettings.cs` now keep the file as written: comments and blank lines where
   they are, a changed value changed in its own line, a new value in place of its commented example, or after its

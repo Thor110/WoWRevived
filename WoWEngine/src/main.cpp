@@ -733,6 +733,9 @@ int main(int argc, char** argv)
         }
         wow::Vfs vfs(*files);
         wow::Settings ini(vfs.Files());
+        // (round 381) WoWRevived.ini made and documented if it's missing or a setting is new (not in a screenshot or
+        // agent run: those leave the install as it is), so no default copy is shipped
+        if (options.screenshot.empty() && options.agent.empty() && !ini.Document()) SDL_Log("WoWRevived.ini: couldn't be written");
         // The install's language is a setting ([WoW Engine] "Language"). An install made before that has it in
         // language.txt: it is taken into the ini and the file removed.
         // (not in a screenshot run: those leave the install as it is)

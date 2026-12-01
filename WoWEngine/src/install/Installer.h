@@ -70,6 +70,9 @@ namespace wow::install
     // description and default (core/SettingsTable.h), added to the install's WoWRevived.ini where it isn't documented
     // yet; values already set are kept, and nothing is added twice. True if the file was written.
     bool DocumentSettings(const std::filesystem::path& target);
+    // (round 381, the owner) the release's WoWInstaller shortcut (WoWInstaller.cmd / .command / .sh: it starts
+    // WoWLauncher) taken away from `folder` once the game is installed, as its job is done
+    void RemoveInstallerShortcut(const std::filesystem::path& folder);
     // The music folder a disc's tracks go to: named after the disc (see 3. above).
     const char* MusicFolder(Side discSide);
 

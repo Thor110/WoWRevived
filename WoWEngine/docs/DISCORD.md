@@ -52,3 +52,5 @@ new lines go at the end.
 - The war map editor (the earth editor's War map editor, or double-click its earth): the earth as the war map shows it; drag a sector to move it, A adds one, Delete cuts one, + and - size it, [ and ] change its shape, R resets, N a new seed, H shows the other side, Backspace undoes, step after step.
 - Made earths' war maps can be painted in layers by height: cleaner, with their borders; the Martians' now are by default (the old look is a Modern option).
 - A made earth is marked "Custom:" in red on the Skirmish menu, and Multiverse saves in red in the save editor.
+- A WoWInstaller shortcut sits beside the programs in a release: start there; it goes once the game is installed.
+- WoWRevived.ini is made by the game too if it's missing; delete it to have every setting at its default again.

@@ -314,6 +314,13 @@ int main(int argc, char** argv)
     if (screenshot.empty() && Installed(state.target)) { CopyExtras(state.target); CopyLanguageText(state.target); }
     // (update 248) the install's WoWRevived.ini documented: each setting's description and default, once
     if (screenshot.empty() && Installed(state.target)) DocumentSettings(state.target);
+    // (round 381) the WoWInstaller shortcut beside the programs gone once the game's installed (here, and in the
+    // program's own folder when the game went elsewhere)
+    if (screenshot.empty() && Installed(state.target))
+    {
+        RemoveInstallerShortcut(state.target);
+        if (const char* base = SDL_GetBasePath()) RemoveInstallerShortcut(fs::path(base));
+    }
     state.phase = !installScreen && Installed(state.target) ? Phase::Ready : Phase::Waiting;
     const uint64_t startedAt = SDL_GetTicks();
     std::thread worker(Worker, std::ref(state));
