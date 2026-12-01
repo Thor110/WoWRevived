@@ -175,6 +175,23 @@ mini-map the made ones.
   the exe's to be patched, so that part stays WoW Engine's unless a patcher is made).
 - New ideas and modern options to be suggested as they come up, the documentation and old ideas reviewed.
 
+## The owner's notes, round 377 (to be worked on next)
+
+- **Made maps shaped like the originals**: the generation steered by the original battle maps (their orientation,
+  layout and character worked out first), with the Grampian Mountains and London as the two poles; a larger, more
+  circular, "finished" Grampian Mountains as a style or preview.
+- **Crossover presets**: duplicate battle maps with two Martian or two Human settlements, or London against the
+  Grampian Mountains.
+- **Skirmish bases**: maps made with two built-up bases; a scale for how built up and fortified, a scale for how many
+  units, or everything chosen by hand through the editors, the skirmish's setup flowing into the editor and back at
+  any point. Never during play, except single player, and then with a warning and a check that it's meant.
+- **Map files kept like the logs**: as `.log` and `.previous.log` (and the replays), a `.nsb` and a `.previous.nsb`
+  (named to match the logs) so a map saved over can be had back.
+- **The original's lock**: every unit, building and thing placed kept to what the original allows when its limits
+  are on (one HQ a map, the original's types only, its counts and its other limits); WoW Engine's own maps free of it.
+- **Rules from Sieve**: bases and maps laid out by fractals and ordering systems, either Sieve itself or its fractal
+  rules copied in (Potentia's Sieve, the owner's), for battle maps and war maps alike.
+
 ## The owner's notes for it (rounds 368-371), kept
 
 - **Draw the earth by hand**: in the editor, drag sectors' borders, add and remove points, draw a sector's shape,
