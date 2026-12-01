@@ -57,7 +57,7 @@ namespace wow
         std::vector<Group> groups;
         for (const auto& o : objects)
         {
-            if (o.sector < 1 || o.sector > warmap::SectorCount) continue;
+            if (o.sector < 1 || o.sector > warmap::Count()) continue;
             Group* g = nullptr;
             auto cls = objectClasses.find(o.unitType);
             if (cls != objectClasses.end() && cls->second == 7)
@@ -102,14 +102,14 @@ namespace wow
         // the other side (1) or no one (2)
         owner.fill(2);
         int side = PlayersHuman() ? 0 : 1;
-        for (int s = 1; s <= warmap::SectorCount && size_t(s) < owners.size(); s++)
+        for (int s = 1; s <= warmap::Count() && size_t(s) < owners.size(); s++)
             owner[size_t(s)] = owners[size_t(s)] == 2 ? 2 : owners[size_t(s)] == side ? 0 : 1;
         map = res.GetFrame(warmap::MapGType);
         sectorMap = res.GetFrame(warmap::SectorMapGType);
         // [Screen] "Scroll Speed" (default 40): the edge scroll's divisor is half the view's width over it (0x484DF0)
         scrollStep = std::max(1, scrollSpeed);
         int sector = int(game.warMap[2]);
-        selected = sector >= 1 && sector <= warmap::SectorCount ? sector : 0;
+        selected = sector >= 1 && sector <= warmap::Count() ? sector : 0;
         // The WMAP block holds the view's top-left corner, already less half of the game's 640 x 480 screen
         // (0x418980 subtracts it from the centre): Martian.000's 159, 298 centres on sector 3's units at 468, 540,
         // Human.000's 803, 1805 on London's at 1116, 2016. So the centre is that plus 320, 240.
@@ -119,7 +119,7 @@ namespace wow
         // the owner's frame of the original, not at Martian.000's 159, 298.
         if (selected)
         {
-            const warmap::SectorInfo& b = warmap::Sectors[selected];
+            const warmap::SectorInfo& b = warmap::Bounds(selected);
             CentreOn((b.left + b.right) / 2, (b.top + b.bottom) / 2);
             if (!Mine(selected)) selected = 0;
         }
@@ -266,11 +266,11 @@ namespace wow
         int mx = cameraX + MapX(x), my = cameraY + MapY(y);      // (x, y are in the panels' space, as the mouse is)
         if (mx < 0 || my < 0 || mx >= sectorMap->width || my >= sectorMap->height) return 0;
         int value = sectorMap->pixels[size_t(my) * size_t(sectorMap->width) + size_t(mx)];
-        if (value <= warmap::SectorCount) return warmap::SectorOfValue(value);
+        if (value <= warmap::Count()) return warmap::SectorOfValue(value);
         // a border pixel (0x49BF50) belongs to the lowest-numbered sector whose border list has it
         int border = value - 31;
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
-            for (int b : warmap::SectorBorders[sector])
+        for (int sector = 1; sector <= warmap::Count(); sector++)
+            for (int b : warmap::Borders(sector))
                 if (border > 0 && b == border) return sector;
         return 0;
     }
@@ -357,7 +357,7 @@ namespace wow
     float WarMap::ResourceGain(int sector, int slot) const
     {
         const int kind = FactionKind(slot);     // (MODERN: the slot's faction's kind; the same in the regular game)
-        auto it = deposits.find(sector);
+        auto it = deposits.find(warmap::LandOf(sector));    // (round 369: a Multiverse sector, its borrowed land's)
         float b = it == deposits.end() ? 0.0f : float(it->second[size_t(kind)]);
         int n = 0;
         for (int type : Finished(sector)) if (type == FacilityType[kind]) n++;
@@ -380,7 +380,7 @@ namespace wow
         int n = 0;
         for (int type : Finished(sector)) if (type == FacilityType[kind]) n++;
         if (n == 0) return 0.0f;
-        auto it = deposits.find(sector);
+        auto it = deposits.find(warmap::LandOf(sector));    // (round 369: a Multiverse sector, its borrowed land's)
         float b = it == deposits.end() ? 0.0f : float(it->second[size_t(kind)]);
         const float r = resourceDropOff;
         // each finished one's share times its health / its full health as whole numbers (0x423B00: cdq, idiv):
@@ -433,15 +433,15 @@ namespace wow
     void WarMap::BuildSectorPaths()
     {
         std::array<int, warmap::SectorCount + 1> from{};
-        for (int s = 1; s <= warmap::SectorCount; s++) from[size_t(s)] = owner[size_t(s)] * 2 + (HasCommandPost(s) ? 1 : 0);
+        for (int s = 1; s <= warmap::Count(); s++) from[size_t(s)] = owner[size_t(s)] * 2 + (HasCommandPost(s) ? 1 : 0);
         if (pathsBuilt && from == pathsBuiltFrom) return;
         pathsBuilt = true;
         pathsBuiltFrom = from;
         for (auto& row : pathLength) row.fill(0);
-        for (int start = 1; start <= warmap::SectorCount; start++)
+        for (int start = 1; start <= warmap::Count(); start++)
         {
             int side = owner[size_t(start)];
-            for (int goal = 1; goal <= warmap::SectorCount; goal++)
+            for (int goal = 1; goal <= warmap::Count(); goal++)
             {
                 if (goal == start) continue;
                 auto cost = [&](int a, int b) {
@@ -476,7 +476,7 @@ namespace wow
     //      player's three kinds: 1 - 1 / (r0 r1 r2) (byte_58913C, a cheat, makes it 0), with its least and most
     void WarMap::EconomyPhase(int phase)
     {
-        constexpr int N = warmap::SectorCount;
+        const int N = warmap::Count();
         switch (phase)
         {
         case 0:
@@ -570,16 +570,16 @@ namespace wow
         if (viewMode == 3)
         {
             int kind = (res.Human() ? 0 : 3) + std::clamp(resourceKind, 0, 2);
-            for (int s = 1; s <= warmap::SectorCount; s++) v[size_t(s)] = ResourceGain(s, kind);
+            for (int s = 1; s <= warmap::Count(); s++) v[size_t(s)] = ResourceGain(s, kind);
         }
         float lo = 1e6f, hi = -1e6f;
-        for (int s = 1; s <= warmap::SectorCount; s++) { lo = std::min(lo, v[size_t(s)]); hi = std::max(hi, v[size_t(s)]); }
+        for (int s = 1; s <= warmap::Count(); s++) { lo = std::min(lo, v[size_t(s)]); hi = std::max(hi, v[size_t(s)]); }
         if (viewMode == 3) hi = 80.0f;
         if (viewMode == 2) { lo = efficiencyMin; hi = 1.0f; }
         float range = hi - lo;
         if (range == 0.0f) range = 1.0f;
         const int first = viewMode == 1 ? 17 : viewMode == 2 ? 67 : 78, last = viewMode == 1 ? 35 : viewMode == 2 ? 77 : 88;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             int level;
             if (Mine(s) || viewMode == 3) level = int((v[size_t(s)] - lo) / range * float(last - first) + float(first));
@@ -600,11 +600,11 @@ namespace wow
         pulse++;
         if (viewMode != 1) return;     // only in the Unit view (0x41DD35)
         bool any = false;
-        for (int s = 1; s <= warmap::SectorCount; s++) any = any || battle[size_t(s)];
+        for (int s = 1; s <= warmap::Count(); s++) any = any || battle[size_t(s)];
         if (!any) return;
         if (pulse > 22) pulse = 0;
         const int frame = pulse, ramp = frame > 11 ? 22 - frame : frame;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             if (battle[size_t(s)]) levels[size_t(s)] = 36 + (!Mine(s) ? 11 : 0) + ramp;
     }
 
@@ -793,7 +793,7 @@ namespace wow
         Repair& now = repairs[ref];
         now.hours += hours;
         float period = 24.0f;
-        if (!resourceCheat && sector >= 1 && sector <= warmap::SectorCount)
+        if (!resourceCheat && sector >= 1 && sector <= warmap::Count())
         {
             auto t = unitData.find(type);
             const size_t base = t != unitData.end() && t->second.faction == 1 ? 3 : 0;
@@ -846,7 +846,7 @@ namespace wow
         DropPod(hours);
         Crumb("war map hour: sectors (repairs, production)");
         for (Counter& k : counters) k.intel = std::max(0, k.intel - hours);
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             // each object's hourly step (0x446310 -> 0x429B80): the repairers' work, by the sector's lists, the units
             // then the constructions, the home side first
@@ -894,7 +894,7 @@ namespace wow
         const int base = res.Human() ? 0 : 3;
         float least[3] = { 1.0f, 1.0f, 1.0f };
         int leastSector[3] = { 0, 0, 0 };
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (!Mine(s)) continue;
             const SectorEconomy& e = economy[size_t(s)];
@@ -1060,7 +1060,7 @@ namespace wow
     {
         std::vector<SaveInfo::WarMapObject> objects;
         int ref = 0;
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        for (int sector = 1; sector <= warmap::Count(); sector++)
             for (const auto& list : save.Sector(sector).lists)
                 for (const SaveObject& o : list)
                 {
@@ -1126,7 +1126,7 @@ namespace wow
         campaign = from.campaign;
         campaignFlags = from.campaignFlags;
         table.clear();
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        for (int sector = 1; sector <= warmap::Count(); sector++)
             for (const auto& list : from.Sector(sector).lists)
                 for (const SaveObject& o : list) table.push_back(o);
         // the message list as it was (0x420EE0)
@@ -1139,7 +1139,7 @@ namespace wow
         from.routes.clear();
         save = std::move(from);
         // each sector's Damage Layer (DMGL, 0x4051B0)
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        for (int sector = 1; sector <= warmap::Count(); sector++)
         {
             DamageLayer& d = damage[size_t(sector)];
             d = {};
@@ -1159,7 +1159,7 @@ namespace wow
             std::vector<int> path;
             for (uint32_t s : route.path) path.push_back(int(s));
             bool good = path.size() >= 2 && route.entries.size() == route.objects.size();
-            for (int s : path) if (s < 1 || s > warmap::SectorCount) good = false;
+            for (int s : path) if (s < 1 || s > warmap::Count()) good = false;
             const int routeNumber = ++nextRoute;
             routeAdded[routeNumber] = int(route.added);
             for (size_t i = 0; i < route.objects.size(); i++)
@@ -1170,7 +1170,7 @@ namespace wow
                 if (k < 0) continue;
                 if (!good)
                 {
-                    if (route.destination >= 1 && int(route.destination) <= warmap::SectorCount) SendTo(k, int(route.destination));
+                    if (route.destination >= 1 && int(route.destination) <= warmap::Count()) SendTo(k, int(route.destination));
                     continue;
                 }
                 const SaveRouteEntry& e = route.entries[i];
@@ -1235,7 +1235,7 @@ namespace wow
         s.podHours = uint32_t(podHours);
         s.pods = uint32_t(pods);
         const bool human = PlayersHuman();
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        for (int sector = 1; sector <= warmap::Count(); sector++)
         {
             int rel = owner[size_t(sector)];
             s.Sector(sector).SetOwner(rel == 2 ? 2 : human ? rel : 1 - rel);
@@ -1264,7 +1264,7 @@ namespace wow
         std::vector<Placed> placed;
         for (const Counter& k : counters)
         {
-            if (k.sector < 1 || k.sector > warmap::SectorCount) continue;
+            if (k.sector < 1 || k.sector > warmap::Count()) continue;
             SaveRoute* route = nullptr;
             // units sent together are one route's entries (0x424160), so they are written as one route
             if (k.Travelling() && k.route && routeAt.count(k.route)) route = &s.routes[routeAt[k.route]];
@@ -1322,7 +1322,7 @@ namespace wow
         {
             if (written[i] || std::find(destroyed.begin(), destroyed.end(), int(i)) != destroyed.end()) continue;
             int sector = table[i].Sector();
-            if (sector >= 1 && sector <= warmap::SectorCount) placed.push_back({ int(i), sector, table[i] });
+            if (sector >= 1 && sector <= warmap::Count()) placed.push_back({ int(i), sector, table[i] });
         }
         // each list in the order its objects were read or made (the table's): the game's lists keep their order,
         // a new object going on the end, and the counters' order isn't theirs
@@ -1599,8 +1599,8 @@ namespace wow
             std::array<int, 256> lv = levels;
             // every border, from the owners either side (a coastline has the sea on its other side)
             std::array<int, 128> sideA{}, sideB{};
-            for (int sector = 1; sector <= warmap::SectorCount; sector++)
-                for (int border : warmap::SectorBorders[sector])
+            for (int sector = 1; sector <= warmap::Count(); sector++)
+                for (int border : warmap::Borders(sector))
                     if (border > 0 && border < 128) (sideA[size_t(border)] ? sideB : sideA)[size_t(border)] = sector;
             for (int border = 1; border < 128 && border + 31 < 256; border++)
             {
@@ -1716,7 +1716,7 @@ namespace wow
                         if (k.iconPhase == 8)
                         {
                             float m = 1.0f;
-                            if (k.sector >= 1 && k.sector <= warmap::SectorCount)
+                            if (k.sector >= 1 && k.sector <= warmap::Count())
                             {
                                 const auto& r = economy[size_t(k.sector)].ratio;
                                 const size_t at = size_t(SlotBase(k.players));
@@ -2000,7 +2000,7 @@ namespace wow
             const int hudX = x, hudY = y;
             x = MapX(x);        // (the widgets are on the map)
             y = MapY(y);
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
             {
                 const warmap::Point wp = warmap::Waypoint(s);
                 const int wx = int(wp.x) - cameraX, wy = int(wp.y) - cameraY;
@@ -2067,7 +2067,7 @@ namespace wow
                     {
                         const BuildEntry& head = f->second.queue.entries.front();
                         float product = 1.0f;
-                        if (!resourceCheat && k.sector >= 1 && k.sector <= warmap::SectorCount)
+                        if (!resourceCheat && k.sector >= 1 && k.sector <= warmap::Count())
                         {
                             const auto& r = economy[size_t(k.sector)].ratio;
                             const size_t side = u.faction == 1 ? 3 : 0;
@@ -2148,7 +2148,7 @@ namespace wow
         {
             if (level != 1) return {};
             const int s = (owner - 20000) / 8, kind = ((owner - 20000) % 8) / 2;
-            if (s < 1 || s > warmap::SectorCount || kind > 2) return {};
+            if (s < 1 || s > warmap::Count() || kind > 2) return {};
             const size_t k6 = size_t((res.Human() ? 0 : 3) + kind);
             char line[256];
             std::snprintf(line, sizeof(line), "%s\n%0.2f %s %s\n%0.2f %s %s\n%s %0.2f %s", res.String(0x214 + int(k6)).c_str(),
@@ -2204,7 +2204,7 @@ namespace wow
         case SDLK_HOME:                                         // centre on the selected sector (0x41E000, not animated)
             if (selected)
             {
-                const warmap::SectorInfo& r = warmap::Sectors[selected];
+                const warmap::SectorInfo& r = warmap::Bounds(selected);
                 CentreOn((r.left + r.right) / 2, (r.top + r.bottom) / 2);
             }
             break;
@@ -2300,7 +2300,7 @@ namespace wow
             if (k.kind == 0) { b.units += k.count; b.vehicles += CrewOf(k); }
             else b.facilities += k.count;
         }
-        b.heading = !(mine && theirs) ? 0x497 : s >= 1 && s <= warmap::SectorCount && !Mine(s) ? 0x498 : 0x499;
+        b.heading = !(mine && theirs) ? 0x497 : s >= 1 && s <= warmap::Count() && !Mine(s) ? 0x498 : 0x499;
         return b;
     }
 
@@ -2314,7 +2314,7 @@ namespace wow
     std::vector<WarMap::ReinforcementSource> WarMap::ReinforcementSources() const
     {
         std::vector<ReinforcementSource> out;
-        for (int n = 1; n <= warmap::SectorCount; n++)
+        for (int n = 1; n <= warmap::Count(); n++)
         {
             const int rel = owner[size_t(n)];
             if (rel == 2) { out.push_back({ n, false, false }); continue; }
@@ -2329,10 +2329,10 @@ namespace wow
         if (forfeit) forfeited = true;
         for (auto& r : research) if (r) r->UpdateTriggers(encountered, IsCivilWar(campaign)); // 0x41A094, on the way to the battle map
         const int s = battleSector;
-        const bool hadPost = s >= 1 && s <= warmap::SectorCount && HasCommandPost(s);   // 0x43A0AD, before 0x43CA40
+        const bool hadPost = s >= 1 && s <= warmap::Count() && HasCommandPost(s);   // 0x43A0AD, before 0x43CA40
         debriefing = DebriefingInfo{};
         debriefing.sector = s;
-        if (s < 1 || s > warmap::SectorCount) return;
+        if (s < 1 || s > warmap::Count()) return;
         int men[2] = { 0, 0 };
         int units[2] = {}, vehicles[2] = {}, facilities[2] = {};
         for (size_t i = 0; i < counters.size(); i++)
@@ -2373,7 +2373,7 @@ namespace wow
         if (retreated)
             for (const auto& [ref, to] : *retreated)
             {
-                if (to < 1 || to > warmap::SectorCount) continue;
+                if (to < 1 || to > warmap::Count()) continue;
                 for (size_t i = 0; i < counters.size(); i++)
                 {
                     Counter& k = counters[i];
@@ -2580,7 +2580,7 @@ namespace wow
     // with neither, no one.
     void WarMap::RecomputeOwner(int sector)
     {
-        if (sector < 1 || sector > warmap::SectorCount) return;
+        if (sector < 1 || sector > warmap::Count()) return;
         int mine = 0, theirs = 0;
         for (const Counter& k : counters)
             if (k.sector == sector && k.kind <= 1 && !k.Travelling()) (k.players ? mine : theirs) += k.count;
@@ -2597,9 +2597,9 @@ namespace wow
     {
         std::array<int, warmap::SectorCount + 1> mine{}, theirs{};
         for (const Counter& k : counters)
-            if (k.kind <= 1 && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::SectorCount)
+            if (k.kind <= 1 && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::Count())
                 (k.players ? mine : theirs)[size_t(k.sector)] += k.count;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (!mine[size_t(s)] || !theirs[size_t(s)] || battle[size_t(s)]) continue;
             if (Undefended(s))
@@ -2692,7 +2692,7 @@ namespace wow
     // the pod's mark gone from a sector lost undefended, and the game's end
     void WarMap::EventEffects(int event, int param)
     {
-        const bool sector = param >= 1 && param <= warmap::SectorCount;
+        const bool sector = param >= 1 && param <= warmap::Count();
         switch (event)
         {
         case BattleInSector: if (sector) battle[size_t(param)] = true; break;
@@ -2927,9 +2927,9 @@ namespace wow
         infoBox = InfoBoxState{ std::move(text), std::move(text2), command, false, sector };
         // (update 282: in a network match a box is only this player's, and the clock is the match's, so it runs on)
         AutoStop();
-        if (sector >= 1 && sector <= warmap::SectorCount)
+        if (sector >= 1 && sector <= warmap::Count())
         {
-            const warmap::SectorInfo& r = warmap::Sectors[sector];
+            const warmap::SectorInfo& r = warmap::Bounds(sector);
             GlideTo((r.left + r.right) / 2, (r.top + r.bottom) / 2);
         }
         sounds.push_back(0x198);
@@ -3081,10 +3081,10 @@ namespace wow
         std::array<int, warmap::SectorCount + 1> mine{}, theirs{};
         for (const Counter& k : counters)
         {
-            if (k.kind > 1 || k.Travelling() || k.sector < 1 || k.sector > warmap::SectorCount) continue;
+            if (k.kind > 1 || k.Travelling() || k.sector < 1 || k.sector > warmap::Count()) continue;
             (k.players ? mine : theirs)[size_t(k.sector)] += k.count;
         }
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             if (mine[size_t(s)] && theirs[size_t(s)]) return false;
         return true;
     }
@@ -3167,7 +3167,7 @@ namespace wow
         const bool hotAnswered = hot >= 0 && Own(counters[size_t(hot)].players);
         // (not in a network match: a look at a sector's map would leave the other player's war map waiting)
         // (update 283: in a paused match, a look at the sector's battle map, to build there)
-        if (!hotAnswered && selected >= 1 && selected <= warmap::SectorCount)
+        if (!hotAnswered && selected >= 1 && selected <= warmap::Count())
         {
             add(0x8133, 0x8019, 0x2E, 0x475);
             // MODERN FIX (update 299, the playtest): the item names the sector it opens, the selected one; the
@@ -3188,7 +3188,7 @@ namespace wow
             }
         // (update 351, the owner: a proper save editor) in the editor, the selected sector can be edited: its holder, its
         // objects removed, units added (FrontEnd::EditSectorMenu); the information icon, the item named for it
-        if (editing && !match && selected >= 1 && selected <= warmap::SectorCount)
+        if (editing && !match && selected >= 1 && selected <= warmap::Count())
         {
             add(EditSectorCommand, selected, 0x2A, 0x478);
             popup.back().label = res.String(enginetext::EdEditSector) + ": " + res.String(warmap::NameText(selected));
@@ -3237,7 +3237,7 @@ namespace wow
             auto f = factories.find(popupObject);
             if (f != factories.end()) Issue({ game::MapBusy, 0, {}, { popupObject, f->second.queue.busy ? 0 : 1 } });
         }
-        if (command == BattleCommand && selected >= 1 && selected <= warmap::SectorCount)
+        if (command == BattleCommand && selected >= 1 && selected <= warmap::Count())
         {
             battleSector = selected;
             // (update 283) in a paused network match, this player's own look at the sector (FrontEnd::StartVisit),
@@ -3253,9 +3253,9 @@ namespace wow
     {
         std::array<int, warmap::SectorCount + 1> n{};
         for (const Counter& k : counters)
-            if (Own(k.players) && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::SectorCount) n[size_t(k.sector)] += std::max(1, k.count);
+            if (Own(k.players) && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::Count()) n[size_t(k.sector)] += std::max(1, k.count);
         int best = 0;
-        for (int s = 1; s <= warmap::SectorCount; s++) if (n[size_t(s)] > n[size_t(best)]) best = s;
+        for (int s = 1; s <= warmap::Count(); s++) if (n[size_t(s)] > n[size_t(best)]) best = s;
         return best ? best : OtherHome();
     }
 
@@ -3276,8 +3276,8 @@ namespace wow
 
     void WarMap::CentreOnSector(int sector)
     {
-        if (sector < 1 || sector > warmap::SectorCount) return;
-        const warmap::SectorInfo& r = warmap::Sectors[sector];
+        if (sector < 1 || sector > warmap::Count()) return;
+        const warmap::SectorInfo& r = warmap::Bounds(sector);
         CentreOn((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     }
 
@@ -3346,7 +3346,7 @@ namespace wow
             for (int i : selection)
             {
                 const Counter& k = counters[size_t(i)];
-                if (k.Travelling() || k.sector < 1 || k.sector > warmap::SectorCount) continue;
+                if (k.Travelling() || k.sector < 1 || k.sector > warmap::Count()) continue;
                 auto unit = unitData.find(k.type);
                 int f52 = unit == unitData.end() ? 0 : unit->second.field52;
                 int how = f52 == 5 || f52 == 6 ? 2 : f52 == 7 ? 1 : 0;
@@ -3727,7 +3727,7 @@ namespace wow
     {
         static constexpr int FacilityTypes[6] = { 47, 48, 49, 108, 109, 110 };
         const bool human = res.Human();
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             const warmap::Point wp = warmap::Waypoint(s);
             const int wx = int(wp.x) - cameraX, wy = int(wp.y) - cameraY;
@@ -3954,7 +3954,7 @@ namespace wow
         // sector 3, where the Martians land, 830). The Human type is worked out as 0x116 + (sector == 30 ? 0 :
         // 0xFFFFFF24, from "and al, 24h" on -1), which wraps to 0x3A. "No further advance or construction can be co-ordinated in
         // the vicinity until a command post has been built." A sector no one holds never has one.
-        if (sector < 1 || sector > warmap::SectorCount) return false;
+        if (sector < 1 || sector > warmap::Count()) return false;
         int who = owner[size_t(sector)];
         if (who == 2) return false;
         bool human = who == 0 ? PlayersHuman() : OtherIsHuman();      // (MODERN: the holder's faction)
@@ -3976,7 +3976,7 @@ namespace wow
     std::vector<int> WarMap::Finished(int sector) const
     {
         std::vector<int> out;
-        if (sector < 1 || sector > warmap::SectorCount) return out;
+        if (sector < 1 || sector > warmap::Count()) return out;
         for (const Counter& k : counters)
         {
             // the construction lists (the command buildings, 0x43C990) and the resource lists (the facilities 47-49 and
@@ -4112,7 +4112,7 @@ namespace wow
     {
         CellGrid& g = grids[size_t(sector)];
         size = std::max(1, size);
-        const auto& b = warmap::Sectors[sector];
+        const auto& b = warmap::Bounds(sector);
         g.size = size;
         g.left = b.left / size * size;
         g.top = b.top / size * size;
@@ -4169,7 +4169,7 @@ namespace wow
     {
         Counter& k = counters[size_t(index)];
         const int s = k.sector;
-        if (s < 1 || s > warmap::SectorCount) return;
+        if (s < 1 || s > warmap::Count()) return;
         int x, y, cell;
         if (!FindCell(s, x, y, cell))
         {
@@ -4208,7 +4208,7 @@ namespace wow
     void WarMap::FreeCounter(int index)
     {
         Counter& k = counters[size_t(index)];
-        if (k.cell >= 0 && k.sector >= 1 && k.sector <= warmap::SectorCount)
+        if (k.cell >= 0 && k.sector >= 1 && k.sector <= warmap::Count())
         {
             CellGrid& g = grids[size_t(k.sector)];
             if (size_t(k.cell) < g.cells.size()) g.cells[size_t(k.cell)] &= 0x7F;
@@ -4226,7 +4226,7 @@ namespace wow
     // had shrunk (0x4203C0), then the counters of the view in it taken out and placed again, the player's first.
     void WarMap::RefreshSector(int sector)
     {
-        if (sector < 1 || sector > warmap::SectorCount) return;
+        if (sector < 1 || sector > warmap::Count()) return;
         CellGrid& g = grids[size_t(sector)];
         if (g.size != clunRes) BuildGrid(sector, clunRes);
         else
@@ -4252,7 +4252,7 @@ namespace wow
     // they are.
     void WarMap::LayoutAll()
     {
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             CellGrid& g = grids[size_t(s)];
             if (g.size == 0) BuildGrid(s, clunRes);
@@ -4261,7 +4261,7 @@ namespace wow
         }
         placed.clear();
         for (Counter& k : counters) { k.cell = -1; k.slideLeft = 0; k.shown = (Own(k.players) || editing) && k.Travelling(); }
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             for (bool players : { true, false })
                 for (size_t i = 0; i < counters.size(); i++)
                 {
@@ -4336,7 +4336,7 @@ namespace wow
     void WarMap::MakeViews()
     {
         if (viewMode != 1 && viewMode != 2) return;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             for (bool players : { true, false })
                 for (size_t i = 0; i < counters.size(); i++)
                 {
@@ -4469,7 +4469,7 @@ namespace wow
         // plus its place in the formation at [Tweak] "Clunting Speed" (0x42A3E0 -> 0x4208B0 -> 0x4286C0, with a
         // counter shown), its +0x44 cleared; it's out of its sector (0xAD with none)
         k.retreat = false;
-        if (k.cell >= 0 && k.sector >= 1 && k.sector <= warmap::SectorCount)
+        if (k.cell >= 0 && k.sector >= 1 && k.sector <= warmap::Count())
         {
             CellGrid& g = grids[size_t(k.sector)];
             if (size_t(k.cell) < g.cells.size()) g.cells[size_t(k.cell)] &= 0x7F;
@@ -4519,7 +4519,7 @@ namespace wow
     {
         std::string out;
         char line[256];
-        auto name = [&](int sector) { return sector >= 1 && sector <= warmap::SectorCount ? res.String(warmap::NameText(sector)) : std::string("-"); };
+        auto name = [&](int sector) { return sector >= 1 && sector <= warmap::Count() ? res.String(warmap::NameText(sector)) : std::string("-"); };
         std::snprintf(line, sizeof line, "date: %02d/%02d/%d %02d:00, clock %s, speed %d\n", game.Day(), game.Month(), game.Year(), game.Hour(),
                       speed == 0 ? "stopped" : "running", speed);
         out += line;
@@ -4550,7 +4550,7 @@ namespace wow
         out += "messages (newest last):\n";
         for (size_t i = log.size() > 6 ? log.size() - 6 : 0; i < log.size(); i++) out += "  " + log[i].text + "\n";
         std::string mine, theirs;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (Mine(s)) mine += " " + std::to_string(s) + " " + name(s) + ",";
             else if (Theirs(s)) theirs += " " + std::to_string(s) + " " + name(s) + ",";

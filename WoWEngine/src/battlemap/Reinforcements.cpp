@@ -36,7 +36,7 @@ namespace wow
             for (int kind : { 7, 5, 1 })
             {
                 int x = 0, y = 0;
-                deploy::EntryPoint(src.sector, setup.sector, kind == 5 ? 5 : 0, x, y);
+                deploy::EntryPoint(EntryFrom(src.sector), setup.sector, kind == 5 ? 5 : 0, x, y);
                 if (x + y == 0) continue;
                 const int left = x, top = y, right = w - x, bottom = h - y;
                 // (the arrow points off the edge it's by: HEXITARR / MEXITARR's frames up, right, down, left)

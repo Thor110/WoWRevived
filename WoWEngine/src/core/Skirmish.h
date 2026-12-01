@@ -13,13 +13,16 @@
 
 namespace wow::skirmish
 {
-    constexpr int Version = 2;       // the settings' layout and the draws' order; a record names it
+    constexpr int Version = 3;       // the settings' layout and the draws' order; a record names it
+    // (round 369, docs/MULTIVERSE.md) v3: kind=multiverse and sectors=, a war map on an earth made from the seed;
+    // only a Multiverse line is written v3, every other is written as before (v1 or v2)
     // (update 355) v2 adds attack= and garrison=; a line with both at the v1 values is still written v1, so
     // every older line, record and seed reads and plays as it did
     constexpr int OldAttack = 100, OldGarrison = 60;   // v1's: the attackers the size's budget, the garrison 60% of it
     constexpr int DefaultAttack = 200;                 // the menu's from update 355 (the owner: stronger invaders)
 
     enum class Kind : int { Battle = 0, WarMap = 1 };
+    constexpr int MinSectors = 2, MaxSectors = 30;     // (round 369) a Multiverse earth's (30 for now: MULTIVERSE.md)
 
     // -1 in any of these: drawn from the seed
     struct Settings
@@ -41,7 +44,11 @@ namespace wow::skirmish
         // (update 355, the owner: the invaders stronger, more to choose) never drawn from the seed
         int attack = OldAttack;     // (battle) the attackers' budget, percent of the size's (25-1000)
         int garrison = OldGarrison; // (battle) the defenders' units, percent of the size's budget (0-1000)
+        // (round 369, docs/MULTIVERSE.md) a war map on an earth made from the seed: 0 the original's (the British
+        // Isles), else its number of sectors, MinSectors-MaxSectors (-1: drawn). Only with kind WarMap ("multiverse")
+        int sectors = 0;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
+        bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };
 
     // The seed's stream for one setting: splitmix64 over the seed and the name's FNV-1a hash
@@ -98,6 +105,7 @@ namespace wow::skirmish
         if (s.generation[0] < 0) s.generation[0] = Stream(k, "gen0").Between(1, 3);
         if (s.generation[1] < 0) s.generation[1] = Stream(k, "gen1").Between(1, 3);
         if (s.balance < 0) s.balance = Stream(k, "balance").Below(4);
+        if (s.kind == Kind::WarMap && s.sectors < 0) s.sectors = Stream(k, "sectors").Between(MinSectors, MaxSectors);
         if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
         return s;
     }

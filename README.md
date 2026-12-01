@@ -830,6 +830,13 @@ two change the same file, with no need for Enhanced assets. Sounds and music can
 or SMK. `WoWEngine --mod "<folder>"` ( any number of times ) starts with just those mods, for a shortcut of its own.
 ( README-MODS.txt )
 
+### Multiverse ( experimental )
+
+Skirmish's third kind: a whole new earth made from the seed, 2 to 30 sectors of it, its land, coasts, borders, names
+and the two homes, and a random campaign played on it. Its battles are fought on the original game's battle maps
+for now, each sector borrowing one. Its saves go in a GameSave folder beside SaveGame, since only WoW Engine loads
+them; each folder has a README.txt saying what it holds. ( README-SKIRMISH.txt, WoWEngine/docs/MULTIVERSE.md )
+
 ### Walk About
 
 With "Walk about" = 1 under [Modern] in WoWRevived.ini, F8 on the battle map pauses the battle and walks

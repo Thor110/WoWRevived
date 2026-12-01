@@ -92,7 +92,7 @@ namespace wow
         const int at = CounterOf(buildWindow->ref);
         const int sector = at >= 0 ? counters[size_t(at)].sector : 0;
         float m = 1.0f;
-        if (sector >= 1 && sector <= warmap::SectorCount)
+        if (sector >= 1 && sector <= warmap::Count())
         {
             const auto& r = economy[size_t(sector)].ratio;
             const size_t k = size_t(SlotBase(at < 0 || counters[size_t(at)].players));   // (MODERN: the side's slots)

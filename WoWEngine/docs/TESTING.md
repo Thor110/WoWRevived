@@ -593,3 +593,14 @@ Music-Human\02 Track02.ogg ("Playing track 2 for 20 seconds" at the war map) and
 (a Martian skirmish battle: "Playing track 4 for 20 seconds", the game's being 297); wowtests: "flac: decoded ..."
 and "loose sounds: a FLAC ... from a mod's folder replaces the sample". Still to hear: FLAC music on Windows and
 macOS; a mod's MP3 voice line in a campaign.
+
+Update 364: the Multiverse (docs/MULTIVERSE.md). `wowdump --earth <seed> <sectors> <out.bmp>` draws an earth and
+prints its tables (3, 12, 30 sectors looked at). `WoWEngine <game> --skirmish "v3 seed=4F2A-91C3-0000-2
+kind=multiverse faction=0 sectors=12" --screenshot shot.bmp "wait:60,click:320:251,wait:30,enter,wait:60,enter,wait:300"`:
+"Multiverse: 12 sectors made ...", GameSave\Multiverse.001 with .multiverse and README.txt (and SaveGame's README.txt),
+the war map on the new earth; `--human --load 3001` loads it back onto the same earth (the screens the same but the
+cursor and clock). `WOWENGINE_EARTH_PNG=<file>` writes the painted map. `WOWENGINE_MULTIVERSE_BATTLE=5` (a developer's)
+starts a battle in sector 5 at once: "Battle map: sector 4, land04.cls" for an 8-sector earth, the attackers in from
+their side. Note: headless, a war map's clock doesn't run on the key 0 with message boxes coming (a random campaign
+the same), so a battle the computer starts isn't seen headless yet. Still to see by hand: a Martian Multiverse game,
+the Resume menu, boats on an earth's sea routes, a sector taken and lost.

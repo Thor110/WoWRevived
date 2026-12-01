@@ -12,7 +12,9 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace wow::warmap
 {
@@ -28,7 +30,7 @@ namespace wow::warmap
     // sector's route waypoint from 0x4BAE68 + sector x 32, which is the previous entry's ax, ay. So sector n's
     // waypoint is Sectors[n - 1].ax, ay (sector 30's, 1111, 2034, is in London); bx, by isn't worked out yet.
     struct SectorInfo { int left, top, right, bottom; int ax, ay, bx, by; };
-    inline constexpr SectorInfo Sectors[SectorCount + 1] = {
+    inline constexpr SectorInfo OriginalSectors[SectorCount + 1] = {
         { 0, 0, 0, 0, 416, 274, 428, 26 },
         { 215, 85, 653, 454, 293, 542, 65, 506 },     { 118, 403, 393, 727, 461, 555, 0, 0 },
         { 346, 413, 595, 715, 679, 497, 895, 345 },   { 518, 354, 832, 691, 371, 1307, 371, 1306 },
@@ -49,7 +51,7 @@ namespace wow::warmap
 
     // The border table at 0x4D0C00, 8 borders a sector (0 ends the list). Two sectors share a land border
     // (1-63); a coastline (65-86) belongs to one. 0x49BE70 turns this into border -> (sector, sector).
-    inline constexpr int SectorBorders[SectorCount + 1][8] = {
+    inline constexpr int OriginalBorders[SectorCount + 1][8] = {
         {},
         { 1, 2, 3, 65 }, { 1, 4, 5, 66 }, { 2, 4, 6, 7, 8 }, { 3, 8, 14, 17, 67 }, { 85 },
         { 5, 6, 9, 10, 68 }, { 7, 9, 11, 12, 13, 14 }, { 13, 17, 18, 19, 69 }, { 10, 11, 15, 16, 71 },
@@ -64,31 +66,15 @@ namespace wow::warmap
     struct Point { int x, y; };
     // byte_4BD2E0 (0x4373C0), by sector: set for 3, 7, 10, 13, 16, 19, 20 and 24. Boats (base types 19 / 22) can't
     // go there (0x4419E0) and type 39 can't be built there (0x45F970). (The survey calls it "landlocked".)
-    inline bool Landlocked(int sector)
-    {
-        static constexpr uint8_t Table[32] = { 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
-                                               1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
-        return sector >= 0 && sector < 32 && Table[sector];
-    }
 
-    inline Point Waypoint(int sector)
-    {
-        if (sector < 1 || sector > SectorCount) return { 0, 0 };
-        return { Sectors[sector - 1].ax, Sectors[sector - 1].ay };
-    }
 
     // The point naval routes pass through in a sector (0x4373A0: the record's next two numbers); 0, 0 inland.
-    inline Point SeaWaypoint(int sector)
-    {
-        if (sector < 1 || sector > SectorCount) return { 0, 0 };
-        return { Sectors[sector - 1].bx, Sectors[sector - 1].by };
-    }
 
     // The sector links (a table of pointers at 0x4BCEB0, one list per sector, 36 bytes a link, read by the route
     // arrows 0x4244E0): the neighbour, then two points where a route over land crosses from this sector into it
     // (leaving, arriving), then two for a route by sea; all zero where there's no such way.
     struct SectorLink { int from, to; int land[4]; int sea[4]; };
-    inline constexpr SectorLink SectorLinks[] = {
+    inline constexpr SectorLink OriginalLinks[] = {
         { 1, 2, { 332, 401, 289, 405 }, { 184, 417, 141, 421 } },
         { 1, 3, { 473, 407, 416, 401 }, { 0, 0, 0, 0 } },
         { 1, 4, { 513, 399, 509, 428 }, { 601, 287, 581, 320 } },
@@ -262,19 +248,7 @@ namespace wow::warmap
     };
 
     // The from sector's link to another, whatever its points (0x4244E0 looks it up by the neighbour alone)
-    inline const SectorLink* FindLink(int from, int to)
-    {
-        for (const SectorLink& l : SectorLinks)
-            if (l.from == from && l.to == to) return &l;
-        return nullptr;
-    }
 
-    inline const SectorLink* LandLink(int from, int to)
-    {
-        for (const SectorLink& l : SectorLinks)
-            if (l.from == from && l.to == to && (l.land[0] || l.land[1])) return &l;
-        return nullptr;
-    }
 
     // The ways a route can go from sector to sector: the route finder's graph (31 lists at 0x4BD260) with each
     // pair's kind from the table 0x435710 builds at 0x4EAA18 (a switch on to x 100 + from; bit 1 widens to 7).
@@ -282,7 +256,7 @@ namespace wow::warmap
     // What 8 means isn't known (only two links have it, both by sea).
     namespace RouteKind { inline constexpr int Land = 0x07, Sea = 0x10; }
     struct RouteLink { int a, b, kind; };
-    inline constexpr RouteLink RouteLinks[] = {
+    inline constexpr RouteLink OriginalRouteLinks[] = {
         { 1, 2, 0x1f }, { 1, 3, 0xf }, { 1, 4, 0x1f }, { 2, 3, 0xf }, { 2, 6, 0x1f }, { 2, 9, 0x10 },
         { 3, 4, 0xf }, { 3, 6, 0xf }, { 3, 7, 0xf }, { 4, 7, 0xf }, { 4, 8, 0x1f }, { 4, 11, 0x10 },
         { 5, 9, 0x18 }, { 5, 12, 0x18 }, { 5, 15, 0x10 }, { 5, 18, 0x10 }, { 5, 22, 0x10 }, { 6, 7, 0xf },
@@ -301,7 +275,7 @@ namespace wow::warmap
 
     // The route finder's node table (0x4BD260, built from 0x4BCF2C): each sector's neighbours in the order the A*
     // tries them, ended by -1.
-    inline constexpr int NeighbourTable[SectorCount + 1][8] = {
+    inline constexpr int OriginalNeighbours[SectorCount + 1][8] = {
         { -1 },
         { 2, 3, 4, -1 },
         { 1, 3, 6, 9, -1 },
@@ -334,37 +308,135 @@ namespace wow::warmap
         { 28, 30, 25, 26, 27, -1 },
         { 24, 25, 28, 29, -1 },
     };
-    inline const int* Neighbours(int sector)
+
+
+    // A sea crossing's two points, as LandLink gives a land one
+
+
+
+    // ---- (round 369, docs/MULTIVERSE.md) the geography: the tables above as a whole, the original's by default ----
+    // A Multiverse earth is made from a seed (warmap/Generate.cpp) and set in its place for the game it's played in:
+    // its own sectors (count of them, 2 up to SectorCount), bounds, waypoints, borders, links and routes, its
+    // pictures (the sector map; the painted map is the war map's), its homes, its sectors' names, and for each
+    // sector the original sector whose battle map, site plan and entry points it borrows (land). Everything below
+    // reads the active one, so the original's game reads exactly the tables above.
+    struct Geography
     {
-        return sector >= 1 && sector <= SectorCount ? NeighbourTable[sector] : NeighbourTable[0];
+        int count = SectorCount;
+        std::array<SectorInfo, SectorCount + 1> info{};     // as the exe's table: a sector's waypoint in the entry before
+        std::array<std::array<int, 16>, SectorCount + 1> borders{};      // 0 ended
+        std::vector<SectorLink> links;
+        std::vector<RouteLink> routeLinks;
+        std::array<std::array<int, 16>, SectorCount + 1> neighbours{};   // -1 ended
+        std::array<bool, 32> landlocked{};
+        std::array<std::array<bool, SectorCount + 1>, SectorCount + 1> adjacent{};
+        std::array<int, SectorCount + 1> land{};            // the original sector whose battle map a sector borrows
+        std::array<std::string, SectorCount + 1> names;     // empty: the game's (TEXT.ojd)
+        int humanHome = 30, martianHome = 3;
+        bool generated = false;
+        std::string line;                                   // the settings line it was made from
+        std::vector<uint8_t> sectorMap;                     // generated: MapWidth x MapHeight, as HWMHI.SPR's values
+        std::vector<uint8_t> relief;                        // generated: the land's height and the sea's depth, 0-255
+        std::vector<uint8_t> labels;                        // generated: each pixel's sector, its border lines too (0 the sea)
+    };
+
+    inline const Geography& OriginalGeography()
+    {
+        static const Geography g = [] {
+            Geography o;
+            for (int s = 0; s <= SectorCount; s++)
+            {
+                o.info[size_t(s)] = OriginalSectors[s];
+                for (int i = 0; i < 8; i++) o.borders[size_t(s)][size_t(i)] = OriginalBorders[s][i];
+                o.neighbours[size_t(s)].fill(-1);
+                for (int i = 0; i < 8 && OriginalNeighbours[s][i] >= 0; i++) o.neighbours[size_t(s)][size_t(i)] = OriginalNeighbours[s][i];
+                o.land[size_t(s)] = s;
+            }
+            // byte_4BD2E0 (0x4373C0), by sector: set for 3, 7, 10, 13, 16, 19, 20 and 24. Boats (base types 19 / 22)
+            // can't go there (0x4419E0) and type 39 can't be built there (0x45F970). (The survey: "landlocked".)
+            for (int s : { 3, 7, 10, 13, 16, 19, 20, 24 }) o.landlocked[size_t(s)] = true;
+            o.links.assign(std::begin(OriginalLinks), std::end(OriginalLinks));
+            o.routeLinks.assign(std::begin(OriginalRouteLinks), std::end(OriginalRouteLinks));
+            // two sectors are neighbours when they share a land border (1-63; 65 on are coastlines, one sector's)
+            for (int a = 1; a <= SectorCount; a++)
+                for (int b = 1; b <= SectorCount; b++)
+                    if (a != b)
+                        for (int x : OriginalBorders[a])
+                            if (x > 0 && x < 64)
+                                for (int y : OriginalBorders[b]) if (x == y) o.adjacent[size_t(a)][size_t(b)] = true;
+            return o;
+        }();
+        return g;
+    }
+    inline std::shared_ptr<const Geography>& ActiveGeography() { static std::shared_ptr<const Geography> g; return g; }
+    inline const Geography& Geo() { const auto& g = ActiveGeography(); return g ? *g : OriginalGeography(); }
+    // the earth a game is played on (nothing: the original's)
+    inline void SetGeography(std::shared_ptr<const Geography> g) { ActiveGeography() = std::move(g); }
+    inline int Count() { return Geo().count; }
+    inline const SectorInfo& Bounds(int sector) { return Geo().info[size_t(sector >= 0 && sector <= SectorCount ? sector : 0)]; }
+    inline const std::array<int, 16>& Borders(int sector) { return Geo().borders[size_t(sector >= 0 && sector <= SectorCount ? sector : 0)]; }
+    inline int LandOf(int sector) { return sector >= 1 && sector <= Count() ? Geo().land[size_t(sector)] : sector; }
+
+    inline bool Landlocked(int sector) { return sector >= 0 && sector < 32 && Geo().landlocked[size_t(sector)]; }
+
+    inline Point Waypoint(int sector)
+    {
+        if (sector < 1 || sector > Count()) return { 0, 0 };
+        return { Geo().info[size_t(sector - 1)].ax, Geo().info[size_t(sector - 1)].ay };
     }
 
-    inline int RouteLinkKind(int a, int b)
+    // The point naval routes pass through in a sector (0x4373A0: the record's next two numbers); 0, 0 inland.
+    inline Point SeaWaypoint(int sector)
     {
-        for (const RouteLink& l : RouteLinks)
-            if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) return l.kind;
-        return 0;
+        if (sector < 1 || sector > Count()) return { 0, 0 };
+        return { Geo().info[size_t(sector - 1)].bx, Geo().info[size_t(sector - 1)].by };
+    }
+
+    // The from sector's link to another, whatever its points (0x4244E0 looks it up by the neighbour alone)
+    inline const SectorLink* FindLink(int from, int to)
+    {
+        for (const SectorLink& l : Geo().links)
+            if (l.from == from && l.to == to) return &l;
+        return nullptr;
+    }
+
+    inline const SectorLink* LandLink(int from, int to)
+    {
+        for (const SectorLink& l : Geo().links)
+            if (l.from == from && l.to == to && (l.land[0] || l.land[1])) return &l;
+        return nullptr;
     }
 
     // A sea crossing's two points, as LandLink gives a land one
     inline const SectorLink* SeaLink(int from, int to)
     {
-        for (const SectorLink& l : SectorLinks)
+        for (const SectorLink& l : Geo().links)
             if (l.from == from && l.to == to && (l.sea[0] || l.sea[1])) return &l;
         return nullptr;
     }
 
-    inline bool Adjacent(int a, int b)
+    inline const int* Neighbours(int sector)
     {
-        if (a < 1 || b < 1 || a > SectorCount || b > SectorCount || a == b) return false;
-        for (int x : SectorBorders[a])
-            if (x > 0 && x < 64)
-                for (int y : SectorBorders[b]) if (x == y) return true;
-        return false;
+        const Geography& g = Geo();
+        return sector >= 1 && sector <= g.count ? g.neighbours[size_t(sector)].data() : g.neighbours[0].data();
     }
 
+    inline int RouteLinkKind(int a, int b)
+    {
+        for (const RouteLink& l : Geo().routeLinks)
+            if ((l.a == a && l.b == b) || (l.a == b && l.b == a)) return l.kind;
+        return 0;
+    }
+
+    inline bool Adjacent(int a, int b)
+    {
+        if (a < 1 || b < 1 || a > Count() || b > Count() || a == b) return false;
+        return Geo().adjacent[size_t(a)][size_t(b)];
+    }
+
+    inline int SectorOfValue(int value) { return value >= 1 && value <= Count() ? value : 0; }
+
     // What a sector map value is: a sector (1-30), a border, or the sea (0).
-    inline int SectorOfValue(int value) { return value >= 1 && value <= SectorCount ? value : 0; }
     inline int BorderOfValue(int value) { return value >= 32 ? value - 31 : 0; }
     inline int NameText(int sector) { return 0x002 + sector; }
 

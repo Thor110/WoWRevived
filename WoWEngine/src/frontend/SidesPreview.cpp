@@ -64,23 +64,23 @@ namespace wow
         {
             std::vector<Look> looks;
             Look thirty{ "30-sides", {}, 0.62 };
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
                 thirty.colour[size_t(s)] = Hsv(double(s - 1) * 137.508, s % 2 ? 0.85 : 0.6, s % 3 == 0 ? 0.75 : 0.95);
             looks.push_back(thirty);
             Look bots{ "2-players-28-bots", {}, 0.62 };
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
                 bots.colour[size_t(s)] = Hsv(double(s - 1) * 137.508, 0.35, 0.8);
             bots.colour[3] = 0xD01818;      // the Grampians: a player, the Martians' red
             bots.colour[30] = 0x18B018;     // London: a player, the Humans' green
             looks.push_back(bots);
             Look original{ "original", {}, 0.5 };
-            for (int s = 1; s <= warmap::SectorCount; s++) original.colour[size_t(s)] = s <= 14 ? 0xC01818 : 0x18A018;
+            for (int s = 1; s <= warmap::Count(); s++) original.colour[size_t(s)] = s <= 14 ? 0xC01818 : 0x18A018;
             looks.push_back(original);
             Look alike{ "alike", {}, 0.5 };
-            for (int s = 1; s <= warmap::SectorCount; s++) alike.colour[size_t(s)] = 0x3060C0;
+            for (int s = 1; s <= warmap::Count(); s++) alike.colour[size_t(s)] = 0x3060C0;
             looks.push_back(alike);
             Look dark{ "dark", {}, 0.75 };
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
             {
                 const uint32_t v = uint32_t(60 + (s * 47) % 120);
                 dark.colour[size_t(s)] = (v << 16) | (v << 8) | v;
@@ -107,7 +107,7 @@ namespace wow
                     const size_t i = size_t(y * den / num) * size_t(pic->width) + size_t(x * den / num);
                     const uint32_t base = level[pic->pixels[i]] & 0xFFFFFF;
                     const int s = sec->pixels[i];
-                    out[size_t(y) * size_t(w) + size_t(x)] = s >= 1 && s <= warmap::SectorCount ? Tint(base, look.colour[size_t(s)], look.strength) : base;
+                    out[size_t(y) * size_t(w) + size_t(x)] = s >= 1 && s <= warmap::Count() ? Tint(base, look.colour[size_t(s)], look.strength) : base;
                 }
             return true;
         }

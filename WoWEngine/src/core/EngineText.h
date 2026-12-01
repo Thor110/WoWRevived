@@ -113,7 +113,8 @@ namespace wow::enginetext
         CoModels, CoModelsNone,                                                                              // 1800-1801 (round 364)
         CoDump, CoDumped,                                                                                    // 1802-1803 (round 365)
         MoMenu, MoAbout, MoNone, MoOn, MoOff, MoNext,                                                         // 1804-1809 (round 366)
-        Last = 1809,
+        MvKind, MvSectors, MvResume, MvName, MvAbout,                                                         // 1810-1814 (round 369)
+        Last = 1814,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -325,6 +326,15 @@ namespace wow::enginetext
         { MoOn, { "on", "activé", "an", "attivo", "activado" } },
         { MoOff, { "off", "désactivé", "aus", "disattivato", "desactivado" } },
         { MoNext, { "More mods", "Plus de mods", "Weitere Mods", "Altri mod", "Más mods" } },
+        { MvKind, { "Experimental: Multiverse", "Expérimental : Multivers", "Experimentell: Multiversum", "Sperimentale: Multiverso", "Experimental: Multiverso" } },
+        { MvSectors, { "Sectors: %s", "Secteurs : %s", "Sektoren: %s", "Settori: %s", "Sectores: %s" } },
+        { MvResume, { "Resume a Multiverse game", "Reprendre une partie Multivers", "Multiversum-Spiel fortsetzen", "Riprendi una partita Multiverso", "Reanudar una partida Multiverso" } },
+        { MvName, { "Multiverse", "Multivers", "Multiversum", "Multiverso", "Multiverso" } },
+        { MvAbout, { "A whole earth made from the seed: its land, its sectors, their names and borders, the two homes. Its battles are fought on the original game's battle maps for now, each sector borrowing one.",
+                     "Une terre entière faite à partir de la graine : ses terres, ses secteurs, leurs noms et frontières, les deux bases. Ses batailles se livrent pour l'instant sur les cartes du jeu original, chaque secteur en empruntant une.",
+                     "Eine ganze Erde aus dem Startwert: ihr Land, ihre Sektoren, deren Namen und Grenzen, die beiden Heimatgebiete. Ihre Schlachten finden vorerst auf den Schlachtkarten des Originals statt, jeder Sektor leiht sich eine.",
+                     "Un'intera terra creata dal seme: le sue terre, i settori, i loro nomi e confini, le due basi. Per ora le sue battaglie si combattono sulle mappe del gioco originale, ogni settore ne prende in prestito una.",
+                     "Una tierra entera hecha a partir de la semilla: sus tierras, sus sectores, sus nombres y fronteras, los dos hogares. Por ahora sus batallas se libran en los mapas del juego original, cada sector toma uno prestado." } },
         { CoDump, { "Dump the game for reskinning", "Extraire le jeu pour le modifier", "Spiel zum Umgestalten exportieren", "Esporta il gioco per modificarlo", "Exportar el juego para modificarlo" } },
         { CoDumped, { "The game's content is in %s, laid out as the engine reads it back (README-RESKIN.txt there says what each folder is for).", "Le contenu du jeu est dans %s, rangé comme le moteur le relit (README-RESKIN.txt y explique chaque dossier).", "Der Inhalt des Spiels liegt in %s, so geordnet, wie die Engine ihn wieder einliest (README-RESKIN.txt dort erklärt jeden Ordner).", "Il contenuto del gioco è in %s, ordinato come il motore lo rilegge (README-RESKIN.txt lì spiega ogni cartella).", "El contenido del juego está en %s, ordenado como el motor lo vuelve a leer (README-RESKIN.txt allí explica cada carpeta)." } },
         { CoSeeInBattle, { "See them in a battle", "Les voir en bataille", "In einer Schlacht ansehen", "Vederli in battaglia", "Verlos en una batalla" } },

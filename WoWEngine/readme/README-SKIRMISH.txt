@@ -4,18 +4,27 @@ WoWEngine: Skirmishes
 Skirmish is on the main menu, under Custom Campaigns. A skirmish is made from a seed: the same seed and settings
 always make the same skirmish, on any computer, so a seed can be shared ("try 4F2A-91C3-0000-1").
 
-Two kinds (the first row of the menu):
+Three kinds (the first row of the menu):
 
   One battle       a built-up base and the force sent against it, in one sector. Fight it, then see the result.
                    Nothing is saved and no campaign is changed.
   Random campaign  all thirty sectors of Britain made from the seed. It goes through Start New Campaign (pick a
                    save slot; its name is its seed's) and then plays and saves as any campaign.
+  Experimental: Multiverse
+                   a whole new earth made from the seed: its land, coasts, sectors, borders and names, and the
+                   two homes, with as many sectors as the Sectors row says (2 to 30, or random). Then a random
+                   campaign on it, as above. Its battles are fought on the original game's battle maps for now,
+                   each sector borrowing one (the homes London's and the Martians' landing). Its saves go in
+                   GameSave, beside SaveGame (only WoW Engine loads them; the README.txt there says so), with its
+                   settings beside each save, so loading it makes the same earth again; "Resume a Multiverse
+                   game" on the Skirmish menu lists them. No Martian pods land on it yet.
 
 Each row steps through its values when clicked; "random" leaves it to the seed:
 
   You              your side, and whether you defend the base or attack it (one battle, one row); in a random
                    campaign, just your side. The game switches to that side, as H on the main menu does
   Sector           which of the thirty (one battle)
+  Sectors          how many the earth has (Multiverse)
   Time             the hour of the day: night battles are dark, and lit by the vehicles' lights
   Forces           small, medium or large armies
   Base             an outpost, a base or a fortress: how much of the sector's own building plan stands (one battle)

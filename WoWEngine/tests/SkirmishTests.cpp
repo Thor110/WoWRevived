@@ -107,7 +107,7 @@ TEST("skirmish: a 13-digit code's first digit is at most F; newer lines are refu
     CHECK(!skirmish::ParseCode("G000-0000-0000-0").has_value());
     CHECK(!skirmish::ParseCode("Z000-0000-0000-1").has_value());
     CHECK(skirmish::ParseCode("F000-0000-0000-1").has_value());
-    CHECK(!skirmish::Parse("v3 seed=0000-0000-0000-1 kind=battle").has_value());   // (v2 this build's from update 355)
+    CHECK(!skirmish::Parse("v4 seed=0000-0000-0000-1 kind=battle").has_value());   // (v3 this build's from round 369)
     const auto w = skirmish::Parse("v1 kind=WarMap");
     CHECK(w.has_value() && w->kind == skirmish::Kind::WarMap);
     // a fixed neighbour that isn't one of the sector's is drawn again from the sector's own

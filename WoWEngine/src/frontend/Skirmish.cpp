@@ -45,6 +45,7 @@ namespace wow
         constexpr int CmdSkirmishNew = 0x9024;      // the result's new seed, the same choices
         constexpr int CmdSkirmishReplay = 0x9025;   // the last record played back
         constexpr int CmdSkirmishAnyway = 0x902A;   // (update 330) started past the warning: beyond the original's numbers
+        constexpr int CmdMultiverseLoad = 0x9051;   // (round 369) the Load menu of the Multiverse saves (FrontEnd.cpp)
         constexpr int CmdSkirmishMore = 0x9049;     // (update 355) More choices: the forces' strengths, where the attack comes from
         constexpr int MostAdvisedPerObject = 6;     // (the owner's tests: 5 or 6 to an object ran fine; the original made 1-5)
         constexpr const char* Section = "Skirmish";
@@ -58,7 +59,7 @@ namespace wow
             if (sectors.empty())
             {
                 sectors.push_back(-1);
-                for (int s = 1; s <= warmap::SectorCount; s++) sectors.push_back(s);
+                for (int s = 1; s <= warmap::Count(); s++) sectors.push_back(s);
                 hours.push_back(-1);
                 for (int h = 0; h < 24; h += 3) hours.push_back(h);
             }
@@ -96,12 +97,12 @@ namespace wow
         std::vector<int> NeighboursOf(int sector)
         {
             std::vector<int> out;
-            if (sector < 1 || sector > warmap::SectorCount) return out;
+            if (sector < 1 || sector > warmap::Count()) return out;
             // (update 324, wave 1) only neighbours the attackers can come in from by land: the forces are land units,
             // and 32 of the war map's pairs (sea routes) have no land entry point (0x436050: 0, 0)
             for (const int* n = warmap::Neighbours(sector); *n >= 0; n++)
             {
-                if (*n < 1 || *n > warmap::SectorCount) continue;
+                if (*n < 1 || *n > warmap::Count()) continue;
                 int x = 0, y = 0;
                 deploy::EntryPoint(*n, sector, 0, x, y);
                 if (x != 0 || y != 0) out.push_back(*n);
@@ -137,7 +138,10 @@ namespace wow
         const std::string random = text(enginetext::SkRandom);
         const bool battle = s.kind == skirmish::Kind::Battle;
         m->AddHeadingText(text(enginetext::Skirmish));
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkKind, text(battle ? enginetext::SkBattle : enginetext::SkWarMap)), 0);
+        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkKind, text(battle ? enginetext::SkBattle : s.Multiverse() ? enginetext::MvKind : enginetext::SkWarMap)), 0);
+        // (round 369, docs/MULTIVERSE.md) a Multiverse earth's number of sectors
+        if (s.Multiverse())
+            m->AddButtonText(CmdSkirmishOption, enginetext::FillText(text(enginetext::MvSectors), s.sectors < 0 ? random : std::to_string(s.sectors)), 13);
         // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
         const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
         if (battle)
@@ -174,7 +178,8 @@ namespace wow
         });
         m->AddButtonText(CmdSkirmishOption, text(enginetext::SkNewSeed), 20);
         m->AddButtonText(CmdSkirmishStart, text(enginetext::SkStart));
-        if (std::filesystem::exists(SaveFolder() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
+        if (s.Multiverse() && !MultiverseSlots(true).empty()) m->AddButtonText(CmdMultiverseLoad, text(enginetext::MvResume));
+        if (!s.Multiverse() && std::filesystem::exists(SaveFolder() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
         m->AddBottomButton(CmdMainMenu, 0x530);
         m->FocusLast();
         m->SetPrevious(CmdMainMenu);
@@ -201,6 +206,7 @@ namespace wow
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
         m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
+        if (s.Multiverse()) m->AddTextBlock(m->WrapBlock(text(enginetext::MvAbout)));
         m->AddBottomButton(CmdSkirmish, 0x40F);
         m->SetPrevious(CmdSkirmish);
         return m;
@@ -252,7 +258,16 @@ namespace wow
                 ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
                 return true;
             }
+            static const int SectorSteps[] = { -1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 30 };
             if (command.param == 20) s.seed = skirmish::FreshSeed();
+            // (round 369) the kinds: a battle, a random campaign, a Multiverse earth; and the earth's sectors
+            else if (command.param == 0)
+            {
+                if (s.kind == skirmish::Kind::Battle) { s.kind = skirmish::Kind::WarMap; s.sectors = 0; }
+                else if (!s.Multiverse()) s.sectors = -1;
+                else { s.kind = skirmish::Kind::Battle; s.sectors = 0; }
+            }
+            else if (command.param == 13) cycle(SectorSteps, int(std::size(SectorSteps)), s.sectors);
             else if (command.param == 11) step(Roles, 5, s.faction, s.defends);
             else if (command.param == 12) step(Weapons, 10, s.generation[0], s.generation[1]);
             else
@@ -428,7 +443,7 @@ namespace wow
     {
         if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
         skirmishCampaign = s;
-        campaignName = res.String(enginetext::SkWarMap) + " " + skirmish::Code(s.seed);
+        campaignName = res.String(s.Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + " " + skirmish::Code(s.seed);
         if (campaignName.size() > SaveSlot::NameLength) campaignName.resize(SaveSlot::NameLength);
         Execute({ 0x8138, 0 });     // Start New Campaign
     }

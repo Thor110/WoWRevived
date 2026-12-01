@@ -68,7 +68,7 @@ namespace wow
             if (!hasPost)
             {
                 if (working) ok = false;
-                const int martianPost = sector == 3 ? 830 : 120, humanPost = sector == 30 ? 278 : 58;
+                const int martianPost = warmap::LandOf(sector) == 3 ? 830 : 120, humanPost = warmap::LandOf(sector) == 30 ? 278 : 58;
                 if (type != martianPost && type != humanPost) ok = false;
             }
             else if (type == 120 || type == 58) ok = false;
@@ -162,7 +162,7 @@ namespace wow
         const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
         const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
         float m = 1.0f;
-        if (sector >= 1 && sector <= warmap::SectorCount)
+        if (sector >= 1 && sector <= warmap::Count())
         {
             const auto& r = economy[size_t(sector)].ratio;
             const size_t k = size_t(SlotBase(players));     // (MODERN: the side's slots; its faction's in the game)
@@ -293,13 +293,13 @@ namespace wow
             c.progress = 1.0f;
         }
         const int type = o.Type();
-        const bool post = type == (sector == 3 ? 830 : 120) || type == (sector == 30 ? 278 : 58);
+        const bool post = type == (warmap::LandOf(sector) == 3 ? 830 : 120) || type == (warmap::LandOf(sector) == 30 ? 278 : 58);
         if (post)
         {
             pathsBuilt = false;
             if (Own(players) && !makingSkirmish) RaiseEvent(CommandCentreBuilt, sector);   // (not for a skirmish's own, update 309)
         }
-        else if (sector >= 1 && sector <= warmap::SectorCount) RefreshSector(sector);
+        else if (sector >= 1 && sector <= warmap::Count()) RefreshSector(sector);
     }
 
     // 0x4603B0, a type added (the Build List window's units, command 0x17): one a sector hasn't room for isn't (a
@@ -447,7 +447,7 @@ namespace wow
     // a site has an object of its type on it, either side's (a command building anywhere in the sector, 0x440F80)
     bool WarMap::SiteTaken(int sector, const AiSite& site) const
     {
-        const bool post = site.type == (sector == 3 ? 830 : 120) || site.type == (sector == 30 ? 278 : 58);
+        const bool post = site.type == (warmap::LandOf(sector) == 3 ? 830 : 120) || site.type == (warmap::LandOf(sector) == 30 ? 278 : 58);
         for (bool players : { true, false })
             for (int kind = 1; kind <= 2; kind++)
                 for (int c : SectorObjects(sector, players, kind))
@@ -808,7 +808,7 @@ namespace wow
             std::istringstream words(line);
             int sector = 0;
             BrokenBridge b;
-            if (words >> sector >> b.x >> b.y >> b.hours && sector >= 1 && sector <= warmap::SectorCount) brokenBridges[sector].push_back(b);
+            if (words >> sector >> b.x >> b.y >> b.hours && sector >= 1 && sector <= warmap::Count()) brokenBridges[sector].push_back(b);
         }
     }
 }

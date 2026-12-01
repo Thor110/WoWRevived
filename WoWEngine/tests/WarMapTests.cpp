@@ -1,5 +1,7 @@
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
+#include "warmap/Generate.h"
+#include <set>
 #include "Test.h"
 #include "core/AStar.h"
 #include "core/ObjOjd.h"
@@ -18,7 +20,7 @@ TEST("war map: every sector's waypoint is inside its bounds")
     for (int s = 1; s <= SectorCount; s++)
     {
         const auto p = Waypoint(s);
-        const SectorInfo& b = Sectors[s];
+        const SectorInfo& b = Bounds(s);
         CHECK(p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom);
         CHECK(b.left < b.right && b.top < b.bottom && b.right <= MapWidth && b.bottom <= MapHeight);
     }
@@ -144,4 +146,41 @@ TEST("unit table: the other side's copy takes the Enemy armour modifiers")
     CHECK_EQ(ObjOjd::Armour(other.at(1), true, m), 100);
     CHECK_EQ(ObjOjd::Armour(martian, false, m), 300);
     CHECK_EQ(ObjOjd::Armour(other.at(2), false, m), 150);
+}
+
+// (round 369, docs/MULTIVERSE.md) a Multiverse earth: the same from the same seed, and its tables whole
+TEST("multiverse: an earth from a seed is the same each time, each sector whole, its graph one piece")
+{
+    auto a = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7), b = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    REQUIRE(a->count == 7);
+    CHECK(a->sectorMap == b->sectorMap);
+    CHECK(a->links.size() == b->links.size());
+    CHECK(a->humanHome != a->martianHome);
+    CHECK(a->land[size_t(a->humanHome)] == 30);
+    CHECK(a->land[size_t(a->martianHome)] == 3);
+    std::set<int> lands;
+    for (int s = 1; s <= a->count; s++)
+    {
+        lands.insert(a->land[size_t(s)]);
+        // the waypoint inside its own sector, the bounds round it
+        const auto& w = a->info[size_t(s - 1)];
+        CHECK_EQ(int(a->sectorMap[size_t(w.ay) * MapWidth + size_t(w.ax)]), s);
+        const auto& r = a->info[size_t(s)];
+        CHECK(r.left <= w.ax && w.ax <= r.right && r.top <= w.ay && w.ay <= r.bottom);
+        CHECK(!a->names[size_t(s)].empty());
+        for (int n : a->neighbours[size_t(s)]) if (n > 0) CHECK(n <= a->count);
+        for (int t = 1; t <= a->count; t++) CHECK_EQ(a->adjacent[size_t(s)][size_t(t)], a->adjacent[size_t(t)][size_t(s)]);
+    }
+    CHECK(int(lands.size()) == a->count);
+    // every sector reached from the first, by the ways the route finder knows
+    std::set<int> seen{ 1 };
+    std::vector<int> q{ 1 };
+    for (size_t i = 0; i < q.size(); i++)
+        for (const auto& l : a->routeLinks)
+            for (auto [x, y] : { std::pair{ l.a, l.b }, std::pair{ l.b, l.a } })
+                if (x == q[i] && seen.insert(y).second) q.push_back(y);
+    CHECK(int(seen.size()) == a->count);
+    // the original's earth when none is set
+    CHECK(Count() == SectorCount);
+    CHECK(!Geo().generated);
 }

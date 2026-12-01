@@ -32,6 +32,9 @@ namespace wow
         static std::string CustomPath(int slot);
         // MODERN (update 282, docs/NETWORK.md): a network match's saves, "SaveGame\Network.001" on, each machine its own
         static std::string NetworkPath(int slot);
+        // (round 369, docs/MULTIVERSE.md) a Multiverse game's saves, "GameSave\Multiverse.001" on, either faction's:
+        // the GameSave folder is for saves only the engine loads (its README.txt says so), SaveGame stays the original's
+        static std::string MultiversePath(int slot);
         static std::optional<std::string> NameAt(const GameFiles& files, const std::string& gamePath);
         // the campaign word of the engine's tag (core/Campaign.h), or nothing for a save without it
         static std::optional<uint32_t> CampaignWord(const GameFiles& files, const std::string& gamePath);

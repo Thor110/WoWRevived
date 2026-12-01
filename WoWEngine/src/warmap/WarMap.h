@@ -66,7 +66,7 @@ namespace wow
         // who holds the sector: 0 the side being played, 1 the other side, 2 no one
         // (players: whose; update 281: a network match's other side asks for its own)
         bool HasRoom(bool land, int sector, int count, bool players = true) const; // 0x43AC40: room for `count` more of the player's
-        int SectorOwner(int sector) const { return sector >= 0 && sector <= warmap::SectorCount ? owner[size_t(sector)] : 2; }
+        int SectorOwner(int sector) const { return sector >= 0 && sector <= warmap::Count() ? owner[size_t(sector)] : 2; }
         const std::map<int, ObjOjd::UnitData>& Units() const { return unitData; }
         // a side's unit table: the player's, or (MODERN) the other side's copy
         const std::map<int, ObjOjd::UnitData>& Units(bool players) const { return players ? unitData : otherUnitData; }
@@ -476,8 +476,8 @@ namespace wow
         // screen's own side's code (1 on the joining player's machine in a network match), and a counter's side's.
         // In single player both are 0, the player's.
         int MineOwner() const { return viewOther ? 1 : 0; }
-        bool Mine(int s) const { return s >= 1 && s <= warmap::SectorCount && owner[size_t(s)] == MineOwner(); }
-        bool Theirs(int s) const { return s >= 1 && s <= warmap::SectorCount && owner[size_t(s)] == 1 - MineOwner(); }
+        bool Mine(int s) const { return s >= 1 && s <= warmap::Count() && owner[size_t(s)] == MineOwner(); }
+        bool Theirs(int s) const { return s >= 1 && s <= warmap::Count() && owner[size_t(s)] == 1 - MineOwner(); }
         static int SideOwner(bool players) { return players ? 0 : 1; }
         // what's shown and picked: the local player's (in a match on the other player's machine, not `players`)
         bool Own(bool players) const { return players != viewOther; }
@@ -499,8 +499,9 @@ namespace wow
         }
         // the two sides' homes: in the game the Humans' London (30) and the Martians' Grampians (3); in a civil war
         // the player's is the other way round (core/CivilWar.h: Humans from the Grampians, Martians from London)
-        int PlayerHome() const { return IsCivilWar(campaign) ? CivilWarPlayerHome(campaign, campaignFlags) : PlayersHuman() ? 30 : 3; }
-        int OtherHome() const { return PlayerHome() == 30 ? 3 : 30; }
+        // (round 369) a Multiverse earth's homes are its own (warmap::Geo: the original's 30 and 3)
+        int PlayerHome() const { return IsCivilWar(campaign) ? CivilWarPlayerHome(campaign, campaignFlags) : PlayersHuman() ? warmap::Geo().humanHome : warmap::Geo().martianHome; }
+        int OtherHome() const { const int h = warmap::Geo().humanHome, m = warmap::Geo().martianHome; return PlayerHome() == h ? m : h; }
         // a battle won by owner code winner (0 or 1) at sector s ends the campaign: a side taking the other's home.
         // Owner code 0's home is London in the game and the Grampians in a civil war.
         bool EndsCampaign(int s, int winner) const

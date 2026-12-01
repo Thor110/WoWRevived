@@ -709,11 +709,11 @@ namespace wow
                 if (setup.ownerFaction != faction)
                 {
                     if (pod) { cx = podX; cy = podY; }
-                    else deploy::EntryPoint(g.previous, setup.sector, moveClass, cx, cy);
+                    else deploy::EntryPoint(EntryFrom(g.previous), setup.sector, moveClass, cx, cy);
                 }
                 else if (hqX != -1 || hqY != -1) { cx = hqX; cy = hqY; }
                 else if (pod) { cx = podX; cy = podY; }
-                else if (g.previous) deploy::EntryPoint(g.previous, setup.sector, moveClass, cx, cy);
+                else if (g.previous) deploy::EntryPoint(EntryFrom(g.previous), setup.sector, moveClass, cx, cy);
                 if (g.Players()) { startX = cx; startY = cy; }
                 std::vector<size_t> members;
                 for (size_t i = 0; i < g.places.size(); i++) members.push_back(first[gi] + i);

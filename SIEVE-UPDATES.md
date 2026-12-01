@@ -85,3 +85,5 @@ level, scenario or record can name every one it depends on: the combination, not
 | 365 | 365 (the engine at 361) | - | - | WoWEngine only: the game dumped for reskinning from the Colours menu; Constant the multiplayer default; wowdump with WoWViewer's icon |
 | 366 | 366 (the engine at 362) | - | - | WoWEngine only: Mods: a Mods folder and a Mods menu to turn whole-game mods on and off |
 | 367 | 367 (the engine at 363) | - | - | WoWEngine only: mods change the movies and music too; --mod for a shortcut; FLAC (and MP3) for sounds, music and narration |
+| 368 | 368 (the engine at 363) | - | - | WoWEngine only: the Multiverse mode planned (docs/MULTIVERSE.md) |
+| 369 | 369 (the engine at 364) | - | - | WoWEngine only: Multiverse war maps: earths of 2-30 sectors from a seed, played on the original's battle maps, saved in GameSave |

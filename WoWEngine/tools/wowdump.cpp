@@ -40,6 +40,8 @@
 #include "core/TextOjd.h"
 #include "core/SettingsTable.h"
 #include "core/WofMesh.h"
+#include "core/Skirmish.h"
+#include "warmap/Generate.h"
 #include "IniStore.h"
 
 #include <cstring>
@@ -72,6 +74,7 @@ static int Usage()
         "       wowdump --sfx <SFX.ojd> [martian]   print the sound table\n"
         "       wowdump --ai <AI.ojd>              print the AI table\n"
         "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n"
+                     "       wowdump --earth <seed> <sectors> <out.bmp>  a Multiverse earth (docs/MULTIVERSE.md): its sector map and tables\n"
         "       wowdump --default-ini <out.ini>     write the documented WoWRevived.ini (every setting, nothing set)\n"
         "       wowdump --obj <archive> <outdir>     every WOF model as OBJ + MTL (docs/MODELS.md)\n"
         "       wowdump --objcheck <archive>        each WOF to OBJ and back, checked against the game's\n"
@@ -411,6 +414,44 @@ int main(int argc, char** argv)
             std::fwrite(text.data(), 1, text.size(), f);
             std::fclose(f);
             std::printf("%s: %zu settings\n", argv[2], std::size(wow::settingstable::Settings));
+            return 0;
+        }
+        // (round 369, docs/MULTIVERSE.md) a Multiverse earth made from a seed: its sectors in colours, the borders
+        // dark, each waypoint a white dot, and its tables printed
+        if (first == "--earth" && argc == 5)
+        {
+            auto seed = wow::skirmish::ParseCode(argv[2]);
+            if (!seed) { std::fprintf(stderr, "not a seed code: %s\n", argv[2]); return 1; }
+            auto g = wow::warmap::GenerateEarth(*seed, std::atoi(argv[3]));
+            const int w = wow::warmap::MapWidth, h = wow::warmap::MapHeight;
+            std::vector<uint32_t> px(size_t(w) * h);
+            for (size_t i = 0; i < px.size(); i++)
+            {
+                const int v = g->sectorMap[i], l = g->labels[i];
+                if (v == 0) { const int d = g->relief[i]; px[i] = 0xFF000000u | uint32_t(std::max(20, 90 - d / 2) << 8) | uint32_t(std::max(60, 200 - d)); continue; }
+                const uint32_t hash = uint32_t(l) * 2654435761u;
+                const uint32_t base = 0xFF000000u | (((hash >> 8) & 0x7F) + 90) << 16 | (((hash >> 16) & 0x7F) + 90) << 8 | (((hash >> 24) & 0x7F) + 90);
+                px[i] = v > 31 ? 0xFF202020u : base;
+            }
+            for (int s = 1; s <= g->count; s++)
+            {
+                const auto p = wow::warmap::Waypoint(s);    // (not active: read the earth's own)
+                (void)p;
+                const auto& e = g->info[size_t(s - 1)];
+                for (int dy = -4; dy <= 4; dy++)
+                    for (int dx = -4; dx <= 4; dx++)
+                    {
+                        if (e.ax + dx >= 0 && e.ax + dx < w && e.ay + dy >= 0 && e.ay + dy < h) px[size_t(e.ay + dy) * w + size_t(e.ax + dx)] = 0xFFFFFFFFu;
+                        if ((e.bx || e.by) && e.bx + dx >= 0 && e.bx + dx < w && e.by + dy >= 0 && e.by + dy < h) px[size_t(e.by + dy) * w + size_t(e.bx + dx)] = 0xFF00FFFFu;
+                    }
+                const auto& b = g->info[size_t(s)];
+                std::printf("sector %2d %-22s bounds %4d,%4d-%4d,%4d  waypoint %4d,%4d  sea %4d,%4d  %s  battle map of %2d  neighbours", s, g->names[size_t(s)].c_str(),
+                            b.left, b.top, b.right, b.bottom, e.ax, e.ay, e.bx, e.by, g->landlocked[size_t(s)] ? "inland" : "coast ", g->land[size_t(s)]);
+                for (int n : g->neighbours[size_t(s)]) if (n > 0) std::printf(" %d%s", n, g->adjacent[size_t(s)][size_t(n)] ? "" : "~");
+                std::printf("\n");
+            }
+            std::printf("homes: Humans %d, Martians %d; %zu links, %zu routes\n", g->humanHome, g->martianHome, g->links.size(), g->routeLinks.size());
+            wow::WriteBmp(argv[4], px.data(), w, h);
             return 0;
         }
         if (first == "--units" && argc == 3)

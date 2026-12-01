@@ -1,4 +1,4 @@
-# Multiverse: procedural war maps and battle maps (planned, round 368)
+# Multiverse: procedural war maps and battle maps (round 368 planned; round 369 the war map in)
 
 The owner (round 368): "procedurally generating different earths from the multiverse in essence, with from
 30-seedmax sectors or maybe even go as low as 2 ... procedural warmaps and battle maps", "people could save those
@@ -11,6 +11,53 @@ folders purpose and what saves work or dont work with the original game".
 
 When: after the main work (REMAINING.md A, the network and many-sides steps M1-M6), as its own general mode; then
 a showcase mod made with it (factions other than Humans and Martians).
+
+## Where it stands (round 369, the engine at update 364)
+
+In: the war map. The Skirmish menu's third kind, **Experimental: Multiverse**, and its Sectors row (2-30 or random),
+make an earth from the seed line (`v3 ... kind=multiverse sectors=N`) and start a random campaign on it.
+
+- **The geography** (`warmap/WarMapData.h` Geography, `Geo()`): every table the war map read from the exe (bounds,
+  waypoints, borders, links, the route graph, landlocked, adjacency, the homes) is now one object, the original's by
+  default; the war map, its AI, production and the skirmish makers read it. `Count()` is the earth's sectors.
+- **The generator** (`warmap/Generate.cpp`): a land mass from noise in an oval (one piece, lakes filled), sectors
+  from spread points with straight borders bent a little and roughened close up (the owner: "more jagged ... firm up
+  the edge with less polygons, then throw in noise"), a rough coast, borders and coastlines numbered as HWMHI.SPR's,
+  each waypoint the point deepest inside, sea waypoints off the coast, land links where borders cross and sea links
+  between coasts within reach, numbered north to south, names from syllables. `wowdump --earth <seed> <n> <out.bmp>`
+  draws one and prints its tables.
+- **The pictures** (`frontend/Earth.cpp`): the map painted in the game's own colours (the original map's commonest
+  land and sea colours, the land lit by its relief, the sea darker as it deepens), the sector map, the mini-map and its
+  sector map, each sector's mini-map highlight, CHI.SPR; given before the game's (`Resources::SetGenerated`), and the
+  sectors' names before TEXT.ojd's. `WOWENGINE_EARTH_PNG=<file>` writes the painted map.
+- **Its battles** borrow the original's land: each sector the battle map of one of the original's (homes London's and
+  sector 3's; landlocked ones the landlocked ones'), `LandOf`; the battle map is told that sector, so its site plan,
+  key buildings and capitals work as ever, and each unit's sector before becomes the original's neighbour that lies
+  the same way (`EntrySector`) so it comes in at that side. A sector whose borrowed map has no sea is landlocked.
+- **Saves**: GameSave\Multiverse.nnn, tagged (the campaign word's Multiverse flag, so the original game and older
+  engines never take it), its settings line beside it (.multiverse), each folder's README.txt written; Resume a
+  Multiverse game on the Skirmish menu. No pods on an earth yet (their landing sectors are Britain's).
+
+Next, in order: the battle maps generated (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
+sectors and more players (MV5), its tests and records (MV6).
+
+## The owner's notes for it (rounds 368-369), kept
+
+- Change the seed while looking at the map: the mouse wheel over a sector, or over several picked, stepping through
+  seeds so the earth flows ("it could look fractal"); other controls to travel the state space it makes.
+- Battle maps from the earth: their land, streets and factories generated as the originals are laid out (the
+  ground's colours are drawn from simple numbers); the war map's look per sector from its battle map's heights and
+  ground, so a sector isn't one colour; every sector a player's with an HQ each, limits on the seed's settings like
+  a rubber band.
+- New simple boxes for the war map's mini-map (the game's are made for Britain's shape).
+- Mods: an earth's seed kept in a mod and reused under any look; custom buildings and models; rotation and a first
+  person view for mods with real 3D buildings, behind a flag in the mod's own settings.
+- Replays: the last hours of play always kept, small (the orders, as the records are), so something just seen can
+  be replayed even if recording wasn't on; replays faster or slower with the game's own speed control; filmed at
+  any view; "a full movie editor, save editor, game editor, seed-flowing interface". The orders may one day be
+  reduced to simpler instructions still.
+- Seeds from other systems (Sieve's generators, perhaps); factions from throughout the multiverse; a research menu
+  of one's own; menus built and scripted in the game, after the generation is done.
 
 ## What it is
 

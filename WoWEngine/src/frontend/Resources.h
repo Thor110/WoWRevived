@@ -37,6 +37,11 @@ namespace wow
         const GType* FindGType(int id) const;
         const Sprite* GetSprite(int gtype);
         const IndexedImage* GetFrame(int gtype, int frame = 0);
+        // (round 369, docs/MULTIVERSE.md) pictures made by the engine in place of entries' frames (a Multiverse
+        // earth's war map: the map, its sector map, the mini-map and its sectors, CHI), given before all else; and
+        // strings in place of the game's (its sectors' names). Each call replaces the last set; empty for none.
+        void SetGenerated(std::map<std::pair<int, int>, IndexedImage> pictures);
+        void SetStringOverrides(std::map<int, std::string> strings) { stringOverrides = std::move(strings); }
         // The view size (docs/MODERN.md "Resolution"). A sprite that has a copy made for the size, in
         // dat\extra\<width>x<height>\ beside the game's files (WoWRevived's menu backgrounds: humanbd, martbd,
         // legal1, legal2), is read from there. Changing it lets go of the sprites that were, or now are, such copies.
@@ -93,6 +98,9 @@ namespace wow
         bool mods = false;          // (round 366) a mod is on
         bool enhancedAllowed = true;
         std::map<std::pair<int, int>, IndexedImage> frames;
+        std::map<std::pair<int, int>, IndexedImage> generated;      // (round 369) SetGenerated's
+        std::vector<std::map<std::pair<int, int>, IndexedImage>> retiredGenerated;
+        std::map<int, std::string> stringOverrides;
         std::map<std::pair<int, int>, ColourImage> colourFrames;   // MODERN: the PNG overrides found
         std::set<std::pair<int, int>> pngChecked;                  // frames already looked for
         void ApplyPngOverride(int id, int frame, IndexedImage& image);

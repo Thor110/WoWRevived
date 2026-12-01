@@ -422,6 +422,19 @@ namespace wow
         int customPage = 0;
         bool customLoad = false;
         static constexpr int CustomSlot = 2000;
+        // (round 369, docs/MULTIVERSE.md, frontend/Earth.cpp) a Multiverse game: the settings its earth was made from
+        // (the one being played, from its save's .multiverse; or the random campaign waiting for its slot); its saves
+        // are GameSave\Multiverse.nnn (in the Load menu's commands its number + MultiverseSlot); the Load menu listing
+        // them. ActivateEarth sets the earth for the war map, its pictures and its sectors' names (nothing: the
+        // original's)
+        std::optional<skirmish::Settings> playingEarth;
+        std::string activeEarthLine;
+        bool multiverseLoad = false;
+        static constexpr int MultiverseSlot = 3000;
+        bool MultiverseGame() const { return playingEarth.has_value() || (skirmishCampaign && skirmishCampaign->Multiverse()); }
+        void ActivateEarth(const std::optional<skirmish::Settings>& s);
+        std::vector<int> MultiverseSlots(bool mine) const;
+        void WriteSaveFolderReadmes() const;
         std::vector<CustomCampaign> FindCustomCampaigns(bool anyFaction = false) const;  // (this faction's, or every one)
         // the custom saves: this faction's (mine), or every one (the numbers taken)
         std::vector<int> CustomSlots(bool mine, int faction = -1) const;   // (faction: 1 Humans, 0 Martians, -1 this side)

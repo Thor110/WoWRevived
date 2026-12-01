@@ -32,6 +32,16 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 364** (round 369, the owner: "procedurally generating different earths from the multiverse in essence,
+  with from 30-seedmax sectors or maybe even go as low as 2"; docs/MULTIVERSE.md "Where it stands"): the war map's
+  tables made one Geography (the original's by default, so the regular game reads exactly what it did: the full
+  checks unchanged), a generator of earths of 2-30 sectors from a seed (land, jagged borders, coasts, waypoints,
+  links, homes, names), their war map pictures painted in the game's colours, Skirmish's third kind Experimental:
+  Multiverse with a Sectors row, battles on the original's battle maps each sector borrows (entry points turned to
+  the same side), saves in GameSave\Multiverse.nnn with the settings line beside each and the two folders'
+  README.txt, Resume a Multiverse game. Checked: earths of 3, 7, 8, 12 and 30 sectors drawn; a 12-sector game
+  started, saved, loaded back the same; a battle in an 8-sector earth's sector 5 fought on sector 4's land
+  (`WOWENGINE_MULTIVERSE_BATTLE`); the Skirmish menu fits 640 x 480; wowtests' multiverse test.
 - **Update 363** (round 367, the owner: "make sure mod folders accept almost any format ... splash screen movies and
   images ... shortcuts to the engine with -modname", and "isn't flac the best and simple to implement"): mods reach
   the movies (FMV, FMV-Human, FMV-Martian: MP4 or SMK) and the music (Music-Human, Music-Martian), GameFiles::Overlaid;

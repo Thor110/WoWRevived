@@ -91,11 +91,13 @@ namespace wow::skirmish
         const bool old = s.OldForces();
         std::snprintf(buf, sizeof buf,
                       "v%d seed=%s kind=%s faction=%d civil=%d defends=%d sector=%d from=%d hour=%d size=%d base=%d gen=%d,%d per=%d balance=%d",
-                      old ? std::min(s.version, 1) : std::max(s.version, 2), Code(s.seed).c_str(), s.kind == Kind::Battle ? "battle" : "warmap",
+                      s.Multiverse() ? 3 : old ? std::min(s.version, 1) : std::clamp(s.version, 2, 2), Code(s.seed).c_str(),
+                      s.kind == Kind::Battle ? "battle" : s.Multiverse() ? "multiverse" : "warmap",
                       s.faction, s.civilWar, s.defends, s.sector, s.from, s.hour, s.size, s.base, s.generation[0], s.generation[1],
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
+        if (s.Multiverse()) out += " sectors=" + std::to_string(s.sectors);
         return out;
     }
 
@@ -118,7 +120,8 @@ namespace wow::skirmish
             {
                 std::string v = value;
                 for (char& c : v) if (c >= 'A' && c <= 'Z') c = char(c + 32);
-                s.kind = v == "warmap" ? Kind::WarMap : Kind::Battle;
+                s.kind = v == "warmap" || v == "multiverse" ? Kind::WarMap : Kind::Battle;
+                if (v == "multiverse" && s.sectors == 0) s.sectors = -1;
             }
             else if (key == "faction") s.faction = n;
             else if (key == "civil") s.civilWar = n;
@@ -133,6 +136,7 @@ namespace wow::skirmish
             else if (key == "balance") s.balance = n;
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
+            else if (key == "sectors") s.sectors = n == 0 ? 0 : std::clamp(n, MinSectors, MaxSectors);
         }
         if (!any) return std::nullopt;
         // (update 324, wave 1; HOOKS.md "Version manifests") a line of a newer format than this build's is refused
@@ -145,6 +149,7 @@ namespace wow::skirmish
         if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
         s.attack = std::clamp(s.attack, 25, 1000);
         s.garrison = std::clamp(s.garrison, 0, 1000);
+        if (s.kind != Kind::WarMap) s.sectors = 0;
         return s;
     }
 }

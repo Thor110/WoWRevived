@@ -182,7 +182,7 @@ namespace wow
 
     bool WarMap::MakeSkirmishBattle(const skirmish::Settings& s)
     {
-        if (s.sector < 1 || s.sector > warmap::SectorCount) return false;
+        if (s.sector < 1 || s.sector > warmap::Count()) return false;
         const int sector = s.sector;
         const bool defenders = s.defends != 0;          // the base's side: true the player's
         auto generationOf = [&](bool players) { return std::clamp(players ? s.generation[0] : s.generation[1], 1, 3); };
@@ -227,7 +227,7 @@ namespace wow
             {
                 const int a = q.front(); q.pop_front();
                 for (const int* n = warmap::Neighbours(a); *n >= 0; n++)
-                    if (*n >= 1 && *n <= warmap::SectorCount && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
+                    if (*n >= 1 && *n <= warmap::Count() && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
             }
             return d;
         };
@@ -237,7 +237,7 @@ namespace wow
         SkirmishResearch(s);
         makingSkirmish = true;
         int held[3] = { 0, 0, 0 };
-        for (int sector = 1; sector <= warmap::SectorCount; sector++)
+        for (int sector = 1; sector <= warmap::Count(); sector++)
         {
             ClearSide(sector, true);
             ClearSide(sector, false);
@@ -263,10 +263,19 @@ namespace wow
             RefreshSector(sector);
             held[players ? 0 : 1]++;
         }
+        // (round 369, docs/MULTIVERSE.md) on a Multiverse earth of fewer sectors the start file's own past its last are
+        // emptied: they aren't on its map
+        for (int sector = warmap::Count() + 1; sector <= warmap::SectorCount; sector++)
+        {
+            ClearSide(sector, true);
+            ClearSide(sector, false);
+            RecomputeOwner(sector);
+        }
         makingSkirmish = false;
         SetHour(s.hour);
         pathsBuilt = false;
         ShadeSectors();
+        if (warmap::Geo().generated) CentreOnSector(home);
         SDL_Log("Skirmish campaign: %d sectors the player's, %d the other side's, %d no one's", held[0], held[1], held[2]);
         return held[0] > 0 && held[1] > 0;
     }

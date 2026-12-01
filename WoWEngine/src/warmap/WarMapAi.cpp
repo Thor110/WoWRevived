@@ -127,7 +127,7 @@ namespace wow
     std::vector<int> WarMap::AiNeighbours(int sector, int which) const
     {
         std::vector<int> out;
-        for (int n = 1; n <= warmap::SectorCount; n++)
+        for (int n = 1; n <= warmap::Count(); n++)
         {
             if (n == sector || !Adjacent(sector, n)) continue;
             const int o = owner[size_t(n)];
@@ -243,7 +243,7 @@ namespace wow
         std::vector<Node> nodes;
         float most = 0.0f, least = 100000.0f;
         ai.total = 0;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             for (int c : SectorObjects(s, false, 0))
             {
                 if (AiClass(counters[size_t(c)].type) != 1) continue;
@@ -334,7 +334,7 @@ namespace wow
     {
         double sum = 0;
         int held = 0;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             if (owner[size_t(s)] == 1) { sum = float(sum + AiForce(s, 0)); held++; }
         float average = float(sum);
         if (held) average = float(sum / double(held));
@@ -342,7 +342,7 @@ namespace wow
         const int base = SlotBase(false);   // (MODERN: the AI side's stock slots) // the AI's resource kinds
         float bestScore = 0.0f, bestNeed = 0.0f;
         int bestSector = -1;
-        for (int t = 1; t <= warmap::SectorCount; t++)
+        for (int t = 1; t <= warmap::Count(); t++)
         {
             if (owner[size_t(t)] == 1) continue;
             const std::vector<int> mine = AiNeighbours(t, 1);
@@ -412,7 +412,7 @@ namespace wow
     void WarMap::AiProduce()
     {
         std::vector<int> refs;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             for (int c : SectorObjects(s, false, 1))
                 if (AiClass(counters[size_t(c)].type) == 4)
                     for (int ref : counters[size_t(c)].refs) refs.push_back(ref);
@@ -442,7 +442,7 @@ namespace wow
                 auto u = unitData.find(type);
                 const int base = u == unitData.end() ? type : u->second.baseType;
                 bool idle = false, queued = false;
-                for (int s = 1; s <= warmap::SectorCount; s++)
+                for (int s = 1; s <= warmap::Count(); s++)
                 {
                     if (!(pathLength[size_t(sector)][size_t(s)] > 1 || s == sector)) continue;
                     for (int c : SectorObjects(s, false, 0))
@@ -568,7 +568,7 @@ namespace wow
     // against the best, 0x443F49 against the double 0.4); a 0 / 0 ratio (NaN) is taken as 1 (fcom's C0)
     double WarMap::AiEfficiencyExact(int type, int sector) const
     {
-        if (sector < 1 || sector > warmap::SectorCount) return 0;
+        if (sector < 1 || sector > warmap::Count()) return 0;
         const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
         auto u = unitData.find(type);
         const SectorEconomy& e = economy[size_t(sector)];
@@ -671,11 +671,11 @@ namespace wow
     bool WarMap::AiEconomy()
     {
         for (AiSector& r : aiSectors) r = AiSector{};
-        for (int s = 1; s <= warmap::SectorCount; s++) aiSectors[size_t(s)].use[0] = 1.0f;
+        for (int s = 1; s <= warmap::Count(); s++) aiSectors[size_t(s)].use[0] = 1.0f;
         for (auto& p : aiPriority) p = { 0.0f, 0.0f, 0.0f };
         ai.groups.clear();
         const int post = AiPost();
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             for (int c : SectorObjects(s, false, 0))
             {
                 const Counter& k = counters[size_t(c)];
@@ -684,11 +684,11 @@ namespace wow
                 aiSectors[size_t(s)].constructors++;
                 if (!Working(ref) && AiCanBuild(k.type, post)) ai.groups.push_back(c);
             }
-        for (int v = 1; v <= warmap::SectorCount; v++)
+        for (int v = 1; v <= warmap::Count(); v++)
         {
             if (owner[size_t(v)] != 1 || aiSectors[size_t(v)].use[0] != 1.0f) continue;
             float use[3] = { 0, 0, 0 };
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
             {
                 if (!AiReachable(v, s)) continue;
                 AiSector& r = aiSectors[size_t(s)];
@@ -724,14 +724,14 @@ namespace wow
                 }
                 if (owner[size_t(s)] == 1 && !HasCommandPost(s) && noPost) r.needsPost = true;
             }
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
                 if (aiSectors[size_t(s)].use[0] == 2.0f)
                     for (int k = 0; k < 3; k++) aiSectors[size_t(s)].use[k] = use[k];
             // (update 306, the AI review) the candidates cleared for each network (0x4439AA, inside the networks' loop):
             // only the last network's go to the sort and phase 3 (the engine had kept every network's)
             aiResource.clear();
             const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
             {
                 if (!AiReachable(v, s)) continue;
                 const AiSector& r = aiSectors[size_t(s)];
@@ -783,7 +783,7 @@ namespace wow
         {
             float best = 0.0f;
             int type = 0, target = 0;
-            for (int s = 1; s <= warmap::SectorCount; s++)
+            for (int s = 1; s <= warmap::Count(); s++)
             {
                 if (!AiReachable(here, s) || !HasCommandPost(s)) continue;
                 const int t = AiFirstBuildableSite(s, 4);
@@ -795,12 +795,12 @@ namespace wow
                 AiSendToBuild(g, target, type);
                 // (update 306, the AI review: from where the constructor is now, after the move, 0x443DC0, or its old sector)
                 const int now = counters[size_t(g)].sector;
-                for (int s = 1; s <= warmap::SectorCount; s++)
+                for (int s = 1; s <= warmap::Count(); s++)
                     if (s == here || (s != now && AiReachable(now, s))) aiSectors[size_t(s)].factoryBuilding = true;
                 return done();
             }
         }
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (!AiReachable(here, s)) continue;
             AiSector& r = aiSectors[size_t(s)];
@@ -836,9 +836,9 @@ namespace wow
         ai.cursor = 0;
         aiFront.clear();
         std::array<bool, warmap::SectorCount + 1> front{};
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
             front[size_t(s)] = owner[size_t(s)] == 1 && !AiNeighbours(s, 2).empty();
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (owner[size_t(s)] != 1 || !HasCommandPost(s)) continue;
             float mult = 1.0f;
@@ -861,7 +861,7 @@ namespace wow
         }
         ai.groups.clear();
         const int post = AiPost();
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             aiSectors[size_t(s)].constructors = 0;
             for (int c : SectorObjects(s, false, 0))
@@ -907,7 +907,7 @@ namespace wow
     {
         auto t = unitData.find(type);
         if (t == unitData.end() || t->second.category != 2) return;
-        for (int s = 1; s <= warmap::SectorCount; s++)
+        for (int s = 1; s <= warmap::Count(); s++)
         {
             if (owner[size_t(s)] != 1 || !HasCommandPost(s)) continue;
             for (size_t i = 0; i < counters.size(); i++)

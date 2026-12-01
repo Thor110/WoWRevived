@@ -174,9 +174,19 @@ namespace wow
         Refresh();
     }
 
+    void Resources::SetGenerated(std::map<std::pair<int, int>, IndexedImage> pictures)
+    {
+        // (the ones handed out may still be held, as Retire keeps frames: kept, never freed)
+        if (!generated.empty()) retiredGenerated.push_back(std::move(generated));
+        generated = std::move(pictures);
+        generation++;
+    }
+
     const IndexedImage* Resources::GetFrame(int id, int frame)
     {
         auto key = std::make_pair(id, frame);
+        if (!generated.empty())
+            if (auto g = generated.find(key); g != generated.end()) return &g->second;
         auto it = frames.find(key);
         if (it != frames.end()) return &it->second;
         const Sprite* sprite = GetSprite(id);
@@ -238,6 +248,8 @@ namespace wow
 
     const std::string& Resources::String(int id) const
     {
+        if (!stringOverrides.empty())
+            if (auto o = stringOverrides.find(id); o != stringOverrides.end()) return o->second;
         // (update 347, found by the owner in a test's picture: an older Italian Text.ojd ends at 0x533, so its
         // Options had a Credits button with no caption; WoWRevived's own TEXT-IT.ojd has it) a game string this copy of the game lacks takes the engine's own, in the game's
         // language, where there is one

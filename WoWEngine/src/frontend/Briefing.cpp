@@ -106,7 +106,7 @@ namespace wow
                 y += lineHeight;
             }
         }
-        SetMap(info.sector);
+        SetMap(warmap::LandOf(info.sector));     // (round 369: a Multiverse sector's borrowed battle map)
     }
 
     void Briefing::Update()
@@ -156,7 +156,7 @@ namespace wow
             section(0x4AD, info.lostUnits, info.lostVehicles, info.lostFacilities);       // "Forces lost:"
             section(0x4AE, info.killedUnits, info.killedVehicles, info.killedFacilities); // "Enemy forces destroyed:"
         }
-        SetMap(info.sector);
+        SetMap(warmap::LandOf(info.sector));     // (round 369: a Multiverse sector's borrowed battle map)
     }
 
     void Debriefing::Update()

@@ -1,0 +1,657 @@
+// (round 369) A Multiverse earth from a seed: warmap/Generate.h, docs/MULTIVERSE.md "What the generator makes".
+#include "warmap/Generate.h"
+
+#include "core/Deployment.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace wow::warmap
+{
+    namespace
+    {
+        constexpr int W = MapWidth, H = MapHeight;
+
+        uint64_t Mix(uint64_t z)
+        {
+            z += 0x9E3779B97F4A7C15ull;
+            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+            z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+            return z ^ (z >> 31);
+        }
+
+        // the earth's own draws, one stream a purpose (as the skirmish's settings are drawn)
+        struct Rng
+        {
+            uint64_t state;
+            Rng(uint64_t seed, uint64_t purpose) : state(Mix(seed ^ Mix(purpose))) {}
+            uint64_t Next() { state += 0x9E3779B97F4A7C15ull; return Mix(state); }
+            int Below(int n) { return n <= 0 ? 0 : int(Next() % uint64_t(n)); }
+        };
+
+        double Lattice(uint64_t seed, int x, int y)
+        {
+            const uint64_t h = Mix(seed ^ Mix((uint64_t(uint32_t(x)) << 32) | uint64_t(uint32_t(y))));
+            return double(h >> 11) * (1.0 / 9007199254740992.0);
+        }
+
+        // value noise, smoothed between the lattice's points; 0 to 1
+        double Noise(uint64_t seed, double x, double y)
+        {
+            const double fx0 = std::floor(x), fy0 = std::floor(y);
+            const int ix = int(fx0), iy = int(fy0);
+            const double fx = x - fx0, fy = y - fy0;
+            const double sx = fx * fx * (3.0 - 2.0 * fx), sy = fy * fy * (3.0 - 2.0 * fy);
+            const double a = Lattice(seed, ix, iy), b = Lattice(seed, ix + 1, iy);
+            const double c = Lattice(seed, ix, iy + 1), d = Lattice(seed, ix + 1, iy + 1);
+            const double top = a + (b - a) * sx, bottom = c + (d - c) * sx;
+            return top + (bottom - top) * sy;
+        }
+
+        double Fbm(uint64_t seed, double x, double y, int octaves)
+        {
+            double sum = 0, amp = 1, total = 0, f = 1;
+            for (int o = 0; o < octaves; o++)
+            {
+                sum += amp * Noise(seed + uint64_t(o) * 0x51ED27ull, x * f, y * f);
+                total += amp;
+                amp *= 0.5;
+                f *= 2.0;
+            }
+            return sum / total;
+        }
+
+        // a distance transform (chamfer 3-4, so a step across is 3): every pixel's distance to the nearest
+        // `feature` pixel
+        std::vector<uint16_t> Distance(const std::vector<uint8_t>& feature)
+        {
+            constexpr uint16_t Far = 60000;
+            std::vector<uint16_t> d(size_t(W) * H);
+            for (size_t i = 0; i < d.size(); i++) d[i] = feature[i] ? 0 : Far;
+            auto at = [&](int x, int y) -> uint16_t& { return d[size_t(y) * W + size_t(x)]; };
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    uint16_t v = at(x, y);
+                    if (!v) continue;
+                    if (x > 0) v = std::min<uint16_t>(v, uint16_t(at(x - 1, y) + 3));
+                    if (y > 0)
+                    {
+                        v = std::min<uint16_t>(v, uint16_t(at(x, y - 1) + 3));
+                        if (x > 0) v = std::min<uint16_t>(v, uint16_t(at(x - 1, y - 1) + 4));
+                        if (x + 1 < W) v = std::min<uint16_t>(v, uint16_t(at(x + 1, y - 1) + 4));
+                    }
+                    at(x, y) = v;
+                }
+            for (int y = H - 1; y >= 0; y--)
+                for (int x = W - 1; x >= 0; x--)
+                {
+                    uint16_t v = at(x, y);
+                    if (!v) continue;
+                    if (x + 1 < W) v = std::min<uint16_t>(v, uint16_t(at(x + 1, y) + 3));
+                    if (y + 1 < H)
+                    {
+                        v = std::min<uint16_t>(v, uint16_t(at(x, y + 1) + 3));
+                        if (x + 1 < W) v = std::min<uint16_t>(v, uint16_t(at(x + 1, y + 1) + 4));
+                        if (x > 0) v = std::min<uint16_t>(v, uint16_t(at(x - 1, y + 1) + 4));
+                    }
+                    at(x, y) = v;
+                }
+            return d;
+        }
+
+        // the pseudo-angle of a direction, 0 to 4 round from east (only + - /, so the order is the same everywhere)
+        double PseudoAngle(double dx, double dy)
+        {
+            const double p = dx / (std::fabs(dx) + std::fabs(dy) + 1e-9);
+            return dy < 0 ? 3.0 + p : 1.0 - p;
+        }
+
+        std::string MakeName(Rng& r, bool coastal)
+        {
+            static constexpr const char* First[] = { "Ash", "Bram", "Cal", "Dun", "Eld", "Fen", "Gar", "Hal", "Ith", "Kel",
+                                                     "Lor", "Mar", "Nor", "Orm", "Pen", "Quen", "Ros", "Sel", "Tor", "Ul",
+                                                     "Ven", "Wyn", "Yar", "Zel", "Brin", "Corr", "Dray", "Frost", "Gil", "Thorn" };
+            static constexpr const char* Second[] = { "ford", "wick", "mere", "dale", "holm", "stead", "by", "ton", "more",
+                                                      "wood", "ley", "haven", "garth", "march", "fell", "brook" };
+            static constexpr const char* Land[] = { "", "", " Vale", " Heath", " Downs", " Fells", " Moors", " Weald", " Marches", " Uplands" };
+            static constexpr const char* Coast[] = { "", "", " Bay", " Coast", " Firth", " Strand", " Sound", " Head" };
+            std::string n = std::string(First[r.Below(int(std::size(First)))]) + Second[r.Below(int(std::size(Second)))];
+            n += coastal ? Coast[r.Below(int(std::size(Coast)))] : Land[r.Below(int(std::size(Land)))];
+            return n;
+        }
+    }
+
+    int EntrySector(int sector, int previous)
+    {
+        const Geography& g = Geo();
+        if (!g.generated || previous < 1 || previous > g.count || sector < 1 || sector > g.count) return previous;
+        const int home = g.land[size_t(sector)];
+        const Point a = Waypoint(sector), b = Waypoint(previous);
+        const double dx = b.x - a.x, dy = b.y - a.y, dl = std::sqrt(dx * dx + dy * dy) + 1e-9;
+        const Geography& o = OriginalGeography();
+        const SectorInfo& h = o.info[size_t(home - 1)];
+        int choice = 0;
+        double best = -2;
+        for (int n = 1; n <= SectorCount; n++)
+        {
+            if (n == home) continue;
+            int x, y, bx, by;
+            deploy::EntryPoint(n, home, 0, x, y);
+            deploy::EntryPoint(n, home, 5, bx, by);
+            if (!(x || y || bx || by)) continue;
+            const SectorInfo& e = o.info[size_t(n - 1)];
+            const double ox = e.ax - h.ax, oy = e.ay - h.ay, ol = std::sqrt(ox * ox + oy * oy) + 1e-9;
+            const double c = (dx * ox + dy * oy) / (dl * ol);
+            if (c > best) { best = c; choice = n; }
+        }
+        return choice;
+    }
+
+    std::shared_ptr<Geography> GenerateEarth(uint64_t seed, int sectors)
+    {
+        sectors = std::clamp(sectors, 2, SectorCount);
+        auto g = std::make_shared<Geography>();
+        const size_t N = size_t(W) * H;
+        auto idx = [](int x, int y) { return size_t(y) * W + size_t(x); };
+
+        // ---- 1. the land: noise in an oval, the sea round it, cut where about 42% of the canvas is land ----
+        std::vector<float> elevation(N);
+        {
+            const uint64_t es = Mix(seed ^ 0xE1E7ull);
+            const double scale = 1.0 / 430.0;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    const double nx = (x - W * 0.5) / (W * 0.5), ny = (y - H * 0.5) / (H * 0.5);
+                    double e = Fbm(es, x * scale, y * scale, 5) - 0.62 * (nx * nx + ny * ny);
+                    // (round 369) a rough coast: fine noise, its own, over the land's shape
+                    e += (Fbm(es ^ 0xC0A57ull, x / 11.0, y / 11.0, 3) - 0.5) * 0.05;
+                    const int edge = std::min(std::min(x, W - 1 - x), std::min(y, H - 1 - y));
+                    if (edge < 90) e -= (90 - edge) * 0.01;
+                    elevation[idx(x, y)] = float(e);
+                }
+        }
+        float threshold;
+        {
+            std::vector<float> sample;
+            for (size_t i = 0; i < N; i += 7) sample.push_back(elevation[i]);
+            const size_t k = size_t(double(sample.size()) * (1.0 - 0.42));
+            std::nth_element(sample.begin(), sample.begin() + std::ptrdiff_t(k), sample.end());
+            threshold = sample[k];
+        }
+        std::vector<uint8_t> land(N);
+        for (size_t i = 0; i < N; i++) land[i] = elevation[i] > threshold ? 1 : 0;
+        // one land mass (the largest piece), and its lakes filled
+        auto components = [&](uint8_t want, std::vector<int>& comp) {
+            comp.assign(N, -1);
+            std::vector<int> sizes;
+            std::vector<size_t> queue;
+            for (size_t start = 0; start < N; start++)
+            {
+                if (land[start] != want || comp[start] >= 0) continue;
+                const int id = int(sizes.size());
+                sizes.push_back(0);
+                queue.clear();
+                queue.push_back(start);
+                comp[start] = id;
+                for (size_t q = 0; q < queue.size(); q++)
+                {
+                    const size_t p = queue[q];
+                    sizes.back()++;
+                    const int x = int(p % W), y = int(p / W);
+                    const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
+                        const size_t n = idx(nx[k], ny[k]);
+                        if (land[n] == want && comp[n] < 0) { comp[n] = id; queue.push_back(n); }
+                    }
+                }
+            }
+            return sizes;
+        };
+        {
+            std::vector<int> comp;
+            auto sizes = components(1, comp);
+            const int biggest = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
+            for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest) land[i] = 0;
+            sizes = components(0, comp);
+            const int ocean = comp[0];      // (the corner is always sea)
+            for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean) land[i] = 1;
+        }
+        std::vector<int> landPixels;
+        for (size_t i = 0; i < N; i++) if (land[i]) landPixels.push_back(int(i));
+        const double spacing = std::sqrt(double(landPixels.size()) / sectors);
+
+        // ---- 2. the sectors: points spread over the land (the best of 24 candidates each), the land shared out to
+        // the nearest through a warped view, so the borders wander ----
+        std::vector<std::pair<int, int>> points;
+        {
+            Rng r(seed, 0x5EED5);
+            for (int s = 0; s < sectors; s++)
+            {
+                std::pair<int, int> best{ 0, 0 };
+                double bestD = -1;
+                for (int c = 0; c < 24; c++)
+                {
+                    const int p = landPixels[size_t(r.Below(int(landPixels.size())))];
+                    const int x = p % W, y = p / W;
+                    double d = 1e18;
+                    for (auto [px, py] : points) d = std::min(d, double(px - x) * (px - x) + double(py - y) * (py - y));
+                    if (points.empty()) d = 0;
+                    if (d > bestD) { bestD = d; best = { x, y }; }
+                }
+                points.push_back(best);
+            }
+        }
+        std::vector<uint8_t> label(N, 0);
+        {
+            // (round 369, the owner: "more jagged at the edges ... firm up the edge with less polygons, then throw in
+            // noise") the borders are the points' straight lines, bent a little over their length, then roughened
+            // close up: a gentle warp at the sectors' own scale and a sharp one of a few pixels
+            const uint64_t wx = Mix(seed ^ 0xA1ull), wy = Mix(seed ^ 0xB2ull), jx = Mix(seed ^ 0xC3ull), jy = Mix(seed ^ 0xD4ull);
+            const double f = 1.0 / (spacing * 0.7), amp = spacing * 0.12;
+            const double fj = 1.0 / 7.0, ampJ = 7.0;
+            for (int p : landPixels)
+            {
+                const int x = p % W, y = p / W;
+                const double ux = x + amp * (Fbm(wx, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jx, x * fj, y * fj, 2) - 0.5) * 2.0;
+                const double uy = y + amp * (Fbm(wy, x * f, y * f, 2) - 0.5) * 2.0 + ampJ * (Fbm(jy, x * fj, y * fj, 2) - 0.5) * 2.0;
+                int best = 0;
+                double bestD = 1e18;
+                for (size_t s = 0; s < points.size(); s++)
+                {
+                    const double dx = ux - points[s].first, dy = uy - points[s].second, d = dx * dx + dy * dy;
+                    if (d < bestD) { bestD = d; best = int(s) + 1; }
+                }
+                label[size_t(p)] = uint8_t(best);
+            }
+        }
+        // each sector in one piece: a piece apart from its sector's largest goes to the sector it borders most
+        for (int round = 0; round < 8; round++)
+        {
+            std::vector<int> comp(N, -1);
+            std::vector<int> compLabel, compSize;
+            std::vector<size_t> queue;
+            for (int start : landPixels)
+            {
+                if (comp[size_t(start)] >= 0) continue;
+                const int id = int(compLabel.size());
+                compLabel.push_back(label[size_t(start)]);
+                compSize.push_back(0);
+                queue.clear();
+                queue.push_back(size_t(start));
+                comp[size_t(start)] = id;
+                for (size_t q = 0; q < queue.size(); q++)
+                {
+                    const size_t p = queue[q];
+                    compSize.back()++;
+                    const int x = int(p % W), y = int(p / W);
+                    const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                    for (int k = 0; k < 4; k++)
+                    {
+                        if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
+                        const size_t n = idx(nx[k], ny[k]);
+                        if (land[n] && comp[n] < 0 && label[n] == label[p]) { comp[n] = id; queue.push_back(n); }
+                    }
+                }
+            }
+            std::vector<int> mainPiece(size_t(sectors) + 1, -1);
+            for (size_t c = 0; c < compLabel.size(); c++)
+            {
+                int& m = mainPiece[size_t(compLabel[c])];
+                if (m < 0 || compSize[c] > compSize[size_t(m)]) m = int(c);
+            }
+            std::vector<std::map<int, int>> touches(compLabel.size());
+            bool any = false;
+            for (int p : landPixels)
+            {
+                const int c = comp[size_t(p)];
+                if (c == mainPiece[size_t(compLabel[size_t(c)])]) continue;
+                any = true;
+                const int x = p % W, y = p / W;
+                const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                for (int k = 0; k < 4; k++)
+                {
+                    if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
+                    const size_t n = idx(nx[k], ny[k]);
+                    if (land[n] && label[n] != label[size_t(p)]) touches[size_t(c)][label[n]]++;
+                }
+            }
+            if (!any) break;
+            std::vector<int> to(compLabel.size(), 0);
+            for (size_t c = 0; c < compLabel.size(); c++)
+            {
+                int best = 0, most = -1;
+                for (auto [l, n] : touches[c]) if (n > most) { most = n; best = l; }
+                to[c] = best;
+            }
+            for (int p : landPixels)
+            {
+                const int c = comp[size_t(p)];
+                if (c != mainPiece[size_t(compLabel[size_t(c)])] && to[size_t(c)]) label[size_t(p)] = uint8_t(to[size_t(c)]);
+            }
+        }
+        // numbered from the north, as the game's are (1 the far north, London 30 in the south)
+        {
+            std::vector<double> sy(size_t(sectors) + 1, 0), sx(size_t(sectors) + 1, 0), count(size_t(sectors) + 1, 0);
+            for (int p : landPixels) { const int l = label[size_t(p)]; sx[size_t(l)] += p % W; sy[size_t(l)] += p / W; count[size_t(l)]++; }
+            std::vector<int> order;
+            for (int l = 1; l <= sectors; l++) if (count[size_t(l)] > 0) order.push_back(l);
+            std::sort(order.begin(), order.end(), [&](int a, int b) {
+                const double ya = sy[size_t(a)] / count[size_t(a)], yb = sy[size_t(b)] / count[size_t(b)];
+                if (ya != yb) return ya < yb;
+                return sx[size_t(a)] / count[size_t(a)] < sx[size_t(b)] / count[size_t(b)];
+            });
+            std::vector<uint8_t> renumber(size_t(sectors) + 1, 0);
+            for (size_t i = 0; i < order.size(); i++) renumber[size_t(order[i])] = uint8_t(i + 1);
+            for (int p : landPixels) label[size_t(p)] = renumber[label[size_t(p)]];
+            sectors = int(order.size());
+        }
+        g->count = sectors;
+
+        // ---- 3. the sector map: borders where two sectors meet, coastlines where one meets the sea ----
+        std::map<std::pair<int, int>, int> pairPixels;
+        std::vector<int> coastPixels(size_t(sectors) + 1, 0);
+        std::vector<int16_t> pairOf(N, -1);     // a border pixel's: the land pair's index, or 1000 + its coast's sector
+        std::vector<std::pair<int, int>> pairList;
+        std::map<std::pair<int, int>, int> pairIndex;
+        for (int p : landPixels)
+        {
+            const int a = label[size_t(p)], x = p % W, y = p / W;
+            int other = 0;
+            bool sea = false;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    const int qx = x + dx, qy = y + dy;
+                    if (qx < 0 || qy < 0 || qx >= W || qy >= H) { sea = true; continue; }
+                    const int b = label[idx(qx, qy)];
+                    if (b == 0) sea = true;
+                    else if (b != a && (!other || b < other)) other = b;
+                }
+            if (other)
+            {
+                const std::pair<int, int> key{ std::min(a, other), std::max(a, other) };
+                auto it = pairIndex.find(key);
+                if (it == pairIndex.end()) { it = pairIndex.emplace(key, int(pairList.size())).first; pairList.push_back(key); }
+                pairOf[size_t(p)] = int16_t(it->second);
+                pairPixels[key]++;
+            }
+            else if (sea) { pairOf[size_t(p)] = int16_t(1000 + a); coastPixels[size_t(a)]++; }
+        }
+        // border numbers: the land borders first (sorted by their two sectors), then the coastlines by sector
+        std::vector<int> pairBorder(pairList.size(), 0);
+        {
+            std::vector<int> sorted(pairList.size());
+            for (size_t i = 0; i < sorted.size(); i++) sorted[i] = int(i);
+            std::sort(sorted.begin(), sorted.end(), [&](int a, int b) { return pairList[size_t(a)] < pairList[size_t(b)]; });
+            int next = 1;
+            for (int i : sorted) pairBorder[size_t(i)] = next++;
+            std::vector<int> coastBorder(size_t(sectors) + 1, 0);
+            for (int s = 1; s <= sectors; s++) if (coastPixels[size_t(s)]) coastBorder[size_t(s)] = next++;
+            g->sectorMap.assign(N, 0);
+            for (int p : landPixels)
+            {
+                const int k = pairOf[size_t(p)];
+                int value = label[size_t(p)];
+                if (k >= 1000) value = coastBorder[size_t(k - 1000)] + 31;
+                else if (k >= 0) value = pairBorder[size_t(k)] + 31;
+                g->sectorMap[size_t(p)] = uint8_t(std::min(value, 255));
+            }
+            for (int s = 0; s <= SectorCount; s++) { g->borders[size_t(s)].fill(0); g->neighbours[size_t(s)].fill(-1); }
+            std::vector<int> used(size_t(sectors) + 1, 0);
+            auto addBorder = [&](int s, int b) { if (used[size_t(s)] < 15) g->borders[size_t(s)][size_t(used[size_t(s)]++)] = b; };
+            for (int i : sorted) { addBorder(pairList[size_t(i)].first, pairBorder[size_t(i)]); addBorder(pairList[size_t(i)].second, pairBorder[size_t(i)]); }
+            for (int s = 1; s <= sectors; s++) if (coastBorder[size_t(s)]) addBorder(s, coastBorder[size_t(s)]);
+        }
+        for (const auto& [key, n] : pairPixels)
+            if (n >= 8) g->adjacent[size_t(key.first)][size_t(key.second)] = g->adjacent[size_t(key.second)][size_t(key.first)] = true;
+
+        // ---- 4. each sector's bounds, its waypoint (the point farthest inside it), and the coast's ----
+        std::vector<uint8_t> feature(N);
+        for (size_t i = 0; i < N; i++) feature[i] = g->sectorMap[i] == 0 || g->sectorMap[i] > 31 ? 1 : 0;
+        const std::vector<uint16_t> inside = Distance(feature);
+        for (size_t i = 0; i < N; i++) feature[i] = land[i];
+        const std::vector<uint16_t> offshore = Distance(feature);
+        std::vector<std::array<int, 4>> bounds(size_t(sectors) + 1, { W, H, -1, -1 });
+        std::vector<std::pair<int, int>> way(size_t(sectors) + 1, { 0, 0 });
+        std::vector<int> deepest(size_t(sectors) + 1, -1);
+        for (int p : landPixels)
+        {
+            const int l = label[size_t(p)], x = p % W, y = p / W;
+            auto& b = bounds[size_t(l)];
+            b[0] = std::min(b[0], x); b[1] = std::min(b[1], y); b[2] = std::max(b[2], x); b[3] = std::max(b[3], y);
+            if (g->sectorMap[size_t(p)] == l && inside[size_t(p)] > deepest[size_t(l)]) { deepest[size_t(l)] = inside[size_t(p)]; way[size_t(l)] = { x, y }; }
+        }
+
+        // ---- 5. the battle maps each borrows: the homes London's (30) and the Martians' landing (3), landlocked
+        // sectors the game's landlocked ones first, the coast's its coastal ones ----
+        std::vector<bool> coastal(size_t(sectors) + 1, false);
+        for (int s = 1; s <= sectors; s++) coastal[size_t(s)] = coastPixels[size_t(s)] >= 30;
+        // the route graph by land, for the homes: the two farthest apart, the southern the Humans'
+        auto hops = [&](int from) {
+            std::vector<int> d(size_t(sectors) + 1, 999);
+            std::vector<int> q{ from };
+            d[size_t(from)] = 0;
+            for (size_t i = 0; i < q.size(); i++)
+                for (int b = 1; b <= sectors; b++)
+                    if (g->adjacent[size_t(q[i])][size_t(b)] && d[size_t(b)] > d[size_t(q[i])] + 1) { d[size_t(b)] = d[size_t(q[i])] + 1; q.push_back(b); }
+            return d;
+        };
+        // (a sector no land border reaches: given the land borders of any length, so the land is one graph)
+        {
+            const auto d = hops(1);
+            if (std::any_of(d.begin() + 1, d.end(), [](int v) { return v >= 999; }))
+                for (const auto& [key, n] : pairPixels)
+                    g->adjacent[size_t(key.first)][size_t(key.second)] = g->adjacent[size_t(key.second)][size_t(key.first)] = true;
+        }
+        int homeA = 1, homeB = sectors;
+        {
+            int bestHops = -1;
+            double bestDist = -1;
+            for (int a = 1; a <= sectors; a++)
+            {
+                const auto d = hops(a);
+                for (int b = a + 1; b <= sectors; b++)
+                {
+                    const double dx = way[size_t(a)].first - way[size_t(b)].first, dy = way[size_t(a)].second - way[size_t(b)].second;
+                    const double e = dx * dx + dy * dy;
+                    const int h = d[size_t(b)] >= 999 ? 0 : d[size_t(b)];
+                    if (h > bestHops || (h == bestHops && e > bestDist)) { bestHops = h; bestDist = e; homeA = a; homeB = b; }
+                }
+            }
+        }
+        g->humanHome = way[size_t(homeA)].second >= way[size_t(homeB)].second ? homeA : homeB;
+        g->martianHome = g->humanHome == homeA ? homeB : homeA;
+        {
+            const std::set<int> originalLandlocked{ 3, 7, 10, 13, 16, 19, 20, 24 };
+            std::vector<int> inland, coast;
+            for (int s = 1; s <= SectorCount; s++)
+                if (s != 3 && s != 30) (originalLandlocked.count(s) ? inland : coast).push_back(s);
+            Rng r(seed, 0x1A4D);
+            auto shuffle = [&](std::vector<int>& v) { for (size_t i = v.size(); i > 1; i--) std::swap(v[i - 1], v[size_t(r.Below(int(i)))]); };
+            shuffle(inland);
+            shuffle(coast);
+            g->land.fill(0);
+            g->land[size_t(g->humanHome)] = 30;
+            g->land[size_t(g->martianHome)] = 3;
+            for (int s = 1; s <= sectors; s++)
+            {
+                if (g->land[size_t(s)]) continue;
+                std::vector<int>& first = coastal[size_t(s)] ? coast : inland;
+                std::vector<int>& second = coastal[size_t(s)] ? inland : coast;
+                std::vector<int>& from = first.empty() ? second : first;
+                g->land[size_t(s)] = from.back();
+                from.pop_back();
+            }
+            // a sector whose borrowed battle map has no sea is landlocked, whatever its coast: boats can't fight there
+            for (int s = 1; s <= sectors; s++) g->landlocked[size_t(s)] = !coastal[size_t(s)] || originalLandlocked.count(g->land[size_t(s)]) > 0;
+        }
+
+        // the sea waypoints: off the coast nearest the sector's waypoint, at least 15 pixels out
+        std::vector<std::pair<int, int>> seaWay(size_t(sectors) + 1, { 0, 0 });
+        {
+            std::vector<std::pair<int, int>> nearestCoast(size_t(sectors) + 1, { -1, -1 });
+            std::vector<double> nearestD(size_t(sectors) + 1, 1e18);
+            for (int p : landPixels)
+            {
+                const int k = pairOf[size_t(p)];
+                if (k < 1000) continue;
+                const int s = k - 1000, x = p % W, y = p / W;
+                const double dx = x - way[size_t(s)].first, dy = y - way[size_t(s)].second, d = dx * dx + dy * dy;
+                if (d < nearestD[size_t(s)]) { nearestD[size_t(s)] = d; nearestCoast[size_t(s)] = { x, y }; }
+            }
+            for (int s = 1; s <= sectors; s++)
+            {
+                if (g->landlocked[size_t(s)] || nearestCoast[size_t(s)].first < 0) continue;
+                const auto [cx, cy] = nearestCoast[size_t(s)];
+                double best = 1e18;
+                for (int y = std::max(0, cy - 90); y <= std::min(H - 1, cy + 90); y += 2)
+                    for (int x = std::max(0, cx - 90); x <= std::min(W - 1, cx + 90); x += 2)
+                    {
+                        const size_t i = idx(x, y);
+                        if (land[i] || offshore[i] < 45) continue;
+                        const double d = double(x - cx) * (x - cx) + double(y - cy) * (y - cy);
+                        if (d < best) { best = d; seaWay[size_t(s)] = { x, y }; }
+                    }
+                if (best >= 1e18) g->landlocked[size_t(s)] = true;
+            }
+        }
+
+        for (int s = 0; s <= SectorCount; s++) g->info[size_t(s)] = {};
+        for (int s = 1; s <= sectors; s++)
+        {
+            const auto& b = bounds[size_t(s)];
+            g->info[size_t(s)].left = b[0]; g->info[size_t(s)].top = b[1]; g->info[size_t(s)].right = b[2]; g->info[size_t(s)].bottom = b[3];
+            // (the exe's quirk, kept: a sector's waypoints are in the entry before its own)
+            g->info[size_t(s - 1)].ax = way[size_t(s)].first; g->info[size_t(s - 1)].ay = way[size_t(s)].second;
+            g->info[size_t(s - 1)].bx = seaWay[size_t(s)].first; g->info[size_t(s - 1)].by = seaWay[size_t(s)].second;
+        }
+
+        // ---- 6. the links: over land where two sectors meet, by sea between coasts within reach ----
+        auto mostlySea = [&](std::pair<int, int> a, std::pair<int, int> b) {
+            const double dx = b.first - a.first, dy = b.second - a.second, len = std::sqrt(dx * dx + dy * dy);
+            const int steps = std::max(1, int(len / 4));
+            int sea = 0;
+            for (int i = 0; i <= steps; i++)
+            {
+                const int x = a.first + int(dx * i / steps), y = a.second + int(dy * i / steps);
+                if (x >= 0 && y >= 0 && x < W && y < H && !land[idx(x, y)]) sea++;
+            }
+            return double(sea) / (steps + 1);
+        };
+        std::vector<std::vector<bool>> seaLinked(size_t(sectors) + 1, std::vector<bool>(size_t(sectors) + 1, false));
+        for (int a = 1; a <= sectors; a++)
+            for (int b = a + 1; b <= sectors; b++)
+            {
+                if (g->landlocked[size_t(a)] || g->landlocked[size_t(b)]) continue;
+                const auto pa = seaWay[size_t(a)], pb = seaWay[size_t(b)];
+                const double dx = pa.first - pb.first, dy = pa.second - pb.second;
+                if (dx * dx + dy * dy > spacing * spacing * 6.25) continue;
+                if (mostlySea(pa, pb) >= (g->adjacent[size_t(a)][size_t(b)] ? 0.6 : 0.85)) seaLinked[size_t(a)][size_t(b)] = seaLinked[size_t(b)][size_t(a)] = true;
+            }
+        // where a land border crosses: from its middle, a step into each sector
+        std::map<std::pair<int, int>, std::pair<int, int>> middle;
+        {
+            std::map<std::pair<int, int>, std::array<double, 3>> sum;
+            for (int p : landPixels)
+            {
+                const int k = pairOf[size_t(p)];
+                if (k < 0 || k >= 1000) continue;
+                auto& s = sum[pairList[size_t(k)]];
+                s[0] += p % W; s[1] += p / W; s[2] += 1;
+            }
+            std::map<std::pair<int, int>, double> best;
+            for (int p : landPixels)
+            {
+                const int k = pairOf[size_t(p)];
+                if (k < 0 || k >= 1000) continue;
+                const auto& key = pairList[size_t(k)];
+                const auto& s = sum[key];
+                const double dx = p % W - s[0] / s[2], dy = p / W - s[1] / s[2], d = dx * dx + dy * dy;
+                auto it = best.find(key);
+                if (it == best.end() || d < it->second) { best[key] = d; middle[key] = { p % W, p / W }; }
+            }
+        }
+        auto stepInto = [&](std::pair<int, int> from, int s) {
+            const auto w = way[size_t(s)];
+            const double dx = w.first - from.first, dy = w.second - from.second, len = std::sqrt(dx * dx + dy * dy);
+            for (double t = 20; t < len; t += 4)
+            {
+                const int x = from.first + int(dx * t / len), y = from.second + int(dy * t / len);
+                if (g->sectorMap[idx(x, y)] == s) return std::pair<int, int>{ x, y };
+            }
+            return w;
+        };
+        for (int a = 1; a <= sectors; a++)
+        {
+            std::vector<int> byLandTo, bySeaTo;
+            for (int b = 1; b <= sectors; b++)
+            {
+                if (a == b) continue;
+                const bool byLand = g->adjacent[size_t(a)][size_t(b)], bySea = seaLinked[size_t(a)][size_t(b)];
+                if (!byLand && !bySea) continue;
+                SectorLink l{ a, b, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } };
+                if (byLand)
+                {
+                    auto m = middle.find({ std::min(a, b), std::max(a, b) });
+                    const auto mid = m != middle.end() ? m->second : way[size_t(a)];
+                    const auto leave = stepInto(mid, a), arrive = stepInto(mid, b);
+                    l.land[0] = leave.first; l.land[1] = leave.second; l.land[2] = arrive.first; l.land[3] = arrive.second;
+                    byLandTo.push_back(b);
+                }
+                if (bySea)
+                {
+                    l.sea[0] = seaWay[size_t(a)].first; l.sea[1] = seaWay[size_t(a)].second;
+                    l.sea[2] = seaWay[size_t(b)].first; l.sea[3] = seaWay[size_t(b)].second;
+                    if (!byLand) bySeaTo.push_back(b);
+                }
+                g->links.push_back(l);
+                if (a < b) g->routeLinks.push_back({ a, b, (byLand ? 0x0F : 0) | (bySea ? 0x10 : 0) });
+            }
+            // the route finder's order: round the sector from the east, then the ways only by sea
+            auto round = [&](std::vector<int>& v) {
+                std::sort(v.begin(), v.end(), [&](int p, int q) {
+                    const double ap = PseudoAngle(way[size_t(p)].first - way[size_t(a)].first, way[size_t(p)].second - way[size_t(a)].second);
+                    const double aq = PseudoAngle(way[size_t(q)].first - way[size_t(a)].first, way[size_t(q)].second - way[size_t(a)].second);
+                    return ap != aq ? ap < aq : p < q;
+                });
+            };
+            round(byLandTo);
+            round(bySeaTo);
+            size_t n = 0;
+            for (int b : byLandTo) if (n < 15) g->neighbours[size_t(a)][n++] = b;
+            for (int b : bySeaTo) if (n < 15) g->neighbours[size_t(a)][n++] = b;
+        }
+
+        // ---- 7. names, and what the pictures need ----
+        {
+            Rng r(seed, 0x4A3E);
+            std::set<std::string> taken;
+            for (int s = 1; s <= sectors; s++)
+            {
+                std::string n;
+                for (int tries = 0; tries < 50 && (n.empty() || taken.count(n)); tries++) n = MakeName(r, !g->landlocked[size_t(s)]);
+                taken.insert(n);
+                g->names[size_t(s)] = n;
+            }
+        }
+        g->labels = std::move(label);
+        g->relief.assign(N, 0);
+        float top = threshold;
+        for (int p : landPixels) top = std::max(top, elevation[size_t(p)]);
+        for (size_t i = 0; i < N; i++)
+            g->relief[i] = land[i] ? uint8_t(std::clamp((elevation[i] - threshold) / std::max(1e-6f, top - threshold) * 255.0f, 0.0f, 255.0f))
+                                   : uint8_t(std::min<int>(offshore[i] / 3, 255));
+        g->generated = true;
+        return g;
+    }
+}

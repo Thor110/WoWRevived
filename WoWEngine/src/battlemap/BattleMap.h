@@ -168,6 +168,10 @@ namespace wow
             // asked by side (players: the player's side) instead (ResearchDone / ResearchMultiplier below)
             bool civilWar = false;
             int otherHome = 0;          // the other side's home (WarMap::OtherHome; 0: the regular game's rule)
+            // (round 369, docs/MULTIVERSE.md) a Multiverse battle: `sector` is the original sector whose land it's
+            // fought on, and this turns a unit's war map sector before into the original's neighbour it comes in
+            // from (nothing: the sector as it is)
+            std::function<int(int)> entryFrom;
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
             int viewW = 640, viewH = 480;   // the view's size (the screen's in the original)
@@ -624,6 +628,7 @@ namespace wow
         void AddBridgeNodes(const Bridge& bridge);                                      // 0x4983D0
         bool OnBridge(Unit& u, int link);                                               // 0x4984E0
         const std::vector<int>& RouteNeighbours(int node) const;
+        int EntryFrom(int previous) const { return setup.entryFrom && previous > 0 ? setup.entryFrom(previous) : previous; }
         void SetUpRouteFinder();                                                        // 0x493DF0
         int LineCost(int group, int x0, int y0, int x1, int y1) const;                  // 0x4994B0
         int StepCost(int group, int goal, int a, int b) const;                          // 0x499660

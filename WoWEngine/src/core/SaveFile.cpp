@@ -433,7 +433,7 @@ namespace wow
             if (u32(4) != EngineSaveVersion) throw FormatError("save: the engine's save version " + std::to_string(u32(4)) + " isn't known");
             const uint32_t word = u32(8), c = word & CampaignFlags::KindMask;
             if ((word & ~(CampaignFlags::KindMask | CampaignFlags::Known)) != 0 || c > uint32_t(Campaign::MartianCivilWar) ||
-                (c == uint32_t(Campaign::Regular) && !(word & CampaignFlags::Custom)))
+                (c == uint32_t(Campaign::Regular) && !(word & (CampaignFlags::Custom | CampaignFlags::Multiverse))))
                 throw FormatError("save: unknown campaign " + std::to_string(word));
             campaign = Campaign(c);
             flags = word & ~CampaignFlags::KindMask;

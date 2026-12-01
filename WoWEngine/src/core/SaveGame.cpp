@@ -26,6 +26,13 @@ namespace wow
         return path;
     }
 
+    std::string SaveSlot::MultiversePath(int slot)
+    {
+        char path[48];
+        std::snprintf(path, sizeof(path), "GameSave\\Multiverse.%03d", slot);
+        return path;
+    }
+
     std::string SaveSlot::CustomPath(int slot)
     {
         char path[48];

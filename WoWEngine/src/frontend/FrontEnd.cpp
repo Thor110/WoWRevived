@@ -22,6 +22,8 @@
 
 #include <SDL3/SDL.h>
 
+#include "warmap/Generate.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -68,6 +70,8 @@ namespace wow
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
+        constexpr int CmdMultiverseLoad = 0x9051;   // (round 369) the Load menu of the Multiverse saves (GameSave)
+        constexpr int CmdSkirmishMenu = 0x9020;     // (Skirmish.cpp's CmdSkirmish: back to its menu)
         constexpr int CmdCustomPage = 0x9008;       // the same: the Custom Campaigns menu's page, param +1 or -1
         constexpr int CmdBadSave = 0x9009;          // the engine's own (update 248): a save that can't be read
         constexpr int CmdCivilSide = 0x900A;        // the engine's own (update 261): a civil war's side chosen, param 1 the second
@@ -293,6 +297,22 @@ namespace wow
             for (int slot : CustomSlots(true)) all.push_back(slot + CustomSlot);
             return all;
         }
+        if (load && multiverseLoad)
+        {
+            std::vector<int> all;
+            for (int slot : MultiverseSlots(true)) all.push_back(slot + MultiverseSlot);
+            return all;
+        }
+        // (round 369) a Multiverse game's: this faction's saves in GameSave, then the lowest number free
+        if (!load && MultiverseGame())
+        {
+            std::vector<int> slots = MultiverseSlots(true);
+            const std::vector<int> taken = MultiverseSlots(false);
+            for (int slot = SaveSlot::First; slot <= LastSlot(); slot++)
+                if (!std::binary_search(taken.begin(), taken.end(), slot)) { slots.push_back(slot); break; }
+            std::sort(slots.begin(), slots.end());
+            return slots;
+        }
         if (load)
         {
             std::vector<int> all = SavedSlots();
@@ -331,6 +351,7 @@ namespace wow
     {
         auto m = std::make_unique<Menu>(CmdLoadGame, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
         if (customLoad) m->AddHeadingText(res.String(enginetext::ResumeCustom));   // (MODERN, update 246)
+        else if (multiverseLoad) m->AddHeadingText(res.String(enginetext::MvResume));   // (round 369)
         else m->AddHeading(AnySaveGame() ? 0x406 : 0x434); // "Resume Campaign" or "No Saved Campaigns"
         // (MODERN: a page of five; with no more than five saves it is the game's menu as it was)
         const std::vector<int> slots = MenuSlots(true);
@@ -338,6 +359,11 @@ namespace wow
         for (size_t i = size_t(slotPage) * SaveSlot::PerPage; i < slots.size() && i < size_t(slotPage + 1) * SaveSlot::PerPage; i++)
         {
             // MODERN: a civil war's name shown with "(Human Civil War)" or "(Martian Civil War)" after it
+            if (slots[i] >= MultiverseSlot)
+            {
+                if (auto name = SaveSlot::NameAt(files, SaveSlot::MultiversePath(slots[i] - MultiverseSlot))) m->AddButtonText(CmdLoadSlot, *name, slots[i]);
+                continue;
+            }
             if (slots[i] >= CustomSlot)
             {
                 if (auto name = SaveSlot::NameAt(files, SaveSlot::CustomPath(slots[i] - CustomSlot))) m->AddButtonText(CmdLoadSlot, *name, slots[i]);
@@ -1047,6 +1073,7 @@ namespace wow
     std::string FrontEnd::SlotGamePath(int slot) const
     {
         if (netMatch || editingNetwork) return SaveSlot::NetworkPath(slot);     // (update 282: a network match's; 310: one in the editor)
+        if (MultiverseGame()) return SaveSlot::MultiversePath(slot);     // (round 369)
         return customCampaign ? SaveSlot::CustomPath(slot) : SaveSlot::GamePath(res.Human(), slot, IsCivilWar(campaign));
     }
 
@@ -1054,10 +1081,12 @@ namespace wow
     {
         const std::string gamePath = SlotGamePath(slot);
         const std::string name = gamePath.substr(gamePath.find_last_of('\\') + 1);
-        // the SaveGame folder as it is on disk (any case), else a new one (WinMain makes it, 0x401940)
-        std::filesystem::path folder = files.Root() / "SaveGame";
-        if (auto existing = files.Resolve("SaveGame")) folder = *existing;
-        if (auto existing = files.Resolve(std::string("SaveGame\\") + name)) return *existing;
+        // the SaveGame folder as it is on disk (any case), else a new one (WinMain makes it, 0x401940); a Multiverse
+        // game's GameSave the same way (round 369)
+        const std::string where = gamePath.substr(0, gamePath.find_last_of('\\'));
+        std::filesystem::path folder = files.Root() / where;
+        if (auto existing = files.Resolve(where)) folder = *existing;
+        if (auto existing = files.Resolve(where + "\\" + name)) return *existing;
         return folder / name;
     }
 
@@ -1118,6 +1147,8 @@ namespace wow
             if (IsCivilWar(campaign) && !customCampaign && civilOtherSide) PlayOtherSide(save);
             // MODERN (update 246): a custom campaign's kind and flags, in the engine's tag
             if (customCampaign) { save.campaign = campaign; save.campaignFlags = customChosen.Flags(); }
+            // (round 369) a Multiverse game's: tagged, so the original game and older engines never take it for theirs
+            if (MultiverseGame()) { save.campaign = Campaign::Regular; save.campaignFlags = CampaignFlags::Multiverse | (res.Human() ? 0u : CampaignFlags::Martian); }
             save.SetName(name);
             data = save.Write();
         }
@@ -1141,6 +1172,14 @@ namespace wow
             const std::filesystem::path link = path.string() + ".campaign";
             if (customCampaign) WriteSaveFile(link, std::vector<uint8_t>(customChosen.file.begin(), customChosen.file.end()));
             else std::filesystem::remove(link, ec);
+            // (round 369, docs/MULTIVERSE.md) a Multiverse game's settings line beside it (Multiverse.nnn.multiverse):
+            // its earth is made from it again whenever it's loaded; and each save folder's README.txt
+            if (MultiverseGame())
+            {
+                const std::string line = skirmish::Describe(skirmishCampaign ? *skirmishCampaign : *playingEarth) + "\r\n";
+                WriteSaveFile(path.string() + ".multiverse", std::vector<uint8_t>(line.begin(), line.end()));
+                WriteSaveFolderReadmes();
+            }
         }
         SDL_Log("New campaign \"%s\" in %s", name.c_str(), path.string().c_str());
         return true;
@@ -1196,6 +1235,21 @@ namespace wow
         }
         // (update 264) a Custom.nnn without the tag is a custom campaign all the same, a regular one of this faction
         else if (gamePath.rfind("SaveGame\\Custom.", 0) == 0) customCampaign = true;
+        // (round 369, docs/MULTIVERSE.md) a Multiverse game's earth made again from the settings line beside its save,
+        // before the war map reads its pictures; any other game is on the original's earth
+        {
+            const bool tagged = data.size() >= EngineSaveHeader && std::memcmp(data.data(), EngineSaveTag, 4) == 0;
+            const uint32_t word = tagged ? uint32_t(data[8]) | uint32_t(data[9]) << 8 | uint32_t(data[10]) << 16 | uint32_t(data[11]) << 24 : 0;
+            playingEarth.reset();
+            if (IsMultiverse(word))
+            {
+                std::optional<skirmish::Settings> line;
+                if (auto side = files.Resolve(gamePath + ".multiverse")) line = skirmish::Parse(ReadFileText(*side));
+                if (line && line->Multiverse()) playingEarth = line;
+                else SDL_Log("Multiverse save %s without its settings line (.multiverse): played on the original's earth", gamePath.c_str());
+            }
+            ActivateEarth(playingEarth);
+        }
         // (update 264) the custom campaign it's of, for its own files: Custom.nnn.campaign beside it names its file
         activeCustom.reset();
         if (customCampaign)
@@ -1381,7 +1435,7 @@ namespace wow
             if (siteLand && siteLandSector == sector) return &*siteLand;
             siteLand.reset();
             siteLandSector = sector;
-            auto name = sectorMaps.find(sector);
+            auto name = sectorMaps.find(warmap::LandOf(sector));     // (round 369: a Multiverse sector's borrowed land)
             if (name == sectorMaps.end()) return nullptr;
             std::string base = name->second;
             if (auto dot = base.rfind('.'); dot != std::string::npos) base.resize(dot);
@@ -1596,8 +1650,9 @@ namespace wow
             ShowMenu(ModernGameplay(back), back);
         }
         break;
-        case CmdLoadGame: networkLoad = false; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
-        case CmdLoadNetworkGame: networkLoad = true; customLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
+        case CmdMultiverseLoad: networkLoad = false; customLoad = false; multiverseLoad = true; slotPage = 0; ShowMenu(LoadGame(CmdSkirmishMenu), CmdSkirmishMenu); break;
+        case CmdLoadGame: networkLoad = false; customLoad = false; multiverseLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
+        case CmdLoadNetworkGame: networkLoad = true; customLoad = false; multiverseLoad = false; slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(LoadGame(back), back); } break;
         case CmdSaveMenu: slotPage = 0; { int back = BackTo(command.id, current); ShowMenu(SaveGame(back), back); } break;
         case CmdSinglePlayer: skirmishCampaign.reset(); topMenu = CmdSinglePlayer; Show(SinglePlayer(CmdMainMenu)); break;
         case CmdNetwork: Show(ServiceProvider(CmdMainMenu, res.Human() ? CmdNetworkHost : CmdJoinNetwork)); break;
@@ -1664,7 +1719,7 @@ namespace wow
             SDL_Log("Custom campaign \"%s\" (%s)", customChosen.name.c_str(), customChosen.file.c_str());
             Show(SaveGame(CmdCustomCampaigns));
             break;
-        case CmdCustomLoad: customLoad = true; slotPage = 0; ShowMenu(LoadGame(CmdCustomCampaigns), CmdCustomCampaigns); break;
+        case CmdCustomLoad: customLoad = true; multiverseLoad = false; slotPage = 0; ShowMenu(LoadGame(CmdCustomCampaigns), CmdCustomCampaigns); break;
         // MODERN: the Load or Save menu turned a page (the same menu made again, going back where it went)
         case CmdSlotPage:
             if (screen && (screen->Id() == CmdLoadGame || screen->Id() == CmdSaveMenu))
@@ -1685,7 +1740,7 @@ namespace wow
             // (update 309) a random campaign's name is its seed's, whatever the slot held
             if (skirmishCampaign)
             {
-                campaignName = res.String(enginetext::SkWarMap) + " " + skirmish::Code(skirmishCampaign->seed);
+                campaignName = res.String(skirmishCampaign->Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + " " + skirmish::Code(skirmishCampaign->seed);
                 if (campaignName.size() > SaveSlot::NameLength) campaignName.resize(SaveSlot::NameLength);
                 if (screen && screen->Id() == CmdEditCampaign) Show(EditCampaign(screen->Previous()));
             }
@@ -1808,8 +1863,28 @@ namespace wow
                 if (WarMap* map = ActiveWarMap(); map && map->MakeSkirmishCampaign(*skirmishCampaign))
                 {
                     random::StartMatch(skirmish::GameSeed(skirmishCampaign->seed));
-                    map->Message(res.String(enginetext::SkWarMap) + ": " + skirmish::Code(skirmishCampaign->seed));
+                    map->Message(res.String(skirmishCampaign->Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + ": " + skirmish::Code(skirmishCampaign->seed));
                     SaveCampaign();
+                    // (round 369, a developer's: WOWENGINE_MULTIVERSE_BATTLE=<sector> starts a battle there at once,
+                    // attacked from a neighbour, to see a Multiverse battle on its borrowed land; docs/TESTING.md)
+                    const char* battleAt = std::getenv("WOWENGINE_MULTIVERSE_BATTLE");
+                    if (skirmishCampaign->Multiverse() && battleAt && std::atoi(battleAt) >= 1 && std::atoi(battleAt) <= warmap::Count())
+                    {
+                        skirmish::Settings b = *skirmishCampaign;
+                        b.kind = skirmish::Kind::Battle;
+                        b.sectors = 0;
+                        b.sector = std::atoi(battleAt);
+                        b.defends = 1;
+                        b.from = warmap::Neighbours(b.sector)[0];
+                        b.base = 1;
+                        if (b.from > 0 && map->MakeSkirmishBattle(b))
+                        {
+                            skirmishCampaign.reset();
+                            BriefingTransition();
+                            Execute({ Briefing::Id, 0 });
+                            break;
+                        }
+                    }
                 }
                 skirmishCampaign.reset();
             }
@@ -1822,6 +1897,11 @@ namespace wow
         {
             // MODERN: a civil war's slot comes as its number + CivilSlot
             // (and a custom campaign's as its number + CustomSlot; StartWarMap takes the kind from the save's tag)
+            if (command.param >= MultiverseSlot)      // (round 369)
+            {
+                StartWarMap(SaveSlot::MultiversePath(command.param - MultiverseSlot), {}, command.param - MultiverseSlot, true);
+                break;
+            }
             if (command.param >= CustomSlot)
             {
                 StartWarMap(SaveSlot::CustomPath(command.param - CustomSlot), {}, command.param - CustomSlot, true);
@@ -2342,10 +2422,14 @@ namespace wow
         WarMap* map = ActiveWarMap();
         if (!map) return nullptr;
         BriefingInfo b = map->Briefing();
-        auto name = sectorMaps.find(b.sector);
+        // (round 369, docs/MULTIVERSE.md) a Multiverse sector's battle is fought on the original sector's land it
+        // borrows: the battle map is given that sector (its map, site plan, key buildings and entry points), and
+        // each unit's sector before is turned into the original's neighbour that lies the same way
+        auto name = sectorMaps.find(warmap::LandOf(b.sector));
         if (name == sectorMaps.end()) return nullptr;
         BattleMap::Setup s;
-        s.sector = b.sector;
+        s.sector = warmap::LandOf(b.sector);
+        if (warmap::Geo().generated) s.entryFrom = [sector = b.sector](int previous) { return warmap::EntrySector(sector, previous); };
         s.mapName = name->second;
         if (WarMap* wm = ActiveWarMap())
         {

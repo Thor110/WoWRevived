@@ -1196,7 +1196,7 @@ namespace wow
         {
             map->RestoreOwnView(*own);
             // (update 306) a battle settled by the recovery has no debriefing on this machine: who holds its sector now
-            if (foughtIn >= 1 && foughtIn <= warmap::SectorCount)
+            if (foughtIn >= 1 && foughtIn <= warmap::Count())
             {
                 std::string text = MpText(enginetext::MpBattleSettled);
                 const std::string parts[2] = { res.String(warmap::NameText(foughtIn)),
