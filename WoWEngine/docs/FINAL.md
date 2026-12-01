@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 369** (round 374): the battle map editor's ground tools (raise, lower, flatten, water, a pod at the
+  mouse), the map's patches made again from its own ground (an original kept as it looks), kept with the save as
+  <save>.groundNN. Checked: land04 rebuilt aligned against itself; full checks unchanged.
 - **Update 368** (round 373): the editor's builds at once (for ever back to 3 there); made battle maps' own
   mini-maps and pixel shores; seeds kept (a made map's from the earth's line and its sector); Ctrl+C, Ctrl+X, Ctrl+V
   in every text box; the owner's task list X1-X6 (docs/MULTIVERSE.md). Checked: a battle on a made sector 5 with its

@@ -789,7 +789,11 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 ### The Editor and the Save Editor
 
-In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ).
+In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
+battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
+**End** flattens it, **W** turns it to water ( or land again ), and **P** lands a Martian pod there. The ground is
+painted again from the map's own, so an original map keeps its look where it isn't changed, and the changes are kept
+with the game's save.
 
 In a single-player game, Escape, Editor: order both sides of a battle or campaign, H to switch side, with or without
 the computer playing the other. From the main menu, Options, **Save editor** opens any save of either side in it

@@ -43,6 +43,11 @@ namespace wow::landmaker
     // The CLS bytes of the land, its patches' texels taken from `ground` (blocks of its land for land cells, of its
     // water for water); `variants` texture blocks for each kind, picked by the cell's place, so neighbours differ.
     std::vector<uint8_t> WriteCls(const Land& land, const Ground& ground, uint64_t seed, int variants = 6);
+    // (round 373, the battle map editor) the same, its ground taken from `ground` at the same places (a map edited:
+    // its own ground, drawn with its top at `groundTop`), so the ground not changed looks as it did
+    std::vector<uint8_t> WriteClsAligned(const Land& land, const Ground& ground, int groundTop, const Terrain* keepHeader = nullptr);
+    // the projected top of a map's ground (GroundImage's y = 0)
+    int GroundTop(const Terrain& cls);
     // the ATM bytes: the land's own
     inline std::vector<uint8_t> WriteAtm(const Land& land) { return land.atm; }
     // the slope part of a cell's ATM byte from its corners' heights (the original's: the steepest rise over a cell, in

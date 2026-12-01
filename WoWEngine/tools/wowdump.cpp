@@ -441,7 +441,7 @@ int main(int argc, char** argv)
                 land.width = src.width; land.height = src.height; land.heights = src.heights; land.atm = src.tiles;
                 land.cell = int32_t(src.header[9]); land.rowStep = int32_t(src.header[10]); land.heightScale = int32_t(src.header[11]);
             }
-            const std::vector<uint8_t> cls = wow::landmaker::WriteCls(land, ground, seed);
+            const std::vector<uint8_t> cls = argc >= 6 ? wow::landmaker::WriteCls(land, ground, seed) : wow::landmaker::WriteClsAligned(land, ground, wow::landmaker::GroundTop(src), &src);
             const std::vector<uint8_t> atm = wow::landmaker::WriteAtm(land);
             const std::string out = argv[4];
             FILE* f = std::fopen((out + ".cls").c_str(), "wb");

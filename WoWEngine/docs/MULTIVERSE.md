@@ -101,7 +101,16 @@ border tools (roughen between two points, roughen all, drag a sector's points; k
 linked (save editor, campaign maker, earth editor, battle map editor reaching each other), X6 seeds everywhere
 (Ctrl+C / Ctrl+V done; loading seeds back from every place the game saves one; seed chains).
 
-Next, in order: X3, X4, X5, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
+**Round 374, the battle map editor (X3)**: in the editor on a battle map, Page Up / Page Down raise and lower the
+ground under the mouse (a radius of 5 vertices, falling off), End flattens it to the middle's height, W turns it to
+water (all four corners at 0, ATM 1) or back to land (ATM 4), each cell's slope again; P lands a pod at the mouse
+(`LandPod(sun, x, y)`). The map's patches are made again (`landmaker::WriteClsAligned`: its own ground at its own
+places, its header's top edge kept, so an original map looks as it did where it isn't changed: land04 rebuilt checked
+against itself) and the land, its light and its scorch with them. Kept beside the game's save as `<save>.groundNN`
+(heights, then ATM) and laid on the map whenever it's entered (`Setup::groundEdits`, `groundEdited`). Not yet: the
+vertices' occupied marks (buildings standing) are made afresh, so building checks forget them until the next battle.
+
+Next, in order: X4, X5, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
 ## The owner's notes for it (rounds 368-371), kept

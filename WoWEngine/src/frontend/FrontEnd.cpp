@@ -2481,6 +2481,21 @@ namespace wow
             }
         }
         s.mapName = madeLand.empty() ? name->second : madeLand;
+        // (round 373, the battle map editor) the sector's ground as edited, kept beside the game's save as
+        // <save>.groundNN (its heights, then its ATM)
+        if (playingSlot >= SaveSlot::First && playingSlot <= SaveSlot::Max && !netMatch)
+        {
+            char tail[16];
+            std::snprintf(tail, sizeof tail, ".ground%02d", b.sector);
+            const std::filesystem::path ground = SlotFile(playingSlot).string() + tail;
+            std::error_code ec;
+            if (std::filesystem::exists(ground, ec)) s.groundEdits = ReadFileBytes(ground);
+            s.groundEdited = [this, ground](const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm) {
+                std::vector<uint8_t> all = heights;
+                all.insert(all.end(), atm.begin(), atm.end());
+                WriteSaveFile(ground, all);
+            };
+        }
         if (WarMap* wm = ActiveWarMap())
         {
             const WarMap::DamageLayer& d = wm->Damage(b.sector);

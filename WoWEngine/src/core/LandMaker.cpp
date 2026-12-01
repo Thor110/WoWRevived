@@ -175,6 +175,29 @@ namespace wow::landmaker
         return g;
     }
 
+    int GroundTop(const Terrain& t)
+    {
+        const int32_t rowStep = int32_t(t.header[10]), hs = int32_t(t.header[11]);
+        const uint32_t mask = t.header[13] ? t.header[13] : 0xFF;
+        int top = 1 << 30;
+        for (int row = 0; row < t.height; row++)
+            for (int col = 0; col < t.width; col++)
+                top = std::min(top, ((Mul(row, rowStep) - Mul(int32_t(t.heights[size_t(row) * size_t(t.width) + size_t(col)] & mask), hs)) >> 16) - int32_t(t.header[12]));
+        return top;
+    }
+
+    namespace { thread_local int alignedTop = 1 << 30; }
+
+    std::vector<uint8_t> WriteClsAligned(const Land& land, const Ground& ground, int groundTop, const Terrain* keep)
+    {
+        alignedTop = groundTop;
+        std::vector<uint8_t> out = WriteCls(land, ground, 0);
+        alignedTop = 1 << 30;
+        // (the map's own top edge and projected height kept, so it sits where it did: header 0x14 to 0x20, 0x30)
+        if (keep) { for (int i : { 5, 6, 7, 8, 12 }) Put32(out, size_t(i) * 4, keep->header[i]); }
+        return out;
+    }
+
     std::vector<uint8_t> WriteCls(const Land& land, const Ground& ground, uint64_t seed, int variants)
     {
         const int w = land.width, h = land.height;
@@ -209,7 +232,9 @@ namespace wow::landmaker
         // land), the texel from a block of the right kind, tiled
         const int spanX = std::max(1, ground.width - (Mul(land.cell, w) >> 16) - 8);
         const int spanY = std::max(1, ground.height - (Mul(land.rowStep, h) >> 16) - 400);
-        const int offX = int(Mix(seed ^ 0x0FF5E7ull) % uint64_t(spanX)), offY = int(Mix(seed ^ 0x0FF5E8ull) % uint64_t(spanY));
+        const bool aligned = alignedTop != (1 << 30);
+        const int offX = aligned ? 0 : int(Mix(seed ^ 0x0FF5E7ull) % uint64_t(spanX));
+        const int offY = aligned ? -alignedTop - 400 : int(Mix(seed ^ 0x0FF5E8ull) % uint64_t(spanY));
         const auto landBlock = landBlocks[size_t(Mix(seed ^ 0x1A4Dull) % landBlocks.size())];
         const auto waterBlock = waterBlocks[size_t(Mix(seed ^ 0x5EAull) % waterBlocks.size())];
         auto texelAt = [&](int X, int Y, bool wet) {

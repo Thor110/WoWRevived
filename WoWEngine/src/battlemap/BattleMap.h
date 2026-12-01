@@ -18,6 +18,7 @@
 #include "core/Deployment.h"
 #include "battlemap/BuildHost.h"
 #include "core/TexturePack.h"
+#include "core/LandMaker.h"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -173,6 +174,10 @@ namespace wow
             // from (nothing: the sector as it is)
             std::function<int(int)> entryFrom;
             std::string miniMapFile;    // (round 373) a made land's mini-map (empty: maps\hmin<sector>.spr / mmin)
+            // (round 373, the battle map editor) the ground as edited before (heights then ATM, the map's sizes; empty:
+            // as the file has it), and where an edit is kept
+            std::vector<uint8_t> groundEdits;
+            std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm)> groundEdited;
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
             int viewW = 640, viewH = 480;   // the view's size (the screen's in the original)
@@ -544,7 +549,14 @@ namespace wow
         // 0x488070 + 0x488350 / 0x488200 (firer: a unit's group); a radius and power given (0x4880F0's +0xC8 /
         // +0xCA) in place of the type's
         void Explode(int type, int x, int y, int z, int firer = -1, int attacker = 0, int weapon = 0, int radiusAs = 0, int powerAs = 0);
-        void LandPod(const Landscape::Sun& sun);
+        void LandPod(const Landscape::Sun& sun, int atX = -1, int atY = -1);
+        // (round 373, the battle map editor: docs/MULTIVERSE.md "Battle map editor") the ground under the mouse raised,
+        // lowered, flattened or turned to water or land, the map's patches made again; the land kept (Setup::groundEdited)
+        void EditGround(int key);
+        void RebuildGround();
+        Terrain editTerrain;
+        std::optional<landmaker::Ground> editGround;
+        int editGroundTop = 0;
         // the war map objects that have left by each sector this battle (dword_4F86B8 land, dword_4F76F0 boats: the
         // war map object's 0x80B9 case, 0x429453, once its last unit has gone), which the room check adds (0x43AC40)
         std::map<int, int> leftLand, leftBoats;

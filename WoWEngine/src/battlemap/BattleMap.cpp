@@ -47,6 +47,23 @@ namespace wow
         Terrain t = Terrain::Load(Need(res, "maps\\" + base + ".cls"), Need(res, "maps\\" + base + ".atm"));
         // (update 304: [Tweak] "Max Slope For Building On" and the no-build border from the settings, 0x47B4A0; the
         // engine had made every landscape with their defaults)
+        // (round 373, the battle map editor) the ground as it was edited, its patches made again from its own
+        if (s.editor || !s.groundEdits.empty())
+        {
+            editTerrain = t;
+            const size_t n = size_t(t.width) * size_t(t.height), m = size_t(t.width - 1) * size_t(t.height - 1);
+            if (s.groundEdits.size() == n + m)
+            {
+                editGround = landmaker::GroundImage(t);
+                editGroundTop = landmaker::GroundTop(t);
+                editTerrain.heights.assign(s.groundEdits.begin(), s.groundEdits.begin() + std::ptrdiff_t(n));
+                editTerrain.tiles.assign(s.groundEdits.begin() + std::ptrdiff_t(n), s.groundEdits.end());
+                landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
+                t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
+                editTerrain = t;
+                SDL_Log("Battle map: the ground as edited before");
+            }
+        }
         land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
         tiles = TerrainTiles::Load(t);
         // the sector's Damage Layer (0x439870): with none yet, one the landscape's size (+0x24 x +0x28, 0x404F50),
@@ -2028,7 +2045,7 @@ namespace wow
     // (0x4880F0); then WScenery's start (0x4896D0).
     // *Provisional*: the explosions' firer (the pod's type at +0xC4) isn't kept; its shadow parts and lights
     // aren't added; a hundred tries at most.
-    void BattleMap::LandPod(const Landscape::Sun& sun)
+    void BattleMap::LandPod(const Landscape::Sun& sun, int atX, int atY)
     {
         constexpr int Pod = 0xB3;
         auto u = setup.units->find(Pod);
@@ -2039,6 +2056,7 @@ namespace wow
         const int worldH = int((int64_t(land.Cell()) * land.Height()) >> 16);
         float x = 0, y = 0;
         bool found = false;
+        if (atX >= 0 && atY >= 0) { x = float(atX); y = float(atY); found = true; }     // (round 373: the editor's, where asked)
         for (int tries = 0; tries < 100 && !found; tries++)
         {
             x = float(random::Rand() % std::max(1, land.WorldWidth()));
@@ -2490,6 +2508,14 @@ namespace wow
                 }
                 else SDL_Log("Editor: no vehicles selected to move");
             }
+            return std::nullopt;
+        }
+        // (round 373, the battle map editor) the ground under the mouse: Page Up raises it, Page Down lowers it, End
+        // flattens it to the middle's height, W makes it water (or land again), P lands a Martian pod there
+        if (setup.editor && !setup.network && popup.empty() &&
+            (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P))
+        {
+            EditGround(key);
             return std::nullopt;
         }
         // (update 326, [Modern] "Walk about") F8 pauses the battle and walks it in first person; never in a network match
@@ -3771,5 +3797,69 @@ namespace wow
         out += "the other side's in view:\n";
         list(false);
         return out;
+    }
+
+    void BattleMap::EditGround(int key)
+    {
+        if (mouseX < 0 || mouseY < 0) return;
+        const int wx = mouseX + scrollX, wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+        if (key == SDLK_P) { LandPod(sun, wx, wy); SDL_Log("Editor: a pod landed at %d,%d", wx, wy); return; }
+        Terrain& t = editTerrain;
+        if (t.width <= 1 || t.heights.empty()) return;
+        const int col = int((int64_t(wx) << 16) / land.Cell()), row = int((int64_t(wy) << 16) / land.Cell());
+        if (col < 0 || row < 0 || col >= t.width || row >= t.height) return;
+        constexpr int R = 5;
+        const int centre = t.heights[size_t(row) * size_t(t.width) + size_t(col)];
+        const bool toWater = key == SDLK_W && centre > 0;
+        for (int dy = -R; dy <= R; dy++)
+            for (int dx = -R; dx <= R; dx++)
+            {
+                const int x = col + dx, y = row + dy, d2 = dx * dx + dy * dy;
+                if (x < 0 || y < 0 || x >= t.width || y >= t.height || d2 > R * R) continue;
+                const double fall = 1.0 - std::sqrt(double(d2)) / (R + 1);
+                uint8_t& h = t.heights[size_t(y) * size_t(t.width) + size_t(x)];
+                int v = h;
+                if (key == SDLK_PAGEUP) v += int(12 * fall + 0.5);
+                else if (key == SDLK_PAGEDOWN) v -= int(12 * fall + 0.5);
+                else if (key == SDLK_END) v += int((centre - v) * fall);
+                else if (key == SDLK_W) v = toWater ? 0 : std::max(v, 8);
+                h = uint8_t(std::clamp(v, 0, 255));
+            }
+        // the cells about it: water where all four corners are at the water's level, land (type 4) where a water cell
+        // rose, each cell's slope again
+        for (int y = std::max(0, row - R - 1); y <= std::min(t.height - 2, row + R); y++)
+            for (int x = std::max(0, col - R - 1); x <= std::min(t.width - 2, col + R); x++)
+            {
+                auto H = [&](int xx, int yy) { return int(t.heights[size_t(yy) * size_t(t.width) + size_t(xx)]); };
+                const int h0 = H(x, y), h1 = H(x + 1, y), h2 = H(x, y + 1), h3 = H(x + 1, y + 1);
+                uint8_t& a = t.tiles[size_t(y) * size_t(t.width - 1) + size_t(x)];
+                int type = a & 15;
+                const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
+                if (wet) type = 1;
+                else if (type >= 1 && type <= 3) type = 4;
+                a = uint8_t(type | (wet ? 0 : landmaker::SlopeNibble(h0, h1, h2, h3) << 4));
+            }
+        RebuildGround();
+        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
+        SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
+    }
+
+    // the map's patches made again from its heights, painted with its own ground where it was (the land itself, its
+    // light and its scorch made again; what stands on it stays)
+    void BattleMap::RebuildGround()
+    {
+        if (!editGround)
+        {
+            editGround = landmaker::GroundImage(editTerrain);
+            editGroundTop = landmaker::GroundTop(editTerrain);
+        }
+        const Terrain& t = editTerrain;
+        landmaker::Land l{ t.width, t.height, t.heights, t.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
+        Terrain nt = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), t.tiles);
+        std::vector<uint8_t> scorch = land.Scorched();
+        land = Landscape::Create(nt, Landscape::Tweaks{ setup.maxSlope, setup.noBuildBorder });
+        land.SetScorched(std::move(scorch));
+        land.LightTheMap(sun);
+        tiles = TerrainTiles::Load(nt);
     }
 }
