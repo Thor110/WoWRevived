@@ -156,6 +156,7 @@ namespace wow::settingstable
         { "Colours", "Hue Humans", "0", "The battle map's Human units' colours turned round the colour wheel, in degrees (0 as the original;\nGame Options, Colours sets it)." },
         { "Colours", "Hue Martians", "0", "The same for the Martians' units." },
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
+        { "Colours", "In campaigns", "0", "1: these colours in the Human and Martian campaigns too; 0: the original colours there (a game's own colours,\nset in that game or by its custom campaign, still apply). The civil wars, skirmishes and network matches always use them." },
         { "Colours", "Menu Heading", "7", "" }, { "Colours", "Menu Items", "4", "" }, { "Colours", "Menu Static Text", "4", "" },
         { "Colours", "Menu Glow First", "4", "" }, { "Colours", "Menu Glow Last", "9", "" }, { "Colours", "Message Text", "19", "" },
         { "Colours", "Messagebox Command", "22", "" }, { "Colours", "Messagebox Detail", "21", "" }, { "Colours", "Info Page Text", "15", "" },

@@ -453,6 +453,13 @@ in; the battle AI and the war map AI were reviewed against the listing again in 
       `--sides-preview`. The battle map and war map cycle with many players: a battle run on every machine in the
       lockstep while the players not in it go on on the war map, the battle's players alone on its map, as the
       engine already runs battles headless for the arena; the clock constant, so no battle stops everyone.)
+      (Round 362, the owner: real time as a toggle, battles as places that go on while the war map does; up to four
+      sides on one battle map, entering a battle under way as reinforcements do; peace between players, so units may
+      share or pass through a sector; a mark on a sector where a battle is on. And skirmishes online through the relay
+      and direct, up to four. Each a new option, the defaults as now, and a skirmish's Random drawing them too.
+      Order: battles in the background of a two-player match; joining a battle under way; the war map's mark; side
+      numbers in place of "the player's or the computer's" on both maps; peace; three and four sides to a battle;
+      network skirmishes of two, then four; then the war map's 30.)
 - [ ] **I42** (the owner, update 339) The war map's red-to-green as a slider: each sector's colour (WARMAP.md: the
       table's 63 and 64, each side's own) is a scale from one side's to the other's, like a health bar; in the
       editor and a skirmish's controls it could be set by dragging on the minimap's picture, a sector's hold or

@@ -107,7 +107,9 @@ namespace wow::enginetext
         SkMore, SkMoreWarMap, SkMoreHeading, SkAttackStrength, SkDefenders, SkAttackFrom, SkFromAnySector, SkMoreAbout, SkMoreAboutWarMap,   // 1778-1786 (355)
         MpSpeedConstant, MpConstantSpeed,                                                                    // 1787-1788 (round 361)
         BmLeaveArea,                                                                                         // 1789 (round 361)
-        Last = 1789,
+        CoCampaignsOriginal, CoCampaignsMine,                                                                // 1790-1791 (round 362)
+        CoPreset, CoPresetDusk, CoPresetDesert, CoPresetArctic, CoPresetRoyal, CoPresetForest, CoPresetEmber,   // 1792-1798 (round 362)
+        Last = 1798,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -304,6 +306,15 @@ namespace wow::enginetext
         { MpSpeedEither, { "either player's", "celle de chaque joueur", "die beider Spieler", "quella di entrambi", "la de cualquier jugador" } },
         { MpSpeedAgreed, { "agreed", "d'un commun accord", "nach Absprache", "concordata", "de mutuo acuerdo" } },
         { MpSpeedConstant, { "constant (speed %s)", "constante (vitesse %s)", "konstant (Tempo %s)", "costante (velocità %s)", "constante (velocidad %s)" } },
+        { CoPreset, { "Preset: %s", "Préréglage : %s", "Voreinstellung: %s", "Preimpostazione: %s", "Preajuste: %s" } },
+        { CoPresetDusk, { "Dusk", "Crépuscule", "Dämmerung", "Crepuscolo", "Anochecer" } },
+        { CoPresetDesert, { "Desert", "Désert", "Wüste", "Deserto", "Desierto" } },
+        { CoPresetArctic, { "Arctic", "Arctique", "Arktis", "Artico", "Ártico" } },
+        { CoPresetRoyal, { "Royal", "Royal", "Königlich", "Reale", "Real" } },
+        { CoPresetForest, { "Forest", "Forêt", "Wald", "Foresta", "Bosque" } },
+        { CoPresetEmber, { "Ember", "Braise", "Glut", "Brace", "Brasa" } },
+        { CoCampaignsOriginal, { "Campaigns: the original colours", "Campagnes : les couleurs d'origine", "Feldzüge: die Originalfarben", "Campagne: i colori originali", "Campañas: los colores originales" } },
+        { CoCampaignsMine, { "Campaigns: these colours too", "Campagnes : ces couleurs aussi", "Feldzüge: auch diese Farben", "Campagne: anche questi colori", "Campañas: también estos colores" } },
         { BmLeaveArea, { "Leave area", "Quitter la zone", "Gebiet verlassen", "Lascia l'area", "Abandonar la zona" } },
         { MpConstantSpeed, { "Constant speed: %s", "Vitesse constante : %s", "Konstantes Tempo: %s", "Velocità costante: %s", "Velocidad constante: %s" } },
         { MpPause, { "Pause: %s", "Pause : %s", "Pause: %s", "Pausa: %s", "Pausa: %s" } },

@@ -561,3 +561,10 @@ in step, the joiner pressing 1); by hand, speeds 2 and 10 over the same ticks re
 Oxford, Escape: the bottom button reads Leave area and goes back through "Returning to war rooms". The sides
 preview: `WoWEngine <game> --sides-preview <folder>` writes ten pictures (the war map at half size, the mini-map at
 three times, five looks each).
+
+Update 358: colours in the regular campaigns. [Colours] Hue Humans 200, Hue Martians 90: with "In campaigns" off a
+new Human campaign's Oxford battle map is in the original colours (the construction's corners yellow), with it on in
+the turned ones. The Colours menu from the main menu fits at 640 x 480 with its new row.
+The colour presets: each photographed in a skirmish on sector 12 at noon, the Humans and then the Martians attacking
+(units) and defending (a fortress: buildings and defences), all turned with their side; Arctic and Royal changed
+after the first look (both sides blue; Martians too near Desert's).

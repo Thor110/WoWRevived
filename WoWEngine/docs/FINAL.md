@@ -32,6 +32,13 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 358** (round 362, the owner: "the regular campaign doesn't use the different colours ... unless specifically
+  instructed to"): the Human and Martian campaigns are in the original colours unless the Colours menu's new
+  **Campaigns: these colours too** is set ([Colours] "In campaigns", off by default); colours chosen in a game, or a
+  custom campaign's own, still apply to it, and the civil wars, skirmishes and network matches use the player's.
+  And presets ("a band of decent presets"): the menu's Preset row steps through The original colours, Dusk (the
+  owner's 200 and 90), Desert, Arctic, Royal, Forest and Ember, each photographed in a skirmish attacking and
+  defending, units and buildings, and adjusted so the two sides stay easy to tell apart.
 - **Update 357** (round 361, the owner): **Constant** speed for network matches (the host's speed, 1-10, the whole
   match, nobody's change taking); the battle map's Escape menu says **Leave area** (back to the war map) when no
   battle is on, Auto Resolve only for a battle; and a preview of many sides: `WoWEngine <game> --sides-preview

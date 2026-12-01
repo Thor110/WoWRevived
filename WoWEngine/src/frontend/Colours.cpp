@@ -40,6 +40,26 @@ namespace wow
             { "Hue civil war other side", "hue civil war other side", enginetext::CoCivilOther, 150 },
         };
 
+        // (round 362, the owner: "a band of decent presets") named sets of the three turns, stepped through by one
+        // row, the original's first; picked for sides that stay easy to tell apart (Dusk the owner's 200 and 90)
+        struct Preset { int text; int hue[3]; };
+        constexpr Preset Presets[] = {
+            { enginetext::CoOriginal, { 0, 0, 150 } },
+            { enginetext::CoPresetDusk, { 200, 90, 150 } },
+            { enginetext::CoPresetDesert, { 30, 330, 180 } },
+            { enginetext::CoPresetArctic, { 180, 30, 300 } },
+            { enginetext::CoPresetRoyal, { 250, 150, 60 } },
+            { enginetext::CoPresetForest, { 60, 120, 300 } },
+            { enginetext::CoPresetEmber, { 330, 20, 200 } },
+        };
+        // the preset the three turns are, -1 none
+        int PresetOf(int a, int b, int c)
+        {
+            for (size_t i = 0; i < std::size(Presets); i++)
+                if (Presets[i].hue[0] == a && Presets[i].hue[1] == b && Presets[i].hue[2] == c) return int(i);
+            return -1;
+        }
+
         // the menu, drawn as any of the game's, then each slider's strip beside it
         class ColourMenu : public Menu
         {
@@ -112,17 +132,31 @@ namespace wow
         }
         m->AddButtonText(CmdColourRandom, res.String(enginetext::CoRandom));
         m->AddButtonText(CmdColourAlike, res.String(enginetext::CoAlike));
-        m->AddButtonText(CmdColourOriginal, res.String(enginetext::CoOriginal));
+        {
+            const int now = PresetOf(Hue(0), Hue(1), Hue(2));
+            const std::string name = now >= 0 ? res.String(Presets[now].text) : "-";
+            m->AddButtonText(CmdColourPreset, enginetext::FillText(res.String(enginetext::CoPreset), name));
+        }
+        // (round 362, the owner: "the regular campaign doesn't use the different colours ... unless specifically
+        // instructed to, so that a careless player doesn't ... play the game in the wrong colours") from the menus:
+        // whether these colours reach the Human and Martian campaigns too (off: the original colours there)
+        if (!game)
+            m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
         m->FocusLast();
         return m;
     }
 
-    // the colours in force: the game's own where it has them, else the player's
+    // the colours in force: the game's own where it has them (set in that game, or its custom campaign's); else in a
+    // Human or Martian campaign the original's unless [Colours] "In campaigns" (round 362); else the player's (the
+    // civil wars, skirmishes, network matches, the menus)
     int FrontEnd::Hue(int which) const
     {
         which = std::clamp(which, 0, 2);
-        int v = gameHue[which] && InGame() ? *gameHue[which] : ini.GetInt("Colours", Rows[which].key, Rows[which].fallback);
+        int v = 0;
+        if (gameHue[which] && InGame()) v = *gameHue[which];
+        else if (InGame() && !skirmishActive && !IsCivilWar(campaign) && !ini.GetBool("Colours", "In campaigns", false)) v = Rows[which].fallback;
+        else v = ini.GetInt("Colours", Rows[which].key, Rows[which].fallback);
         return ShadeTable::NormalDegrees(v);
     }
 
@@ -180,6 +214,28 @@ namespace wow
         if (command.id == CmdColourPicker)
         {
             const int back = BackTo(command.id, screen ? screen->Id() : 0x90);
+            ShowMenu(ColourPicker(back), back);
+            return true;
+        }
+        if (command.id == CmdColourPreset)
+        {
+            // the next preset after the one the colours are (the first when they're none)
+            const int now = PresetOf(Hue(0), Hue(1), Hue(2));
+            const Preset& p = Presets[size_t((now + 1) % int(std::size(Presets)))];
+            for (size_t r = 0; r < std::size(Rows); r++)
+            {
+                if (InGame()) gameHue[r] = p.hue[r];
+                else ini.SetInt("Colours", Rows[r].key, p.hue[r]);
+            }
+            ApplyColours();
+            const int back = screen ? screen->Previous() : 0x90;
+            ShowMenu(ColourPicker(back), back);
+            return true;
+        }
+        if (command.id == CmdColourCampaigns)
+        {
+            ini.SetBool("Colours", "In campaigns", !ini.GetBool("Colours", "In campaigns", false));
+            const int back = screen ? screen->Previous() : 0x90;
             ShowMenu(ColourPicker(back), back);
             return true;
         }
