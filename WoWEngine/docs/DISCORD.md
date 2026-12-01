@@ -67,3 +67,4 @@ new lines go at the end.
 - Side swap (a Modern option, off): H switches the side you play in a single-player game.
 - The save editor: a unit's group made larger or smaller; past eight it's red, with the warning that the original would crash on it.
 - The war map editor: drag a border line itself to move it; M merges a sector into its neighbour.
+- How many earths and maps there are to make, counted: about 10^218,217 the original game can play, 10^218,562 for WoW Engine (the earth editor's Files menu).

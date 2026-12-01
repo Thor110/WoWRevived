@@ -45,6 +45,7 @@
 #include "core/LandMaker.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
+#include "core/StateSpace.h"
 #include "IniStore.h"
 
 #include <cstring>
@@ -70,6 +71,7 @@ static int Usage()
         "usage: wowdump <archive>                  list entries\n"
         "       wowdump <archive> <outdir> [--raw] extract entries\n"
         "       wowdump --check <game folder>      check for the required game files\n"
+        "       wowdump --statespace [sectors]  the earths' and maps' state space, the original's and WoW Engine's\n"
         "       wowdump --fractal <ruleset.fractal> <out.png> [size] [depth]  a fractal drawn as the map tools use it\n"
         "       wowdump --fractal-sheet <Fractals folder> <out.png> [cell]  every template on one sheet\n"
         "       wowdump --package \"<settings line>\"|<seed> <game folder> <out folder>  an earth's battle maps for the original game\n"
@@ -559,6 +561,22 @@ int main(int argc, char** argv)
             wow::WritePng(argv[3], px.data(), cols * cell, std::max(1, rows) * cell);
             std::printf("%zu templates, %d not read\n", all.size(), bad);
             return bad ? 1 : 0;
+        }
+
+        // (round 389) the earths' and maps' state space: each dimension's count within the original's limits and WoW
+        // Engine's, as powers of ten (core/StateSpace.h, docs/STATESPACE.md "The earths' space")
+        if (first == "--statespace")
+        {
+            const int sectors = argc >= 3 ? std::max(2, std::atoi(argv[2])) : 30;
+            const auto rows = wow::statespace::Rows(sectors);
+            std::printf("%-46s %16s %16s\n", "dimension", "original", "WoW Engine");
+            for (const auto& r : rows)
+                std::printf("%-46s %16s %16s  %s\n", r.name.c_str(), r.original > 0 ? ("10^" + std::to_string(int(r.original + 0.5))).c_str() : "1",
+                            r.engine > 0 ? ("10^" + std::to_string(int(r.engine + 0.5))).c_str() : "1", r.note.c_str());
+            double o = 0, e = 0;
+            wow::statespace::Totals(rows, o, e);
+            std::printf("%-46s %16s %16s\n", "all of them together", ("10^" + std::to_string(int(o + 0.5))).c_str(), ("10^" + std::to_string(int(e + 0.5))).c_str());
+            return 0;
         }
 
         if (first == "--earth" && (argc == 5 || argc == 4))

@@ -32,6 +32,9 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 382** (round 389): the earths' and maps' state space counted (`core/StateSpace.h`, `wowdump --statespace`,
+  the earth editor's Files menu, STATESPACE.md "The earths' space" with today's ceilings in the variables); the 3D
+  buildings' plan in task 43.
 - **Update 381** (round 388, phase 1): the war map editor's border drag (`CmdEarthBorder`) and merge (M,
   `CmdEarthMerge`); docs/LENS.md (the lens both ways, side by side with the original, the trailer's lines, hand-made
   pictures beside seeds); README section 15's lens paragraph.

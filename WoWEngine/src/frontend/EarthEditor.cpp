@@ -26,6 +26,7 @@
 #include "core/Fractal.h"
 #include "core/ObjOjd.h"
 #include "core/Package.h"
+#include "core/StateSpace.h"
 #include "warmap/Generate.h"
 
 namespace wow
@@ -606,6 +607,12 @@ namespace wow
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        // (round 389) how many earths and maps there are to make, the original's and WoW Engine's (core/StateSpace.h)
+        {
+            double o = 0, e = 0;
+            statespace::Totals(statespace::Rows(), o, e);
+            m->AddTextBlock(m->WrapBlock(enginetext::FillText(enginetext::FillText(text(enginetext::EeStateSpace), std::to_string(int(o + 0.5))), std::to_string(int(e + 0.5)))));
+        }
         m->AddBottomButton(CmdEarthEditor, 0x40F);
         m->SetPrevious(CmdEarthEditor);
         return m;

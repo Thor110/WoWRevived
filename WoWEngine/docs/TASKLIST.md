@@ -212,7 +212,13 @@ Every setting here is a setting the player can change and one the seed line can 
 42. [ ] **Roads as the generator's guide**: the roads the made war maps showed (the side's own map's roads laid in
     by the painting) came out well: use road nets to shape sectors (borders along or across them), or levels made
     around roads alone, and merge them with the coasts' algorithm where they meet.
-43. [ ] **3D buildings from their own models**: the IOB buildings carry real 3D (their BSP planes and triangles, the
+43. [ ] **3D buildings from their own models** (round 389, the plan: an IOB's points and its face list, as WoWViewer's
+    IOBDecoder reads them, drawn as a mesh in walk about and with the rotation toggle; each triangle textured from the
+    building's own picture by projecting its corners the original's way, so it's exact from the original's angle and
+    stretched where a side was never drawn; the missing walls made later, 44; not built yet. Round 389, the owner:
+    drawn from both sides (no faces culled), so a half-faced model still shows whole; the rest filled by mirror
+    mapping and shape-to-pixel-to-voxel analysis or gridforming, to look as right as it can at every angle in its
+    original pixel style; the toggle off puts back the original's angle and pictures exactly): the IOB buildings carry real 3D (their BSP planes and triangles, the
     Human HQ's top, front and two sides; WoWViewer's IOBDecoder reads them): draw them as models with the 3D and
     rotation toggle, the missing faces shown as they are (or mirrored where the model is symmetric) until made.
 44. [ ] **A simple model editor**: add vertices and faces, pick a texture from the building's own atlas, mirror a
@@ -227,6 +233,8 @@ Every setting here is a setting the player can change and one the seed line can 
 38. [ ] **The release** (the owner): its number, its notes, the Christmas re-release.
 
 ## Done (kept a round)
+
+- Round 389: the earths' state space counted (`wowdump --statespace`, the earth editor's Files menu, STATESPACE.md).
 
 - Round 388: border drag and merge in the war map editor; docs/LENS.md (the lens, side by side, the trailer).
 

@@ -141,6 +141,41 @@ control the nature of the message would just fill in to its own state space and 
 held up well as a working brief: switches, ranges, their sizes, and one example to test against, which is the form
 this section and the tests took.
 
+## The earths' space (round 389)
+
+The owner: "note its possible dimension from min to max as a scale of its state space which can be displayed as n
+possible games ... the original constraints per the original executable and modding constraints and the other limit
+... the new constraints on the 64 bit system and whatever value limits are imposed by the variables we currently use."
+
+`core/StateSpace.h` counts it and `wowdump --statespace [sectors]` prints it (the earth editor's Files menu shows the
+total). Each dimension's number of values, as a power of ten, within the original game's limits and within WoW
+Engine's (today's variables):
+
+| Dimension | Original | WoW Engine | |
+| --- | --- | --- | --- |
+| An earth's seed | 1 | 10^19 | the original has one earth; WoW Engine a 64-bit seed |
+| Its sectors | 1 | 10^1 | 2-30 |
+| Its size | 1 | 10^7 | 600-4096 each way |
+| Land, islands, roughness, the land's pull | 1 | 10^8 | |
+| A fractal over it | 1 | 10^5 | 197 templates and none, power, use |
+| Hand edits, each sector | 1 | 10^303 (30 sectors) | a moved middle (4096 x 4096), a pull (25-400%), cut |
+| Battle maps made from a seed | 10^19 | 10^19 | Pack for the original game: 30 maps from one seed |
+| A battle map edited by hand | 10^218,189 | 10^218,189 | each vertex's height (256) on a 301 x 301 map |
+| A save's group | 10^1 | 10^2 | the original made 1-5; the format holds 256 |
+| A skirmish battle's settings | 10^8 | 10^8 | "The possibility space" above |
+| **All together** | **10^218,217** | **10^218,562** | (with 999 sectors: 10^228,352) |
+
+**What the original's lens holds**: one earth (its war map's tables are in WoW.exe), but every battle map, made or
+edited, within its sizes, and every save within its groups: so even the original's frame holds more games than could
+ever be played. **What WoW Engine adds**: the earth itself becomes a dimension.
+
+**Today's ceilings in the variables** (what widens next): the war map's sector map is a byte, its values past 31 the
+border lines, so 30 sectors (31 at a stretch) until it's 16-bit (999, TASKLIST 25); a sector's moves and pulls are
+kept by its point's number in the line (no limit); an earth's canvas 4096 x 4096 (a setting's clamp, the pictures'
+memory); a group 256 (the save's count byte); a battle map's heights a byte each and its patches 65,535 (the CLS);
+the seed 64 bits. Units and buildings by number and type (moving variables) multiply it again once their counts and
+types grow (TASKLIST 0j, 27).
+
 ## The numbers that tie it together
 
 Each delivery is numbered: **WoWEngine-update-NNN** (here), **Potentia-update-NNN-RRR** and

@@ -704,7 +704,9 @@ game plays it. An earth, its battle maps, its fractals and its hand edits are al
 war map background, a texture ) are the one thing a seed can't carry, and go in a mod beside it. For comparing the two
 side by side, advanced players can install WoWRevived's own release ( its patched WoW.exe ) against the same game
 files: WoW Engine's Pack for the original game and `--convert-save` make maps and saves it loads. A launcher that does
-this for you, with a map and mod manager, is planned.
+this for you, with a map and mod manager, is planned. How many earths and maps there are to make, within the
+original's limits and within WoW Engine's, is counted on the earth editor's Files menu and by `wowdump --statespace`
+( about 10^218,217 the original can play and 10^218,562 for WoW Engine; WoWEngine/docs/STATESPACE.md ).
 
 The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),

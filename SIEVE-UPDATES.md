@@ -105,3 +105,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 386 | 386 (the engine at 379) | - | - | WoWEngine only: the save bridge splits large groups for the original; the maps as Sieve's state space noted |
 | 387 | 387 (the engine at 380) | - | - | WoWEngine only: the save editor's group lens; Side swap; the original game only switch |
 | 388 | 388 (the engine at 381) | - | - | WoWEngine only: border drag and merge in the war map editor; docs/LENS.md |
+| 389 | 389 (the engine at 382) | - | - | WoWEngine only: the earths' and maps' state space counted, the original's and WoW Engine's |
