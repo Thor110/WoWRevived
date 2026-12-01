@@ -350,7 +350,7 @@ namespace wow
         std::shared_ptr<const warmap::Geography> earthShown;
         std::string earthShownLine, earthWanted, earthStatus;
         bool earthBusy = false;
-        int earthFocus = -1, earthFileAt = -1;
+        int earthFocus = -1, earthFileAt = -1, earthPicked = -1;
         skirmish::Settings EarthChoices() const;
         void PumpEarthPreview();
         std::unique_ptr<Screen> EarthEditor();

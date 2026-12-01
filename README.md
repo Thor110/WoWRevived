@@ -851,7 +851,9 @@ and the two homes, and a random campaign played on it. Its battles are fought on
 for now, each sector borrowing one. Its saves go in a GameSave folder beside SaveGame, since only WoW Engine loads
 them; each folder has a README.txt saying what it holds. Its earth editor draws the earth beside its settings ( seed,
 sectors, size, land, islands, roughness ) and makes it again as you change them, the mouse wheel running through seeds;
-an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod. Experimentally, each
+an earth can be played, its seed dumped to a text file, or the whole earth dumped as a mod. Click a sector on the
+earth and then a new place for its middle, and the borders form round it again ( Backspace undoes ); E opens the save
+editor, which opens Multiverse saves and has the earth editor too. Experimentally, each
 sector's battle map can be made too: new hills and water painted with an original map's ground, with its own
 mini-map; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
 Ctrl+V, so seeds can be copied and pasted.

@@ -43,3 +43,4 @@ new lines go at the end.
 - Made battle maps have their own mini-map, and their shores are smoother.
 - Every text box, the seed boxes included, takes Ctrl+C, Ctrl+X and Ctrl+V; seed codes can be typed with their dashes.
 - The battle map editor: in the editor, Page Up and Page Down raise and lower the ground under the mouse, End flattens it, W turns it to water or land, P lands a pod; kept with the save.
+- The earth editor: click a sector, then where its middle should go, and the borders form round it again (Backspace undoes); E jumps to the save editor, which now opens Multiverse saves and has the earth editor too.

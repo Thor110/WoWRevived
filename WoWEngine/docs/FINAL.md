@@ -32,6 +32,10 @@ agents (docs/WAVES.md: they report, the session fixes).
 - **Update 330**: the warning past six units to an object; a FAQ for players; PLAN I34-I35.
 - **Update 332**: the colour picker built (Game Options, Colours: a slider for each kind of side, its colours shown,
   the original colours a button away, a battle under way recoloured at once); the list condensed ("Now, in order").
+- **Update 370** (round 375): the earth editor's moves (a sector's middle put by a click, the borders formed again,
+  moves= in the line, Backspace undoes); the save editor opens Multiverse saves and the earth editor, the earth
+  editor's E the save editor; the owner's map editor notes. Checked: an earth with two moves drawn beside its
+  original; the save editor's menu fits; full checks unchanged.
 - **Update 369** (round 374): the battle map editor's ground tools (raise, lower, flatten, water, a pod at the
   mouse), the map's patches made again from its own ground (an original kept as it looks), kept with the save as
   <save>.groundNN. Checked: land04 rebuilt aligned against itself; full checks unchanged.

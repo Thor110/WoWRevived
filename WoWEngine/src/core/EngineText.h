@@ -118,7 +118,9 @@ namespace wow::enginetext
         EeMenu, EeSeed, EeWidth, EeHeight, EeLand, EeIslands, EeRough, EePlay, EeDumpSeed, EeDumpMod,           // 1821-1830 (round 371)
         EeFile, EeWritten, EeNone, EeHelp, EeRow, EeMaking,                                                   // 1831-1836 (round 371)
         EeLands, EeLandsOriginal, EeLandsMade,                                                                // 1837-1839 (round 372)
-        Last = 1839,
+        EePicked, EeMoved, EeUndone,                                                                          // 1840-1842 (round 374)
+        EdMultiverse,                                                                                         // 1843 (round 374)
+        Last = 1843,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -343,12 +345,16 @@ namespace wow::enginetext
         { EeDumpMod, { "Dump as a mod", "Extraire en mod", "Als Mod speichern", "Esporta come mod", "Guardar como mod" } },
         { EeFile, { "Seed file: %s", "Fichier de graine : %s", "Startwert-Datei: %s", "File del seme: %s", "Archivo de semilla: %s" } },
         { EeWritten, { "Written: %s", "Écrit : %s", "Geschrieben: %s", "Scritto: %s", "Escrito: %s" } },
+        { EdMultiverse, { "%s (Multiverse)", "%s (Multivers)", "%s (Multiversum)", "%s (Multiverso)", "%s (Multiverso)" } },
+        { EePicked, { "%s: now click where its middle goes.", "%s : cliquez où va son centre.", "%s: jetzt dorthin klicken, wo seine Mitte hin soll.", "%s: ora clicca dove va il suo centro.", "%s: ahora haz clic donde va su centro." } },
+        { EeMoved, { "Moved: the borders formed round it again. Backspace undoes.", "Déplacé : les frontières se refont autour. Retour arrière annule.", "Verschoben: die Grenzen bilden sich neu. Rücktaste macht es rückgängig.", "Spostato: i confini si riformano. Backspace annulla.", "Movido: las fronteras se rehacen. Retroceso deshace." } },
+        { EeUndone, { "The last move undone.", "Dernier déplacement annulé.", "Letzte Verschiebung rückgängig.", "Ultimo spostamento annullato.", "Último movimiento deshecho." } },
         { EeLands, { "Battle maps: %s", "Cartes de bataille : %s", "Schlachtkarten: %s", "Mappe di battaglia: %s", "Mapas de batalla: %s" } },
         { EeLandsOriginal, { "the original's", "de l'original", "die des Originals", "dell'originale", "del original" } },
         { EeLandsMade, { "made (experimental)", "faites (expérimental)", "erzeugt (experimentell)", "create (sperimentale)", "creados (experimental)" } },
         { EeMaking, { "Making the earth...", "La terre se fait...", "Die Welt entsteht...", "La terra si fa...", "La tierra se hace..." } },
         { EeNone, { "none", "aucun", "keine", "nessuno", "ninguno" } },
-        { EeHelp, { "Click a row, or roll the wheel over it, or left and right: the earth is made again as it changes.",
+        { EeHelp, { "Click a row, or roll the wheel over it, or left and right; click a sector on the earth, then where its middle goes.",
                     "Cliquez une ligne, roulez la molette dessus, ou gauche et droite : la terre se refait à chaque changement.",
                     "Zeile anklicken, das Mausrad darüber drehen oder links und rechts: die Welt entsteht bei jeder Änderung neu.",
                     "Clicca una riga, gira la rotellina sopra, o sinistra e destra: la terra si rifà a ogni cambio.",

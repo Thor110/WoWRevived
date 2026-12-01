@@ -39,6 +39,8 @@ namespace wow
         constexpr int CmdEarthDumpSeed = 0x9057;
         constexpr int CmdEarthDumpMod = 0x9058;
         constexpr int CmdEarthFile = 0x9059;
+        constexpr int CmdEarthPick = 0x905A;    // param: the canvas point clicked, x x 8192 + y
+        constexpr int CmdEarthUndoMove = 0x905B;
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
@@ -58,6 +60,7 @@ namespace wow
             mutable const warmap::Geography* drawn = nullptr;
             mutable std::vector<uint32_t> picture;
             mutable int pw = 0, ph = 0;
+            mutable double pscale = 1;
 
             void Draw(Canvas& canvas) const override
             {
@@ -86,6 +89,7 @@ namespace wow
                 {
                     // fitted to the space, its shape kept
                     const double scale = std::max(double(g->width) / (r.w - 8), double(g->height) / (r.h - 8));
+                    pscale = scale;
                     pw = std::max(1, int(g->width / scale));
                     ph = std::max(1, int(g->height / scale));
                     picture.assign(size_t(pw) * size_t(ph), 0);
@@ -131,7 +135,18 @@ namespace wow
                 return Command{ CmdEarthStep, c.param + (steps < 0 ? 100 : 0) };
             }
 
-            std::optional<Command> OnMouseButton(int x, int y, bool down) override { return Menu::OnMouseButton(x - Shift, y, down); }
+            std::optional<Command> OnMouseButton(int x, int y, bool down) override
+            {
+                // (round 374) a click on the earth: a sector picked, or where the picked one's middle goes
+                const Rect r = Area;
+                const int left = r.x + (r.w - pw) / 2, top = r.y + (r.h - ph) / 2;
+                if (down && drawn && x >= left && y >= top && x < left + pw && y < top + ph)
+                {
+                    const int mx = std::clamp(int((x - left + 0.5) * pscale), 0, 4095), my = std::clamp(int((y - top + 0.5) * pscale), 0, 4095);
+                    return Command{ CmdEarthPick, mx * 8192 + my };
+                }
+                return Menu::OnMouseButton(x - Shift, y, down);
+            }
             void OnMouseMove(int x, int y) override { Menu::OnMouseMove(x - Shift, y); }
             int CursorAt(int x, int y) const override { return Menu::CursorAt(x - Shift, y); }
             int TipOwner(int x, int y) const override { return Menu::TipOwner(x - Shift, y); }
@@ -140,6 +155,8 @@ namespace wow
             {
                 if (key == SDLK_LEFT) return Step(-1);
                 if (key == SDLK_RIGHT) return Step(1);
+                if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };   // (round 374: the last move undone)
+                if (key == SDLK_E) return Command{ 0x9028, 0 };                     // (round 374: E, the save editor)
                 return Menu::OnKey(key);
             }
         };
@@ -315,6 +332,41 @@ namespace wow
             std::string where;
             const bool ok = command.id == CmdEarthDumpSeed ? DumpEarthSeed(s, where) : DumpEarthMod(s, where);
             earthStatus = ok ? enginetext::FillText(res.String(enginetext::EeWritten), where) : where;
+            reshow(-1);
+            return true;
+        }
+        case CmdEarthPick:
+        {
+            const int mx = command.param / 8192, my = command.param % 8192;
+            const warmap::Geography* g = earthShown.get();
+            if (!g || mx >= g->width || my >= g->height) return true;
+            if (earthPicked < 0)
+            {
+                const int s = g->labels[size_t(my) * size_t(g->width) + size_t(mx)];
+                if (s <= 0) return true;
+                earthPicked = g->pointOf[size_t(s)];
+                earthStatus = enginetext::FillText(res.String(enginetext::EePicked), g->names[size_t(s)]);
+            }
+            else
+            {
+                skirmish::Settings s = EarthChoices();
+                auto moves = warmap::ParseMoves(s.moves);
+                std::erase_if(moves, [&](const warmap::EarthSettings::Move& m) { return m.point == earthPicked; });
+                moves.push_back({ earthPicked, mx, my });
+                s.moves = warmap::MovesText(moves);
+                KeepSkirmishChoices(s);
+                earthPicked = -1;
+                earthStatus = res.String(enginetext::EeMoved);
+            }
+            reshow(-1);
+            return true;
+        }
+        case CmdEarthUndoMove:
+        {
+            skirmish::Settings s = EarthChoices();
+            auto moves = warmap::ParseMoves(s.moves);
+            earthPicked = -1;
+            if (!moves.empty()) { moves.pop_back(); s.moves = warmap::MovesText(moves); KeepSkirmishChoices(s); earthStatus = res.String(enginetext::EeUndone); }
             reshow(-1);
             return true;
         }

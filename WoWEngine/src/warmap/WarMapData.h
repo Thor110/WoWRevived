@@ -343,6 +343,7 @@ namespace wow::warmap
         int width = MapWidth, height = MapHeight;
         double miniScale = 0;
         int miniX = 0, miniY = 0;
+        std::array<int, SectorCount + 1> pointOf{};         // generated: each sector's point's number, as drawn (the moves')
     };
 
     inline const Geography& OriginalGeography()

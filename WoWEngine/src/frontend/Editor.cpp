@@ -50,11 +50,11 @@ namespace wow
         constexpr int CmdSaveCampaignNow = 0x9048;  // the files written
         constexpr int TypesPerPage = 8;
         constexpr int PerPage = 5;          // (update 351: 8 before; two new-save rows above them now; 354: and Make a campaign)
-        enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3 };
+        enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3, Multiverse = 4 };     // (Multiverse: round 374)
         std::string KindPath(int kind, bool human, int slot)
         {
             return kind == Regular ? SaveSlot::GamePath(human, slot, false) : kind == Civil ? SaveSlot::GamePath(human, slot, true)
-                 : kind == Custom ? SaveSlot::CustomPath(slot) : SaveSlot::NetworkPath(slot);
+                 : kind == Custom ? SaveSlot::CustomPath(slot) : kind == Multiverse ? SaveSlot::MultiversePath(slot) : SaveSlot::NetworkPath(slot);
         }
 
         std::vector<uint8_t> ReadAll(const std::filesystem::path& p)
@@ -110,12 +110,18 @@ namespace wow
             // (update 324, wave 1) the custom campaigns of that side only, as their Load list has them: a save of the
             // other faction opened as this one would be read as this side's and tagged so
             const std::vector<int> customs = CustomSlots(true, human ? 1 : 0);
-            for (int kind = Regular; kind <= Network; kind++)
+            for (int kind = Regular; kind <= Multiverse; kind++)
                 for (int slot = SaveSlot::First; slot <= SaveSlot::Max; slot++)
                 {
                     const std::string path = KindPath(kind, human, slot);
                     if (!files.Resolve(path)) continue;
                     if (kind == Custom && std::find(customs.begin(), customs.end(), slot) == customs.end()) continue;
+                    // (a Multiverse save of that side: its tag's Martian flag)
+                    if (kind == Multiverse)
+                    {
+                        auto word = SaveSlot::CampaignWord(files, path);
+                        if (!word || !(*word & CampaignFlags::Martian) != human) continue;
+                    }
                     if (kind == Network)
                     {
                         auto match = files.Resolve(path + ".match");
@@ -124,7 +130,8 @@ namespace wow
                         if (d.size() < 7 || std::memcmp(d.data(), "WOWM", 4) != 0 || d[4] != 1 || (d[d.size() - 2] != 0) != human) continue;
                     }
                     const std::string name = SaveSlot::NameAt(files, path).value_or("?");
-                    const int label = kind == Civil ? enginetext::EdCivil : kind == Custom ? enginetext::EdCustom : kind == Network ? enginetext::EdMultiplayer : 0;
+                    const int label = kind == Civil ? enginetext::EdCivil : kind == Custom ? enginetext::EdCustom : kind == Network ? enginetext::EdMultiplayer
+                                    : kind == Multiverse ? enginetext::EdMultiverse : 0;
                     const std::string text = res.String(human ? enginetext::SkHumans : enginetext::SkMartians) + ": " +
                                              (label ? enginetext::FillText(res.String(label), name) : name);
                     all.push_back({ (human ? 1 : 0) * 100000 + kind * 10000 + slot, text });
@@ -134,6 +141,9 @@ namespace wow
         m->AddHeadingText(res.String(enginetext::EdChooseSave));
         // (update 354, the owner) a campaign made here: the preface, then a start opened in the editor
         m->AddButtonText(CmdCampaignMaker, res.String(enginetext::EdMakeCampaign));
+        // (round 374, the owner: "the current save and map and campaign editors can all flow between one another") the
+        // earth editor from here, and the save editor from there (its E)
+        m->AddButtonText(0x9054, res.String(enginetext::EeMenu));
         // (update 347, the owner: the first time in, something to open) a new save from the side's start file, first
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewHuman), 1);
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewMartian), 0);

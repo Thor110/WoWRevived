@@ -54,6 +54,7 @@ namespace wow::skirmish
         // (round 372, docs/MULTIVERSE.md "Battle maps") 1: each sector's battle map made from the seed (experimental),
         // 0: the original's it borrows
         int lands = 0;
+        std::string moves;      // (round 374) the earth editor's moved points ("3:640:1200,..."; warmap::ParseMoves)
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

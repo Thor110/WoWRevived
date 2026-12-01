@@ -4,6 +4,7 @@
 #include "core/Deployment.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <array>
 #include <cmath>
 #include <map>
@@ -126,6 +127,33 @@ namespace wow::warmap
             n += coastal ? Coast[r.Below(int(std::size(Coast)))] : Land[r.Below(int(std::size(Land)))];
             return n;
         }
+    }
+
+    std::vector<EarthSettings::Move> ParseMoves(const std::string& text)
+    {
+        std::vector<EarthSettings::Move> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string part = text.substr(at, end - at);
+            int k = -1, x = 0, y = 0;
+            if (std::sscanf(part.c_str(), "%d:%d:%d", &k, &x, &y) == 3 && k >= 0 && k < SectorCount)
+            {
+                std::erase_if(out, [&](const EarthSettings::Move& m) { return m.point == k; });
+                out.push_back({ k, x, y });
+            }
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string MovesText(const std::vector<EarthSettings::Move>& moves)
+    {
+        std::string out;
+        for (const auto& m : moves) out += (out.empty() ? "" : ",") + std::to_string(m.point) + ":" + std::to_string(m.x) + ":" + std::to_string(m.y);
+        return out;
     }
 
     int EntrySector(int sector, int previous)
@@ -261,6 +289,9 @@ namespace wow::warmap
                 }
                 points.push_back(best);
             }
+            // (round 374) the points the earth editor moved
+            for (const EarthSettings::Move& m : settings.moves)
+                if (m.point >= 0 && size_t(m.point) < points.size()) points[size_t(m.point)] = { std::clamp(m.x, 0, W - 1), std::clamp(m.y, 0, H - 1) };
         }
         std::vector<uint8_t> label(N, 0);
         {
@@ -362,7 +393,7 @@ namespace wow::warmap
                 return sx[size_t(a)] / count[size_t(a)] < sx[size_t(b)] / count[size_t(b)];
             });
             std::vector<uint8_t> renumber(size_t(sectors) + 1, 0);
-            for (size_t i = 0; i < order.size(); i++) renumber[size_t(order[i])] = uint8_t(i + 1);
+            for (size_t i = 0; i < order.size(); i++) { renumber[size_t(order[i])] = uint8_t(i + 1); g->pointOf[i + 1] = order[i] - 1; }
             for (int p : landPixels) label[size_t(p)] = renumber[label[size_t(p)]];
             sectors = int(order.size());
         }

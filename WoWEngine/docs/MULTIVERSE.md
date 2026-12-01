@@ -110,7 +110,25 @@ against itself) and the land, its light and its scorch with them. Kept beside th
 (heights, then ATM) and laid on the map whenever it's entered (`Setup::groundEdits`, `groundEdited`). Not yet: the
 vertices' occupied marks (buildings standing) are made afresh, so building checks forget them until the next battle.
 
-Next, in order: X4, X5, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
+**Round 375**: the earth editor's moves (X4, first part): click a sector on the earth, then where its middle goes;
+its point moves and every border forms round the points again (the seed line's `moves=point:x:y,...`, so an edited
+earth is still a line; `Geography::pointOf` names each sector's point); Backspace undoes the last move. The editors
+linked (X5, first part): the save editor lists Multiverse saves (opened onto their earth) and has an Earth editor
+row; the earth editor's E opens the save editor.
+
+**The owner's map editor notes (round 375), kept for the full editor**: a well-made editor screen (text and buttons,
+prompts, the mouse, every setting reachable), keys that go from editor to editor (the save editor to the terrain
+editor at a key, an original game's save too, a changed map saved as a new one); the original's .nsb scenery read,
+edited and written within the original engine's limits (documented: sectors 30, the save's and the map files'
+sizes), so made maps and earths can be packaged for the original game, with a passive red notice (not a block) when
+something goes past what the original holds; battle maps extended at their edges to any size (coastal sectors such as
+Southampton wider, so all the ironclads find room: the original only lands 2 or 3 of 5), their mini-maps made from
+their geometry and shrinking as they grow, a double-click to enlarge a mini-map and pan it; any building or unit
+placed (two whole bases on one map for a skirmish), the AI's and buildings' preset sites shown as icons; any number
+of players on a battle map as a setting; AI.ojd, OBJ.ojd and TEXT.ojd openly moddable, in the five languages.
+
+Next, in order: the rest of X4 (roughen an edge between two points, merge and split sectors), the full map editor
+screen, the rest of X6, then the made maps' scenery and sites (MV3), the map seed dumped and an earth dumped as a mod (MV4), more than 30
 sectors and more players (MV5), its tests and records (MV6).
 
 ## The owner's notes for it (rounds 368-371), kept

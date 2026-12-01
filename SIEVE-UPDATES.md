@@ -92,3 +92,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 372 | 372 (the engine at 367) | - | - | WoWEngine only: Multiverse battle maps made from numbers (experimental); the Discord list; README section 15 up to date |
 | 373 | 373 (the engine at 368) | - | - | WoWEngine only: the editor's builds at once; made battle maps' mini-maps; copy and paste in text boxes; the owner's task list X1-X6 |
 | 374 | 374 (the engine at 369) | - | - | WoWEngine only: the battle map editor's ground tools (raise, lower, flatten, water, pods), kept with the save |
+| 375 | 375 (the engine at 370) | - | - | WoWEngine only: the earth editor's moves; the editors linked (Multiverse saves in the save editor); the full map editor's notes |

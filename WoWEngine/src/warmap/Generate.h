@@ -10,6 +10,8 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "core/Skirmish.h"
 #include "warmap/WarMapData.h"
@@ -27,7 +29,14 @@ namespace wow::warmap
         int land = 42;                          // percent of the canvas that is land, 10-80
         int islands = 0;                        // 0 one land mass; up to 100, the land broken into many islands
         int rough = 50;                         // 0-100: the coasts' and borders' roughness
+        // (round 374, the earth editor's moves) sectors' points put by hand: the point's number (as drawn, 0 on) and
+        // where it goes on the canvas; the borders form round them as they would round the drawn ones
+        struct Move { int point, x, y; };
+        std::vector<Move> moves;
     };
+    // a line's moves= ("3:640:1200,7:300:900") and back
+    std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
+    std::string MovesText(const std::vector<EarthSettings::Move>& moves);
     std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings);
     // a skirmish line's earth (its 0s the defaults)
     inline EarthSettings EarthOf(const skirmish::Settings& s)
@@ -40,6 +49,7 @@ namespace wow::warmap
         if (s.land) e.land = s.land;
         e.islands = s.islands;
         if (s.rough) e.rough = s.rough;
+        e.moves = ParseMoves(s.moves);
         return e;
     }
     inline std::shared_ptr<Geography> GenerateEarth(uint64_t seed, int sectors) { EarthSettings e; e.seed = seed; e.sectors = sectors; return GenerateEarth(e); }
