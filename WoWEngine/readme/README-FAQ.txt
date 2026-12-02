@@ -57,6 +57,19 @@ Can I play in another language, or change it later?
   For the speech, briefings and movies too, install again from that language's discs or images (Options, Install
   again or repair): only the files that differ are written.
 
+I already have the game installed with WoWRevived. Do I need to install again?
+  No: extract this release into the game's folder (or anywhere, and point WoWLauncher at the game) and start
+  WoWLauncher. It takes the install over as it is: it finds the game's language (from language.txt, the game's own
+  text or WoWRevived's credits picture), brings the text and manual up to date, and starts WoW Engine, or on Windows
+  the original game, from its Options.
+
+How do I get the HD movies?
+  WoWRevived's 1080p upscales come as a zip for your game's language, holding the FMV, FMV-Human and FMV-Martian
+  folders: extract it into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it replaces.
+  WoW Engine and the original game (from the launcher) both play the .mp4 where there is one. To save space, the
+  launcher's Options, Install again or repair offers to remove the original .smk movies the HD ones replace;
+  installing again from the discs puts them back.
+
 Where's the manual?
   The launcher's Options, The manual opens it in your PDF reader. German and Spanish installs get manuals remade from
   the English scan (the printed ones were never scanned: if you have one, a scan would be very welcome).

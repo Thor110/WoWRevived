@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-427 (round 427, v0.3.3 update 427)
+
+- WoWRevived's HD movies: extract the zip for your language into the game's folder (each .mp4 beside the .smk it
+  replaces) and both executables play them; the launcher's Options, Install again or repair then offers to remove
+  the original .smk movies they replace, saying how much space it frees (installing again puts them back).
+- Dropped over an older install (WoWRevived's, or the original installer's): the launcher takes it over as it is,
+  finding the game's language (language.txt, the game's own TEXT.ojd, or WoWRevived's credits picture) and keeping it
+  in WoWRevived.ini, so the text, the manual and the engine's own words are right from the first start.
+- WoWViewer checked: it builds with the round 425 change (its Map Editor and Save Editor buttons opening the
+  engine's editors), its text editor as before.
+
 ## WoWEngine-update-426 (round 426, v0.3.3 update 426)
 
 - A mod can bring its own colours: "hue humans = 180" and the like in its mod.txt (README-MODS.txt), used in every

@@ -13,6 +13,8 @@ one button in Game Options turns every modern option on.
    every guide, the language, Install again or repair and, on Windows, the original game itself.
 
 Updating later: extract a new release over this one and start WoWLauncher; it brings the install up to date itself.
+Already have WoWRevived installed? Extract this release over it and start WoWLauncher: it takes the install over as
+it is.
 
 ## What's in this release
 
@@ -41,6 +43,7 @@ The full list, update by update, is PATCHNOTES.md beside the programs (and the l
 ## Good to know
 
 - The civil wars are a work in progress: their starting layouts are a first draft.
-- WoWRevived's HD movies play when they're in the game's FMV folders (an .mp4 beside each .smk); without them the
-  original movies play.
+- WoWRevived's HD movies are a separate download: extract the zip for your language into the game's folder (each
+  .mp4 beside its .smk) and they play; without them the original movies play. The launcher's Install again or repair
+  can then remove the original movies they replace.
 - Logs (WoWEngine.log beside the game) say what's needed to find a problem: please send them with a report.

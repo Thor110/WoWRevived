@@ -594,6 +594,13 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     battles swept clean), R4 and R7 brought up to date, the release cut's remaining steps listed as the owner's;
     docs/RELEASE-NOTES.md, put at the top of the draft release's notes by the workflow; README-MODS colours.
 
+64. **Round 427**: the launcher's SmkWithMp4 (the .smk with an .mp4 beside them in FMV, FMV-Human, FMV-Martian,
+    counted and removed from Install again or repair's dialog); WoWViewer compiled on Linux against the Windows Forms
+    reference pack (0 errors), its text editor read (in-place edits, no new strings: the translation layer's first
+    gap); README-FAQ's HD movies; R3's list grown by the HD movies and WoWViewer; the launcher's AdoptOlderInstall
+    (an install with no [WoW Engine] "Language": language.txt, TEXT.ojd's sector name against the five, credits.png's
+    size), tried on an Italian install with its language taken out; the new WoW Viewer noted (F5).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

@@ -71,7 +71,9 @@ years of work the owner has marked as after the release. What stands between now
   of PATCHNOTES.md, the Discord announcement)
 
 **Before v0.3.3 goes out, all that's left is the owner's:** R3 (the hand checks on Windows: an install from the discs,
-the original game from the launcher, a match through wowrelay, a German or Spanish manual opened), R4's full review if
+the original game from the launcher, a match through wowrelay, a German or Spanish manual opened, WoWViewer built
+and its Map Editor button opening the engine's editor (it compiles: checked in round 427 with the .NET SDK), the HD
+movies extracted and played by both executables, then the .smk removed and the original's movies still playing), R4's full review if
 wanted ("run the review workflow"), and R5 (Run workflow with release ticked, the draft checked, published). Then R6.
 
 **A. The editors** (Phase 1)
@@ -186,7 +188,14 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
 - [~] F5. Every avenue leads somewhere (round 425, the owner): WoWViewer hands its map and save editors to WoW Engine's
   (--map-editor / --earth-editor, --save-editor, done in 425; its own forms only where the engine isn't beside it);
   extracting and viewing every file, as WoWViewer does, in the engine too (wowdump extracts and lists now; a viewer
-  page in the game for the archives' pictures, sounds, texts and tables to come), each tool reaching the others
+  page in the game for the archives' pictures, sounds, texts and tables to come), each tool reaching the others.
+  (Round 427, the owner:) the C# WoWViewer can wait: a new WoW Viewer, an SDL3 toolkit on the engine's own code, as
+  modular and windowed (not full screen) as WoWViewer is, doing much of what the game's tools do in its own way and
+  more, the one thing it most needs being a TEXT.ojd editor (one that can also add strings, FORMATS.md gap 1); that
+  editor in the engine too if it's wanted there. (The owner, round 427:) the new one mirrors the old one's whole
+  layout and every tool, form by form (the WinForms designer files are its map), and the TEXT.ojd editing tools go
+  into the game itself as well; every tool and layer built so a later translation or processing run (C0k) can drive
+  it
 - [ ] F6. Maps and mods across versions (round 425, the owner): the editors opened straight from the command line skip
   the intros (done: --map-editor, --save-editor, with --mod for any mod or series of mods, so maps are made for any of
   them); each mod and map saying the version and rules it was made under (its manifest, HOOKS.md) and translated
@@ -360,14 +369,20 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     of movies that differs (the language versions whose timing differs, each zip laid out as the game's folders,
     plus one of the movies every language shares, if they can be told apart), each under GitHub's 2 GB a file;
     players extract the one for their language over the game until the updater fetches it by the install's
-    language)
+    language. Round 427: the owner has the five zips ready (FMV, FMV-Human, FMV-Martian with the .mp4 beside each
+    .smk); the launcher's Install again or repair offers to remove the .smk the HD movies replace, Install again
+    putting them back; README-FAQ says how. Still to try on Windows: the original WoW.exe with a .smk removed (the
+    DLL plays the .mp4 by name, but whether WoW.exe looks for the .smk first isn't known))
   - [ ] C0k. Every language, later (round 422, the owner: "record this process for the pdfs ... prepare a series of
     tests and routine to create at least the text and manuals for all spoken and or written languages ... a super
     future thing for now just the base five languages but planning the systems and hooks for future infinite"): the
     manual process is written down (tools/manual/README.md) so it runs for any language: OCR plan once, a translation
     per language (plans with html), a check of every page (nothing English left, nothing overflowing), the PDF built;
     the same for the game's text (TEXT.ojd through the language packs, C0g) and the engine's strings (EngineText). Hooks
-    kept open: the language list isn't fixed to five anywhere new (the launcher's Language list and the packs read
+    kept open: the language list isn't fixed to five anywhere new (round 427: WoWViewer's text editor, which edits
+    TEXT.ojd's strings in place, filtered by side, as the layer for translations; it can't add strings yet, so a
+    writer that keeps every record and can add them (FORMATS.md gap 1) comes first, then translation and encoding
+    run through it automatically) (the launcher's Language list and the packs read
     what's there); translations need only be functional, made better by players later
     (Round 422, the owner:) the missing scans are temporarily resolved by the remakes and otherwise unresolvable (the
     README keeps asking for real ones), so every other language's manual has to be made, automatically or by hand or

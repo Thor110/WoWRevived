@@ -14,6 +14,7 @@
 #include "Version.h"
 #include "core/Bmp.h"
 #include "core/GameFiles.h"
+#include "core/TextOjd.h"
 #include "install/Installer.h"
 #include "launcher/Ui.h"
 #include "platform/Launch.h"
@@ -50,6 +51,95 @@ namespace
     {
         const std::u8string u = p.u8string();
         return std::string(u.begin(), u.end());
+    }
+
+    // (round 427, the owner: "users can drop this over old installations with just the old wowrevived and it work")
+    // an install made by WoWRevived's own launcher or the original installer has no [WoW Engine] "Language": it's
+    // found the way WoWRevived found it (language.txt, which its language packs leave), then from the game's own
+    // TEXT.ojd (its first sector's name against each of the release's five), then from the size of WoWRevived's
+    // credits.png, and written into WoWRevived.ini, so the text, the manual and the engine's own words are the
+    // install's language from the first start. Nothing else needs changing: the game's files are where the engine
+    // reads them, and the original's WoW.exe and its DLLs are put in when "Play with" chooses it.
+    std::vector<char> ReadAll(const fs::path& p);
+    void AdoptOlderInstall(const fs::path& game)
+    {
+        if (!ReadSetting(game, "WoW Engine", "Language", "").empty()) return;
+        static const char* const Names[] = { "English", "French", "German", "Italian", "Spanish" };
+        static const char* const Codes[] = { "EN", "FR", "DE", "IT", "ES" };
+        std::string found;
+        std::error_code ec;
+        {
+            std::ifstream in(game / "language.txt");
+            std::string line;
+            if (in && std::getline(in, line))
+            {
+                while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+                if (line.size() >= 3 && uint8_t(line[0]) == 0xEF) line.erase(0, 3);
+                for (const char* n : Names)
+                    if (SDL_strcasecmp(line.c_str(), n) == 0) found = n;
+            }
+        }
+        if (found.empty())
+            if (auto text = GameFiles(game).Resolve("TEXT.ojd"))
+            {
+                const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
+                try
+                {
+                    const std::vector<char> mine = ReadAll(*text);
+                    const TextTable own = TextTable::Load(std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(mine.data()), mine.size()), true);
+                    for (size_t i = 0; i < std::size(Codes) && found.empty(); i++)
+                        for (const fs::path& place : { base / "resources", base })
+                        {
+                            const std::vector<char> theirs = ReadAll(place / (std::string("TEXT-") + Codes[i] + ".ojd"));
+                            if (theirs.empty()) continue;
+                            const TextTable t = TextTable::Load(std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(theirs.data()), theirs.size()), true);
+                            if (!own.Get(2).empty() && own.Get(2) == t.Get(2)) { found = Names[i]; break; }
+                        }
+                }
+                catch (const std::exception&) {}
+            }
+        if (found.empty())
+            switch (fs::file_size(game / "credits.png", ec))
+            {
+            case 258221: found = "English"; break;
+            case 292567: found = "French"; break;
+            case 294349: found = "German"; break;
+            case 258919: found = "Italian"; break;
+            case 268939: found = "Spanish"; break;
+            default: break;
+            }
+        if (found.empty()) return;
+        WriteSetting(game, "WoW Engine", "Language", found);
+        SDL_Log("An older install: its language, %s, taken into WoWRevived.ini", found.c_str());
+    }
+
+    // (round 427) the original .smk movies that have WoWRevived's HD .mp4 beside them (FMV, FMV-Human, FMV-Martian),
+    // counted, and with remove, taken away; their count and size
+    std::pair<int, uint64_t> SmkWithMp4(const fs::path& game, bool remove)
+    {
+        int count = 0;
+        uint64_t bytes = 0;
+        std::error_code ec;
+        for (const char* folder : { "FMV", "FMV-Human", "FMV-Martian" })
+            for (const auto& e : fs::directory_iterator(game / folder, ec))
+            {
+                std::string ext = Utf8(e.path().extension());
+                for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                if (ext != ".smk" || !e.is_regular_file(ec)) continue;
+                bool hd = false;
+                for (const char* mp4 : { ".mp4", ".MP4" })
+                {
+                    fs::path m = e.path();
+                    m.replace_extension(mp4);
+                    if (fs::exists(m, ec)) hd = true;
+                }
+                if (!hd) continue;
+                const uint64_t size = fs::file_size(e.path(), ec);
+                if (remove && !fs::remove(e.path(), ec)) continue;
+                count++;
+                bytes += size;
+            }
+        return { count, bytes };
     }
 
     // (round 412) a file's bytes, to tell whether the release's copy of a file differs from the one in place
@@ -522,6 +612,7 @@ int main(int argc, char** argv)
         }
     }
     std::string updated;
+    if (screenshot.empty() && Installed(state.target)) AdoptOlderInstall(state.target);
     if (screenshot.empty() && Installed(state.target)) { CopyExtras(state.target); CopyLanguageText(state.target); updated = UpdateInstall(state.target); }
     // (update 248) the install's WoWRevived.ini documented: each setting's description and default, once
     if (screenshot.empty() && Installed(state.target)) DocumentSettings(state.target);
@@ -872,6 +963,31 @@ int main(int argc, char** argv)
                     }
                     if (launcher && optionsScreen && index == 4)
                     {
+                        // (round 427, the owner: "the smks can be deleted via a cleanup routine or maybe a button") with
+                        // WoWRevived's HD movies in place (an .mp4 beside a .smk), the choice of taking the .smk away,
+                        // the .mp4 played instead by both executables; Install again puts them back
+                        if (const auto [count, bytes] = SmkWithMp4(target, false); count > 0)
+                        {
+                            const std::string remove = "Remove the " + std::to_string(count) + " original movies the HD ones replace (" +
+                                                       std::to_string(bytes / (1024 * 1024)) + " MB)";
+                            SDL_MessageBoxButtonData buttons[3] = { { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Install again or repair" },
+                                                                    { 0, 1, remove.c_str() },
+                                                                    { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, "Cancel" } };
+                            const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "Install again or repair",
+                                "WoWRevived's HD movies are installed beside the original ones. The original .smk movies they replace "
+                                "can be removed to save space: both WoW Engine and the original game play the HD .mp4 instead. Install "
+                                "again or repair (discs or images) puts them back.", 3, buttons, nullptr };
+                            int chosen = 2;
+                            if (!SDL_ShowMessageBox(&box, &chosen) || chosen == 2) return;
+                            if (chosen == 1)
+                            {
+                                const auto [removed, freed] = SmkWithMp4(target, true);
+                                const std::string text = std::to_string(removed) + " original movies removed, " +
+                                                         std::to_string(freed / (1024 * 1024)) + " MB freed.";
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Install again or repair", text.c_str(), video.Window());
+                                return;
+                            }
+                        }
                         optionsScreen = false;
                         std::lock_guard<std::mutex> l(state.lock);
                         state.phase = Phase::Waiting;
