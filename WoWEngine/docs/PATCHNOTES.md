@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-407 (round 407)
+
+- WoWEngine/README.md (the readme the release carries) ends with one line to other projects: mapping a game as a graph
+  of switches, an invitation to share notes.
+- TASKLIST: the tree of changes with the airship fix as its example (reproduced or simulated, said in its metadata);
+  the sector maps' size as a seed scale (E6, with X9).
+
 ## WoWEngine-update-406 (round 406)
 
 - `[Modern] "Units to a built group"`: a factory's new groups that many battle units (1-256; 0, the default, the type's

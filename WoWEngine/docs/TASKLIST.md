@@ -43,7 +43,11 @@ compatibility and flexibility layers, each toggled: the original loaded without 
 Factory and Sector 22 files, TEXT.ojd's) or with it, the mods and the engine's limits the same way, every combination
 possible and shown as a chart (F6, V8); WoWRevived's fixes and WoW Engine's as one list. (Round 404, the owner:) each layer
 counted in the state space, and shown and switched in the editors and the native WoWViewer (51), so the crossover of
-every fix and change is one more modular dimension.
+every fix and change is one more modular dimension. (Round 407, the owner:) the tree of every possible change within
+the original's .ojd files and architecture, the very tip, out to the new engine's limits, shown natively and for fun:
+turn off the airship fix and the original's stretching glitch comes back (reproduced where the engine can, simulated
+where it can't, and its metadata saying which), every node carrying what it is, what it needs and which executable
+plays it.
 
 **Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
@@ -135,7 +139,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [~] E6. Scales (round 406, the owner: "a scale system for how big individual sectors maps are and the general unit
   numbers or build numbers per individual group ... building larger units to begin with", every one a setting, off
   until found, the one switch turning everything on or off): round 406 in, `[Modern] "Units to a built group"` (a
-  factory's groups that many battle units, 1-256; never in a network game); next a sector's battle map size scaled,
+  factory's groups that many battle units, 1-256; never in a network game); next a sector's battle map size scaled
+  (round 407, the owner: a scale in the seed for the size of each sector's map; today a made map takes the size of the
+  original map it borrows, so its entry points and sites keep their scale: scaling it scales those too, with X9),
   the war map's own groups and a start's forces scaled, groups joining into one (0j)
 
 **F. The computer player, tests and mods** (Phase 6, 0m)

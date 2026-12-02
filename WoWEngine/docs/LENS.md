@@ -74,13 +74,11 @@ expected bytes checked first, and a page that fails must leave the original exac
 With the original's constraints switched on, a campaign generated at random in an instant (its earth held to the
 British Isles' frame and 30 sectors, its battle maps packed for the original, its saves in the original's sizes) is at
 once a campaign both executables play: WoW Engine everywhere, the original executable on Windows. Every seed a new
-campaign for a 1998 game, as many as there are seeds. And the fun side of it the owner named: as many projects as
-there are names for them (WoWRevived, WoWEngine, WoWExpanded, WoWUltimate...), the naming problem of a state space
-without end. TASKLIST B5 and E1 make it a button.
+campaign for a 1998 game, as many as there are seeds. TASKLIST B7 makes it a button.
 
-Projects unite (round 405, the owner): since the owner's Alien Trilogy reimplementation went up, others' have appeared
-as trailers. The same state-space way of working (the original as the lens, every variable a setting, seeds and
-records) could join such projects rather than each starting again; worth suggesting to them.
+Projects unite (round 405, the owner; the last line of WoWEngine/README.md): other reimplementations have appeared; the
+same state-space way of working (the original as the lens, every variable a setting, seeds and records, a graph of
+switches) could be shared between such projects rather than each starting again.
 
 ## One ini for both executables (round 399, the owner)
 

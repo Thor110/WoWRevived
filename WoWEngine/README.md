@@ -178,3 +178,4 @@ Music only comes from a disc in a drive or from a `.bin/.cue` image, because `.i
 
 Both installers are front ends to the `wowinstall` library (`src/install`), which has no SDL dependency. WoWLauncher (`src/launcher`) draws its own Windows-style controls so it looks the same on every platform; its font is DejaVu Sans baked into `src/launcher/UiFont.h` by `tools/bake_font.py`, and its picture is `resources/launcher.bmp`, copied next to the program when it's built.
 
+To other projects rebuilding games of the same era: rather than each starting alone, projects could unite and make one map of possibility per game, a graph of every fix, setting, mod and limit from the original's files out to the new engine's, so that mods stop conflicting and are made to fit together, aiming for everything to work with everything in every possible configuration.
