@@ -544,6 +544,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     headings versioned, the test tying the update number, the newest notes entry and SIEVE-UPDATES.md; TASKLIST C0a-C0d
     (patch notes page, updater, any version, git mapping); R2 ticked (Windows and the DLLs green).
 
+56. **Round 419**: C0a, the launcher's Patch notes page (paragraphs joined, wrapped, scrolled), The manual and Guides and
+    help (ManualPath, Guides, OpenFile through SDL_OpenURL); --notes and --guides for screenshots; the release carries
+    ENGINE_LIMITS.md and LANGUAGE-PACK-TUTORIAL.md; TASKLIST E7.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-419 (round 419, v0.3.3 update 419)
+
+- The launcher's Options page: Patch notes (the release's PATCHNOTES.md, newest first, scrolled with the wheel, the
+  arrow keys or Page Up / Page Down), The manual (the PDF the install laid out, in the install's language, opened in
+  the system's PDF reader) and Guides and help (every guide the release carries, each a row: the questions and
+  answers, skirmishes, multiplayer, the relay, custom campaigns, mods, overrides, texture packs, sounds, walk about,
+  WoWRevived's engine limits and language packs, the folders' readmes, opened in the system's own viewer).
+- The release carries ENGINE_LIMITS.md and LANGUAGE-PACK-TUTORIAL.md too.
+- TASKLIST E7: skirmishes as a full RTS (both HQs on one map, four players or more, huge maps, the war map in real
+  time for matches).
+
 ## WoWEngine-update-418 (round 418, v0.3.3 update 418)
 
 - The version ships with its patch notes: the release has PATCHNOTES.md beside the programs; each entry's heading names

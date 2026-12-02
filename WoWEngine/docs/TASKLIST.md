@@ -233,7 +233,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   through the same path. (Round 418, the owner: the version chain.) Built so far: each release carries PATCHNOTES.md,
   each entry headed by its zip, round and version; WOWENGINE_UPDATE is the round, checked by a test against the
   newest entry and SIEVE-UPDATES.md; each round's commit is "Round NNN: ...". To come, in this order:
-  - C0a. The launcher's Patch notes page: the notes it shipped with, the newest first, readable in the launcher
+  - [x] C0a. The launcher's Patch notes page: the notes it shipped with, the newest first, readable in the launcher
+    (round 419: Options, Patch notes; and Options, The manual (the PDF the install laid out) and Guides and help,
+    every guide the release carries, each opened in the system's own viewer)
   - C0b. The updater: the GitHub releases listed (their tags v0.x.y, each with its notes), the newer ones offered,
     downloaded and installed with the files replaced kept as .previous
   - C0c. Any version: an earlier release chosen and installed as well as a newer one, so the project's versions are
@@ -261,6 +263,12 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] E3. Units and build lists across the sides (29a); units that absorb units (0j)
 - [ ] E4. The network game's rest (28); network play reads ownership only (0f)
 - [ ] E5. Crowded battles faster (29); formations and ways to move (0i)
+- [ ] E7. Skirmishes as a full RTS (round 419, the owner: "the battlemap game or systems are much more scalable
+  towards proper rts and the warmap could become option realtime setting for the multiplayer"): skirmish maps made or
+  tuned for both HQs on one battle map (each side's full base and strong forces, a fair fight from both ends), up to
+  four players or more where it works; super-huge battle maps and war maps by the settings (E6's scales, X9's
+  extended edges); the war map in real time as a multiplayer option (beside N2's live battle maps); every choice a
+  setting in the seed line, so each way to play is a point of the state space
 - [~] E6. Scales (round 406, the owner: "a scale system for how big individual sectors maps are and the general unit
   numbers or build numbers per individual group ... building larger units to begin with", every one a setting, off
   until found, the one switch turning everything on or off): round 406 in, `[Modern] "Units to a built group"` (a

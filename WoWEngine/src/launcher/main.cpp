@@ -51,6 +51,95 @@ namespace
         return std::vector<char>(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
     }
 
+    // (round 419) the game's manual as the install laid it out (wotw-man-<language>-v1.pdf in the game's folder): the
+    // install's language first, else any; "" with none
+    fs::path ManualPath(const fs::path& game)
+    {
+        std::error_code ec;
+        std::string language = ReadSetting(game, "WoW Engine", "Language", "English");
+        for (char& c : language) c = char(std::tolower(static_cast<unsigned char>(c)));
+        const fs::path own = game / ("wotw-man-" + language + "-v1.pdf");
+        if (fs::exists(own, ec)) return own;
+        for (const auto& e : fs::directory_iterator(game, ec))
+        {
+            const std::string name = e.path().filename().string();
+            if (name.rfind("wotw-man-", 0) == 0 && e.path().extension() == ".pdf") return e.path();
+        }
+        return {};
+    }
+
+    // (round 419, the owner: "all the readmes and documentation in general for customising the game in infinite
+    // ways") every guide a release carries beside the launcher: the README and the patch notes first, then the players'
+    // and modders' guides (README-*.txt), WoWRevived's engine limits and language pack tutorial, and the folders'
+    // own readmes (Mods, Icons, Fractals, Campaigns), each with a title; a build run's readme folder stands in
+    std::vector<std::pair<std::string, fs::path>> Guides()
+    {
+        const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
+        std::vector<std::pair<std::string, fs::path>> out;
+        std::error_code ec;
+        auto add = [&](const std::string& title, const fs::path& p) {
+            if (!fs::exists(p, ec)) return;
+            for (const auto& [t, q] : out) if (fs::equivalent(q, p, ec)) return;
+            out.push_back({ title, p });
+        };
+        add("README (everything about WoW Engine)", base / "README.md");
+        add("Patch notes", base / "PATCHNOTES.md");
+        std::vector<fs::path> readmes;
+        for (const fs::path& folder : { base, base / "readme", base / ".." / "WoWEngine" / "readme" })
+            for (const auto& e : fs::directory_iterator(folder, ec))
+            {
+                const std::string name = e.path().filename().string();
+                if (name.rfind("README-", 0) == 0 && e.path().extension() == ".txt") readmes.push_back(e.path());
+            }
+        // each by its title, in the order a player would want them (the questions and answers first); one with no title
+        // here (a mod's own) by its name
+        static const std::pair<const char*, const char*> Titles[] = {
+            { "FAQ", "Questions and answers" }, { "SKIRMISH", "Skirmishes, seeds and replays" }, { "MULTIPLAYER", "Multiplayer" },
+            { "RELAY", "Running a relay server" }, { "CUSTOM-CAMPAIGNS", "Custom campaigns" }, { "MODS", "Mods" },
+            { "OVERRIDE", "Replacing pictures (overrides)" }, { "TEXTURE-PACKS", "Texture packs" }, { "SOUNDS", "Sounds and music" },
+            { "WALKABOUT", "Walk about" }, { "MACOS", "macOS" } };
+        auto rank = [&](const fs::path& p) {
+            const std::string key = p.stem().string().substr(7);
+            for (size_t i = 0; i < std::size(Titles); i++) if (key == Titles[i].first) return int(i);
+            return int(std::size(Titles));
+        };
+        std::sort(readmes.begin(), readmes.end(), [&](const fs::path& a, const fs::path& b) {
+            return rank(a) != rank(b) ? rank(a) < rank(b) : a.filename() < b.filename(); });
+        for (const fs::path& p : readmes)
+        {
+            const std::string key = p.stem().string().substr(7);
+            std::string t = key;
+            for (char& c : t) if (c == '-') c = ' ';
+            for (const auto& [k, title] : Titles) if (key == k) t = title;
+            bool seen = false;
+            for (const auto& [title, q] : out) if (q.filename() == p.filename()) seen = true;
+            if (!seen) out.push_back({ t, p });
+        }
+        add("The original engine's limits (WoWRevived)", base / "ENGINE_LIMITS.md");
+        add("Language packs (WoWRevived)", base / "LANGUAGE-PACK-TUTORIAL.md");
+        for (const char* folder : { "Mods", "Icons", "Fractals", "Campaigns" })
+            for (const char* name : { "README.txt", "README.md" })
+                add(std::string("The ") + folder + " folder", base / folder / name);
+        add("Third-party licences", base / "THIRD-PARTY.txt");
+        return out;
+    }
+
+    // a file opened by the system's own program for it (SDL_OpenURL: the browser, a PDF reader), on every platform
+    void OpenFile(const fs::path& file)
+    {
+        if (file.empty()) return;
+        std::error_code ec;
+        std::string path = fs::absolute(file, ec).generic_string(), url = "file://";
+        if (!path.empty() && path[0] != '/') url += '/';
+        for (char c : path)
+        {
+            if (c == ' ') url += "%20";
+            else if (c == '#') url += "%23";
+            else url += c;
+        }
+        if (!SDL_OpenURL(url.c_str())) SDL_Log("Couldn't open %s: %s", url.c_str(), SDL_GetError());
+    }
+
     constexpr int Width = 424, Height = 504; // WoWLauncher's client size
 
     struct FoundDisc
@@ -288,6 +377,8 @@ int main(int argc, char** argv)
     fs::path screenshot;
     double screenshotSeconds = 0;
     bool openOptions = false;
+    bool openNotes = false;
+    bool openGuides = false;
     bool installScreen = false;
     for (int i = 1; i < argc; i++)
     {
@@ -298,6 +389,8 @@ int main(int argc, char** argv)
         else if (arg == "--start") { state.startRequested = true; installScreen = true; }
         else if (arg == "--screenshot" && i + 2 < argc) { screenshot = argv[++i]; screenshotSeconds = std::atof(argv[++i]); }
         else if (arg == "--options") openOptions = true;      // (round 399: open on the Options page)
+        else if (arg == "--notes") { openOptions = true; openNotes = true; }   // (round 419: open on the patch notes)
+        else if (arg == "--guides") { openOptions = true; openGuides = true; } // (round 419: open on the guides)
     }
     // WoWRevived's updated text for each language is in "resources" beside the programs (a build run where it was
     // made: the source's). The install puts the one for the discs' language in as the game's TEXT.ojd; a game
@@ -359,6 +452,67 @@ int main(int argc, char** argv)
             const ui::Box optionsButton{ 122, 383, 195, 23 };
             const ui::Box optionRows[4] = { { 12, 340, 400, 23 }, { 12, 369, 400, 23 }, { 12, 398, 400, 23 }, { 12, 427, 400, 23 } };
             bool optionsScreen = openOptions;
+            // (round 419, TASKLIST C0a, the owner: "the version ship with patch notes") Options, Patch notes: the
+            // PATCHNOTES.md the release carries beside the launcher, newest first, a page that scrolls
+            bool notesScreen = false;
+            bool notesFirst = openNotes;     // (opened by --notes: loaded on the first frame)
+            int notesScroll = 0;
+            std::vector<std::string> notesLines;
+            auto loadNotes = [&]() {
+                if (!notesLines.empty()) return;
+                const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
+                for (const fs::path& at : { base / "PATCHNOTES.md", base / "docs" / "PATCHNOTES.md", base / ".." / "WoWEngine" / "docs" / "PATCHNOTES.md" })
+                {
+                    std::ifstream in(at, std::ios::binary);
+                    if (!in) continue;
+                    // the file's lines joined into its paragraphs and list items (the file is wrapped at 120 columns),
+                    // then each wrapped to the page: headings as they read, a list item's later lines indented
+                    std::string line, block;
+                    bool blockItem = false;
+                    auto flush = [&]() {
+                        if (block.empty()) return;
+                        const std::string text = ui::ToLatin1(block);
+                        std::vector<std::string> wrapped = ui::Painter::Wrap(text, blockItem ? 388 : 400);
+                        for (size_t i = 0; i < wrapped.size(); i++) notesLines.push_back(blockItem && i ? "  " + wrapped[i] : wrapped[i]);
+                        block.clear();
+                    };
+                    while (std::getline(in, line))
+                    {
+                        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+                        size_t lead = 0;
+                        while (lead < line.size() && line[lead] == ' ') lead++;
+                        const std::string body = line.substr(lead);
+                        if (body.empty()) { flush(); if (!notesLines.empty() && !notesLines.back().empty()) notesLines.push_back(""); continue; }
+                        if (body[0] == '#')
+                        {
+                            flush();
+                            size_t h = 0;
+                            while (h < body.size() && body[h] == '#') h++;
+                            if (!notesLines.empty() && !notesLines.back().empty()) notesLines.push_back("");
+                            block = body.substr(std::min(body.size(), h + 1));
+                            blockItem = false;
+                            flush();
+                            continue;
+                        }
+                        if (body.rfind("- ", 0) == 0) { flush(); block = body; blockItem = true; continue; }
+                        block += block.empty() ? body : " " + body;
+                    }
+                    flush();
+                    break;
+                }
+                if (notesLines.empty()) notesLines.push_back("No patch notes (PATCHNOTES.md) beside the launcher.");
+            };
+            constexpr int NotesShown = 24;
+            // (round 419) the guides: a row each over the picture, opened by the system's viewer
+            bool guidesScreen = false;
+            int guidesScroll = 0;
+            std::vector<std::pair<std::string, fs::path>> guides;
+            constexpr int GuidesShown = 15;
+            ui::Box guideRows[GuidesShown];
+            for (int i = 0; i < GuidesShown; i++) guideRows[i] = { 12, 12 + i * 29, 400, 25 };
+            auto scrollNotes = [&](int by) {
+                notesScroll = std::clamp(notesScroll + by, 0, std::max(0, int(notesLines.size()) - NotesShown));
+            };
             fs::path playWithOf;                    // the install the setting below was read from
             std::string playWith;
             // the install screen
@@ -433,12 +587,34 @@ int main(int argc, char** argv)
 #endif
                 if (playWithOf != target) { playWith = ReadSetting(target, "Launcher", "Play with", "WoW Engine"); playWithOf = target; }
                 const bool playOriginal = originalThere && playWith == "The original game";
-                if (launcher && optionsScreen)
+                if (notesFirst) { notesFirst = false; loadNotes(); notesScreen = true; }
+                if (openGuides) { openGuides = false; guides = Guides(); guidesScreen = true; }
+                if (launcher && guidesScreen)
                 {
-                    // launcher options: 0 the executable, 1 back
-                    boxes = { &optionRows[0], &quitButton };
-                    enabled = { originalThere, true };
-                    labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"), "Back" };
+                    boxes.clear(); enabled.clear(); labels.clear();
+                    for (int i = 0; i < GuidesShown && guidesScroll + i < int(guides.size()); i++)
+                    {
+                        boxes.push_back(&guideRows[i]);
+                        enabled.push_back(true);
+                        labels.push_back(guides[size_t(guidesScroll + i)].first);
+                    }
+                    boxes.push_back(&quitButton); enabled.push_back(true); labels.push_back("Back");
+                }
+                else if (launcher && notesScreen)
+                {
+                    boxes = { &quitButton };
+                    enabled = { true };
+                    labels = { "Back" };
+                }
+                else if (launcher && optionsScreen)
+                {
+                    // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the help, 4 back
+                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &quitButton };
+                    enabled = { originalThere, true, !ManualPath(target).empty(), true, true };
+                    labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
+                               std::string("Patch notes (v") + WOWENGINE_VERSION + " update " + std::to_string(WOWENGINE_UPDATE) + ")",
+                               ManualPath(target).empty() ? std::string("The manual (installed from the discs)") : "The manual (PDF)",
+                               "Guides and help (" + std::to_string(Guides().size()) + ")", "Back" };
                 }
                 else if (launcher)
                 {
@@ -494,6 +670,18 @@ int main(int argc, char** argv)
                     }
                 };
                 auto activate = [&](int index) {
+                    if (launcher && notesScreen) { notesScreen = false; return; }
+                    if (launcher && guidesScreen)
+                    {
+                        if (index + 1 >= int(boxes.size())) guidesScreen = false;
+                        else if (size_t(guidesScroll + index) < guides.size()) OpenFile(guides[size_t(guidesScroll + index)].second);
+                        return;
+                    }
+                    if (launcher && optionsScreen && index == 1) { loadNotes(); notesScroll = 0; notesScreen = true; return; }
+                    // (round 419, the owner: "patch notes help and the pdf manual can be accessed via the launcher") the
+                    // manual and the help opened by the system's own viewer (the browser, a PDF reader)
+                    if (launcher && optionsScreen && index == 2) { OpenFile(ManualPath(target)); return; }
+                    if (launcher && optionsScreen && index == 3) { guides = Guides(); guidesScroll = 0; guidesScreen = true; return; }
                     if (launcher && optionsScreen)
                     {
                         if (index == 0)
@@ -533,7 +721,7 @@ int main(int argc, char** argv)
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }
-                        else optionsScreen = false;
+                        else if (index == 4) optionsScreen = false;
                         return;
                     }
                     if (launcher)
@@ -601,8 +789,16 @@ int main(int argc, char** argv)
                         }
                         break;
                     }
+                    case SDL_EVENT_MOUSE_WHEEL:
+                        if (notesScreen) scrollNotes(event.wheel.y > 0 ? -3 : 3);
+                        if (guidesScreen) guidesScroll = std::clamp(guidesScroll + (event.wheel.y > 0 ? -1 : 1), 0, std::max(0, int(guides.size()) - GuidesShown));
+                        break;
                     case SDL_EVENT_KEY_DOWN:
-                        if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
+                        if (notesScreen && (event.key.key == SDLK_UP || event.key.key == SDLK_DOWN)) scrollNotes(event.key.key == SDLK_UP ? -1 : 1);
+                        else if (notesScreen && (event.key.key == SDLK_PAGEUP || event.key.key == SDLK_PAGEDOWN)) scrollNotes(event.key.key == SDLK_PAGEUP ? -NotesShown : NotesShown);
+                        else if (event.key.key == SDLK_ESCAPE && notesScreen) notesScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE && guidesScreen) guidesScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
                         else if (event.key.key == SDLK_ESCAPE) running = false;
                         else if ((event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) && enabled[0]) activate(0);
                         break;
@@ -623,16 +819,35 @@ int main(int argc, char** argv)
                 // draw
                 ui::Painter p(video.Pixels(), Width, Height);
                 p.Fill({ 0, 0, Width, Height }, ui::Colour::Dialog);
-                if (!picture.pixels.empty()) p.Image(picture.pixels.data(), picture.w, picture.h, pictureBox.x, pictureBox.y);
-                else p.Fill(pictureBox, 0x101010);
+                const bool pageOver = launcher && (notesScreen || guidesScreen);
+                if (!picture.pixels.empty() && !pageOver) p.Image(picture.pixels.data(), picture.w, picture.h, pictureBox.x, pictureBox.y);
+                else if (!pageOver) p.Fill(pictureBox, 0x101010);
 
-                if (launcher && optionsScreen)
+                if (launcher && guidesScreen)
+                {
+                    if (guides.empty()) p.Text("No guides beside the launcher.", 12, 12, ui::Colour::GreyText);
+                }
+                else if (launcher && notesScreen)
+                {
+                    // the notes, a page of lines from the scroll position; the place in them along the right edge
+                    for (int i = 0; i < NotesShown && notesScroll + i < int(notesLines.size()); i++)
+                    {
+                        const std::string& line = notesLines[size_t(notesScroll + i)];
+                        const bool heading = !line.empty() && line.rfind("- ", 0) != 0 && line.rfind("  ", 0) != 0 && line.find("update-") != std::string::npos;
+                        p.Text(line, 12, 12 + i * 18, heading ? ui::Colour::Warning : ui::Colour::Text);
+                    }
+                    if (int(notesLines.size()) > NotesShown)
+                    {
+                        const int track = NotesShown * 18, top = 12;
+                        const int knob = std::max(16, track * NotesShown / int(notesLines.size()));
+                        const int y = top + (track - knob) * notesScroll / std::max(1, int(notesLines.size()) - NotesShown);
+                        p.Fill({ 416, top, 3, track }, 0x303030);
+                        p.Fill({ 416, y, 3, knob }, 0xA0A0A0);
+                    }
+                }
+                else if (launcher && optionsScreen)
                 {
                     p.Text("Options (page 1 of 1)", 12, 320, ui::Colour::Text);
-                    std::vector<std::string> lines = ui::Painter::Wrap(originalThere
-                        ? "Start the game with WoW Engine, or with WoWRevived's patched original executable: both read this WoWRevived.ini, so the settings they share carry over."
-                        : "On Windows, the original game (WoWRevived's patched WoW.exe) can be started from here too.", 400);
-                    for (size_t i = 0; i < lines.size() && i < 3; i++) p.Text(lines[i], 12, 372 + int(i) * 17, ui::Colour::GreyText);
                 }
                 else if (launcher)
                 {

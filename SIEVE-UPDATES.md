@@ -135,3 +135,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 416 | 416 (the engine at 383) | - | - | WoWEngine only: clean-up before the release |
 | 417 | 417 (the engine at 383) | - | - | WoWEngine only: the Windows build fixed (M_PI; headers made explicit) |
 | 418 | 418 (the engine at 383) | - | - | WoWEngine only: the version ships with its patch notes; the update number the round's again |
+| 419 | 419 (the engine at 383) | - | - | WoWEngine only: the launcher's patch notes, manual and guides |

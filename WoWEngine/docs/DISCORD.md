@@ -116,3 +116,4 @@ new lines go at the end.
 - Colours has Your icon: pick a player icon from the Icons folder (WoW Engine's, WoWViewer's red one, or your own .ico); clan tags drawn over them are planned.
 - Fixed: random Multiverse earths could come out with only 2 sectors; menus in every language fit their boxes again.
 - Every release now carries its patch notes (PATCHNOTES.md), each update named with its version.
+- The launcher's Options: the patch notes, the manual (PDF) and every guide in the release, a click away.

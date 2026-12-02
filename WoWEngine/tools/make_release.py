@@ -108,6 +108,10 @@ def main():
         # (round 381) no WoWRevived.default.ini: the launcher and the game each write the documented WoWRevived.ini
         # (every setting, its description and default) when it's missing, and add new settings to it
         (ROOT / 'readme' / 'THIRD-PARTY.txt', True),          # the licences of SDL3, stb_vorbis and cgltf
+        # (round 419, the owner: every guide to customising the game) WoWRevived's own: the original engine's limits and the
+        # language packs, listed with the others on the launcher's Guides page
+        (REPO / 'ENGINE_LIMITS.md', False),
+        (REPO / 'LANGUAGE-PACK-TUTORIAL.md', False),
         (REPO / 'LICENSE', False),
     ]
     if MACOS:
