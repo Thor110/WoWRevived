@@ -1,0 +1,23 @@
+# WoW Engine's interface icons, by what they're for (round 434, docs/ARTWORK.md "Interface icons by role").
+# A line: role = sprite name, frame (from the game's Dat.wow; docs/ARTWORK.md lists them all). The code asks for a
+# role, never a sprite name, so the picture behind any role can be changed here, or by a mod: a mod's own
+# UI-ICONS.txt (in its folder, beside dat\) is read over this one, line by line, and a PNG named as
+# README-OVERRIDE.txt says (<sprite>_frame_NN.png) replaces the picture itself. A role can also point at a mod's own
+# sprite (a new .spr in the mod's dat\), so nothing here has to be the game's sprites at all.
+# Lines starting with # are notes.
+
+cancel        = hu-cnt24, 148      # an orange X (the war map's "suspended" badge): the download's Cancel, close boxes
+cancel-large  = RBHcncl, 0         # the popup menus' Cancel (lit: frame 1)
+fail          = chkbox, 0          # a red X (a checkbox off): a failed step
+repair        = hu-cnt24, 149      # a wrench ("being repaired"): repair / verify the game's files, settings
+settings      = MAN-BUT, 0         # gears (the Construction View button)
+done          = chkbox, 2          # a tick (a checkbox on; lit: frame 3): done, installed, up to date
+pause         = CDPAUSBT, 0        # the CD Player's pause (4 states: 0-3)
+play          = CDPLAYBT, 0        # the CD Player's play: resume, start
+stop          = CDSTOPBT, 0        # the CD Player's stop
+previous      = CDPREVBT, 0
+next          = CDNEXTBT, 0
+download      = HEXITARR, 2        # a down arrow (the reinforcement edge arrows: 0 up, 1 right, 2 down, 3 left)
+info          = RBHinfo, 0         # "i": help (the game has no question mark)
+log           = Hmessage, 0        # a clipboard: logs, release notes
+busy          = hwaitcur, 0        # the wait cursor (8 frames): in progress

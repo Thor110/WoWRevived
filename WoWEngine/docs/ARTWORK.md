@@ -236,6 +236,21 @@ shipping art. Sizes are width x height; frames count from 0.
 | Repeat badges | `HREPEAT` 0-5 (x1-x5, infinity) | 11x8 | build repeat | loop / repeat toggles |
 | Disc | none found; `cd_hl` is a highlight bar, `cd_bd*` are pictures | | | a disc icon would need new art |
 
+## Interface icons by role (round 434)
+
+So these don't go missing and can always be changed: WoW Engine names each icon it uses by its **role** (cancel,
+repair, pause, play, download, ...), and `resources/UI-ICONS.txt`, shipped beside the programs, maps each role to a
+sprite and frame from the table above. Code asks for the role, never the sprite. A mod changes any of them three
+ways, none of which needs the game's sprites at all:
+
+- a `UI-ICONS.txt` of its own, in the mod's folder, read over the shipped one line by line (a role pointed at
+  another of the game's sprites, or at a new `.spr` the mod brings in its `dat\` folder);
+- a PNG replacing the sprite's picture itself (`<sprite>_frame_NN.png`, README-OVERRIDE.txt);
+- a texture pack or a whole new sprite, as for any other picture.
+
+The roles so far: cancel, cancel-large, fail, repair, settings, done, pause, play, stop, previous, next, download,
+info, log, busy. A role a new feature needs is added to the file with its sprite, and written here.
+
 ## Everything WoW Engine adds is an option
 
 What WoW Engine draws beyond the original is switched by settings (MODERN.md); with them off, the game's own

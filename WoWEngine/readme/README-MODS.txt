@@ -56,6 +56,11 @@ side's colours in degrees, 0-359):
     hue martians = 90
     hue civil war other side = 150
 
+A mod can also give WoW Engine's own interface icons other pictures: UI-ICONS.txt beside the programs names each
+icon by its role (cancel, repair, pause, play, download, ...) and the sprite and frame it's drawn from; a
+UI-ICONS.txt in the mod's folder, with only the lines it changes, points any role at another sprite, the game's or
+one the mod brings in its dat folder (docs/ARTWORK.md "Interface icons by role").
+
 They're used in every game and editor started with the mod on (WoWEngine --map-editor opens the editors in them
 too), under a game's own colours (a save's, a custom campaign's) and over yours from Game Options, Colours. The
 first mod in the list that gives a side's colour wins.

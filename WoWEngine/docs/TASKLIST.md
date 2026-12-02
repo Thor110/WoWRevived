@@ -224,7 +224,11 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   picture, model, font, sound and table by kind, what it shows and where the game uses it, with the icons worth
   reusing; next, the launcher's download buttons drawn with the game's own (HU-CNT24 frame 148's X for Cancel, frame
   149's wrench for repair and settings, the CD Player's pause and play for Pause and Resume), loaded from the
-  install's Dat.wow; every new piece of artwork tagged the same way
+  install's Dat.wow; every new piece of artwork tagged the same way. (Round 434, the owner: "make sure those frames or sprites are documented so they don't go
+  missing ... even such that it isn't these sprite names at all for mods") resources/UI-ICONS.txt names each icon by
+  its role (cancel, repair, pause, play, download, ...), shipped beside the programs; the code asks for the role, a
+  mod's own UI-ICONS.txt maps it anew (to any sprite, its own included), PNGs replace the pictures; ARTWORK.md
+  "Interface icons by role". Next: the launcher and the game drawing their buttons through it
 - [ ] F11. The movies upscaled our own ways (round 431, the owner; after the release): from each release's .smk, line
   doubling, scaling and filtering, a hand-finished artistic pass, then an ML upscaler as a layer of its own (F4); and
   first, the five releases' movies set side by side: each movie's frame count, frame rate, length, the frames where

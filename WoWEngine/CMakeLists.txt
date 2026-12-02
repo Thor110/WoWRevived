@@ -108,7 +108,7 @@ set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_p
 # in its version manifest so saves, records and builds name it. (Round 418, the owner: the version chain kept in order:
 # it's the round's number, raised with each zip, and tests/CoreTests.cpp checks it against docs/PATCHNOTES.md's newest
 # entry and SIEVE-UPDATES.md's newest row, so the three can't drift apart again; it had stood at 370 since round 370.)
-set(WOWENGINE_UPDATE 433)
+set(WOWENGINE_UPDATE 434)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -273,6 +273,8 @@ if(TARGET SDL3::SDL3)
     # the launcher's picture, next to the programs
     add_custom_command(TARGET WoWLauncher POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/launcher.bmp $<TARGET_FILE_DIR:WoWLauncher>/launcher.bmp)
+    add_custom_command(TARGET WoWLauncher POST_BUILD    # (round 434) the interface icons by role
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/UI-ICONS.txt $<TARGET_FILE_DIR:WoWLauncher>/UI-ICONS.txt)
     add_custom_command(TARGET WoWLauncher POST_BUILD    # (round 430) the HD movies' links, beside the launcher
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/HD-MOVIES.txt $<TARGET_FILE_DIR:WoWLauncher>/HD-MOVIES.txt)
     if(WIN32)

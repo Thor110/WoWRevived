@@ -87,8 +87,8 @@ Loaded by `sub_47B900`.
 
 | Field | Limit | Evidence |
 |-------|-------|----------|
-| Tile type ID | Limited by name-table size | `[ebp+40h] * 64` indexes into `unk_4EAEC8` (64 bytes/entry); table is static — size TBD from data section |
-| Tile name length | **64 bytes** (including null) | `shl esi, 6` stride at `0x47B965` |
+| Sector's map name | One per sector (the sector table) | `[ebp+40h] * 64` indexes into `unk_4EAEC8` (64 bytes/entry): the sector table's landscape names, from OBJ.ojd record 8 (WoWEngine/docs/survey/part06.md), not a table of tile names (corrected round 431) |
+| Map name length | **64 bytes** (including null) | `shl esi, 6` stride at `0x47B965` |
 | Map grid width × height | Effectively unlimited (uint32) | No `cmp` found on dimensions; allocated on heap via `imul` |
 | String sentinel | `0xFF` = end-of-string marker | `cmp al, 0FFh` at `0x47BA59`, `0x47BAEF`, `0x47BD49` |
 

@@ -150,3 +150,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 431 | 431 (the engine at 383) | - | - | WoWEngine only: Colour vision on the Colours page; the download paused, resumed, cancelled and offered from the game; the formats checked against the game's own files |
 | 432 | 432 (the engine at 383) | - | - | WoWEngine only: the game's artwork catalogued (ARTWORK.md) |
 | 433 | 433 (the engine at 383) | - | - | WoWEngine only: downloads offered from the launcher's Options; in the game only when switched on |
+| 434 | 434 (the engine at 383) | - | - | WoWEngine only: the interface icons named by role (UI-ICONS.txt), changeable by mods |

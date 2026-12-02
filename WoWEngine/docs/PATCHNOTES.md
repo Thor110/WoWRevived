@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-434 (round 434, v0.3.3 update 434)
+
+- For modders: WoW Engine's interface icons named by role in UI-ICONS.txt beside the programs (cancel, repair,
+  pause, play, download and the rest, each a sprite and frame from the game's own, listed in docs/ARTWORK.md); a
+  mod's own UI-ICONS.txt points any role at another picture, its own included (README-MODS.txt).
+
 ## WoWEngine-update-433 (round 433, v0.3.3 update 433)
 
 - Downloads are offered only where you'd look for them: the launcher's Options (Install again or repair). The game's

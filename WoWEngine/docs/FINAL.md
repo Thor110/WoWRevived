@@ -634,6 +634,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 70. **Round 433**: [Modern] "Downloads in the game" (0) gating the Mods page's HD row; the launcher's Options the one
     place downloads are offered by default.
 
+71. **Round 434**: resources/UI-ICONS.txt (15 roles, each a sprite and frame from ARTWORK.md), shipped
+    (make_release.py, CMake); ARTWORK.md "Interface icons by role"; README-MODS; F10's next step, the buttons drawn
+    through it.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
