@@ -70,6 +70,10 @@ namespace wow::install
     // description and default (core/SettingsTable.h), added to the install's WoWRevived.ini where it isn't documented
     // yet; values already set are kept, and nothing is added twice. True if the file was written.
     bool DocumentSettings(const std::filesystem::path& target);
+    // (round 399) one setting of the install's WoWRevived.ini, read (fallback when it isn't there) and written: the
+    // launcher's own options (its Options pages)
+    std::string ReadSetting(const std::filesystem::path& target, const std::string& section, const std::string& name, const std::string& fallback);
+    bool WriteSetting(const std::filesystem::path& target, const std::string& section, const std::string& name, const std::string& value);
     // (round 381, the owner) the release's WoWInstaller shortcut (WoWInstaller.cmd / .command / .sh: it starts
     // WoWLauncher) taken away from `folder` once the game is installed, as its job is done
     void RemoveInstallerShortcut(const std::filesystem::path& folder);

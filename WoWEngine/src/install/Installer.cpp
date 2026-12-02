@@ -267,6 +267,22 @@ namespace wow::install
         return ini.Save();
     }
 
+    std::string ReadSetting(const fs::path& target, const std::string& section, const std::string& name, const std::string& fallback)
+    {
+        IniStore ini;
+        ini.Load((target / IniStore::FileName()).string());
+        std::string value;
+        return ini.Get(section, name, value) && !value.empty() ? value : fallback;
+    }
+
+    bool WriteSetting(const fs::path& target, const std::string& section, const std::string& name, const std::string& value)
+    {
+        IniStore ini;
+        ini.Load((target / IniStore::FileName()).string());
+        ini.Set(section, name, value);
+        return ini.Save();
+    }
+
     bool CopyLanguageText(const fs::path& target)
     {
         if (textFolder.empty()) return false;

@@ -9,7 +9,7 @@
 // drive or two. The copying is the wowinstall library's (src/install), the same as wowinstall-cli.
 //
 // Options, mainly for testing: --target <folder>, --install (open on the install screen), --image <.cue or
-// .iso> (repeatable), --start (begin installing straight away), --screenshot <file.bmp> <seconds> (save the
+// .iso> (repeatable), --start (begin installing straight away), --options (open on the Options page), --screenshot <file.bmp> <seconds> (save the
 // window after that long and close).
 #include "Version.h"
 #include "core/Bmp.h"
@@ -277,6 +277,7 @@ int main(int argc, char** argv)
     state.target = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::current_path();
     fs::path screenshot;
     double screenshotSeconds = 0;
+    bool openOptions = false;
     bool installScreen = false;
     for (int i = 1; i < argc; i++)
     {
@@ -286,6 +287,7 @@ int main(int argc, char** argv)
         else if (arg == "--image" && i + 1 < argc) state.images.push_back(argv[++i]);
         else if (arg == "--start") { state.startRequested = true; installScreen = true; }
         else if (arg == "--screenshot" && i + 2 < argc) { screenshot = argv[++i]; screenshotSeconds = std::atof(argv[++i]); }
+        else if (arg == "--options") openOptions = true;      // (round 399: open on the Options page)
     }
     // WoWRevived's updated text for each language is in "resources" beside the programs (a build run where it was
     // made: the source's). The install puts the one for the discs' language in as the game's TEXT.ojd; a game
@@ -342,6 +344,13 @@ int main(int argc, char** argv)
             const ui::Box pictureBox{ 12, 12, 400, 300 };
             // the launcher screen, where WoWRevived's launcher has its buttons
             const ui::Box humanButton{ 122, 325, 195, 23 }, martianButton{ 122, 354, 195, 23 }, quitButton{ 122, 470, 195, 23 };
+            // (round 399, the owner: "the launchers new and long required options menu ... pages of options in an
+            // orderly form") Options, a page of rows at a time; its first: which executable the game starts with
+            const ui::Box optionsButton{ 122, 383, 195, 23 };
+            const ui::Box optionRows[4] = { { 12, 340, 400, 23 }, { 12, 369, 400, 23 }, { 12, 398, 400, 23 }, { 12, 427, 400, 23 } };
+            bool optionsScreen = openOptions;
+            fs::path playWithOf;                    // the install the setting below was read from
+            std::string playWith;
             // the install screen
             const ui::Box installButton{ 12, 420, 270, 23 }, imagesButton{ 12, 449, 270, 23 }, folderButton{ 12, 478, 270, 23 };
             const ui::Box backButton{ 296, 449, 116, 23 }, exitButton{ 296, 478, 116, 23 };
@@ -403,13 +412,31 @@ int main(int argc, char** argv)
                 std::vector<const ui::Box*> boxes;
                 std::vector<bool> enabled;
                 std::vector<std::string> labels;
-                if (launcher)
+                // (round 399) the original executable, WoWRevived's patched WoW.exe: Windows only, in the game's folder or
+                // in the release's resources/original (copied into the game's folder when chosen)
+#ifdef _WIN32
+                const fs::path originalSource = fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : ".") / "resources" / "original";
+                const bool originalThere = fs::exists(target / "WoW_patched.exe") || fs::exists(originalSource / "WoW_patched.exe");
+#else
+                const fs::path originalSource;
+                const bool originalThere = false;
+#endif
+                if (playWithOf != target) { playWith = ReadSetting(target, "Launcher", "Play with", "WoW Engine"); playWithOf = target; }
+                const bool playOriginal = originalThere && playWith == "The original game";
+                if (launcher && optionsScreen)
+                {
+                    // launcher options: 0 the executable, 1 back
+                    boxes = { &optionRows[0], &quitButton };
+                    enabled = { originalThere, true };
+                    labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"), "Back" };
+                }
+                else if (launcher)
                 {
                     // (with the game installed there is no "Install from Discs": --install opens the install screen
                     // for anyone who wants to install again)
-                    boxes = { &humanButton, &martianButton, &quitButton };
-                    enabled = { engineThere, engineThere, true };
-                    labels = { "Start Human Game", "Start Martian Game", "Exit" };
+                    boxes = { &humanButton, &martianButton, &optionsButton, &quitButton };
+                    enabled = { engineThere || playOriginal, engineThere || playOriginal, true, true };
+                    labels = { "Start Human Game", "Start Martian Game", "Options", "Exit" };
                 }
                 else
                 {
@@ -419,6 +446,28 @@ int main(int argc, char** argv)
                     labels = { installLabel, "Use Disc Images...", "Choose Install Folder...", "Back", "Exit" };
                 }
                 auto startGame = [&](bool human) {
+                    if (playOriginal)
+                    {
+                        // (round 399) the original executable, as WoWRevived's launcher starts it: the side by the
+                        // disc marker's name (Human.cd or MARTIAN.cd), from the game's folder; it reads the same
+                        // WoWRevived.ini (its registry redirected there by WoWRevived's patches)
+                        std::error_code ec;
+                        const fs::path humanCd = target / "Human.cd", martianCd = target / "MARTIAN.cd";
+                        if (human && fs::exists(martianCd, ec)) fs::rename(martianCd, humanCd, ec);
+                        if (!human && fs::exists(humanCd, ec)) fs::rename(humanCd, martianCd, ec);
+                        const fs::path exe = target / "WoW_patched.exe";
+                        const std::string previous = fs::current_path(ec).string();
+                        fs::current_path(target, ec);
+                        const bool ok = LaunchDetached({ exe.string() });
+                        fs::current_path(previous, ec);
+                        if (ok) running = false;
+                        else
+                        {
+                            std::string text = "The original game couldn't be started:\n" + exe.string() + "\n\n" + SDL_GetError();
+                            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WoWLauncher", text.c_str(), video.Window());
+                        }
+                        return;
+                    }
                     std::string engine = EnginePath().string(), folder = target.string();
                     if (LaunchDetached({ engine, folder, human ? "--human" : "--martian" })) running = false;
                     else
@@ -428,13 +477,29 @@ int main(int argc, char** argv)
                     }
                 };
                 auto activate = [&](int index) {
+                    if (launcher && optionsScreen)
+                    {
+                        if (index == 0)
+                        {
+                            // the release's copy (and its DLLs) into the game's folder, where it runs from
+                            std::error_code ec;
+                            if (!playOriginal && !fs::exists(target / "WoW_patched.exe"))
+                                for (const auto& f : fs::directory_iterator(originalSource, ec))
+                                    if (!fs::exists(target / f.path().filename())) fs::copy_file(f.path(), target / f.path().filename(), ec);
+                            playWith = playOriginal ? "WoW Engine" : "The original game";
+                            WriteSetting(target, "Launcher", "Play with", playWith);
+                        }
+                        else optionsScreen = false;
+                        return;
+                    }
                     if (launcher)
                     {
                         switch (index)
                         {
                         case 0: startGame(true); break;
                         case 1: startGame(false); break;
-                        case 2: running = false; break;
+                        case 2: optionsScreen = true; break;
+                        case 3: running = false; break;
                         }
                         return;
                     }
@@ -493,7 +558,8 @@ int main(int argc, char** argv)
                         break;
                     }
                     case SDL_EVENT_KEY_DOWN:
-                        if (event.key.key == SDLK_ESCAPE) running = false;
+                        if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE) running = false;
                         else if ((event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) && enabled[0]) activate(0);
                         break;
                     default: break;
@@ -516,7 +582,15 @@ int main(int argc, char** argv)
                 if (!picture.pixels.empty()) p.Image(picture.pixels.data(), picture.w, picture.h, pictureBox.x, pictureBox.y);
                 else p.Fill(pictureBox, 0x101010);
 
-                if (launcher)
+                if (launcher && optionsScreen)
+                {
+                    p.Text("Options (page 1 of 1)", 12, 320, ui::Colour::Text);
+                    std::vector<std::string> lines = ui::Painter::Wrap(originalThere
+                        ? "Start the game with WoW Engine, or with WoWRevived's patched original executable: both read this WoWRevived.ini, so the settings they share carry over."
+                        : "On Windows, the original game (WoWRevived's patched WoW.exe) can be started from here too.", 400);
+                    for (size_t i = 0; i < lines.size() && i < 3; i++) p.Text(lines[i], 12, 372 + int(i) * 17, ui::Colour::GreyText);
+                }
+                else if (launcher)
                 {
                     std::string text = engineThere ? notice : "WoWEngine wasn't found next to WoWLauncher, so the game can't be started.";
                     if (!text.empty())

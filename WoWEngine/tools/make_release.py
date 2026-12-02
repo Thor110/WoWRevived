@@ -125,6 +125,15 @@ def main():
         for lib in sorted((build_dir / '_deps').glob('sdl3-build/libSDL3.so*')) + sorted((build_dir / '_deps').glob('sdl3-build/libSDL3*.dylib')):
             files.append((lib, False))
 
+    # (round 399, the owner: "package it in resources but keep it only for the windows version") WoWRevived's patched
+    # original executable, and any of its DLLs put beside it, in resources/original: the Windows launcher's Options
+    # can start the original game with it (copied into the game's folder the first time)
+    if WINDOWS:
+        for source in sorted((ROOT / 'resources' / 'original').glob('*')):
+            (out / 'resources' / 'original').mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, out / 'resources' / 'original' / source.name)
+            print('  resources/original/' + source.name)
+
     # (round 381, the owner) a WoWInstaller shortcut beside the programs for each system, so it's plain where to
     # begin: it starts WoWLauncher, which installs the game from the discs and then takes the shortcut away
     if WINDOWS:

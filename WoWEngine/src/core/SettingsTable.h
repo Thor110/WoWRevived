@@ -25,6 +25,7 @@ namespace wow::settingstable
     inline constexpr SectionInfo Sections[] = {
         { "Modern", "WoWEngine's own options (the Modern Options and Modern Gameplay menus). 1 on, 0 off." },
         { "WoW Engine", "WoWEngine's window and language." },
+        { "Launcher", "WoWLauncher's own options (its Options pages, round 399)." },
         { "Multiplayer", "The multiplayer menus' choices (README-MULTIPLAYER.txt). The host's game-changing settings are both players'\nfor a match; these are only this machine's." },
         { "Keys", "Key bindings: a key's name as SDL names it (Up, Down, F1, Space, Backspace, R, ...).\nEmpty or left out: the game's own key." },
         { "Main", "The game's main key (the registry's 1.00.000)." },
@@ -92,6 +93,7 @@ namespace wow::settingstable
         { "Multiplayer", "Port", "29898", "The port a directly hosted match listens on (TCP). The LAN announcements use UDP 29897." },
         { "Multiplayer", "Join", "", "The address (host or host:port) or the relay's game code last joined." },
         // [WoW Engine]
+        { "Launcher", "Play with", "WoW Engine", "What the launcher's Start buttons start (round 399; its Options): WoW Engine, or The original game\n(WoWRevived's WoW_patched.exe in the game's folder, reading this same file)." },
         { "WoW Engine", "Started", "", "Set at the first start (round 390): before it, the game starts as the original game only." },
         { "WoW Engine", "Windowed", "0", "Play in a window (Alt + Enter switches)." },
         { "WoW Engine", "Stretch", "0", "Stretch the picture to fill the screen instead of keeping its shape." },

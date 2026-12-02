@@ -69,6 +69,17 @@ reached from its own menus) and WoW Engine widens the rest; both read the same s
 expected bytes checked first, and a page that fails must leave the original exactly as it was. Kept as an idea
 (TASKLIST 50, Phase 8: the end of the list, round 391) and done there.
 
+## One ini for both executables (round 399, the owner)
+
+The original game kept its settings and limits in the registry; WoWRevived's patches redirect them into
+WoWRevived.ini (WoWPatches/Common/RegistryRedirect.h, IniStore.h), the same file WoW Engine and the new launcher read
+and write. So the launcher and WoW Engine can set the original executable up as well as themselves, and every limit
+that was a registry value (Max units in sector, Max boats in sector, the AI's multipliers, Pod Interval, the open
+rates: the old launcher's Advanced Settings) is now a line in one ini, to be probed for its true range from either
+side (TASKLIST J3, F6). The launcher's Options (round 399) start WoWRevived's patched WoW.exe on Windows: it's
+packaged in resources/original for the Windows release only. The patches' DLLs (Smackw32.dll, the winmm driver),
+which redirect its registry to the ini, are WoWRevived's own builds (WoWPatches) and go beside it.
+
 ## The tip: the Matter Transfer Station and the railways (round 394, the owner)
 
 The railways and the Matter Transfer Station exist in the original game's data but do nothing there, which makes them

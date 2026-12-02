@@ -463,6 +463,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     quick wins (TASKLIST Q1-Q12), three done: the Auto Resolve message, Clean up the kept copies, 12 o'clock; road,
     house and street lamp generation noted with D2.
 
+36. **Round 399**: the launcher's Options page (`--options` opens on it): WoW Engine or the original game on Windows,
+    WoWRevived's WoW_patched.exe in resources/original for the Windows release (make_release.py), copied into the
+    game's folder when chosen, started with the side's .cd marker as WoWRevived's launcher does; LENS.md "One ini
+    for both executables". WoWRevived's DLLs beside it are the owner's to add from WoWPatches' builds.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

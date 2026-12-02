@@ -837,6 +837,9 @@ network match.
 - Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
   or resource facility of either side.
 - Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
+  start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
+  into the game's folder when chosen ); both read the same WoWRevived.ini.
 - From the save editor, the earth editor's back button and Escape go back to the save editor ( and the other way
   round from the earth editor's E ), so the editors lead into each other and back.
 - Turned on mid-game, the editor first says what it does and asks to be meant; every edit after that can be taken

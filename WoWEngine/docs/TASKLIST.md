@@ -114,7 +114,10 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   simulations and footage captured automatically (TRAILER.md "The next trailer's shots")
 
 **J. The original executable too** (Phase 8, for later and for fun)
-- [ ] J1. The launcher side by side, replacing the old one on Windows (49)
+- [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
+  its first row which executable Start starts, WoW Engine or WoWRevived's patched WoW.exe, Windows only, packaged in
+  resources/original for the Windows release; next: more pages of options in the old launcher's order (its Advanced
+  Settings, now ini lines), WoWRevived's DLLs beside the exe)
 - [ ] J2. WoWViewer native (51), opening the world (52); one set of tools for both (53)
 - [ ] J3. The injection DLL (50); the original at its true limits (54)
 
@@ -126,6 +129,10 @@ at the end of everything else")
   crashing it if spawned (round 394: the save editor leaves 59 out and marks 122 red); mapped out with F2 and J3
 - [ ] K2. The railway network in the editor, in steps (24a): the original maps' tracks placed, then track building,
   trains and stations
+
+(Round 399, the owner: every variable of the state space mapped to something that can be tweaked beside the seed,
+its limits and structure shown by the space itself; the old registry settings, now ini lines both executables read,
+probed for their true ranges, LENS.md "One ini for both executables".)
 
 (Round 395, the owner: the new engine first, made ready; then back to the launcher and the rest, I and J.)
 
