@@ -141,3 +141,4 @@ new lines go at the end.
 - Planned: alien worlds that mix every look, from the red weed to snow and lava, each a seed.
 - The state space's count now keeps its history: every time a new dimension is added, its line and its round.
 - Planned: the Tour, one button looping the Earth, the Moon and Mars on tiny maps, quick to play.
+- Each release now comes with its notes ready for Discord and Steam.

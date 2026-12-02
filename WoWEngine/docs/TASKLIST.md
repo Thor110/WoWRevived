@@ -41,6 +41,9 @@ years of work the owner has marked as after the release. What stands between now
   step up the number of the build and try to keep in sync finally": the release goes out as v0.3.3, serious testing
   first; from then on each published build raises the version, so the version, the update number, the tag and the
   patch notes stay in step)
+  (Round 446, the owner: "have the make release also generate the patch notes for discord and steam") the run's
+  store-notes artifact has them, DISCORD.md (messages to post one by one) and STEAM.txt (Steam's markup), made from
+  docs/RELEASE-NOTES.md
 - [ ] R6. **Straight after v0.3.3 is published (round 424, the owner, to be done without fail):** the version raised
   to **v0.3.4** (CMakeLists.txt) so every build after the release says it is newer than it; and the updater (C0b-C0d)
   set accordingly before any build that carries it goes out: **off by default** ([Launcher] "Automatic updates"),

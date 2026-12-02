@@ -696,6 +696,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 82. **Round 445**: TASKLIST O7g (preset ranges, true random, the Tour on tiny made earths), SCRIPTING.md's first
     showcase.
 
+83. **Round 446**: make_release.py's store notes (note_blocks, discord_notes split under 2,000 characters with links
+    in <>, steam_notes in BBCode: headings, bold, italic, lists and numbered lists, links), out/store-notes/ kept
+    out of the players' zips, the workflow's store-notes artifact from the Linux run, --notes.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

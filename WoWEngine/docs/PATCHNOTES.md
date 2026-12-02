@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-446 (round 446, v0.3.3 update 446)
+
+- For whoever publishes a release: tools/make_release.py now also writes the release notes for Discord and Steam
+  (out/store-notes/: DISCORD.md, cut into messages under Discord's 2,000 characters with links that don't unfold,
+  and STEAM.txt in Steam's own markup), from the same notes the GitHub release starts with. The build workflow keeps
+  them as the store-notes artifact; `make_release.py --notes` makes only them.
+
 ## WoWEngine-update-445 (round 445, v0.3.3 update 445)
 
 - Ideas set down (TASKLIST O7g, SCRIPTING.md): presets as ranges as well as fixed points, true random as every

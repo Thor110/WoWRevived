@@ -2,6 +2,12 @@
 """Makes a WoWEngine release: out/WoWEngine-v<version>/ and out/WoWEngine-v<version>.zip.
 
     python make_release.py [--build] [--debug] [--build-dir DIR] [--seven-zip]
+    python make_release.py --notes
+
+Beside the release (round 446, the owner: "have the make release also generate the patch notes for discord and
+steam"): out/store-notes/ (outside the release's own folder, so never in the players' zips), the player's release notes (docs/RELEASE-NOTES.md) as Discord messages
+(Markdown, each under Discord's 2,000 characters, DISCORD.md) and as a Steam announcement (Steam's BBCode,
+STEAM.txt), with the full list of changes linked. --notes makes only those.
 
 The version comes from project(WoWEngine VERSION ...) in CMakeLists.txt, the one place it is set.
 The programs come from the Release build in out/build/x64-Release (out/build/release on Linux and macOS),
@@ -14,6 +20,7 @@ and run this again.
   --debug       package the Debug build instead (x64-Debug / debug)
   --build-dir   package the programs from this folder instead
   --seven-zip   also make a .7z with 7-Zip (7z or 7z.exe on the PATH, or in Program Files)
+  --notes       make only the Discord and Steam notes
 """
 import argparse, os, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
@@ -57,15 +64,127 @@ def find_seven_zip():
     return None
 
 
+def note_blocks(text):
+    """The release notes' Markdown as blocks: ('h', level, text), ('li', text), ('ol', number, text), ('p', text);
+    the hard-wrapped lines joined back into one."""
+    blocks = []
+    for line in text.splitlines():
+        if not line.strip():
+            blocks.append(('gap',))
+            continue
+        h = re.match(r'^(#+)\s+(.*)', line)
+        li = re.match(r'^\s*[-*]\s+(.*)', line)
+        ol = re.match(r'^\s*(\d+)\.\s+(.*)', line)
+        if h:
+            blocks.append(('h', len(h.group(1)), h.group(2).strip()))
+        elif li:
+            blocks.append(('li', li.group(1).strip()))
+        elif ol:
+            blocks.append(('ol', ol.group(1), ol.group(2).strip()))
+        elif blocks and blocks[-1][0] in ('li', 'ol', 'p'):
+            last = blocks[-1]
+            blocks[-1] = last[:-1] + (last[-1] + ' ' + line.strip(),)
+        else:
+            blocks.append(('p', line.strip()))
+    return blocks
+
+
+def discord_notes(text, ver):
+    """Discord: Markdown it shows (headers, bold, lists), links in <> so they don't unfold into previews, and the
+    whole cut into messages of at most 2,000 characters, each a whole block."""
+    url = re.compile(r'(?<!<)(https?://[^\s)<>]+?)(?=[,.;:]?(?:\s|\)|$))')
+    lines = []
+    for b in note_blocks(text):
+        if b[0] == 'gap':
+            if lines and lines[-1] != '':
+                lines.append('')
+            continue
+        body = url.sub(r'<\1>', b[-1])
+        if b[0] == 'h':
+            lines.append(('# ' if b[1] == 1 else '## ') + body)
+        elif b[0] == 'li':
+            lines.append('- ' + body)
+        elif b[0] == 'ol':
+            lines.append(f'{b[1]}. ' + body)
+        else:
+            lines.append(body)
+    messages, current = [], ''
+    for line in lines:
+        piece = line + '\n'
+        if len(current) + len(piece) > 1900 and current.strip():
+            messages.append(current.strip())
+            current = ''
+        current += piece
+    if current.strip():
+        messages.append(current.strip())
+    out = [f'WoW Engine v{ver}: Discord, {len(messages)} message(s); post each block between the lines as one message.', '']
+    for i, m in enumerate(messages, 1):
+        out += [f'----- message {i} of {len(messages)} ({len(m)} characters) -----', m, '']
+    return '\n'.join(out)
+
+
+def steam_notes(text):
+    """Steam: its BBCode ([h1], [h2], [b], [i], [list] and [olist] of [*], [url])."""
+    def inline(t):
+        t = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'[url=\2]\1[/url]', t)
+        t = re.sub(r'(?<![=\]])(https?://[^\s)\[]+?)(?=[,.;:]?(?:\s|\)|$))', r'[url]\1[/url]', t)
+        t = re.sub(r'\*\*(.+?)\*\*', r'[b]\1[/b]', t)
+        t = re.sub(r'(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])', r'[i]\1[/i]', t)
+        return t
+    out, open_list = [], None
+    def close():
+        nonlocal open_list
+        if open_list:
+            out.append('[/list]' if open_list == 'li' else '[/olist]')
+            open_list = None
+    for b in note_blocks(text):
+        if b[0] in ('li', 'ol'):
+            if open_list != b[0]:
+                close()
+                out.append('[list]' if b[0] == 'li' else '[olist]')
+                open_list = b[0]
+            out.append('[*]' + inline(b[-1]))
+            continue
+        close()
+        if b[0] == 'gap':
+            if out and out[-1] != '':
+                out.append('')
+        elif b[0] == 'h':
+            out.append(f'[h{min(b[1], 3)}]' + inline(b[2]) + f'[/h{min(b[1], 3)}]')
+        else:
+            out.append(inline(b[-1]))
+    close()
+    return '\n'.join(out).strip() + '\n'
+
+
+def store_notes(ver):
+    """out/store-notes/: DISCORD.md and STEAM.txt from docs/RELEASE-NOTES.md (the workflow keeps it as the
+    store-notes artifact)."""
+    source = ROOT / 'docs' / 'RELEASE-NOTES.md'
+    if not source.exists():
+        print('No docs/RELEASE-NOTES.md, so no Discord or Steam notes')
+        return
+    text = source.read_text(encoding='utf-8')
+    folder = ROOT / 'out' / 'store-notes'
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'DISCORD.md').write_text(discord_notes(text, ver), encoding='utf-8')
+    (folder / 'STEAM.txt').write_text(steam_notes(text), encoding='utf-8')
+    print(f'Made {folder} (DISCORD.md, STEAM.txt)')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--build', action='store_true')
     parser.add_argument('--debug', action='store_true')
     parser.add_argument('--build-dir')
     parser.add_argument('--seven-zip', action='store_true')
+    parser.add_argument('--notes', action='store_true')
     args = parser.parse_args()
 
     ver = version()
+    if args.notes:
+        store_notes(ver)
+        return
     preset = ('x64-Debug' if args.debug else 'x64-Release') if WINDOWS else ('debug' if args.debug else 'release')
     build_dir = Path(args.build_dir) if args.build_dir else ROOT / 'out' / 'build' / preset
     print(f'WoWEngine v{ver}, {preset} build in {build_dir}')
@@ -235,6 +354,7 @@ def main():
             z.write(item, Path(name) / item.relative_to(out))
     print(f'Made {out}')
     print(f'Made {archive} ({archive.stat().st_size // 1024} KB)')
+    store_notes(ver)
 
     if args.seven_zip:
         seven = find_seven_zip()

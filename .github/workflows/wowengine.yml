@@ -163,6 +163,15 @@ jobs:
           path: ${{ matrix.keep }}
           if-no-files-found: error
 
+      # (round 446, the owner) the release notes for Discord and Steam (tools/make_release.py), once, from Linux
+      - name: Keep the Discord and Steam notes
+        if: matrix.name == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-notes
+          path: WoWEngine/out/store-notes/
+          if-no-files-found: warn
+
   release:
     name: Draft release
     needs: build
