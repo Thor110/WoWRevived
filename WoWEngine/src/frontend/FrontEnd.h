@@ -315,6 +315,7 @@ namespace wow
         // its objects removed, units added, each through the save's own form and the game opened again
         std::unique_ptr<Screen> EditObjectMenu();      // (round 387) an object's menu: its group, removed
         int GroupMost() const;
+        int GroupMost(int type) const;      // (round 405) the kind's own most
         // (round 387) WoW Engine's options shown and on ([Modern] "Modern options"); off: the original game only
         bool ModernOn() const { return ini.GetBool("Modern", "Modern options", true); }
         static constexpr int CmdModernMaster = 0x906A;

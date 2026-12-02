@@ -11,6 +11,13 @@
 # project's code (docs and .md files don't); the repository variable AUTO_BUILD set to "off" (Settings, Secrets and
 # variables, Actions, Variables) stops pushes and pull requests building at all, for times of testing and editing;
 # "Run workflow" on the Actions tab always builds; and "[skip ci]" in a commit message skips that one push.
+#
+# Releases (round 405, the owner: "is there a way to have the release artifacts go to a new release"): "Run workflow"
+# with "release" ticked also makes a DRAFT release, v<the version in CMakeLists.txt>, with the three builds zipped and
+# the patch notes, for the owner to read and publish. It refuses if that version's release already exists, so the
+# number never leaps forward by itself: raise the version in CMakeLists.txt when a release is meant, run with the box
+# ticked, check the draft, publish. Pushes and ordinary runs never make one. Only Windows' carries WoW_patched.exe
+# (make_release.py copies resources/original on Windows only).
 name: WoWEngine
 
 on:
@@ -27,6 +34,11 @@ on:
       - '!WoWEngine/**/*.md'
       - '.github/workflows/wowengine.yml'
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Make a draft GitHub release from this run (named for the version in WoWEngine/CMakeLists.txt)'
+        type: boolean
+        default: false
 
 concurrency:
   group: wowengine-${{ github.ref }}
@@ -135,3 +147,50 @@ jobs:
           name: WoWEngine-${{ matrix.name }}
           path: ${{ matrix.keep }}
           if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The version
+        id: version
+        shell: bash
+        run: |
+          ver="$(sed -nE 's/^project\(WoWEngine VERSION ([0-9.]+).*/\1/p' WoWEngine/CMakeLists.txt | head -1)"
+          test -n "$ver" || { echo "::error::no version in WoWEngine/CMakeLists.txt"; exit 1; }
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+      - name: Not made already
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+            echo "::error::v${{ steps.version.outputs.version }} has a release already: raise the version in WoWEngine/CMakeLists.txt first"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Zip the builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${{ steps.version.outputs.version }}"
+          mkdir -p upload
+          (cd artifacts/WoWEngine-Windows && zip -qr "../../upload/WoWEngine-v$ver-Windows.zip" .)
+          (cd artifacts/WoWEngine-Linux && zip -qr "../../upload/WoWEngine-v$ver-Linux.zip" .)
+          for z in artifacts/WoWEngine-macOS/*.zip; do cp "$z" "upload/WoWEngine-v$ver-macOS.zip"; done
+          ls -la upload
+      - name: The draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${{ steps.version.outputs.version }}"
+          gh release create "v$ver" upload/* --draft --target "${{ github.sha }}" \
+            --title "WoW Engine v$ver" --notes-file artifacts/patch-notes/PATCH-NOTES.md

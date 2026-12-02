@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-405 (round 405)
+
+- `[Modern] "Sound borders scaled"`: all four sides of the sound borders scaled on a larger screen (the original
+  scales two; ODDITIES.md).
+- The save editor's most for the kinds the original fields one at a time (handling and digging machines among them):
+  `[Editor] "Most to a group of singles"`, 4; the rest 8.
+- A Linux release has WoWEngine.desktop beside the programs, a launcher that finds its own folder.
+- Releases from the builds: "Run workflow" with "release" ticked makes a draft GitHub release of the three builds and
+  the patch notes, named for CMakeLists.txt's version and refused if that version has one; only Windows' carries
+  WoW_patched.exe.
+- TASKLIST: Q1, Q4, Q6, Q10 and 17a done; LENS.md "Projects unite".
+
 ## WoWEngine-update-404 (round 404)
 
 - The war map editor's sea and land brush: W paints sea where the mouse is, Shift+W land, a fiftieth of the earth

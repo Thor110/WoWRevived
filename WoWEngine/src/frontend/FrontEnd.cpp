@@ -176,17 +176,30 @@ namespace wow
         // the tops and bottoms by its height / 480. Only those sides: the others stay as set (docs/ODDITIES.md).
         int vw = 640, vh = 480;
         for (const Mode& mode : Modes) if (mode.w == sizedW && mode.h == sizedH) { vw = mode.w; vh = mode.h; }
+        // (round 405, TASKLIST Q1, ODDITIES.md "sound borders") [Modern] "Sound borders scaled": all four sides scaled,
+        // so a sound off to the right of a wide screen is heard as one to the left is; off, the original's two
+        const bool allSides = ini.GetBool("Modern", "Sound borders scaled", false);
         if (vw != 640)
         {
             const double f = double(vw) / 640;
             inner.left = int(inner.left * f); outer.right = int(outer.right * f);
             innerAmbient.left = int(innerAmbient.left * f); outerAmbient.right = int(outerAmbient.right * f);
+            if (allSides)
+            {
+                inner.right = int(inner.right * f); outer.left = int(outer.left * f);
+                innerAmbient.right = int(innerAmbient.right * f); outerAmbient.left = int(outerAmbient.left * f);
+            }
         }
         if (vh != 480)
         {
             const double f = double(vh) / 480;
             inner.top = int(inner.top * f); outer.bottom = int(outer.bottom * f);
             innerAmbient.top = int(innerAmbient.top * f); outerAmbient.bottom = int(outerAmbient.bottom * f);
+            if (allSides)
+            {
+                inner.bottom = int(inner.bottom * f); outer.top = int(outer.top * f);
+                innerAmbient.bottom = int(innerAmbient.bottom * f); outerAmbient.top = int(outerAmbient.top * f);
+            }
         }
         sound.SetBorders(inner, outer, innerAmbient, outerAmbient);
         // MODERN (update 268, the owner): and under its own [Sound\Volume] "CD Music", Sound Control's slider; the

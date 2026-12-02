@@ -81,17 +81,17 @@ the code, the docs and the comments each round.
 
 **Quick wins** (round 398, the owner: "review all the documents for ideas ... that could be easily and quickly
 implemented along the way"; a reading of the docs, each roughly under a hundred lines, done between the larger items)
-- [ ] Q1. The sound's four borders all scaled on larger screens, a Modern option (ODDITIES.md "sound borders")
+- [x] Q1. The sound's four borders all scaled on larger screens, a Modern option (ODDITIES.md "sound borders") (round 405: `[Modern] "Sound borders scaled"`)
 - [ ] Q2. Side swap's full swap: the computer takes the side left (0e)
 - [x] Q3. Clean-up buttons: the logs, the .previous files, the replays, each with a warning (C1, 13; round 398: Presets,
   Clean up the kept copies, every .previous file, checked with the agent; the replays themselves kept for now)
-- [ ] Q4. Restore every setting: the Colours and Keys resets joined to the chain (17a)
+- [x] Q4. Restore every setting: the Colours and Keys resets joined to the chain (17a) (round 405: already so: the keys are read from the ini at each press and Restore applies the colours at once, so a reset section takes effect straight away)
 - [ ] Q5. CivilWar.txt `add` / `remove` lines for a sector's units and buildings (MODERN.md "civil war layout")
-- [ ] Q6. A most to a group for each kind in the save editor (handling machines and diggers 4; 0n)
+- [x] Q6. A most to a group for each kind in the save editor (handling machines and diggers 4; 0n) (round 405: the kinds the original fields one at a time, `[Editor] "Most to a group of singles"`, 4)
 - [x] Q7. A message on the war map after Auto Resolve saying who took the sector (TESTING.md; round 398 in)
 - [ ] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md)
 - [ ] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1)
-- [ ] Q10. A Linux .desktop file written by the launcher at install (16)
+- [x] Q10. A Linux .desktop file written by the launcher at install (16) (round 405: WoWEngine.desktop beside the programs in a Linux release, made by make_release.py, finding its own folder)
 - [ ] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5)
 - [x] Q12. Midnight and noon as 12am / 12pm, a Modern option off by default (ODDITIES.md; round 398: `[Modern] "12 o'clock"`)
 
@@ -166,6 +166,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first); and language packs (round
   394): each language's voices, text and movies a pack, with a backup pack of the original's, so the five languages
   swap in and out and back (separate files per language, through the updater, C0)
+- [~] I0. Releases from the builds (round 405, the owner): the workflow's "Run workflow" with "release" ticked makes a
+  draft release v<version> of the three builds and the patch notes, refusing a version that has one already (so the
+  numbers never leap forward); the owner checks and publishes. Only Windows' carries WoW_patched.exe.
 - [ ] I2. Bug sweeps (round 396, the owner: "do some bug sweeps"): every mode played through by the agents, every
   menu at 640 x 480 in the five languages, the logs read for warnings; then R0, one last look through everything
   (37); the release (38, the owner)
@@ -330,7 +333,7 @@ original's files and limits are the lens for the settings, the interface, the la
     away once the game is installed. Next: a real Windows .lnk with the game's icon, and a Linux .desktop file
     written by the launcher at install with its absolute path.
 
-17a. [~] **Restore defaults, in chains** (round 381, the owner; round 382 in: Game Options, Presets, Restore every
+17a. [x] **Restore defaults, in chains** (round 381, the owner; round 382 in: Game Options, Presets, Restore every
     setting, a second click to do it): WoWRevived.ini made again from the table, keeping the sections `[Restore]
     Keep` lists (the screen, the language, the keys, the colours, the mods, the skirmish's choices by default); a
     section taken off the list is reset with the rest, one added is kept. Round 383: the chain as a menu (Presets,

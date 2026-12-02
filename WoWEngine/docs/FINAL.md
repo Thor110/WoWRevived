@@ -486,6 +486,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 41. **Round 404**: A6 in part, the war map editor's sea and land brush (`paint=`, W / Shift+W, lakes kept, tested); the
     viewer's caption inside its frame on both sides; the owner's title card for the trailer.
 
+42. **Round 405**: quick wins Q1 (`"Sound borders scaled"`), Q4 (already so), Q6 (`"Most to a group of singles"`), Q10
+    (WoWEngine.desktop); the workflow's draft releases (I0); LENS.md "Projects unite".
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

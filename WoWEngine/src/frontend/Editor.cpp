@@ -592,7 +592,7 @@ namespace wow
                     const size_t group = list < 2 ? objects[i].BattleUnitCount() : 0;
                     if (group) row += " (" + std::to_string(group) + ")";
                     m->AddButtonText(CmdEditObject, row, list * 1000 + int(i));
-                    if (group > size_t(GroupMost())) m->WarnLast();
+                    if (group > size_t(GroupMost(type))) m->WarnLast();
                 }
             }
             m->AddButtonText(CmdEditAddKind, res.String(enginetext::EdAdd));
@@ -606,6 +606,17 @@ namespace wow
     // (round 387, the owner: the save editor's "limit lens" for groups) an object's menu: removed, or a unit's group
     // made larger or smaller; the original's most (8, [Editor] "Most to a group") said, and past it in red
     int FrontEnd::GroupMost() const { return std::clamp(ini.GetInt("Editor", "Most to a group", 8), 1, 256); }
+
+    // (round 405, TASKLIST Q6 / 0n, the owner: "limit 8 (handling machine and digger 4)") a kind's own most: the types
+    // the original fields one at a time (the handling machines, the digging machines, the scouts' like) take
+    // [Editor] "Most to a group of singles" (4), the rest "Most to a group" (8)
+    int FrontEnd::GroupMost(int type) const
+    {
+        if (const WarMap* map = ActiveWarMap())
+            if (auto u = map->Units().find(type); u != map->Units().end() && u->second.battleUnits == 1)
+                return std::clamp(ini.GetInt("Editor", "Most to a group of singles", 4), 1, 256);
+        return GroupMost();
+    }
 
     std::unique_ptr<Screen> FrontEnd::EditObjectMenu()
     {
@@ -629,7 +640,7 @@ namespace wow
         m->AddHeadingText(name);
         if (list < 2)
         {
-            const int n = int(o.BattleUnitCount()), most = GroupMost();
+            const int n = int(o.BattleUnitCount()), most = GroupMost(o.Type());
             m->AddButtonText(CmdEditGroup, enginetext::FillText(res.String(enginetext::EdGroupMore), std::to_string(n)), 100000);
             m->AddButtonText(CmdEditGroup, enginetext::FillText(res.String(enginetext::EdGroupLess), std::to_string(n)), 0);
             const std::string note = enginetext::FillText(enginetext::FillText(res.String(n > most ? enginetext::EdGroupPast : enginetext::EdGroupWithin), std::to_string(n)), std::to_string(most));

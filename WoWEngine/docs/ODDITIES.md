@@ -209,7 +209,7 @@ corner of each is scaled: the inner borders' left and top, the outer borders' ri
 width / 640 and height / 480. The other sides stay as set. So on a larger screen sounds to the left and above
 keep full volume further out than sounds to the right and below, and fade out sooner on the left and top than
 on the right and bottom. It reads like a slip (each border half done). The engine does the same (update 194);
-scaling all four sides would be a modern fix, not made.
+scaling all four sides would be a modern fix: `[Modern] "Sound borders scaled"` (round 405, off) makes it.
 
 ## Midnight and noon show as 00 (update 306)
 

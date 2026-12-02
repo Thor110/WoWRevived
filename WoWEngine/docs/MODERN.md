@@ -378,6 +378,12 @@ menu and the one button in Game Options; turning WoW Engine's options on sets it
 again so every new entry shows; after that the switch stays in Presets. An install played before keeps what it has.
 The tools' runs (screenshots, agents, the arena, records, matches, `--open`) never count as a first start.
 
+### Sound borders scaled (round 405)
+
+`[Modern] "Sound borders scaled"` (off): on a screen larger than 640 x 480 all four sides of the sound borders are
+scaled, not only the two the original scales (ODDITIES.md), so a sound off the right of a wide screen fades as one off
+the left does.
+
 ### Colour vision (round 403)
 
 `[Modern] "Colour vision"`: Normal (the default), Protanopia, Deuteranopia or Tritanopia. The whole picture is

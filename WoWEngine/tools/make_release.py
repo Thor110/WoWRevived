@@ -154,6 +154,16 @@ def main():
             shortcut.write_bytes(f'#!/bin/sh\n# Starts WoW Engine as the {side}s.\ncd "$(dirname "$0")" && exec ./WoWEngine {flag} "$@"\n'.encode())
             shortcut.chmod(0o755)
     print('  WoW Human Game and WoW Martian Game shortcuts')
+    # (round 405, TASKLIST Q10) on Linux a .desktop launcher beside the programs: double-clicked in a file manager it
+    # starts WoWLauncher from its own folder (%k, the .desktop file's path), so it works wherever the release is put
+    if not WINDOWS and not MACOS:
+        desktop = out / 'WoWEngine.desktop'
+        desktop.write_bytes(('[Desktop Entry]\nType=Application\nName=WoW Engine\n'
+                             'Comment=Jeff Wayne\'s The War of the Worlds, rebuilt\n'
+                             'Exec=sh -c \'cd "$(dirname "%k")" && exec ./WoWLauncher\'\n'
+                             'Terminal=false\nCategories=Game;StrategyGame;\n').encode())
+        desktop.chmod(0o755)
+        print('  WoWEngine.desktop')
 
     missing = []
     for path, required in files:

@@ -39,6 +39,8 @@ running list, a line a round, stays in DISCORD.md.
 - Auto Resolve now says on the war map who took the sector.
 - The launcher has an Options page: on Windows it can start the original game (WoWRevived's patched WoW.exe) instead of WoW Engine, both reading the same WoWRevived.ini.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.
+- Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.
+- Linux releases have a WoWEngine.desktop launcher beside the programs.
 - A Modern option shows noon and midnight as 12 on the war map's finishing times.
 - Battle music plays all the way through (the original's stopping is a setting); menus fit every resolution.
 - Multiplayer: Constant speed is the default; Leave area works on any battle map with no battle on.

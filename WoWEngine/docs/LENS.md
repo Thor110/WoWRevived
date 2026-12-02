@@ -78,6 +78,10 @@ campaign for a 1998 game, as many as there are seeds. And the fun side of it the
 there are names for them (WoWRevived, WoWEngine, WoWExpanded, WoWUltimate...), the naming problem of a state space
 without end. TASKLIST B5 and E1 make it a button.
 
+Projects unite (round 405, the owner): since the owner's Alien Trilogy reimplementation went up, others' have appeared
+as trailers. The same state-space way of working (the original as the lens, every variable a setting, seeds and
+records) could join such projects rather than each starting again; worth suggesting to them.
+
 ## One ini for both executables (round 399, the owner)
 
 The original game kept its settings and limits in the registry; WoWRevived's patches redirect them into
