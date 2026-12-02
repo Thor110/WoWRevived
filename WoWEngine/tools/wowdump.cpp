@@ -72,6 +72,7 @@ static int Usage()
         "       wowdump <archive> <outdir> [--raw] extract entries\n"
         "       wowdump --check <game folder>      check for the required game files\n"
         "       wowdump --statespace [sectors]  the earths' and maps' state space, the original's and WoW Engine's\n"
+        "       wowdump --statespace-factors [sectors]  each count's exact factors (tools/statespace_chart.py)\n"
         "       wowdump --fractal <ruleset.fractal> <out.png> [size] [depth]  a fractal drawn as the map tools use it\n"
         "       wowdump --fractal-sheet <Fractals folder> <out.png> [cell]  every template on one sheet\n"
         "       wowdump --package \"<settings line>\"|<seed> <game folder> <out folder>  an earth's battle maps for the original game\n"
@@ -565,6 +566,20 @@ int main(int argc, char** argv)
 
         // (round 389) the earths' and maps' state space: each dimension's count within the original's limits and WoW
         // Engine's, as powers of ten (core/StateSpace.h, docs/STATESPACE.md "The earths' space")
+        // (round 397) each row's exact factors, a line a row: name, the original's and WoW Engine's (base^power joined by
+        // *, 1 for one way only), its note, tab separated; tools/statespace_chart.py writes the numbers out and draws them
+        if (first == "--statespace-factors")
+        {
+            const int sectors = argc >= 3 ? std::max(2, std::atoi(argv[2])) : 30;
+            auto text = [](const wow::statespace::Factors& f) {
+                std::string s;
+                for (const auto& [b, p] : f) s += (s.empty() ? "" : "*") + std::to_string(b) + "^" + std::to_string(p);
+                return s.empty() ? std::string("1") : s;
+            };
+            for (const auto& r : wow::statespace::Rows(sectors))
+                std::printf("%s\t%s\t%s\t%s\n", r.name.c_str(), text(r.originalFactors).c_str(), text(r.engineFactors).c_str(), r.note.c_str());
+            return 0;
+        }
         if (first == "--statespace")
         {
             const int sectors = argc >= 3 ? std::max(2, std::atoi(argv[2])) : 30;

@@ -455,6 +455,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     London with the agent); TASKLIST A6 (road and sea brushes), I2 (bug sweeps), I3 (the trailer after the
     release); TRAILER.md "The next trailer's shots".
 
+34. **Round 397**: the state space as exact factors (core/StateSpace.h), `wowdump --statespace-factors`,
+    tools/statespace_chart.py: the radar chart (docs/statespace/chart.svg, in the README) and both numbers in full
+    (218,218 and 218,563 digits); STATESPACE.md "The chart and the numbers written out", every variable explained.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

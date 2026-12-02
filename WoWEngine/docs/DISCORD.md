@@ -86,3 +86,4 @@ new lines go at the end.
 - The battle map editor: U places a unit of either side's where the mouse is, for the side you're ordering (a Martian unit as the Humans' own), and it stays on the war map.
 - Planned: road and sea brushes in the editors; bug sweeps before the release; a mid-length trailer afterwards, made from automated skirmish simulations.
 - The battle map editor's U places buildings too, finished, of either side.
+- The state space charted: the original game's shape inside WoW Engine's, one spoke a dimension, and both numbers written out in full (about 218,000 digits each), linked from the README.

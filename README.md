@@ -8,7 +8,11 @@ The definitive preservation patch and revival project for the classic Rage Softw
 
 **NEW : WoWEngine** - the game's engine rebuilt from the ground up in modern C++ and SDL3, natively for Windows, macOS and Linux. It runs on the original disc files, aims to play exactly like the original, and includes all of the features and file fixes made for WoWRevived, plus a Modern Options menu with battle zoom, HUD scaling, group keys, more save slots and more. See [Decomp/Recomp - WoWEngine](#decomprecomp---wowengine) below.
 
-**The state space** - how many earths and maps there are to make: about **10^218,217** within the original game's limits ( every one playable by the original executable ) and about **10^218,562** within WoW Engine's. The original's frame is the lens; WoW Engine opens it up and folds back into it. ( Counted by `wowdump --statespace` and shown on the earth editor's Files menu; WoWEngine/docs/STATESPACE.md "The earths' space". ) The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
+**The state space** - how many earths and maps there are to make: about **10^218,217** within the original game's limits ( every one playable by the original executable ) and about **10^218,562** within WoW Engine's. The original's frame is the lens; WoW Engine opens it up and folds back into it. ( Counted by `wowdump --statespace` and shown on the earth editor's Files menu; WoWEngine/docs/STATESPACE.md "The earths' space"; the chart below, and every digit of both numbers in [WoWEngine/docs/statespace](WoWEngine/docs/statespace). )
+
+![The state space: the original game inside WoW Engine](WoWEngine/docs/statespace/chart.svg)
+
+The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
 
 <table>
   <tr>
@@ -710,7 +714,8 @@ side by side, advanced players can install WoWRevived's own release ( its patche
 files: WoW Engine's Pack for the original game and `--convert-save` make maps and saves it loads. A launcher that does
 this for you, with a map and mod manager, is planned. How many earths and maps there are to make, within the
 original's limits and within WoW Engine's, is counted on the earth editor's Files menu and by `wowdump --statespace`
-( about 10^218,217 the original can play and 10^218,562 for WoW Engine; WoWEngine/docs/STATESPACE.md ).
+( about 10^218,217 the original can play and 10^218,562 for WoW Engine; WoWEngine/docs/STATESPACE.md "The chart and
+the numbers written out" explains how they're counted, every variable, and links both numbers written out in full ).
 
 The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),

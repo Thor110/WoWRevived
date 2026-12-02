@@ -70,7 +70,8 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] F5. The formats probed (round 395): the model, animation, building and ability formats, the cut abilities; the
   sprite files' unused right-click menus and editor boxes found, read out and repurposed for the editors' tools and
   the maps' right-click menus where there's room
-- [ ] F6. The three lenses mapped (round 395, LENS.md "Three lenses"): the state space drawn as one figure, the
+- [~] F6. The three lenses mapped (round 395, LENS.md "Three lenses"; round 397 in: the chart of the first two,
+  docs/statespace/chart.svg, and both numbers written out in full, STATESPACE.md "The chart"): the state space drawn as one figure, the
   original's limits and WoW Engine's on every axis; how far the original goes on its own files (the .ojd fixes and
   bonuses it already supports), found by test
 

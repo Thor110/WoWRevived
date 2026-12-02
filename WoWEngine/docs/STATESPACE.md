@@ -183,3 +183,41 @@ Each delivery is numbered: **WoWEngine-update-NNN** (here), **Potentia-update-NN
 line in the shared log, SIEVE-UPDATES.md at the top of all three repositories. The owner's intent: these numbers go into each project's manifest, so a save, a record or a
 build names the update it came from, and the sieve can work backwards and forwards through every version of every
 game that joins it.
+
+## The chart and the numbers written out (round 397)
+
+The owner: "plot out the state space small original engine and large new engine possibilities as if it were a
+chart ... explain the algorithm, list and explain all the variables and note the theoretical potential number".
+
+![The state space chart](statespace/chart.svg)
+
+**The algorithm.** Every dimension above is a count of the values it can take, and the dimensions are independent:
+a choice in one never limits another. So the number of distinct earths-and-maps is the product of the counts, and
+its power of ten the sum of their logarithms. Each count is kept exactly as factors, a base to a power
+(`core/StateSpace.h`): a 64-bit seed is 2^64, a map's 301 x 301 vertex heights 256^90,601. `wowdump
+--statespace-factors` prints them; `tools/statespace_chart.py` multiplies them out with whole numbers (no rounding:
+Python's integers have no size limit) into [statespace/original.txt](statespace/original.txt) and
+[statespace/engine.txt](statespace/engine.txt), every digit, a hundred to a line (each about 220 KB), and draws
+`statespace/chart.svg` (and `chart.png`, made from it at twice the size for the trailer, by any browser): one spoke a dimension, the distance out along it the number of digits in that dimension's
+count on a log scale (so a choice of 5 and one of 10^218,189 can share a picture), the original's shape (orange)
+inside WoW Engine's (blue). A test keeps the README's banner, the files' digit counts and the rows in agreement; run
+the tool again when a row changes.
+
+**The variables**, each row of the table above:
+
+| Variable | The original | WoW Engine | Why |
+| --- | --- | --- | --- |
+| An earth's seed | 1 | 2^64 | the original has one earth; an earth from any 64-bit seed |
+| Its sectors | 1 | 29 (2-30) | the war map's sector map is a byte; 999 when widened |
+| Its size | 1 | 3,497^2 | 600-4096 pixels each way |
+| Land, islands, roughness, the land's pull | 1 | 71 x 101 x 100 x 101 | land 10-80%, islands 0-100, rough 1-100, pull 0-100 |
+| A fractal over it | 1 | 59,400 | 197 templates and none, power 1-100, three uses |
+| Hand edits, each sector | 1 | (4096 x 4096 x 376 x 2)^30 | a moved middle, a pull of 25-400%, cut or kept |
+| Battle maps made from a seed | 2^64 | 2^64 | packed for the original game: it plays them |
+| A battle map edited by hand | 256^90,601 | 256^90,601 | each vertex's height on the largest map, 301 x 301 |
+| A save's group | 5 | 256 | the original made 1-5; the save format holds 256 |
+| A skirmish battle's settings | 239,811,840 | 239,811,840 | 2 x 2 x 30 x 4 x 24 x 3^4 x 257 (above) |
+
+The theoretical potential, then: **about 10^218,217 within the original game's limits** (218,218 digits) and **about
+10^218,562 within WoW Engine's** (218,563 digits; with 999 sectors, 10^228,352). They count what can be made and
+edited, before a single order is given in play: every game played forks each of them again.

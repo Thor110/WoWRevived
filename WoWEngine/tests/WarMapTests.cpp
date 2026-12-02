@@ -521,4 +521,20 @@ TEST("statespace: the README's banner has the counted numbers")
     REQUIRE(!readme.empty());
     CHECK(readme.find("**10^" + grouped((long long)(o + 0.5)) + "**") != std::string::npos);
     CHECK(readme.find("**10^" + grouped((long long)(e + 0.5)) + "**") != std::string::npos);
+    // (round 397) and the numbers written out in docs/statespace (tools/statespace_chart.py) have as many digits as the
+    // count says: made again when the rows change
+    for (const auto& [file, total] : { std::pair<const char*, double>{ "original.txt", o }, { "engine.txt", e } })
+    {
+        std::ifstream f(std::string(WOWENGINE_SOURCE_DIR) + "/docs/statespace/" + file);
+        std::string title, digits;
+        std::getline(f, title);
+        std::getline(f, digits);
+        CHECK(digits.rfind(grouped((long long)std::floor(total) + 1) + " digits", 0) == 0);
+    }
+    // the rows' exact factors and their powers of ten agree
+    for (const auto& r : wow::statespace::Rows())
+    {
+        CHECK(std::abs(wow::statespace::LogOf(r.originalFactors) - r.original) < 1e-9);
+        CHECK(std::abs(wow::statespace::LogOf(r.engineFactors) - r.engine) < 1e-9);
+    }
 }

@@ -42,6 +42,8 @@ headless by the agents and the arena, docs/MODES.md "Filming") with footage capt
 - **This seed, explained**: a line taken apart key by key, red where it passes the original's limits (round 394).
 - **The lens**: the same map made, held to the original's limits, and played in the original executable.
 - **The editor's undo**: changes undone one at a time from the Escape menu (round 393).
+- **The state space chart** (round 397): docs/statespace/chart.svg, the original's orange shape inside WoW Engine's
+  blue; then the 218,563 digits of WoW Engine's number scrolling past (docs/statespace/engine.txt).
 
 ## What it has to do
 
