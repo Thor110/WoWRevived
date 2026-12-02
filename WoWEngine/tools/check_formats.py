@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""The game's own files written back the same (round 431, docs/FORMATS.md gap 4): every archive rebuilt from its
+entries (Dat.wow, MAPS.WoW, sfx.wow and the two VOX archives) and every FFUH entry compressed again, the two start
+saves read and written again, and every unit model taken to OBJ and back; each compared byte for byte.
+
+  check_formats.py <wowdump> <game folder>
+
+Needs the game's files, so it runs where they are, not in CI. Exit 0 when everything comes back the same.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+
+
+def run(args):
+    p = subprocess.run(args, capture_output=True, text=True, errors='replace')
+    return p.returncode, (p.stdout + p.stderr).strip().splitlines()
+
+
+def main(argv):
+    if len(argv) < 3:
+        print(__doc__)
+        return 2
+    wowdump, game = argv[1], argv[2]
+    bad = 0
+    code, out = run([wowdump, '--roundtrip', game])
+    last = out[-1] if out else '(nothing)'
+    ok = code == 0 and ' rebuilt the same' in last and last.split(' of ')[0].strip() == last.split(' of ')[1].split()[0]
+    print(('ok   ' if ok else 'FAIL ') + 'archives: ' + last)
+    bad += not ok
+    with tempfile.TemporaryDirectory() as tmp:
+        for save in ('Human.000', 'Martian.000'):
+            path = next((os.path.join(game, n) for n in os.listdir(game) if n.lower() == save.lower()), None)
+            if not path:
+                print('skip saves: no ' + save)
+                continue
+            code, out = run([wowdump, '--resave', path, os.path.join(tmp, save)])
+            ok = code == 0 and out and 'written the same' in out[-1]
+            print(('ok   ' if ok else 'FAIL ') + save + ': ' + (out[-1] if out else '(nothing)'))
+            bad += not ok
+    dat = next((os.path.join(game, d, f) for d in os.listdir(game) if d.lower() == 'dat'
+                for f in os.listdir(os.path.join(game, d)) if f.lower() == 'dat.wow'), None)
+    if dat:
+        code, out = run([wowdump, '--objcheck', dat])
+        ok = code == 0 and out and ' 0 differ' in out[-1]
+        print(('ok   ' if ok else 'FAIL ') + 'models: ' + (out[-1] if out else '(nothing)'))
+        bad += not ok
+    print('formats: ' + ('all the same' if not bad else f'{bad} not the same'))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

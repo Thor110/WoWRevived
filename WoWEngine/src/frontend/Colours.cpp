@@ -185,6 +185,15 @@ namespace wow
             m->iconRow = m->ButtonCount();
             m->AddButtonText(CmdColourIcon, enginetext::FillText(res.String(enginetext::CoIcon), shown));
         }
+        // (round 431, TASKLIST AX2) the whole picture corrected for colour blindness, stepped through its four kinds
+        {
+            static const char* const Kinds[] = { "Normal", "Protanopia", "Deuteranopia", "Tritanopia" };
+            static const int Names[] = { enginetext::CoVisNormal, enginetext::CoVisProtan, enginetext::CoVisDeutan, enginetext::CoVisTritan };
+            const std::string now = ini.GetString("Modern", "Colour vision", "Normal");
+            int at = 0;
+            for (int k = 0; k < 4; k++) if (now == Kinds[k]) at = k;
+            m->AddButtonText(CmdColourVision, enginetext::FillText(res.String(enginetext::CoVision), res.String(Names[at])));
+        }
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
@@ -346,6 +355,17 @@ namespace wow
         if (command.id == CmdColourCampaigns)
         {
             ini.SetBool("Colours", "In campaigns", !ini.GetBool("Colours", "In campaigns", false));
+            const int back = screen ? screen->Previous() : 0x90;
+            ShowMenu(ColourPicker(back), back);
+            return true;
+        }
+        if (command.id == CmdColourVision)
+        {
+            static const char* const Kinds[] = { "Normal", "Protanopia", "Deuteranopia", "Tritanopia" };
+            const std::string now = ini.GetString("Modern", "Colour vision", "Normal");
+            int at = 0;
+            for (int k = 0; k < 4; k++) if (now == Kinds[k]) at = k;
+            ini.SetString("Modern", "Colour vision", Kinds[(at + 1) % 4]);
             const int back = screen ? screen->Previous() : 0x90;
             ShowMenu(ColourPicker(back), back);
             return true;

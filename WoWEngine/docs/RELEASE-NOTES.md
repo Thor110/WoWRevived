@@ -30,7 +30,7 @@ it is.
   starts.
 - **The computer player**: the original's or WoW Engine's own, at a depth you choose; Difficulty in five steps.
 - **Colours**: each side's battle colours turned round the colour wheel, presets, a player icon; colour-vision
-  correction ([Modern] "Colour vision" in WoWRevived.ini).
+  correction (Game Options, Colours, Colour vision).
 - **Walk about**: F8 pauses a battle and walks the battlefield in first person (off by default: [Modern]
   "Walk about" = 1, or Every modern option on).
 - **Languages**: the game's text in English, French, German, Italian or Spanish, changed from the launcher; German

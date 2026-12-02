@@ -37,6 +37,7 @@ namespace wow
 
     bool Settings::RestoreDefaults()
     {
+        generation++;
         std::string keep;
         if (!ini->Get("Restore", "Keep", keep)) keep = DefaultKeep;
         std::vector<std::pair<std::string, std::vector<std::pair<std::string, std::string>>>> kept;
@@ -110,6 +111,7 @@ namespace wow
     void Settings::SetString(const char* section, const char* name, const std::string& value)
     {
         ini->Set(section, name, value);
+        generation++;
         if (!ini->Save()) SDL_Log("Couldn't save %s", IniStore::FileName());
     }
 

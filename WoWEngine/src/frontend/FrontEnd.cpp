@@ -3279,7 +3279,7 @@ namespace wow
     // screen, palette, mod and overlay is reached and nothing can keep a colour from it. Normal leaves it as it is.
     void FrontEnd::ColourVisionPass(Canvas& canvas) const
     {
-        const std::string kind = ini.GetString("Modern", "Colour vision", "Normal");
+        const std::string& kind = DrawSettings().colourVision;
         // each kind's simulation in RGB (Vienot et al.), then the correction I + M (I - S), M moving the lost
         // difference into the channels left
         static const double Sim[3][9] = {
@@ -3312,10 +3312,24 @@ namespace wow
         }
     }
 
+    // (round 431, the performance review: settings read every frame, each a lock and a search) kept, and read again
+    // only when a setting has changed (Settings::Generation)
+    const FrontEnd::FrameSettings& FrontEnd::DrawSettings() const
+    {
+        if (frameSettings.generation != ini.Generation() + 1)
+        {
+            frameSettings.generation = ini.Generation() + 1;
+            frameSettings.colourVision = ini.GetString("Modern", "Colour vision", "Normal");
+            frameSettings.menuScale = std::clamp(ini.GetInt("Modern", "Menu scale", 100), 100, 300);
+            frameSettings.hudScale = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
+        }
+        return frameSettings;
+    }
+
     bool FrontEnd::MenuArea(int& x, int& y, int& w, int& h) const
     {
         if (!dynamic_cast<const Menu*>(screen.get())) return false;
-        const int percent = std::clamp(ini.GetInt("Modern", "Menu scale", 100), 100, 300);
+        const int percent = DrawSettings().menuScale;
         // no larger than the picture
         const int fit = std::min(pictureW * 100 / 640, pictureH * 100 / 480);
         const int p = std::min(percent, fit);
@@ -3394,7 +3408,7 @@ namespace wow
     {
         panelW = w;
         panelH = h;
-        const int percent = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
+        const int percent = DrawSettings().hudScale;
         if (percent == 100) return;
         const int pw = (w * 100 / percent) & ~1, ph = (h * 100 / percent) & ~1;
         if (pw >= 640 && ph >= 480) { panelW = pw; panelH = ph; return; }

@@ -49,7 +49,8 @@ namespace wow
         int id = 0;
         int type = 0;
         float volume = 1.0f;
-        int priority = 0xC0;     // 0x80 for speech
+        int priority = 0xC0;     // 0x80 for speech (round 431, the formats audit: really the sound buffer's DSBCAPS flags,
+                                 // docs/survey/part09.md; the name kept)
         bool loop = false;       // opcode 7
         bool positional = false; // opcode 18
         bool flag6 = false;

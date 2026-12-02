@@ -619,6 +619,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     the size from a HEAD request, the bar, speed and time left; the FMV folders taken out, one folder down too), the
     Downloading phase, --get-hd-movies; tried on a local server; HD-MOVIES.txt shipped (make_release.py, CMake).
 
+68. **Round 431**: AX2's Colour vision row (CmdColourVision 0x9077, CoVision and its four, 1951-1955); the Mods page's
+    HD row (HdMoviesLink, CmdModHd 0x9078 starting WoWLauncher --get-hd-movies, the game closing; MoHdGet 1956); the
+    launcher's Pause/Resume/Cancel (hdPaused, hdCancel; curl -C - resuming, 33 starting over; Exit keeping the part);
+    Settings::Generation and FrontEnd::DrawSettings (Colour vision, Menu scale, HUD scale read once until a change);
+    tools/check_formats.py (wowdump --roundtrip now with the VOX archives, --resave, --objcheck), in the full check;
+    the stale notes (AiTable.h, Models.h, SoundTable.h, ENGINE_LIMITS' map names, MODELS.md's pieces); PrAbout's
+    "everything is an option"; the artwork catalogue begun (docs/ARTWORK.md, next round).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

@@ -145,7 +145,8 @@ int main(int argc, char** argv)
                 return std::nullopt;
             };
             struct Want { const char* dir; const char* file; };
-            const Want wants[] = { { "DAT", "Dat.wow" }, { "MAPS", "MAPS.WoW" }, { "SFX", "sfx.wow" } };
+            // (round 431, the formats audit: the voices too)
+            const Want wants[] = { { "DAT", "Dat.wow" }, { "MAPS", "MAPS.WoW" }, { "SFX", "sfx.wow" }, { "VOX", "human.wow" }, { "VOX", "martian.wow" } };
             int archives = 0, sameArchives = 0;
             size_t entries = 0, packed = 0, samePacked = 0, decodedOnly = 0;
             for (const Want& w : wants)

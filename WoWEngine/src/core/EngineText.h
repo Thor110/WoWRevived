@@ -151,7 +151,9 @@ namespace wow::enginetext
         KyEdSites,                                                                                            // 1945 (round 411)
         CoIcon, CoIconNone,                                                                                   // 1946-1947 (round 414)
         EdForOriginal, EdForOriginalDone, EdForOriginalNot,                                                   // 1948-1950 (round 429)
-        Last = 1950,
+        CoVision, CoVisNormal, CoVisProtan, CoVisDeutan, CoVisTritan,                                         // 1951-1955 (round 431)
+        MoHdGet,                                                                                              // 1956 (round 431)
+        Last = 1956,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -458,11 +460,11 @@ namespace wow::enginetext
                     "Haz clic en una fila, gira la rueda, o izquierda y derecha; haz clic en un sector y luego donde va su centro; doble clic en la tierra para editarla." } },
         { EeRow, { "Earth: %s sectors (the editor)", "Terre : %s secteurs (l'éditeur)", "Welt: %s Sektoren (der Editor)", "Terra: %s settori (l'editor)", "Tierra: %s sectores (el editor)" } },
         { PrMenu, { "Presets", "Préréglages", "Voreinstellungen", "Preimpostazioni", "Preajustes" } },
-        { PrAbout, { "Every gameplay setting at once. The screen, the language, the keys and the sound stay as they are.",
-                     "Tous les réglages de jeu à la fois. L'écran, la langue, les touches et le son restent tels quels.",
-                     "Alle Spieleinstellungen auf einmal. Bildschirm, Sprache, Tasten und Ton bleiben, wie sie sind.",
-                     "Tutte le impostazioni di gioco insieme. Schermo, lingua, tasti e suono restano come sono.",
-                     "Todos los ajustes de juego a la vez. La pantalla, el idioma, las teclas y el sonido no cambian." } },
+        { PrAbout, { "Everything WoW Engine adds is an option, off until you choose it. Here, every gameplay setting at once; the screen, the language, the keys and the sound stay as they are.",
+                     "Tout ce qu'ajoute WoW Engine est une option, désactivée jusqu'à votre choix. Ici, tous les réglages de jeu à la fois ; l'écran, la langue, les touches et le son restent tels quels.",
+                     "Alles, was WoW Engine hinzufügt, ist eine Option, aus, bis Sie sie wählen. Hier alle Spieleinstellungen auf einmal; Bildschirm, Sprache, Tasten und Ton bleiben, wie sie sind.",
+                     "Tutto ciò che WoW Engine aggiunge è un'opzione, spenta finché non la scegli. Qui, tutte le impostazioni di gioco insieme; schermo, lingua, tasti e suono restano come sono.",
+                     "Todo lo que añade WoW Engine es una opción, desactivada hasta que la elijas. Aquí, todos los ajustes de juego a la vez; la pantalla, el idioma, las teclas y el sonido no cambian." } },
         { PrOriginal, { "As the original game", "Comme le jeu original", "Wie das Originalspiel", "Come il gioco originale", "Como el juego original" } },
         { PrDefaults, { "WoW Engine's defaults", "Les réglages de WoW Engine", "Die Standards von WoW Engine", "Le predefinite di WoW Engine", "Los ajustes de WoW Engine" } },
         { PrAllModern, { "Every modern option on", "Toutes les options modernes", "Alle modernen Optionen an", "Tutte le opzioni moderne", "Todas las opciones modernas" } },
@@ -761,6 +763,14 @@ namespace wow::enginetext
         // (round 429, the owner: saves scaled between the two executables, from the game on every system)
         { EdForOriginal, { "Save a copy for the original game", "Copie pour le jeu original", "Kopie für das Originalspiel", "Copia per il gioco originale", "Copia para el juego original" } },
         { EdForOriginalDone, { "For the original game: For the original\\%s (put it beside Human.000)", "Pour le jeu original : For the original\\%s (à mettre près de Human.000)", "Für das Originalspiel: For the original\\%s (neben Human.000 legen)", "Per il gioco originale: For the original\\%s (da mettere accanto a Human.000)", "Para el juego original: For the original\\%s (ponlo junto a Human.000)" } },
+        // (round 431, TASKLIST AX2) [Modern] "Colour vision" on the Colours page
+        { CoVision, { "Colour vision: %s", "Vision des couleurs : %s", "Farbsehen: %s", "Visione dei colori: %s", "Visión del color: %s" } },
+        // (round 431) the Mods page's row fetching WoWRevived's HD movies through the launcher
+        { MoHdGet, { "Download the HD movies (%s, about 800 MB)", "Télécharger les films HD (%s, environ 800 Mo)", "HD-Filme herunterladen (%s, ca. 800 MB)", "Scarica i filmati HD (%s, circa 800 MB)", "Descargar los vídeos HD (%s, unos 800 MB)" } },
+        { CoVisNormal, { "normal", "normale", "normal", "normale", "normal" } },
+        { CoVisProtan, { "red-blind (protanopia)", "rouge (protanopie)", "rotblind (Protanopie)", "rosso (protanopia)", "rojo (protanopía)" } },
+        { CoVisDeutan, { "green-blind (deuteranopia)", "vert (deutéranopie)", "grünblind (Deuteranopie)", "verde (deuteranopia)", "verde (deuteranopía)" } },
+        { CoVisTritan, { "blue-blind (tritanopia)", "bleu (tritanopie)", "blaublind (Tritanopie)", "blu (tritanopia)", "azul (tritanopía)" } },
         { EdForOriginalNot, { "Not made for the original game: %s", "Pas faite pour le jeu original : %s", "Nicht für das Originalspiel erstellt: %s", "Non creata per il gioco originale: %s", "No creada para el juego original: %s" } },
         { KyEdSites, { "Build sites shown or hidden", "Sites de construction affichés ou cachés", "Bauplätze zeigen oder verbergen",
                        "Siti di costruzione mostrati o nascosti", "Sitios de construcción mostrados u ocultos" } },

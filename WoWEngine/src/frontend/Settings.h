@@ -3,6 +3,7 @@
 // the game itself uses ("Sound\Volume" / "Master", "Options" / "Show lights"...), so existing installs carry over.
 // Every change is saved straight away.
 #pragma once
+#include <cstdint>
 #include "core/GameFiles.h"
 
 #include <map>
@@ -30,8 +31,11 @@ namespace wow
         void SetBool(const char* section, const char* name, bool value) { SetInt(section, name, value ? 1 : 0); }
         // (update 282, docs/NETWORK.md N0.4) a network match's rules: the host's values of the settings that change
         // the game, read in place of this machine's own for the match and never written to the file
-        void SetOverlay(std::map<std::pair<std::string, std::string>, std::string> values) { overlay = std::move(values); }
-        void ClearOverlay() { overlay.clear(); }
+        void SetOverlay(std::map<std::pair<std::string, std::string>, std::string> values) { overlay = std::move(values); generation++; }
+        void ClearOverlay() { overlay.clear(); generation++; }
+        // (round 431, the performance review) a number that changes whenever any setting may have: what's read every
+        // frame is kept and read again only when it moves
+        uint64_t Generation() const { return generation; }
         // (round 381, the owner: "generate and regenerate as per procedural rules") every setting's description and
         // default written into the file (made if it isn't there), once, keeping what's set: the file the launcher
         // writes, whichever program starts first. Delete WoWRevived.ini and it's made again, every setting at its
@@ -48,6 +52,7 @@ namespace wow
         static constexpr const char* DefaultKeep = "Screen|WoW Engine|Keys|Colours|Mods|Skirmish|Restore";
 
     private:
+        uint64_t generation = 0;
         std::unique_ptr<IniStore> ini;
         std::map<std::pair<std::string, std::string>, std::string> overlay;
         bool Read(const char* section, const char* name, std::string& value) const;

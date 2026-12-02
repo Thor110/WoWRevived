@@ -67,7 +67,8 @@ I already have the game installed with WoWRevived. Do I need to install again?
 
 How do I get the HD movies?
   The launcher fetches them: Options, Install again or repair, "Download the HD movies" (about 800 MB for your
-  game's release), with a bar, the size, the speed and the time left. Or by hand: WoWRevived's 1080p upscales come
+  game's release), with a bar, the size, the speed and the time left; it can be paused, resumed or cancelled, and
+  carries on where it stopped. The game's Game Options, Mods page has the same row. Or by hand: WoWRevived's 1080p upscales come
   as a zip for your game's language with the FMV, FMV-Human and FMV-Martian folders
   at its top: extract it straight into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it
   replaces.
@@ -94,8 +95,8 @@ Which options are only in WoWRevived.ini?
     Walk about = 1            F8 on the battle map walks the battlefield in first person (README-WALKABOUT.txt)
     Side swap = 1             H switches the side you play on the maps, as the editor does
     Seasonal touches = 1      a touch on the menus on its day (Christmas Day: Santa hats and a line of cheer)
-    Colour vision = Protanopia (or Deuteranopia, Tritanopia)   the whole picture corrected for colour blindness
-  Game Options, Presets, Every modern option on turns most of these on at once.
+  Game Options, Presets, Every modern option on turns most of these on at once. (Colour vision has its row on
+  Game Options, Colours.)
 
 Can I turn the fog of war off, or build on steeper ground?
   The fog: [BattleMap] EnableFogOfWar = 0. Slopes: [Tweak] "Max Slope For Building On". A line starting with ; in

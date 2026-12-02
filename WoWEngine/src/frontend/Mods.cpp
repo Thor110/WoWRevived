@@ -11,10 +11,14 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 
+#include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
+#include "platform/Launch.h"
 
 #include "core/EngineText.h"
 #include "core/GameFiles.h"
@@ -26,6 +30,7 @@ namespace wow
         constexpr int CmdMods = 0x904F;         // the menu: param the page
         constexpr int CmdModToggle = 0x9050;    // a mod on or off: param its place in the list
         constexpr int PerPage = 6;
+        constexpr int CmdModHd = 0x9078;     // (round 431) the HD movies fetched by the launcher
         constexpr int CmdOptions = 0x8E;     // (the main menu's Options)
 
         struct Mod { std::string folder, name, author; };
@@ -97,6 +102,36 @@ namespace wow
         return out;
     }
 
+    // (round 431, the owner: the HD movies "accessible in game as well ... in case people skip past it") the link for
+    // this install's release in HD-MOVIES.txt beside the programs (the launcher's own list), while no .mp4 is in
+    // FMV-Human yet; "" otherwise
+    std::string FrontEnd::HdMoviesLink(std::string& language) const
+    {
+        language = ini.GetString("WoW Engine", "Human disc language", "");
+        if (language.empty()) language = ini.GetString("WoW Engine", "Language", "English");
+        std::error_code ec;
+        for (const auto& e : std::filesystem::directory_iterator(files.Root() / "FMV-Human", ec))
+        {
+            std::string ext = e.path().extension().string();
+            for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+            if (ext == ".mp4") return {};
+        }
+        const char* base = SDL_GetBasePath();
+        std::ifstream in(std::filesystem::path(base ? base : ".") / "HD-MOVIES.txt");
+        std::string line;
+        while (std::getline(in, line))
+        {
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+            const size_t eq = line.find('=');
+            if (line.empty() || line[0] == '#' || eq == std::string::npos) continue;
+            std::string key = line.substr(0, eq), value = line.substr(eq + 1);
+            while (!key.empty() && key.back() == ' ') key.pop_back();
+            while (!value.empty() && value.front() == ' ') value.erase(value.begin());
+            if (SDL_strcasecmp(key.c_str(), language.c_str()) == 0 && (value.rfind("https://", 0) == 0 || value.rfind("http://", 0) == 0)) return value;
+        }
+        return {};
+    }
+
     std::unique_ptr<Screen> FrontEnd::ModsMenu(int page)
     {
         const std::vector<std::string> on = Split(ini.GetString("Mods", "Enabled", ""));
@@ -104,6 +139,8 @@ namespace wow
         auto m = NewMenu(CmdMods);
         m->AddHeadingText(res.String(enginetext::MoMenu));
         m->AddTextBlock(m->WrapBlock(res.String(mods.empty() ? enginetext::MoNone : enginetext::MoAbout)));
+        if (std::string language; !netMatch && !InGame() && !HdMoviesLink(language).empty())
+            m->AddButtonText(CmdModHd, enginetext::FillText(res.String(enginetext::MoHdGet), language));
         const int pages = std::max(1, int((mods.size() + PerPage - 1) / PerPage));
         page = std::clamp(page, 0, pages - 1);
         modsPage = page;
@@ -125,6 +162,25 @@ namespace wow
         if (command.id == CmdMods)
         {
             ShowMenu(ModsMenu(command.param), CmdOptions);
+            return true;
+        }
+        if (command.id == CmdModHd)
+        {
+            // the launcher fetches them (its bar, speed and time left), the game closing so the files can be written
+            const char* base = SDL_GetBasePath();
+            const std::filesystem::path launcher = std::filesystem::path(base ? base : ".") /
+#ifdef _WIN32
+                "WoWLauncher.exe";
+#else
+                "WoWLauncher";
+#endif
+            const std::u8string root = files.Root().u8string();
+            if (LaunchDetached({ launcher.string(), "--target", std::string(root.begin(), root.end()), "--get-hd-movies" }))
+            {
+                SDL_Log("HD movies: WoWLauncher started to fetch them; the game closes");
+                quit = true;
+            }
+            else SDL_Log("HD movies: WoWLauncher couldn't be started (%s)", launcher.string().c_str());
             return true;
         }
         if (command.id == CmdModToggle)

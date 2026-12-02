@@ -9,7 +9,10 @@
 //   5  u16 a, b, c    adds a rule {a, b, c}
 //   6  u16 a, b, c, d, e   adds a rule with two more words
 // Rules for the side being played go in the lists at 0x518994, the other side's in those at 0x518814 (12 bytes
-// a list). What the lists and words mean is for the AI to work out; this only reads them.
+// a list). What the lists and words mean is for the AI to work out; this only reads them. (Round 431, the formats
+// audit: what the words turned out to be, docs/survey/part06.md: "value" is the entry's class (1 combat, 7
+// defence), "weight" its strength (times the side's [Tweak] multiplier, 1.0 or 2.0), and "list" the sector whose
+// build-site lists the rules go in; the names below are kept as they were.)
 #pragma once
 #include <cstdint>
 #include <map>

@@ -45,5 +45,5 @@ Headroom numbers come from parsing an installed game's files. "WoW.exe table" = 
 2. **Bounds-check proof** for each loader (0x414410, 0x437750, 0x441580, 0x463D10, 0x40E7A0 GType size, 0x414DE0 KAT count), recorded in ENGINE_LIMITS.md with each table's free ids. An editor should refuse ids past them.
 3. ~~Keep engine-only TEXT ids away from any WoW.exe~~ (done in round 425, above).
 4. **Run the real-data round trips in ctest** when the game folder is there. Add VOX archives, fonts, sprites (engine multi-frame encoder) and IOB.
-5. **Name the unknown OBJ fields** (records 6/10-13, field52/56/28/4C/92/98/A1-A4) and the WOF/IOB/CLS header words. Fix the stale comments (AiTable.h, Models.h:17, SoundTable priority) and the WoWViewer FNT/SPR offset bugs.
-6. **Settle the WOF piece limit** (500 vs 32767) and the .nsb object sizes beyond the three known classes.
+5. (Round 431: the stale comments put right, AiTable.h, Models.h, SoundTable.h, ENGINE_LIMITS.md's map name table, MODELS.md's piece limit.) **Name the unknown OBJ fields** (records 6/10-13, field52/56/28/4C/92/98/A1-A4) and the WOF/IOB/CLS header words. Fix the stale comments (AiTable.h, Models.h:17, SoundTable priority) and the WoWViewer FNT/SPR offset bugs.
+6. ~~Settle the WOF piece limit~~ (round 431: 500 the game's own models' most, 32767 the loader's) and the .nsb object sizes beyond the three known classes.

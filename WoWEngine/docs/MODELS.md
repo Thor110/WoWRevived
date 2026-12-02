@@ -7,7 +7,8 @@ page is in README-TEXTURE-PACKS.txt ("Models").
 
 ## What a WOF is (as the engine reads it: `core/WofView`, `core/Models`, `core/WofMesh`)
 
-- A tree of up to 500 **pieces**, each named (16 characters), with a **pivot**, up to 255 **points** (three words
+- A tree of up to 500 **pieces** (the most the game's own models need; WoW.exe's loader takes up to 32,767, read as a
+  signed word, ENGINE_LIMITS.md), each named (16 characters), with a **pivot**, up to 255 **points** (three words
   each, relative to the piece's place) and up to 255 **triangles** (10 bytes: three point numbers, a material, and
   each corner's place in the atlas from the material's place). The root's pivot has its y turned round
   (`WofInstance::Transform`); each child sits at its parent's place plus its pivot (`Walk`).

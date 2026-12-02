@@ -15,8 +15,8 @@
 //   pre-rendered building picture.
 // CLS (terrain heights): u32 grid width, height, vertex count, triangle count, 13 more header words to 0x44
 //   (0x38 repeats the vertex count; 0x3C and 0x40 grow with the map), then a height byte per vertex, row by
-//   row. Several megabytes follow, which WoWViewer reads as u16 triangle strips (0xFFFF restarts) until the
-//   values stop making sense; what's really there isn't worked out yet, so it's kept as it is. ATM, beside it,
+//   row. Several megabytes follow: the ground's pre-drawn patches (header 0x38 a map of patch numbers, 0x3C
+//   their offsets, 0x40 the patch data; worked out since, docs/BATTLEMAP.md, read by TerrainView). ATM, beside it,
 //   is a tile type byte per grid cell ((width - 1) x (height - 1)), which all 30 maps match.
 #pragma once
 #include "core/Sprite.h"

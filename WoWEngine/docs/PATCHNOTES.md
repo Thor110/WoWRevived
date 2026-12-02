@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-431 (round 431, v0.3.3 update 431)
+
+- Colour vision is on Game Options, Colours now: a row steps through normal, red-blind, green-blind and blue-blind.
+- The HD movies' download can be paused, resumed and cancelled, and carries on where it stopped (closing the
+  launcher keeps what's come); the Mods page has "Download the HD movies" too, which hands it to the launcher.
+- Presets says it plainly: everything WoW Engine adds is an option, off until you choose it.
+- Menus and the battle map read the settings they use every frame once, until a setting changes.
+- For modders: tools/check_formats.py writes the game's own files back and compares them (the five archives, the two
+  start saves, every unit model); the technical notes the formats audit found out of date put right.
+
 ## WoWEngine-update-430 (round 430, v0.3.3 update 430)
 
 - The launcher downloads WoWRevived's HD movies: Options, Install again or repair, "Download the HD movies" fetches

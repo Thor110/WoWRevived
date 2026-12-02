@@ -629,3 +629,11 @@ factory's Build List: a vehicle made at once, a count clicked to for ever made 3
 Update 369: `wowdump --landgen LAND04.CLS LAND04.ATM <out>` (no seed) rebuilds it aligned: drawn, it matches the
 original but for a few pixels at the river. Still to try by hand: in a game with the editor on, a battle: Page Up,
 Page Down, End, W, P under the mouse; leave and come back (the ground as edited); load the save again.
+
+
+## The game's own files written back the same (round 431)
+
+`python3 tools/check_formats.py <wowdump> <game folder>`: the five archives rebuilt from their entries (Dat.wow,
+MAPS.WoW, sfx.wow, VOX\human.wow, VOX\martian.wow) and every FFUH entry compressed again, the two start saves read
+and written again, and every unit model taken to OBJ and back, each compared byte for byte (docs/FORMATS.md gap 4).
+Needs the game's files; part of the full check where they are.

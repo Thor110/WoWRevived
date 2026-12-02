@@ -206,7 +206,11 @@ namespace wow
         std::unique_ptr<Screen> BattlePlaceMenu(int faction, int page);     // (round 395) the battle editor's U
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
-        std::string SeasonToday() const;          // (round 424) "christmas" on its day, else ""
+        std::string SeasonToday() const;
+        std::string HdMoviesLink(std::string& language) const;   // (round 431, Mods.cpp)
+        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100; };
+        mutable FrameSettings frameSettings;
+        const FrameSettings& DrawSettings() const;          // (round 424) "christmas" on its day, else ""
         void DrawSeason(Canvas& canvas) const;
         mutable std::string season;               // today's, looked at again each minute (a game left on over midnight)
         mutable uint64_t seasonChecked = 0;
@@ -358,6 +362,7 @@ namespace wow
         // battle under way
         static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;
         static constexpr int CmdColourCampaigns = 0x904A, CmdColourPreset = 0x904B, CmdColourBattle = 0x904C;
+        static constexpr int CmdColourVision = 0x9077;   // (round 431) [Modern] "Colour vision", the next kind
         static constexpr int CmdColourIcon = 0x9075;     // (round 414) the player's icon, the next of the Icons folder's
         // (round 414) the player icons: every .ico of the Icons folders (the engine's, the main folder's, each mod's; one
         // of a name replacing the last), by name

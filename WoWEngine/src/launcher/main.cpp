@@ -309,6 +309,7 @@ namespace
         bool startRequested = false, skipRequested = false;
         std::string hdUrl, hdLanguage;          // (round 430) the HD movies' zip being fetched, and for which release
         std::string hdDone;                     // what the fetch came to, said when the launcher screen comes back
+        bool hdPaused = false, hdCancel = false; // (round 431) the download's Pause / Resume and Cancel
         std::atomic<bool> quit{ false };
         std::condition_variable wake;
     };
@@ -413,33 +414,70 @@ namespace
         }
         const fs::path zipFile = game / ("WoWRevived-HD-movies-" + language + ".zip"), part = game / ("WoWRevived-HD-movies-" + language + ".zip.part");
         std::error_code ec;
-        fs::remove(part, ec);
         const std::string partName = part.string();
-        std::vector<const char*> argv = { "curl", "-sSfL", "--retry", "3", "-o", partName.c_str(), url.c_str(), nullptr };
-        SDL_Process* p = SDL_CreateProcess(argv.data(), false);
-        if (!p) throw std::runtime_error("curl couldn't be started (it comes with Windows 10 and later, macOS and Linux)");
-        const uint64_t started = SDL_GetTicks();
-        int code = -1;
-        while (!SDL_WaitProcess(p, false, &code))
+        // (round 431, the owner: "you should be able to pause the download or cancel it") curl run until the file is
+        // whole; Pause stops it and keeps what's come (Resume, or the next time, carries on from there with curl's
+        // -C -), Cancel stops it and throws the part away. A server that won't resume starts it again from nothing.
+        bool fresh = !fs::exists(part, ec);
+        uint64_t startedAt = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
+        uint64_t started = SDL_GetTicks();
+        for (;;)
         {
-            if (s.quit) { SDL_KillProcess(p, true); SDL_WaitProcess(p, true, &code); SDL_DestroyProcess(p); fs::remove(part, ec); throw Cancelled{}; }
-            SDL_Delay(250);
-            const uint64_t got = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
-            const double seconds = double(SDL_GetTicks() - started) / 1000.0;
-            const double rate = seconds > 0.5 ? double(got) / seconds : 0.0;
-            char text[200];
-            if (total)
+            std::vector<const char*> argv = { "curl", "-sSfL", "--retry", "3" };
+            if (!fresh) { argv.push_back("-C"); argv.push_back("-"); }
+            argv.insert(argv.end(), { "-o", partName.c_str(), url.c_str(), nullptr });
+            SDL_Process* p = SDL_CreateProcess(argv.data(), false);
+            if (!p) throw std::runtime_error("curl couldn't be started (it comes with Windows 10 and later, macOS and Linux)");
+            int code = -1;
+            bool paused = false, cancelled = false;
+            while (!SDL_WaitProcess(p, false, &code))
             {
-                const double left = rate > 1 ? double(total - std::min(total, got)) / rate : 0;
-                std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu of %llu MB, %.1f MB/s, %s left", language.c_str(),
-                              (unsigned long long)(got >> 20), (unsigned long long)(total >> 20), rate / 1048576.0,
-                              left <= 0 ? "a moment" : left < 90 ? (std::to_string(int(left)) + " s").c_str() : (std::to_string(int(left / 60 + 0.5)) + " min").c_str());
+                {
+                    std::lock_guard<std::mutex> l(s.lock);
+                    paused = s.hdPaused;
+                    cancelled = s.hdCancel;
+                }
+                if (s.quit || paused || cancelled) { SDL_KillProcess(p, true); SDL_WaitProcess(p, true, &code); break; }
+                SDL_Delay(250);
+                const uint64_t got = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
+                const double seconds = double(SDL_GetTicks() - started) / 1000.0;
+                const double rate = seconds > 0.5 ? double(got - std::min(got, startedAt)) / seconds : 0.0;
+                char text[200];
+                if (total)
+                {
+                    const double left = rate > 1 ? double(total - std::min(total, got)) / rate : 0;
+                    std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu of %llu MB, %.1f MB/s, %s left", language.c_str(),
+                                  (unsigned long long)(got >> 20), (unsigned long long)(total >> 20), rate / 1048576.0,
+                                  left <= 0 ? "a moment" : left < 90 ? (std::to_string(int(left)) + " s").c_str() : (std::to_string(int(left / 60 + 0.5)) + " min").c_str());
+                }
+                else std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu MB, %.1f MB/s", language.c_str(), (unsigned long long)(got >> 20), rate / 1048576.0);
+                say(text, total ? 0.8 * double(got) / double(total) : 0);
             }
-            else std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu MB, %.1f MB/s", language.c_str(), (unsigned long long)(got >> 20), rate / 1048576.0);
-            say(text, total ? 0.8 * double(got) / double(total) : 0);
+            SDL_DestroyProcess(p);
+            if (s.quit) throw Cancelled{};      // (the part kept: the next time carries on from it)
+            if (cancelled) { fs::remove(part, ec); throw std::runtime_error("the download was cancelled"); }
+            if (paused)
+            {
+                const uint64_t got = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
+                say("Paused at " + std::to_string(got >> 20) + (total ? " of " + std::to_string(total >> 20) : std::string()) + " MB: Resume carries on from there",
+                    total ? 0.8 * double(got) / double(total) : 0);
+                for (;;)
+                {
+                    SDL_Delay(200);
+                    std::lock_guard<std::mutex> l(s.lock);
+                    if (s.quit) throw Cancelled{};
+                    if (s.hdCancel) { fs::remove(part, ec); throw std::runtime_error("the download was cancelled"); }
+                    if (!s.hdPaused) break;
+                }
+                fresh = false;
+                startedAt = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
+                started = SDL_GetTicks();
+                continue;
+            }
+            if (code == 33 && !fresh) { fs::remove(part, ec); fresh = true; startedAt = 0; continue; }   // (no resuming there)
+            if (code != 0) throw std::runtime_error("the download stopped (curl " + std::to_string(code) + "); start it again to carry on");
+            break;
         }
-        SDL_DestroyProcess(p);
-        if (code != 0) { fs::remove(part, ec); throw std::runtime_error("the download stopped (curl " + std::to_string(code) + "); try again later"); }
         fs::rename(part, zipFile, ec);
         if (ec) throw std::runtime_error("the download couldn't be put in place");
         // only the movies' folders, whatever their case; one folder above them in the zip is taken off
@@ -1064,6 +1102,18 @@ int main(int argc, char** argv)
                     bool canGoBack = installed && (phase == Phase::Waiting || phase == Phase::Failed);
                     enabled = { installEnabled, !busy, !busy && phase != Phase::NeedOtherDisc, canGoBack, true };
                     labels = { installLabel, "Use Disc Images...", "Choose Install Folder...", "Back", "Exit" };
+                    // (round 431) the HD movies' download: Pause / Resume and Cancel in the first two places
+                    if (phase == Phase::Downloading)
+                    {
+                        bool paused = false;
+                        {
+                            std::lock_guard<std::mutex> l(state.lock);
+                            paused = state.hdPaused;
+                        }
+                        boxes = { &installButton, &imagesButton, &exitButton };
+                        enabled = { true, true, true };
+                        labels = { paused ? "Resume" : "Pause", "Cancel the download", "Exit (it carries on next time)" };
+                    }
                 }
                 auto startGame = [&](bool human) {
                     if (playOriginal)
@@ -1210,6 +1260,7 @@ int main(int argc, char** argv)
                                 state.hdUrl = hdUrl;
                                 state.hdLanguage = hdLanguage;
                                 state.hdDone.clear();
+                                state.hdPaused = state.hdCancel = false;
                                 state.message = "Starting the download...";
                                 state.progress = 0;
                                 state.phase = Phase::Downloading;
@@ -1295,6 +1346,14 @@ int main(int argc, char** argv)
                         case 2: optionsScreen = true; break;
                         case 3: running = false; break;
                         }
+                        return;
+                    }
+                    if (phase == Phase::Downloading)
+                    {
+                        std::lock_guard<std::mutex> l(state.lock);
+                        if (index == 0) state.hdPaused = !state.hdPaused;
+                        else if (index == 1) state.hdCancel = true;
+                        else running = false;
                         return;
                     }
                     switch (index)
