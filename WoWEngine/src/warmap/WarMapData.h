@@ -18,6 +18,10 @@
 
 namespace wow::warmap
 {
+    // (round 398, TASKLIST Q12, ODDITIES.md "Midnight and noon show as 00") the finishing times' hour 0 shown as 12, a
+    // Modern option off by default (the original prints 00am and 00pm)
+    inline bool& TwelveOClock() { static bool on = false; return on; }
+
     constexpr int SectorCount = 30;
     constexpr int MapWidth = 1498, MapHeight = 2544;
     constexpr int MapGType = 0x7D, SectorMapGType = 0x7E;
@@ -475,6 +479,7 @@ namespace wow::warmap
         if (human)
         {
             int h = at[2] % 12;
+            if (h == 0 && TwelveOClock()) h = 12;     // (round 398, [Modern] "12 o'clock": noon and midnight as 12)
             text = { char('0' + h / 10), char('0' + h % 10) };
             text += at[2] >= 12 ? "pm" : "am";
             if (!(hours < 24.0f && at[3] == now[3]))

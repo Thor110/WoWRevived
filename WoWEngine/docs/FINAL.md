@@ -459,6 +459,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     tools/statespace_chart.py: the radar chart (docs/statespace/chart.svg, in the README) and both numbers in full
     (218,218 and 218,563 digits); STATESPACE.md "The chart and the numbers written out", every variable explained.
 
+35. **Round 398**: A4 in part (the earth and save editors go back where they came from); a reading of the docs for
+    quick wins (TASKLIST Q1-Q12), three done: the Auto Resolve message, Clean up the kept copies, 12 o'clock; road,
+    house and street lamp generation noted with D2.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

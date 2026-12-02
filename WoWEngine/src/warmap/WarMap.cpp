@@ -2459,6 +2459,9 @@ namespace wow
                 left[l] = 0;
             }
             const int winner = left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : holder;   // relative
+            // (round 398, TASKLIST Q7: TESTING.md had no word on the war map of who took the sector) Auto Resolve says
+            if (resolve) Message(enginetext::FillText(res.String(winner == 0 ? enginetext::ArSectorYours : enginetext::ArSectorLost),
+                                                      res.String(warmap::NameText(s))));
             const bool human = PlayersHuman();     // (relative to the players' side: the host's in a match)
             auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
             report.sector = s;

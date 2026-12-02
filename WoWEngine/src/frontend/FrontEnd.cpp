@@ -974,6 +974,7 @@ namespace wow
         // MODERN: Enhanced assets taken at once, the menu behind and the maps redrawn with the other sprites (until
         // update 231 it waited for the next start)
         res.SetEnhancedAssets(ini.GetBool("Modern", "Enhanced assets", false));
+        warmap::TwelveOClock() = ini.GetBool("Modern", "12 o'clock", false);    // (round 398)
         if (WarMap* map = ActiveWarMap())
         {
             map->SetStickyPopup(ini.GetBool("Modern", "Sticky popup menus", false));

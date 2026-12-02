@@ -17,7 +17,9 @@ a later item needs an earlier one. Ticked here as they're done.
   round 395 in: the battle editor's U, either faction's units placed for the side being ordered, kept on the war map,
   checked with the agent; round 396: buildings too, finished, the menu's rows switching faction and kind, the log
   saying where the ground wouldn't take one in play. Next: the AI's sites as icons)
-- [ ] A4. Editors linked, the menu path kept (5)
+- [~] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
+  where they were opened from, its back button and Escape, checked with the agent; the battle map from the war map
+  editor's game through View map, round 395)
 - [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
@@ -26,6 +28,22 @@ a later item needs an earlier one. Ticked here as they're done.
   from the map's own road texels, as made maps already borrow the original's; roads are in the painted ground, not
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
+
+**Quick wins** (round 398, the owner: "review all the documents for ideas ... that could be easily and quickly
+implemented along the way"; a reading of the docs, each roughly under a hundred lines, done between the larger items)
+- [ ] Q1. The sound's four borders all scaled on larger screens, a Modern option (ODDITIES.md "sound borders")
+- [ ] Q2. Side swap's full swap: the computer takes the side left (0e)
+- [x] Q3. Clean-up buttons: the logs, the .previous files, the replays, each with a warning (C1, 13; round 398: Presets,
+  Clean up the kept copies, every .previous file, checked with the agent; the replays themselves kept for now)
+- [ ] Q4. Restore every setting: the Colours and Keys resets joined to the chain (17a)
+- [ ] Q5. CivilWar.txt `add` / `remove` lines for a sector's units and buildings (MODERN.md "civil war layout")
+- [ ] Q6. A most to a group for each kind in the save editor (handling machines and diggers 4; 0n)
+- [x] Q7. A message on the war map after Auto Resolve saying who took the sector (TESTING.md; round 398 in)
+- [ ] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md)
+- [ ] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1)
+- [ ] Q10. A Linux .desktop file written by the launcher at install (16)
+- [ ] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5)
+- [x] Q12. Midnight and noon as 12am / 12pm, a Modern option off by default (ODDITIES.md; round 398: `[Modern] "12 o'clock"`)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
 - [ ] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7)
@@ -47,7 +65,9 @@ a later item needs an earlier one. Ticked here as they're done.
 
 **D. Made maps that look made by hand** (Phase 4, 42)
 - [ ] D1. Catalogue the original battle maps (17)
-- [ ] D2. Made battle maps with roads, towns and scenery (18); roads as the generator's guide (42)
+- [ ] D2. Made battle maps with roads, towns and scenery (18); roads as the generator's guide (42); round 398, the
+  owner: road generation, house layouts along the roads and street lamps along them, each a setting kept in the seed
+  and drawn on by the editor's brushes (A6), the original maps' catalogue (D1) their guide
 - [ ] D3. Fractals as a toggle and a tool everywhere (22)
 - [ ] D4. Styles and mash-ups (19); skirmish bases (20); the fairness check (21)
 - [ ] D5. Battle maps extended at their edges (23)

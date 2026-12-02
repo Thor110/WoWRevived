@@ -75,6 +75,7 @@ namespace wow::settingstable
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
         { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again.\nA first start (round 390) begins with it off." },
+        { "Modern", "12 o'clock", "0", "The war map's finishing times show noon and midnight as 12pm and 12am (round 398); off, as the original,\n00pm and 00am." },
         { "Modern", "Side swap", "0", "H switches the side you play in a single-player game, on the war map and the battle map, as the editor\ndoes (round 387; never in a network match; off so it can't be pressed by chance). The computer goes on playing\nits own side." },
         { "Modern", "Layered war map, Humans", "0", "A Multiverse earth's war map, as the Humans see it, painted in layers by height (1) or from blocks of\ntheir own map's fields and hills (0)." },
         { "Modern", "Layered war map, Martians", "1", "A Multiverse earth's war map, as the Martians see it, painted in layers by height (1) or from blocks of\ntheir own map's red rock (0)." },

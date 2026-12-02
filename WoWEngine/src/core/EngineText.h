@@ -139,7 +139,9 @@ namespace wow::enginetext
         EeTranslate, EeTranslated,                                                                            // 1914-1915 (round 393)
         EeExplain, EeExplainHeading, EeExplainMore,                                                           // 1916-1918 (round 394)
         KyEdPlace, EdMoreTypes,                                                                               // 1919-1920 (round 395)
-        Last = 1920,
+        ArSectorYours, ArSectorLost,                                                                          // 1921-1922 (round 398)
+        PrClean, PrCleanSure, PrCleanWarn, PrCleaned,                                                         // 1923-1926 (round 398)
+        Last = 1926,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -739,6 +741,12 @@ namespace wow::enginetext
         { EdSureYes, { "Turn the editor on", "Activer l'éditeur", "Editor einschalten", "Attiva l'editor", "Activar el editor" } },
         { EeExplain, { "This seed, explained", "Cette graine, expliquée", "Dieser Startwert, erklärt", "Questo seme, spiegato", "Esta semilla, explicada" } },
         { EeExplainHeading, { "The seed, key by key (%s)", "La graine, clé par clé (%s)", "Der Startwert, Schlüssel für Schlüssel (%s)", "Il seme, chiave per chiave (%s)", "La semilla, clave a clave (%s)" } },
+        { PrClean, { "Clean up the kept copies", "Nettoyer les copies gardées", "Aufbewahrte Kopien aufräumen", "Pulisci le copie conservate", "Limpiar las copias guardadas" } },
+        { PrCleanSure, { "Clean up: are you sure?", "Nettoyer : vraiment ?", "Aufräumen: sicher?", "Pulire: sei sicuro?", "Limpiar: ¿seguro?" } },
+        { PrCleanWarn, { "Removes every .previous file (the log and record before last); saves stay. Click again.", "Supprime chaque fichier .previous (journal et enregistrement d'avant) ; les sauvegardes restent. Cliquez encore.", "Löscht jede .previous-Datei (voriges Protokoll und Aufzeichnung); Spielstände bleiben. Erneut klicken.", "Elimina ogni file .previous (registro e registrazione precedenti); i salvataggi restano. Clic di nuovo.", "Borra cada archivo .previous (registro y grabación anteriores); las partidas se quedan. Clic otra vez." } },
+        { PrCleaned, { "Cleaned up: %s files removed.", "Nettoyé : %s fichiers supprimés.", "Aufgeräumt: %s Dateien gelöscht.", "Pulito: %s file eliminati.", "Limpio: %s archivos borrados." } },
+        { ArSectorYours, { "Auto Resolve: %s is yours.", "Résolution automatique : %s est à vous.", "Automatische Entscheidung: %s gehört Ihnen.", "Risoluzione automatica: %s è tuo.", "Resolución automática: %s es tuyo." } },
+        { ArSectorLost, { "Auto Resolve: %s is lost.", "Résolution automatique : %s est perdu.", "Automatische Entscheidung: %s ist verloren.", "Risoluzione automatica: %s è perso.", "Resolución automática: %s se ha perdido." } },
         { EdMoreTypes, { "More of them", "Autres", "Weitere", "Altri", "Más" } },
         { KyEdPlace, { "Place a unit (either side's)", "Placer une unité (des deux camps)", "Einheit setzen (beider Seiten)", "Piazza un'unità (di entrambi)", "Colocar una unidad (de ambos bandos)" } },
         { EeExplainMore, { "More of the seed", "Suite de la graine", "Mehr vom Startwert", "Altro del seme", "Más de la semilla" } },

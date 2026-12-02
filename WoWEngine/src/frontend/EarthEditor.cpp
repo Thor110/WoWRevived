@@ -656,8 +656,8 @@ namespace wow
             m->AddButtonText(CmdEarthTranslate, text(enginetext::EeTranslate));
             m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
             m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
-            m->AddBottomButton(CmdSkirmishMenu, 0x40F);
-            m->SetPrevious(CmdSkirmishMenu);
+            m->AddBottomButton(earthFrom, 0x40F);
+            m->SetPrevious(earthFrom);
             m->FocusRow(earthFocus);
             return m;
         }
@@ -680,8 +680,8 @@ namespace wow
         m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
         m->warn = earthWarn;
         m->AddButtonText(CmdEarthPlay, text(enginetext::EePlay));
-        m->AddBottomButton(CmdSkirmishMenu, 0x40F);
-        m->SetPrevious(CmdSkirmishMenu);
+        m->AddBottomButton(earthFrom, 0x40F);      // (round 398, TASKLIST A4: back to where it was opened from)
+        m->SetPrevious(earthFrom);
         m->FocusRow(earthFocus);
         return m;
     }
@@ -769,10 +769,14 @@ namespace wow
 
     bool FrontEnd::EarthCommand(const Command& command)
     {
-        auto reshow = [&](int focus) { earthFocus = focus; ShowMenu(EarthEditor(), CmdSkirmishMenu); };
+        auto reshow = [&](int focus) { earthFocus = focus; ShowMenu(EarthEditor(), earthFrom); };
         switch (command.id)
         {
         case CmdEarthEditor:
+            // (round 398, TASKLIST A4) opened from outside its own screens: where from, so its back button and Escape
+            // go there (the save editor, else the skirmish menu)
+            if (screen && screen->Id() == 0x9028) earthFrom = 0x9028;
+            else if (screen && (screen->Id() < 0x9054 || screen->Id() > 0x9070)) earthFrom = CmdSkirmishMenu;
             earthStatus.clear();
             reshow(-1);
             return true;

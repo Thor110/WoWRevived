@@ -49,6 +49,10 @@ namespace wow
         m->AddButtonText(CmdPresetApply, res.String(restoreArmed ? enginetext::PrRestoreSure : enginetext::PrRestore), 3);
         if (restoreArmed) m->WarnLast();
         m->AddButtonText(CmdRestoreKeep, res.String(enginetext::PrKeepMenu));
+        // (round 398, TASKLIST Q3) the kept copies cleared (the log and the skirmish record before last, every
+        // .previous file): a second click to do it
+        m->AddButtonText(CmdPresetApply, res.String(cleanArmed ? enginetext::PrCleanSure : enginetext::PrClean), 4);
+        if (cleanArmed) m->WarnLast();
         // (round 387) the original game only: every new option off and hidden, one button in Game Options back
         m->AddButtonText(CmdModernMaster, res.String(enginetext::MoMasterTurnOff), 0);
         if (!presetDone.empty()) m->AddTextBlock(m->WrapBlock(presetDone));
@@ -99,11 +103,35 @@ namespace wow
         if (command.id == CmdPresets)
         {
             presetDone.clear();
-            restoreArmed = false;
+            restoreArmed = cleanArmed = false;
             ShowMenu(PresetsMenu(), CmdOptions);
             return true;
         }
         if (command.id != CmdPresetApply) return false;
+        if (command.param == 4)
+        {
+            restoreArmed = false;
+            if (!cleanArmed) { cleanArmed = true; presetDone = res.String(enginetext::PrCleanWarn); }
+            else
+            {
+                cleanArmed = false;
+                namespace fs = std::filesystem;
+                int removed = 0;
+                std::error_code ec;
+                std::vector<fs::path> folders{ fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : "."), SaveFolder() };
+                for (const fs::path& folder : folders)
+                    for (const auto& entry : fs::directory_iterator(folder, ec))
+                    {
+                        const std::string name = entry.path().filename().string();
+                        if (!entry.is_regular_file(ec) || name.find(".previous") == std::string::npos) continue;
+                        if (fs::remove(entry.path(), ec)) { removed++; SDL_Log("Clean up: %s removed", entry.path().string().c_str()); }
+                    }
+                presetDone = enginetext::FillText(res.String(enginetext::PrCleaned), std::to_string(removed));
+            }
+            ShowMenu(PresetsMenu(), CmdOptions);
+            return true;
+        }
+        cleanArmed = false;
         if (command.param == 3)
         {
             if (!restoreArmed) { restoreArmed = true; presetDone = res.String(enginetext::PrRestoreWarn); }

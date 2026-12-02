@@ -214,4 +214,5 @@ scaling all four sides would be a modern fix, not made.
 ## Midnight and noon show as 00 (update 306)
 
 The war map's clock prints the hour as the hour mod 12, in two digits, with am or pm after it. So midnight reads
-00am and noon 00pm, where 12am and 12pm would be usual. This is the original's own behaviour, and the engine keeps it.
+00am and noon 00pm, where 12am and 12pm would be usual. This is the original's own behaviour, and the engine keeps it; `[Modern] "12 o'clock"` (round 398, off) shows 12
+instead.

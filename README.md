@@ -837,6 +837,8 @@ network match.
 - Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
   or resource facility of either side.
 - Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- From the save editor, the earth editor's back button and Escape go back to the save editor ( and the other way
+  round from the earth editor's E ), so the editors lead into each other and back.
 - Turned on mid-game, the editor first says what it does and asks to be meant; every edit after that can be taken
   back one at a time with **Undo the last edit** in the Escape menu, for as long as the game is open.
 - On the battle map, **Delete** takes the selected units off the field and **Insert** moves the selected vehicles to

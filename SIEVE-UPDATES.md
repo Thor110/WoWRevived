@@ -114,3 +114,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 395 | 395 (the engine at 383) | - | - | WoWEngine only: the battle editor places either side's units (U); three lenses and custom factions noted |
 | 396 | 396 (the engine at 383) | - | - | WoWEngine only: the battle editor places buildings too; trailer shots and the road and sea brushes noted |
 | 397 | 397 (the engine at 383) | - | - | WoWEngine only: the state space charted (the original inside WoW Engine) and both numbers written out in full |
+| 398 | 398 (the engine at 383) | - | - | WoWEngine only: editors lead back; quick wins (Auto Resolve message, clean up, 12 o'clock); road, house and lamp generation noted |

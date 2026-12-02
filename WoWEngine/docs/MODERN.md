@@ -378,6 +378,17 @@ menu and the one button in Game Options; turning WoW Engine's options on sets it
 again so every new entry shows; after that the switch stays in Presets. An install played before keeps what it has.
 The tools' runs (screenshots, agents, the arena, records, matches, `--open`) never count as a first start.
 
+### 12 o'clock (round 398)
+
+`[Modern] "12 o'clock"` (off): the war map's finishing times show noon and midnight as 12pm and 12am, where the
+original prints 00pm and 00am (ODDITIES.md "Midnight and noon show as 00"); the briefing's calendar already shows 12.
+
+### Clean up the kept copies (round 398)
+
+Game Options, Presets, **Clean up the kept copies**, pressed twice: every `.previous` file beside the game and in
+SaveGame (the log and the skirmish record from the run before) removed, the count said. Saves and the latest files
+are never touched.
+
 ### Side swap (round 387)
 
 `[Modern] "Side swap"` (off): H in a single-player game switches the side you order on the war map and the battle

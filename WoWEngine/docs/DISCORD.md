@@ -87,3 +87,7 @@ new lines go at the end.
 - Planned: road and sea brushes in the editors; bug sweeps before the release; a mid-length trailer afterwards, made from automated skirmish simulations.
 - The battle map editor's U places buildings too, finished, of either side.
 - The state space charted: the original game's shape inside WoW Engine's, one spoke a dimension, and both numbers written out in full (about 218,000 digits each), linked from the README.
+- Auto Resolve now says on the war map who took the sector.
+- Presets has Clean up the kept copies: the old logs and records removed with a second click.
+- A Modern option to show noon and midnight as 12 on the war map's finishing times.
+- The editors lead back to where they were opened from.

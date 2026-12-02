@@ -165,8 +165,8 @@ namespace wow
             if ((all[i].command % 100000) / 10000 == Multiverse) m->WarnLast();     // (round 379: a made earth's, in red)
         }
         if (pages > 1) m->AddButtonText(CmdSaveEditor, res.String(enginetext::EdNext), (page + 1) % pages);
-        m->AddBottomButton(0x8E, 0x40F);    // back to Options
-        m->SetPrevious(0x8E);
+        m->AddBottomButton(saveEditorFrom, 0x40F);     // back to Options, or the earth editor it was opened from
+        m->SetPrevious(saveEditorFrom);
         return m;
     }
 
@@ -272,7 +272,10 @@ namespace wow
             }
             return true;
         case CmdSaveEditor:
-            ShowMenu(SaveEditorMenu(command.param), 0x8E);
+            // (round 398, TASKLIST A4) from the earth editor (its E) back there; from Options back to them
+            if (screen && screen->Id() >= 0x9054 && screen->Id() <= 0x9070) saveEditorFrom = 0x9054;
+            else if (screen && screen->Id() != CmdSaveEditor && screen->Id() != CmdCampaignMaker) saveEditorFrom = 0x8E;
+            ShowMenu(SaveEditorMenu(command.param), saveEditorFrom);
             return true;
         case CmdEditorNew:
         {

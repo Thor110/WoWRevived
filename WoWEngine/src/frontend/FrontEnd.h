@@ -318,7 +318,9 @@ namespace wow
         std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
         std::string editUndoPath;                       // the game they're of
         bool undoing = false;
-        int sureFrom = 0x90;                            // (round 393) the menu Game Options was opened from
+        int sureFrom = 0x90;
+        int earthFrom = 0x9020;         // (round 398) the earth editor's way back: the skirmish menu, or the save editor
+        int saveEditorFrom = 0x8E;      // the save editor's: Options, or the earth editor                            // (round 393) the menu Game Options was opened from
         int editSector = 0;
         // (update 354, the owner: the campaign editor flows into the save editor) Make a campaign: a preface, a start
         // (a side's start file, or a random map from a seed), the editor, then Save as a campaign writing
@@ -359,7 +361,8 @@ namespace wow
         std::unique_ptr<Screen> RestoreKeepMenu();
         bool PresetsCommand(const Command& command);
         std::string presetDone;
-        bool restoreArmed = false;      // (round 382) Restore every setting clicked once: the next click does it
+        bool restoreArmed = false;
+        bool cleanArmed = false;        // (round 398) Clean up the kept copies clicked once      // (round 382) Restore every setting clicked once: the next click does it
         // (round 371, EarthEditor.cpp) the earth editor: the earth the settings make, drawn beside them, made again on
         // a thread of its own as they change; the dumps of an earth's seed and of it as a mod (Earth.cpp)
         struct EarthJob;
