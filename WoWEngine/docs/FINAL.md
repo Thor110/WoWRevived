@@ -556,6 +556,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     sameRelease so another language's discs write every file); C0g noted; C0h, the manual remakes' pilot (tesseract,
     PyMuPDF insert_htmlbox, URW Bookman), page 5 in German and Spanish.
 
+59. **Round 422**: C0h, both manuals whole (51 pages, the plans in manuals/de and manuals/es; remake.py: one size a
+    page, paragraphs widened to the column, covers, rooms, the contents page's light text erased from its picture,
+    the cover badge, fonts subset, the remake said in the metadata), shipped in resources and copied by CopyExtras for
+    German and Spanish installs and on a language change; C0f, CopyDisc's ChangedOnly (another release's disc writes a
+    file beside the old while comparing, replaces only what differs; result.changed, the launcher's list);
+    tools/manual/README.md; noted: C0i HD movies, C0j campaigns and mods as one, C0k every language, C0l the library
+    of documents, the in-game viewer's plan, R5's v0.3.3 and the version kept in step.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

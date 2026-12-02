@@ -1,0 +1,44 @@
+{
+ "page": 27,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    413,
+    124,
+    1312,
+    341
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "If the cursor is over a potential target it will change shape to an attack cursor. Clicking at this point will cause the unit to attack the target if it is in range or move towards the target and attack it when it comes into range.",
+   "html": ""
+  },
+  {
+   "box": [
+    415,
+    421,
+    1362,
+    638
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "You can force an attack on an object that isn’t automatically deemed a target by holding down the CTRL key clicking the target or by selecting ‘Force Fire’ from the Actions Menu. Note: The units will continue to attack the target point until new orders are received.",
+   "html": ""
+  },
+  {
+   "box": [
+    415,
+    719,
+    1356,
+    1156
+   ],
+   "lines": 10,
+   "conf": 96,
+   "en": "To select several units simultaneously, drag-select the units you wish to group and all the units within the drag- selection box will become selected. You can give that group an order the same way you would a single unit, though some units in groups will not respond to certain commands, or there maybe certain commands that you cannot issue to that group. For example, you maybe unable to use the Special Abilities of some units within the group contains units that do not have these special abilities.",
+   "html": ""
+  }
+ ]
+}

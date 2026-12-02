@@ -1,0 +1,94 @@
+{
+ "page": 21,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    104,
+    54,
+    1230,
+    222
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "running at maximum output efficiency. This is caused by a deficit in resources. See Resource View for details on resource deficit. How damaged a building becomes will affect the efficiency of that unit to",
+   "html": "funciona a su máxima eficiencia. Un valor menor se debe a un déficit de recursos; consulte <b><i>Vista de recursos</i></b>. Los daños que sufra un edificio también reducen su eficiencia de fabricación."
+  },
+  {
+   "box": [
+    104,
+    195,
+    317,
+    222
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "manufacture.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    104,
+    257,
+    900,
+    285
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Manufacture List",
+   "html": "<b>Lista de fabricación de unidades</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    425,
+    308,
+    1319,
+    434
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "To manufacture a unit, bring up the Actions Unit and select ‘build’. This will display the Unit Manufacture List (see diagram below):",
+   "html": "Para fabricar una unidad, abra el <span class='u'>menú de acciones</span> y seleccione ‘Construir’. Aparecerá la <b><i>lista de fabricación de unidades</i></b> (vea el diagrama inferior):"
+  },
+  {
+   "box": [
+    427,
+    463,
+    1363,
+    953
+   ],
+   "lines": 11,
+   "conf": 96,
+   "en": "From the Unit Manufacture List, click on the unit you wish to construct and it will appear as a Manufacture task on the Manufacture Orders List (next to the construction list), including an estimated manufacture time. If you continue to click on the unit (for the current order), then a small ‘x’ followed by 1, 2, 3 or (infinite) will appear on the order (see Human diagram). This indicated how many of those particular constructions you wish to build - as each task is completed, it is moved to the bottom of the list. You can scroll through this list using the scroll arrows above and below the bar.",
+   "html": "En la <b><i>lista de fabricación de unidades</i></b>, <span class='u'>haga clic</span> en la unidad que desee construir y aparecerá como tarea en la <b><i>lista de órdenes de fabricación</i></b> (junto a la lista de construcción), con un tiempo de fabricación estimado. Si sigue <span class='u'>haciendo clic</span> en la unidad (para la orden actual), aparecerá en la orden una pequeña ‘x’ seguida de <b>1, 2, 3</b> o <i>(infinito)</i> (vea el diagrama humano). Esto indica cuántas unidades de ese tipo desea construir; cada tarea completada pasa al final de la lista. Puede recorrer la lista con las flechas situadas encima y debajo de la barra."
+  },
+  {
+   "box": [
+    427,
+    981,
+    1375,
+    1107
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "A the top left of each task icon is a small ‘promote’ arrow, which will place that task at the top of the queue when clicked on (see Martian diagram).",
+   "html": "Arriba a la izquierda de cada icono de tarea hay una pequeña flecha de ‘promoción’; al <span class='u'>hacer clic</span> en ella, la tarea pasa a encabezar la cola (vea el diagrama marciano)."
+  },
+  {
+   "box": [
+    428,
+    1136,
+    1294,
+    1255
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "To cancel an order, just click on the unit you wish to discard and it will be removed from the Manufacture Order List.",
+   "html": "Para cancelar una orden, basta con <span class='u'>hacer clic</span> en la unidad que desee descartar y se eliminará de la lista de órdenes de fabricación."
+  }
+ ]
+}

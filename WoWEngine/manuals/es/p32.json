@@ -1,0 +1,194 @@
+{
+ "page": 32,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    58,
+    58,
+    900,
+    91
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Martian Special Abilities:",
+   "html": "<b>Habilidades especiales marcianas:</b>",
+   "heading": true,
+   "room": [
+    58,
+    58,
+    1200,
+    91
+   ]
+  },
+  {
+   "box": [
+    56,
+    121,
+    600,
+    148
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Black Dust",
+   "html": "<b><i>Polvo negro</i></b>",
+   "heading": true,
+   "room": [
+    56,
+    121,
+    1200,
+    148
+   ]
+  },
+  {
+   "box": [
+    229,
+    173,
+    1317,
+    343
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Black Dust is a poisonous substance that, when airbourne, chokes any living organism that breathes it. Black Dust is released from flying canisters from the Fighting and Bombarding machines and the Tempest’s",
+   "html": "El polvo negro es una sustancia venenosa que, suspendida en el aire, asfixia a todo organismo vivo que la respire. Se libera desde botes voladores lanzados por las máquinas de combate, las máquinas bombarderas y el Tempest."
+  },
+  {
+   "box": [
+    57,
+    373,
+    600,
+    400
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Turbación</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    373,
+    1200,
+    400
+   ]
+  },
+  {
+   "box": [
+    228,
+    425,
+    1246,
+    505
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Awe is a telepathic ability that freezes any enemy unit causing them to remain inactive for a small length of time.",
+   "html": "La turbación es una habilidad telepática que paraliza a las unidades enemigas y las deja inactivas durante un breve periodo de tiempo."
+  },
+  {
+   "box": [
+    57,
+    553,
+    600,
+    580
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Aterrorizar</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    553,
+    1200,
+    580
+   ]
+  },
+  {
+   "box": [
+    228,
+    603,
+    1268,
+    721
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scare enables a unit to telepathically scare enemy units so they temporarily disperse and retreat away from the immediate area until the effects wear off.",
+   "html": "Permite a una unidad aterrorizar telepáticamente a las unidades enemigas, que se dispersan y huyen temporalmente de la zona inmediata hasta que pasan los efectos."
+  },
+  {
+   "box": [
+    58,
+    774,
+    600,
+    802
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Control Brain",
+   "html": "<b><i>Controlar</i></b>",
+   "heading": true,
+   "room": [
+    58,
+    774,
+    1200,
+    802
+   ]
+  },
+  {
+   "box": [
+    227,
+    826,
+    1311,
+    951
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Control Brain is telepathic ability that when cast onto another unit, will cause that unit to open fire on his own forces for a short period of time.",
+   "html": "Controlar es una habilidad telepática que, aplicada a otra unidad, hace que esta abra fuego contra sus propias fuerzas durante un breve periodo de tiempo."
+  },
+  {
+   "box": [
+    57,
+    982,
+    600,
+    1009
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Rastrear</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    982,
+    1200,
+    1009
+   ]
+  },
+  {
+   "box": [
+    228,
+    1033,
+    1309,
+    1158
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scanning an area will detect any hidden objects, such as mines, appearing as red dots on the MiniMap. Please note that a unit that is scanning cannot attack at the same time.",
+   "html": "Al rastrear una zona se detecta cualquier objeto oculto, como las minas, que aparecerá como puntos rojos en el minimapa. Tenga en cuenta que una unidad no puede atacar mientras está rastreando."
+  },
+  {
+   "box": [
+    634,
+    1315,
+    760,
+    1342
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "4325",
+   "html": ""
+  }
+ ]
+}

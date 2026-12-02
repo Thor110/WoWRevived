@@ -1,0 +1,209 @@
+{
+ "page": 28,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    39,
+    53,
+    800,
+    81
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Icons",
+   "html": "<b><i>Iconos de unidad</i></b>",
+   "heading": true,
+   "room": [
+    39,
+    53,
+    1200,
+    81
+   ]
+  },
+  {
+   "box": [
+    37,
+    98,
+    1304,
+    406
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Each small thumbnail icon located at the top left of the screen, represent",
+   "html": "Cada uno de los pequeños iconos en miniatura de la parte superior izquierda de la pantalla representa una unidad del mapa de batalla y muestra los daños de todos sus vehículos. Si hace clic en uno de ellos, seleccionará la unidad correspondiente; si durante la partida la unidad le informa, por ejemplo, de que está siendo atacada, su icono parpadeará. Haciendo doble clic con el botón izquierdo del ratón sobre uno de estos iconos, o pulsando la tecla INICIO con una miniatura seleccionada, la vista se centrará automáticamente en esa unidad."
+  },
+  {
+   "box": [
+    37,
+    144,
+    1304,
+    406
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "a unit on the BattleMap and the a damage indicator of all vehicles within that unit. Clicking on one of these thumbnail icons will select the corresponding unit, for example any events during the game if the unit informs you that it is under attack, the corresponding unit icon will flash. Double-clicking the left- mouse button on one of these icons will automatically centre your view on that unit or pressing the HOME key when one of the thumbnails is selected.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    37,
+    435,
+    900,
+    468
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Damage Indicators",
+   "html": "<b>Indicadores de daños</b>",
+   "heading": true,
+   "room": [
+    37,
+    435,
+    1200,
+    468
+   ]
+  },
+  {
+   "box": [
+    37,
+    477,
+    1288,
+    651
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "When a vehicle is selected a box will surround it with a small damage indicator at the bottom. The colour of the damage indicator represents how damaged the vehicle is; for example fully green means the vehicle is at full health, whilst at red it is almost destroyed.",
+   "html": "Al seleccionar un vehículo, aparecerá a su alrededor un recuadro con un pequeño indicador de daños en la parte inferior. El color del indicador muestra el estado del vehículo: completamente verde significa que está intacto, y rojo, que está a punto de ser destruido."
+  },
+  {
+   "box": [
+    39,
+    681,
+    800,
+    708
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Visible Radius",
+   "html": "<b><i>Radio de visión</i></b>",
+   "heading": true,
+   "room": [
+    39,
+    681,
+    1200,
+    708
+   ]
+  },
+  {
+   "box": [
+    36,
+    727,
+    1215,
+    851
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "The visible radius is the area that a unit or building can see around.",
+   "html": "El radio de visión es la zona que una unidad o un edificio puede ver a su alrededor.<br>Varía según el vehículo, el edificio y el nivel tecnológico; las unidades aéreas, naturalmente, son las que ven más lejos."
+  },
+  {
+   "box": [
+    36,
+    772,
+    1215,
+    851
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "The visible radius varies between vehicles, buildings and current technological level with airborne units naturally able to see the farthest.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    34,
+    881,
+    800,
+    914
+   ],
+   "lines": 1,
+   "conf": 90,
+   "en": "Retreating",
+   "html": "<b><i>Retirada</i></b>",
+   "heading": true,
+   "room": [
+    34,
+    881,
+    1200,
+    914
+   ]
+  },
+  {
+   "box": [
+    360,
+    932,
+    1262,
+    1240
+   ],
+   "lines": 2,
+   "conf": 89,
+   "en": "; “¢ When units are ordered to retreat from the sector, they wae head towards the nearest ‘retreat point’ on the",
+   "html": "Cuando ordene a las unidades retirarse del sector, se dirigirán al 'punto de retirada' más cercano del mapa de batalla. Estas flechas indican los sectores vecinos a los que sus unidades pueden retirarse con seguridad. Una vez retiradas, las unidades no podrán volver a la batalla hasta que usted dé nuevas órdenes de movimiento en el mapa de guerra tras la batalla."
+  },
+  {
+   "box": [
+    360,
+    1024,
+    1249,
+    1102
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "BattleMap. These arrows indicate surrounding sectors - that are safe for your units to retreat too. Once units",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    360,
+    1115,
+    1214,
+    1149
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "have retreated they cannot be brought back into the",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    360,
+    1161,
+    1233,
+    1240
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "battle unless you issue new movement commands on the WarMap after the battle.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    611,
+    1304,
+    741,
+    1345
+   ],
+   "lines": 1,
+   "conf": 73,
+   "en": "328 =",
+   "html": ""
+  }
+ ]
+}

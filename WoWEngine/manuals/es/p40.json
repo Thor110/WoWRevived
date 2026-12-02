@@ -1,0 +1,161 @@
+{
+ "page": 40,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    383,
+    54,
+    996,
+    84
+   ],
+   "en": "CHAPTER 8: APPENDICES",
+   "html": "<div class='c'><b class='u'>CAPÍTULO 8: APÉNDICES</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    138,
+    900,
+    165
+   ],
+   "en": "APPENDIX 1: BUILD LISTS",
+   "html": "<b>APÉNDICE 1: LISTAS DE CONSTRUCCIÓN</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    52,
+    200,
+    900,
+    229
+   ],
+   "en": "Human Build List",
+   "html": "<b style='font-size:10.5pt'>Lista de construcción humana</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    101,
+    278,
+    767,
+    490
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "VEHICLE ARMOURED LORRY TRACK + MUNITIONS SELF PROPELLED FACTORY GUN",
+   "html": ""
+  },
+  {
+   "box": [
+    634,
+    534,
+    749,
+    549
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MOBILE ANTI",
+   "html": ""
+  },
+  {
+   "box": [
+    228,
+    560,
+    1309,
+    661
+   ],
+   "lines": 5,
+   "conf": 88,
+   "en": "AIRCRAFT ARRAY MEDIUM GUN POST — HEAVY + TRAINING SAPPERS EMPLACEMENT CENTRE LORRY",
+   "html": ""
+  },
+  {
+   "box": [
+    962,
+    645,
+    1100,
+    686
+   ],
+   "lines": 2,
+   "conf": 81,
+   "en": "ANTI AIRCRAFT GUN ARRAY",
+   "html": ""
+  },
+  {
+   "box": [
+    622,
+    704,
+    752,
+    719
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "CONSTRUCTION",
+   "html": ""
+  },
+  {
+   "box": [
+    654,
+    730,
+    729,
+    745
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "VEHICLE",
+   "html": ""
+  },
+  {
+   "box": [
+    619,
+    774,
+    1262,
+    838
+   ],
+   "lines": 2,
+   "conf": 86,
+   "en": "MOBILE VEHICLE REPAIR VEHICLE SHIP",
+   "html": ""
+  },
+  {
+   "box": [
+    617,
+    849,
+    1299,
+    936
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "YARD SPECIAL FORCES BIKE LABORATORY",
+   "html": ""
+  },
+  {
+   "box": [
+    120,
+    949,
+    1292,
+    1095
+   ],
+   "lines": 7,
+   "conf": 80,
+   "en": "TRAIN LLIN + LABORATORY | RE VEHICLE MUNITIONS OL FACTORY SHE | IRONCLAD REFINERY",
+   "html": ""
+  },
+  {
+   "box": [
+    652,
+    1079,
+    1286,
+    1257
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "STEEL D REFINERY COAL MINE BALLOON WORKSHOPS",
+   "html": ""
+  }
+ ]
+}

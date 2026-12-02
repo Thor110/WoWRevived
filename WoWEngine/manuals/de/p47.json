@@ -1,0 +1,168 @@
+{
+ "page": 47,
+ "dpi": 300,
+ "size": 6.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    110,
+    54,
+    1356,
+    75
+   ],
+   "en": "MUSIC AND AUDIO PRODUCTION BY JEFF WAYNE MUSIC GROUP LTD.",
+   "html": "<div class='c'>MUSIK- UND AUDIOPRODUKTION: JEFF WAYNE MUSIC GROUP LTD.</div>"
+  },
+  {
+   "box": [
+    110,
+    105,
+    1356,
+    126
+   ],
+   "en": "MUSIC SUPERVISOR MANDY HUGHES.",
+   "html": "<div class='c'>MUSIKALISCHE LEITUNG: MANDY HUGHES.</div>"
+  },
+  {
+   "box": [
+    110,
+    156,
+    1356,
+    180
+   ],
+   "en": "RECORDED AT OLLIEWOOD RECORDING STUDIOS, HERTFORDSHIRE, ENGLAND.",
+   "html": "<div class='c'>AUFNAHME: OLLIEWOOD RECORDING STUDIOS, HERTFORDSHIRE, ENGLAND.</div>"
+  },
+  {
+   "box": [
+    110,
+    207,
+    1356,
+    227
+   ],
+   "en": "MUSIC MIXED IN DOLBY SURROUND SOUND.",
+   "html": "<div class='c'>MUSIK ABGEMISCHT IN DOLBY SURROUND SOUND.</div>"
+  },
+  {
+   "box": [
+    110,
+    258,
+    1356,
+    278
+   ],
+   "en": "WRITTEN BY DOREEN WAYNE.",
+   "html": "<div class='c'>DREHBUCH: DOREEN WAYNE.</div>"
+  },
+  {
+   "box": [
+    110,
+    309,
+    1356,
+    329
+   ],
+   "en": "ADDITIONAL MATERIAL BY JAMES GREEN.",
+   "html": "<div class='c'>ZUSÄTZLICHES MATERIAL: JAMES GREEN.</div>"
+  },
+  {
+   "box": [
+    110,
+    360,
+    1356,
+    380
+   ],
+   "en": "EDITED BY STEVE SARGENT",
+   "html": "<div class='c'>SCHNITT: STEVE SARGENT</div>"
+  },
+  {
+   "box": [
+    110,
+    410,
+    1356,
+    431
+   ],
+   "en": "ALL MUSIC COMPOSED BY JEFF WAYNE",
+   "html": "<div class='c'>GESAMTE MUSIK KOMPONIERT VON JEFF WAYNE</div>"
+  },
+  {
+   "box": [
+    110,
+    461,
+    1356,
+    482
+   ],
+   "en": "BASED UPON THE ORIGINAL ORCHESTRATIONS BY JEFF WAYNE",
+   "html": "<div class='c'>NACH DEN ORIGINAL-ORCHESTRIERUNGEN VON JEFF WAYNE</div>"
+  },
+  {
+   "box": [
+    110,
+    512,
+    1356,
+    533
+   ],
+   "en": "EXECUTIVE PRODUCER JEFF WAYNE",
+   "html": "<div class='c'>AUSFÜHRENDER PRODUZENT: JEFF WAYNE</div>"
+  },
+  {
+   "box": [
+    110,
+    614,
+    1356,
+    668
+   ],
+   "en": "RAGE THANKS ... FOR THERE SUSTENANCE.",
+   "html": "<div class='c'>RAGE DANKT TREVOR WILLIAMS, ZAFAR QAMAR, DR DAVE, DEN BEIDEN DARRENS, HOSE ANGEL UND ALLEN IN ST MARTANS TAVERN FÜR DIE STÄRKUNG.</div>"
+  },
+  {
+   "box": [
+    110,
+    698,
+    1356,
+    885
+   ],
+   "en": "WITH SPECIAL THANKS TO ...",
+   "html": "<div class='c'>BESONDEREN DANK AN NICK BRIDGER, MATT BROUGHTON, PAUL CHIVERS, PAUL FOX, JAMES GREEN, NIGEL HAWTHORNE, GEOFF HEATH, FRANK HERMAN, MANDY HUGHES, MATTHEW LEVITT, ALAN LEWIS, LEWIS MACLEOD, MAX MONDO, STEPHEN MURPHY, DAS GANZE TEAM VON RAGE, GAËTAN SCHURRER, PETE SMITH, MARY STEER-ZAF, EVAN STEIN, MARC SWALLOW, DAVID TABIZEL, DAN THOMPSON, MATT WOODLEY UND NATÜRLICH STEVE SARGENT</div>"
+  },
+  {
+   "box": [
+    110,
+    915,
+    1356,
+    969
+   ],
+   "en": "IN MEMORY OF RICHARD BURTON, DOREEN WAYNE, MY FATHER JERRY WAYNE AND H.G. WELLS.",
+   "html": "<div class='c'>IN ERINNERUNG AN RICHARD BURTON, DOREEN WAYNE, MEINEN VATER JERRY WAYNE UND H.G. WELLS.</div>"
+  },
+  {
+   "box": [
+    110,
+    999,
+    1356,
+    1053
+   ],
+   "en": "TO EVERYONE ELSE WHO CONTRIBUTED ... - JEFF WAYNE.",
+   "html": "<div class='c'>AN ALLE ANDEREN, DIE ZU DIESEM PROJEKT BEIGETRAGEN HABEN UND IHM TREU GEBLIEBEN SIND: HERZLICHEN DANK - JEFF WAYNE.</div>"
+  },
+  {
+   "box": [
+    110,
+    1083,
+    1356,
+    1137
+   ],
+   "en": "BASED ON JEFF WAYNE’S MUSICAL VERSION OF THE WAR OF THE WORLDS AND THE ORIGINAL H.G. WELLS NOVEL.",
+   "html": "<div class='c'>NACH JEFF WAYNE’S MUSICALVERSION VON THE WAR OF THE WORLDS UND DEM ORIGINALROMAN VON H.G. WELLS.</div>"
+  },
+  {
+   "box": [
+    255,
+    563,
+    1211,
+    583
+   ],
+   "en": "© OLLIE RECORD PRODUCTIONS",
+   "html": ""
+  }
+ ]
+}

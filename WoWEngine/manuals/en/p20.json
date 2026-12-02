@@ -1,0 +1,140 @@
+{
+ "page": 20,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    57,
+    65,
+    1261,
+    144
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Note: You cannot move a construction vehicle until it has completed or you’ve cancelled its current construction task",
+   "html": ""
+  },
+  {
+   "box": [
+    58,
+    174,
+    394,
+    207
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Cancelling a Move",
+   "html": ""
+  },
+  {
+   "box": [
+    381,
+    224,
+    1300,
+    396
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "To cancel a move, select the units(s) and select ‘cancel’ from Actions Menu .The units(s) will then stop at the nearest controlled sector (though the movement arrow will not have changed).",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    425,
+    1324,
+    589
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Sea faring units can only travel to and from sectors by navigating around the coastline from sector to sector and cannot travel inland. You cannot leave units at sea - they must always be travelling to or from a sector or be moored in a sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    626,
+    413,
+    659
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Damage Indication",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    671,
+    1328,
+    796
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Each unit icon on the WarMap has a damage indicator that shows the current status of each vehicle within that unit. These are indicated by the colours of the bar - Green: full health; Yellow: Moderate and Red: Severe damage.",
+   "html": ""
+  },
+  {
+   "box": [
+    58,
+    843,
+    578,
+    876
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CONSTRUCTION VIEW (F2)",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    906,
+    1324,
+    986
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "In Construction View the WarMap will display all the manufacture facilities you currently have in each sector and the units they are manufacturing",
+   "html": ""
+  },
+  {
+   "box": [
+    59,
+    998,
+    1252,
+    1032
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "(if any). Construction View also shows with a purple sector colouring,",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    1043,
+    1280,
+    1116
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "the resource deficiency in that sector - the darker the colour the larger the current deficit for that sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    1153,
+    1265,
+    1278
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Efficiency of Manufacturing Facilities The ToolTip for a manufacturing facility shows an efficiency value, which proportionately increases manufacture times - 100% means the factory is",
+   "html": ""
+  }
+ ]
+}

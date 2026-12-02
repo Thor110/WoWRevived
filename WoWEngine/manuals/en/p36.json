@@ -1,0 +1,152 @@
+{
+ "page": 36,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    285,
+    50,
+    1218,
+    85
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "After laid down the foundations for your building,",
+   "html": ""
+  },
+  {
+   "box": [
+    286,
+    95,
+    1123,
+    211
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "it will appear in the Build Order List next to the Construction Build List, including an estimated construction time.",
+   "html": ""
+  },
+  {
+   "box": [
+    286,
+    229,
+    1222,
+    308
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Construction orders placed in the Build Order List will appear is order of construction from top to bottom.",
+   "html": ""
+  },
+  {
+   "box": [
+    285,
+    319,
+    1266,
+    481
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "You can scroll through this list by clicking the scroll arrows above and below the list. There is also a promote arrow on each task, which. when clicked, places the task at the top of the Build Order List.",
+   "html": ""
+  },
+  {
+   "box": [
+    285,
+    498,
+    1228,
+    571
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "To cancel an order, simply select the building you wish to discard and it will remove it from the Build Order List.",
+   "html": ""
+  },
+  {
+   "box": [
+    38,
+    605,
+    449,
+    639
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Constructing Defences",
+   "html": ""
+  },
+  {
+   "box": [
+    35,
+    669,
+    197,
+    702
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Defences",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    715,
+    1293,
+    841
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "In addition to constructing buildings, the Human Sapper vehicle and Martian Digging Mechanism can construct defences for your base. These defences can be laid anywhere there is suitable ground.",
+   "html": ""
+  },
+  {
+   "box": [
+    34,
+    869,
+    1312,
+    1086
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Fences can be built as an excellent way to slow down advancing enemy Human or Martian units. Whenever an enemy unit passes through a fence they will take a certain amount of damage depending on their armour strength. The consequence is that the fence will also take damage, eventually destroying it.",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    1115,
+    594,
+    1148
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Gun Emplacements and Mines",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    1161,
+    1287,
+    1287
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Mines, like bridges, can only be laid from a Human Sapper Vehicle. When any unit passes over a mine, the mine will explode damaging all units within the vicinity of the blast and then eventually disappear.",
+   "html": ""
+  },
+  {
+   "box": [
+    610,
+    1308,
+    736,
+    1334
+   ],
+   "lines": 1,
+   "conf": 65,
+   "en": "3365",
+   "html": ""
+  }
+ ]
+}

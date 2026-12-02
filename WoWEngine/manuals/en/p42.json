@@ -1,0 +1,116 @@
+{
+ "page": 42,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    55,
+    715,
+    83
+   ],
+   "lines": 1,
+   "conf": 93,
+   "en": "APPENDIX 2: TROUBLE-SHOOTING",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    119,
+    690,
+    152
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "The game seems to run very slowly.",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    160,
+    1298,
+    517
+   ],
+   "lines": 8,
+   "conf": 96,
+   "en": "Windows can use up a lot of your system resources before you have even loaded the game. To speed up the game, try decreasing the colour depth of the game from 16bit to 8bit in the Display Options Menu and try running the game in a lower resolution. Try using the switches option to turn certain game features on and off. Alternatively try increasing you Virtual Memory settings and closing down any programs you may have running in Windows. Please see your Windows 95 or 98 user guide for more information on Virtual Memory.",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    547,
+    603,
+    580
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "The Full Motion Video is jerky",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    593,
+    1295,
+    763
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Try increasing the cache size of your CD-ROM drive from the CD-ROM settings in the Device Manager. alternatively try updating your CD-ROM and Video Card drivers. Please contact the appropriate manufacturer of your hardware for updates on visit them on the WWW.",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    793,
+    1089,
+    826
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Units and icons keep disappearing/display has gone black",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    839,
+    1309,
+    964
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Make sure you have installed DirectX 6 and your display drivers are certified by DirectX/Microsoft. If problems still persist try contacting your video card manufacturer and obtaining the latest version of your drivers.",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    993,
+    1240,
+    1072
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Small sections of the screen seem to move underneath the cursor (and other related graphics problems)",
+   "html": ""
+  },
+  {
+   "box": [
+    49,
+    1084,
+    1319,
+    1255
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "This is predominately a Windows98 problem, though it works for Windows95 as well. Run DirectX Set-up, and uncheck ‘Enable Hardware Acceleration’. Dxsetup.exe is normally located in Program Files/DirectX on your hard drive. Alternatively, in the Control Panel, double-click ‘System’ and then click on",
+   "html": ""
+  }
+ ]
+}

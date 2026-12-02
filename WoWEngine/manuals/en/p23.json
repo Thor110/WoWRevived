@@ -1,0 +1,80 @@
+{
+ "page": 23,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    107,
+    58,
+    697,
+    91
+   ],
+   "lines": 1,
+   "conf": 91,
+   "en": "RESOURCE VIEW (F3, F4 & F5)",
+   "html": ""
+  },
+  {
+   "box": [
+    107,
+    121,
+    1378,
+    201
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Construction of resource facilities takes place on the BattleMap but the resources produced are managed solely from the WarMap in Resource View.",
+   "html": ""
+  },
+  {
+   "box": [
+    430,
+    231,
+    1365,
+    622
+   ],
+   "lines": 9,
+   "conf": 96,
+   "en": "Each sector contains three resource bars, which detail the amount of the resources being produced by your facilities in that sector, incorporating resources from any surrounding sectors that you control. Each resource bar has a ‘resource-requirement’ indicator, which shows the amount of that resource you currently require to complete your construction tasks in that sector. To increase the resource output of a sector, another facility must be constructed.",
+   "html": ""
+  },
+  {
+   "box": [
+    429,
+    658,
+    1355,
+    925
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "To view the abundance of a particular resource, click on the appropriate resource bar and the colour strength of the sectors will change - the stronger the colour the more abundant the resource is in that sector. Pressing the F3, F4, or F5 key will also display the appropriate resource and it’s abundance in a sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    949,
+    1314,
+    1029
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "The ToolTip for each of your resource producing facilities will display the current output of that building.",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    1057,
+    1319,
+    1176
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "If you use more resources than you are currently producing, then your factories will be running with a resource deficit. See Construction View for more details.",
+   "html": ""
+  }
+ ]
+}

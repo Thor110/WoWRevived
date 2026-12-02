@@ -44,6 +44,7 @@ namespace wow::install
         std::vector<std::string> missing;   // files the engine needs that still aren't there
         bool humanDisc = false, martianDisc = false; // which discs were copied
         bool musicMissing = false;                   // some or all of the music couldn't be ripped
+        std::vector<std::string> changed;            // (round 422) files a disc of another language's release replaced
     };
 
     // Throws std::runtime_error on a failure that stops the install (can't write the target folder, ...).

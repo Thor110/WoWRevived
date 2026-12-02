@@ -1,0 +1,119 @@
+{
+ "page": 26,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    57,
+    72,
+    1329,
+    104
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "CHAPTER 6: BATTLE MAP The BattleMap is as a close-up view of a sector. It’s here that you control units in battle and place constructions. RED WEED",
+   "html": "<div class='c'><b class='u'>CAPÍTULO 6: MAPA DE BATALLA</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    138,
+    1260,
+    222
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "El mapa de batalla es una vista ampliada de un sector. Aquí es donde dirige a sus unidades en combate y coloca sus construcciones."
+  },
+  {
+   "box": [
+    57,
+    264,
+    700,
+    294
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "<b>HIERBA ROJA</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    56,
+    330,
+    1329,
+    455
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Red Weed is weird and lurid vegetation of death brought by the Martians to Earth. Occupied sectors soon succumb to its scarlet feelers as the indigenous plants and wildlife are choked and destroyed.",
+   "html": "La hierba roja es una extraña y chillona vegetación de muerte traída por los marcianos. Los sectores ocupados sucumben pronto a sus tentáculos escarlata, que asfixian la flora y la fauna autóctonas."
+  },
+  {
+   "box": [
+    57,
+    503,
+    1100,
+    530
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "MOVEMENT ON THE BATTLEMAP",
+   "html": "<b>MOVIMIENTO EN EL MAPA DE BATALLA</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    566,
+    1262,
+    691
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "When in BattleMap mode, your cursor is used to give orders to your units and control movement around the map. The cursor will change shape (context sensitive) depending on the action you can or want to perform:",
+   "html": "En el mapa de batalla, el cursor sirve para dar órdenes a sus unidades y controlar el movimiento por el mapa. El cursor cambiará de forma (según el contexto) dependiendo de la acción que pueda o quiera realizar:"
+  },
+  {
+   "box": [
+    380,
+    717,
+    1275,
+    793
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "When a unit has been selected, the cursor will become the movement cursor.",
+   "html": "Cuando haya seleccionado una unidad, el cursor se convertirá en el cursor de movimiento."
+  },
+  {
+   "box": [
+    380,
+    875,
+    1329,
+    1046
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Clicking anywhere on the BattleMap will send the unit to that point. A small movement indicator within the vicinity of your cursor is confirmation that a suitable route has been found and the unit(s) are on their way.",
+   "html": "<span class='u'>Haciendo clic</span> en cualquier punto del mapa de batalla enviará la unidad allí. Un pequeño indicador de movimiento cerca del cursor confirma que se ha encontrado una ruta adecuada y que las unidades están en camino."
+  },
+  {
+   "box": [
+    632,
+    1327,
+    762,
+    1368
+   ],
+   "lines": 1,
+   "conf": 72,
+   "en": "426 =",
+   "html": ""
+  }
+ ]
+}

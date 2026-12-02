@@ -1,0 +1,140 @@
+{
+ "page": 45,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    105,
+    44,
+    1145,
+    111
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "MUSIC AND AUDIO PRODUCTION BY JEFF WAYNE MUSIC GROUP LTD. VOICE ARTISTS:",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    135,
+    992,
+    296
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The Journalist: Richard Burton The General: Nigel Hawthorne The Martian General & Martian Elders: Lewis Macleod The Human Soldiers: Charles Armstrong",
+   "html": ""
+  },
+  {
+   "box": [
+    753,
+    303,
+    941,
+    357
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Robert Harper Lewis Macleod",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    381,
+    907,
+    407
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Nasa & Bermuda Control Voices: Jerry Wayne",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    449,
+    1277,
+    575
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "TITLE SEQUENCE, HUMAN INTRODUCTION SEQUENCE, HUMAN VICTORY SEQUENCE, MARTIAN VICTORY SEQUENCE, HUMAN DEFEAT SEQUENCE, MARTIAN BATTLE VICTORY SEQUENCE, HUMAN BATTLE VICTORY SEQUENCE, HUMAN BATTLE DEFEAT SEQUENCE, HUMAN RESEARCH COMPLETE:",
+   "html": ""
+  },
+  {
+   "box": [
+    102,
+    600,
+    913,
+    728
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Arranged and Programmed by: Max Mondo Engineered and Mixed by: Pete Smith Sound Engineer: Paul Chivers",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    770,
+    679,
+    795
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MARTIAN INTRODUCTION SEQUENCE:",
+   "html": ""
+  },
+  {
+   "box": [
+    102,
+    821,
+    1184,
+    949
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Arranged and Programmed by: Stephen Murphy & Gregory Heath Engineered and Mixed by: Pete Smith Sound Engineer: Paul Chivers",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    991,
+    1161,
+    1046
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "MARTIAN DEFEAT SEQUENCE, MARTIAN BATTLE DEFEAT SEQUENCE, MARTIAN RESEARCH COMPLETE:",
+   "html": ""
+  },
+  {
+   "box": [
+    102,
+    1075,
+    961,
+    1203
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Arranged and Programmed by: Stephen Murphy Engineered and Mixed by: Pete Smith Sound Engineer: Paul Chivers",
+   "html": ""
+  },
+  {
+   "box": [
+    678,
+    1296,
+    808,
+    1337
+   ],
+   "lines": 1,
+   "conf": 69,
+   "en": "445 =",
+   "html": ""
+  }
+ ]
+}

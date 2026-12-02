@@ -140,6 +140,7 @@ int main(int argc, char** argv)
 
         Finish(options, result);
         for (const auto& w : result.warnings) std::printf("warning: %s\n", w.c_str());
+        for (const auto& c : result.changed) std::printf("changed: %s\n", c.c_str());
         for (const auto& m : result.missing) std::printf("missing: %s\n", m.c_str());
         std::printf(result.missing.empty() ? "The game is installed in %s\n" : "The install in %s is incomplete\n", options.target.string().c_str());
         return result.missing.empty() ? 0 : 1;

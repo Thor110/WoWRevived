@@ -1,0 +1,137 @@
+{
+ "page": 29,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    74,
+    48,
+    1308,
+    311
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "In addition to using the ‘retreat’ command from the units Vehicle Behaviours List (see following section). Selecting the unit(s) and then clicking on the retreat point will order those units to retreat to that sector. Note: If you have units blocking the retreat points, your retreating units may not be able to exit the sector, make sure your retreat points are always clear.",
+   "html": "Además de usar la orden 'Retirada' de la <b><i>lista de comportamientos</i></b> de la unidad (vea la sección siguiente), puede <span class='u'>seleccionar</span> la unidad o unidades y <span class='u'>hacer clic</span> en el punto de retirada para que se retiren a ese sector. <b>Nota:</b> <i>si hay unidades bloqueando los puntos de retirada, puede que las unidades en retirada no consigan salir del sector; mantenga siempre despejados los puntos de retirada.</i>"
+  },
+  {
+   "box": [
+    77,
+    358,
+    1000,
+    386
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "UNIT ORDERS ACTIONS MENU",
+   "html": "<b>MENÚ DE ACCIONES DE LAS UNIDADES</b>",
+   "heading": true,
+   "room": [
+    77,
+    358,
+    1200,
+    386
+   ]
+  },
+  {
+   "box": [
+    78,
+    421,
+    1264,
+    501
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Bringing up the context sensitive Actions Menu for units will display the following options:",
+   "html": "Al abrir el menú de acciones contextual de las unidades, aparecerán las siguientes opciones:"
+  },
+  {
+   "box": [
+    77,
+    530,
+    1355,
+    655
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Note: situation specific indicates that these commands will only work under certain situations, whilst unit specific indicates that these will only work with certain types of units.",
+   "html": "<b>Nota:</b> <i><b>según la situación</b> indica que estas órdenes solo funcionan en determinadas situaciones, mientras que <b>según la unidad</b> indica que solo funcionan con ciertos tipos de unidades.</i>"
+  },
+  {
+   "box": [
+    79,
+    686,
+    600,
+    713
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Cancel:",
+   "html": "<b><i>Cancelar:</i></b>",
+   "heading": true,
+   "room": [
+    79,
+    686,
+    1200,
+    713
+   ]
+  },
+  {
+   "box": [
+    406,
+    739,
+    1200,
+    763
+   ],
+   "lines": 2,
+   "conf": 82,
+   "en": "Deselects a unit. r",
+   "html": "Anula la selección de una unidad."
+  },
+  {
+   "box": [
+    75,
+    851,
+    1100,
+    886
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Return to WarMap; (situation specific)",
+   "html": "<b><i>Regresar al mapa de guerra; (según la situación)</i></b>",
+   "heading": true,
+   "room": [
+    75,
+    851,
+    1200,
+    886
+   ]
+  },
+  {
+   "box": [
+    406,
+    904,
+    1354,
+    982
+   ],
+   "lines": 2,
+   "conf": 93,
+   "en": "1G Returns you to the WarMap. This option is not available if units from both forces are present.",
+   "html": "Le devuelve al mapa de guerra. Esta opción no está disponible si hay unidades de ambos bandos presentes."
+  },
+  {
+   "box": [
+    650,
+    1301,
+    783,
+    1342
+   ],
+   "lines": 1,
+   "conf": 61,
+   "en": "329 =",
+   "html": ""
+  }
+ ]
+}

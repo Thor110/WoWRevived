@@ -1,0 +1,104 @@
+{
+ "page": 37,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    82,
+    52,
+    1223,
+    178
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Gun Emplacements should be at the forefront of all defences. Gun emplacements will attack any target without provocation and destroy anything that they consider poses a threat within their visible radius.",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    208,
+    1277,
+    241
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Laying mines or gun emplacements is the same as laying the foundations",
+   "html": ""
+  },
+  {
+   "box": [
+    81,
+    252,
+    1348,
+    424
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "of a building - select the ‘build’ icon from the Actions Menu to bring up Construction Build List, select either mine or gun emplacements and then click the area on the BattleMap where you wish to lay them. Small markers will appear indicating the position of the mines or the gun emplacements",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    436,
+    214,
+    463
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "to build.",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    517,
+    560,
+    544
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MANUFACTURING UNITS",
+   "html": ""
+  },
+  {
+   "box": [
+    107,
+    555,
+    1311,
+    831
+   ],
+   "lines": 6,
+   "conf": 95,
+   "en": "Manufacturing units on the BattleMap works in exactly Sg J the same way as manufacturing on the WarMap. From an appropriate facility select ‘build’ from the facilities Actions Menu. See Chapter 5: War Room & Elders Chamber under the section Construction view: Manufacture List for details on manufacturing units.",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    860,
+    1355,
+    984
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Please note that some vehicles can only be manufactured by certain facilities. Some units icons may be transparent, indicating that a support facility is needed in the sector. See Chapter 8: Appendix 1 - Build Lists for",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    998,
+    291,
+    1024
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "more details.",
+   "html": ""
+  }
+ ]
+}

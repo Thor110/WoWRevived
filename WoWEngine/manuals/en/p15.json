@@ -1,0 +1,68 @@
+{
+ "page": 15,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    130,
+    54,
+    952,
+    127
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Volume Control Identical to the Volume Control on the Main Menu",
+   "html": ""
+  },
+  {
+   "box": [
+    127,
+    163,
+    1231,
+    288
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Exit Game This will return you to Windows. The game will automatically save your Campaign Position.",
+   "html": ""
+  },
+  {
+   "box": [
+    328,
+    344,
+    1089,
+    374
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 4: GAME OBJECTIVES",
+   "html": ""
+  },
+  {
+   "box": [
+    70,
+    410,
+    1309,
+    855
+   ],
+   "lines": 10,
+   "conf": 96,
+   "en": "In Jeff Wayne’s ‘The War Of The Worlds’ you play either one of two sides depending on which CD you have placed in the CD-ROM drive. Set ina Victorian Britain, a Martian Pod landed on Horsell Common, in Surrey, England, containing a hostile Martian invasion force. The game takes place shortly after this incident occurred. The Humans primary objective is to repel the Martian invasion by destroying the Martian’s centre of operations in the Grampian Mountains, Scotland, while the Martian’s primary objective is to wipe out the Human resistance by destroying the Human’s centre of operations, the Houses of Parliament in London. The two sides are very different sides and offer different gaming experiences.",
+   "html": ""
+  },
+  {
+   "box": [
+    70,
+    883,
+    1303,
+    1145
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "To achieve these objectives you must move your forces strategically across mainland Britain, making use of natural resources, battle tactics and advancements in technology through research, to outwit and ultimately destroy the enemy. There are no set “missions” in this game - you control all research, construction, manufacturing, and resource management and troop deployment.",
+   "html": ""
+  }
+ ]
+}

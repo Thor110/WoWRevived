@@ -1,0 +1,284 @@
+{
+ "page": 44,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    51,
+    52,
+    483,
+    79
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "APPENDIX 4: CREDITS",
+   "html": ""
+  },
+  {
+   "box": [
+    52,
+    109,
+    1218,
+    130
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "JEFF WAYNE’S ‘THE WAR OF THE WORLDS’ DEVELOPED BY RAGE SOFTWARE:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    154,
+    303,
+    180
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Programming by:",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    232,
+    235,
+    258
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Graphics by:",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    410,
+    336,
+    436
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Video sequences by:",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    522,
+    399,
+    547
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Project management by:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    600,
+    431,
+    626
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "In-game Sound Effects by:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    668,
+    552,
+    734
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "PUBLISHED BY GT INTERACTIVE: Producer:",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    758,
+    334,
+    779
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Assistant Producer:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    803,
+    338,
+    824
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Executive Producer:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    848,
+    328,
+    874
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Manual Written by:",
+   "html": ""
+  },
+  {
+   "box": [
+    701,
+    154,
+    895,
+    208
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Mat Draper Charlie Robson",
+   "html": ""
+  },
+  {
+   "box": [
+    699,
+    232,
+    876,
+    386
+   ],
+   "lines": 5,
+   "conf": 97,
+   "en": "Peter Dobbin James Green Craig Howard Rob Lever Anna Tarrant",
+   "html": ""
+  },
+  {
+   "box": [
+    699,
+    410,
+    869,
+    497
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "James Green Paul McHugh Alan Moult",
+   "html": ""
+  },
+  {
+   "box": [
+    699,
+    521,
+    881,
+    580
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "James Green Andy Williams",
+   "html": ""
+  },
+  {
+   "box": [
+    700,
+    600,
+    855,
+    621
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Gordon Hall",
+   "html": ""
+  },
+  {
+   "box": [
+    700,
+    713,
+    888,
+    875
+   ],
+   "lines": 4,
+   "conf": 97,
+   "en": "Steve Sargent Nick Bridger Graeme Boxall Nick Bridger",
+   "html": ""
+  },
+  {
+   "box": [
+    52,
+    916,
+    1040,
+    938
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "TESTED BY GT INTERACTIVE EUROPEAN TESTING DEPARTMENT:",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    962,
+    296,
+    1027
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "QA Management: Lead Tester:",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    1052,
+    161,
+    1073
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Testers:",
+   "html": ""
+  },
+  {
+   "box": [
+    699,
+    962,
+    919,
+    1205
+   ],
+   "lines": 7,
+   "conf": 95,
+   "en": "Graeme Axford Ben Browning Navino Evans Michael Richards Tim Wileman Andrew Azorbo Paul Broom",
+   "html": ""
+  },
+  {
+   "box": [
+    54,
+    1229,
+    1239,
+    1256
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "..-and everyone else in the GT Testing Departments here in the UK and SingleTrac and GTPD",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    1263,
+    195,
+    1284
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "in America.",
+   "html": ""
+  }
+ ]
+}

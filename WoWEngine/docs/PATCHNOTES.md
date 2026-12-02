@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-422 (round 422, v0.3.3 update 422)
+
+- German and Spanish manuals: the printed ones were never scanned, so both are remade from the English scan, every
+  page's text translated and set over it in the original's type (URW Bookman), the pictures and page numbers kept,
+  the contents page's light text taken out of its picture and set again, the cover's badge reading DEUTSCH or
+  ESPAÑOL. The game's own words are used for its units, buildings and menus. A German or Spanish install gets its
+  manual (the launcher's Options, The manual), and changing the language in the launcher brings that language's
+  manual too. They say in the PDF's details that they are remakes; a real scan, if anyone has one, still wanted.
+  (The build-list diagrams on pages 40-41 keep their English labels for now.)
+- Installing again from another language's discs now writes only the files that differ from the install's (compared
+  byte for byte as they're read: the text, speech, sounds and movies the releases don't share); everything else is
+  left as it was, and the launcher lists what changed (DAT\WoWLauncher-language.txt).
+- For modders and translators: tools/manual (ocr.py, remake.py, README.md), the manual remakes' process written
+  down to run for any language; the plans are plain JSON in manuals/<language>.
+
 ## WoWEngine-update-421 (round 421, v0.3.3 update 421)
 
 - The launcher's Options, Language: the game's text in any of the five languages at once (WoWRevived's TEXT files are

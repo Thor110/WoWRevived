@@ -1,0 +1,194 @@
+{
+ "page": 30,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    58,
+    57,
+    1100,
+    91
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Vehicle Behaviours; (unit specific)",
+   "html": "<b><i>Fahrzeugverhalten; (einheitenabhängig)</i></b>",
+   "heading": true,
+   "room": [
+    58,
+    57,
+    1200,
+    91
+   ]
+  },
+  {
+   "box": [
+    55,
+    102,
+    1292,
+    312
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "A vehicle’s behaviour can be changed via the Vehicle Behaviour List that varies between vehicles. Note: it may take a few seconds for the idle unit(s) to initiate the new behaviour. From the Actions Menu for the unit highlight the Vehicle Behaviour List/Roam and Attack icon and then select the behaviour:",
+   "html": "Das Verhalten eines Fahrzeugs lässt sich über die <b><i>Verhaltensliste</i></b> ändern, die je nach Fahrzeug unterschiedlich ist. <b>Hinweis:</b> <i>Es kann einige Sekunden dauern, bis untätige Einheiten das neue Verhalten aufnehmen.</i> Markieren Sie im <span class='u'>Aktionsmenü</span> der Einheit das Symbol <b><i>Verhaltensliste/Durchstreifen und attackieren</i></b> und <span class='u'>wählen</span> Sie dann das Verhalten:"
+  },
+  {
+   "box": [
+    53,
+    348,
+    800,
+    375
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Roam and Attack",
+   "html": "<b><i>Durchstreifen und attackieren</i></b>",
+   "heading": true,
+   "room": [
+    53,
+    348,
+    1200,
+    375
+   ]
+  },
+  {
+   "box": [
+    379,
+    400,
+    1215,
+    480
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Orders the unit(s) to wander around the BattleMap seeking to destroy enemy targets.",
+   "html": "Befiehlt der/den Einheit(en), die Schlachtkarte zu durchstreifen und feindliche Ziele zu vernichten."
+  },
+  {
+   "box": [
+    54,
+    528,
+    600,
+    552
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Angreifen</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    54,
+    528,
+    1200,
+    552
+   ]
+  },
+  {
+   "box": [
+    378,
+    578,
+    1238,
+    702
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Orders the unit(s) to attack any target without provocation and destroy anything that they consider poses a threat within their visible radius.",
+   "html": "Befiehlt der/den Einheit(en), jedes Ziel unprovoziert anzugreifen und alles zu vernichten, was sie innerhalb ihres Sichtradius als Bedrohung ansehen."
+  },
+  {
+   "box": [
+    54,
+    750,
+    600,
+    777
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Zurückschlagen</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    54,
+    750,
+    1200,
+    777
+   ]
+  },
+  {
+   "box": [
+    379,
+    801,
+    1300,
+    835
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Unit(s) will only engage the enemy if attacked first.",
+   "html": "Einheit(en) greifen den Feind nur an, wenn sie zuerst angegriffen werden."
+  },
+  {
+   "box": [
+    51,
+    934,
+    600,
+    961
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Avoid",
+   "html": "<b><i>Meiden</i></b>",
+   "heading": true,
+   "room": [
+    51,
+    934,
+    1200,
+    961
+   ]
+  },
+  {
+   "box": [
+    381,
+    989,
+    1317,
+    1067
+   ],
+   "lines": 2,
+   "conf": 89,
+   "en": "i 4 Unit(s) will avoid all enemy contact whenever they come at uncer fire from the opposition.",
+   "html": "Einheit(en) meiden jeden Feindkontakt, sobald sie vom Gegner beschossen werden."
+  },
+  {
+   "box": [
+    53,
+    1112,
+    600,
+    1139
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Retreat",
+   "html": "<b><i>Rückzug antreten</i></b>",
+   "heading": true,
+   "room": [
+    53,
+    1112,
+    1200,
+    1139
+   ]
+  },
+  {
+   "box": [
+    381,
+    1166,
+    1300,
+    1199
+   ],
+   "lines": 1,
+   "conf": 81,
+   "en": "Sr a | (+e) Unit(s) will advance to the nearest retreat point.",
+   "html": "Einheit(en) ziehen sich zum nächsten Rückzugspunkt zurück."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "page": 4,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    89,
+    740,
+    1305,
+    1004
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "“No one would have believed, in the last years of the nineteenth century, that human affairs were being watched from the timeless worlds of space. No one could have dreamed we were being scrutinised, as someone with a microscope studies creatures that swarm and multiply in a drop of water. Few men even considered the possibility of life on other planets and yet, across the gulf of space, minds immeasurably superior to ours -",
+   "html": ""
+  },
+  {
+   "box": [
+    196,
+    1014,
+    1199,
+    1094
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "regarded this Earth with envious eyes, and slowly and surely, they drew their plans against us.”",
+   "html": ""
+  },
+  {
+   "box": [
+    181,
+    1122,
+    1214,
+    1158
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "From Jeff Wayne’s Musical Version of ‘The War Of The Worlds’.",
+   "html": ""
+  }
+ ]
+}

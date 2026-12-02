@@ -1,0 +1,116 @@
+{
+ "page": 18,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    66,
+    1312,
+    164
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "SECTORS The WarMap is divided into 30 sectors. There are three states for the sectors:",
+   "html": ""
+  },
+  {
+   "box": [
+    110,
+    194,
+    761,
+    267
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Neutral No forces from either side in the sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    110,
+    302,
+    574,
+    382
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Occupied Forces present in the sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    108,
+    411,
+    1270,
+    491
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Controlled A completed Command Post or Comms Centre is present in the sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    520,
+    293,
+    548
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Sector Limits",
+   "html": ""
+  },
+  {
+   "box": [
+    49,
+    566,
+    1312,
+    829
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "Each sector can accommodate a maximum of 16 units. When a sector has reached its maximum limit you will be unable to move anymore units into the sector and all manufacturing tasks will be suspended. See Section ‘Construction View: Suspending and Resuming Build Tasks’ for more details. You will need to relocate units to other sectors before you can move more units into that sector or manufacturing tasks can be resumed.",
+   "html": ""
+  },
+  {
+   "box": [
+    48,
+    858,
+    1173,
+    983
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Viewing a Sector Select the sector you wish to view and select the 3 ‘View Sector’ icon from the Actions Menu.",
+   "html": ""
+  },
+  {
+   "box": [
+    373,
+    1019,
+    1161,
+    1099
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Note: you cannot view neutral sectors or those controlled by the opposition.",
+   "html": ""
+  },
+  {
+   "box": [
+    49,
+    1127,
+    984,
+    1209
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Sector Colours The sectors state is depicted by varying colour strengths.",
+   "html": ""
+  }
+ ]
+}

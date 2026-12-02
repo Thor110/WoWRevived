@@ -51,7 +51,7 @@ SETTINGS : The game's settings are kept in WoWRevived.ini in the install folder 
 
 NOTE : If you choose to make a language patch using the text editor, feel free to send the "TEXT.ojd" file my way and I will add it to the releases.
 
-WANTED : Regional Manuals : We are looking for high-quality scans of the original physical German (DE) and Spanish (ES) manuals. If you own a physical copy and can provide a scan, please join the Discord or open an Issue!
+WANTED : Regional Manuals : We are looking for high-quality scans of the original physical German (DE) and Spanish (ES) manuals. If you own a physical copy and can provide a scan, please join the Discord or open an Issue! ( Until then, the German and Spanish manuals are remade from the English scan, their text translated and set over its pages in the original's type: a stand-in, replaced by a real scan if one is ever found. )
 
 # To-Do List
 
@@ -620,7 +620,7 @@ Start with **WoWInstaller** beside the programs ( WoWInstaller.cmd on Windows, W
 
 - Insert either disc, or both, and it finds them within a couple of seconds, or choose **Use Disc Images...** to install from .iso or .bin/.cue images instead.
 - It copies the game, rips the music from the discs and copies in the updated TEXT.ojd for the language of your discs.
-- With the game installed, it opens on the launcher screen with **Start Human Game** and **Start Martian Game**; its **Options** page also has **Patch notes** ( every update's, newest first ), **The manual** ( the PDF the install laid out, opened in your PDF reader ) and **Guides and help** ( every guide in the release, from the questions and answers to mods, texture packs and running a relay, opened in your own viewer ) **Language** ( the game's text in any of the five languages at once; its speech and movies from that language's discs, installed again ) and **Install again or repair**, which copies only what's missing ( an install from .iso images has no music: give it the discs or .bin/.cue images afterwards and only the music is added ).
+- With the game installed, it opens on the launcher screen with **Start Human Game** and **Start Martian Game**; its **Options** page also has **Patch notes** ( every update's, newest first ), **The manual** ( the PDF the install laid out, opened in your PDF reader; German and Spanish installs get manuals remade from the English scan, translated page by page ) and **Guides and help** ( every guide in the release, from the questions and answers to mods, texture packs and running a relay, opened in your own viewer ) **Language** ( the game's text in any of the five languages at once; its speech and movies from that language's discs, installed again, which writes only the files that differ ) and **Install again or repair**, which copies only what's missing ( an install from .iso images has no music: give it the discs or .bin/.cue images afterwards and only the music is added ).
 - Extract a new release over an older one and start WoWLauncher: it brings the install up to date by itself ( the game's text, new settings ) and says so; the discs aren't needed again.
 - On Windows, its **Options** page can start the original game instead ( WoWRevived's WoW_patched.exe with its two DLLs, Smackw32.dll and _inmm.dll, built with the release and copied into the game's folder when chosen; the disc's own Smacker library is kept beside them as smackw32_original.dll, and plays any movie that has no upscaled .mp4, so the disc's .smk movies still play ).
 

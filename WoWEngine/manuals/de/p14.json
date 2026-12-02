@@ -1,0 +1,105 @@
+{
+ "page": 14,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    53,
+    67,
+    1100,
+    93
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "BATTLEMAP MENU",
+   "html": "<b>MENÜ DER SCHLACHTKARTE</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    130,
+    1243,
+    210
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Pressing the ESC (Escape) key whilst on the BattleMap will bring up the BattleMap Menu and place the game in a paused state.",
+   "html": "Drücken Sie auf der Schlachtkarte die ESC-Taste (Escape), erscheint das <b><i>Menü der Schlachtkarte</i></b> und das Spiel wird angehalten."
+  },
+  {
+   "box": [
+    50,
+    239,
+    1200,
+    319
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": "<b><i>Feldzug fortsetzen</i></b><br>Bringt Sie zurück zu Ihrem Spiel."
+  },
+  {
+   "box": [
+    54,
+    348,
+    1200,
+    421
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Volume Control Identical to the Volume Control on the Main Menu.",
+   "html": "<b><i>Sound-Einstellungen</i></b><br>Wie die Sound-Einstellungen im Hauptmenü."
+  },
+  {
+   "box": [
+    53,
+    475,
+    1209,
+    600
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "WARMAP MENU Pressing the ESC (Escape) key whilst on the WarMap will bring up the WarMap Menu and place the game in a paused state.",
+   "html": "<b>MENÜ DER KRIEGSKARTE</b><br>Drücken Sie auf der Kriegskarte die ESC-Taste (Escape), erscheint das <b><i>Menü der Kriegskarte</i></b> und das Spiel wird angehalten."
+  },
+  {
+   "box": [
+    109,
+    629,
+    1200,
+    709
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": "<b><i>Feldzug fortsetzen</i></b><br>Bringt Sie zurück zu Ihrem Spiel."
+  },
+  {
+   "box": [
+    111,
+    738,
+    1186,
+    863
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Quit to Main Menu This will take you straight back to the Main Menu. The game will automatically save your Campaign Position.",
+   "html": "<b><i>Zurück zum Hauptmenü</i></b><br>Bringt Sie direkt zum Hauptmenü zurück. Das Spiel speichert Ihren Spielstand im Feldzug automatisch."
+  },
+  {
+   "box": [
+    111,
+    893,
+    1268,
+    1018
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Critical Event Options This allows customisation of certain game events defined as ‘Critical’ - critical meaning events that stop the in game clock when they occur.",
+   "html": "<b><i>Optionen für entscheidende Ereignisse</i></b><br>Hier können Sie bestimmte als „entscheidend“ eingestufte Spielereignisse anpassen – entscheidend heißt, dass sie beim Eintreten die Spieluhr anhalten."
+  }
+ ]
+}

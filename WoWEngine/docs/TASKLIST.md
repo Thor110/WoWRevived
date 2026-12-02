@@ -32,6 +32,10 @@ years of work the owner has marked as after the release. What stands between now
   finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again
 - [ ] R5. The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
   announcement made one account; then "Run workflow" with "release" ticked, the draft checked and published (the owner)
+  (Round 422, the owner: "maybe push a release build v0.3.3 and prepare for the trailer once we push a build we can
+  step up the number of the build and try to keep in sync finally": the release goes out as v0.3.3, serious testing
+  first; from then on each published build raises the version, so the version, the update number, the tag and the
+  patch notes stay in step)
 
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
@@ -247,7 +251,33 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     later update needing something from the discs is mended the same way
   - [x] C0f. The language changed from the launcher (round 421, the owner): Options, Language, the five releases'
     text (WoWRevived's TEXT files, kept with the release now) put in at once; the speech, briefings and movies from
-    that language's discs through Install again (a disc of another release writes every file again)
+    that language's discs through Install again. (Round 422, the owner: "make sure each update only the sfx, text and
+    movies as per necessary":) a disc of another release now writes only the files that differ from the install's,
+    compared byte for byte as they're read (whichever files the releases don't share: text, speech, sounds, movies,
+    and the music if it differs), everything else left untouched; the launcher lists what changed
+    (DAT\WoWLauncher-language.txt). Which files differ between the five releases is still to be confirmed from their
+    discs (only the Italian install is here)
+  - [ ] C0i. The HD movies (round 422, the owner; to talk over once this round is done): WoWRevived's upscaled movies
+    for all five languages uploaded as a release of their own on GitHub (a loose release, beside the game's), the
+    launcher downloading them with one click or a tick ("the original WoWRevived movie upscales"), as the mod launcher
+    does for mods; and from that, a platform for the movies' variants: scales, resolutions, upscales, downscales and
+    mishaps, each a branch with its parent (METADATA.md), the same state space as everything else
+  - [ ] C0k. Every language, later (round 422, the owner: "record this process for the pdfs ... prepare a series of
+    tests and routine to create at least the text and manuals for all spoken and or written languages ... a super
+    future thing for now just the base five languages but planning the systems and hooks for future infinite"): the
+    manual process is written down (tools/manual/README.md) so it runs for any language: OCR plan once, a translation
+    per language (plans with html), a check of every page (nothing English left, nothing overflowing), the PDF built;
+    the same for the game's text (TEXT.ojd through the language packs, C0g) and the engine's strings (EngineText). Hooks
+    kept open: the language list isn't fixed to five anywhere new (the launcher's Language list and the packs read
+    what's there); translations need only be functional, made better by players later
+    (Round 422, the owner:) the missing scans are temporarily resolved by the remakes and otherwise unresolvable (the
+    README keeps asking for real ones), so every other language's manual has to be made, automatically or by hand or
+    both, even, for the fun of the automation, as far as Egyptian hieroglyphs; in the long run language conversion is
+    meant to be an automated process for all of the sieve and its games (the original games, the sieve's own, or
+    both): a far-future aim, the hooks for it kept open meanwhile
+  - [ ] C0j. Custom Campaigns and mods as one (round 422, the owner; to talk over): they have much in common (a
+    folder of files that changes the game); one menu for both, and one way to load either, a command naming the file
+    or folder (as `--mod` does), whatever each needs found in it; ties in with U2 (menus a mod lays out)
   - [ ] C0g. Languages beyond the five (round 421, the owner): translations made by players, supplied through GitHub
     and WoWRevived and offered by the launcher (the language packs, I1)
   - [~] C0h. The manuals (round 421, the owner): the German and Spanish manuals were never scanned; remade from the
@@ -259,8 +289,26 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     manuals previewed in the game too (a page of Game Options turning the PDF's pages, if it can be done well); and
     some of what they say is out of date (the game changed after they were printed): an errata page beside each,
     kept as the game and the engine change
+    (Round 422, the in-game viewer, how:) the manuals' pages shipped as pictures (made by the same tools, 51 a
+    language, ~10-20 MB each, perhaps an optional download like the HD movies) and shown with the engine's own PNG
+    reader on a page of Game Options (next, previous, page number, wheel, zoom to fit); not a PDF library in the
+    engine (PDFium heavy to build everywhere, MuPDF's AGPL); after the release unless wanted sooner
+    (Round 422, the owner:) one page at a time at small resolutions, two side by side (as the printed booklet
+    opens) at wide ones, and the pages kept in order either way: the scan's pages are single (near square, each a
+    slightly different size, so each fitted to its half), but page 1 is the cover's whole spread (back and front),
+    which is cut in two (front first, back last) when the pictures are made, or split by the viewer as it shows it;
+    with this the game supports the main languages and reaches its documents without fuss
+  - [ ] C0l. A library of documents (round 422, the owner: "here is the original, here is the new, here are strange
+    guides and scenarios or mods"): one shelf, in the launcher and the in-game viewer alike, with the original
+    manuals (scans and remakes, marked which), a new manual for the game as it is now (the engine's features, the
+    errata folded in), and the rest beside them: guides, strange scenarios, mods' own documents, players' own; each
+    with its kind, language and what it's for (the .meta of METADATA.md), the launcher's Guides list grown into it
   - C0b. The updater: the GitHub releases listed (their tags v0.x.y, each with its notes), the newer ones offered,
     downloaded and installed with the files replaced kept as .previous
+    (Round 422, the owner: the languages' files, manuals and movies needn't all go with the release.) Content in
+    three ways, any of them: in the release (as the manuals are now, ~12 MB each), in the repository fetched by the
+    launcher at install or on a tick (language packs, the other manuals, the in-game viewer's pages), or a download of
+    its own (the HD movies, C0i); the same downloader and patcher for all, so the release can slim down once it works
   - C0c. Any version: an earlier release chosen and installed as well as a newer one, so the project's versions are
     one more space to move through (saves and records name the update they were made with, so each knows its own)
   - C0d. The versions mapped to git: each release tagged at its commit (the workflow's draft does), each round's

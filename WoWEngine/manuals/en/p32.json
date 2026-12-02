@@ -1,0 +1,116 @@
+{
+ "page": 32,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    58,
+    58,
+    519,
+    91
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Martian Special Abilities:",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    121,
+    261,
+    148
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Black Dust",
+   "html": ""
+  },
+  {
+   "box": [
+    229,
+    173,
+    1317,
+    343
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Black Dust is a poisonous substance that, when airbourne, chokes any living organism that breathes it. Black Dust is released from flying canisters from the Fighting and Bombarding machines and the Tempest’s",
+   "html": ""
+  },
+  {
+   "box": [
+    228,
+    425,
+    1246,
+    505
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Awe is a telepathic ability that freezes any enemy unit causing them to remain inactive for a small length of time.",
+   "html": ""
+  },
+  {
+   "box": [
+    228,
+    603,
+    1268,
+    721
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scare enables a unit to telepathically scare enemy units so they temporarily disperse and retreat away from the immediate area until the effects wear off.",
+   "html": ""
+  },
+  {
+   "box": [
+    58,
+    774,
+    312,
+    802
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Control Brain",
+   "html": ""
+  },
+  {
+   "box": [
+    227,
+    826,
+    1311,
+    951
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Control Brain is telepathic ability that when cast onto another unit, will cause that unit to open fire on his own forces for a short period of time.",
+   "html": ""
+  },
+  {
+   "box": [
+    228,
+    1033,
+    1309,
+    1158
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scanning an area will detect any hidden objects, such as mines, appearing as red dots on the MiniMap. Please note that a unit that is scanning cannot attack at the same time.",
+   "html": ""
+  },
+  {
+   "box": [
+    634,
+    1315,
+    760,
+    1342
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "4325",
+   "html": ""
+  }
+ ]
+}

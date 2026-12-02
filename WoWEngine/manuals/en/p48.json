@@ -1,0 +1,104 @@
+{
+ "page": 48,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    36,
+    74,
+    532,
+    102
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "APPENDIX 5: LEGALITIES",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    135,
+    1124,
+    195
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "MARS, NEBULA AND EARTH FROM SPACE IMAGES SUPPLIED BY NASA. THIS PRODUCT IS NOT AFFILIATED WITH OR OFFICIALLY ENDORSED BY NASA.",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    227,
+    1306,
+    329
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "“Original game, © Rage Games Limited, ALL RIGHTS RESERVED incorporating under licence copyright and or trade mark material from Jeff Wayne’s Musical Version of ‘The War Of The Worlds’ © Ollie Records Productions ALL RIGHTS RESERVED. Published and distributed by",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    339,
+    1132,
+    366
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "GT Interactive under license from Rage Games Limited and Ollie Record Productions.",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    377,
+    1270,
+    441
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "GT is a trademark and the GT™ Logo is a registered trademark of GT Interactive Software Corp. All other trademarks are the property of their respective owners.”",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    469,
+    1307,
+    608
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Music (p) 1998 Ollie Record Productions, Licensed exclusively to Renegade Interactive Entertainment Limited. Contains samples from the original sound recording Jeff Wayne’s Musical Version of ‘The War Of The Worlds’ produced by Ollie Record Productions licensed exclusively to Sony Music Entertainment (UK) Limited, used courtesy of Sony Music Entertainment (UK) Limited.",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    636,
+    1113,
+    701
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Musical score from Jeff Wayne’s Musical Version of ‘The War Of The Worlds’ © 1978, published by Jeff Wayne Music (Publishing) Ltd/ EMI Music Publishing Ltd.",
+   "html": ""
+  },
+  {
+   "box": [
+    249,
+    807,
+    1098,
+    834
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Uses Smacker Video Technology. © 1994-1998 by RAD Game Tools",
+   "html": ""
+  }
+ ]
+}

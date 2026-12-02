@@ -1,0 +1,120 @@
+{
+ "page": 9,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    138,
+    48,
+    900,
+    81
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Drag-select",
+   "html": "<b class='u'>Rahmenauswahl</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    93,
+    1323,
+    265
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Holding down the left-mouse button whilst moving the cursor on the WarMap or BattleMap screens, will display a Drag-Selection Box indicated by a box spanning from the cursor. Every object within the green box will become selected when you release the left-mouse button.",
+   "html": "Wenn Sie auf der Kriegskarte oder der Schlachtkarte die linke Maustaste gedrückt halten und dabei den Cursor bewegen, erscheint ein <span class='u'>Auswahlrahmen</span>, der sich vom Cursor aus aufspannt. Alle Objekte innerhalb des grünen Rahmens werden ausgewählt, sobald Sie die linke Maustaste loslassen."
+  },
+  {
+   "box": [
+    77,
+    311,
+    1000,
+    345
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Right-Mouse Button (RMB)",
+   "html": "<b><i>Rechte Maustaste (RMT)</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    375,
+    1256,
+    454
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "De-select Tap the right-mouse button to de-select a previously selected object.",
+   "html": "<b class='u'>Auswahl aufheben</b><br>Ein kurzer Klick mit der rechten Maustaste <span class='u'>hebt</span> die <span class='u'>Auswahl</span> <span class='u'>auf</span>."
+  },
+  {
+   "box": [
+    138,
+    483,
+    900,
+    510
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Actions Menu",
+   "html": "<b class='u'>Aktionsmenü</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    528,
+    1336,
+    700
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Holding down the right-mouse button will bring up a Context Sensitive Actions Menu. Continuing to hold down the right-mouse button will allow you to highlight any of the menu icons on the Actions Menu, releasing the right-mouse button will select the highlighted action.",
+   "html": "Wenn Sie die rechte Maustaste gedrückt halten, erscheint ein <b>kontextabhängiges <span class='u'>Aktionsmenü</span></b>. Bei weiter gedrückter Taste können Sie jedes Symbol im <span class='u'>Aktionsmenü</span> markieren; beim Loslassen wird die markierte Aktion <span class='u'>ausgewählt</span>."
+  },
+  {
+   "box": [
+    138,
+    711,
+    1279,
+    790
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "You can also activate the Actions Menu by holding the RMB while the cursor is over an object.",
+   "html": "Sie können das <span class='u'>Aktionsmenü</span> auch aufrufen, indem Sie die RMT gedrückt halten, während sich der Cursor über einem Objekt befindet."
+  },
+  {
+   "box": [
+    81,
+    820,
+    900,
+    853
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Scrolling the screen",
+   "html": "<b class='u'>Bildschirm scrollen</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    79,
+    866,
+    1320,
+    1037
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "To scroll the main viewing window around the WarMap or BattleMap, move the cursor to the edge of the screen and the view will scroll towards that direction. The view will stop scrolling when you’ve reached the edge of the map or you move the cursor away from the edge of the screen.",
+   "html": "Um das Hauptfenster über die Kriegskarte oder die Schlachtkarte zu <span class='u'>scrollen</span>, bewegen Sie den Cursor an den Bildschirmrand; die Ansicht <span class='u'>scrollt</span> dann in diese Richtung. Das Scrollen endet, sobald Sie den Rand der Karte erreichen oder den Cursor vom Bildschirmrand wegbewegen."
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "page": 13,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    132,
+    55,
+    1318,
+    179
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "Scroll Speed On a scale of 1 to 10, the higher the scroll speed number, the faster your view will scroll around the WarMap and BattleMap.",
+   "html": "<b><i>Velocidad de desplazamiento</i></b><br>En una escala del 1 al 10, cuanto más alto sea el valor, más rápido se desplazará la vista por el mapa de guerra y el mapa de batalla."
+  },
+  {
+   "box": [
+    75,
+    209,
+    1100,
+    242
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Critical Event Options",
+   "html": "<b>Opciones en sucesos críticos</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    74,
+    254,
+    1230,
+    380
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "This allows customisation of certain game events defined as ‘Critical’ - critical meaning events that stop the in game clock when they occur. A tick indicates the option as selected.",
+   "html": "Permite personalizar ciertos sucesos del juego definidos como ‘críticos’, es decir, sucesos que detienen el reloj del juego cuando se producen. Una marca indica que la opción está seleccionada."
+  },
+  {
+   "box": [
+    73,
+    409,
+    1244,
+    534
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Volume Control Click on the slider bar and move to the left (decreases volume) or right (increases volume):",
+   "html": "<b>Regulador del sonido</b><br><span class='u'>Haga clic</span> en la barra deslizante y muévala a la izquierda (menos volumen) o a la derecha (más volumen):"
+  },
+  {
+   "box": [
+    130,
+    564,
+    1230,
+    643
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Master Volume Overall volume of the game",
+   "html": "<b><i>Volumen general</i></b><br>Volumen global del juego"
+  },
+  {
+   "box": [
+    128,
+    672,
+    1230,
+    790
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Ambient Volume Secondary sound effects played in the background such as the sea and wind.",
+   "html": "<b><i>Volumen del sonido ambiental</i></b><br>Efectos de sonido secundarios que se oyen de fondo, como el mar y el viento."
+  },
+  {
+   "box": [
+    131,
+    826,
+    1230,
+    944
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Sound Volume Primary Sound effects and speech such as weapon fire and unit movement",
+   "html": "<b><i>Volumen de las voces</i></b><br>Efectos de sonido principales y voces, como los disparos y el movimiento de las unidades."
+  },
+  {
+   "box": [
+    130,
+    981,
+    1230,
+    1060
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Disable in-game music Toggles CD Player on/off",
+   "html": "<b><i>Desactivar música del juego</i></b><br>Activa o desactiva el reproductor de CD"
+  },
+  {
+   "box": [
+    74,
+    1090,
+    1230,
+    1169
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Exit to Windows Exit the game and return to Windows.",
+   "html": "<b>Salir del juego</b><br>Cierra el juego y vuelve a Windows."
+  }
+ ]
+}

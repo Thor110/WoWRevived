@@ -1,0 +1,143 @@
+{
+ "page": 10,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    55,
+    57,
+    1318,
+    183
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "ToolTips Holding the mouse cursor over any relevant object or item on the screen will",
+   "html": "<b class='u'>Tooltips</b><br>Halten Sie den Mauszeiger über ein Objekt oder Element auf dem Bildschirm, erscheint ein Informationsfenster mit genauen Angaben dazu."
+  },
+  {
+   "box": [
+    56,
+    149,
+    1166,
+    183
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "display an information box with specific details regarding that item.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    56,
+    230,
+    900,
+    256
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "General",
+   "html": "<b><i>Allgemeines</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    54,
+    292,
+    1249,
+    463
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "A unit or battery is a military term for a group of vehicles varying in size. Shown as small graphical icons of each unit surrounded by a damage indicator, these are known as unit icons.",
+   "html": "<b class='u'>Einheit(en)/Batterien</b><br>Eine Einheit oder Batterie ist ein militärischer Begriff für eine unterschiedlich große Gruppe von Fahrzeugen. Sie erscheinen als kleine Symbole mit Schadensanzeige, den sogenannten Einheitensymbolen."
+  },
+  {
+   "box": [
+    55,
+    493,
+    1250,
+    573
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Construction The building of facilities is referred to as Construction.",
+   "html": "<b class='u'>Konstruktion</b><br>Der Bau von Anlagen wird als <b><i>Konstruktion</i></b> bezeichnet."
+  },
+  {
+   "box": [
+    55,
+    602,
+    1250,
+    682
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Manufacturing The building of units is referred to as Manufacturing.",
+   "html": "<b class='u'>Produktion</b><br>Der Bau von Einheiten wird als <b><i>Produktion</i></b> bezeichnet."
+  },
+  {
+   "box": [
+    56,
+    711,
+    900,
+    738
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Colours of sides",
+   "html": "<b class='u'>Farben der Parteien</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    55,
+    757,
+    1330,
+    882
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Throughout the game, colours are used to distinguish between the two sides - all Human activity is Green whilst all Martian activity is Red. Purple is commonly used to denote Resource and Manufacturing.",
+   "html": "Im gesamten Spiel werden Farben verwendet, um die beiden Parteien zu unterscheiden: Alle Aktivitäten der Menschen sind grün, alle Aktivitäten der Marsbewohner rot. Violett steht meist für Rohstoffe und Produktion."
+  },
+  {
+   "box": [
+    55,
+    911,
+    1250,
+    1053
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "MiniMap The MiniMap is an overview of the current WarMap in the War Room & Elders Chamber, or sector on the BattleMap.",
+   "html": "<b class='u'>Minikarte</b><br>Die Minikarte bietet einen Überblick über die aktuelle Kriegskarte im Kriegsministerium bzw. in der Ältestenrat-Kammer oder über den Sektor auf der Schlachtkarte."
+  },
+  {
+   "box": [
+    55,
+    1083,
+    1254,
+    1163
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Pressing the TAB key will toggle the MiniMap (and Unit Thumbnail Icons on the BattleMap) on and off.",
+   "html": "Mit der TAB-Taste blenden Sie die Minikarte (und auf der Schlachtkarte die Einheiten-Miniaturen) ein und aus."
+  },
+  {
+   "box": [
+    632,
+    1315,
+    759,
+    1342
+   ],
+   "lines": 1,
+   "conf": 69,
+   "en": "3105",
+   "html": ""
+  }
+ ]
+}

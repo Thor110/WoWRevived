@@ -1,0 +1,128 @@
+{
+ "page": 35,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    85,
+    56,
+    810,
+    84
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CONSTRUCTION ON THE BATTLEMAP",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    120,
+    1336,
+    336
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Before you can start constructing buildings and defences on the BattleMap, you must have the appropriate construction unit in the sector. Construction can begin on the BattleMap, but you will initially only be able to place down the foundations of your constructions until you have advanced the Calendar via the WarMap",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    366,
+    500,
+    400
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Constructing Buildings",
+   "html": ""
+  },
+  {
+   "box": [
+    113,
+    413,
+    1261,
+    516
+   ],
+   "lines": 1,
+   "conf": 85,
+   "en": "i (Sp To start constructing buildings, there must be either",
+   "html": ""
+  },
+  {
+   "box": [
+    408,
+    464,
+    1275,
+    543
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "a Human Construction vehicle or a Martian Handling Machine present in the sector.",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    572,
+    1352,
+    789
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Select ‘build’ from the units Actions Menu and the Construction Build List will appear with all currently available constructions, appropriate to the level of the unit. For example a level one unit cannot build a level two construction. You can scroll through the available buildings using the small scroll tabs at the top and bottom of the construction list.",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    819,
+    440,
+    852
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Laying Foundations",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    865,
+    1353,
+    1036
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Select the building you wish to construct from the Construction Build List and move your cursor across to the BattleMap, a green square will appear indicating the size of the selected building and mimicking the contours of the landscape. If the green square changes to red, it indicates that this is",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    1048,
+    1343,
+    1173
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "an unsuitable site and will not allow you to place a building there. Clicking again will place the foundations for your building on the terrain ready to start construction when you return to the WarMap and advance the calendar.",
+   "html": ""
+  },
+  {
+   "box": [
+    657,
+    1316,
+    784,
+    1343
+   ],
+   "lines": 1,
+   "conf": 74,
+   "en": "3355",
+   "html": ""
+  }
+ ]
+}

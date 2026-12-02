@@ -1,0 +1,116 @@
+{
+ "page": 11,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    411,
+    59,
+    1036,
+    89
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 3: GAME MENUS",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    125,
+    1342,
+    433
+   ],
+   "lines": 7,
+   "conf": 96,
+   "en": "From the AutoPlay menu select either ‘Play Human Game’ or ‘Play Martian Game’ depending on which game you wish to start (see Chapter 1 for more details on AutoPlay). Note: If a game is already in progress and you wish to play a different campaign as the opposite side, you must first quit the game back to Windows and select either ‘Play Human Campaign’ or ‘Play Martian Campaign’ from the AutoPlay menu. Upon the game loading, you will be presented with the Main Menu:",
+   "html": ""
+  },
+  {
+   "box": [
+    86,
+    479,
+    535,
+    507
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "START NEW CAMPAIGN",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    543,
+    1251,
+    759
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "This displays a submenu with five available campaign slots (Some may contain previously saved campaigns). Clicking on a Campaign slot will display a dialogue entry box for you to enter a new campaign name. Enter your new campaign name and click proceed, you will then be presented with the War Map at the beginning of the game.",
+   "html": ""
+  },
+  {
+   "box": [
+    143,
+    788,
+    434,
+    821
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Saving/Loading",
+   "html": ""
+  },
+  {
+   "box": [
+    142,
+    833,
+    1302,
+    1050
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Jeff Wayne’s ‘The War Of The Worlds’ automatically records your Campaign position as you progress through the game. The name you designate each time you start a New Campaign becomes the Autosave, used throughout the duration of your current game. You cannot save the game manually.",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    1097,
+    473,
+    1124
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "RESUME CAMPAIGN",
+   "html": ""
+  },
+  {
+   "box": [
+    84,
+    1160,
+    1283,
+    1239
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "This shows a submenu with up to five used Campaign slots. Click on the Campaign you wish to resume.",
+   "html": ""
+  },
+  {
+   "box": [
+    657,
+    1311,
+    784,
+    1338
+   ],
+   "lines": 1,
+   "conf": 68,
+   "en": "S11",
+   "html": ""
+  }
+ ]
+}

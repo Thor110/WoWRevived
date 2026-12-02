@@ -1,0 +1,104 @@
+{
+ "page": 19,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    85,
+    56,
+    1361,
+    265
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "In Unit View: The colours green for Human and red for the Martians indicate who currently occupies that sector. The stronger the colour strength of a sector, the more of your units resides there. The border colouring around each sector shows the overall outline of front lines, friendly and enemy territories.",
+   "html": ""
+  },
+  {
+   "box": [
+    86,
+    301,
+    1297,
+    380
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "In Manufacture View: The darker the purple, the higher the current resource deficit for that sector. See Manufacture View for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    86,
+    410,
+    1320,
+    528
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "In Resources View: The stronger the blue, the more of the currently selected resource is available to you in that sector. See Resource View for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    582,
+    388,
+    615
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "UNIT VIEW (F1)",
+   "html": ""
+  },
+  {
+   "box": [
+    86,
+    645,
+    899,
+    678
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Moving and positioning units on the WarMap",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    691,
+    1335,
+    861
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Occupied sectors contain unit icons detailing the amount of units currently in those sectors. Each unit requires a small amount of resources to operate. This is added to your current sector resource usage. See Resource View for more details. ToolTips detail individual units’ resource usage.",
+   "html": ""
+  },
+  {
+   "box": [
+    85,
+    891,
+    1351,
+    1289
+   ],
+   "lines": 9,
+   "conf": 96,
+   "en": "Land based units can be moved around the WarMap by selecting the unit(s) that you wish to relocate, then moving the cursor to another sector on the WarMap. Click the destination sector and the unit(s) will start to move to that sector when time is advanced on the calendar. You can only pass through sectors you control. If you are attacking a sector the arrow will turn red to indicate an attacking move with the Estimated Time of Arrival (ETA) displayed at the tip. Although you can move your units to any sector, you cannot pass through a sector in a neutral state or controlled by the opposition.",
+   "html": ""
+  },
+  {
+   "box": [
+    658,
+    1310,
+    784,
+    1337
+   ],
+   "lines": 1,
+   "conf": 75,
+   "en": "319",
+   "html": ""
+  }
+ ]
+}

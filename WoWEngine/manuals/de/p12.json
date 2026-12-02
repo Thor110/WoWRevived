@@ -1,0 +1,171 @@
+{
+ "page": 12,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    47,
+    60,
+    1000,
+    87
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CD PLAYER",
+   "html": "<b>CD-PLAYER</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    46,
+    123,
+    1192,
+    203
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "This enables you to listen to Jeff Wayne’s musical recordings from the appropriate CDs.",
+   "html": "Hier können Sie die Musikaufnahmen von Jeff Wayne von den jeweiligen CDs anhören."
+  },
+  {
+   "box": [
+    47,
+    250,
+    1000,
+    349
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "GAME OPTIONS Graphic Options",
+   "html": "<b>SPIEL-OPTIONEN</b><br><b>Grafik-Einstellungen</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    106,
+    376,
+    1000,
+    409
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Graphic Resolution",
+   "html": "<b><i>Auflösung</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    105,
+    419,
+    1282,
+    639
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "This allows you change the resolution of the game. Click on and drag the slide-bar through to the desired resolution from 512x384 through to 1280x1024 (depending on the modes supported by your Graphics Card). Please note the higher resolutions may affect the smoothness of",
+   "html": "Hier ändern Sie die Auflösung des Spiels. <span class='u'>Klicken</span> Sie auf den Schieberegler und <span class='u'>ziehen</span> Sie ihn auf die gewünschte Auflösung zwischen 512x384 und 1280x1024 (je nach den von Ihrer Grafikkarte unterstützten Modi). Bitte beachten Sie, dass höhere Auflösungen den flüssigen Spielablauf beeinträchtigen können."
+  },
+  {
+   "box": [
+    105,
+    605,
+    261,
+    639
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "the game.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    105,
+    667,
+    1208,
+    793
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "To help increase the overall speed and performance of the game",
+   "html": "Um die Geschwindigkeit und Leistung des Spiels insgesamt zu verbessern (auf leistungsschwächeren PCs), können Sie die folgenden Optionen entsprechend ein- oder ausschalten:"
+  },
+  {
+   "box": [
+    107,
+    713,
+    1208,
+    747
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "(on lower specification PC’s) you can turn the following options on",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    106,
+    759,
+    404,
+    793
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "or off accordingly:",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    103,
+    822,
+    1000,
+    856
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Lights On/Off",
+   "html": "<b><i>Lichter Ein/Aus</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    106,
+    868,
+    1208,
+    993
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "When switched off, any BattleMap battles will be during the day, consequently all sources emitting light, such as vehicles headlamps and lampposts in the streets at night will not become applicable.",
+   "html": "Ist diese Option ausgeschaltet, finden alle Gefechte auf der Schlachtkarte bei Tag statt; folglich entfallen sämtliche Lichtquellen wie Fahrzeugscheinwerfer oder nächtliche Straßenlaternen."
+  },
+  {
+   "box": [
+    106,
+    1022,
+    1300,
+    1102
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Gouraud Shading On/Off When Gouraud shading is switched off, objects will become less smooth.",
+   "html": "<b><i>Gouraud-Shading Ein/Aus</i></b><br>Ist das Gouraud-Shading ausgeschaltet, wirken Objekte weniger glatt."
+  },
+  {
+   "box": [
+    105,
+    1131,
+    1300,
+    1204
+   ],
+   "lines": 2,
+   "conf": 94,
+   "en": "Shadows On / Off Turns off the real-time shadows beneath vehicles.",
+   "html": "<b><i>Fahrzeugschatten Ein/Aus</i></b><br>Schaltet die Echtzeit-Schatten unter den Fahrzeugen aus."
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "page": 24,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    40,
+    62,
+    700,
+    89
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "The Human Resources",
+   "html": "<b><i>Recursos de los humanos</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    103,
+    113,
+    1131,
+    193
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Steel (F3): A strong alloy smelted from iron ore, steel is used predominately for construction of vehicles and buildings.",
+   "html": "<b>Acero (F3):</b> una aleación resistente obtenida fundiendo mineral de hierro; se usa sobre todo para construir vehículos y edificios."
+  },
+  {
+   "box": [
+    102,
+    342,
+    1278,
+    512
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Delivered automatically to power stations after being mined, Coal produces the power for your sectors. Failure to keep a constant flow to power stations may cause other factories to slow down production or become temporarily redundant.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    103,
+    587,
+    1230,
+    661
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Oil (F5): A fossil fuel that, when refined, is the driving force behind",
+   "html": "<b>Petróleo (F5):</b> un combustible fósil que, una vez refinado, es la fuerza motriz de los vehículos humanos."
+  },
+  {
+   "box": [
+    102,
+    297,
+    1278,
+    512
+   ],
+   "lines": 3,
+   "conf": 92,
+   "en": ": Coal (F4): A fossil fuel that produces thermal energy when burnt. | Human vehicles.",
+   "html": "<b>Carbón (F4):</b> un combustible fósil que produce energía térmica al quemarse. Tras su extracción se envía automáticamente a las centrales eléctricas y produce la energía de sus sectores. Si no mantiene un flujo constante hacia las centrales, otras fábricas pueden ralentizar su producción o quedar paradas temporalmente."
+  },
+  {
+   "box": [
+    40,
+    714,
+    700,
+    745
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The Martian Resources Blood (F3): Human blood to be precise. Without this form of food, the Martians cannot survive. Martians obtain this valuable commodity by farming captured humans with the Handling Machine.",
+   "html": "<b><i>Recursos de los marcianos</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    103,
+    765,
+    1250,
+    891
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "<b>Sangre (F3):</b> sangre humana, para ser exactos. Sin esta forma de alimento, los marcianos no pueden sobrevivir. Obtienen este valioso recurso criando en granjas a los humanos capturados con la máquina operadora."
+  },
+  {
+   "box": [
+    103,
+    954,
+    1170,
+    1034
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Copper (F4): A soft, malleable metal and a strong conductor of electricity and is the key behind Martian manufacturing facilities.",
+   "html": "<b>Cobre (F4):</b> un metal blando y maleable, buen conductor de la electricidad y clave de las instalaciones de fabricación marcianas."
+  },
+  {
+   "box": [
+    103,
+    1142,
+    1157,
+    1176
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Heavy Elements (F5): The driving force behind Martian Units.",
+   "html": "<b>Elementos pesados (F5):</b> la fuerza motriz de las unidades marcianas."
+  },
+  {
+   "box": [
+    34,
+    1124,
+    73,
+    1210
+   ],
+   "lines": 1,
+   "conf": 61,
+   "en": "wns] [",
+   "html": ""
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "page": 16,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    140,
+    64,
+    1234,
+    94
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CHAPTER 5: WAR ROOM & ELDER CHAMBERS",
+   "html": ""
+  },
+  {
+   "box": [
+    48,
+    131,
+    1277,
+    341
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "The Human War Room and the Martian Elder Chamber contain a specially prepared map of the British Isles divided into 30 sectors, referred to as the WarMap within this manual. It enables you to manipulate the positions of your units, control resource management and manufacturing and construction tasks. You can also access the research from here.",
+   "html": ""
+  },
+  {
+   "box": [
+    48,
+    377,
+    1173,
+    501
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "WarMap Shows the overall state of the War in terms of sectors, machines and resources you currently have.",
+   "html": ""
+  },
+  {
+   "box": [
+    48,
+    531,
+    1246,
+    650
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "Calendar The calendars denote the current date for the Human’s or time-cycles for Martian’s.",
+   "html": ""
+  },
+  {
+   "box": [
+    219,
+    732,
+    1296,
+    765
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "For the humans a clockwise timepiece represents the time of day.",
+   "html": ""
+  },
+  {
+   "box": [
+    219,
+    869,
+    1296,
+    948
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "For the Martians, shading around a small Earth indicates the time of day.",
+   "html": ""
+  },
+  {
+   "box": [
+    48,
+    1003,
+    1319,
+    1217
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "The two calendars also include a slide-bar, which allows you to control the speed at which time progresses. The further you click and drag the slide bar to the right, the faster time will pass. You can also use the number keys 1-0 to speed up the calendar, 0 being the fastest. Pressing BackSpace will stop the clock.",
+   "html": ""
+  },
+  {
+   "box": [
+    623,
+    1319,
+    750,
+    1346
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "316",
+   "html": ""
+  }
+ ]
+}

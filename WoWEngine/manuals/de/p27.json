@@ -1,0 +1,101 @@
+{
+ "page": 27,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    93,
+    75,
+    270,
+    108
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Angriff</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    93,
+    75,
+    1200,
+    108
+   ]
+  },
+  {
+   "box": [
+    413,
+    124,
+    1312,
+    341
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "If the cursor is over a potential target it will change shape to an attack cursor. Clicking at this point will cause the unit to attack the target if it is in range or move towards the target and attack it when it comes into range.",
+   "html": "<b><i>Befindet sich der Cursor über einem möglichen Ziel, verwandelt er sich in einen Angriffscursor.</i></b> <span class='u'>Klicken</span> Sie jetzt, greift die Einheit das Ziel an, sofern es in Reichweite ist, oder sie rückt auf das Ziel vor und greift an, sobald es in Reichweite kommt."
+  },
+  {
+   "box": [
+    93,
+    372,
+    279,
+    399
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Feuerbefehl</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    93,
+    372,
+    1200,
+    399
+   ]
+  },
+  {
+   "box": [
+    415,
+    421,
+    1362,
+    638
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "You can force an attack on an object that isn’t automatically deemed a target by holding down the CTRL key clicking the target or by selecting ‘Force Fire’ from the Actions Menu. Note: The units will continue to attack the target point until new orders are received.",
+   "html": "Sie können den Angriff auf ein Objekt erzwingen, das nicht automatisch als Ziel gilt, indem Sie die STRG-Taste gedrückt halten und das Ziel <span class='u'>anklicken</span> oder im <span class='u'>Aktionsmenü</span> ‚Feuerbefehl‘ <span class='u'>wählen</span>. Hinweis: Die Einheiten greifen den Zielpunkt so lange an, bis sie neue Befehle erhalten."
+  },
+  {
+   "box": [
+    93,
+    669,
+    387,
+    702
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Gruppenaktionen</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    93,
+    669,
+    1200,
+    702
+   ]
+  },
+  {
+   "box": [
+    415,
+    719,
+    1356,
+    1156
+   ],
+   "lines": 10,
+   "conf": 96,
+   "en": "To select several units simultaneously, drag-select the units you wish to group and all the units within the drag- selection box will become selected. You can give that group an order the same way you would a single unit, though some units in groups will not respond to certain commands, or there maybe certain commands that you cannot issue to that group. For example, you maybe unable to use the Special Abilities of some units within the group contains units that do not have these special abilities.",
+   "html": "Um mehrere Einheiten gleichzeitig auszuwählen, <span class='u'>ziehen Sie einen Auswahlrahmen</span> um die gewünschten Einheiten; alle Einheiten innerhalb des Rahmens werden ausgewählt. Einer solchen Gruppe erteilen Sie Befehle wie einer einzelnen Einheit, doch reagieren manche Einheiten einer Gruppe nicht auf bestimmte Befehle, oder bestimmte Befehle stehen für die Gruppe nicht zur Verfügung. So können Sie die <b><i>Spezialfähigkeiten</i></b> mancher Einheiten eventuell nicht nutzen, wenn die Gruppe Einheiten enthält, die diese Fähigkeiten nicht besitzen."
+  }
+ ]
+}

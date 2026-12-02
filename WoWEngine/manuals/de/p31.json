@@ -1,0 +1,169 @@
+{
+ "page": 31,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    54,
+    52,
+    600,
+    79
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Abandon",
+   "html": "<b><i>Dem Feind überlassen</i></b>",
+   "heading": true,
+   "room": [
+    54,
+    52,
+    1200,
+    79
+   ]
+  },
+  {
+   "box": [
+    382,
+    103,
+    1300,
+    137
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Unit(s) will be abandoned and self-destruct.",
+   "html": "Einheit(en) werden aufgegeben und zerstören sich selbst."
+  },
+  {
+   "box": [
+    57,
+    235,
+    1200,
+    270
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Special Abilities List (Unit specific);",
+   "html": "<b><i>Liste der Spezialfähigkeiten (einheitenabhängig);</i></b>",
+   "heading": true,
+   "room": [
+    57,
+    235,
+    1200,
+    270
+   ]
+  },
+  {
+   "box": [
+    54,
+    280,
+    1304,
+    451
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Some vehicles have specific special abilities available from the Special Abilities List, denoted as blue/purple icons. From the Actions Menu for the unit and highlight the Special Abilities List/Force Fire icon and then select the Special Ability.",
+   "html": "Manche Fahrzeuge verfügen über besondere Fähigkeiten, die in der <b><i>Liste der Spezialfähigkeiten</i></b> als blaue/violette Symbole erscheinen. Markieren Sie im <span class='u'>Aktionsmenü</span> der Einheit das Symbol <b><i>Spezialfähigkeiten/Feuerbefehl</i></b> und <span class='u'>wählen</span> Sie dann die Spezialfähigkeit."
+  },
+  {
+   "box": [
+    59,
+    481,
+    1305,
+    606
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Note: Some of these ‘extra-abilities’ need to be researched first before they become available to your units. Please see research under Chapter 5: War Room & Elder Chamber for more details.",
+   "html": "<b>Hinweis:</b> <i>Einige dieser ‚Zusatzfähigkeiten‘ müssen erst untersucht werden, bevor sie Ihren Einheiten zur Verfügung stehen. Näheres unter ‚Untersuchungen‘ in Kapitel 5: Kriegsministerium &amp; Ältestenrat-Kammer.</i>"
+  },
+  {
+   "box": [
+    57,
+    636,
+    1000,
+    733
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Human Special Abilities: Submerging/Tunnelling",
+   "html": "<b>Spezialfähigkeiten der Menschen:</b><br><b><i>Abtauchen/Eingraben</i></b>",
+   "heading": true,
+   "room": [
+    57,
+    636,
+    1200,
+    733
+   ]
+  },
+  {
+   "box": [
+    231,
+    749,
+    1317,
+    1012
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "| Submerging & Tunnelling will cause the unit to move below the surface of the ground or water. The vehicle must resurface before being able to attack the enemy. A marker and information bar on the surface, visible only to friendly eyes, will indicate the vehicles’",
+   "html": "Durch Abtauchen bzw. Eingraben bewegt sich die Einheit unter die Erd- oder Wasseroberfläche. Bevor das Fahrzeug den Feind angreifen kann, muss es wieder auftauchen. Eine Markierung und eine Infoleiste an der Oberfläche, die nur für eigene Truppen sichtbar sind, zeigen die Position des abgetauchten Fahrzeugs an. Nur durch Absuchen des Gebiets lassen sich feindliche Fahrzeuge unter der Oberfläche aufspüren."
+  },
+  {
+   "box": [
+    229,
+    933,
+    1249,
+    1012
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "position when submersed. Only scanning the area will pick up enemy vehicles’ beneath the surface.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    56,
+    1042,
+    600,
+    1075
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Explosives",
+   "html": "<b><i>Sprengstoffe</i></b>",
+   "heading": true,
+   "room": [
+    56,
+    1042,
+    1200,
+    1075
+   ]
+  },
+  {
+   "box": [
+    231,
+    1093,
+    1314,
+    1220
+   ],
+   "lines": 3,
+   "conf": 92,
+   "en": "A highly powered charge with devastating effects. Explosives are ME! technically known as an Area Effect Weapon (EFA) and will damage, or destroy anything within a certain radius of detonation.",
+   "html": "Eine hochwirksame Sprengladung mit verheerender Wirkung. Sprengstoffe gelten technisch als Flächenwaffe (EFA) und beschädigen oder zerstören alles innerhalb eines bestimmten Radius um den Detonationspunkt."
+  },
+  {
+   "box": [
+    634,
+    1307,
+    760,
+    1334
+   ],
+   "lines": 1,
+   "conf": 72,
+   "en": "3315",
+   "html": ""
+  }
+ ]
+}

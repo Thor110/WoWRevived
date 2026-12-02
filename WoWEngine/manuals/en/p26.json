@@ -1,0 +1,92 @@
+{
+ "page": 26,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    57,
+    74,
+    1260,
+    294
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "CHAPTER 6: BATTLE MAP The BattleMap is as a close-up view of a sector. It’s here that you control units in battle and place constructions. RED WEED",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    330,
+    1329,
+    455
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Red Weed is weird and lurid vegetation of death brought by the Martians to Earth. Occupied sectors soon succumb to its scarlet feelers as the indigenous plants and wildlife are choked and destroyed.",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    503,
+    697,
+    530
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "MOVEMENT ON THE BATTLEMAP",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    566,
+    1262,
+    691
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "When in BattleMap mode, your cursor is used to give orders to your units and control movement around the map. The cursor will change shape (context sensitive) depending on the action you can or want to perform:",
+   "html": ""
+  },
+  {
+   "box": [
+    380,
+    717,
+    1275,
+    793
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "When a unit has been selected, the cursor will become the movement cursor.",
+   "html": ""
+  },
+  {
+   "box": [
+    380,
+    875,
+    1329,
+    1046
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Clicking anywhere on the BattleMap will send the unit to that point. A small movement indicator within the vicinity of your cursor is confirmation that a suitable route has been found and the unit(s) are on their way.",
+   "html": ""
+  },
+  {
+   "box": [
+    632,
+    1327,
+    762,
+    1368
+   ],
+   "lines": 1,
+   "conf": 72,
+   "en": "426 =",
+   "html": ""
+  }
+ ]
+}

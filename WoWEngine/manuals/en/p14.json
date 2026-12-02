@@ -1,0 +1,104 @@
+{
+ "page": 14,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    53,
+    67,
+    419,
+    93
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "BATTLEMAP MENU",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    130,
+    1243,
+    210
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Pressing the ESC (Escape) key whilst on the BattleMap will bring up the BattleMap Menu and place the game in a paused state.",
+   "html": ""
+  },
+  {
+   "box": [
+    50,
+    239,
+    573,
+    319
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": ""
+  },
+  {
+   "box": [
+    54,
+    348,
+    883,
+    421
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Volume Control Identical to the Volume Control on the Main Menu.",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    475,
+    1209,
+    600
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "WARMAP MENU Pressing the ESC (Escape) key whilst on the WarMap will bring up the WarMap Menu and place the game in a paused state.",
+   "html": ""
+  },
+  {
+   "box": [
+    109,
+    629,
+    632,
+    709
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": ""
+  },
+  {
+   "box": [
+    111,
+    738,
+    1186,
+    863
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Quit to Main Menu This will take you straight back to the Main Menu. The game will automatically save your Campaign Position.",
+   "html": ""
+  },
+  {
+   "box": [
+    111,
+    893,
+    1268,
+    1018
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Critical Event Options This allows customisation of certain game events defined as ‘Critical’ - critical meaning events that stop the in game clock when they occur.",
+   "html": ""
+  }
+ ]
+}

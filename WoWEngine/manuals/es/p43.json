@@ -1,0 +1,101 @@
+{
+ "page": 43,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    81,
+    45,
+    1319,
+    216
+   ],
+   "en": "the Performance tab ...",
+   "html": "la ficha 'Rendimiento' y luego en 'Gráficos'. Desplace el control deslizante lo más a la izquierda posible y haga clic en 'Aplicar'. Es posible que se le pida reiniciar Windows; en ese caso, haga clic en 'Sí'. Una vez reiniciado el sistema, ejecute el juego: el problema debería estar resuelto."
+  },
+  {
+   "box": [
+    80,
+    263,
+    737,
+    291
+   ],
+   "en": "APPENDIX 3: CUSTOMER SERVICE",
+   "html": "<b>APÉNDICE 3: ATENCIÓN AL CLIENTE</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    81,
+    326,
+    1273,
+    406
+   ],
+   "en": "Prior to calling us ...",
+   "html": "Antes de llamar, consulte la información actualizada de la sección Soporte técnico del sitio web de GT Interactive: http://www.gtgames.com"
+  },
+  {
+   "box": [
+    81,
+    435,
+    1350,
+    743
+   ],
+   "en": "If you require verbal assistance ...",
+   "html": "Si necesita asistencia telefónica, llame a nuestra línea de soporte técnico, que atiende de lunes a viernes de 9:00 a 18:00 (hora de Europa central). Cuando llame, esté sentado delante de su ordenador y tenga a mano todos los datos de su configuración: una descripción del problema, el fabricante del ordenador, la velocidad de la CPU, la cantidad de RAM y el tipo de tarjeta de sonido y de vídeo."
+  },
+  {
+   "box": [
+    82,
+    773,
+    1205,
+    807
+   ],
+   "en": "English speaking customers call 01923 209145",
+   "html": "Clientes de habla inglesa: llamen al 01923 209145"
+  },
+  {
+   "box": [
+    83,
+    836,
+    1205,
+    870
+   ],
+   "en": "No gameplay hints will be given from the Technical Support number.",
+   "html": "En el número de soporte técnico no se ofrecen pistas sobre el juego."
+  },
+  {
+   "box": [
+    82,
+    899,
+    1312,
+    1071
+   ],
+   "en": "In the case of faulty discs ...",
+   "html": "Si los discos están defectuosos, devuelva ÚNICAMENTE los discos, sin el embalaje, con una carta que describa el fallo e indique su nombre y dirección a: GT Interactive Software (Europe) Ltd., Willow Grange, Church Road, Watford, Herts. WD1 3OA. United Kingdom."
+  },
+  {
+   "box": [
+    83,
+    1099,
+    1320,
+    1133
+   ],
+   "en": "We will attempt to replace the discs within 28 days of receipt.",
+   "html": "Intentaremos reponer los discos en 28 días como máximo tras recibirlos."
+  },
+  {
+   "box": [
+    653,
+    1298,
+    783,
+    1338
+   ],
+   "lines": 1,
+   "conf": 63,
+   "en": "443 =",
+   "html": ""
+  }
+ ]
+}

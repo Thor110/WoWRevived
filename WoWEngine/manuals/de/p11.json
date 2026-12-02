@@ -1,0 +1,120 @@
+{
+ "page": 11,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    300,
+    59,
+    1147,
+    89
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 3: GAME MENUS",
+   "html": "<div class='c'><b class='u'>KAPITEL 3: SPIELMENÜS</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    125,
+    1342,
+    433
+   ],
+   "lines": 7,
+   "conf": 96,
+   "en": "From the AutoPlay menu select either ‘Play Human Game’ or ‘Play Martian Game’ depending on which game you wish to start (see Chapter 1 for more details on AutoPlay). Note: If a game is already in progress and you wish to play a different campaign as the opposite side, you must first quit the game back to Windows and select either ‘Play Human Campaign’ or ‘Play Martian Campaign’ from the AutoPlay menu. Upon the game loading, you will be presented with the Main Menu:",
+   "html": "Wählen Sie im AutoPlay-Menü je nach gewünschtem Spiel „Menschen-Feldzug spielen“ oder „Marsbewohner-Feldzug spielen“ (mehr zu AutoPlay in <b>Kapitel 1</b>). <b>Hinweis: Läuft bereits ein Spiel und möchten Sie einen anderen Feldzug mit der Gegenseite spielen, müssen Sie das Spiel zuerst beenden, zu Windows zurückkehren und im AutoPlay-Menü „Menschen-Feldzug spielen“ oder „Marsbewohner-Feldzug spielen“ wählen.</b> Nach dem Laden des Spiels erscheint das <b>Hauptmenü</b>:"
+  },
+  {
+   "box": [
+    86,
+    479,
+    1000,
+    507
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "START NEW CAMPAIGN",
+   "html": "<b>NEUEN FELDZUG BEGINNEN</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    543,
+    1251,
+    759
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "This displays a submenu with five available campaign slots (Some may contain previously saved campaigns). Clicking on a Campaign slot will display a dialogue entry box for you to enter a new campaign name. Enter your new campaign name and click proceed, you will then be presented with the War Map at the beginning of the game.",
+   "html": "Es erscheint ein Untermenü mit fünf Speicherplätzen für Feldzüge (einige enthalten eventuell bereits gespeicherte Feldzüge). <span class='u'>Klicken</span> Sie auf einen Speicherplatz, erscheint ein Eingabefeld für den Namen des neuen Feldzugs. Geben Sie den Namen ein und <span class='u'>klicken</span> Sie auf Fortfahren; daraufhin sehen Sie die Kriegskarte zu Beginn des Spiels."
+  },
+  {
+   "box": [
+    143,
+    788,
+    900,
+    821
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Saving/Loading",
+   "html": "<b><i>Speichern/Laden</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    142,
+    833,
+    1302,
+    1050
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Jeff Wayne’s ‘The War Of The Worlds’ automatically records your Campaign position as you progress through the game. The name you designate each time you start a New Campaign becomes the Autosave, used throughout the duration of your current game. You cannot save the game manually.",
+   "html": "Jeff Wayne’s ‚The War Of The Worlds‘ speichert Ihren Spielstand im Feldzug automatisch, während Sie im Spiel vorankommen. Der Name, den Sie beim Beginn eines neuen Feldzugs vergeben, wird zum automatischen Spielstand für die gesamte Dauer Ihres aktuellen Spiels. <b>Sie können das Spiel nicht manuell speichern.</b>"
+  },
+  {
+   "box": [
+    85,
+    1097,
+    1000,
+    1124
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "RESUME CAMPAIGN",
+   "html": "<b>FELDZUG FORTSETZEN</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    84,
+    1160,
+    1283,
+    1239
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "This shows a submenu with up to five used Campaign slots. Click on the Campaign you wish to resume.",
+   "html": "Es erscheint ein Untermenü mit bis zu fünf belegten Speicherplätzen für Feldzüge. <span class='u'>Klicken</span> Sie auf den Feldzug, den Sie fortsetzen möchten."
+  },
+  {
+   "box": [
+    657,
+    1311,
+    784,
+    1338
+   ],
+   "lines": 1,
+   "conf": 68,
+   "en": "S11",
+   "html": ""
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "page": 8,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    146,
+    57,
+    1286,
+    87
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 2: TERMS AND CONVENTIONS",
+   "html": "<div class='c'><b class='u'>CAPÍTULO 2: TÉRMINOS Y CONVENCIONES</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    78,
+    123,
+    1319,
+    295
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "In Jeff Wayne’s ‘The War Of The Worlds’ all words underlined in the manual indicate that input is required from the player (such as_click or drag-select). You should familiarise yourself with these basic terms before proceeding to play the game. Following are brief explanations of each of the terms:",
+   "html": "En Jeff Wayne’s ‘The War Of The Worlds’, todas las palabras <span class='u'>subrayadas</span> en el manual indican que el jugador debe realizar una acción (como <span class='u'>hacer clic</span> o <span class='u'>seleccionar con recuadro</span>). Familiarícese con estos términos básicos antes de empezar a jugar. A continuación se explica brevemente cada uno de ellos:"
+  },
+  {
+   "box": [
+    79,
+    341,
+    900,
+    369
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MOUSE CONTROL",
+   "html": "<b>CONTROL CON EL RATÓN</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    78,
+    405,
+    1317,
+    576
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The majority of the game is controlled by the mouse. The mouse will move your cursor around the screen, and depending what you click on, you can order units, build structures, attack and other commands. The mouse performs the following basic actions:",
+   "html": "La mayor parte del juego se controla con el ratón. El ratón mueve el cursor por la pantalla y, según dónde haga clic, podrá dar órdenes a las unidades, levantar edificios, atacar y mucho más. El ratón realiza las siguientes acciones básicas:"
+  },
+  {
+   "box": [
+    76,
+    623,
+    1000,
+    656
+   ],
+   "lines": 1,
+   "conf": 91,
+   "en": "Left-Mouse Button (LMB)",
+   "html": "<b><i>Botón izquierdo del ratón (BIR)</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    686,
+    900,
+    713
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Click/Select",
+   "html": "<b class='u'>Hacer clic/Seleccionar</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    136,
+    732,
+    1313,
+    858
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "A single click of the left-mouse button is used primarily for selection - moving the cursor over an object and clicking on it with the left mouse- button will select an object or if something is selected issue an order.",
+   "html": "Un clic con el botón izquierdo sirve sobre todo para la <span class='u'>selección</span>: sitúe el cursor sobre un objeto y <span class='u'>haga clic</span> en él para <span class='u'>seleccionarlo</span> o, si ya hay algo seleccionado, para dar una orden."
+  },
+  {
+   "box": [
+    136,
+    887,
+    1304,
+    1058
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Drag Select the item and keep the left-mouse button held down. This allows",
+   "html": "<b class='u'>Arrastrar</b><br><span class='u'>Seleccione</span> el elemento y mantenga pulsado el botón izquierdo del ratón. Así podrá controlar ciertas funciones del juego, como las barras deslizantes. Al soltar el botón izquierdo se cancela o se confirma la orden."
+  },
+  {
+   "box": [
+    136,
+    979,
+    1271,
+    1058
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "you to control certain functions in the game, such as slide-bars. Releasing the left-mouse button will cancel or confirm the command.",
+   "html": "",
+   "cover": true
+  }
+ ]
+}

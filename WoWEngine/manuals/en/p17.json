@@ -1,0 +1,140 @@
+{
+ "page": 17,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    88,
+    49,
+    245,
+    82
+   ],
+   "lines": 1,
+   "conf": 91,
+   "en": "MiniMap",
+   "html": ""
+  },
+  {
+   "box": [
+    88,
+    95,
+    1354,
+    267
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The white outline box on the MiniMap shows the currently visible area of the WarMap. You can use the MiniMap to move quickly to view different areas of the Map by clicking and dragging the small, rectangular box to the area you wish to view. Press TAB to toggle the MiniMap on or off.",
+   "html": ""
+  },
+  {
+   "box": [
+    87,
+    295,
+    1342,
+    331
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Above the MiniMap are four icons, click on the appropriate icon to show the",
+   "html": ""
+  },
+  {
+   "box": [
+    88,
+    340,
+    373,
+    374
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "following display:",
+   "html": ""
+  },
+  {
+   "box": [
+    410,
+    405,
+    1302,
+    523
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Unit view (F1 key) Displays all units residing in a sector and their current tasks.",
+   "html": ""
+  },
+  {
+   "box": [
+    411,
+    559,
+    915,
+    594
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Construction View (F2 key)",
+   "html": ""
+  },
+  {
+   "box": [
+    407,
+    604,
+    1321,
+    730
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Shows working facilities and those under construction as well as their current manufacturing task. See section Manufacturing Units for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    406,
+    759,
+    1354,
+    887
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Resource View (F3,F4 & F5 keys for each resource) Details the current level of resources for each sector, your resources plants and their current output.",
+   "html": ""
+  },
+  {
+   "box": [
+    410,
+    896,
+    1134,
+    926
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Please see Resource View for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    406,
+    960,
+    1205,
+    1035
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Research Screen (‘R’ key) Show current and available inventions to search.",
+   "html": ""
+  },
+  {
+   "box": [
+    657,
+    1307,
+    785,
+    1334
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "S175",
+   "html": ""
+  }
+ ]
+}

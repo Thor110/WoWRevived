@@ -1,0 +1,176 @@
+{
+ "page": 28,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    39,
+    53,
+    225,
+    79
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Icons",
+   "html": ""
+  },
+  {
+   "box": [
+    38,
+    98,
+    1237,
+    132
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Each small thumbnail icon located at the top left of the screen, represent",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    144,
+    1304,
+    406
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "a unit on the BattleMap and the a damage indicator of all vehicles within that unit. Clicking on one of these thumbnail icons will select the corresponding unit, for example any events during the game if the unit informs you that it is under attack, the corresponding unit icon will flash. Double-clicking the left- mouse button on one of these icons will automatically centre your view on that unit or pressing the HOME key when one of the thumbnails is selected.",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    435,
+    466,
+    468
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Damage Indicators",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    477,
+    1288,
+    651
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "When a vehicle is selected a box will surround it with a small damage indicator at the bottom. The colour of the damage indicator represents how damaged the vehicle is; for example fully green means the vehicle is at full health, whilst at red it is almost destroyed.",
+   "html": ""
+  },
+  {
+   "box": [
+    39,
+    681,
+    301,
+    708
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Visible Radius",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    727,
+    1140,
+    760
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "The visible radius is the area that a unit or building can see around.",
+   "html": ""
+  },
+  {
+   "box": [
+    36,
+    772,
+    1215,
+    851
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "The visible radius varies between vehicles, buildings and current technological level with airborne units naturally able to see the farthest.",
+   "html": ""
+  },
+  {
+   "box": [
+    34,
+    881,
+    231,
+    914
+   ],
+   "lines": 1,
+   "conf": 90,
+   "en": "Retreating",
+   "html": ""
+  },
+  {
+   "box": [
+    52,
+    932,
+    1261,
+    1011
+   ],
+   "lines": 2,
+   "conf": 89,
+   "en": "; “¢ When units are ordered to retreat from the sector, they wae head towards the nearest ‘retreat point’ on the",
+   "html": ""
+  },
+  {
+   "box": [
+    207,
+    1024,
+    1249,
+    1102
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "BattleMap. These arrows indicate surrounding sectors - that are safe for your units to retreat too. Once units",
+   "html": ""
+  },
+  {
+   "box": [
+    360,
+    1115,
+    1214,
+    1149
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "have retreated they cannot be brought back into the",
+   "html": ""
+  },
+  {
+   "box": [
+    360,
+    1161,
+    1233,
+    1240
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "battle unless you issue new movement commands on the WarMap after the battle.",
+   "html": ""
+  },
+  {
+   "box": [
+    611,
+    1304,
+    741,
+    1345
+   ],
+   "lines": 1,
+   "conf": 73,
+   "en": "328 =",
+   "html": ""
+  }
+ ]
+}

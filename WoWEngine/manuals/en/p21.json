@@ -1,0 +1,92 @@
+{
+ "page": 21,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    104,
+    54,
+    1230,
+    183
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "running at maximum output efficiency. This is caused by a deficit in resources. See Resource View for details on resource deficit. How damaged a building becomes will affect the efficiency of that unit to",
+   "html": ""
+  },
+  {
+   "box": [
+    104,
+    195,
+    317,
+    222
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "manufacture.",
+   "html": ""
+  },
+  {
+   "box": [
+    104,
+    257,
+    506,
+    285
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit Manufacture List",
+   "html": ""
+  },
+  {
+   "box": [
+    425,
+    308,
+    1319,
+    434
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "To manufacture a unit, bring up the Actions Unit and select ‘build’. This will display the Unit Manufacture List (see diagram below):",
+   "html": ""
+  },
+  {
+   "box": [
+    427,
+    463,
+    1363,
+    953
+   ],
+   "lines": 11,
+   "conf": 96,
+   "en": "From the Unit Manufacture List, click on the unit you wish to construct and it will appear as a Manufacture task on the Manufacture Orders List (next to the construction list), including an estimated manufacture time. If you continue to click on the unit (for the current order), then a small ‘x’ followed by 1, 2, 3 or (infinite) will appear on the order (see Human diagram). This indicated how many of those particular constructions you wish to build - as each task is completed, it is moved to the bottom of the list. You can scroll through this list using the scroll arrows above and below the bar.",
+   "html": ""
+  },
+  {
+   "box": [
+    427,
+    981,
+    1375,
+    1107
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "A the top left of each task icon is a small ‘promote’ arrow, which will place that task at the top of the queue when clicked on (see Martian diagram).",
+   "html": ""
+  },
+  {
+   "box": [
+    428,
+    1136,
+    1294,
+    1255
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "To cancel an order, just click on the unit you wish to discard and it will be removed from the Manufacture Order List.",
+   "html": ""
+  }
+ ]
+}

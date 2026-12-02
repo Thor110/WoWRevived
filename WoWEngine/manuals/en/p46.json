@@ -1,0 +1,104 @@
+{
+ "page": 46,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    30,
+    43,
+    1162,
+    102
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "HUMAN EPILOGUE (Licensed from the Original Album), MARTIAN EPILOGUE, OPTION SCREEN, ULLAdubULLA LOOP:",
+   "html": ""
+  },
+  {
+   "box": [
+    27,
+    128,
+    838,
+    255
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Arranged and Produced by: Jeff Wayne Programmed and Mixed by: Pete Smith Sound Engineer: Paul Chivers",
+   "html": ""
+  },
+  {
+   "box": [
+    29,
+    297,
+    735,
+    357
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "BRAVE NEW WORLD, THE FIGHTING MACHINE, THE EVE OF THE WAR (Human and Martian):",
+   "html": ""
+  },
+  {
+   "box": [
+    26,
+    382,
+    888,
+    611
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Arranged and Programmed by: Max Mondo Engineered by: Pete Smith Sound Engineer: Paul Chivers Additional Programming by: Gaétan Schurrer Mixed by: James Cassidy",
+   "html": ""
+  },
+  {
+   "box": [
+    29,
+    653,
+    515,
+    679
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "THE RED WEED, DEAD LONDON:",
+   "html": ""
+  },
+  {
+   "box": [
+    26,
+    704,
+    888,
+    934
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Arranged and Programmed by: Stephen Murphy Engineered by: Pete Smith Sound Engineer: Paul Chivers Additional Programming by: Gaétan Schurrer Mixed by: James Cassidy",
+   "html": ""
+  },
+  {
+   "box": [
+    29,
+    976,
+    954,
+    1002
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "HORSELL COMMON AND THE HEAT RAY, THE SPIRIT OF MAN:",
+   "html": ""
+  },
+  {
+   "box": [
+    26,
+    1027,
+    838,
+    1155
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Arranged and programmed by: Max Mondo Engineered and Mixed by: Pete Smith Sound Engineer: Paul Chivers",
+   "html": ""
+  }
+ ]
+}

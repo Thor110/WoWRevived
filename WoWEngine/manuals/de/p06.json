@@ -1,0 +1,121 @@
+{
+ "page": 6,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    78,
+    78,
+    200,
+    108
+   ],
+   "lines": 1,
+   "conf": 0,
+   "en": "-or-",
+   "html": "<b><i>-oder-</i></b>"
+  },
+  {
+   "box": [
+    79,
+    140,
+    1319,
+    351
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "If AutoPlay is disabled or if the AutoPlay menu doesn’t appear,",
+   "html": "Ist AutoPlay deaktiviert oder erscheint das AutoPlay-Menü nicht, doppelklicken Sie auf Ihrem Desktop auf das Symbol <b>„Arbeitsplatz“</b>, dann auf das Symbol Ihres CD-ROM-Laufwerks und anschließend auf das Autorun-Symbol. Sobald das AutoPlay-Menü erscheint, klicken Sie auf <b>The War Of The Worlds installieren</b> und folgen den Anweisungen auf dem Bildschirm."
+  },
+  {
+   "box": [
+    80,
+    186,
+    1200,
+    220
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "double-click the ‘My Computer’ icon on your desktop, double-click",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    79,
+    232,
+    1319,
+    311
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "the icon for your CD-ROM drive and then double-click Autorun icon. When the AutoPlay menu screen appears, click Install The War Of",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    79,
+    324,
+    986,
+    351
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "The Worlds and then follow the onscreen instructions.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    76,
+    387,
+    1327,
+    649
+   ],
+   "lines": 6,
+   "conf": 95,
+   "en": "After setup is complete, your computer will install the Microsoft DirectX 6.0 drivers if you do not already have them. DirectX will do a system check during installation and install the driver tf necessary. DirectX will not copy over any newer drivers, especially if you have installed a newer version of DirectX 6.0. When DirectX installation is complete - you will need to restart you computer for the new drivers to take effect.",
+   "html": "<i>Nach Abschluss der Installation installiert Ihr Computer die Treiber für Microsoft DirectX 6.0, falls sie noch nicht vorhanden sind. DirectX überprüft dabei Ihr System und installiert die Treiber nur, wenn es nötig ist. Neuere Treiber werden von DirectX nicht überschrieben, besonders wenn Sie bereits eine neuere Version von DirectX 6.0 installiert haben. Nach der Installation von DirectX müssen Sie Ihren Computer neu starten, damit die neuen Treiber wirksam werden.</i>"
+  },
+  {
+   "box": [
+    77,
+    696,
+    1250,
+    730
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Running Jeff Wayne’s ‘The War Of The Worlds’",
+   "html": "<b><i>Jeff Wayne’s ‚The War Of The Worlds‘ starten</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    79,
+    760,
+    1320,
+    1067
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "After installation, you can run the game in a variety of ways. The AutoPlay box will appear when you place one of the game CD’s in the CD-ROM drive. Alternatively, by clicking on Start on the taskbar and pointing to Programs/Jeff Wayne’s ‘The War Of The Worlds’/The War Of The Worlds the Autoplay box will appear. Click on either ‘Play Human Campaign’ or ‘Play Martian Campaign’ depending which campaign",
+   "html": "Nach der Installation können Sie das Spiel auf verschiedene Weise starten. Das AutoPlay-Fenster erscheint, sobald Sie eine der Spiel-CDs in das CD-ROM-Laufwerk legen. Es erscheint auch, wenn Sie in der Taskleiste auf Start klicken und auf <b>Programme/Jeff Wayne’s ‚The War Of The Worlds‘/The War Of The Worlds</b> zeigen. Klicken Sie dann je nach gewünschtem Feldzug auf <b>„Menschen-Feldzug spielen“</b> oder <b>„Marsbewohner-Feldzug spielen“</b>."
+  },
+  {
+   "box": [
+    79,
+    1034,
+    361,
+    1067
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "you wish to start.",
+   "html": "",
+   "cover": true
+  }
+ ]
+}

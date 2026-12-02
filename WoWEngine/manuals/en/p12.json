@@ -1,0 +1,164 @@
+{
+ "page": 12,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    47,
+    60,
+    262,
+    87
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CD PLAYER",
+   "html": ""
+  },
+  {
+   "box": [
+    46,
+    123,
+    1192,
+    203
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "This enables you to listen to Jeff Wayne’s musical recordings from the appropriate CDs.",
+   "html": ""
+  },
+  {
+   "box": [
+    47,
+    250,
+    349,
+    349
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "GAME OPTIONS Graphic Options",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    376,
+    460,
+    409
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Graphic Resolution",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    419,
+    1282,
+    593
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "This allows you change the resolution of the game. Click on and drag the slide-bar through to the desired resolution from 512x384 through to 1280x1024 (depending on the modes supported by your Graphics Card). Please note the higher resolutions may affect the smoothness of",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    605,
+    261,
+    639
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "the game.",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    667,
+    1157,
+    702
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "To help increase the overall speed and performance of the game",
+   "html": ""
+  },
+  {
+   "box": [
+    107,
+    713,
+    1208,
+    747
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "(on lower specification PC’s) you can turn the following options on",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    759,
+    404,
+    793
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "or off accordingly:",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    822,
+    361,
+    856
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Lights On/Off",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    868,
+    1208,
+    993
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "When switched off, any BattleMap battles will be during the day, consequently all sources emitting light, such as vehicles headlamps and lampposts in the streets at night will not become applicable.",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    1022,
+    1300,
+    1102
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Gouraud Shading On/Off When Gouraud shading is switched off, objects will become less smooth.",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    1131,
+    917,
+    1204
+   ],
+   "lines": 2,
+   "conf": 94,
+   "en": "Shadows On / Off Turns off the real-time shadows beneath vehicles.",
+   "html": ""
+  }
+ ]
+}

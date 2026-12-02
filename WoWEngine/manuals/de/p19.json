@@ -1,0 +1,106 @@
+{
+ "page": 19,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    85,
+    56,
+    1361,
+    265
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "In Unit View: The colours green for Human and red for the Martians indicate who currently occupies that sector. The stronger the colour strength of a sector, the more of your units resides there. The border colouring around each sector shows the overall outline of front lines, friendly and enemy territories.",
+   "html": "<b><i>In der Einheitenansicht:</i></b> Grün für die Menschen und Rot für die Marsbewohner zeigen an, wer den Sektor gerade besetzt hält. Je kräftiger die Farbe eines Sektors, desto mehr Ihrer Einheiten befinden sich dort. Die Färbung der Sektorränder zeigt den Verlauf der Frontlinien sowie eigenes und feindliches Gebiet."
+  },
+  {
+   "box": [
+    86,
+    301,
+    1297,
+    380
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "In Manufacture View: The darker the purple, the higher the current resource deficit for that sector. See Manufacture View for more details.",
+   "html": "<b><i>In der Konstruktionsansicht:</i></b> Je dunkler das Violett, desto größer der Rohstoffmangel im Sektor. Siehe <b><i>Konstruktionsansicht</i></b>."
+  },
+  {
+   "box": [
+    86,
+    410,
+    1320,
+    528
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "In Resources View: The stronger the blue, the more of the currently selected resource is available to you in that sector. See Resource View for more details.",
+   "html": "<b><i>In der Rohstoffansicht:</i></b> Je kräftiger das Blau, desto mehr ist vom gewählten Rohstoff in diesem Sektor für Sie verfügbar. Näheres unter <b><i>Rohstoffansicht</i></b>."
+  },
+  {
+   "box": [
+    85,
+    582,
+    800,
+    615
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "UNIT VIEW (F1)",
+   "html": "<b>EINHEITENANSICHT (F1)</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    86,
+    645,
+    1335,
+    678
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Moving and positioning units on the WarMap",
+   "html": "<b>Einheiten auf der Kriegskarte bewegen und aufstellen</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    691,
+    1335,
+    861
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Occupied sectors contain unit icons detailing the amount of units currently in those sectors. Each unit requires a small amount of resources to operate. This is added to your current sector resource usage. See Resource View for more details. ToolTips detail individual units’ resource usage.",
+   "html": "Besetzte Sektoren enthalten Einheitensymbole, die die Zahl der dort stationierten Einheiten angeben. Jede Einheit verbraucht für ihren Betrieb etwas Rohstoffe, die zum Rohstoffverbrauch des Sektors hinzukommen. Siehe <b><i>Rohstoffansicht</i></b>. Den Verbrauch einzelner Einheiten zeigen ihre <span class='u'>Tooltips</span>."
+  },
+  {
+   "box": [
+    85,
+    891,
+    1351,
+    1289
+   ],
+   "lines": 9,
+   "conf": 96,
+   "en": "Land based units can be moved around the WarMap by selecting the unit(s) that you wish to relocate, then moving the cursor to another sector on the WarMap. Click the destination sector and the unit(s) will start to move to that sector when time is advanced on the calendar. You can only pass through sectors you control. If you are attacking a sector the arrow will turn red to indicate an attacking move with the Estimated Time of Arrival (ETA) displayed at the tip. Although you can move your units to any sector, you cannot pass through a sector in a neutral state or controlled by the opposition.",
+   "html": "Landeinheiten bewegen Sie auf der Kriegskarte, indem Sie die zu verlegende(n) Einheit(en) <span class='u'>auswählen</span> und den Cursor auf einen anderen Sektor der Kriegskarte führen. <span class='u'>Klicken</span> Sie auf den Zielsektor; die Einheit(en) setzen sich in Marsch, sobald im Kalender die Zeit voranschreitet. Sie können nur durch Sektoren ziehen, die Sie kontrollieren. Greifen Sie einen Sektor an, färbt sich der Pfeil rot und zeigt so einen Angriffszug an; an seiner Spitze steht die voraussichtliche Ankunftszeit (ETA). Sie können Ihre Einheiten zwar in jeden Sektor schicken, aber nicht durch neutrale oder vom Gegner kontrollierte Sektoren hindurchziehen."
+  },
+  {
+   "box": [
+    658,
+    1310,
+    784,
+    1337
+   ],
+   "lines": 1,
+   "conf": 75,
+   "en": "319",
+   "html": ""
+  }
+ ]
+}

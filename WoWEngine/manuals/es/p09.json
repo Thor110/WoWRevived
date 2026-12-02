@@ -1,0 +1,120 @@
+{
+ "page": 9,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    138,
+    48,
+    900,
+    81
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Drag-select",
+   "html": "<b class='u'>Seleccionar con recuadro</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    93,
+    1323,
+    265
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Holding down the left-mouse button whilst moving the cursor on the WarMap or BattleMap screens, will display a Drag-Selection Box indicated by a box spanning from the cursor. Every object within the green box will become selected when you release the left-mouse button.",
+   "html": "Si mantiene pulsado el botón izquierdo del ratón mientras mueve el cursor por el mapa de guerra o el mapa de batalla, aparecerá un <span class='u'>recuadro de selección</span> que se extiende desde el cursor. Todos los objetos que queden dentro del recuadro verde se seleccionarán al soltar el botón izquierdo."
+  },
+  {
+   "box": [
+    77,
+    311,
+    1000,
+    345
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Right-Mouse Button (RMB)",
+   "html": "<b><i>Botón derecho del ratón (BDR)</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    375,
+    1256,
+    454
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "De-select Tap the right-mouse button to de-select a previously selected object.",
+   "html": "<b class='u'>Deseleccionar</b><br>Pulse el botón derecho para <span class='u'>deseleccionar</span> un objeto seleccionado."
+  },
+  {
+   "box": [
+    138,
+    483,
+    900,
+    510
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Actions Menu",
+   "html": "<b class='u'>Menú de acciones</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    138,
+    528,
+    1336,
+    700
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Holding down the right-mouse button will bring up a Context Sensitive Actions Menu. Continuing to hold down the right-mouse button will allow you to highlight any of the menu icons on the Actions Menu, releasing the right-mouse button will select the highlighted action.",
+   "html": "Si mantiene pulsado el botón derecho del ratón, aparecerá un <b><span class='u'>menú de acciones</span> contextual</b>. Si sigue manteniéndolo pulsado, podrá resaltar cualquiera de los iconos del <span class='u'>menú de acciones</span>; al soltar el botón derecho, <span class='u'>seleccionará</span> la acción resaltada."
+  },
+  {
+   "box": [
+    138,
+    711,
+    1279,
+    790
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "You can also activate the Actions Menu by holding the RMB while the cursor is over an object.",
+   "html": "También puede abrir el <span class='u'>menú de acciones</span> manteniendo pulsado el BDR mientras el cursor está sobre un objeto."
+  },
+  {
+   "box": [
+    81,
+    820,
+    900,
+    853
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Scrolling the screen",
+   "html": "<b class='u'>Desplazar la pantalla</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    79,
+    866,
+    1320,
+    1037
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "To scroll the main viewing window around the WarMap or BattleMap, move the cursor to the edge of the screen and the view will scroll towards that direction. The view will stop scrolling when you’ve reached the edge of the map or you move the cursor away from the edge of the screen.",
+   "html": "Para <span class='u'>desplazar</span> la ventana principal por el mapa de guerra o el mapa de batalla, lleve el cursor al borde de la pantalla y la vista se <span class='u'>desplazará</span> en esa dirección. La vista dejará de desplazarse cuando llegue al borde del mapa o aleje el cursor del borde de la pantalla."
+  }
+ ]
+}

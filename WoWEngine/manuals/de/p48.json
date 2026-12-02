@@ -1,0 +1,91 @@
+{
+ "page": 48,
+ "dpi": 300,
+ "size": 6.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    36,
+    74,
+    900,
+    102
+   ],
+   "en": "APPENDIX 5: LEGALITIES",
+   "html": "<b style='font-size:8.8pt'>ANHANG 5: RECHTLICHE HINWEISE</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    36,
+    135,
+    1300,
+    195
+   ],
+   "en": "MARS, NEBULA AND EARTH FROM SPACE IMAGES SUPPLIED BY NASA. THIS PRODUCT IS NOT AFFILIATED WITH OR OFFICIALLY ENDORSED BY NASA.",
+   "html": "BILDER VON MARS, NEBEL UND ERDE AUS DEM ALL STAMMEN VON DER NASA.<br>DIESES PRODUKT IST WEDER MIT DER NASA VERBUNDEN NOCH VON IHR GENEHMIGT."
+  },
+  {
+   "box": [
+    37,
+    227,
+    1307,
+    441
+   ],
+   "en": "“Original game, © Rage Games Limited ... respective owners.”",
+   "html": "„Originalspiel © Rage Games Limited, ALLE RECHTE VORBEHALTEN, enthält unter Lizenz urheber- und/oder markenrechtlich geschütztes Material aus Jeff Wayne’s Musicalversion von ‚The War Of The Worlds‘ © Ollie Records Productions, ALLE RECHTE VORBEHALTEN. Veröffentlicht und vertrieben von GT Interactive unter Lizenz von Rage Games Limited und Ollie Record Productions. GT ist ein Warenzeichen und das GT™-Logo ein eingetragenes Warenzeichen der GT Interactive Software Corp. Alle anderen Warenzeichen sind Eigentum ihrer jeweiligen Inhaber.“"
+  },
+  {
+   "box": [
+    37,
+    339,
+    1132,
+    366
+   ],
+   "en": "GT Interactive under license from Rage Games Limited and Ollie Record Productions.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    36,
+    377,
+    1270,
+    441
+   ],
+   "en": "GT is a trademark ... owners.”",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    36,
+    469,
+    1307,
+    608
+   ],
+   "en": "Music (p) 1998 Ollie Record Productions ...",
+   "html": "Musik (p) 1998 Ollie Record Productions, exklusiv lizenziert an Renegade Interactive Entertainment Limited. Enthält Samples aus der Original-Tonaufnahme von Jeff Wayne’s Musicalversion von ‚The War Of The Worlds‘, produziert von Ollie Record Productions, exklusiv lizenziert an Sony Music Entertainment (UK) Limited; Verwendung mit freundlicher Genehmigung von Sony Music Entertainment (UK) Limited."
+  },
+  {
+   "box": [
+    36,
+    636,
+    1307,
+    701
+   ],
+   "en": "Musical score from Jeff Wayne’s Musical Version ... EMI Music Publishing Ltd.",
+   "html": "Partitur aus Jeff Wayne’s Musicalversion von ‚The War Of The Worlds‘ © 1978, verlegt von Jeff Wayne Music (Publishing) Ltd/ EMI Music Publishing Ltd."
+  },
+  {
+   "box": [
+    249,
+    807,
+    1250,
+    834
+   ],
+   "en": "Uses Smacker Video Technology. © 1994-1998 by RAD Game Tools",
+   "html": "Verwendet die Smacker-Videotechnologie. © 1994-1998 RAD Game Tools"
+  }
+ ]
+}

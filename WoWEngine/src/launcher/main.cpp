@@ -656,6 +656,20 @@ int main(int argc, char** argv)
                                     SDL_ShowSimpleMessageBox(result.musicMissing ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_INFORMATION,
                                                              "WoWLauncher", text.c_str(), video.Window());
                             }
+                            // (round 422) installed again from another language's discs: what changed, the files the
+                            // releases don't share, said and kept in a list beside the game (the rest were left alone)
+                            if (!result.changed.empty())
+                            {
+                                std::ofstream list(target / "DAT" / "WoWLauncher-language.txt", std::ios::binary | std::ios::trunc);
+                                for (const std::string& f : result.changed) list << f << "\r\n";
+                                std::string text = std::to_string(result.changed.size()) + (result.changed.size() == 1 ? " file" : " files") +
+                                    " of the new language's release replaced the install's (its text, speech, sounds and movies); every "
+                                    "other file was the same and was left as it was:\n";
+                                for (size_t i = 0; i < result.changed.size() && i < 12; i++) text += "\n" + result.changed[i];
+                                if (result.changed.size() > 12) text += "\n... (the whole list is in DAT\\WoWLauncher-language.txt)";
+                                if (screenshot.empty())
+                                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WoWLauncher", text.c_str(), video.Window());
+                            }
                         }
                     }
                     shown = phase;
@@ -836,8 +850,9 @@ int main(int argc, char** argv)
                             }
                             else
                             {
+                                CopyExtras(target);   // (round 422) and that language's manual, where the release has one
                                 const std::string text = std::string("The game's text is now ") + Names[chosen] + ". Its speech, briefings and movies are "
-                                    "still the " + was + " discs': Install again with the " + Names[chosen] + " discs (or their images) to change them too.";
+                                    "still the " + was + " discs': Install again with the " + Names[chosen] + " discs (or their images) to change them too (only the files that differ are written).";
                                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Language", text.c_str(), video.Window());
                             }
                         }

@@ -1,0 +1,281 @@
+{
+ "page": 39,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    72,
+    52,
+    700,
+    85
+   ],
+   "en": "WarMap:",
+   "html": "<b class='u'>Mapa de guerra:</b>",
+   "heading": true,
+   "room": [
+    72,
+    52,
+    700,
+    85
+   ]
+  },
+  {
+   "box": [
+    74,
+    874,
+    455,
+    901
+   ],
+   "en": "CURSOR KEYS",
+   "html": "<b>TECLAS CURSOR</b>",
+   "room": [
+    74,
+    874,
+    455,
+    901
+   ]
+  },
+  {
+   "box": [
+    552,
+    115,
+    1340,
+    148
+   ],
+   "en": "In-game Menu",
+   "html": "Menú del juego",
+   "room": [
+    552,
+    115,
+    1340,
+    148
+   ]
+  },
+  {
+   "box": [
+    552,
+    177,
+    1340,
+    211
+   ],
+   "en": "Toggles MiniMap on/off",
+   "html": "Activa/desactiva el minimapa",
+   "room": [
+    552,
+    177,
+    1340,
+    211
+   ]
+  },
+  {
+   "box": [
+    552,
+    241,
+    1340,
+    267
+   ],
+   "en": "Unit View",
+   "html": "Ver unidad",
+   "room": [
+    552,
+    241,
+    1340,
+    267
+   ]
+  },
+  {
+   "box": [
+    552,
+    304,
+    1340,
+    331
+   ],
+   "en": "Manufacture View",
+   "html": "Ver fabricación",
+   "room": [
+    552,
+    304,
+    1340,
+    331
+   ]
+  },
+  {
+   "box": [
+    552,
+    367,
+    1340,
+    394
+   ],
+   "en": "Resource View: Iron/Blood",
+   "html": "Ver recursos: <b>Hierro/Sangre</b>",
+   "room": [
+    552,
+    367,
+    1340,
+    394
+   ]
+  },
+  {
+   "box": [
+    552,
+    430,
+    1340,
+    463
+   ],
+   "en": "Resource View: Coal/Copper",
+   "html": "Ver recursos: <b>Carbón/Cobre</b>",
+   "room": [
+    552,
+    430,
+    1340,
+    463
+   ]
+  },
+  {
+   "box": [
+    552,
+    494,
+    1340,
+    526
+   ],
+   "en": "Resource View: Oil/Heavy Elements",
+   "html": "Ver recursos: <b>Petróleo/Elementos pesados</b>",
+   "room": [
+    552,
+    494,
+    1340,
+    526
+   ]
+  },
+  {
+   "box": [
+    552,
+    558,
+    1340,
+    590
+   ],
+   "en": "Displays last five messages",
+   "html": "Muestra los cinco últimos mensajes",
+   "room": [
+    552,
+    558,
+    1340,
+    590
+   ]
+  },
+  {
+   "box": [
+    552,
+    621,
+    1340,
+    654
+   ],
+   "en": "Displays Research screen",
+   "html": "Muestra la pantalla de investigación",
+   "room": [
+    552,
+    621,
+    1340,
+    654
+   ]
+  },
+  {
+   "box": [
+    552,
+    684,
+    1340,
+    711
+   ],
+   "en": "Center on selection",
+   "html": "Centra la vista en la selección",
+   "room": [
+    552,
+    684,
+    1340,
+    711
+   ]
+  },
+  {
+   "box": [
+    552,
+    747,
+    1340,
+    780
+   ],
+   "en": "Go to top of WarMap",
+   "html": "Ir al borde superior del mapa de guerra",
+   "room": [
+    552,
+    747,
+    1340,
+    780
+   ]
+  },
+  {
+   "box": [
+    552,
+    811,
+    1340,
+    843
+   ],
+   "en": "Go to bottom of WarMap",
+   "html": "Ir al borde inferior del mapa de guerra",
+   "room": [
+    552,
+    811,
+    1340,
+    843
+   ]
+  },
+  {
+   "box": [
+    552,
+    874,
+    1340,
+    900
+   ],
+   "en": "Normal scroll around",
+   "html": "Desplazamiento normal",
+   "room": [
+    552,
+    874,
+    1340,
+    900
+   ]
+  },
+  {
+   "box": [
+    552,
+    938,
+    1340,
+    964
+   ],
+   "en": "time advance",
+   "html": "Avance del tiempo",
+   "room": [
+    552,
+    938,
+    1340,
+    964
+   ]
+  },
+  {
+   "box": [
+    552,
+    1001,
+    1340,
+    1033
+   ],
+   "en": "Stop time",
+   "html": "Detener el tiempo",
+   "room": [
+    552,
+    1001,
+    1340,
+    1033
+   ]
+  }
+ ]
+}

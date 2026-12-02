@@ -1,0 +1,105 @@
+{
+ "page": 14,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    53,
+    67,
+    1100,
+    93
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "BATTLEMAP MENU",
+   "html": "<b>MENÚ DEL MAPA DE BATALLA</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    130,
+    1243,
+    210
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Pressing the ESC (Escape) key whilst on the BattleMap will bring up the BattleMap Menu and place the game in a paused state.",
+   "html": "Si pulsa la tecla ESC (Escape) en el mapa de batalla, aparecerá el <b><i>menú del mapa de batalla</i></b> y el juego quedará en pausa."
+  },
+  {
+   "box": [
+    50,
+    239,
+    1200,
+    319
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": "<b><i>Reanudar campaña</i></b><br>Le devuelve a la partida."
+  },
+  {
+   "box": [
+    54,
+    348,
+    1200,
+    421
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Volume Control Identical to the Volume Control on the Main Menu.",
+   "html": "<b><i>Regulador del sonido</i></b><br>Idéntico al regulador del sonido del menú principal."
+  },
+  {
+   "box": [
+    53,
+    475,
+    1209,
+    600
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "WARMAP MENU Pressing the ESC (Escape) key whilst on the WarMap will bring up the WarMap Menu and place the game in a paused state.",
+   "html": "<b>MENÚ DEL MAPA DE GUERRA</b><br>Si pulsa la tecla ESC (Escape) en el mapa de guerra, aparecerá el <b><i>menú del mapa de guerra</i></b> y el juego quedará en pausa."
+  },
+  {
+   "box": [
+    109,
+    629,
+    1200,
+    709
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Resume Campaign Returns you back to your game.",
+   "html": "<b><i>Reanudar campaña</i></b><br>Le devuelve a la partida."
+  },
+  {
+   "box": [
+    111,
+    738,
+    1186,
+    863
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Quit to Main Menu This will take you straight back to the Main Menu. The game will automatically save your Campaign Position.",
+   "html": "<b><i>Regresar al menú principal</i></b><br>Le lleva directamente al menú principal. El juego guardará automáticamente su posición en la campaña."
+  },
+  {
+   "box": [
+    111,
+    893,
+    1268,
+    1018
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Critical Event Options This allows customisation of certain game events defined as ‘Critical’ - critical meaning events that stop the in game clock when they occur.",
+   "html": "<b><i>Opciones en sucesos críticos</i></b><br>Permite personalizar ciertos sucesos del juego definidos como ‘críticos’, es decir, sucesos que detienen el reloj del juego cuando se producen."
+  }
+ ]
+}

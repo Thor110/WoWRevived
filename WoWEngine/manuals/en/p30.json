@@ -1,0 +1,128 @@
+{
+ "page": 30,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    58,
+    57,
+    687,
+    91
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Vehicle Behaviours; (unit specific)",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    102,
+    1292,
+    312
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "A vehicle’s behaviour can be changed via the Vehicle Behaviour List that varies between vehicles. Note: it may take a few seconds for the idle unit(s) to initiate the new behaviour. From the Actions Menu for the unit highlight the Vehicle Behaviour List/Roam and Attack icon and then select the behaviour:",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    348,
+    375,
+    375
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Roam and Attack",
+   "html": ""
+  },
+  {
+   "box": [
+    379,
+    400,
+    1215,
+    480
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Orders the unit(s) to wander around the BattleMap seeking to destroy enemy targets.",
+   "html": ""
+  },
+  {
+   "box": [
+    378,
+    578,
+    1238,
+    702
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Orders the unit(s) to attack any target without provocation and destroy anything that they consider poses a threat within their visible radius.",
+   "html": ""
+  },
+  {
+   "box": [
+    379,
+    801,
+    1219,
+    835
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Unit(s) will only engage the enemy if attacked first.",
+   "html": ""
+  },
+  {
+   "box": [
+    51,
+    934,
+    154,
+    961
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Avoid",
+   "html": ""
+  },
+  {
+   "box": [
+    64,
+    985,
+    1314,
+    1073
+   ],
+   "lines": 2,
+   "conf": 89,
+   "en": "i 4 Unit(s) will avoid all enemy contact whenever they come at uncer fire from the opposition.",
+   "html": ""
+  },
+  {
+   "box": [
+    53,
+    1112,
+    191,
+    1139
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Retreat",
+   "html": ""
+  },
+  {
+   "box": [
+    66,
+    1155,
+    1169,
+    1258
+   ],
+   "lines": 1,
+   "conf": 81,
+   "en": "Sr a | (+e) Unit(s) will advance to the nearest retreat point.",
+   "html": ""
+  }
+ ]
+}

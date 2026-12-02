@@ -1,0 +1,152 @@
+{
+ "page": 33,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    105,
+    56,
+    351,
+    83
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Shock Bombs",
+   "html": ""
+  },
+  {
+   "box": [
+    277,
+    108,
+    1322,
+    226
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Shock Bombs emit powerful underground sound waves that damage sub terrain or submerged vehicles. Units on the surface of the land or water will be unaffected.",
+   "html": ""
+  },
+  {
+   "box": [
+    104,
+    280,
+    1343,
+    411
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Energy Pulse Emits pulses of hi-energy shock waves that damage underground objects.",
+   "html": ""
+  },
+  {
+   "box": [
+    104,
+    459,
+    273,
+    492
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Infiltrate",
+   "html": ""
+  },
+  {
+   "box": [
+    225,
+    509,
+    1336,
+    543
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "» Infiltration allows the unit to infiltrate an enemy Command Post.",
+   "html": ""
+  },
+  {
+   "box": [
+    130,
+    556,
+    1358,
+    697
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Upon returning to the WarMap, a number of immediately adjacent enemy sectors display their contents-relating to the level of the XD infiltrator and the degree of research into the enemy.",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    751,
+    534,
+    778
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "BATTLEMAP MINIMAP",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    814,
+    1297,
+    940
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "In the bottom right of the screen is BattkeMap MiniMap. You can use the MiniMap to move quickly to view different areas of the Map by clicking and dragging the small, rectangular box to the area you wish to view.",
+   "html": ""
+  },
+  {
+   "box": [
+    105,
+    970,
+    674,
+    1003
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "The colours indicate the following:",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    1033,
+    1217,
+    1113
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Human (Green) Light Green are Human Defences and Dark Green are Human Units.",
+   "html": ""
+  },
+  {
+   "box": [
+    106,
+    1142,
+    1163,
+    1222
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Martian (Red) Light Red are Martian Defences and Dark Red are Martian Units.",
+   "html": ""
+  },
+  {
+   "box": [
+    678,
+    1309,
+    810,
+    1353
+   ],
+   "lines": 1,
+   "conf": 63,
+   "en": "333 5",
+   "html": ""
+  }
+ ]
+}

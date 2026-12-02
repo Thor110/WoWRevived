@@ -1,0 +1,109 @@
+{
+ "page": 42,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    55,
+    715,
+    83
+   ],
+   "en": "APPENDIX 2: TROUBLE-SHOOTING",
+   "html": "<b>APÉNDICE 2: SOLUCIÓN DE PROBLEMAS</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    119,
+    1200,
+    152
+   ],
+   "en": "The game seems to run very slowly.",
+   "html": "<b>El juego funciona muy lento.</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    160,
+    1298,
+    517
+   ],
+   "en": "Windows can use up a lot ...",
+   "html": "Windows puede consumir muchos recursos del sistema antes incluso de cargar el juego. Para acelerarlo, reduzca la profundidad de color de 16 a 8 bits en el menú Mostrar configuración y ejecute el juego a una resolución más baja. Use también los conmutadores para activar o desactivar determinadas funciones del juego. Otra posibilidad es aumentar la memoria virtual y cerrar los programas que tenga abiertos en Windows. Consulte la guía del usuario de Windows 95 o 98 para obtener más información sobre la memoria virtual."
+  },
+  {
+   "box": [
+    50,
+    547,
+    1200,
+    580
+   ],
+   "en": "The Full Motion Video is jerky",
+   "html": "<b>El vídeo a pantalla completa va a saltos</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    593,
+    1295,
+    763
+   ],
+   "en": "Try increasing the cache size ...",
+   "html": "Aumente el tamaño de la caché de la unidad de CD-ROM en su configuración, dentro del Administrador de dispositivos. También puede actualizar los controladores del CD-ROM y de la tarjeta de vídeo: consulte al fabricante de su hardware o visite su sitio en el WWW."
+  },
+  {
+   "box": [
+    51,
+    793,
+    1089,
+    826
+   ],
+   "en": "Units and icons keep disappearing/display has gone black",
+   "html": "<b>Las unidades e iconos desaparecen/la pantalla se queda negra</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    839,
+    1309,
+    964
+   ],
+   "en": "Make sure you have installed DirectX 6 ...",
+   "html": "Asegúrese de tener instalado DirectX 6 y de que sus controladores de pantalla estén certificados por DirectX/Microsoft. Si el problema persiste, pida los últimos controladores al fabricante de su tarjeta de vídeo."
+  },
+  {
+   "box": [
+    51,
+    993,
+    1240,
+    1072
+   ],
+   "en": "Small sections of the screen seem to move underneath the cursor (and other related graphics problems)",
+   "html": "<b>Pequeñas zonas de la pantalla parecen moverse bajo el cursor (y otros problemas gráficos similares)</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    49,
+    1084,
+    1319,
+    1255
+   ],
+   "en": "This is predominately a Windows98 problem ...",
+   "html": "Es un problema sobre todo de Windows 98, aunque la solución sirve también para Windows 95. Ejecute la instalación de DirectX y desactive 'Habilitar aceleración de hardware'. Dxsetup.exe suele estar en la carpeta Archivos de programa/DirectX del disco duro. También puede hacer doble clic en 'Sistema' en el Panel de control y después en",
+   "room": [
+    49,
+    1084,
+    1319,
+    1290
+   ]
+  }
+ ]
+}

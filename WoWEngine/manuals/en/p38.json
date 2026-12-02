@@ -1,0 +1,116 @@
+{
+ "page": 38,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    243,
+    53,
+    1120,
+    84
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "CHAPTER 7: KEYBOARD SHORTCUTS",
+   "html": ""
+  },
+  {
+   "box": [
+    43,
+    121,
+    240,
+    153
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "BattleMap:",
+   "html": ""
+  },
+  {
+   "box": [
+    44,
+    184,
+    757,
+    217
+   ],
+   "lines": 1,
+   "conf": 89,
+   "en": "ESC - In-game Menu",
+   "html": ""
+  },
+  {
+   "box": [
+    44,
+    243,
+    1135,
+    338
+   ],
+   "lines": 2,
+   "conf": 88,
+   "en": "TAB - Toggles MiniMap and unit lists on/off Hold CRTL + action -_ Force Fire",
+   "html": ""
+  },
+  {
+   "box": [
+    44,
+    373,
+    861,
+    401
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "HOME - Centers on selection",
+   "html": ""
+  },
+  {
+   "box": [
+    44,
+    433,
+    748,
+    475
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "PAGEUP - Fast scroll up",
+   "html": ""
+  },
+  {
+   "box": [
+    44,
+    500,
+    799,
+    528
+   ],
+   "lines": 1,
+   "conf": 93,
+   "en": "PAGEDN - Fast scroll down",
+   "html": ""
+  },
+  {
+   "box": [
+    45,
+    563,
+    876,
+    591
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CURSOR KEYS - Normal scroll around",
+   "html": ""
+  },
+  {
+   "box": [
+    46,
+    627,
+    926,
+    660
+   ],
+   "lines": 1,
+   "conf": 88,
+   "en": "<or> - Go to previous/next unit",
+   "html": ""
+  }
+ ]
+}

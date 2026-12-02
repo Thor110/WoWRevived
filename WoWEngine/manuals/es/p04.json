@@ -1,0 +1,45 @@
+{
+ "page": 4,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    89,
+    740,
+    1305,
+    1150
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "“No one would have believed, in the last years of the nineteenth century, that human affairs were being watched from the timeless worlds of space. No one could have dreamed we were being scrutinised, as someone with a microscope studies creatures that swarm and multiply in a drop of water. Few men even considered the possibility of life on other planets and yet, across the gulf of space, minds immeasurably superior to ours -",
+   "html": "<div class='c'>«Nadie habría creído, en los últimos años del siglo diecinueve, que los asuntos humanos estaban siendo observados desde los mundos intemporales del espacio. Nadie habría soñado que nos estaban escrutando, como quien estudia al microscopio las criaturas que pululan y se multiplican en una gota de agua. Pocos hombres consideraron siquiera la posibilidad de que hubiera vida en otros planetas y, sin embargo, al otro lado del abismo del espacio, mentes inmensamente superiores a las nuestras contemplaban esta Tierra con ojos envidiosos y, lenta pero inexorablemente, trazaban sus planes contra nosotros.»</div>"
+  },
+  {
+   "box": [
+    196,
+    1014,
+    1199,
+    1094
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "regarded this Earth with envious eyes, and slowly and surely, they drew their plans against us.”",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    90,
+    1185,
+    1305,
+    1221
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "From Jeff Wayne’s Musical Version of ‘The War Of The Worlds’.",
+   "html": "<div class='c'>De la versión musical de Jeff Wayne de ‘The War Of The Worlds’.</div>"
+  }
+ ]
+}

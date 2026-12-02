@@ -1,0 +1,130 @@
+{
+ "page": 18,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    66,
+    1312,
+    164
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "SECTORS The WarMap is divided into 30 sectors. There are three states for the sectors:",
+   "html": "<b>SECTORES</b><br>El mapa de guerra está dividido en 30 sectores. Los sectores pueden estar en tres estados:"
+  },
+  {
+   "box": [
+    110,
+    194,
+    1270,
+    267
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Neutral No forces from either side in the sector.",
+   "html": "<b class='u'>Neutral</b><br>No hay fuerzas de ningún bando en el sector."
+  },
+  {
+   "box": [
+    110,
+    302,
+    1270,
+    382
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Occupied Forces present in the sector.",
+   "html": "<b class='u'>Ocupado</b><br>Hay fuerzas presentes en el sector."
+  },
+  {
+   "box": [
+    108,
+    411,
+    1330,
+    491
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Controlled A completed Command Post or Comms Centre is present in the sector.",
+   "html": "<b class='u'>Controlado</b><br>Hay un puesto de mando o centro de comunicaciones terminado."
+  },
+  {
+   "box": [
+    51,
+    520,
+    700,
+    548
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Sector Limits",
+   "html": "<b>Límite de los sectores</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    49,
+    566,
+    1312,
+    829
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "Each sector can accommodate a maximum of 16 units. When a sector has reached its maximum limit you will be unable to move anymore units into the sector and all manufacturing tasks will be suspended. See Section ‘Construction View: Suspending and Resuming Build Tasks’ for more details. You will need to relocate units to other sectors before you can move more units into that sector or manufacturing tasks can be resumed.",
+   "html": "Cada sector puede albergar un máximo de 16 unidades. Cuando un sector alcanza ese límite, no podrá trasladar más unidades a él y todas las tareas de fabricación quedarán suspendidas. Consulte la sección <b><i>‘Vista de construcción: Suspender y reanudar tareas de construcción’</i></b>. Deberá trasladar unidades a otros sectores para poder mover más unidades a ese sector o reanudar la fabricación."
+  },
+  {
+   "box": [
+    48,
+    858,
+    600,
+    885
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Viewing a Sector Select the sector you wish to view and select the 3 ‘View Sector’ icon from the Actions Menu.",
+   "html": "<b>Ver un sector</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    373,
+    895,
+    1173,
+    983
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "<span class='u'>Seleccione</span> el sector que desee ver y <span class='u'>seleccione</span> el icono ‘Ver sector’ del <span class='u'>menú de acciones</span>."
+  },
+  {
+   "box": [
+    373,
+    1019,
+    1300,
+    1099
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Note: you cannot view neutral sectors or those controlled by the opposition.",
+   "html": "<b>Nota:</b> <i>no puede ver sectores neutrales ni los controlados por el enemigo.</i>"
+  },
+  {
+   "box": [
+    49,
+    1127,
+    1312,
+    1209
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Sector Colours The sectors state is depicted by varying colour strengths.",
+   "html": "<b>Colores de los sectores</b><br>El estado de los sectores se representa con distintas intensidades de color."
+  }
+ ]
+}

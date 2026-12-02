@@ -1,0 +1,118 @@
+{
+ "page": 5,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    311,
+    70,
+    1065,
+    100
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 1: GETTING STARTED",
+   "html": "<div class='c'><b class='u'>CAPÍTULO 1: PRIMEROS PASOS</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    136,
+    1282,
+    216
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Make sure that your computer is 100% Windows 95 or 98 compatible and at least meets or exceeds the following configuration:",
+   "html": "Asegúrese de que su ordenador es 100 % compatible con Windows 95 o 98 y de que cumple o supera la siguiente configuración:"
+  },
+  {
+   "box": [
+    48,
+    246,
+    1228,
+    370
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Minimum Specification Intel Pentium P133; 16MB Ram; 1MB Graphics card; 120mb of hard disk space; 16 bit compatible soundcard; x4 speed CD-ROM",
+   "html": "<b><i>Configuración mínima</i></b><br>Intel Pentium P133; 16 MB de RAM; tarjeta gráfica de 1 MB; 120 MB libres en disco duro; tarjeta de sonido de 16 bits; CD-ROM 4x"
+  },
+  {
+   "box": [
+    48,
+    400,
+    1228,
+    525
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "Recommend Specification Intel Pentium P200; 32MB Ram; 2MB Graphics card; 120mb of hard disk space; 16 bit compatible soundcard; x4 speed CD-ROM",
+   "html": "<b><i>Configuración recomendada</i></b><br>Intel Pentium P200; 32 MB de RAM; tarjeta gráfica de 2 MB; 120 MB libres en disco duro; tarjeta de sonido de 16 bits; CD-ROM 4x"
+  },
+  {
+   "box": [
+    50,
+    554,
+    1226,
+    679
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "Optimal Specification Intel Pentium PII 333; 64MB Ram; 4MB Graphics Card; 120mb hard disk space; 16 bit compatible soundcard; x8 speed CD-ROM",
+   "html": "<b><i>Configuración óptima</i></b><br>Intel Pentium PII 333; 64 MB de RAM; tarjeta gráfica de 4 MB; 120 MB libres en disco duro; tarjeta de sonido de 16 bits; CD-ROM 8x"
+  },
+  {
+   "box": [
+    51,
+    726,
+    1128,
+    754
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "INSTALLING JEFF WAYNE’S ‘THE WAR OF THE WORLDS’",
+   "html": "<b>INSTALACIÓN DE JEFF WAYNE’S ‘THE WAR OF THE WORLDS’</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    790,
+    1213,
+    953
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Before installing the game, close all other applications and verify that you have at least 120mb of hard disk space free before installing the game. For more details on freeing hard disk space please consult your Windows manual.",
+   "html": "Antes de instalar el juego, cierre todas las demás aplicaciones y compruebe que dispone de al menos 120 MB libres en el disco duro. Para saber cómo liberar espacio en el disco, consulte el manual de Windows."
+  },
+  {
+   "box": [
+    51,
+    989,
+    1212,
+    1062
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Now insert Jeff Wayne’s ‘The War Of The Worlds’ Human CD into your CD-ROM drive.",
+   "html": "Introduzca ahora el CD <b>Humano</b> de Jeff Wayne’s ‘The War Of The Worlds’ en la unidad de CD-ROM."
+  },
+  {
+   "box": [
+    51,
+    1099,
+    1282,
+    1262
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "If AutoPlay is enabled, wait a few moments until the AutoPlay box appears with Jeff Wayne’s ‘The War Of The Worlds’ logo on it. Then click Install The War Of The Worlds to begin Installation of the game and then follow the onscreen instructions.",
+   "html": "Si la función AutoPlay está activada, espere unos instantes hasta que aparezca la ventana de AutoPlay con el logotipo de Jeff Wayne’s ‘The War Of The Worlds’. A continuación, haga clic en <b>Instalar The War Of The Worlds</b> para comenzar la instalación y siga las instrucciones en pantalla."
+  }
+ ]
+}

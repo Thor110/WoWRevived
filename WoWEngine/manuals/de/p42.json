@@ -1,0 +1,109 @@
+{
+ "page": 42,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    55,
+    715,
+    83
+   ],
+   "en": "APPENDIX 2: TROUBLE-SHOOTING",
+   "html": "<b>ANHANG 2: FEHLERBEHEBUNG</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    119,
+    1200,
+    152
+   ],
+   "en": "The game seems to run very slowly.",
+   "html": "<b>Das Spiel läuft sehr langsam.</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    160,
+    1298,
+    517
+   ],
+   "en": "Windows can use up a lot ...",
+   "html": "Windows kann bereits viele Systemressourcen belegen, bevor Sie das Spiel überhaupt geladen haben. Um das Spiel zu beschleunigen, verringern Sie im Menü Grafik-Einstellungen die Farbtiefe von 16 Bit auf 8 Bit und lassen Sie das Spiel in einer niedrigeren Auflösung laufen. Mit den Schaltern können Sie zudem einzelne Spielfunktionen ein- und ausschalten. Sie können auch den virtuellen Arbeitsspeicher vergrößern und alle in Windows laufenden Programme schließen. Näheres zum virtuellen Arbeitsspeicher finden Sie im Benutzerhandbuch von Windows 95 bzw. 98."
+  },
+  {
+   "box": [
+    50,
+    547,
+    1200,
+    580
+   ],
+   "en": "The Full Motion Video is jerky",
+   "html": "<b>Die Videosequenzen ruckeln</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    593,
+    1295,
+    763
+   ],
+   "en": "Try increasing the cache size ...",
+   "html": "Vergrößern Sie im Geräte-Manager den Cache Ihres CD-ROM-Laufwerks (in dessen Einstellungen). Sie können auch die Treiber für CD-ROM-Laufwerk und Grafikkarte aktualisieren. Aktuelle Treiber erhalten Sie beim Hersteller Ihrer Hardware oder auf dessen Website im WWW."
+  },
+  {
+   "box": [
+    51,
+    793,
+    1089,
+    826
+   ],
+   "en": "Units and icons keep disappearing/display has gone black",
+   "html": "<b>Einheiten und Symbole verschwinden/Bildschirm ist schwarz</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    50,
+    839,
+    1309,
+    964
+   ],
+   "en": "Make sure you have installed DirectX 6 ...",
+   "html": "Vergewissern Sie sich, dass DirectX 6 installiert ist und Ihre Grafiktreiber von DirectX/Microsoft zertifiziert sind. Hilft das nicht, besorgen Sie sich beim Hersteller Ihrer Grafikkarte die neuesten Treiber."
+  },
+  {
+   "box": [
+    51,
+    993,
+    1240,
+    1072
+   ],
+   "en": "Small sections of the screen seem to move underneath the cursor (and other related graphics problems)",
+   "html": "<b>Kleine Bildschirmbereiche scheinen sich unter dem Mauszeiger zu bewegen (und ähnliche Grafikprobleme)</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    49,
+    1084,
+    1319,
+    1255
+   ],
+   "en": "This is predominately a Windows98 problem ...",
+   "html": "Dieses Problem betrifft vor allem Windows 98, die Lösung hilft aber auch unter Windows 95. Starten Sie das DirectX-Setup und deaktivieren Sie ‚Hardwarebeschleunigung aktivieren‘. Dxsetup.exe liegt normalerweise im Ordner Programme/DirectX Ihrer Festplatte. Alternativ doppelklicken Sie in der Systemsteuerung auf ‚System‘ und klicken dann auf",
+   "room": [
+    49,
+    1084,
+    1319,
+    1290
+   ]
+  }
+ ]
+}

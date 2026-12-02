@@ -1,0 +1,140 @@
+{
+ "page": 31,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    54,
+    52,
+    221,
+    79
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Abandon",
+   "html": ""
+  },
+  {
+   "box": [
+    382,
+    103,
+    1101,
+    137
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Unit(s) will be abandoned and self-destruct.",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    235,
+    744,
+    270
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Special Abilities List (Unit specific);",
+   "html": ""
+  },
+  {
+   "box": [
+    54,
+    280,
+    1304,
+    451
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Some vehicles have specific special abilities available from the Special Abilities List, denoted as blue/purple icons. From the Actions Menu for the unit and highlight the Special Abilities List/Force Fire icon and then select the Special Ability.",
+   "html": ""
+  },
+  {
+   "box": [
+    59,
+    481,
+    1305,
+    606
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Note: Some of these ‘extra-abilities’ need to be researched first before they become available to your units. Please see research under Chapter 5: War Room & Elder Chamber for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    57,
+    636,
+    503,
+    733
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Human Special Abilities: Submerging/Tunnelling",
+   "html": ""
+  },
+  {
+   "box": [
+    191,
+    746,
+    1316,
+    920
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "| Submerging & Tunnelling will cause the unit to move below the surface of the ground or water. The vehicle must resurface before being able to attack the enemy. A marker and information bar on the surface, visible only to friendly eyes, will indicate the vehicles’",
+   "html": ""
+  },
+  {
+   "box": [
+    229,
+    933,
+    1249,
+    1012
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "position when submersed. Only scanning the area will pick up enemy vehicles’ beneath the surface.",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    1042,
+    255,
+    1075
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Explosives",
+   "html": ""
+  },
+  {
+   "box": [
+    79,
+    1093,
+    1313,
+    1219
+   ],
+   "lines": 3,
+   "conf": 92,
+   "en": "A highly powered charge with devastating effects. Explosives are ME! technically known as an Area Effect Weapon (EFA) and will damage, or destroy anything within a certain radius of detonation.",
+   "html": ""
+  },
+  {
+   "box": [
+    634,
+    1307,
+    760,
+    1334
+   ],
+   "lines": 1,
+   "conf": 72,
+   "en": "3315",
+   "html": ""
+  }
+ ]
+}

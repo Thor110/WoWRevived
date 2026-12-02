@@ -1,0 +1,68 @@
+{
+ "page": 25,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    84,
+    60,
+    297,
+    87
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "RESEARCH",
+   "html": ""
+  },
+  {
+   "box": [
+    84,
+    123,
+    1360,
+    749
+   ],
+   "lines": 14,
+   "conf": 96,
+   "en": "Clicking on the research icon above the MiniMap in the War Room & Elder Chamber or by pressing the ‘R’ key, activates the research screen. When opening the research screen, you will be presented with a filing cabinet for the Humans or an organic metal display for the Martians, displaying several different fields of research. Clicking on each field-tab reveals further research options that are available to you (at your current technological level). Clicking on each of the available items will display an information panel on the right-hand side of the screen, the top describing the invention while the bottom shows the research options currently available for that unit. If there are no options available for advancement then your scientists may have researched that item as far as it can go at that time. New research items are displayed in a different colour, while the current research that is going on is shown in brackets. Newly researched inventions automatically appear in build lists, ready for construction by the appropriate units or facility.",
+   "html": ""
+  },
+  {
+   "box": [
+    84,
+    779,
+    1340,
+    904
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "The ToolTip for the research button in the War Room & Elders Chamber will detail the amount of time left to complete the research for the current task. ToolTips also offer details on an item after it has been researched.",
+   "html": ""
+  },
+  {
+   "box": [
+    84,
+    951,
+    297,
+    978
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MESSAGES",
+   "html": ""
+  },
+  {
+   "box": [
+    84,
+    1014,
+    1339,
+    1277
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "The War Room and Elders Chamber has an announcement system in the form of audio and text events happen. For example whenever an item of research is completed you will receive a text message and audio announcement detailing the invention and the new research items that have now consequently appeared in research. Clicking on the message icon or pressing the ‘M’ key will display the last five text messages.",
+   "html": ""
+  }
+ ]
+}

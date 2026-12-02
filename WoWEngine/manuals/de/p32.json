@@ -1,0 +1,194 @@
+{
+ "page": 32,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    58,
+    58,
+    900,
+    91
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Martian Special Abilities:",
+   "html": "<b>Spezialfähigkeiten der Marsbewohner:</b>",
+   "heading": true,
+   "room": [
+    58,
+    58,
+    1200,
+    91
+   ]
+  },
+  {
+   "box": [
+    56,
+    121,
+    600,
+    148
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Black Dust",
+   "html": "<b><i>Schwarzer Staub</i></b>",
+   "heading": true,
+   "room": [
+    56,
+    121,
+    1200,
+    148
+   ]
+  },
+  {
+   "box": [
+    229,
+    173,
+    1317,
+    343
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Black Dust is a poisonous substance that, when airbourne, chokes any living organism that breathes it. Black Dust is released from flying canisters from the Fighting and Bombarding machines and the Tempest’s",
+   "html": "Schwarzer Staub ist eine giftige Substanz, die in der Luft jeden lebenden Organismus erstickt, der sie einatmet. Er wird aus fliegenden Kanistern freigesetzt, die von Kampf- und Bombardierungsmaschinen sowie vom Stürmer abgefeuert werden."
+  },
+  {
+   "box": [
+    57,
+    373,
+    600,
+    400
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Ehrfurcht</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    373,
+    1200,
+    400
+   ]
+  },
+  {
+   "box": [
+    228,
+    425,
+    1246,
+    505
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Awe is a telepathic ability that freezes any enemy unit causing them to remain inactive for a small length of time.",
+   "html": "Ehrfurcht ist eine telepathische Fähigkeit, die feindliche Einheiten erstarren lässt, sodass sie für kurze Zeit untätig bleiben."
+  },
+  {
+   "box": [
+    57,
+    553,
+    600,
+    580
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Verängstigen</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    553,
+    1200,
+    580
+   ]
+  },
+  {
+   "box": [
+    228,
+    603,
+    1268,
+    721
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scare enables a unit to telepathically scare enemy units so they temporarily disperse and retreat away from the immediate area until the effects wear off.",
+   "html": "Mit dieser Fähigkeit versetzt eine Einheit feindliche Einheiten telepathisch in Angst, sodass sie sich vorübergehend zerstreuen und aus der unmittelbaren Umgebung fliehen, bis die Wirkung nachlässt."
+  },
+  {
+   "box": [
+    58,
+    774,
+    600,
+    802
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Control Brain",
+   "html": "<b><i>Lenken</i></b>",
+   "heading": true,
+   "room": [
+    58,
+    774,
+    1200,
+    802
+   ]
+  },
+  {
+   "box": [
+    227,
+    826,
+    1311,
+    951
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Control Brain is telepathic ability that when cast onto another unit, will cause that unit to open fire on his own forces for a short period of time.",
+   "html": "Lenken ist eine telepathische Fähigkeit: Wird sie auf eine andere Einheit angewandt, eröffnet diese für kurze Zeit das Feuer auf die eigenen Truppen."
+  },
+  {
+   "box": [
+    57,
+    982,
+    600,
+    1009
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Absuchen</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    57,
+    982,
+    1200,
+    1009
+   ]
+  },
+  {
+   "box": [
+    228,
+    1033,
+    1309,
+    1158
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Scanning an area will detect any hidden objects, such as mines, appearing as red dots on the MiniMap. Please note that a unit that is scanning cannot attack at the same time.",
+   "html": "Beim Absuchen eines Gebiets werden verborgene Objekte wie Minen entdeckt und als rote Punkte auf der Minikarte angezeigt. Bitte beachten Sie, dass eine Einheit nicht gleichzeitig suchen und angreifen kann."
+  },
+  {
+   "box": [
+    634,
+    1315,
+    760,
+    1342
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "4325",
+   "html": ""
+  }
+ ]
+}

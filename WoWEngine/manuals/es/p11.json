@@ -1,0 +1,120 @@
+{
+ "page": 11,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    300,
+    59,
+    1147,
+    89
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 3: GAME MENUS",
+   "html": "<div class='c'><b class='u'>CAPÍTULO 3: MENÚS DEL JUEGO</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    125,
+    1342,
+    433
+   ],
+   "lines": 7,
+   "conf": 96,
+   "en": "From the AutoPlay menu select either ‘Play Human Game’ or ‘Play Martian Game’ depending on which game you wish to start (see Chapter 1 for more details on AutoPlay). Note: If a game is already in progress and you wish to play a different campaign as the opposite side, you must first quit the game back to Windows and select either ‘Play Human Campaign’ or ‘Play Martian Campaign’ from the AutoPlay menu. Upon the game loading, you will be presented with the Main Menu:",
+   "html": "En el menú de AutoPlay, seleccione ‘Jugar campaña humana’ o ‘Jugar campaña marciana’, según la partida que desee comenzar (consulte el <b>Capítulo 1</b> para más información sobre AutoPlay). <b>Nota: si ya hay una partida en curso y desea jugar otra campaña con el bando contrario, primero debe salir del juego a Windows y seleccionar ‘Jugar campaña humana’ o ‘Jugar campaña marciana’ en el menú de AutoPlay.</b> Una vez cargado el juego, aparecerá el <b>menú principal</b>:"
+  },
+  {
+   "box": [
+    86,
+    479,
+    1000,
+    507
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "START NEW CAMPAIGN",
+   "html": "<b>EMPEZAR CAMPAÑA NUEVA</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    543,
+    1251,
+    759
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "This displays a submenu with five available campaign slots (Some may contain previously saved campaigns). Clicking on a Campaign slot will display a dialogue entry box for you to enter a new campaign name. Enter your new campaign name and click proceed, you will then be presented with the War Map at the beginning of the game.",
+   "html": "Aparecerá un submenú con cinco espacios para campañas (algunos pueden contener campañas guardadas anteriormente). Al <span class='u'>hacer clic</span> en un espacio, aparecerá un cuadro para introducir el nombre de la nueva campaña. Escríbalo y <span class='u'>haga clic</span> en Proseguir; a continuación verá el mapa de guerra al comienzo del juego."
+  },
+  {
+   "box": [
+    143,
+    788,
+    900,
+    821
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Saving/Loading",
+   "html": "<b><i>Guardar/Cargar</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    142,
+    833,
+    1302,
+    1050
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Jeff Wayne’s ‘The War Of The Worlds’ automatically records your Campaign position as you progress through the game. The name you designate each time you start a New Campaign becomes the Autosave, used throughout the duration of your current game. You cannot save the game manually.",
+   "html": "Jeff Wayne’s ‘The War Of The Worlds’ guarda automáticamente su posición en la campaña a medida que avanza en el juego. El nombre que asigne al comenzar cada campaña nueva será la partida de guardado automático durante todo el juego actual. <b>No se puede guardar la partida manualmente.</b>"
+  },
+  {
+   "box": [
+    85,
+    1097,
+    1000,
+    1124
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "RESUME CAMPAIGN",
+   "html": "<b>REANUDAR CAMPAÑA</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    84,
+    1160,
+    1283,
+    1239
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "This shows a submenu with up to five used Campaign slots. Click on the Campaign you wish to resume.",
+   "html": "Aparecerá un submenú con hasta cinco espacios de campaña ocupados. <span class='u'>Haga clic</span> en la campaña que desee reanudar."
+  },
+  {
+   "box": [
+    657,
+    1311,
+    784,
+    1338
+   ],
+   "lines": 1,
+   "conf": 68,
+   "en": "S11",
+   "html": ""
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "page": 24,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    40,
+    62,
+    451,
+    89
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "The Human Resources",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    113,
+    1131,
+    193
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Steel (F3): A strong alloy smelted from iron ore, steel is used predominately for construction of vehicles and buildings.",
+   "html": ""
+  },
+  {
+   "box": [
+    102,
+    342,
+    1278,
+    512
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Delivered automatically to power stations after being mined, Coal produces the power for your sectors. Failure to keep a constant flow to power stations may cause other factories to slow down production or become temporarily redundant.",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    587,
+    1230,
+    622
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Oil (F5): A fossil fuel that, when refined, is the driving force behind",
+   "html": ""
+  },
+  {
+   "box": [
+    37,
+    152,
+    1197,
+    661
+   ],
+   "lines": 3,
+   "conf": 92,
+   "en": ": Coal (F4): A fossil fuel that produces thermal energy when burnt. | Human vehicles.",
+   "html": ""
+  },
+  {
+   "box": [
+    40,
+    714,
+    1250,
+    891
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The Martian Resources Blood (F3): Human blood to be precise. Without this form of food, the Martians cannot survive. Martians obtain this valuable commodity by farming captured humans with the Handling Machine.",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    954,
+    1170,
+    1034
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Copper (F4): A soft, malleable metal and a strong conductor of electricity and is the key behind Martian manufacturing facilities.",
+   "html": ""
+  },
+  {
+   "box": [
+    103,
+    1142,
+    1157,
+    1176
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Heavy Elements (F5): The driving force behind Martian Units.",
+   "html": ""
+  },
+  {
+   "box": [
+    34,
+    1124,
+    73,
+    1210
+   ],
+   "lines": 1,
+   "conf": 61,
+   "en": "wns] [",
+   "html": ""
+  }
+ ]
+}

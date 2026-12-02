@@ -1,0 +1,114 @@
+{
+ "page": 37,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    82,
+    52,
+    1223,
+    178
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Gun Emplacements should be at the forefront of all defences. Gun emplacements will attack any target without provocation and destroy anything that they consider poses a threat within their visible radius.",
+   "html": "Geschützstellungen sollten die vorderste Linie jeder Verteidigung bilden. Sie greifen jedes Ziel unprovoziert an und vernichten alles, was sie innerhalb ihres Sichtradius als Bedrohung ansehen."
+  },
+  {
+   "box": [
+    81,
+    208,
+    1348,
+    463
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Laying mines or gun emplacements is the same as laying the foundations",
+   "html": "Minen oder Geschützstellungen werden genauso angelegt wie die Fundamente eines Gebäudes: <span class='u'>Wählen</span> Sie im <span class='u'>Aktionsmenü</span> das Symbol ‚Bauen‘, um die <b><i>Bauliste</i></b> aufzurufen, wählen Sie Mine oder Geschützstellung und <span class='u'>klicken</span> Sie dann auf die Stelle der Schlachtkarte, an der sie entstehen sollen. Kleine Markierungen zeigen die Position der zu bauenden Minen oder Geschützstellungen an."
+  },
+  {
+   "box": [
+    81,
+    252,
+    1348,
+    424
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "of a building - select the ‘build’ icon from the Actions Menu to bring up Construction Build List, select either mine or gun emplacements and then click the area on the BattleMap where you wish to lay them. Small markers will appear indicating the position of the mines or the gun emplacements",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    82,
+    436,
+    214,
+    463
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "to build.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    82,
+    517,
+    900,
+    544
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "MANUFACTURING UNITS",
+   "html": "<b>EINHEITEN PRODUZIEREN</b>",
+   "heading": true,
+   "room": [
+    82,
+    517,
+    1200,
+    544
+   ]
+  },
+  {
+   "box": [
+    408,
+    555,
+    1311,
+    831
+   ],
+   "lines": 6,
+   "conf": 95,
+   "en": "Manufacturing units on the BattleMap works in exactly Sg J the same way as manufacturing on the WarMap. From an appropriate facility select ‘build’ from the facilities Actions Menu. See Chapter 5: War Room & Elders Chamber under the section Construction view: Manufacture List for details on manufacturing units.",
+   "html": "Die Produktion von Einheiten auf der Schlachtkarte funktioniert genauso wie auf der Kriegskarte. Wählen Sie bei einer geeigneten Anlage im <span class='u'>Aktionsmenü</span> ‚Bauen‘. Näheres zur Produktion von Einheiten finden Sie in <b><i>Kapitel 5: Kriegsministerium &amp; Ältestenrat-Kammer</i></b> im Abschnitt <b><i>Konstruktion ansehen: Produktionsliste</i></b>."
+  },
+  {
+   "box": [
+    82,
+    860,
+    1355,
+    1024
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Please note that some vehicles can only be manufactured by certain facilities. Some units icons may be transparent, indicating that a support facility is needed in the sector. See Chapter 8: Appendix 1 - Build Lists for",
+   "html": "Bitte beachten Sie, dass manche Fahrzeuge nur von bestimmten Anlagen produziert werden können. Manche Einheitensymbole erscheinen möglicherweise transparent; dann wird im Sektor eine Hilfsanlage benötigt. Näheres finden Sie in <b><i>Kapitel 8: Anhang 1 – Baulisten</i></b>."
+  },
+  {
+   "box": [
+    82,
+    998,
+    291,
+    1024
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "more details.",
+   "html": "",
+   "cover": true
+  }
+ ]
+}

@@ -40,6 +40,7 @@ running list, a line a round, stays in DISCORD.md.
 - Colour vision (a Modern option): the whole picture corrected for protanopia, deuteranopia or tritanopia, every screen and map.
 - Auto Resolve now says on the war map who took the sector.
 - The launcher's Options page shows the patch notes and opens the manual and every guide; on Windows it can start the original game (WoWRevived's patched WoW.exe and its two DLLs, built with the release) instead of WoW Engine, both reading the same WoWRevived.ini.
+- The game's language changed from the launcher (speech and movies from that language's discs, only what differs written); German and Spanish manuals remade from the English scan, every page translated.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.
 - Units to a built group (a Modern option): factories build groups of any size, up to 256.
 - Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.

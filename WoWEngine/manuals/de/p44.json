@@ -1,0 +1,260 @@
+{
+ "page": 44,
+ "dpi": 300,
+ "size": 6.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    51,
+    52,
+    900,
+    79
+   ],
+   "en": "APPENDIX 4: CREDITS",
+   "html": "<b style='font-size:8.8pt'>ANHANG 4: MITWIRKENDE</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    52,
+    109,
+    1300,
+    130
+   ],
+   "en": "JEFF WAYNE’S ‘THE WAR OF THE WORLDS’ DEVELOPED BY RAGE SOFTWARE:",
+   "html": "<b>JEFF WAYNE’S ‚THE WAR OF THE WORLDS‘, ENTWICKELT VON RAGE SOFTWARE:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    668,
+    1200,
+    689
+   ],
+   "en": "PUBLISHED BY GT INTERACTIVE:",
+   "html": "<b>VERÖFFENTLICHT VON GT INTERACTIVE:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    52,
+    916,
+    1300,
+    938
+   ],
+   "en": "TESTED BY GT INTERACTIVE EUROPEAN TESTING DEPARTMENT:",
+   "html": "<b>GETESTET VON DER EUROPÄISCHEN TESTABTEILUNG VON GT INTERACTIVE:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    51,
+    154,
+    670,
+    180
+   ],
+   "en": "Programming by:",
+   "html": "<b><i>Programmierung:</i></b>",
+   "room": [
+    51,
+    154,
+    670,
+    180
+   ]
+  },
+  {
+   "box": [
+    51,
+    232,
+    670,
+    258
+   ],
+   "en": "Graphics by:",
+   "html": "<b><i>Grafik:</i></b>",
+   "room": [
+    51,
+    232,
+    670,
+    258
+   ]
+  },
+  {
+   "box": [
+    51,
+    410,
+    670,
+    436
+   ],
+   "en": "Video sequences by:",
+   "html": "<b><i>Videosequenzen:</i></b>",
+   "room": [
+    51,
+    410,
+    670,
+    436
+   ]
+  },
+  {
+   "box": [
+    51,
+    522,
+    670,
+    547
+   ],
+   "en": "Project management by:",
+   "html": "<b><i>Projektleitung:</i></b>",
+   "room": [
+    51,
+    522,
+    670,
+    547
+   ]
+  },
+  {
+   "box": [
+    51,
+    600,
+    670,
+    626
+   ],
+   "en": "In-game Sound Effects by:",
+   "html": "<b><i>Soundeffekte im Spiel:</i></b>",
+   "room": [
+    51,
+    600,
+    670,
+    626
+   ]
+  },
+  {
+   "box": [
+    51,
+    714,
+    670,
+    734
+   ],
+   "en": "Producer:",
+   "html": "<b><i>Produzent:</i></b>",
+   "room": [
+    51,
+    714,
+    670,
+    734
+   ]
+  },
+  {
+   "box": [
+    51,
+    758,
+    670,
+    779
+   ],
+   "en": "Assistant Producer:",
+   "html": "<b><i>Produktionsassistent:</i></b>",
+   "room": [
+    51,
+    758,
+    670,
+    779
+   ]
+  },
+  {
+   "box": [
+    51,
+    803,
+    670,
+    824
+   ],
+   "en": "Executive Producer:",
+   "html": "<b><i>Ausführender Produzent:</i></b>",
+   "room": [
+    51,
+    803,
+    670,
+    824
+   ]
+  },
+  {
+   "box": [
+    51,
+    848,
+    670,
+    874
+   ],
+   "en": "Manual Written by:",
+   "html": "<b><i>Handbuch:</i></b>",
+   "room": [
+    51,
+    848,
+    670,
+    874
+   ]
+  },
+  {
+   "box": [
+    51,
+    962,
+    670,
+    987
+   ],
+   "en": "QA Management:",
+   "html": "<b><i>Qualitätssicherung:</i></b>",
+   "room": [
+    51,
+    962,
+    670,
+    987
+   ]
+  },
+  {
+   "box": [
+    51,
+    1007,
+    670,
+    1027
+   ],
+   "en": "Lead Tester:",
+   "html": "<b><i>Leitender Tester:</i></b>",
+   "room": [
+    51,
+    1007,
+    670,
+    1027
+   ]
+  },
+  {
+   "box": [
+    51,
+    1052,
+    670,
+    1073
+   ],
+   "en": "Testers:",
+   "html": "<b><i>Tester:</i></b>",
+   "room": [
+    51,
+    1052,
+    670,
+    1073
+   ]
+  },
+  {
+   "box": [
+    54,
+    1229,
+    1300,
+    1284
+   ],
+   "en": "...and everyone else in the GT Testing Departments here in the UK and SingleTrac and GTPD in America.",
+   "html": "…und alle anderen in den GT-Testabteilungen hier in Großbritannien sowie bei SingleTrac und GTPD in Amerika.",
+   "room": [
+    54,
+    1229,
+    1300,
+    1284
+   ]
+  }
+ ]
+}

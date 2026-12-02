@@ -1,0 +1,156 @@
+{
+ "page": 34,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    24,
+    53,
+    1250,
+    81
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "REPAIRING VEHICLES AND CONSTRUCTIONS",
+   "html": "<b>REPARATUR VON FAHRZEUGEN UND BAUWERKEN</b>",
+   "heading": true,
+   "room": [
+    24,
+    53,
+    1250,
+    81
+   ]
+  },
+  {
+   "box": [
+    24,
+    116,
+    1288,
+    288
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Repairs are carried out automatically by the repair facility and repair vehicle. The repair facility will repair any vehicles that are present in that sector.",
+   "html": "Reparaturen werden automatisch von der Reparaturanlage und dem Reparaturfahrzeug ausgeführt. Die Reparaturanlage repariert alle Fahrzeuge, die sich in ihrem Sektor befinden.<br>Ein Reparaturfahrzeug in einem Sektor mit beschädigten Gebäuden repariert diese automatisch."
+  },
+  {
+   "box": [
+    24,
+    208,
+    1069,
+    288
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "A repair vehicle present in a sector with damaged buildings will automatically repair those constructions.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    25,
+    317,
+    1288,
+    481
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Repairing units and constructions also has an effect on your resources.",
+   "html": "Die Reparatur von Einheiten und Bauwerken wirkt sich auch auf Ihre Rohstoffe aus.<br>Herrscht in einem Sektor Rohstoffmangel, dauert die Reparatur aller Einheiten und Bauwerke dort unter Umständen länger oder unterbleibt ganz, bis der Mangel behoben ist."
+  },
+  {
+   "box": [
+    25,
+    363,
+    1252,
+    481
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "If there is a resource deficit in a sector then all the units and constructions in that sector may take longer to repair, or may not repair at all until the resource deficit is reduced.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    25,
+    536,
+    200,
+    562
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "TERRAIN",
+   "html": "<b>GELÄNDE</b>",
+   "heading": true,
+   "room": [
+    25,
+    536,
+    1200,
+    562
+   ]
+  },
+  {
+   "box": [
+    25,
+    598,
+    1245,
+    678
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Terrain has a strategic use. The movement cursor will change to red if the terrain is impassable to that particular vehicle.",
+   "html": "Das Gelände hat strategische Bedeutung. Ist es für das jeweilige Fahrzeug unpassierbar, färbt sich der Bewegungscursor rot."
+  },
+  {
+   "box": [
+    83,
+    708,
+    1265,
+    832
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Water Water is impassable by most Human units except for naval and airborne vehicles. Martians can wade through the shallows of sea and rivers.",
+   "html": "<b>Wasser</b><br>Wasser ist für die meisten Einheiten der Menschen unpassierbar, mit Ausnahme von Schiffen und Luftfahrzeugen. Marsbewohner können durch seichtes Wasser in Meer und Flüssen waten."
+  },
+  {
+   "box": [
+    83,
+    862,
+    1265,
+    941
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Forest The forest can offer excellent camouflage for small vehicles.",
+   "html": "<b>Wald</b><br>Der Wald bietet kleinen Fahrzeugen hervorragende Tarnung."
+  },
+  {
+   "box": [
+    84,
+    971,
+    1265,
+    1050
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Cliffs Impassable by any ground-based unit.",
+   "html": "<b>Klippen</b><br>Für alle Bodeneinheiten unpassierbar."
+  },
+  {
+   "box": [
+    84,
+    1080,
+    1265,
+    1159
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Mountains Few ground based units can travel across mountains.",
+   "html": "<b>Gebirge</b><br>Nur wenige Bodeneinheiten können Gebirge überqueren."
+  }
+ ]
+}

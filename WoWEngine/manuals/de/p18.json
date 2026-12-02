@@ -1,0 +1,130 @@
+{
+ "page": 18,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    50,
+    66,
+    1312,
+    164
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "SECTORS The WarMap is divided into 30 sectors. There are three states for the sectors:",
+   "html": "<b>SEKTOREN</b><br>Die Kriegskarte ist in 30 Sektoren unterteilt. Ein Sektor kann sich in drei Zuständen befinden:"
+  },
+  {
+   "box": [
+    110,
+    194,
+    1270,
+    267
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Neutral No forces from either side in the sector.",
+   "html": "<b class='u'>Neutral</b><br>Keine Streitkräfte einer der beiden Seiten im Sektor."
+  },
+  {
+   "box": [
+    110,
+    302,
+    1270,
+    382
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Occupied Forces present in the sector.",
+   "html": "<b class='u'>Besetzt</b><br>Im Sektor befinden sich Streitkräfte."
+  },
+  {
+   "box": [
+    108,
+    411,
+    1330,
+    491
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Controlled A completed Command Post or Comms Centre is present in the sector.",
+   "html": "<b class='u'>Kontrolliert</b><br>Im Sektor steht eine fertige Kommandozentrale oder Nachrichtenzentrale."
+  },
+  {
+   "box": [
+    51,
+    520,
+    700,
+    548
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Sector Limits",
+   "html": "<b>Höchstbelegung der Sektoren</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    49,
+    566,
+    1312,
+    829
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "Each sector can accommodate a maximum of 16 units. When a sector has reached its maximum limit you will be unable to move anymore units into the sector and all manufacturing tasks will be suspended. See Section ‘Construction View: Suspending and Resuming Build Tasks’ for more details. You will need to relocate units to other sectors before you can move more units into that sector or manufacturing tasks can be resumed.",
+   "html": "Jeder Sektor fasst höchstens 16 Einheiten. Ist diese Grenze erreicht, können Sie keine weiteren Einheiten in den Sektor verlegen, und alle Produktionsaufträge werden ausgesetzt. Näheres im Abschnitt <b><i>‚Konstruktionsansicht: Bauaufträge aufschieben und wiederaufnehmen‘</i></b>. Sie müssen erst Einheiten in andere Sektoren verlegen, bevor Sie weitere Einheiten in diesen Sektor schicken oder die Produktion fortsetzen können."
+  },
+  {
+   "box": [
+    48,
+    858,
+    600,
+    885
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Viewing a Sector Select the sector you wish to view and select the 3 ‘View Sector’ icon from the Actions Menu.",
+   "html": "<b>Einen Sektor ansehen</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    373,
+    895,
+    1173,
+    983
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "<span class='u'>Wählen</span> Sie den gewünschten Sektor und dann im <span class='u'>Aktionsmenü</span> das Symbol ‚Sektor ansehen‘."
+  },
+  {
+   "box": [
+    373,
+    1019,
+    1300,
+    1099
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Note: you cannot view neutral sectors or those controlled by the opposition.",
+   "html": "<b>Hinweis:</b> <i>Neutrale oder vom Gegner kontrollierte Sektoren können Sie nicht ansehen.</i>"
+  },
+  {
+   "box": [
+    49,
+    1127,
+    1312,
+    1209
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Sector Colours The sectors state is depicted by varying colour strengths.",
+   "html": "<b>Sektorfarben</b><br>Der Zustand der Sektoren wird durch unterschiedlich kräftige Farben dargestellt."
+  }
+ ]
+}

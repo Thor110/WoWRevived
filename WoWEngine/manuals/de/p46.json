@@ -1,0 +1,310 @@
+{
+ "page": 46,
+ "dpi": 300,
+ "size": 6.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    30,
+    43,
+    1250,
+    102
+   ],
+   "en": "HUMAN EPILOGUE (Licensed from the Original Album), MARTIAN EPILOGUE, OPTION SCREEN, ULLAdubULLA LOOP:",
+   "html": "<b>EPILOG DER MENSCHEN (Lizenz vom Originalalbum),<br>EPILOG DER MARSBEWOHNER, OPTIONSMENÜ, ULLAdubULLA-LOOP:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    29,
+    297,
+    1100,
+    357
+   ],
+   "en": "BRAVE NEW WORLD, THE FIGHTING MACHINE, THE EVE OF THE WAR (Human and Martian):",
+   "html": "<b>BRAVE NEW WORLD, THE FIGHTING MACHINE,<br>THE EVE OF THE WAR (Menschen und Marsbewohner):</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    29,
+    653,
+    515,
+    679
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "THE RED WEED, DEAD LONDON:",
+   "html": ""
+  },
+  {
+   "box": [
+    29,
+    976,
+    954,
+    1002
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "HORSELL COMMON AND THE HEAT RAY, THE SPIRIT OF MAN:",
+   "html": ""
+  },
+  {
+   "box": [
+    27,
+    128,
+    645,
+    153
+   ],
+   "en": "Arranged and Produced by:",
+   "html": "<b><i>Arrangement und Produktion:</i></b>",
+   "room": [
+    27,
+    128,
+    645,
+    153
+   ]
+  },
+  {
+   "box": [
+    27,
+    178,
+    645,
+    204
+   ],
+   "en": "Programmed and Mixed by:",
+   "html": "<b><i>Programmierung und Mischung:</i></b>",
+   "room": [
+    27,
+    178,
+    645,
+    204
+   ]
+  },
+  {
+   "box": [
+    27,
+    229,
+    645,
+    255
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Toningenieur:</i></b>",
+   "room": [
+    27,
+    229,
+    645,
+    255
+   ]
+  },
+  {
+   "box": [
+    27,
+    382,
+    645,
+    407
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arrangement und Programmierung:</i></b>",
+   "room": [
+    27,
+    382,
+    645,
+    407
+   ]
+  },
+  {
+   "box": [
+    27,
+    433,
+    645,
+    458
+   ],
+   "en": "Engineered by:",
+   "html": "<b><i>Aufnahme:</i></b>",
+   "room": [
+    27,
+    433,
+    645,
+    458
+   ]
+  },
+  {
+   "box": [
+    27,
+    484,
+    645,
+    509
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Toningenieur:</i></b>",
+   "room": [
+    27,
+    484,
+    645,
+    509
+   ]
+  },
+  {
+   "box": [
+    27,
+    535,
+    645,
+    560
+   ],
+   "en": "Additional Programming by:",
+   "html": "<b><i>Zusätzliche Programmierung:</i></b>",
+   "room": [
+    27,
+    535,
+    645,
+    560
+   ]
+  },
+  {
+   "box": [
+    27,
+    585,
+    645,
+    611
+   ],
+   "en": "Mixed by:",
+   "html": "<b><i>Mischung:</i></b>",
+   "room": [
+    27,
+    585,
+    645,
+    611
+   ]
+  },
+  {
+   "box": [
+    27,
+    705,
+    645,
+    730
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arrangement und Programmierung:</i></b>",
+   "room": [
+    27,
+    705,
+    645,
+    730
+   ]
+  },
+  {
+   "box": [
+    27,
+    756,
+    645,
+    781
+   ],
+   "en": "Engineered by:",
+   "html": "<b><i>Aufnahme:</i></b>",
+   "room": [
+    27,
+    756,
+    645,
+    781
+   ]
+  },
+  {
+   "box": [
+    27,
+    806,
+    645,
+    832
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Toningenieur:</i></b>",
+   "room": [
+    27,
+    806,
+    645,
+    832
+   ]
+  },
+  {
+   "box": [
+    27,
+    857,
+    645,
+    883
+   ],
+   "en": "Additional Programming by:",
+   "html": "<b><i>Zusätzliche Programmierung:</i></b>",
+   "room": [
+    27,
+    857,
+    645,
+    883
+   ]
+  },
+  {
+   "box": [
+    27,
+    908,
+    645,
+    933
+   ],
+   "en": "Mixed by:",
+   "html": "<b><i>Mischung:</i></b>",
+   "room": [
+    27,
+    908,
+    645,
+    933
+   ]
+  },
+  {
+   "box": [
+    27,
+    1028,
+    645,
+    1053
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arrangement und Programmierung:</i></b>",
+   "room": [
+    27,
+    1028,
+    645,
+    1053
+   ]
+  },
+  {
+   "box": [
+    27,
+    1078,
+    645,
+    1104
+   ],
+   "en": "Engineered and Mixed by:",
+   "html": "<b><i>Aufnahme und Mischung:</i></b>",
+   "room": [
+    27,
+    1078,
+    645,
+    1104
+   ]
+  },
+  {
+   "box": [
+    27,
+    1129,
+    645,
+    1154
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Toningenieur:</i></b>",
+   "room": [
+    27,
+    1129,
+    645,
+    1154
+   ]
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "page": 3,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    453,
+    127,
+    958,
+    157
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "TABLE OF CONTENTS",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    210,
+    1189,
+    244
+   ],
+   "lines": 1,
+   "conf": 86,
+   "en": "CHAPTER ONE: Getting Started 5°",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    285,
+    1173,
+    350
+   ],
+   "lines": 2,
+   "conf": 78,
+   "en": "CHAPTER TWO: Terms and Conventions ..... 7.8 ad",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    372,
+    1171,
+    400
+   ],
+   "lines": 1,
+   "conf": 75,
+   "en": "CHAPTER THREE: Game vag ll",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    419,
+    1174,
+    602
+   ],
+   "lines": 2,
+   "conf": 90,
+   "en": "CHAPTER FOUR: Game 1 CHAPTER FIVE: War Ragin & can 16",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    572,
+    1173,
+    658
+   ],
+   "lines": 1,
+   "conf": 67,
+   "en": "CHAPTER Baitle a. | 26",
+   "html": ""
+  },
+  {
+   "box": [
+    245,
+    688,
+    1201,
+    757
+   ],
+   "lines": 1,
+   "conf": 77,
+   "en": "CHAPTER SEVEN: Keyboard Shortcuts ..... 33)",
+   "html": ""
+  },
+  {
+   "box": [
+    244,
+    747,
+    1127,
+    892
+   ],
+   "lines": 2,
+   "conf": 75,
+   "en": "CHAPTER BIGHT: Appendix Lists ... ..",
+   "html": ""
+  },
+  {
+   "box": [
+    595,
+    939,
+    814,
+    972
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Appendix 2 -",
+   "html": ""
+  },
+  {
+   "box": [
+    234,
+    1016,
+    814,
+    1074
+   ],
+   "lines": 1,
+   "conf": 83,
+   "en": "5 Appendix, 3 -",
+   "html": ""
+  },
+  {
+   "box": [
+    595,
+    1183,
+    814,
+    1215
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Appendix 5 -",
+   "html": ""
+  },
+  {
+   "box": [
+    595,
+    1065,
+    814,
+    1134
+   ],
+   "lines": 2,
+   "conf": 91,
+   "en": "* Appendix 4 -",
+   "html": ""
+  },
+  {
+   "box": [
+    830,
+    939,
+    1173,
+    973
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Trouble-Shooting 42",
+   "html": ""
+  },
+  {
+   "box": [
+    829,
+    1020,
+    1205,
+    1073
+   ],
+   "lines": 2,
+   "conf": 74,
+   "en": "Customer Service 43... et",
+   "html": ""
+  },
+  {
+   "box": [
+    826,
+    1183,
+    1173,
+    1216
+   ],
+   "lines": 1,
+   "conf": 89,
+   "en": "Legalities ...... 48",
+   "html": ""
+  }
+ ]
+}

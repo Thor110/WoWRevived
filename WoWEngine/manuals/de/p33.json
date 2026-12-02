@@ -1,0 +1,193 @@
+{
+ "page": 33,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    105,
+    56,
+    700,
+    83
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Shock Bombs",
+   "html": "<b><i>Druckwellenbomben</i></b>",
+   "heading": true,
+   "room": [
+    105,
+    56,
+    1200,
+    83
+   ]
+  },
+  {
+   "box": [
+    277,
+    108,
+    1322,
+    226
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Shock Bombs emit powerful underground sound waves that damage sub terrain or submerged vehicles. Units on the surface of the land or water will be unaffected.",
+   "html": "Druckwellenbomben erzeugen starke unterirdische Schallwellen, die eingegrabene oder abgetauchte Fahrzeuge beschädigen. Einheiten an Land oder auf dem Wasser bleiben davon unberührt."
+  },
+  {
+   "box": [
+    105,
+    280,
+    700,
+    313
+   ],
+   "lines": 1,
+   "en": "",
+   "html": "<b><i>Energiepuls</i></b>",
+   "added": true,
+   "heading": true,
+   "room": [
+    105,
+    280,
+    1200,
+    313
+   ]
+  },
+  {
+   "box": [
+    279,
+    331,
+    1341,
+    409
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Energy Pulse Emits pulses of hi-energy shock waves that damage underground objects.",
+   "html": "Sendet energiereiche Druckwellen aus, die unterirdische Objekte beschädigen."
+  },
+  {
+   "box": [
+    104,
+    459,
+    700,
+    492
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Infiltrate",
+   "html": "<b><i>Infiltrieren</i></b>",
+   "heading": true,
+   "room": [
+    104,
+    459,
+    1200,
+    492
+   ]
+  },
+  {
+   "box": [
+    276,
+    505,
+    1358,
+    697
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "» Infiltration allows the unit to infiltrate an enemy Command Post.",
+   "html": "Durch Infiltration kann die Einheit eine feindliche Kommandozentrale unterwandern. Nach der Rückkehr zur Kriegskarte zeigen einige direkt angrenzende feindliche Sektoren ihren Inhalt an – je nach Stufe des Infiltrators und Stand Ihrer Untersuchungen über den Feind."
+  },
+  {
+   "box": [
+    276,
+    556,
+    1358,
+    697
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "Upon returning to the WarMap, a number of immediately adjacent enemy sectors display their contents-relating to the level of the XD infiltrator and the degree of research into the enemy.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    106,
+    751,
+    1000,
+    778
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "BATTLEMAP MINIMAP",
+   "html": "<b>MINIKARTE DER SCHLACHTKARTE</b>",
+   "heading": true,
+   "room": [
+    106,
+    751,
+    1200,
+    778
+   ]
+  },
+  {
+   "box": [
+    106,
+    814,
+    1297,
+    940
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "In the bottom right of the screen is BattkeMap MiniMap. You can use the MiniMap to move quickly to view different areas of the Map by clicking and dragging the small, rectangular box to the area you wish to view.",
+   "html": "Unten rechts auf dem Bildschirm befindet sich die Minikarte der Schlachtkarte. Mit ihr können Sie schnell andere Bereiche der Karte ansehen, indem Sie das kleine rechteckige Feld an die gewünschte Stelle klicken und ziehen."
+  },
+  {
+   "box": [
+    105,
+    970,
+    674,
+    1003
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "The colours indicate the following:",
+   "html": "Die Farben haben folgende Bedeutung:"
+  },
+  {
+   "box": [
+    106,
+    1033,
+    1300,
+    1113
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Human (Green) Light Green are Human Defences and Dark Green are Human Units.",
+   "html": "<b>Menschen</b> (Grün)<br>Hellgrün sind Verteidigungsanlagen, Dunkelgrün Einheiten der Menschen."
+  },
+  {
+   "box": [
+    106,
+    1142,
+    1300,
+    1222
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Martian (Red) Light Red are Martian Defences and Dark Red are Martian Units.",
+   "html": "<b>Marsbewohner</b> (Rot)<br>Hellrot sind Verteidigungsanlagen, Dunkelrot Einheiten der Marsbewohner."
+  },
+  {
+   "box": [
+    678,
+    1309,
+    810,
+    1353
+   ],
+   "lines": 1,
+   "conf": 63,
+   "en": "333 5",
+   "html": ""
+  }
+ ]
+}

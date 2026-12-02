@@ -1,0 +1,101 @@
+{
+ "page": 43,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    81,
+    45,
+    1319,
+    216
+   ],
+   "en": "the Performance tab ...",
+   "html": "die Registerkarte ‚Leistungsmerkmale‘ und dann auf ‚Grafik‘. Schieben Sie den Regler ganz nach links und klicken Sie auf ‚Übernehmen‘. Werden Sie zum Neustart von Windows aufgefordert, klicken Sie auf ‚Ja‘. Starten Sie nach dem Neustart das Spiel – das Problem sollte behoben sein."
+  },
+  {
+   "box": [
+    80,
+    263,
+    737,
+    291
+   ],
+   "en": "APPENDIX 3: CUSTOMER SERVICE",
+   "html": "<b>ANHANG 3: KUNDENDIENST</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    81,
+    326,
+    1273,
+    406
+   ],
+   "en": "Prior to calling us ...",
+   "html": "Aktuelle Informationen finden Sie vorab im Bereich Technischer Support der Website von GT Interactive: http://www.gtgames.com"
+  },
+  {
+   "box": [
+    81,
+    435,
+    1350,
+    743
+   ],
+   "en": "If you require verbal assistance ...",
+   "html": "Wenn Sie persönliche Hilfe benötigen, wenden Sie sich bitte an unsere technische Hotline, die montags bis freitags von 9 bis 18 Uhr (MEZ) erreichbar ist. Bitte sitzen Sie während des Anrufs vor Ihrem Computer und halten Sie alle Angaben zu Ihrer Konfiguration bereit: eine Beschreibung des Problems, den Hersteller des Computers, die Taktfrequenz der CPU, die Größe des Arbeitsspeichers (RAM) sowie die Art Ihrer Sound- und Grafikkarte."
+  },
+  {
+   "box": [
+    82,
+    773,
+    1205,
+    807
+   ],
+   "en": "English speaking customers call 01923 209145",
+   "html": "Englischsprachige Kunden wählen bitte 01923 209145"
+  },
+  {
+   "box": [
+    83,
+    836,
+    1205,
+    870
+   ],
+   "en": "No gameplay hints will be given from the Technical Support number.",
+   "html": "Unter der Nummer des technischen Supports gibt es keine Spieltipps."
+  },
+  {
+   "box": [
+    82,
+    899,
+    1312,
+    1071
+   ],
+   "en": "In the case of faulty discs ...",
+   "html": "Senden Sie fehlerhafte CDs bitte OHNE Verpackung mit einem Begleitschreiben (Fehlerbeschreibung, Ihr Name und Ihre Anschrift) an: GT Interactive Software (Europe) Ltd., Willow Grange, Church Road, Watford, Herts. WD1 3OA. United Kingdom."
+  },
+  {
+   "box": [
+    83,
+    1099,
+    1320,
+    1133
+   ],
+   "en": "We will attempt to replace the discs within 28 days of receipt.",
+   "html": "Wir ersetzen die CDs nach Möglichkeit innerhalb von 28 Tagen nach Eingang."
+  },
+  {
+   "box": [
+    653,
+    1298,
+    783,
+    1338
+   ],
+   "lines": 1,
+   "conf": 63,
+   "en": "443 =",
+   "html": ""
+  }
+ ]
+}

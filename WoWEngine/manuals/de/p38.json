@@ -1,0 +1,218 @@
+{
+ "page": 38,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    243,
+    53,
+    1120,
+    84
+   ],
+   "en": "CHAPTER 7: KEYBOARD SHORTCUTS",
+   "html": "<div class='c'><b class='u'>KAPITEL 7: TASTENKÜRZEL</b></div>",
+   "heading": true,
+   "room": [
+    243,
+    53,
+    1120,
+    84
+   ]
+  },
+  {
+   "box": [
+    43,
+    121,
+    700,
+    153
+   ],
+   "en": "BattleMap:",
+   "html": "<b class='u'>Schlachtkarte:</b>",
+   "heading": true,
+   "room": [
+    43,
+    121,
+    700,
+    153
+   ]
+  },
+  {
+   "box": [
+    520,
+    184,
+    1300,
+    217
+   ],
+   "en": "In-game Menu",
+   "html": "Spielmenü",
+   "room": [
+    520,
+    184,
+    1300,
+    217
+   ]
+  },
+  {
+   "box": [
+    520,
+    247,
+    1340,
+    281
+   ],
+   "en": "Toggles MiniMap and unit lists on/off",
+   "html": "Minikarte und Einheitenlisten ein/aus",
+   "room": [
+    520,
+    247,
+    1340,
+    281
+   ]
+  },
+  {
+   "box": [
+    44,
+    311,
+    400,
+    337
+   ],
+   "en": "Hold CRTL + action",
+   "html": "<b>STRG + Aktion</b>",
+   "room": [
+    44,
+    311,
+    400,
+    337
+   ]
+  },
+  {
+   "box": [
+    520,
+    311,
+    1300,
+    337
+   ],
+   "en": "Force Fire",
+   "html": "Feuerbefehl (STRG gedrückt halten)",
+   "room": [
+    520,
+    311,
+    1300,
+    337
+   ]
+  },
+  {
+   "box": [
+    520,
+    374,
+    1300,
+    400
+   ],
+   "en": "Centers on selection",
+   "html": "Auswahl in die Bildmitte holen",
+   "room": [
+    520,
+    374,
+    1300,
+    400
+   ]
+  },
+  {
+   "box": [
+    520,
+    437,
+    1300,
+    470
+   ],
+   "en": "Fast scroll up",
+   "html": "Schnell nach oben scrollen",
+   "room": [
+    520,
+    437,
+    1300,
+    470
+   ]
+  },
+  {
+   "box": [
+    520,
+    501,
+    1300,
+    527
+   ],
+   "en": "Fast scroll down",
+   "html": "Schnell nach unten scrollen",
+   "room": [
+    520,
+    501,
+    1300,
+    527
+   ]
+  },
+  {
+   "box": [
+    44,
+    564,
+    400,
+    591
+   ],
+   "en": "CURSOR KEYS",
+   "html": "<b>PFEILTASTEN</b>",
+   "room": [
+    44,
+    564,
+    400,
+    591
+   ]
+  },
+  {
+   "box": [
+    520,
+    564,
+    1300,
+    591
+   ],
+   "en": "Normal scroll around",
+   "html": "Normales Scrollen",
+   "room": [
+    520,
+    564,
+    1300,
+    591
+   ]
+  },
+  {
+   "box": [
+    44,
+    627,
+    400,
+    660
+   ],
+   "en": "< or >",
+   "html": "<b>&lt; oder &gt;</b>",
+   "room": [
+    44,
+    627,
+    400,
+    660
+   ]
+  },
+  {
+   "box": [
+    520,
+    627,
+    1300,
+    660
+   ],
+   "en": "Go to previous/next unit",
+   "html": "Zur vorigen/nächsten Einheit",
+   "room": [
+    520,
+    627,
+    1300,
+    660
+   ]
+  }
+ ]
+}

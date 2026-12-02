@@ -195,7 +195,7 @@ def main():
             shutil.copy2(source, out / 'resources' / source.name)
             print('  resources/' + source.name)
     # (update 265) WoWRevived's playlist and English manual: the install puts them in the main folder
-    for extra in ('HumanMartianPlaylist.m3u8', 'wotw-man-english-v1.pdf'):
+    for extra in ('HumanMartianPlaylist.m3u8', 'wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
         source = ROOT / 'resources' / extra
         if source.exists():
             shutil.copy2(source, out / 'resources' / extra)

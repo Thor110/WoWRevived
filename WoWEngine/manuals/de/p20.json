@@ -1,0 +1,151 @@
+{
+ "page": 20,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    57,
+    65,
+    1261,
+    144
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Note: You cannot move a construction vehicle until it has completed or you’ve cancelled its current construction task",
+   "html": "<b>Hinweis:</b> <i>Ein Baufahrzeug können Sie erst bewegen, wenn es seinen aktuellen Bauauftrag abgeschlossen hat oder Sie diesen abgebrochen haben.</i>"
+  },
+  {
+   "box": [
+    58,
+    174,
+    700,
+    207
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Cancelling a Move",
+   "html": "<b><i>Einen Zug abbrechen</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    381,
+    224,
+    1300,
+    396
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "To cancel a move, select the units(s) and select ‘cancel’ from Actions Menu .The units(s) will then stop at the nearest controlled sector (though the movement arrow will not have changed).",
+   "html": "Um einen Zug abzubrechen, <span class='u'>wählen</span> Sie die Einheit(en) und im <span class='u'>Aktionsmenü</span> ‚Zug abbrechen‘. Sie halten dann im nächsten kontrollierten Sektor an (der Bewegungspfeil bleibt jedoch unverändert)."
+  },
+  {
+   "box": [
+    57,
+    425,
+    1324,
+    589
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Sea faring units can only travel to and from sectors by navigating around the coastline from sector to sector and cannot travel inland. You cannot leave units at sea - they must always be travelling to or from a sector or be moored in a sector.",
+   "html": "Seeeinheiten können nur entlang der Küste von Sektor zu Sektor fahren und nicht ins Landesinnere vordringen. Sie können keine Einheiten auf See zurücklassen – sie müssen stets zu einem Sektor oder von einem Sektor unterwegs sein oder in einem Sektor vor Anker liegen."
+  },
+  {
+   "box": [
+    55,
+    626,
+    700,
+    659
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Damage Indication",
+   "html": "<b><i>Schadensanzeige</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    671,
+    1328,
+    796
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Each unit icon on the WarMap has a damage indicator that shows the current status of each vehicle within that unit. These are indicated by the colours of the bar - Green: full health; Yellow: Moderate and Red: Severe damage.",
+   "html": "Jedes Einheitensymbol auf der Kriegskarte hat eine Schadensanzeige für jedes Fahrzeug der Einheit. Die Balkenfarbe bedeutet: Grün – volle Stärke; Gelb – mäßiger Schaden; Rot – schwerer Schaden."
+  },
+  {
+   "box": [
+    58,
+    843,
+    800,
+    876
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CONSTRUCTION VIEW (F2)",
+   "html": "<b>KONSTRUKTIONSANSICHT (F2)</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    906,
+    1324,
+    1116
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "In Construction View the WarMap will display all the manufacture facilities you currently have in each sector and the units they are manufacturing",
+   "html": "In der <b><i>Konstruktionsansicht</i></b> zeigt die Kriegskarte alle Produktionsanlagen, die Sie in den einzelnen Sektoren besitzen, und die Einheiten, die dort (gegebenenfalls) hergestellt werden. Außerdem zeigt die <b><i>Konstruktionsansicht</i></b> durch violette Färbung den Rohstoffmangel eines Sektors – je dunkler die Farbe, desto größer der aktuelle Fehlbestand."
+  },
+  {
+   "box": [
+    59,
+    998,
+    1252,
+    1032
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "(if any). Construction View also shows with a purple sector colouring,",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    57,
+    1043,
+    1280,
+    1116
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "the resource deficiency in that sector - the darker the colour the larger the current deficit for that sector.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    55,
+    1153,
+    1265,
+    1278
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Efficiency of Manufacturing Facilities The ToolTip for a manufacturing facility shows an efficiency value, which proportionately increases manufacture times - 100% means the factory is",
+   "html": "<b><i>Effizienz der Produktionsanlagen</i></b><br>Der <span class='u'>Tooltip</span> einer Produktionsanlage zeigt einen Effizienzwert, nach dem sich die Produktionszeiten entsprechend verlängern – 100 % bedeutet, dass die Fabrik",
+   "room": [
+    55,
+    1153,
+    1328,
+    1290
+   ]
+  }
+ ]
+}

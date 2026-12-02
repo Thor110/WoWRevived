@@ -1,0 +1,151 @@
+{
+ "page": 35,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    85,
+    56,
+    1100,
+    84
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "CONSTRUCTION ON THE BATTLEMAP",
+   "html": "<b>CONSTRUCCIÓN EN EL MAPA DE BATALLA</b>",
+   "heading": true,
+   "room": [
+    85,
+    56,
+    1200,
+    84
+   ]
+  },
+  {
+   "box": [
+    83,
+    120,
+    1336,
+    336
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Before you can start constructing buildings and defences on the BattleMap, you must have the appropriate construction unit in the sector. Construction can begin on the BattleMap, but you will initially only be able to place down the foundations of your constructions until you have advanced the Calendar via the WarMap",
+   "html": "Antes de empezar a construir edificios y defensas en el mapa de batalla, debe tener en el sector la unidad de construcción adecuada. La construcción puede comenzar en el mapa de batalla, pero al principio solo podrá colocar los cimientos hasta que haya avanzado el calendario en el mapa de guerra."
+  },
+  {
+   "box": [
+    85,
+    366,
+    800,
+    400
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Constructing Buildings",
+   "html": "<b>Construcción de edificios</b>",
+   "heading": true,
+   "room": [
+    85,
+    366,
+    1200,
+    400
+   ]
+  },
+  {
+   "box": [
+    408,
+    413,
+    1277,
+    544
+   ],
+   "lines": 1,
+   "conf": 85,
+   "en": "i (Sp To start constructing buildings, there must be either",
+   "html": "Para construir edificios, debe haber en el sector un vehículo de construcción humano o una máquina operadora marciana."
+  },
+  {
+   "box": [
+    408,
+    464,
+    1275,
+    543
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "a Human Construction vehicle or a Martian Handling Machine present in the sector.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    83,
+    572,
+    1352,
+    789
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Select ‘build’ from the units Actions Menu and the Construction Build List will appear with all currently available constructions, appropriate to the level of the unit. For example a level one unit cannot build a level two construction. You can scroll through the available buildings using the small scroll tabs at the top and bottom of the construction list.",
+   "html": "<span class='u'>Seleccione</span> 'Construir' en el <span class='u'>menú de acciones</span> de la unidad y aparecerá la <b><i>lista de construcción</i></b> con todas las construcciones disponibles según el nivel de la unidad. Por ejemplo, una unidad de nivel uno no puede levantar un edificio de nivel dos. Puede recorrer los edificios disponibles con las pestañas de desplazamiento de los extremos de la lista."
+  },
+  {
+   "box": [
+    83,
+    819,
+    800,
+    852
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Laying Foundations",
+   "html": "<b>Colocación de cimientos</b>",
+   "heading": true,
+   "room": [
+    83,
+    819,
+    1200,
+    852
+   ]
+  },
+  {
+   "box": [
+    83,
+    865,
+    1353,
+    1173
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Select the building you wish to construct from the Construction Build List and move your cursor across to the BattleMap, a green square will appear indicating the size of the selected building and mimicking the contours of the landscape. If the green square changes to red, it indicates that this is",
+   "html": "<span class='u'>Seleccione</span> en la <b><i>lista de construcción</i></b> el edificio que desee construir y desplace el cursor al mapa de batalla: aparecerá un cuadrado verde que indica el tamaño del edificio y sigue los contornos del terreno. Si el cuadrado se vuelve rojo, el lugar no es adecuado y no podrá colocar allí el edificio. Al <span class='u'>hacer clic</span> de nuevo, se colocarán los cimientos sobre el terreno, listos para empezar la obra cuando regrese al mapa de guerra y avance el calendario."
+  },
+  {
+   "box": [
+    83,
+    1048,
+    1343,
+    1173
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "an unsuitable site and will not allow you to place a building there. Clicking again will place the foundations for your building on the terrain ready to start construction when you return to the WarMap and advance the calendar.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    657,
+    1316,
+    784,
+    1343
+   ],
+   "lines": 1,
+   "conf": 74,
+   "en": "3355",
+   "html": ""
+  }
+ ]
+}

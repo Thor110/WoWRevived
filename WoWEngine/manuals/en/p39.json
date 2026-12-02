@@ -1,0 +1,152 @@
+{
+ "page": 39,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    73,
+    52,
+    228,
+    142
+   ],
+   "lines": 2,
+   "conf": 94,
+   "en": "WarMap: ESC",
+   "html": ""
+  },
+  {
+   "box": [
+    73,
+    178,
+    148,
+    204
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "TAB",
+   "html": ""
+  },
+  {
+   "box": [
+    73,
+    684,
+    345,
+    1028
+   ],
+   "lines": 6,
+   "conf": 93,
+   "en": "HOME PAGEUP PAGEDOWN CURSOR KEYS 0..9 BACKSPACE",
+   "html": ""
+  },
+  {
+   "box": [
+    556,
+    114,
+    787,
+    148
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "In-game Menu",
+   "html": ""
+  },
+  {
+   "box": [
+    556,
+    177,
+    943,
+    211
+   ],
+   "lines": 1,
+   "conf": 92,
+   "en": "Toggles MiniMap on/off",
+   "html": ""
+  },
+  {
+   "box": [
+    556,
+    241,
+    716,
+    268
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Unit View",
+   "html": ""
+  },
+  {
+   "box": [
+    556,
+    304,
+    853,
+    331
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Manufacture View",
+   "html": ""
+  },
+  {
+   "box": [
+    557,
+    367,
+    1175,
+    711
+   ],
+   "lines": 6,
+   "conf": 95,
+   "en": "Resource View: Iron/Blood Resource View: Coal/Copper Resource View: Oil/Heavy Elements Displays last five messages Displays Research screen Center on selection",
+   "html": ""
+  },
+  {
+   "box": [
+    557,
+    747,
+    899,
+    780
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Go to top of WarMap",
+   "html": ""
+  },
+  {
+   "box": [
+    557,
+    810,
+    964,
+    900
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Go to bottom of WarMap Normal scroll around",
+   "html": ""
+  },
+  {
+   "box": [
+    556,
+    937,
+    773,
+    964
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "time advance",
+   "html": ""
+  },
+  {
+   "box": [
+    557,
+    1000,
+    713,
+    1033
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Stop time",
+   "html": ""
+  }
+ ]
+}

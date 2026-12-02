@@ -1,0 +1,104 @@
+{
+ "page": 43,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    81,
+    45,
+    1319,
+    216
+   ],
+   "lines": 4,
+   "conf": 95,
+   "en": "the ‘Performance’ tab and then click ‘Graphics’. Drag the slide-bar as far as possible to the left and click on ‘Apply’. You may be asked to restart Windows. If so click ‘Yes’. After you system has rebooted, run the game and the problem should be resolved.",
+   "html": ""
+  },
+  {
+   "box": [
+    80,
+    263,
+    737,
+    291
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "APPENDIX 3: CUSTOMER SERVICE",
+   "html": ""
+  },
+  {
+   "box": [
+    81,
+    326,
+    1273,
+    406
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Prior to calling us, visit the Technical Support section of GT Interactive’s website for up-to-date information at http://www.gtgames.com",
+   "html": ""
+  },
+  {
+   "box": [
+    81,
+    435,
+    1350,
+    743
+   ],
+   "lines": 7,
+   "conf": 96,
+   "en": "If you require verbal assistance then please contact our Technical Helpline which operates between the hours of 9am and 6pm (Central European Time), Monday to Friday. Please ensure that you are sitting in front of your computer and have full details of your computer configuration; a description of the problem, the name of the computer manufacturer, speed of the CPU, how much RAM is in the computer, type of sound card and video card when you call.",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    773,
+    1205,
+    871
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "English speaking customers call 01923 209145 No gameplay hints will be given from the Technical Support number.",
+   "html": ""
+  },
+  {
+   "box": [
+    82,
+    899,
+    1312,
+    1071
+   ],
+   "lines": 4,
+   "conf": 95,
+   "en": "In the case of faulty discs, you should return the discs ONLY, not the packaging. Return the discs with a covering letter containing details of the fault, your name and address to: GT Interactive Software (Europe) Ltd., Willow Grange, Church Road, Watford, Herts. WD1 30A. United Kingdom.",
+   "html": ""
+  },
+  {
+   "box": [
+    83,
+    1099,
+    1090,
+    1133
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "We will attempt to replace the discs within 28 days of receipt.",
+   "html": ""
+  },
+  {
+   "box": [
+    653,
+    1298,
+    783,
+    1338
+   ],
+   "lines": 1,
+   "conf": 63,
+   "en": "443 =",
+   "html": ""
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "page": 1,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    51,
+    1175,
+    1407,
+    1249
+   ],
+   "lines": 3,
+   "conf": 90,
+   "en": "Original game, © Rage Games RESERVED incorporating under license copyright and or trademark material from Jeff Wayne's Musical Version } Of ‘The War of the Worlds’ © Ollie Records Productions ALL RIGHTS RESERVED. Published and distributed by GT Interactive under license from Rage Ganies { and Ollie Record Productions. GT™ is a trademark and the GT Logo is a registered of GT Interactive Software Corp. All other trademarks property oF",
+   "html": ""
+  },
+  {
+   "box": [
+    68,
+    1244,
+    1405,
+    1361
+   ],
+   "lines": 2,
+   "conf": 84,
+   "en": "their respective owners. Music (p) 1998 Ollie Record F Licensed i Limited, samples from the ij",
+   "html": ""
+  },
+  {
+   "box": [
+    93,
+    1269,
+    1300,
+    1366
+   ],
+   "lines": 4,
+   "conf": 80,
+   "en": "Original sound recording Jeff Wayne's Musical Version of ‘The War of the Worlds’ by Ollie Record Productions licensed excllisively te Sony Limited, used courtesy of Sony Music Limited. of Jeff Version aig ie War of the Worlds: @ tlh Misic (Publishing) Limited/EMI Music Publishing Limited. ad =",
+   "html": ""
+  }
+ ],
+ "badge": {
+  "box": [
+   2592,
+   17,
+   2720,
+   52
+  ],
+  "text": "ESPAÑOL"
+ }
+}

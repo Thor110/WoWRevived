@@ -1,0 +1,69 @@
+{
+ "page": 15,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    130,
+    54,
+    1231,
+    127
+   ],
+   "lines": 2,
+   "conf": 97,
+   "en": "Volume Control Identical to the Volume Control on the Main Menu",
+   "html": "<b><i>Sound-Einstellungen</i></b><br>Wie die Sound-Einstellungen im Hauptmenü"
+  },
+  {
+   "box": [
+    127,
+    163,
+    1231,
+    288
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Exit Game This will return you to Windows. The game will automatically save your Campaign Position.",
+   "html": "<b><i>Spiel beenden</i></b><br>Damit kehren Sie zu Windows zurück. Ihr Stand im Feldzug wird automatisch gespeichert."
+  },
+  {
+   "box": [
+    328,
+    344,
+    1089,
+    374
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "CHAPTER 4: GAME OBJECTIVES",
+   "html": "<div class='c'><b class='u'>KAPITEL 4: SPIELZIELE</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    70,
+    410,
+    1309,
+    855
+   ],
+   "lines": 10,
+   "conf": 96,
+   "en": "In Jeff Wayne’s ‘The War Of The Worlds’ you play either one of two sides depending on which CD you have placed in the CD-ROM drive. Set ina Victorian Britain, a Martian Pod landed on Horsell Common, in Surrey, England, containing a hostile Martian invasion force. The game takes place shortly after this incident occurred. The Humans primary objective is to repel the Martian invasion by destroying the Martian’s centre of operations in the Grampian Mountains, Scotland, while the Martian’s primary objective is to wipe out the Human resistance by destroying the Human’s centre of operations, the Houses of Parliament in London. The two sides are very different sides and offer different gaming experiences.",
+   "html": "In Jeff Wayne’s ‚The War Of The Worlds‘ spielen Sie eine von zwei Seiten, je nachdem, <b class='u'>welche CD</b> Sie in das CD-ROM-Laufwerk eingelegt haben. Im viktorianischen Großbritannien ist auf Horsell Common in der Grafschaft Surrey ein Pod der Marsbewohner gelandet, der eine feindselige Invasionsstreitmacht in sich trug. Das Spiel beginnt kurz nach diesem Ereignis. Hauptziel der Menschen ist es, die Invasion zurückzuschlagen, indem sie die Operationsbasis der Marsbewohner in den Grampian Mountains in Schottland zerstören. Die Marsbewohner dagegen wollen den Widerstand der Menschen brechen, indem sie deren Operationsbasis vernichten: das Parlament in London. Die beiden Seiten sind grundverschieden und bieten ganz unterschiedliche Spielerlebnisse."
+  },
+  {
+   "box": [
+    70,
+    883,
+    1303,
+    1145
+   ],
+   "lines": 6,
+   "conf": 96,
+   "en": "To achieve these objectives you must move your forces strategically across mainland Britain, making use of natural resources, battle tactics and advancements in technology through research, to outwit and ultimately destroy the enemy. There are no set “missions” in this game - you control all research, construction, manufacturing, and resource management and troop deployment.",
+   "html": "Um diese Ziele zu erreichen, müssen Sie Ihre Streitkräfte strategisch über das britische Festland führen und natürliche Rohstoffe, Kampftaktik und technischen Fortschritt durch Untersuchungen nutzen, um den Feind zu überlisten und schließlich zu vernichten. Es gibt in diesem Spiel keine festen „Missionen“ – Sie steuern sämtliche Untersuchungen, Bauvorhaben, die Produktion, die Rohstoffverwaltung und die Truppenaufstellung."
+  }
+ ]
+}

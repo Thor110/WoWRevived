@@ -1,0 +1,116 @@
+{
+ "page": 22,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    27,
+    63,
+    1267,
+    273
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Please note that certain vehicles can only be manufactured if support facilities are also present in the sector. Transparent icons indicate that you are missing a particular support facility to begin manufacture of this task. See Appendix 1: Build Lists for more details.",
+   "html": ""
+  },
+  {
+   "box": [
+    30,
+    309,
+    267,
+    336
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Construction",
+   "html": ""
+  },
+  {
+   "box": [
+    30,
+    354,
+    1259,
+    525
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "You can pull up the Construction Build List to view, promote and delete construction tasks. You cannot build constructions from the WarMap, you must first enter the BattleMap. Please see section Chapter 6: BattleMap for details on constructing buildings and the Construction Build List.",
+   "html": ""
+  },
+  {
+   "box": [
+    28,
+    555,
+    754,
+    588
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Suspending and Resuming Build Tasks",
+   "html": ""
+  },
+  {
+   "box": [
+    43,
+    606,
+    1268,
+    731
+   ],
+   "lines": 3,
+   "conf": 94,
+   "en": "If you wish to temporarily cease all manufacture output x of a facility, for example to concentrate resources on SUSPEND RESUME Other tasks, you can suspend the current manufacture",
+   "html": ""
+  },
+  {
+   "box": [
+    354,
+    739,
+    660,
+    781
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "output of a facility.",
+   "html": ""
+  },
+  {
+   "box": [
+    43,
+    849,
+    303,
+    866
+   ],
+   "lines": 1,
+   "conf": 86,
+   "en": "SUSPEND RESUME",
+   "html": ""
+  },
+  {
+   "box": [
+    30,
+    899,
+    1293,
+    982
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "To suspend a facilities current manufacture tasks, bring up the Actions Menu and select the ‘Suspend’ icon next to the ‘Build icon’.",
+   "html": ""
+  },
+  {
+   "box": [
+    30,
+    1012,
+    1278,
+    1268
+   ],
+   "lines": 6,
+   "conf": 95,
+   "en": "Facilities can automatically become suspended if the sector limit of 15 units is reached. If a facility becomes automatically suspended, you will need to relocate units to other sectors so you can free-up space and resume your manufacturing tasks . You can resume manufacturing in a facility, by bringing up the Actions Menu and selecting the ‘Suspend’ icon next to the ‘Build icon’.",
+   "html": ""
+  }
+ ]
+}

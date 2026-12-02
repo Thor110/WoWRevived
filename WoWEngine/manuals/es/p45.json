@@ -1,0 +1,297 @@
+{
+ "page": 45,
+ "dpi": 300,
+ "size": 6.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    105,
+    45,
+    1250,
+    66
+   ],
+   "en": "MUSIC AND AUDIO PRODUCTION BY JEFF WAYNE MUSIC GROUP LTD.",
+   "html": "<b>PRODUCCIÓN DE MÚSICA Y SONIDO: JEFF WAYNE MUSIC GROUP LTD.</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    105,
+    90,
+    1000,
+    111
+   ],
+   "en": "VOICE ARTISTS:",
+   "html": "<b>ACTORES DE LAS VOCES:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    105,
+    449,
+    1300,
+    575
+   ],
+   "en": "TITLE SEQUENCE, HUMAN INTRODUCTION SEQUENCE, ... HUMAN RESEARCH COMPLETE:",
+   "html": "<b>SECUENCIA DEL TÍTULO, INTRODUCCIÓN HUMANA, VICTORIA HUMANA, VICTORIA MARCIANA, DERROTA HUMANA, VICTORIA MARCIANA EN BATALLA, VICTORIA HUMANA EN BATALLA, DERROTA HUMANA EN BATALLA, INVESTIGACIÓN HUMANA COMPLETADA:</b>"
+  },
+  {
+   "box": [
+    106,
+    770,
+    1000,
+    795
+   ],
+   "en": "MARTIAN INTRODUCTION SEQUENCE:",
+   "html": "<b>INTRODUCCIÓN MARCIANA:</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    105,
+    991,
+    1250,
+    1046
+   ],
+   "en": "MARTIAN DEFEAT SEQUENCE, MARTIAN BATTLE DEFEAT SEQUENCE, MARTIAN RESEARCH COMPLETE:",
+   "html": "<b>DERROTA MARCIANA, DERROTA MARCIANA EN BATALLA, INVESTIGACIÓN MARCIANA COMPLETADA:</b>"
+  },
+  {
+   "box": [
+    105,
+    136,
+    720,
+    156
+   ],
+   "en": "The Journalist:",
+   "html": "<b><i>El periodista:</i></b>",
+   "room": [
+    105,
+    136,
+    720,
+    156
+   ]
+  },
+  {
+   "box": [
+    105,
+    180,
+    720,
+    200
+   ],
+   "en": "The General:",
+   "html": "<b><i>El general:</i></b>",
+   "room": [
+    105,
+    180,
+    720,
+    200
+   ]
+  },
+  {
+   "box": [
+    105,
+    225,
+    720,
+    246
+   ],
+   "en": "The Martian General & Martian Elders:",
+   "html": "<b><i>General y patriarcas marcianos:</i></b>",
+   "room": [
+    105,
+    225,
+    720,
+    246
+   ]
+  },
+  {
+   "box": [
+    105,
+    270,
+    720,
+    291
+   ],
+   "en": "The Human Soldiers:",
+   "html": "<b><i>Los soldados humanos:</i></b>",
+   "room": [
+    105,
+    270,
+    720,
+    291
+   ]
+  },
+  {
+   "box": [
+    105,
+    381,
+    720,
+    407
+   ],
+   "en": "Nasa & Bermuda Control Voices:",
+   "html": "<b><i>Voces de la NASA y Bermuda Control:</i></b>",
+   "room": [
+    105,
+    381,
+    720,
+    407
+   ]
+  },
+  {
+   "box": [
+    105,
+    600,
+    720,
+    625
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arreglos y programación:</i></b>",
+   "room": [
+    105,
+    600,
+    720,
+    625
+   ]
+  },
+  {
+   "box": [
+    105,
+    651,
+    720,
+    676
+   ],
+   "en": "Engineered and Mixed by:",
+   "html": "<b><i>Grabación y mezcla:</i></b>",
+   "room": [
+    105,
+    651,
+    720,
+    676
+   ]
+  },
+  {
+   "box": [
+    105,
+    702,
+    720,
+    727
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Ingeniero de sonido:</i></b>",
+   "room": [
+    105,
+    702,
+    720,
+    727
+   ]
+  },
+  {
+   "box": [
+    105,
+    821,
+    720,
+    847
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arreglos y programación:</i></b>",
+   "room": [
+    105,
+    821,
+    720,
+    847
+   ]
+  },
+  {
+   "box": [
+    105,
+    872,
+    720,
+    898
+   ],
+   "en": "Engineered and Mixed by:",
+   "html": "<b><i>Grabación y mezcla:</i></b>",
+   "room": [
+    105,
+    872,
+    720,
+    898
+   ]
+  },
+  {
+   "box": [
+    105,
+    923,
+    720,
+    948
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Ingeniero de sonido:</i></b>",
+   "room": [
+    105,
+    923,
+    720,
+    948
+   ]
+  },
+  {
+   "box": [
+    105,
+    1076,
+    720,
+    1101
+   ],
+   "en": "Arranged and Programmed by:",
+   "html": "<b><i>Arreglos y programación:</i></b>",
+   "room": [
+    105,
+    1076,
+    720,
+    1101
+   ]
+  },
+  {
+   "box": [
+    105,
+    1126,
+    720,
+    1152
+   ],
+   "en": "Engineered and Mixed by:",
+   "html": "<b><i>Grabación y mezcla:</i></b>",
+   "room": [
+    105,
+    1126,
+    720,
+    1152
+   ]
+  },
+  {
+   "box": [
+    105,
+    1177,
+    720,
+    1202
+   ],
+   "en": "Sound Engineer:",
+   "html": "<b><i>Ingeniero de sonido:</i></b>",
+   "room": [
+    105,
+    1177,
+    720,
+    1202
+   ]
+  },
+  {
+   "box": [
+    678,
+    1296,
+    808,
+    1337
+   ],
+   "lines": 1,
+   "conf": 69,
+   "en": "445 =",
+   "html": ""
+  }
+ ]
+}

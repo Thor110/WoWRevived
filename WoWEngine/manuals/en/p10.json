@@ -1,0 +1,140 @@
+{
+ "page": 10,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    55,
+    57,
+    1318,
+    137
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "ToolTips Holding the mouse cursor over any relevant object or item on the screen will",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    149,
+    1166,
+    183
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "display an information box with specific details regarding that item.",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    230,
+    199,
+    256
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "General",
+   "html": ""
+  },
+  {
+   "box": [
+    54,
+    339,
+    1249,
+    463
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "A unit or battery is a military term for a group of vehicles varying in size. Shown as small graphical icons of each unit surrounded by a damage indicator, these are known as unit icons.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    493,
+    979,
+    573
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Construction The building of facilities is referred to as Construction.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    602,
+    958,
+    682
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Manufacturing The building of units is referred to as Manufacturing.",
+   "html": ""
+  },
+  {
+   "box": [
+    56,
+    711,
+    347,
+    738
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Colours of sides",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    757,
+    1330,
+    882
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Throughout the game, colours are used to distinguish between the two sides - all Human activity is Green whilst all Martian activity is Red. Purple is commonly used to denote Resource and Manufacturing.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    911,
+    1185,
+    1053
+   ],
+   "lines": 3,
+   "conf": 95,
+   "en": "MiniMap The MiniMap is an overview of the current WarMap in the War Room & Elders Chamber, or sector on the BattleMap.",
+   "html": ""
+  },
+  {
+   "box": [
+    55,
+    1083,
+    1254,
+    1163
+   ],
+   "lines": 2,
+   "conf": 95,
+   "en": "Pressing the TAB key will toggle the MiniMap (and Unit Thumbnail Icons on the BattleMap) on and off.",
+   "html": ""
+  },
+  {
+   "box": [
+    632,
+    1315,
+    759,
+    1342
+   ],
+   "lines": 1,
+   "conf": 69,
+   "en": "3105",
+   "html": ""
+  }
+ ]
+}

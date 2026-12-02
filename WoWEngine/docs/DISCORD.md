@@ -119,3 +119,5 @@ new lines go at the end.
 - The launcher's Options: the patch notes, the manual (PDF) and every guide in the release, a click away.
 - Updating is extracting a new release over the old one: the launcher brings the install up to date itself; Install again or repair adds only what's missing, such as the music an .iso install lacked.
 - The launcher's Language option: the game's text in any of the five languages at once; speech and movies from that language's discs.
+- German and Spanish manuals at last: remade from the English scan, every page translated and set in the original's type.
+- Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

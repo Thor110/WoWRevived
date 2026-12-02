@@ -1,0 +1,119 @@
+{
+ "page": 26,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    57,
+    72,
+    1329,
+    104
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "CHAPTER 6: BATTLE MAP The BattleMap is as a close-up view of a sector. It’s here that you control units in battle and place constructions. RED WEED",
+   "html": "<div class='c'><b class='u'>KAPITEL 6: SCHLACHTKARTE</b></div>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    138,
+    1260,
+    222
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "Die Schlachtkarte ist eine Nahansicht eines Sektors. Hier führen Sie Ihre Einheiten im Kampf und errichten Bauwerke."
+  },
+  {
+   "box": [
+    57,
+    264,
+    700,
+    294
+   ],
+   "lines": 0,
+   "conf": 0,
+   "en": "",
+   "html": "<b>ROTES KRAUT</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    56,
+    330,
+    1329,
+    455
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Red Weed is weird and lurid vegetation of death brought by the Martians to Earth. Occupied sectors soon succumb to its scarlet feelers as the indigenous plants and wildlife are choked and destroyed.",
+   "html": "Das Rote Kraut ist eine unheimliche, grelle Todesvegetation, die die Marsbewohner zur Erde brachten. Besetzte Sektoren erliegen bald seinen scharlachroten Ranken, die heimische Pflanzen und Tiere ersticken und vernichten."
+  },
+  {
+   "box": [
+    57,
+    503,
+    1100,
+    530
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "MOVEMENT ON THE BATTLEMAP",
+   "html": "<b>BEWEGUNG AUF DER SCHLACHTKARTE</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    57,
+    566,
+    1262,
+    691
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "When in BattleMap mode, your cursor is used to give orders to your units and control movement around the map. The cursor will change shape (context sensitive) depending on the action you can or want to perform:",
+   "html": "Auf der Schlachtkarte erteilen Sie Ihren Einheiten mit dem Cursor Befehle und steuern die Bewegung auf der Karte. Der Cursor ändert seine Form (kontextabhängig) je nach der Aktion, die Sie ausführen können oder wollen:"
+  },
+  {
+   "box": [
+    380,
+    717,
+    1275,
+    793
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "When a unit has been selected, the cursor will become the movement cursor.",
+   "html": "Ist eine Einheit ausgewählt, wird der Cursor zum Bewegungscursor."
+  },
+  {
+   "box": [
+    380,
+    875,
+    1329,
+    1046
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Clicking anywhere on the BattleMap will send the unit to that point. A small movement indicator within the vicinity of your cursor is confirmation that a suitable route has been found and the unit(s) are on their way.",
+   "html": "Ein <span class='u'>Klick</span> auf eine beliebige Stelle der Schlachtkarte schickt die Einheit dorthin. Eine kleine Bewegungsanzeige in der Nähe des Cursors bestätigt, dass ein geeigneter Weg gefunden wurde und die Einheit(en) unterwegs sind."
+  },
+  {
+   "box": [
+    632,
+    1327,
+    762,
+    1368
+   ],
+   "lines": 1,
+   "conf": 72,
+   "en": "426 =",
+   "html": ""
+  }
+ ]
+}

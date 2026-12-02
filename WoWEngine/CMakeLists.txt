@@ -107,7 +107,7 @@ set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_p
 # in its version manifest so saves, records and builds name it. (Round 418, the owner: the version chain kept in order:
 # it's the round's number, raised with each zip, and tests/CoreTests.cpp checks it against docs/PATCHNOTES.md's newest
 # entry and SIEVE-UPDATES.md's newest row, so the three can't drift apart again; it had stood at 370 since round 370.)
-set(WOWENGINE_UPDATE 421)
+set(WOWENGINE_UPDATE 422)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -285,7 +285,7 @@ if(TARGET SDL3::SDL3)
             endif()
         endforeach()
         # (update 265) WoWRevived's playlist and English manual, which the install puts in the main folder
-        foreach(extra HumanMartianPlaylist.m3u8 wotw-man-english-v1.pdf)
+        foreach(extra HumanMartianPlaylist.m3u8 wotw-man-english-v1.pdf wotw-man-german-v1.pdf wotw-man-spanish-v1.pdf)
             if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/${extra})
                 add_custom_command(TARGET WoWLauncher POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/${extra} $<TARGET_FILE_DIR:WoWLauncher>/resources/${extra})

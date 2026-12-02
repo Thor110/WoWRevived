@@ -1,0 +1,94 @@
+{
+ "page": 7,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    59,
+    66,
+    1250,
+    99
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Uninstalling Jeff Wayne’s ‘The War Of The Worlds’",
+   "html": "<b><i>Desinstalación de Jeff Wayne’s ‘The War Of The Worlds’</i></b>",
+   "heading": true
+  },
+  {
+   "box": [
+    56,
+    129,
+    1322,
+    294
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Insert Jeff Wayne’s ‘The War Of The Worlds’ CD into your CD-ROM drive. If AutoPlay is enabled and wait a few moments until the AutoPlay box appears with Jeff Wayne’s ‘The War Of The Worlds’ logo on, click Uninstall The War Of The Worlds and then follow the onscreen instructions.",
+   "html": "Introduzca el CD de Jeff Wayne’s ‘The War Of The Worlds’ en la unidad de CD-ROM. Si la función AutoPlay está activada, espere unos instantes hasta que aparezca la ventana de AutoPlay con el logotipo de Jeff Wayne’s ‘The War Of The Worlds’, haga clic en <b>Desinstalar The War Of The Worlds</b> y siga las instrucciones en pantalla."
+  },
+  {
+   "box": [
+    57,
+    345,
+    190,
+    372
+   ],
+   "lines": 1,
+   "conf": 0,
+   "en": "-or-",
+   "html": "<b><i>-o-</i></b>"
+  },
+  {
+   "box": [
+    56,
+    393,
+    1334,
+    603
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "If AutoPlay is disabled or if the AutoPlay menu doesn’t appear, double-click the ‘My Computer’ icon on your desktop, double-click the icon for your CD-ROM drive and then double-click Autorun icon. When the AutoPlay menu",
+   "html": "Si la función AutoPlay está desactivada o no aparece el menú de AutoPlay, haga doble clic en el icono <b>‘Mi PC’</b> del escritorio, después en el icono de la unidad de CD-ROM y, por último, en el icono Autorun. Cuando aparezca el menú de AutoPlay, haga clic en <b>Desinstalar The War Of The Worlds</b> y siga las instrucciones en pantalla."
+  },
+  {
+   "box": [
+    56,
+    530,
+    1276,
+    603
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "screen appears, click uninstall The War Of The Worlds and then follow the onscreen instructions.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    56,
+    640,
+    190,
+    670
+   ],
+   "lines": 1,
+   "conf": 88,
+   "en": "-or-",
+   "html": "<b><i>-o-</i></b>"
+  },
+  {
+   "box": [
+    56,
+    702,
+    1328,
+    918
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "Click the Start button on the taskbar, point to Settings and then click on Control Panel. Double-click on Add/Remove Programs, this will bring up a box detailing which software can be uninstalled. Scroll down the list select Jeff Wayne’s ‘The War Of The Worlds’ and then click on Add/Remove. The game will then be automatically removed from your machine.",
+   "html": "Haga clic en el botón <b>Inicio</b> de la barra de tareas, señale <b>Configuración</b> y haga clic en <b>Panel de control</b>. Haga doble clic en <b>Agregar o quitar programas</b>; aparecerá una ventana con los programas que se pueden desinstalar. Busque en la lista <b>Jeff Wayne’s ‘The War Of The Worlds’</b>, selecciónelo y haga clic en <b>Agregar o quitar</b>. El juego se eliminará automáticamente del ordenador."
+  }
+ ]
+}

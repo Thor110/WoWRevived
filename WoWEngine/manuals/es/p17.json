@@ -1,0 +1,144 @@
+{
+ "page": 17,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    88,
+    49,
+    245,
+    82
+   ],
+   "lines": 1,
+   "conf": 91,
+   "en": "MiniMap",
+   "html": "<b>Minimapa</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    88,
+    95,
+    1354,
+    267
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "The white outline box on the MiniMap shows the currently visible area of the WarMap. You can use the MiniMap to move quickly to view different areas of the Map by clicking and dragging the small, rectangular box to the area you wish to view. Press TAB to toggle the MiniMap on or off.",
+   "html": "El recuadro blanco del <span class='u'>minimapa</span> muestra la zona visible del mapa de guerra. Para ir rápidamente a otras zonas del mapa, <span class='u'>haga clic</span> en el pequeño recuadro y <span class='u'>arrástrelo</span> hasta la zona que desee ver. Pulse TAB para mostrar u ocultar el minimapa."
+  },
+  {
+   "box": [
+    87,
+    295,
+    1342,
+    374
+   ],
+   "lines": 1,
+   "conf": 96,
+   "en": "Above the MiniMap are four icons, click on the appropriate icon to show the",
+   "html": "Sobre el minimapa hay cuatro iconos; haga clic en el icono correspondiente para ver la pantalla siguiente:"
+  },
+  {
+   "box": [
+    88,
+    340,
+    373,
+    374
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "following display:",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    410,
+    405,
+    1302,
+    523
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Unit view (F1 key) Displays all units residing in a sector and their current tasks.",
+   "html": "<b><i><span class='u'>Vista de unidades</span> (tecla F1)</i></b><br>Muestra todas las unidades de un sector y sus tareas actuales."
+  },
+  {
+   "box": [
+    406,
+    559,
+    1321,
+    730
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "Construction View (F2 key)",
+   "html": "<b><i><span class='u'>Vista de construcción</span> (tecla F2)</i></b><br>Muestra las instalaciones activas y en construcción, así como su tarea de fabricación actual. Consulte la sección <b><i>Fabricación de unidades</i></b>."
+  },
+  {
+   "box": [
+    407,
+    604,
+    1321,
+    730
+   ],
+   "lines": 3,
+   "conf": 97,
+   "en": "Shows working facilities and those under construction as well as their current manufacturing task. See section Manufacturing Units for more details.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    406,
+    759,
+    1354,
+    926
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "Resource View (F3,F4 & F5 keys for each resource) Details the current level of resources for each sector, your resources plants and their current output.",
+   "html": "<b><i><span class='u'>Vista de recursos</span> (F3, F4 y F5, una por recurso)</i></b><br>Detalla el nivel actual de recursos de cada sector, sus plantas de recursos y su producción actual.<br>Consulte <b><i>Vista de recursos</i></b> para más detalles."
+  },
+  {
+   "box": [
+    410,
+    896,
+    1134,
+    926
+   ],
+   "lines": 1,
+   "conf": 97,
+   "en": "Please see Resource View for more details.",
+   "html": "",
+   "cover": true
+  },
+  {
+   "box": [
+    406,
+    960,
+    1205,
+    1035
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "Research Screen (‘R’ key) Show current and available inventions to search.",
+   "html": "<b><i><span class='u'>Pantalla de investigación</span> (tecla ‘R’)</i></b><br>Muestra los inventos en curso y los disponibles para investigar."
+  },
+  {
+   "box": [
+    657,
+    1307,
+    785,
+    1334
+   ],
+   "lines": 1,
+   "conf": 66,
+   "en": "S175",
+   "html": ""
+  }
+ ]
+}

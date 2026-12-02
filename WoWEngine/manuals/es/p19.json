@@ -1,0 +1,106 @@
+{
+ "page": 19,
+ "dpi": 300,
+ "size": 8.8,
+ "face": "Bookman",
+ "blocks": [
+  {
+   "box": [
+    85,
+    56,
+    1361,
+    265
+   ],
+   "lines": 5,
+   "conf": 96,
+   "en": "In Unit View: The colours green for Human and red for the Martians indicate who currently occupies that sector. The stronger the colour strength of a sector, the more of your units resides there. The border colouring around each sector shows the overall outline of front lines, friendly and enemy territories.",
+   "html": "<b><i>En la vista de unidades:</i></b> el verde para los humanos y el rojo para los marcianos indican quién ocupa en ese momento el sector. Cuanto más intenso es el color de un sector, más unidades suyas hay en él. El color del borde de cada sector muestra el trazado de las líneas del frente y los territorios propios y enemigos."
+  },
+  {
+   "box": [
+    86,
+    301,
+    1297,
+    380
+   ],
+   "lines": 2,
+   "conf": 96,
+   "en": "In Manufacture View: The darker the purple, the higher the current resource deficit for that sector. See Manufacture View for more details.",
+   "html": "<b><i>En la vista de construcción:</i></b> cuanto más oscuro es el morado, mayor es el déficit de recursos actual del sector. Consulte <b><i>Vista de construcción</i></b>."
+  },
+  {
+   "box": [
+    86,
+    410,
+    1320,
+    528
+   ],
+   "lines": 3,
+   "conf": 96,
+   "en": "In Resources View: The stronger the blue, the more of the currently selected resource is available to you in that sector. See Resource View for more details.",
+   "html": "<b><i>En la vista de recursos:</i></b> cuanto más intenso es el azul, más cantidad del recurso seleccionado tiene disponible en ese sector. Consulte <b><i>Vista de recursos</i></b>."
+  },
+  {
+   "box": [
+    85,
+    582,
+    800,
+    615
+   ],
+   "lines": 1,
+   "conf": 94,
+   "en": "UNIT VIEW (F1)",
+   "html": "<b>VISTA DE UNIDADES (F1)</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    86,
+    645,
+    1335,
+    678
+   ],
+   "lines": 1,
+   "conf": 95,
+   "en": "Moving and positioning units on the WarMap",
+   "html": "<b>Mover y situar unidades en el mapa de guerra</b>",
+   "heading": true
+  },
+  {
+   "box": [
+    85,
+    691,
+    1335,
+    861
+   ],
+   "lines": 4,
+   "conf": 96,
+   "en": "Occupied sectors contain unit icons detailing the amount of units currently in those sectors. Each unit requires a small amount of resources to operate. This is added to your current sector resource usage. See Resource View for more details. ToolTips detail individual units’ resource usage.",
+   "html": "Los sectores ocupados contienen iconos que indican cuántas unidades hay en ellos. Cada unidad necesita algunos recursos para funcionar, que se suman al consumo de recursos del sector. Consulte <b><i>Vista de recursos</i></b>. Los <span class='u'>consejos emergentes</span> indican el consumo de recursos de cada unidad."
+  },
+  {
+   "box": [
+    85,
+    891,
+    1351,
+    1289
+   ],
+   "lines": 9,
+   "conf": 96,
+   "en": "Land based units can be moved around the WarMap by selecting the unit(s) that you wish to relocate, then moving the cursor to another sector on the WarMap. Click the destination sector and the unit(s) will start to move to that sector when time is advanced on the calendar. You can only pass through sectors you control. If you are attacking a sector the arrow will turn red to indicate an attacking move with the Estimated Time of Arrival (ETA) displayed at the tip. Although you can move your units to any sector, you cannot pass through a sector in a neutral state or controlled by the opposition.",
+   "html": "Las unidades terrestres se mueven por el mapa de guerra <span class='u'>seleccionando</span> la unidad o unidades que desee trasladar y llevando el cursor a otro sector del mapa. <span class='u'>Haga clic</span> en el sector de destino y las unidades empezarán a desplazarse hacia él cuando avance el tiempo en el calendario. Solo puede atravesar sectores que controle. Si ataca un sector, la flecha se volverá roja para indicar un movimiento de ataque y mostrará en la punta la hora estimada de llegada (ETA). Aunque puede mover sus unidades a cualquier sector, no puede atravesar sectores neutrales ni controlados por el enemigo."
+  },
+  {
+   "box": [
+    658,
+    1310,
+    784,
+    1337
+   ],
+   "lines": 1,
+   "conf": 75,
+   "en": "319",
+   "html": ""
+  }
+ ]
+}

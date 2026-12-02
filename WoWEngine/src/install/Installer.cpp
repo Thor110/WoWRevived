@@ -19,6 +19,8 @@
 #include <fstream>
 #include <iterator>
 #include <set>
+#include <system_error>
+#include <vector>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
@@ -44,6 +46,47 @@ namespace wow::install
             out.write("fmt ", 4); u32(16); u16(1); u16(2); u32(44100); u32(44100 * 4); u16(4); u16(16);
             out.write("data", 4); u32(uint32_t(dataBytes));
         }
+
+        // (round 422, the owner: "make sure each update only the sfx, text and movies as per necessary") a file written
+        // over one already there of the same size, when the disc is another language's release: the disc's bytes go to
+        // a file beside it while they're compared with the old one's, and only a file that differs replaces the old,
+        // so changing the language rewrites just what the releases don't share (their text, speech, sounds, movies),
+        // whichever files those are, and the rest stay untouched
+        class ChangedOnly
+        {
+        public:
+            ChangedOnly(const fs::path& path) : path(path), fresh(path.string() + ".new"), old(path, std::ios::binary), out(fresh, std::ios::binary | std::ios::trunc) {}
+            explicit operator bool() const { return bool(out); }
+            std::ofstream& Stream() { return out; }
+            void Skip(std::streamoff n) { old.seekg(n, std::ios::cur); }
+            void Write(const char* data, size_t n)
+            {
+                out.write(data, std::streamsize(n));
+                if (!same) return;
+                buffer.resize(n);
+                old.read(buffer.data(), std::streamsize(n));
+                same = size_t(old.gcount()) == n && std::equal(buffer.begin(), buffer.end(), data);
+            }
+            // true when the file changed (and has been replaced); false when it was the same (and is left as it was)
+            bool Finish(bool ok)
+            {
+                std::error_code ec;
+                out.close();
+                old.close();
+                if (!ok || !out) { fs::remove(fresh, ec); return false; }
+                if (same) { fs::remove(fresh, ec); return false; }
+                fs::rename(fresh, path, ec);
+                if (ec) { fs::remove(path, ec); fs::rename(fresh, path, ec); }
+                if (ec) throw std::runtime_error("can't replace " + path.string());
+                return true;
+            }
+        private:
+            fs::path path, fresh;
+            std::ifstream old;
+            std::ofstream out;
+            std::vector<char> buffer;
+            bool same = true;
+        };
     }
 
     bool Skipped(const std::string& discPath)
@@ -169,10 +212,25 @@ namespace wow::install
             if (already && info.side != Side::Human && !ownSide) continue;
             // (round 420, the owner: an install made again, or with other images, mends what's missing) a file already
             // there at the disc's size is kept, so installing again over a game copies only what it lacks
-            if (sameRelease && already && fs::file_size(*already, ec) == f.size && !ec) { done += f.size; continue; }
+            const bool sameSize = already && fs::file_size(*already, ec) == f.size && !ec;
+            if (sameRelease && sameSize) { done += f.size; continue; }
             fs::path out = already ? *already : options.target / fs::path(target);
             fs::create_directories(out.parent_path(), ec);
             progress("Copying " + f.path, double(done) / double(total));
+            if (sameSize)
+            {
+                // another release's disc over a file of the same size: replaced only if its bytes differ
+                ChangedOnly file(out);
+                if (!file) throw std::runtime_error("can't write " + out.string() + ".new");
+                bool ok = disc.ReadFile(f, [&](const uint8_t* data, size_t n) {
+                    file.Write(reinterpret_cast<const char*>(data), n);
+                    done += n;
+                });
+                if (!ok) { file.Finish(false); throw std::runtime_error("couldn't copy " + f.path + " from " + disc.Describe()); }
+                if (file.Finish(true)) result.changed.push_back(target);
+                continue;
+            }
+            if (!sameRelease && already) result.changed.push_back(target);
             std::ofstream file(out, std::ios::binary | std::ios::trunc);
             if (!file) throw std::runtime_error("can't write " + out.string());
             bool ok = disc.ReadFile(f, [&](const uint8_t* data, size_t n) {
@@ -204,8 +262,32 @@ namespace wow::install
             fs::create_directories(out.parent_path(), ec);
             // (round 420) a track ripped whole already is kept: an .iso install given the .bin/.cue images (or the discs)
             // afterwards gains its music and nothing else is copied again
-            if (sameRelease && fs::file_size(out, ec) == uint64_t(44) + uint64_t(t.frames) * 2352u && !ec) { done += uint64_t(t.frames) * 2352u; continue; }
+            const bool sameSize = fs::file_size(out, ec) == uint64_t(44) + uint64_t(t.frames) * 2352u && !ec;
+            if (sameRelease && sameSize) { done += uint64_t(t.frames) * 2352u; continue; }
             progress(std::string("Ripping ") + folder + "/" + name, double(done) / double(total));
+            if (sameSize)
+            {
+                // (round 422) another release's music over the install's: the track kept unless it differs
+                ChangedOnly wav(out);
+                if (!wav) throw std::runtime_error("can't write " + out.string() + ".new");
+                // (the same size, so the same header: written, and passed over in the old file)
+                WriteWavHeader(wav.Stream(), t.frames * 2352);
+                wav.Skip(44);
+                bool ok = disc.ReadTrack(t, [&](const uint8_t* data, size_t n) {
+                    wav.Write(reinterpret_cast<const char*>(data), n);
+                    done += n;
+                });
+                if (!wav.Finish(ok))
+                {
+                    if (!ok)
+                    {
+                        result.warnings.push_back("Couldn't read audio track " + std::to_string(t.number) + " from " + disc.Describe() +
+                            "; the install's own copy of it is kept.");
+                    }
+                }
+                else result.changed.push_back(std::string(folder) + "/" + name);
+                continue;
+            }
             std::ofstream wav(out, std::ios::binary | std::ios::trunc);
             if (!wav) throw std::runtime_error("can't write " + out.string());
             WriteWavHeader(wav, t.frames * 2352);
@@ -265,7 +347,12 @@ namespace wow::install
             if (fs::is_regular_file(from, ec)) fs::copy_file(from, target / name, fs::copy_options::overwrite_existing, ec);
         };
         copy("HumanMartianPlaylist.m3u8");
-        if (Lower(language).rfind("en", 0) == 0) copy("wotw-man-english-v1.pdf");
+        const std::string lower = Lower(language);
+        if (lower.rfind("en", 0) == 0) copy("wotw-man-english-v1.pdf");
+        // (round 422, TASKLIST C0h) the German and Spanish manuals, never scanned, remade from the English one
+        // (tools/manual): the release carries them for those installs, as it carries the English one
+        if (lower == "german") copy("wotw-man-german-v1.pdf");
+        if (lower == "spanish") copy("wotw-man-spanish-v1.pdf");
     }
 
     void RemoveInstallerShortcut(const fs::path& folder)
