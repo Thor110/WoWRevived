@@ -123,6 +123,17 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   the shade tables (SHH, 13 variants fixed, ENGINE_LIMITS.md) and the ground's pictures replaced, a desert or the
   Moon's grey for WoW.exe, installed beside it on Windows and taken back out on request; what its formats can't
   hold is noted as WoW Engine's only
+- [ ] R11. Repair guidance (round 446, the owner: "make sure the launcher or installer guides users through fixing
+  broken installations using discs or disc images"): when the game's files are missing or broken, the launcher says
+  what's wrong and leads the player through Install again or repair with their own discs or images, step by step,
+  in the five languages; after the release. (Disc images are never downloaded for the player: DECISIONS.md.)
+- [ ] R12. Discord's state of play (round 446, the owner, far future: "achievements and more images or preset stances
+  or play moments ... an interconnected achievement to currently playing or deciding discord state space"): the
+  rich presence showing where the player is in the state space (the world, the seed, the preset, the moment),
+  more images, achievements; optional like the rest. (Round 447, the owner: "a layer of discord rich presence
+  potential for different features, playstyles and even the achievements or more like titles") a layer of its own:
+  each feature and playstyle its own presence (the arena, a Multiverse earth, the Tour, a scripted battle), and
+  titles earned in play shown there
 - [ ] T1. Time as a nudge (round 438, the owner: "an option where time influences the seed generation in some way
   just to try and nudge the result somewhere interesting for events or other things ... a fun toggle ... not
   default"): off by default; when on, the date and hour fold into what a seed makes (an earth's weather, events,
@@ -617,6 +628,12 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
 - [ ] C4. Menus as data (17d); keys and buttons from mods and scripts (17c, 0h)
+- [ ] C4c. One control room for every option (round 447, the owner: "preset range sliders for all the options ... in
+  one interface ... one extra pause type menu that controls them all during editing and can also constrain the
+  battle and warmaps accordingly, ie all menus in all menus and all editable options"): every setting and seed key
+  in one menu, each a slider over its range (or a range of it: O7g's preset ranges), reachable from the pause menu
+  while editing or playing, its constraints applied to the war map and battle map made from it; built on menus as
+  data (C4), so every menu holds every other and scripts (SCRIPTING.md) and mods hook in the same way
 - [ ] C4b. (Round 442: designed in docs/SCRIPTING.md, objectives, markers, rules and repeats, built in six stages
   after v0.3.3.) A scripting language of the engine's own (round 441, the owner: "a repeating programming math language built
   into the engine for scripting ... series of fractals and combos of model fractal combos", "planned and partially

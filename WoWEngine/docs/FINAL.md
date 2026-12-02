@@ -700,6 +700,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     in <>, steam_notes in BBCode: headings, bold, italic, lists and numbered lists, links), out/store-notes/ kept
     out of the players' zips, the workflow's store-notes artifact from the Linux run, --notes.
 
+84. **Round 447**: docs/DECISIONS.md, the decisions of rounds 438-447 written down (the release, the off-by-default
+    audit, Discord, disc images, repairs); TASKLIST R11, R12.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

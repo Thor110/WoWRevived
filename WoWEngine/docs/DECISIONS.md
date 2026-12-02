@@ -1,0 +1,51 @@
+# Decisions and stances (begun round 447)
+
+The owner (round 447): "make sure anything and everything newly noted is saved in docs in the repos for me like
+stuff like in these conversations we have here". What's settled in conversation, as well as in the code, is kept
+here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
+answers. Each round adds what its conversation settled.
+
+## Round 447
+
+- **Every conversation's notes go into the docs.** Ideas into TASKLIST.md (or the design doc they belong to:
+  SCRIPTING.md, STATESPACE.md, TRAILER.md, MULTIVERSE.md), decisions into this file, each round, with the zip.
+
+## Round 446
+
+- **Release 446 as it is (v0.3.3).** Recommended and agreed: fully checked, everything new off by default; the
+  repair guidance and the rest wait for the rounds after it. Once it's out, the version goes to 0.3.4 so later
+  builds can't be taken for the release.
+- **Everything new off by default: checked.** A first start (an ini with nothing of WoW Engine's, a new install or a
+  WoWRevived one taken over) applies Presets' "As the original game" to every setting and turns "Modern options"
+  off (src/main.cpp); the switches whose table default is on (selection keys, more save slots, battle zoom, upgraded
+  buildings in battle) are off until the one button in Game Options. Tools' runs are left alone. Nothing goes online
+  unasked: there's no updater in v0.3.3, the HD movies download only from the launcher's button (in the game only
+  with "Downloads in the game", off), and multiplayer connects only when a player hosts or joins.
+- **Discord rich presence stays on by default.** The one exception, kept by the owner: it's WoWRevived's own (the
+  same application id and texts), talks only to the Discord app on the player's own computer, does nothing without
+  it or off Windows, and is switched in Game Options or `[Modern] "Discord rich presence" = 0`. Optional always,
+  as the principle asks.
+- **The updater (v0.3.4) will be off by default**, as every new thing is.
+- **Disc images are never downloaded for the player.** Asked about fetching the game's BIN/CUE images from
+  archive.org as a last resort for broken installs: not done. The game is still under copyright, and the launcher
+  fetching it would be handing out the game. Repairs use the player's own discs or images; the release notes and
+  README say the game's files aren't included.
+- **Repair guidance for broken installs: after the release.** The launcher's Install again or repair already works
+  from discs or images; a clearer path when files are missing ("insert your disc, or choose an image") comes in the
+  first rounds after it (TASKLIST R6's neighbour).
+- **Patch notes for Discord and Steam are made with every release** (tools/make_release.py, the store-notes
+  artifact), from docs/RELEASE-NOTES.md.
+
+## Rounds 438-445
+
+- **New big systems wait for after the release.** The scripting language, new looks and worlds, the Tour and eras
+  are designed and noted (SCRIPTING.md, TASKLIST M1-M2, O7-O8, E3b-E3c) but not built before v0.3.3: each needs
+  several rounds of making and proving, and the checks of rounds 439-441 showed how much proving such systems need.
+- **The game stays the same in essence.** The same sides, units and aims; the variety is in where and how it's
+  played, every bit of it an option a seed or preset can reach.
+- **No Human pod equivalent for now** (round 438): only the Martians' pod as it is, until the sides are balanced or
+  the frame holds more.
+- **The red battle maps are the original's rule** (round 439): a sector's shading follows its Martian infestation;
+  checked against the original executable on Windows (TASKLIST C9).
+- **Made battle maps stay experimental and off by default** (round 439): they keep the original's sea and are
+  joined for vehicles; scenery, ground painting and one standoff seed are still open (TASKLIST D2).

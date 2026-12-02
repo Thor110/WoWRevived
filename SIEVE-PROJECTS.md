@@ -170,6 +170,8 @@ pattern the others follow where they lack something:
   folded into what the original's format holds (the pods' count, round 437).
 - **Checks**: tests, records replayed, seed sweeps, config cases and format round trips in one script, green
   before every zip; a long sweep behind WOW_LONG_TESTS.
+- **Decisions kept** (round 447): what's settled in conversation written down each round (WoWEngine's
+  docs/DECISIONS.md), beside the ideas still to build.
 - **The launcher and installer**: discs or images, language packs, HD downloads with pause and resume, an updater
   off by default (v0.3.4), taking over older installs as they are.
 

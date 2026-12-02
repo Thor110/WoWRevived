@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-447 (round 447, v0.3.3 update 447)
+
+- docs/DECISIONS.md: what's been settled in conversation (releasing 446 as v0.3.3, everything new checked off by
+  default, Discord rich presence kept as WoWRevived had it, disc images never downloaded for the player, the big new
+  systems after the release), newest first, added to each round. TASKLIST R11 (repair guidance) and R12 (Discord's
+  state of play).
+
 ## WoWEngine-update-446 (round 446, v0.3.3 update 446)
 
 - For whoever publishes a release: tools/make_release.py now also writes the release notes for Discord and Steam
