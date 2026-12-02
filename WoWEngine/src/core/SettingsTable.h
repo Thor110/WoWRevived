@@ -240,6 +240,7 @@ namespace wow::settingstable
         { "Tweak", "Max units in sector", "15", "How many of a side's units a sector holds." },
         { "Tweak", "Max boats in sector", "5", "How many boats a sector holds." },
         { "Tweak", "Pod Interval (hours)", "24", "Hours between the Martians' pods." },
+        { "Tweak", "Pods", "8", "How many pods the Martians get in all (the original: 8; 0 none)." },
         { "Tweak", "HumanFriend Armour Modifier", "1.800000", "" }, { "Tweak", "HumanEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "MartianFriend Armour Modifier", "1.800000", "" }, { "Tweak", "MartianEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "HumanFriend Manufacture Modifier", "1.000000", "" }, { "Tweak", "HumanEnemy Manufacture Modifier", "0.850000", "" },

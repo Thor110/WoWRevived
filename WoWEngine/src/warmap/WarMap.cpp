@@ -941,7 +941,7 @@ namespace wow
         // MODERN (docs/MODERN.md "The civil wars"): no pods in a civil war, nor rand() drawn for them; a custom
         // campaign's as it says (docs/CUSTOM.md)
         if (!HasPods(campaign, campaignFlags)) return;
-        if (pods >= 8) return;
+        if (pods >= podCount) return;
         podHours += hours;
         if (podHours < podInterval) return;
         podHours -= podInterval;
@@ -952,6 +952,7 @@ namespace wow
         const bool human = PlayersHuman();
         for (int type : load) AddUnit(type, sector, !human);
         pods++;
+        SDL_Log("War map: pod %d of %d landed in sector %d", pods, podCount, sector);
         // who holds it now the pod's units are in (each one added worked it out again, 0x43CEB0 -> 0x43CA40), as
         // Human 0 / Martian 1 / no one 2: one no one held is the Martians' now, and PodLanded only notes the landing
         int who = owner[size_t(sector)] == 2 ? 2 : (owner[size_t(sector)] == 0) == human ? 0 : 1;

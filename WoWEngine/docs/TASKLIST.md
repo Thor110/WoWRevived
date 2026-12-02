@@ -111,6 +111,13 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   anywhere, logged
 - [ ] S4. The rules as layers: each placement rule a switch (the compatibility tree), its limits the .ojd's now and
   the original's true ones once found, mapped to the engine's
+- [~] S5. Pods as a part of the game of their own (round 423, the owner): their frequency and amount options (done in
+  423: [Tweak] "Pods", how many come in all, the original's 8, beside "Pod Interval (hours)"); then in the seed line
+  (pods=count, podhours=interval), so how many pods and how often is part of every seed and its state space; a research
+  item, "Request a pod from Mars" (paid for through the matter transfer, with a line of lore in the research screen
+  that sounds and looks right), to call one more down; and for the Humans and every faction their equal and opposite
+  (a reinforcement call of their own), each faction's colouring, spectrum and lighting seen through the lens of the
+  state space
 
 **Matching the original, and what its maps were marked with** (round 409, the owner; notes, each waiting on the one
 before it)
@@ -309,6 +316,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     three ways, any of them: in the release (as the manuals are now, ~12 MB each), in the repository fetched by the
     launcher at install or on a tick (language packs, the other manuals, the in-game viewer's pages), or a download of
     its own (the HD movies, C0i); the same downloader and patcher for all, so the release can slim down once it works
+    (Round 423, the owner:) written to be carried across to the owner's other SDL3 projects (Sieve, ALTEngine): the
+    updater kept apart from the game (its own source files, no game headers; the repository, tags and file list as
+    settings), so the same routine updates, patches and steps through versions in each of them
+    (Round 423, the owner:) after v0.3.3 it's switched on and off for testing ([Launcher] "Automatic updates", off
+    until it's proven; a test channel pointing at a draft or a fork), and it only ever touches the files it's told to:
+    each release names its files and their hashes (a manifest), the updater replaces exactly those, keeps the old as
+    .previous, and never touches saves, the ini's own values, mods or the player's files
   - C0c. Any version: an earlier release chosen and installed as well as a newer one, so the project's versions are
     one more space to move through (saves and records name the update they were made with, so each knows its own)
   - C0d. The versions mapped to git: each release tagged at its commit (the workflow's draft does), each round's

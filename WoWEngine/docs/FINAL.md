@@ -564,6 +564,13 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     tools/manual/README.md; noted: C0i HD movies, C0j campaigns and mods as one, C0k every language, C0l the library
     of documents, the in-game viewer's plan, R5's v0.3.3 and the version kept in step.
 
+60. **Round 423**: S5 begun, [Tweak] "Pods" (WarMap::podCount, SetPodCount; the landing logged; two configuration
+    cases); R1b, a test that every key of a battle's and a war map's line is explained and every number pushed past
+    its range reads back inside it; make_release.py's package checked (v0.3.3, 65 MB) and the launcher's CopyExtras
+    giving a German install its manual; check_config's campaign-after-skirmish case taking the skirmish's name in the
+    install's language; noted: S5's seed keys, research item and the factions' equal and opposite, C0b's updater
+    carried to Sieve and ALTEngine.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

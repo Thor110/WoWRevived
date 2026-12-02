@@ -204,6 +204,8 @@ namespace wow
             factionSites[1] = std::move(martian);
         }
         void SetPodInterval(int hours) { podInterval = hours; }
+        // (round 423, the owner: pods' "frequency and amount should become an option") how many come in all
+        void SetPodCount(int count) { podCount = count; }
         void SetZoomerSpeed(float speed) { zoomerSpeed = speed; }  // [Tweak] "Warmap Zoomer Speed" (dword_4E9F3C, 1.5)
         void SetClunting(int res, int adj) { clunRes = std::max(1, res); clunAdj = adj; for (auto& g : grids) g.size = 0; LayoutAll(); }
         // [Tweak] "Route clunting width" and "Route clunting spacing" (0x42AF20 / 0x42AF60, both 4)
@@ -470,6 +472,7 @@ namespace wow
         // Martian pods (0x41A330): world +0x48 hours since the last, +0x4C how many have come
         int podHours = 0, pods = 0;
         int podInterval = 24;            // [Tweak] "Pod Interval (hours)"
+        int podCount = 8;                // [Tweak] "Pods" (the original's 8, fixed in its code)
         void DropPod(int hours);
         int alertCount[3] = {}, warningCount[3] = {}; // 0x4E9BA0 / 0x4E9BB0
         void ResourceWarnings();

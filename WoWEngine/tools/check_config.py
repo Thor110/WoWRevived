@@ -265,8 +265,15 @@ def cases(game):
     out.append(case("modes", "a replay played twice: as the first", None, args=["--replay", rec, "--then", "0x9025", "--then-ticks", "260"],
                     keys="wait:300,enter,wait:30,enter,wait:260", taken=False,
                     fresh=dict(line=None, args=["--replay", rec], keys="wait:300,enter,wait:30,enter,wait:260")))
+    # (round 423) the skirmish's save named in the install's language (its TEXT.ojd: "Schermaglia" in an Italian one)
     out.append(case("modes", "a campaign after a skirmish: its own start", battle(faction=0), args=["--then", "0x8A", "--then-ticks", "30"],
-                    keys="wait:200", want=[r'War map from Human\.000: "Skirmish"', r'War map from Human\.000: "SaveGame.Human\.\d+"']))
+                    keys="wait:200", want=[r'War map from Human\.000: "(?!SaveGame)[^"]+"', r'War map from Human\.000: "SaveGame.Human\.\d+"']))
+    # (round 423, the owner: pods' "frequency and amount should become an option") [Tweak] "Pods": none at 0, else
+    # each landing counted against it (the clock run fast by 9, a pod due every hour)
+    out.append(case("modes", "pods: none at Pods=0", None, ini={"Tweak": {"Pod Interval (hours)": "1", "Pods": "0"}},
+                    args=["--human", "--open", "0x8A"], keys="wait:60,9,wait:1500", taken=False, never=[r"War map: pod \d"]))
+    out.append(case("modes", "pods: counted against Pods", None, ini={"Tweak": {"Pod Interval (hours)": "1", "Pods": "3"}},
+                    args=["--human", "--open", "0x8A"], keys="wait:60,9,wait:1500", taken=False, want=[r"War map: pod 1 of 3 landed"]))
     # ---- known differences from the original, watched ----
     out.append(case("parity", "London's lorries (PLAN A5)", None, args=["--human", "--open", "0x8A"],
                     keys="wait:60,click:600:400,wait:10,rdown:600:400,wait:15,move:600:442,rup:600:442,wait:120,enter,wait:30",

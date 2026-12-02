@@ -1457,6 +1457,7 @@ namespace wow
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
         map->SetDeposits(std::move(deposits), ini.GetFloat("Tweak", "Resource Drop Off Rate", 3.0f));
         map->SetPodInterval(ini.GetInt("Tweak", "Pod Interval (hours)", 24));
+        map->SetPodCount(std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999));
         map->SetZoomerSpeed(ini.GetFloat("Tweak", "Warmap Zoomer Speed", 1.5f));
         map->SetClunting(ini.GetInt("Tweak", "WM clunting res", 36), ini.GetInt("Tweak", "WM clunting adj", 4));
         map->SetRouteFormation(ini.GetInt("Tweak", "Route clunting width", 4), ini.GetInt("Tweak", "Route clunting spacing", 4));

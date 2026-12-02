@@ -72,6 +72,10 @@ namespace wow
     std::string FrontEnd::RulesFingerprint() const
     {
         std::string rules = MatchRulesText();
+        // (round 423) settings added after the fingerprint was first kept count only when they aren't the original's,
+        // so every other game's code is unchanged (they still go to the other players in MatchRulesText)
+        for (const char* added : { "Tweak|Pods=8\n" })
+            if (const size_t at = rules.find(added); at != std::string::npos) rules.erase(at, std::strlen(added));
         // (update 324, wave 1) outside a network match the [Debug] settings that change play are the ini's own, not
         // the match's fixed ones: added only when they differ from those, so every other game's code is unchanged
         if (!netMatch)

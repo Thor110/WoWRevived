@@ -510,7 +510,7 @@ and with it set to 5 and a unit made a Mk1 the target is taken and marked.
 
 Every whole game hour the world (0x802D, 0x419E9D) moves the routes, the players and both sides' research
 (RESEARCH.md) on, then
-the pods (0x41A330): while fewer than 8 have come, every `[Tweak] "Pod Interval (hours)"` (24) one lands in sector
+the pods (0x41A330): while fewer than 8 have come (the engine: `[Tweak] "Pods"`, 8 unless changed, round 423), every `[Tweak] "Pod Interval (hours)"` (24) one lands in sector
 2, 4, 6, 7, 8, 9, 10 or 11 (`byte_4B9DE8[rand() & 7]`) with one of four loads (`off_4B9E28[rand() % 4]`: unit 62,
 ScoutMachineMk1, alone or with 89, HandlingMachineMk1, or 91, DiggingMechanismMk1). Each unit added works out who
 holds the sector again (0x43CEB0 -> 0x43CA40), so a sector no one held is the Martians' once the pod is in. Then

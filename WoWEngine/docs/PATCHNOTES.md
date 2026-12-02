@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-423 (round 423, v0.3.3 update 423)
+
+- How many pods the Martians get is an option now: [Tweak] "Pods" in WoWRevived.ini (the original's 8; 0 for none),
+  beside "Pod Interval (hours)"; in a network game the host's.
+- Getting ready for v0.3.3: the release packaged and checked end to end (the five languages' text, all three manuals,
+  the guides), a German install given its manual by the launcher; every seed key of every kind of line checked to
+  be explained, and every number in a hand-edited line kept to its range.
+
 ## WoWEngine-update-422 (round 422, v0.3.3 update 422)
 
 - German and Spanish manuals: the printed ones were never scanned, so both are remade from the English scan, every

@@ -506,6 +506,76 @@ TEST("seed keys: every key of a full line has its explanation")
     CHECK(keys >= 30);
 }
 
+// (round 423, TASKLIST R1b: the seeds fine-tuned before the release) every key of a battle's and a war map's full
+// line explained too, in all five languages; and every number pushed past its range, both ways, read back inside the
+// range its explanation gives (or left to the seed, -1, or the original's 0), so no hand-edited line reaches the game
+// out of bounds
+TEST("seed keys: every kind's keys explained; every number kept to its range")
+{
+    for (const char* text : { "v2 seed=7 kind=battle faction=1 civil=1 defends=0 sector=12 from=3 hour=5 size=2 base=1 gen=2,3 per=4 attack=150 garrison=80",
+                              "v2 seed=7 kind=warmap faction=0 civil=0 hour=9 size=1 gen=1,2 balance=3" })
+    {
+        auto s = wow::skirmish::Parse(text);
+        CHECK(s.has_value());
+        if (!s) continue;
+        const std::string line = wow::skirmish::Describe(*s, true);
+        for (size_t at = 0; at < line.size();)
+        {
+            const size_t end = std::min(line.find(' ', at), line.size());
+            const std::string token = line.substr(at, end - at);
+            const size_t eq = token.find('=');
+            const std::string key = eq == std::string::npos ? token.substr(0, 1) : token.substr(0, eq);
+            const wow::seedkeys::Key* k = wow::seedkeys::Find(key.c_str());
+            if (!k) std::printf("    unexplained key: %s\n", key.c_str());
+            CHECK(k != nullptr);
+            at = end + 1;
+        }
+    }
+    struct Range { const char* key; const char* kind; int lo, hi; int (*get)(const wow::skirmish::Settings&); };
+    using S = wow::skirmish::Settings;
+    const Range ranges[] = {
+        { "faction", "battle", 0, 1, [](const S& s) { return s.faction; } },
+        { "civil", "battle", 0, 1, [](const S& s) { return s.civilWar; } },
+        { "defends", "battle", 0, 1, [](const S& s) { return s.defends; } },
+        { "sector", "battle", 1, 30, [](const S& s) { return s.sector; } },
+        { "from", "battle", 0, 30, [](const S& s) { return s.from; } },
+        { "hour", "battle", 0, 23, [](const S& s) { return s.hour; } },
+        { "size", "battle", 0, 2, [](const S& s) { return s.size; } },
+        { "base", "battle", 0, 2, [](const S& s) { return s.base; } },
+        { "gen", "battle", 1, 3, [](const S& s) { return s.generation[0]; } },
+        { "per", "battle", 1, 256, [](const S& s) { return s.perObject; } },
+        { "balance", "warmap", 0, 3, [](const S& s) { return s.balance; } },
+        { "attack", "battle", 25, 1000, [](const S& s) { return s.attack; } },
+        { "garrison", "battle", 0, 1000, [](const S& s) { return s.garrison; } },
+        { "sectors", "multiverse", wow::skirmish::MinSectors, wow::skirmish::MaxSectors, [](const S& s) { return s.sectors; } },
+        { "width", "multiverse", 600, 4096, [](const S& s) { return s.width; } },
+        { "height", "multiverse", 600, 4096, [](const S& s) { return s.height; } },
+        { "land", "multiverse", 10, 80, [](const S& s) { return s.land; } },
+        { "islands", "multiverse", 0, 100, [](const S& s) { return s.islands; } },
+        { "rough", "multiverse", 1, 100, [](const S& s) { return s.rough; } },
+        { "lands", "multiverse", 0, 1, [](const S& s) { return s.lands; } },
+        { "landpull", "multiverse", 0, 100, [](const S& s) { return s.landPull; } },
+        { "fpower", "multiverse", 1, 100, [](const S& s) { return s.fractalPower; } },
+        { "fuse", "multiverse", 0, 2, [](const S& s) { return s.fractalUse; } },
+    };
+    for (const Range& r : ranges)
+    {
+        CHECK(wow::seedkeys::Find(r.key) != nullptr);
+        for (const char* value : { "99999", "-99999", "1000000000" })
+        {
+            const std::string text = std::string("v3 seed=7 kind=") + r.kind + " " + r.key + "=" + value;
+            auto s = wow::skirmish::Parse(text);
+            CHECK(s.has_value());
+            if (!s) continue;
+            const int v = r.get(*s);
+            // inside the range, or the "drawn"/"the original's" values the key's explanation names
+            const bool ok = (v >= r.lo && v <= r.hi) || v == -1 || v == 0;
+            if (!ok) std::printf("    %s=%s read as %d (range %d-%d)\n", r.key, value, v, r.lo, r.hi);
+            CHECK(ok);
+        }
+    }
+}
+
 // (round 404, TASKLIST A6) the sea and land brush: paint= read and written back; sea painted into the land and land into
 // the sea, a painted island kept however small
 TEST("earth: paint= paints sea into land and land into sea")
