@@ -476,6 +476,13 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     .raw files, 107,520 bytes, about 10^258,934 looks; the effects in OBJ.ojd and beyond; the owner's words on the
     effects system kept); TASKLIST F7, V2 in part, V6 noted.
 
+39. **Round 402**: docs/DISCORD-DECEMBER.md (the announcement); the state space viewer drawn in the game
+    (frontend/StateSpaceView.cpp), Game Options' "10^218562" row, the shape and the bars (checked with the agent).
+
+40. **Round 403**: the viewer's five charts over the menu's artwork; docs/PATCHNOTES.md (zips 389-403), to be kept
+    each round with README section 15; TASKLIST V7 (the battle described before it's fought); `[Modern] "Colour
+    vision"` (the whole picture daltonised, last); TASKLIST AX1-AX3, the compatibility layers' tree, V8.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

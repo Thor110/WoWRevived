@@ -143,7 +143,9 @@ namespace wow::enginetext
         PrClean, PrCleanSure, PrCleanWarn, PrCleaned,                                                         // 1923-1926 (round 398)
         DmLine1, DmLine2,                                                                                     // 1927-1928 (round 400)
         DmFact,                                                                                               // 1929 (round 401)
-        Last = 1929,
+        SsHeading, SsShape, SsBars, SsAbout, SsKey,                                                           // 1930-1934 (round 402)
+        SsChart, SsPie, SsLines, SsGain,                                                                      // 1935-1938 (round 403)
+        Last = 1938,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -745,6 +747,15 @@ namespace wow::enginetext
         { EeExplainHeading, { "The seed, key by key (%s)", "La graine, clé par clé (%s)", "Der Startwert, Schlüssel für Schlüssel (%s)", "Il seme, chiave per chiave (%s)", "La semilla, clave a clave (%s)" } },
         { DmLine1, { "Demo battle, seed %s: the computer on both sides", "Bataille de démonstration, graine %s : l'ordinateur des deux côtés", "Vorführschlacht, Startwert %s: der Computer auf beiden Seiten", "Battaglia dimostrativa, seme %s: il computer da entrambe le parti", "Batalla de demostración, semilla %s: el ordenador en ambos bandos" } },
         { DmLine2, { "One of 239,811,840 battles a seed; 10^%s earths and maps in all. Any key: the menu.", "Une de 239 811 840 batailles par graine ; 10^%s terres et cartes en tout. Une touche : le menu.", "Eine von 239.811.840 Schlachten je Startwert; 10^%s Erden und Karten. Eine Taste: das Menü.", "Una di 239.811.840 battaglie per seme; 10^%s terre e mappe in tutto. Un tasto: il menu.", "Una de 239.811.840 batallas por semilla; 10^%s tierras y mapas. Una tecla: el menú." } },
+        { SsChart, { "Chart: %s (click for the next)", "Graphique : %s (cliquez pour le suivant)", "Diagramm: %s (Klick: das nächste)", "Grafico: %s (clic per il prossimo)", "Gráfico: %s (clic para el siguiente)" } },
+        { SsPie, { "the pie", "le camembert", "der Kreis", "la torta", "el pastel" } },
+        { SsLines, { "the lines", "les lignes", "die Linien", "le linee", "las líneas" } },
+        { SsGain, { "WoW Engine's gain", "le gain de WoW Engine", "der Zugewinn von WoW Engine", "il guadagno di WoW Engine", "la ganancia de WoW Engine" } },
+        { SsHeading, { "The state space", "L'espace des états", "Der Zustandsraum", "Lo spazio degli stati", "El espacio de estados" } },
+        { SsShape, { "the shape", "la forme", "die Form", "la forma", "la forma" } },
+        { SsBars, { "the bars", "les barres", "Balken", "le barre", "las barras" } },
+        { SsAbout, { "Every earth and map there is to make: about 10^%s within the original game's limits, 10^%e within WoW Engine's.", "Toutes les terres et cartes possibles : environ 10^%s dans les limites du jeu original, 10^%e dans celles de WoW Engine.", "Alle möglichen Erden und Karten: etwa 10^%s in den Grenzen des Originals, 10^%e in denen von WoW Engine.", "Tutte le terre e mappe possibili: circa 10^%s nei limiti del gioco originale, 10^%e in quelli di WoW Engine.", "Todas las tierras y mapas posibles: unos 10^%s en los límites del juego original, 10^%e en los de WoW Engine." } },
+        { SsKey, { "Orange the original, blue WoW Engine; each spoke or bar a dimension.", "Orange l'original, bleu WoW Engine ; chaque rayon ou barre une dimension.", "Orange das Original, blau WoW Engine; jede Speiche oder jeder Balken eine Dimension.", "Arancione l'originale, blu WoW Engine; ogni raggio o barra una dimensione.", "Naranja el original, azul WoW Engine; cada radio o barra una dimensión." } },
         { DmFact, { "%s: %o in the original, %e in WoW Engine.", "%s : %o dans l'original, %e dans WoW Engine.", "%s: %o im Original, %e in WoW Engine.", "%s: %o nell'originale, %e in WoW Engine.", "%s: %o en el original, %e en WoW Engine." } },
         { PrClean, { "Clean up the kept copies", "Nettoyer les copies gardées", "Aufbewahrte Kopien aufräumen", "Pulisci le copie conservate", "Limpiar las copias guardadas" } },
         { PrCleanSure, { "Clean up: are you sure?", "Nettoyer : vraiment ?", "Aufräumen: sicher?", "Pulire: sei sicuro?", "Limpiar: ¿seguro?" } },

@@ -76,6 +76,7 @@ namespace wow::settingstable
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
         { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again.\nA first start (round 390) begins with it off." },
+        { "Modern", "Colour vision", "Normal", "The whole picture corrected for colour blindness (round 403): Normal, Protanopia, Deuteranopia or\nTritanopia; applied last, to every screen." },
         { "Modern", "Demo battle after", "0", "Minutes on the main menu with nothing pressed before a demo battle plays (round 400): a battle\nskirmish from a fresh seed, the computer on both sides, a large invading army; any key or click goes back. 0 never." },
         { "Modern", "Demo battle side", "Both", "Whose side the demo battles are seen from: Both (in turn, half each), Humans or Martians (round 400)." },
         { "Modern", "Demo battle settings", "size=2 attack=600 garrison=30 base=2", "The demo battles' skirmish settings, any keys of a seed line (README-SKIRMISH.txt): the forces' size,\nthe attackers' and defenders' strength, the base, the hour, the weapons (round 400). Each is recorded as a\nskirmish is (Skirmish.rec)." },

@@ -1,0 +1,106 @@
+# Patch notes
+
+(Round 403, the owner: "we should start to keep an accurate log of patch notes as I only give rough commit names and
+numbers".) One entry for each update zip, newest first: what changed for players, then what changed underneath. Each
+round adds its entry here with its zip, beside README section 15, DISCORD.md, SIEVE-UPDATES.md and FINAL.md; the
+entries are kept in agreement with section 15 (what the README tells players) and with the code, so the notes, the
+documentation, the comments and what the game does stay one account. Updates before 389 are in DISCORD.md (players'
+lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
+announcement.
+
+## WoWEngine-update-403 (round 403)
+
+- The state space viewer's charts: the shape, the bars, the pie (two rings, the original's inside), the lines, and
+  WoW Engine's gain (its digits over the original's as bars, the original's line over them); its row steps through
+  them.
+- The viewer drawn over the menu's own artwork, darkened as the menus' plates are, a thin frame round it.
+- The viewer's frame and grid in each side's tint, its words in the menus' own text colour (checked on both sides).
+- `[Modern] "Colour vision"`: the whole picture corrected for protanopia, deuteranopia or tritanopia.
+- TASKLIST: accessibility (AX1-AX3), the compatibility layers' tree, V7 (the battle described before it's fought), V8
+  (charts without end).
+- This file: the patch notes, an entry a zip.
+
+## WoWEngine-update-402 (round 402)
+
+- The state space viewer in the game: Game Options' row that reads only 10^218562 opens it; the shape and the bars.
+- docs/DISCORD-DECEMBER.md: every update since the last Discord note, ready to paste.
+
+## WoWEngine-update-401 (round 401)
+
+- The demo battle sometimes shows a random dimension of the state space instead of its numbers line.
+- docs/statespace/bars.svg: the second chart, each dimension's two counts as bars by subject.
+- LENS.md "The finest tip": the seven .raw images (shadow mask, beam atlases, war map arrows) and the effects in
+  OBJ.ojd mapped; the owner's words on the effects system kept; TASKLIST F7.
+
+## WoWEngine-update-400 (round 400)
+
+- The demo battle: `[Modern] "Demo battle after"` minutes idle on the menus, a computer-against-computer battle
+  skirmish (attack 600%, garrison 30%, a fortress), Human and Martian sides in turn (`"Demo battle side"`), its
+  settings a line of skirmish keys (`"Demo battle settings"`), in the editors only with `"Demo battle in editors"`;
+  any key or click back, the choices and side restored.
+
+## WoWEngine-update-399 (round 399)
+
+- The launcher's Options page: on Windows, Play with WoW Engine or the original game (WoWRevived's WoW_patched.exe,
+  packaged in resources/original for the Windows release, copied into the game's folder when chosen).
+- LENS.md "One ini for both executables": the old registry settings, now ini lines both read, to be probed.
+
+## WoWEngine-update-398 (round 398)
+
+- The earth and save editors go back to where they were opened from.
+- Auto Resolve says on the war map who took the sector.
+- Presets, Clean up the kept copies (every .previous file, a second click).
+- `[Modern] "12 o'clock"`: noon and midnight as 12 on the war map's finishing times.
+- TASKLIST's quick wins (Q1-Q12), from a reading of every doc.
+
+## WoWEngine-update-397 (round 397)
+
+- The state space as exact factors; `wowdump --statespace-factors`; tools/statespace_chart.py writes both numbers out
+  in full (docs/statespace/original.txt and engine.txt) and draws the radar chart in the README.
+
+## WoWEngine-update-396 (round 396)
+
+- The battle map editor's U places finished buildings of either side too.
+- TRAILER.md's next trailer's shots; TASKLIST A6 (road and sea brushes), I2 (bug sweeps), I3 (the trailer after the
+  release).
+
+## WoWEngine-update-395 (round 395)
+
+- The battle map editor's U: a unit of either faction placed for the side being ordered (a Martian unit as the
+  Humans' own), kept on the war map.
+- The save editor's paging rows named for what they page.
+- LENS.md "Three lenses"; TASKLIST F4-F6.
+
+## WoWEngine-update-394 (round 394)
+
+- The earth editor's This seed, explained: a seed line key by key, in the game's language, red where it passes the
+  original's limits (core/SeedKeys.h, tested).
+- The save editor leaves out the Railway Platform and marks the Matter Transfer Station red (LENS.md "The tip").
+- TASKLIST: the guiding principle, railways at the end (K), the updater early (C0), language packs, the .ojd research.
+
+## WoWEngine-update-393 (round 393)
+
+- TASKLIST's order of work, every open item in one list.
+- The editor asks before turning on mid-game; every edit undone one at a time (up to 200).
+- Undo and reset in every editor: the earth editor's R, N and Backspace; the battle map editor's Ctrl+Z and Ctrl+R.
+- Translate to the new format: the original's earth as a made one (`shape=original`).
+
+## WoWEngine-update-392 (round 392)
+
+- The war map editor: F over a border bends it along the earth's fractal (Shift+F none).
+- TASKLIST 29a-29b: units and build lists across the sides, mods packaged and shared, a leaderboard.
+
+## WoWEngine-update-391 (round 392)
+
+- The war map editor: E over a border roughens it, Shift+E smooths it.
+- TASKLIST Phase 8: the original executable driven too, last; 38a, the HD videos downloaded by the launcher.
+
+## WoWEngine-update-390 (round 391)
+
+- LENS.md "In theory": an injection DLL giving the original executable a middle-man menu page.
+
+## WoWEngine-update-389 (round 390)
+
+- A fresh install starts as the original game only; turning the modern options on returns to a refreshed main menu.
+- The state space banner in the README, kept to the count by a test.
+- One border's own roughness in the seed line (`edges=`).

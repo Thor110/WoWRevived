@@ -89,6 +89,7 @@ namespace wow
         // it leaves goes back to "Menu Items".
         void Update() override;
 
+        const MenuColours& TextColours() const { return colours; }     // (round 403: for screens drawing beside a menu)
     private:
         void Stack(Button button);
 

@@ -29,10 +29,28 @@ a later item needs an earlier one. Ticked here as they're done.
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
 
+**Accessibility** (round 403, the owner: "accessibility should be the aim ... nothing can block any colour or change")
+- [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
+  whole picture corrected after everything is drawn, so no screen or palette is left out
+- [ ] AX2. Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row
+- [ ] AX3. More accessibility as it shows itself (larger text, captions for speech, a high-contrast look, slower
+  speeds, held keys as toggles, the cursor's size): each a setting, the original's look the default
+
+**Compatibility layers** (round 403, the owner): every fix, file format, variant, mod and limit a node on a tree of
+compatibility and flexibility layers, each toggled: the original loaded without a fix (the airship file fix, the Cotton
+Factory and Sector 22 files, TEXT.ojd's) or with it, the mods and the engine's limits the same way, every combination
+possible and shown as a chart (F6, V8); WoWRevived's fixes and WoW Engine's as one list.
+
+**Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
+the code, the docs and the comments each round.
+
 **The demo battle and the visualisation** (round 400, the owner)
 - [x] V1. The demo battle: minutes idle on the menus, a computer-against-computer battle skirmish (a big invading army,
   a small fortress garrison), its seed and the numbers over it; any key back (MODERN.md "The demo battle")
-- [~] V2 (round 401 in: one demo battle in three swaps its numbers line for a random dimension of the state space, the
+- [~] V2 (round 403 in: five charts a row apart, the shape, the bars, the pie, the lines and WoW Engine's gain, over the
+  menu's own artwork darkened, not a solid panel; round 402 in: the state space drawn by the game itself, reached from Game Options' row showing only
+  "10^218562", nondescript; the shape and the bars a row apart, the numbers and key under them; round 401 in: one demo battle in three swaps its numbers line for a random dimension of the state space, the
   original's count and WoW Engine's, off-hand; docs/statespace/bars.svg, the series' second chart, each dimension's
   pair of bars by subject; the owner: a series of charts by subject, forming from the variables, off the wall rather
   than in the player's face). Human against Martian, visualised in the game: the state space chart drawn on a screen of its own (the
@@ -40,6 +58,14 @@ a later item needs an earlier one. Ticked here as they're done.
   shown; the war map's sectors changing hands as a picture of the possibilities
 - [ ] V3. The demo as a built-in preview: a run of demo battles across factions, sizes and maps, captured (the
   agents' frames) into the trailer's footage, the numbers counting up as it goes (TRAILER.md)
+- [ ] V7. The battle described before it's fought (round 403, the owner): the seed's elements as pages of sliders and
+  information (This seed, explained, A5, is the first page), and a forecast of the coming battle from the arena's runs
+  of it (both sides the computer's, a few headless at speed: who stands, how long, the losses) put in words, with a
+  hook for an AI model to write it; in the skirmish menu and the launcher. Partly now: the explanation; next the
+  forecast
+- [ ] V8. Charts without end (round 403, the owner): a page to fuss with the charts, their kinds combined (lines
+  wrapped round pies, onto 3D cones), fractal scaling over them, any dimension against any other; charts formed from
+  the variables by the same modular system as the rest
 - [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
   map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
 - [ ] V6. Replays reskinned (round 400, the owner; round 401: a reskin pack picked for a replay, or for a mode, "watch

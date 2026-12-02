@@ -216,6 +216,7 @@ if(TARGET SDL3::SDL3)
         src/frontend/Mods.cpp
         src/frontend/Earth.cpp
         src/frontend/Presets.cpp
+        src/frontend/StateSpaceView.cpp
         src/frontend/EarthEditor.cpp
         src/battlemap/Combat.cpp
         src/battlemap/Weapons.cpp

@@ -397,7 +397,10 @@ namespace wow
         std::unique_ptr<Screen> EarthMapEditor();
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();
         void KeepOriginalShape();
-        std::unique_ptr<Screen> EarthExplainMenu(int page);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
+        std::unique_ptr<Screen> EarthExplainMenu(int page);
+        std::unique_ptr<Screen> StateSpaceView(int chart);
+        void ColourVisionPass(Canvas& canvas) const;           // (round 403) [Modern] "Colour vision"     // (round 402) the state space drawn (StateSpaceView.cpp)
+        bool StateSpaceCommand(const Command& command);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
         std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
         bool LayeredLook() const;
         std::vector<uint32_t> earthPainted;

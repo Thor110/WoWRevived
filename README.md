@@ -12,6 +12,9 @@ The definitive preservation patch and revival project for the classic Rage Softw
 
 ![The state space: the original game inside WoW Engine](WoWEngine/docs/statespace/chart.svg)
 
+( In the game, Game Options' row reading only 10^218562 opens the same charts, drawn by the game: the shape, the bars,
+the pie, the lines and WoW Engine's gain, a click apart. Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
+
 The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
 
 <table>
@@ -837,6 +840,8 @@ network match.
 - Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
   or resource facility of either side.
 - Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- **Colour vision** ( `[Modern] "Colour vision"`: Protanopia, Deuteranopia or Tritanopia ) corrects the whole
+  picture for colour blindness, every screen and map.
 - A **demo battle** plays after some minutes with nothing pressed on the menus ( `[Modern] "Demo battle after"`, in
   minutes, 0 never, the default ): the computer on both sides, a large invading army against a fortress, its seed and
   the state space's numbers over it; any key or click goes back to the menu.

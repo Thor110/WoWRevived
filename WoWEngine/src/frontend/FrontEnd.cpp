@@ -618,6 +618,13 @@ namespace wow
         m->AddButtonText(0x9037, res.String(enginetext::KyMenu));                      // (update 350, the Keys screen, Keys.cpp)
         if (!InGame() && !netMatch) m->AddButtonText(0x904F, res.String(enginetext::MoMenu));   // (round 366, Mods.cpp)
         if (!InGame() && !netMatch) m->AddButtonText(0x9052, res.String(enginetext::PrMenu));   // (round 369, Presets.cpp)
+        // (round 402, the owner: "a nondescript thing") only WoW Engine's number: it opens the state space viewer
+        if (!InGame() && !netMatch)
+        {
+            double o = 0, e = 0;
+            statespace::Totals(statespace::Rows(), o, e);
+            m->AddButtonText(0x9073, "10^" + std::to_string(int(e + 0.5)), 0);
+        }
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -1656,6 +1663,7 @@ namespace wow
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
+        if (StateSpaceCommand(command)) return; // (round 402, the state space viewer)
         // (round 387) WoW Engine's options on (param 1) or off (0): off applies the original game's values and hides
         // every new menu entry, leaving one button in Game Options to turn them on again
         if (command.id == CmdModernMaster)
@@ -3099,6 +3107,46 @@ namespace wow
         else canvas.SetOrigin(ox, oy);
         DrawCursor(canvas);
         canvas.SetOrigin(0, 0);
+        ColourVisionPass(canvas);   // (round 403: last, so it reaches everything drawn)
+    }
+
+    // (round 403, the owner: "a basic colour blindness pass ... accessibility should be the aim") [Modern] "Colour
+    // vision": the whole picture corrected for a kind of colour blindness (daltonised: the colours a viewer can't tell
+    // apart, from a simulation of what they see, moved into ones they can), after everything is drawn, so every
+    // screen, palette, mod and overlay is reached and nothing can keep a colour from it. Normal leaves it as it is.
+    void FrontEnd::ColourVisionPass(Canvas& canvas) const
+    {
+        const std::string kind = ini.GetString("Modern", "Colour vision", "Normal");
+        // each kind's simulation in RGB (Vienot et al.), then the correction I + M (I - S), M moving the lost
+        // difference into the channels left
+        static const double Sim[3][9] = {
+            { 0.56667, 0.43333, 0, 0.55833, 0.44167, 0, 0, 0.24167, 0.75833 },     // protanopia
+            { 0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7 },                         // deuteranopia
+            { 0.95, 0.05, 0, 0, 0.43333, 0.56667, 0, 0.475, 0.525 } };             // tritanopia
+        static const double Shift[9] = { 0, 0, 0, 0.7, 1, 0, 0.7, 0, 1 };
+        const int which = kind == "Protanopia" ? 0 : kind == "Deuteranopia" ? 1 : kind == "Tritanopia" ? 2 : -1;
+        if (which < 0) return;
+        double C[9];
+        for (int r = 0; r < 3; r++)
+            for (int c = 0; c < 3; c++)
+            {
+                double v = r == c ? 1.0 : 0.0;
+                for (int k = 0; k < 3; k++) v += Shift[r * 3 + k] * ((k == c ? 1.0 : 0.0) - Sim[which][k * 3 + c]);
+                C[r * 3 + c] = v;
+            }
+        int M[9];
+        for (int i = 0; i < 9; i++) M[i] = int(C[i] * 256.0 + (C[i] < 0 ? -0.5 : 0.5));
+        uint32_t* px = canvas.Pixels();
+        const size_t n = size_t(canvas.Width()) * size_t(canvas.Height());
+        for (size_t i = 0; i < n; i++)
+        {
+            const uint32_t p = px[i];
+            const int r = int((p >> 16) & 0xFF), g = int((p >> 8) & 0xFF), b = int(p & 0xFF);
+            const int nr = std::clamp((M[0] * r + M[1] * g + M[2] * b) >> 8, 0, 255);
+            const int ng = std::clamp((M[3] * r + M[4] * g + M[5] * b) >> 8, 0, 255);
+            const int nb = std::clamp((M[6] * r + M[7] * g + M[8] * b) >> 8, 0, 255);
+            px[i] = (p & 0xFF000000u) | (uint32_t(nr) << 16) | (uint32_t(ng) << 8) | uint32_t(nb);
+        }
     }
 
     bool FrontEnd::MenuArea(int& x, int& y, int& w, int& h) const

@@ -95,3 +95,7 @@ new lines go at the end.
 - A demo battle plays when the menus are left alone ([Modern] "Demo battle after", in minutes): the computer against itself, a big army besieging a fortress, with its seed and the numbers shown; any key brings the menu back.
 - The demo battle sometimes shows a random fact of the state space instead of its numbers line; a second chart (the state space, dimension by dimension) joins the first.
 - The original's .raw images (shadow mask, beams, war map arrows) read out as the finest tip of its state space; the effects as a system of its own to open up: coloured lasers, new ammunition, scripted units and buildings.
+- The state space in the game: Game Options' row that reads only 10^218562 opens its charts, the shape and the bars, drawn by the game itself.
+- The state space viewer has five charts a click apart (the shape, bars, a pie, lines and WoW Engine's gain), drawn over the menu's own artwork.
+- Patch notes kept for every update (docs/PATCHNOTES.md).
+- Colour vision (a Modern option): the whole picture corrected for protanopia, deuteranopia or tritanopia.
