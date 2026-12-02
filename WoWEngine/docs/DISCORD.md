@@ -128,5 +128,5 @@ new lines go at the end.
 - The guides checked against the game and put right, with new answers on reporting problems and the ini-only options.
 - The editor can save a copy of any game for the original WoW.exe, on every system.
 - The launcher downloads the HD movies for your game's release, with a progress bar, speed and time left.
-- Colour vision on the Colours page; the HD download pauses, resumes and cancels, and can be started from the Mods page.
+- Colour vision on the Colours page; the HD download pauses, resumes and cancels (offered from the launcher's Options; in the game only when switched on).
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

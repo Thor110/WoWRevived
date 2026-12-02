@@ -631,6 +631,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     GType table and the source; uses verified, guesses marked); F10 (the icons into the launcher next) and F11 (the
     movies' own upscales and the five releases' timings recorded) noted.
 
+70. **Round 433**: [Modern] "Downloads in the game" (0) gating the Mods page's HD row; the launcher's Options the one
+    place downloads are offered by default.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

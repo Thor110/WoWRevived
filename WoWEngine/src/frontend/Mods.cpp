@@ -139,7 +139,9 @@ namespace wow
         auto m = NewMenu(CmdMods);
         m->AddHeadingText(res.String(enginetext::MoMenu));
         m->AddTextBlock(m->WrapBlock(res.String(mods.empty() ? enginetext::MoNone : enginetext::MoAbout)));
-        if (std::string language; !netMatch && !InGame() && !HdMoviesLink(language).empty())
+        // (round 432, the owner: offered "only from the advanced options ... not otherwise") off by default: the
+        // launcher's Options offer it; the game only when [Modern] "Downloads in the game" is on
+        if (std::string language; ini.GetBool("Modern", "Downloads in the game", false) && !netMatch && !InGame() && !HdMoviesLink(language).empty())
             m->AddButtonText(CmdModHd, enginetext::FillText(res.String(enginetext::MoHdGet), language));
         const int pages = std::max(1, int((mods.size() + PerPage - 1) / PerPage));
         page = std::clamp(page, 0, pages - 1);

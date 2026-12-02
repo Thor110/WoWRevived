@@ -68,7 +68,8 @@ I already have the game installed with WoWRevived. Do I need to install again?
 How do I get the HD movies?
   The launcher fetches them: Options, Install again or repair, "Download the HD movies" (about 800 MB for your
   game's release), with a bar, the size, the speed and the time left; it can be paused, resumed or cancelled, and
-  carries on where it stopped. The game's Game Options, Mods page has the same row. Or by hand: WoWRevived's 1080p upscales come
+  carries on where it stopped. With [Modern] "Downloads in the game" = 1 in WoWRevived.ini, the game's Game
+  Options, Mods page offers it too. Or by hand: WoWRevived's 1080p upscales come
   as a zip for your game's language with the FMV, FMV-Human and FMV-Martian folders
   at its top: extract it straight into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it
   replaces.

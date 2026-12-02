@@ -70,6 +70,7 @@ namespace wow::settingstable
         { "Modern", "Difficulty", "0", "The one base difficulty for every single-player game, skirmishes too: -2 the easiest, 0 the original's\n(the default), 2 the hardest. The computer's side's Enemy modifiers ([Tweak]: its armour, manufacture and research)\ntimes 0.7, 0.85, 1, 1.15 or 1.3. In Modern Gameplay, Difficulty. Part of the rules: a network match has none." },
         { "Modern", "Walk about", "0", "On the battle map, F8 pauses the battle and walks about it in first person (single player only;\nREADME-WALKABOUT.txt): arrows or W/S to walk and turn, A/D aside, Page Up/Down to rise, +/- to look, O to fly." },
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
+        { "Modern", "Downloads in the game", "0", "1: the game's own menus offer the downloads the launcher's Options does (the HD movies on the Mods\npage, while they aren't in); 0: only the launcher offers them (round 432)." },
         { "Modern", "Seasonal touches", "0", "1: small touches on their days (docs/CALENDAR.md: Santa hats and a line of cheer on the menus on 25 December, by this computer's own date); 0 off." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
         { "Modern", "Enhanced assets", "0", "WoWRevived's enhanced sprites (DAT\\extra\\HD), texture packs (TEXTURES) and PNG sprite overrides\n(README-OVERRIDE.txt, README-TEXTURE-PACKS.txt)." },

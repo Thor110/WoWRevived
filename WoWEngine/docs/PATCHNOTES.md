@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-433 (round 433, v0.3.3 update 433)
+
+- Downloads are offered only where you'd look for them: the launcher's Options (Install again or repair). The game's
+  Mods page offers the HD movies only with [Modern] "Downloads in the game" = 1 (off by default; Presets, Every
+  modern option on turns it on), and never once they're in.
+
 ## WoWEngine-update-432 (round 432, v0.3.3 update 432)
 
 - For modders: docs/ARTWORK.md, the game's artwork and files catalogued: every kind of picture, model, font, sound
@@ -17,7 +23,8 @@ announcement.
 
 - Colour vision is on Game Options, Colours now: a row steps through normal, red-blind, green-blind and blue-blind.
 - The HD movies' download can be paused, resumed and cancelled, and carries on where it stopped (closing the
-  launcher keeps what's come); the Mods page has "Download the HD movies" too, which hands it to the launcher.
+  launcher keeps what's come); the Mods page can offer "Download the HD movies" too, handing it to the launcher
+  (from update 433 only when switched on).
 - Presets says it plainly: everything WoW Engine adds is an option, off until you choose it.
 - Menus and the battle map read the settings they use every frame once, until a setting changes.
 - For modders: tools/check_formats.py writes the game's own files back and compares them (the five archives, the two
