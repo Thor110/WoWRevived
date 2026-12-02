@@ -88,6 +88,15 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   homes, borders, battle maps, the pods' landing sectors; the war map, battles, saves, multiplayer, the launcher),
   each with a test where one is missing; the random draws checked as good as the original's or better (the pods
   keep the original's rand() & 7 over eight landing sectors, a made earth's own eight).
+- [ ] C9. The battle maps' colours checked against the original executable (round 439, the owner: "that looks too
+  red far too red or orange"): a sector's shading follows its Martian infestation, the original's rule (the red weed
+  where the Martians have built); WoW Engine's whole-battlefield picture (WOWENGINE_WALK_DUMP) draws it unlit, so it
+  looks redder than a battle on screen; the owner's side-by-side on Windows at a Martian base and a Human-held sector
+- [ ] M1. Mars (round 439, the owner: "a cool addition for only martian factions or human factions ... with no water
+  and no access to boats, just madness for the fun of it and red landscape ... why not add state space options"): an
+  option, off by default, for made battle maps with no water at all and the red weed's shading everywhere (the
+  shading the original gives a Martian-held sector), boats left out of the forces; and its mirror for the Humans (the
+  land green and held). Each a key of the seed line, so a row of the state space.
 - [ ] T1. Time as a nudge (round 438, the owner: "an option where time influences the seed generation in some way
   just to try and nudge the result somewhere interesting for events or other things ... a fun toggle ... not
   default"): off by default; when on, the date and hour fold into what a seed makes (an earth's weather, events,
@@ -542,7 +551,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] D1. Catalogue the original battle maps (17)
 - [ ] D2. Made battle maps with roads, towns and scenery (18); roads as the generator's guide (42); round 398, the
   owner: road generation, house layouts along the roads and street lamps along them, each a setting kept in the seed
-  and drawn on by the editor's brushes (A6), the original maps' catalogue (D1) their guide
+  and drawn on by the editor's brushes (A6), the original maps' catalogue (D1) their guide. (Round 439, the owner:
+  "those maps look very strange" and "make sure they can traverse the new terrain": the arena on made land, six seeds
+  against the original's land, found units stranded; made land now keeps the borrowed map's sea and is joined into
+  one piece a vehicle can cross. Still to do: scenery (made land has no trees or buildings), its ground painted to
+  follow the new hills (the borrowed map's painting is laid at an offset, so its fields and roads cross them), ramps
+  long enough to climb into a plateau the cliffs wall in, and one seed (BAK6-TB3X-VXT3-Y, sector 17) still a
+  standoff on made land where the original's is decided; made battle maps stay experimental, off by default)
 - [ ] D3. Fractals as a toggle and a tool everywhere (22)
 - [ ] D4. Styles and mash-ups (19); skirmish bases (20); the fairness check (21)
 - [ ] D5. Battle maps extended at their edges (23)

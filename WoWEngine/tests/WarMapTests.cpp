@@ -697,3 +697,53 @@ TEST("multiverse: a sweep of earths, every sector count, all whole and reachable
         }
     CHECK(earths == int(cases.size()));
 }
+
+// (round 438) made land is one piece for the ground units: every dry cell reached from every other, side to side
+TEST("landmaker: made land is one piece for vehicles, pockets the water cuts off drowned or joined")
+{
+    for (uint64_t seed : { 1ull, 0xBAC6ull, 0x9E3779B97F4A7C15ull, 0x1234567ull })
+        for (int water : { 18, 35, 55 })
+        {
+            const wow::landmaker::Land l = wow::landmaker::MakeLand(seed, 201, 251, water);
+            const int cw = l.width - 1, ch = l.height - 1;
+            // (crossable ground: dry and no steeper than the ATM's 5, as JoinLand counts it)
+            auto ground = [&](int i) { const int t = l.atm[size_t(i)] & 15; return (t < 1 || t > 3) && (l.atm[size_t(i)] >> 4) <= 5; };
+            // (and three cells wide, a vehicle's block)
+            auto dry = [&](int i) {
+                const int x = i % cw, y = i / cw;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        if (!ground(std::clamp(y + dy, 0, ch - 1) * cw + std::clamp(x + dx, 0, cw - 1))) return false;
+                return true;
+            };
+            int total = 0;
+            for (int i = 0; i < cw * ch; i++) if (dry(i)) total++;
+            if (total == 0) continue;
+            // the pieces: the largest holds nearly all; every other is a small hilltop among steep slopes (under 40
+            // cells, kept as it is), never a pocket the water cut off of any size
+            std::vector<char> seen(size_t(cw * ch), 0);
+            int largest = 0, bigOthers = 0;
+            for (int s0 = 0; s0 < cw * ch; s0++)
+            {
+                if (!dry(s0) || seen[size_t(s0)]) continue;
+                std::vector<int> q{ s0 };
+                seen[size_t(s0)] = 1;
+                for (size_t k = 0; k < q.size(); k++)
+                {
+                    const int x = q[k] % cw, y = q[k] / cw;
+                    for (auto [dx, dy] : { std::pair{ 1, 0 }, std::pair{ -1, 0 }, std::pair{ 0, 1 }, std::pair{ 0, -1 } })
+                    {
+                        const int nx = x + dx, ny = y + dy, j = ny * cw + nx;
+                        if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[size_t(j)] && dry(j)) { seen[size_t(j)] = 1; q.push_back(j); }
+                    }
+                }
+                const int size = int(q.size());
+                if (size > largest) { if (largest >= 40) bigOthers++; largest = size; }
+                else if (size >= 40) bigOthers++;
+            }
+            // (what's left apart is at most one plateau the cliffs wall in, too steep for a short ramp, as the original's
+            // own maps have: TASKLIST D2)
+            CHECK(bigOthers <= 1);
+            CHECK(largest * 100 > total * 85);
+        }
+}

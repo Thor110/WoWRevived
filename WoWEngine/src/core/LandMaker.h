@@ -59,6 +59,10 @@ namespace wow::landmaker
     // A land from a seed: rolling hills from noise, `water` percent of it under the sea's level (heights 0, ATM 1), the
     // rest land (ATM 4 or 5 by a second noise), each cell's slope from its corners
     Land MakeLand(uint64_t seed, int width, int height, int water);
+    // (round 438) every piece of dry land made one for the ground units: pieces under 40 cells put under the water,
+    // larger ones joined to the largest by a causeway three cells wide across the shortest water (MakeLand does it);
+    // the number joined
+    int JoinLand(Land& land);
     // (round 408, the owner: "ironclad or boat vessels spawning on land ... be strict about checking against that")
     // the side of the largest square of water cells, the room a boat is deployed into
     int LargestSeaSquare(const Land& land);

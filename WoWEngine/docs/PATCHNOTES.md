@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-439 (round 439, v0.3.3 update 439)
+
+- Made battle maps (experimental, off by default) checked with the computer playing both sides: battles on made land
+  played against the same battles on the original's land. Units could be stranded where the made land had filled in
+  the original's sea, or on a pocket the made water cut off. Now a made map keeps the original map's sea and remakes
+  only its land, and its land is joined into one piece a vehicle can cross (small cut-off pockets drowned, larger
+  ones joined by a three-cell causeway). Five of the six seeds tried now play out as they do on the original's land.
+- A battle skirmish can be fought on made land too ("lands=1" in its settings line), so the arena can test it.
+- Why a battle can look red: a sector the Martians have built in is drawn with the red weed, as in the original;
+  Human-held sectors are the original's greens and browns.
+- The deployment trace (WOWENGINE_DEPLOY_TRACE) now says what the refused ground is: its type, slope and flags.
+- For the trailer: its shape set down (the launcher first, briefly, then the game and every new thing shown working,
+  the automated battles and replays among the talking points).
+
 ## WoWEngine-update-438 (round 438, v0.3.3 update 438)
 
 - Saves keep working when the research grows: a save made before new research items were added (by WoW Engine, or

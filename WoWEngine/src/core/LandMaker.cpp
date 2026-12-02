@@ -9,6 +9,7 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <vector>
 
 namespace wow::landmaker
 {
@@ -71,7 +72,174 @@ namespace wow::landmaker
                 const int type = wet ? 1 : Noise(Mix(seed ^ 0x7E77ull), x / 20.0, y / 20.0) < 0.5 ? 4 : 5;
                 l.atm[size_t(y) * size_t(width - 1) + size_t(x)] = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
             }
+        JoinLand(l);
         return l;
+    }
+
+    // (round 438, the owner: "make sure they can traverse the new terrain easily and properly": an arena on made land
+    // found Human vehicles deployed on a pocket of land the made water had cut off, never reached and never moving)
+    int JoinLandOnce(Land& l);
+    int JoinLand(Land& l)
+    {
+        int all = 0;
+        for (int pass = 0; pass < 4; pass++)
+        {
+            const int joined = JoinLandOnce(l);
+            all += joined;
+            if (joined == 0) break;
+        }
+        return all;
+    }
+
+    int JoinLandOnce(Land& l)
+    {
+        const int cw = l.width - 1, ch = l.height - 1;
+        if (cw <= 0 || ch <= 0) return 0;
+        const size_t n = size_t(cw) * size_t(ch);
+        // (crossable: dry and no steeper than OBJ.ojd record 11 lets the ground classes 1-4 climb, slope 6, the ATM's 5: a strip of steep shore joins
+        // nothing for a vehicle)
+        auto ground = [&](size_t i) { const int t = l.atm[i] & 15; return (t < 1 || t > 3) && (l.atm[i] >> 4) <= 5; };
+        // (and wide enough for a vehicle: the deployment and the drive take a block of 3 x 3 cells round it, so a
+        // strip one cell wide joins nothing either)
+        std::vector<char> wide(n, 0);
+        for (int y = 0; y < ch; y++)
+            for (int x = 0; x < cw; x++)
+            {
+                bool ok = true;
+                for (int dy = -1; dy <= 1 && ok; dy++)
+                    for (int dx = -1; dx <= 1 && ok; dx++)
+                    {
+                        const int nx = std::clamp(x + dx, 0, cw - 1), ny = std::clamp(y + dy, 0, ch - 1);
+                        ok = ground(size_t(ny) * size_t(cw) + size_t(nx));
+                    }
+                wide[size_t(y) * size_t(cw) + size_t(x)] = ok;
+            }
+        auto dry = [&](size_t i) { return wide[i] != 0; };
+        // the dry cells' pieces, joined side to side
+        std::vector<int> piece(n, -1);
+        std::vector<size_t> sizes;
+        std::vector<size_t> q;
+        for (size_t s = 0; s < n; s++)
+        {
+            if (!dry(s) || piece[s] >= 0) continue;
+            const int id = int(sizes.size());
+            q.assign(1, s);
+            piece[s] = id;
+            for (size_t k = 0; k < q.size(); k++)
+            {
+                const int x = int(q[k] % size_t(cw)), y = int(q[k] / size_t(cw));
+                for (auto [dx, dy] : { std::pair{ 1, 0 }, std::pair{ -1, 0 }, std::pair{ 0, 1 }, std::pair{ 0, -1 } })
+                {
+                    const int nx = x + dx, ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+                    const size_t j = size_t(ny) * size_t(cw) + size_t(nx);
+                    if (dry(j) && piece[j] < 0) { piece[j] = id; q.push_back(j); }
+                }
+            }
+            sizes.push_back(q.size());
+        }
+        int joined = 0;
+        if (sizes.size() > 1)
+        {
+        const int main = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
+        // the way across the water from the main land to every cell, and the step it came by
+        std::vector<int> from(n, -2);
+        q.clear();
+        for (size_t i = 0; i < n; i++) if (piece[i] == main) { from[i] = -1; q.push_back(i); }
+        for (size_t k = 0; k < q.size(); k++)
+        {
+            const int x = int(q[k] % size_t(cw)), y = int(q[k] / size_t(cw));
+            for (auto [dx, dy] : { std::pair{ 1, 0 }, std::pair{ -1, 0 }, std::pair{ 0, 1 }, std::pair{ 0, -1 } })
+            {
+                const int nx = x + dx, ny = y + dy;
+                if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+                const size_t j = size_t(ny) * size_t(cw) + size_t(nx);
+                if (from[j] == -2) { from[j] = int(q[k]); q.push_back(j); }
+            }
+        }
+        // each other piece: a small one goes under the water; a larger one gets a causeway, three cells wide, to the
+        // main land by the shortest way (its corners raised to the shore's height)
+        constexpr size_t Small = 40;
+        std::vector<size_t> nearest(sizes.size(), n);
+        for (size_t i = 0; i < n; i++)
+        {
+            const int p = piece[i];
+            if (p < 0 || p == main) continue;
+            if (nearest[size_t(p)] == n) nearest[size_t(p)] = i;
+        }
+        // (the nearest cell of each piece by the walk's order: the first reached)
+        std::vector<int> order(n, 0);
+        for (size_t k = 0; k < q.size(); k++) order[q[k]] = int(k);
+        for (size_t i = 0; i < n; i++)
+        {
+            const int p = piece[i];
+            if (p < 0 || p == main) continue;
+            if (order[i] < order[nearest[size_t(p)]]) nearest[size_t(p)] = i;
+        }
+        for (size_t p = 0; p < sizes.size(); p++)
+        {
+            if (int(p) == main || nearest[p] == n) continue;
+            // (only a pocket the water cuts off goes under it: a small flat hilltop among steep slopes stays as it is)
+            bool shore = false;
+            for (size_t i = 0; i < n && !shore; i++)
+                if (piece[i] == int(p))
+                {
+                    const int cx = int(i % size_t(cw)), cy = int(i / size_t(cw));
+                    for (auto [dx, dy] : { std::pair{ 1, 0 }, std::pair{ -1, 0 }, std::pair{ 0, 1 }, std::pair{ 0, -1 } })
+                    {
+                        const int nx = cx + dx, ny = cy + dy;
+                        if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
+                        const int t = l.atm[size_t(ny) * size_t(cw) + size_t(nx)] & 15;
+                        if (t >= 1 && t <= 3) { shore = true; break; }
+                    }
+                }
+            if (sizes[p] < Small && !shore) continue;
+            if (sizes[p] < Small)
+            {
+                for (size_t i = 0; i < n; i++)
+                    if (piece[i] == int(p))
+                    {
+                        const int cx = int(i % size_t(cw)), cy = int(i / size_t(cw));
+                        for (int vy = cy; vy <= cy + 1; vy++)
+                            for (int vx = cx; vx <= cx + 1; vx++) l.heights[size_t(vy) * size_t(l.width) + size_t(vx)] = 0;
+                    }
+                continue;
+            }
+            // the way, a ramp: its heights blended from the pocket's end to the main land's, never under the shore's 6, a
+            // road four vertices wide laid flat across it
+            std::vector<int> way;
+            for (int at = int(nearest[p]); at >= 0; at = from[size_t(at)])
+            {
+                way.push_back(at);
+                if (piece[size_t(at)] == main) break;
+            }
+            auto heightAt = [&](int cell) { return int(l.heights[size_t(cell / cw) * size_t(l.width) + size_t(cell % cw)]); };
+            const int h0 = std::max(6, heightAt(way.front())), h1 = std::max(6, heightAt(way.back()));
+            const int steps = std::max<int>(1, int(way.size()) - 1);
+            for (size_t k = 0; k < way.size(); k++)
+            {
+                const int cx = way[k] % cw, cy = way[k] / cw;
+                const uint8_t target = uint8_t(std::clamp(h0 + (h1 - h0) * int(k) / steps, 6, 255));
+                for (int vy = cy - 1; vy <= cy + 2; vy++)
+                    for (int vx = cx - 1; vx <= cx + 2; vx++)
+                        if (vx >= 0 && vy >= 0 && vx < l.width && vy < l.height) l.heights[size_t(vy) * size_t(l.width) + size_t(vx)] = target;
+            }
+            joined++;
+        }
+        }
+        // every cell's type and slope again from its corners (a dry cell keeps its type, a new one is 4)
+        for (int y = 0; y < ch; y++)
+            for (int x = 0; x < cw; x++)
+            {
+                const int h0 = l.heights[size_t(y) * size_t(l.width) + size_t(x)], h1 = l.heights[size_t(y) * size_t(l.width) + size_t(x + 1)];
+                const int h2 = l.heights[size_t(y + 1) * size_t(l.width) + size_t(x)], h3 = l.heights[size_t(y + 1) * size_t(l.width) + size_t(x + 1)];
+                uint8_t& a = l.atm[size_t(y) * size_t(cw) + size_t(x)];
+                const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
+                const int was = a & 15;
+                const int type = wet ? 1 : (was == 4 || was == 5) ? was : 4;
+                a = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
+            }
+        return joined;
     }
 
     int LargestSeaSquare(const Land& land)

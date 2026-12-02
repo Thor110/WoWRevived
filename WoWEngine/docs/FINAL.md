@@ -663,6 +663,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     numbers); STATESPACE.md "The files as state spaces", TASKLIST F0; SIEVE-PROJECTS.md "What every Sieve project
     takes from WoWEngine"; no Human pod equivalent for now (S5).
 
+76. **Round 439**: Skirmish lands=1 for battles (FrontEnd::BuildBattleMap's made land, sk files made afresh each
+    battle; Describe writes it); the arena compared on six seeds, lands=0 against lands=1 (landprobe: units never
+    moving, by type); the cause found with WOWENGINE_DEPLOY_TRACE (now naming the ground's type, slope and flags) and
+    whole-battlefield pictures: deployment on the borrowed map's sea and on pockets the made water cut off;
+    package::MakeSector keeps the borrowed sea, landmaker::JoinLand joins crossable ground (slope 6, record 11's
+    classes 1-4; three cells wide) by ramps, pockets cut off by water drowned; tests; TRAILER.md's shape and talking
+    points; TASKLIST C9, D2's still-to-do, M1.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

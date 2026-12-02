@@ -98,6 +98,7 @@ namespace wow::skirmish
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
+        if (s.kind == Kind::Battle && s.lands) out += " lands=1";    // (round 438) a battle on made land
         if (s.Multiverse())
         {
             out += " sectors=" + std::to_string(s.sectors);

@@ -87,6 +87,22 @@ maps: made"): a sector's battle map made from numbers the first time it's fought
   the borrowed sites checked against the new land. `wowdump --landgen <cls> <atm> <out> <seed> [size] [water%]` makes
   one; `wowdump --terrain` draws it.
 
+**Round 439, checked with the computer on both sides** (the owner: "do we know the enemy ai definitely works in the
+new maps ... they can traverse the new terrain easily and properly"): a battle skirmish takes `lands=1` too (made
+from its seed on its sector, made afresh each battle, `maps\skNN`), so the arena plays the AI against itself on made
+land, seed for seed against the original's (`--skirmish "kind=battle lands=1" --arena <ticks>`). Six seeds found
+Human vehicles that never moved: they had deployed where the borrowed map has its sea, which the computer player's
+routes, sites and entry points (the original sector's) know nothing of, and the Martians turned back short of them.
+Since then a made map keeps the borrowed map's sea where it is and makes only its land new (its hills, lakes and
+rivers), and every piece of ground a vehicle can cross is made one (`landmaker::JoinLand`: dry and no steeper than
+OBJ.ojd record 11 lets the ground classes 1-4 climb, slope 6; pockets the water cuts off under 40 cells drowned,
+larger ones joined to the rest by a causeway three cells wide, until one piece is left). Why the pictures are red:
+the arena's seeds had the Martians holding the sector, and a Martian-held sector is drawn in the red weed's shading,
+as in the original; the same sector held by the Humans is its browns and greens. Made land still has no scenery
+(trees, buildings) and its ground is the borrowed map's painting laid at an offset, so its fields and roads don't
+follow the new hills: it stays experimental, off by default. The land a made map gives a sector is
+different from before, so a Multiverse game with `lands=1` saved earlier fights on new land in its next battle.
+
 **Round 373**: a made battle map's own mini-map (`landmaker::MakeMiniMap`: the borrowed mini-map's colours, its
 water where the new water is; `Setup::miniMapFile`); shores painted pixel by pixel by the height there (a little
 smoother; the land's own heights still step at the coast); **seeds kept**: a made map's seed is the earth's seed and

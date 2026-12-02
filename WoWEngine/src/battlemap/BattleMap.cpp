@@ -936,7 +936,13 @@ namespace wow
                             if (CellCost(head.group, x, y, false) == 0)
                             {
                                 ok = false;
-                                if (trace) why = "the ground at vertex " + std::to_string(x) + "," + std::to_string(y);
+                                if (trace)
+                                {
+                                    // (round 438) and what the ground there is: its type, slope and flags
+                                    const auto& gv = land.At(x, y);
+                                    why = "the ground at vertex " + std::to_string(x) + "," + std::to_string(y) + " (type " + std::to_string(gv.atm & 15) +
+                                          ", slope " + std::to_string(gv.atm >> 4) + ", flags " + std::to_string(int(gv.flags)) + ")";
+                                }
                             }
                     // each member's place in the block, asked by that member of the world's grid (0x4225B5 ->
                     // 0x47FE10: ObjectAt): the units started so far, the scenery, the buildings' parts and the

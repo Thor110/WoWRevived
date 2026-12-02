@@ -2664,13 +2664,18 @@ namespace wow
         // (round 372, docs/MULTIVERSE.md "Battle maps", experimental: lands=1) the sector's own land, made from the seed
         // the first time it's fought on: the borrowed map's size (so its entry points and sites keep their scale), hills
         // and water from the seed (more water on a coast), its ground painted from the borrowed map's; no scenery yet
+        // (round 438, the owner: "the enemy ai definitely works in the new maps ... they can traverse the new terrain")
+        // a battle skirmish's too, with lands=1 (off by default): its land made from its seed on its sector, made
+        // afresh each battle ("sk" files), so the arena can play the AI against itself on made land
         std::string madeLand;
-        if (playingEarth && playingEarth->lands)
+        const bool skirmishLand = !playingEarth && skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->lands;
+        if ((playingEarth && playingEarth->lands) || skirmishLand)
         {
+            const uint64_t landSeed = skirmishLand ? skirmishActive->seed : playingEarth->seed;
             char file[32];
-            std::snprintf(file, sizeof file, "mv%02d", b.sector);
+            std::snprintf(file, sizeof file, skirmishLand ? "sk%02d" : "mv%02d", b.sector);
             const std::string base = std::string("maps\\") + file;
-            if (!res.LoadFile(base + ".cls"))
+            if (skirmishLand || !res.LoadFile(base + ".cls"))
             {
                 const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
                 auto cls = res.LoadFile("maps\\" + borrowed + ".cls");
@@ -2681,7 +2686,7 @@ namespace wow
                     {
                         const Terrain src = Terrain::Load(*cls, *atm);
                         // (round 376: core/Package's, which the pack for the original game makes them with too)
-                        package::Made m = package::MakeSector(package::SectorSeed(playingEarth->seed, b.sector), src,
+                        package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
                                                               package::WaterFor(warmap::Landlocked(b.sector)));
                         const landmaker::Land& made = m.land;
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));

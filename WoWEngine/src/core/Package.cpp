@@ -17,6 +17,23 @@ namespace wow::package
         // (round 408) a coastal sector's with room for its boats (landmaker::MakeSeaLand)
         m.land = water >= WaterFor(false) ? landmaker::MakeSeaLand(seed, src.width, src.height, water)
                                           : landmaker::MakeLand(seed, src.width, src.height, water);
+        // (round 438, the owner: the AI "can traverse the new terrain easily and properly"; an arena on made land found
+        // Human vehicles deployed where the borrowed map has its sea, which the computer player's routes, sites and
+        // entry points (the original sector's) know nothing of: they were never reached) the borrowed map's sea kept
+        // where it is, only its land made new; then the land made one piece again
+        const int cw = src.width - 1, ch = src.height - 1;
+        if (src.tiles.size() >= size_t(cw) * size_t(ch) && m.land.width == src.width && m.land.height == src.height)
+        {
+            for (int y = 0; y < ch; y++)
+                for (int x = 0; x < cw; x++)
+                {
+                    const int t = src.tiles[size_t(y) * size_t(cw) + size_t(x)] & 15;
+                    if (t < 1 || t > 3) continue;
+                    for (int vy = y; vy <= y + 1; vy++)
+                        for (int vx = x; vx <= x + 1; vx++) m.land.heights[size_t(vy) * size_t(m.land.width) + size_t(vx)] = 0;
+                }
+            landmaker::JoinLand(m.land);
+        }
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);
         m.land.heightScale = int32_t(src.header[11]);

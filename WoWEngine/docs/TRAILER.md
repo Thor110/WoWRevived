@@ -32,6 +32,23 @@ A mid-length trailer, made in an automated way: a planned series of skirmish sim
 headless by the agents and the arena, docs/MODES.md "Filming") with footage captured from each, then cut by
 `tools/trailer`. Kept here as they're found:
 
+**The shape (round 438, the owner: "cover everything new with WoWEngine and a very short section on the replacement
+of the old WoWlauncher at the very beginning ... cover the real thing and showcase the various differences and
+settings ... in whatever order the trailer gets constructed in once the release build is out")**: made from the
+release build. It opens with a few seconds on the launcher that replaces WoWRevived's (the discs or images given, the
+language chosen, the HD movies fetched, Play), then the game itself, then what's new, each shown working rather
+than told. The talking points, in whatever order the footage cuts best:
+
+- the launcher and installer taking over WoWRevived's (a few seconds, first);
+- the original game first, everything new an option, and the settings that change it (Presets, Modern Gameplay,
+  the pods, Difficulty, the computer player's depth);
+- the computer player: the original's and WoW Engine's, both sides at once in the arena;
+- records, replays and the automated random battles (the screen saver);
+- skirmishes and seeds; Multiverse earths and their made battle maps;
+- the editors (earth, war map, battle map, save), custom campaigns and mods;
+- network matches; colours and colour vision; walk about; five languages;
+- the state space, charted.
+
 - **The first start**: the original game only, nothing new showing; H swapping sides on the menus; one button in
   Game Options, Modern options, and the main menu comes back with every new menu (round 390).
 - **The editors**: the war map editor's drag, jelly, merge, a border roughened (E) and bent along a fractal (F),
@@ -44,6 +61,12 @@ headless by the agents and the arena, docs/MODES.md "Filming") with footage capt
 - **The editor's undo**: changes undone one at a time from the Escape menu (round 393).
 - **The demo battle** (round 400): the menus left alone, a fortress besieged by the computer against itself, the
   seed and "one of 239,811,840 battles a seed" over it: the built-in trailer's first form.
+- **Automated random battles** (round 438, the owner: "pre recorded battles ... video record playback and capture
+  ... complete automation or both ... automated random battles and the screen saver ... as a talking point or
+  title card"): the computer against itself on a random seed (the arena, `--arena`), on the original's land and on
+  land made from the seed (`lands=1`), recorded (`--record`) and played back (`--replay`) for the camera, or filmed
+  headless frame by frame (`--frames`); the demo battle left running as a screen saver. A title card: "Every battle
+  a seed. Let it play itself."
 - **The state space chart** (round 397): docs/statespace/chart.svg, the original's orange shape inside WoW Engine's
   blue; then the 218,569 digits of WoW Engine's number scrolling past (docs/statespace/engine.txt).
 - **Every language** (round 409, the owner): the same menu or briefing shot in English, French, German, Italian and
