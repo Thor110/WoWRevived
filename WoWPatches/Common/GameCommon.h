@@ -121,6 +121,36 @@ namespace wow
             }
             else fclose(f);
         }
+        // (WoW Engine round 416) WoWLauncher's install keeps the language in WoWRevived.ini ([WoW Engine] "Language")
+        // and leaves no language.txt, and may have no credits.png: read it there before the size of credits.png
+        GamePath("WoWRevived.ini", path, sizeof(path));
+        if (fopen_s(&f, path, "r") == 0 && f)
+        {
+            char line[256];
+            bool inSection = false;
+            int found = -1;
+            while (found < 0 && fgets(line, sizeof(line), f))
+            {
+                char* p = line;
+                while (*p == ' ' || *p == '\t') ++p;
+                size_t len = strlen(p);
+                while (len > 0 && (p[len - 1] == '\n' || p[len - 1] == '\r' || p[len - 1] == ' ' || p[len - 1] == '\t')) p[--len] = '\0';
+                if (*p == '[') { inSection = _stricmp(p, "[WoW Engine]") == 0; continue; }
+                if (!inSection || _strnicmp(p, "Language", 8) != 0) continue;
+                char* v = p + 8;
+                while (*v == ' ' || *v == '\t') ++v;
+                if (*v != '=') continue;
+                ++v;
+                while (*v == ' ' || *v == '\t') ++v;
+                if (_strnicmp(v, "English", 7) == 0) found = LANG_EN;
+                else if (_strnicmp(v, "French", 6) == 0) found = LANG_FR;
+                else if (_strnicmp(v, "German", 6) == 0) found = LANG_DE;
+                else if (_strnicmp(v, "Italian", 7) == 0) found = LANG_IT;
+                else if (_strnicmp(v, "Spanish", 7) == 0) found = LANG_ES;
+            }
+            fclose(f);
+            if (found >= 0) return Language(found);
+        }
         GamePath("credits.png", path, sizeof(path));
         switch (FileSizeOf(path))
         {

@@ -2058,8 +2058,11 @@ namespace wow
             break;
         case CmdStartNetworkGame:
         case 0xAB:
-            // TODO: network games need network play
-            Show(NotRebuilt(command.id, CmdMainMenu));
+            // (round 416) the original's DirectPlay sessions ([Main] "Enable Network Version") aren't rebuilt: WoW
+            // Engine's own matches (direct, LAN or through wowrelay, docs/NETWORK.md) take their place, so a session
+            // picked there leads to the Multiplayer menu rather than a dead end
+            SDL_Log("Network: the original's DirectPlay sessions aren't rebuilt; the engine's Multiplayer menu instead");
+            Execute({ CmdMultiplayer, 0 });
             break;
         case CdPlayer::Id:
             sound.FadeOutAll(60); // 0x407A21: the menu sound makes way for the CD

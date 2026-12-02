@@ -533,6 +533,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     (SetEngineLanguage, main.cpp) where TEXT.ojd lacks them; UpgradedBuildings and MoMasterTurnOff shortened, the
     menus seen in all five languages; TASKLIST's release cut (R1-R5).
 
+53. **Round 416**: clean-up: the warnings build (-Wall -Wextra) down to none; the original's DirectPlay session
+    commands sent to the engine's Multiplayer menu; .gitignore for the update zips and Python caches (the two .pyc
+    files untracked); TASKLIST B1, C1, 7, 13 ticked, J1e; the launcher making the original's Human.cd / MARTIAN.cd.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

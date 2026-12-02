@@ -4,3 +4,7 @@ bin
 Debug
 obj
 Release
+# (WoW Engine, round 416) the update zips made for delivery, never committed
+WoWEngine-update-*.zip
+__pycache__/
+*.pyc

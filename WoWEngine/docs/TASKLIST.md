@@ -215,7 +215,7 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [x] Q12. Midnight and noon as 12am / 12pm, a Modern option off by default (ODDITIES.md; round 398: `[Modern] "12 o'clock"`)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
-- [ ] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7)
+- [x] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7; round 409, Q9)
 - [ ] B2. Defaults lead to the original (8); up to 28 bots on the original map
 - [ ] B3. The original-compatible toggle in the editors (9), two original toggles (9a), the war map's size (9b, 9c)
   (round 393 in: Translate to the new format, the original's earth as a made one to start from, `shape=original`)
@@ -229,7 +229,7 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] C0. The automatic updater, early (round 394, the owner: "integrate the automatic updater as soon as possible"):
   the launcher checks the releases, downloads and installs an update, and the HD videos (I1) and language packs
   through the same path
-- [ ] C1. Clean-up buttons and .previous files (13)
+- [x] C1. Clean-up buttons and .previous files (13; round 398, Q3)
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
 - [ ] C4. Menus as data (17d); keys and buttons from mods and scripts (17c, 0h)
@@ -315,6 +315,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   WoWLauncher has only the discs' .smk, so the original executable would show no movies. Either the launcher lays the
   .mp4 files out when the original is chosen (the HD videos, 38a), or Smackw32 falls back to the disc's own Smacker
   library (kept as SMACKW32.DLL.previous) for a movie with no .mp4: to be decided and tried on Windows
+- [ ] J1e. The original started right (round 416, the owner: "a tickbox and comparison tool for the new engine"):
+  the launcher names the disc marker for the side (Human.cd or MARTIAN.cd) before starting WoW_patched.exe, and
+  (round 416) makes it when WoWLauncher's own install left both off, so either Start button starts the original as
+  that side; both read the same WoWRevived.ini, its language too (the DLLs read [WoW Engine] "Language", round 416);
+  still to do: before starting it, the saves the original would load checked
+  (WoWEngine --check-save: groups past its limits, made earths, which live in GameSave and it never sees), any it
+  can't play named and kept out of its way; its screen settings (cnc-ddraw's scaling, J1b) set for it; tried on Windows
 - [ ] J1b. The original at larger screens (round 412, the owner): cnc-ddraw's scaling never came out right; the aim is
   the engine's own way (twice the pixels or as many as fit, the HUD and the panels scaled with it), for the original
   executable too, through the injection DLL (J3) if cnc-ddraw can't
@@ -446,7 +453,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
 
 ## Phase 2: original or not, said everywhere, and kept to when asked
 
-7. [ ] **"Original:" / "Custom:" everywhere** (X15): the war map in play, Load Game, the battle map, the skirmish's
+7. [x] **"Original:" / "Custom:" everywhere** (X15; round 409: Q9, the war map and battle map menus, Load Game's made-earth saves and the skirmish's result, with the counts): the war map in play, Load Game, the battle map, the skirmish's
    summary; with the counts (1 or 2 players, n bot sides, n sectors) where they fit at 640 x 480. (The Skirmish
    menu's earth row and the save editor's Multiverse saves done in round 379.)
 8. [ ] **Defaults lead to the original**: every default gives the original's maps and rules; the made and larger
@@ -478,7 +485,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
 
 ## Phase 3: files kept tidy
 
-13. [ ] **Clean-up buttons** (X14): clear the logs and the `.previous` files, clear the replays (from the replay
+13. [x] **Clean-up buttons** (X14; round 398: Presets, Clean up the kept copies, Q3): clear the logs and the `.previous` files, clear the replays (from the replay
     menus), each with a clear warning; `.nsb` and `.previous.nsb` kept as the logs are when a map is saved.
 14. [ ] **Saves tied to what they were made on** (X16): a save of a custom campaign or a made earth kept with it,
     carrying its line, its campaign and its sector names.
@@ -486,7 +493,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
     (done); go through the release for anything else shipped that could be made instead (the playlist, the
     folder readmes, the fractal chart's titles).
 16. [ ] **The installer shortcut** (round 381, done): WoWInstaller.cmd / .command / .sh beside the programs, taken
-    away once the game is installed. Next: a real Windows .lnk with the game's icon, and a Linux .desktop file
+    away once the game is installed. Next: a real Windows .lnk with the game's icon (the Linux .desktop file done, round 405)
     written by the launcher at install with its absolute path.
 
 17a. [x] **Restore defaults, in chains** (round 381, the owner; round 382 in: Game Options, Presets, Restore every

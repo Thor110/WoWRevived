@@ -465,6 +465,13 @@ int main(int argc, char** argv)
                         const fs::path humanCd = target / "Human.cd", martianCd = target / "MARTIAN.cd";
                         if (human && fs::exists(martianCd, ec)) fs::rename(martianCd, humanCd, ec);
                         if (!human && fs::exists(humanCd, ec)) fs::rename(humanCd, martianCd, ec);
+                        // (round 416, the owner: the original starts as the side its .cd file names, so only it needs
+                        // the marker) WoWLauncher's own install leaves both markers off the disc, WoW Engine being told
+                        // the side; the original's is made here, empty (Human.cd's presence alone is what it and
+                        // WoWRevived's DLLs read: there, a Human game; not there, a Martian one)
+                        const fs::path wanted = human ? humanCd : martianCd;
+                        if (!fs::exists(wanted, ec)) std::ofstream(wanted, std::ios::binary).flush();
+                        SDL_Log("The original game as the %s (%s)", human ? "Humans" : "Martians", wanted.filename().string().c_str());
                         const fs::path exe = target / "WoW_patched.exe";
                         const std::string previous = fs::current_path(ec).string();
                         fs::current_path(target, ec);

@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-416 (round 416)
+
+- The launcher's original game: Start Human Game or Start Martian Game makes the disc marker the original reads
+  (Human.cd or MARTIAN.cd) when WoWLauncher's install left it off, so the original starts as the side chosen.
+- WoWRevived's DLLs (Smackw32, _inmm) take the language from WoWRevived.ini's [WoW Engine] "Language" too, as a
+  WoWLauncher install has no language.txt: the original's movies' timing and its music's track names in the
+  install's own language, not English.
+- The original's network menu ([Main] "Enable Network Version"): a session picked leads to WoW Engine's Multiplayer
+  menu instead of a "not rebuilt" screen (its DirectPlay sessions are replaced by the engine's matches).
+- Clean-up before the release: the build's only two warnings gone (an unused function in wowdump, a copied loop
+  variable in a test); the compiled Python caches no longer kept in the repository (.gitignore: __pycache__, *.pyc
+  and the update zips); TASKLIST's finished items ticked (B1, C1, items 7 and 13), J1e noted (the original started
+  right: the disc marker, its saves checked first, its screen).
+
 ## WoWEngine-update-415 (round 415)
 
 - Fixed: a Multiverse earth left with its sectors to the seed came out with 2 sectors once its settings line was read

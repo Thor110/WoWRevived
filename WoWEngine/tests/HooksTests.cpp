@@ -125,7 +125,7 @@ TEST("hooks: the start files load in the original as they are")
 TEST("hooks: a padding map with spaces or a long name in its file name reads back; a bad map is refused")
 {
     const std::vector<uint8_t> save = MakeSaveBytes();
-    for (const std::string name : { std::string("My Save.000"), std::string(150, 'a') + ".000" })
+    for (const std::string& name : { std::string("My Save.000"), std::string(150, 'a') + ".000" })
     {
         const hooks::PadMap m = hooks::MapSave(name, save);
         const auto back = hooks::PadMap::Parse(m.Text());

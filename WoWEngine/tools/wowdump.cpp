@@ -123,27 +123,6 @@ static void WriteSpriteBmp(const fs::path& path, const wow::IndexedImage& image,
     wow::WriteBmp(path, pixels.data(), image.width, image.height);
 }
 
-// An 8-bit BMP: the image's own colour indices kept, with a 256-colour palette (index 0 is transparent in the game
-// and is written as magenta), so a texture can be edited and its indices read back.
-static void WriteIndexedBmp(const fs::path& path, const uint8_t* indices, int width, int height, const uint32_t* colours)
-{
-    const int stride = (width + 3) & ~3;
-    const uint32_t offset = 14 + 40 + 1024, size = offset + uint32_t(stride) * uint32_t(height);
-    std::vector<uint8_t> out(size, 0);
-    auto put32 = [&](size_t at, uint32_t v) { for (int i = 0; i < 4; i++) out[at + size_t(i)] = uint8_t(v >> (i * 8)); };
-    auto put16 = [&](size_t at, uint16_t v) { out[at] = uint8_t(v); out[at + 1] = uint8_t(v >> 8); };
-    out[0] = 'B'; out[1] = 'M';
-    put32(2, size); put32(10, offset);
-    put32(14, 40); put32(18, uint32_t(width)); put32(22, uint32_t(height)); put16(26, 1); put16(28, 8);
-    put32(34, uint32_t(stride) * uint32_t(height)); put32(46, 256); put32(50, 256);
-    for (int i = 0; i < 256; i++) put32(54 + size_t(i) * 4, i == 0 ? 0xFF00FFu : colours[i] & 0xFFFFFFu);
-    for (int y = 0; y < height; y++)
-        std::memcpy(&out[offset + size_t(height - 1 - y) * size_t(stride)], indices + size_t(y) * size_t(width), size_t(width));
-    std::ofstream f(path, std::ios::binary);
-    if (!f) throw std::runtime_error("can't write " + path.string());
-    f.write(reinterpret_cast<const char*>(out.data()), std::streamsize(out.size()));
-}
-
 int main(int argc, char** argv)
 {
     try
