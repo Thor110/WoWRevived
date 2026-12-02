@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-443 (round 443, v0.3.3 update 443)
+
+- Ideas set down (TASKLIST O7f): alien worlds mixing every look and mood there is, with lava as a new kind of
+  ground, each a key of the seed line; the game itself the same, the variety in where it's played. The list of
+  what remains before and after the release brought up to date.
+
 ## WoWEngine-update-442 (round 442, v0.3.3 update 442)
 
 - For modders and the road ahead: docs/SCRIPTING.md, the design of a scripting language of WoW Engine's own

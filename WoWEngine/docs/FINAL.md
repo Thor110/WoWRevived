@@ -688,6 +688,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     fractals; objectives, markers, rules, repeats; kept a seed; six stages after v0.3.3); TASKLIST O8 (over or under,
     the grey shimmer), O8b (painting colours), O8c (each side's era view), C4b, eras' units and research; TRAILER.md.
 
+80. **Round 443**: TASKLIST O7f (alien worlds, lava, mood), "Where things stand" brought up to date.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

@@ -138,3 +138,4 @@ new lines go at the end.
 - The computer player checked on Multiverse war maps of every size: it researches, builds, moves and invades.
 - The British Isles made again by the generator now plays like the original's map: its sectors, names, homes and battle maps.
 - The plan for scripted battles and campaigns (objectives, markers, rules) is written up in SCRIPTING.md, to be built after v0.3.3.
+- Planned: alien worlds that mix every look, from the red weed to snow and lava, each a seed.

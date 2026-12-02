@@ -87,7 +87,15 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   look over every system before the release (the made earths' generation and what follows from it:
   homes, borders, battle maps, the pods' landing sectors; the war map, battles, saves, multiplayer, the launcher),
   each with a test where one is missing; the random draws checked as good as the original's or better (the pods
-  keep the original's rand() & 7 over eight landing sectors, a made earth's own eight).
+  keep the original's rand() & 7 over eight landing sectors, a made earth's own eight). (Rounds 438-441, done: saves
+  across a grown research tree, 56 made earths swept, made battle maps played by the computer on both sides and fixed
+  (stranded units), the war map's computer player on made earths, the British Isles made again fixed and played;
+  each with a test or a configuration check.)
+- Left before the release (round 443), all the owner's: R3 (the Windows hand checks, C9's colours among them), R4 if
+  wanted, R5 (publishing). Left open but not blocking it, experimental and off by default: made battle maps' scenery
+  and ground painting, one standoff seed and walled plateaus (D2). After it: R6 (v0.3.4, the updater), the trailer
+  from the release build, then the notes above in their order (S5's second half, SCRIPTING.md's stages, the looks
+  and worlds of M1, O7b-O7f, O8-O8c, the eras of E3b-E3c).
 - [ ] C9. The battle maps' colours checked against the original executable (round 439, the owner: "that looks too
   red far too red or orange"): a sector's shading follows its Martian infestation, the original's rule (the red weed
   where the Martians have built); WoW Engine's whole-battlefield picture (WOWENGINE_WALK_DUMP) draws it unlit, so it
@@ -351,6 +359,13 @@ before it)
   sinkhole, a launch) that carry units between them; realism a set of toggles (air, gravity), never a limit; a made
   earth kept to the land the player asks for. Not forced: it comes once earths, links and rules (SCRIPTING.md) are
   general enough that a seed can simply say so
+- [ ] O7f. Alien worlds that mix every look (round 443, the owner: "wild alien levels that mix all of the possible
+  environments including mood, add lava and more ... this can just add to the seed system"): a made earth or battle
+  map whose looks are drawn from every kind there is (green land, the red weed, desert, snow, swamp, the Moon's grey,
+  ice), mood (the light, the hour, the weather) and new ground: lava, a ground class no unit crosses that burns what
+  stands beside it. Each a key of the seed line, made of what the game has now (its shadings, ground classes and
+  move costs) and grown as new pieces are made. The game itself stays as it is: the same sides, units and aims, the
+  variety only in where it's played
 - [ ] O7c. Period battle lines (round 440, the owner: "a real world scale and map with period accurate battle lines
   and factions"): real-world earths (O6) started from a historical layout, each side's sectors as the period's
   front lines were, more than two factions where the period had them (E2)
