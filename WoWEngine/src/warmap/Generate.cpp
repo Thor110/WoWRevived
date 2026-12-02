@@ -827,6 +827,17 @@ namespace wow::warmap
         g->humanHome = way[size_t(homeA)].second >= way[size_t(homeB)].second ? homeA : homeB;
         g->martianHome = g->humanHome == homeA ? homeB : homeA;
         {
+            // (round 437) the pods' landing sectors as the original's lie round its Martian home: the sectors fewest
+            // borders from it (then by number), neither home, as many times round as fills 8 (no rand() drawn)
+            const auto d = hops(g->martianHome);
+            std::vector<int> near;
+            for (int s = 1; s <= sectors; s++)
+                if (s != g->humanHome && s != g->martianHome) near.push_back(s);
+            std::stable_sort(near.begin(), near.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
+            if (near.empty()) near.push_back(g->martianHome);
+            for (size_t i = 0; i < 8; i++) g->podSectors[i] = near[i % std::min<size_t>(near.size(), 8)];
+        }
+        {
             const std::set<int> originalLandlocked{ 3, 7, 10, 13, 16, 19, 20, 24 };
             std::vector<int> inland, coast;
             for (int s = 1; s <= SectorCount; s++)

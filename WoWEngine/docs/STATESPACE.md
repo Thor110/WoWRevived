@@ -163,7 +163,8 @@ Engine's (today's variables):
 | A battle map edited by hand | 10^218,189 | 10^218,189 | each vertex's height (256) on a 301 x 301 map |
 | A save's group | 10^1 | 10^2 | the original made 1-5; the format holds 256 |
 | A skirmish battle's settings | 10^8 | 10^8 | "The possibility space" above |
-| **All together** | **10^218,217** | **10^218,562** | (with 999 sectors: 10^228,352) |
+| The Martians' pods (round 437) | 10^4 | 10^6 | the original: 8 in all fixed in its code, a save's count 0-8 come, one every 1-720 hours ([Tweak]); WoW Engine: 0-999 |
+| **All together** | **10^218,221** | **10^218,568** | (with 999 sectors: 10^228,358) |
 
 **What the original's lens holds**: one earth (its war map's tables are in WoW.exe), but every battle map, made or
 edited, within its sizes, and every save within its groups: so even the original's frame holds more games than could
@@ -222,9 +223,10 @@ on top of these: every battle a seed and a record that plays it back.
 | A battle map edited by hand | 256^90,601 | 256^90,601 | each vertex's height on the largest map, 301 x 301 |
 | A save's group | 5 | 256 | the original made 1-5; the save format holds 256 |
 | A skirmish battle's settings | 239,811,840 | 239,811,840 | 2 x 2 x 30 x 4 x 24 x 3^4 x 257 (above) |
+| The Martians' pods | 9 x 720 | 1000 x 720 | how many have come (a save's u32, 0-8 meaningful), the hours between |
 
-The theoretical potential, then: **about 10^218,217 within the original game's limits** (218,218 digits) and **about
-10^218,562 within WoW Engine's** (218,563 digits; with 999 sectors, 10^228,352). They count what can be made and
+The theoretical potential, then: **about 10^218,221 within the original game's limits** (218,222 digits) and **about
+10^218,568 within WoW Engine's** (218,569 digits; with 999 sectors, 10^228,358). They count what can be made and
 edited, before a single order is given in play: every game played forks each of them again.
 
 ## Where it goes infinite (round 409, the owner)
@@ -238,8 +240,8 @@ That's right, and it's the line between the two kinds of count here:
 
 - **Bounded dimensions** (everything charted so far): each has a largest value, from a file's format (a byte, a
   16-bit patch number), a limit the original keeps (30 sectors, its map sizes) or one WoW Engine sets (4096 x 4096
-  earths, 256 units to a group). Their product is a finite number, however large: 10^218,217 within the original's
-  limits, 10^218,562 within the engine's.
+  earths, 256 units to a group). Their product is a finite number, however large: 10^218,221 within the original's
+  limits, 10^218,568 within the engine's.
 - **Open dimensions**: new animations, new factions, new units and buildings scripted in, mods, colours past a
   palette's 256 (a PNG override is full colour), files of any length. None of these has a largest value: there's
   always one more frame, faction or mod. Count any one of them in and the total has no end. It is infinite (countably,

@@ -56,6 +56,13 @@ side's colours in degrees, 0-359):
     hue martians = 90
     hue civil war other side = 150
 
+And its own pods: how many the Martians get in all (0-999; the original's 8) and the hours between them (1-720;
+the original's 24), over the player's own (a custom campaign's own over both; never in a network game, where the
+host's rules count):
+
+    pod count = 16
+    pod hours = 12
+
 A mod can also give WoW Engine's own interface icons other pictures: UI-ICONS.txt beside the programs names each
 icon by its role (cancel, repair, pause, play, download, ...) and the sprite and frame it's drawn from; a
 UI-ICONS.txt in the mod's folder, with only the lines it changes, points any role at another sprite, the game's or

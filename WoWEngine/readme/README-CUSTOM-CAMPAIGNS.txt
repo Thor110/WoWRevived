@@ -67,6 +67,11 @@ The settings:
     pods    on or off: whether the Martians' pods land (human and martian kinds only).
             Optional: without it they're on. A civil war never has pods.
 
+    pod count, pod hours
+            How many pods land in all (0-999; the original's 8) and the hours between them (1-720; the
+            original's 24). Optional: without them the player's own (Game Options, Modern Gameplay), or a
+            mod's (its mod.txt, the same keys).
+
     hue humans, hue martians, hue civil war other side
             The campaign's own battle colours: each side's turned round the colour wheel, in degrees
             (0 to 359), as Game Options > Colours turns them. For example

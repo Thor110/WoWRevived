@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-437 (round 437, v0.3.3 update 437)
+
+- The Martians' pods on the menus: Game Options, Modern Gameplay has Pods (8, 16, 32, 999, none, 4; the original's
+  8) and A pod every ... hours (24, 48, 6, 12; the original's 24), each a click to the next; The default settings
+  puts them back, as do Presets' As the original game and WoW Engine's defaults (Every modern option on keeps
+  yours). In a network match the host's count, as before.
+- A custom campaign or a mod can set its own pods: "pod count = 16" and "pod hours = 12" in the campaign file or the
+  mod's mod.txt (the campaign's over the mod's over yours; README-CUSTOM-CAMPAIGNS.txt, README-MODS.txt).
+- Pods on Multiverse earths ([Modern] "Pods on made earths" = 1, off by default; Presets, Every modern option on
+  turns it on): they land in the sectors nearest the Martians' home, as the original's do round Grampian.
+- A copy of a game for the original WoW.exe carries the pods still to come: the original lands one while fewer than
+  8 have come, so its save's count is set to match (none for a game without pods).
+- The state space counts the pods as a dimension of their own: the original's limit (8 in all, fixed in its code; a
+  save says how many have come) against WoW Engine's (0-999), one every 1-720 hours: now about 10^218,221 for the
+  original and 10^218,568 for WoW Engine, the charts drawn again.
+
 ## WoWEngine-update-436 (round 436, v0.3.3 update 436)
 
 - WoW Engine takes over from the original WoWRevived and works with what it made: Presets, Restore every setting now

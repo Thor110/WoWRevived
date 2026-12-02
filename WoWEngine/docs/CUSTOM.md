@@ -40,6 +40,7 @@ Anything after a `#` is a comment. The keys:
 | `kind` | `human`, `martian`, `human civil war` or `martian civil war` | none: the file isn't offered |
 | `start` | a start file in the same Campaigns folder (a name only, no folder; any extension: `Highlands.000`) | the side's own: `Human.000` or `Martian.000` |
 | `pods` | `on` or `off`: whether the Martians' pods land (the Human and Martian kinds) | `on` |
+| `pod count`, `pod hours` | (round 437) how many pods land in all (0-999; the original's 8) and the hours between them (1-720; the original's 24): the campaign's own, over a mod's (its mod.txt, the same keys) and the player's (Game Options, Modern Gameplay, or [Tweak] "Pods" and "Pod Interval (hours)") | the player's |
 | `hue humans`, `hue martians`, `hue civil war other side` | (update 333) the campaign's own battle colours: each side's turned round the colour wheel, in degrees (0-359), as the colour picker turns them (MODERN.md "Colours"); used in the campaign's battles in place of the player's own | the player's (Game Options, Colours) |
 
 (Update 336) A campaign's colours are where its saves' colours start: changed with the picker during the campaign,

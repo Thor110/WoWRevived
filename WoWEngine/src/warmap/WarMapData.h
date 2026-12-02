@@ -337,6 +337,9 @@ namespace wow::warmap
         std::array<int, SectorCount + 1> land{};            // the original sector whose battle map a sector borrows
         std::array<std::string, SectorCount + 1> names;     // empty: the game's (TEXT.ojd)
         int humanHome = 30, martianHome = 3;
+        // (round 437) where the Martians' pods land, one drawn by rand() & 7 (0x41A330's byte_4B9DE8, near the Martians'
+        // home); a made earth's the 8 sectors nearest its Martian home ([Modern] "Pods on made earths")
+        std::array<int, 8> podSectors{ 2, 4, 6, 7, 8, 9, 10, 11 };
         bool generated = false;
         std::string line;                                   // the settings line it was made from
         std::vector<uint8_t> sectorMap;                     // generated: MapWidth x MapHeight, as HWMHI.SPR's values

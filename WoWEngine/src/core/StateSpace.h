@@ -61,6 +61,12 @@ namespace wow::statespace
         // 3 x 3, each side's weapons 3 x 3, units to an object 257: 239,811,840
         const Factors skirmish{ { 2, 2 }, { 30, 1 }, { 4, 1 }, { 24, 1 }, { 3, 4 }, { 257, 1 } };
         add("Skirmish: one battle's settings", skirmish, skirmish, "STATESPACE.md \"The possibility space\"");
+        // (round 437, the owner: "figure out the max limits of the pods in the original game as per the file format")
+        // the Martians' pods: the original's 8 in all are fixed in its code (0x41A330's "fewer than 8" test); a .000
+        // save's u32 count says how many have come, so 0-8 and 9 ways to stand; its interval the [Tweak] setting both
+        // read (1-720 hours counted). WoW Engine's: [Tweak] "Pods" 0-999 (a custom campaign's or mod's "pod count")
+        add("Rules: the Martians' pods", { { 9, 1 }, { 720, 1 } }, { { 1000, 1 }, { 720, 1 } },
+            "the original's 8 fixed in its code, a save's count 0-8 come; WoW Engine's 0-999; one every 1-720 hours");
         return rows;
     }
 

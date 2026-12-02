@@ -36,12 +36,12 @@ running list, a line a round, stays in DISCORD.md.
 - Saves stay in the original's format; WoWEngine --convert-save splits groups larger than five for the original game, keeping every unit.
 - A demo battle plays when the menus are left alone (a Modern option, in minutes): the computer against itself, a big army besieging a fortress, Human and Martian sides in turn, its seed shown; any key brings the menu back.
 - The state space in the game: Game Options' row that reads only 10^218562 opens its charts, drawn by the game: the shape, bars, a pie, lines and WoW Engine's gain, a click apart.
-- The state space counted and charted: about 10^218,217 earths and maps the original game can play, 10^218,562 for WoW Engine, both numbers written out in full and drawn as charts in the README.
+- The state space counted and charted: about 10^218,221 earths and maps the original game can play, 10^218,568 for WoW Engine, both numbers written out in full and drawn as charts in the README.
 - Colour vision (a Modern option): the whole picture corrected for protanopia, deuteranopia or tritanopia, every screen and map.
 - Auto Resolve now says on the war map who took the sector.
 - The launcher's Options page shows the patch notes and opens the manual and every guide; on Windows it can start the original game (WoWRevived's patched WoW.exe and its two DLLs, built with the release) instead of WoW Engine, both reading the same WoWRevived.ini.
 - The game's language changed from the launcher (speech and movies from that language's discs, only what differs written); German and Spanish manuals remade from the English scan, every page translated.
-- How many pods the Martians get is an option now (Pods in WoWRevived.ini; the original's 8).
+- The Martians' pods your way: how many and how often on the Modern Gameplay menu, in custom campaigns and mods, on Multiverse earths when switched on, and carried into copies for the original game.
 - Network matches check that both players have the same game, mods and packs before starting; battles draw faster; something festive on the menus on Christmas Day.
 - WoWEngine --map-editor and --save-editor open the editors straight away (WoWViewer's buttons too); mods can bring their own colours.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.

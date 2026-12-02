@@ -72,6 +72,7 @@ namespace wow::settingstable
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
         { "Modern", "Downloads in the game", "0", "1: the game's own menus offer the downloads the launcher's Options does (the HD movies on the Mods\npage, while they aren't in); 0: only the launcher offers them (round 432)." },
         { "Modern", "Seasonal touches", "0", "1: small touches on their days (docs/CALENDAR.md: Santa hats and a line of cheer on the menus on 25 December, by this computer's own date); 0 off." },
+        { "Modern", "Pods on made earths", "0", "1: the Martians' pods land on a Multiverse earth too, in the sectors nearest the Martians' home, as [Tweak] \"Pods\" and \"Pod Interval (hours)\" say (round 437); 0 none, as before." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
         { "Modern", "Enhanced assets", "0", "WoWRevived's enhanced sprites (DAT\\extra\\HD), texture packs (TEXTURES) and PNG sprite overrides\n(README-OVERRIDE.txt, README-TEXTURE-PACKS.txt)." },
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
@@ -345,6 +346,9 @@ namespace wow::settingstable
         if (is(s.section, "Multiplayer") && (is(s.name, "Constant speed") || is(s.name, "Pause control"))) return s.example;
         if (is(s.section, "Colours") && (std::string_view(s.name).substr(0, 3) == "Hue" || is(s.name, "In campaigns"))) return preset == 2 ? nullptr : s.example;
         if (is(s.section, "Mods") && is(s.name, "Enabled")) return preset == 2 ? nullptr : "";
+        // (round 437, the owner: the pods "a customisable control via the presets") the original's and the defaults'
+        // 8 pods, one every 24 hours; every modern option on keeps the player's own
+        if (is(s.section, "Tweak") && (is(s.name, "Pods") || is(s.name, "Pod Interval (hours)"))) return preset == 2 ? nullptr : s.example;
         return nullptr;
     }
 }

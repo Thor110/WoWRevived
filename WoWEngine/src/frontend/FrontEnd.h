@@ -439,6 +439,10 @@ namespace wow
         // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used
         std::optional<int> gameHue[3];
         std::optional<int> ModHue(int which) const;       // (round 426) the enabled mods' own colours (mod.txt)
+        // (round 437) the Martians' pods for the game starting: how many in all and the hours between them, a custom
+        // campaign's "pod count =" / "pod hours =" over the first enabled mod's (mod.txt, the same keys) over the
+        // player's [Tweak] "Pods" / "Pod Interval (hours)"; a network game's the host's [Tweak] ones only
+        void PodRules(int& count, int& hours) const;
         mutable std::optional<int> modHues[3];
         mutable bool modHuesRead = false;
         int Hue(int which) const;

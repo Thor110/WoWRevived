@@ -225,6 +225,10 @@ def cases(game):
     out.append(case("forbidden", "the editor: a copy for the original", None, args=["--human", "--open", "0x8A", "--then", "0x9076"],
                     ini={"Screen": {"Size": "640,480"}}, keys="wait:30,escape,wait:10,click:320:377,wait:10,click:320:295,wait:30",
                     want=[r"For the original: written as .*For the original.Human\.\d+"]))
+    # (round 437) the pods carried to the original in the save's pod count: none to come ([Tweak] "Pods" 0) is 8 there
+    out.append(case("forbidden", "the editor: a copy for the original, its pods", None, args=["--human", "--open", "0x8A", "--then", "0x9076"],
+                    ini={"Screen": {"Size": "640,480"}, "Tweak": {"Pods": "0"}}, keys="wait:30,escape,wait:10,click:320:377,wait:10,click:320:295,wait:30",
+                    want=[r"For the original: the pod count 0 made 8 \(0 still to come\)"]))
     # (update 354) the campaign maker: a random map made in the editor from the preface, then saved as a campaign
     out.append(case("forbidden", "the campaign maker: a random map saved as a campaign", None, ini={"Screen": {"Size": "640,480"}},
                     args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:371,wait:200",

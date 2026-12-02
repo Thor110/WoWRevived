@@ -388,6 +388,14 @@ TEST("custom campaign: the definition's keys, a civil war's layout, and lines it
     CHECK(c.kind == Campaign::Regular && c.human && !c.pods);
     CHECK_EQ(c.Flags(), CampaignFlags::Custom | CampaignFlags::NoPods);
 
+    // (round 437) its own pods: how many and how often, held to their ranges; a number it can't read noted
+    warnings.clear();
+    c = CustomCampaign::Parse("kind = human\npod count = 2000\npod hours = 6\n", "Many.txt", warnings, ok);
+    CHECK(ok && warnings.empty() && c.pods);
+    CHECK(c.podCount && *c.podCount == 999 && c.podHours && *c.podHours == 6);
+    c = CustomCampaign::Parse("kind = human\npod hours = often\n", "Bad.txt", warnings, ok);
+    CHECK(ok && warnings.size() == 1 && !c.podHours);
+
     warnings.clear();
     c = CustomCampaign::Parse("kind = martian civil war\npods = on\nother = rest\ncopy = none\nstart = ../x\ncolour = red\n", "Split.txt", warnings, ok);
     CHECK(ok);

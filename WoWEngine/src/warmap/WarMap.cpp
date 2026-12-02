@@ -945,7 +945,7 @@ namespace wow
         podHours += hours;
         if (podHours < podInterval) return;
         podHours -= podInterval;
-        static constexpr int Sectors[8] = { 2, 4, 6, 7, 8, 9, 10, 11 };
+        const std::array<int, 8>& Sectors = warmap::Geo().podSectors;      // (round 437: a made earth's its own)
         static const std::vector<int> Loads[4] = { { 62 }, { 62, 89 }, { 62, 91 }, { 62, 89 } };
         int sector = Sectors[random::Rand() & 7];
         const std::vector<int>& load = Loads[random::Rand() % 4];

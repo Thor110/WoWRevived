@@ -1,6 +1,7 @@
 #include <cstdlib>
 #include "core/CustomCampaign.h"
 
+#include <algorithm>
 #include <cctype>
 #include <sstream>
 
@@ -111,6 +112,14 @@ namespace wow
                 else if (v == "off" || v == "no" || v == "0") { c.pods = false; podsGiven = true; }
                 else warnings.push_back(where + "pods is on or off");
             }
+            else if (key == "pod count" || key == "pod hours")
+            {
+                char* end = nullptr;
+                const long v = std::strtol(value.c_str(), &end, 10);
+                const bool count = key == "pod count";
+                if (value.empty() || !end || *end) { warnings.push_back(where + key + (count ? " is a number (0 to 999)" : " is a number of hours (1 to 720)")); continue; }
+                (count ? c.podCount : c.podHours) = count ? int(std::clamp(v, 0L, 999L)) : int(std::clamp(v, 1L, 720L));
+            }
             else if (key == "hue humans" || key == "hue martians" || key == "hue civil war other side")
             {
                 char* end = nullptr;
@@ -129,7 +138,7 @@ namespace wow
             // (the pods are the Martians' against the Humans: never in a civil war, WarMap::DropPod)
             if (podsGiven && c.pods) warnings.push_back("a civil war has no pods: pods = on left out");
             c.pods = false;
-            c.layout = CivilWarLayout::ParseLines(text, c.kind, { "name", "author", "kind", "start", "pods", "hue humans", "hue martians", "hue civil war other side" }, warnings);
+            c.layout = CivilWarLayout::ParseLines(text, c.kind, { "name", "author", "kind", "start", "pods", "pod count", "pod hours", "hue humans", "hue martians", "hue civil war other side" }, warnings);
         }
         else if (layoutLines)
             warnings.push_back("the layout's lines (player, other, neutral, copy) are for a civil war: left out");

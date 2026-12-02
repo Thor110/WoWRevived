@@ -35,9 +35,10 @@ it is.
   "Walk about" = 1, or Every modern option on).
 - **Languages**: the game's text in English, French, German, Italian or Spanish, changed from the launcher; German
   and Spanish manuals remade from the English scan (real scans of the printed ones still wanted).
-- **Pods**: how many the Martians get is an option ([Tweak] "Pods" in WoWRevived.ini; the original's 8).
+- **Pods**: how many the Martians get and how often, on the Modern Gameplay menu (the original's 8, one every 24
+  hours); custom campaigns and mods can set their own, and Multiverse earths get them when switched on.
 - **Seasonal touches** (off by default: [Modern] "Seasonal touches" = 1): something on the menus on Christmas Day.
-- The state space counted and charted: about 10^218,562 earths and maps WoW Engine can play.
+- The state space counted and charted: about 10^218,568 earths and maps WoW Engine can play.
 - Many fixes to match the original more closely, and battles that draw faster.
 
 The full list, update by update, is PATCHNOTES.md beside the programs (and the launcher's Options, Patch notes).

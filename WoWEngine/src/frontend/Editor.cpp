@@ -368,7 +368,29 @@ namespace wow
             if (!map) return true;
             auto data = map->SaveData();
             const std::string from = std::filesystem::path(lastGamePath.empty() ? std::string(res.Human() ? "Human.001" : "Martian.001") : lastGamePath).filename().string();
-            const hooks::Conversion c = data ? hooks::ConvertForOriginal(from, *data) : hooks::Conversion{};
+            hooks::Conversion c = data ? hooks::ConvertForOriginal(from, *data) : hooks::Conversion{};
+            // (round 437, the owner: the pods "in the save .000 format ... could apply to ported saves") the original
+            // drops a pod every interval while fewer than 8 have come (the save's pod count, 0x41A330): so the count is
+            // set for the pods this game would still have, none for a campaign without pods, [Tweak] "Pods" less those
+            // come (the original can't give more than 8 in all)
+            if (c.ok)
+                try
+                {
+                    SaveFile save = SaveFile::Parse(c.bytes);
+                    const auto word = SaveSlot::CampaignWord(files, lastGamePath);
+                    const bool podsOn = word ? HasPods(Campaign(*word & CampaignFlags::KindMask), *word) : HasPods(campaign, 0);
+                    int total = 8, hours = 24;
+                    PodRules(total, hours);     // (the campaign's, a mod's or [Tweak]'s, as the engine's own game)
+                    const int left = podsOn ? std::max(0, total - int(save.pods)) : 0;
+                    const uint32_t forOriginal = uint32_t(std::clamp(8 - left, 0, 8));
+                    if (forOriginal != save.pods)
+                    {
+                        SDL_Log("For the original: the pod count %u made %u (%d still to come)", save.pods, forOriginal, std::min(left, 8));
+                        save.pods = forOriginal;
+                        c.bytes = save.Write();
+                    }
+                }
+                catch (const std::exception& e) { SDL_Log("For the original: the pods left as they are (%s)", e.what()); }
             if (screen && screen->Id() != WarMap::Id && warMap) Show(std::move(warMap));
             map = ActiveWarMap();
             if (!c.ok)

@@ -37,7 +37,7 @@ headless by the agents and the arena, docs/MODES.md "Filming") with footage capt
 - **The editors**: the war map editor's drag, jelly, merge, a border roughened (E) and bent along a fractal (F),
   islands raised by dragging a sector to sea; the battle map editor's ground raised and lowered, fractals stamped,
   Ctrl+Z; U placing a Martian unit as the Humans' own (round 395).
-- **Infinite generation**: seeds stepped through in the earth editor, each a new earth; 10^218,562 on screen.
+- **Infinite generation**: seeds stepped through in the earth editor, each a new earth; 10^218,568 on screen.
 - **Translate to the new format**: the British Isles in 30 colours becoming a made earth (round 393).
 - **This seed, explained**: a line taken apart key by key, red where it passes the original's limits (round 394).
 - **The lens**: the same map made, held to the original's limits, and played in the original executable.
@@ -45,7 +45,7 @@ headless by the agents and the arena, docs/MODES.md "Filming") with footage capt
 - **The demo battle** (round 400): the menus left alone, a fortress besieged by the computer against itself, the
   seed and "one of 239,811,840 battles a seed" over it: the built-in trailer's first form.
 - **The state space chart** (round 397): docs/statespace/chart.svg, the original's orange shape inside WoW Engine's
-  blue; then the 218,563 digits of WoW Engine's number scrolling past (docs/statespace/engine.txt).
+  blue; then the 218,569 digits of WoW Engine's number scrolling past (docs/statespace/engine.txt).
 - **Every language** (round 409, the owner): the same menu or briefing shot in English, French, German, Italian and
   Spanish in turn, a changeover cut between each. The game's text is the five languages' own files (TEXT.ojd as the
   installer laid it out, and the engine's EngineText for its own words), so for filming the language is switched

@@ -76,6 +76,23 @@ and its Map Editor button opening the engine's editor (it compiles: checked in r
 movies extracted and played by both executables, then the .smk removed and the original's movies still playing), R4's full review if
 wanted ("run the review workflow"), and R5 (Run workflow with release ticked, the draft checked, published). Then R6.
 
+**Where things stand (round 437, the owner: "finishing everything else that remains up as a task list")**
+- Done for v0.3.3: the release cut's R1-R2 and R7-R10 (the guides read through, the release notes, the seasonal
+  touches, logs worth sending), the HD movies (downloaded, paused, resumed, checked and unpacked by the launcher), the
+  language change, WoWRevived's installs taken over, the formats audit (F1's first pass), the pods' options (S5's
+  first half: the menu, custom campaigns, mods, Multiverse earths, the copy for the original, the state space).
+- Next (round 438, the owner: "general all systems should be looked over a little before release ... and some
+  tests"): a light look over every system before the release (the made earths' generation and what follows from it:
+  homes, borders, battle maps, the pods' landing sectors; the war map, battles, saves, multiplayer, the launcher),
+  each with a test where one is missing; the random draws checked as good as the original's or better (the pods
+  keep the original's rand() & 7 over eight landing sectors, a made earth's own eight).
+- The owner's, before the release: R3 (Windows hand checks), R4 when asked, R5 (publishing).
+- After the release, in order: R6 (v0.3.4: the updater, off by default, then chains of updates and the commit history
+  forwards and backwards); S5's second half (the "Request a pod from Mars" research item with its icon and picture,
+  pods on a timer, bought or refilled as mod and campaign rules, the Humans' equal and opposite); the pods and the
+  other set-up switches in the seed line (U1); the state space viewer naming each spoke and bar in the five languages
+  (its tip a dimension's name and note); then the phases below in their order.
+
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
@@ -151,7 +168,12 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
 - [ ] S4. The rules as layers: each placement rule a switch (the compatibility tree), its limits the .ojd's now and
   the original's true ones once found, mapped to the engine's
 - [~] S5. Pods as a part of the game of their own (round 423, the owner): their frequency and amount options (done in
-  423: [Tweak] "Pods", how many come in all, the original's 8, beside "Pod Interval (hours)"); then in the seed line
+  423: [Tweak] "Pods", how many come in all, the original's 8, beside "Pod Interval (hours)"; 437: both on the
+  Modern Gameplay menu, a custom campaign's and a mod's own ("pod count", "pod hours"), Multiverse earths' behind
+  [Modern] "Pods on made earths", the copy for the original's pod count, and a row of the state space: the
+  original's limit is 8 in all, fixed in its code, a save saying how many have come; more there takes a hex edit of
+  that 8, still to find in WoW.exe and try (J)); (round 437, the owner:) pods on a timer, bought, or refilled at
+  once, as rules a mod or campaign cycles through, for every kind of game; then in the seed line
   (pods=count, podhours=interval), so how many pods and how often is part of every seed and its state space; a research
   item, "Request a pod from Mars" (paid for through the matter transfer, with a line of lore in the research screen
   that sounds and looks right), to call one more down; and for the Humans and every faction their equal and opposite

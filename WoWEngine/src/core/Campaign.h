@@ -71,13 +71,16 @@ namespace wow
         // (round 369, docs/MULTIVERSE.md) a Multiverse game's: its earth made from the settings line beside it
         // (GameSave\Multiverse.nnn.multiverse); an engine from before round 369 refuses it
         inline constexpr uint32_t Multiverse = 0x1000;
-        inline constexpr uint32_t Known = Custom | NoPods | Martian | OtherSide | Multiverse;
+        // (round 437) a Multiverse game with the Martians' pods ([Modern] "Pods on made earths" on as it started): they
+        // land round its Martian home (Geography::podSectors); an engine from before round 437 refuses it
+        inline constexpr uint32_t MultiversePods = 0x2000;
+        inline constexpr uint32_t Known = Custom | NoPods | Martian | OtherSide | Multiverse | MultiversePods;
     }
     // Whether the Martians' pods land: in a custom campaign as it says, else in the regular game and not in a civil war
     // (round 369: none on a Multiverse earth: the pods' landing sectors are the British Isles')
     inline bool HasPods(Campaign c, uint32_t flags)
     {
-        if (flags & CampaignFlags::Multiverse) return false;
+        if (flags & CampaignFlags::Multiverse) return (flags & CampaignFlags::MultiversePods) != 0;   // (round 437)
         return (flags & CampaignFlags::Custom) ? !(flags & CampaignFlags::NoPods) : !IsCivilWar(c);
     }
     inline bool IsCustom(uint32_t flags) { return (flags & CampaignFlags::Custom) != 0; }

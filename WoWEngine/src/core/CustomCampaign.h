@@ -26,6 +26,9 @@ namespace wow
         std::string start;          // "start =": a start file in its Campaigns folder, else empty (Human.000 / Martian.000)
         std::string author;         // (update 272) "author =": who made it, shown on its briefing's first page
         bool pods = true;           // "pods =": on unless off; never in a civil war
+        // (round 437, the owner: "pod regularity ... a control for all game types and modes ... to the custom campaign
+        // schema and mod system") "pod count =" (0-999) and "pod hours =" (1-720): its own over the player's [Tweak] ones
+        std::optional<int> podCount, podHours;
         // (update 333, PLAN I10) "hue humans =", "hue martians =", "hue civil war other side =": the campaign's own
         // colours, in degrees round the colour wheel, used in its battles in place of the player's [Colours] ones
         std::optional<int> hueHumans, hueMartians, hueCivilOther;

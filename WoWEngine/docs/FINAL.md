@@ -647,6 +647,15 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     shared with WoWPatches), tried with a scratch program (the original's keys and [Launcher]'s kept, the engine's
     own reset); the README's "From WoWRevived to WoW Engine"; the FAQ's old launcher answer.
 
+74. **Round 437**: the pods end to end: Modern Gameplay's two step rows (CmdPodCount 0x9079, CmdPodInterval 0x907A,
+    EngineText 1957-1960, fit 640 x 480 in German); FrontEnd::PodRules (a custom campaign's "pod count"/"pod hours",
+    then the first mod's mod.txt, then [Tweak]; a network game's [Tweak] only), used by the war map and the copy for
+    the original (whose save's u32 pod count is set to 8 less those still to come, check_config's case); Multiverse
+    pods behind [Modern] "Pods on made earths" (CampaignFlags::MultiversePods 0x2000 kept in the save,
+    Geography::podSectors: the original's table, a made earth's the 8 sectors fewest borders from its Martian home,
+    no rand() drawn); StateSpace's row "Rules: the Martians' pods" (9 x 720 against 1000 x 720), the README's numbers,
+    STATESPACE.md and the charts made again; tests for both.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

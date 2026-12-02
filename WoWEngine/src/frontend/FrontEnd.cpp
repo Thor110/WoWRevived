@@ -76,6 +76,7 @@ namespace wow
         constexpr int CmdComputerPlayer = 0x9034; // the computer player's menu, from Modern Gameplay (update 342)
         constexpr int CmdModernDefaults = 0x9035; // Modern Gameplay's rows to their defaults (update 342)
         constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
+        constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
@@ -909,6 +910,17 @@ namespace wow
         m->SetLastPlate(0x38, 0x39);
         m->AddButtonText(CmdComputerPlayer, res.String(enginetext::AiMenu));
         m->SetLastPlate(0x38, 0x39);
+        // (round 437) the Martians' pods, [Tweak] "Pods" and "Pod Interval (hours)", each row a step to the next value;
+        // before a game only (a war map takes them as it starts) and not in a match (the host's rules carry them)
+        if (!InGame() && !netMatch)
+        {
+            m->AddButtonText(CmdPodCount, enginetext::FillText(res.String(enginetext::PdCount), std::to_string(std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999))));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PdCountTip));
+            m->AddButtonText(CmdPodInterval, enginetext::FillText(res.String(enginetext::PdInterval), std::to_string(std::clamp(ini.GetInt("Tweak", "Pod Interval (hours)", 24), 1, 720))));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PdIntervalTip));
+        }
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
         // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
         m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
@@ -1211,7 +1223,8 @@ namespace wow
             // MODERN (update 246): a custom campaign's kind and flags, in the engine's tag
             if (customCampaign) { save.campaign = campaign; save.campaignFlags = customChosen.Flags(); }
             // (round 369) a Multiverse game's: tagged, so the original game and older engines never take it for theirs
-            if (MultiverseGame()) { save.campaign = Campaign::Regular; save.campaignFlags = CampaignFlags::Multiverse | (res.Human() ? 0u : CampaignFlags::Martian); }
+            if (MultiverseGame()) { save.campaign = Campaign::Regular; save.campaignFlags = CampaignFlags::Multiverse | (res.Human() ? 0u : CampaignFlags::Martian)
+                | (ini.GetBool("Modern", "Pods on made earths", false) ? CampaignFlags::MultiversePods : 0u); }   // (round 437)
             save.SetName(name);
             data = save.Write();
         }
@@ -1458,8 +1471,13 @@ namespace wow
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
         map->SetDeposits(std::move(deposits), ini.GetFloat("Tweak", "Resource Drop Off Rate", 3.0f));
-        map->SetPodInterval(ini.GetInt("Tweak", "Pod Interval (hours)", 24));
-        map->SetPodCount(std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999));
+        {
+            int pods = 8, hours = 24;                       // (round 437) the campaign's, a mod's or the player's
+            PodRules(pods, hours);
+            map->SetPodInterval(hours);
+            map->SetPodCount(pods);
+            if (pods != 8 || hours != 24) SDL_Log("War map: %d pods, one every %d hours", pods, hours);
+        }
         map->SetZoomerSpeed(ini.GetFloat("Tweak", "Warmap Zoomer Speed", 1.5f));
         map->SetClunting(ini.GetInt("Tweak", "WM clunting res", 36), ini.GetInt("Tweak", "WM clunting adj", 4));
         map->SetRouteFormation(ini.GetInt("Tweak", "Route clunting width", 4), ini.GetInt("Tweak", "Route clunting spacing", 4));
@@ -1752,11 +1770,30 @@ namespace wow
         case CmdModernGameplay: { int back = BackTo(command.id, current); ShowMenu(ModernGameplay(back), back); } break;
         case CmdComputerPlayer: { int back = BackTo(command.id, current); ShowMenu(ComputerPlayer(back), back); } break;
         case CmdDifficulty: { int back = BackTo(command.id, current); ShowMenu(DifficultyMenu(back), back); } break;
+        case CmdPodCount:
+        case CmdPodInterval:
+        {
+            // (round 437) the next of each row's steps, after the last the first; a value set by hand goes to the next above it
+            const bool count = command.id == CmdPodCount;
+            static const int Counts[] = { 8, 16, 32, 999, 0, 4 }, Hours[] = { 24, 48, 6, 12 };
+            const int now = count ? ini.GetInt("Tweak", "Pods", 8) : ini.GetInt("Tweak", "Pod Interval (hours)", 24);
+            const int* steps = count ? Counts : Hours;
+            const int n = count ? 6 : 4;
+            int next = steps[0];
+            for (int i = 0; i < n; i++)
+                if (steps[i] == now) { next = steps[(i + 1) % n]; break; }
+            ini.SetInt("Tweak", count ? "Pods" : "Pod Interval (hours)", next);
+            const int back = screen ? screen->Previous() : CmdMainMenu;
+            ShowMenu(ModernGameplay(back), back);
+        }
+        break;
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
             ini.SetInt("Modern", "Computer player depth", 0);
             ini.SetInt("Modern", "Difficulty", 0);
+            ini.SetInt("Tweak", "Pods", 8);                     // (round 437) the pods' rows too
+            ini.SetInt("Tweak", "Pod Interval (hours)", 24);
             ApplyModernOptions();
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);

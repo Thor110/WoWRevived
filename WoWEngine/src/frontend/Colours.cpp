@@ -243,6 +243,35 @@ namespace wow
         return modHues[std::clamp(which, 0, 2)];
     }
 
+    void FrontEnd::PodRules(int& count, int& hours) const
+    {
+        count = std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999);
+        hours = std::clamp(ini.GetInt("Tweak", "Pod Interval (hours)", 24), 1, 720);
+        if (networkGame || netMatch) return;
+        std::optional<int> modCount, modHours;
+        for (const auto& folder : modFolders)
+        {
+            std::ifstream in(folder / "mod.txt", std::ios::binary);
+            std::string line;
+            while (std::getline(in, line))
+            {
+                const size_t eq = line.find('=');
+                if (eq == std::string::npos) continue;
+                std::string key = line.substr(0, eq);
+                while (!key.empty() && (key.back() == ' ' || key.back() == '\t')) key.pop_back();
+                if (key == "pod count" && !modCount) modCount = std::clamp(std::atoi(line.c_str() + eq + 1), 0, 999);
+                if (key == "pod hours" && !modHours) modHours = std::clamp(std::atoi(line.c_str() + eq + 1), 1, 720);
+            }
+        }
+        if (modCount) count = *modCount;
+        if (modHours) hours = *modHours;
+        if (customCampaign && activeCustom)
+        {
+            if (activeCustom->podCount) count = *activeCustom->podCount;
+            if (activeCustom->podHours) hours = *activeCustom->podHours;
+        }
+    }
+
     // `<save>.colours`: "hue humans = 30" lines, only the game's own; none, and the file goes
     void FrontEnd::SaveGameColours(const std::filesystem::path& save) const
     {

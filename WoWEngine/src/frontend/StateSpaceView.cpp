@@ -1,6 +1,6 @@
 // (round 402, the owner: "the state space viewer should be accessible in the human and martian menu somewhere as a
 // nondescript thing") the state space drawn by the game itself: Game Options' row showing only WoW Engine's number
-// (10^218,562) opens it. A chart at a time, the row under the heading stepping through the series: the shape (a
+// (10^218,568) opens it. A chart at a time, the row under the heading stepping through the series: the shape (a
 // spoke a dimension, the original's inside WoW Engine's, as docs/statespace/chart.svg) and the bars (each
 // dimension's two counts, as bars.svg); core/StateSpace.h's rows, the same the README's numbers come from.
 #include "frontend/FrontEnd.h"

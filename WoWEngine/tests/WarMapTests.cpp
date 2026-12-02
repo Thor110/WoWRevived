@@ -630,3 +630,21 @@ TEST("statespace: the README's banner has the counted numbers")
         CHECK(std::abs(wow::statespace::LogOf(r.engineFactors) - r.engine) < 1e-9);
     }
 }
+
+TEST("pods: a made earth's landing sectors lie round its Martian home, a Multiverse game's only with the flag (round 437)")
+{
+    for (int sectors : { 2, 3, 7, 30 })
+    {
+        auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, sectors);
+        for (int s : g->podSectors)
+        {
+            CHECK(s >= 1 && s <= g->count);
+            if (sectors > 2) CHECK(s != g->humanHome && s != g->martianHome);
+        }
+    }
+    CHECK(wow::warmap::OriginalGeography().podSectors[0] == 2 && wow::warmap::OriginalGeography().podSectors[7] == 11);
+    using namespace wow;
+    CHECK(!HasPods(Campaign::Regular, CampaignFlags::Multiverse));
+    CHECK(HasPods(Campaign::Regular, CampaignFlags::Multiverse | CampaignFlags::MultiversePods));
+    CHECK(HasPods(Campaign::Regular, 0));
+}
