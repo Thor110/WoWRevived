@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-448 (round 448, v0.3.4 update 448)
+
+- v0.3.3 is out; this is the first update towards v0.3.4 (the version raised, so later builds can't be taken for
+  the release).
+- docs/SYSTEMS.md: how WoW Engine's systems fit together, each with what it takes and gives and how it stays joined
+  to the original game's files, the checks that hold them together.
+
 ## WoWEngine-update-447 (round 447, v0.3.3 update 447)
 
 - docs/DECISIONS.md: what's been settled in conversation (releasing 446 as v0.3.3, everything new checked off by

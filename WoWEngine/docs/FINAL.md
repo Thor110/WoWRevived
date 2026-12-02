@@ -703,6 +703,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 84. **Round 447**: docs/DECISIONS.md, the decisions of rounds 438-447 written down (the release, the off-by-default
     audit, Discord, disc images, repairs); TASKLIST R11, R12.
 
+85. **Round 448**: v0.3.3 released by the owner; the version raised to 0.3.4 (CMakeLists.txt); docs/SYSTEMS.md, the
+    systems' reference; DECISIONS.md and TASKLIST brought up to date (R5 done, R6 next).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

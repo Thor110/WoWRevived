@@ -142,3 +142,4 @@ new lines go at the end.
 - The state space's count now keeps its history: every time a new dimension is added, its line and its round.
 - Planned: the Tour, one button looping the Earth, the Moon and Mars on tiny maps, quick to play.
 - Each release now comes with its notes ready for Discord and Steam.
+- v0.3.3 is out! Work on v0.3.4 has begun.

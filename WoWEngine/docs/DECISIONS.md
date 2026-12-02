@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 448
+
+- **v0.3.3 released** (being published as round 448 began) by the owner from run 46839578473 (commit 5ddc666: Windows, Linux and macOS all green), the
+  Discord and Steam notes made by the release. The version is now 0.3.4.
+- **No updater to turn off**: v0.3.3 has none. The one coming in v0.3.4 is off by default (round 446).
+- **The workflow's Node.js 20 warning is harmless**: GitHub runs actions/checkout@v4, upload-artifact@v4 and
+  msvc-dev-cmd@v1 on Node.js 24 already; moving to their newer versions comes after the release, not before it.
+- **All systems joined, for reference**: docs/SYSTEMS.md says how each system connects to the others and to the
+  original game's files (the .nsb scenery and the generators among them).
+
 ## Round 447
 
 - **Every conversation's notes go into the docs.** Ideas into TASKLIST.md (or the design doc they belong to:

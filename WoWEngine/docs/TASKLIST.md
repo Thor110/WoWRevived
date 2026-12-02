@@ -35,7 +35,7 @@ years of work the owner has marked as after the release. What stands between now
   three reviewers, multiplayer control, performance and rounds 418-423, their findings checked and fixed; round 425:
   the formats audit, its TEXT.ojd risk fixed. A full "run the review workflow" across the whole source stays the
   owner's call)
-- [ ] R5. The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
+- [x] R5. (Round 448: v0.3.3 published by the owner from run 46839578473; the version now 0.3.4.) The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
   announcement made one account; then "Run workflow" with "release" ticked, the draft checked and published (the owner)
   (Round 422, the owner: "maybe push a release build v0.3.3 and prepare for the trailer once we push a build we can
   step up the number of the build and try to keep in sync finally": the release goes out as v0.3.3, serious testing
@@ -94,6 +94,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   across a grown research tree, 56 made earths swept, made battle maps played by the computer on both sides and fixed
   (stranded units), the war map's computer player on made earths, the British Isles made again fixed and played;
   each with a test or a configuration check.)
+- (Round 448: v0.3.3 published; what follows is R6 and on. docs/RELEASE-NOTES.md is rewritten for v0.3.4 when it goes out.)
 - Left before the release (round 443), all the owner's: R3 (the Windows hand checks, C9's colours among them), R4 if
   wanted, R5 (publishing). Left open but not blocking it, experimental and off by default: made battle maps' scenery
   and ground painting, one standoff seed and walled plateaus (D2). After it: R6 (v0.3.4, the updater), the trailer
