@@ -4,8 +4,9 @@
 # The release an install gets is the one its speech and movies came from. A line: the release's name = its link.
 # Lines starting with # are notes. A newer list may come with an update; older zips stay where they are.
 #
-# English = https://github.com/Thor110/WoWRevived/releases/download/<tag>/<English zip>
-# French = 
-# German = 
-# Italian = 
-# Spanish = 
+# The release: https://github.com/Thor110/WoWRevived/releases/tag/loose (round 435)
+English = https://github.com/Thor110/WoWRevived/releases/download/loose/WoWRevived-English-v1.1.3.zip
+French = https://github.com/Thor110/WoWRevived/releases/download/loose/WoWRevived-French-v1.1.3.zip
+German = https://github.com/Thor110/WoWRevived/releases/download/loose/WoWRevived-German-v1.1.3.zip
+Italian = https://github.com/Thor110/WoWRevived/releases/download/loose/WoWRevived-Italian-v1.1.3.zip
+Spanish = https://github.com/Thor110/WoWRevived/releases/download/loose/WoWRevived-Spanish-v1.1.3.zip

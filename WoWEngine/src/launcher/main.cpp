@@ -412,6 +412,27 @@ namespace
                 if (SDL_strncasecmp(line.c_str(), "content-length:", 15) == 0) total = std::strtoull(line.c_str() + 15, nullptr, 10);
             }
         }
+        // (round 435) a link that redirects to storage signed for downloads (GitHub's releases) may refuse a header-only
+        // request: then its first byte is asked for, and the whole size read from Content-Range ("bytes 0-0/<size>")
+        if (total < 1024)
+        {
+            std::string head;
+            total = 0;
+#ifdef _WIN32
+            const char* nowhere = "NUL";
+#else
+            const char* nowhere = "/dev/null";
+#endif
+            RunCaptured({ "curl", "-sL", "--max-time", "30", "-r", "0-0", "-D", "-", "-o", nowhere, url }, head);
+            for (size_t at = 0; at < head.size();)
+            {
+                const size_t end = std::min(head.find('\n', at), head.size());
+                std::string line = head.substr(at, end - at);
+                at = end + 1;
+                if (SDL_strncasecmp(line.c_str(), "content-range:", 14) == 0)
+                    if (const size_t slash = line.rfind('/'); slash != std::string::npos) total = std::strtoull(line.c_str() + slash + 1, nullptr, 10);
+            }
+        }
         const fs::path zipFile = game / ("WoWRevived-HD-movies-" + language + ".zip"), part = game / ("WoWRevived-HD-movies-" + language + ".zip.part");
         std::error_code ec;
         const std::string partName = part.string();
@@ -1239,7 +1260,7 @@ int main(int argc, char** argv)
                         const std::string hdUrl = HdMoviesUrl(target, hdLanguage);
                         if (!hdUrl.empty() && !HdMoviesThere(target))
                         {
-                            const std::string get = "Download the HD movies (" + hdLanguage + ", about 800 MB)";
+                            const std::string get = "Download the HD movies (" + hdLanguage + ", about 600 MB)";
                             SDL_MessageBoxButtonData buttons[3] = { { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Install again or repair" },
                                                                     { 0, 1, get.c_str() },
                                                                     { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, "Cancel" } };

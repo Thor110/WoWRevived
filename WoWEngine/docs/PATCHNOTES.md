@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-435 (round 435, v0.3.3 update 435)
+
+- The HD movies are live: HD-MOVIES.txt has the five releases' zips (github.com/Thor110/WoWRevived/releases/tag/loose,
+  about 600 MB each), so the launcher's Download the HD movies fetches the one for your game's release. Tried in
+  full with the Italian zip: downloaded, its eight 1080p movies checked and put in the FMV folders, the zip removed.
+- The download's size is found from GitHub too (its links refuse a header-only request; the first byte is asked for).
+
 ## WoWEngine-update-434 (round 434, v0.3.3 update 434)
 
 - For modders: WoW Engine's interface icons named by role in UI-ICONS.txt beside the programs (cancel, repair,

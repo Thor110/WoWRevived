@@ -397,7 +397,11 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     of movies that differs (the language versions whose timing differs, each zip laid out as the game's folders,
     plus one of the movies every language shares, if they can be told apart), each under GitHub's 2 GB a file;
     players extract the one for their language over the game until the updater fetches it by the install's
-    language. Round 427: the owner has the five zips ready (FMV, FMV-Human, FMV-Martian with the .mp4 beside each
+    language. Round 435: live, the owner's release github.com/Thor110/WoWRevived/releases/tag/loose, its five zips
+    (WoWRevived-<Language>-v1.1.3.zip, about 595 MB, FMV, FMV-Human and FMV-Martian at the top, the eight .mp4 named
+    as the .smk, 1920x1080 H.264 at 25 frames a second) in HD-MOVIES.txt; each zip's directory read from GitHub with
+    ranged requests, and the Italian one fetched and unpacked in full by the launcher. Round 427: the owner has the
+    five zips ready (FMV, FMV-Human, FMV-Martian with the .mp4 beside each
     .smk); the launcher's Install again or repair offers to remove the .smk the HD movies replace, Install again
     putting them back; README-FAQ says how. (Round 428-429, the owner:) each zip the three FMV folders at its top,
     for extracting straight over the game; when the updater fetches them it picks the zip by the release the

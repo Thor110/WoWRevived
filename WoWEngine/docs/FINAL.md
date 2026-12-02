@@ -638,6 +638,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     (make_release.py, CMake); ARTWORK.md "Interface icons by role"; README-MODS; F10's next step, the buttons drawn
     through it.
 
+72. **Round 435**: HD-MOVIES.txt filled with the owner's five links; the size's fallback (curl -r 0-0, Content-Range)
+    for storage that refuses HEAD; the five zips' directories read with ranged requests (all FMV folders at the top,
+    stored and deflated); a full download of the Italian one through --get-hd-movies (8 files, CRCs right, the zip
+    gone), ffprobe reading them as 1080p H.264; "about 600 MB" in the launcher, the game and the FAQ.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

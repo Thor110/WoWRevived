@@ -766,7 +766,7 @@ namespace wow::enginetext
         // (round 431, TASKLIST AX2) [Modern] "Colour vision" on the Colours page
         { CoVision, { "Colour vision: %s", "Vision des couleurs : %s", "Farbsehen: %s", "Visione dei colori: %s", "Visión del color: %s" } },
         // (round 431) the Mods page's row fetching WoWRevived's HD movies through the launcher
-        { MoHdGet, { "Download the HD movies (%s, about 800 MB)", "Télécharger les films HD (%s, environ 800 Mo)", "HD-Filme herunterladen (%s, ca. 800 MB)", "Scarica i filmati HD (%s, circa 800 MB)", "Descargar los vídeos HD (%s, unos 800 MB)" } },
+        { MoHdGet, { "Download the HD movies (%s, about 600 MB)", "Télécharger les films HD (%s, environ 600 Mo)", "HD-Filme herunterladen (%s, ca. 600 MB)", "Scarica i filmati HD (%s, circa 600 MB)", "Descargar los vídeos HD (%s, unos 600 MB)" } },
         { CoVisNormal, { "normal", "normale", "normal", "normale", "normal" } },
         { CoVisProtan, { "red-blind (protanopia)", "rouge (protanopie)", "rotblind (Protanopie)", "rosso (protanopia)", "rojo (protanopía)" } },
         { CoVisDeutan, { "green-blind (deuteranopia)", "vert (deutéranopie)", "grünblind (Deuteranopie)", "verde (deuteranopia)", "verde (deuteranopía)" } },

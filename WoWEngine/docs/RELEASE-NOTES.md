@@ -45,7 +45,8 @@ The full list, update by update, is PATCHNOTES.md beside the programs (and the l
 ## Good to know
 
 - The civil wars are a work in progress: their starting layouts are a first draft.
-- WoWRevived's HD movies are a separate download: the launcher fetches them (Options, Install again or repair,
+- WoWRevived's HD movies are a separate download (https://github.com/Thor110/WoWRevived/releases/tag/loose, one
+  zip for each release, about 600 MB): the launcher fetches them (Options, Install again or repair,
   Download the HD movies), or extract the zip for your language into the game's folder (each
   .mp4 beside its .smk) and they play (on Linux and macOS with ffmpeg installed); without them the original movies
   play. The launcher's Install again or repair can then remove the original movies they replace.
