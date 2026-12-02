@@ -117,3 +117,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 398 | 398 (the engine at 383) | - | - | WoWEngine only: editors lead back; quick wins (Auto Resolve message, clean up, 12 o'clock); road, house and lamp generation noted |
 | 399 | 399 (the engine at 383) | - | - | WoWEngine only: the launcher's Options page, the original executable on Windows; one ini for both executables noted |
 | 400 | 400 (the engine at 383) | - | - | WoWEngine only: the demo battle on idle menus; the in-game visualisation and configuration counts noted |
+| 401 | 401 (the engine at 383) | - | - | WoWEngine only: the state space's bar chart; a random fact in the demo battle; the .raw images and effects mapped as the finest tip |

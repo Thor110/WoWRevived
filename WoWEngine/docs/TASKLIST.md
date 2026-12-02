@@ -32,14 +32,18 @@ a later item needs an earlier one. Ticked here as they're done.
 **The demo battle and the visualisation** (round 400, the owner)
 - [x] V1. The demo battle: minutes idle on the menus, a computer-against-computer battle skirmish (a big invading army,
   a small fortress garrison), its seed and the numbers over it; any key back (MODERN.md "The demo battle")
-- [ ] V2. Human against Martian, visualised in the game: the state space chart drawn on a screen of its own (the
+- [~] V2 (round 401 in: one demo battle in three swaps its numbers line for a random dimension of the state space, the
+  original's count and WoW Engine's, off-hand; docs/statespace/bars.svg, the series' second chart, each dimension's
+  pair of bars by subject; the owner: a series of charts by subject, forming from the variables, off the wall rather
+  than in the player's face). Human against Martian, visualised in the game: the state space chart drawn on a screen of its own (the
   original's shape inside WoW Engine's, docs/statespace), the demo battle's line among the spokes, its seed's place
   shown; the war map's sectors changing hands as a picture of the possibilities
 - [ ] V3. The demo as a built-in preview: a run of demo battles across factions, sizes and maps, captured (the
   agents' frames) into the trailer's footage, the numbers counting up as it goes (TRAILER.md)
 - [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
   map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
-- [ ] V6. Replays reskinned (round 400, the owner): a record played back with other models, textures and colours
+- [ ] V6. Replays reskinned (round 400, the owner; round 401: a reskin pack picked for a replay, or for a mode, "watch
+  it in one mode", though loose-file overrides already do it): a record played back with other models, textures and colours
   (texture packs, OBJ/glTF models), and models made for the original game working in WoW Engine and the other way
   round (MODELS.md, TEXTURES.md), so a replay is a seed for its own look too
 - [ ] V4. The options and toggles counted too (round 400, the owner: "x many state space of options and toggles as
@@ -107,6 +111,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] F5. The formats probed (round 395): the model, animation, building and ability formats, the cut abilities; the
   sprite files' unused right-click menus and editor boxes found, read out and repurposed for the editors' tools and
   the maps' right-click menus where there's room
+- [ ] F7. The .raw images and the effects mapped (round 401, LENS.md "The finest tip"): the seven .raw files'
+  cells, palettes and uses read out in full; OBJ.ojd's effect records (lifetimes, sprites, parts) listed with their
+  ranges; what the original accepts of new ones found by test. The owner, round 401, in their words: "it is a
+  particle simulation or effects system and as such has its own near infinite state space, potential for different
+  coloured lasers, bullets and a dynamic or modular expandable system where new research options and types of
+  ammunition or special units and buildings can be scripted in or added in or toggle in to any game mode" (only some
+  of its limits are in OBJ.ojd: where the rest live is part of the mapping)
 - [~] F6. The three lenses mapped (round 395, LENS.md "Three lenses"; round 397 in: the chart of the first two,
   docs/statespace/chart.svg, and both numbers written out in full, STATESPACE.md "The chart"): the state space drawn as one figure, the
   original's limits and WoW Engine's on every axis; how far the original goes on its own files (the .ojd fixes and

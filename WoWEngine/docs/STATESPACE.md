@@ -200,7 +200,8 @@ Python's integers have no size limit) into [statespace/original.txt](statespace/
 [statespace/engine.txt](statespace/engine.txt), every digit, a hundred to a line (each about 220 KB), and draws
 `statespace/chart.svg` (and `chart.png`, made from it at twice the size for the trailer, by any browser): one spoke a dimension, the distance out along it the number of digits in that dimension's
 count on a log scale (so a choice of 5 and one of 10^218,189 can share a picture), the original's shape (orange)
-inside WoW Engine's (blue). A test keeps the README's banner, the files' digit counts and the rows in agreement; run
+inside WoW Engine's (blue), and (round 401) `statespace/bars.svg`, each dimension's two counts as a pair of bars
+grouped by subject, the second of a series of charts that form from the variables. A test keeps the README's banner, the files' digit counts and the rows in agreement; run
 the tool again when a row changes.
 
 (Round 400, the owner:) the demo battles, the records and their lengths in time are a near-endless set of their own

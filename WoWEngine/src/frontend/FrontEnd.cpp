@@ -2266,6 +2266,15 @@ namespace wow
         statespace::Totals(statespace::Rows(), o, e);
         demoLines = { enginetext::FillText(res.String(enginetext::DmLine1), skirmish::Code(s.seed)),
                       enginetext::FillText(res.String(enginetext::DmLine2), std::to_string(int(e + 0.5))) };
+        // (round 401, the owner: "just a random option, non descript ... like an off the wall chart just randomly
+        // thrown in there") one battle in three, a line of the state space instead: a dimension, the original's
+        // count and WoW Engine's
+        if (const auto rows = statespace::Rows(); !rows.empty() && s.seed % 3 == 0)
+        {
+            const statespace::Row& r = rows[size_t((s.seed / 3) % rows.size())];
+            auto power = [](double l) { return l > 0 ? "10^" + std::to_string(int(l + 0.5)) : std::string("1"); };
+            demoLines[1] = enginetext::FillText(enginetext::FillText(enginetext::FillText(res.String(enginetext::DmFact), r.name), power(r.original), "%o"), power(r.engine), "%e");
+        }
         SDL_Log("Demo battle: %s", skirmish::Describe(s).c_str());
         Execute({ 0x902A, 0 });     // (the skirmish started as the command line starts one: its numbers chosen)
     }

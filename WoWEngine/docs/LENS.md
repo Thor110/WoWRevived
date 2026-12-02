@@ -99,6 +99,35 @@ How far each goes in the original, mapped out by test with the .ojd files fully 
 sharp edge of the lens: the original's limits tuned finely enough to see the new engine's on the other side. In WoW
 Engine they come last, as K1 (the station as a model and a resource boost) and K2 (the railway network in the editor).
 
+## The finest tip: the .raw images and the effects (round 401, the owner)
+
+The owner: "figure out the limits of the original particle system state space .raw files ... the super fine tip of
+the game engine's state space and compatibility layover". What the game has (Dat.wow, read with `wowdump`):
+
+| File | Size | What it is |
+| --- | --- | --- |
+| B-SHAD01.RAW | 1,024 (32 x 32) | the mask under a Martian building's foot (class 14; BATTLEMAP.md) |
+| GUNSHOT.RAW | 16,384 (256 x 64) | the Human lorries' gun beams: an atlas of 16-pixel cells, 4 quads drawn from the gun to the target |
+| HEATRAY.RAW | 24,576 (256 x 96) | the Martians' heat rays, the same way (BATTLEMAP.md "Made ... Animated") |
+| HARROW1/2.RAW, MARROW1/2.RAW | 16,384 each | the war map's route arrows, each side's two (WARMAP.md) |
+
+Seven files, 107,520 bytes of 8-bit palette indices (FFUH-compressed in the archive, all but the mask): every one of
+them a picture the game draws as it is, so their state space is every pixel's 256 values, about 10^258,934 looks,
+kept apart from the earths-and-maps count because it changes how the game looks, not what it plays. They can be
+replaced as loose files: the owner swapped them by name in tests with the original executable (heatray.raw and
+gunshot.raw renamed for each other, each side firing the other's beam), which proves the original's loose DAT
+override works, so the launcher and WoW Engine can use the same overrides for both executables (nothing needs
+renaming now; it's the proof). The rest of what looks like a particle system (explosions, smoke, sparks, debris, the cascading
+explosions) is effect types in OBJ.ojd, each a sprite with its own record, spawned by the battle (BattleMap::
+SpawnEffect, SpawnPart): their state space is those records' fields and the sprites' frames, mapped with the .ojd
+work (TASKLIST F2, F5, F7). Hard to make new things for in the original (its formats and counts are fixed), simple to
+map: the format is known.
+
+The owner (round 401), kept as said: "it is a particle simulation or effects system and as such has its own near
+infinite state space, potential for different coloured lasers, bullets and a dynamic or modular expandable system
+where new research options and types of ammunition or special units and buildings can be scripted in or added in or
+toggle in to any game mode." Only some of its limits live in OBJ.ojd; where the rest are is part of the mapping.
+
 ## Three lenses, mapped (round 395, the owner)
 
 The original game's .ojd files and its executable are the true tip, now known inside and out. The aim is a map of the

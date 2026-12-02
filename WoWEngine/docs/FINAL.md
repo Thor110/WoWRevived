@@ -472,6 +472,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     attack 600, garrison 30, a fortress, the computer on both sides, its seed and numbers over it, the next after
     five seconds, any key or click back with the choices and side restored (checked with the agent); TASKLIST V1-V4.
 
+38. **Round 401**: the demo's random state-space line; docs/statespace/bars.svg; LENS.md "The finest tip" (the seven
+    .raw files, 107,520 bytes, about 10^258,934 looks; the effects in OBJ.ojd and beyond; the owner's words on the
+    effects system kept); TASKLIST F7, V2 in part, V6 noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

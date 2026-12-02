@@ -8,6 +8,7 @@ folder given (docs/statespace by default):
   chart.svg      a radar chart: one spoke a dimension, the distance out along it the number of digits in that
                  dimension's count (on a log scale, so 10 values and 10^218,189 both show), the original game's shape
                  inside WoW Engine's
+  bars.svg       (round 401) the series' second: each dimension's two counts as a pair of bars, by subject
   original.txt   the number of possible earths and maps within the original's limits, every digit
   engine.txt     the same within WoW Engine's
 
@@ -120,6 +121,48 @@ def chart(path, rows, total_o, total_e):
         f.write("\n".join(out) + "\n")
 
 
+def bars(path, rows):
+    """(round 401) the series' second chart: each dimension a pair of bars, the original's over WoW Engine's, their
+    length the digits in the count (log scale), grouped by subject (Earth, Battle maps, Saves, Skirmish)"""
+    W = 960
+    groups = []
+    for r in rows:
+        subject = r[0].split(":")[0]
+        if not groups or groups[-1][0] != subject:
+            groups.append((subject, []))
+        groups[-1][1].append(r)
+    top = math.log10(1 + max(log10(factors(r[2])) for r in rows))
+    y, out = 70, []
+    left, room = 330, 560
+
+    def length(e):
+        return room * math.log10(1 + e) / top
+
+    for subject, members in groups:
+        out.append(f'<text x="24" y="{y + 14}" fill="#e8d8b8" font-size="16">{subject}</text>')
+        y += 24
+        for r in members:
+            name = r[0].split(":", 1)[1].strip() if ":" in r[0] else r[0]
+            o, e = log10(factors(r[1])), log10(factors(r[2]))
+            out.append(f'<text x="{left - 10}" y="{y + 15}" fill="#d0c0a0" font-size="13" text-anchor="end">{name}</text>')
+            for k, (v, fill, stroke) in enumerate(((o, "#9f4f1f", "#ffa060"), (e, "#2f6f9f", "#7fc4ff"))):
+                w = max(2.0, length(v))
+                out.append(f'<rect x="{left}" y="{y + k * 11}" width="{w:.1f}" height="9" fill="{fill}" stroke="{stroke}"/>')
+                label = "1" if v <= 0 else f"10^{round(v):,}"
+                out.append(f'<text x="{left + w + 6:.1f}" y="{y + k * 11 + 8}" fill="{stroke}" font-size="10">{label}</text>')
+            y += 30
+        y += 8
+    H = y + 50
+    head = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+            'font-family="Georgia, \'Times New Roman\', serif">',
+            f'<rect width="{W}" height="{H}" fill="#14100c"/>',
+            '<text x="480" y="38" fill="#e8d8b8" font-size="24" text-anchor="middle">The state space, dimension by dimension</text>']
+    foot = [f'<text x="24" y="{H - 20}" fill="#8a7c66" font-size="12">Orange the original game, blue WoW Engine; each bar the '
+            'number of digits in its count, on a log scale.</text>', "</svg>"]
+    with open(path, "w", newline="\n") as f:
+        f.write("\n".join(head + out + foot) + "\n")
+
+
 def main():
     wowdump = sys.argv[1] if len(sys.argv) > 1 else "wowdump"
     folder = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "..", "docs", "statespace")
@@ -132,6 +175,7 @@ def main():
     de = write_number(os.path.join(folder, "engine.txt"),
                       "The possible earths and maps within WoW Engine's limits (WoW Engine's state space)", total_e, rows, 2)
     chart(os.path.join(folder, "chart.svg"), rows, do - 1, de - 1)
+    bars(os.path.join(folder, "bars.svg"), rows)
     print(f"original: {do:,} digits; WoW Engine: {de:,} digits; written to {os.path.normpath(folder)}")
 
 
