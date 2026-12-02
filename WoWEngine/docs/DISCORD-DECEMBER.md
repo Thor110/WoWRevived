@@ -18,6 +18,7 @@ running list, a line a round, stays in DISCORD.md.
 - The earth editor: change the seed, sectors, size, land, islands, roughness and a fractal over it, and watch the earth made again; play it, dump its seed, dump it as a mod.
 - The earth editor: Translate to the new format turns the original British Isles into a made earth to edit from; This seed, explained takes a seed apart key by key, in your language, red where it passes the original's limits.
 - The war map editor: drag sectors (they roll like jelly), drag one out to sea for an island, drag a border line, merge (M), add (A), cut (Delete), grow and shrink with the wheel, roughen a border (E, Shift+E) or bend it along a fractal (F); R resets, N a new seed, Backspace undoes step by step.
+- The war map editor's sea and land brush: W paints sea, Shift+W land, kept in the seed.
 - Fractals: the 197 charted fractals of Sieve's fractal dimension as templates, for earths, borders and battle maps (mods can add their own).
 - The editor: play both sides of a single-player game yourself, hotseat or against the computer; turned on mid-game it asks first, and every edit can be undone one at a time from the Escape menu.
 - The battle map editor: raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).

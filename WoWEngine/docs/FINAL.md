@@ -483,6 +483,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     each round with README section 15; TASKLIST V7 (the battle described before it's fought); `[Modern] "Colour
     vision"` (the whole picture daltonised, last); TASKLIST AX1-AX3, the compatibility layers' tree, V8.
 
+41. **Round 404**: A6 in part, the war map editor's sea and land brush (`paint=`, W / Shift+W, lakes kept, tested); the
+    viewer's caption inside its frame on both sides; the owner's title card for the trailer.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

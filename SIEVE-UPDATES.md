@@ -120,3 +120,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 401 | 401 (the engine at 383) | - | - | WoWEngine only: the state space's bar chart; a random fact in the demo battle; the .raw images and effects mapped as the finest tip |
 | 402 | 402 (the engine at 383) | - | - | WoWEngine only: the December announcement; the state space viewer in the game |
 | 403 | 403 (the engine at 383) | - | - | WoWEngine only: five charts in the state space viewer; patch notes kept (PATCHNOTES.md); colour vision |
+| 404 | 404 (the engine at 383) | - | - | WoWEngine only: the war map editor's sea and land brush (paint=); the viewer's caption inside its frame |

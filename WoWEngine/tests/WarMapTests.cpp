@@ -486,7 +486,7 @@ TEST("earth: shape=original takes the land and sectors from the original's map")
 TEST("seed keys: every key of a full line has its explanation")
 {
     auto s = wow::skirmish::Parse("v3 seed=1 kind=multiverse sectors=12 width=900 height=900 land=40 islands=5 rough=60 lands=1 "
-                                  "moves=1:2:3 cut=2 grow=3:150 landpull=50 shape=original edges=1:2:30:25 fractal=koch fpower=60 fuse=2");
+                                  "moves=1:2:3 cut=2 grow=3:150 landpull=50 shape=original edges=1:2:30:25 fractal=koch fpower=60 fuse=2 paint=100:120:30:0");
     CHECK(s.has_value());
     const std::string line = wow::skirmish::Describe(*s, true);
     size_t keys = 0;
@@ -503,6 +503,27 @@ TEST("seed keys: every key of a full line has its explanation")
         at = end + 1;
     }
     CHECK(keys >= 30);
+}
+
+// (round 404, TASKLIST A6) the sea and land brush: paint= read and written back; sea painted into the land and land into
+// the sea, a painted island kept however small
+TEST("earth: paint= paints sea into land and land into sea")
+{
+    const auto paints = wow::warmap::ParsePaints("100:120:30:0,x,50:60:20:1");
+    CHECK_EQ(int(paints.size()), 2);
+    CHECK(wow::warmap::PaintsText(paints) == "100:120:30:0,50:60:20:1");
+    wow::warmap::EarthSettings e;
+    e.seed = 0x9A1D7ull;
+    e.sectors = 8;
+    e.width = e.height = 800;
+    const auto plain = wow::warmap::GenerateEarth(e);
+    auto landAt = [](const wow::warmap::Geography& g, int x, int y) { const int l = g.labels[size_t(y) * 800 + size_t(x)]; return l > 0 && l <= 30; };
+    CHECK(landAt(*plain, 400, 400));        // (the middle is land, the corner sea)
+    CHECK(!landAt(*plain, 40, 40));
+    e.paints = { { 400, 400, 25, 0 }, { 40, 40, 15, 1 } };
+    const auto painted = wow::warmap::GenerateEarth(e);
+    CHECK(!landAt(*painted, 400, 400));
+    CHECK(landAt(*painted, 40, 40));
 }
 
 // (round 390) the README's banner shows the state space's two numbers: kept the same as the count, so when the

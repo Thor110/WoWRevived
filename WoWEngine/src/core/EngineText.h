@@ -145,7 +145,8 @@ namespace wow::enginetext
         DmFact,                                                                                               // 1929 (round 401)
         SsHeading, SsShape, SsBars, SsAbout, SsKey,                                                           // 1930-1934 (round 402)
         SsChart, SsPie, SsLines, SsGain,                                                                      // 1935-1938 (round 403)
-        Last = 1938,
+        EePaintSea, EePaintLand, KyMapPaint,                                                                  // 1939-1941 (round 404)
+        Last = 1941,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -747,6 +748,9 @@ namespace wow::enginetext
         { EeExplainHeading, { "The seed, key by key (%s)", "La graine, clé par clé (%s)", "Der Startwert, Schlüssel für Schlüssel (%s)", "Il seme, chiave per chiave (%s)", "La semilla, clave a clave (%s)" } },
         { DmLine1, { "Demo battle, seed %s: the computer on both sides", "Bataille de démonstration, graine %s : l'ordinateur des deux côtés", "Vorführschlacht, Startwert %s: der Computer auf beiden Seiten", "Battaglia dimostrativa, seme %s: il computer da entrambe le parti", "Batalla de demostración, semilla %s: el ordenador en ambos bandos" } },
         { DmLine2, { "One of 239,811,840 battles a seed; 10^%s earths and maps in all. Any key: the menu.", "Une de 239 811 840 batailles par graine ; 10^%s terres et cartes en tout. Une touche : le menu.", "Eine von 239.811.840 Schlachten je Startwert; 10^%s Erden und Karten. Eine Taste: das Menü.", "Una di 239.811.840 battaglie per seme; 10^%s terre e mappe in tutto. Un tasto: il menu.", "Una de 239.811.840 batallas por semilla; 10^%s tierras y mapas. Una tecla: el menú." } },
+        { EePaintSea, { "Sea painted (Backspace undoes).", "Mer peinte (Retour arrière annule).", "Meer gemalt (Rücktaste macht rückgängig).", "Mare dipinto (Backspace annulla).", "Mar pintado (Retroceso deshace)." } },
+        { EePaintLand, { "Land painted (Backspace undoes).", "Terre peinte (Retour arrière annule).", "Land gemalt (Rücktaste macht rückgängig).", "Terra dipinta (Backspace annulla).", "Tierra pintada (Retroceso deshace)." } },
+        { KyMapPaint, { "Paint sea (Shift: land)", "Peindre la mer (Maj : la terre)", "Meer malen (Umschalt: Land)", "Dipingi il mare (Maiusc: terra)", "Pintar mar (Mayús: tierra)" } },
         { SsChart, { "Chart: %s (click for the next)", "Graphique : %s (cliquez pour le suivant)", "Diagramm: %s (Klick: das nächste)", "Grafico: %s (clic per il prossimo)", "Gráfico: %s (clic para el siguiente)" } },
         { SsPie, { "the pie", "le camembert", "der Kreis", "la torta", "el pastel" } },
         { SsLines, { "the lines", "les lignes", "die Linien", "le linee", "las líneas" } },

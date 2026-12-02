@@ -99,3 +99,4 @@ new lines go at the end.
 - The state space viewer has five charts a click apart (the shape, bars, a pie, lines and WoW Engine's gain), drawn over the menu's own artwork.
 - Patch notes kept for every update (docs/PATCHNOTES.md).
 - Colour vision (a Modern option): the whole picture corrected for protanopia, deuteranopia or tritanopia.
+- The war map editor: W paints sea where the mouse is, Shift+W land, kept in the seed (lakes stay lakes, islands stay however small).

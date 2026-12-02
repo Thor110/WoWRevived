@@ -52,7 +52,12 @@ namespace wow::warmap
         // (round 393, the owner: "translate to new format") the land and the 30 sectors' middles taken from the
         // original's war map (its sector map, SetOriginalShape), its size too; edited from there as any made earth
         bool originalShape = false;
+        // (round 404, TASKLIST A6) the sea and land brush: circles painted sea (land 0) or land (1), in order
+        struct Paint { int x, y, r, land; };
+        std::vector<Paint> paints;
     };
+    std::vector<EarthSettings::Paint> ParsePaints(const std::string& text);
+    std::string PaintsText(const std::vector<EarthSettings::Paint>& paints);
     // (round 393) the original's sector map (each pixel its sector, 1-30, else 0), for originalShape: the front end gives
     // it once the game's pictures are read; without it an originalShape earth is made as any other
     void SetOriginalShape(int width, int height, std::vector<uint8_t> labels);
@@ -85,6 +90,7 @@ namespace wow::warmap
         e.landPull = s.landPull;
         e.edges = ParseEdges(s.edges);
         e.originalShape = s.shape == 1;
+        e.paints = ParsePaints(s.paint);
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

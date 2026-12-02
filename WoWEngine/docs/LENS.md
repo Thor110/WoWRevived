@@ -69,6 +69,15 @@ reached from its own menus) and WoW Engine widens the rest; both read the same s
 expected bytes checked first, and a page that fails must leave the original exactly as it was. Kept as an idea
 (TASKLIST 50, Phase 8: the end of the list, round 391) and done there.
 
+## A campaign made in an instant, for both games (round 404, the owner)
+
+With the original's constraints switched on, a campaign generated at random in an instant (its earth held to the
+British Isles' frame and 30 sectors, its battle maps packed for the original, its saves in the original's sizes) is at
+once a campaign both executables play: WoW Engine everywhere, the original executable on Windows. Every seed a new
+campaign for a 1998 game, as many as there are seeds. And the fun side of it the owner named: as many projects as
+there are names for them (WoWRevived, WoWEngine, WoWExpanded, WoWUltimate...), the naming problem of a state space
+without end. TASKLIST B5 and E1 make it a button.
+
 ## One ini for both executables (round 399, the owner)
 
 The original game kept its settings and limits in the registry; WoWRevived's patches redirect them into

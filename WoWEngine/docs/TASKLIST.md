@@ -24,7 +24,8 @@ a later item needs an earlier one. Ticked here as they're done.
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
 
-- [ ] A6. Drawing roads and sea (round 396, the owner): in the battle map editor, a road brush (the ground painted
+- [~] A6 (round 404 in: the war map editor's W paints sea where the mouse is, Shift+W land, a lake kept as a lake and a
+  painted island kept, the line's paint=, tested; next the battle map editor's road brush). Drawing roads and sea (round 396, the owner): in the battle map editor, a road brush (the ground painted
   from the map's own road texels, as made maps already borrow the original's; roads are in the painted ground, not
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
@@ -40,7 +41,9 @@ a later item needs an earlier one. Ticked here as they're done.
 **Compatibility layers** (round 403, the owner): every fix, file format, variant, mod and limit a node on a tree of
 compatibility and flexibility layers, each toggled: the original loaded without a fix (the airship file fix, the Cotton
 Factory and Sector 22 files, TEXT.ojd's) or with it, the mods and the engine's limits the same way, every combination
-possible and shown as a chart (F6, V8); WoWRevived's fixes and WoW Engine's as one list.
+possible and shown as a chart (F6, V8); WoWRevived's fixes and WoW Engine's as one list. (Round 404, the owner:) each layer
+counted in the state space, and shown and switched in the editors and the native WoWViewer (51), so the crossover of
+every fix and change is one more modular dimension.
 
 **Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
@@ -100,6 +103,8 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] B4. Viewfinders: cut or scale for the exports (10)
 - [ ] B5. Export in the original's formats (11) and everything the engine writes constrainable (0l)
 - [ ] B6. The soft transfer: the sector tables patched into WoW.exe (12)
+- [ ] B7. A campaign made in an instant for both games (round 404, the owner; LENS.md): one button, a random campaign
+  held to the original's constraints, written where both executables find it (the original's on Windows)
 
 **C. Files, settings, menus and keys** (Phase 3, 0h)
 - [ ] C0. The automatic updater, early (round 394, the owner: "integrate the automatic updater as soon as possible"):

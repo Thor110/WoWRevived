@@ -213,6 +213,32 @@ namespace wow::warmap
         return out;
     }
 
+    std::vector<EarthSettings::Paint> ParsePaints(const std::string& text)
+    {
+        std::vector<EarthSettings::Paint> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            const size_t end = std::min(text.find(',', at), text.size());
+            int x = -1, y = -1, r = 0, v = 0;
+            if (std::sscanf(text.substr(at, end - at).c_str(), "%d:%d:%d:%d", &x, &y, &r, &v) == 4 && x >= 0 && y >= 0 && r > 0)
+                out.push_back({ std::min(x, 4095), std::min(y, 4095), std::clamp(r, 1, 400), v ? 1 : 0 });
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string PaintsText(const std::vector<EarthSettings::Paint>& paints)
+    {
+        std::string out;
+        for (const auto& p : paints)
+        {
+            if (!out.empty()) out += ',';
+            out += std::to_string(p.x) + ":" + std::to_string(p.y) + ":" + std::to_string(p.r) + ":" + std::to_string(p.land);
+        }
+        return out;
+    }
+
     std::vector<EarthSettings::Grow> ParseGrow(const std::string& text)
     {
         std::vector<EarthSettings::Grow> out;
@@ -367,6 +393,21 @@ namespace wow::warmap
                     if (isLand && e <= threshold) e = threshold + 0.01f;
                     if (!isLand && e > threshold) e = threshold - 0.01f;
                 }
+        // (round 404, TASKLIST A6) the brush's circles, in order: sea under the threshold, land a little over it (a
+        // painted piece of land kept whatever its size, as a moved point's is)
+        for (const EarthSettings::Paint& p : settings.paints)
+        {
+            const int px0 = std::clamp(p.x, 0, W - 1), py0 = std::clamp(p.y, 0, H - 1);
+            for (int y = std::max(0, py0 - p.r); y <= std::min(H - 1, py0 + p.r); y++)
+                for (int x = std::max(0, px0 - p.r); x <= std::min(W - 1, px0 + p.r); x++)
+                {
+                    if ((x - px0) * (x - px0) + (y - py0) * (y - py0) > p.r * p.r) continue;
+                    float& e = elevation[idx(x, y)];
+                    if (p.land) e = std::max(e, threshold + 0.02f);
+                    else e = std::min(e, threshold - 0.02f);
+                }
+            if (p.land) keepPieces.push_back(idx(px0, py0));
+        }
         std::vector<uint8_t> land(N);
         for (size_t i = 0; i < N; i++) land[i] = elevation[i] > threshold ? 1 : 0;
         // one land mass (the largest piece), and its lakes filled
@@ -414,7 +455,15 @@ namespace wow::warmap
                 for (size_t i = 0; i < N; i++) if (land[i] && comp[i] != biggest && !kept[size_t(comp[i])] && sizes[size_t(comp[i])] < least) land[i] = 0;
             sizes = components(0, comp);
             const int ocean = comp[0];      // (the corner is always sea)
-            for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean) land[i] = 1;
+            // (round 404) a lake the brush painted stays a lake: the water it's in isn't filled
+            std::vector<bool> painted(sizes.size(), false);
+            for (const EarthSettings::Paint& p : settings.paints)
+                if (!p.land)
+                {
+                    const size_t at = idx(std::clamp(p.x, 0, W - 1), std::clamp(p.y, 0, H - 1));
+                    if (!land[at] && comp[at] >= 0) painted[size_t(comp[at])] = true;
+                }
+            for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean && !painted[size_t(comp[i])]) land[i] = 1;
         }
         std::vector<int> landPixels;
         for (size_t i = 0; i < N; i++) if (land[i]) landPixels.push_back(int(i));

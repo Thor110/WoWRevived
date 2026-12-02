@@ -28,6 +28,7 @@ namespace wow
             using Menu::Menu;
             static constexpr int Shift = 145;                       // the menu to the right, the chart on the left
             static constexpr Rect Area{ 6, 36, 280, 410 };          // (the earth editor's layout)
+            static constexpr int CaptionH = 100;                    // (round 404: room for the Martians' larger letters)
             int chart = 0;
             bool martian = false;      // (the frame and grid in the side's own tint)
 
@@ -67,7 +68,7 @@ namespace wow
                 if (chart == 0)
                 {
                     // the shape: a spoke a dimension, the distance out the digits in its count (a log scale)
-                    const double cx = x0 + Area.w / 2.0, cy = y0 + Area.h / 2.0 - 20, R = Area.w / 2.0 - 30;
+                    const double cx = x0 + Area.w / 2.0, cy = y0 + (Area.h - CaptionH) / 2.0, R = std::min(Area.w / 2.0 - 30, (Area.h - CaptionH) / 2.0 - 12);
                     for (double ring = 1; ring <= top * 1.0001; ring *= 10)
                     {
                         const double rr = R * std::log10(1 + ring) / logTop;
@@ -101,7 +102,7 @@ namespace wow
                 {
                     // (round 403) the pie: two rings of slices, the original's inside, WoW Engine's outside, each slice a
                     // dimension weighed by the digits in its count (a log scale, so none vanishes)
-                    const double cx = x0 + Area.w / 2.0, cy = y0 + Area.h / 2.0 - 30, R = Area.w / 2.0 - 24;
+                    const double cx = x0 + Area.w / 2.0, cy = y0 + (Area.h - CaptionH) / 2.0, R = std::min(Area.w / 2.0 - 24, (Area.h - CaptionH) / 2.0 - 8);
                     for (int ring = 0; ring < 2; ring++)
                     {
                         double sum = 0;
@@ -129,7 +130,7 @@ namespace wow
                 {
                     // (round 403) the lines: each side's counts as a line across the dimensions; the gain (4): the bars
                     // WoW Engine adds to each dimension (its digits over the original's), the original's line over them
-                    const int left = x0 + 14, right = x0 + Area.w - 14, bottom = y0 + Area.h - 90, topY = y0 + 14;
+                    const int left = x0 + 14, right = x0 + Area.w - 14, bottom = y0 + Area.h - CaptionH - 12, topY = y0 + 14;
                     auto yOf = [&](double v) { return bottom - (bottom - topY) * std::log10(1 + v) / logTop; };
                     auto xOf = [&](size_t i) { return left + (right - left) * double(i) / double(rows.size() - 1); };
                     for (double ring = 1; ring <= top * 1.0001; ring *= 10) line(left, yOf(ring), right, yOf(ring), Grid);
@@ -156,7 +157,7 @@ namespace wow
                 else
                 {
                     // the bars: each dimension's two counts, the original's over WoW Engine's
-                    const int rowH = (Area.h - 96) / int(rows.size());    // (above the caption)
+                    const int rowH = (Area.h - CaptionH - 24) / int(rows.size());    // (above the caption)
                     for (size_t i = 0; i < rows.size(); i++)
                     {
                         const int y = y0 + 10 + int(i) * rowH;
@@ -170,7 +171,7 @@ namespace wow
                     }
                 }
                 if (const Font* f = res.GetFont(0x73))
-                    canvas.DrawString(0x73, WrapText(*f, caption, Area.w - 12), Rect{ Area.x + 6, Area.y + Area.h - 74, Area.w - 12, 72 }, TextCentreX, TextColours().staticText);   // (the menus' own text colour, [Colours])
+                    canvas.DrawString(0x73, WrapText(*f, caption, Area.w - 12), Rect{ Area.x + 6, Area.y + Area.h - CaptionH - 4, Area.w - 12, CaptionH }, TextCentreX, TextColours().staticText);   // (the menus' own text colour, [Colours])
                 (void)font;
             }
             std::string caption;

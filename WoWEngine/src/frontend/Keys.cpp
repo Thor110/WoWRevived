@@ -62,7 +62,7 @@ namespace wow
             { "War map editor other side", SDLK_H, KyMapSide }, { "War map editor jelly", SDLK_J, KyMapJelly },
             { "War map editor land pull", SDLK_L, KyMapLandPull }, { "War map editor undo", SDLK_BACKSPACE, KyMapUndo },
             { "War map editor merge", SDLK_M, KyMapMerge }, { "War map editor border roughness", SDLK_E, KyMapEdge },
-            { "War map editor border fractal", SDLK_F, KyMapEdgeFractal },
+            { "War map editor border fractal", SDLK_F, KyMapEdgeFractal }, { "War map editor paint sea", SDLK_W, KyMapPaint },
         };
         static const std::vector<KeyAction> None;
         switch (group)

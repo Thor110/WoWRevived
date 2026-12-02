@@ -70,6 +70,7 @@ namespace wow
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
+        constexpr int CmdEarthPaint = 0x9074;       // (round 404) W: sea at the mouse (Shift: land); param x << 12 | y, bit 24 land
         constexpr int CmdEarthExplain = 0x906F;     // (round 394) the line explained key by key: param the page
         constexpr int CmdEarthTranslate = 0x906E;   // (round 393) the original's earth as a made one, to edit
         constexpr int CmdEarthEdge = 0x906D;    // (round 392) E: a border's roughness, param a << 16 | b << 8 | 1 rougher
@@ -414,6 +415,8 @@ namespace wow
                         return Command{ CmdEarthEdge, (a << 16) | (b << 8) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 0 : 1) };
                     return std::nullopt;
                 }
+                if (key == SDLK_W && at)                                    // (round 404: the sea and land brush)
+                    return Command{ CmdEarthPaint, (std::min(ex, 4095) << 12) | std::min(ey, 4095) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? (1 << 24) : 0) };
                 if (key == SDLK_F && at)                                    // (round 392: the earth's fractal along the border)
                 {
                     int a = 0, b = 0;
@@ -1164,7 +1167,7 @@ namespace wow
                 return true;
             }
             if (command.param) s.seed = skirmish::FreshSeed();
-            else { s.moves.clear(); s.cut.clear(); s.grow.clear(); s.edges.clear(); }     // (round 393: the borders' own too)
+            else { s.moves.clear(); s.cut.clear(); s.grow.clear(); s.edges.clear(); s.paint.clear(); }     // (round 393: the borders' own too; 404: the brush's)
             earthStatus = res.String(command.param ? enginetext::EeNewSeed : enginetext::EeReset);
             earthWarn = false;
             EarthEdited(before, s);
@@ -1174,6 +1177,23 @@ namespace wow
         case CmdEarthExplain:
             ShowMenu(EarthExplainMenu(command.param), CmdEarthFiles);
             return true;
+        case CmdEarthPaint:
+        {
+            // (round 404, TASKLIST A6) a circle of sea (or land) where the mouse is, a fiftieth of the earth across,
+            // kept in the line's paint= so the earth is made the same again
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            const warmap::EarthSettings e = warmap::EarthOf(s);
+            auto paints = warmap::ParsePaints(s.paint);
+            const bool landBrush = (command.param >> 24) & 1;
+            paints.push_back({ (command.param >> 12) & 4095, command.param & 4095, std::max(12, std::max(e.width, e.height) / 50), landBrush ? 1 : 0 });
+            s.paint = warmap::PaintsText(paints);
+            if (s.sectors < 0) s.sectors = e.sectors;
+            earthStatus = res.String(landBrush ? enginetext::EePaintLand : enginetext::EePaintSea);
+            earthWarn = false;
+            EarthEdited(before, s);
+            return true;
+        }
         case CmdEarthTranslate:
         {
             KeepOriginalShape();

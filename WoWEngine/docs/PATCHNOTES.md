@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-404 (round 404)
+
+- The war map editor's sea and land brush: W paints sea where the mouse is, Shift+W land, a fiftieth of the earth
+  across; kept in the seed line (`paint=`), a painted lake kept as a lake, a painted island kept however small;
+  rebindable on the Keys screen; explained in This seed, explained; tested.
+- The state space viewer's caption moved up, inside its frame on both sides (the Martians' letters are larger).
+- LENS.md "A campaign made in an instant, for both games" (TASKLIST B7).
+- TRAILER.md: the owner's title card. TASKLIST: every layer of fixes counted and switched in the editors and WoWViewer.
+
 ## WoWEngine-update-403 (round 403)
 
 - The state space viewer's charts: the shape, the bars, the pie (two rings, the original's inside), the lines, and
