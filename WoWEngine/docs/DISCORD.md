@@ -103,3 +103,5 @@ new lines go at the end.
 - Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.
 - The save editor's group limit fits each kind: 4 for machines the original fields one at a time, 8 for the rest.
 - Linux releases have a WoWEngine.desktop launcher beside the programs.
+- Units to a built group (a Modern option): factories build groups of any size, up to 256.
+- The state space viewer: G steps through the charts, as H swaps sides.

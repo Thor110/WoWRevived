@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-406 (round 406)
+
+- `[Modern] "Units to a built group"`: a factory's new groups that many battle units (1-256; 0, the default, the type's
+  own; never in a network game). Built and tested in the suite, not yet played through in a game.
+- The state space viewer: G (or Right) the next chart, Shift+G (or Left) the one before; each side keeps its own look.
+- TASKLIST: E6 (scales: map sizes, built groups, forces, groups joining); Q2 waits on E2; Q11 in the code already.
+
 ## WoWEngine-update-405 (round 405)
 
 - `[Modern] "Sound borders scaled"`: all four sides of the sound borders scaled on a larger screen (the original

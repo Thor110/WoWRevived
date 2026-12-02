@@ -378,6 +378,12 @@ menu and the one button in Game Options; turning WoW Engine's options on sets it
 again so every new entry shows; after that the switch stays in Presets. An install played before keeps what it has.
 The tools' runs (screenshots, agents, the arena, records, matches, `--open`) never count as a first start.
 
+### Units to a built group (round 406)
+
+`[Modern] "Units to a built group"` (0, the type's own): a factory's new group has that many battle units, 1-256,
+instead of its type's own number (5 armoured cars, 3 fighting machines...). Past 8 the original game would crash on
+the save (the save editor's red). Never in a network game.
+
 ### Sound borders scaled (round 405)
 
 `[Modern] "Sound borders scaled"` (off): on a screen larger than 640 x 480 all four sides of the sound borders are

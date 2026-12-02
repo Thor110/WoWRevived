@@ -13,7 +13,7 @@ The definitive preservation patch and revival project for the classic Rage Softw
 ![The state space: the original game inside WoW Engine](WoWEngine/docs/statespace/chart.svg)
 
 ( In the game, Game Options' row reading only 10^218562 opens the same charts, drawn by the game: the shape, the bars,
-the pie, the lines and WoW Engine's gain, a click apart. Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
+the pie, the lines and WoW Engine's gain, a click apart, or G ( Left and Right too ). Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
 
 The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
 

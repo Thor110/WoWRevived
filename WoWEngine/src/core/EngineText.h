@@ -751,7 +751,7 @@ namespace wow::enginetext
         { EePaintSea, { "Sea painted (Backspace undoes).", "Mer peinte (Retour arrière annule).", "Meer gemalt (Rücktaste macht rückgängig).", "Mare dipinto (Backspace annulla).", "Mar pintado (Retroceso deshace)." } },
         { EePaintLand, { "Land painted (Backspace undoes).", "Terre peinte (Retour arrière annule).", "Land gemalt (Rücktaste macht rückgängig).", "Terra dipinta (Backspace annulla).", "Tierra pintada (Retroceso deshace)." } },
         { KyMapPaint, { "Paint sea (Shift: land)", "Peindre la mer (Maj : la terre)", "Meer malen (Umschalt: Land)", "Dipingi il mare (Maiusc: terra)", "Pintar mar (Mayús: tierra)" } },
-        { SsChart, { "Chart: %s (click for the next)", "Graphique : %s (cliquez pour le suivant)", "Diagramm: %s (Klick: das nächste)", "Grafico: %s (clic per il prossimo)", "Gráfico: %s (clic para el siguiente)" } },
+        { SsChart, { "Chart: %s (G for the next)", "Graphique : %s (G : le suivant)", "Diagramm: %s (G: das nächste)", "Grafico: %s (G: il prossimo)", "Gráfico: %s (G: el siguiente)" } },
         { SsPie, { "the pie", "le camembert", "der Kreis", "la torta", "el pastel" } },
         { SsLines, { "the lines", "les lignes", "die Linien", "le linee", "las líneas" } },
         { SsGain, { "WoW Engine's gain", "le gain de WoW Engine", "der Zugewinn von WoW Engine", "il guadagno di WoW Engine", "la ganancia de WoW Engine" } },

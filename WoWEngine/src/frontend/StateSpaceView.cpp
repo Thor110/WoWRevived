@@ -8,6 +8,9 @@
 #include <algorithm>
 #include <cmath>
 #include <optional>
+
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_keycode.h>
 #include <string>
 
 #include "core/EngineText.h"
@@ -186,6 +189,15 @@ namespace wow
                 switch (k) { case 0: r = v; g = up; b = lo; break; case 1: r = down; g = v; b = lo; break; case 2: r = lo; g = v; b = up; break;
                              case 3: r = lo; g = down; b = v; break; case 4: r = up; g = lo; b = v; break; default: r = v; g = lo; b = down; break; }
                 return 0xFF000000u | (uint32_t(r) << 16) | (uint32_t(g) << 8) | uint32_t(b);
+            }
+            // (round 406, the owner: "it fits with the H key that maybe the G key does it for graph") G or Right the next
+            // chart, Shift+G or Left the one before
+            std::optional<Command> OnKey(int key) override
+            {
+                const bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+                if (key == SDLK_G || key == SDLK_RIGHT) return Command{ 0x9073, (chart + (shift && key == SDLK_G ? 4 : 1)) % 5 };
+                if (key == SDLK_LEFT) return Command{ 0x9073, (chart + 4) % 5 };
+                return Menu::OnKey(key);
             }
             // the menu's controls where the menu is drawn
             std::optional<Command> OnMouseButton(int x, int y, bool down) override { return Menu::OnMouseButton(x - Shift, y, down); }

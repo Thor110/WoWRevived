@@ -201,7 +201,9 @@ namespace wow
             if (e.hours != 0.0f) continue;
             if (vehicle)
             {
-                const int k = AddUnit(e.type, sector, players);
+                // (round 406, the owner: "building larger units to begin with") [Modern] "Units to a built group": a
+                // factory's group that many battle units instead of the type's own (0 the type's own)
+                const int k = builtGroup > 0 ? AddObject(e.type, sector, players, 0, builtGroup) : AddUnit(e.type, sector, players);
                 if (Own(players) && k >= 0) RaiseEvent(UnitCompleted, k);
                 e.target = 0xDEADDEAD;
             }

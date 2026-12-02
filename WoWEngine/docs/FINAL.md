@@ -489,6 +489,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 42. **Round 405**: quick wins Q1 (`"Sound borders scaled"`), Q4 (already so), Q6 (`"Most to a group of singles"`), Q10
     (WoWEngine.desktop); the workflow's draft releases (I0); LENS.md "Projects unite".
 
+43. **Round 406**: `[Modern] "Units to a built group"` (Production.cpp, a factory's group size); TASKLIST E6 (scales);
+    Q2 waits on E2 (the war map AI written for one side).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

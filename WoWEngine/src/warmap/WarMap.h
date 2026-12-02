@@ -292,6 +292,7 @@ namespace wow
         int battleDead[2] = { 0, 0 };    // vehicles destroyed in the battle just fought, the player's and the other side's
         void SetStatusStrip(bool on) { statusStrip = on; }   // [Modern] "War map status strip"
         void SetUnlimitedBuilding(bool on) { unlimitedBuilding = on; }   // [Modern] "Unlimited building"
+        void SetBuiltGroup(int n) { builtGroup = match ? 0 : std::clamp(n, 0, 256); }   // (round 406) [Modern] "Units to a built group"
         // MODERN (update 249, docs/MODERN.md "Bridges stay broken"): with [Modern] "Bridges stay broken" on, the
         // bridges destroyed in a sector's battles are kept (by their place on the battle map) until a construction
         // vehicle in the sector with nothing to build has rebuilt them, the lowest of its jobs. The original builds
@@ -848,6 +849,7 @@ namespace wow
         // room for the vehicles they make
         // ("Max units in sector" / "Max boats in sector"); moving into a sector still keeps to those
         bool unlimitedBuilding = false;
+        int builtGroup = 0;     // (round 406) a factory's group size, 0 the type's own (never in a match)
         bool bridgesStayBroken = false;
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
         int applyingPlayer = 0;                          // the player whose command Apply is carrying out

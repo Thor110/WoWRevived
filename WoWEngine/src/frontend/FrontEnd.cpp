@@ -1002,6 +1002,7 @@ namespace wow
             map->SetUpgradedInBattle(ini.GetBool("Modern", "Upgraded buildings in battle", true));
             map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false));
             map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false));
+            map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
         }
@@ -1444,6 +1445,7 @@ namespace wow
         }
         map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false)); // the same
         map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false)); // the same (update 246)
+        map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
         map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false)); // the same (update 249)
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });

@@ -122,3 +122,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 403 | 403 (the engine at 383) | - | - | WoWEngine only: five charts in the state space viewer; patch notes kept (PATCHNOTES.md); colour vision |
 | 404 | 404 (the engine at 383) | - | - | WoWEngine only: the war map editor's sea and land brush (paint=); the viewer's caption inside its frame |
 | 405 | 405 (the engine at 383) | - | - | WoWEngine only: quick wins (sound borders, group most by kind, Linux .desktop); draft releases from the workflow |
+| 406 | 406 (the engine at 383) | - | - | WoWEngine only: units to a built group; scales noted |

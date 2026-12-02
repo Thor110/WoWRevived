@@ -76,6 +76,7 @@ namespace wow::settingstable
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
         { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again.\nA first start (round 390) begins with it off." },
+        { "Modern", "Units to a built group", "0", "How many battle units a factory's new group has (round 406): 0 the type's own (the original's), else\n1-256 (past 8 the original game crashes on the save). Not in a network game." },
         { "Modern", "Sound borders scaled", "0", "On a screen larger than 640 x 480, all four sides of the sound borders scaled with it (round 405); off, as\nthe original, only the inner left and top and the outer right and bottom (ODDITIES.md)." },
         { "Modern", "Colour vision", "Normal", "The whole picture corrected for colour blindness (round 403): Normal, Protanopia, Deuteranopia or\nTritanopia; applied last, to every screen." },
         { "Modern", "Demo battle after", "0", "Minutes on the main menu with nothing pressed before a demo battle plays (round 400): a battle\nskirmish from a fresh seed, the computer on both sides, a large invading army; any key or click goes back. 0 never." },

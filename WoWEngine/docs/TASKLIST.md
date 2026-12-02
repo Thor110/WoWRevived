@@ -82,7 +82,8 @@ the code, the docs and the comments each round.
 **Quick wins** (round 398, the owner: "review all the documents for ideas ... that could be easily and quickly
 implemented along the way"; a reading of the docs, each roughly under a hundred lines, done between the larger items)
 - [x] Q1. The sound's four borders all scaled on larger screens, a Modern option (ODDITIES.md "sound borders") (round 405: `[Modern] "Sound borders scaled"`)
-- [ ] Q2. Side swap's full swap: the computer takes the side left (0e)
+- [ ] Q2. Side swap's full swap: the computer takes the side left (0e; round 406: waits on E2, the war map's computer
+  player is written for one side, its research, lists and plans, so it must first be able to play either)
 - [x] Q3. Clean-up buttons: the logs, the .previous files, the replays, each with a warning (C1, 13; round 398: Presets,
   Clean up the kept copies, every .previous file, checked with the agent; the replays themselves kept for now)
 - [x] Q4. Restore every setting: the Colours and Keys resets joined to the chain (17a) (round 405: already so: the keys are read from the ini at each press and Restore applies the colours at once, so a reset section takes effect straight away)
@@ -92,7 +93,8 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md)
 - [ ] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1)
 - [x] Q10. A Linux .desktop file written by the launcher at install (16) (round 405: WoWEngine.desktop beside the programs in a Linux release, made by make_release.py, finding its own folder)
-- [ ] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5)
+- [~] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5; round 406: in the code already, the
+  battle's end handing its broken bridges to the war map, kept in .bridges; a real battle's check is left)
 - [x] Q12. Midnight and noon as 12am / 12pm, a Modern option off by default (ODDITIES.md; round 398: `[Modern] "12 o'clock"`)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
@@ -130,6 +132,11 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] E3. Units and build lists across the sides (29a); units that absorb units (0j)
 - [ ] E4. The network game's rest (28); network play reads ownership only (0f)
 - [ ] E5. Crowded battles faster (29); formations and ways to move (0i)
+- [~] E6. Scales (round 406, the owner: "a scale system for how big individual sectors maps are and the general unit
+  numbers or build numbers per individual group ... building larger units to begin with", every one a setting, off
+  until found, the one switch turning everything on or off): round 406 in, `[Modern] "Units to a built group"` (a
+  factory's groups that many battle units, 1-256; never in a network game); next a sector's battle map size scaled,
+  the war map's own groups and a start's forces scaled, groups joining into one (0j)
 
 **F. The computer player, tests and mods** (Phase 6, 0m)
 - [ ] F1. WoW Engine's own AI stronger (30); agents in every mode (31); the cleanups left (32)

@@ -39,6 +39,7 @@ running list, a line a round, stays in DISCORD.md.
 - Auto Resolve now says on the war map who took the sector.
 - The launcher has an Options page: on Windows it can start the original game (WoWRevived's patched WoW.exe) instead of WoW Engine, both reading the same WoWRevived.ini.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.
+- Units to a built group (a Modern option): factories build groups of any size, up to 256.
 - Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.
 - Linux releases have a WoWEngine.desktop launcher beside the programs.
 - A Modern option shows noon and midnight as 12 on the war map's finishing times.
@@ -54,7 +55,7 @@ running list, a line a round, stays in DISCORD.md.
 - Road and sea brushes in the editors, and the original-limits toggle and viewfinders for making maps the original can play.
 - Seeds everywhere: every seed box loading any saved seed, and seed chains.
 - Made battle maps with roads, towns, houses and street lamps, from a catalogue of the original maps.
-- More sides and sectors: up to 28 bots on the original map, earths past 30 sectors, factions by count.
+- More sides and sectors: up to 28 bots on the original map, earths past 30 sectors, factions by count; scales for map sizes and forces.
 - The automatic updater in the launcher, the HD videos downloaded through it, and language packs for all five languages.
 - The launcher's options in pages, the old launcher's Advanced Settings among them.
 - A built-in trailer from the demo battles; demo settings on a menu of their own; a coming battle described before it's fought, from the computer's own runs of it.
