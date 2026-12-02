@@ -195,7 +195,10 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   editor in the engine too if it's wanted there. (The owner, round 427:) the new one mirrors the old one's whole
   layout and every tool, form by form (the WinForms designer files are its map), and the TEXT.ojd editing tools go
   into the game itself as well; every tool and layer built so a later translation or processing run (C0k) can drive
-  it
+  it. (Round 430, the owner:) being SDL3 like the engine, the new WoW Viewer can be a full program-style editor beside
+  the in-game one, as a common game engine's editor is (panels, a scene view, an outliner, inspectors): the maps,
+  the earths, the saves, the models and their animations, and a place to mend the BSP buildings' missing faces for
+  the 3D view (H1, not built yet: the IOBs' planes and triangles are read for the lighting, not drawn as 3D)
 - [ ] F6. Maps and mods across versions (round 425, the owner): the editors opened straight from the command line skip
   the intros (done: --map-editor, --save-editor, with --mod for any mod or series of mods, so maps are made for any of
   them); each mod and map saying the version and rules it was made under (its manifest, HOOKS.md) and translated
@@ -385,7 +388,17 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     putting them back; README-FAQ says how. (Round 428-429, the owner:) each zip the three FMV folders at its top,
     for extracting straight over the game; when the updater fetches them it picks the zip by the release the
     install's speech and movies came from ([WoW Engine] "Human disc language", which the installer writes, the text's
-    "Language" only standing in where an older install has none), so a region gets its own timings Still to try on Windows: the original WoW.exe with a .smk removed (the
+    "Language" only standing in where an older install has none), so a region gets its own timings. (Round 430:
+    built in the launcher: HD-MOVIES.txt beside it holds each region's link (the owner fills them in as the zips go
+    up; an update may bring a newer list, and every older zip stays reachable, versions kept as everything else is);
+    Install again or repair offers "Download the HD movies (<region>, about 800 MB)" while they aren't in, with a bar,
+    the MB done of the whole, the speed and the time left; curl fetches it (Windows 10 and later, macOS, Linux), only
+    the three FMV folders are taken out (a folder above them in the zip is read the same; each file's CRC checked,
+    written beside its place and moved in whole), the zip removed, then the .smk clean-up offered; WoWLauncher
+    --get-hd-movies does it from a script. Tried on a local server with both layouts. Still to come (the owner,
+    round 430): the same from the game itself (a Game Options row starting the launcher's fetch, or the engine's own
+    once the updater is shared code), and from the new WoW Viewer; updating in the game and restarting into the new
+    version, the saves and their state carried across (C0b-C0d)) Still to try on Windows: the original WoW.exe with a .smk removed (the
     DLL plays the .mp4 by name, but whether WoW.exe looks for the .smk first isn't known))
   - [ ] C0k. Every language, later (round 422, the owner: "record this process for the pdfs ... prepare a series of
     tests and routine to create at least the text and manuals for all spoken and or written languages ... a super
@@ -512,12 +525,18 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] G1. Territory over time (39b); living borders (40); moving capitals (41)
 
 **H. 3D and first person** (Phases 6b and 6c)
-- [ ] H1. The BSP buildings drawn, double-sided (43, 45); snapping back to the original (48)
+- [ ] H1. The BSP buildings drawn, double-sided (43, 45); snapping back to the original (48). (Round 430, the owner:)
+  the 3D toggle and the original's ways as one set of choices to switch between, and free control of the battle map's
+  view whatever the models are: turn, pan and tilt even with the 3D models off and the BSPs incomplete (the
+  missing faces shown as they are, mirrored where the model is symmetric, or the pictures kept facing the camera).
+  What's there now: zoom (+, -, the wheel, R) and Walk about's paused first-person view (F8), which turns and flies
+  through the battle in 3D; the view turned in a running battle isn't built yet
 - [ ] H2. A unit played in first person (46); the tripod HUD (47)
 - [ ] H3. A simple model editor, the missing walls (44)
 
 **I. The release** (Phase 7)
-- [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first); and language packs (round
+- [~] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first; round 430: built, C0i, the links
+  to come in HD-MOVIES.txt); and language packs (round
   394): each language's voices, text and movies a pack, with a backup pack of the original's, so the five languages
   swap in and out and back (separate files per language, through the updater, C0)
 - [~] I0. Releases from the builds (round 405, the owner): the workflow's "Run workflow" with "release" ticked makes a

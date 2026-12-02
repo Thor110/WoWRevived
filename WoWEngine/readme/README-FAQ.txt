@@ -66,7 +66,9 @@ I already have the game installed with WoWRevived. Do I need to install again?
   the original game, from its Options.
 
 How do I get the HD movies?
-  WoWRevived's 1080p upscales come as a zip for your game's language with the FMV, FMV-Human and FMV-Martian folders
+  The launcher fetches them: Options, Install again or repair, "Download the HD movies" (about 800 MB for your
+  game's release), with a bar, the size, the speed and the time left. Or by hand: WoWRevived's 1080p upscales come
+  as a zip for your game's language with the FMV, FMV-Human and FMV-Martian folders
   at its top: extract it straight into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it
   replaces.
   WoW Engine and the original game (from the launcher) both play the .mp4 where there is one; on Linux and macOS WoW

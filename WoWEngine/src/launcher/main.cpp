@@ -15,6 +15,7 @@
 #include "core/Bmp.h"
 #include "core/GameFiles.h"
 #include "core/TextOjd.h"
+#include "core/Zip.h"
 #include "install/Installer.h"
 #include "launcher/Ui.h"
 #include "platform/Launch.h"
@@ -290,7 +291,7 @@ namespace
         size_t tracks = 0;
     };
 
-    enum class Phase { Ready, Waiting, Copying, NeedOtherDisc, Done, Failed }; // Ready: installed, the launcher screen
+    enum class Phase { Ready, Waiting, Copying, NeedOtherDisc, Done, Failed, Downloading }; // Ready: installed, the launcher screen
 
     struct Cancelled {};
 
@@ -306,6 +307,8 @@ namespace
         double progress = 0;
         InstallResult result;
         bool startRequested = false, skipRequested = false;
+        std::string hdUrl, hdLanguage;          // (round 430) the HD movies' zip being fetched, and for which release
+        std::string hdDone;                     // what the fetch came to, said when the launcher screen comes back
         std::atomic<bool> quit{ false };
         std::condition_variable wake;
     };
@@ -331,6 +334,156 @@ namespace
         return found;
     }
 
+    // (round 430, TASKLIST C0i, the owner: WoWRevived's HD movies, one zip a region, "download unpack and work")
+    // HD-MOVIES.txt beside the launcher: a line for each region's zip, "English = <link>" (the five releases'
+    // names); the updater may bring a newer list. The install's region is the release its speech and movies came
+    // from ([WoW Engine] "Human disc language", which the installer writes), its text's language standing in.
+    std::string HdMoviesUrl(const fs::path& game, std::string& language)
+    {
+        language = ReadSetting(game, "WoW Engine", "Human disc language", "");
+        if (language.empty()) language = ReadSetting(game, "WoW Engine", "Language", "English");
+        const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
+        std::ifstream in(base / "HD-MOVIES.txt");
+        std::string line;
+        while (std::getline(in, line))
+        {
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+            const size_t eq = line.find('=');
+            if (line.empty() || line[0] == '#' || line[0] == ';' || eq == std::string::npos) continue;
+            std::string key = line.substr(0, eq), value = line.substr(eq + 1);
+            while (!key.empty() && key.back() == ' ') key.pop_back();
+            while (!value.empty() && value.front() == ' ') value.erase(value.begin());
+            if (SDL_strcasecmp(key.c_str(), language.c_str()) == 0 && (value.rfind("https://", 0) == 0 || value.rfind("http://", 0) == 0)) return value;
+        }
+        return {};
+    }
+
+    // whether the HD movies are in: an .mp4 in FMV-Human or FMV-Martian
+    bool HdMoviesThere(const fs::path& game)
+    {
+        std::error_code ec;
+        for (const char* folder : { "FMV-Human", "FMV-Martian" })
+            for (const auto& e : fs::directory_iterator(game / folder, ec))
+            {
+                std::string ext = e.path().extension().string();
+                for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                if (ext == ".mp4") return true;
+            }
+        return false;
+    }
+
+    // a program run to its end, its output kept (SDL's process functions: curl is on Windows 10 and later, macOS and
+    // Linux); -1 if it couldn't be started
+    int RunCaptured(const std::vector<std::string>& args, std::string& output)
+    {
+        std::vector<const char*> argv;
+        for (const std::string& a : args) argv.push_back(a.c_str());
+        argv.push_back(nullptr);
+        SDL_Process* p = SDL_CreateProcess(argv.data(), true);
+        if (!p) return -1;
+        size_t size = 0;
+        int code = -1;
+        if (void* data = SDL_ReadProcess(p, &size, &code)) { output.assign(static_cast<const char*>(data), size); SDL_free(data); }
+        SDL_DestroyProcess(p);
+        return code;
+    }
+
+    // the zip fetched with curl into the game's folder (its size first, from the server, for the bar and the time
+    // left), its FMV, FMV-Human and FMV-Martian folders taken out over the game's (a zip with them one folder down is
+    // read the same), then the zip removed
+    void FetchHdMovies(State& s, const fs::path& game, const std::string& url, const std::string& language)
+    {
+        auto say = [&](const std::string& m, double fraction) {
+            std::lock_guard<std::mutex> l(s.lock);
+            s.message = m;
+            s.progress = fraction;
+        };
+        say("Asking how large the HD movies are...", 0);
+        uint64_t total = 0;
+        {
+            std::string head;
+            RunCaptured({ "curl", "-sIL", "--max-time", "30", url }, head);
+            for (size_t at = 0; at < head.size();)
+            {
+                const size_t end = std::min(head.find('\n', at), head.size());
+                std::string line = head.substr(at, end - at);
+                at = end + 1;
+                if (SDL_strncasecmp(line.c_str(), "content-length:", 15) == 0) total = std::strtoull(line.c_str() + 15, nullptr, 10);
+            }
+        }
+        const fs::path zipFile = game / ("WoWRevived-HD-movies-" + language + ".zip"), part = game / ("WoWRevived-HD-movies-" + language + ".zip.part");
+        std::error_code ec;
+        fs::remove(part, ec);
+        const std::string partName = part.string();
+        std::vector<const char*> argv = { "curl", "-sSfL", "--retry", "3", "-o", partName.c_str(), url.c_str(), nullptr };
+        SDL_Process* p = SDL_CreateProcess(argv.data(), false);
+        if (!p) throw std::runtime_error("curl couldn't be started (it comes with Windows 10 and later, macOS and Linux)");
+        const uint64_t started = SDL_GetTicks();
+        int code = -1;
+        while (!SDL_WaitProcess(p, false, &code))
+        {
+            if (s.quit) { SDL_KillProcess(p, true); SDL_WaitProcess(p, true, &code); SDL_DestroyProcess(p); fs::remove(part, ec); throw Cancelled{}; }
+            SDL_Delay(250);
+            const uint64_t got = fs::exists(part, ec) ? fs::file_size(part, ec) : 0;
+            const double seconds = double(SDL_GetTicks() - started) / 1000.0;
+            const double rate = seconds > 0.5 ? double(got) / seconds : 0.0;
+            char text[200];
+            if (total)
+            {
+                const double left = rate > 1 ? double(total - std::min(total, got)) / rate : 0;
+                std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu of %llu MB, %.1f MB/s, %s left", language.c_str(),
+                              (unsigned long long)(got >> 20), (unsigned long long)(total >> 20), rate / 1048576.0,
+                              left <= 0 ? "a moment" : left < 90 ? (std::to_string(int(left)) + " s").c_str() : (std::to_string(int(left / 60 + 0.5)) + " min").c_str());
+            }
+            else std::snprintf(text, sizeof text, "Downloading the HD movies (%s): %llu MB, %.1f MB/s", language.c_str(), (unsigned long long)(got >> 20), rate / 1048576.0);
+            say(text, total ? 0.8 * double(got) / double(total) : 0);
+        }
+        SDL_DestroyProcess(p);
+        if (code != 0) { fs::remove(part, ec); throw std::runtime_error("the download stopped (curl " + std::to_string(code) + "); try again later"); }
+        fs::rename(part, zipFile, ec);
+        if (ec) throw std::runtime_error("the download couldn't be put in place");
+        // only the movies' folders, whatever their case; one folder above them in the zip is taken off
+        auto keep = [](const std::string& name) {
+            std::string lower = name;
+            for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+            for (const char* f : { "fmv/", "fmv-human/", "fmv-martian/" })
+                if (lower.rfind(f, 0) == 0) return true;
+            return false;
+        };
+        std::string prefix;
+        for (const auto& e : zip::List(zipFile))
+        {
+            const std::string n = zip::SafeName(e.name);
+            if (keep(n)) { prefix.clear(); break; }
+            if (const size_t slash = n.find('/'); slash != std::string::npos && keep(n.substr(slash + 1))) prefix = n.substr(0, slash + 1);
+        }
+        const fs::path into = prefix.empty() ? game : game / "WoWLauncher-unpack";
+        const size_t written = zip::Extract(zipFile, into, [&](const std::string& n) {
+            return prefix.empty() ? keep(n) : n.rfind(prefix, 0) == 0 && keep(n.substr(prefix.size()));
+        }, [&](uint64_t done, uint64_t all) {
+            say("Unpacking the HD movies: " + std::to_string(done >> 20) + " of " + std::to_string(all >> 20) + " MB", 0.8 + (all ? 0.2 * double(done) / double(all) : 0));
+        });
+        if (!prefix.empty())
+        {
+            // the movies' folders moved up from the one the zip had them in
+            for (const char* f : { "FMV", "FMV-Human", "FMV-Martian" })
+                for (const auto& e : fs::recursive_directory_iterator(into / prefix / f, ec))
+                    if (e.is_regular_file(ec))
+                    {
+                        const fs::path to = game / f / fs::relative(e.path(), into / prefix / f, ec);
+                        fs::create_directories(to.parent_path(), ec);
+                        fs::remove(to, ec);
+                        fs::rename(e.path(), to, ec);
+                    }
+            fs::remove_all(into, ec);
+        }
+        fs::remove(zipFile, ec);
+        std::lock_guard<std::mutex> l(s.lock);
+        s.hdDone = std::to_string(written) + " HD movies (" + language + ") installed. The launcher's Install again or repair can now remove "
+                   "the original movies they replace.";
+        SDL_Log("HD movies: %zu files from %s", written, url.c_str());
+    }
+
     void Worker(State& s)
     {
         while (!s.quit)
@@ -347,6 +500,28 @@ namespace
                 s.startRequested = s.skipRequested = false;
             }
 
+            if (phase == Phase::Downloading)
+            {
+                std::string url, language;
+                fs::path game;
+                {
+                    std::lock_guard<std::mutex> l(s.lock);
+                    url = s.hdUrl;
+                    language = s.hdLanguage;
+                    game = s.target;
+                }
+                try { FetchHdMovies(s, game, url, language); }
+                catch (const Cancelled&) { return; }
+                catch (const std::exception& ex)
+                {
+                    std::lock_guard<std::mutex> l(s.lock);
+                    s.hdDone = std::string("The HD movies weren't installed: ") + ex.what();
+                    SDL_Log("HD movies: %s", ex.what());
+                }
+                std::lock_guard<std::mutex> l(s.lock);
+                s.phase = Phase::Ready;
+                continue;
+            }
             if (phase == Phase::Waiting || phase == Phase::NeedOtherDisc)
             {
                 std::vector<FoundDisc> found = Scan(images);
@@ -594,7 +769,7 @@ int main(int argc, char** argv)
     double screenshotSeconds = 0;
     bool openOptions = false;
     bool openNotes = false;
-    bool openGuides = false;
+    bool openGuides = false, getHdMovies = false;
     bool installScreen = false;
     for (int i = 1; i < argc; i++)
     {
@@ -607,6 +782,7 @@ int main(int argc, char** argv)
         else if (arg == "--options") openOptions = true;      // (round 399: open on the Options page)
         else if (arg == "--notes") { openOptions = true; openNotes = true; }   // (round 419: open on the patch notes)
         else if (arg == "--guides") { openOptions = true; openGuides = true; } // (round 419: open on the guides)
+        else if (arg == "--get-hd-movies") getHdMovies = true;   // (round 430: the HD movies fetched at once, for scripts)
     }
     // WoWRevived's updated text for each language is in "resources" beside the programs (a build run where it was
     // made: the source's). The install puts the one for the discs' language in as the game's TEXT.ojd; a game
@@ -648,6 +824,12 @@ int main(int argc, char** argv)
         if (const char* base = SDL_GetBasePath()) RemoveInstallerShortcut(fs::path(base));
     }
     state.phase = !installScreen && Installed(state.target) ? Phase::Ready : Phase::Waiting;
+    if (getHdMovies && state.phase == Phase::Ready)
+    {
+        state.hdUrl = HdMoviesUrl(state.target, state.hdLanguage);
+        if (!state.hdUrl.empty()) state.phase = Phase::Downloading;
+        else SDL_Log("HD movies: HD-MOVIES.txt has no link for %s", state.hdLanguage.c_str());
+    }
     const uint64_t startedAt = SDL_GetTicks();
     std::thread worker(Worker, std::ref(state));
     DialogAnswer answer;
@@ -770,6 +952,17 @@ int main(int argc, char** argv)
                     if (phase == Phase::Ready)
                     {
                         notice = MusicNotice(target);
+                        // (round 430) the HD movies' download, done or not
+                        if (shown == Phase::Downloading)
+                        {
+                            std::string done;
+                            {
+                                std::lock_guard<std::mutex> l(state.lock);
+                                done = state.hdDone;
+                            }
+                            if (!done.empty() && screenshot.empty())
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WoWLauncher", done.c_str(), video.Window());
+                        }
                         if (!updated.empty()) notice = updated + (notice.empty() ? "" : " " + notice);
                         // the install has just finished: tell the player about anything that went wrong with it
                         if (shown == Phase::Copying || shown == Phase::NeedOtherDisc)
@@ -802,7 +995,7 @@ int main(int argc, char** argv)
                     shown = phase;
                 }
                 bool launcher = phase == Phase::Ready;
-                bool busy = phase == Phase::Copying;
+                bool busy = phase == Phase::Copying || phase == Phase::Downloading;
                 bool engineThere = fs::exists(EnginePath());
                 bool installed = !launcher && !busy && Installed(target);
                 std::string installLabel = phase == Phase::NeedOtherDisc ? "Skip the Other Disc" : "Install The War Of The Worlds";
@@ -990,7 +1183,41 @@ int main(int argc, char** argv)
                         // (round 427, the owner: "the smks can be deleted via a cleanup routine or maybe a button") with
                         // WoWRevived's HD movies in place (an .mp4 beside a .smk), the choice of taking the .smk away,
                         // the .mp4 played instead by both executables; Install again puts them back
-                        if (const auto [count, bytes] = SmkWithMp4(target, false); count > 0 && Mp4Playable())
+                        // (round 430) and, where HD-MOVIES.txt has a link for the install's region and the HD movies aren't in
+                        // yet, the choice of downloading them
+                        std::string hdLanguage;
+                        const std::string hdUrl = HdMoviesUrl(target, hdLanguage);
+                        if (!hdUrl.empty() && !HdMoviesThere(target))
+                        {
+                            const std::string get = "Download the HD movies (" + hdLanguage + ", about 800 MB)";
+                            SDL_MessageBoxButtonData buttons[3] = { { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Install again or repair" },
+                                                                    { 0, 1, get.c_str() },
+                                                                    { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, "Cancel" } };
+                            const std::string about = "WoWRevived's 1080p upscales of the movies for the " + hdLanguage + " release can be downloaded "
+                                "and put in the game's FMV folders, beside the original ones (both WoW Engine and the original game play them" +
+#ifdef _WIN32
+                                std::string(").");
+#else
+                                std::string(Mp4Playable() ? "" : "; on this computer WoW Engine needs ffmpeg installed to play them") + ").";
+#endif
+                            const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "Install again or repair", about.c_str(), 3, buttons, nullptr };
+                            int chosen = 2;
+                            if (!SDL_ShowMessageBox(&box, &chosen) || chosen == 2) return;
+                            if (chosen == 1)
+                            {
+                                optionsScreen = false;
+                                std::lock_guard<std::mutex> l(state.lock);
+                                state.hdUrl = hdUrl;
+                                state.hdLanguage = hdLanguage;
+                                state.hdDone.clear();
+                                state.message = "Starting the download...";
+                                state.progress = 0;
+                                state.phase = Phase::Downloading;
+                                state.wake.notify_all();
+                                return;
+                            }
+                        }
+                        else if (const auto [count, bytes] = SmkWithMp4(target, false); count > 0 && Mp4Playable())
                         {
                             const std::string remove = "Remove the " + std::to_string(count) + " original movies the HD ones replace (" +
                                                        std::to_string(bytes / (1024 * 1024)) + " MB)";
@@ -1237,6 +1464,7 @@ int main(int argc, char** argv)
                         else status = "Ready to install.";
                         break;
                     case Phase::Copying: status = message; break;
+                    case Phase::Downloading: status = message; break;
                     case Phase::NeedOtherDisc:
                         status = std::string("Insert the ") + (result.humanDisc ? "Martian" : "Human") + " disc to carry on, or skip it.";
                         break;

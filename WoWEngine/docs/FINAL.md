@@ -613,6 +613,12 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     "For the original"; EdForOriginal/Done/Not (1948-1950) in five languages; a configuration case; F8, F9 and C0i's
     regional download noted.
 
+67. **Round 430**: C0i's downloader: core/Zip (List with Zip64, SafeName, Extract with CRC-32 and .part files;
+    Png's InflateRaw), tested with Python's zips and a unit test; the launcher's HdMoviesUrl (HD-MOVIES.txt, the
+    install's Human disc language), HdMoviesThere, RunCaptured and FetchHdMovies (curl through SDL_CreateProcess,
+    the size from a HEAD request, the bar, speed and time left; the FMV folders taken out, one folder down too), the
+    Downloading phase, --get-hd-movies; tried on a local server; HD-MOVIES.txt shipped (make_release.py, CMake).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

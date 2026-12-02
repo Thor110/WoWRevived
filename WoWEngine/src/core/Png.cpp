@@ -104,8 +104,15 @@ namespace wow
     {
         if (zlib.size() < 2 || (zlib[0] & 0x0F) != 8 || ((zlib[0] << 8) | zlib[1]) % 31 != 0 || (zlib[1] & 0x20))
             throw FormatError("PNG: not a zlib stream");
-        BitReader br{ zlib.subspan(2) };
+        return InflateRaw(zlib.subspan(2));
+    }
+
+    // (round 430, core/Zip: a zip's entries are deflate with no zlib header) the deflate stream alone
+    std::vector<uint8_t> InflateRaw(std::span<const uint8_t> deflate, size_t expected)
+    {
+        BitReader br{ deflate };
         std::vector<uint8_t> out;
+        if (expected) out.reserve(expected);
         bool last = false;
         while (!last)
         {

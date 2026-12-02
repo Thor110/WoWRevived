@@ -266,7 +266,7 @@ The road map for this project.
 	- Around the release ( v0.3.3 ):
 		- Seasonal touches ( off by default; `Seasonal touches` under [Modern] ): on Christmas Day, by your own computer's date, Santa hats and a line of cheer from your side on the menus. docs/CALENDAR.md lists the days.
 		- Already have WoWRevived installed? Extract the release over it and start WoWLauncher: it takes the install over as it is, its language found from the old install's own files.
-		- WoWRevived's HD movies: extract the zip for your language into the game's folder ( each .mp4 beside its .smk ); the launcher's Install again or repair can then remove the original .smk movies they replace, and installing again puts them back.
+		- WoWRevived's HD movies: the launcher downloads them ( Options, Install again or repair, Download the HD movies: the zip for your game's release, with a progress bar, the speed and the time left ), or extract the zip for your language into the game's folder ( each .mp4 beside its .smk ); the launcher's Install again or repair can then remove the original .smk movies they replace, and installing again puts them back.
 		- `WoWEngine --map-editor` opens the earth editor ( the war map and battle map editors a step away ) and `--save-editor` the save editor; WoWViewer's buttons open them when the engine is beside it.
 		- Network matches compare both players' games ( release, mods, texture packs ) before they start, and say what differs.
 		- How many pods the Martians get in any campaign is an option too: `Pods` under [Tweak] in WoWRevived.ini ( the original's 8, 0 for none ), beside `Pod Interval (hours)`.

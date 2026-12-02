@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-430 (round 430, v0.3.3 update 430)
+
+- The launcher downloads WoWRevived's HD movies: Options, Install again or repair, "Download the HD movies" fetches
+  the zip for your game's release (about 800 MB) with a bar, the size done, the speed and the time left, puts the
+  movies in the game's FMV folders, then offers to remove the original movies they replace. The links are in
+  HD-MOVIES.txt beside the launcher (filled in as the zips are published). WoWLauncher --get-hd-movies does the same.
+- For modders: core/Zip reads .zip files (stored, deflated, Zip64), each file checked, none written outside its folder.
+
 ## WoWEngine-update-429 (round 429, v0.3.3 update 429)
 
 - A save for the original game from inside WoW Engine, on every system: with the editor on, Escape, Save as a

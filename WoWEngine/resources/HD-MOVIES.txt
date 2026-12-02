@@ -1,0 +1,11 @@
+# WoWRevived's HD movies: one zip for each release of the game, read by WoWLauncher (Options, Install again or
+# repair, "Download the HD movies"; or WoWLauncher --get-hd-movies). Each zip holds the FMV, FMV-Human and
+# FMV-Martian folders with the .mp4 movies, unpacked over the game's own (only those three folders are taken out).
+# The release an install gets is the one its speech and movies came from. A line: the release's name = its link.
+# Lines starting with # are notes. A newer list may come with an update; older zips stay where they are.
+#
+# English = https://github.com/Thor110/WoWRevived/releases/download/<tag>/<English zip>
+# French = 
+# German = 
+# Italian = 
+# Spanish = 

@@ -45,7 +45,8 @@ The full list, update by update, is PATCHNOTES.md beside the programs (and the l
 ## Good to know
 
 - The civil wars are a work in progress: their starting layouts are a first draft.
-- WoWRevived's HD movies are a separate download: extract the zip for your language into the game's folder (each
+- WoWRevived's HD movies are a separate download: the launcher fetches them (Options, Install again or repair,
+  Download the HD movies), or extract the zip for your language into the game's folder (each
   .mp4 beside its .smk) and they play (on Linux and macOS with ffmpeg installed); without them the original movies
   play. The launcher's Install again or repair can then remove the original movies they replace.
 - Found a problem? Send WoWEngine.log and WoWEngine.previous.log from the game's folder with a line on what

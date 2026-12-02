@@ -24,4 +24,6 @@ namespace wow
     PngImage DecodePng(std::span<const uint8_t> data);
     // The zlib stream's data (the inflate), for the reader and the tests.
     std::vector<uint8_t> Inflate(std::span<const uint8_t> zlib);
+    // (round 430) a raw deflate stream (a zip entry's), expected its size if known
+    std::vector<uint8_t> InflateRaw(std::span<const uint8_t> deflate, size_t expected = 0);
 }
