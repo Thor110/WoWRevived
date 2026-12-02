@@ -124,7 +124,8 @@ Seen, not yet looked at:
 - (update 307) A question arriving while the player had a popup open or a drag under way took the mouse, and the
   popup's item or the drag was lost: the box now waits for the popup to close or the drag to end (the question is
   on the line at the top meanwhile, and Y / N answer it).
-- A queue slot's finishing time ("00am 1 Oct") clipped on its left, drawn over the Build List's frame.
+- A queue slot's finishing time ("00am 1 Oct") clipped on its left, drawn over the Build List's frame. *Fixed*
+  (update 408): it's measured and moved right just enough to start inside the queue panel.
 - Battles weren't fought to the end on the map by any pair (the battles pair's all broke first): to try again now.
 
 ## The agents' pilot match (update 299)
@@ -147,7 +148,7 @@ taken to Auto Resolve. The two games stayed in step throughout (all 1381 ticks' 
 
 Seen, not yet looked at (to check by hand):
 - the "Paused" line runs into the calendar at 640 x 480 (host step 16);
-- a new construction's finishing time ("04pm 2 Oct") drawn over the war map's Build List (host step 25);
+- a new construction's finishing time ("04pm 2 Oct") drawn over the war map's Build List (host step 25) (the same label; *fixed*, update 408);
 - armoured lorries near the Command Post barely moved for about 60 ticks after a move order though a route was
   found (host turns 35-40), on a night map;
 - no group icons seen along the top of the battle map in the pod's battle (night; join steps 36-40);

@@ -492,6 +492,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 43. **Round 406**: `[Modern] "Units to a built group"` (Production.cpp, a factory's group size); TASKLIST E6 (scales);
     Q2 waits on E2 (the war map AI written for one side).
 
+44. **Round 407**: the projects-unite line in WoWEngine/README.md; TASKLIST's tree of changes (the airship fix) and the
+    sector maps' size as a scale (E6, with X9).
+
+45. **Round 408**: Q5, CivilWar.txt's `add` and `remove` lines (CivilWar.cpp ApplyChanges, tested); Q8, the Build
+    List's finishing time kept inside its queue panel (both TESTING.md sightings); TASKLIST U1 (one setup page for
+    every kind of game, wowrelay included) and U2 (menus a mod can lay out); S1, made coastal maps with sea an Ironclad
+    fits in (landmaker::MakeSeaLand, tested), boats on dry land logged; S2-S4 for later.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

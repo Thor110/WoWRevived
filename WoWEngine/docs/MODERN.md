@@ -958,7 +958,9 @@ Two new campaigns, each one faction against itself (PLAN.md F1).
     out, which sector's objects the player's home gets a copy of, and where they go (`CivilWarLayout`). It's read
     when a civil war begins, so a change is tried with a new campaign and no rebuild; lines it can't read are noted
     in WoWEngine.log ("CivilWar.txt line n: ..."). Without the file (or with `--no-loose`) the same draft is built
-    in (`CivilWarLayout::Default`; a unit test checks the two agree). The homes can't be moved by it: the war map,
+    in (`CivilWarLayout::Default`; a unit test checks the two agree). (Round 408) `remove = sector type [count]` takes
+    objects of a type out of a sector and `add = sector player|other type [count]` puts copies of one in, for either
+    side, so a civil war's start can be laid out object by object. The homes can't be moved by it: the war map,
     the battle map and the endings know them as the Grampians (3) and London (30) by the campaign.
 - **Sides and factions** (`core/Campaign.h`): the save's H lists are always the player's side and the A lists the
   other's, whatever their factions, so the engine already thought in sides. What changed is every place that took

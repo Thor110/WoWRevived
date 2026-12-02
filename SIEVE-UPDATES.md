@@ -124,3 +124,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 405 | 405 (the engine at 383) | - | - | WoWEngine only: quick wins (sound borders, group most by kind, Linux .desktop); draft releases from the workflow |
 | 406 | 406 (the engine at 383) | - | - | WoWEngine only: units to a built group; scales noted |
 | 407 | 407 (the engine at 383) | - | - | WoWEngine only: a note to other projects in the README; the tree of changes and map sizes noted |
+| 408 | 408 (the engine at 383) | - | - | WoWEngine only: CivilWar.txt add and remove lines; the Build List's finishing time inside its panel; made coastal maps with room for Ironclads |

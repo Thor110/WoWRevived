@@ -49,7 +49,37 @@ turn off the airship fix and the original's stretching glitch comes back (reprod
 where it can't, and its metadata saying which), every node carrying what it is, what it needs and which executable
 plays it.
 
-**Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
+**One setup for every kind of game, and menus a mod can lay out** (round 408, the owner: civil war, skirmish,
+multiplayer "and all the different options are all cross compatible and might be able to be displayed in a simpler
+format, such as a format that can boot and or access wowrelay servers and or just setup various games and game
+types"; the many menus liked as they are; "customisable in a free flowing nature such that mods could do whatever they
+wanted")
+- [ ] U1. One page to set up any game: campaign, civil war, skirmish, Multiverse, and a match through a wowrelay server
+  or direct, from one set of choices that cross over (side, faction, earth, start file, forces, AI, rules), the whole
+  game its seed line; a Modern option beside the menus, which stay as they are
+- [ ] U2. Menus a mod can lay out: today a mod (its folder per shortcut, `--mod`) replaces the pictures, text, sounds,
+  music, movies, maps and rules, but the menus' entries and order are in the code (as the original's were in its
+  exe); a Menus.txt in a mod naming each menu's entries, their order, which are hidden and what they open, the
+  engine's own layout its default, so a mod can take over the interface
+
+**Sea and air where they belong** (round 408, the owner: boats "unable to build docks or boats when on a map without
+water or space for them ... specially logged if they ever find themselves anywhere"; "unless forced essentially that
+is how buildings and units of the sea and air types should spawn to make things equal and balanced", the limits
+those of the .ojd and the game's state space now, widened as the disassembly shows the original's true ones)
+- [x] S1. A made coastal battle map always has a stretch of sea an Ironclad fits in (landmaker::MakeSeaLand: the 4
+  seeds in 100 without one get more sea, the rest unchanged; tested); a boat on a map with no water is logged as
+  "BOAT ON DRY LAND"; docks and boats only in sectors not landlocked (a made earth's sector coastal only where its
+  borrowed original map is)
+- [ ] S2. Five Ironclads into Southampton (and each small coastal sector) on the original maps, in a real battle:
+  all on the water with room (the update 297 fix places them one by one, then the nearest water); the original put
+  three or none in some
+- [ ] S3. Flying machines deployed over the sea where their entry lies over it (the deployment search allowing the
+  air types water, when the map and seed line up, not always); the editors keep their freedom to put anything
+  anywhere, logged
+- [ ] S4. The rules as layers: each placement rule a switch (the compatibility tree), its limits the .ojd's now and
+  the original's true ones once found, mapped to the engine's
+
+: docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
 
 **The demo battle and the visualisation** (round 400, the owner)
@@ -91,10 +121,11 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [x] Q3. Clean-up buttons: the logs, the .previous files, the replays, each with a warning (C1, 13; round 398: Presets,
   Clean up the kept copies, every .previous file, checked with the agent; the replays themselves kept for now)
 - [x] Q4. Restore every setting: the Colours and Keys resets joined to the chain (17a) (round 405: already so: the keys are read from the ini at each press and Restore applies the colours at once, so a reset section takes effect straight away)
-- [ ] Q5. CivilWar.txt `add` / `remove` lines for a sector's units and buildings (MODERN.md "civil war layout")
+- [x] Q5. CivilWar.txt `add` / `remove` lines for a sector's units and buildings (MODERN.md "civil war layout"; round
+  408, tested)
 - [x] Q6. A most to a group for each kind in the save editor (handling machines and diggers 4; 0n) (round 405: the kinds the original fields one at a time, `[Editor] "Most to a group of singles"`, 4)
 - [x] Q7. A message on the war map after Auto Resolve saying who took the sector (TESTING.md; round 398 in)
-- [ ] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md)
+- [x] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md; round 408: measured and kept inside the queue panel)
 - [ ] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1)
 - [x] Q10. A Linux .desktop file written by the launcher at install (16) (round 405: WoWEngine.desktop beside the programs in a Linux release, made by make_release.py, finding its own folder)
 - [~] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5; round 406: in the code already, the

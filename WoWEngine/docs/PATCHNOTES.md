@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-408 (round 408)
+
+- CivilWar.txt's `remove = sector type [count]` and `add = sector player|other type [count]`: a civil war's start
+  changed object by object (the copies cloned from the start file's own); tested.
+- The war map Build List's finishing time ("00am 1 Oct") stays inside its queue panel, no longer clipped or drawn over
+  the list's frame.
+- Made coastal battle maps always have sea an Ironclad fits in: the few seeds whose noise left only ponds (about 4 in
+  100) get more sea, every other map unchanged; tested. A boat on a map with no water at all is logged ("BOAT ON DRY
+  LAND").
+- TASKLIST S1-S4: sea and air units where they belong.
+- TASKLIST U1 and U2: one page to set up any kind of game (wowrelay matches included), and menus a mod can lay out.
+
 ## WoWEngine-update-407 (round 407)
 
 - WoWEngine/README.md (the readme the release carries) ends with one line to other projects: mapping a game as a graph

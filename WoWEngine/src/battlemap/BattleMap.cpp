@@ -974,6 +974,11 @@ namespace wow
                         if (bestD < 0 || d < bestD) { bestD = d; px = wx; py = wy; }
                     }
             found = bestD >= 0;
+            // (round 408, the owner: boats on a map without water "should be specially logged if they ever find
+            // themselves anywhere", the editors' freedom aside) said, and placed in the middle as before
+            if (!found)
+                SDL_Log("Deployment: BOAT ON DRY LAND: type %d in sector %d, whose battle map has no water at all%s", head.type,
+                        setup.sector, setup.editor ? " (a game in the editor)" : "");
         }
         if (!found && vehicle)
         {

@@ -51,6 +51,11 @@ namespace wow
         // side starts with, at copyX, copyY. The draft's Human Civil War gives its Construction Vehicles (28): the
         // Human start file keeps its two in sectors 12 and 24, both the other side's, so the player had none.
         std::vector<int> mirror;
+        // (round 408, TASKLIST Q5) a sector's objects changed: `remove <sector> <type> [count]` takes that many of the
+        // type out (all with no count), either side's; `add <sector> player|other <type> [count]` puts copies of an
+        // object of the type in the start file there for that side (count 1 with none)
+        struct Change { int sector = 0, type = 0, count = 0; bool add = false, player = true; };
+        std::vector<Change> changes;
 
         To Where(int sector) const;
         // the draft (update 236) for a civil war

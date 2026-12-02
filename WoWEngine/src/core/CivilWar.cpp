@@ -166,6 +166,23 @@ namespace wow
                 if (words.size() == 2 && number_(words[0], 0, 32767, x) && number_(words[1], 0, 32767, y)) { l.copyX = x; l.copyY = y; }
                 else if (words.size() != 2) warnings.push_back("line " + std::to_string(number) + ": copy at takes x and y");
             }
+            else if (key == "remove" || key == "add")
+            {
+                // (round 408) remove <sector> <type> [count]; add <sector> player|other <type> [count]
+                CivilWarLayout::Change c;
+                c.add = key == "add";
+                size_t at = 0;
+                bool ok = words.size() > at && number_(words[at++], 1, 30, c.sector);
+                if (ok && c.add)
+                {
+                    ok = words.size() > at && (words[at] == "player" || words[at] == "other");
+                    if (ok) c.player = words[at++] == "player";
+                }
+                ok = ok && words.size() > at && number_(words[at++], 1, 1008, c.type);
+                if (ok && words.size() > at) ok = number_(words[at++], 1, 256, c.count);
+                if (ok && words.size() == at) l.changes.push_back(c);
+                else warnings.push_back("line " + std::to_string(number) + (c.add ? ": add takes a sector, player or other, a type and a count" : ": remove takes a sector, a type and a count"));
+            }
             else warnings.push_back("line " + std::to_string(number) + ": unknown key '" + key + "'");
         }
         if (!found) warnings.push_back("no [" + std::string(campaign == Campaign::MartianCivilWar ? "Martian" : "Human") + " Civil War] section: the draft is used");
@@ -194,6 +211,41 @@ namespace wow
         }
         s.campaignFlags |= CampaignFlags::OtherSide;
         s.warMap[2] = uint32_t(CivilWarPlayerHome(s.campaign, s.campaignFlags));
+    }
+
+    // (round 408, TASKLIST Q5) the layout's own changes, in order: removals and copies (CivilWarLayout::Change)
+    static void ApplyChanges(SaveFile& s, const SaveFile& start, const CivilWarLayout& layout)
+    {
+        std::vector<bool> used = s.UsedIds();
+        for (const CivilWarLayout::Change& ch : layout.changes)
+        {
+            auto& sec = s.Sector(ch.sector);
+            if (!ch.add)
+            {
+                int left = ch.count ? ch.count : 1 << 30;
+                for (auto& list : sec.lists)
+                    for (size_t i = 0; i < list.size() && left > 0;)
+                        if (list[i].Type() == ch.type) { list.erase(list.begin() + std::ptrdiff_t(i)); left--; }
+                        else i++;
+                continue;
+            }
+            // a copy of an object of the type from the start file, at the sector's middle (its objects' average)
+            const SaveObject* model = nullptr;
+            for (int sector = 1; sector <= 30 && !model; sector++)
+                for (const auto& list : start.Sector(sector).lists)
+                    for (const SaveObject& o : list) if (o.Type() == ch.type && !model) model = &o;
+            if (!model) continue;
+            int mx = 0, my = 0, n = 0;
+            for (const auto& list : sec.lists)
+                for (const SaveObject& o : list) if (o.X() != 0 || o.Y() != 0) { mx += o.X(); my += o.Y(); n++; }
+            for (int k = 0; k < std::max(1, ch.count); k++)
+            {
+                SaveObject c = Moved(*model, ch.sector, ch.player ? 0 : 1, 0, 0, used);
+                if (n) c.SetPosition(mx / n, my / n);
+                c.Freshen([](int) { return 0; });
+                sec.lists[size_t(c.list)].push_back(std::move(c));
+            }
+        }
     }
 
     SaveFile MakeCivilWarStart(const SaveFile& start, Campaign campaign, const CivilWarLayout& layout)
@@ -239,6 +291,7 @@ namespace wow
         // moved by the difference between their middle and the home's place
         if (from < 1 || from > 30)
         {
+            ApplyChanges(s, start, layout);
             s.warMap[2] = uint32_t(home);
             return s;
         }
@@ -274,6 +327,7 @@ namespace wow
                 s.Sector(home).lists[size_t(c.list)].push_back(std::move(c));
             }
         }
+        ApplyChanges(s, start, layout);
         s.Sector(home).SetOwner(playerCode);
         s.warMap[2] = uint32_t(home);       // the view starts on the player's home
         return s;

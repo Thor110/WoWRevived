@@ -1,6 +1,8 @@
 // The file formats and the game's numbers (src/core), on data made here: no game files are needed.
 #include "Test.h"
 #include "core/DetMath.h"
+#include "core/LandMaker.h"
+#include "core/Package.h"
 #include "core/Hash.h"
 #include "core/Wav.h"
 #include "core/GameFiles.h"
@@ -551,4 +553,21 @@ TEST("detmath: arctangent and arcsine the same bits everywhere")
         CHECK(std::fabs(s - std::asin(double(k) / 1000.0)) < 1e-14);
     }
     CHECK_EQ(h.Value(), 0x3a0ab2d74f3653e1ull);
+}
+
+// (round 408, the owner: boats never spawned on land in the made maps, "with enough space")
+TEST("made battle maps: every coastal one has a stretch of sea an Ironclad fits in")
+{
+    int remade = 0;
+    for (int w : { 97, 129, 161 })
+        for (uint64_t seed = 1; seed <= 100; seed++)
+        {
+            const uint64_t s = seed * 7919 + uint64_t(w);
+            const auto plain = wow::landmaker::MakeLand(s, w, w, wow::package::WaterFor(false));
+            const auto land = wow::landmaker::MakeSeaLand(s, w, w, wow::package::WaterFor(false));
+            CHECK(wow::landmaker::LargestSeaSquare(land) >= wow::landmaker::ShipRoom);
+            if (wow::landmaker::LargestSeaSquare(plain) >= wow::landmaker::ShipRoom) CHECK(plain.heights == land.heights);
+            else remade++;
+        }
+    CHECK(remade > 0);   // the noise does leave some without, so the check is doing something
 }

@@ -105,3 +105,6 @@ new lines go at the end.
 - Linux releases have a WoWEngine.desktop launcher beside the programs.
 - Units to a built group (a Modern option): factories build groups of any size, up to 256.
 - The state space viewer: G steps through the charts, as H swaps sides.
+- Civil wars: CivilWar.txt can add and remove units and buildings sector by sector.
+- Fixed: the Build List's finishing time no longer runs over the list's frame.
+- Made coastal battle maps always have open sea for the Ironclads.

@@ -14,7 +14,9 @@ namespace wow::package
     {
         Made m;
         const landmaker::Ground ground = landmaker::GroundImage(src);
-        m.land = landmaker::MakeLand(seed, src.width, src.height, water);
+        // (round 408) a coastal sector's with room for its boats (landmaker::MakeSeaLand)
+        m.land = water >= WaterFor(false) ? landmaker::MakeSeaLand(seed, src.width, src.height, water)
+                                          : landmaker::MakeLand(seed, src.width, src.height, water);
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);
         m.land.heightScale = int32_t(src.header[11]);

@@ -13,6 +13,10 @@
 #                         building becoming the right one for the home), or none
 #   copy at = x y         where on the war map the copy's middle goes
 #   mirror  = types       unit types the player's home is given one of for each the other side starts with
+#   remove  = sector type [count]          that many objects of the type taken out of the sector (every one with
+#                                          no count), either side's
+#   add     = sector player|other type [count]   copies of an object of the type in the start file put in the
+#                                          sector for that side (one with no count)
 #                         (at the copy's place), or none
 # Sectors the other faction held in the start file are always emptied and no one's. The homes can't be moved
 # here: the Humans' player's home is the Grampian Mountains (3), the Martians' London (30).

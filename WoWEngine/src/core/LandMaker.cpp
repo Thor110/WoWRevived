@@ -74,6 +74,31 @@ namespace wow::landmaker
         return l;
     }
 
+    int LargestSeaSquare(const Land& land)
+    {
+        const int cw = land.width - 1, ch = land.height - 1;
+        if (cw <= 0 || ch <= 0) return 0;
+        std::vector<int> run(size_t(cw) * size_t(ch), 0);
+        int best = 0;
+        for (int y = 0; y < ch; y++)
+            for (int x = 0; x < cw; x++)
+            {
+                const size_t i = size_t(y) * size_t(cw) + size_t(x);
+                const int t = land.atm[i] & 15;
+                if (t < 1 || t > 3) continue;
+                run[i] = x && y ? 1 + std::min({ run[i - 1], run[i - size_t(cw)], run[i - size_t(cw) - 1] }) : 1;
+                best = std::max(best, run[i]);
+            }
+        return best;
+    }
+
+    Land MakeSeaLand(uint64_t seed, int width, int height, int water)
+    {
+        Land l = MakeLand(seed, width, height, water);
+        for (int more = water + 2; more <= 60 && LargestSeaSquare(l) < ShipRoom; more += 2) l = MakeLand(seed, width, height, more);
+        return l;
+    }
+
     IndexedImage MakeMiniMap(const Land& land, const Terrain& original, const IndexedImage& mini)
     {
         IndexedImage out{ mini.width, mini.height, std::vector<uint8_t>(mini.pixels.size(), 0) };

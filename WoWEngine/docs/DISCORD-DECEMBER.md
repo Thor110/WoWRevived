@@ -23,6 +23,7 @@ running list, a line a round, stays in DISCORD.md.
 - The editor: play both sides of a single-player game yourself, hotseat or against the computer; turned on mid-game it asks first, and every edit can be undone one at a time from the Escape menu.
 - The battle map editor: raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).
 - The save editor: open any save, change who holds a sector, add and remove units, buildings and resources, set the date and research, make a group larger or smaller (red past what the original can take).
+- Civil wars: CivilWar.txt can add and remove units and buildings sector by sector.
 - Campaigns made from the menus: Make a campaign and Save as a campaign turn any save into a custom campaign.
 - The editors lead back to wherever they were opened from.
 - Walk about: F8 on the battle map pauses it and walks the battlefield in first person (a Modern option).
@@ -49,6 +50,8 @@ running list, a line a round, stays in DISCORD.md.
 - Fixed: a construction vehicle in a group lost its Build order until the war map was reloaded.
 - Fixed: the computer player could stack factories on one spot after an upgrade.
 - Fixed: the save editor no longer offers the Railway Platform, which crashes the original.
+- Fixed: the Build List's finishing time no longer runs over the list's frame.
+- Made coastal battle maps always have open sea for the Ironclads.
 
 **Coming next**
 
@@ -64,5 +67,6 @@ running list, a line a round, stays in DISCORD.md.
 - The effects opened up: coloured lasers, new ammunition, scripted units and buildings.
 - Full control of every colour, colour presets for each side's palette, and more accessibility options.
 - Every fix, mod and limit as a layer you can switch on or off, the original loaded with or without each.
+- One page to set up any kind of game, a wowrelay match included, and menus a mod can lay out.
 - Bug sweeps, then the release; the new trailer after it.
 - Railways last: a Human railway station, then track building, trains and stations.

@@ -144,7 +144,14 @@ namespace wow
         {
             std::string ttc = warmap::ArrivalText(game.dateTime, q.front().hours * m, human,
                 [&](int month) { return res.String(warmap::MonthText(month)); });
-            canvas.DrawString(TtcFont, ttc, { l.ttc.first - 40, l.ttc.second, 80, 12 }, TextCentreX);
+            // (round 408, TESTING.md) centred on that point a long time ("00am 1 Oct") ran out of the queue
+            // panel's left, over the Build List's frame: it's moved right just enough to start inside the panel
+            const Font* font = res.GetFont(TtcFont);
+            const int w = font ? font->Measure(ttc) : 80;
+            int x = l.ttc.first - w / 2;
+            x = std::max(x, l.queue.x + 3);
+            if (l.queue.w > w + 6) x = std::min(x, l.queue.x + l.queue.w - 3 - w);
+            canvas.DrawString(TtcFont, ttc, { x, l.ttc.second, w + 1, 12 }, 0);
         }
     }
 

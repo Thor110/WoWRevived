@@ -760,7 +760,7 @@ Two new campaigns, started from the main menu under Start New Campaign: **Human 
 - There are no ending movies; a civil war goes straight to the credits.
 - Civil war campaigns are saved separately ( HumanCW.001, MartianCW.001 ) so the original game never sees them, and they are listed in the same Load menu with "(Human Civil War)" or "(Martian Civil War)" after their names.
 
-The starting layouts are a first draft and the two sides still need evening out. They are read from DAT\CivilWar.txt when a civil war begins, so which sectors each side starts with can be changed there and tried with a new campaign, no rebuild needed.
+The starting layouts are a first draft and the two sides still need evening out. They are read from DAT\CivilWar.txt when a civil war begins, so which sectors each side starts with can be changed there and tried with a new campaign, no rebuild needed. Its `remove = sector type [count]` and `add = sector player|other type [count]` lines change a start object by object, the added ones copied from the start file's own.
 
 ### Modern Gameplay
 
@@ -902,7 +902,7 @@ an earth can be played, its seed dumped to a text file, or the whole earth dumpe
 earth and then a new place for its middle, and the borders form round it again ( Backspace undoes ); E opens the save
 editor, which opens Multiverse saves and has the earth editor too. Experimentally, each
 sector's battle map can be made too: new hills and water painted with an original map's ground, with its own
-mini-map; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
+mini-map, a coastal sector's always with open sea its Ironclads fit in; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
 Ctrl+V, so seeds can be copied and pasted. Pack for the original game makes the earth's 30 battle maps, with
 their mini-maps, into a MAPS.WoW the original game reads, and each sector's scenery kept off the new water, in
 Multiverse\For the original game ( keep a copy of the game's MAPS and DAT folders before copying them over ); only the

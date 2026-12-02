@@ -329,6 +329,27 @@ TEST("civil war layout: sectors moved between sides, no copy, and lines it can't
     CHECK_EQ(none.size(), size_t(1));           // no section: the draft, noted
 }
 
+// (round 408, TASKLIST Q5) CivilWar.txt's add and remove lines
+TEST("civil war start: add and remove lines change a sector's objects")
+{
+    const std::string text =
+        "[Human Civil War]\n"
+        "remove = 8 12\n"
+        "add = 15 player 13 2\n"
+        "add = 15 sideways 13\n";
+    std::vector<std::string> warnings;
+    const CivilWarLayout l = CivilWarLayout::Parse(text, Campaign::HumanCivilWar, warnings);
+    CHECK_EQ(warnings.size(), size_t(1));       // "sideways"
+    CHECK_EQ(l.changes.size(), size_t(2));
+    const SaveFile plain = MakeCivilWarStart(MiniStart(true), Campaign::HumanCivilWar);
+    const SaveFile s = MakeCivilWarStart(MiniStart(true), Campaign::HumanCivilWar, l);
+    CHECK_EQ(Count(s, 8, 0) + Count(s, 8, 1), size_t(0));                         // Edinburgh's unit removed
+    CHECK_EQ(Count(s, 15, 0), Count(plain, 15, 0) + 2);                            // two of type 13 in Liverpool, the player's
+    size_t added = 0;
+    for (const auto& o : s.Sector(15).lists[0]) added += o.Type() == 13 ? 1 : 0;
+    CHECK_EQ(added, size_t(2));
+}
+
 TEST("custom campaign: a save's kind and flags in the tag, read back; a regular kind without the custom flag throws")
 {
     SaveFile s = MakeSave();
