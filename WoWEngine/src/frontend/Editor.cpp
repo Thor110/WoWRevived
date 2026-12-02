@@ -19,6 +19,7 @@
 
 #include "core/EngineText.h"
 #include "core/Hash.h"
+#include "core/Hooks.h"
 #include "core/Random.h"
 #include "core/SaveGame.h"
 #include "core/Skirmish.h"
@@ -52,6 +53,7 @@ namespace wow
         constexpr int CmdMakerStart = 0x9046;       // a start: param 1 the Humans', 0 the Martians'; + 10 a random map; 20 a new seed
         constexpr int CmdSaveAsCampaign = 0x9047;   // the war map's Save as a campaign: the name and author
         constexpr int CmdSaveCampaignNow = 0x9048;  // the files written
+        constexpr int CmdSaveForOriginal = 0x9076;  // (round 429) a copy of the game in the original's form
         constexpr int CmdEditObject = 0x9068;       // (round 387) an object's own menu: param list x 1000 + its place
         constexpr int CmdEditGroup = 0x9069;        // a unit's group one larger (param + 100000) or one smaller
         constexpr int TypesPerPage = 8;
@@ -356,6 +358,33 @@ namespace wow
                 ShowMenu(SaveAsCampaignMenu(), 0x80B5);
             }
             return true;
+        case CmdSaveForOriginal:
+        {
+            // (round 429, the owner: saves scaled between the original and the new executable, on every system) the
+            // game as it stands, in the original's form (hooks::ConvertForOriginal: its slot's name, groups past five
+            // split, keeping every unit), written to a folder of its own so it never takes one of the original's
+            // slots by surprise; the player puts it beside Human.000 to load it there
+            WarMap* map = ActiveWarMap();
+            if (!map) return true;
+            auto data = map->SaveData();
+            const std::string from = std::filesystem::path(lastGamePath.empty() ? std::string(res.Human() ? "Human.001" : "Martian.001") : lastGamePath).filename().string();
+            const hooks::Conversion c = data ? hooks::ConvertForOriginal(from, *data) : hooks::Conversion{};
+            if (screen && screen->Id() != WarMap::Id && warMap) Show(std::move(warMap));
+            map = ActiveWarMap();
+            if (!c.ok)
+            {
+                SDL_Log("For the original: not made (%s)", c.reason.c_str());
+                if (map) map->Message(enginetext::FillText(res.String(enginetext::EdForOriginalNot), c.reason.empty() ? std::string("?") : c.reason));
+                return true;
+            }
+            const std::filesystem::path folder = files.Root() / "For the original";
+            std::error_code ec;
+            std::filesystem::create_directories(folder, ec);
+            if (!WriteSaveFile(folder / c.name, c.bytes)) { SDL_Log("For the original: couldn't write %s", (folder / c.name).string().c_str()); return true; }
+            SDL_Log("For the original: written as %s (%s)", (folder / c.name).string().c_str(), c.reason.c_str());
+            if (map) map->Message(enginetext::FillText(res.String(enginetext::EdForOriginalDone), c.name));
+            return true;
+        }
         case CmdSaveCampaignNow:
         {
             if (screen && screen->Id() == WarMap::Id) warMap.reset(static_cast<WarMap*>(screen.release()));
@@ -831,6 +860,9 @@ namespace wow
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdCampaignAuthor)));
         m->AddTextEntry(makerAuthor, 40, 0, [this](const std::string& t) { makerAuthor = t; });
         m->AddButtonText(CmdSaveCampaignNow, res.String(enginetext::EdSaveCampaignNow));
+        // (round 429) the game as a save for the original, beside the campaign's saving (the war map's menu has no
+        // room for another row at 640 x 480 once the editor's Undo is there)
+        m->AddButtonText(CmdSaveForOriginal, res.String(enginetext::EdForOriginal));
         m->AddBottomButton(0x80B5, 0x40F);
         return m;
     }

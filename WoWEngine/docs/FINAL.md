@@ -608,6 +608,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     Mp4Playable (ffmpeg and ffprobe on the PATH or the usual places) before it offers to remove the .smk; the guide
     list's label. Left as noted: Colour vision on a menu row (AX2).
 
+66. **Round 429**: F8's save bridge in the game: CmdSaveForOriginal (0x9076) on SaveAsCampaignMenu (the war map's menu
+    has no room at 640 x 480 with Undo; seen in German), hooks::ConvertForOriginal on the war map's SaveData, written to
+    "For the original"; EdForOriginal/Done/Not (1948-1950) in five languages; a configuration case; F8, F9 and C0i's
+    regional download noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

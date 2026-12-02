@@ -150,7 +150,8 @@ namespace wow::enginetext
         KyEdClone,                                                                                            // 1944 (round 409)
         KyEdSites,                                                                                            // 1945 (round 411)
         CoIcon, CoIconNone,                                                                                   // 1946-1947 (round 414)
-        Last = 1947,
+        EdForOriginal, EdForOriginalDone, EdForOriginalNot,                                                   // 1948-1950 (round 429)
+        Last = 1950,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -757,6 +758,10 @@ namespace wow::enginetext
                        "Pennello clone (Maiusc: preleva)", "Pincel de clonar (Mayús: tomar)" } },
         { CoIcon, { "Your icon: %s", "Votre icône : %s", "Ihr Symbol: %s", "La tua icona: %s", "Tu icono: %s" } },
         { CoIconNone, { "none", "aucune", "keines", "nessuna", "ninguno" } },
+        // (round 429, the owner: saves scaled between the two executables, from the game on every system)
+        { EdForOriginal, { "Save a copy for the original game", "Copie pour le jeu original", "Kopie für das Originalspiel", "Copia per il gioco originale", "Copia para el juego original" } },
+        { EdForOriginalDone, { "For the original game: For the original\\%s (put it beside Human.000)", "Pour le jeu original : For the original\\%s (à mettre près de Human.000)", "Für das Originalspiel: For the original\\%s (neben Human.000 legen)", "Per il gioco originale: For the original\\%s (da mettere accanto a Human.000)", "Para el juego original: For the original\\%s (ponlo junto a Human.000)" } },
+        { EdForOriginalNot, { "Not made for the original game: %s", "Pas faite pour le jeu original : %s", "Nicht für das Originalspiel erstellt: %s", "Non creata per il gioco originale: %s", "No creada para el juego original: %s" } },
         { KyEdSites, { "Build sites shown or hidden", "Sites de construction affichés ou cachés", "Bauplätze zeigen oder verbergen",
                        "Siti di costruzione mostrati o nascosti", "Sitios de construcción mostrados u ocultos" } },
         { EarthOriginal, { "Original: %s", "Original : %s", "Original: %s", "Originale: %s", "Original: %s" } },

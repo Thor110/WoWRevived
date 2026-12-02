@@ -126,4 +126,5 @@ new lines go at the end.
 - Mods can bring their own colours; logs open with what a fixer needs.
 - WoWRevived's HD movies: extract them into the game, and the launcher can remove the original movies they replace.
 - The guides checked against the game and put right, with new answers on reporting problems and the ini-only options.
+- The editor can save a copy of any game for the original WoW.exe, on every system.
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

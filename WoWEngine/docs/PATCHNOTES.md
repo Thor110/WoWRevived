@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-429 (round 429, v0.3.3 update 429)
+
+- A save for the original game from inside WoW Engine, on every system: with the editor on, Escape, Save as a
+  campaign, Save a copy for the original game writes the game in the original's form (groups larger than it holds
+  split, every unit kept) into a "For the original" folder beside the game, to put beside Human.000 (as
+  WoWEngine --convert-save does from the command line).
+
 ## WoWEngine-update-428 (round 428, v0.3.3 update 428)
 
 - The guides read through against the game and put right: where Network Campaign is, the custom campaigns that ship

@@ -3,7 +3,9 @@ WOWENGINE: QUESTIONS AND ANSWERS
 Does WoWEngine change my saves?
   No. Saves stay in the original game's format, so the original keeps loading them. The one exception is a civil
   war (the original can't hold one faction on both sides). "WoWEngine --check-save <save>" says which games load a
-  save; "WoWEngine --convert-save <save> <output>" makes one loadable by the original where it can.
+  save; "WoWEngine --convert-save <save> <output>" makes one loadable by the original where it can (groups larger
+  than the original holds split, every unit kept). In the game, with the editor on: Escape, Save as a campaign,
+  Save a copy for the original game writes it into a "For the original" folder, to put beside Human.000.
 
 Can I turn the music off?
   Always: Sound, the music box, at once. Battle music now plays all the way through; [Modern] "Music holds as the

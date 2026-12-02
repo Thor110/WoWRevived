@@ -206,11 +206,13 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   owner): a lookup-table toolset, a multiplication table of primes read from either end, for guessing games and
   prediction tables over a range of keys (factorising by the sizes of keys, narrowing a guess from both ends) and
   scaling to them: a Sieve feature idea, to be written up there and used one day
-- [ ] F8. Clean-up routines (round 428, the owner): beside the .smk clean-up (done, 427/428), one place for the
+- [~] F8. Clean-up routines (round 428, the owner): beside the .smk clean-up (done, 427/428), one place for the
   install's tidying: old logs and records (Presets has it), the kept .previous files, the files a mod or an update
   left behind; and saves scaled between the two executables on every system, not only Windows (the save bridge:
   --convert-save splits groups past what the original holds; offered from the launcher and the save editor, the
-  original's limits, ENGINE_LIMITS.md, its baseline), with the size variants and controls the engine has past them
+  original's limits, ENGINE_LIMITS.md, its baseline), with the size variants and controls the engine has past them.
+  (Round 429: in the game on every system, the editor's Save as a campaign page has Save a copy for the original
+  game, written to "For the original" by hooks::ConvertForOriginal; a configuration case checks it)
 - [ ] F9. The war map as a diorama (round 428, the owner; an option, off by default): the war map drawn partly in 3D,
   bumpy like a miniature of the battle maps under it (each sector's ground from its battle map's heights, shrunk and
   shaded), so the land looks right; the square battle maps against the round sectors are why it's a diorama, not the
@@ -380,7 +382,10 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     players extract the one for their language over the game until the updater fetches it by the install's
     language. Round 427: the owner has the five zips ready (FMV, FMV-Human, FMV-Martian with the .mp4 beside each
     .smk); the launcher's Install again or repair offers to remove the .smk the HD movies replace, Install again
-    putting them back; README-FAQ says how. Still to try on Windows: the original WoW.exe with a .smk removed (the
+    putting them back; README-FAQ says how. (Round 428-429, the owner:) each zip the three FMV folders at its top,
+    for extracting straight over the game; when the updater fetches them it picks the zip by the release the
+    install's speech and movies came from ([WoW Engine] "Human disc language", which the installer writes, the text's
+    "Language" only standing in where an older install has none), so a region gets its own timings Still to try on Windows: the original WoW.exe with a .smk removed (the
     DLL plays the .mp4 by name, but whether WoW.exe looks for the .smk first isn't known))
   - [ ] C0k. Every language, later (round 422, the owner: "record this process for the pdfs ... prepare a series of
     tests and routine to create at least the text and manuals for all spoken and or written languages ... a super
