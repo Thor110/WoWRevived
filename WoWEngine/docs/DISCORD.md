@@ -133,3 +133,4 @@ new lines go at the end.
 - Colour vision on the Colours page; the HD download pauses, resumes and cancels (offered from the launcher's Options; in the game only when switched on).
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.
 - Pods on the Modern Gameplay menu (how many and how often), in custom campaigns and mods, and on Multiverse earths when switched on; pods are part of the state space now.
+- Old saves keep loading when new research is added (by WoW Engine or a mod); made earths checked over by the dozen.

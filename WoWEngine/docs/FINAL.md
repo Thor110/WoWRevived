@@ -656,6 +656,13 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     no rand() drawn); StateSpace's row "Rules: the Martians' pods" (9 x 720 against 1000 x 720), the README's numbers,
     STATESPACE.md and the charts made again; tests for both.
 
+75. **Round 438**: Research::Load reads by the save's own plan, page and item counts (the original's reads by its tree;
+    the same wherever they agree), new items as made, ones gone read past, TreeDiffered() logged by the war map;
+    check_config's two cases (a real start save one item short loads, MRSH after it in step; the save as it is,
+    no difference noted); the made-earth sweep (four earths a run, 56 with WOW_LONG_TESTS=1, borders checked as line
+    numbers); STATESPACE.md "The files as state spaces", TASKLIST F0; SIEVE-PROJECTS.md "What every Sieve project
+    takes from WoWEngine"; no Human pod equivalent for now (S5).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

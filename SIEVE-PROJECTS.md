@@ -152,6 +152,30 @@ Sieve's program, its manifest, its rope), so saves, levels, scenarios, states an
 **With round 322 the preparation of ALTEngine and Sieve for games is closed** (their notes, plans and hooks
 written); the next rounds are WoWEngine's final task list, then the big handoff.
 
+## What every Sieve project takes from WoWEngine (round 438, Edward)
+
+Edward: "learn everything from this project, adapt and use its modern options etc where and when throughout sieve
+projects like altengine and sieve if anything is ever lacking and all state spaces kept flowing". WoWEngine is the
+pattern the others follow where they lack something:
+
+- **Everything new is an option, off by default**: the original first, Presets (as the original, the defaults,
+  every modern option on), one master switch, a settings table that documents the ini, and the original's own
+  settings never touched.
+- **The state space**: every rule and file a dimension with the original's bound and the engine's (STATESPACE.md),
+  charted, counted by a test; the files as state spaces of their own (TASKLIST F0), so charting them is how the
+  original's limits are found.
+- **Research, limits and conversions**: the original's tables and loaders read from the assembly; saves that load
+  whatever the tree has become since (round 438: research read by the save's own counts); a copy for the original
+  executable from any game (Windows first, the original WoW.exe plays it as it is), the engine's extras left out or
+  folded into what the original's format holds (the pods' count, round 437).
+- **Checks**: tests, records replayed, seed sweeps, config cases and format round trips in one script, green
+  before every zip; a long sweep behind WOW_LONG_TESTS.
+- **The launcher and installer**: discs or images, language packs, HD downloads with pause and resume, an updater
+  off by default (v0.3.4), taking over older installs as they are.
+
+Far future (Edward, round 438): releases for every system, the original executable's releases among them, and in
+time Android and Apple's phones and tablets; noted, not planned.
+
 ## Keeping the three in step
 
 Each round: sync all three (`git fetch origin main`; set local changes aside only while pulling, and bring them back

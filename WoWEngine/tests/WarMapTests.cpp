@@ -1,3 +1,4 @@
+#include <cstdlib>
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
 #include "warmap/Generate.h"
@@ -647,4 +648,52 @@ TEST("pods: a made earth's landing sectors lie round its Martian home, a Multive
     CHECK(!HasPods(Campaign::Regular, CampaignFlags::Multiverse));
     CHECK(HasPods(Campaign::Regular, CampaignFlags::Multiverse | CampaignFlags::MultiversePods));
     CHECK(HasPods(Campaign::Regular, 0));
+}
+
+// (round 438, the owner: "the new map generation ... might all need looking over") many earths, every sector count:
+// each the same twice, its homes apart, every sector whole, named, borrowing a battle map, reached by the route
+// finder's ways, its neighbours and borders inside it, its pods' sectors its own
+TEST("multiverse: a sweep of earths, every sector count, all whole and reachable")
+{
+    // four earths each run (an earth takes seconds); WOW_LONG_TESTS=1 sweeps four seeds over every count, 2-9 then 10-30
+    // by fours (some 4 minutes)
+    const bool longRun = std::getenv("WOW_LONG_TESTS") != nullptr;
+    std::vector<std::pair<uint64_t, int>> cases{ { 0x1ull, 2 }, { 0xDEADBEEFCAFEull, 3 }, { 0x123456789ABCDEFull, 13 }, { 0x4F2A91C300002ull, 30 } };
+    if (longRun)
+    {
+        cases.clear();
+        for (uint64_t seed : { 0x1ull, 0x4F2A91C300002ull, 0xDEADBEEFCAFEull, 0x123456789ABCDEFull })
+            for (int sectors = 2; sectors <= 30; sectors += (sectors < 10 ? 1 : 4)) cases.push_back({ seed, sectors });
+    }
+    int earths = 0;
+    for (const auto& [seed, sectors] : cases)
+        {
+            auto a = wow::warmap::GenerateEarth(seed, sectors);
+            REQUIRE(a->count == sectors);
+            earths++;
+            if (sectors == 3) CHECK(wow::warmap::GenerateEarth(seed, sectors)->sectorMap == a->sectorMap);
+            CHECK(a->humanHome != a->martianHome);
+            CHECK(a->humanHome >= 1 && a->humanHome <= sectors && a->martianHome >= 1 && a->martianHome <= sectors);
+            std::vector<int> pixels(size_t(sectors) + 1, 0);
+            for (uint8_t v : a->sectorMap) if (v >= 1 && v <= sectors) pixels[v]++;
+            for (int s = 1; s <= sectors; s++)
+            {
+                CHECK(pixels[size_t(s)] > 0);                                   // every sector has ground
+                CHECK(a->land[size_t(s)] >= 1 && a->land[size_t(s)] <= SectorCount);   // and a battle map to borrow
+                CHECK(!a->names[size_t(s)].empty());
+                const auto& w = a->info[size_t(s - 1)];
+                CHECK_EQ(int(a->sectorMap[size_t(w.ay) * size_t(a->width) + size_t(w.ax)]), s);
+                for (int n : a->neighbours[size_t(s)]) if (n > 0) CHECK(n <= sectors && n != s);
+                for (int b : a->borders[size_t(s)]) if (b) CHECK(b + 31 <= 255);   // a border line's number, drawn as b + 31
+            }
+            for (int p : a->podSectors) CHECK(p >= 1 && p <= sectors);
+            std::set<int> seen{ 1 };
+            std::vector<int> q{ 1 };
+            for (size_t i = 0; i < q.size(); i++)
+                for (const auto& l : a->routeLinks)
+                    for (auto [x, y] : { std::pair{ l.a, l.b }, std::pair{ l.b, l.a } })
+                        if (x == q[i] && seen.insert(y).second) q.push_back(y);
+            CHECK_EQ(int(seen.size()), sectors);
+        }
+    CHECK(earths == int(cases.size()));
 }

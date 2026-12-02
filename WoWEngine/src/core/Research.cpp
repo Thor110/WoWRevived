@@ -1,4 +1,5 @@
 #include "core/Research.h"
+
 #include "core/Random.h"
 #include "core/ResearchTrees.h"
 
@@ -468,24 +469,41 @@ namespace wow
         currentPage = int32_t(b);
         selectedItem = int32_t(c);
         current = int32_t(cur) >= 0 && cur < items.size() ? int(cur) : -1;
-        for (const Plan& plan : plans)
+        // (round 438, the owner: "the ability to suddenly add new research options ... to old game saves could become
+        // crucial ... nothing can get lost") read by the save's own counts, not the tree's: the same where they agree
+        // (every save the original or WoW Engine wrote for the same tree), and where the tree has grown since (a new
+        // item, page or plan, from WoW Engine or a mod's OBJ.ojd) the new ones start as they are made (locked, then
+        // checked below) and the rest still line up; ones the tree no longer has are read past. A new item belongs at
+        // the end of its page, a new page at the end of its plan, a new plan at the end, so the old ones keep their place.
+        const uint32_t filePlans = count;
+        bool differs = filePlans != plans.size();
+        for (uint32_t pi = 0; pi < filePlans; pi++)
         {
-            if (!u32(count)) return false;
-            for (int p : plan.pages)
+            uint32_t pageCount = 0;
+            if (!u32(pageCount)) return false;
+            const Plan* plan = pi < plans.size() ? &plans[pi] : nullptr;
+            if (plan && pageCount != plan->pages.size()) differs = true;
+            for (uint32_t pj = 0; pj < pageCount; pj++)
             {
-                Page& page = pages[size_t(p)];
-                if (!u8(page.fresh) || !u32(count)) return false;
-                for (int i : page.items)
+                Page* page = plan && pj < plan->pages.size() ? &pages[size_t(plan->pages[pj])] : nullptr;
+                uint8_t fresh = 1;
+                uint32_t itemCount = 0;
+                if (!u8(fresh) || !u32(itemCount)) return false;
+                if (page) page->fresh = fresh;
+                if (page && itemCount != page->items.size()) differs = true;
+                for (uint32_t k = 0; k < itemCount; k++)
                 {
-                    Item& item = items[size_t(i)];
-                    uint32_t state = 0, fresh = 0, remaining = 0;
-                    if (!u32(state) || !u32(fresh) || !u32(remaining)) return false;
+                    uint32_t state = 0, freshItem = 0, remaining = 0;
+                    if (!u32(state) || !u32(freshItem) || !u32(remaining)) return false;
+                    if (!page || k >= page->items.size()) continue;
+                    Item& item = items[size_t(page->items[k])];
                     item.state = int(state);
-                    item.fresh = int(fresh);
+                    item.fresh = int(freshItem);
                     item.remaining = int(remaining);
                 }
             }
         }
+        treeDiffered = differs;
         notifications = false;
         for (Item& item : items) if (item.kind != TriggerItem) TryMakeAvailable(item);
         notifications = true;

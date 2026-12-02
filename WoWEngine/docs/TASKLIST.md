@@ -82,14 +82,22 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   language change, WoWRevived's installs taken over, the formats audit (F1's first pass), the pods' options (S5's
   first half: the menu, custom campaigns, mods, Multiverse earths, the copy for the original, the state space).
 - Next (round 438, the owner: "general all systems should be looked over a little before release ... and some
-  tests"): a light look over every system before the release (the made earths' generation and what follows from it:
+  tests"; begun in 438: made earths swept, saves across a grown research tree; the owner: "take your time to round
+  off the edges and polish everything up to make it easy to control everything in the wow state spaces"): a light
+  look over every system before the release (the made earths' generation and what follows from it:
   homes, borders, battle maps, the pods' landing sectors; the war map, battles, saves, multiplayer, the launcher),
   each with a test where one is missing; the random draws checked as good as the original's or better (the pods
   keep the original's rand() & 7 over eight landing sectors, a made earth's own eight).
+- [ ] T1. Time as a nudge (round 438, the owner: "an option where time influences the seed generation in some way
+  just to try and nudge the result somewhere interesting for events or other things ... a fun toggle ... not
+  default"): off by default; when on, the date and hour fold into what a seed makes (an earth's weather, events,
+  the day's season), the time used written into the seed line so the game stays repeatable and shareable; later a
+  way to tune the generators against it (roads, factories, the particle .raw simulations).
 - The owner's, before the release: R3 (Windows hand checks), R4 when asked, R5 (publishing).
 - After the release, in order: R6 (v0.3.4: the updater, off by default, then chains of updates and the commit history
   forwards and backwards); S5's second half (the "Request a pod from Mars" research item with its icon and picture,
-  pods on a timer, bought or refilled as mod and campaign rules, the Humans' equal and opposite); the pods and the
+  pods on a timer, bought or refilled as mod and campaign rules; round 438, the owner: no Human equivalent for now,
+  only the Martians' pod as it is, until the sides are balanced or the frame allows more units and OBJ.ojd entries); the pods and the
   other set-up switches in the seed line (U1); the state space viewer naming each spoke and bar in the five languages
   (its tip a dimension's name and note); then the phases below in their order.
 
@@ -173,10 +181,13 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   [Modern] "Pods on made earths", the copy for the original's pod count, and a row of the state space: the
   original's limit is 8 in all, fixed in its code, a save saying how many have come; more there takes a hex edit of
   that 8, still to find in WoW.exe and try (J)); (round 437, the owner:) pods on a timer, bought, or refilled at
-  once, as rules a mod or campaign cycles through, for every kind of game; then in the seed line
+  once, as rules a mod or campaign cycles through, for every kind of game; (round 438) new research items go at the
+  end of their page (a new page at the end of its plan): saves from before then load (Research::Load reads by the
+  save's counts), and the copy for the original leaves them out, as WoW.exe reads by its own tree; then in the seed line
   (pods=count, podhours=interval), so how many pods and how often is part of every seed and its state space; a research
   item, "Request a pod from Mars" (paid for through the matter transfer, with a line of lore in the research screen
-  that sounds and looks right), to call one more down; and for the Humans and every faction their equal and opposite
+  that sounds and looks right), to call one more down; and for the Humans and every faction their equal and opposite (round 438, the owner: not
+  yet, and maybe not at all: the Martians' pod as it is until the sides are balanced or the frame holds more)
   (a reinforcement call of their own), each faction's colouring, spectrum and lighting seen through the lens of the
   state space
   (Round 424, the owner:) with an icon and a research picture of its own that match the pods (the battle map's pod
@@ -190,6 +201,12 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place
 
 **The game's files, every one** (round 425, the owner)
+- [ ] F0. The files as state spaces (round 438, the owner: "the ojd files sort of become the state space variables
+  ... each variable is a state space flowing through the active level state space, and the original ojd
+  architecture would also reveal its limits this way"): each file a row of the state space (STATESPACE.md "The
+  files as state spaces"), counted from its records and their fields' ranges, the original's frame from each
+  loader's proven bound (FORMATS.md's item 2, ENGINE_LIMITS.md) and WoW Engine's from its own; a bound not yet
+  proven charted as unknown, so the chart shows where the original's limits are still to be found
 - [~] F1. Every format fully understood, editable and expandable, the original still working (TEXT.ojd, OBJ.ojd's
   records, AI.ojd, SFX.ojd and the .WoW sound archives, KAT! archives, .spr, .cls/.atm, .iob/.wof, .fnt, saves): what
   each holds, what's read and written, round trips tested byte for byte, the bytes still unknown, and how many entries

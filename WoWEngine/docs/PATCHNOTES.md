@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-438 (round 438, v0.3.3 update 438)
+
+- Saves keep working when the research grows: a save made before new research items were added (by WoW Engine, or
+  by a mod's OBJ.ojd) now loads with everything in place, the new items starting locked as they would in a new
+  game; before, everything after the change would have been read out of step. The log says when it happens.
+- Made earths looked over: a sweep of 56 earths (four seeds, every size from 2 to 30 sectors) checked whole,
+  reachable, named, each sector with a battle map and the pods' landing sectors their own; four of them in every
+  test run.
+- For modders: the state space idea carried to the files (STATESPACE.md "The files as state spaces"): each .ojd a
+  space of its own, charting them the way to find the original's limits.
+
 ## WoWEngine-update-437 (round 437, v0.3.3 update 437)
 
 - The Martians' pods on the menus: Game Options, Modern Gameplay has Pods (8, 16, 32, 999, none, 4; the original's

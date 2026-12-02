@@ -22,9 +22,10 @@
 // Saved (HRSH / MRSH, Human first whatever the side, 0x4585D0): u32 selected plan, u32 page, u32 selected item (all
 // -1 at the start), u8 +0x6C, u8 +0x6D, i32 the current item's number or -1, u32 the plan count, then each plan:
 // u32 its page count, each page: u8 fresh (+0x60, 1 when made), u32 its item count, each item: u32 state, fresh and
-// hours left. Triggers belong to no page, so they aren't saved: UpdateTriggers works them out again. Loading reads
-// as many plans, pages and items as the tree has, whatever the counts say, then checks every item again with
-// notifications off (0x4584C0).
+// hours left. Triggers belong to no page, so they aren't saved: UpdateTriggers works them out again. The original's
+// loading reads as many plans, pages and items as the tree has, whatever the counts say; WoW Engine's (round 438)
+// reads by the counts, so a tree grown since a save was made (new items at the ends) still loads it, the new items
+// as made; then every item is checked again with notifications off (0x4584C0).
 #pragma once
 #include "core/ObjOjd.h"
 #include "core/TextOjd.h"
@@ -87,6 +88,8 @@ namespace wow
         const Item* Current() const { return current >= 0 ? &items[size_t(current)] : nullptr; }
         int CurrentNumber() const { return current; }
         int Idle() const { return idle; }
+        // (round 438) the last Load read a save made for another shape of tree (new items since, or a mod's)
+        bool TreeDiffered() const { return treeDiffered; }
         // the item for a unit type (the unit table's +0x04, dword_51A0F4), or nothing
         const Item* ItemFor(int type) const;
         bool AnyAvailable() const;
@@ -184,6 +187,7 @@ namespace wow
         int selectedPlan = -1, currentPage = -1, selectedItem = -1; // +0x58, +0x5C, +0x60
         int idle = 0;                      // +0x64
         uint8_t flag6C = 0, flag6D = 0;    // +0x6C (0xB8), +0x6D (0xB9)
+        bool treeDiffered = false;          // (round 438) TreeDiffered()
         int current = -1;                  // +0x8C
         std::map<int, float> multipliers;
         bool metalsDetection = false, subterrainDetection = false;

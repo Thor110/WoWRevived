@@ -251,3 +251,26 @@ So the charts stay finite on purpose: each is the space **within a set of limits
 and says which. An open dimension, when it's charted (TASKLIST V8), gets a row of its own marked ∞, beside the finite
 total of the bounded rows, so both answers show: a definite number for what fits the limits, and no limit at all
 for what can still be made.
+
+## The files as state spaces (round 438, the owner)
+
+The owner: "the ojd files sort of become the state space variables such as state spaces within statespace equations
+such the each variable is a state space flowing through the active level state space, and the original ojd
+architecture would also reveal its limits this way".
+
+So each of the game's files is a variable of the space above and a space of its own: OBJ.ojd's records (every unit,
+building and weapon, each field with its range), AI.ojd's, SFX.ojd's, TEXT.ojd's lines, the battle maps, the
+saves. A file's space is its records times each field's values; the game being played is one point in the product
+of them all, moving as it's played (the "active level" space: the files fix what can happen, a game is where it is).
+
+Charting a file needs two bounds, the same as every row so far:
+
+- **The original's**: how many records and which values WoW.exe takes. Where its loader keeps a fixed table (the war
+  map's sectors, the 8 pods), that's the bound; where the count is read from the file, the bound is whatever the
+  loader's buffers and its checks hold, proven one loader at a time (FORMATS.md's audit, item 2: 0x414410,
+  0x437750, 0x441580, 0x463D10, 0x40E7A0, 0x414DE0). Charting each file is how the original's limits become known,
+  and a bound not yet proven shows as unknown, not guessed.
+- **WoW Engine's**: its own variables' ranges, today's and where they could be widened.
+
+TASKLIST F0 tracks it; the pods (round 437) are the first rule counted this way: 8 fixed in the original's code, a
+save's u32 saying how many have come, against WoW Engine's 0-999.

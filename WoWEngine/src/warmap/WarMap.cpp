@@ -1124,6 +1124,9 @@ namespace wow
                     SDL_Log("War map: the save's %s research can't be read", tag);
                     break;
                 }
+                if (r.TreeDiffered())    // (round 438) a save from before the tree grew, or a mod's: read by its own counts
+                    SDL_Log("War map: the save's %s research was made for another tree (%zu plans now): read by its counts, new items as made",
+                            tag, r.Plans().size());
             }
         }
         // the view's set-up (0x418D17): both sides' triggers and multipliers

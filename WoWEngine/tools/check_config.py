@@ -30,6 +30,7 @@ Exit 0 when every case is right. Needs the game's files, so it runs where they a
 """
 import os
 import re
+import struct
 import shutil
 import subprocess
 import sys
@@ -136,6 +137,28 @@ BATTLE_STARTED = r"Battle map: sector \d+"
 RESOLVE = "wait:240,escape,wait:20,click:511:507,wait:90,enter,wait:90"   # (round 363: Colours above it)
 
 
+def research_one_short(save):
+    """(round 438) the save with its Human research's last item taken out and its page's count one less: a save
+    made before an item was added at the end of that page"""
+    at = save.index(b"HRSH") + 4
+    u32 = lambda o: struct.unpack_from("<I", save, o)[0]
+    pos = at + 12 + 2 + 4
+    plans = u32(pos); pos += 4
+    last_count_at = last_item_at = None
+    for _ in range(plans):
+        pages = u32(pos); pos += 4
+        for _ in range(pages):
+            pos += 1
+            items = u32(pos)
+            if items:
+                last_count_at, last_item_at = pos, pos + 4 + 12 * (items - 1)
+            pos += 4 + 12 * items
+    out = bytearray(save)
+    struct.pack_into("<I", out, last_count_at, u32(last_count_at) - 1)
+    del out[last_item_at:last_item_at + 12]
+    return bytes(out)
+
+
 def cases(game):
     out = []
     # ---- every skirmish setting across its range ----
@@ -229,6 +252,15 @@ def cases(game):
     out.append(case("forbidden", "the editor: a copy for the original, its pods", None, args=["--human", "--open", "0x8A", "--then", "0x9076"],
                     ini={"Screen": {"Size": "640,480"}, "Tweak": {"Pods": "0"}}, keys="wait:30,escape,wait:10,click:320:377,wait:10,click:320:295,wait:30",
                     want=[r"For the original: the pod count 0 made 8 \(0 still to come\)"]))
+    # (round 438, the owner: new research "to old game saves ... nothing can get lost") a save from before the Human tree
+    # grew: its last page one item short, loaded: read by its own counts, the Martians' research after it read too
+    start = open(os.path.join(game, "Human.000"), "rb").read()
+    out.append(case("forbidden", "research: a save from a smaller tree loads, the rest in step", None, args=["--human", "--load", "9"],
+                    keys="wait:60", files={os.path.join("SaveGame", "Human.009"): research_one_short(start).decode("latin-1")},
+                    want=[r"research was made for another tree"], never=[r"research can't be read"]))
+    out.append(case("forbidden", "research: a save of this tree loads as it is", None, args=["--human", "--load", "9"],
+                    keys="wait:60", files={os.path.join("SaveGame", "Human.009"): start.decode("latin-1")},
+                    never=[r"research can't be read", r"made for another tree"]))
     # (update 354) the campaign maker: a random map made in the editor from the preface, then saved as a campaign
     out.append(case("forbidden", "the campaign maker: a random map saved as a campaign", None, ini={"Screen": {"Size": "640,480"}},
                     args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:371,wait:200",
