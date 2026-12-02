@@ -54,12 +54,29 @@ namespace wow
         {
             editTerrain = t;
             const size_t n = size_t(t.width) * size_t(t.height), m = size_t(t.width - 1) * size_t(t.height - 1);
-            if (s.groundEdits.size() == n + m)
+            if (s.groundEdits.size() >= n + m)
             {
                 editGround = landmaker::GroundImage(t);
                 editGroundTop = landmaker::GroundTop(t);
                 editTerrain.heights.assign(s.groundEdits.begin(), s.groundEdits.begin() + std::ptrdiff_t(n));
-                editTerrain.tiles.assign(s.groundEdits.begin() + std::ptrdiff_t(n), s.groundEdits.end());
+                editTerrain.tiles.assign(s.groundEdits.begin() + std::ptrdiff_t(n), s.groundEdits.begin() + std::ptrdiff_t(n + m));
+                // (round 409) the clone brush's strokes after them, if any: laid over the map's own ground again
+                const uint8_t* tail = s.groundEdits.data() + n + m;
+                const size_t left = s.groundEdits.size() - n - m;
+                auto i32 = [&](size_t at) { return int32_t(uint32_t(tail[at]) | uint32_t(tail[at + 1]) << 8 | uint32_t(tail[at + 2]) << 16 | uint32_t(tail[at + 3]) << 24); };
+                if (left >= 8 && std::memcmp(tail, "CLON", 4) == 0)
+                {
+                    const size_t count = size_t(uint32_t(i32(4)));
+                    for (size_t k = 0; k < count && 8 + (k + 1) * 20 <= left; k++)
+                    {
+                        std::array<int, 5> c{};
+                        for (int f = 0; f < 5; f++) c[size_t(f)] = i32(8 + k * 20 + size_t(f) * 4);
+                        clones.push_back(c);
+                    }
+                    groundPlain = editGround;
+                    for (const auto& c : clones) landmaker::CloneGround(*editGround, c[0], c[1], c[2], c[3], c[4]);
+                    SDL_Log("Battle map: %zu clone brush strokes laid again", clones.size());
+                }
                 landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
                 t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
                 editTerrain = t;
@@ -2540,6 +2557,12 @@ namespace wow
             EditGround(key);
             return std::nullopt;
         }
+        // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_C && !walk.on)
+        {
+            CloneStroke((SDL_GetModState() & SDL_KMOD_SHIFT) != 0);
+            return std::nullopt;
+        }
         // (update 326, [Modern] "Walk about") F8 pauses the battle and walks it in first person; never in a network match
         if (key == SDLK_F8 && setup.walkAbout && !setup.network && !lockstep) { WalkToggle(); return std::nullopt; }
         if (walk.on)
@@ -3850,7 +3873,7 @@ namespace wow
             stamp = fractal::Soften(fractal::Draw(*rs, 41, 41), 1, 1);
         }
         // (round 393) what it was, kept to undo
-        groundUndo.push_back({ t.heights, t.tiles });
+        groundUndo.push_back({ t.heights, t.tiles, clones.size() });
         if (!groundFirst) groundFirst = groundUndo.back();
         if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
         const int R = stamp ? 20 : 5;
@@ -3895,7 +3918,7 @@ namespace wow
                 a = uint8_t(type | (wet ? 0 : landmaker::SlopeNibble(h0, h1, h2, h3) << 4));
             }
         RebuildGround();
-        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
+        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());
         if (stamp) { SDL_Log("Editor: %s stamped %s at %d,%d", templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))].name.c_str(), shift ? "down" : "up", col, row); return; }
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
     }
@@ -3935,9 +3958,71 @@ namespace wow
         if (back.heights.size() != t.heights.size() || back.tiles.size() != t.tiles.size()) return;
         t.heights = back.heights;
         t.tiles = back.tiles;
+        if (back.clones != clones.size()) { clones.resize(std::min(back.clones, clones.size())); ReplayClones(); }
         RebuildGround();
-        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
+        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());
         SDL_Log(toFirst ? "Editor: the ground as it was before the first edit" : "Editor: the last ground edit undone (%d left)", int(groundUndo.size()));
+    }
+
+    // (round 409, TASKLIST A6, the owner: "a road brush ... the ground painted from the map's own road texels") the
+    // clone brush: the ground the original painted under the mouse picked up (Shift+C), then laid down wherever C is
+    // pressed, a disc about a road's width across; so a road, a field's edge or a town's square is carried where it's
+    // wanted, from the map's own pictures. The heights and ground types stay as they are (a road painted over water is
+    // still water); each stroke is kept with the sector and undone with Ctrl+Z as the rest are.
+    void BattleMap::CloneStroke(bool pick)
+    {
+        if (mouseX < 0 || mouseY < 0) return;
+        Terrain& t = editTerrain;
+        if (t.width <= 1 || t.heights.empty()) return;
+        const int wx = mouseX + scrollX, wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+        const int col = int((int64_t(wx) << 16) / land.Cell()), row = int((int64_t(wy) << 16) / land.Cell());
+        if (col < 0 || row < 0 || col >= t.width || row >= t.height) return;
+        if (!editGround)
+        {
+            editGround = landmaker::GroundImage(editTerrain);
+            editGroundTop = landmaker::GroundTop(editTerrain);
+        }
+        // the point under the mouse in the ground picture: the view puts a corner at its projection less the height
+        // offset plus the landscape's top (Landscape::ScreenYToWorldY), and the patches read the picture at the
+        // projection less its top (WriteClsAligned); so the picture's y is the view's plus the offset, less the
+        // landscape's top and the picture's; its x is the view's
+        const std::pair<int, int> at{ wx, mouseY + scrollY + land.HeightOffset() - land.TopY() - editGroundTop };
+        if (pick)
+        {
+            cloneFrom = at;
+            SDL_Log("Editor: the ground at %d,%d picked up for the clone brush (C lays it down)", col, row);
+            return;
+        }
+        if (!cloneFrom) { SDL_Log("Editor: nothing picked up for the clone brush yet (Shift+C over the ground to copy)"); return; }
+        if (!groundPlain) groundPlain = editGround;
+        groundUndo.push_back({ t.heights, t.tiles, clones.size() });
+        if (!groundFirst) groundFirst = groundUndo.back();
+        if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
+        constexpr int Radius = 24;      // pixels of the ground picture: a little over a cell either way
+        clones.push_back({ cloneFrom->first, cloneFrom->second, at.first, at.second, Radius });
+        landmaker::CloneGround(*editGround, cloneFrom->first, cloneFrom->second, at.first, at.second, Radius);
+        RebuildGround();
+        if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());
+        SDL_Log("Editor: the clone brush laid down at %d,%d (%zu strokes)", col, row, clones.size());
+    }
+
+    std::vector<uint8_t> BattleMap::CloneTail() const
+    {
+        std::vector<uint8_t> out;
+        if (clones.empty()) return out;
+        auto put = [&](uint32_t v) { for (int b = 0; b < 4; b++) out.push_back(uint8_t(v >> (8 * b))); };
+        out.insert(out.end(), { 'C', 'L', 'O', 'N' });
+        put(uint32_t(clones.size()));
+        for (const auto& c : clones) for (int v : c) put(uint32_t(v));
+        return out;
+    }
+
+    // the map's own ground again with the strokes still kept laid over it (after an undo)
+    void BattleMap::ReplayClones()
+    {
+        if (!groundPlain) return;
+        editGround = groundPlain;
+        for (const auto& c : clones) landmaker::CloneGround(*editGround, c[0], c[1], c[2], c[3], c[4]);
     }
 
     // the map's patches made again from its heights, painted with its own ground where it was (the land itself, its

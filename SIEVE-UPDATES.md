@@ -125,3 +125,5 @@ level, scenario or record can name every one it depends on: the combination, not
 | 406 | 406 (the engine at 383) | - | - | WoWEngine only: units to a built group; scales noted |
 | 407 | 407 (the engine at 383) | - | - | WoWEngine only: a note to other projects in the README; the tree of changes and map sizes noted |
 | 408 | 408 (the engine at 383) | - | - | WoWEngine only: CivilWar.txt add and remove lines; the Build List's finishing time inside its panel; made coastal maps with room for Ironclads |
+| 409 | 409 (the engine at 383) | - | - | WoWEngine only: Original or Custom said in play, with the earth's counts |
+| 410 | 410 (the engine at 383) | - | - | WoWEngine only: the battle map editor's clone brush |

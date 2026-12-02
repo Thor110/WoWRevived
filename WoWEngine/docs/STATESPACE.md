@@ -226,3 +226,26 @@ on top of these: every battle a seed and a record that plays it back.
 The theoretical potential, then: **about 10^218,217 within the original game's limits** (218,218 digits) and **about
 10^218,562 within WoW Engine's** (218,563 digits; with 999 sectors, 10^228,352). They count what can be made and
 edited, before a single order is given in play: every game played forks each of them again.
+
+## Where it goes infinite (round 409, the owner)
+
+The owner: the space "would contain concepts such as animation and factions and how many could you make and render
+and make look right or feel right in the original engine or new engine and with infinite colours instantly
+accessible ... with the concepts as part of the state space calculation I think the answer comes out to infinite,
+for many of the state space equations".
+
+That's right, and it's the line between the two kinds of count here:
+
+- **Bounded dimensions** (everything charted so far): each has a largest value, from a file's format (a byte, a
+  16-bit patch number), a limit the original keeps (30 sectors, its map sizes) or one WoW Engine sets (4096 x 4096
+  earths, 256 units to a group). Their product is a finite number, however large: 10^218,217 within the original's
+  limits, 10^218,562 within the engine's.
+- **Open dimensions**: new animations, new factions, new units and buildings scripted in, mods, colours past a
+  palette's 256 (a PNG override is full colour), files of any length. None of these has a largest value: there's
+  always one more frame, faction or mod. Count any one of them in and the total has no end. It is infinite (countably,
+  as every one is a finite file), and so is every equation that includes one.
+
+So the charts stay finite on purpose: each is the space **within a set of limits**, the original's or the engine's,
+and says which. An open dimension, when it's charted (TASKLIST V8), gets a row of its own marked ∞, beside the finite
+total of the bounded rows, so both answers show: a definite number for what fits the limits, and no limit at all
+for what can still be made.

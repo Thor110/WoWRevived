@@ -213,6 +213,29 @@ namespace wow::landmaker
 
     namespace { thread_local int alignedTop = 1 << 30; }
 
+    void CloneGround(Ground& g, int fromX, int fromY, int toX, int toY, int radius)
+    {
+        struct T { int dx, dy; uint8_t texel, water; };
+        std::vector<T> taken;
+        for (int dy = -radius; dy <= radius; dy++)
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                if (dx * dx + dy * dy > radius * radius) continue;
+                const int x = fromX + dx, y = fromY + dy;
+                if (x < 0 || y < 0 || x >= g.width || y >= g.height) continue;
+                const size_t i = size_t(y) * size_t(g.width) + size_t(x);
+                if (g.texels[i]) taken.push_back({ dx, dy, g.texels[i], g.water[i] });
+            }
+        for (const T& t : taken)
+        {
+            const int x = toX + t.dx, y = toY + t.dy;
+            if (x < 0 || y < 0 || x >= g.width || y >= g.height) continue;
+            const size_t i = size_t(y) * size_t(g.width) + size_t(x);
+            g.texels[i] = t.texel;
+            g.water[i] = t.water;
+        }
+    }
+
     std::vector<uint8_t> WriteClsAligned(const Land& land, const Ground& ground, int groundTop, const Terrain* keep)
     {
         alignedTop = groundTop;

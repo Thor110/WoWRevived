@@ -108,3 +108,5 @@ new lines go at the end.
 - Civil wars: CivilWar.txt can add and remove units and buildings sector by sector.
 - Fixed: the Build List's finishing time no longer runs over the list's frame.
 - Made coastal battle maps always have open sea for the Ironclads.
+- Campaign Options, Battle Options and a skirmish's result say whether the earth is the original or a custom one, with its sectors, players and computer sides; a made earth's saves are marked Custom in red.
+- The battle map editor's clone brush: Shift+C picks up the ground under the mouse (a road, a field), C lays it down elsewhere; kept with the save.

@@ -102,7 +102,9 @@ linked (save editor, campaign maker, earth editor, battle map editor reaching ea
 (Ctrl+C / Ctrl+V done; loading seeds back from every place the game saves one; seed chains).
 
 **Round 374, the battle map editor (X3)**: in the editor on a battle map, Page Up / Page Down raise and lower the
-ground under the mouse (a radius of 5 vertices, falling off), End flattens it to the middle's height, W turns it to
+ground under the mouse (a radius of 5 vertices, falling off), End flattens it to the middle's height, (round 410) Shift+C
+picks up the ground's painting under the mouse and C lays it down elsewhere (the clone brush: roads and fields from
+the map's own picture, the strokes kept after the .groundNN file's heights and ATM), W turns it to
 water (all four corners at 0, ATM 1) or back to land (ATM 4), each cell's slope again; P lands a pod at the mouse
 (`LandPod(sun, x, y)`). The map's patches are made again (`landmaker::WriteClsAligned`: its own ground at its own
 places, its header's top edge kept, so an original map looks as it did where it isn't changed: land04 rebuilt checked

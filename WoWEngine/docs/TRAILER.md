@@ -46,6 +46,13 @@ headless by the agents and the arena, docs/MODES.md "Filming") with footage capt
   seed and "one of 239,811,840 battles a seed" over it: the built-in trailer's first form.
 - **The state space chart** (round 397): docs/statespace/chart.svg, the original's orange shape inside WoW Engine's
   blue; then the 218,563 digits of WoW Engine's number scrolling past (docs/statespace/engine.txt).
+- **Every language** (round 409, the owner): the same menu or briefing shot in English, French, German, Italian and
+  Spanish in turn, a changeover cut between each. The game's text is the five languages' own files (TEXT.ojd as the
+  installer laid it out, and the engine's EngineText for its own words), so for filming the language is switched
+  for the shot and put back after; nothing in a player's install changes.
+- **What it needs** (round 409, the owner): a card saying the game plays from the original discs, or images of them
+  (BIN/CUE and the like, what the installer reads), which aren't included: WoW Engine brings the engine, not the
+  game's own files.
 
 ## What it has to do
 

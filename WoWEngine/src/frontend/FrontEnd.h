@@ -447,6 +447,7 @@ namespace wow
         void PlayMovie(const std::string& name, Command next);
         void PlayMovieFile(const std::filesystem::path& file, Command next);    // (update 264) a custom campaign's
         std::unique_ptr<Screen> WarMapMenu();                // 0x80B5, 0x49B980
+        void AddEarthLine(Menu& m);       // (round 409) Original or Custom, under the war and battle map menus' headings
         // slot: the campaign's save slot (1-5) it's saved to when left, 0 for none
         void StartWarMap(const std::string& gamePath, const std::string& name, int slot = 0, bool loaded = false);
         // 0x404660: a new campaign's save: the side's start file (Human.000 / Martian.000) under the new name in

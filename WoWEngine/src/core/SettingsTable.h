@@ -138,6 +138,7 @@ namespace wow::settingstable
         { "Keys", "War map editor jelly", "J", "" }, { "Keys", "War map editor land pull", "L", "" },
         { "Keys", "War map editor undo", "Backspace", "" },
         { "Keys", "Battle editor place a unit", "U", "" },
+        { "Keys", "Battle editor clone brush", "C", "" },
         { "Keys", "War map editor merge", "M", "" },
         { "Keys", "War map editor border roughness", "E", "" },
         { "Keys", "War map editor border fractal", "F", "" },

@@ -8,6 +8,25 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-410 (round 410)
+
+- The battle map editor's clone brush: Shift+C picks up the ground under the mouse (a road, a field, a square), C lays
+  it down where the mouse is, from the map's own painting; kept with the sector's save, Ctrl+Z undoes it, rebindable
+  on the Keys screen. A road laid across a park in London and found there again on coming back.
+- Campaign Options' earth line says "computer: 0" in the editor's hotseat.
+- TASKLIST O1-O5: the original maps' markers (AI sites, path nodes), the original earth and war map pictures matched
+  by the generator, the Martian map's weather; TRAILER.md: every language in turn, and the discs it needs.
+
+## WoWEngine-update-409 (round 409)
+
+- Original or Custom, said in play: a made earth's saves read "Custom:" in red on its Load menu; Campaign Options,
+  Battle Options and a skirmish's result have a line under the heading, "Custom: 12 sectors, players: 1, computer: 1"
+  in red or "Original: 30 sectors, ..." (only with WoW Engine's options on, so the original game's menus are as
+  they were).
+- STATESPACE.md "Where it goes infinite": the bounded dimensions' finite totals beside the open ones (animations,
+  factions, mods, colours), each of which makes the count infinite; said in the README beside both numbers, and the
+  ∞ rows planned for every chart (TASKLIST V8).
+
 ## WoWEngine-update-408 (round 408)
 
 - CivilWar.txt's `remove = sector type [count]` and `add = sector player|other type [count]`: a civil war's start

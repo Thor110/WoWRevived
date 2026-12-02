@@ -15,6 +15,8 @@ The definitive preservation patch and revival project for the classic Rage Softw
 ( In the game, Game Options' row reading only 10^218562 opens the same charts, drawn by the game: the shape, the bars,
 the pie, the lines and WoW Engine's gain, a click apart, or G ( Left and Right too ). Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
 
+Both numbers are finite because each counts only what fits a set of limits. Anything open-ended counted in, such as new animations, factions, mods or colours past the palette, has no largest value, so the count becomes infinite ( WoWEngine/docs/STATESPACE.md "Where it goes infinite" ).
+
 The crossover edge is where the two meet: maps, earths and .ojd files crafted or edited inside the original's limits play in both, and up to 28 bots ( one to each of the original map's 30 sectors, beside 2 players ) are to be allowed on the original map itself.
 
 <table>
@@ -718,7 +720,7 @@ files: WoW Engine's Pack for the original game and `--convert-save` make maps an
 this for you, with a map and mod manager, is planned. How many earths and maps there are to make, within the
 original's limits and within WoW Engine's, is counted on the earth editor's Files menu and by `wowdump --statespace`
 ( about 10^218,217 the original can play and 10^218,562 for WoW Engine; WoWEngine/docs/STATESPACE.md "The chart and
-the numbers written out" explains how they're counted, every variable, and links both numbers written out in full ).
+the numbers written out" explains how they're counted, every variable, and links both numbers written out in full; both are finite within their limits, and infinite once anything open-ended, such as animations, factions, mods or colours, is counted in ).
 
 The keys can be changed from Game Options, **Keys**: every key of the war map, the battle map, the battle map editor
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
@@ -822,7 +824,7 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
 battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
-**End** flattens it, **W** turns it to water ( or land again ), **P** lands a Martian pod there, **F** stamps a
+**End** flattens it, **W** turns it to water ( or land again ), **Shift+C** picks up the ground's painting under the mouse ( a road, a field ) and **C** lays it down wherever the mouse is, **P** lands a Martian pod there, **F** stamps a
 fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal; **Ctrl+Z** undoes the last change
 and **Ctrl+R** puts the ground back as it was before the first; **U** places a unit or a finished building of either side's at the mouse,
 for the side you're ordering ( a Martian unit can be the Humans' own ), kept on the war map as any unit is ( a
@@ -902,7 +904,7 @@ an earth can be played, its seed dumped to a text file, or the whole earth dumpe
 earth and then a new place for its middle, and the borders form round it again ( Backspace undoes ); E opens the save
 editor, which opens Multiverse saves and has the earth editor too. Experimentally, each
 sector's battle map can be made too: new hills and water painted with an original map's ground, with its own
-mini-map, a coastal sector's always with open sea its Ironclads fit in; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
+mini-map, a coastal sector's always with open sea its Ironclads fit in. While a made earth is played, Campaign Options and Battle Options say so in red under their headings ("Custom:", with its sectors, players and computer sides; the original's "Original:"), and its saves are marked Custom; everything is made again the same from the seed kept beside the save. Every text box takes Ctrl+C and
 Ctrl+V, so seeds can be copied and pasted. Pack for the original game makes the earth's 30 battle maps, with
 their mini-maps, into a MAPS.WoW the original game reads, and each sector's scenery kept off the new water, in
 Multiverse\For the original game ( keep a copy of the game's MAPS and DAT folders before copying them over ); only the

@@ -433,6 +433,7 @@ namespace wow
         auto m = NewMenu(CmdSkirmish);
         m->AddHeadingText(res.String(won ? enginetext::SkVictory : enginetext::SkDefeat));
         m->AddTextBlock(m->WrapBlock(text + "\n" + res.String(enginetext::SkSeed) + " " + skirmish::Code(s.seed)));
+        AddEarthLine(*m);       // (round 409, TASKLIST Q9) Original or Custom, with its counts
         m->AddButtonText(CmdSkirmishAgain, res.String(enginetext::SkAgain));
         m->AddButtonText(CmdSkirmishNew, res.String(enginetext::SkNewBattle));
         m->AddButtonText(CmdSkirmishReplay, res.String(enginetext::SkReplay));

@@ -394,7 +394,12 @@ namespace wow
             // MODERN: a civil war's name shown with "(Human Civil War)" or "(Martian Civil War)" after it
             if (slots[i] >= MultiverseSlot)
             {
-                if (auto name = SaveSlot::NameAt(files, SaveSlot::MultiversePath(slots[i] - MultiverseSlot))) m->AddButtonText(CmdLoadSlot, *name, slots[i]);
+                // (round 409, TASKLIST Q9) a made earth's game: "Custom:" before it, in red, as on the Skirmish menu
+                if (auto name = SaveSlot::NameAt(files, SaveSlot::MultiversePath(slots[i] - MultiverseSlot)))
+                {
+                    m->AddButtonText(CmdLoadSlot, enginetext::FillText(res.String(enginetext::EeCustom), *name), slots[i]);
+                    m->WarnLast();
+                }
                 continue;
             }
             if (slots[i] >= CustomSlot)
@@ -1588,12 +1593,32 @@ namespace wow
         }
     }
 
+    // (round 409, TASKLIST Q9, the owner: "it should be clear when you are loading or playing the original warmaps
+    // versus the extended warmaps") the game's earth on a line under the war and battle map menus' headings: a made
+    // one's "Custom:" in red, the original's "Original:", each with its sectors, players and computer sides; only
+    // with WoW Engine's options on, so the original game's menus are as they were
+    void FrontEnd::AddEarthLine(Menu& m)
+    {
+        if (!ModernOn()) return;
+        const bool made = playingEarth.has_value();
+        const int sectors = made && playingEarth->sectors > 0 ? playingEarth->sectors : 30;
+        const bool match = netMatch && netMatch->playing;
+        std::string counts = enginetext::FillText(res.String(enginetext::EarthCounts), std::to_string(sectors));
+        counts = enginetext::FillText(counts, match ? "2" : "1");
+        // (the editor's hotseat: both sides the player's, no computer)
+        const WarMap* wm = ActiveWarMap();
+        counts = enginetext::FillText(counts, match || (wm && wm->Hotseat()) ? "0" : "1");
+        m.AddTextBlock(m.WrapBlock(enginetext::FillText(res.String(made ? enginetext::EeCustom : enginetext::EarthOriginal), counts)));
+        if (made) m.WarnLast();
+    }
+
     std::unique_ptr<Screen> FrontEnd::WarMapMenu()
     {
         // 0x49B980, "Warmap menu": drawn over the map, with the war map's palette group
         if (screen && screen->Id() == WarMap::Id) warMap.reset(static_cast<WarMap*>(screen.release()));
         auto m = std::make_unique<Menu>(CmdWarMapMenu, res, settings.colours, 0, warmap::PaletteGroup);
         m->AddHeading(0x3FC);                          // "Campaign Options"
+        AddEarthLine(*m);                              // (round 409) Original or Custom, with its counts
         m->AddButton(Commands::Back, 0x405);           // "Resume Campaign (Escape)"
         m->FocusLast();
         m->AddButton(CmdMainMenu, 0x40A);              // "Return to Main Menu"
@@ -1624,6 +1649,7 @@ namespace wow
         if (screen && screen->Id() == BattleMap::Id) battleMap = std::move(screen);
         auto m = std::make_unique<Menu>(BattleMap::MenuCommand, res, settings.colours, 0, 0x2F0);
         m->AddHeading(0x3FD);                          // "Battle Options"
+        AddEarthLine(*m);                              // (round 409)
         m->AddButton(Commands::Back, 0x405);
         m->FocusLast();
         // (in the war map menu's order, update 263, the owner; Sound Control a button like the rest, not the
@@ -2644,9 +2670,10 @@ namespace wow
             const std::filesystem::path ground = SlotFile(playingSlot).string() + tail;
             std::error_code ec;
             if (std::filesystem::exists(ground, ec)) s.groundEdits = ReadFileBytes(ground);
-            s.groundEdited = [this, ground](const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm) {
+            s.groundEdited = [this, ground](const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail) {
                 std::vector<uint8_t> all = heights;
                 all.insert(all.end(), atm.begin(), atm.end());
+                all.insert(all.end(), tail.begin(), tail.end());     // (round 409) the clone brush's strokes
                 WriteSaveFile(ground, all);
             };
         }

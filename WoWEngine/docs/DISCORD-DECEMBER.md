@@ -14,6 +14,7 @@ running list, a line a round, stays in DISCORD.md.
 - Every skirmish battle is recorded and can be watched again, tick for tick.
 - Multiverse (a Skirmish kind, experimental): a whole new earth made from the seed, 2 to 30 sectors, its own land, coasts, borders, names and homes, islands and any size, played as a random campaign; its saves go in a GameSave folder of their own.
 - Multiverse battle maps of their own (experimental): each sector's map made the first time it's fought on, with its own mini-map.
+- Original or custom, said in play: Campaign Options, Battle Options and a skirmish's result name the earth with its sectors, players and computer sides; a made earth's saves are marked Custom in red.
 - Pack for the original game: a made earth's 30 battle maps put into a MAPS.WoW the original game plays.
 - The earth editor: change the seed, sectors, size, land, islands, roughness and a fractal over it, and watch the earth made again; play it, dump its seed, dump it as a mod.
 - The earth editor: Translate to the new format turns the original British Isles into a made earth to edit from; This seed, explained takes a seed apart key by key, in your language, red where it passes the original's limits.
@@ -21,7 +22,7 @@ running list, a line a round, stays in DISCORD.md.
 - The war map editor's sea and land brush: W paints sea, Shift+W land, kept in the seed.
 - Fractals: the 197 charted fractals of Sieve's fractal dimension as templates, for earths, borders and battle maps (mods can add their own).
 - The editor: play both sides of a single-player game yourself, hotseat or against the computer; turned on mid-game it asks first, and every edit can be undone one at a time from the Escape menu.
-- The battle map editor: raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).
+- The battle map editor: a clone brush carrying the map's own roads and fields where you want them (Shift+C picks up, C lays down); raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).
 - The save editor: open any save, change who holds a sector, add and remove units, buildings and resources, set the date and research, make a group larger or smaller (red past what the original can take).
 - Civil wars: CivilWar.txt can add and remove units and buildings sector by sector.
 - Campaigns made from the menus: Make a campaign and Save as a campaign turn any save into a custom campaign.
@@ -55,7 +56,7 @@ running list, a line a round, stays in DISCORD.md.
 
 **Coming next**
 
-- Road and sea brushes in the editors, and the original-limits toggle and viewfinders for making maps the original can play.
+- The original-limits toggle and viewfinders for making maps the original can play.
 - Seeds everywhere: every seed box loading any saved seed, and seed chains.
 - Made battle maps with roads, towns, houses and street lamps, from a catalogue of the original maps.
 - More sides and sectors: up to 28 bots on the original map, earths past 30 sectors, factions by count; scales for map sizes and forces.

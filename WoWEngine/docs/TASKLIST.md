@@ -24,8 +24,11 @@ a later item needs an earlier one. Ticked here as they're done.
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
 
-- [~] A6 (round 404 in: the war map editor's W paints sea where the mouse is, Shift+W land, a lake kept as a lake and a
-  painted island kept, the line's paint=, tested; next the battle map editor's road brush). Drawing roads and sea (round 396, the owner): in the battle map editor, a road brush (the ground painted
+- [x] A6 (round 409: the battle map editor's clone brush, Shift+C picking up the ground under the mouse and C laying it
+  down, so a road, a field's edge or a square is carried from the map's own painting; kept with the sector, undone
+  with Ctrl+Z, rebindable; checked with the agent in London, a road laid across a park and still there on coming
+  back. Round 404 in: the war map editor's W paints sea where the mouse is, Shift+W land, a lake kept as a lake and a
+  painted island kept, the line's paint=, tested). Drawing roads and sea (round 396, the owner): in the battle map editor, a road brush (the ground painted
   from the map's own road texels, as made maps already borrow the original's; roads are in the painted ground, not
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
@@ -79,7 +82,25 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
 - [ ] S4. The rules as layers: each placement rule a switch (the compatibility tree), its limits the .ojd's now and
   the original's true ones once found, mapped to the engine's
 
-: docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
+**Matching the original, and what its maps were marked with** (round 409, the owner; notes, each waiting on the one
+before it)
+- [ ] O1. The battle maps' markers read and placed: the original's sites (the AI's suggestions of where to build) and
+  its path nodes, shown as icons in the battle map editor (A3), carried over by the old-to-new map translation (made
+  maps get theirs too); then, as a Modern Gameplay option, a better system of them (more and smarter sites, nodes
+  the computer's routes follow), for battles that look and play better
+- [ ] O2. The original earth made again by the generator: from the game's own sector colour map (the earth editor's
+  preview already reads it), the generator tuned to come as close as it can to the original's own war map pictures,
+  the Human and the Martian, by comparing the images; the comparison's settings (each a tweakable parameter) a new
+  state space of their own, an angle on map generation
+- [ ] O3. Both sides' war map pictures matched in every way they can be described: their colours (a simple, tweakable
+  colour system for either side, any earth, or an orbital view), the Human map's slight angle and its folds (a free,
+  semi-random fold, noted as such: its angle and folds parameters), the sectors, 1:1 where it can be
+- [ ] O4. The Martian war map's weather (drawn behind the sectors in the original, as its technology's view): first a
+  still matched to the original, then animated; an easy toggle
+- [ ] O5. Weather on the battle maps (later): from the game's own graphics (its water splashes) or simulated as
+  pixels; a future system, after O4
+
+**Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
 
 **The demo battle and the visualisation** (round 400, the owner)
@@ -102,7 +123,10 @@ the code, the docs and the comments each round.
   forecast
 - [ ] V8. Charts without end (round 403, the owner): a page to fuss with the charts, their kinds combined (lines
   wrapped round pies, onto 3D cones), fractal scaling over them, any dimension against any other; charts formed from
-  the variables by the same modular system as the rest
+  the variables by the same modular system as the rest. (Round 409, the owner: "the infinite factor of the state space
+  equations can be noted in places as well".) The open dimensions (animations, factions, mods, colours past the
+  palette) each a row marked ∞ beside the bounded rows' finite totals, in the game's viewer, the README's charts and
+  `wowdump --statespace` alike (STATESPACE.md "Where it goes infinite")
 - [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
   map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
 - [ ] V6. Replays reskinned (round 400, the owner; round 401: a reskin pack picked for a replay, or for a mode, "watch
@@ -126,7 +150,10 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [x] Q6. A most to a group for each kind in the save editor (handling machines and diggers 4; 0n) (round 405: the kinds the original fields one at a time, `[Editor] "Most to a group of singles"`, 4)
 - [x] Q7. A message on the war map after Auto Resolve saying who took the sector (TESTING.md; round 398 in)
 - [x] Q8. A new construction's finishing time drawn over the war map's Build List (TESTING.md; round 408: measured and kept inside the queue panel)
-- [ ] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1)
+- [x] Q9. "Original:" / "Custom:" in Load Game, the war map, the battle map and the skirmish summary (B1; round 409: a
+  made earth's saves "Custom:" in red in its Load menu; Campaign Options, Battle Options and the skirmish's result a
+  line under the heading, "Custom:" in red or "Original:", with sectors, players and computer sides, only with WoW
+  Engine's options on; seen in the game at 640 x 480)
 - [x] Q10. A Linux .desktop file written by the launcher at install (16) (round 405: WoWEngine.desktop beside the programs in a Linux release, made by make_release.py, finding its own folder)
 - [~] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5; round 406: in the code already, the
   battle's end handing its broken bridges to the war map, kept in .bridges; a real battle's check is left)

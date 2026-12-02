@@ -179,7 +179,7 @@ namespace wow
             // (round 373, the battle map editor) the ground as edited before (heights then ATM, the map's sizes; empty:
             // as the file has it), and where an edit is kept
             std::vector<uint8_t> groundEdits;
-            std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm)> groundEdited;
+            std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
             int viewW = 640, viewH = 480;   // the view's size (the screen's in the original)
@@ -558,7 +558,16 @@ namespace wow
         int placeX = 0, placeY = 0;     // (round 395) where U was pressed, in the world
         // (round 393, TASKLIST A2) the ground before each edit, to undo (Ctrl+Z, the last 64), and as it was before the
         // first (Ctrl+R puts it back)
-        struct GroundState { std::vector<uint8_t> heights, tiles; };
+        struct GroundState { std::vector<uint8_t> heights, tiles; size_t clones = 0; };
+        // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down; each
+        // stroke (from x, y, to x, y, radius, in the ground picture) kept, replayed over the map's own ground on loading,
+        // saved after the heights and ATM as "CLON", a count and the strokes (int32 each)
+        std::vector<std::array<int, 5>> clones;
+        std::optional<std::pair<int, int>> cloneFrom;
+        std::optional<landmaker::Ground> groundPlain;   // the map's ground before any stroke
+        void CloneStroke(bool pick);
+        std::vector<uint8_t> CloneTail() const;
+        void ReplayClones();
         std::vector<GroundState> groundUndo;
         std::optional<GroundState> groundFirst;
         void GroundBack(bool toFirst);

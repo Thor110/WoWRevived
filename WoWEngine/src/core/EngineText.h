@@ -146,7 +146,9 @@ namespace wow::enginetext
         SsHeading, SsShape, SsBars, SsAbout, SsKey,                                                           // 1930-1934 (round 402)
         SsChart, SsPie, SsLines, SsGain,                                                                      // 1935-1938 (round 403)
         EePaintSea, EePaintLand, KyMapPaint,                                                                  // 1939-1941 (round 404)
-        Last = 1941,
+        EarthOriginal, EarthCounts,                                                                           // 1942-1943 (round 409)
+        KyEdClone,                                                                                            // 1944 (round 409)
+        Last = 1944,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -749,6 +751,11 @@ namespace wow::enginetext
         { DmLine1, { "Demo battle, seed %s: the computer on both sides", "Bataille de démonstration, graine %s : l'ordinateur des deux côtés", "Vorführschlacht, Startwert %s: der Computer auf beiden Seiten", "Battaglia dimostrativa, seme %s: il computer da entrambe le parti", "Batalla de demostración, semilla %s: el ordenador en ambos bandos" } },
         { DmLine2, { "One of 239,811,840 battles a seed; 10^%s earths and maps in all. Any key: the menu.", "Une de 239 811 840 batailles par graine ; 10^%s terres et cartes en tout. Une touche : le menu.", "Eine von 239.811.840 Schlachten je Startwert; 10^%s Erden und Karten. Eine Taste: das Menü.", "Una di 239.811.840 battaglie per seme; 10^%s terre e mappe in tutto. Un tasto: il menu.", "Una de 239.811.840 batallas por semilla; 10^%s tierras y mapas. Una tecla: el menú." } },
         { EePaintSea, { "Sea painted (Backspace undoes).", "Mer peinte (Retour arrière annule).", "Meer gemalt (Rücktaste macht rückgängig).", "Mare dipinto (Backspace annulla).", "Mar pintado (Retroceso deshace)." } },
+        { KyEdClone, { "Clone brush (Shift: pick up)", "Pinceau de clonage (Maj : prélever)", "Klonpinsel (Umschalt: aufnehmen)",
+                       "Pennello clone (Maiusc: preleva)", "Pincel de clonar (Mayús: tomar)" } },
+        { EarthOriginal, { "Original: %s", "Original : %s", "Original: %s", "Originale: %s", "Original: %s" } },
+        { EarthCounts, { "%s sectors, players: %s, computer: %s", "%s secteurs, joueurs : %s, ordinateur : %s", "%s Sektoren, Spieler: %s, Computer: %s",
+                         "%s settori, giocatori: %s, computer: %s", "%s sectores, jugadores: %s, ordenador: %s" } },
         { EePaintLand, { "Land painted (Backspace undoes).", "Terre peinte (Retour arrière annule).", "Land gemalt (Rücktaste macht rückgängig).", "Terra dipinta (Backspace annulla).", "Tierra pintada (Retroceso deshace)." } },
         { KyMapPaint, { "Paint sea (Shift: land)", "Peindre la mer (Maj : la terre)", "Meer malen (Umschalt: Land)", "Dipingi il mare (Maiusc: terra)", "Pintar mar (Mayús: tierra)" } },
         { SsChart, { "Chart: %s (G for the next)", "Graphique : %s (G : le suivant)", "Diagramm: %s (G: das nächste)", "Grafico: %s (G: il prossimo)", "Gráfico: %s (G: el siguiente)" } },

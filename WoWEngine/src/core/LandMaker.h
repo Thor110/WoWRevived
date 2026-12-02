@@ -46,6 +46,9 @@ namespace wow::landmaker
     // (round 373, the battle map editor) the same, its ground taken from `ground` at the same places (a map edited:
     // its own ground, drawn with its top at `groundTop`), so the ground not changed looks as it did
     std::vector<uint8_t> WriteClsAligned(const Land& land, const Ground& ground, int groundTop, const Terrain* keepHeader = nullptr);
+    // (round 409, TASKLIST A6, the clone brush) a disc of the picture (its texels and water) copied from one place to another, the undrawn left as they were;
+    // the ground the original painted (its roads, fields, towns) carried to where it's wanted
+    void CloneGround(Ground& ground, int fromX, int fromY, int toX, int toY, int radius);
     // the projected top of a map's ground (GroundImage's y = 0)
     int GroundTop(const Terrain& cls);
     // the ATM bytes: the land's own

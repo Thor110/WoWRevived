@@ -500,6 +500,15 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     every kind of game, wowrelay included) and U2 (menus a mod can lay out); S1, made coastal maps with sea an Ironclad
     fits in (landmaker::MakeSeaLand, tested), boats on dry land logged; S2-S4 for later.
 
+46. **Round 409**: Q9, Original / Custom said in play (FrontEnd::AddEarthLine under Campaign Options', Battle
+    Options' and the skirmish result's headings; the Multiverse Load menu's saves in red; EngineText 1942-1943),
+    checked with the agent at 640 x 480; STATESPACE.md "Where it goes infinite".
+
+47. **Round 410**: A6 done, the battle map editor's clone brush (BattleMap::CloneStroke, landmaker::CloneGround; the
+    strokes after the .groundNN file's heights and ATM as "CLON"; the mouse mapped into the ground picture through
+    the landscape's top and height offset), checked with the agent in London; TASKLIST O1-O5 (and its Patch notes
+    heading, lost in round 408, put back); TRAILER.md's language and discs shots.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
