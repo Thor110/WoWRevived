@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-445 (round 445, v0.3.3 update 445)
+
+- Ideas set down (TASKLIST O7g, SCRIPTING.md): presets as ranges as well as fixed points, true random as every
+  setting left to the seed, and the Tour: one button looping the Earth, the Moon and Mars on tiny made earths, each a
+  quick battle, a line about the real place on its briefing; the first thing the scripting language will show.
+
 ## WoWEngine-update-444 (round 444, v0.3.3 update 444)
 
 - The state space's history kept: docs/statespace/history.txt has its totals each time they've changed (first

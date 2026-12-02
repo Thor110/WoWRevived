@@ -373,6 +373,15 @@ before it)
   stands beside it. Each a key of the seed line, made of what the game has now (its shadings, ground classes and
   move costs) and grown as new pieces are made. The game itself stays as it is: the same sides, units and aims, the
   variety only in where it's played
+- [ ] O7g. Preset ranges and the tour (round 444-445, the owner: "options and variables present themselves from the
+  state space which can become configurations or presets ... from preset ranges to true random"; "the educational
+  thing should be like a one off button and just simply loop earth mars moon and maybe more ... nothing too much or
+  too preachy ... super small maps of each planet to make the game more accessible and levels play through
+  quicker"): presets that are ranges, not points (a key given "pick from these", the rest drawn from the seed as now),
+  and true random as every key left to the seed; then one button, the Tour: the Earth, the Moon and Mars in a loop
+  (more worlds later), each a tiny made earth of 2 or 3 sectors with its own look and land (M1, O7b), quick to play
+  through, a line about the real place on its briefing and no more; looks kept within what the original game can
+  show where possible (M2). Made with SCRIPTING.md's stages 4-5, the worlds linked as O7e says
 - [ ] O7c. Period battle lines (round 440, the owner: "a real world scale and map with period accurate battle lines
   and factions"): real-world earths (O6) started from a historical layout, each side's sectors as the period's
   front lines were, more than two factions where the period had them (E2)

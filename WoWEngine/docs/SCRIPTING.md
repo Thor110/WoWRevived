@@ -63,3 +63,6 @@ state spaces").
 4. The same in custom campaigns (the war map's events, sectors, research).
 5. `repeat`, fractals and seeds as sources: scripts that make scripts.
 6. A mod's own scripts, and the editors writing them (a marker placed with the mouse, an objective from a menu).
+
+The first showcase (round 445, the owner): the Tour, one button, the Earth, the Moon and Mars in a loop on tiny
+made earths, each a quick battle or two, a line about the real place and no more (TASKLIST O7g).

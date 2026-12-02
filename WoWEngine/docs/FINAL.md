@@ -693,6 +693,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 81. **Round 444**: docs/statespace/history.txt (rounds 389 and 437, from the repository's history), the README test
     checking its last line against the count with 30 and 999 sectors; STATESPACE.md "Its history".
 
+82. **Round 445**: TASKLIST O7g (preset ranges, true random, the Tour on tiny made earths), SCRIPTING.md's first
+    showcase.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

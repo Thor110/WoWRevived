@@ -275,6 +275,15 @@ Charting a file needs two bounds, the same as every row so far:
 TASKLIST F0 tracks it; the pods (round 437) are the first rule counted this way: 8 fixed in the original's code, a
 save's u32 saying how many have come, against WoW Engine's 0-999.
 
+## Made by hand and possible in theory (round 445, the owner)
+
+The owner: "with example scripting, full git and version sweeping controls, it will make up its own series of full
+on theoretical mod potential through a scripting and manual vs theoretical potential where the theoretical potential
+such as models and animations or textures contains all possible human potential anyway". Two counts, then: what has
+been made (the mods, scripts, seeds and records that exist, each in a version's history) and what could be (every
+model, animation, texture and script the formats can hold, which "Where it goes infinite" above shows has no end).
+The first is counted as it grows; the second is only ever bounded by the format each piece is written in.
+
 ## Its history (round 444, the owner)
 
 The owner: "it should exceed potential and become an almost incalculable number ... to be displayed as a metric
