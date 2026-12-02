@@ -54,6 +54,9 @@ than told. The talking points, in whatever order the footage cuts best:
   grey shimmer of the real weather; land and water painted any colour; each side's view through its era (the
   Martians' telescope, the Humans' map table to satellite); scripted battles with objectives and markers
   (SCRIPTING.md); Mars, moons and the real world as earths;
+- (round 444, the owner: "can all be shown off or discussed throughout the trailer ... discuss everything if possible
+  within time constraints") the state space's count and its history (docs/statespace/history.txt), growing with each
+  dimension; everything new covered as far as the time allows, the rest in later trailers;
 - (round 440, the owner) a card: Windows, macOS and Linux, from the original discs or their images.
 
 **Where it's released (round 440, the owner)**: the release build's files, taken from the workflow run's artifacts,

@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-444 (round 444, v0.3.3 update 444)
+
+- The state space's history kept: docs/statespace/history.txt has its totals each time they've changed (first
+  counted in round 389, the pods added in 437), a line a change; a test holds the last line to the count, so every
+  new dimension comes with its line and its patch note.
+
 ## WoWEngine-update-443 (round 443, v0.3.3 update 443)
 
 - Ideas set down (TASKLIST O7f): alien worlds mixing every look and mood there is, with lava as a new kind of

@@ -113,6 +113,13 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   don't, a new ground class (its own row in the ATM's types and in OBJ.ojd's move costs, record 10), drawn in a green
   or blue a mod can turn; and fuller forests on larger maps from the game's own tree models and sprites. Each look
   and scene type a pattern the generator makes and a row of the state space.
+- [ ] M2. The new looks in the original game too (round 444, the owner: "some of the new terrain and colour styles
+  might be possible with the original engine ... override them accordingly alongside the original executable"): as
+  the pack for the original game already carries made battle maps (MULTIVERSE.md "For the original game": their
+  CLS, ATM and mini-maps, which WoW.exe reads), M1's looks packed the same way where the original's files allow:
+  the shade tables (SHH, 13 variants fixed, ENGINE_LIMITS.md) and the ground's pictures replaced, a desert or the
+  Moon's grey for WoW.exe, installed beside it on Windows and taken back out on request; what its formats can't
+  hold is noted as WoW Engine's only
 - [ ] T1. Time as a nudge (round 438, the owner: "an option where time influences the seed generation in some way
   just to try and nudge the result somewhere interesting for events or other things ... a fun toggle ... not
   default"): off by default; when on, the date and hour fold into what a seed makes (an earth's weather, events,

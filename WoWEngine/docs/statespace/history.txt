@@ -1,0 +1,7 @@
+# The state space's totals as they've changed (round 444, the owner: "keep track of them and their changes or
+# evolutions properly"). Each line: the round, the powers of ten within the original game's limits and within WoW
+# Engine's (30 sectors; with 999), and what changed. A test checks the last line against the count
+# (core/StateSpace.h): when a dimension is added or widened, a line goes here, with the round's patch notes.
+# round original engine engine-999 what changed
+389 218217 218562 228352 the earths' state space first counted: earths, battle maps, saves' groups, a skirmish's settings
+437 218221 218568 228358 the Martians' pods a dimension: the original's 8 fixed, a save's count 0-8; WoW Engine's 0-999, every 1-720 hours

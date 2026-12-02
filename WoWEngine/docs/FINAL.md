@@ -690,6 +690,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 80. **Round 443**: TASKLIST O7f (alien worlds, lava, mood), "Where things stand" brought up to date.
 
+81. **Round 444**: docs/statespace/history.txt (rounds 389 and 437, from the repository's history), the README test
+    checking its last line against the count with 30 and 999 sectors; STATESPACE.md "Its history".
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

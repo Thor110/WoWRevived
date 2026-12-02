@@ -275,6 +275,15 @@ Charting a file needs two bounds, the same as every row so far:
 TASKLIST F0 tracks it; the pods (round 437) are the first rule counted this way: 8 fixed in the original's code, a
 save's u32 saying how many have come, against WoW Engine's 0-999.
 
+## Its history (round 444, the owner)
+
+The owner: "it should exceed potential and become an almost incalculable number ... to be displayed as a metric
+somewhere ... keep track of them and their changes or evolutions properly". `docs/statespace/history.txt` keeps the
+totals each time they change, a line a change with its round and what was added; a test holds its last line to the
+count, so a new dimension can't go in without its line (and the patch notes say so). So far: 10^218,217 and
+10^218,562 when first counted (round 389); 10^218,221 and 10^218,568 with the pods (round 437). Every dimension still
+to come (the files' own spaces, F0; scripts, SCRIPTING.md; looks and worlds, M1 and O7) adds its line.
+
 ## The lens as a picture (round 441, the owner)
 
 The owner: "basically all the game potential exists within the boundaries of the british isles and both games

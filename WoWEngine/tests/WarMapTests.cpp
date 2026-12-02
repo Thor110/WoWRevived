@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <cstdlib>
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
@@ -623,6 +624,20 @@ TEST("statespace: the README's banner has the counted numbers")
         std::getline(f, title);
         std::getline(f, digits);
         CHECK(digits.rfind(grouped((long long)std::floor(total) + 1) + " digits", 0) == 0);
+    }
+    // (round 444) and docs/statespace/history.txt's last line is the count as it is now (and with 999 sectors)
+    {
+        std::ifstream h(std::string(WOWENGINE_SOURCE_DIR) + "/docs/statespace/history.txt");
+        std::string line, last;
+        while (std::getline(h, line)) if (!line.empty() && line[0] != '#') last = line;
+        REQUIRE(!last.empty());
+        long long round = 0, lo = 0, le = 0, le999 = 0;
+        REQUIRE(std::sscanf(last.c_str(), "%lld %lld %lld %lld", &round, &lo, &le, &le999) == 4);
+        double o999 = 0, e999 = 0;
+        wow::statespace::Totals(wow::statespace::Rows(999), o999, e999);
+        CHECK_EQ(lo, (long long)(o + 0.5));
+        CHECK_EQ(le, (long long)(e + 0.5));
+        CHECK_EQ(le999, (long long)(e999 + 0.5));
     }
     // the rows' exact factors and their powers of ten agree
     for (const auto& r : wow::statespace::Rows())
