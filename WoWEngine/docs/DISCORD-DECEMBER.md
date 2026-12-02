@@ -39,7 +39,7 @@ running list, a line a round, stays in DISCORD.md.
 - The state space counted and charted: about 10^218,217 earths and maps the original game can play, 10^218,562 for WoW Engine, both numbers written out in full and drawn as charts in the README.
 - Colour vision (a Modern option): the whole picture corrected for protanopia, deuteranopia or tritanopia, every screen and map.
 - Auto Resolve now says on the war map who took the sector.
-- The launcher has an Options page: on Windows it can start the original game (WoWRevived's patched WoW.exe) instead of WoW Engine, both reading the same WoWRevived.ini.
+- The launcher has an Options page: on Windows it can start the original game (WoWRevived's patched WoW.exe and its two DLLs, built with the release) instead of WoW Engine, both reading the same WoWRevived.ini.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.
 - Units to a built group (a Modern option): factories build groups of any size, up to 256.
 - Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.

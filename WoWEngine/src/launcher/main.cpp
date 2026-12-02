@@ -29,6 +29,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -41,6 +43,13 @@ using namespace wow::install;
 
 namespace
 {
+    // (round 412) a file's bytes, to tell whether the release's copy of a file differs from the one in place
+    std::vector<char> ReadAll(const fs::path& p)
+    {
+        std::ifstream in(p, std::ios::binary);
+        return std::vector<char>(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+
     constexpr int Width = 424, Height = 504; // WoWLauncher's client size
 
     struct FoundDisc
@@ -481,11 +490,25 @@ int main(int argc, char** argv)
                     {
                         if (index == 0)
                         {
-                            // the release's copy (and its DLLs) into the game's folder, where it runs from
+                            // the release's copy and its two DLLs (WoWRevived's Smackw32.dll and _inmm.dll, built by the
+                            // workflow from WoWPatches) into the game's folder, where it runs from. (Round 412: each time
+                            // the original is chosen, and over a file of the same name that differs, the disc's own
+                            // SMACKW32.DLL among them, which is kept beside it as .previous the first time.)
                             std::error_code ec;
-                            if (!playOriginal && !fs::exists(target / "WoW_patched.exe"))
+                            if (!playOriginal)
                                 for (const auto& f : fs::directory_iterator(originalSource, ec))
-                                    if (!fs::exists(target / f.path().filename())) fs::copy_file(f.path(), target / f.path().filename(), ec);
+                                {
+                                    const fs::path to = target / f.path().filename();
+                                    std::error_code e2;
+                                    if (fs::exists(to, e2))
+                                    {
+                                        if (fs::file_size(to, e2) == fs::file_size(f.path(), e2) && ReadAll(to) == ReadAll(f.path())) continue;
+                                        fs::path kept = to;
+                                        kept += ".previous";
+                                        if (!fs::exists(kept, e2)) fs::rename(to, kept, e2);
+                                    }
+                                    fs::copy_file(f.path(), to, fs::copy_options::overwrite_existing, e2);
+                                }
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }

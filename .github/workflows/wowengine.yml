@@ -17,7 +17,7 @@
 # the patch notes, for the owner to read and publish. It refuses if that version's release already exists, so the
 # number never leaps forward by itself: raise the version in CMakeLists.txt when a release is meant, run with the box
 # ticked, check the draft, publish. Pushes and ordinary runs never make one. Only Windows' carries WoW_patched.exe
-# (make_release.py copies resources/original on Windows only).
+# (make_release.py copies resources/original on Windows only), with its two DLLs built from WoWPatches (round 412).
 name: WoWEngine
 
 on:
@@ -137,6 +137,18 @@ jobs:
 
       - name: Unit tests
         run: ctest --test-dir out/build/${{ matrix.preset }} --output-on-failure --no-tests=error
+
+      # (round 412) WoWRevived's two DLLs for the original executable (Smackw32.dll and _inmm.dll, WoWPatches), built
+      # 32-bit beside WoW_patched.exe in resources/original, which only the Windows release carries
+      - name: The original executable's DLLs (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: |
+          cmake -S WoWPatches -B build-patches -A Win32
+          cmake --build build-patches --config Release
+          Copy-Item build-patches/Release/Smackw32.dll, build-patches/Release/_inmm.dll WoWEngine/resources/original/
+          Get-ChildItem WoWEngine/resources/original
 
       - name: Package the release
         run: ${{ matrix.python }} tools/make_release.py

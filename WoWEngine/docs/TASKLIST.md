@@ -270,7 +270,19 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
   its first row which executable Start starts, WoW Engine or WoWRevived's patched WoW.exe, Windows only, packaged in
   resources/original for the Windows release; next: more pages of options in the old launcher's order (its Advanced
-  Settings, now ini lines), WoWRevived's DLLs beside the exe)
+  Settings, now ini lines), WoWRevived's DLLs beside the exe; round 412: the two DLLs built by the workflow and
+  copied in with it)
+- [ ] J1a. The original's movies (round 412): WoWRevived's Smackw32.dll plays no .smk; it plays each movie's .mp4 from
+  FMV-Human or FMV-Martian (TITLE and RAGELOGO from FMV), as WoWRevived's installer lays them out. An install made by
+  WoWLauncher has only the discs' .smk, so the original executable would show no movies. Either the launcher lays the
+  .mp4 files out when the original is chosen (the HD videos, 38a), or Smackw32 falls back to the disc's own Smacker
+  library (kept as SMACKW32.DLL.previous) for a movie with no .mp4: to be decided and tried on Windows
+- [ ] J1b. The original at larger screens (round 412, the owner): cnc-ddraw's scaling never came out right; the aim is
+  the engine's own way (twice the pixels or as many as fit, the HUD and the panels scaled with it), for the original
+  executable too, through the injection DLL (J3) if cnc-ddraw can't
+- [ ] J1c. The original's limits tried for fun (round 412, the owner): one group of 256 tripods in a sector, made by
+  the save editor (past its red line), loaded by the original executable: does it load, play, or crash, and where
+  (the counts to 256 as a test series, ENGINE_LIMITS.md); the injection DLL to fix what breaks
 - [ ] J2. WoWViewer native (51), opening the world (52); one set of tools for both (53)
 - [ ] J3. The injection DLL (50); the original at its true limits (54)
 
@@ -300,6 +312,15 @@ seed, its default the original's. The seed's controls are to be explained, taken
 the player (A5: a screen that shows a seed line key by key, what each means and its range, the original's value beside
 it), as well as changed, saved and played, so that a player never knows it couldn't always be done this way. The
 original's files and limits are the lens for the settings, the interface, the launcher and the conversions.
+
+(Round 412, the owner: "every parameter that can be added should be added in theory and should become a state space,
+green weed or red weed population density for civil war campaigns and more, all can be tied to the calculation and or
+its own variable".) So every parameter found is added: a setting in the seed line (its default the original's), a row
+of the state space count (core/StateSpace.h) or a variable of its own when it's open-ended (STATESPACE.md "Where it goes
+infinite"). The first named: the red weed's density and, in the civil wars, the green weed's (P1 below).
+- [ ] P1. Weed density (round 412, the owner): how thickly the red weed grows, and in the Martian civil war the
+  green weed of the Martians who spare the Earth, a setting each (skirmish and Multiverse seed keys, CivilWar.txt for
+  the civil wars), the original's growth the default, counted in the state space
 
 ## Phase 0: reports and quick ones (round 384)
 

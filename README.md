@@ -621,6 +621,7 @@ Start with **WoWInstaller** beside the programs ( WoWInstaller.cmd on Windows, W
 - Insert either disc, or both, and it finds them within a couple of seconds, or choose **Use Disc Images...** to install from .iso or .bin/.cue images instead.
 - It copies the game, rips the music from the discs and copies in the updated TEXT.ojd for the language of your discs.
 - With the game installed, it opens on the launcher screen with **Start Human Game** and **Start Martian Game**.
+- On Windows, its **Options** page can start the original game instead ( WoWRevived's WoW_patched.exe with its two DLLs, Smackw32.dll and _inmm.dll, built with the release and copied into the game's folder when chosen; the disc's own SMACKW32.DLL kept beside them as SMACKW32.DLL.previous ).
 
 The music can only be ripped from a disc or a .bin/.cue image, as .iso images only hold the data track. Reading the music straight from a drive works on Windows and Linux, on macOS it has to come from a .bin/.cue image.
 

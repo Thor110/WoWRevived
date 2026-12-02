@@ -128,3 +128,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 409 | 409 (the engine at 383) | - | - | WoWEngine only: Original or Custom said in play, with the earth's counts |
 | 410 | 410 (the engine at 383) | - | - | WoWEngine only: the battle map editor's clone brush |
 | 411 | 411 (the engine at 383) | - | - | WoWEngine only: the AI's build sites shown in the battle map editor |
+| 412 | 412 (the engine at 383) | - | - | WoWEngine only: the original executable's two DLLs built with the Windows release |

@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-412 (round 412)
+
+- The Windows release carries WoWRevived's two DLLs for the original executable, Smackw32.dll and _inmm.dll, built
+  by the workflow from WoWPatches (WoWPatches/CMakeLists.txt, 32-bit MSVC) beside WoW_patched.exe; the launcher's
+  Options copies them into the game's folder each time the original is chosen, over a differing file of the same name
+  (the disc's SMACKW32.DLL kept as .previous).
+- TASKLIST: every parameter a setting and a state space (the guiding principle, round 412); P1, the red and green
+  weed's density; J1a (the original's movies: Smackw32 plays the .mp4 files only), J1b (the original at larger
+  screens), J1c (256 tripods in one group, loaded by the original).
+
 ## WoWEngine-update-411 (round 411)
 
 - The battle map editor shows the sector's build sites from AI.ojd, where the computer player builds: the Humans'

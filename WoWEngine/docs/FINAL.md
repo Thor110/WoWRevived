@@ -512,6 +512,12 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 48. **Round 411**: A3's next step, the AI.ojd build sites as markers in the battle map editor (BattleMap::DrawSites,
     Setup::sites from WarMap::FactionSitesIn, I toggling; 188 in London), checked with the agent; TASKLIST O6-O9, V9.
 
+49. **Round 412**: WoWPatches/CMakeLists.txt builds Smackw32.dll and _inmm.dll (32-bit MSVC, the static runtime, /Gz,
+    their .def files), the workflow's Windows job putting them in resources/original; the launcher's copy into the
+    game's folder made each time and over differing files (.previous kept). Not built here (no 32-bit MSVC); the
+    sources pass a syntax check bar MinGW's 64-bit differences. TASKLIST P1 and the principle's round 412 note; J1a
+    (Smackw32 plays .mp4 only, so a WoWLauncher install needs the movies laid out or a fallback), J1b, J1c.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
