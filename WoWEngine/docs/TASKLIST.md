@@ -220,6 +220,16 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   bumpy like a miniature of the battle maps under it (each sector's ground from its battle map's heights, shrunk and
   shaded), so the land looks right; the square battle maps against the round sectors are why it's a diorama, not the
   true ground. Keep watching for every option and variable like it as the systems grow
+- [ ] F10. The game's artwork catalogued and used (round 431, the owner): docs/ARTWORK.md (round 432) lists every
+  picture, model, font, sound and table by kind, what it shows and where the game uses it, with the icons worth
+  reusing; next, the launcher's download buttons drawn with the game's own (HU-CNT24 frame 148's X for Cancel, frame
+  149's wrench for repair and settings, the CD Player's pause and play for Pause and Resume), loaded from the
+  install's Dat.wow; every new piece of artwork tagged the same way
+- [ ] F11. The movies upscaled our own ways (round 431, the owner; after the release): from each release's .smk, line
+  doubling, scaling and filtering, a hand-finished artistic pass, then an ML upscaler as a layer of its own (F4); and
+  first, the five releases' movies set side by side: each movie's frame count, frame rate, length, the frames where
+  the language versions' timing parts and their audio tracks, recorded to the timestamp (docs, one table a movie),
+  from their .smk (only the Italian ones are here; the others from their discs or images)
 - [ ] F3. Voices for every language (far later): every language release's speech, briefings and sounds extracted side
   by side (their differences listed), and from them voice models for the Humans' and the Martians' voices, so a
   translation can have its own spoken lines and new or modded units their own voices; a modder's lines generated in

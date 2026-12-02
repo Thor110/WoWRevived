@@ -148,3 +148,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 429 | 429 (the engine at 383) | - | - | WoWEngine only: a save for the original game from the editor, on every system |
 | 430 | 430 (the engine at 383) | - | - | WoWEngine only: the launcher downloads the HD movies for the install's region; core/Zip |
 | 431 | 431 (the engine at 383) | - | - | WoWEngine only: Colour vision on the Colours page; the download paused, resumed, cancelled and offered from the game; the formats checked against the game's own files |
+| 432 | 432 (the engine at 383) | - | - | WoWEngine only: the game's artwork catalogued (ARTWORK.md) |

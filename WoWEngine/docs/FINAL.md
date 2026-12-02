@@ -627,6 +627,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     the stale notes (AiTable.h, Models.h, SoundTable.h, ENGINE_LIMITS' map names, MODELS.md's pieces); PrAbout's
     "everything is an option"; the artwork catalogue begun (docs/ARTWORK.md, next round).
 
+69. **Round 432**: docs/ARTWORK.md (a reviewer extracted Dat.wow, decoded all 395 sprites to contact sheets, read the
+    GType table and the source; uses verified, guesses marked); F10 (the icons into the launcher next) and F11 (the
+    movies' own upscales and the five releases' timings recorded) noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

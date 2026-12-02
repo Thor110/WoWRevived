@@ -8,6 +8,11 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-432 (round 432, v0.3.3 update 432)
+
+- For modders: docs/ARTWORK.md, the game's artwork and files catalogued: every kind of picture, model, font, sound
+  and table, what it shows, where the game uses it, and the icons worth reusing for new features.
+
 ## WoWEngine-update-431 (round 431, v0.3.3 update 431)
 
 - Colour vision is on Game Options, Colours now: a row steps through normal, red-blind, green-blind and blue-blind.
