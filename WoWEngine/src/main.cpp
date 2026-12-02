@@ -676,6 +676,31 @@ int main(int argc, char** argv)
         return 1;
     }
     SDL_Log("Game files: %s", files->Root().string().c_str());
+    // (round 420) the original's screen backgrounds, if the launcher put them in DAT for it (WoWLauncher-sizes.txt) and
+    // it ran last: taken out again, the kept ones put back, so WoW Engine reads the game's own (it has its sizes'
+    // in dat\extra\, never moved); not in a screenshot or test run, which leave the install as it is
+    if (options.screenshot.empty() && options.agent.empty())
+    {
+        std::error_code ec;
+        const fs::path list = files->Root() / "DAT" / "WoWLauncher-sizes.txt";
+        if (std::ifstream in{ list })
+        {
+            std::string name;
+            while (std::getline(in, name))
+            {
+                while (!name.empty() && (name.back() == '\r' || name.back() == ' ')) name.pop_back();
+                if (name.empty() || name.find('/') != std::string::npos || name.find('\\') != std::string::npos) continue;
+                const fs::path file = files->Root() / "DAT" / name;
+                fs::remove(file, ec);
+                fs::path kept = file;
+                kept += ".previous";
+                if (fs::exists(kept, ec)) fs::rename(kept, file, ec);
+            }
+            in.close();
+            fs::remove(list, ec);
+            SDL_Log("The original's screen backgrounds (put in DAT by the launcher) taken out again");
+        }
+    }
     // MODERN (docs/MODERN.md "Files"): the engine's own loose files, in "dat" and "maps" beside the program (a
     // release) or in the source folder it was built from (a build run where it was made), are used before the
     // game's. --no-loose leaves them out.

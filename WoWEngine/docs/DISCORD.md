@@ -117,3 +117,5 @@ new lines go at the end.
 - Fixed: random Multiverse earths could come out with only 2 sectors; menus in every language fit their boxes again.
 - Every release now carries its patch notes (PATCHNOTES.md), each update named with its version.
 - The launcher's Options: the patch notes, the manual (PDF) and every guide in the release, a click away.
+- Updating is extracting a new release over the old one: the launcher brings the install up to date itself; Install again or repair adds only what's missing, such as the music an .iso install lacked.
+- The launcher's Language option: the game's text in any of the five languages at once; speech and movies from that language's discs.

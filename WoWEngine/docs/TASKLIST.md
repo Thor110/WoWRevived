@@ -25,6 +25,9 @@ years of work the owner has marked as after the release. What stands between now
   to finish is what's needed.)
 - [ ] R3. The owner's hand checks on Windows: an install from the discs; the original game from the launcher's
   Options (its movies, .mp4 and the disc's .smk through smackw32_original.dll); a match through wowrelay
+- [ ] R1b. The seeds and the state space variables fine-tuned before the release (round 420, the owner): every seed
+  key explained (core/SeedKeys.h, tested), counted (core/StateSpace.h) and its range kept; versions loadable by all
+  that follow (saves and records name their update; lines of older formats read)
 - [ ] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
   finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again
 - [ ] R5. The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
@@ -236,13 +239,35 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   - [x] C0a. The launcher's Patch notes page: the notes it shipped with, the newest first, readable in the launcher
     (round 419: Options, Patch notes; and Options, The manual (the PDF the install laid out) and Guides and help,
     every guide the release carries, each opened in the system's own viewer)
+  - [x] C0e. A release extracted over an older install brings it up to date by itself (round 420, the owner): the
+    launcher sees the update number change ([Launcher] "Installed update"), merges the game's text and extras (as at
+    every start), the game adds each new setting to WoWRevived.ini, and the screen says what was done; no disc needed.
+    Install again or repair (Options): the install over a game copies only what's missing (a file at its disc's size
+    kept, a track ripped whole kept), so an .iso install given the .bin/.cue images or the discs gains its music; any
+    later update needing something from the discs is mended the same way
+  - [x] C0f. The language changed from the launcher (round 421, the owner): Options, Language, the five releases'
+    text (WoWRevived's TEXT files, kept with the release now) put in at once; the speech, briefings and movies from
+    that language's discs through Install again (a disc of another release writes every file again)
+  - [ ] C0g. Languages beyond the five (round 421, the owner): translations made by players, supplied through GitHub
+    and WoWRevived and offered by the launcher (the language packs, I1)
+  - [~] C0h. The manuals (round 421, the owner): the German and Spanish manuals were never scanned; remade from the
+    English scan instead, its pages' text recognised (OCR, tesseract), translated and set over the scan in the
+    original's type (URW Bookman, the free twin of ITC Bookman, matched page against page), the pictures and page
+    numbers kept; the French and Italian ones from their discs checked against it; each replaced by a real scan if one
+    is ever given (the launcher asks for them). Pilot: page 5 in both languages. Then all of it, page by page; a
+    footnote or highlight in the trailer (real and remade manuals, the five languages). (Round 421, the owner:) the
+    manuals previewed in the game too (a page of Game Options turning the PDF's pages, if it can be done well); and
+    some of what they say is out of date (the game changed after they were printed): an errata page beside each,
+    kept as the game and the engine change
   - C0b. The updater: the GitHub releases listed (their tags v0.x.y, each with its notes), the newer ones offered,
     downloaded and installed with the files replaced kept as .previous
   - C0c. Any version: an earlier release chosen and installed as well as a newer one, so the project's versions are
     one more space to move through (saves and records name the update they were made with, so each knows its own)
   - C0d. The versions mapped to git: each release tagged at its commit (the workflow's draft does), each round's
     commit named for it, so a version, its zip, its notes and its commit are found from one another, from the
-    launcher too
+    launcher too. (Round 421, the owner:) in the end one dropdown in the launcher choosing any commit far enough on
+    to be compatible (or made so by a hook), its patch notes beside it; the notes the early versions never had
+    rebuilt from their commits and the delivery log (SIEVE-UPDATES.md, DISCORD.md, FINAL.md)
 - [x] C1. Clean-up buttons and .previous files (13; round 398, Q3)
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
@@ -342,6 +367,12 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   still to do: before starting it, the saves the original would load checked
   (WoWEngine --check-save: groups past its limits, made earths, which live in GameSave and it never sees), any it
   can't play named and kept out of its way; its screen settings (cnc-ddraw's scaling, J1b) set for it; tried on Windows
+- [x] J1f. The original's screen backgrounds (round 420, the owner: "make sure the launcher and old engines wowrevived
+  inis are compatible ... the sub folders of the dat"): WoWRevived.ini is shared safely (the original reads only its
+  own sections, its values plain text in the same forms); the backgrounds for the original's [Screen] "Size" copied
+  from dat\extra\<size> into DAT before it starts (the ones there kept as .previous, the copies listed in
+  DAT\WoWLauncher-sizes.txt), taken out again before WoW Engine starts, by the launcher or the engine itself; the
+  original's larger war maps for 1600 wide and more (WoWRevived's TEMP-/NORM- files) not done yet
 - [ ] J1b. The original at larger screens (round 412, the owner): cnc-ddraw's scaling never came out right; the aim is
   the engine's own way (twice the pixels or as many as fit, the HUD and the panels scaled with it), for the original
   executable too, through the injection DLL (J3) if cnc-ddraw can't

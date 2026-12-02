@@ -51,6 +51,17 @@ namespace
         return std::vector<char>(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
     }
 
+    // (round 420, the owner) the install's language when its manual has no scan yet (German, Spanish), else ""
+    std::string MissingManual(const fs::path& game)
+    {
+        std::string language = ReadSetting(game, "WoW Engine", "Language", "English");
+        std::string lower = language;
+        for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+        std::error_code ec;
+        if ((lower == "german" || lower == "spanish") && !fs::exists(game / ("wotw-man-" + lower + "-v1.pdf"), ec)) return language;
+        return {};
+    }
+
     // (round 419) the game's manual as the install laid it out (wotw-man-<language>-v1.pdf in the game's folder): the
     // install's language first, else any; "" with none
     fs::path ManualPath(const fs::path& game)
@@ -60,6 +71,9 @@ namespace
         for (char& c : language) c = char(std::tolower(static_cast<unsigned char>(c)));
         const fs::path own = game / ("wotw-man-" + language + "-v1.pdf");
         if (fs::exists(own, ec)) return own;
+        // (round 420) the German and Spanish manuals have never been scanned (README: "WANTED: Regional Manuals"): for
+        // those installs the launcher says so (MissingManual) rather than opening another language's
+        if (!MissingManual(game).empty()) return {};
         for (const auto& e : fs::directory_iterator(game, ec))
         {
             const std::string name = e.path().filename().string();
@@ -357,11 +371,87 @@ namespace
         bool human = HasMusic(target, "Music-Human"), martian = HasMusic(target, "Music-Martian");
         if (human && martian) return {};
         std::string which = !human && !martian ? "Human or Martian" : !human ? "Human" : "Martian";
-        return "No " + which + " music was found, so the game will play without it. The music needs the real disc "
-               "or a .bin/.cue image of it, not an .iso.";
+        return "No " + which + " music was found, so the game will play without it. Options, Install again or repair, "
+               "with the real disc or a .bin/.cue image (not an .iso), adds it and copies nothing else again.";
     }
 
     bool Installed(const fs::path& target) { return GameFiles(target).IsComplete(); }
+
+    // (round 420, the owner: the original executable "doesn't work with the new layouts ... figure out the best there")
+    // The original reads its four screen backgrounds (humanbd, martbd, legal1, legal2) from DAT, made for 640 x 480;
+    // WoWRevived's launcher moved the right size's in from DAT-EXTRA. WoW Engine keeps them in dat\extra\<size>\ and
+    // never moves anything. So before the original starts, the size its WoWRevived.ini names ([Screen] "Size") has
+    // its four copied into DAT (a file there kept as .previous once), the copies listed in DAT\WoWLauncher-sizes.txt;
+    // before WoW Engine starts they're taken away again and the kept ones put back, so each executable sees its own.
+    const char* const SizedBackgrounds[] = { "humanbd.spr", "martbd.spr", "legal1.spr", "legal2.spr" };
+
+    void UndoOriginalSizes(const fs::path& game)
+    {
+        std::error_code ec;
+        const fs::path list = game / "DAT" / "WoWLauncher-sizes.txt";
+        std::ifstream in(list);
+        if (!in) return;
+        std::string name;
+        while (std::getline(in, name))
+        {
+            if (name.empty()) continue;
+            const fs::path file = game / "DAT" / name;
+            fs::remove(file, ec);
+            fs::path kept = file;
+            kept += ".previous";
+            if (fs::exists(kept, ec)) fs::rename(kept, file, ec);
+        }
+        in.close();
+        fs::remove(list, ec);
+        SDL_Log("The original's screen backgrounds taken out of DAT");
+    }
+
+    void PrepareOriginalSizes(const fs::path& game)
+    {
+        UndoOriginalSizes(game);
+        std::string size = ReadSetting(game, "Screen", "Size", "640,480");
+        for (char& c : size) if (c == ',') c = 'x';
+        if (size == "640x480") return;
+        std::error_code ec;
+        const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
+        fs::path from;
+        for (const fs::path& p : { base / "dat" / "extra" / size, game / "dat" / "extra" / size, game / "DAT" / "extra" / size })
+            if (fs::is_directory(p, ec)) { from = p; break; }
+        if (from.empty()) { SDL_Log("No backgrounds for %s for the original: it shows the 640 x 480 ones", size.c_str()); return; }
+        std::ofstream list(game / "DAT" / "WoWLauncher-sizes.txt");
+        for (const char* name : SizedBackgrounds)
+        {
+            if (!fs::exists(from / name, ec)) continue;
+            const fs::path to = game / "DAT" / name;
+            if (fs::exists(to, ec))
+            {
+                fs::path kept = to;
+                kept += ".previous";
+                if (!fs::exists(kept, ec)) fs::rename(to, kept, ec);
+            }
+            fs::copy_file(from / name, to, fs::copy_options::overwrite_existing, ec);
+            list << name << "\n";
+        }
+        SDL_Log("The original's screen backgrounds for %s put in DAT", size.c_str());
+    }
+
+    // (round 420, the owner: "extract the new launcher into the old installations" and have it update the install) a
+    // release extracted over an older one: the launcher sees the update number change ([Launcher] "Installed update")
+    // and brings the install up to date. The game's text (the engine's new words) and the extras are merged at every
+    // start already, and each new setting is added to WoWRevived.ini with its description when the game next reads it;
+    // nothing needs the discs again. What it did is said on the launcher's screen once.
+    std::string UpdateInstall(const fs::path& game)
+    {
+        const std::string was = ReadSetting(game, "Launcher", "Installed update", "");
+        const std::string now = std::to_string(WOWENGINE_UPDATE);
+        if (was == now) return {};
+        WriteSetting(game, "Launcher", "Installed update", now);
+        UndoOriginalSizes(game);    // (made again for the original's next start, from the new release's files)
+        if (was.empty()) return {};
+        SDL_Log("The install brought up to date: update %s to %s", was.c_str(), now.c_str());
+        return "Updated to v" + std::string(WOWENGINE_VERSION) + " (update " + now + ", from update " + was +
+               "): the game's text and files brought up to date; the patch notes are in Options.";
+    }
 }
 
 int main(int argc, char** argv)
@@ -412,11 +502,15 @@ int main(int argc, char** argv)
 #ifdef WOWENGINE_SOURCE_DIR
             source = fs::equivalent(place, fs::path(WOWENGINE_SOURCE_DIR) / "resources", ec);
 #endif
-            SetTextFolder(place, remove && !source);
+            // (round 421: the five kept, about 70 KB each, so the launcher's Language row can change the game's text
+            // whenever it's asked; they were taken away once copied)
+            (void)remove; (void)source;
+            SetTextFolder(place, false);
             break;
         }
     }
-    if (screenshot.empty() && Installed(state.target)) { CopyExtras(state.target); CopyLanguageText(state.target); }
+    std::string updated;
+    if (screenshot.empty() && Installed(state.target)) { CopyExtras(state.target); CopyLanguageText(state.target); updated = UpdateInstall(state.target); }
     // (update 248) the install's WoWRevived.ini documented: each setting's description and default, once
     if (screenshot.empty() && Installed(state.target)) DocumentSettings(state.target);
     // (round 381) the WoWInstaller shortcut beside the programs gone once the game's installed (here, and in the
@@ -450,7 +544,8 @@ int main(int argc, char** argv)
             // (round 399, the owner: "the launchers new and long required options menu ... pages of options in an
             // orderly form") Options, a page of rows at a time; its first: which executable the game starts with
             const ui::Box optionsButton{ 122, 383, 195, 23 };
-            const ui::Box optionRows[4] = { { 12, 340, 400, 23 }, { 12, 369, 400, 23 }, { 12, 398, 400, 23 }, { 12, 427, 400, 23 } };
+            const ui::Box optionRows[6] = { { 12, 334, 400, 21 }, { 12, 357, 400, 21 }, { 12, 380, 400, 21 }, { 12, 403, 400, 21 },
+                                            { 12, 426, 400, 21 }, { 12, 449, 400, 21 } };
             bool optionsScreen = openOptions;
             // (round 419, TASKLIST C0a, the owner: "the version ship with patch notes") Options, Patch notes: the
             // PATCHNOTES.md the release carries beside the launcher, newest first, a page that scrolls
@@ -548,6 +643,7 @@ int main(int argc, char** argv)
                     if (phase == Phase::Ready)
                     {
                         notice = MusicNotice(target);
+                        if (!updated.empty()) notice = updated + (notice.empty() ? "" : " " + notice);
                         // the install has just finished: tell the player about anything that went wrong with it
                         if (shown == Phase::Copying || shown == Phase::NeedOtherDisc)
                         {
@@ -608,13 +704,17 @@ int main(int argc, char** argv)
                 }
                 else if (launcher && optionsScreen)
                 {
-                    // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the help, 4 back
-                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &quitButton };
-                    enabled = { originalThere, true, !ManualPath(target).empty(), true, true };
+                    // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the guides, 4 install again or
+                    // repair, 5 back
+                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &quitButton };
+                    enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true };
                     labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
                                std::string("Patch notes (v") + WOWENGINE_VERSION + " update " + std::to_string(WOWENGINE_UPDATE) + ")",
-                               ManualPath(target).empty() ? std::string("The manual (installed from the discs)") : "The manual (PDF)",
-                               "Guides and help (" + std::to_string(Guides().size()) + ")", "Back" };
+                               !MissingManual(target).empty() ? "The manual (" + MissingManual(target) + ": not scanned yet)"
+                               : ManualPath(target).empty() ? std::string("The manual (installed from the discs)") : "The manual (PDF)",
+                               "Guides and help (" + std::to_string(Guides().size()) + ")",
+                               "Install again or repair (discs or images)",
+                               "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"), "Back" };
                 }
                 else if (launcher)
                 {
@@ -645,6 +745,7 @@ int main(int argc, char** argv)
                         // the marker) WoWLauncher's own install leaves both markers off the disc, WoW Engine being told
                         // the side; the original's is made here, empty (Human.cd's presence alone is what it and
                         // WoWRevived's DLLs read: there, a Human game; not there, a Martian one)
+                        PrepareOriginalSizes(target);       // (round 420) its screen backgrounds for its size
                         const fs::path wanted = human ? humanCd : martianCd;
                         if (!fs::exists(wanted, ec)) std::ofstream(wanted, std::ios::binary).flush();
                         SDL_Log("The original game as the %s (%s)", human ? "Humans" : "Martians", wanted.filename().string().c_str());
@@ -661,6 +762,7 @@ int main(int argc, char** argv)
                         }
                         return;
                     }
+                    UndoOriginalSizes(target);              // (round 420) the original's backgrounds out of WoW Engine's way
                     std::string engine = EnginePath().string(), folder = target.string();
                     if (LaunchDetached({ engine, folder, human ? "--human" : "--martian" })) running = false;
                     else
@@ -680,8 +782,74 @@ int main(int argc, char** argv)
                     if (launcher && optionsScreen && index == 1) { loadNotes(); notesScroll = 0; notesScreen = true; return; }
                     // (round 419, the owner: "patch notes help and the pdf manual can be accessed via the launcher") the
                     // manual and the help opened by the system's own viewer (the browser, a PDF reader)
-                    if (launcher && optionsScreen && index == 2) { OpenFile(ManualPath(target)); return; }
+                    if (launcher && optionsScreen && index == 2)
+                    {
+                        // (round 420, the owner: "a popup instead of opening the manual, saying they can scan and submit
+                        // or must go without one") a language whose manual was never scanned: said so, the English one
+                        // offered where the install has it
+                        if (const std::string missing = MissingManual(target); !missing.empty())
+                        {
+                            std::error_code e2;
+                            const fs::path english = target / "wotw-man-english-v1.pdf";
+                            const bool haveEnglish = fs::exists(english, e2);
+                            const std::string text = "No scan of the " + missing + " manual exists yet. If you have the printed " + missing +
+                                " manual, a scan of it would be very welcome: share it on the WoWRevived Discord or in an issue on its GitHub "
+                                "page, and it will be added to the install. Until then the game has no " + missing + " manual." +
+                                (haveEnglish ? " The English manual is installed and can be opened instead." : "");
+                            SDL_MessageBoxButtonData buttons[2] = { { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "OK" },
+                                                                    { 0, 1, "Open the English manual" } };
+                            const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "The manual", text.c_str(), haveEnglish ? 2 : 1, buttons, nullptr };
+                            int chosen = 0;
+                            if (SDL_ShowMessageBox(&box, &chosen) && chosen == 1) OpenFile(english);
+                            return;
+                        }
+                        OpenFile(ManualPath(target));
+                        return;
+                    }
                     if (launcher && optionsScreen && index == 3) { guides = Guides(); guidesScroll = 0; guidesScreen = true; return; }
+                    // (round 420) the install screen over the game: an install made again copies only what's missing (the
+                    // music an .iso couldn't give, anything a later update needs from the discs)
+                    // (round 421, the owner: "implement the ability to change language ... insert the discs for the language of
+                    // your choice") the game's text changed at once (WoWRevived's five TEXT files, kept with the release);
+                    // its speech, briefings and movies are the discs', so a different language's discs are asked for, put
+                    // in through Install again, which then writes every file of that release
+                    if (launcher && optionsScreen && index == 5)
+                    {
+                        static const char* const Names[5] = { "English", "French", "German", "Italian", "Spanish" };
+                        SDL_MessageBoxButtonData buttons[6];
+                        for (int i = 0; i < 5; i++) buttons[i] = { 0, i, Names[i] };
+                        buttons[5] = { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, -1, "Cancel" };
+                        const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "Language",
+                            "The game's language: its menus and messages change at once. Its speech, briefings and movies come from "
+                            "the discs, so for those too, install again from that language's discs (Options, Install again).",
+                            6, buttons, nullptr };
+                        int chosen = -1;
+                        if (SDL_ShowMessageBox(&box, &chosen) && chosen >= 0 && chosen < 5)
+                        {
+                            const std::string was = ReadSetting(target, "WoW Engine", "Language", "English");
+                            WriteSetting(target, "WoW Engine", "Language", Names[chosen]);
+                            if (!CopyLanguageText(target))
+                            {
+                                WriteSetting(target, "WoW Engine", "Language", was);
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Language", "The game's text for that language wasn't found beside the "
+                                                         "launcher (resources\\TEXT-*.ojd); extract the release again to change it.", video.Window());
+                            }
+                            else
+                            {
+                                const std::string text = std::string("The game's text is now ") + Names[chosen] + ". Its speech, briefings and movies are "
+                                    "still the " + was + " discs': Install again with the " + Names[chosen] + " discs (or their images) to change them too.";
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Language", text.c_str(), video.Window());
+                            }
+                        }
+                        return;
+                    }
+                    if (launcher && optionsScreen && index == 4)
+                    {
+                        optionsScreen = false;
+                        std::lock_guard<std::mutex> l(state.lock);
+                        state.phase = Phase::Waiting;
+                        return;
+                    }
                     if (launcher && optionsScreen)
                     {
                         if (index == 0)
@@ -721,7 +889,7 @@ int main(int argc, char** argv)
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }
-                        else if (index == 4) optionsScreen = false;
+                        else if (index == 6) optionsScreen = false;
                         return;
                     }
                     if (launcher)

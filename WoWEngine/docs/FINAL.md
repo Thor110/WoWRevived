@@ -548,6 +548,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     help (ManualPath, Guides, OpenFile through SDL_OpenURL); --notes and --guides for screenshots; the release carries
     ENGINE_LIMITS.md and LANGUAGE-PACK-TUTORIAL.md; TASKLIST E7.
 
+57. **Round 420**: C0e, UpdateInstall ([Launcher] "Installed update") and the repair (CopyDisc keeping files at their
+    disc's size and tracks ripped whole; Options, Install again or repair); J1f, Prepare/UndoOriginalSizes in the
+    launcher and the engine's own undo at start (DAT\WoWLauncher-sizes.txt), tried on the test folder; R1b noted.
+
+58. **Round 421**: C0f, the launcher's Language (the TEXT files kept, CopyLanguageText on a choice; CopyDisc's
+    sameRelease so another language's discs write every file); C0g noted; C0h, the manual remakes' pilot (tesseract,
+    PyMuPDF insert_htmlbox, URW Bookman), page 5 in German and Spanish.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

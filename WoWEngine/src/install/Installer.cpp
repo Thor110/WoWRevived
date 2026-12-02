@@ -117,6 +117,10 @@ namespace wow::install
         DiscInfo info = Identify(disc);
         if (info.side == Side::Unknown) throw std::runtime_error(disc.Describe() + " isn't one of the game's discs (no Human.cd or MARTIAN.CD)");
         (info.side == Side::Human ? result.humanDisc : result.martianDisc) = true;
+        // (round 421) whether this disc is of the install's own release: an install made again from it keeps the files
+        // it already has at the disc's size; a disc of another language's release (the launcher's Language row asks for
+        // one) writes every file again, its speech and movies the new language's
+        bool sameRelease = true;
         if (!info.language.empty())
         {
             // The install's language is kept in WoWRevived.ini ([WoW Engine] "Language"), with the other settings (it
@@ -132,7 +136,8 @@ namespace wow::install
                 if (old) std::getline(old, earlier);
                 while (!earlier.empty() && (earlier.back() == '\r' || earlier.back() == ' ')) earlier.pop_back();
             }
-            if (!earlier.empty() && earlier != info.language)
+            sameRelease = earlier.empty() || earlier == info.language;
+            if (!earlier.empty() && earlier != info.language && info.side != Side::Human)
             {
                 result.warnings.push_back("The discs are from different releases (" + earlier + " and " + info.language +
                     "); the game's text comes from the Human disc.");
@@ -162,6 +167,9 @@ namespace wow::install
             std::string target = TargetPath(f.path, info.side, ownSide);
             auto already = existing.Resolve(target);
             if (already && info.side != Side::Human && !ownSide) continue;
+            // (round 420, the owner: an install made again, or with other images, mends what's missing) a file already
+            // there at the disc's size is kept, so installing again over a game copies only what it lacks
+            if (sameRelease && already && fs::file_size(*already, ec) == f.size && !ec) { done += f.size; continue; }
             fs::path out = already ? *already : options.target / fs::path(target);
             fs::create_directories(out.parent_path(), ec);
             progress("Copying " + f.path, double(done) / double(total));
@@ -194,6 +202,9 @@ namespace wow::install
             std::snprintf(name, sizeof(name), "%02d Track%02d.wav", t.number, t.number);
             fs::path out = options.target / folder / name;
             fs::create_directories(out.parent_path(), ec);
+            // (round 420) a track ripped whole already is kept: an .iso install given the .bin/.cue images (or the discs)
+            // afterwards gains its music and nothing else is copied again
+            if (sameRelease && fs::file_size(out, ec) == uint64_t(44) + uint64_t(t.frames) * 2352u && !ec) { done += uint64_t(t.frames) * 2352u; continue; }
             progress(std::string("Ripping ") + folder + "/" + name, double(done) / double(total));
             std::ofstream wav(out, std::ios::binary | std::ios::trunc);
             if (!wav) throw std::runtime_error("can't write " + out.string());

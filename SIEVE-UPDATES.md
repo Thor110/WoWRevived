@@ -136,3 +136,5 @@ level, scenario or record can name every one it depends on: the combination, not
 | 417 | 417 (the engine at 383) | - | - | WoWEngine only: the Windows build fixed (M_PI; headers made explicit) |
 | 418 | 418 (the engine at 383) | - | - | WoWEngine only: the version ships with its patch notes; the update number the round's again |
 | 419 | 419 (the engine at 383) | - | - | WoWEngine only: the launcher's patch notes, manual and guides |
+| 420 | 420 (the engine at 383) | - | - | WoWEngine only: installs updated in place and repaired; the original's backgrounds by size |
+| 421 | 421 (the engine at 383) | - | - | WoWEngine only: the language changed from the launcher; the manuals remade (pilot) |

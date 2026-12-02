@@ -8,6 +8,29 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-421 (round 421, v0.3.3 update 421)
+
+- The launcher's Options, Language: the game's text in any of the five languages at once (WoWRevived's TEXT files are
+  kept with the release now, not taken away after the install); for its speech, briefings and movies too, install
+  again from that language's discs or images, which then writes every file of that release (only a same-language
+  install again keeps the files it has).
+- The German and Spanish manuals, remade from the English scan: a pilot page in both (TASKLIST C0h), the text
+  recognised, translated and set over the scan in the original's type; the rest to come page by page.
+
+## WoWEngine-update-420 (round 420, v0.3.3 update 420)
+
+- A release extracted over an older install brings it up to date: the launcher sees the new update number, merges the
+  game's text and files, and says so on its screen ("Updated to v0.3.3 (update 420, from update N)"); no disc needed.
+- Options, Install again or repair (discs or images): installing over a game copies only what's missing, so a game
+  installed from .iso images (no music) gains its music from the .bin/.cue images or the discs, nothing else copied
+  again; the missing-music notice says so.
+- The original game started from the launcher at a larger screen size gets its four screen backgrounds for that size
+  (from dat\extra\<size>, copied into DAT, the disc's kept); WoW Engine takes them out again when it starts, by the
+  launcher or by a shortcut, so each executable sees its own. WoWRevived.ini is shared safely by both.
+- The manual for a German or Spanish install, whose printed manuals were never scanned: Options says so ("not scanned
+  yet"), and choosing it explains, asks anyone with the printed manual to share a scan (Discord or a GitHub issue),
+  and offers the English manual when it's installed.
+
 ## WoWEngine-update-419 (round 419, v0.3.3 update 419)
 
 - The launcher's Options page: Patch notes (the release's PATCHNOTES.md, newest first, scrolled with the wheel, the
