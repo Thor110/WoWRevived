@@ -6,6 +6,7 @@
 // (round 397) each count kept as exact factors (a base to a power), so the whole can be written out digit by digit
 // (`wowdump --statespace-factors`, tools/statespace_chart.py: docs/statespace/) and drawn as a chart.
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <string>

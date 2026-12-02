@@ -1,6 +1,7 @@
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
 #include "warmap/Generate.h"
+#include <iterator>
 #include <set>
 #include "Test.h"
 #include "core/AStar.h"

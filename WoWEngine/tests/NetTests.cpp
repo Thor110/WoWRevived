@@ -8,6 +8,7 @@
 #include "net/Link.h"
 #include "net/Session.h"
 
+#include <algorithm>
 #include <chrono>
 #include <deque>
 #include <thread>

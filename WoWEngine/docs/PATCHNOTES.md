@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-417 (round 417)
+
+- Fixed: the Windows build (MSVC) failed on the state space viewer's M_PI, which MSVC doesn't define; the Linux and
+  macOS compilers do. Its own constant now.
+- Every source file's standard headers included directly, the ones GCC's library brought in by chance and MSVC's
+  might not (<algorithm>, <cctype>, <cstdio>, <iterator>): checked across the whole engine with a script.
+- (Windows was last built at update 390: the runs since were each cancelled by the next push, so rounds 391-416 have
+  their first Windows build with this one.)
+
 ## WoWEngine-update-416 (round 416)
 
 - The launcher's original game: Start Human Game or Start Martian Game makes the disc marker the original reads

@@ -15,6 +15,7 @@
 #include "core/Playback.h"
 #include "platform/Discord.h"
 
+#include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <iterator>

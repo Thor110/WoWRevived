@@ -1,6 +1,7 @@
 #include "platform/Music.h"
 #include "core/Wav.h"
 
+#include <cctype>
 #include <fstream>
 #include <iterator>
 

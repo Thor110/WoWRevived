@@ -1,4 +1,5 @@
 #include "net/Link.h"
+#include <algorithm>
 
 namespace wow::net
 {

@@ -1,5 +1,6 @@
 #include "core/Export.h"
 
+#include <cctype>
 #include <algorithm>
 #include <fstream>
 #include <map>

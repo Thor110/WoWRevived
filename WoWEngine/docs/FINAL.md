@@ -537,6 +537,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     commands sent to the engine's Multiplayer menu; .gitignore for the update zips and Python caches (the two .pyc
     files untracked); TASKLIST B1, C1, 7, 13 ticked, J1e; the launcher making the original's Human.cd / MARTIAN.cd.
 
+54. **Round 417**: the Windows build's failure (StateSpaceView.cpp's M_PI, MSVC C2065) fixed; a script checking every
+    source file's std:: use against the headers it includes, fifteen headers added; the first Windows build since 390.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

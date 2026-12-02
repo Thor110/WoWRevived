@@ -8,6 +8,7 @@
 #include "core/BuildList.h"
 #include "core/Hooks.h"
 
+#include <iterator>
 #include <filesystem>
 #include <fstream>
 #include <optional>

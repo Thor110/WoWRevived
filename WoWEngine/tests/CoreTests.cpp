@@ -8,6 +8,7 @@
 #include "core/Wav.h"
 #include "core/GameFiles.h"
 #include "core/SoundTable.h"
+#include <iterator>
 #include <filesystem>
 #include <fstream>
 #include <cmath>

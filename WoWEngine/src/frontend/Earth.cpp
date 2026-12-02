@@ -5,6 +5,7 @@
 // the settings line beside each (.multiverse), and the README.txt that says what each save folder is for.
 #include "frontend/FrontEnd.h"
 
+#include <cctype>
 #include <algorithm>
 #include <array>
 #include <cmath>

@@ -9,6 +9,7 @@
 #include "core/TextOjd.h"
 #include "core/Vfs.h"
 
+#include <cctype>
 #include <map>
 #include <memory>
 #include <set>

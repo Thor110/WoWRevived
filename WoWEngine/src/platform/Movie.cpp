@@ -3,6 +3,7 @@
 #include "core/Bytes.h"
 #include "core/Smacker.h"
 
+#include <cctype>
 #include <SDL3/SDL.h>
 
 #include <fstream>

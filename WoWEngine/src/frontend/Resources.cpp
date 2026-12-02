@@ -1,5 +1,7 @@
 #include "frontend/Resources.h"
 #include "core/EngineText.h"
+#include <cstdio>
+#include <algorithm>
 #include <cctype>
 #include "core/ShadeGroups.h"
 #include "core/Png.h"

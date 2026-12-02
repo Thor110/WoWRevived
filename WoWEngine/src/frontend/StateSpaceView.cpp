@@ -20,6 +20,8 @@ namespace wow
 {
     namespace
     {
+        constexpr double Pi = 3.14159265358979323846;   // (round 417: MSVC has no M_PI without _USE_MATH_DEFINES)
+
         constexpr int CmdStateSpace = 0x9073;   // the viewer: param the chart (0 the shape, 1 the bars)
 
         constexpr int Charts = 5;   // the shape, the bars, the pie, the lines, the gain
@@ -76,11 +78,11 @@ namespace wow
                     {
                         const double rr = R * std::log10(1 + ring) / logTop;
                         for (int a = 0; a < 360; a++)
-                            put(int(cx + rr * std::cos(a * M_PI / 180)), int(cy + rr * std::sin(a * M_PI / 180)), Grid);
+                            put(int(cx + rr * std::cos(a * Pi / 180)), int(cy + rr * std::sin(a * Pi / 180)), Grid);
                     }
                     const size_t n = rows.size();
                     auto at = [&](size_t i, double v, double& x, double& y) {
-                        const double a = -M_PI / 2 + 2 * M_PI * double(i) / double(n), rr = R * std::log10(1 + v) / logTop;
+                        const double a = -Pi / 2 + 2 * Pi * double(i) / double(n), rr = R * std::log10(1 + v) / logTop;
                         x = cx + rr * std::cos(a);
                         y = cy + rr * std::sin(a);
                     };
@@ -116,13 +118,13 @@ namespace wow
                             {
                                 const double dx = px2 - cx, dy = py - cy, d = std::sqrt(dx * dx + dy * dy);
                                 if (d < inner || d > outer) continue;
-                                double a = std::atan2(dy, dx) + M_PI / 2;
-                                if (a < 0) a += 2 * M_PI;
+                                double a = std::atan2(dy, dx) + Pi / 2;
+                                if (a < 0) a += 2 * Pi;
                                 double acc = 0;
                                 size_t which = 0;
                                 for (size_t i = 0; i < rows.size(); i++)
                                 {
-                                    acc += (std::log10(1 + (ring ? rows[i].engine : rows[i].original)) + 0.02) / sum * 2 * M_PI;
+                                    acc += (std::log10(1 + (ring ? rows[i].engine : rows[i].original)) + 0.02) / sum * 2 * Pi;
                                     if (a <= acc) { which = i; break; }
                                 }
                                 put(px2, py, Hue(which, ring));

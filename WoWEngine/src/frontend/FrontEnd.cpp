@@ -18,6 +18,7 @@
 #include "battlemap/BattleMap.h"
 #include "core/ObjOjd.h"
 
+#include <cctype>
 #include <fstream>
 #include <iterator>
 

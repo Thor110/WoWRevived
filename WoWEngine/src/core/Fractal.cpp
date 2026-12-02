@@ -1,6 +1,8 @@
 #include "core/Fractal.h"
 #include "core/DetMath.h"
 
+#include <iterator>
+#include <cctype>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>

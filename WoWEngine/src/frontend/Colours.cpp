@@ -9,6 +9,7 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <fstream>
 #include <iterator>

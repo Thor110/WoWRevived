@@ -133,3 +133,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 414 | 414 (the engine at 383) | - | - | WoWEngine only: a player icon picked on the Colours menu |
 | 415 | 415 (the engine at 383) | - | - | WoWEngine only: bug sweeps; random Multiverse sectors, the engine's language and two menu rows fixed |
 | 416 | 416 (the engine at 383) | - | - | WoWEngine only: clean-up before the release |
+| 417 | 417 (the engine at 383) | - | - | WoWEngine only: the Windows build fixed (M_PI; headers made explicit) |

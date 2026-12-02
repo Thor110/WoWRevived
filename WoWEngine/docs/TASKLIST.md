@@ -20,7 +20,9 @@ years of work the owner has marked as after the release. What stands between now
   again; the engine's own words in English when TEXT.ojd lacked them, not the install's language; two rows too wide
   for their menus (Modern Options in four languages, Presets in English); the menus checked in all five languages.
 - [ ] R2. A run of the workflow on GitHub (release unticked): the Windows job building WoWPatches' two DLLs for the
-  first time (the owner)
+  first time (the owner). (Round 417: the first try failed on MSVC's missing M_PI; fixed, and every file's standard
+  headers made explicit. Windows hadn't built since update 390, each run cancelled by the next push, so a run left
+  to finish is what's needed.)
 - [ ] R3. The owner's hand checks on Windows: an install from the discs; the original game from the launcher's
   Options (its movies, .mp4 and the disc's .smk through smackw32_original.dll); a match through wowrelay
 - [ ] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each

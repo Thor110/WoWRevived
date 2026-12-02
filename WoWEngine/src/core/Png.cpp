@@ -1,6 +1,7 @@
 #include "core/Png.h"
 #include "core/Bytes.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 
