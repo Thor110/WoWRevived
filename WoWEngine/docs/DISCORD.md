@@ -137,3 +137,4 @@ new lines go at the end.
 - Made battle maps checked with the computer on both sides; units no longer get stranded on made land.
 - The computer player checked on Multiverse war maps of every size: it researches, builds, moves and invades.
 - The British Isles made again by the generator now plays like the original's map: its sectors, names, homes and battle maps.
+- The plan for scripted battles and campaigns (objectives, markers, rules) is written up in SCRIPTING.md, to be built after v0.3.3.

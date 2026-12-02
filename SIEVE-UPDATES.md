@@ -158,3 +158,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 439 | 439 (the engine at 383) | - | - | WoWEngine only: made battle maps checked with the AI on both sides; they keep the original's sea and are joined for vehicles; the trailer's shape |
 | 440 | 440 (the engine at 383) | - | - | WoWEngine only: the war map's AI checked on made earths; Mars, eras, period battle lines and new looks noted |
 | 441 | 441 (the engine at 383) | - | - | WoWEngine only: the British Isles made again plays as the original's map: its numbers, names, homes and battle maps; border lines kept as land |
+| 442 | 442 (the engine at 383) | - | - | WoWEngine only: the scripting language designed (SCRIPTING.md); weather, painting and era views noted |

@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-442 (round 442, v0.3.3 update 442)
+
+- For modders and the road ahead: docs/SCRIPTING.md, the design of a scripting language of WoW Engine's own
+  (objectives such as hold, reach, destroy and survive; named markers on the battle map; "when ... then" rules over
+  the game's own events; repeats and fractals), every script kept in the save and the record as the seed line is.
+  Built after v0.3.3, in stages.
+- Ideas set down (TASKLIST): the weather over or under the war map's sectors and the Humans' grey shimmer of the
+  real weather, each a toggle; land and water painted any colour; each side's view of the war map through its era.
+
 ## WoWEngine-update-441 (round 441, v0.3.3 update 441)
 
 - The British Isles made again (the earth editor's Translate to the new format, or shape=original in a Multiverse

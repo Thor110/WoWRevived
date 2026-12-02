@@ -684,6 +684,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     shape (border lines, numbers down the columns); checked headless against the original's waypoints (each within a
     few dozen pixels) and played (81 AI moves, an invasion, a battle on made land).
 
+79. **Round 442**: docs/SCRIPTING.md (the language's design over the seed line, custom campaigns, records, hooks and
+    fractals; objectives, markers, rules, repeats; kept a seed; six stages after v0.3.3); TASKLIST O8 (over or under,
+    the grey shimmer), O8b (painting colours), O8c (each side's era view), C4b, eras' units and research; TRAILER.md.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

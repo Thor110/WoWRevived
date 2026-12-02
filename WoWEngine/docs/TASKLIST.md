@@ -344,12 +344,29 @@ before it)
   bigger expanses"): the British Isles made again (shape=original, now faithful) set into a larger made earth, the
   original's sectors among new ones, and the same for its battle maps (D5's extended edges); scalable to a whole
   planet (O6), each piece's origin kept in the seed
+- [ ] O7e. Worlds linked (round 442, the owner: "a map or level or series of levels could now be made that have
+  multiple planets and maps or sectors or terrains ... at first a basic earth and the moon scenario ... link levels
+  through a portal or sinkhole ... rather than be a forced initiative it should emerge"): a game of several earths
+  (the Earth and the Moon to begin), each its own war map and battle maps, joined by links of their own (a portal, a
+  sinkhole, a launch) that carry units between them; realism a set of toggles (air, gravity), never a limit; a made
+  earth kept to the land the player asks for. Not forced: it comes once earths, links and rules (SCRIPTING.md) are
+  general enough that a seed can simply say so
 - [ ] O7c. Period battle lines (round 440, the owner: "a real world scale and map with period accurate battle lines
   and factions"): real-world earths (O6) started from a historical layout, each side's sectors as the period's
   front lines were, more than two factions where the period had them (E2)
 - [ ] O8. Real weather (round 410, the owner): the Martian war map's animated weather (O4) stays the Martians' own; for
   the Humans, an option to take the real world's weather for the place shown (a weather service, when online;
-  never needed to play) and, for fun, to draw it over the Human map too, in grey; each a toggle
+  never needed to play) and, for fun, to draw it over the Human map too, in grey; each a toggle. (Round 442, the
+  owner:) the weather either over the sectors or under them as the original draws it, each its own toggle, and the
+  Humans' grey shimmer from the real weather a separate one
+- [ ] O8b. Painting the land's and water's colours (round 442, the owner: "make it easy to paint terrain colours and
+  even the waters"): the earth editor's and battle map editor's brushes (paint=, the ground brushes) given a colour:
+  the land's hue and the water's shade painted where wanted, kept in the seed line and a mod's to change; a row of
+  the state space
+- [ ] O8c. Each side's view through its era (round 442, the owner: "as mars getting the martian telescope humanity
+  could get a 2000s era and every other decade era"): the Martians' war map seen through their telescope as now;
+  the Humans' through their era's instruments, 1898's map table, a 1940s plotting room, a 2000s satellite view,
+  each decade a look (E3b's eras), chosen with the era, a mod's to add
 - [ ] O9. Room to explore how a war map is shown: animations in places on the war maps, any display style; each a
   parameter of the open state space, after O2-O3's 1:1 match has shown the original's own parameters, so every
   possibility is a seed under every circumstance
@@ -566,7 +583,8 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
 - [ ] C4. Menus as data (17d); keys and buttons from mods and scripts (17c, 0h)
-- [ ] C4b. A scripting language of the engine's own (round 441, the owner: "a repeating programming math language built
+- [ ] C4b. (Round 442: designed in docs/SCRIPTING.md, objectives, markers, rules and repeats, built in six stages
+  after v0.3.3.) A scripting language of the engine's own (round 441, the owner: "a repeating programming math language built
   into the engine for scripting ... series of fractals and combos of model fractal combos", "planned and partially
   implemented, no?"): planned, not built. What there is: the seed line (a language of keys that makes every earth and
   skirmish, core/SeedKeys.h), fractals as a key and a tool (197 templates, FRACTALS.md), the hooks (HOOKS.md), the
@@ -598,6 +616,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   it stands: the engine has the original's two factions, each split into two sides by the civil wars (core/Campaign
   .h's side and faction model), with units, colours and research per side; more factions by count (E2) and new unit
   types beyond OBJ.ojd's records are still to come
+- (Round 442, the owner:) every faction's eras with their own simple units, variants and research added through the
+  mods, as the made factions grow (E2): a unit a model and an OBJ.ojd record, a research item a record and a page
+  (Research::Load reads old saves across a grown tree, round 438)
 - [ ] E3c. An era as a demo mod for the original executable (round 440, the owner: "a demo mod for porting or
   converting to use with the original executable using the original model and animation systems"): one era's units
   packed into the original's own formats (WOF/IOB models, OBJ.ojd records within its limits, SPR counters), so

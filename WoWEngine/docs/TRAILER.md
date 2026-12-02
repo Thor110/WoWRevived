@@ -50,6 +50,10 @@ than told. The talking points, in whatever order the footage cuts best:
 - the state space, charted;
 - (round 440, the owner) the kinds of land as they come (made land's looks, desert, swamp, forests) in previews and
   later trailers;
+- (round 442, the owner, for later trailers as they come) the weather over or under the sectors and the Humans'
+  grey shimmer of the real weather; land and water painted any colour; each side's view through its era (the
+  Martians' telescope, the Humans' map table to satellite); scripted battles with objectives and markers
+  (SCRIPTING.md); Mars, moons and the real world as earths;
 - (round 440, the owner) a card: Windows, macOS and Linux, from the original discs or their images.
 
 **Where it's released (round 440, the owner)**: the release build's files, taken from the workflow run's artifacts,
