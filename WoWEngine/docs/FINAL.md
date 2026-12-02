@@ -540,6 +540,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 54. **Round 417**: the Windows build's failure (StateSpaceView.cpp's M_PI, MSVC C2065) fixed; a script checking every
     source file's std:: use against the headers it includes, fifteen headers added; the first Windows build since 390.
 
+55. **Round 418**: the version chain: WOWENGINE_UPDATE 370 to 418, PATCHNOTES.md shipped (make_release.py) and its
+    headings versioned, the test tying the update number, the newest notes entry and SIEVE-UPDATES.md; TASKLIST C0a-C0d
+    (patch notes page, updater, any version, git mapping); R2 ticked (Windows and the DLLs green).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

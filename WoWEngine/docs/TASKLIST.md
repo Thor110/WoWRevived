@@ -19,7 +19,7 @@ years of work the owner has marked as after the release. What stands between now
   warnings: all ran clean. Found and fixed: a Multiverse earth left on random sectors had 2 once its line was read
   again; the engine's own words in English when TEXT.ojd lacked them, not the install's language; two rows too wide
   for their menus (Modern Options in four languages, Presets in English); the menus checked in all five languages.
-- [ ] R2. A run of the workflow on GitHub (release unticked): the Windows job building WoWPatches' two DLLs for the
+- [x] R2. A run of the workflow on GitHub (release unticked; round 418: the owner reports Windows and the DLLs green): the Windows job building WoWPatches' two DLLs for the
   first time (the owner). (Round 417: the first try failed on MSVC's missing M_PI; fixed, and every file's standard
   headers made explicit. Windows hadn't built since update 390, each run cancelled by the next push, so a run left
   to finish is what's needed.)
@@ -230,7 +230,17 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 **C. Files, settings, menus and keys** (Phase 3, 0h)
 - [ ] C0. The automatic updater, early (round 394, the owner: "integrate the automatic updater as soon as possible"):
   the launcher checks the releases, downloads and installs an update, and the HD videos (I1) and language packs
-  through the same path
+  through the same path. (Round 418, the owner: the version chain.) Built so far: each release carries PATCHNOTES.md,
+  each entry headed by its zip, round and version; WOWENGINE_UPDATE is the round, checked by a test against the
+  newest entry and SIEVE-UPDATES.md; each round's commit is "Round NNN: ...". To come, in this order:
+  - C0a. The launcher's Patch notes page: the notes it shipped with, the newest first, readable in the launcher
+  - C0b. The updater: the GitHub releases listed (their tags v0.x.y, each with its notes), the newer ones offered,
+    downloaded and installed with the files replaced kept as .previous
+  - C0c. Any version: an earlier release chosen and installed as well as a newer one, so the project's versions are
+    one more space to move through (saves and records name the update they were made with, so each knows its own)
+  - C0d. The versions mapped to git: each release tagged at its commit (the workflow's draft does), each round's
+    commit named for it, so a version, its zip, its notes and its commit are found from one another, from the
+    launcher too
 - [x] C1. Clean-up buttons and .previous files (13; round 398, Q3)
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)

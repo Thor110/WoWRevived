@@ -91,6 +91,9 @@ def main():
         (build_dir / ('wowrelay' + EXE), False),
         (build_dir / 'launcher.bmp', True),
         (ROOT / 'README.md', True),
+        # (round 418, the owner: "make version ship with patch notes") every update's notes, newest first, each headed by
+        # its zip, round and version, so the release says what it is and what came before it
+        (ROOT / 'docs' / 'PATCHNOTES.md', True),
         # the players' and modders' guides (update 247): plain text, beside the programs
         (ROOT / 'readme' / 'README-OVERRIDE.txt', True),
         (ROOT / 'readme' / 'README-CUSTOM-CAMPAIGNS.txt', True),

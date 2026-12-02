@@ -115,3 +115,4 @@ new lines go at the end.
 - The original game started from the launcher plays the disc's own movies when there are no upscaled ones.
 - Colours has Your icon: pick a player icon from the Icons folder (WoW Engine's, WoWViewer's red one, or your own .ico); clan tags drawn over them are planned.
 - Fixed: random Multiverse earths could come out with only 2 sectors; menus in every language fit their boxes again.
+- Every release now carries its patch notes (PATCHNOTES.md), each update named with its version.

@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-418 (round 418, v0.3.3 update 418)
+
+- The version ships with its patch notes: the release has PATCHNOTES.md beside the programs; each entry's heading names
+  its zip, round and version; WOWENGINE_UPDATE (the update number saves, records and matches carry) is the round's
+  again, 418 (it had stayed at 370); a test keeps the newest entry, that number and SIEVE-UPDATES.md's newest row in
+  step.
+- The Windows build green again, WoWRevived's two DLLs built by the workflow for the first time (TASKLIST R2).
+- TASKLIST C0: the launcher's patch notes and updater laid out (every version's notes, earlier versions to go back
+  to, the versions mapped to their commits and tags).
+
 ## WoWEngine-update-417 (round 417)
 
 - Fixed: the Windows build (MSVC) failed on the state space viewer's M_PI, which MSVC doesn't define; the Linux and

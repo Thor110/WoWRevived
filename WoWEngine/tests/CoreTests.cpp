@@ -624,3 +624,28 @@ TEST("icons: the Icons folder's presets read, the largest image of each")
     }
     CHECK_EQ(read, 2);
 }
+
+// (round 418, the owner: "the version ship with patch notes ... keep track of all the edits updates notes and numbers")
+// the update number the build carries, the newest patch notes entry and the newest delivery row agree
+TEST("version chain: WOWENGINE_UPDATE, PATCHNOTES.md's newest entry and SIEVE-UPDATES.md's newest row agree")
+{
+    auto readAll = [](const std::string& path) {
+        std::ifstream f(path, std::ios::binary);
+        return std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    };
+    const std::string notes = readAll(std::string(WOWENGINE_SOURCE_DIR) + "/docs/PATCHNOTES.md");
+    const std::string cmake = readAll(std::string(WOWENGINE_SOURCE_DIR) + "/CMakeLists.txt");
+    const std::string log = readAll(std::string(WOWENGINE_SOURCE_DIR) + "/../SIEVE-UPDATES.md");
+    auto numberAfter = [](const std::string& text, const std::string& key) {
+        const size_t at = text.find(key);
+        return at == std::string::npos ? -1 : std::atoi(text.c_str() + at + key.size());
+    };
+    const int update = numberAfter(cmake, "set(WOWENGINE_UPDATE ");
+    const int newestNotes = numberAfter(notes, "## WoWEngine-update-");
+    int newestRow = -1;
+    for (size_t at = 0; (at = log.find("\n| ", at)) != std::string::npos; at++)
+        if (const int n = std::atoi(log.c_str() + at + 3); n > newestRow) newestRow = n;
+    CHECK(update > 0);
+    CHECK_EQ(newestNotes, update);
+    CHECK_EQ(newestRow, update);
+}
