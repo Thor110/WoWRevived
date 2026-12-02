@@ -824,7 +824,7 @@ tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
 In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
 battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
-**End** flattens it, **W** turns it to water ( or land again ), **Shift+C** picks up the ground's painting under the mouse ( a road, a field ) and **C** lays it down wherever the mouse is, **P** lands a Martian pod there, **F** stamps a
+**End** flattens it, **W** turns it to water ( or land again ), **Shift+C** picks up the ground's painting under the mouse ( a road, a field ) and **C** lays it down wherever the mouse is, **I** shows or hides the computer player's build sites ( each side's, from AI.ojd, named under the mouse ), **P** lands a Martian pod there, **F** stamps a
 fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal; **Ctrl+Z** undoes the last change
 and **Ctrl+R** puts the ground back as it was before the first; **U** places a unit or a finished building of either side's at the mouse,
 for the side you're ordering ( a Martian unit can be the Humans' own ), kept on the war map as any unit is ( a

@@ -509,6 +509,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     the landscape's top and height offset), checked with the agent in London; TASKLIST O1-O5 (and its Patch notes
     heading, lost in round 408, put back); TRAILER.md's language and discs shots.
 
+48. **Round 411**: A3's next step, the AI.ojd build sites as markers in the battle map editor (BattleMap::DrawSites,
+    Setup::sites from WarMap::FactionSitesIn, I toggling; 188 in London), checked with the agent; TASKLIST O6-O9, V9.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

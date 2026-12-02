@@ -179,6 +179,9 @@ namespace wow
             // (round 373, the battle map editor) the ground as edited before (heights then ATM, the map's sizes; empty:
             // as the file has it), and where an edit is kept
             std::vector<uint8_t> groundEdits;
+            // (round 411, TASKLIST A3 / O1) the sector's build sites from AI.ojd, both factions', shown in the editor
+            struct SiteMark { int type = 0, x = 0, y = 0, faction = 0; };
+            std::vector<SiteMark> sites;
             std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
@@ -815,6 +818,8 @@ namespace wow
         void ClickGroupIcon(size_t icon);                       // 0x484920
         void DrawGroupIcons(Canvas& canvas) const;              // 0x4842E0
         void DrawLabels(Canvas& canvas) const;                  // 0x4991D0's label on a unit gone under
+        void DrawSites(Canvas& canvas) const;                   // (round 411) the editor's site markers
+        bool sitesShown = true;                                 // (round 411) I in the editor hides and shows them
         void RecomputeGroup(int group);                     // 0x800F -> 0x4802E0 when its members change
         bool dragging = false, boxActive = false;
         int dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0;

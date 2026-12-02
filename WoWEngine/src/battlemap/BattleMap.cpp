@@ -1735,6 +1735,48 @@ namespace wow
         if (n && size_t(group) >= setup.groups.size()) groupStance[size_t(group)] = int(double(stances) + 0.5) / n;
     }
 
+    // (round 411, TASKLIST A3 and O1, the owner: the map markers, "suggestions for where AI should build things") in
+    // the battle map editor, the sector's build sites from AI.ojd (the computer player's plan, each faction's own) as
+    // markers on the ground: the Humans' blue, the Martians' red, a cross in a square; the one under the mouse named
+    // in a box as a unit's label is. I hides and shows them. Only in the editor: a game is drawn as it was.
+    void BattleMap::DrawSites(Canvas& canvas) const
+    {
+        if (!setup.editor || !sitesShown || setup.sites.empty()) return;
+        uint32_t* out = canvas.Pixels();
+        const int W = canvas.Width(), H = canvas.Height();
+        auto put = [&](int x, int y, uint32_t c) { if (x >= 0 && y >= 0 && x < W && y < H) out[size_t(y) * size_t(W) + size_t(x)] = c; };
+        const Setup::SiteMark* hovered = nullptr;
+        int hx = 0, hy = 0;
+        for (const Setup::SiteMark& s : setup.sites)
+        {
+            if (!s.x && !s.y) continue;
+            const int sx = s.x - scrollX, sy = land.ProjectY(s.y, land.HeightAt(s.x, s.y)) - scrollY;
+            if (sx < -8 || sy < -8 || sx > W + 8 || sy > H + 8) continue;
+            const uint32_t c = s.faction == 0 ? 0x40A0FFu : 0xFF5030u;
+            for (int d = -5; d <= 5; d++)
+            {
+                put(sx + d, sy - 5, c); put(sx + d, sy + 5, c); put(sx - 5, sy + d, c); put(sx + 5, sy + d, c);
+                if (d >= -3 && d <= 3) { put(sx + d, sy + d, c); put(sx + d, sy - d, c); }
+            }
+            if (mouseX >= 0 && std::abs(mouseX - sx) <= 7 && std::abs(mouseY - sy) <= 7) { hovered = &s; hx = sx; hy = sy; }
+        }
+        if (!hovered || !setup.units) return;
+        const Font* font = res.GetFont(0x6F);
+        auto t = setup.units->find(hovered->type);
+        if (!font || t == setup.units->end() || !t->second.nameText) return;
+        const std::string name = res.String(t->second.nameText);
+        if (name.empty()) return;
+        const int tw = font->Measure(name), th = font->Height();
+        const Rect box{ hx - tw / 2 - 3, hy - 9 - th - 4, tw + 6, th + 4 };
+        for (int y = box.y; y < box.y + box.h; y++)
+            for (int x = box.x; x < box.x + box.w; x++)
+            {
+                const bool edge = x == box.x || y == box.y || x == box.x + box.w - 1 || y == box.y + box.h - 1;
+                put(x, y, edge ? (hovered->faction == 0 ? 0x40A0FFu : 0xFF5030u) : (res.Human() ? 0xC0C0C0u : 0u));   // (the labels' fill: font 0x6F reads on it)
+            }
+        canvas.DrawString(0x6F, name, { box.x + 3, box.y + 2, tw, th }, 0);
+    }
+
     // The label of a unit gone under (vt+0x17C, 0x4991D0, made as vt+0x188(1) hides one of the player's, 0x499150;
     // gone again as it comes up, vt+0x180): a BoxedText (0x49D260, the tool tip's class) of the unit's name
     // (0x440720) in font 0x6F at its screen point (+0x2C / +0x30), made with grey (dword_4DAF90) in a Human game
@@ -2555,6 +2597,13 @@ namespace wow
             (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P || key == SDLK_F || key == SDLK_G))
         {
             EditGround(key);
+            return std::nullopt;
+        }
+        // (round 411) I hides and shows the build sites' markers
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_I && !walk.on)
+        {
+            sitesShown = !sitesShown;
+            SDL_Log("Editor: build sites %s (%zu)", sitesShown ? "shown" : "hidden", setup.sites.size());
             return std::nullopt;
         }
         // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down
@@ -3593,6 +3642,7 @@ namespace wow
         DrawSelection(canvas);
         DrawPlacing(canvas);
         DrawLabels(canvas);
+        DrawSites(canvas);
     }
 
     // (the game draws the group icons before the sunken units' labels; the labels are on the land, so with a zoom

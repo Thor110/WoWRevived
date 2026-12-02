@@ -16,7 +16,9 @@ a later item needs an earlier one. Ticked here as they're done.
 - [~] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4;
   round 395 in: the battle editor's U, either faction's units placed for the side being ordered, kept on the war map,
   checked with the agent; round 396: buildings too, finished, the menu's rows switching faction and kind, the log
-  saying where the ground wouldn't take one in play. Next: the AI's sites as icons)
+  saying where the ground wouldn't take one in play. Round 411: the AI's build sites as markers in the battle map
+  editor, both factions' from AI.ojd (blue the Humans', red the Martians'), the one under the mouse named, I hiding
+  them; checked in London. Next: the path nodes (O1))
 - [~] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
   where they were opened from, its back button and Escape, checked with the agent; the battle map from the war map
   editor's game through View map, round 395)
@@ -36,7 +38,7 @@ a later item needs an earlier one. Ticked here as they're done.
 **Accessibility** (round 403, the owner: "accessibility should be the aim ... nothing can block any colour or change")
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
-- [ ] AX2. Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
+- [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
   UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row
 - [ ] AX3. More accessibility as it shows itself (larger text, captions for speech, a high-contrast look, slower
   speeds, held keys as toggles, the cursor's size): each a setting, the original's look the default
@@ -99,6 +101,20 @@ before it)
   still matched to the original, then animated; an easy toggle
 - [ ] O5. Weather on the battle maps (later): from the game's own graphics (its water splashes) or simulated as
   pixels; a future system, after O4
+- [ ] O6. The real world as an earth (round 410, the owner): a real map of the world made into a war map by the same
+  generator, as many sectors as a realistic map needs, scaled as if it were the British Isles at the original's own
+  resolution, so a new game starts looking like the original map and is really a huge world war map, behind fog of
+  war or not; it needn't keep to the original game. The Mods' planned world map made this way instead, automated
+  cleanly. Its own seed key (the region, the sectors' count, the scale), so a real-world scenario is a seed like
+  any other
+- [ ] O7. The Martians on it: a limited number of pods to each continent (or region), set in the seed; many factions
+  and systems at play (E: more sides, factions by count)
+- [ ] O8. Real weather (round 410, the owner): the Martian war map's animated weather (O4) stays the Martians' own; for
+  the Humans, an option to take the real world's weather for the place shown (a weather service, when online;
+  never needed to play) and, for fun, to draw it over the Human map too, in grey; each a toggle
+- [ ] O9. Room to explore how a war map is shown: animations in places on the war maps, any display style; each a
+  parameter of the open state space, after O2-O3's 1:1 match has shown the original's own parameters, so every
+  possibility is a seed under every circumstance
 
 **Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
@@ -127,6 +143,10 @@ the code, the docs and the comments each round.
   equations can be noted in places as well".) The open dimensions (animations, factions, mods, colours past the
   palette) each a row marked ∞ beside the bounded rows' finite totals, in the game's viewer, the README's charts and
   `wowdump --statespace` alike (STATESPACE.md "Where it goes infinite")
+- [ ] V9. Flythroughs (round 411, the owner): the camera flying round a battle on its own, smooth and flowing, panning
+  across the field from one fight to the next (as space battles' cameras roam in some strategy games): for replays
+  and the movie editor, for the demo battles on the menus, and a toggle or a key in a real battle to sit back and
+  watch; its path, speed and choices settings in the seed system like the rest (fractal paths among them)
 - [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
   map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
 - [ ] V6. Replays reskinned (round 400, the owner; round 401: a reskin pack picked for a replay, or for a mode, "watch

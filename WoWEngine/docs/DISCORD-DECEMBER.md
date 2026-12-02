@@ -22,7 +22,7 @@ running list, a line a round, stays in DISCORD.md.
 - The war map editor's sea and land brush: W paints sea, Shift+W land, kept in the seed.
 - Fractals: the 197 charted fractals of Sieve's fractal dimension as templates, for earths, borders and battle maps (mods can add their own).
 - The editor: play both sides of a single-player game yourself, hotseat or against the computer; turned on mid-game it asks first, and every edit can be undone one at a time from the Escape menu.
-- The battle map editor: a clone brush carrying the map's own roads and fields where you want them (Shift+C picks up, C lays down); raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).
+- The battle map editor: a clone brush carrying the map's own roads and fields where you want them (Shift+C picks up, C lays down); the computer's build sites shown (I); raise, lower, flatten and flood the ground, land a pod, stamp a fractal, undo with Ctrl+Z or put it back with Ctrl+R; U places any unit or finished building of either side where the mouse is (a Martian unit can be the Humans' own).
 - The save editor: open any save, change who holds a sector, add and remove units, buildings and resources, set the date and research, make a group larger or smaller (red past what the original can take).
 - Civil wars: CivilWar.txt can add and remove units and buildings sector by sector.
 - Campaigns made from the menus: Make a campaign and Save as a campaign turn any save into a custom campaign.
@@ -69,5 +69,7 @@ running list, a line a round, stays in DISCORD.md.
 - Full control of every colour, colour presets for each side's palette, and more accessibility options.
 - Every fix, mod and limit as a layer you can switch on or off, the original loaded with or without each.
 - One page to set up any kind of game, a wowrelay match included, and menus a mod can lay out.
+- A camera that flies round a battle on its own, for replays, the demos and real battles.
+- The real world as an earth, with real weather on the Human map.
 - Bug sweeps, then the release; the new trailer after it.
 - Railways last: a Human railway station, then track building, trains and stations.

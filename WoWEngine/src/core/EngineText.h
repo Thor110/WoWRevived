@@ -148,7 +148,8 @@ namespace wow::enginetext
         EePaintSea, EePaintLand, KyMapPaint,                                                                  // 1939-1941 (round 404)
         EarthOriginal, EarthCounts,                                                                           // 1942-1943 (round 409)
         KyEdClone,                                                                                            // 1944 (round 409)
-        Last = 1944,
+        KyEdSites,                                                                                            // 1945 (round 411)
+        Last = 1945,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -753,6 +754,8 @@ namespace wow::enginetext
         { EePaintSea, { "Sea painted (Backspace undoes).", "Mer peinte (Retour arrière annule).", "Meer gemalt (Rücktaste macht rückgängig).", "Mare dipinto (Backspace annulla).", "Mar pintado (Retroceso deshace)." } },
         { KyEdClone, { "Clone brush (Shift: pick up)", "Pinceau de clonage (Maj : prélever)", "Klonpinsel (Umschalt: aufnehmen)",
                        "Pennello clone (Maiusc: preleva)", "Pincel de clonar (Mayús: tomar)" } },
+        { KyEdSites, { "Build sites shown or hidden", "Sites de construction affichés ou cachés", "Bauplätze zeigen oder verbergen",
+                       "Siti di costruzione mostrati o nascosti", "Sitios de construcción mostrados u ocultos" } },
         { EarthOriginal, { "Original: %s", "Original : %s", "Original: %s", "Originale: %s", "Original: %s" } },
         { EarthCounts, { "%s sectors, players: %s, computer: %s", "%s secteurs, joueurs : %s, ordinateur : %s", "%s Sektoren, Spieler: %s, Computer: %s",
                          "%s settori, giocatori: %s, computer: %s", "%s sectores, jugadores: %s, ordenador: %s" } },

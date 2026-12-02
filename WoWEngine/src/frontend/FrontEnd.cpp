@@ -2692,6 +2692,10 @@ namespace wow
         s.viewOther = netMatch ? !netMatch->host : map->ViewingOther();    // (update 310: the editor's side)
         s.hotseat = !netMatch && map->Hotseat();
         s.editor = !netMatch && map->Editing();
+        // (round 411, TASKLIST A3) the sector's build sites, both factions', for the editor's markers (I)
+        if (s.editor)
+            for (int f = 0; f < 2; f++)
+                for (const WarMap::AiSite& a : map->FactionSitesIn(f, b.sector)) s.sites.push_back({ a.type, a.x, a.y, f });
         s.sideSwap = !netMatch && !networkGame && ini.GetBool("Modern", "Side swap", false);
         // (update 335, docs/MODES.md "The lock-down list" 1) the cheats a skirmish's battle is played with: written into
         // its record, and a replay plays with the record's, whatever is typed now

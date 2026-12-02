@@ -127,3 +127,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 408 | 408 (the engine at 383) | - | - | WoWEngine only: CivilWar.txt add and remove lines; the Build List's finishing time inside its panel; made coastal maps with room for Ironclads |
 | 409 | 409 (the engine at 383) | - | - | WoWEngine only: Original or Custom said in play, with the earth's counts |
 | 410 | 410 (the engine at 383) | - | - | WoWEngine only: the battle map editor's clone brush |
+| 411 | 411 (the engine at 383) | - | - | WoWEngine only: the AI's build sites shown in the battle map editor |

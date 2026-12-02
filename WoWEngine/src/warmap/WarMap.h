@@ -191,6 +191,13 @@ namespace wow
         }
         // (update 295) a sector's battle map landscape, for a borrowed site's ground (the front end loads it)
         void SetSectorLand(std::function<const Landscape*(int sector)> f) { sectorLand = std::move(f); }
+        // (round 411) a faction's preset sites in a sector (the battle map editor's markers)
+        std::vector<AiSite> FactionSitesIn(int faction, int sector) const
+        {
+            if (faction < 0 || faction > 1) return {};
+            auto it = factionSites[faction].find(sector);
+            return it == factionSites[faction].end() ? std::vector<AiSite>{} : it->second;
+        }
         void SetFactionSites(std::map<int, std::vector<AiSite>> human, std::map<int, std::vector<AiSite>> martian)
         {
             factionSites[0] = std::move(human);

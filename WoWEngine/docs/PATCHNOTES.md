@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-411 (round 411)
+
+- The battle map editor shows the sector's build sites from AI.ojd, where the computer player builds: the Humans'
+  blue, the Martians' red, the one under the mouse named; I hides and shows them (rebindable).
+- TASKLIST O6-O9 (the real world as an earth, pods by continent, real weather for the Humans, room for any war map
+  display) and V9 (flythroughs: the camera roaming a battle, for replays, the demos and real battles).
+
 ## WoWEngine-update-410 (round 410)
 
 - The battle map editor's clone brush: Shift+C picks up the ground under the mouse (a road, a field, a square), C lays
