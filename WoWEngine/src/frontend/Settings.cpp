@@ -48,6 +48,24 @@ namespace wow
             if (!section.empty()) kept.emplace_back(section, ini->Values(section));
             at = end + 1;
         }
+        // (round 436, the owner: "free flowing compatibility between all tools") every value WoW Engine doesn't own
+        // kept as well: the original game's own (Full Screen, Support screen size, Game Memory ...), WoWRevived's old
+        // launcher's and the new launcher's records ([Launcher] "Installed update", "Play with", the discs'
+        // languages): only the engine's own settings go back to their defaults
+        std::vector<std::pair<std::string, std::pair<std::string, std::string>>> foreign;
+        for (const std::string& section : ini->SectionNames())
+        {
+            bool sectionKept = false;
+            for (const auto& [k, values] : kept) if (k == section) sectionKept = true;
+            if (sectionKept) continue;
+            for (const auto& [name, value] : ini->Values(section))
+            {
+                bool ours = false;
+                for (const settingstable::Setting& s : settingstable::Settings)
+                    if (section == s.section && name == s.name) { ours = true; break; }
+                if (!ours) foreign.push_back({ section, { name, value } });
+            }
+        }
         const std::string path = ini->Path();
         std::remove(path.c_str());
         auto fresh = std::make_unique<IniStore>();
@@ -55,6 +73,7 @@ namespace wow
         settingstable::Document(*fresh);
         for (const auto& [section, values] : kept)
             for (const auto& [name, value] : values) fresh->Set(section, name, value);
+        for (const auto& [section, value] : foreign) fresh->Set(section, value.first, value.second);
         if (!fresh->Save()) return false;
         ini = std::move(fresh);
         SDL_Log("Settings: every setting restored to its default, keeping %s", keep.c_str());

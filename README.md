@@ -26,6 +26,8 @@ The crossover edge is where the two meet: maps, earths and .ojd files crafted or
   </tr>
 </table>
 
+**From WoWRevived to WoW Engine.** WoW Engine takes over from the original WoWRevived and works alongside everything it made: extract a WoW Engine release over a WoWRevived install and start WoWLauncher, and it takes the install over as it is ( the game's files, its language, WoWRevived.ini and every setting in it, the saves, language packs, the HD movies ). Both share one WoWRevived.ini: the old launcher's and the original game's settings are kept as they are, even by WoW Engine's Restore every setting. The original game still runs from WoW Engine's launcher ( Options, Play with, on Windows: WoWRevived's patched WoW.exe and its two DLLs ), saves move between the two ( the editor's Save a copy for the original game ), and the old WoWViewer opens WoW Engine's map and save editors when the engine is beside it. The old C# launcher is no longer needed; WoWRevived's original releases stay available for anyone who wants them.
+
 **OLD : WoWRevived for the original executable**
 
 The game is usually installed to "C:\Program Files (x86)\Jeff Wayne's 'The War Of The Worlds'", but a folder you can write to without administrator rights, such as "C:\Games\Jeff Wayne's 'The War Of The Worlds'", is recommended. The game's settings are saved next to it in WoWRevived.ini, so the folder can be moved or copied for modding, preservation, or portable use.

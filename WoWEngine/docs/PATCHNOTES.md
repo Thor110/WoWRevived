@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-436 (round 436, v0.3.3 update 436)
+
+- WoW Engine takes over from the original WoWRevived and works with what it made: Presets, Restore every setting now
+  puts only WoW Engine's own settings back to their defaults, keeping everything else in WoWRevived.ini (the
+  original game's own settings, the old launcher's, and the launcher's record of the install), so both games and
+  every tool go on sharing one file. The README says how to move from WoWRevived to WoW Engine.
+
 ## WoWEngine-update-435 (round 435, v0.3.3 update 435)
 
 - The HD movies are live: HD-MOVIES.txt has the five releases' zips (github.com/Thor110/WoWRevived/releases/tag/loose,

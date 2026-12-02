@@ -643,6 +643,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     stored and deflated); a full download of the Italian one through --get-hd-movies (8 files, CRCs right, the zip
     gone), ffprobe reading them as 1080p H.264; "about 600 MB" in the launcher, the game and the FAQ.
 
+73. **Round 436**: F12: Settings::RestoreDefaults keeps every value outside the settings table (IniStore::SectionNames,
+    shared with WoWPatches), tried with a scratch program (the original's keys and [Launcher]'s kept, the engine's
+    own reset); the README's "From WoWRevived to WoW Engine"; the FAQ's old launcher answer.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

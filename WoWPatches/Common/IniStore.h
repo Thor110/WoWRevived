@@ -112,6 +112,15 @@ namespace wow
         }
 
         // (round 382, WoWEngine's Restore defaults) a section's values (name, value), in the file's order
+        // (WoW Engine round 436) every section's name, in the file's order
+        std::vector<std::string> SectionNames() const
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            std::vector<std::string> out;
+            for (const Section& s : sections) out.push_back(s.name);
+            return out;
+        }
+
         std::vector<std::pair<std::string, std::string>> Values(const std::string& section) const
         {
             std::lock_guard<std::mutex> lock(mutex);

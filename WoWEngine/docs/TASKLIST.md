@@ -161,7 +161,10 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   graphic, the one the battle editor's P lands, for the icon; a picture beside the Martians' own research ones, the
   matter transfer's or the observation platform's in their style, for the research screen); a Modern Martian research
   option in every campaign, off by default as the rule is (flipped on specially, like the other Modern options); at
-  its least, if the whole is too much, the frequency, the amount and a cost as Modern options. In time the campaign
+  its least, if the whole is too much, the frequency, the amount and a cost as Modern options. (Round 436, the owner:)
+  pods given the same free control in campaigns ported to the original executable (.000 start saves and mods): what a
+  save can carry of the pods (its pod count and hours, SAVES.md) set so the original loads and plays them as meant.
+  In time the campaign
   and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place
 
 **The game's files, every one** (round 425, the owner)
@@ -174,7 +177,10 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   arrays in WoW.exe, full or nearly full on the disc: room only in their gaps (~86 unit ids, AI 631-695, ~116 more
   sound samples a side). Fixed at once: the engine's own text no longer written into TEXT.ojd past 1333. Next, in
   FORMATS.md's order: writers for OBJ/AI/SFX/TEXT.ojd, the loaders' bounds proven, real-data round trips in the
-  tests, the unknown fields named, WoWViewer's font and sprite offsets put right)
+  tests, the unknown fields named, WoWViewer's font and sprite offsets put right). (Round 436, the owner:) the
+  original executable pushed to its limits from what the research found: new units in the unit table's free ids
+  (about 86), AI entries in 631-695, sounds in the free sample room, each tried in WoW.exe and recorded in
+  ENGINE_LIMITS.md
 - [ ] F2. The game unpacked (an option, reversible from the launcher): the .wow archives turned into loose files the
   engine reads (as its loose dat, maps and sounds already are), and packed back when wanted; on Windows the original
   executable still given its archives (unpacking takes it out of play until they're packed again, said plainly);
@@ -234,6 +240,12 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   first, the five releases' movies set side by side: each movie's frame count, frame rate, length, the frames where
   the language versions' timing parts and their audio tracks, recorded to the timestamp (docs, one table a movie),
   from their .smk (only the Italian ones are here; the others from their discs or images)
+- [~] F12. WoWRevived handed over to WoW Engine (round 436, the owner: "deprecate and merge / replace the original
+  wowrevived ... free flowing compatibility between all tools"): an old install taken over as it is (427: its
+  language; 436: every setting WoW Engine doesn't own kept, even by Restore every setting: the original game's own
+  keys, the old launcher's, the new launcher's records); one WoWRevived.ini for all; the original from the launcher;
+  saves both ways; WoWViewer opening the engine's editors; the README's "From WoWRevived to WoW Engine". Next, after
+  the release: the new SDL3 WoW Viewer mirroring the old one tool for tool (F5), so the C# programs can rest
 - [ ] F3. Voices for every language (far later): every language release's speech, briefings and sounds extracted side
   by side (their differences listed), and from them voice models for the Humans' and the Martians' voices, so a
   translation can have its own spoken lines and new or modded units their own voices; a modder's lines generated in

@@ -152,3 +152,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 433 | 433 (the engine at 383) | - | - | WoWEngine only: downloads offered from the launcher's Options; in the game only when switched on |
 | 434 | 434 (the engine at 383) | - | - | WoWEngine only: the interface icons named by role (UI-ICONS.txt), changeable by mods |
 | 435 | 435 (the engine at 383) | - | - | WoWEngine only: the HD movies live, the five releases' zips in the downloader |
+| 436 | 436 (the engine at 383) | - | - | WoWEngine only: WoWRevived handed over: settings the engine doesn't own kept through a restore; the move written up |

@@ -59,6 +59,11 @@ Can I play in another language, or change it later?
   For the speech, briefings and movies too, install again from that language's discs or images (Options, Install
   again or repair): only the files that differ are written.
 
+Is the old WoWRevived launcher still needed?
+  No: WoW Engine's launcher does what it did (and starts the original game too, on Windows). Both share one
+  WoWRevived.ini, so the old launcher's settings and the original game's stay as they are, even through Presets,
+  Restore every setting, which only puts WoW Engine's own settings back to their defaults.
+
 I already have the game installed with WoWRevived. Do I need to install again?
   No: extract this release into the game's folder (or anywhere, and point WoWLauncher at the game) and start
   WoWLauncher. It takes the install over as it is: it finds the game's language (from language.txt, the game's own

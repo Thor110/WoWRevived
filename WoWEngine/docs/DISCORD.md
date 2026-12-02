@@ -129,5 +129,6 @@ new lines go at the end.
 - The editor can save a copy of any game for the original WoW.exe, on every system.
 - The launcher downloads the HD movies for your game's release, with a progress bar, speed and time left.
 - The HD movies download from the launcher now, the right one for your game's release.
+- WoW Engine takes over WoWRevived installs as they are; Restore every setting keeps the original game's and the old launcher's settings.
 - Colour vision on the Colours page; the HD download pauses, resumes and cancels (offered from the launcher's Options; in the game only when switched on).
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.
