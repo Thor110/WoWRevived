@@ -3489,6 +3489,11 @@ namespace wow
         auto beamsTo = [&](int key) {
             for (; nextBeam < beams.size() && beams[nextBeam].key < key; nextBeam++) DrawBeam(beams[nextBeam], canvas, t);
         };
+        // (round 424) the margin round the window an object is still drawn within: the largest model's reach from its
+        // point (the tallest buildings and the walkers' legs) is well inside it
+        constexpr int CullMargin = 640;
+        const bool cull = !capturing && captureUnit < 0 && !captureGroundOnly;
+        const int viewW = canvas.Width(), viewH = canvas.Height();
         auto between = [&](int limit) {
             for (; next < objects.size() && objects[next].key < limit; next++)
             {
@@ -3504,6 +3509,25 @@ namespace wow
                     if (!l.alive) continue;
                     TerrainView::AddLight(land, window, l.x, l.y, l.z, l.range, l.intensity);
                     continue;
+                }
+                // (round 424, the performance review) an object well off the window isn't shaded, lit or drawn: the
+                // whole map's props and units went through all of it every frame. Only the drawing is skipped (what's
+                // drawn decides nothing in the game); the pictures made of the whole map (the walk's, CutOut) keep all
+                if (cull)
+                {
+                    int sx = o.x, sy = o.y;
+                    if (o.wof)
+                    {
+                        if (o.unit < 0 || size_t(o.unit) >= units.size()) sx = sy = INT32_MIN;
+                        else
+                        {
+                            const Unit& un = units[size_t(o.unit)];
+                            sx = int(un.x);
+                            sy = land.ProjectY(int(un.y), land.HeightAt(int(un.x), int(un.y)));
+                        }
+                    }
+                    if (sx != INT32_MIN && (sx < scrollX - CullMargin || sx > scrollX + viewW + CullMargin ||
+                                            sy < scrollY - CullMargin || sy > scrollY + viewH + CullMargin)) continue;
                 }
                 const int slot = o.model ? o.model->slot : o.slot;
                 auto st = slotTables.find(slot);

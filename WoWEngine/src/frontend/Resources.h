@@ -46,6 +46,7 @@ namespace wow
         // (round 415, a sweep found) the language of the engine's own words where TEXT.ojd hasn't them (a string added
         // in an update the launcher hasn't merged into TEXT.ojd yet): the install's ([WoW Engine] "Language"), not English
         void SetEngineLanguage(int language) { engineLanguage = language; }
+        int EngineLanguage() const { return engineLanguage; }
         // The view size (docs/MODERN.md "Resolution"). A sprite that has a copy made for the size, in
         // dat\extra\<width>x<height>\ beside the game's files (WoWRevived's menu backgrounds: humanbd, martbd,
         // legal1, legal2), is read from there. Changing it lets go of the sprites that were, or now are, such copies.

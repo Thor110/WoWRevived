@@ -121,4 +121,5 @@ new lines go at the end.
 - The launcher's Language option: the game's text in any of the five languages at once; speech and movies from that language's discs.
 - German and Spanish manuals at last: remade from the English scan, every page translated and set in the original's type.
 - How many pods the Martians get is now an option (Pods in WoWRevived.ini; the original's 8).
+- Network matches check both games are the same (release, mods, packs) before they start; battles draw faster; a little surprise on Christmas Day.
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

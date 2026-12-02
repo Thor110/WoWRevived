@@ -86,6 +86,22 @@ namespace wow
 
         int Id() const { return id; }
         int Background() const { return background; }
+        // (round 424) the lowest button's place, false with none (the seasonal cheer goes under it)
+        const Button* BottomButton() const
+        {
+            const Button* found = nullptr;
+            for (const Button& b : buttons)
+                if (b.rect.w > 0 && b.rect.h > 0 && (!found || b.rect.y + b.rect.h > found->rect.y + found->rect.h)) found = &b;
+            return found;
+        }
+        // (round 424) the topmost button's place, false with none (the seasonal hats sit on it)
+        bool TopButton(Rect& r) const
+        {
+            bool found = false;
+            for (const Button& b : buttons)
+                if (b.rect.w > 0 && b.rect.h > 0 && (!found || b.rect.y < r.y)) { r = b.rect; found = true; }
+            return found;
+        }
         int PaletteGroup() const { return paletteGroup; }
         // The screen Escape returns to (0: none).
         int Previous() const { return previous; }

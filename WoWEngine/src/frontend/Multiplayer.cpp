@@ -10,6 +10,7 @@
 // research screen, the information pages, the boxes) is their own, and the game runs on behind it.
 #include "frontend/FrontEnd.h"
 #include "core/FileBytes.h"
+#include "core/Hash.h"
 #include "core/EngineText.h"
 #include "core/Random.h"
 #include "core/SaveGame.h"
@@ -180,6 +181,10 @@ namespace wow
             out += std::string(s.section) + "|" + s.name + "=" + ini.GetString(s.section, s.name, s.example) + "\n";
         }
         out += "Modern|Bridges fire back=" + ini.GetString("Modern", "Bridges fire back", "0") + "\n";
+        // (round 424, the multiplayer review) two settings outside those sections that change a battle: the steering
+        // grid's cell size and the updates a second the guns' timing is counted in, the host's for both
+        out += "System|ZMapRes=" + ini.GetString("System", "ZMapRes", "400") + "\n";
+        out += "Main|Game Frequency=" + ini.GetString("Main", "Game Frequency", "30") + "\n";
         // (update 341) the computer player's depth, only when it isn't the original's (so no other game's code changes)
         if (const int depth = ini.GetInt("Modern", "Computer player depth", 0); depth != 0)
             out += "Modern|Computer player depth=" + std::to_string(depth) + "\n";
@@ -187,6 +192,31 @@ namespace wow
         if (const int difficulty = std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2); difficulty != 0)
             out += "Modern|Difficulty=" + std::to_string(difficulty) + "\n";
         return out;
+    }
+
+    // (round 424, the multiplayer review) what the two machines' games are made of, compared in the hello before a
+    // match: the engine's update, the unit and AI tables (OBJ.ojd, AI.ojd: a mod's or a hand-edited one included), the
+    // mods and loose folders in use (by name) and the texture packs' models (they place the guns). A match between two
+    // that differ is refused, saying which part differs, rather than going out of step and settled by the host's.
+    std::string FrontEnd::DataFingerprint() const
+    {
+        auto hashOf = [&](const char* name) {
+            Hash h;
+            if (auto p = files.Resolve(name)) { const std::vector<uint8_t> b = ReadFileBytes(*p); h.Bytes(b.data(), b.size()); }
+            char buf[20];
+            std::snprintf(buf, sizeof buf, "%08X", unsigned(h.Value() >> 32) ^ unsigned(h.Value()));
+            return std::string(buf);
+        };
+        std::string folders;
+        for (const auto& f : files.Overlays()) { const std::u8string u = f.filename().u8string(); folders += std::string(u.begin(), u.end()) + "+"; }
+        for (const auto& f : modFolders) { const std::u8string u = f.filename().u8string(); folders += std::string(u.begin(), u.end()) + "+"; }
+        Hash fh;
+        fh.Bytes(folders.data(), folders.size());
+        char fb[20];
+        std::snprintf(fb, sizeof fb, "%08X", unsigned(fh.Value() >> 32) ^ unsigned(fh.Value()));
+        const size_t models = texturePack ? texturePack->ModelCount() : 0;
+        return "update=" + std::to_string(WOWENGINE_UPDATE) + " obj=" + hashOf("OBJ.ojd") + " ai=" + hashOf("AI.ojd") +
+               " folders=" + fb + " models=" + std::to_string(models);
     }
 
     std::map<std::pair<std::string, std::string>, std::string> FrontEnd::ParseRules(const std::string& text)
@@ -449,7 +479,7 @@ namespace wow
             return;
         }
         std::string error;
-        const net::Hello hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() };
+        const net::Hello hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() };
         if (n.relay)
         {
             std::string host;
@@ -515,7 +545,7 @@ namespace wow
             return;
         }
         n.where = where;
-        n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() });
+        n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() });
         networkGame = true;
         SDL_Log("Network match: joining %s", where.c_str());
         Show(MpMessage(MpText(enginetext::gametext::JoinNetworkCampaign), Format(MpText(enginetext::MpConnecting), where)));
@@ -768,7 +798,7 @@ namespace wow
             if (auto socket = n.listener->Accept())
             {
                 SDL_Log("Network match: %s connected", socket->PeerAddress().c_str());
-                n.session = net::Session::Host(net::Link::Direct(std::move(socket)), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName() }, n.setup);
+                n.session = net::Session::Host(net::Link::Direct(std::move(socket)), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() }, n.setup);
                 n.listener.reset();
                 n.lan.reset();
                 n.status = MpText(enginetext::MpPlayerJoined);

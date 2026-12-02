@@ -11,6 +11,7 @@
 #include "core/Campaign.h"
 #include "core/SaveFile.h"
 #include "core/Random.h"
+#include "core/Seasons.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/Briefing.h"
 #include "frontend/CdPlayer.h"
@@ -203,7 +204,13 @@ namespace wow
         bool editingNetwork = false;
         bool EditorCommand(const Command& command);
         std::unique_ptr<Screen> BattlePlaceMenu(int faction, int page);     // (round 395) the battle editor's U
-        std::string RulesFingerprint() const;   // (update 310) the settings that change play, as a short code
+        std::string RulesFingerprint() const;
+        std::string DataFingerprint() const;
+        std::string SeasonToday() const;          // (round 424) "christmas" on its day, else ""
+        void DrawSeason(Canvas& canvas) const;
+        mutable std::string season;               // today's, looked at again each minute (a game left on over midnight)
+        mutable uint64_t seasonChecked = 0;
+        mutable const seasons::Day* seasonDay = nullptr;    // (round 424) the game's data, compared in a network match's hello   // (update 310) the settings that change play, as a short code
         std::filesystem::path SaveFolder() const { return SlotFile(1).parent_path(); }  // SaveGame, as on disk
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
         BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out

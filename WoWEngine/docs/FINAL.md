@@ -571,6 +571,18 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     install's language; noted: S5's seed keys, research item and the factions' equal and opposite, C0b's updater
     carried to Sieve and ALTEngine.
 
+61. **Round 424**: three review agents (multiplayer control, performance, rounds 418-423). Fixed: the hello's data
+    fingerprint (FrontEnd::DataFingerprint: update, OBJ.ojd and AI.ojd hashes, overlay and mod folder names, pack
+    models; ProtocolVersion 4, a mismatch refused naming the part), [System] ZMapRes and [Main] Game Frequency in
+    MatchRulesText (left out of the fingerprint at their defaults, as Pods at 8, by value); CopyDisc's sameRelease from
+    [WoW Engine] "Human/Martian disc language", written when that disc's copy ends; ChangedOnly's wide paths,
+    destructor cleanup and the old file moved aside before the swap; the launcher's Utf8() names and percent-encoded
+    UTF-8 file URLs; the battle map's draw skipping objects 640 px off the window (not in captures). Added: R6 (v0.3.4
+    and the updater's chains straight after the release), R7, R8, R9 and the Christmas hats (SeasonToday, local
+    date, WOWENGINE_DATE to try; off by default; core/Seasons.h's table with each side's cheer in five languages,
+    drawn under the menu in its buttons' font; tools/make_calendar.py writing docs/CALENDAR.md, 366 days). Left for after the release (they touch the simulation): the steering grid, the
+    effects list's sorting, the id lookups, the group icons, the HUD scaling's passes.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

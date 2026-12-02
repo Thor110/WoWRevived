@@ -44,6 +44,14 @@ using namespace wow::install;
 
 namespace
 {
+    // (round 424, the review) a path as UTF-8, whatever the system's code page (path::string() is the code page's on
+    // Windows and throws on a name outside it)
+    std::string Utf8(const fs::path& p)
+    {
+        const std::u8string u = p.u8string();
+        return std::string(u.begin(), u.end());
+    }
+
     // (round 412) a file's bytes, to tell whether the release's copy of a file differs from the one in place
     std::vector<char> ReadAll(const fs::path& p)
     {
@@ -76,7 +84,7 @@ namespace
         if (!MissingManual(game).empty()) return {};
         for (const auto& e : fs::directory_iterator(game, ec))
         {
-            const std::string name = e.path().filename().string();
+            const std::string name = Utf8(e.path().filename());
             if (name.rfind("wotw-man-", 0) == 0 && e.path().extension() == ".pdf") return e.path();
         }
         return {};
@@ -102,7 +110,7 @@ namespace
         for (const fs::path& folder : { base, base / "readme", base / ".." / "WoWEngine" / "readme" })
             for (const auto& e : fs::directory_iterator(folder, ec))
             {
-                const std::string name = e.path().filename().string();
+                const std::string name = Utf8(e.path().filename());
                 if (name.rfind("README-", 0) == 0 && e.path().extension() == ".txt") readmes.push_back(e.path());
             }
         // each by its title, in the order a player would want them (the questions and answers first); one with no title
@@ -113,7 +121,7 @@ namespace
             { "OVERRIDE", "Replacing pictures (overrides)" }, { "TEXTURE-PACKS", "Texture packs" }, { "SOUNDS", "Sounds and music" },
             { "WALKABOUT", "Walk about" }, { "MACOS", "macOS" } };
         auto rank = [&](const fs::path& p) {
-            const std::string key = p.stem().string().substr(7);
+            const std::string key = Utf8(p.stem()).substr(7);
             for (size_t i = 0; i < std::size(Titles); i++) if (key == Titles[i].first) return int(i);
             return int(std::size(Titles));
         };
@@ -121,7 +129,7 @@ namespace
             return rank(a) != rank(b) ? rank(a) < rank(b) : a.filename() < b.filename(); });
         for (const fs::path& p : readmes)
         {
-            const std::string key = p.stem().string().substr(7);
+            const std::string key = Utf8(p.stem()).substr(7);
             std::string t = key;
             for (char& c : t) if (c == '-') c = ' ';
             for (const auto& [k, title] : Titles) if (key == k) t = title;
@@ -143,13 +151,17 @@ namespace
     {
         if (file.empty()) return;
         std::error_code ec;
-        std::string path = fs::absolute(file, ec).generic_string(), url = "file://";
+        // (round 424, the review) UTF-8, every byte but the unreserved ones and the separators percent-encoded, so a
+        // folder with accents, spaces, '%', '#' or '?' in its name opens
+        const std::u8string u = fs::absolute(file, ec).generic_u8string();
+        const std::string path(u.begin(), u.end());
+        std::string url = "file://";
         if (!path.empty() && path[0] != '/') url += '/';
         for (char c : path)
         {
-            if (c == ' ') url += "%20";
-            else if (c == '#') url += "%23";
-            else url += c;
+            const unsigned char b = static_cast<unsigned char>(c);
+            if (std::isalnum(b) || c == '/' || c == ':' || c == '-' || c == '_' || c == '.' || c == '~') url += c;
+            else { char hex[4]; std::snprintf(hex, sizeof hex, "%%%02X", b); url += hex; }
         }
         if (!SDL_OpenURL(url.c_str())) SDL_Log("Couldn't open %s: %s", url.c_str(), SDL_GetError());
     }

@@ -55,7 +55,11 @@ namespace wow::install
         class ChangedOnly
         {
         public:
-            ChangedOnly(const fs::path& path) : path(path), fresh(path.string() + ".new"), old(path, std::ios::binary), out(fresh, std::ios::binary | std::ios::trunc) {}
+            // (round 424, the review: the names built as paths, not narrow strings, so a folder named outside the
+            // system's code page works on Windows)
+            ChangedOnly(const fs::path& path) : path(path), fresh(Sibling(path, ".new")), old(path, std::ios::binary), out(fresh, std::ios::binary | std::ios::trunc) {}
+            ~ChangedOnly() { if (!finished) { std::error_code ec; out.close(); fs::remove(fresh, ec); } }
+            static fs::path Sibling(fs::path p, const char* ext) { p += ext; return p; }
             explicit operator bool() const { return bool(out); }
             std::ofstream& Stream() { return out; }
             void Skip(std::streamoff n) { old.seekg(n, std::ios::cur); }
@@ -71,13 +75,29 @@ namespace wow::install
             bool Finish(bool ok)
             {
                 std::error_code ec;
+                finished = true;
                 out.close();
                 old.close();
                 if (!ok || !out) { fs::remove(fresh, ec); return false; }
                 if (same) { fs::remove(fresh, ec); return false; }
                 fs::rename(fresh, path, ec);
-                if (ec) { fs::remove(path, ec); fs::rename(fresh, path, ec); }
-                if (ec) throw std::runtime_error("can't replace " + path.string());
+                if (ec)
+                {
+                    // (round 424, the review) the old moved aside first and put back if the new can't take its place,
+                    // so a locked file never leaves the install without either
+                    const fs::path aside = Sibling(path, ".old");
+                    std::error_code e2;
+                    fs::rename(path, aside, e2);
+                    if (!e2) fs::rename(fresh, path, ec);
+                    if (e2 || ec)
+                    {
+                        if (!e2) fs::rename(aside, path, e2);
+                        fs::remove(fresh, e2);
+                        const std::u8string name = path.filename().u8string();
+                        throw std::runtime_error("can't replace " + std::string(name.begin(), name.end()) + " (is it in use by another program?)");
+                    }
+                    fs::remove(aside, e2);
+                }
                 return true;
             }
         private:
@@ -85,7 +105,7 @@ namespace wow::install
             std::ifstream old;
             std::ofstream out;
             std::vector<char> buffer;
-            bool same = true;
+            bool same = true, finished = false;
         };
     }
 
@@ -164,6 +184,7 @@ namespace wow::install
         // it already has at the disc's size; a disc of another language's release (the launcher's Language row asks for
         // one) writes every file again, its speech and movies the new language's
         bool sameRelease = true;
+        std::string discKey, discLanguage;
         if (!info.language.empty())
         {
             // The install's language is kept in WoWRevived.ini ([WoW Engine] "Language"), with the other settings (it
@@ -179,7 +200,16 @@ namespace wow::install
                 if (old) std::getline(old, earlier);
                 while (!earlier.empty() && (earlier.back() == '\r' || earlier.back() == ' ')) earlier.pop_back();
             }
-            sameRelease = earlier.empty() || earlier == info.language;
+            // (round 424, the review) the release the install's speech, sounds and movies came from is kept per disc,
+            // written only once that disc's copy has finished ([WoW Engine] "Human disc language" / "Martian disc
+            // language"): the launcher's Language row changes "Language" (the text) before the discs are given, and
+            // the Human disc sets it again before the Martian one is copied, so "Language" alone can't say whether a
+            // disc is the install's own release (an install from before these keys: "Language" stands in)
+            std::string fromDiscs;
+            discKey = info.side == Side::Martian ? "Martian disc language" : "Human disc language";
+            discLanguage = info.language;
+            if (!ini.Get("WoW Engine", discKey, fromDiscs) || fromDiscs.empty()) fromDiscs = earlier;
+            sameRelease = fromDiscs.empty() || fromDiscs == info.language;
             if (!earlier.empty() && earlier != info.language && info.side != Side::Human)
             {
                 result.warnings.push_back("The discs are from different releases (" + earlier + " and " + info.language +
@@ -303,6 +333,14 @@ namespace wow::install
                     ", so that piece of music will be missing from the game.");
                 result.musicMissing = true;
             }
+        }
+        // (round 424) this disc's release noted only now, its copy whole (a failed or cancelled copy is tried again in full)
+        if (!discKey.empty())
+        {
+            IniStore done;
+            done.Load((options.target / IniStore::FileName()).string());
+            done.Set("WoW Engine", discKey, discLanguage);
+            done.Save();
         }
         progress("Finished " + disc.Describe(), 1.0);
     }

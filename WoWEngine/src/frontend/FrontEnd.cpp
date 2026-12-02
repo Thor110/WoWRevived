@@ -30,12 +30,14 @@
 #include "core/Fractal.h"
 #include "core/SettingsTable.h"
 #include "core/InputNames.h"
+#include "core/Seasons.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <ctime>
 
 namespace wow
 {
@@ -3086,6 +3088,114 @@ namespace wow
         clockSpeed = -1;
     }
 
+    // (round 424, the owner: "if people play on Christmas day ... a santa hat or two ... on the main menus and pause
+    // menus ... per time zone local") the seasonal touches: by the computer's own local date, so it's Christmas Day
+    // wherever the player is; WOWENGINE_DATE=MM-DD stands in for the date to try one. The first of what could become
+    // a day's touch for every day of the year (TASKLIST).
+    std::string FrontEnd::SeasonToday() const
+    {
+        // (off by default, as the Modern options are: round 424, the owner)
+        if (!ini.GetBool("Modern", "Seasonal touches", false)) return {};
+        int month = 0, day = 0;
+        if (const char* forced = std::getenv("WOWENGINE_DATE"); forced && std::sscanf(forced, "%d-%d", &month, &day) == 2) {}
+        else
+        {
+            const std::time_t now = std::time(nullptr);
+            std::tm local{};
+#ifdef _WIN32
+            localtime_s(&local, &now);
+#else
+            localtime_r(&now, &local);
+#endif
+            month = local.tm_mon + 1;
+            day = local.tm_mday;
+        }
+        if (const seasons::Day* d = seasons::Find(month, day))
+        {
+            if (season.empty()) SDL_Log("Seasonal touches: %02d-%02d, %s", month, day, d->touch);
+            seasonDay = d;
+            return d->touch;
+        }
+        seasonDay = nullptr;
+        return {};
+    }
+
+    // A Santa hat, 18 x 15 at each of its pixels scale x scale, drawn with its brim's middle at (x, y), mirrored for
+    // the right-hand one
+    static void DrawSantaHat(Canvas& canvas, int x, int y, bool mirror, int scale = 2)
+    {
+        static const char* const Hat[] = {
+            "..............ww..",
+            ".............wWWw.",
+            "...........rRwWWw.",
+            ".........rRRR.ww..",
+            ".......rRRRRR.....",
+            "......RRRRRRr.....",
+            ".....RRRRRRRr.....",
+            "....rRRRRRRRR.....",
+            "...rRRRRRRRRRr....",
+            "..rRRRRRRRRRRR....",
+            "..RRRRRRRRRRRRr...",
+            ".wWWWWWWWWWWWWWw..",
+            "wWWWWWWWWWWWWWWWw.",
+            "wWWWWWWWWWWWWWWWw.",
+            ".wwwwwwwwwwwwwww..",
+        };
+        const int h = int(std::size(Hat)), w = 18;
+        uint32_t* px = canvas.Pixels();
+        const int cw = canvas.Width(), ch = canvas.Height();
+        for (int r = 0; r < h; r++)
+            for (int c = 0; c < w; c++)
+            {
+                const char k = Hat[r][mirror ? w - 1 - c : c];
+                uint32_t colour = 0;
+                switch (k)
+                {
+                case 'R': colour = 0xFFC8202A; break;
+                case 'r': colour = 0xFF8A1218; break;
+                case 'W': colour = 0xFFF6F6F2; break;
+                case 'w': colour = 0xFFC8C8C4; break;
+                default: continue;
+                }
+                for (int dy = 0; dy < scale; dy++)
+                    for (int dx = 0; dx < scale; dx++)
+                    {
+                        const int sx = canvas.OriginX() + x + (c - w / 2) * scale + dx, sy = canvas.OriginY() + y + (r - h + 3) * scale + dy;
+                        if (sx >= 0 && sy >= 0 && sx < cw && sy < ch) px[size_t(sy) * size_t(cw) + size_t(sx)] = colour;
+                    }
+            }
+    }
+
+    void FrontEnd::DrawSeason(Canvas& canvas) const
+    {
+        const uint64_t now = SDL_GetTicks();
+        if (seasonChecked == 0 || now - seasonChecked > 60000) { season = SeasonToday(); seasonChecked = now ? now : 1; }
+        if (season.empty() || !dynamic_cast<const Menu*>(screen.get())) return;
+        Rect top{};
+        if (!screen->TopButton(top)) return;
+        if (season == "christmas")
+        {
+            // two hats on the menu's top button, one at each corner, tipped outwards
+            DrawSantaHat(canvas, top.x + 12, top.y + 3, false);
+            DrawSantaHat(canvas, top.x + top.w - 12, top.y + 3, true);
+        }
+        // the day's cheer, a line of the side's own, loose over the picture under the menu's bottom button (above it
+        // if there's no room), in the engine's language
+        if (seasonDay)
+        {
+            const Button* last = screen->BottomButton();
+            const Rect bottom = last ? last->rect : top;
+            const int side = res.Human() ? 0 : 1;
+            const int language = std::clamp(res.EngineLanguage(), 0, 4);
+            const std::string text = enginetext::Latin1(seasonDay->cheer[side][language]);
+            int y = bottom.y + bottom.h + 10;
+            if (y + 20 > 480) y = top.y - 34;
+            const Rect box{ 0, y, 640, 20 };
+            // in the menu's own lettering (its buttons' font and shade), so it reads on either side's pictures
+            canvas.DrawString(last && last->font ? last->font : 0x6F, text, box, TextCentreX | TextCentreY, last ? last->level : 0);
+        }
+    }
+
     void FrontEnd::Draw(Canvas& canvas) const
     {
         canvas.Clear(0);
@@ -3120,6 +3230,7 @@ namespace wow
             LayPanels(menuPart.data(), mw, mh, 640, 480, menuUnder, menuOver, [&](uint32_t* pixels, int w, int h) {
                 Canvas layer(pixels, w, h, res);
                 screen->Draw(layer);
+                DrawSeason(layer);
                 DrawTooltip(layer);
             });
             for (int y = 0; y < mh; y++)
@@ -3129,6 +3240,7 @@ namespace wow
         {
             canvas.SetOrigin(ox, oy);
             screen->Draw(canvas);
+            DrawSeason(canvas);
             const bool onMap = screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id;
             int pw = canvas.Width(), ph = canvas.Height();
             if (onMap) PanelSize(canvas.Width(), canvas.Height(), pw, ph);

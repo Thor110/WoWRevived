@@ -261,6 +261,8 @@ The road map for this project.
 		- The other side is told apart on the battle map by its colours, and on the war map by the side colours.
 	- Custom campaigns: a Custom Campaigns entry on the main menu, under the civil war.
 		- Each campaign is a text file in the Campaigns folder of the main folder: a Human or Martian campaign or either civil war, from the game's start or a start file of your own ( any save, e.g. one made with WoWViewer's save editor ), with or without pods.
+		- Seasonal touches ( off by default; `Seasonal touches` under [Modern] ): on Christmas Day, by your own computer's date, Santa hats and a line of cheer from your side on the menus. docs/CALENDAR.md lists the days.
+		- Network matches compare both players' games ( release, mods, texture packs ) before they start, and say what differs.
 		- How many pods the Martians get in any campaign is an option too: `Pods` under [Tweak] in WoWRevived.ini ( the original's 8, 0 for none ), beside `Pod Interval (hours)`.
 		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
 		- Guide: README-CUSTOM-CAMPAIGNS.txt.

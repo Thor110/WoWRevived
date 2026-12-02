@@ -15,7 +15,8 @@
 
 namespace wow::net
 {
-    constexpr uint16_t ProtocolVersion = 3;     // (2: update 283, the stages and the resync; 3: update 284, the custom campaign)
+    constexpr uint16_t ProtocolVersion = 4;     // (4: round 424, the hello carries the games' data fingerprint)
+    // (2: update 283, the stages and the resync; 3: update 284, the custom campaign)
 
     enum SessionType : uint8_t
     {
@@ -38,6 +39,7 @@ namespace wow::net
         uint16_t protocol = ProtocolVersion;
         std::string version;        // the engine's (Version.h)
         std::string system;         // "Windows", "Linux", "macOS" and the build
+        std::string data;           // (round 424) FrontEnd::DataFingerprint: the update, the tables, mods, packs
     };
 
     // Everything the joining player's game is built from, so the two games start alike

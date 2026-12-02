@@ -122,6 +122,7 @@ namespace wow::net
             PutU(body, mine.protocol, 2);
             PutStr(body, mine.version);
             PutStr(body, mine.system);
+            PutStr(body, mine.data);
             link->Send(MsgHello, body);
             helloSent = true;
             state = State::Handshake;
@@ -140,6 +141,25 @@ namespace wow::net
                 if (peer.protocol != ProtocolVersion)
                 {
                     Leave("the two engines don't speak the same version (" + mine.version + " and " + peer.version + ")");
+                    return;
+                }
+                peer.data = r.Str();
+                if (!r.ok) { End("the other engine's hello couldn't be read"); return; }
+                if (peer.data != mine.data)
+                {
+                    // (round 424) which part differs, so the players know what to line up
+                    auto part = [](const std::string& d, const char* key) {
+                        const size_t at = d.find(std::string(key) + "=");
+                        if (at == std::string::npos) return std::string();
+                        return d.substr(at, d.find(' ', at) - at);
+                    };
+                    static const std::pair<const char*, const char*> Parts[] = {
+                        { "update", "the engine's update" }, { "obj", "the unit tables (OBJ.ojd)" }, { "ai", "the computer player's tables (AI.ojd)" },
+                        { "folders", "the mods or loose folders in use" }, { "models", "the texture packs' models" } };
+                    std::string which;
+                    for (const auto& [key, what] : Parts)
+                        if (part(mine.data, key) != part(peer.data, key)) which += (which.empty() ? "" : ", ") + std::string(what);
+                    Leave("the two games differ (" + (which.empty() ? std::string("their data") : which) + "): both need the same release, mods and texture packs");
                     return;
                 }
                 if (host && setup)

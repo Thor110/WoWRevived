@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-424 (round 424, v0.3.3 update 424)
+
+- Network matches: the two games now compare what they're made of before a match (the engine's update, the unit and
+  computer player tables, the mods and loose folders in use, the texture packs' models) and refuse to start if they
+  differ, saying which part, instead of going out of step later; the battle grid's size and the game's updates a
+  second are the host's for both. (Engines from before this update can't join this one's matches.)
+- Changing the language in the launcher and then installing again from that language's discs now replaces the
+  speech, sounds and movies as it should (it could skip them, the install thinking the discs were its own); each
+  disc's language is remembered once its copy has finished, so a cancelled copy is tried again in full.
+- The installer and the launcher cope with folders named in any alphabet on Windows (the manual and guides open
+  from them too), and a file in use is never left missing.
+- The battle map draws faster: what's well off the screen isn't shaded or drawn.
+- Seasonal touches, off by default ([Modern] "Seasonal touches" = 1 turns them on): on 25 December, by your own
+  computer's date, two Santa hats on the main and pause menus and a line of Christmas cheer under them, the Humans'
+  from the War Room and the Martians' from the Elders, in the game's language. docs/CALENDAR.md lists every day of
+  the year (29 February too) with what it holds, made by tools/make_calendar.py from the one table of days.
+
 ## WoWEngine-update-423 (round 423, v0.3.3 update 423)
 
 - How many pods the Martians get is an option now: [Tweak] "Pods" in WoWRevived.ini (the original's 8; 0 for none),

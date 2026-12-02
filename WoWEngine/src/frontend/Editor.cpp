@@ -74,8 +74,14 @@ namespace wow
         std::string rules = MatchRulesText();
         // (round 423) settings added after the fingerprint was first kept count only when they aren't the original's,
         // so every other game's code is unchanged (they still go to the other players in MatchRulesText)
-        for (const char* added : { "Tweak|Pods=8\n" })
-            if (const size_t at = rules.find(added); at != std::string::npos) rules.erase(at, std::strlen(added));
+        // (round 424, the review: by the value the game uses, not the ini's text, so "08" or "8 " count as 8)
+        auto drop = [&](const char* line) {
+            if (const size_t at = rules.find(line); at != std::string::npos) rules.erase(at, rules.find('\n', at) + 1 - at);
+        };
+        if (std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999) == 8) drop("Tweak|Pods=");
+        // (round 424) the two settings the multiplayer review added to the rules, the same way
+        if (ini.GetInt("System", "ZMapRes", 400) == 400) drop("System|ZMapRes=");
+        if (std::max(1, ini.GetInt("Main", "Game Frequency", 30)) == 30) drop("Main|Game Frequency=");
         // (update 324, wave 1) outside a network match the [Debug] settings that change play are the ini's own, not
         // the match's fixed ones: added only when they differ from those, so every other game's code is unchanged
         if (!netMatch)

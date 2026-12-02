@@ -36,6 +36,31 @@ years of work the owner has marked as after the release. What stands between now
   step up the number of the build and try to keep in sync finally": the release goes out as v0.3.3, serious testing
   first; from then on each published build raises the version, so the version, the update number, the tag and the
   patch notes stay in step)
+- [ ] R6. **Straight after v0.3.3 is published (round 424, the owner, to be done without fail):** the version raised
+  to **v0.3.4** (CMakeLists.txt) so every build after the release says it is newer than it; and the updater (C0b-C0d)
+  set accordingly before any build that carries it goes out: **off by default** ([Launcher] "Automatic updates"),
+  switched on for testing only, and when on, following explicit **chains and rulesets** (which releases or commits it
+  may move to, which files each may touch, by a manifest of names and hashes; saves, the ini's values, mods and the
+  player's files never touched); the launcher's **git commit chain**, forwards and **backwards** (any release or commit
+  on the chain chosen, installed, and undone back to the one before, each version's files kept as .previous)
+- [ ] R8. The manuals for every language reachable offline and on demand (round 424, the owner): each language's PDF
+  downloadable from the repository or the releases (the launcher linking to it and fetching it, C0b's downloader) and
+  detected wherever it's put (the game's folder, or beside the launcher), so a player who wants to play offline keeps
+  it; and **the in-game viewer (C0h's plan) before the trailer**, beside the game's other in-game documents (the
+  guides the launcher lists, the keyboard page)
+- [~] R9. Seasonal touches (round 424, the owner): Santa hats on the main and pause menus on 25 December and a line of
+  cheer for each side under them in the five languages, by the player's own local date ([Modern] "Seasonal touches",
+  **off by default**; done in 424); the days in one table (src/core/Seasons.h) and a calendar of all 366 days made
+  from it (docs/CALENDAR.md, tools/make_calendar.py), so a day's cheer is a line added; in the long run a touch for
+  special days or every day of the year (hats, simple dress-up, mirrored), events of their own, and a "turn every
+  touch on" button
+- [ ] R10. Logs that are always useful (round 424, the owner): every log says what a fixer needs (the version and update,
+  the settings that differ from the defaults, each touch and option in play, what was loaded from where), so a log a
+  player sends is enough to find a problem; any counting of which options players use only ever from logs they choose
+  to send, never collected otherwise
+- [ ] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
+  release carries read through as a player would (the README's section 15, the README-*.txt guides, PATCHNOTES.md,
+  the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed
 
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
@@ -118,6 +143,12 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   that sounds and looks right), to call one more down; and for the Humans and every faction their equal and opposite
   (a reinforcement call of their own), each faction's colouring, spectrum and lighting seen through the lens of the
   state space
+  (Round 424, the owner:) with an icon and a research picture of its own that match the pods (the battle map's pod
+  graphic, the one the battle editor's P lands, for the icon; a picture beside the Martians' own research ones, the
+  matter transfer's or the observation platform's in their style, for the research screen); a Modern Martian research
+  option in every campaign, off by default as the rule is (flipped on specially, like the other Modern options); at
+  its least, if the whole is too much, the frequency, the amount and a cost as Modern options. In time the campaign
+  and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place
 
 **Matching the original, and what its maps were marked with** (round 409, the owner; notes, each waiting on the one
 before it)
@@ -482,6 +513,12 @@ green weed or red weed population density for civil war campaigns and more, all 
 its own variable".) So every parameter found is added: a setting in the seed line (its default the original's), a row
 of the state space count (core/StateSpace.h) or a variable of its own when it's open-ended (STATESPACE.md "Where it goes
 infinite"). The first named: the red weed's density and, in the civil wars, the green weed's (P1 below).
+- [ ] P2. The performance review's simulation-side findings (round 424; after the release, each checked against the
+  records and sweeps since they touch play): the steering's neighbour search through a bucket grid (Driving.cpp
+  Gather/ObjectAt/LookAhead scan every unit and prop), the effects kept apart from the view list and sorted once a tick
+  (Effects.cpp), RekeyViews' props' fog levels kept until the fog changes, an id-to-index map for units (the update
+  loop's and Engage's lookups), the group icons laid out per tick not per frame, the scaled HUD's passes cut to the
+  rows that changed, the ini's settings read every frame cached, and the frame not redrawn when nothing has changed
 - [ ] P1. Weed density (round 412, the owner): how thickly the red weed grows, and in the Martian civil war the
   green weed of the Martians who spare the Earth, a setting each (skirmish and Multiverse seed keys, CivilWar.txt for
   the civil wars), the original's growth the default, counted in the state space
