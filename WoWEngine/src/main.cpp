@@ -956,7 +956,9 @@ int main(int argc, char** argv)
         // of the record's checksums agreed (0), the first tick that differed (1), or that it couldn't be played (2)
         // (update 329, docs/ARENA.md) --skirmish "<line>" --arena <ticks>: played headless until the battle is decided or
         // has run that many ticks; one line: the settings, the tick, who stands, each side's units
-        if (options.arena && !options.skirmish.empty())
+        // (round 449, the trailer) with --frames the battle is drawn instead: the screenshot run below plays it, the
+        // computer still on both sides, so the arena can be filmed
+        if (options.arena && !options.skirmish.empty() && options.frames.empty())
         {
             bool stopped = false, seen = false;
             wow::FrontEnd::ArenaStatus a;

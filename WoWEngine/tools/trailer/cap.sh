@@ -15,7 +15,9 @@ cp $G/WoWRevived.ini $T/ini.bak
 printf '\n[Screen]\nSize=%s\n' "${size/x/,}" >> $G/WoWRevived.ini
 [ -n "$extra" ] && printf "\n$extra\n" >> $G/WoWRevived.ini
 export SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy
-timeout 1800 $E $G $args --frames $T/raw/$name --screenshot $T/raw/last-$name.bmp "$script" > $T/logs/$name.log 2>&1
+# (round 449) the arguments taken as the shell would, so a quoted skirmish line stays one argument
+eval "argv=($args)"
+timeout 1800 $E $G "${argv[@]}" --frames $T/raw/$name --screenshot $T/raw/last-$name.bmp "$script" > $T/logs/$name.log 2>&1
 rc=$?
 cp $T/ini.bak $G/WoWRevived.ini
 n=$(ls $T/raw/$name | wc -l)

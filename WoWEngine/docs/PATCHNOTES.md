@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-449 (round 449, v0.3.4 update 449)
+
+- The v0.3.3 trailer planned, recorded and cut (docs/TRAILER-033.md): its shots scripted and filmed from the engine
+  at 1080p (tools/trailer/shots033.py), the cut (timeline033.py, about three minutes) and a 1080 x 1920 Short
+  (short033.py) made by the first trailer's tools, the video's description ready to paste.
+- For filming: `--arena` with `--frames` now draws the battle it plays (the computer on both sides), so the arena
+  can be recorded; `tools/trailer/cap.sh` keeps a quoted skirmish line as one argument.
+
 ## WoWEngine-update-448 (round 448, v0.3.4 update 448)
 
 - v0.3.3 is out; this is the first update towards v0.3.4 (the version raised, so later builds can't be taken for

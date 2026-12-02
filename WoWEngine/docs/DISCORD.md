@@ -143,3 +143,4 @@ new lines go at the end.
 - Planned: the Tour, one button looping the Earth, the Moon and Mars on tiny maps, quick to play.
 - Each release now comes with its notes ready for Discord and Steam.
 - v0.3.3 is out! Work on v0.3.4 has begun.
+- The v0.3.3 trailer is cut: about three minutes, and a Short.

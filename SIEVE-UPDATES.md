@@ -165,3 +165,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 446 | 446 (the engine at 383) | - | - | WoWEngine only: the release makes its Discord and Steam notes too (store-notes) |
 | 447 | 447 (the engine at 383) | - | - | WoWEngine only: DECISIONS.md, the conversations' decisions kept; repair guidance and Discord ideas noted |
 | 448 | 448 (the engine at 383) | - | - | WoWEngine only: v0.3.3 released; the version raised to 0.3.4; SYSTEMS.md, how the systems fit together |
+| 449 | 449 (the engine at 383) | - | - | WoWEngine only: the v0.3.3 trailer planned, recorded and cut (TRAILER-033.md) |

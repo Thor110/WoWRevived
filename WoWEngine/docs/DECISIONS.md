@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 449
+
+- **The v0.3.3 trailer is made from the engine's own footage**, by the first trailer's tools and rules (TRAILER-033.md).
+- **Made battle maps are left out of it**: still experimental, they don't look finished yet; a later trailer shows
+  them once their ground and scenery are done.
+- **Battles are shown in daylight, at a Human-held sector**: the night's green shading and a Martian base's red weed
+  are the original's own, but the land's own colours show the game best.
+
 ## Round 448
 
 - **v0.3.3 released** (being published as round 448 began) by the owner from run 46839578473 (commit 5ddc666: Windows, Linux and macOS all green), the

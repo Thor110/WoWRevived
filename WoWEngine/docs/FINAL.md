@@ -706,6 +706,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 85. **Round 448**: v0.3.3 released by the owner; the version raised to 0.3.4 (CMakeLists.txt); docs/SYSTEMS.md, the
     systems' reference; DECISIONS.md and TASKLIST brought up to date (R5 done, R6 next).
 
+86. **Round 449**: the v0.3.3 trailer: TRAILER-033.md (the cut, the Short, the description, the notes from
+    recording), shots033.py (25 shots), timeline033.py, short033.py; main.cpp's arena drawn with --frames; cap.sh's
+    arguments as the shell takes them.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

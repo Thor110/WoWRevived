@@ -26,6 +26,9 @@ recorded headless with `--frames`, WoWRevived's screenshots from the repository'
 and captions drawn by a small compositor. The tools are in `tools/trailer`, so the trailer can be cut again as the
 engine changes (below).
 
+*The v0.3.3 trailer (round 449)*: planned, recorded and cut: docs/TRAILER-033.md (`tools/trailer/shots033.py`,
+`timeline033.py`, `short033.py`).
+
 ## The next trailer's shots (round 396, the owner; after the release)
 
 A mid-length trailer, made in an automated way: a planned series of skirmish simulations (seeds and records, run
