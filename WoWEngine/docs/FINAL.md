@@ -451,6 +451,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     paging rows named for what they page; LENS.md "Three lenses"; TASKLIST F4-F6 (custom factions, the formats and
     the unused right-click boxes, the three lenses mapped).
 
+33. **Round 396**: the battle editor's U places finished buildings of either side too (a vehicle factory checked in
+    London with the agent); TASKLIST A6 (road and sea brushes), I2 (bug sweeps), I3 (the trailer after the
+    release); TRAILER.md "The next trailer's shots".
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

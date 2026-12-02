@@ -228,8 +228,8 @@ namespace wow
             if (!bm) return true;
             // the ordered side's faction first (the other side's in a game of two factions)
             const bool players = bm->OrderingPlayers();
-            const int faction = command.id == CmdBattlePlaceList ? command.param / 1000 : ((players == res.Human()) ? 0 : 1);
-            Show(BattlePlaceMenu(faction, command.id == CmdBattlePlaceList ? command.param % 1000 : 0));
+            const int which = command.id == CmdBattlePlaceList ? command.param / 10000 * 10 + command.param / 1000 % 10 : ((players == res.Human()) ? 0 : 1);
+            Show(BattlePlaceMenu(which, command.id == CmdBattlePlaceList ? command.param % 1000 : 0));
             return true;
         }
         case CmdBattlePlaceUnit:
@@ -238,11 +238,12 @@ namespace wow
             WarMap* map = ActiveWarMap();
             if (!bm || !map) return true;
             const int type = command.param % 100000;
+            const bool building = command.param >= 1000000;
             const bool players = bm->OrderingPlayers();
-            const int counter = map->EditorAdd(type, bm->Sector(), players, 0);
+            const int counter = map->EditorAdd(type, bm->Sector(), players, building ? 2 : 0);
             if (auto g = map->EditorGroup(counter))
             {
-                g->list = players ? 0 : 1;
+                g->list = (building ? 2 : 0) + (players ? 0 : 1);
                 bm->EditorPlace(std::move(*g));
             }
             else SDL_Log("Editor: type %d couldn't be made", type);
@@ -659,20 +660,29 @@ namespace wow
     // mouse was. Kept with the save as any unit is.
     std::unique_ptr<Screen> FrontEnd::BattlePlaceMenu(int faction, int page)
     {
+        // (round 396: buildings too) param: kind x 10000 + faction x 1000 + page; kind 0 units, 1 buildings
+        const int kind = std::clamp(faction / 10, 0, 1);
+        faction = std::clamp(faction % 10, 0, 1);
         WarMap* map = ActiveWarMap();
-        faction = std::clamp(faction, 0, 1);
         auto m = std::make_unique<Menu>(CmdBattlePlaceList, res, settings.colours, 0, 0x2F0);
-        m->AddHeadingText(res.String(faction == 0 ? enginetext::EdAddHuman : enginetext::EdAddMartian));
+        static const int Heads[2][2] = { { enginetext::EdAddHuman, enginetext::EdAddMartian },
+                                         { enginetext::EdAddHumanBuilding, enginetext::EdAddMartianBuilding } };
+        m->AddHeadingText(res.String(Heads[kind][faction]));
         std::vector<int> types;
         if (map)
             for (const auto& [type, u] : map->Units())
-                if (u.category == 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
+                if (u.category == kind + 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
         const int pages = std::max(1, int((types.size() + TypesPerPage - 1) / TypesPerPage));
         page = std::clamp(page, 0, pages - 1);
         for (size_t i = size_t(page) * TypesPerPage; i < types.size() && i < size_t(page + 1) * TypesPerPage; i++)
-            m->AddButtonText(CmdBattlePlaceUnit, res.String(map->Units().at(types[i]).nameText), faction * 100000 + types[i]);
-        if (pages > 1) m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdMoreTypes), faction * 1000 + (page + 1) % pages);
-        m->AddButtonText(CmdBattlePlaceList, res.String(faction == 0 ? enginetext::EdAddMartian : enginetext::EdAddHuman), (1 - faction) * 1000);
+        {
+            m->AddButtonText(CmdBattlePlaceUnit, res.String(map->Units().at(types[i]).nameText), kind * 1000000 + faction * 100000 + types[i]);
+            if (types[i] == 122) m->WarnLast();     // (the Matter Transfer Station: LENS.md "The tip")
+        }
+        if (pages > 1) m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdMoreTypes), kind * 10000 + faction * 1000 + (page + 1) % pages);
+        // the other faction's, then the other kind
+        m->AddButtonText(CmdBattlePlaceList, res.String(Heads[kind][1 - faction]), kind * 10000 + (1 - faction) * 1000);
+        m->AddButtonText(CmdBattlePlaceList, res.String(Heads[1 - kind][faction]), (1 - kind) * 10000 + faction * 1000);
         m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
         m->SetPrevious(BattleMap::Id);
         return m;

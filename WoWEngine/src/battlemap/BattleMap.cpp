@@ -3902,10 +3902,20 @@ namespace wow
         const size_t n = std::max<size_t>(1, g.places.empty() ? 1 : g.places.size());
         g.places.assign(n, { float(placeX), float(placeY) });
         const size_t first = units.size();
+        const bool building = g.list >= 2;
+        // (round 396) a building stands where it's put, finished (the editor's), whether or not the ground would take
+        // it in play: the log says when it wouldn't
+        if (building)
+        {
+            g.progress = 1.0f;
+            auto u = setup.units->find(g.type);
+            const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
+            if (!PostOk(placeX, placeY, ((2 * half) + 14) & ~15, false)) SDL_Log("Editor: type %d placed where the ground wouldn't take it in play", g.type);
+        }
         AddGroup(g);
         std::vector<size_t> members;
         for (size_t i = first; i < units.size(); i++) members.push_back(i);
-        if (!members.empty()) Place(members, placeX, placeY);
+        if (!members.empty() && !building) Place(members, placeX, placeY);
         SDL_Log("Editor: type %d placed at %d,%d (%zu units)", g.type, placeX, placeY, members.size());
     }
 

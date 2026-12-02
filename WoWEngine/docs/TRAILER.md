@@ -26,6 +26,23 @@ recorded headless with `--frames`, WoWRevived's screenshots from the repository'
 and captions drawn by a small compositor. The tools are in `tools/trailer`, so the trailer can be cut again as the
 engine changes (below).
 
+## The next trailer's shots (round 396, the owner; after the release)
+
+A mid-length trailer, made in an automated way: a planned series of skirmish simulations (seeds and records, run
+headless by the agents and the arena, docs/MODES.md "Filming") with footage captured from each, then cut by
+`tools/trailer`. Kept here as they're found:
+
+- **The first start**: the original game only, nothing new showing; H swapping sides on the menus; one button in
+  Game Options, Modern options, and the main menu comes back with every new menu (round 390).
+- **The editors**: the war map editor's drag, jelly, merge, a border roughened (E) and bent along a fractal (F),
+  islands raised by dragging a sector to sea; the battle map editor's ground raised and lowered, fractals stamped,
+  Ctrl+Z; U placing a Martian unit as the Humans' own (round 395).
+- **Infinite generation**: seeds stepped through in the earth editor, each a new earth; 10^218,562 on screen.
+- **Translate to the new format**: the British Isles in 30 colours becoming a made earth (round 393).
+- **This seed, explained**: a line taken apart key by key, red where it passes the original's limits (round 394).
+- **The lens**: the same map made, held to the original's limits, and played in the original executable.
+- **The editor's undo**: changes undone one at a time from the Escape menu (round 393).
+
 ## What it has to do
 
 - Show every feature the engine adds over the original game (MODERN.md), each long enough to be seen working.

@@ -84,3 +84,5 @@ new lines go at the end.
 - The save editor no longer offers the Railway Platform (the original crashes on it) and marks the Matter Transfer Station red.
 - Planned: custom factions to download, each marked whether the original game can play it (with help converting); the original's unused right-click boxes found and put to use as tools; a map of the state space under the original, WoW Engine, and later the original with injection.
 - The battle map editor: U places a unit of either side's where the mouse is, for the side you're ordering (a Martian unit as the Humans' own), and it stays on the war map.
+- Planned: road and sea brushes in the editors; bug sweeps before the release; a mid-length trailer afterwards, made from automated skirmish simulations.
+- The battle map editor's U places buildings too, finished, of either side.

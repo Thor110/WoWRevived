@@ -15,11 +15,17 @@ a later item needs an earlier one. Ticked here as they're done.
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
 - [~] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4;
   round 395 in: the battle editor's U, either faction's units placed for the side being ordered, kept on the war map,
-  checked with the agent. Next: constructions placed the same way, the AI's sites as icons)
+  checked with the agent; round 396: buildings too, finished, the menu's rows switching faction and kind, the log
+  saying where the ground wouldn't take one in play. Next: the AI's sites as icons)
 - [ ] A4. Editors linked, the menu path kept (5)
 - [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
+
+- [ ] A6. Drawing roads and sea (round 396, the owner): in the battle map editor, a road brush (the ground painted
+  from the map's own road texels, as made maps already borrow the original's; roads are in the painted ground, not
+  the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
+  line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
 - [ ] B1. "Original:" / "Custom:" everywhere, with player, bot and sector counts (7)
@@ -80,7 +86,11 @@ a later item needs an earlier one. Ticked here as they're done.
 - [ ] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first); and language packs (round
   394): each language's voices, text and movies a pack, with a backup pack of the original's, so the five languages
   swap in and out and back (separate files per language, through the updater, C0)
-- [ ] I2. R0, one last look through everything (37); the release (38, the owner)
+- [ ] I2. Bug sweeps (round 396, the owner: "do some bug sweeps"): every mode played through by the agents, every
+  menu at 640 x 480 in the five languages, the logs read for warnings; then R0, one last look through everything
+  (37); the release (38, the owner)
+- [ ] I3. After the release (round 396, the owner): the trailer, mid-length, made from a planned series of skirmish
+  simulations and footage captured automatically (TRAILER.md "The next trailer's shots")
 
 **J. The original executable too** (Phase 8, for later and for fun)
 - [ ] J1. The launcher side by side, replacing the old one on Windows (49)
