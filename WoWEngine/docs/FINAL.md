@@ -676,6 +676,14 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     AI moves 22-80, invasions, research, a constructor, battles), one of them a check_config case; TASKLIST O7b, O7c,
     E3b, E3c, M1's looks; TRAILER.md's systems card and release links.
 
+78. **Round 441**: shape=original made faithful: FrontEnd::KeepOriginalShape gives the border lines as land of no
+    sector (255; as 0 they were sea, every sector its own island, no land adjacency: the homes 99 apart, 29 sectors
+    to 1); Generate keeps the original's numbers (no renumbering from the north, which had London's 30 in Cornwall),
+    and with all 30 the original's homes, battle maps (land[s] = s), pod sectors and names; the campaign's log names
+    the homes' neighbours; WOWENGINE_DEBUG_EARTH prints each sector's neighbours and waypoint; a test with a stand-in
+    shape (border lines, numbers down the columns); checked headless against the original's waypoints (each within a
+    few dozen pixels) and played (81 AI moves, an invasion, a battle on made land).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

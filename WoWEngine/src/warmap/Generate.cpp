@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <map>
@@ -693,11 +694,16 @@ namespace wow::warmap
             for (int p : landPixels) { const int l = label[size_t(p)]; sx[size_t(l)] += p % W; sy[size_t(l)] += p / W; count[size_t(l)]++; }
             std::vector<int> order;
             for (int l = 1; l <= sectors; l++) if (count[size_t(l)] > 0) order.push_back(l);
-            std::sort(order.begin(), order.end(), [&](int a, int b) {
-                const double ya = sy[size_t(a)] / count[size_t(a)], yb = sy[size_t(b)] / count[size_t(b)];
-                if (ya != yb) return ya < yb;
-                return sx[size_t(a)] / count[size_t(a)] < sx[size_t(b)] / count[size_t(b)];
-            });
+            // (round 441: the British Isles made again, its 30 sectors all there, keep the original's own numbers, its
+            // points made in that order; numbered from the north they had been the original's in another order, so
+            // London's sector 30 was Cornwall)
+            const bool keepNumbers = shape && settings.cut.empty() && int(order.size()) == SectorCount;
+            if (!keepNumbers)
+                std::sort(order.begin(), order.end(), [&](int a, int b) {
+                    const double ya = sy[size_t(a)] / count[size_t(a)], yb = sy[size_t(b)] / count[size_t(b)];
+                    if (ya != yb) return ya < yb;
+                    return sx[size_t(a)] / count[size_t(a)] < sx[size_t(b)] / count[size_t(b)];
+                });
             std::vector<uint8_t> renumber(size_t(sectors) + 1, 0);
             for (size_t i = 0; i < order.size(); i++) { renumber[size_t(order[i])] = uint8_t(i + 1); g->pointOf[i + 1] = origin[size_t(order[i] - 1)]; }
             for (int p : landPixels) label[size_t(p)] = renumber[label[size_t(p)]];
@@ -826,6 +832,12 @@ namespace wow::warmap
         }
         g->humanHome = way[size_t(homeA)].second >= way[size_t(homeB)].second ? homeA : homeB;
         g->martianHome = g->humanHome == homeA ? homeB : homeA;
+        // (round 441, the owner: "our engines version procedurally generated of the british isles ... the same size and
+        // map sort of but generated") the original's shape with its 30 sectors as they are (none cut): numbered as the
+        // original's, so the original's homes (London 30, the Grampian Mountains 3), each sector its own battle map and
+        // the original's pod sectors
+        const bool asOriginal = shape && sectors == SectorCount && settings.cut.empty();
+        if (asOriginal) { g->humanHome = 30; g->martianHome = 3; }
         {
             // (round 437) the pods' landing sectors as the original's lie round its Martian home: the sectors fewest
             // borders from it (then by number), neither home, as many times round as fills 8 (no rand() drawn)
@@ -836,6 +848,7 @@ namespace wow::warmap
             std::stable_sort(near.begin(), near.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
             if (near.empty()) near.push_back(g->martianHome);
             for (size_t i = 0; i < 8; i++) g->podSectors[i] = near[i % std::min<size_t>(near.size(), 8)];
+            if (asOriginal) g->podSectors = OriginalGeography().podSectors;
         }
         {
             const std::set<int> originalLandlocked{ 3, 7, 10, 13, 16, 19, 20, 24 };
@@ -849,6 +862,7 @@ namespace wow::warmap
             g->land.fill(0);
             g->land[size_t(g->humanHome)] = 30;
             g->land[size_t(g->martianHome)] = 3;
+            if (asOriginal) for (int s = 1; s <= sectors; s++) g->land[size_t(s)] = s;
             for (int s = 1; s <= sectors; s++)
             {
                 if (g->land[size_t(s)]) continue;
@@ -1031,6 +1045,17 @@ namespace wow::warmap
             for (int b : bySeaTo) if (n < 15) g->neighbours[size_t(a)][n++] = b;
         }
 
+        if (std::getenv("WOWENGINE_DEBUG_EARTH"))
+        {
+            for (int a = 1; a <= sectors; a++)
+            {
+                int n = 0, adj = 0, pix = 0;
+                for (int k = 0; k < 16 && g->neighbours[size_t(a)][size_t(k)] >= 0; k++) n++;
+                for (int b = 1; b <= sectors; b++) adj += g->adjacent[size_t(a)][size_t(b)];
+                for (int p : landPixels) pix += label[size_t(p)] == a;
+                std::fprintf(stderr, "earth debug: sector %d neighbours %d adjacent %d pixels %d way %d,%d\n", a, n, adj, pix, way[size_t(a)].first, way[size_t(a)].second);
+            }
+        }
         // ---- 7. names, and what the pictures need ----
         {
             Rng r(seed, 0x4A3E);
@@ -1043,6 +1068,8 @@ namespace wow::warmap
                 g->names[size_t(s)] = n;
             }
         }
+        // (round 441) the British Isles made again keep the original's names (an empty name is the game's, TEXT.ojd)
+        if (asOriginal) for (int s = 1; s <= sectors; s++) g->names[size_t(s)].clear();
         g->labels = std::move(label);
         g->relief.assign(N, 0);
         float top = threshold;

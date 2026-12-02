@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-441 (round 441, v0.3.3 update 441)
+
+- The British Isles made again (the earth editor's Translate to the new format, or shape=original in a Multiverse
+  line) now plays as the original's map does: its 30 sectors keep the original's numbers and names, London and the
+  Grampian Mountains are the homes again, each sector fights on its own battle map, and the pods land where the
+  original's do. Two faults fixed on the way: the original's border lines had been taken for sea, cutting the
+  islands into 30 pieces joined only by sea (the armies couldn't march), and the sectors had been numbered again
+  from the north, so London's sector 30 was in Cornwall. Checked with the computer playing it: it marches, invades
+  and fights.
+- Ideas set down (TASKLIST): the original's maps as parts of larger made expanses, moons (the grey Moon, icy moons,
+  asteroids) as earths of their own.
+
 ## WoWEngine-update-440 (round 440, v0.3.3 update 440)
 
 - The computer player checked on Multiverse war maps: random campaigns on made earths of 5, 12 and 30 sectors,

@@ -440,6 +440,12 @@ what the original's map looks like in the new engine, and from there every edito
 grow, roughen, fractals). A place to start a map for the original's limits from, or just to see. The front end hands
 the generator the original's sector map (`warmap::SetOriginalShape`) while the original's pictures are in use.
 
+(Round 441, the owner: "our engines version procedurally generated of the british isles ... the same size and map
+sort of but generated") with its 30 sectors all there it plays as the original's map does: the original's numbers
+and names, London (30) and the Grampian Mountains (3) the homes, each sector its own battle map, the original's
+pod sectors; only its borders and land are made. Its border lines come in as land (they had been taken for sea,
+leaving 30 islands joined only by sea). `WOWENGINE_DEBUG_EARTH=1` prints each made sector's neighbours and waypoint.
+
 ## This seed, explained (round 394, TASKLIST A5)
 
 The earth editor's Files menu, **This seed, explained**: the line taken apart, four keys a page, each key's value as a

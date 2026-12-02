@@ -136,3 +136,4 @@ new lines go at the end.
 - Old saves keep loading when new research is added (by WoW Engine or a mod); made earths checked over by the dozen.
 - Made battle maps checked with the computer on both sides; units no longer get stranded on made land.
 - The computer player checked on Multiverse war maps of every size: it researches, builds, moves and invades.
+- The British Isles made again by the generator now plays like the original's map: its sectors, names, homes and battle maps.

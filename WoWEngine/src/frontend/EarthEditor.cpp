@@ -611,7 +611,10 @@ namespace wow
         if (const IndexedImage* os = res.GetFrame(warmap::SectorMapGType))
         {
             std::vector<uint8_t> labels(os->pixels.size());
-            for (size_t i = 0; i < labels.size(); i++) labels[i] = os->pixels[i] >= 1 && os->pixels[i] <= 30 ? os->pixels[i] : 0;
+            // (round 441: the border lines, values past 30, are land too, of no sector, 255; as sea they had cut the
+            // British Isles made again into 30 islands joined only by sea, the homes' armies unable to march)
+            for (size_t i = 0; i < labels.size(); i++)
+                labels[i] = os->pixels[i] >= 1 && os->pixels[i] <= 30 ? os->pixels[i] : os->pixels[i] > 30 ? 255 : 0;
             warmap::SetOriginalShape(os->width, os->height, std::move(labels));
         }
     }

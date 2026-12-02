@@ -232,6 +232,11 @@ namespace wow
             return d;
         };
         const auto dHome = distances(home), dAway = distances(away);
+        {
+            // (round 441) the homes' neighbours in the log: a home none reaches can't start a war
+            auto count = [](int from) { int n = 0; for (const int* p = warmap::Neighbours(from); *p >= 0; p++) n++; return n; };
+            SDL_Log("Skirmish campaign: homes %d (%d neighbours) and %d (%d neighbours), %d apart", home, count(home), away, count(away), dHome[size_t(away)]);
+        }
         skirmish::Stream stir(s.seed, "balance-sectors");
         const double budget = Budgets[std::clamp(s.size, 0, 2)];
         SkirmishResearch(s);

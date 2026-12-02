@@ -100,7 +100,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   desert maps ... much more variety especially with the custom obj.ojd and random scenery items etc plus
   moddability") more looks the same way: a desert's yellows, snow, autumn, each a shading and a ground palette for
   made land, the scenery drawn from OBJ.ojd's own (or a mod's) at random where it fits, every one an option and a mod's
-  to change. (Round 440, the owner:) swamp: shallow water of a depth the tripods walk through and the Humans' vehicles
+  to change. (Round 441, the owner:) the grey old Moon, icy moons and asteroids as earths of their own, each its look
+  and its land's rules (no water, low gravity's longer shots, a mod's to turn). (Round 440, the owner:) swamp: shallow water of a depth the tripods walk through and the Humans' vehicles
   don't, a new ground class (its own row in the ATM's types and in OBJ.ojd's move costs, record 10), drawn in a green
   or blue a mod can turn; and fuller forests on larger maps from the game's own tree models and sprites. Each look
   and scene type a pattern the generator makes and a row of the state space.
@@ -339,6 +340,10 @@ before it)
   (its public height and surface data) made into a war map as O6 makes the real world, the whole planet at the
   scale where the British Isles would be the original's map, the sectors laid by the same generator; with M1's red
   land, no seas, no boats. Its own seed key, so a row of the state space
+- [ ] O7d. The original's maps inside larger ones (round 441, the owner: "the original maps integrated as parts of
+  bigger expanses"): the British Isles made again (shape=original, now faithful) set into a larger made earth, the
+  original's sectors among new ones, and the same for its battle maps (D5's extended edges); scalable to a whole
+  planet (O6), each piece's origin kept in the seed
 - [ ] O7c. Period battle lines (round 440, the owner: "a real world scale and map with period accurate battle lines
   and factions"): real-world earths (O6) started from a historical layout, each side's sectors as the period's
   front lines were, more than two factions where the period had them (E2)
@@ -561,6 +566,12 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] C2. Saves tied to what they were made on (14)
 - [ ] C3. The ini generated, not shipped (15); Restore defaults in chains finished (17a)
 - [ ] C4. Menus as data (17d); keys and buttons from mods and scripts (17c, 0h)
+- [ ] C4b. A scripting language of the engine's own (round 441, the owner: "a repeating programming math language built
+  into the engine for scripting ... series of fractals and combos of model fractal combos", "planned and partially
+  implemented, no?"): planned, not built. What there is: the seed line (a language of keys that makes every earth and
+  skirmish, core/SeedKeys.h), fractals as a key and a tool (197 templates, FRACTALS.md), the hooks (HOOKS.md), the
+  screenshot key scripts and --agent; still to come, one small language over them that repeats and combines (a
+  fractal of fractals, a model of models), every script a seed of the state space
 
 **D. Made maps that look made by hand** (Phase 4, 42)
 - [ ] D1. Catalogue the original battle maps (17)

@@ -274,3 +274,12 @@ Charting a file needs two bounds, the same as every row so far:
 
 TASKLIST F0 tracks it; the pods (round 437) are the first rule counted this way: 8 fixed in the original's code, a
 save's u32 saying how many have come, against WoW Engine's 0-999.
+
+## The lens as a picture (round 441, the owner)
+
+The owner: "basically all the game potential exists within the boundaries of the british isles and both games
+engines as a lens or series of state spaces, that should be noted as a structure or three wavy circles or a chart or
+something cool, in a way that shows them like a toroidal donut kinda like the sieve dimensions". Noted for the state
+space viewer's next chart: the original's space inside WoW Engine's, both inside the British Isles' frame (every made
+earth can be the British Isles made again, shape=original), drawn as nested rings round a torus, each ring a lens,
+the files' own spaces (F0) as the rings' threads; the fractals as its texture. Not drawn yet.

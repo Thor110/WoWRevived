@@ -747,3 +747,47 @@ TEST("landmaker: made land is one piece for vehicles, pockets the water cuts off
             CHECK(largest * 100 > total * 85);
         }
 }
+
+// (round 441) the British Isles made again (shape=original, its 30 sectors): the original's homes, each sector its own
+// battle map, the original's pod sectors and names, the borders its own
+TEST("earth: shape=original keeps the original's homes, battle maps, pod sectors and names")
+{
+    const auto& o = wow::warmap::OriginalGeography();
+    const bool standIn = true;      // (its own stand-in always, whatever an earlier test set)
+    {
+        // (the original's sector map comes from the game's files: a made stand-in, 6 columns of 5, numbered down each
+        // column so the numbers don't run from the north, with border lines of 255 between the sectors as the
+        // original's have)
+        std::vector<uint8_t> labels(size_t(300) * 300, 0);
+        for (int y = 20; y < 280; y++)
+            for (int x = 20; x < 280; x++)
+            {
+                const int col = (x - 20) / 44, row = (y - 20) / 52;
+                const bool line = (x - 20) % 44 == 0 || (y - 20) % 52 == 0;
+                labels[size_t(y) * 300 + size_t(x)] = line ? uint8_t(255) : uint8_t(1 + col * 5 + row);
+            }
+        wow::warmap::SetOriginalShape(300, 300, labels);
+    }
+    wow::warmap::EarthSettings e;
+    e.seed = 0x4F2A91C300002ull;
+    e.sectors = 30;
+    e.originalShape = true;
+    const auto g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->humanHome, 30);
+    CHECK_EQ(g->martianHome, 3);
+    for (int s = 1; s <= 30; s++) { CHECK_EQ(g->land[size_t(s)], s); CHECK(g->names[size_t(s)].empty()); }
+    CHECK(g->podSectors == o.podSectors);
+    // (round 441) the numbers the original's: each sector's waypoint in its own stand-in sector, and every sector
+    // joined to its neighbours by land (the border lines are land)
+    if (standIn)
+        for (int s = 1; s <= 30; s++)
+        {
+            const auto& w = g->info[size_t(s - 1)];
+            const int sx = w.ax * 300 / g->width, sy = w.ay * 300 / g->height;
+            const int col = (sx - 20) / 44, row = (sy - 20) / 52;
+            CHECK_EQ(1 + col * 5 + row, s);
+            int n = 0;
+            for (int b = 1; b <= 30; b++) n += g->adjacent[size_t(s)][size_t(b)];
+            CHECK(n >= 2);
+        }
+}
