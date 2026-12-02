@@ -82,3 +82,5 @@ new lines go at the end.
 - Planned: railways in steps (a Human railway platform, the original maps' tracks placed in the editor, track building, then trains and stations), the automatic updater early, and language packs that swap the five languages' voices, text and movies with a backup of the originals.
 - The earth editor: This seed, explained (Files) takes the seed line apart key by key, with what each key does in your language and red where it isn't the original game's.
 - The save editor no longer offers the Railway Platform (the original crashes on it) and marks the Matter Transfer Station red.
+- Planned: custom factions to download, each marked whether the original game can play it (with help converting); the original's unused right-click boxes found and put to use as tools; a map of the state space under the original, WoW Engine, and later the original with injection.
+- The battle map editor: U places a unit of either side's where the mouse is, for the side you're ordering (a Martian unit as the Humans' own), and it stays on the war map.

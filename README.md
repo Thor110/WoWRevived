@@ -816,7 +816,9 @@ In the editor, vehicles ordered from a factory are built at once ( a count of fo
 battle map in the editor, the ground under the mouse can be shaped: **Page Up** raises it, **Page Down** lowers it,
 **End** flattens it, **W** turns it to water ( or land again ), **P** lands a Martian pod there, **F** stamps a
 fractal into it ( **Shift+F** cuts one down ) and **G** picks the next fractal; **Ctrl+Z** undoes the last change
-and **Ctrl+R** puts the ground back as it was before the first. The ground is
+and **Ctrl+R** puts the ground back as it was before the first; **U** places a unit of either side's at the mouse,
+for the side you're ordering ( a Martian unit can be the Humans' own ), kept on the war map as any unit is ( a
+sector's battle map is open from the war map's View map, a sector selected and the right button ). The ground is
 painted again from the map's own, so an original map keeps its look where it isn't changed, and the changes are kept
 with the game's save.
 

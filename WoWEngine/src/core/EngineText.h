@@ -138,7 +138,8 @@ namespace wow::enginetext
         EdUndo, EdUndone, EdSureText, EdSureYes,                                                              // 1910-1913 (round 393)
         EeTranslate, EeTranslated,                                                                            // 1914-1915 (round 393)
         EeExplain, EeExplainHeading, EeExplainMore,                                                           // 1916-1918 (round 394)
-        Last = 1918,
+        KyEdPlace, EdMoreTypes,                                                                               // 1919-1920 (round 395)
+        Last = 1920,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -738,6 +739,8 @@ namespace wow::enginetext
         { EdSureYes, { "Turn the editor on", "Activer l'éditeur", "Editor einschalten", "Attiva l'editor", "Activar el editor" } },
         { EeExplain, { "This seed, explained", "Cette graine, expliquée", "Dieser Startwert, erklärt", "Questo seme, spiegato", "Esta semilla, explicada" } },
         { EeExplainHeading, { "The seed, key by key (%s)", "La graine, clé par clé (%s)", "Der Startwert, Schlüssel für Schlüssel (%s)", "Il seme, chiave per chiave (%s)", "La semilla, clave a clave (%s)" } },
+        { EdMoreTypes, { "More of them", "Autres", "Weitere", "Altri", "Más" } },
+        { KyEdPlace, { "Place a unit (either side's)", "Placer une unité (des deux camps)", "Einheit setzen (beider Seiten)", "Piazza un'unità (di entrambi)", "Colocar una unidad (de ambos bandos)" } },
         { EeExplainMore, { "More of the seed", "Suite de la graine", "Mehr vom Startwert", "Altro del seme", "Más de la semilla" } },
         { EeTranslate, { "Translate to the new format", "Traduire au nouveau format", "In das neue Format übertragen", "Traduci nel nuovo formato", "Traducir al nuevo formato" } },
         { EeTranslated, { "The British Isles as a made earth: its land and 30 sectors, yours to edit (Backspace goes back).", "Les îles Britanniques en terre créée : terres et 30 secteurs, à modifier (Retour arrière revient).", "Die Britischen Inseln als gemachte Welt: Land und 30 Sektoren zum Bearbeiten (Rücktaste geht zurück).", "Le isole britanniche come terra creata: terre e 30 settori da modificare (Backspace torna indietro).", "Las islas británicas como tierra creada: tierras y 30 sectores para editar (Retroceso vuelve)." } },

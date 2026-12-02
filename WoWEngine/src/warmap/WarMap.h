@@ -336,6 +336,12 @@ namespace wow
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
         // type builds, full health), in the editor only; kind as a save list: 0 units, 2 constructions, 4 resources
         int EditorAdd(int type, int sector, bool players, int kind);
+        // (round 395) the battle group of the object EditorAdd just made (it returns the counter: its last object)
+        std::optional<BattleGroup> EditorGroup(int counter) const
+        {
+            if (counter < 0 || size_t(counter) >= counters.size() || counters[size_t(counter)].refs.empty()) return std::nullopt;
+            return GroupOf(counters[size_t(counter)].refs.back(), 0);
+        }
         bool Hotseat() const { return editing && hotseat; }
         bool ViewingOther() const { return viewOther; }
         void EditorSwitchSide()

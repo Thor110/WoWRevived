@@ -201,6 +201,7 @@ namespace wow
         std::unique_ptr<Screen> SaveEditorMenu(int page);
         bool editingNetwork = false;
         bool EditorCommand(const Command& command);
+        std::unique_ptr<Screen> BattlePlaceMenu(int faction, int page);     // (round 395) the battle editor's U
         std::string RulesFingerprint() const;   // (update 310) the settings that change play, as a short code
         std::filesystem::path SaveFolder() const { return SlotFile(1).parent_path(); }  // SaveGame, as on disk
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name

@@ -446,6 +446,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     of the original's limits (LENS.md: the Matter Transfer Station placeable but idle, the Railway Platform never
     spawned).
 
+32. **Round 395**: the battle editor's U (either faction's units for the side ordered, through the war map, checked
+    with the agent: three Martian scouts as the Humans' own in London, kept on the war map); the save editor's
+    paging rows named for what they page; LENS.md "Three lenses"; TASKLIST F4-F6 (custom factions, the formats and
+    the unused right-click boxes, the three lenses mapped).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

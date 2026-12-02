@@ -40,6 +40,7 @@ namespace wow
         // The command that ends the battle map (0x97, the battle's end, 0x41A0DC)
         static constexpr int EndCommand = 0x97;
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
+        static constexpr int PlaceCommand = 0x9070;     // (round 395) the editor's U: a unit of either faction placed
         static constexpr int ReturnCommand = 0x76;      // Return to Warmap: to the world, which ends the battle map
         static constexpr int ResolveCommand = 0x900D;   // (MODERN, update 270) Battle Options' Auto Resolve Battle
 
@@ -554,6 +555,7 @@ namespace wow
         // (round 373, the battle map editor: docs/MULTIVERSE.md "Battle map editor") the ground under the mouse raised,
         // lowered, flattened or turned to water or land, the map's patches made again; the land kept (Setup::groundEdited)
         void EditGround(int key);
+        int placeX = 0, placeY = 0;     // (round 395) where U was pressed, in the world
         // (round 393, TASKLIST A2) the ground before each edit, to undo (Ctrl+Z, the last 64), and as it was before the
         // first (Ctrl+R puts it back)
         struct GroundState { std::vector<uint8_t> heights, tiles; };
@@ -908,6 +910,11 @@ namespace wow
         // is `players`.
         void SetViewOther(bool other) { viewOther = other; }
         bool Own(bool players) const { return players != viewOther; }
+        // (round 395, TASKLIST A3) the editor placing a group: the side being ordered, the battle's sector, and a group
+        // the war map made for it set down where the mouse was when U was pressed
+        bool OrderingPlayers() const { return !viewOther; }
+        int Sector() const { return setup.sector; }
+        void EditorPlace(BattleGroup g);
     private:
         // The fog of war (WFogOfWar at the world's +0x84): the [BattleMap] keys, the FogMap and the stamps
         struct FogOfWar

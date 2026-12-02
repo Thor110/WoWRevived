@@ -88,6 +88,31 @@ How far each goes in the original, mapped out by test with the .ojd files fully 
 sharp edge of the lens: the original's limits tuned finely enough to see the new engine's on the other side. In WoW
 Engine they come last, as K1 (the station as a model and a resource boost) and K2 (the railway network in the editor).
 
+## Three lenses, mapped (round 395, the owner)
+
+The original game's .ojd files and its executable are the true tip, now known inside and out. The aim is a map of the
+state space under three possibilities:
+
+1. **The original engine as it is**: how far it can be pushed with its own files alone (the .ojd structure may fix
+   a cut feature where the executable already supports its type, or let a bonus be applied), found by test.
+2. **The new engine**: every variable scalable without end (players, sectors, shapes, customisations, mods,
+   interfaces, colour shades, factions and more).
+3. **The original engine with injection** (TASKLIST 50, 54): its problems fixed and its limits raised as far as
+   possible; a future thing.
+
+Drawn as one figure, a line round a shape: the original's small, WoW Engine's large, each variable an axis, so a
+player can see where any setting, map, mod or faction sits. For now the work is the first two, and the new engine
+first: it's made ready, then the launcher and the rest are done after (Phases 7-8).
+
+**Customisable factions** (round 395, the owner): factions made by players, downloaded and played as a favourite
+side, each marked whether the original engine can play it (and never mixed in a multiplayer game unless both have
+it). Where it can't, the game says why and helps convert it, through what it knows of the formats: the models, their
+animations, the buildings, the abilities (and the cut ones).
+
+**The unused right-click boxes** (round 395, the owner): the sprite files hold what look like right-click menus and
+editor boxes the original never shows. Each to be found, read out (WoWViewer, FRONTEND.md) and, where it fits,
+repurposed: the editors' tools, the right-click menus of the battle and war maps, wherever the hierarchy has room.
+
 ## The battleground (round 391, the owner)
 
 "Guide it all such that the editor and tools all make it easy to manipulate and control the original and new

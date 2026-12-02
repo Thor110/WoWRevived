@@ -2516,6 +2516,13 @@ namespace wow
         // flattens it to the middle's height, W makes it water (or land again), P lands a Martian pod there; (round
         // 378, docs/FRACTALS.md) F stamps the chosen fractal into it (raised; with Shift cut down, to water), G picks
         // the next fractal (Shift+G the one before)
+        // (round 395, TASKLIST A3) U: a unit of either faction placed where the mouse is, for the side being ordered
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_U && mouseX >= 0 && mouseY >= 0 && !walk.on)
+        {
+            placeX = mouseX + scrollX;
+            placeY = land.ScreenYToWorldY(placeX, mouseY + scrollY);
+            return Command{ PlaceCommand, 0 };
+        }
         // (round 393, TASKLIST A2) Ctrl+Z undoes the last ground edit, Ctrl+R puts the ground back as it was before
         if (setup.editor && !setup.network && popup.empty() && (SDL_GetModState() & SDL_KMOD_CTRL) && (key == SDLK_Z || key == SDLK_R))
         {
@@ -3886,6 +3893,20 @@ namespace wow
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles);
         if (stamp) { SDL_Log("Editor: %s stamped %s at %d,%d", templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))].name.c_str(), shift ? "down" : "up", col, row); return; }
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
+    }
+
+    // (round 395, TASKLIST A3) a group the war map made in the editor, its units set down in a small square round where
+    // U was pressed (the battle's own placing then spreads them over open ground)
+    void BattleMap::EditorPlace(BattleGroup g)
+    {
+        const size_t n = std::max<size_t>(1, g.places.empty() ? 1 : g.places.size());
+        g.places.assign(n, { float(placeX), float(placeY) });
+        const size_t first = units.size();
+        AddGroup(g);
+        std::vector<size_t> members;
+        for (size_t i = first; i < units.size(); i++) members.push_back(i);
+        if (!members.empty()) Place(members, placeX, placeY);
+        SDL_Log("Editor: type %d placed at %d,%d (%zu units)", g.type, placeX, placeY, members.size());
     }
 
     // (round 393, TASKLIST A2) the ground a step back (Ctrl+Z), or as it was before the first edit (Ctrl+R); kept with

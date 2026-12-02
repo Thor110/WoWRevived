@@ -34,6 +34,8 @@ namespace wow
         constexpr int CmdEditorOpen = 0x9029;       // a save opened in it: param kind x 10000 + slot
         constexpr int CmdEditorNew = 0x902B;        // (update 347) a new save from the side's start file, opened in it
         constexpr int CmdEditorUndo = 0x902C;       // (round 393) the last edit undone (the save as it was before it)
+        constexpr int CmdBattlePlaceList = 0x9071;  // (round 395) the battle editor's U menu: param faction x 1000 + page
+        constexpr int CmdBattlePlaceUnit = 0x9072;  // a unit placed: param faction x 100000 + type
         constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
@@ -218,6 +220,36 @@ namespace wow
                 ShowAgain();
             }
             return true;
+        case BattleMap::PlaceCommand:
+        case CmdBattlePlaceList:
+        {
+            if (screen && screen->Id() == BattleMap::Id) battleMap = std::move(screen);
+            const BattleMap* bm = dynamic_cast<const BattleMap*>(battleMap.get());
+            if (!bm) return true;
+            // the ordered side's faction first (the other side's in a game of two factions)
+            const bool players = bm->OrderingPlayers();
+            const int faction = command.id == CmdBattlePlaceList ? command.param / 1000 : ((players == res.Human()) ? 0 : 1);
+            Show(BattlePlaceMenu(faction, command.id == CmdBattlePlaceList ? command.param % 1000 : 0));
+            return true;
+        }
+        case CmdBattlePlaceUnit:
+        {
+            BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+            WarMap* map = ActiveWarMap();
+            if (!bm || !map) return true;
+            const int type = command.param % 100000;
+            const bool players = bm->OrderingPlayers();
+            const int counter = map->EditorAdd(type, bm->Sector(), players, 0);
+            if (auto g = map->EditorGroup(counter))
+            {
+                g->list = players ? 0 : 1;
+                bm->EditorPlace(std::move(*g));
+            }
+            else SDL_Log("Editor: type %d couldn't be made", type);
+            std::unique_ptr<Screen> keep = std::move(battleMap);
+            Show(std::move(keep));
+            return true;
+        }
         case CmdEditorUndo:
         {
             // (round 393) the save as it was before the last edit, written back and opened again as an edit is
@@ -621,6 +653,31 @@ namespace wow
     }
 
     // a faction's types of a kind (units: category 1; constructions: 2; resources: 3), a page at a time
+    // (round 395, TASKLIST A3, the owner: "both factions' build menus, H swapping") the battle editor's U: a page of
+    // either faction's units, H (or its row) the other faction's; one picked is made on the war map in the battle's
+    // sector for the side being ordered (a Martian unit can be the Humans' own: TASKLIST 29a) and set down where the
+    // mouse was. Kept with the save as any unit is.
+    std::unique_ptr<Screen> FrontEnd::BattlePlaceMenu(int faction, int page)
+    {
+        WarMap* map = ActiveWarMap();
+        faction = std::clamp(faction, 0, 1);
+        auto m = std::make_unique<Menu>(CmdBattlePlaceList, res, settings.colours, 0, 0x2F0);
+        m->AddHeadingText(res.String(faction == 0 ? enginetext::EdAddHuman : enginetext::EdAddMartian));
+        std::vector<int> types;
+        if (map)
+            for (const auto& [type, u] : map->Units())
+                if (u.category == 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
+        const int pages = std::max(1, int((types.size() + TypesPerPage - 1) / TypesPerPage));
+        page = std::clamp(page, 0, pages - 1);
+        for (size_t i = size_t(page) * TypesPerPage; i < types.size() && i < size_t(page + 1) * TypesPerPage; i++)
+            m->AddButtonText(CmdBattlePlaceUnit, res.String(map->Units().at(types[i]).nameText), faction * 100000 + types[i]);
+        if (pages > 1) m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdMoreTypes), faction * 1000 + (page + 1) % pages);
+        m->AddButtonText(CmdBattlePlaceList, res.String(faction == 0 ? enginetext::EdAddMartian : enginetext::EdAddHuman), (1 - faction) * 1000);
+        m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+        m->SetPrevious(BattleMap::Id);
+        return m;
+    }
+
     std::unique_ptr<Screen> FrontEnd::EditAddMenu(int faction, int kind, int page)
     {
         WarMap* map = ActiveWarMap();
@@ -643,7 +700,7 @@ namespace wow
             // there, the very tip of what the original holds (docs/LENS.md "The tip"); red as past the original's
             if (types[i] == 122) m->WarnLast();
         }
-        if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::KyMore), faction * 10000 + kind * 1000 + (page + 1) % pages);
+        if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::EdMoreTypes), faction * 10000 + kind * 1000 + (page + 1) % pages);
         m->AddBottomButton(CmdEditAddKind, 0x40F);
         return m;
     }
@@ -702,7 +759,7 @@ namespace wow
                 m->AddButtonText(done ? 0 : CmdEditResearchDone, name + ": " + res.String(done ? enginetext::EdDone : enginetext::EdNotDone),
                                  faction * 10000 + int(shown[k]));
             }
-            if (pages > 1) m->AddButtonText(CmdEditResearch, res.String(enginetext::KyMore), faction * 1000 + (page + 1) % pages);
+            if (pages > 1) m->AddButtonText(CmdEditResearch, res.String(enginetext::EdMoreTypes), faction * 1000 + (page + 1) % pages);
             m->AddButtonText(CmdEditResearchDone, res.String(enginetext::EdAllDone), faction * 10000 + 9999);
         }
         m->AddBottomButton(CmdEditGame, 0x40F);

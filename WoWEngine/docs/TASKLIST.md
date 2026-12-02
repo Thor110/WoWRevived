@@ -13,7 +13,9 @@ a later item needs an earlier one. Ticked here as they're done.
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
-- [ ] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4)
+- [~] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4;
+  round 395 in: the battle editor's U, either faction's units placed for the side being ordered, kept on the war map,
+  checked with the agent. Next: constructions placed the same way, the AI's sites as icons)
 - [ ] A4. Editors linked, the menu path kept (5)
 - [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
@@ -57,6 +59,14 @@ a later item needs an earlier one. Ticked here as they're done.
   files can hold and where the engine's limits really are in them; the original form of every language's files
   recorded (the five releases the README lists on archive.org), so each can be put back exactly
 - [ ] F3. Mods packaged and shared, a leaderboard (29b); maps as Sieve's state space (0m)
+- [ ] F4. Customisable factions (round 395): made by players, downloaded and played, each marked whether the original
+  engine can play it; where not, why, and help converting it (models, animations, buildings, abilities)
+- [ ] F5. The formats probed (round 395): the model, animation, building and ability formats, the cut abilities; the
+  sprite files' unused right-click menus and editor boxes found, read out and repurposed for the editors' tools and
+  the maps' right-click menus where there's room
+- [ ] F6. The three lenses mapped (round 395, LENS.md "Three lenses"): the state space drawn as one figure, the
+  original's limits and WoW Engine's on every axis; how far the original goes on its own files (the .ojd fixes and
+  bonuses it already supports), found by test
 
 **G. Living borders** (Phase 6b)
 - [ ] G1. Territory over time (39b); living borders (40); moving capitals (41)
@@ -85,6 +95,8 @@ at the end of everything else")
   crashing it if spawned (round 394: the save editor leaves 59 out and marks 122 red); mapped out with F2 and J3
 - [ ] K2. The railway network in the editor, in steps (24a): the original maps' tracks placed, then track building,
   trains and stations
+
+(Round 395, the owner: the new engine first, made ready; then back to the launcher and the rest, I and J.)
 
 **The owner's** (whenever they come): the player's report (0c), hand checks (1), London's lorries, frames of the
 original, play-tests and Windows checks (35), filming and the trailers (36).
@@ -165,7 +177,7 @@ original's files and limits are the lens for the settings, the interface, the la
    online or in a skirmish; now turned on mid-game it says what it does and waits to be meant, and every save edit
    is kept so *Undo the last edit* takes them back one at a time, up to 200; checked with the agent): Game Options' editor reachable mid-game in single player (never online),
    with a warning and a check that it's meant; every keypress and menu step recorded so edits undo many steps back.
-4. [ ] **Placing anything on the battle map** (X7): both factions' build menus, H swapping the open one's faction,
+4. [~] **Placing anything on the battle map** (X7; round 395: U in the battle editor, below): both factions' build menus, H swapping the open one's faction,
    instant drop-in; an extra menu for every other unit, building and custom thing; drag units; the AI's preset
    sites and building sites as icons.
 5. [ ] **Editors linked** (X5): from the war map editor into a sector's battle map and back; the save editor, the

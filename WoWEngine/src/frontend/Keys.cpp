@@ -51,7 +51,7 @@ namespace wow
             { "Battle editor raise", SDLK_PAGEUP, KyEdRaise }, { "Battle editor lower", SDLK_PAGEDOWN, KyEdLower },
             { "Battle editor flatten", SDLK_END, KyEdFlatten }, { "Battle editor water", SDLK_W, KyEdWater },
             { "Battle editor pod", SDLK_P, KyEdPod }, { "Battle editor fractal", SDLK_F, KyEdFractal },
-            { "Battle editor next fractal", SDLK_G, KyEdNextFractal },
+            { "Battle editor next fractal", SDLK_G, KyEdNextFractal }, { "Battle editor place a unit", SDLK_U, KyEdPlace },
         };
         // (round 385) the war map editor's keys (EarthEditor.cpp)
         static const std::vector<KeyAction> WarEditor = {
