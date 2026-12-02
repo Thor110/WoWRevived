@@ -1291,9 +1291,11 @@ namespace wow
 
     void FrontEnd::DrawNetOverlay(Canvas& canvas) const
     {
-        if (!netMatch || !netMatch->playing) return;
+        if ((!netMatch || !netMatch->playing) && demoLines.empty()) return;
+        std::vector<std::string> lines = demoLines;     // (round 400: the demo battle's lines)
+        if (netMatch && netMatch->playing)
+        {
         const NetMatch& n = *netMatch;
-        std::vector<std::string> lines;
         if (n.waiting) lines.push_back(MpText(enginetext::MpWaitingPlayer));
         if (n.match && n.match->Paused())
             lines.push_back(MpText(screen && screen->Id() == WarMap::Id && !n.match->AnyVisiting() ? enginetext::MpPausedToBuild : enginetext::MpPaused));
@@ -1302,6 +1304,7 @@ namespace wow
         if (n.match && n.step && n.match->Visiting(1 - n.step->LocalPlayer())) lines.push_back(MpText(enginetext::MpOtherVisiting));
         for (const NetMatch::Note& note : n.notes) lines.push_back(note.text);
         if (n.chatting) lines.push_back(Format(MpText(enginetext::MpSay), n.chatLine + "_"));
+        }
         const Font* font = res.GetFont(0x6F);
         if (!font || lines.empty()) return;
         const uint32_t fill = res.Human() ? 0xC0C0C0 : 0;

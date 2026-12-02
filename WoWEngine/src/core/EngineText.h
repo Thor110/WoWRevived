@@ -141,7 +141,8 @@ namespace wow::enginetext
         KyEdPlace, EdMoreTypes,                                                                               // 1919-1920 (round 395)
         ArSectorYours, ArSectorLost,                                                                          // 1921-1922 (round 398)
         PrClean, PrCleanSure, PrCleanWarn, PrCleaned,                                                         // 1923-1926 (round 398)
-        Last = 1926,
+        DmLine1, DmLine2,                                                                                     // 1927-1928 (round 400)
+        Last = 1928,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -741,6 +742,8 @@ namespace wow::enginetext
         { EdSureYes, { "Turn the editor on", "Activer l'éditeur", "Editor einschalten", "Attiva l'editor", "Activar el editor" } },
         { EeExplain, { "This seed, explained", "Cette graine, expliquée", "Dieser Startwert, erklärt", "Questo seme, spiegato", "Esta semilla, explicada" } },
         { EeExplainHeading, { "The seed, key by key (%s)", "La graine, clé par clé (%s)", "Der Startwert, Schlüssel für Schlüssel (%s)", "Il seme, chiave per chiave (%s)", "La semilla, clave a clave (%s)" } },
+        { DmLine1, { "Demo battle, seed %s: the computer on both sides", "Bataille de démonstration, graine %s : l'ordinateur des deux côtés", "Vorführschlacht, Startwert %s: der Computer auf beiden Seiten", "Battaglia dimostrativa, seme %s: il computer da entrambe le parti", "Batalla de demostración, semilla %s: el ordenador en ambos bandos" } },
+        { DmLine2, { "One of 239,811,840 battles a seed; 10^%s earths and maps in all. Any key: the menu.", "Une de 239 811 840 batailles par graine ; 10^%s terres et cartes en tout. Une touche : le menu.", "Eine von 239.811.840 Schlachten je Startwert; 10^%s Erden und Karten. Eine Taste: das Menü.", "Una di 239.811.840 battaglie per seme; 10^%s terre e mappe in tutto. Un tasto: il menu.", "Una de 239.811.840 batallas por semilla; 10^%s tierras y mapas. Una tecla: el menú." } },
         { PrClean, { "Clean up the kept copies", "Nettoyer les copies gardées", "Aufbewahrte Kopien aufräumen", "Pulisci le copie conservate", "Limpiar las copias guardadas" } },
         { PrCleanSure, { "Clean up: are you sure?", "Nettoyer : vraiment ?", "Aufräumen: sicher?", "Pulire: sei sicuro?", "Limpiar: ¿seguro?" } },
         { PrCleanWarn, { "Removes every .previous file (the log and record before last); saves stay. Click again.", "Supprime chaque fichier .previous (journal et enregistrement d'avant) ; les sauvegardes restent. Cliquez encore.", "Löscht jede .previous-Datei (voriges Protokoll und Aufzeichnung); Spielstände bleiben. Erneut klicken.", "Elimina ogni file .previous (registro e registrazione precedenti); i salvataggi restano. Clic di nuovo.", "Borra cada archivo .previous (registro y grabación anteriores); las partidas se quedan. Clic otra vez." } },

@@ -378,6 +378,21 @@ menu and the one button in Game Options; turning WoW Engine's options on sets it
 again so every new entry shows; after that the switch stays in Presets. An install played before keeps what it has.
 The tools' runs (screenshots, agents, the arena, records, matches, `--open`) never count as a first start.
 
+### The demo battle (round 400)
+
+`[Modern] "Demo battle after"` (minutes, 0 never, the default): left that long with nothing pressed on the main menu
+(or any menu on its backdrop or the CD Player's; in the editors only with `[Modern] "Demo battle in editors"`), the
+game plays a demo battle: a battle skirmish from a fresh seed, the computer on both sides, a large invading army
+(attack 600%) against a small garrison (30%) in a fortress, so the turrets and defences hold as they would. Two lines
+over it say its seed and how many battles a seed holds (`[Modern] "Demo battle side"`: Both, the default, takes the
+Humans' side and the Martians' in turn, half each, or Humans or Martians only; `[Modern] "Demo battle settings"`:
+any keys of a skirmish line, `size=2 attack=600 garrison=30 base=2` by default; each battle is recorded as a
+skirmish is, so a good one can be played back: the demos, their seeds, their lengths and their records are one more
+corner of the state space, and like every Modern option the demo and its settings are off with the original game
+only and on with the rest) against the earths and maps in all. When it's decided, the
+next starts five seconds later; a key or a click goes back to the menu, the player's own skirmish choices and side as
+they were. Never in a game or a match.
+
 ### 12 o'clock (round 398)
 
 `[Modern] "12 o'clock"` (off): the war map's finishing times show noon and midnight as 12pm and 12am, where the

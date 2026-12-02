@@ -1,4 +1,5 @@
 #include "frontend/FrontEnd.h"
+#include "core/StateSpace.h"
 #include "core/FileBytes.h"
 #include "core/Wav.h"
 #include "core/EngineText.h"
@@ -2241,8 +2242,75 @@ namespace wow
         Execute(command);
     }
 
+    // (round 400) the demo battle (FrontEnd.h): a battle skirmish from a fresh seed, both sides the computer's
+    void FrontEnd::StartDemo()
+    {
+        if (!demo) { demoSaved = SkirmishChoices(); demoSkipBriefings = forceSkipBriefings; demoHuman = res.Human(); }
+        // (the owner: "big invading armies ... small defending forces", "defenses should hold as they are and have
+        // some turrets": a fortress) as the defaults of [Modern] "Demo battle settings", a line of any skirmish keys
+        const std::string keys = ini.GetString("Modern", "Demo battle settings", "size=2 attack=600 garrison=30 base=2");
+        skirmish::Settings s = skirmish::Parse("v2 kind=battle " + keys).value_or(skirmish::Settings{});
+        s.kind = skirmish::Kind::Battle;
+        s.seed = skirmish::FreshSeed();
+        // (the owner: "maintain 50/50 on the human martian centric nature", or all one side) [Modern] "Demo battle
+        // side": Both (each battle the other side's, in turn), Humans or Martians
+        const std::string side = ini.GetString("Modern", "Demo battle side", "Both");
+        s.faction = side == "Humans" ? 0 : side == "Martians" ? 1 : int(demoCount % 2);
+        demoCount++;
+        KeepSkirmishChoices(s);
+        demo = true;
+        arena = true;
+        forceSkipBriefings = true;
+        idleTicks = demoTicks = 0;
+        double o = 0, e = 0;
+        statespace::Totals(statespace::Rows(), o, e);
+        demoLines = { enginetext::FillText(res.String(enginetext::DmLine1), skirmish::Code(s.seed)),
+                      enginetext::FillText(res.String(enginetext::DmLine2), std::to_string(int(e + 0.5))) };
+        SDL_Log("Demo battle: %s", skirmish::Describe(s).c_str());
+        Execute({ 0x902A, 0 });     // (the skirmish started as the command line starts one: its numbers chosen)
+    }
+
+    bool FrontEnd::EndDemo()
+    {
+        idleTicks = 0;
+        if (!demo) return false;
+        demo = false;
+        arena = false;
+        forceSkipBriefings = demoSkipBriefings;
+        KeepSkirmishChoices(demoSaved);
+        demoLines.clear();
+        battleMap.reset();
+        if (res.Human() != demoHuman) SwitchSide(demoHuman);   // (the menus on the side they were on)
+        Execute({ CmdMainMenu, 0 });
+        SDL_Log("Demo battle: back to the main menu");
+        return true;
+    }
+
     void FrontEnd::Update()
     {
+        // (round 400) the demo battle: minutes idle on the main menu start one; between battles (the result, a menu)
+        // the next starts after five seconds
+        {
+            const int minutes = ModernOn() ? std::clamp(ini.GetInt("Modern", "Demo battle after", 0), 0, 600) : 0;
+            if (demo)
+            {
+                const bool inBattle = screen && screen->Id() == BattleMap::Id;
+                demoTicks = inBattle ? 0 : demoTicks + 1;
+                if (demoTicks > 150) StartDemo();
+            }
+            // (the owner: on the main menu and any menu on its backdrop or the CD Player's, not an editor's unless
+            // [Modern] "Demo battle in editors" is on; never in a game or a match)
+            else if (minutes > 0 && screen && !netMatch && !networkGame && !InGame() && !warMap && [&] {
+                         const int id = screen->Id();
+                         const bool editor = (id >= 0x9026 && id <= 0x902D) || (id >= 0x9040 && id <= 0x9049) || (id >= 0x9054 && id <= 0x9072);
+                         if (editor) return ini.GetBool("Modern", "Demo battle in editors", false);
+                         return id == CmdMainMenu || id == CdPlayer::Id || screen->Background() == 0x36F;
+                     }())
+            {
+                if (++idleTicks >= minutes * 60 * 30) StartDemo();
+            }
+            else idleTicks = 0;
+        }
         if (earthJob) PumpEarthPreview();       // (round 371: the earth editor's earth, made on its own thread)
         if (packJob) PumpEarthPack();           // (round 376: the earth packed for the original game)
         PaintEarthIfShown();                    // (round 379: the war map editor's picture)
@@ -3261,6 +3329,7 @@ namespace wow
 
     void FrontEnd::OnKey(int key)
     {
+        if (EndDemo()) return;      // (round 400: any key ends the demo battle)
         if (NetKey(key)) return;    // (MODERN, update 282: a network match's question and chat line)
         if (KeysKey(key)) return;   // (update 350: a Keys row waiting for its key)
         // (0x401000 isn't called in a network game, byte_4D256C: no cheats there; MODERN: networkGame, for when
@@ -3400,6 +3469,7 @@ namespace wow
 
     void FrontEnd::OnMouseMove(int x, int y)
     {
+        idleTicks = 0;      // (round 400: the demo battle waits for the mouse to rest)
         pointerX = x;
         pointerY = y;
         ToScreen(x, y);
@@ -3437,6 +3507,7 @@ namespace wow
 
     void FrontEnd::OnMouseButton(int x, int y, bool down)
     {
+        if (down && EndDemo()) return;      // (round 400: a click ends the demo battle)
         mouseHeld = down;
         if (!screen) return;
         if (x >= 0) ToScreen(x, y);

@@ -116,3 +116,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 397 | 397 (the engine at 383) | - | - | WoWEngine only: the state space charted (the original inside WoW Engine) and both numbers written out in full |
 | 398 | 398 (the engine at 383) | - | - | WoWEngine only: editors lead back; quick wins (Auto Resolve message, clean up, 12 o'clock); road, house and lamp generation noted |
 | 399 | 399 (the engine at 383) | - | - | WoWEngine only: the launcher's Options page, the original executable on Windows; one ini for both executables noted |
+| 400 | 400 (the engine at 383) | - | - | WoWEngine only: the demo battle on idle menus; the in-game visualisation and configuration counts noted |

@@ -92,3 +92,4 @@ new lines go at the end.
 - A Modern option to show noon and midnight as 12 on the war map's finishing times.
 - The editors lead back to where they were opened from.
 - The launcher has an Options page: on Windows it can start the original game (WoWRevived's patched WoW.exe) instead of WoW Engine, both reading the same WoWRevived.ini.
+- A demo battle plays when the menus are left alone ([Modern] "Demo battle after", in minutes): the computer against itself, a big army besieging a fortress, with its seed and the numbers shown; any key brings the menu back.

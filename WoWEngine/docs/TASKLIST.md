@@ -29,6 +29,23 @@ a later item needs an earlier one. Ticked here as they're done.
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
 
+**The demo battle and the visualisation** (round 400, the owner)
+- [x] V1. The demo battle: minutes idle on the menus, a computer-against-computer battle skirmish (a big invading army,
+  a small fortress garrison), its seed and the numbers over it; any key back (MODERN.md "The demo battle")
+- [ ] V2. Human against Martian, visualised in the game: the state space chart drawn on a screen of its own (the
+  original's shape inside WoW Engine's, docs/statespace), the demo battle's line among the spokes, its seed's place
+  shown; the war map's sectors changing hands as a picture of the possibilities
+- [ ] V3. The demo as a built-in preview: a run of demo battles across factions, sizes and maps, captured (the
+  agents' frames) into the trailer's footage, the numbers counting up as it goes (TRAILER.md)
+- [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
+  map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
+- [ ] V6. Replays reskinned (round 400, the owner): a record played back with other models, textures and colours
+  (texture packs, OBJ/glTF models), and models made for the original game working in WoW Engine and the other way
+  round (MODELS.md, TEXTURES.md), so a replay is a seed for its own look too
+- [ ] V4. The options and toggles counted too (round 400, the owner: "x many state space of options and toggles as
+  well as difficulty"): every [Modern] switch, the difficulty, the AI's depths, the colours and the keys added as rows
+  of core/StateSpace.h, so the chart and the numbers take in the configurations as well as the maps
+
 **Quick wins** (round 398, the owner: "review all the documents for ideas ... that could be easily and quickly
 implemented along the way"; a reading of the docs, each roughly under a hundred lines, done between the larger items)
 - [ ] Q1. The sound's four borders all scaled on larger screens, a Modern option (ODDITIES.md "sound borders")

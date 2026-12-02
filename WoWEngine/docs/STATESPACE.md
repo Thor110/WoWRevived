@@ -203,6 +203,9 @@ count on a log scale (so a choice of 5 and one of 10^218,189 can share a picture
 inside WoW Engine's (blue). A test keeps the README's banner, the files' digit counts and the rows in agreement; run
 the tool again when a row changes.
 
+(Round 400, the owner:) the demo battles, the records and their lengths in time are a near-endless set of their own
+on top of these: every battle a seed and a record that plays it back.
+
 **The variables**, each row of the table above:
 
 | Variable | The original | WoW Engine | Why |

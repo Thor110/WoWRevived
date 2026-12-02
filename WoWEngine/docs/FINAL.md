@@ -468,6 +468,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     game's folder when chosen, started with the side's .cd marker as WoWRevived's launcher does; LENS.md "One ini
     for both executables". WoWRevived's DLLs beside it are the owner's to add from WoWPatches' builds.
 
+37. **Round 400**: the demo battle (`[Modern] "Demo battle after"`, `"Demo battle in editors"`): a battle skirmish,
+    attack 600, garrison 30, a fortress, the computer on both sides, its seed and numbers over it, the next after
+    five seconds, any key or click back with the choices and side restored (checked with the agent); TASKLIST V1-V4.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

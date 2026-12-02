@@ -229,6 +229,17 @@ namespace wow
     private:
         std::filesystem::path replayFile;
         bool forceSkipBriefings = false;
+        // (round 400, the owner: "a delay of x minutes where if you arent there it plays a pretend battle as a
+        // screensaver") the demo battle: [Modern] "Demo battle after" minutes idle on the main menu, a battle skirmish
+        // played by the computer on both sides (a large invading army, a small garrison), one after another, until
+        // a key or a click goes back to the menu; its lines over the battle say what it is
+        int idleTicks = 0, demoTicks = 0;
+        unsigned demoCount = 0;
+        bool demo = false, demoSkipBriefings = false, demoHuman = true;
+        skirmish::Settings demoSaved;
+        std::vector<std::string> demoLines;
+        void StartDemo();
+        bool EndDemo();     // true if a demo was showing (the key or click only ends it)
         bool arena = false;
         int arenaDepth[2] = { 0, 0 };
         mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's

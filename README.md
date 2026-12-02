@@ -837,6 +837,9 @@ network match.
 - Right-click a sector, **Edit sector**: change who holds it, remove anything in it, or add any unit, construction
   or resource facility of either side.
 - Escape, **Edit the game**: the date a day or a month on, and each side's research, item by item or all at once.
+- A **demo battle** plays after some minutes with nothing pressed on the menus ( `[Modern] "Demo battle after"`, in
+  minutes, 0 never, the default ): the computer on both sides, a large invading army against a fortress, its seed and
+  the state space's numbers over it; any key or click goes back to the menu.
 - The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
   start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
   into the game's folder when chosen ); both read the same WoWRevived.ini.
