@@ -135,3 +135,4 @@ new lines go at the end.
 - Pods on the Modern Gameplay menu (how many and how often), in custom campaigns and mods, and on Multiverse earths when switched on; pods are part of the state space now.
 - Old saves keep loading when new research is added (by WoW Engine or a mod); made earths checked over by the dozen.
 - Made battle maps checked with the computer on both sides; units no longer get stranded on made land.
+- The computer player checked on Multiverse war maps of every size: it researches, builds, moves and invades.

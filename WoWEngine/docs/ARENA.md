@@ -36,7 +36,10 @@ settled in the time. Too few battles to say anything about balance; the force bu
 
 - Longer and wider runs (100+ seeds, 18,000 ticks or more), overnight or on the owner's machine; the table by sector.
 - Losses each side and the time to the end as numbers in the line (for measuring, not only who stands).
-- The war map's AI on both sides for random campaigns (a campaign played through by the computer alone).
+- The war map's AI on both sides for random campaigns (a campaign played through by the computer alone). (Round 440:
+  the computer's side checked on made earths of 5, 12 and 30 sectors against the British Isles, the player's side
+  idle: it researches, moves, builds and invades on each; tools/check_config.py "Multiverse war map". Starting one
+  headless: the slot, Proceed over the one there, Start campaign, a speed (9), Enter at each message.)
 - Then stage 4: WoWEngine's own AI measured here against the original's.
 
 ## WoWEngine's own AI (update 340, built in round 341)

@@ -47,7 +47,14 @@ than told. The talking points, in whatever order the footage cuts best:
 - skirmishes and seeds; Multiverse earths and their made battle maps;
 - the editors (earth, war map, battle map, save), custom campaigns and mods;
 - network matches; colours and colour vision; walk about; five languages;
-- the state space, charted.
+- the state space, charted;
+- (round 440, the owner) the kinds of land as they come (made land's looks, desert, swamp, forests) in previews and
+  later trailers;
+- (round 440, the owner) a card: Windows, macOS and Linux, from the original discs or their images.
+
+**Where it's released (round 440, the owner)**: the release build's files, taken from the workflow run's artifacts,
+uploaded to a proper GitHub release (R5); that release's link in the description of the new video and its short,
+and added to the old video and short too.
 
 - **The first start**: the original game only, nothing new showing; H swapping sides on the menus; one button in
   Game Options, Modern options, and the main menu comes back with every new menu (round 390).

@@ -193,6 +193,12 @@ def cases(game):
         out.append(case("skirmish", f"random campaign, balance {balance}",
                         f"v1 seed={SEED} kind=warmap balance={balance}", keys="wait:120",
                         want=[r"Skirmish: starting v1 .*kind=warmap", r"Screen 0x6E"], never=[BATTLE_STARTED]))
+    # (round 440, the owner: "the enemy ai definitely works in the new maps") a Multiverse random campaign of 5 sectors
+    # played on the war map: started (a slot, over the one there, its name), run at speed 9 with its messages answered;
+    # the computer player moves its units on the made earth
+    keys = "wait:60,enter,wait:30,up,enter,wait:30,down,enter,wait:60,9" + ",wait:300,enter,9" * 12
+    out.append(case("skirmish", "Multiverse war map: the computer player moves on a made earth", f"v3 seed={SEED} kind=multiverse sectors=5 faction=0",
+                    keys=keys, want=[r"Multiverse: 5 sectors made", r"War map AI: type \d+ from sector \d+ to \d+"], taken=False))
     # ---- each Modern switch turned from its default ----
     flips = {
         "Upgraded buildings in battle": "0", "Unlimited building": "1", "Bridges stay broken": "1", "Bridge control": "1",

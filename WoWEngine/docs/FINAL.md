@@ -671,6 +671,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     classes 1-4; three cells wide) by ramps, pockets cut off by water drowned; tests; TRAILER.md's shape and talking
     points; TASKLIST C9, D2's still-to-do, M1.
 
+77. **Round 440**: the war map's computer player on made earths (a random campaign each of the British Isles and
+    Multiverse 5, 12 and 30 sectors, started past the save prompts and run at speed 9 with its messages answered:
+    AI moves 22-80, invasions, research, a constructor, battles), one of them a check_config case; TASKLIST O7b, O7c,
+    E3b, E3c, M1's looks; TRAILER.md's systems card and release links.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

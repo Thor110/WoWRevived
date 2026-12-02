@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-440 (round 440, v0.3.3 update 440)
+
+- The computer player checked on Multiverse war maps: random campaigns on made earths of 5, 12 and 30 sectors,
+  played on the war map beside one on the British Isles, the computer researching, moving its units, building and
+  invading on every one, battles following. A check of it is now part of the configuration checks.
+- Ideas set down for later (TASKLIST): Mars as an earth from real Mars data at the original's scale, period battle
+  lines on real-world earths, eras with their own factions and units (and one as a mod the original game can play),
+  desert, snow and other looks for made land; the trailer's notes on the systems it runs on and where it's released.
+
 ## WoWEngine-update-439 (round 439, v0.3.3 update 439)
 
 - Made battle maps (experimental, off by default) checked with the computer playing both sides: battles on made land

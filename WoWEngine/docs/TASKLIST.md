@@ -96,7 +96,14 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   and no access to boats, just madness for the fun of it and red landscape ... why not add state space options"): an
   option, off by default, for made battle maps with no water at all and the red weed's shading everywhere (the
   shading the original gives a Martian-held sector), boats left out of the forces; and its mirror for the Humans (the
-  land green and held). Each a key of the seed line, so a row of the state space.
+  land green and held). Each a key of the seed line, so a row of the state space. (Round 440, the owner: "yellow or
+  desert maps ... much more variety especially with the custom obj.ojd and random scenery items etc plus
+  moddability") more looks the same way: a desert's yellows, snow, autumn, each a shading and a ground palette for
+  made land, the scenery drawn from OBJ.ojd's own (or a mod's) at random where it fits, every one an option and a mod's
+  to change. (Round 440, the owner:) swamp: shallow water of a depth the tripods walk through and the Humans' vehicles
+  don't, a new ground class (its own row in the ATM's types and in OBJ.ojd's move costs, record 10), drawn in a green
+  or blue a mod can turn; and fuller forests on larger maps from the game's own tree models and sprites. Each look
+  and scene type a pattern the generator makes and a row of the state space.
 - [ ] T1. Time as a nudge (round 438, the owner: "an option where time influences the seed generation in some way
   just to try and nudge the result somewhere interesting for events or other things ... a fun toggle ... not
   default"): off by default; when on, the date and hour fold into what a seed makes (an earth's weather, events,
@@ -327,6 +334,14 @@ before it)
   any other
 - [ ] O7. The Martians on it: a limited number of pods to each continent (or region), set in the seed; many factions
   and systems at play (E: more sides, factions by count)
+- [ ] O7b. Mars as an earth (round 440, the owner: "we can theoretically get mars data for maps like earth data
+  planned for maps of full super planet scale matched to british isles original game scale"): a real map of Mars
+  (its public height and surface data) made into a war map as O6 makes the real world, the whole planet at the
+  scale where the British Isles would be the original's map, the sectors laid by the same generator; with M1's red
+  land, no seas, no boats. Its own seed key, so a row of the state space
+- [ ] O7c. Period battle lines (round 440, the owner: "a real world scale and map with period accurate battle lines
+  and factions"): real-world earths (O6) started from a historical layout, each side's sectors as the period's
+  front lines were, more than two factions where the period had them (E2)
 - [ ] O8. Real weather (round 410, the owner): the Martian war map's animated weather (O4) stays the Martians' own; for
   the Humans, an option to take the real world's weather for the place shown (a weather service, when online;
   never needed to play) and, for fun, to draw it over the Human map too, in grey; each a toggle
@@ -566,6 +581,16 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] E1. Sectors past 30, to 999 (25); sector names (26)
 - [ ] E2. Factions and players by count (27); bots scalable and hookable (27a)
 - [ ] E3. Units and build lists across the sides (29a); units that absorb units (0j)
+- [ ] E3b. Eras (round 440, the owner: "eras for modern or ancient or normal era tripods vs humans ... wagons with
+  horses and trebuchets or medieval machinery"): each era a set of factions with its own units, made as WoW Engine
+  makes models (OBJ/glTF, MODELS.md) and given OBJ.ojd records (F1, F0's limits); the 1898 era the original's. Where
+  it stands: the engine has the original's two factions, each split into two sides by the civil wars (core/Campaign
+  .h's side and faction model), with units, colours and research per side; more factions by count (E2) and new unit
+  types beyond OBJ.ojd's records are still to come
+- [ ] E3c. An era as a demo mod for the original executable (round 440, the owner: "a demo mod for porting or
+  converting to use with the original executable using the original model and animation systems"): one era's units
+  packed into the original's own formats (WOF/IOB models, OBJ.ojd records within its limits, SPR counters), so
+  WoW.exe plays them in place of the 1898 units; in WoW Engine, the same era beside the others and many factions
 - [ ] E4. The network game's rest (28); network play reads ownership only (0f)
 - [ ] E5. Crowded battles faster (29); formations and ways to move (0i)
 - [ ] E7. Skirmishes as a full RTS (round 419, the owner: "the battlemap game or systems are much more scalable
