@@ -1,9 +1,9 @@
-WOWENGINE: QUESTIONS AND ANSWERS (update 330)
+WOWENGINE: QUESTIONS AND ANSWERS
 
 Does WoWEngine change my saves?
   No. Saves stay in the original game's format, so the original keeps loading them. The one exception is a civil
   war (the original can't hold one faction on both sides). "WoWEngine --check-save <save>" says which games load a
-  save; "--convert-save" makes one loadable by the original where it can.
+  save; "WoWEngine --convert-save <save> <output>" makes one loadable by the original where it can.
 
 Can I turn the music off?
   Always: Sound, the music box, at once. Battle music now plays all the way through; [Modern] "Music holds as the
@@ -38,8 +38,8 @@ Can I walk around the battlefield?
 
 Is there a colour picker for each side?
   Yes: Game Options, Colours. A slider turns each side's battle colours (Humans, Martians, a civil war's rivals),
-  any of the 360 degrees, with its colours shown as they'll look; "Random colours", "Every side alike" and "The
-  original colours" are a button away. Colours are only a look: two sides alike are still enemies. In a game it
+  any of the 360 degrees, with its colours shown as they'll look; "Random colours" and "Every side alike" are a button
+  away, and the Preset row steps through sets of colours, the original's first. Colours are only a look: two sides alike are still enemies. In a game it
   sets that game's colours (kept with its saves); from the main menu, your own for every game. A custom campaign can
   give its own colours too (README-CUSTOM-CAMPAIGNS.txt).
 
@@ -64,10 +64,12 @@ I already have the game installed with WoWRevived. Do I need to install again?
   the original game, from its Options.
 
 How do I get the HD movies?
-  WoWRevived's 1080p upscales come as a zip for your game's language, holding the FMV, FMV-Human and FMV-Martian
-  folders: extract it into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it replaces.
-  WoW Engine and the original game (from the launcher) both play the .mp4 where there is one. To save space, the
-  launcher's Options, Install again or repair offers to remove the original .smk movies the HD ones replace;
+  WoWRevived's 1080p upscales come as a zip for your game's language with the FMV, FMV-Human and FMV-Martian folders
+  at its top: extract it straight into the game's folder (where Human.000 is), so each .mp4 sits beside the .smk it
+  replaces.
+  WoW Engine and the original game (from the launcher) both play the .mp4 where there is one; on Linux and macOS WoW
+  Engine needs ffmpeg installed for them (otherwise the .smk plays). To save space, the launcher's Options, Install
+  again or repair offers to remove the original .smk movies the HD ones replace (only where the .mp4 can play);
   installing again from the discs puts them back.
 
 Where's the manual?
@@ -77,3 +79,20 @@ Where's the manual?
 Is anything known to be different from the original?
   A few things, listed in the docs. One you may see: in London, the Human lorries start south of Big Ben rather
   than north-east of it.
+
+How do I report a problem?
+  Send WoWEngine.log and WoWEngine.previous.log from the game's folder (the last two runs) with a line on what
+  happened: on the WoWRevived Discord or as an issue on its GitHub page. Each log opens with the version and every
+  setting you've changed, so it says most of what's needed.
+
+Which options are only in WoWRevived.ini?
+  A few have no menu row yet; set them in WoWRevived.ini (beside the game) under [Modern], 1 for on:
+    Walk about = 1            F8 on the battle map walks the battlefield in first person (README-WALKABOUT.txt)
+    Side swap = 1             H switches the side you play on the maps, as the editor does
+    Seasonal touches = 1      a touch on the menus on its day (Christmas Day: Santa hats and a line of cheer)
+    Colour vision = Protanopia (or Deuteranopia, Tritanopia)   the whole picture corrected for colour blindness
+  Game Options, Presets, Every modern option on turns most of these on at once.
+
+Can I turn the fog of war off, or build on steeper ground?
+  The fog: [BattleMap] EnableFogOfWar = 0. Slopes: [Tweak] "Max Slope For Building On". A line starting with ; in
+  the ini is a comment and does nothing. (A new campaign starting in the dark is the midnight start, not fog.)

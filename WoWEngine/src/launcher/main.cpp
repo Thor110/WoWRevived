@@ -113,6 +113,30 @@ namespace
         SDL_Log("An older install: its language, %s, taken into WoWRevived.ini", found.c_str());
     }
 
+    // (round 428, the docs review) whether this system plays the HD .mp4 movies: Windows always (Media Foundation);
+    // Linux and macOS through the ffmpeg and ffprobe programs where they're installed (platform/FfmpegMovie.cpp looks
+    // in the PATH and the usual Homebrew and MacPorts places), and without them the .smk is played, so it mustn't go
+    bool Mp4Playable()
+    {
+#ifdef _WIN32
+        return true;
+#else
+        std::string dirs = SDL_getenv("PATH") ? SDL_getenv("PATH") : "";
+        dirs += ":/opt/homebrew/bin:/usr/local/bin:/opt/local/bin:/usr/bin";
+        auto found = [&](const char* program) {
+            std::error_code ec;
+            for (size_t at = 0; at <= dirs.size();)
+            {
+                const size_t end = std::min(dirs.find(':', at), dirs.size());
+                if (end > at && fs::exists(fs::path(dirs.substr(at, end - at)) / program, ec)) return true;
+                at = end + 1;
+            }
+            return false;
+        };
+        return found("ffmpeg") && found("ffprobe");
+#endif
+    }
+
     // (round 427) the original .smk movies that have WoWRevived's HD .mp4 beside them (FMV, FMV-Human, FMV-Martian),
     // counted, and with remove, taken away; their count and size
     std::pair<int, uint64_t> SmkWithMp4(const fs::path& game, bool remove)
@@ -194,7 +218,7 @@ namespace
             for (const auto& [t, q] : out) if (fs::equivalent(q, p, ec)) return;
             out.push_back({ title, p });
         };
-        add("README (everything about WoW Engine)", base / "README.md");
+        add("Building WoW Engine (its README)", base / "README.md");
         add("Patch notes", base / "PATCHNOTES.md");
         std::vector<fs::path> readmes;
         for (const fs::path& folder : { base, base / "readme", base / ".." / "WoWEngine" / "readme" })
@@ -966,7 +990,7 @@ int main(int argc, char** argv)
                         // (round 427, the owner: "the smks can be deleted via a cleanup routine or maybe a button") with
                         // WoWRevived's HD movies in place (an .mp4 beside a .smk), the choice of taking the .smk away,
                         // the .mp4 played instead by both executables; Install again puts them back
-                        if (const auto [count, bytes] = SmkWithMp4(target, false); count > 0)
+                        if (const auto [count, bytes] = SmkWithMp4(target, false); count > 0 && Mp4Playable())
                         {
                             const std::string remove = "Remove the " + std::to_string(count) + " original movies the HD ones replace (" +
                                                        std::to_string(bytes / (1024 * 1024)) + " MB)";

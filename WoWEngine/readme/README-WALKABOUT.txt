@@ -1,4 +1,4 @@
-WALK ABOUT (WoWEngine, update 326)
+WALK ABOUT (WoWEngine)
 
 Walk about the battle map in first person, with the battle paused.
 

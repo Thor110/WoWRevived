@@ -8,7 +8,7 @@ menu), and the joining player's game switches itself to the side the match needs
 in a civil war. The Accept screen says when it has. H on the main menu switches back afterwards (H also works
 on the Multiplayer menu, the CD Player, Load Game and Custom Campaigns).
 
-Network Campaign is on the main menu, under Custom Campaigns (the original game's own captions: Network
+Network Campaign is on the main menu, below Skirmish (the original game's own captions: Network
 Campaign, Start Network Game, Join Network Campaign, Load Network Campaign).
 
 Hosting a match

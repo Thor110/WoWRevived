@@ -1,8 +1,9 @@
 # WoW Engine v0.3.3
 
 WoW Engine rebuilds Jeff Wayne's 'The War Of The Worlds' (1998) for Windows, macOS and Linux, played from the
-original game's discs or disc images. Everything new is an option: a fresh install plays as the original game, and
-one button in Game Options turns every modern option on.
+original game's discs or disc images. Everything new is an option: a fresh install plays as the original game; one
+button in Game Options turns WoW Engine's options on, and Game Options, Presets, Every modern option on turns on
+the rest.
 
 ## Getting started
 
@@ -29,12 +30,13 @@ it is.
   starts.
 - **The computer player**: the original's or WoW Engine's own, at a depth you choose; Difficulty in five steps.
 - **Colours**: each side's battle colours turned round the colour wheel, presets, a player icon; colour-vision
-  correction.
-- **Walk about**: F8 pauses a battle and walks the battlefield in first person.
+  correction ([Modern] "Colour vision" in WoWRevived.ini).
+- **Walk about**: F8 pauses a battle and walks the battlefield in first person (off by default: [Modern]
+  "Walk about" = 1, or Every modern option on).
 - **Languages**: the game's text in English, French, German, Italian or Spanish, changed from the launcher; German
   and Spanish manuals remade from the English scan (real scans of the printed ones still wanted).
-- **Pods**: how many the Martians get is an option (Pods in WoWRevived.ini; the original's 8).
-- **Seasonal touches** (off by default): something on the menus on Christmas Day.
+- **Pods**: how many the Martians get is an option ([Tweak] "Pods" in WoWRevived.ini; the original's 8).
+- **Seasonal touches** (off by default: [Modern] "Seasonal touches" = 1): something on the menus on Christmas Day.
 - The state space counted and charted: about 10^218,562 earths and maps WoW Engine can play.
 - Many fixes to match the original more closely, and battles that draw faster.
 
@@ -44,6 +46,9 @@ The full list, update by update, is PATCHNOTES.md beside the programs (and the l
 
 - The civil wars are a work in progress: their starting layouts are a first draft.
 - WoWRevived's HD movies are a separate download: extract the zip for your language into the game's folder (each
-  .mp4 beside its .smk) and they play; without them the original movies play. The launcher's Install again or repair
-  can then remove the original movies they replace.
-- Logs (WoWEngine.log beside the game) say what's needed to find a problem: please send them with a report.
+  .mp4 beside its .smk) and they play (on Linux and macOS with ffmpeg installed); without them the original movies
+  play. The launcher's Install again or repair can then remove the original movies they replace.
+- Found a problem? Send WoWEngine.log and WoWEngine.previous.log from the game's folder with a line on what
+  happened (the WoWRevived Discord or a GitHub issue): they say what's needed to find it.
+- Everything about WoW Engine, with pictures, is in the WoWRevived README on GitHub (the WoW Engine section); the
+  guides the release carries are in the launcher's Options, Guides and help.

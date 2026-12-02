@@ -125,4 +125,5 @@ new lines go at the end.
 - The original game from the launcher is safe with the shared text file again; WoWEngine --map-editor and --save-editor open the editors directly.
 - Mods can bring their own colours; logs open with what a fixer needs.
 - WoWRevived's HD movies: extract them into the game, and the launcher can remove the original movies they replace.
+- The guides checked against the game and put right, with new answers on reporting problems and the ini-only options.
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

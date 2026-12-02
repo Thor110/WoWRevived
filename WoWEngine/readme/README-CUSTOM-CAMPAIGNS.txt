@@ -14,16 +14,19 @@ a custom civil war's file says which sectors are yours, so it doesn't ask.)
 
 The menu lists the custom campaigns for the side you started the game as: a Human game shows the Human
 campaigns and Human Civil Wars, a Martian game the Martian ones. Pick one, choose a slot and a name as for
-any new campaign, and it starts on the war map (there is no intro movie).
+any new campaign, and it starts on the war map (with its own intro movie if it has one: section 3b).
 
 "Resume Custom Campaign" at the top of the menu lists your custom campaigns' saves. The main menu's own
 Resume Campaign lists the regular and Civil War saves only.
 
-Three examples come with the engine:
+Seventeen come with the engine: three examples of its own,
 
     Quiet Skies (no pods)                  the Human campaign without the Martians' pods
     Human Civil War: The Highlands Alone   a harder Human Civil War: only the far north is yours
     Stranded (no pods)                     the Martian campaign without the pods
+
+and WoWRevived's 14 custom campaigns converted to the engine's format (Dead London, The War in the Air, US to the
+Rescue and the rest), each with its own briefing.
 
 
 2. WHERE THE FILES GO

@@ -234,7 +234,7 @@ The road map for this project.
 		- Volume sliders that are saved, master volume applied to the music, music that keeps playing when the window loses focus. ( optional )
 		- No 8/16 bit colour toggles and no "Lights" toggle, so infiltration can't crash the game.
 		- Discord rich presence.
-	- Modern fixes, on by default.
+	- Modern fixes, on by default once WoW Engine's options are turned on ( a fresh install starts as the original game ).
 		- The resolution is applied at once from the Display Settings menu, no restart required, and the first start uses the desktop's resolution.
 		- Starting a new campaign never overwrites the start files.
 		- Upgraded buildings fight at their upgraded level in battle.
@@ -261,14 +261,15 @@ The road map for this project.
 		- The other side is told apart on the battle map by its colours, and on the war map by the side colours.
 	- Custom campaigns: a Custom Campaigns entry on the main menu, under the civil war.
 		- Each campaign is a text file in the Campaigns folder of the main folder: a Human or Martian campaign or either civil war, from the game's start or a start file of your own ( any save, e.g. one made with WoWViewer's save editor ), with or without pods.
+		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
+		- Guide: README-CUSTOM-CAMPAIGNS.txt.
+	- Around the release ( v0.3.3 ):
 		- Seasonal touches ( off by default; `Seasonal touches` under [Modern] ): on Christmas Day, by your own computer's date, Santa hats and a line of cheer from your side on the menus. docs/CALENDAR.md lists the days.
 		- Already have WoWRevived installed? Extract the release over it and start WoWLauncher: it takes the install over as it is, its language found from the old install's own files.
 		- WoWRevived's HD movies: extract the zip for your language into the game's folder ( each .mp4 beside its .smk ); the launcher's Install again or repair can then remove the original .smk movies they replace, and installing again puts them back.
 		- `WoWEngine --map-editor` opens the earth editor ( the war map and battle map editors a step away ) and `--save-editor` the save editor; WoWViewer's buttons open them when the engine is beside it.
 		- Network matches compare both players' games ( release, mods, texture packs ) before they start, and say what differs.
 		- How many pods the Martians get in any campaign is an option too: `Pods` under [Tweak] in WoWRevived.ini ( the original's 8, 0 for none ), beside `Pod Interval (hours)`.
-		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
-		- Guide: README-CUSTOM-CAMPAIGNS.txt.
 	- Network play: Network Campaign on the main menu ( Start Network Game, Join Network Campaign, Load Network Campaign ), a campaign, civil war or custom campaign for two players, connected directly ( found on the local network by itself ) or through the relay server wowrelay with a four-character code. Both games play by the host's rules; matches save as Network.nnn. ( README-MULTIPLAYER.txt, README-RELAY.txt )
 	- Skirmishes: Skirmish on the main menu, made from a seed you can share. One battle ( a built-up base and the force sent against it, in a sector, hour, size and weapons you choose or leave to the seed ) or a random campaign of all thirty sectors. After a battle: play it again, a new seed, or watch the replay. ( README-SKIRMISH.txt )
 	- The editor: in any single-player game, Escape, Editor lets you order both sides ( H switches between them ), with or without the computer; Options, Save editor opens any of your saves in it, multiplayer saves included while they aren't being played.
@@ -284,7 +285,7 @@ The road map for this project.
 	- Breakable bridges, and the route finder spread over the game's updates as in the original.
 	- A log file that records crashes and stalls, to make bug reports easier.
 	- WoWRevived's 1080p movies ship separately: they play on Windows, and on macOS and Linux through ffmpeg when it's installed (the original movies otherwise), so the original movies are kept.
-	- Still to do: network skirmishes, the level and war map editors, and testing everything in play.
+	- Still to do: testing everything in play, then the road map ( WoWEngine/docs/TASKLIST.md ).
 
 This might not all happen but I wanted to create a more accessible guide for running the game on modern systems, while the information exists much of it is scattered across the internet.
 
@@ -676,7 +677,7 @@ All of the features and file fixes made especially for WoWRevived are included:
 
 ### Modern Fixes
 
-These are fixes for faults in the original game and are on by default:
+These are fixes for faults in the original game and are on by default once WoW Engine's options are turned on ( a fresh install starts as the original game; one button in Game Options turns them on ):
 
 - The resolution is applied at once, without restarting the game, and the first start uses the desktop's resolution.
 - Starting a new campaign never overwrites the Human.000 and Martian.000 start files, which the original game could do.
@@ -715,7 +716,7 @@ A first start is **the original game only**: its menus and its values, with H on
 button in Game Options, **WoW Engine's options: turn them on**, which brings every new option and menu entry in ( the
 main menu is made again to show them ). After that, Game Options, Presets, **The original game only** turns them off
 again.
-**Side swap** ( Modern Options ) lets H switch the side you play in a single-player game, never online. In the save
+**Side swap** ( `Side swap = 1` under [Modern] in WoWRevived.ini ) lets H switch the side you play in a single-player game, never online. In the save
 editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
 original game would crash on it ( WoW Engine plays it ).
 
@@ -879,7 +880,7 @@ battle** opening a short battle to try them on ( a battle's Escape menu has Colo
 shows each side's command building and construction machine in the colours as you change them, and its **Dump the
 game for reskinning** writes the whole game's content ( pictures, model textures, sounds, maps ) to a "Reskin dump"
 folder, each part laid out as the engine reads it back, with a README-RESKIN.txt saying which readme covers what.
-From the main menu, **Your icon** picks a player icon from the Icons folder ( WoW Engine's, WoWViewer's red one, or any .ico put there or in a mod ), shown at the row's end; clan tags drawn over these, shown to the other players in a match, are to come.
+In Game Options, Colours, **Your icon** picks a player icon from the Icons folder ( WoW Engine's, WoWViewer's red one, or any .ico put there or in a mod ), shown at the row's end; clan tags drawn over these, shown to the other players in a match, are to come.
 A battle under way changes at once. In a game it sets that game's colours, kept beside its saves; from the main menu,
 your own for the civil wars, skirmishes and network matches, and for the Human and Martian campaigns only when
 **Campaigns: these colours too** is set (off by default, so a campaign stays in the original colours unless you choose
@@ -968,7 +969,7 @@ WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line 
 
 - WoWEngine's own computer player made stronger, toward Easy, Medium and Hard.
 - Network skirmishes and the rest of the network game; a civil war's save made a campaign.
-- London's lorries: they start south of Big Ben in WoWEngine, north of it in the original.
+- London's lorries: they start south of Big Ben in WoWEngine, north-east of it in the original.
 - Testing everything in play. ( What remains: WoWEngine/docs/REMAINING.md )
 
 ## Credit

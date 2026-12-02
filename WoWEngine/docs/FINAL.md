@@ -601,6 +601,13 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     (an install with no [WoW Engine] "Language": language.txt, TEXT.ojd's sector name against the five, credits.png's
     size), tried on an Italian install with its language taken out; the new WoW Viewer noted (F5).
 
+65. **Round 428**: a reviewer read the player documents against the code (12 faults, 6 small ideas); fixed: the
+    release notes' and README's defaults and ini-only options, README-MULTIPLAYER's menu, README-SKIRMISH's pointers
+    and Side swap, README-CUSTOM-CAMPAIGNS' intro movie and the 17 shipped, the FAQ's colours, --convert-save, problem
+    reports, the ini-only switches, fog and slopes, the stale "update" headers, London's lorries; the launcher's
+    Mp4Playable (ffmpeg and ffprobe on the PATH or the usual places) before it offers to remove the .smk; the guide
+    list's label. Left as noted: Colour vision on a menu row (AX2).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

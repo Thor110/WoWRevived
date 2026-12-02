@@ -144,3 +144,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 425 | 425 (the engine at 383) | - | - | WoWEngine only: the shared TEXT.ojd kept safe for the original; the editors by name; the formats audited (FORMATS.md) |
 | 426 | 426 (the engine at 383) | - | - | WoWEngine only: mods' own colours; logs that open with the build and the changed settings; the v0.3.3 release notes |
 | 427 | 427 (the engine at 383) | - | - | WoWEngine only: the HD movies' cleanup in the launcher; WoWViewer's build checked |
+| 428 | 428 (the engine at 383) | - | - | WoWEngine only: the guides checked against the game and put right; the movie cleanup only where the .mp4 plays |

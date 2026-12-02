@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-428 (round 428, v0.3.3 update 428)
+
+- The guides read through against the game and put right: where Network Campaign is, the custom campaigns that ship
+  (17, the 14 converted from WoWRevived among them) and their intro movies, the colour presets, Side swap and the
+  other settings that are only in WoWRevived.ini (a new FAQ answer lists them), --convert-save's arguments, what's on
+  by default on a fresh install, and new answers on reporting a problem and on the fog of war and building slopes.
+- The launcher offers to remove the original .smk movies only where the HD .mp4 can play: always on Windows, and on
+  Linux and macOS only with ffmpeg installed (without it the .smk is what plays).
+- The launcher's guide list names the engine's own README for what it is: "Building WoW Engine".
+
 ## WoWEngine-update-427 (round 427, v0.3.3 update 427)
 
 - WoWRevived's HD movies: extract the zip for your language into the game's folder (each .mp4 beside the .smk it

@@ -22,7 +22,7 @@ Three kinds (the first row of the menu):
                    (seed, sectors, size, land, islands, roughness), made again as you change them (click a row, roll the mouse
                    wheel over it, or left and right; on the seed's row the wheel runs through earth after earth).
                    Fractal picks one of the fractal templates (the wheel runs through them; Fractals folder,
-                   README section 15) and the row under it what it does to the earth (raises the land, cuts the
+                   README.txt there) and the row under it what it does to the earth (raises the land, cuts the
                    sea or bends the borders) and how strongly. Files holds the rest: the seed files, the dumps and
                    the pack for the original game.
                    War map editor (or a double click on the earth) shows the earth as the war map does: drag a
@@ -82,7 +82,8 @@ Any single-player game can be opened so that both sides are yours, as people onc
 to Martian and back. In a game, press Escape: "Editor" is below Modern Gameplay. With it on, H switches the side you
 order and see, on the war map and in battles, and "The other side" chooses whether the computer still plays its side
 or not at all. From the main menu, Options, "Save editor" opens any of your saves straight into the editor, a
-multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor. A network
+multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor, unless [Modern] "Side swap" is 1 in
+WoWRevived.ini. A network
 match never offers it.
 
 Making a campaign: the save editor's first row, "Make a campaign", explains the steps and offers a start: the

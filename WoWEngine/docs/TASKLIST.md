@@ -206,6 +206,15 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   owner): a lookup-table toolset, a multiplication table of primes read from either end, for guessing games and
   prediction tables over a range of keys (factorising by the sizes of keys, narrowing a guess from both ends) and
   scaling to them: a Sieve feature idea, to be written up there and used one day
+- [ ] F8. Clean-up routines (round 428, the owner): beside the .smk clean-up (done, 427/428), one place for the
+  install's tidying: old logs and records (Presets has it), the kept .previous files, the files a mod or an update
+  left behind; and saves scaled between the two executables on every system, not only Windows (the save bridge:
+  --convert-save splits groups past what the original holds; offered from the launcher and the save editor, the
+  original's limits, ENGINE_LIMITS.md, its baseline), with the size variants and controls the engine has past them
+- [ ] F9. The war map as a diorama (round 428, the owner; an option, off by default): the war map drawn partly in 3D,
+  bumpy like a miniature of the battle maps under it (each sector's ground from its battle map's heights, shrunk and
+  shaded), so the land looks right; the square battle maps against the round sectors are why it's a diorama, not the
+  true ground. Keep watching for every option and variable like it as the systems grow
 - [ ] F3. Voices for every language (far later): every language release's speech, briefings and sounds extracted side
   by side (their differences listed), and from them voice models for the Humans' and the Martians' voices, so a
   translation can have its own spoken lines and new or modded units their own voices; a modder's lines generated in
