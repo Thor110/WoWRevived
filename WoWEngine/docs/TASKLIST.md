@@ -10,6 +10,24 @@ of what the engine is; this is the list to work from.
 The phases below hold each item's detail; this is the one list to work down, top to bottom, jumping back only where
 a later item needs an earlier one. Ticked here as they're done.
 
+**The release cut** (round 415, the owner: "let me know when we can look to pushing a release ... a few multi agent
+reviews right at the end looking for bugs and duplication"; "focus on all the main game features ... before working
+on the trailer"). The list below is far longer than one release: much of it (D, E, G, H, J, K, O, N, most of V) is
+years of work the owner has marked as after the release. What stands between now and the release:
+- [x] R1. The sweeps (I2, round 415): 40 battle seeds, 12 each of war map campaigns, Multiverse earths and civil war
+  battles through tools/seed_sweep.py, and 12 war map and Multiverse runs of 1,800 ticks checked for their exit and
+  warnings: all ran clean. Found and fixed: a Multiverse earth left on random sectors had 2 once its line was read
+  again; the engine's own words in English when TEXT.ojd lacked them, not the install's language; two rows too wide
+  for their menus (Modern Options in four languages, Presets in English); the menus checked in all five languages.
+- [ ] R2. A run of the workflow on GitHub (release unticked): the Windows job building WoWPatches' two DLLs for the
+  first time (the owner)
+- [ ] R3. The owner's hand checks on Windows: an install from the discs; the original game from the launcher's
+  Options (its movies, .mp4 and the disc's .smk through smackw32_original.dll); a match through wowrelay
+- [ ] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
+  finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again
+- [ ] R5. The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
+  announcement made one account; then "Run workflow" with "release" ticked, the draft checked and published (the owner)
+
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
@@ -65,7 +83,8 @@ wanted")
 - [ ] U2. Menus a mod can lay out: today a mod (its folder per shortcut, `--mod`) replaces the pictures, text, sounds,
   music, movies, maps and rules, but the menus' entries and order are in the code (as the original's were in its
   exe); a Menus.txt in a mod naming each menu's entries, their order, which are hidden and what they open, the
-  engine's own layout its default, so a mod can take over the interface
+  engine's own layout its default, so a mod can take over the interface. (Round 415, the owner: every way the menus
+  can be laid out and configured is a state space of its own, beside the mods', a lesser one but its own web.)
 
 **Sea and air where they belong** (round 408, the owner: boats "unable to build docks or boats when on a map without
 water or space for them ... specially logged if they ever find themselves anywhere"; "unless forced essentially that

@@ -528,6 +528,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     row drawing it, [Multiplayer] "Player icon"; three tests), checked with the agent; the Icons folder in the release
     (make_release.py); TASKLIST N1-N3; docs/METADATA.md (N4, a layout for far later).
 
+52. **Round 415**: the sweeps (seed_sweep across battles, war maps, Multiverse earths and civil wars; direct runs);
+    skirmish::Parse keeping sectors=-1 as random (tested); Resources' engine words in [WoW Engine] "Language"
+    (SetEngineLanguage, main.cpp) where TEXT.ojd lacks them; UpgradedBuildings and MoMasterTurnOff shortened, the
+    menus seen in all five languages; TASKLIST's release cut (R1-R5).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

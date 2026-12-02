@@ -256,12 +256,16 @@ namespace wow
         if (id < enginetext::First && !text.Has(id))
             if (const int own = enginetext::GameFallback(id)) return String(own);
         if (id < enginetext::First || text.Has(id)) return text.Get(id);
-        static std::map<int, std::string> english;
-        auto it = english.find(id);
-        if (it == english.end())
+        // (round 415: in the install's language, each kept once; the engine's texts are UTF-8, TEXT.ojd's Latin-1, as
+        // the installer writes them in)
+        static std::map<std::pair<int, int>, std::string> own;
+        const auto key = std::make_pair(engineLanguage, id);
+        auto it = own.find(key);
+        if (it == own.end())
         {
-            const char* found = enginetext::Find(id);
-            it = english.emplace(id, found ? found : "").first;
+            const char* found = enginetext::Find(id, enginetext::Language(std::clamp(engineLanguage, 0, int(enginetext::Languages) - 1)));
+            if (!found || !*found) found = enginetext::Find(id);
+            it = own.emplace(key, found ? enginetext::Latin1(found) : std::string()).first;
         }
         return it->second;
     }

@@ -1,6 +1,7 @@
 // WoW Engine - an SDL3 rebuild of the engine from Jeff Wayne's 'The War Of The Worlds' (Rage Software, 1998).
 // Needs the original game files, which the installer copies from the two discs.
 #include "Version.h"
+#include "core/EngineText.h"
 #include "core/Hooks.h"
 #include "core/InputNames.h"
 #include "core/SettingsTable.h"
@@ -783,6 +784,14 @@ int main(int argc, char** argv)
             if (!ini.GetString("WoW Engine", "Language", "").empty()) fs::remove(*old, ec);
         }
         wow::Resources resources(vfs, human);
+        {
+            // (round 415) the engine's own words in the install's language where TEXT.ojd hasn't them
+            std::string l = ini.GetString("WoW Engine", "Language", "English");
+            for (char& c : l) c = char(std::tolower(static_cast<unsigned char>(c)));
+            resources.SetEngineLanguage(l.rfind("fr", 0) == 0 ? wow::enginetext::French : l.rfind("ge", 0) == 0 || l.rfind("de", 0) == 0 ? wow::enginetext::German
+                                        : l.rfind("it", 0) == 0 ? wow::enginetext::Italian : l.rfind("sp", 0) == 0 || l.rfind("es", 0) == 0 ? wow::enginetext::Spanish
+                                        : wow::enginetext::English);
+        }
         resources.SetModsActive(!mods.empty());
         // MODERN: WoWRevived's enhanced interface sprites, from the start (docs/MODERN.md "Enhanced assets")
         resources.AllowEnhancedAssets(!options.noLoose);

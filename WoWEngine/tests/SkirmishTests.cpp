@@ -119,3 +119,17 @@ TEST("skirmish: a 13-digit code's first digit is at most F; newer lines are refu
     const auto n = TwoNeighbours(5);
     CHECK(std::find(n.begin(), n.end(), r.from) != n.end());
 }
+
+// (round 415) a Multiverse line kept with its sectors left to the seed reads back that way, not as the minimum
+TEST("skirmish: sectors=-1 (random) reads back as random")
+{
+    auto s = wow::skirmish::Parse("v3 seed=9WDV-SQ5Z-MMZ0-N kind=multiverse sectors=-1");
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK_EQ(s->sectors, -1);
+    auto again = wow::skirmish::Parse(wow::skirmish::Describe(*s, true));
+    CHECK(again.has_value());
+    if (again) CHECK_EQ(again->sectors, -1);
+    const auto r = wow::skirmish::Resolve(*s, [](int) { return std::vector<int>{ 1 }; });
+    CHECK(r.sectors >= wow::skirmish::MinSectors && r.sectors <= wow::skirmish::MaxSectors);
+}

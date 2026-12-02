@@ -160,7 +160,9 @@ namespace wow::skirmish
             else if (key == "balance") s.balance = n;
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
-            else if (key == "sectors") s.sectors = n == 0 ? 0 : std::clamp(n, MinSectors, MaxSectors);
+            // (round 415, a sweep found: "sectors=-1", the random count a kept line writes, came back as 2, the
+            // minimum, so every Multiverse earth left on random had two sectors once its line was read again)
+            else if (key == "sectors") s.sectors = n == 0 ? 0 : n < 0 ? -1 : std::clamp(n, MinSectors, MaxSectors);
             else if (key == "width") s.width = n ? std::clamp(n, 600, 4096) : 0;
             else if (key == "height") s.height = n ? std::clamp(n, 600, 4096) : 0;
             else if (key == "land") s.land = n ? std::clamp(n, 10, 80) : 0;

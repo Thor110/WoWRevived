@@ -52,6 +52,7 @@ running list, a line a round, stays in DISCORD.md.
 - Fixed: the computer player could stack factories on one spot after an upgrade.
 - Fixed: the save editor no longer offers the Railway Platform, which crashes the original.
 - Fixed: the Build List's finishing time no longer runs over the list's frame.
+- Fixed: random Multiverse earths could come out with only 2 sectors; the engine's menus in your own language, fitting their boxes.
 - Made coastal battle maps always have open sea for the Ironclads.
 
 **Coming next**

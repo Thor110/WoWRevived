@@ -166,7 +166,7 @@ namespace wow::enginetext
 
     inline constexpr Entry Table[] = {
         { ModernOptions, { "Modern Options", "Options modernes", "Moderne Optionen", "Opzioni moderne", "Opciones modernas" } },
-        { UpgradedBuildings, { "Upgraded buildings in battle", "Bâtiments améliorés au combat", "Ausgebaute Gebäude im Kampf", "Edifici potenziati in battaglia", "Edificios mejorados en batalla" } },
+        { UpgradedBuildings, { "Upgraded buildings in battle", "Bâtiments améliorés", "Ausgebaute Gebäude", "Edifici potenziati", "Edificios mejorados" } },   // (round 415: the column's width in four languages)
         { StickyPopups, { "Popup menus stay open", "Menus contextuels fixes", "Kontextmenüs bleiben offen", "Menu a comparsa fissi", "Menús emergentes fijos" } },
         { StatusStrip, { "War map status strip", "Barre d'état de la carte", "Statusleiste der Karte", "Barra di stato della mappa", "Barra de estado del mapa" } },
         { SelectionKeys, { "Group keys and Shift select", "Touches de groupe et Maj", "Gruppentasten und Umschalt", "Tasti gruppo e Maiusc", "Teclas de grupo y Mayús" } },
@@ -390,7 +390,7 @@ namespace wow::enginetext
         { EeMerged, { "Merged into its neighbour.", "Fusionné avec son voisin.", "Mit dem Nachbarn vereint.", "Unito al vicino.", "Unido a su vecino." } },
         { KyMapMerge, { "Merge a sector", "Fusionner un secteur", "Sektor vereinen", "Unisci un settore", "Unir un sector" } },
         { MoMasterTurnOn, { "WoW Engine's options: turn them on", "Options de WoW Engine : les activer", "WoW Engine-Optionen einschalten", "Opzioni di WoW Engine: attivale", "Opciones de WoW Engine: activarlas" } },
-        { MoMasterTurnOff, { "The original game only (WoW Engine's options off and hidden)", "Le jeu original seul (options de WoW Engine masquées)", "Nur das Originalspiel (WoW Engine-Optionen aus)", "Solo il gioco originale (opzioni di WoW Engine nascoste)", "Solo el juego original (opciones de WoW Engine ocultas)" } },
+        { MoMasterTurnOff, { "The original game only (new options hidden)", "Le jeu original seul (options masquées)", "Nur das Originalspiel (neue Optionen aus)", "Solo il gioco originale (opzioni nascoste)", "Solo el juego original (opciones ocultas)" } },   // (round 415: the menu's width)
         { EdGroupMore, { "One more to the group (%s now)", "Un de plus au groupe (%s)", "Einer mehr in der Gruppe (jetzt %s)", "Uno in più nel gruppo (ora %s)", "Uno más al grupo (ahora %s)" } },
         { EdGroupLess, { "One fewer (%s now)", "Un de moins (%s)", "Einer weniger (jetzt %s)", "Uno in meno (ora %s)", "Uno menos (ahora %s)" } },
         { EdGroupWithin, { "%s in the group: within the original game's %s", "%s dans le groupe : dans les %s du jeu original", "%s in der Gruppe: innerhalb der %s des Originalspiels", "%s nel gruppo: entro i %s del gioco originale", "%s en el grupo: dentro de los %s del juego original" } },

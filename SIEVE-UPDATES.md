@@ -131,3 +131,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 412 | 412 (the engine at 383) | - | - | WoWEngine only: the original executable's two DLLs built with the Windows release |
 | 413 | 413 (the engine at 383) | - | - | WoWEngine only: the original executable plays the disc's .smk movies through its own Smacker library |
 | 414 | 414 (the engine at 383) | - | - | WoWEngine only: a player icon picked on the Colours menu |
+| 415 | 415 (the engine at 383) | - | - | WoWEngine only: bug sweeps; random Multiverse sectors, the engine's language and two menu rows fixed |

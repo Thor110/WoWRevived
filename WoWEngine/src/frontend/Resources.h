@@ -42,6 +42,9 @@ namespace wow
         // strings in place of the game's (its sectors' names). Each call replaces the last set; empty for none.
         void SetGenerated(std::map<std::pair<int, int>, IndexedImage> pictures);
         void SetStringOverrides(std::map<int, std::string> strings) { stringOverrides = std::move(strings); }
+        // (round 415, a sweep found) the language of the engine's own words where TEXT.ojd hasn't them (a string added
+        // in an update the launcher hasn't merged into TEXT.ojd yet): the install's ([WoW Engine] "Language"), not English
+        void SetEngineLanguage(int language) { engineLanguage = language; }
         // The view size (docs/MODERN.md "Resolution"). A sprite that has a copy made for the size, in
         // dat\extra\<width>x<height>\ beside the game's files (WoWRevived's menu backgrounds: humanbd, martbd,
         // legal1, legal2), is read from there. Changing it lets go of the sprites that were, or now are, such copies.
@@ -124,6 +127,7 @@ namespace wow
         std::map<std::pair<int, int>, IndexedImage> generated;      // (round 369) SetGenerated's
         std::vector<std::map<std::pair<int, int>, IndexedImage>> retiredGenerated;
         std::map<int, std::string> stringOverrides;
+        int engineLanguage = 0;      // enginetext::Language
         std::map<std::string, std::vector<uint8_t>> generatedFiles;     // (round 372)
         std::map<std::string, IndexedImage> generatedImages;            // (round 373)
         std::map<std::pair<int, int>, ColourImage> colourFrames;   // MODERN: the PNG overrides found

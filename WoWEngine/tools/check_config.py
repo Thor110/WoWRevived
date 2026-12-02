@@ -216,8 +216,11 @@ def cases(game):
                     want=[BATTLE_STARTED, r"Cheat: shym"]))
     out.append(case("forbidden", "the editor in a skirmish: refused", battle(), args=["--then", "0x9026"],
                     want=[BATTLE_STARTED, r"Editor: not in a skirmish"], never=[r"Editor on"]))
-    out.append(case("forbidden", "the editor in a campaign: on", None, args=["--human", "--open", "0x8A", "--then", "0x9026"],
-                    keys="wait:60", want=[r"Editor on"]))
+    # (round 415: since round 393 the editor turned on mid-game asks first, so it's turned on as a player does:
+    # Escape, Campaign Options' Editor row, then "Turn the editor on"; --then's command comes after the keys)
+    out.append(case("forbidden", "the editor in a campaign: on", None, args=["--human", "--open", "0x8A"],
+                    ini={"Screen": {"Size": "640,480"}}, keys="wait:30,escape,wait:10,click:320:377,wait:10,click:320:295,wait:30",
+                    want=[r"Editor on"]))
     # (update 354) the campaign maker: a random map made in the editor from the preface, then saved as a campaign
     out.append(case("forbidden", "the campaign maker: a random map saved as a campaign", None, ini={"Screen": {"Size": "640,480"}},
                     args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:371,wait:200",
@@ -307,7 +310,9 @@ def folder_for(game, ini):
     src = os.path.join(game, "WoWRevived.ini")
     text = open(src, encoding="latin-1").read() if os.path.exists(src) else ""
     with open(os.path.join(d, "WoWRevived.ini"), "w", encoding="latin-1", newline="") as f:
-        f.write(set_ini(text, ini))
+        # (round 415) the engine's own words in English, whatever the folder's install language: the checks read
+        # them (since round 415 the engine shows them in [WoW Engine] "Language"'s, as it should)
+        f.write(set_ini(text, merged({"WoW Engine": {"Language": "English"}}, ini)))
     return d
 
 

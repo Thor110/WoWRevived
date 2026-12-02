@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-415 (round 415)
+
+- Fixed: a Multiverse earth left with its sectors to the seed came out with 2 sectors once its settings line was read
+  again (the Skirmish menu kept, or the command line): "sectors=-1" was taken as the minimum; tested.
+- Fixed: the engine's own words were in English, not the install's language, wherever TEXT.ojd didn't have them (a
+  string added by an update before the launcher merged it in); now [WoW Engine] "Language"'s.
+- Fixed: Modern Options' first row ran into the second column in French, German, Italian and Spanish, and Presets'
+  last row past the menu's sides in English: both shortened, every language checked at 640 x 480.
+- The bug sweeps: 40 battle seeds, 12 each of war map campaigns, Multiverse earths and civil war battles, all clean.
+- TASKLIST: the release cut, what stands between now and the release (R1-R5).
+- tools/check_config.py: the engine's words in English for every case; the editor turned on mid-game by its question
+  (as round 393 made it), as a player does.
+
 ## WoWEngine-update-414 (round 414)
 
 - Game Options, Colours, Your icon: the player picks an icon, the Icons folder's .ico files in turn, shown at the row's
