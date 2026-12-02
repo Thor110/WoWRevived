@@ -57,6 +57,11 @@ namespace wow::install
             "human.cd", "martian.cd", // the side markers: WoWLauncher tells WoWEngine the side (--human / --martian)
         };
         std::string lower = Lower(discPath);
+#ifdef _WIN32
+        // (round 413, the owner: "only the windows install needs to grab the original") the disc's own Smacker
+        // library, for WoWRevived's Smackw32 to hand the .smk movies to when the original executable plays them
+        if (lower == "winsys/smackw32.dll") return false;
+#endif
         if (lower.rfind("directx/", 0) == 0 || lower.rfind("winsys/", 0) == 0) return true;
         return lower.find('/') == std::string::npos && files.count(lower) > 0;
     }
@@ -78,6 +83,8 @@ namespace wow::install
             ownSide = true;
             return std::string(side == Side::Human ? "FMV-Human/" : "FMV-Martian/") + upper;
         }
+        // (round 413) the disc's Smacker library beside the game, under the name WoWRevived's Smackw32 loads it by
+        if (lower == "winsys/smackw32.dll") return "smackw32_original.dll";
         // (update 265, the owner) the manual the French and Italian Human discs have, in the main folder beside
         // TEXT.ojd and named for its language
         if (lower == "extras/manual/wotw-man-f-v1.pdf") return "wotw-man-french-v1.pdf";

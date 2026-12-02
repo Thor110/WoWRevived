@@ -112,3 +112,4 @@ new lines go at the end.
 - The battle map editor's clone brush: Shift+C picks up the ground under the mouse (a road, a field), C lays it down elsewhere; kept with the save.
 - The battle map editor shows where the computer player builds: each side's build sites marked, named under the mouse; I hides them.
 - The Windows release builds WoWRevived's two DLLs for the original game, so the launcher's Play with: the original game works from a fresh install.
+- The original game started from the launcher plays the disc's own movies when there are no upscaled ones.

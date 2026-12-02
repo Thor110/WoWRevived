@@ -272,7 +272,10 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   resources/original for the Windows release; next: more pages of options in the old launcher's order (its Advanced
   Settings, now ini lines), WoWRevived's DLLs beside the exe; round 412: the two DLLs built by the workflow and
   copied in with it)
-- [ ] J1a. The original's movies (round 412): WoWRevived's Smackw32.dll plays no .smk; it plays each movie's .mp4 from
+- [~] J1a. The original's movies (round 412; round 413 in: the second way, the owner's: the Windows install keeps the
+  disc's WinSys/SMACKW32.DLL as smackw32_original.dll, the launcher keeps a root one the same way, and Smackw32 hands
+  any movie with no .mp4 to it, the calls on its handle and the set-up calls going to it too; built by the workflow,
+  to be tried on Windows; where the disc keeps the DLL to be checked on the images). WoWRevived's Smackw32.dll plays no .smk; it plays each movie's .mp4 from
   FMV-Human or FMV-Martian (TITLE and RAGELOGO from FMV), as WoWRevived's installer lays them out. An install made by
   WoWLauncher has only the discs' .smk, so the original executable would show no movies. Either the launcher lays the
   .mp4 files out when the original is chosen (the HD videos, 38a), or Smackw32 falls back to the disc's own Smacker
@@ -283,6 +286,12 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] J1c. The original's limits tried for fun (round 412, the owner): one group of 256 tripods in a sector, made by
   the save editor (past its red line), loaded by the original executable: does it load, play, or crash, and where
   (the counts to 256 as a test series, ENGINE_LIMITS.md); the injection DLL to fix what breaks
+- [ ] J1d. A third icon (round 413, the owner): WoWLauncher with an icon of its own, so WoW Engine, WoWLauncher and
+  WoWViewer each have theirs (wowrelay lives in tools); the original's own third icon, WOWSTART.EXE's (a tripod firing
+  an orange heat ray), taken from the disc, and the choice left to the player (the icon they like, or the original's)
+  (the owner: the original shipped two icons and used them so; WoWViewer's red one came from an editor icon hidden in
+  the game's executables, unused until WoWRevived; now all three in use; perhaps somewhere in the interface too,
+  though they're the Martians' look)
 - [ ] J2. WoWViewer native (51), opening the world (52); one set of tools for both (53)
 - [ ] J3. The injection DLL (50); the original at its true limits (54)
 

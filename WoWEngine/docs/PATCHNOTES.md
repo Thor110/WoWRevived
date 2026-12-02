@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-413 (round 413)
+
+- The original executable plays the disc's .smk movies: WoWRevived's Smackw32 hands any movie with no .mp4 to the
+  disc's own Smacker library, which the Windows install keeps as smackw32_original.dll (from the disc's WinSys
+  folder; the launcher keeps a root-level one the same way when it puts Smackw32 in). Built by the workflow, not yet
+  tried on Windows.
+- TASKLIST J1d: a third icon, WoWLauncher's own (the original WOWSTART.EXE's tripod and heat ray, or the player's).
+
 ## WoWEngine-update-412 (round 412)
 
 - The Windows release carries WoWRevived's two DLLs for the original executable, Smackw32.dll and _inmm.dll, built

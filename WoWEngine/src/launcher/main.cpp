@@ -22,6 +22,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -492,8 +493,8 @@ int main(int argc, char** argv)
                         {
                             // the release's copy and its two DLLs (WoWRevived's Smackw32.dll and _inmm.dll, built by the
                             // workflow from WoWPatches) into the game's folder, where it runs from. (Round 412: each time
-                            // the original is chosen, and over a file of the same name that differs, the disc's own
-                            // SMACKW32.DLL among them, which is kept beside it as .previous the first time.)
+                            // the original is chosen, and over a file of the same name that differs, kept beside it as
+                            // .previous the first time; round 413: the disc's SMACKW32.DLL kept as smackw32_original.dll.)
                             std::error_code ec;
                             if (!playOriginal)
                                 for (const auto& f : fs::directory_iterator(originalSource, ec))
@@ -502,10 +503,23 @@ int main(int argc, char** argv)
                                     std::error_code e2;
                                     if (fs::exists(to, e2))
                                     {
-                                        if (fs::file_size(to, e2) == fs::file_size(f.path(), e2) && ReadAll(to) == ReadAll(f.path())) continue;
-                                        fs::path kept = to;
-                                        kept += ".previous";
-                                        if (!fs::exists(kept, e2)) fs::rename(to, kept, e2);
+                                        const std::vector<char> there = ReadAll(to);
+                                        if (there == ReadAll(f.path())) continue;
+                                        // (round 413) the disc's own Smacker library, kept as smackw32_original.dll for
+                                        // WoWRevived's Smackw32 to hand the .smk movies to (no .mp4 beside them); a
+                                        // WoWRevived Smackw32 of any version (it names Smackw32_log.txt) isn't the disc's
+                                        std::string lower = f.path().filename().string();
+                                        for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+                                        const std::string mark = "Smackw32_log.txt";
+                                        const bool revived = std::search(there.begin(), there.end(), mark.begin(), mark.end()) != there.end();
+                                        const fs::path disc = target / "smackw32_original.dll";
+                                        if (lower == "smackw32.dll" && !revived && !fs::exists(disc, e2)) fs::rename(to, disc, e2);
+                                        else
+                                        {
+                                            fs::path kept = to;
+                                            kept += ".previous";
+                                            if (!fs::exists(kept, e2)) fs::rename(to, kept, e2);
+                                        }
                                     }
                                     fs::copy_file(f.path(), to, fs::copy_options::overwrite_existing, e2);
                                 }

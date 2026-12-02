@@ -518,6 +518,12 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     sources pass a syntax check bar MinGW's 64-bit differences. TASKLIST P1 and the principle's round 412 note; J1a
     (Smackw32 plays .mp4 only, so a WoWLauncher install needs the movies laid out or a fallback), J1b, J1c.
 
+50. **Round 413**: J1a's fallback: Smackw32's namespace original (smackw32_original.dll loaded on first need, its
+    handles kept, every export forwarding on them; the set-up calls always), the installer taking WinSys/SMACKW32.DLL
+    on Windows only, the launcher keeping a disc DLL (one not naming Smackw32_log.txt) under that name. The disc
+    images couldn't be read here (archive.org's storage host refused by this session), so where the disc keeps the
+    DLL is to be checked; both places are covered. J1d noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

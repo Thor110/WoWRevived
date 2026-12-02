@@ -572,8 +572,45 @@ struct FakeSmack { uint32_t Width = 0, Height = 0; int OffsetY = 0; };
 FakeSmack dummy;
 bool movieHidCursor = false; // game thread only
 
+// ============================================================
+//  (WoW Engine round 413) the disc's own Smacker library, for a movie with no .mp4
+// ============================================================
+// WoWLauncher installs the game with the discs' .smk movies only (FMV, FMV-Human, FMV-Martian), and keeps the disc's
+// SMACKW32.DLL beside this one as smackw32_original.dll when it puts this one in. A movie with no .mp4 is played by
+// that library: SmackOpen hands it the .smk (where the installer laid it out, else the name the game gave), and each
+// call on the handle it returns goes to it. The calls made before a movie is opened (MMX, DirectSound, the blitter,
+// the surface type) go to it too whenever it's there, so it's set up as the game expects. With no original library,
+// or with the .mp4 there, nothing changes.
+namespace original {
+    HMODULE module = nullptr;
+    bool tried = false;
+    void* handles[8] = {};
+    FARPROC Get(const char* name) {
+        if (!tried) {
+            tried = true;
+            module = LoadLibraryA("smackw32_original.dll");
+            Log(module ? "The disc's Smacker library loaded (smackw32_original.dll)" : "No smackw32_original.dll: .mp4 movies only");
+        }
+        return module ? GetProcAddress(module, name) : nullptr;
+    }
+    bool Mine(void* smk) {
+        if (!smk) return false;
+        for (void* h : handles) if (h == smk) return true;
+        return false;
+    }
+    void Keep(void* smk) { for (void*& h : handles) if (!h) { h = smk; return; } }
+    void Drop(void* smk) { for (void*& h : handles) if (h == smk) h = nullptr; }
+    bool Exists(const std::string& path) { return GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES; }
+}
+
 extern "C" {
     void WINAPI SmackClose(void* smk) {
+        if (original::Mine(smk)) {
+            original::Drop(smk);
+            if (auto f = (void(WINAPI*)(void*))original::Get("_SmackClose@4")) f(smk);
+            Log("SmackClose (the disc's library)");
+            return;
+        }
         uint32_t* smkData = (uint32_t*)smk;
         if (smkData) {
             smkData[2] = 1;
@@ -587,10 +624,23 @@ extern "C" {
         }
         CloseOverlayWindow();
     }
-    void WINAPI SmackBlitClose(void* smk) { Sleep(1); /*Log("SmackBlitClose");*/ }
-    void WINAPI SmackWait(void* smk) { Sleep(1); /*Log("SmackWait");*/ }
-    void WINAPI SmackBlitOpen(void* smk) { Sleep(1); /*Log("SmackBlitOpen");*/ }
-    void WINAPI SmackDDSurfaceType(void* lpDDS) { Sleep(1); /*Log("SmackDDSurfaceType");*/ }
+    // (round 413: each returns what the disc's library returns when it's there; the .mp4 path's stubs return 0)
+    DWORD WINAPI SmackBlitClose(void* blit) {
+        if (auto f = (DWORD(WINAPI*)(void*))original::Get("_SmackBlitClose@4")) return f(blit);
+        Sleep(1); return 0;
+    }
+    DWORD WINAPI SmackWait(void* smk) {
+        if (original::Mine(smk)) if (auto f = (DWORD(WINAPI*)(void*))original::Get("_SmackWait@4")) return f(smk);
+        Sleep(1); return 0;
+    }
+    void* WINAPI SmackBlitOpen(DWORD flags) {
+        if (auto f = (void*(WINAPI*)(DWORD))original::Get("_SmackBlitOpen@4")) return f(flags);
+        Sleep(1); return nullptr;
+    }
+    DWORD WINAPI SmackDDSurfaceType(void* lpDDS) {
+        if (auto f = (DWORD(WINAPI*)(void*))original::Get("_SmackDDSurfaceType@4")) return f(lpDDS);
+        Sleep(1); return 0;
+    }
     void* WINAPI SmackOpen(const char* name, DWORD flags, DWORD extra) {
         Log("SmackOpen: %s", name ? name : "(null)");
         EnsureMediaInit();
@@ -626,8 +676,24 @@ extern "C" {
                 movie.insert(pos + 3, newFolder);
             }
         }
+        const std::string base = movie;
         movie.append("mp4");
         Log("Updated String: %s (Human.cd %s)", movie.c_str(), HumanCdPresent() ? "found: Human game" : "not found: Martian game");
+        // (round 413) no .mp4: the disc's own library plays the .smk, where WoWLauncher laid it out or as named
+        if (!original::Exists(movie)) {
+            auto open = (void*(WINAPI*)(const char*, DWORD, DWORD))original::Get("_SmackOpen@12");
+            if (open) {
+                const std::string smk = original::Exists(base + "smk") ? base + "smk" : std::string(name);
+                if (movieHidCursor) { ShowCursor(TRUE); movieHidCursor = false; }
+                void* handle = open(smk.c_str(), flags, extra);
+                if (handle) {
+                    original::Keep(handle);
+                    Log("SmackOpen: %s by the disc's library", smk.c_str());
+                    return handle;
+                }
+                Log("SmackOpen: the disc's library couldn't open %s", smk.c_str());
+            }
+        }
 
         CreateOverlayWindow();
 
@@ -654,9 +720,16 @@ extern "C" {
 
         return &dummy;
     }
-    void WINAPI SmackUseMMX(DWORD flag) { Sleep(1); /*Log("SmackUseMMX: %d", flag);*/ }
-    void WINAPI SmackSoundUseDirectSound(void* ds) { Sleep(1); /*Log("SmackSoundUseDirectSound");*/ }
+    DWORD WINAPI SmackUseMMX(DWORD flag) {
+        if (auto f = (DWORD(WINAPI*)(DWORD))original::Get("_SmackUseMMX@4")) return f(flag);
+        Sleep(1); return 0;
+    }
+    DWORD WINAPI SmackSoundUseDirectSound(void* ds) {
+        if (auto f = (DWORD(WINAPI*)(void*))original::Get("_SmackSoundUseDirectSound@4")) return f(ds);
+        Sleep(1); return 0;
+    }
     void WINAPI SmackNextFrame(void* smk) {
+        if (original::Mine(smk)) { if (auto f = (void(WINAPI*)(void*))original::Get("_SmackNextFrame@4")) f(smk); return; }
         if (videoFinished) {
             // force finish movie with dud frame count
             uint32_t* smkData = (uint32_t*)smk;
@@ -675,8 +748,17 @@ extern "C" {
             DispatchMessage(&msg);
         }
     }
-    int WINAPI SmackDoFrame(void* smk) { return  0; /* //Log("SmackDoFrame"); // logged */ }
-    void WINAPI SmackToBuffer(void* smk, DWORD l, DWORD t, DWORD p, DWORD h, void* buf, DWORD f) { Sleep(1); /*Log("SmackToBuffer"); // logged */ }
+    int WINAPI SmackDoFrame(void* smk) {
+        if (original::Mine(smk)) if (auto f = (int(WINAPI*)(void*))original::Get("_SmackDoFrame@4")) return f(smk);
+        return 0; /* //Log("SmackDoFrame"); // logged */
+    }
+    void WINAPI SmackToBuffer(void* smk, DWORD l, DWORD t, DWORD p, DWORD h, void* buf, DWORD f) {
+        if (original::Mine(smk)) {
+            if (auto g = (void(WINAPI*)(void*, DWORD, DWORD, DWORD, DWORD, void*, DWORD))original::Get("_SmackToBuffer@28")) g(smk, l, t, p, h, buf, f);
+            return;
+        }
+        Sleep(1); /*Log("SmackToBuffer"); // logged */
+    }
 }
 
 // ============================================================
@@ -770,4 +852,4 @@ BOOL APIENTRY DllMain(HMODULE, DWORD reason, LPVOID)
         creditsShutdown = true;
     }
     return TRUE;
-}
+}
