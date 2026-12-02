@@ -28,7 +28,7 @@ running list, a line a round, stays in DISCORD.md.
 - Campaigns made from the menus: Make a campaign and Save as a campaign turn any save into a custom campaign.
 - The editors lead back to wherever they were opened from.
 - Walk about: F8 on the battle map pauses it and walks the battlefield in first person (a Modern option).
-- Colours: each side's battle colours turned round the colour wheel, random colours, presets, tried in a short battle or on the models as you change them; each game keeps its own.
+- Colours: a player icon to pick (the Icons folder's, or your own .ico); each side's battle colours turned round the colour wheel, random colours, presets, tried in a short battle or on the models as you change them; each game keeps its own.
 - The computer player has its own menu: the original's AI or WoW Engine's own at a depth you choose; Difficulty is one setting in five steps, the original's in the middle.
 - The Keys screen: every key of the maps and editors, as many pages as needed; a key can be a mouse button or a game pad button.
 - Mods: a Mods folder and menu to turn whole-game mods on and off, movies and music included; sounds, voices and music as WAV, OGG, MP3 or FLAC.
@@ -64,6 +64,7 @@ running list, a line a round, stays in DISCORD.md.
 - The launcher's options in pages, the old launcher's Advanced Settings among them.
 - A built-in trailer from the demo battles; demo settings on a menu of their own; a coming battle described before it's fought, from the computer's own runs of it.
 - The buildings in 3D from their own models, and units played in first person, snapping back to the original's view when off.
+- Clan tags drawn pixel by pixel over the icons and shown in the lobbies; battle maps that go on live beside the war map.
 - Custom factions to download, units and build lists across the sides, mods packaged and shared, and a leaderboard.
 - The effects opened up: coloured lasers, new ammunition, scripted units and buildings.
 - Full control of every colour, colour presets for each side's palette, and more accessibility options.

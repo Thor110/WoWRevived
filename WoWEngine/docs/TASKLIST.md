@@ -116,6 +116,22 @@ before it)
   parameter of the open state space, after O2-O3's 1:1 match has shown the original's own parameters, so every
   possibility is a seed under every circumstance
 
+**Icons and clan tags** (round 414, the owner: "the icons can be picked for players just like the colours to be used
+as clan tags, three of them, across the wow multiplayer space, plus the ability to pixel edit custom ones")
+- [x] N0. The player's icon: Game Options, Colours, Your icon, the Icons folder's .ico files in turn ([Multiplayer]
+  "Player icon"), drawn at the row's end; core/Ico reads and writes .ico (tested); the presets WoW Engine's and
+  WoWViewer's (the original WOWSTART.EXE's third to come, J1d); checked with the agent (round 414)
+- [ ] N1. Clan tags: a logo the size of an icon, drawn pixel by pixel over any of the three templates (saved with
+  EncodeIco), sent as image data in the lobbies and shown beside the player's name, for any number of players; optional,
+  so a match works with or without it
+- [ ] N2. Live battle maps (the owner): a battle map fought while the war map goes on (in a match at a constant rate),
+  so a side can lose the sector behind it while it attacks another: battle map and war map kept in step live (the
+  engine's background battles in matches, M1-M2, are the start of it)
+- [ ] N3. Ratios as numbers of the state space (the owner): players to bots, the computer's difficulty against a
+  player's rank, Humans against AI; each a setting and a count, with a hook for leaderboards (29b)
+- [ ] N4. Metadata, achievements and the users' backup (round 414, the owner: laid out, not built; far later, after
+  the release and the new trailer; leaderboards last of all): docs/METADATA.md
+
 **Patch notes** (round 403, the owner): docs/PATCHNOTES.md, an entry a zip, kept in agreement with README section 15,
 the code, the docs and the comments each round.
 

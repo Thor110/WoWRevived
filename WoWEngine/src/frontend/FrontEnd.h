@@ -3,6 +3,7 @@
 #pragma once
 #include <functional>
 #include <chrono>
+#include "core/Ico.h"
 #include "core/Skirmish.h"
 #include "core/SettingsTable.h"
 #include "core/CustomCampaign.h"
@@ -350,6 +351,10 @@ namespace wow
         // battle under way
         static constexpr int CmdColourPicker = 0x9030, CmdColourOriginal = 0x9031, CmdColourRandom = 0x9032, CmdColourAlike = 0x9033;
         static constexpr int CmdColourCampaigns = 0x904A, CmdColourPreset = 0x904B, CmdColourBattle = 0x904C;
+        static constexpr int CmdColourIcon = 0x9075;     // (round 414) the player's icon, the next of the Icons folder's
+        // (round 414) the player icons: every .ico of the Icons folders (the engine's, the main folder's, each mod's; one
+        // of a name replacing the last), by name
+        std::vector<std::pair<std::string, IconImage>> PlayerIcons() const;
         bool colourPreview = false;
         // (round 364) the Colours menu's model page: the Human Command Post and construction vehicle, the Martian
         // Communications Centre and construction unit, cut out of a hidden battle once and turned live

@@ -75,6 +75,7 @@ add_library(wowcore STATIC
     src/core/WofMesh.cpp
     third_party/cgltf.c
     src/core/Png.cpp
+    src/core/Ico.cpp
     src/core/TexturePack.cpp
     src/core/SoundTable.cpp
     src/core/Models.cpp

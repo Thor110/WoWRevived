@@ -113,3 +113,4 @@ new lines go at the end.
 - The battle map editor shows where the computer player builds: each side's build sites marked, named under the mouse; I hides them.
 - The Windows release builds WoWRevived's two DLLs for the original game, so the launcher's Play with: the original game works from a fresh install.
 - The original game started from the launcher plays the disc's own movies when there are no upscaled ones.
+- Colours has Your icon: pick a player icon from the Icons folder (WoW Engine's, WoWViewer's red one, or your own .ico); clan tags drawn over them are planned.

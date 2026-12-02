@@ -2,6 +2,7 @@
 #include "Test.h"
 #include "core/DetMath.h"
 #include "core/LandMaker.h"
+#include "core/Ico.h"
 #include "core/Package.h"
 #include "core/Hash.h"
 #include "core/Wav.h"
@@ -570,4 +571,55 @@ TEST("made battle maps: every coastal one has a stretch of sea an Ironclad fits 
             else remade++;
         }
     CHECK(remade > 0);   // the noise does leave some without, so the check is doing something
+}
+
+// (round 414) the player icons: an icon written and read back the same; a 4-bit one with its AND mask; the shipped ones
+TEST("icons: a 32-bit icon written and read back, see-through kept")
+{
+    wow::IconImage a{ 32, 32, std::vector<uint32_t>(32 * 32) };
+    for (int i = 0; i < 32 * 32; i++) a.rgba[size_t(i)] = (i % 7 == 0) ? 0u : 0xFF000000u | uint32_t(i * 2654435761u & 0xFFFFFF);
+    const auto bytes = wow::EncodeIco(a);
+    const wow::IconImage b = wow::DecodeIco(bytes);
+    CHECK_EQ(b.width, 32);
+    CHECK_EQ(b.height, 32);
+    CHECK(a.rgba == b.rgba);
+}
+
+TEST("icons: a 4-bit icon's palette and AND mask")
+{
+    // 8 x 8, 4 bits: every pixel index 1 (red), the AND mask setting the top-left pixel see-through
+    std::vector<uint8_t> bmp(40, 0);
+    auto put32 = [&](size_t at, uint32_t v) { for (int i = 0; i < 4; i++) bmp[at + size_t(i)] = uint8_t(v >> (8 * i)); };
+    put32(0, 40); put32(4, 8); put32(8, 16); bmp[12] = 1; bmp[14] = 4;
+    for (int i = 0; i < 16; i++) { bmp.push_back(0); bmp.push_back(0); bmp.push_back(i == 1 ? 0xFF : 0); bmp.push_back(0); }
+    for (int y = 0; y < 8; y++) for (int b = 0; b < 4; b++) bmp.push_back(0x11);
+    for (int y = 0; y < 8; y++) { bmp.push_back(y == 7 ? 0x80 : 0); bmp.push_back(0); bmp.push_back(0); bmp.push_back(0); }
+    std::vector<uint8_t> ico = { 0, 0, 1, 0, 1, 0, 8, 8, 16, 0, 1, 0, 4, 0 };
+    for (int i = 0; i < 4; i++) ico.push_back(uint8_t(bmp.size() >> (8 * i)));
+    ico.push_back(22); ico.push_back(0); ico.push_back(0); ico.push_back(0);
+    ico.insert(ico.end(), bmp.begin(), bmp.end());
+    const wow::IconImage img = wow::DecodeIco(ico);
+    CHECK_EQ(img.width, 8);
+    CHECK_EQ(img.rgba[0], 0u);
+    CHECK_EQ(img.rgba[1], 0xFFFF0000u);
+    CHECK_EQ(img.rgba[63], 0xFFFF0000u);
+}
+
+TEST("icons: the Icons folder's presets read, the largest image of each")
+{
+    int read = 0;
+    for (const char* name : { "WoW Engine.ico", "WoWViewer.ico" })
+    {
+        std::ifstream f(std::string(WOWENGINE_SOURCE_DIR) + "/Icons/" + name, std::ios::binary);
+        CHECK(f.good());
+        if (!f) continue;
+        std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        const wow::IconImage img = wow::DecodeIco(d);
+        CHECK_EQ(img.width, 48);
+        int opaque = 0;
+        for (uint32_t c : img.rgba) if (c >> 24) opaque++;
+        CHECK(opaque > 48 * 48 / 4);
+        read++;
+    }
+    CHECK_EQ(read, 2);
 }

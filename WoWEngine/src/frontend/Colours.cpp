@@ -19,6 +19,9 @@
 
 #include "core/EngineText.h"
 #include "core/Skirmish.h"
+#include "core/FileBytes.h"
+#include "core/GameFiles.h"
+#include <map>
 #include "core/ShadeTable.h"
 #include "frontend/Canvas.h"
 #include "battlemap/BattleMap.h"
@@ -73,12 +76,32 @@ namespace wow
             std::function<int(int)> hueOf;        // a row's turn now
             std::vector<size_t> sliderRows;       // the buttons that are the sliders, in Rows' order
             bool humanSide = true;                // the civil war's other side shown in the player's own colours
+            size_t iconRow = size_t(-1);          // (round 414) the icon's row, and the icon drawn at its end
+            IconImage icon;
 
             void Draw(Canvas& canvas) const override
             {
                 Menu::Draw(canvas);
                 uint32_t* px = canvas.Pixels();
                 const int W = canvas.Width(), H = canvas.Height();
+                // (round 414) the player's icon at its row's right end, as tall as the row allows, its see-through
+                // pixels the row's own (each pixel the icon's nearest, so a 32 x 32 one keeps its sharp pixels)
+                if (iconRow < buttons.size() && icon.width > 0 && icon.height > 0)
+                {
+                    const Rect& b = buttons[iconRow].rect;
+                    const int size = std::max(8, b.h - 4);
+                    const int x0 = canvas.OriginX() + b.x + b.w - size - 8, y0 = canvas.OriginY() + b.y + (b.h - size) / 2;
+                    for (int y = 0; y < size; y++)
+                        for (int x = 0; x < size; x++)
+                        {
+                            const uint32_t c = icon.rgba[size_t(y * icon.height / size) * size_t(icon.width) + size_t(x * icon.width / size)];
+                            const int a = int(c >> 24), sx = x0 + x, sy = y0 + y;
+                            if (!a || sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+                            uint32_t& d = px[size_t(sy) * size_t(W) + size_t(sx)];
+                            auto mix = [&](int sh) { return uint32_t((int((c >> sh) & 0xFF) * a + int((d >> sh) & 0xFF) * (255 - a)) / 255) << sh; };
+                            d = 0xFF000000u | mix(16) | mix(8) | mix(0);
+                        }
+                }
                 for (size_t r = 0; r < sliderRows.size() && r < std::size(Rows); r++)
                 {
                     if (sliderRows[r] >= buttons.size()) continue;
@@ -149,6 +172,18 @@ namespace wow
         // noon and a small force coming at it; its Escape menu has Colours, and leaving it comes back here
         // (round 364) the models page first (the four models turned live), the battle from there
         if (!InGame()) m->AddButtonText(CmdColourModels, res.String(enginetext::CoModels));
+        // (round 414, the owner: "the icons can be picked for players just like the colours") the player's icon, the
+        // Icons folder's presets in turn ([Multiplayer] "Player icon", none by default); the clan tag sent to the other
+        // players is to come (TASKLIST N1)
+        if (!InGame())
+        {
+            const std::string chosen = ini.GetString("Multiplayer", "Player icon", "");
+            std::string shown = res.String(enginetext::CoIconNone);
+            for (auto& [name, image] : PlayerIcons())
+                if (name == chosen) { shown = name; m->icon = image; }
+            m->iconRow = m->ButtonCount();
+            m->AddButtonText(CmdColourIcon, enginetext::FillText(res.String(enginetext::CoIcon), shown));
+        }
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
@@ -283,6 +318,20 @@ namespace wow
         if (command.id == CmdColourCampaigns)
         {
             ini.SetBool("Colours", "In campaigns", !ini.GetBool("Colours", "In campaigns", false));
+            const int back = screen ? screen->Previous() : 0x90;
+            ShowMenu(ColourPicker(back), back);
+            return true;
+        }
+        if (command.id == CmdColourIcon)
+        {
+            // the next icon by name, after the last none
+            const auto icons = PlayerIcons();
+            const std::string chosen = ini.GetString("Multiplayer", "Player icon", "");
+            std::string next;
+            for (size_t i = 0; i < icons.size(); i++)
+                if (icons[i].first == chosen) { next = i + 1 < icons.size() ? icons[i + 1].first : ""; break; }
+            if (chosen.empty() && !icons.empty()) next = icons[0].first;
+            ini.SetString("Multiplayer", "Player icon", next);
             const int back = screen ? screen->Previous() : 0x90;
             ShowMenu(ColourPicker(back), back);
             return true;
@@ -440,5 +489,28 @@ namespace wow
         warMap.reset();
         skirmishActive.reset();
         SwitchSide(human);
+    }
+
+    std::vector<std::pair<std::string, IconImage>> FrontEnd::PlayerIcons() const
+    {
+        std::map<std::string, IconImage> byName;
+        std::vector<std::filesystem::path> places(files.Overlays().rbegin(), files.Overlays().rend());
+        places.push_back(files.Root());
+        for (const auto& place : places)
+        {
+            auto folder = GameFiles::ResolveIn(place, "Icons");
+            std::error_code ec;
+            if (!folder || !std::filesystem::is_directory(*folder, ec)) continue;
+            for (const auto& entry : std::filesystem::directory_iterator(*folder, ec))
+            {
+                std::string ext = entry.path().extension().string();
+                for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                if (ext != ".ico") continue;
+                const std::vector<uint8_t> data = ReadFileBytes(entry.path());
+                try { byName[entry.path().stem().string()] = DecodeIco(data); }
+                catch (const std::exception& e) { SDL_Log("Icons: %s not read: %s", entry.path().string().c_str(), e.what()); }
+            }
+        }
+        return { byName.begin(), byName.end() };
     }
 }

@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-414 (round 414)
+
+- Game Options, Colours, Your icon: the player picks an icon, the Icons folder's .ico files in turn, shown at the row's
+  end ([Multiplayer] "Player icon", none by default). The Icons folder ships with WoW Engine's icon and WoWViewer's red
+  one as the presets; any .ico put there (or in a mod's Icons) joins them.
+- core/Ico: .ico read (1, 4, 8, 24, 32 bits, AND masks, PNG inside) and written (32 bits), tested.
+- TASKLIST N1-N3: clan tags drawn over the templates and sent in lobbies, live battle maps beside the war map, the
+  players-to-bots and difficulty-to-rank ratios in the state space.
+- docs/METADATA.md: metadata on every map, earth, campaign and save, achievements, and the users' backup as state
+  spaces, laid out for far later (after the release and the new trailer); leaderboards last of all.
+
 ## WoWEngine-update-413 (round 413)
 
 - The original executable plays the disc's .smk movies: WoWRevived's Smackw32 hands any movie with no .mp4 to the

@@ -149,7 +149,8 @@ namespace wow::enginetext
         EarthOriginal, EarthCounts,                                                                           // 1942-1943 (round 409)
         KyEdClone,                                                                                            // 1944 (round 409)
         KyEdSites,                                                                                            // 1945 (round 411)
-        Last = 1945,
+        CoIcon, CoIconNone,                                                                                   // 1946-1947 (round 414)
+        Last = 1947,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -754,6 +755,8 @@ namespace wow::enginetext
         { EePaintSea, { "Sea painted (Backspace undoes).", "Mer peinte (Retour arrière annule).", "Meer gemalt (Rücktaste macht rückgängig).", "Mare dipinto (Backspace annulla).", "Mar pintado (Retroceso deshace)." } },
         { KyEdClone, { "Clone brush (Shift: pick up)", "Pinceau de clonage (Maj : prélever)", "Klonpinsel (Umschalt: aufnehmen)",
                        "Pennello clone (Maiusc: preleva)", "Pincel de clonar (Mayús: tomar)" } },
+        { CoIcon, { "Your icon: %s", "Votre icône : %s", "Ihr Symbol: %s", "La tua icona: %s", "Tu icono: %s" } },
+        { CoIconNone, { "none", "aucune", "keines", "nessuna", "ninguno" } },
         { KyEdSites, { "Build sites shown or hidden", "Sites de construction affichés ou cachés", "Bauplätze zeigen oder verbergen",
                        "Siti di costruzione mostrati o nascosti", "Sitios de construcción mostrados u ocultos" } },
         { EarthOriginal, { "Original: %s", "Original : %s", "Original: %s", "Originale: %s", "Original: %s" } },

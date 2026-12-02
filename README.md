@@ -872,6 +872,7 @@ battle** opening a short battle to try them on ( a battle's Escape menu has Colo
 shows each side's command building and construction machine in the colours as you change them, and its **Dump the
 game for reskinning** writes the whole game's content ( pictures, model textures, sounds, maps ) to a "Reskin dump"
 folder, each part laid out as the engine reads it back, with a README-RESKIN.txt saying which readme covers what.
+From the main menu, **Your icon** picks a player icon from the Icons folder ( WoW Engine's, WoWViewer's red one, or any .ico put there or in a mod ), shown at the row's end; clan tags drawn over these, shown to the other players in a match, are to come.
 A battle under way changes at once. In a game it sets that game's colours, kept beside its saves; from the main menu,
 your own for the civil wars, skirmishes and network matches, and for the Human and Martian campaigns only when
 **Campaigns: these colours too** is set (off by default, so a campaign stays in the original colours unless you choose

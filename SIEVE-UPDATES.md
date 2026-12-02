@@ -130,3 +130,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 411 | 411 (the engine at 383) | - | - | WoWEngine only: the AI's build sites shown in the battle map editor |
 | 412 | 412 (the engine at 383) | - | - | WoWEngine only: the original executable's two DLLs built with the Windows release |
 | 413 | 413 (the engine at 383) | - | - | WoWEngine only: the original executable plays the disc's .smk movies through its own Smacker library |
+| 414 | 414 (the engine at 383) | - | - | WoWEngine only: a player icon picked on the Colours menu |

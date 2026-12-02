@@ -97,6 +97,7 @@ namespace wow::settingstable
         { "Multiplayer", "Skip briefings", "0", "A match's briefings and debriefings skipped." },
         { "Multiplayer", "Relay", "0", "Host and join through a relay server (wowrelay, README-RELAY.txt) rather than directly." },
         { "Multiplayer", "Relay server", "", "The relay's address (host or host:port, port 29899 if none)." },
+        { "Multiplayer", "Player icon", "", "The player's icon: an .ico of the Icons folder, by name (Colours, Your icon). Empty: none." },
         { "Multiplayer", "Port", "29898", "The port a directly hosted match listens on (TCP). The LAN announcements use UDP 29897." },
         { "Multiplayer", "Join", "", "The address (host or host:port) or the relay's game code last joined." },
         // [WoW Engine]

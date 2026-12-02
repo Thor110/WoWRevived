@@ -524,6 +524,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     images couldn't be read here (archive.org's storage host refused by this session), so where the disc keeps the
     DLL is to be checked; both places are covered. J1d noted.
 
+51. **Round 414**: N0, the player's icon (core/Ico, FrontEnd::PlayerIcons over the Icons folders, Colours' Your icon
+    row drawing it, [Multiplayer] "Player icon"; three tests), checked with the agent; the Icons folder in the release
+    (make_release.py); TASKLIST N1-N3; docs/METADATA.md (N4, a layout for far later).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
