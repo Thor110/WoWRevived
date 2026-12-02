@@ -433,6 +433,9 @@ namespace wow
         // from `<save>.colours` beside its save, then as the picker sets them in the game): the Humans', the
         // Martians', a civil war's rivals'; none, and the player's own ([Colours]) are used
         std::optional<int> gameHue[3];
+        std::optional<int> ModHue(int which) const;       // (round 426) the enabled mods' own colours (mod.txt)
+        mutable std::optional<int> modHues[3];
+        mutable bool modHuesRead = false;
         int Hue(int which) const;
         bool InGame() const;          // a single-player game under way (the picker then sets its colours)
         void SaveGameColours(const std::filesystem::path& save) const;

@@ -25,11 +25,16 @@ years of work the owner has marked as after the release. What stands between now
   to finish is what's needed.)
 - [ ] R3. The owner's hand checks on Windows: an install from the discs; the original game from the launcher's
   Options (its movies, .mp4 and the disc's .smk through smackw32_original.dll); a match through wowrelay
-- [ ] R1b. The seeds and the state space variables fine-tuned before the release (round 420, the owner): every seed
+- [x] R1b. The seeds and the state space variables fine-tuned before the release (round 420, the owner): every seed
   key explained (core/SeedKeys.h, tested), counted (core/StateSpace.h) and its range kept; versions loadable by all
-  that follow (saves and records name their update; lines of older formats read)
-- [ ] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
-  finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again
+  that follow (saves and records name their update; lines of older formats read). (Round 423: every key of every kind
+  of line tested to be explained, every number pushed past its range read back inside it; round 426: a last sweep of
+  48 battles, plain, civil war and large with fortresses, 900 ticks each, all clean)
+- [~] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
+  finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again. (Round 424:
+  three reviewers, multiplayer control, performance and rounds 418-423, their findings checked and fixed; round 425:
+  the formats audit, its TEXT.ojd risk fixed. A full "run the review workflow" across the whole source stays the
+  owner's call)
 - [ ] R5. The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
   announcement made one account; then "Run workflow" with "release" ticked, the draft checked and published (the owner)
   (Round 422, the owner: "maybe push a release build v0.3.3 and prepare for the trailer once we push a build we can
@@ -54,13 +59,20 @@ years of work the owner has marked as after the release. What stands between now
   from it (docs/CALENDAR.md, tools/make_calendar.py), so a day's cheer is a line added; in the long run a touch for
   special days or every day of the year (hats, simple dress-up, mirrored), events of their own, and a "turn every
   touch on" button
-- [ ] R10. Logs that are always useful (round 424, the owner): every log says what a fixer needs (the version and update,
+- [~] R10. Logs that are always useful (round 424, the owner): every log says what a fixer needs (the version and update,
   the settings that differ from the defaults, each touch and option in play, what was loaded from where), so a log a
   player sends is enough to find a problem; any counting of which options players use only ever from logs they choose
-  to send, never collected otherwise
-- [ ] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
+  to send, never collected otherwise. (Round 426: every log opens with the build and platform and the settings not at
+  their defaults, players' names and relay addresses left out)
+- [~] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
   release carries read through as a player would (the README's section 15, the README-*.txt guides, PATCHNOTES.md,
-  the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed
+  the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed. (Rounds
+  425-426: the FAQ, multiplayer and mods guides, README section 15 read through, the v0.3.3 release notes at the top
+  of PATCHNOTES.md, the Discord announcement)
+
+**Before v0.3.3 goes out, all that's left is the owner's:** R3 (the hand checks on Windows: an install from the discs,
+the original game from the launcher, a match through wowrelay, a German or Spanish manual opened), R4's full review if
+wanted ("run the review workflow"), and R5 (Run workflow with release ticked, the draft checked, published). Then R6.
 
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
@@ -342,7 +354,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     for all five languages uploaded as a release of their own on GitHub (a loose release, beside the game's), the
     launcher downloading them with one click or a tick ("the original WoWRevived movie upscales"), as the mod launcher
     does for mods; and from that, a platform for the movies' variants: scales, resolutions, upscales, downscales and
-    mishaps, each a branch with its parent (METADATA.md), the same state space as everything else
+    mishaps, each a branch with its parent (METADATA.md), the same state space as everything else. (Round 426, how,
+    for now: the movies are .mp4 files beside the .smk in FMV, FMV-Human and FMV-Martian, which both executables play
+    from the game's folder; one GitHub release of their own (a tag such as hd-movies-1) holding a zip for each set
+    of movies that differs (the language versions whose timing differs, each zip laid out as the game's folders,
+    plus one of the movies every language shares, if they can be told apart), each under GitHub's 2 GB a file;
+    players extract the one for their language over the game until the updater fetches it by the install's
+    language)
   - [ ] C0k. Every language, later (round 422, the owner: "record this process for the pdfs ... prepare a series of
     tests and routine to create at least the text and manuals for all spoken and or written languages ... a super
     future thing for now just the base five languages but planning the systems and hooks for future infinite"): the

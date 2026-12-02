@@ -779,6 +779,22 @@ int main(int argc, char** argv)
         }
         wow::Vfs vfs(*files);
         wow::Settings ini(vfs.Files());
+        // (round 426, TASKLIST R10, the owner: "log files are always useful") what a fixer needs first: the build, and
+        // every setting that isn't its default (the players' names and relay addresses left out)
+        {
+            SDL_Log("WoW Engine v%s (update %d) on %s", WOWENGINE_VERSION, WOWENGINE_UPDATE, SDL_GetPlatform());
+            std::string changed;
+            int count = 0;
+            for (const wow::settingstable::Setting& s : wow::settingstable::Settings)
+            {
+                if (std::strcmp(s.section, "Multiplayer") == 0) continue;
+                const std::string value = ini.GetString(s.section, s.name, s.example);
+                if (value == s.example) continue;
+                changed += std::string(count ? "; " : "") + "[" + s.section + "] " + s.name + "=" + value;
+                count++;
+            }
+            SDL_Log("Settings not at their defaults: %s", count ? changed.c_str() : "none");
+        }
         // (round 381) WoWRevived.ini made and documented if it's missing or a setting is new (not in a screenshot or
         // agent run: those leave the install as it is), so no default copy is shipped
         if (options.screenshot.empty() && options.agent.empty() && !ini.Document()) SDL_Log("WoWRevived.ini: couldn't be written");

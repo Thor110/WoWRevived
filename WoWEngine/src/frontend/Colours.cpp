@@ -200,12 +200,39 @@ namespace wow
         which = std::clamp(which, 0, 2);
         int v = 0;
         if (gameHue[which] && InGame()) v = *gameHue[which];
+        else if (const std::optional<int> mod = ModHue(which)) v = *mod;
         else if (InGame() && !skirmishActive && !IsCivilWar(campaign) && !ini.GetBool("Colours", "In campaigns", false)) v = Rows[which].fallback;
         else v = ini.GetInt("Colours", Rows[which].key, Rows[which].fallback);
         return ShadeTable::NormalDegrees(v);
     }
 
     bool FrontEnd::InGame() const { return !netMatch && (warMap || ActiveWarMap()); }
+
+    // (round 426, the owner: an editor or game "loadable in any mod's colours") a mod's own colours: its mod.txt's
+    // "hue humans = 30" lines, the same keys as a save's .colours file, the first mod in the list that gives each;
+    // under a game's own colours, over the player's and the original's
+    std::optional<int> FrontEnd::ModHue(int which) const
+    {
+        if (!modHuesRead)
+        {
+            modHuesRead = true;
+            for (const auto& folder : modFolders)
+            {
+                std::ifstream in(folder / "mod.txt", std::ios::binary);
+                std::string line;
+                while (std::getline(in, line))
+                {
+                    const size_t eq = line.find('=');
+                    if (eq == std::string::npos) continue;
+                    std::string key = line.substr(0, eq);
+                    while (!key.empty() && (key.back() == ' ' || key.back() == '\t')) key.pop_back();
+                    for (int k = 0; k < 3; k++)
+                        if (key == Rows[k].fileKey && !modHues[k]) modHues[k] = ShadeTable::NormalDegrees(std::atoi(line.c_str() + eq + 1));
+                }
+            }
+        }
+        return modHues[std::clamp(which, 0, 2)];
+    }
 
     // `<save>.colours`: "hue humans = 30" lines, only the game's own; none, and the file goes
     void FrontEnd::SaveGameColours(const std::filesystem::path& save) const

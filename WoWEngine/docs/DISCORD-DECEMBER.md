@@ -43,6 +43,7 @@ running list, a line a round, stays in DISCORD.md.
 - The game's language changed from the launcher (speech and movies from that language's discs, only what differs written); German and Spanish manuals remade from the English scan, every page translated.
 - How many pods the Martians get is an option now (Pods in WoWRevived.ini; the original's 8).
 - Network matches check that both players have the same game, mods and packs before starting; battles draw faster; something festive on the menus on Christmas Day.
+- WoWEngine --map-editor and --save-editor open the editors straight away (WoWViewer's buttons too); mods can bring their own colours.
 - Presets, Clean up the kept copies: the old logs and records removed with a second click.
 - Units to a built group (a Modern option): factories build groups of any size, up to 256.
 - Sound borders scaled (a Modern option): on wide screens sounds fade alike on every side.

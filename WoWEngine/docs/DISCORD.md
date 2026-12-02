@@ -123,4 +123,5 @@ new lines go at the end.
 - How many pods the Martians get is now an option (Pods in WoWRevived.ini; the original's 8).
 - Network matches check both games are the same (release, mods, packs) before they start; battles draw faster; a little surprise on Christmas Day.
 - The original game from the launcher is safe with the shared text file again; WoWEngine --map-editor and --save-editor open the editors directly.
+- Mods can bring their own colours; logs open with what a fixer needs.
 - Installing again from another language's discs writes only the files that differ (text, speech, sounds, movies); the rest is left alone.

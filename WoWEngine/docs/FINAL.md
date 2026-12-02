@@ -589,6 +589,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     --save-editor; WoWViewer's OpenInEngine for its map and save editor buttons; README-FAQ and README-MULTIPLAYER
     brought up to date; F2-F5 noted (unpacking, voices, rendering's far end, every avenue).
 
+63. **Round 426**: FrontEnd::ModHue (mod.txt's hue keys, under a game's own colours, over the player's); the log's
+    first lines (the build, the platform, the settings not at their defaults but [Multiplayer]'s); R1b ticked (48
+    battles swept clean), R4 and R7 brought up to date, the release cut's remaining steps listed as the owner's;
+    docs/RELEASE-NOTES.md, put at the top of the draft release's notes by the workflow; README-MODS colours.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

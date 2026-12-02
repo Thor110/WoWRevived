@@ -87,7 +87,10 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          python3 sieve_notes.py notes > PATCH-NOTES.md
+          # (round 426) the release's own notes for players first (WoWEngine/docs/RELEASE-NOTES.md, written for each
+          # release), then the versions and the commits
+          { if [ -f WoWEngine/docs/RELEASE-NOTES.md ]; then cat WoWEngine/docs/RELEASE-NOTES.md; echo; echo "---"; echo; fi
+            python3 sieve_notes.py notes; } > PATCH-NOTES.md
           cat PATCH-NOTES.md >> "$GITHUB_STEP_SUMMARY"
           python3 sieve_notes.py check || echo "::warning::$(python3 sieve_notes.py check)"
       - name: Keep the patch notes

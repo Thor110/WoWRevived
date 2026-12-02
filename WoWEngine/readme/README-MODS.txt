@@ -49,6 +49,17 @@ mod.txt is plain text, a setting a line:
 
 Without it the folder's name is shown.
 
+A mod can bring its own colours too, in mod.txt, the same lines a save's .colours file has (each a turn of the
+side's colours in degrees, 0-359):
+
+    hue humans = 180
+    hue martians = 90
+    hue civil war other side = 150
+
+They're used in every game and editor started with the mod on (WoWEngine --map-editor opens the editors in them
+too), under a game's own colours (a save's, a custom campaign's) and over yours from Game Options, Colours. The
+first mod in the list that gives a side's colour wins.
+
 
 2. TURNING THEM ON
 ------------------

@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-426 (round 426, v0.3.3 update 426)
+
+- A mod can bring its own colours: "hue humans = 180" and the like in its mod.txt (README-MODS.txt), used in every
+  game and editor started with it on, so WoWViewer's Map Editor button opens the editors in any mod's colours.
+- Every log now opens with the build and the settings not at their defaults, so a log sent with a report says what
+  a fixer needs first.
+- Getting ready for v0.3.3: the release's own notes for players (RELEASE-NOTES.md, at the top of the GitHub
+  release), a last sweep of 48 battles clean, the release checklist brought up to date.
+
 ## WoWEngine-update-425 (round 425, v0.3.3 update 425)
 
 - The original game started from the launcher is safe with the game's text again: the launcher no longer writes
