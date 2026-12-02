@@ -364,9 +364,27 @@ namespace WoWViewer
             else { label5.Text = $"Sound Length : {duration:F2} seconds"; }
             return samples;
         }
+        // (round 425) WoW Engine's own editors, where it's beside WoWViewer (or one folder up): the earth and battle map
+        // editors and the save editor are the game's now, so these buttons open them there (--map-editor,
+        // --save-editor), and WoWViewer's own forms only when the engine isn't found
+        private bool OpenInEngine(string flag)
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            foreach (string dir in new[] { baseDir, Path.Combine(baseDir, "..") })
+                foreach (string name in new[] { "WoWEngine.exe", "WoWEngine" })
+                {
+                    string exe = Path.GetFullPath(Path.Combine(dir, name));
+                    if (!File.Exists(exe)) continue;
+                    var start = new System.Diagnostics.ProcessStartInfo(exe, flag) { WorkingDirectory = Path.GetDirectoryName(exe) ?? dir, UseShellExecute = false };
+                    System.Diagnostics.Process.Start(start);
+                    return true;
+                }
+            return false;
+        }
         // open save editor window
         private void button7_Click(object sender, EventArgs e)
         {
+            if (OpenInEngine("--save-editor")) return;
             MessageBox.Show("The Save Editor isn't finished and I have stopped working on it for now." +
     "\n\nThis is because it will take a lot of work to perfect." +
     "\n\nThe only functionality currently there is date/time/save name/swap sides." +
@@ -374,7 +392,7 @@ namespace WoWViewer
             newForm(new SaveEditorForm());
         }
         // open map editor window
-        private void button8_Click(object sender, EventArgs e) { newForm(new MapEditorForm()); }
+        private void button8_Click(object sender, EventArgs e) { if (!OpenInEngine("--map-editor")) newForm(new MapEditorForm()); }
         // open text editor window
         private void button9_Click(object sender, EventArgs e) { newForm(new TextEditorForm()); }
         // create new form method

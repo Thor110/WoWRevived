@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-425 (round 425, v0.3.3 update 425)
+
+- The original game started from the launcher is safe with the game's text again: the launcher no longer writes
+  WoW Engine's own words into the shared TEXT.ojd (they'd have run past the original's table of 1333); the engine
+  has them built in, in all five languages. The launcher puts the file right at its next start.
+- Straight to the editors: WoWEngine --map-editor (or --earth-editor) opens the earth editor, the war map and battle
+  map editors a step away, and --save-editor the save editor. WoWViewer's Map Editor and Save Editor buttons open
+  them when WoWEngine is beside it.
+- docs/FORMATS.md: every game file format, what's understood, what writes it, and how much room the original has.
+- The guides brought up to date: the questions and answers (languages, manuals, the editors) and the multiplayer
+  guide (what both players need to match).
+
 ## WoWEngine-update-424 (round 424, v0.3.3 update 424)
 
 - Network matches: the two games now compare what they're made of before a match (the engine's update, the unit and

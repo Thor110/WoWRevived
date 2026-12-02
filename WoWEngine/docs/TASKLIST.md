@@ -150,6 +150,49 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   its least, if the whole is too much, the frequency, the amount and a cost as Modern options. In time the campaign
   and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place
 
+**The game's files, every one** (round 425, the owner)
+- [~] F1. Every format fully understood, editable and expandable, the original still working (TEXT.ojd, OBJ.ojd's
+  records, AI.ojd, SFX.ojd and the .WoW sound archives, KAT! archives, .spr, .cls/.atm, .iob/.wof, .fnt, saves): what
+  each holds, what's read and written, round trips tested byte for byte, the bytes still unknown, and how many entries
+  WoW.exe copes with (the owner: "the original just wouldn't notice extra entries"); written up in docs/FORMATS.md,
+  the gaps closed one by one. (Round 425, the audit: that holds for the formats whose counts are read from the file
+  (archives, scenery, models, map sizes), but TEXT (1333 ids), SFX (450 sounds) and the unit table (1009) are fixed
+  arrays in WoW.exe, full or nearly full on the disc: room only in their gaps (~86 unit ids, AI 631-695, ~116 more
+  sound samples a side). Fixed at once: the engine's own text no longer written into TEXT.ojd past 1333. Next, in
+  FORMATS.md's order: writers for OBJ/AI/SFX/TEXT.ojd, the loaders' bounds proven, real-data round trips in the
+  tests, the unknown fields named, WoWViewer's font and sprite offsets put right)
+- [ ] F2. The game unpacked (an option, reversible from the launcher): the .wow archives turned into loose files the
+  engine reads (as its loose dat, maps and sounds already are), and packed back when wanted; on Windows the original
+  executable still given its archives (unpacking takes it out of play until they're packed again, said plainly);
+  so an install is ready for the Sieve's hooks and its compression runs. (Round 425, measured on the Italian install:
+  the engine's run-length encoder writes all 455 of the game's sprites, single- and multi-frame, at exactly the
+  original's sizes with identical pictures, so the original's encoding is already as tight as that scheme goes, and
+  the archives are 99.6-100% entries, no padding to win. Where an install really gets lighter: the sounds, 110 MB of
+  plain PCM in sfx.wow and the two VOX archives, which the engine already reads as OGG (D1/248) at a tenth of the size
+  or less; the movies as .mp4; both engine-only, the original keeping its own. The owner's earlier finding of smaller
+  sprites from WoWViewer's encoder, worth comparing file by file to see where it gains)
+- [~] F5. Every avenue leads somewhere (round 425, the owner): WoWViewer hands its map and save editors to WoW Engine's
+  (--map-editor / --earth-editor, --save-editor, done in 425; its own forms only where the engine isn't beside it);
+  extracting and viewing every file, as WoWViewer does, in the engine too (wowdump extracts and lists now; a viewer
+  page in the game for the archives' pictures, sounds, texts and tables to come), each tool reaching the others
+- [ ] F6. Maps and mods across versions (round 425, the owner): the editors opened straight from the command line skip
+  the intros (done: --map-editor, --save-editor, with --mod for any mod or series of mods, so maps are made for any of
+  them); each mod and map saying the version and rules it was made under (its manifest, HOOKS.md) and translated
+  forward simply when the format moves on, or, better, formats right from the release so they needn't move; the aim
+  where they must: the state spaces of WoW Engine and the Sieve aligned, the limits found (FORMATS.md, ENGINE_LIMITS.md)
+  combing out what's possible
+- [ ] F7. For the Sieve's documents (to carry to Potentia, whose copy of the shared files changes first; round 425, the
+  owner): a lookup-table toolset, a multiplication table of primes read from either end, for guessing games and
+  prediction tables over a range of keys (factorising by the sizes of keys, narrowing a guess from both ends) and
+  scaling to them: a Sieve feature idea, to be written up there and used one day
+- [ ] F3. Voices for every language (far later): every language release's speech, briefings and sounds extracted side
+  by side (their differences listed), and from them voice models for the Humans' and the Martians' voices, so a
+  translation can have its own spoken lines and new or modded units their own voices; a modder's lines generated in
+  the same voices
+- [ ] F4. Rendering's far end (after everything else): upscaling (an ML upscaler such as DLSS or FSR where the system
+  has one, or the engine's own), the BSP/IOB models mended and drawn at any scale, system scaling throughout, as
+  options; the state space of resolutions and looks the movies' variants already point to (C0i)
+
 **Matching the original, and what its maps were marked with** (round 409, the owner; notes, each waiting on the one
 before it)
 - [ ] O1. The battle maps' markers read and placed: the original's sites (the AI's suggestions of where to build) and

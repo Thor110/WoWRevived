@@ -46,6 +46,21 @@ Is there a colour picker for each side?
 Do I need anything else installed, such as Sieve?
   No. WoWEngine needs only the original game's files. Everything it has is its own.
 
+Can I go straight to the editors?
+  Yes: start WoWEngine with --map-editor (or --earth-editor) for the earth editor, from which the war map and battle
+  map editors open, or --save-editor for the save editor. WoWViewer's Map Editor and Save Editor buttons open these
+  when WoWEngine is beside it. To list or take out the game's files, the release's wowdump (wowdump <archive> lists
+  one, wowdump <archive> <folder> extracts it) and WoWViewer both do.
+
+Can I play in another language, or change it later?
+  Yes: the launcher's Options, Language puts the game's text in English, French, German, Italian or Spanish at once.
+  For the speech, briefings and movies too, install again from that language's discs or images (Options, Install
+  again or repair): only the files that differ are written.
+
+Where's the manual?
+  The launcher's Options, The manual opens it in your PDF reader. German and Spanish installs get manuals remade from
+  the English scan (the printed ones were never scanned: if you have one, a scan would be very welcome).
+
 Is anything known to be different from the original?
   A few things, listed in the docs. One you may see: in London, the Human lorries start south of Big Ben rather
   than north-east of it.

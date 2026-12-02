@@ -12,6 +12,7 @@
 #include "install/Installer.h"
 #include "core/GameFiles.h"
 #include "core/EngineText.h"
+#include "core/TextOjd.h"
 
 #include <algorithm>
 #include <cctype>
@@ -470,6 +471,11 @@ namespace wow::install
             for (const enginetext::Entry& e : enginetext::Table)
             {
                 if (present.count(e.id)) continue;
+                // (round 425, the formats audit) only ids inside the original's table (1333, 0x414410): the launcher
+                // can start WoW.exe on this same TEXT.ojd, and it would write past its table on the engine's own
+                // (ids from enginetext::First up), which the engine has built in, in the five languages, anyway. An
+                // install the launcher merged them into before is written again without them at its next start.
+                if (size_t(e.id) >= TextTable::GameIds) continue;
                 const std::string text = enginetext::Latin1(e.text[which]);
                 const size_t length = text.size() + 1;
                 const char head[9] = { char(0xFF), char(e.id & 0xFF), char(e.id >> 8), 2, 0, char(e.id & 0xFF), char(e.id >> 8),

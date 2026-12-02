@@ -583,6 +583,12 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     drawn under the menu in its buttons' font; tools/make_calendar.py writing docs/CALENDAR.md, 366 days). Left for after the release (they touch the simulation): the steering grid, the
     effects list's sorting, the id lookups, the group icons, the HUD scaling's passes.
 
+62. **Round 425**: F1, the formats audit (docs/FORMATS.md); CopyDisc's CopyLanguageText no longer appends ids past
+    TextTable::GameIds (the original's 1333), so the launcher's original WoW.exe never reads past its table; the
+    sprites re-encoded and measured (the same sizes as the original's, all 455); --map-editor/--earth-editor and
+    --save-editor; WoWViewer's OpenInEngine for its map and save editor buttons; README-FAQ and README-MULTIPLAYER
+    brought up to date; F2-F5 noted (unpacking, voices, rendering's far end, every avenue).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

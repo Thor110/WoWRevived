@@ -141,3 +141,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 422 | 422 (the engine at 383) | - | - | WoWEngine only: the German and Spanish manuals remade whole; another language's discs write only what differs |
 | 423 | 423 (the engine at 383) | - | - | WoWEngine only: the pods' count an option; the release checked end to end; the seed keys' ranges tested |
 | 424 | 424 (the engine at 383) | - | - | WoWEngine only: the reviews' fixes (matches compare their games' data; the language reinstall; Windows paths); faster battle drawing; Christmas hats |
+| 425 | 425 (the engine at 383) | - | - | WoWEngine only: the shared TEXT.ojd kept safe for the original; the editors by name; the formats audited (FORMATS.md) |

@@ -603,11 +603,12 @@ The strings the engine adds (the Modern Options menu's title, rows and tool tips
 Saves": 37 of them) are TEXT.ojd strings like the game's own, with ids 1400 to 1437, past the game's last
 (1332). `core/EngineText.h` has them in English, French, German, Italian and Spanish.
 
-- **WoWLauncher** appends the install's language's to the game's `TEXT.ojd` when it copies WoWRevived's file in
-  (`install::CopyLanguageText`): one more record at the file's end for each id the file doesn't have, in
-  Latin-1 as the rest of the file is. The files in `resources` are not touched.
-- **The engine** reads them from the install's `TEXT.ojd` (`Resources::String`), and uses its built-in English
-  for any that aren't there (an install whose text the launcher hasn't been over, or `--no-loose`'s plain
+- **WoWLauncher** copies WoWRevived's file for the install's language in as the game's `TEXT.ojd`
+  (`install::CopyLanguageText`), adding only the game's own ids the file lacks (round 425: never the engine's,
+  1400 up, which would overflow the original's 1333-id table, and the launcher can start WoW.exe on the same file;
+  docs/FORMATS.md). The files in `resources` are not touched.
+- **The engine** reads them from the install's `TEXT.ojd` if it has them (`Resources::String`), and otherwise uses
+  its built-in strings in the install's language ([WoW Engine] "Language"), English for any not translated (an install whose text the launcher hasn't been over, or `--no-loose`'s plain
   disc text).
 - A row's tool tip is its caption's id + 20. Tool tips have no line breaks in the file: the menu wraps them
   at 46 characters (`Menu::SetLastTip`). The captions keep to about 30 characters, the width of a column.

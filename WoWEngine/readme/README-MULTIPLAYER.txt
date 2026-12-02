@@ -100,8 +100,10 @@ on a match later: Network Campaign, Load Network Campaign lists the matches this
 Known limits
 ------------
 
-  - Both players need the same version of WoWEngine (the game says so if they don't), and the same [Main] Game
-    Frequency.
+  - Both players need the same release of WoWEngine, the same game data (OBJ.ojd, AI.ojd), the same mods and the
+    same texture packs' models: the two games compare these before a match and refuse it, saying which part
+    differs, if they don't match. The host's rules (the tuning, the Modern Gameplay rules, the battle grid, the game's
+    updates a second) are used by both.
   - The two games must compute exactly the same things. Built from the same source with the same settings they
     do. Between different systems (Windows, Linux, macOS) they should, but that hasn't been shown for every case
     yet. If the two ever differ, "The two games are out of step" shows, the host's war map is sent to the other

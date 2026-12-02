@@ -329,6 +329,11 @@ namespace
             if (arg == "--human") o.side = 1;
             else if (arg == "--martian") o.side = 0;
             else if (arg == "--open" && i + 1 < argc) o.open = int(std::strtol(argv[++i], nullptr, 0));
+            // (round 425, the owner: "every avenue should lead somewhere") the editors by name, so WoWViewer, a
+            // shortcut or a script can go straight to them: the earth editor (and its war map and battle map editors
+            // from there), and the save editor
+            else if (arg == "--earth-editor" || arg == "--map-editor") o.open = 0x9054;
+            else if (arg == "--save-editor") o.open = 0x9028;
             // (update 316, docs/SKIRMISH.md) a skirmish from its settings line, started at once
             else if (arg == "--skirmish" && i + 1 < argc) { o.skirmish = argv[++i]; o.open = 0x902A; }   // (0x902A: the command line chose its numbers, no warning)
             // (update 324, docs/SKIRMISH.md "Checking a record") a record played back from a file; --verify checks it
