@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 476
+
+- The requested pod's first way in is the Build List: the player's Martian tripod factories (96-98), whose lists are
+  the Martians' vehicles; the research panel's way in comes next, as a toggle beside it. [Modern] "Pod requests" 0 off
+  (default), 1 the Build List; the research way will take another value, and both together a third.
+- The sector is picked on the war map as soon as the pod is chosen, before it's queued (the owner: "then you might pick
+  a sector on the warmap"); the right button leaves it to the pods' rules, as everything is a setting.
+- (The owner, round 476: "the pod landing shouldn't be instant, it should also have a time delay as it is supposed to
+  be coming from mars") It isn't: from the request it waits [Tweak] "Pod request hours" (72 game hours, 1 at the
+  least), its flight from Mars, in the factory's queue, then lands. The round's test set 2 hours to see it land soon.
+- A requested pod is its own: it doesn't use up one of the timer's pods ("Pods"), and it takes [Tweak] "Pod request
+  hours" (72) rather than a build time, the pod having no build time of its own in OBJ.ojd.
+- The pod's sector is kept in its queue entry's target (0x504F00nn), so it's in the save with the factory's queue.
+- (The owner) The pods are the modding notes' example of one feature reached several ways, each a toggle: README-MODS.txt
+  section 5, SYSTEMS.md "One feature, several ways in". Missile strikes and the like are the owner's guess at what else
+  might fit, an example for mod makers, not a plan.
+
 ## Round 475
 
 - The pods' landing sector and load (V034-PLAN.md 2.23) start as rules of the game, not yet a request in play: the

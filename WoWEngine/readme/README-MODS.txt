@@ -136,3 +136,24 @@ campaign's battles and nowhere else.
 
 Share your own changed files only, never the game's (a dump, or files copied from it unchanged). A network match
 plays by the host's rules; each player's mods are only their own look and sound.
+
+
+5. ONE FEATURE, TWO WAYS IN (AN EXAMPLE TO FOLLOW)
+--------------------------------------------------
+
+A good feature in WoW Engine is one rule with settings, reached in more than one way, each way a toggle. The
+Martians' pods show it:
+
+    the rule        A pod lands somewhere, carrying something: [Tweak] "Pod sector", "Pod load", "Pod units"
+                    (a mod's "pod sector", "pod load", "pod units"; a custom campaign's own over both).
+    on a timer      The original's: [Tweak] "Pods" and "Pod Interval (hours)".
+    built           [Modern] "Pod requests" = 1: the pod at the end of a Martian vehicle factory's Build List,
+                    a sector clicked on the war map for it, landing [Tweak] "Pod request hours" later.
+    researched      (To come) the same request from the research panel, as a research item.
+
+Every way in uses the same rule, so whoever sets it (the player, a mod, a campaign) sets it once for all of
+them, and each way can be turned on or off without the others. When you make something new, ask whether it fits
+the same shape: a missile strike, reinforcements, a supply drop or a scouting flight might be researched once
+and then always there, or built each time it's wanted, with a target picked on the war map either way. Make the
+thing itself one rule with its settings, then let each way in be a toggle over it, off by default, so the game
+plays as the original until someone turns it on.

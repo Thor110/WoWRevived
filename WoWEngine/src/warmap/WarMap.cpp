@@ -954,12 +954,19 @@ namespace wow
         if (podChoice.sector >= 1 && podChoice.sector <= warmap::Geo().count) sector = podChoice.sector;
         if (!podChoice.units.empty()) load = &podChoice.units;
         else if (podChoice.load >= 1 && podChoice.load <= 4) load = &Loads[podChoice.load - 1];
+        pods++;
+        LandPod(sector, *load, false);
+    }
+
+    // A pod's units put in its sector and the landing told (DropPod's own, and a requested one's, round 476)
+    void WarMap::LandPod(int sector, const std::vector<int>& load, bool requested)
+    {
         const bool human = PlayersHuman();
         std::string types;
-        for (int type : *load)
+        for (int type : load)
             if (unitData.count(type)) { AddUnit(type, sector, !human); types += (types.empty() ? "" : ",") + std::to_string(type); }
-        pods++;
-        SDL_Log("War map: pod %d of %d landed in sector %d carrying %s", pods, podCount, sector, types.c_str());
+        if (requested) SDL_Log("War map: a requested pod landed in sector %d carrying %s", sector, types.c_str());
+        else SDL_Log("War map: pod %d of %d landed in sector %d carrying %s", pods, podCount, sector, types.c_str());
         // who holds it now the pod's units are in (each one added worked it out again, 0x43CEB0 -> 0x43CA40), as
         // Human 0 / Martian 1 / no one 2: one no one held is the Martians' now, and PodLanded only notes the landing
         int who = owner[size_t(sector)] == 2 ? 2 : (owner[size_t(sector)] == 0) == human ? 0 : 1;
@@ -2024,6 +2031,9 @@ namespace wow
             canvas.DrawString(0x72, line, { 8, y, w - 16, 14 }, 0, colours.items);
         }
         DrawBuildWindow(canvas);
+        // (round 476) waiting for a requested pod's sector: the line that says so, across the top
+        if (podPickRef >= 0)
+            canvas.DrawString(0x6F, res.String(enginetext::PdPick), { 0, 4, hudW, 16 }, TextCentreX);
         // the popup menu over everything (z 0x61B2): each item's icon, the next frame while the mouse is on it
         // (*provisional*: the hot button's frames aren't traced)
         for (size_t i = 0; i < popup.size(); i++)
@@ -2046,6 +2056,11 @@ namespace wow
     {
         int x = HudX(px), y = HudY(py);
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page, 0x4A41EF)
+        if (podPickRef >= 0)    // (round 476) the right button: the requested pod's sector drawn
+        {
+            if (down) { Issue({ game::MapBuild, 0, {}, { 5, podPickRef, 0 } }); podPickRef = -1; }
+            return std::nullopt;
+        }
         if (!popup.empty() && !infoBox)
         {
             // held open (the game's): let go on an item it acts, anywhere else (or pressed off the items) it closes
@@ -3507,6 +3522,18 @@ namespace wow
             }
             if (item < 0) ClosePopup(false);
             else if (!down) ActivatePopupItem(size_t(item));
+            return std::nullopt;
+        }
+        // (round 476) a requested pod's sector: a click on one sends it there, the right button draws it
+        if (podPickRef >= 0)
+        {
+            if (!down) return std::nullopt;
+            const int sector = SectorAt(x, y);
+            if (sector >= 1)
+            {
+                Issue({ game::MapBuild, 0, {}, { 5, podPickRef, sector } });
+                podPickRef = -1;
+            }
             return std::nullopt;
         }
         if (BuildWindowClick(x, y, down)) return std::nullopt;

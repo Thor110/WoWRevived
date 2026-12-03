@@ -109,6 +109,7 @@ namespace wow::settingstable
         { "Modern", "12 o'clock", "0", "The war map's finishing times show noon and midnight as 12pm and 12am (round 398); off, as the original,\n00pm and 00am." },
         { "Modern", "Side swap", "0", "H switches the side you play in a single-player game, on the war map and the battle map, as the editor\ndoes (round 387; never in a network match; off so it can't be pressed by chance). The computer goes on playing\nits own side." },
         { "Modern", "Layered war map, Humans", "0", "A Multiverse earth's war map, as the Humans see it, painted in layers by height (1) or from blocks of\ntheir own map's fields and hills (0)." },
+        { "Modern", "Pod requests", "0", "A pod asked for in play (round 476; V034-PLAN.md 2.23): 0 none, as the original; 1 the pod at the end of a\nMartian vehicle factory's Build List, then a sector clicked on the war map for it to land in (the right button: drawn\nas the pods' rules say); it lands [Tweak] \"Pod request hours\" later with the pods' load. Not in a network game." },
         { "Modern", "Build List tips", "1", "The tool tip over a Build List's item or queue slot: 0 the name, as the original (with what it needs),\n1 the name and the type's description (the text of its information page; the default, the owner's choice, to help\nplayers learn the game), 2 the description alone (round 474)." },
         { "Modern", "Layered war map, Martians", "1", "A Multiverse earth's war map, as the Martians see it, painted in layers by height (1) or from blocks of\ntheir own map's red rock (0)." },
         // [Multiplayer] (update 282)
@@ -277,6 +278,7 @@ namespace wow::settingstable
         { "Tweak", "Pods", "8", "How many pods the Martians get in all (the original: 8; 0 none)." },
         { "Tweak", "Pod sector", "0", "Where the Martians' pods land: 0 drawn from the eight pod sectors near their home, as the original; a\nsector's number (1-30, one the earth has), every pod there; a mod's \"pod sector\" over it (round 475)." },
         { "Tweak", "Pod load", "0", "What each pod carries: 0 one of the original's four loads drawn; 1 a Scout Machine, 2 Scout and Handling\nMachines, 3 Scout Machine and Digging Mechanism (4 as 2, the original's fourth); a mod's \"pod load\" over it (round 475)." },
+        { "Tweak", "Pod request hours", "72", "With [Modern] \"Pod requests\": the hours from asking for a pod to its landing, its flight from Mars (round 476;\nnever at once, 1 at least)." },
         { "Tweak", "Pod units", "", "The types a pod carries, over Pod load: numbers apart by commas, as \"62, 89, 91\" (at most 16; ones the unit\ntable doesn't know left out); a mod's \"pod units\" over it (round 475)." },
         { "Tweak", "HumanFriend Armour Modifier", "1.800000", "" }, { "Tweak", "HumanEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "MartianFriend Armour Modifier", "1.800000", "" }, { "Tweak", "MartianEnemy Armour Modifier", "1.800000", "" },

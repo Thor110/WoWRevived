@@ -170,3 +170,4 @@ new lines go at the end.
 - Editor: Martian Build Lists end with a pod; editor pods land in their scorched crater without damaging anything nearby.
 - Build List tooltips can now show each unit's and building's description as well as its name (Modern option "Build List tips").
 - You can now choose where the Martians' pods land and what they carry, or keep the original's random pick (Modern Gameplay: "Pods land", "Pods carry"); custom campaigns can set their own.
+- Martian players can now order a pod from their tripod factories and click the sector where it lands (Modern Gameplay: "Pod requests").

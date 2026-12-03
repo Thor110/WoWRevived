@@ -233,6 +233,12 @@ namespace wow
         // and its load (0: one of the original's four drawn; 1-4 that one; units, when given, the types it carries)
         struct PodChoice { int sector = 0; int load = 0; std::vector<int> units; };
         void SetPodChoice(PodChoice choice) { podChoice = std::move(choice); }
+        // (round 476, V034-PLAN.md 2.23, the owner: "the setting should be something you can set in the research panel
+        // or if it is a build option ... then you might pick a sector on the warmap") [Modern] "Pod requests": 0 none,
+        // as the original; 1 the pod in a Martian vehicle factory's Build List, its sector picked on the war map
+        // (right click: drawn), landing when it's built, [Tweak] "Pod request hours" after it's ordered
+        void SetPodRequests(int mode, int hours) { podRequests = mode; podRequestHours = std::max(1, hours); }
+        static constexpr uint32_t PodTargetTag = 0x504F0000;   // a requested pod's entry: its sector in the low byte
         void SetZoomerSpeed(float speed) { zoomerSpeed = speed; }  // [Tweak] "Warmap Zoomer Speed" (dword_4E9F3C, 1.5)
         void SetClunting(int res, int adj) { clunRes = std::max(1, res); clunAdj = adj; for (auto& g : grids) g.size = 0; LayoutAll(); }
         // [Tweak] "Route clunting width" and "Route clunting spacing" (0x42AF20 / 0x42AF60, both 4)
@@ -529,6 +535,10 @@ namespace wow
         int podInterval = 24;            // [Tweak] "Pod Interval (hours)"
         int podCount = 8;                // [Tweak] "Pods" (the original's 8, fixed in its code)
         PodChoice podChoice;             // [Tweak] "Pod sector", "Pod load", "Pod units" (round 475)
+        int podRequests = 0, podRequestHours = 72;   // (round 476)
+        int podPickRef = -1;             // (round 476) the factory whose pod waits for its sector to be picked
+        void LandPod(int sector, const std::vector<int>& load, bool requested);
+        bool RequestPod(int ref, int sector);
         void DropPod(int hours);
         int alertCount[3] = {}, warningCount[3] = {}; // 0x4E9BA0 / 0x4E9BB0
         void ResourceWarnings();

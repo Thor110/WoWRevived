@@ -78,6 +78,7 @@ namespace wow
         constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
+        constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
@@ -930,6 +931,11 @@ namespace wow
             m->AddButtonText(CmdPodLoad, enginetext::FillText(res.String(enginetext::PdLoad), res.String(LoadText[std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4)])));
             m->SetLastPlate(0x38, 0x39);
             m->SetLastTip(res.String(enginetext::PdLoadTip));
+            // (round 476) a pod asked for in play, from a Build List
+            m->AddButtonText(CmdPodRequests, enginetext::FillText(res.String(enginetext::PdRequests),
+                res.String(std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1) ? enginetext::PdReqBuild : enginetext::PdReqOff)));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PdRequestsTip));
         }
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
         // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
@@ -1493,6 +1499,9 @@ namespace wow
             if (choice.sector || choice.load || !choice.units.empty())
                 SDL_Log("War map: pods land in sector %d (0 drawn), load %d (0 drawn), %zu chosen units", choice.sector, choice.load, choice.units.size());
             map->SetPodChoice(std::move(choice));
+            // (round 476) a pod asked for in play; not in a network game (the match's rules don't carry it yet)
+            map->SetPodRequests(networkGame || netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1),
+                                std::clamp(ini.GetInt("Tweak", "Pod request hours", 72), 1, 720));
             if (pods != 8 || hours != 24) SDL_Log("War map: %d pods, one every %d hours", pods, hours);
         }
         map->SetZoomerSpeed(ini.GetFloat("Tweak", "Warmap Zoomer Speed", 1.5f));
@@ -1804,6 +1813,13 @@ namespace wow
             ShowMenu(ModernGameplay(back), back);
         }
         break;
+        case CmdPodRequests:
+        {
+            ini.SetInt("Modern", "Pod requests", std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1) ? 0 : 1);
+            const int back = screen ? screen->Previous() : CmdMainMenu;
+            ShowMenu(ModernGameplay(back), back);
+        }
+        break;
         case CmdPodSector:
         case CmdPodLoad:
         {
@@ -1831,6 +1847,7 @@ namespace wow
             ini.SetInt("Tweak", "Pod Interval (hours)", 24);
             ini.SetInt("Tweak", "Pod sector", 0);               // (round 475)
             ini.SetInt("Tweak", "Pod load", 0);
+            ini.SetInt("Modern", "Pod requests", 0);            // (round 476)
             ApplyModernOptions();
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);

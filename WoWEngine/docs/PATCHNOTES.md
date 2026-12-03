@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-476 (round 476, v0.3.4 update 476)
+
+- Pods asked for in play (V034-PLAN.md 2.23, the owner's design: "something you can set in the research panel or if
+  it is a build option ... then you might pick a sector on the warmap"), `[Modern] "Pod requests"`, off by default
+  (Game Options, Modern Gameplay, "Pod requests"):
+  - In a Martian game, the player's tripod factories (96-98) end their war map Build List with the pod.
+  - Picked, the list shuts and the war map asks for a sector ("Click the sector for the pod to land in (right click:
+    drawn)"). A click sends it there; the right button leaves it to the pods' rules ("Pod sector", or drawn).
+  - It joins the factory's queue and lands `[Tweak] "Pod request hours"` (72 game hours, at least 1: its flight from
+    Mars, never at once) later, carrying the pods' load
+    ("Pod load", "Pod units", or drawn), told as any pod is ("Pod landed: Sector 7"). It doesn't count against the
+    pods on the timer.
+  - Not in a network game. The pod has no Build List picture yet (V034-PLAN.md 2.20).
+- Next: the same request from the research panel (the toggle's second way in), and the requested pod's own load.
+- Modding notes: README-MODS.txt section 5 and SYSTEMS.md "One feature, several ways in": the pods as the example of
+  one rule reached several ways, each a toggle (the owner: "an example to write about in the modding notes").
+
 ## WoWEngine-update-475 (round 475, v0.3.4 update 475)
 
 - Where the Martians' pods land and what they carry can now be chosen (V034-PLAN.md 2.23; the owner: "where it will

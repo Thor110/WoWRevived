@@ -5,6 +5,7 @@
 #include <sstream>
 #include "warmap/WarMap.h"
 #include "core/EngineText.h"
+#include "core/Random.h"
 
 
 namespace wow
@@ -100,6 +101,11 @@ namespace wow
             if (type == 39 && warmap::Landlocked(sector)) ok = false;
             if (ok) out.push_back(type);
         }
+        // (round 476) [Modern] "Pod requests": the player's Martian vehicle factories (the tripods', 96-98) end their
+        // list with the pod
+        if (podRequests == 1 && !match && (self >= 96 && self <= 98) && unitData.count(warmap::PodType)
+            && (at < 0 || counters[size_t(at)].players) && !PlayersHuman())
+            out.push_back(warmap::PodType);
         return out;
     }
 
@@ -203,9 +209,10 @@ namespace wow
             BuildEntry& e = f.queue.entries.front();
             auto u = unitData.find(e.type);
             const bool vehicle = u != unitData.end() && u->second.category == 1;
+            const bool pod = e.type == warmap::PodType && (e.target & 0xFFFF0000u) == PodTargetTag;   // (round 476)
             if (e.hours == 0.0f)
-                e.hours = u == unitData.end() ? 0.0f : float(ObjOjd::BuildHours(u->second, ModifierHuman(players), manufacture));
-            const int target = vehicle ? -1 : RefOfId(e.target);
+                e.hours = pod ? float(podRequestHours) : u == unitData.end() ? 0.0f : float(ObjOjd::BuildHours(u->second, ModifierHuman(players), manufacture));
+            const int target = vehicle || pod ? -1 : RefOfId(e.target);
             const bool done = dt >= e.hours;
             if (target >= 0) // 0x80AD with the time, or 0x80AC once it's done
             {
@@ -224,7 +231,23 @@ namespace wow
                 dt = 0;
             }
             if (e.hours != 0.0f) continue;
-            if (vehicle)
+            if (pod)
+            {
+                // (round 476) the requested pod lands where it was sent, or where the pods' rules draw
+                int to = int(e.target & 0xFF);
+                if (to < 1 || to > warmap::Count())
+                {
+                    const std::array<int, 8>& Sectors = warmap::Geo().podSectors;
+                    to = podChoice.sector >= 1 && podChoice.sector <= warmap::Count() ? podChoice.sector : Sectors[random::Rand() & 7];
+                }
+                static const std::vector<int> Loads[4] = { { 62 }, { 62, 89 }, { 62, 91 }, { 62, 89 } };
+                const std::vector<int>& load = !podChoice.units.empty() ? podChoice.units
+                    : podChoice.load >= 1 && podChoice.load <= 4 ? Loads[podChoice.load - 1] : Loads[random::Rand() % 4];
+                LandPod(to, load, true);
+                e.repeat = 0;
+                e.target = 0xDEADDEAD;
+            }
+            else if (vehicle)
             {
                 // (round 406, the owner: "building larger units to begin with") [Modern] "Units to a built group": a
                 // factory's group that many battle units instead of the type's own (0 the type's own)
@@ -346,6 +369,7 @@ namespace wow
         const bool players = at >= 0 ? counters[size_t(at)].players : table[size_t(ref)].list % 2 == 0;
         auto u = unitData.find(type);
         if (u == unitData.end()) return false;
+        if (type == warmap::PodType) return false;      // (round 476: a pod is RequestPod's, with its sector)
         // (the owner's player object's +0x24: a player at the machine, not the computer; update 307: in a match both
         // sides are, and the joining player's vehicles were never refused for room)
         const bool human = players || match;
@@ -373,6 +397,26 @@ namespace wow
         if (!f.queue.busy) { f.queue.busy = true; ShadeSectors(); }
         SaveFactory(ref);
         if (editing && u->second.category == 1) BuildAtOnce(ref);
+        return true;
+    }
+
+    // (round 476) a requested pod: its own entry at the end of the factory's queue, the sector picked for it (0 drawn
+    // as the pods' rules say) kept in the entry's target; it lands when its [Tweak] "Pod request hours" are done
+    bool WarMap::RequestPod(int ref, int sector)
+    {
+        auto it = factories.find(ref);
+        if (it == factories.end() || podRequests != 1) return false;
+        ObjectTail& f = it->second;
+        if (f.queue.entries.size() >= 32) return false;
+        BuildEntry e;
+        e.type = warmap::PodType;
+        e.repeat = 1;
+        e.hours = float(podRequestHours);
+        e.target = PodTargetTag | uint32_t(std::clamp(sector, 0, 0xFF));
+        f.queue.entries.push_back(e);
+        if (!f.queue.busy) { f.queue.busy = true; ShadeSectors(); }
+        SaveFactory(ref);
+        SDL_Log("War map: a pod requested, to land in sector %d (0 drawn)", sector);
         return true;
     }
 

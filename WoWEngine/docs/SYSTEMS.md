@@ -40,6 +40,25 @@ on the same install. Where the original's formats can carry something new (made 
 saves), it's written so WoW.exe reads it too; where they can't, it's WoW Engine's only and says so (BeyondTheOriginal,
 the editors' red values, "This seed, explained").
 
+## One feature, several ways in (round 476, the owner)
+
+The owner: "the pod options being able to be a research option or a buildable item are a good example of a toggle and
+system that can work the same two different ways in the game, to serve as another example of how people should make
+mods for the system, such that if it fits any of its settings become toggles"; "something other than landing pods might
+such as missile strikes or something like that ... a general guess at what might fit that across the infinite potential
+multiverse of mod possibility and an example to write about in the modding notes like our example scripts, mods and
+campaigns". The pattern, as the pods have it:
+
+- One rule with its settings: where a pod lands and what it carries (WarMap::PodChoice, LandPod; [Tweak] "Pod sector",
+  "Pod load", "Pod units"; a mod's and a custom campaign's keys over them, the campaign's last and strict).
+- Each way in a toggle over the same rule, off by default: on a timer (the original's, "Pods", "Pod Interval
+  (hours)"), built ([Modern] "Pod requests" = 1, a Martian vehicle factory's Build List, the sector picked on the war
+  map), researched (to come: the research panel's own request).
+- Whatever sets the rule sets it for every way in; each way can be on or off without the others.
+
+README-MODS.txt section 5 tells mod makers the same, with other things that might fit (a missile strike, reinforcements,
+a supply drop, a scouting flight).
+
 ## The checks that hold it together
 
 Every round's full checks: the unit tests (tests/, wowtests), the kept records replayed (tools/check_records.py), a

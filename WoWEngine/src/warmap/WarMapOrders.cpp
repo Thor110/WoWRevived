@@ -25,6 +25,7 @@ namespace wow
         // (update 310, the review: a match's machines diverged here when only one had the battle's window open)
         case 3: { const int gone = SlotClicked(ref, value, fromBattle); return fromBattle ? gone : -1; }
         case 4: PromoteEntry(ref, value); break;
+        case 5: RequestPod(ref, value); break;     // (round 476) a pod requested, value its sector (0 drawn)
         default: break;
         }
         return -1;

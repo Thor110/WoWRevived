@@ -192,3 +192,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 473 | 473 (the engine at 383) | - | - | WoWEngine only: the pod in the editor's Build Lists, harmless editor pods |
 | 474 | 474 (the engine at 383) | - | - | WoWEngine only: Build List tooltips with descriptions |
 | 475 | 475 (the engine at 383) | - | - | WoWEngine only: pods' landing sector and load chosen or drawn |
+| 476 | 476 (the engine at 383) | - | - | WoWEngine only: pods requested from the Build List, the sector picked on the war map |

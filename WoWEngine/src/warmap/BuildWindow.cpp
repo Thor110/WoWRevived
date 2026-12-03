@@ -230,6 +230,12 @@ namespace wow
             const int type = l.items[size_t(hit - 200)].first;
             // (round 473) the editor's pod: landed by the battle map beside the builder
             if (type == warmap::PodType && EditorBuildLists()) { result.pod = battle; return result; }
+            // (round 476) a requested pod: the window shuts and the war map waits for its sector to be picked
+            if (type == warmap::PodType)
+            {
+                if (podRequests == 1 && !battle) { podPickRef = ref; buildWindow.reset(); }
+                return result;
+            }
             if (!ItemEnabled(ref, type)) return result;
             auto u = unitData.find(type);
             // (update 280) the click's action is the caller's to issue as a command (BuildAction carries it out)

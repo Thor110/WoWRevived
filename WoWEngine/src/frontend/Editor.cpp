@@ -84,6 +84,8 @@ namespace wow
         if (std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999) == 8) drop("Tweak|Pods=");
         // (round 475) where the pods land and what they carry, the same way: drawn (0, none) leaves the code as it was
         if (std::clamp(ini.GetInt("Tweak", "Pod sector", 0), 0, warmap::SectorCount) == 0) drop("Tweak|Pod sector=");
+        if (std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1) == 0) drop("Modern|Pod requests=");     // (round 476)
+        if (std::clamp(ini.GetInt("Tweak", "Pod request hours", 72), 1, 720) == 72) drop("Tweak|Pod request hours=");
         if (std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4) == 0) drop("Tweak|Pod load=");
         if (ini.GetString("Tweak", "Pod units", "").find_first_of("0123456789") == std::string::npos) drop("Tweak|Pod units=");
         // (round 424) the two settings the multiplayer review added to the rules, the same way
