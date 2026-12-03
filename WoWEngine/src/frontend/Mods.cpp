@@ -143,10 +143,10 @@ namespace wow
         // launcher's Options offer it; the game only when [Modern] "Downloads in the game" is on
         if (std::string language; ini.GetBool("Modern", "Downloads in the game", false) && !netMatch && !InGame() && !HdMoviesLink(language).empty())
             m->AddButtonText(CmdModHd, enginetext::FillText(res.String(enginetext::MoHdGet), language));
-        const int pages = std::max(1, int((mods.size() + PageRows(PerPageBase) - 1) / PageRows(PerPageBase)));
+        const int pages = std::max(1, int((mods.size() + PageRows(PerPageBase, "Mods") - 1) / PageRows(PerPageBase, "Mods")));
         page = std::clamp(page, 0, pages - 1);
         modsPage = page;
-        for (size_t i = size_t(page) * PageRows(PerPageBase); i < mods.size() && i < size_t(page + 1) * PageRows(PerPageBase); i++)
+        for (size_t i = size_t(page) * PageRows(PerPageBase, "Mods"); i < mods.size() && i < size_t(page + 1) * PageRows(PerPageBase, "Mods"); i++)
         {
             const bool isOn = std::find(on.begin(), on.end(), mods[i].folder) != on.end();
             const std::string label = mods[i].name + (mods[i].author.empty() ? "" : " (" + mods[i].author + ")") + ": " +

@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 466
+
+- **Caps only shorten** (the owner: "if the cap doesnt fit the resolution, it gets ignored"): rows a page are the
+  fewer of what fits and the cap, never more than fits, so no setting can run a page off the screen.
+- **Room is the menus' height in their own pixels**, the same measure the scaled menus use, so one value means the
+  same at every menu scale; the lamp is avoided by setting it, not by the engine guessing at each backdrop's picture.
+- **Each list has its own cap by name**, beside one for all, so a mod or a player can shorten one list alone.
+
 ## Round 465
 
 - **One page system, not each list's own** (the owner: "push the page system into a menu system that can scale with all

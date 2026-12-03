@@ -380,7 +380,7 @@ namespace wow
     // "Next Saves" when there is a page after this one, "Previous Saves" after the first
     void FrontEnd::AddSlotPageButtons(Menu& m, size_t listed)
     {
-        if (size_t(slotPage + 1) * PageRows(SaveSlot::PerPage) < listed) m.AddButtonText(CmdSlotPage, res.String(enginetext::NextSaves), 1);
+        if (size_t(slotPage + 1) * PageRows(SaveSlot::PerPage, "Saves") < listed) m.AddButtonText(CmdSlotPage, res.String(enginetext::NextSaves), 1);
         if (slotPage > 0) m.AddButtonText(CmdSlotPage, res.String(enginetext::PreviousSaves), -1);
     }
 
@@ -392,8 +392,8 @@ namespace wow
         else m->AddHeading(AnySaveGame() ? 0x406 : 0x434); // "Resume Campaign" or "No Saved Campaigns"
         // (MODERN: a page of five; with no more than five saves it is the game's menu as it was)
         const std::vector<int> slots = MenuSlots(true);
-        slotPage = std::clamp(slotPage, 0, slots.empty() ? 0 : int(slots.size() - 1) / PageRows(SaveSlot::PerPage));
-        for (size_t i = size_t(slotPage) * PageRows(SaveSlot::PerPage); i < slots.size() && i < size_t(slotPage + 1) * PageRows(SaveSlot::PerPage); i++)
+        slotPage = std::clamp(slotPage, 0, slots.empty() ? 0 : int(slots.size() - 1) / PageRows(SaveSlot::PerPage, "Saves"));
+        for (size_t i = size_t(slotPage) * PageRows(SaveSlot::PerPage, "Saves"); i < slots.size() && i < size_t(slotPage + 1) * PageRows(SaveSlot::PerPage, "Saves"); i++)
         {
             // MODERN: a civil war's name shown with "(Human Civil War)" or "(Martian Civil War)" after it
             if (slots[i] >= MultiverseSlot)
@@ -426,8 +426,8 @@ namespace wow
         auto m = std::make_unique<Menu>(CmdSaveMenu, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
         m->AddHeading(0x52D);
         const std::vector<int> slots = MenuSlots(false);
-        slotPage = std::clamp(slotPage, 0, int(slots.size() - 1) / PageRows(SaveSlot::PerPage));
-        for (size_t i = size_t(slotPage) * PageRows(SaveSlot::PerPage); i < slots.size() && i < size_t(slotPage + 1) * PageRows(SaveSlot::PerPage); i++)
+        slotPage = std::clamp(slotPage, 0, int(slots.size() - 1) / PageRows(SaveSlot::PerPage, "Saves"));
+        for (size_t i = size_t(slotPage) * PageRows(SaveSlot::PerPage, "Saves"); i < slots.size() && i < size_t(slotPage + 1) * PageRows(SaveSlot::PerPage, "Saves"); i++)
         {
             auto name = SaveSlot::NameAt(files, SlotGamePath(slots[i]));
             m->AddButtonText(CmdSaveSlot, name ? *name : res.String(0x408), slots[i]); // "Empty"
@@ -539,10 +539,10 @@ namespace wow
         auto m = std::make_unique<Menu>(CmdCustomCampaigns, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
         m->AddHeadingText(res.String(customList.empty() ? enginetext::NoCustomCampaigns : enginetext::CustomCampaigns));
         if (!CustomSlots(true).empty()) m->AddButtonText(CmdCustomLoad, res.String(enginetext::ResumeCustom));
-        customPage = std::clamp(customPage, 0, customList.empty() ? 0 : int(customList.size() - 1) / PageRows(SaveSlot::PerPage));
-        for (size_t i = size_t(customPage) * PageRows(SaveSlot::PerPage); i < customList.size() && i < size_t(customPage + 1) * PageRows(SaveSlot::PerPage); i++)
+        customPage = std::clamp(customPage, 0, customList.empty() ? 0 : int(customList.size() - 1) / PageRows(SaveSlot::PerPage, "Campaigns"));
+        for (size_t i = size_t(customPage) * PageRows(SaveSlot::PerPage, "Campaigns"); i < customList.size() && i < size_t(customPage + 1) * PageRows(SaveSlot::PerPage, "Campaigns"); i++)
             m->AddButtonText(CmdCustomStart, customList[i].name, int(i));
-        if (size_t(customPage + 1) * PageRows(SaveSlot::PerPage) < customList.size()) m->AddButtonText(CmdCustomPage, res.String(enginetext::NextCampaigns), 1);
+        if (size_t(customPage + 1) * PageRows(SaveSlot::PerPage, "Campaigns") < customList.size()) m->AddButtonText(CmdCustomPage, res.String(enginetext::NextCampaigns), 1);
         if (customPage > 0) m->AddButtonText(CmdCustomPage, res.String(enginetext::PreviousCampaigns), -1);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();
@@ -3405,16 +3405,25 @@ namespace wow
         ViewSize(w, h);         // (the size the picture is made at: menus are laid out before it's drawn)
         const int fit = std::min(w * 100 / 640, h * 100 / 480);
         const int p = std::max(100, std::min(std::clamp(ini.GetInt("Modern", "Menu scale", 100), 100, 300), fit));
-        return std::max(480, h * 100 / p);
+        int room = std::max(480, h * 100 / p);
+        // (round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp")
+        // [Menu pages] "Room": the tallest the menus grow, in their own pixels (0 or under 480: as tall as the screen)
+        if (const int most = ini.GetInt("Menu pages", "Room", 0); most >= 480) room = std::min(room, most);
+        return room;
     }
 
-    int FrontEnd::PageRows(int base) const
+    int FrontEnd::PageRows(int base, const char* list) const
     {
         int rowH = 0;
         for (int plate : { 0x38, 0x43, 0x3B })
             if (const IndexedImage* f = res.GetFrame(plate, 0)) rowH = std::max(rowH, f->height);
         if (rowH <= 0) rowH = 24;
-        return base + std::max(0, (MenuRoom() - 480) / rowH);
+        int rows = base + std::max(0, (MenuRoom() - 480) / rowH);
+        // (round 466) the caps: the list's own, else every list's (0: none)
+        int cap = list ? ini.GetInt("Menu pages", (std::string(list) + " rows").c_str(), 0) : 0;
+        if (cap <= 0) cap = ini.GetInt("Menu pages", "Rows", 0);
+        if (cap > 0) rows = std::min(rows, cap);
+        return std::max(1, rows);
     }
 
     bool FrontEnd::MenuArea(int& x, int& y, int& w, int& h) const

@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-466 (round 466, v0.3.4 update 466)
+
+- Limits for the menu pages, in a new `[Menu pages]` section (all 0, no limit, by default):
+  - **Room**: the tallest the menus grow with "Longer menu pages", in their own pixels (480 is a 640 x 480 menu's).
+    At 1280 x 1024, Room=600 keeps the keys screen's menu under the lamp in its picture (12 rows a page, 8 pages).
+  - **Rows**: the most rows a page any list shows, longer pages or not.
+  - One list's own cap, before Rows: **Saves rows**, **Campaigns rows**, **Mods rows**, **Keys rows**, **Save editor
+    rows**, **Units rows**, **Research rows**, **Seed keys rows** (Keys rows=6: six keys a page).
+- The caps are kept to the screen (the owner: "if the cap doesnt fit the resolution, it gets ignored"): a page's rows
+  are the fewer of what fits and the cap, so a cap past what fits changes nothing (Keys rows=40 at 640 x 480 leaves
+  the original 9), and Room past the screen's height is the screen's.
+- Answering the owner's question: a larger UI scale ("Menu scale") leaves fewer of the menus' own pixels, so its pages
+  are shorter and there are more of them, never fewer rows than the original's.
+- Underneath: FrontEnd::PageRows(base, list) with the list's name; MenuRoom kept to [Menu pages] Room.
+
 ## WoWEngine-update-465 (round 465, v0.3.4 update 465)
 
 - New option, off by default: `[Modern] "Longer menu pages"`. Where the screen is taller than the menus need, the menus

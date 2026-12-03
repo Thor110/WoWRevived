@@ -101,7 +101,7 @@ namespace wow
     // every group's pages, then the keys that don't move; More keys steps through them
     std::unique_ptr<Screen> FrontEnd::KeysMenu(int page, int previous)
     {
-        const auto pages = KeysPages(size_t(PageRows(int(RowsPerPageBase))));
+        const auto pages = KeysPages(size_t(PageRows(int(RowsPerPageBase), "Keys")));
         const int count = int(pages.size());
         page = ((page % count) + count) % count;
         keysPage = page;
@@ -135,7 +135,7 @@ namespace wow
 
     int FrontEnd::KeysGroupOfPage() const
     {
-        const auto pages = KeysPages(size_t(PageRows(int(RowsPerPageBase))));
+        const auto pages = KeysPages(size_t(PageRows(int(RowsPerPageBase), "Keys")));
         return keysPage >= 0 && size_t(keysPage) < pages.size() ? pages[size_t(keysPage)].group : -1;
     }
 

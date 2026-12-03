@@ -761,6 +761,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 102. **Round 465**: `[Modern] "Longer menu pages"`: every list's rows a page from the room the menus have
      (V034-PLAN.md 1.7l).
 
+103. **Round 466**: `[Menu pages]`: Room, Rows and each list's own cap, kept to what fits the screen.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

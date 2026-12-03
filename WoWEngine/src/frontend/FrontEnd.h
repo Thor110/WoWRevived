@@ -511,7 +511,9 @@ namespace wow
         // own pixels (480, the original's, with the option off or on a 640 x 480 picture), and a list's rows a page:
         // its own count at 480, more as the room grows (each extra row the tallest row's height)
         int MenuRoom() const;
-        int PageRows(int base) const;
+        // (round 466) [Menu pages] "Rows" caps every list's page, "<list> rows" one list's ("Saves", "Campaigns", "Mods",
+        // "Keys", "Save editor", "Units", "Research", "Seed keys"), whether or not the pages are longer; at least 1
+        int PageRows(int base, const char* list = nullptr) const;
         void ToScreen(int& x, int& y) const;     // a picture point to the showing screen's
         mutable std::vector<uint32_t> menuUnder, menuOver, menuPart;
         int pointerX = -1, pointerY = -1;        // the mouse on the picture, for the pointer of a scaled menu

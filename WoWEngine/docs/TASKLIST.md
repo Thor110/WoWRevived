@@ -205,6 +205,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   it; live moves between the two; groups for large multiplayer: V034-PLAN.md 5.5
 - [x] A32. (Round 461) The battle map editor: buildings, scenery and pods dragged; a vehicle alone out of its group or
   into another (Ctrl+Shift); the pod in the place menu; Ctrl+F1-F8 from the battle map editor (V034-PLAN.md 1.7g-1.7j)
+- [x] A38. (Round 466) [Menu pages] Room, Rows and each list's cap, kept to the screen (V034-PLAN.md 1.7o)
 - [x] A37. (Round 465) Longer menu pages by the screen's room (option; V034-PLAN.md 1.7l)
 - [x] A36. (Round 464) Travelling counters in the editors: double click, right click, the wheel (V034-PLAN.md 1.7n); Ctrl+wheel grows a sector on the drawing screen
 - [x] A35. (Round 463) B, N and M on the battle map; the right button cancels a drag or a hologram (V034-PLAN.md

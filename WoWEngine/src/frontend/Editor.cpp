@@ -170,9 +170,9 @@ namespace wow
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewHuman), 1);
         m->AddButtonText(CmdEditorNew, res.String(enginetext::EdNewMartian), 0);
         if (all.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoSaves)));
-        const int pages = std::max(1, int((all.size() + PageRows(PerPageBase) - 1) / PageRows(PerPageBase)));
+        const int pages = std::max(1, int((all.size() + PageRows(PerPageBase, "Save editor") - 1) / PageRows(PerPageBase, "Save editor")));
         page = std::clamp(page, 0, pages - 1);
-        for (size_t i = size_t(page) * PageRows(PerPageBase); i < all.size() && i < size_t(page + 1) * PageRows(PerPageBase); i++)
+        for (size_t i = size_t(page) * PageRows(PerPageBase, "Save editor"); i < all.size() && i < size_t(page + 1) * PageRows(PerPageBase, "Save editor"); i++)
         {
             m->AddButtonText(CmdEditorOpen, all[i].name, all[i].command);
             if ((all[i].command % 100000) / 10000 == Multiverse) m->WarnLast();     // (round 379: a made earth's, in red)
@@ -612,7 +612,7 @@ namespace wow
                 SDL_Log("Editor: %s research: %s done", faction == 0 ? "Human" : "Martian", at == 9999 ? "everything" : r->Items()[size_t(at)].name.c_str());
                 WriteEditedSlot();
             }
-            ShowMenu(EditResearchMenu(faction, (at == 9999 ? 0 : at) / PageRows(TypesPerPageBase)), 0x80B5);
+            ShowMenu(EditResearchMenu(faction, (at == 9999 ? 0 : at) / PageRows(TypesPerPageBase, "Research")), 0x80B5);
             return true;
         }
         case CmdEditorOpen:
@@ -812,7 +812,7 @@ namespace wow
         // (round 461, the owner: "for the pod ... we can find it in a menu somewhere, like the build menu alongside
         // everything else") the Martians' units list a pod as well, a row of each page (so the menu still fits 640x480)
         const bool pod = kind == 0 && faction == 1;
-        const size_t per = pod ? PageRows(TypesPerPageBase) - 1 : PageRows(TypesPerPageBase);
+        const size_t per = pod ? std::max(1, PageRows(TypesPerPageBase, "Units") - 1) : PageRows(TypesPerPageBase, "Units");
         const int pages = std::max(1, int((types.size() + per - 1) / per));
         page = std::clamp(page, 0, pages - 1);
         if (pod) m->AddButtonText(CmdBattlePlaceUnit, res.String(enginetext::EdPlacePod), PlacePod);
@@ -843,9 +843,9 @@ namespace wow
                 // (round 394, the owner) never the Railway Platform (59): an object with no model, which the original
                 // crashes on when it's shown or clicked
                 if (u.category == kind + 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
-        const int pages = std::max(1, int((types.size() + PageRows(TypesPerPageBase) - 1) / PageRows(TypesPerPageBase)));
+        const int pages = std::max(1, int((types.size() + PageRows(TypesPerPageBase, "Units") - 1) / PageRows(TypesPerPageBase, "Units")));
         page = std::clamp(page, 0, pages - 1);
-        for (size_t i = size_t(page) * PageRows(TypesPerPageBase); i < types.size() && i < size_t(page + 1) * PageRows(TypesPerPageBase); i++)
+        for (size_t i = size_t(page) * PageRows(TypesPerPageBase, "Units"); i < types.size() && i < size_t(page + 1) * PageRows(TypesPerPageBase, "Units"); i++)
         {
             m->AddButtonText(CmdEditAdd, res.String(map->Units().at(types[i]).nameText), kind * 1000000 + faction * 100000 + types[i]);
             // (round 394) the Matter Transfer Station (122): the original places it and draws it, but it does nothing
@@ -901,9 +901,9 @@ namespace wow
             std::vector<size_t> shown;
             for (size_t i = 0; i < r->Items().size(); i++)
                 if (r->Items()[i].type != 0) shown.push_back(i);       // (the triggers aren't shown: they follow the battles)
-            const int pages = std::max(1, int((shown.size() + PageRows(TypesPerPageBase) - 1) / PageRows(TypesPerPageBase)));
+            const int pages = std::max(1, int((shown.size() + PageRows(TypesPerPageBase, "Research") - 1) / PageRows(TypesPerPageBase, "Research")));
             page = std::clamp(page, 0, pages - 1);
-            for (size_t k = size_t(page) * PageRows(TypesPerPageBase); k < shown.size() && k < size_t(page + 1) * PageRows(TypesPerPageBase); k++)
+            for (size_t k = size_t(page) * PageRows(TypesPerPageBase, "Research"); k < shown.size() && k < size_t(page + 1) * PageRows(TypesPerPageBase, "Research"); k++)
             {
                 const Research::Item& item = r->Items()[shown[k]];
                 const std::string name = item.researchName ? res.String(item.researchName) : item.name;

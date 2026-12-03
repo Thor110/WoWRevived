@@ -160,3 +160,4 @@ new lines go at the end.
 - Battle map: B opens a builder's Build List, M shows a big minimap, and in the editor N opens the place menu and right-click cancels a drag or placement.
 - Editors: double-click a unit travelling between sectors to make it arrive, right-click to call it back, or scroll the wheel to move it along its route. Ctrl+wheel on the earth drawing screen grows or shrinks the sector under the mouse.
 - New option: Longer menu pages. On bigger screens the save, campaign, mod and key lists show more per page.
+- Menu pages can be limited in the ini ([Menu pages]): how tall menus grow, and how many rows each list shows; caps that don't fit the screen are ignored.

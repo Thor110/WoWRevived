@@ -94,6 +94,11 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   its scale"; "make sure that drag release has a right click potential to cancel unit placement rather than drop the
   unit or building"): B the selected builder's Build List, N U's place menu, M the minimap large with its shape kept;
   the right button cancels a drag or a U hologram. Next: M on the war map too (its panel's minimap)
+- [x] 1.7o (Round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp for
+  example, that way it can flow freely for all systems, menus, mods and more, plus have a limit per page or cap set if
+  required, for per page"; "the cap should also be constrained by resolution, so that if the cap doesnt fit the
+  resolution, it gets ignored"): [Menu pages] Room, Rows and each list's own; a cap only shortens. Next: a mod's own
+  [Menu pages] in its folder, and a backdrop's room given with the backdrop (its picture's clear band)
 - [x] 1.7l (Done in round 465: `[Modern] "Longer menu pages"`, FrontEnd::PageRows and MenuRoom. Menu scale counted; HUD scale
   is the panels'. Next: the options pages in more columns where there's width; "Menu scale" below 100 (smaller menus,
   more rows still) where the lettering stays readable.) Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale
