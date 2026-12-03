@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-468 (round 468, v0.3.4 update 468)
+
+- Each list can have its own room, for a screen whose backdrop differs from the rest: `[Menu pages]` **Saves room**,
+  **Campaigns room**, **Mods room**, **Keys room**, **Save editor room**, **Units room**, **Research room**, **Seed
+  keys room** (all 0, none of their own, by default), and the same in a mod's mod.txt in lower case (`keys room = 560`).
+- The order, first given wins: the list's own room in the ini, then in a mod's mod.txt, then Room, then a mod's
+  `menu room`. The rules stay: a room under 480 is none, and a room past the screen's height is the screen's.
+- Checked at 1280 x 1024 on the keys screen: Room=1000 with Keys room=560 gives 11 rows a page (8 pages).
+
 ## WoWEngine-update-467 (round 467, v0.3.4 update 467)
 
 - A mod can bring its own menu page limits in its mod.txt (README-MODS.txt), for a backdrop of its own whose clear

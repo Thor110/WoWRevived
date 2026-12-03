@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 468
+
+- **A screen's room goes by its list's name, not the screen's id** ("Keys room", like "Keys rows"): the names are
+  already in [Menu pages] and README-MODS.txt, and a player can read them; screen ids are hex numbers from the
+  original's tables.
+- **The more particular value wins**: a list's own room (the player's, then a mod's) before Room (the player's, then
+  a mod's), the same order as the rows caps.
+
 ## Round 467
 
 - **A mod's page limits sit under the player's**: a mod knows its own backdrop, so it may say how tall the menus grow

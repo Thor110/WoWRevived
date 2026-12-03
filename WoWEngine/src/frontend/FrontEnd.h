@@ -513,7 +513,9 @@ namespace wow
         // (round 465, V034-PLAN.md 1.7l) [Modern] "Longer menu pages": the menus' room, 640 wide and this tall in their
         // own pixels (480, the original's, with the option off or on a 640 x 480 picture), and a list's rows a page:
         // its own count at 480, more as the room grows (each extra row the tallest row's height)
-        int MenuRoom() const;
+        // (round 468) with a list: its own room first ("<list> room", the ini's then a mod's), for a screen whose backdrop
+        // differs
+        int MenuRoom(const char* list = nullptr) const;
         // (round 466) [Menu pages] "Rows" caps every list's page, "<list> rows" one list's ("Saves", "Campaigns", "Mods",
         // "Keys", "Save editor", "Units", "Research", "Seed keys"), whether or not the pages are longer; at least 1
         int PageRows(int base, const char* list = nullptr) const;

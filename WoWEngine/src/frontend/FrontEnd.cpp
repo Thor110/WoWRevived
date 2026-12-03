@@ -3398,7 +3398,7 @@ namespace wow
         return frameSettings;
     }
 
-    int FrontEnd::MenuRoom() const
+    int FrontEnd::MenuRoom(const char* list) const
     {
         if (!ini.GetBool("Modern", "Longer menu pages", false)) return 480;
         int w = 0, h = 0;
@@ -3409,7 +3409,16 @@ namespace wow
         // (round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp")
         // [Menu pages] "Room": the tallest the menus grow, in their own pixels (0 or under 480: as tall as the screen)
         // (round 467) a mod's backdrop gives its own clear band: mod.txt "menu room", under the player's own
-        int most = ini.GetInt("Menu pages", "Room", 0);
+        int most = 0;
+        // (round 468) one list's own room first ("Keys room"; a mod's "keys room"): each screen's backdrop its own
+        if (list)
+        {
+            most = ini.GetInt("Menu pages", (std::string(list) + " room").c_str(), 0);
+            std::string key = std::string(list) + " room";
+            for (char& c : key) c = char(std::tolower((unsigned char)c));
+            if (most <= 0) most = ModNumber(key).value_or(0);
+        }
+        if (most <= 0) most = ini.GetInt("Menu pages", "Room", 0);
         if (most <= 0) most = ModNumber("menu room").value_or(0);
         if (most >= 480) room = std::min(room, most);
         return room;
@@ -3421,7 +3430,7 @@ namespace wow
         for (int plate : { 0x38, 0x43, 0x3B })
             if (const IndexedImage* f = res.GetFrame(plate, 0)) rowH = std::max(rowH, f->height);
         if (rowH <= 0) rowH = 24;
-        int rows = base + std::max(0, (MenuRoom() - 480) / rowH);
+        int rows = base + std::max(0, (MenuRoom(list) - 480) / rowH);
         // (round 466) the caps: the list's own, else every list's (0: none)
         int cap = list ? ini.GetInt("Menu pages", (std::string(list) + " rows").c_str(), 0) : 0;
         if (cap <= 0) cap = ini.GetInt("Menu pages", "Rows", 0);

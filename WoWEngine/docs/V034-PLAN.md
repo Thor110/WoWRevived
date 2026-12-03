@@ -99,8 +99,10 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   required, for per page"; "the cap should also be constrained by resolution, so that if the cap doesnt fit the
   resolution, it gets ignored"): [Menu pages] Room, Rows and each list's own; a cap only shortens. Round 467: a mod's own
   in its mod.txt (`menu room`, `menu rows`, `<list> rows`, the player's [Menu pages] first): a mod with its own
-  backdrop gives that backdrop's clear band as its `menu room`. Next (noted): a room per screen (the keys screen's
-  backdrop and the save screen's differ) as `menu room <screen id>`
+  backdrop gives that backdrop's clear band as its `menu room`. Round 468: a room per list
+  (`[Menu pages]` "Keys room" and the rest, a mod's "keys room"), done by the list's name rather than a screen id, as
+  the lists are what the pages are of and their names are already the caps'. Next (noted): the room read from the
+  backdrop picture itself (its clear band found from a PNG's transparency or a marker colour)
 - [x] 1.7l (Done in round 465: `[Modern] "Longer menu pages"`, FrontEnd::PageRows and MenuRoom. Menu scale counted; HUD scale
   is the panels'. Next: the options pages in more columns where there's width; "Menu scale" below 100 (smaller menus,
   more rows still) where the lettering stays readable.) Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale

@@ -904,6 +904,8 @@ network match.
   **Mods rows**, **Keys rows**, **Save editor rows**, **Units rows**, **Research rows**, **Seed keys rows** one list's.
 - A mod can give its own in its mod.txt (`menu room = 560`, `menu rows`, `keys rows` and the rest, lower case), for
   its own backdrop; the player's `[Menu pages]` values win over a mod's.
+- Each list can have its own room too (**Keys room**, **Saves room** and the rest; a mod's `keys room`), for a screen
+  whose backdrop differs; it comes before Room.
   A cap only ever shortens a page: one that doesn't fit the screen is ignored, and the page shows what fits.
 - On the earth drawing screen, **Ctrl+wheel** over a sector grows it ( up ) or shrinks it ( down ), its neighbours
   giving way, whatever the Wheel button is set to.

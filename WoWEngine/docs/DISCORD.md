@@ -162,3 +162,4 @@ new lines go at the end.
 - New option: Longer menu pages. On bigger screens the save, campaign, mod and key lists show more per page.
 - Menu pages can be limited in the ini ([Menu pages]): how tall menus grow, and how many rows each list shows; caps that don't fit the screen are ignored.
 - Mods can set their own menu page limits in mod.txt (menu room, menu rows, keys rows and so on); yours in the ini still win.
+- Each menu list can have its own height limit too (Keys room, Saves room and so on), for screens with different backdrops.

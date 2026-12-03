@@ -72,6 +72,11 @@ settings come first, and a limit only shortens a page, never past what fits the 
     menu rows = 10
     keys rows = 6
 
+One list's own room comes before menu room, for a screen whose backdrop differs (saves room, campaigns room, mods
+room, keys room, save editor room, units room, research room, seed keys room):
+
+    keys room = 600
+
 A mod can also give WoW Engine's own interface icons other pictures: UI-ICONS.txt beside the programs names each
 icon by its role (cancel, repair, pause, play, download, ...) and the sprite and frame it's drawn from; a
 UI-ICONS.txt in the mod's folder, with only the lines it changes, points any role at another sprite, the game's or
