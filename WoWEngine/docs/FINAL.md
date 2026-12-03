@@ -739,6 +739,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 95. **Round 458**: the battle map editor's placing by hologram ([Editor] Place by hologram): the chosen unit's own
     model, light green (red where play wouldn't take it), set down with a click.
 
+96. **Round 459**: + and - on a selected counter in the war map editor (groups up to 256); dragging, mixed groups and
+    each save block's own width noted (SAVES.md).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

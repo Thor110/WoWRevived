@@ -178,6 +178,39 @@ pattern the others follow where they lack something:
 Far future (Edward, round 438): releases for every system, the original executable's releases among them, and in
 time Android and Apple's phones and tablets; noted, not planned.
 
+## Sieve ideas to take up when Sieve is booted (Edward, round 459)
+
+Edward, in his own words (WoWEngine round 459, while the save's per-block widths were being written, WoWEngine
+docs/SAVES.md "Groups up to 256, mixed groups, and each block's own width"):
+
+> "a note for this and sieve, that the wave form of multiverses could be displayed by symbols that separate them ie
+> symbol^ to shorten addresses in theory just like math does in general, a math scaling system, this has to be noted
+> in sieve ideas for when I boot up sieve, we have our own sieve file for it"
+
+> "IE 128 = 64*2 or 32 *4 or 16 * 8 etc and due to byte storage and calculation rules these can scale in all forms
+> across all vectors and be in theory used at their limit of 256 to 256 to more easily constrain information and
+> identify shortcuts, formulae or ways to identify information in the infinite state spaces"
+
+> "akin to the save system we are now crafting but full vector or scale such that it tries to aim for reducing
+> addresses in meaningful ways or patterns to real files if possible"
+
+> "it would be an all data types to all data types date space ruleset or dimension across saves, maps and more"
+
+What it asks of Sieve, as understood here (to be read against Potentia's IDEAS when Sieve is next opened):
+
+- **Addresses written as scales**: a place in the multiverses (a seed, a sector, an era, a save, a file) written with
+  separating symbols and powers, `symbol^n`, the way mathematics shortens large numbers, so a long address becomes a
+  short expression of its scales.
+- **Factorings as shortcuts**: a count written by its byte-sized factors (128 = 64 x 2 = 32 x 4 = 16 x 8), each layer
+  at most 256 by 256, so a quantity in any dimension is a product of small, byte-bounded steps; looking for the
+  factoring that fits a block is a way to constrain it, and the factorings that recur are the shortcuts and formulae.
+- **Full vector, aimed at real files**: the same per-block widths as WoWEngine's saves (each block a version of its
+  own: v1 a byte, v2 two), carried into every dimension of Sieve's catalogue, so an address shrinks where its pattern
+  is regular, and those patterns are looked for in real files (as the filters and the dictionary do now).
+- **One ruleset for every type to every type**: a dimension of its own (read "date space" as data space) that holds
+  how any data type is written as any other, across saves, maps and more, the per-block widths and the scale
+  addresses its first rules.
+
 ## Keeping the three in step
 
 Each round: sync all three (`git fetch origin main`; set local changes aside only while pulling, and bring them back

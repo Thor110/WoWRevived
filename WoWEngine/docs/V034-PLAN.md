@@ -44,7 +44,13 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar (round 456: the
   Brush slider in place of Brush - and +, Size: map / screen)
 - [ ] 1.7 Dragging in the editors (A11): a unit or group dragged on the battle map editor; a counter dragged between
-  sectors on the war map editor; the drop instant and undoable
+  sectors on the war map editor; the drop instant and undoable. (Round 459, the owner: "you could and should also be
+  able to drag and drop any old map element around the map within reason as per the red/green viewing rules, as well as
+  drag units in or out of groups easily": every element, units, buildings, scenery, pods, dragged with the round 458
+  hologram, green where play would take it and red where not; a unit dragged off its group makes a group of its own,
+  dropped on another joins it, any mix of types: SAVES.md "Groups up to 256")
+- [x] 1.7a (Round 459) + and - on a selected counter in the war map editor: its group one unit larger or smaller, up to
+  the save's 256 (SAVES.md "Groups up to 256, mixed groups, and each block's own width")
 - [ ] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
   the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
   earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves
@@ -138,6 +144,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   recorded, so that if you set it to preview with the terrain rather than as just colours, it does in the menu preview
   as well"): [Editor] "Earth view", "Preview view", V on the earth editor; a double click on the preview opens the
   drawing (since round 380/451), growing out of it with [Editor] "Zoom into the drawing"
+- [ ] 2.16 Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
+  width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
 - [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
   stuff for the launcher, it should always work and be able to fix or update saves, even old game ones etc ... plus the
   detection system can try to make sure it always knows what game or campaign it is for and keep things organised"):

@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 459
+
+- **+ and - go through the save's own form** (as the save editor's rows): found by the lead's id, so the war map's
+  counter and the save's object always agree; the counter stays selected so the keys can be pressed again. 1 to 256.
+- **Mixed groups are the original's own** (the owner's hex editor test): each unit's type is its own in the save.
+- **Addresses as scales is Sieve's** (the owner: "this has to be noted in sieve ideas for when I boot up sieve"): kept
+  in SIEVE-PROJECTS.md in his words; WoWEngine's per-block widths are its first case.
+- **The extended save is versioned a block at a time** (the owner): each block's counts as wide as it needs, the
+  original's widths kept wherever they suffice (SAVES.md).
+
 ## Round 458
 
 - **The hologram is the unit's own model, cut out once** (CutOut, as the Colours page's models): a held unit isn't

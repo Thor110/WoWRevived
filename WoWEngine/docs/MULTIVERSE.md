@@ -255,6 +255,11 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### Groups larger and smaller on the war map (round 459)
+
+- In the war map editor, click a counter, then **+** (or =) for one more unit in its group, **-** for one fewer: 1 to
+  256, the save's own bound. The line at the top says how many, and when it's past the original game's most.
+
 ### Placing by hologram (round 458)
 
 - In WoWRevived.ini, `[Editor] "Place by hologram"=1`: in the battle map editor, a unit or building chosen from U's

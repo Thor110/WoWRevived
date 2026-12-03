@@ -2210,6 +2210,12 @@ namespace wow
             return std::nullopt;
         }
         const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+        // (round 459) + and - in the editor: the selected units' groups one larger or smaller
+        if (editing && !match && !selection.empty())
+        {
+            if (key == SDLK_EQUALS || key == SDLK_PLUS || key == SDLK_KP_PLUS) return Command{ EditGroupCommand, 1 };
+            if (key == SDLK_MINUS || key == SDLK_KP_MINUS) return Command{ EditGroupCommand, 0 };
+        }
         // the view's scroll keys send 0x7A with the view's new top-left: steps of the map's size, not the view's
         auto scrollTo = [&](int x, int y) { cameraX = x; cameraY = y; Clamp(); };
         const int w = MapW(), h = MapH();       // (round 371: a Multiverse earth's own)

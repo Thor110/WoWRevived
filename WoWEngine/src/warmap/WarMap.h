@@ -43,6 +43,9 @@ namespace wow
         // The war map sends 0x8133 (the briefing transition and disc check) with 0x8019 (the Briefing) to follow.
         static constexpr int BattleCommand = 0x8133;
         static constexpr int EditSectorCommand = 0x903A;    // (update 351) the editor's Edit sector, param the sector
+        // (round 459, the owner: "select a unit and click plus or minus to add a new unit to that group") + and - in
+        // the editor: each selected counter's first object one battle unit more or fewer (param 1 more, 0 fewer)
+        static constexpr int EditGroupCommand = 0x9080;
         static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units
@@ -342,6 +345,24 @@ namespace wow
             LayoutAll();        // (update 351: every side's counters shown in the editor, and hidden again after)
         }
         bool Editing() const { return editing; }
+        // (round 459) the ids of the selected counters' first objects (a unit's group), for + and - in the editor
+        std::vector<int> EditorSelectedIds() const
+        {
+            std::vector<int> ids;
+            for (int k : selection)
+                if (k >= 0 && size_t(k) < counters.size() && !counters[size_t(k)].refs.empty())
+                    if (const int ref = counters[size_t(k)].refs.front(); ref >= 0 && size_t(ref) < table.size()) ids.push_back(table[size_t(ref)].Id());
+            return ids;
+        }
+        // the counters whose first objects have these ids selected again (after an edit has loaded the game afresh)
+        void EditorSelectIds(const std::vector<int>& ids)
+        {
+            selection.clear();
+            for (size_t k = 0; k < counters.size(); k++)
+                if (!counters[k].refs.empty())
+                    if (const int ref = counters[k].refs.front(); ref >= 0 && size_t(ref) < table.size()
+                        && std::find(ids.begin(), ids.end(), table[size_t(ref)].Id()) != ids.end()) selection.push_back(int(k));
+        }
         // (round 387) [Modern] "Side swap": H switches the side in a single-player game, not only in the editor (the
         // computer goes on playing its own side, as in the editor without hotseat); never in a match
         void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }

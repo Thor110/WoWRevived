@@ -60,6 +60,37 @@ save it can't read. Then, and only then, an expanded form (wider counts, the ver
    one set of Modern options, texture packs or custom campaigns, scanned for what another set can load), each a
    test the build runs.
 
+## Groups up to 256, mixed groups, and each block's own width (round 459, the owner)
+
+The owner: "as per the original save format ... we can add in theory up to 256 units per individual group in the map,
+that should be easy and accessible such that you can select a unit and click plus or minus to add a new unit to that
+group, plus the ability to mix and match groups naturally exists as I tested that in the original game with a hex
+editor, each unit has its type numbers, the lead has its too, so it is just simple to mix and match and that is even
+the tip of the original game complexity save lens".
+
+- **Up to 256 to a group** (one lead and 255 more: the save's own bound). Since round 387 the save editor's object
+  menu has had one more / one fewer; since round 459 the war map editor does it on the map: select a counter, **+**
+  one more unit in its group, **-** one fewer, the line at the top saying how many and whether that's past the
+  original's most (red where the original would crash; WoWEngine plays it). Each is an edit through the save's own
+  form, undone as any edit is.
+- **Mixed groups**: each battle unit in an object carries its own type number, the lead its own, so a group of mixed
+  kinds is a plain save the original reads (the owner's hex editor test). Next: in the editors, a unit of another type
+  put into a group, or a unit taken out into a group of its own, by dragging (V034-PLAN.md 1.7); the lens's checks say
+  which mixes the original copes with.
+- **Each block's own width, scaled by version** (the owner: "the sectors, units, battlemaps, all ranges should retain
+  their own version to restrain or constrict save file size such that unit groups can only be 256 large, or if larger
+  it uses v2 and 2 bytes etc ... as per all state spaces each and every state or section or format of the save or block
+  of the saves data such as war map sectors, resources, units and just everything follow that byte to version scaling
+  rule"): the extended form isn't one wider save but each block (the sectors, each sector's lists, a group's units, the
+  resources, the routes, the battle maps) with a version of its own saying how wide its counts are: v1 the original's
+  (a byte where the original has a byte), v2 two bytes, and so on, a block widened only when what it holds needs it.
+  So a save stays the original's wherever it can, and its shape alone says which game and which variation can read
+  it. The sector block (past 30, V034-PLAN.md 1.10) is the first that will need it.
+
+The owner took this further for Sieve (round 459): addresses written as scales (`symbol^n`), counts by their byte-sized
+factors (128 = 64 x 2 = 32 x 4 = 16 x 8, each layer up to 256 by 256), aimed at real files' patterns; his words are in
+SIEVE-PROJECTS.md "Sieve ideas to take up when Sieve is booted".
+
 ## The motto, for every form to come
 
 Original first, expanded later, the bridge in the middle: a conversion that is only numbers scaled between a minimum

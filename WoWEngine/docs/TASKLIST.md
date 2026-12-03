@@ -198,6 +198,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   first form), each stroke a new sector by default; the rest are V034-PLAN.md 1.5
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
+- [x] A25. (Round 459, the owner) + and - on a selected counter in the war map editor, groups up to 256: SAVES.md
+- [ ] A26. (Round 459, the owner) Every map element dragged in the editors with the hologram's green and red; units
+  dragged into and out of groups, mixed types: V034-PLAN.md 1.7
+- [ ] A27. (Round 459, the owner) Each block of a save its own version and width (v1 a byte, v2 two): V034-PLAN.md 2.16
 - [ ] A23. (Round 457, the owner) Every save fixed and updated, the original game's too, and detected (which game,
   campaign, mod, earth) and kept sorted: V034-PLAN.md 2.15
 - [ ] A24. (Round 457, the owner) Every earth of up to 30 sectors written in the original's own save form, whatever its

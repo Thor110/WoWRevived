@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-459 (round 459, v0.3.4 update 459)
+
+- In the war map editor, select a unit's counter and press **+** for one more unit in its group or **-** for one
+  fewer, up to the save's 256; the top line says how many and, in the original's terms, whether it would crash there.
+  Undone as any edit (the editor's undo).
+- Noted: dragging every map element with the hologram's green and red, units dragged into and out of groups, mixed
+  groups (V034-PLAN.md 1.7); each block of a save its own version and width (2.16, SAVES.md).
+
 ## WoWEngine-update-458 (round 458, v0.3.4 update 458)
 
 - The battle map editor's placing by hologram ([Editor] "Place by hologram"=1, off by default): a unit or building

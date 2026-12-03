@@ -463,6 +463,58 @@ namespace wow
             editObject = command.param;
             Show(EditObjectMenu());
             return true;
+        case WarMap::EditGroupCommand:
+        {
+            // (round 459) from the war map itself: each selected counter's first object, found in the save by its id,
+            // one battle unit more or fewer as the object menu's rows do (1 to 256; past the original's most, said)
+            WarMap* map = ActiveWarMap();
+            if (!map || !map->Editing()) return true;
+            const std::vector<int> ids = map->EditorSelectedIds();
+            const bool more = command.param != 0;
+            int n = 0, most = 0, type = 0;
+            ApplySaveEdit([&](SaveFile& save) {
+                bool any = false;
+                std::vector<bool> used = save.UsedIds();
+                // (each sector's lists, and the units on the move in the routes' lists)
+                std::vector<std::pair<int, SaveObject*>> all;
+                for (int sector = 1; sector <= int(save.sectors.size()); sector++)
+                    for (auto& list : save.Sector(sector).lists)
+                        for (SaveObject& o : list) all.push_back({ sector, &o });
+                for (SaveRoute& r : save.routes)
+                    for (SaveObject& o : r.objects) all.push_back({ int(r.origin), &o });
+                for (auto [sector, op] : all)
+                        {
+                            SaveObject& o = *op;
+                            if (std::find(ids.begin(), ids.end(), o.Id()) == ids.end() || o.list >= 2) continue;
+                            const size_t had = o.BattleUnitCount();
+                            if (more)
+                            {
+                                if (had >= 256 || !o.DuplicateLastVehicle()) continue;
+                                const auto offsets = o.IdOffsets();
+                                if (!offsets.empty())
+                                {
+                                    const int id = SaveFile::TakeId(used);
+                                    for (int b = 0; b < 4; b++) o.bytes[offsets.back() + size_t(b)] = uint8_t(uint32_t(id) >> (8 * b));
+                                }
+                            }
+                            else if (had <= 1 || !o.RemoveBattleUnit(had - 1)) continue;
+                            any = true;
+                            n = int(o.BattleUnitCount());
+                            type = o.Type();
+                            most = GroupMost(type);
+                            SDL_Log("Editor: sector %d: type %d's group now %d", sector, type, n);
+                        }
+                return any;
+            });
+            if (WarMap* again = ActiveWarMap()) again->EditorSelectIds(ids);
+            if (WarMap* again = ActiveWarMap(); again && n > 0)
+            {
+                const std::string line = enginetext::FillText(enginetext::FillText(res.String(n > most ? enginetext::EdGroupPast : enginetext::EdGroupWithin), std::to_string(n)), std::to_string(most));
+                again->Message(line);
+            }
+            if (warMap) Show(std::move(warMap));        // (the edit put the war map aside; back on screen)
+            return true;
+        }
         case CmdEditGroup:
         {
             // a unit's group: one more (a copy of its last, with an id of its own) or one fewer, 1 to 256 (the save's
