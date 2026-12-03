@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-454 (round 454, v0.3.4 update 454)
+
+- The war map drawing opens with Add sector: a click on land drops in a new sector the size of the others, and for
+  about a second every sector wobbles like jelly to make room, keeping its area and staying in one piece. Keep shape
+  (0, 25, 50, 75, 100%) holds the sectors to where they were. Ctrl+Z takes the new sector out.
+- Place sector: a click plugs a new sector in and pushes what was there into a ring round it.
+- Border brush: dragged from inside a sector, it pulls the sector's border along with a ragged edge, land only.
+- Brush and Fill paint a new sector each stroke until a colour is picked; New sector turns that back on. The brush
+  starts larger. Each tool shows a line of help when it's chosen.
+- All 30 sectors drawn: the tools say it's the most for now. More than 30 is planned (V034-PLAN.md 1.10).
+- The v0.3.4 plan: docs/V034-PLAN.md lines up everything for v0.3.4 in eight phases, a task list each.
+- Noted: custom campaigns from the Discord's forum (A13, plan 6.1); the game scaled through every way of drawing (K3,
+  far future); the original executable taking more than 30 sectors (K4, far future); the drawing's tools as
+  toggles that add up, the wheel adding sectors, and more tool ideas (A14, plan 1.11).
+
 ## WoWEngine-update-453 (round 453, v0.3.4 update 453)
 
 - The editors flow into one another: Ctrl+F1 to Ctrl+F8 from any editor goes straight to another (the earth

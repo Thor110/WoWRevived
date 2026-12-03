@@ -255,6 +255,23 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### New sectors and new brushes (round 454)
+
+The owner: "we could just draw a new sector rather than an existing sector by default"; "generate a whole new sector
+similar size to the others and bounce the others around their existing volume ... like jelly, still attached, but
+one piece maintaining volume"; "try to maintain shape too ... a tool slider".
+
+- **Add sector** (the tool the drawing opens with): a click on land drops in a new sector the size of the others. For
+  about a second the sectors wobble like jelly to make room: each keeps its area (shrunk by its share of the new one),
+  stays one piece and keeps a ragged border; the land's outline doesn't change. **Keep shape** (0, 25, 50, 75, 100%,
+  a button that cycles) holds each sector to where it was. Ctrl+Z takes the new sector out in one step.
+- **Place sector**: a click plugs a new sector in; what was there is pushed outward into a ring round it.
+- **Border brush**: dragged from inside a sector, it pulls that sector's border along, land only, its edge ragged
+  like the made earths'.
+- **Brush** and **Fill** paint a new sector each stroke until a colour is picked (a swatch or a right click); **New
+  sector** turns that back on. The brush starts larger (an earth's width / 40).
+- All 30 sectors drawn: the tools say so (30 is what the saves hold for now; more is V034-PLAN.md 1.10).
+
 ## The war map editor (round 379; since round 451 "Reshape by points" on the drawing)
 
 The earth editor's **War map editor** row (or a double click on its earth, round 380) opens the earth as the war map shows it (painted the side's own way,

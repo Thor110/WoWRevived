@@ -5,6 +5,27 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 454
+
+- **Add sector is the default tool, Place sector a second one** (the owner: "the way you have it now can be one tool
+  and this which is what I meant first, another, the default tool").
+- **The jelly keeps areas, not pixels**: each sector is a weighted point whose weight grows or shrinks until its area
+  is its target (its old area less its share of the new sector), the points springing to their middles, so the
+  sectors bounce and settle, each one piece; the land's outline is never moved. Keep shape (0-100%, the owner: "a
+  tool slider 0 - 1 etc or toggle") is a pull towards each pixel's old sector; it's a button that cycles five steps,
+  as the bar has no sliders yet.
+- **The animation is not a stroke until it ends**: the mouse is ignored while it runs, and the end writes one stroke,
+  so one Ctrl+Z undoes it.
+- **30 sectors stays the most for now** (the owner: "if you try to draw twice at 30 sectors it can warn and then make
+  a larger map than the original could handle"): the original's save form and the war map's tables hold 30, so the
+  warning is in and the larger earth is planned (A12, V034-PLAN.md 1.10) with a save form of the engine's own;
+  hooking the original for more is K4, far future.
+- **The Discord campaigns forum needs a relay or a public index**: a bot token can't ship in the game, so the owner
+  runs a small read-only bot or mirrors the posts to a public file; authors agree to be listed (A13).
+- **The drawing's tools become toggles that add up** (the owner: "all these binary toggles add up to simple tool
+  combinations"): planned as V034-PLAN.md 1.11, with Claude's ideas listed there for the owner to choose.
+- **v0.3.4's order of work is V034-PLAN.md**: eight phases, a task list each; TASKLIST keeps the history.
+
 ## Round 453
 
 - **The editors' keys are Ctrl+F1-F8, not F1-F3 alone** (the owner suggested F1/F2/F3 "like the economies"): the war

@@ -1,0 +1,125 @@
+# v0.3.4: the plan, phase by phase (round 454)
+
+The owner (round 454): "lets try and work through all of the ideas, try and line absolutely everything up as a
+series of tasklists and phases, a task list per phase, implementing all the new ideas as we go and cleaning
+everything up, refining everything etc". And (round 453): "I actually think the release was a lot more weak than it
+could have been given all the new systems, so we will aim for [v0.3.4] to be much better. I need to do more testing
+once all of this is ready."
+
+This file is the order of work. TASKLIST.md keeps each item's whole history (the IDs here are its), and the
+"v0.3.4: check everything over" list there is the owner's checklist of what was asked. Every phase ends with the
+checks (`full.sh`: the tests, the records, the seeds, the configuration cases, the formats), screenshots in all five
+languages at 640 x 480, and the docs. Everything new is an option, off by default, the original game untouched.
+Ticks are kept here as each lands; a round's PATCHNOTES say what moved.
+
+## Phase 1: the editors' tools (drawing, placing, homes)
+
+The war map drawing first, as the owner asked ("we especially need new drawing tools").
+
+- [x] 1.1 A new sector by default: each brush stroke or fill a new sector until a colour is picked; New sector turns
+  it back on (round 454)
+- [x] 1.2 Add sector, the default tool (round 454, the owner: "generate a whole new sector similar size to the others
+  and bounce the others around their existing volume ... like jelly, still attached, but one piece maintaining
+  volume"; "try to maintain shape too ... a tool slider 0 - 1 etc or toggle"): a click drops in a sector the size of
+  the others; for about a second every sector wobbles to make room, each keeping its area (its share shrunk by one
+  sector's worth) and staying one piece, the land's outline untouched. Keep shape (0, 25, 50, 75, 100%) holds each
+  sector to the pixels it had. One undo takes it out
+- [x] 1.2b Place sector, a second tool: a click plugs a new sector in, its neighbours pushed aside into a ring, its
+  outline a few smooth waves (round 454)
+- [x] 1.3 Border brush: dragged from inside a sector it pulls that sector's border along, land only, its edge ragged
+  (round 454; the seam brush of A8, first form)
+- [x] 1.4 Homes put by hand (A7a, round 453); the drawing's New seed (round 453)
+- [ ] 1.5 More brushes (A8): smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
+  moved, a sector grown or shrunk in place (as Reshape by points' wheel does), the sea brush with the same edge
+- [ ] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar
+- [ ] 1.7 Dragging in the editors (A11): a unit or group dragged on the battle map editor; a counter dragged between
+  sectors on the war map editor; the drop instant and undoable
+- [ ] 1.8 A home moved in a running game (A7b): Edit sector moving a side's HQ, undone, recorded as replays record moves
+- [ ] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
+  make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
+  war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the
+  engine's own for such earths, the original's left alone
+- [ ] 1.11 Tools from toggles (round 454, the owner: "cycle mouse wheel to add new sectors and it could have another
+  toggle to randomly add them or add them all from a point, either selected or hovered, another toggle, all these
+  binary toggles add up to simple tool combinations for the warmap painting"): the wheel adds (and takes out) sectors
+  one at a time with the jelly; toggles for where (random places / one point), which point (the selected sector /
+  the one under the mouse); each toggle a button on the bar, the tool what they add up to. Ideas to go with them
+  (Claude's, for the owner to pick from): Split (a line across a sector cuts it in two, the halves jellied to equal
+  sizes), Merge (a sector dragged onto a neighbour), Grow / shrink (the wheel over a sector, the others jellying
+  round it), Even out (every sector jellied to the same area), Lock (a sector the jelly leaves alone), Mirror (a
+  symmetry toggle for fair skirmish earths), Shake (the borders roughened afresh, areas kept), Renumber (numbers by
+  position, top left first), and the land's own jelly (land added or cut at the coast, the sectors keeping shares)
+- [ ] 1.9 Placing anything on the battle map, finished (A3): the extra menu for every other unit, building and
+  custom thing; the AI's path nodes (O1)
+
+## Phase 2: the editors together and in the game's own look
+
+- [x] 2.1 Ctrl+F1-F8 between the editors and their list (A4, round 453)
+- [ ] 2.2 The keys from inside a battle map too (it leaves by its own way first, then goes on)
+- [ ] 2.3 A render style button in every editor (A10): plain shapes and colours (default), the war map's real colours,
+  shaded relief once Phase 3 makes it
+- [ ] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
+  with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes)
+- [ ] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
+  strings (FORMATS.md gap 1)
+- [ ] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains
+- [ ] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md
+
+## Phase 3: how the war map looks
+
+- [ ] 3.1 Made earths' war map pictures from their own relief (O3, round 453): shading from the heights, colours by
+  height and land, the sectors' tints over one continuous picture, no seams of borrowed British Isles pieces
+- [ ] 3.2 Both sides' looks matched where they can be described (O3, the older item), the Martian weather (O4)
+- [ ] 3.3 Painting the land's and water's colours (O8b), the editors' colours (AX2)
+- [ ] 3.4 Made battle maps with roads, towns and scenery (D2), their cliffs smoothed
+
+## Phase 4: 3D, the camera and the cinema
+
+- [ ] 4.1 The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
+  in 3D at the game's own scale, a key straight back to play
+- [ ] 4.2 The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
+- [ ] 4.3 The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
+- [ ] 4.4 A cinematic flythrough (V9): a key or button in a battle to sit back and watch, the demo battles, replays
+- [ ] 4.5 Walk about's models seen from any side (WALKABOUT.md step 4)
+
+## Phase 5: skirmishes and sides
+
+- [ ] 5.1 Up to four sides on a battle map (28, E4)
+- [ ] 5.2 Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
+- [ ] 5.3 Bots by count and hookable (27, 27a, E2)
+- [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)
+
+## Phase 6: the community
+
+- [ ] 6.1 Custom campaigns from the Discord (round 454, the owner: "hook into discord as I have a custom campaigns forum
+  where people post custom campaigns and we could access them all"): a Browse row on Custom Campaigns listing the
+  forum's posts (title, author, picture) and fetching a post's attached campaign into Campaigns, checked as a
+  campaign before it's offered. Needs: a read-only Discord bot in the owner's server (its token never shipped: a
+  small relay the owner runs, or the posts mirrored to a public index such as a GitHub release or Pages file the
+  game reads), each author's consent to be listed, and the files scanned (zip contents only, no executables)
+- [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4)
+- [ ] 6.3 Discord's state of play (R12): rich presence's images per mode
+
+## Phase 7: clean up and refine
+
+- [ ] 7.1 Every TASKLIST [~] item finished or split into what's left
+- [ ] 7.2 The performance review's simulation findings (P2), crowded battles (29)
+- [ ] 7.3 Logs that are always useful (R10), clean-up routines (F8)
+- [ ] 7.4 Every menu in five languages at 640 x 480 (screenshots), the manuals (R8)
+- [ ] 7.5 The docs read through (R7): README section 15, each guide, the readmes shipped
+
+## Phase 8: testing and the release
+
+- [ ] 8.1 TESTING.md brought up to date with everything new; the agents' sweep of every mode (I2)
+- [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
+- [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
+
+## Far future (noted, not for v0.3.4)
+
+- Factions as plug-ins (TASKLIST K2).
+- The game scaled through every way of drawing (round 454, the owner: "extend this all through the sieve engine or in a
+  similar fashion such that the game can scale through pixels, voxels, tris, quads, nurbs and more, plus dlss5"):
+  TASKLIST K3.
+- The original executable hooked to take more than 30 sectors (round 454, the owner: "eventually maybe the original
+  engine can be hooked to accept more sectors anyway"): with J's hooks, TASKLIST K4.
+- The rest of TASKLIST's later sections (Mars, eras, the real world as an earth, the injection DLL, railways).

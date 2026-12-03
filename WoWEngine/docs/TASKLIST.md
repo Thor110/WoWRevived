@@ -193,6 +193,16 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A8. (Round 453, the owner) Brushes for the war map drawing: a seam brush that pulls a border round and redraws
   it fuzzy, as the made earths' borders are ("so that you can in a sense pull the sector border around and redraw
   it"); more brushes and tools after it (smooth, roughen, a line tool, a sector's outline moved whole)
+  Round 454: [~] Add sector (the default tool: a new sector dropped in, the others wobbling like jelly to keep their
+  areas, Keep shape 0-100%), Place sector (plugged in, the others pushed into a ring), Border brush (the seam brush's
+  first form), each stroke a new sector by default; the rest are V034-PLAN.md 1.5
+- [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
+  make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
+- [ ] A14. (Round 454, the owner) The drawing's tools as toggles that add up: the wheel adding sectors, random or from
+  a point, the selected sector or the hovered one; more tools as they come (V034-PLAN.md 1.11, with a list of ideas)
+- [ ] A13. (Round 454, the owner) Custom campaigns from the Discord's custom campaigns forum: "hook into discord as I
+  have a custom campaigns forum where people post custom campaigns and we could access them all". V034-PLAN.md 6.1
+  (a read-only bot, the token never shipped, authors' consent, files checked)
 - [ ] A9. (Round 453, the owner) The editors in the game's own look: each side's aesthetic, the main menu's
   backdrop behind them, a right-click menu for the tools that reuses the game's right-click icons where they fit,
   and the other loose logos and pictures in the files (J1's unused right-click menus and editor boxes)
@@ -816,6 +826,15 @@ a state space that can flatten all multiverses down into this game's engine syst
 - Commercial note (the owner's thought, nothing decided): a game tool that loads factions from games the player
   owns; rights, licences and what may be sold are the owner's to settle first.
 
+**K3. The game scaled through every way of drawing** (round 454, the owner, far future: "extend this all through the
+sieve engine or in a similar fashion such that the game can scale through pixels, voxels, tris, quads, nurbs and more,
+plus dlss5"): the same game drawn at whatever level the machine and the player choose, the original's sprites to
+voxels, triangles, quads and NURBS surfaces, with upscaling (DLSS 5 and its kind) on top; the Sieve engine's idea of
+one game through many forms carried to the drawing.
+
+**K4. The original executable hooked to take more than 30 sectors** (round 454, the owner, far future: "eventually
+maybe the original engine can be hooked to accept more sectors anyway"): after A12 in this engine, with J's hooks.
+
 **J. The original executable too** (Phase 8, for later and for fun)
 - [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
   its first row which executable Start starts, WoW Engine or WoWRevived's patched WoW.exe, Windows only, packaged in
@@ -901,6 +920,8 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   the civil wars), the original's growth the default, counted in the state space
 
 ## v0.3.4: check everything over, then build what's missing (round 453)
+
+(Round 454: the order of work, phase by phase with a task list each, is docs/V034-PLAN.md.)
 
 The owner: "I believe most of the stuff in the last two messages sort of exists, if not note it down for double
 checking and implementation. I actually think the release was a lot more weak than it could have been given all the

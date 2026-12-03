@@ -722,6 +722,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 90. **Round 453**: the editors bound together (Ctrl+F1-F8, the Editors list); homes put by hand (homes=); the
     drawing's New seed; the owner's new ideas noted (TASKLIST A7b-A11, O3, H1, V9, 28b).
 
+91. **Round 454**: the drawing's Add sector (the default tool, the jelly), Keep shape, Place sector and the Border
+    brush; a new sector by default; V034-PLAN.md (v0.3.4 in phases); A12, A13, K3 and K4 noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

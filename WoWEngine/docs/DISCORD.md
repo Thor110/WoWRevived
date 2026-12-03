@@ -148,3 +148,4 @@ new lines go at the end.
 - The war map editor is a simple drawing program now: paint sectors in flat colours with thick borders, fill, zoom, undo; Make this earth plays exactly what you drew.
 - The earth editor's preview has thick borders now, easy to read however large the earth.
 - Editors now flow into each other with Ctrl+F1 to Ctrl+F8, and you can put each side's home on any sector of a new earth.
+- The war map drawing's new Add sector tool drops a new sector in and the others wobble like jelly to make room.

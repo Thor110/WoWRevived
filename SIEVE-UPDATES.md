@@ -170,3 +170,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 451 | 451 (the engine at 383) | - | - | WoWEngine only: the war map editor as a drawing program; earths made exactly as drawn (drawn=) |
 | 452 | 452 (the engine at 383) | - | - | WoWEngine only: the earth editor's preview with thick borders; factions as plug-ins noted (far future) |
 | 453 | 453 (the engine at 383) | - | - | WoWEngine only: the editors bound together (Ctrl+F1-F8); homes put by hand; the drawing's New seed; new ideas noted |
+| 454 | 454 (the engine at 383) | - | - | WoWEngine only: the drawing's Add sector (jelly), Keep shape, Place sector, Border brush; the v0.3.4 plan |

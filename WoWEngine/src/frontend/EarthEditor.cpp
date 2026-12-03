@@ -483,8 +483,8 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill, HomeH, HomeM };
-            enum Button { BBrush, BFill, BNew, BHomeH, BHomeM, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed,
+            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add };
+            enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed,
                           BEditors, BBack, BCount };
             // (round 453) each side's home sector (as drawn; 0 none), changed with the home tools and undone with the
             // drawing's strokes: an undo entry past HomeSlot is a home's (HomeSlot + 0 the Humans', + 1 the Martians')
@@ -492,6 +492,179 @@ namespace wow
             std::array<uint8_t, 2> homes{};
             bool homesTouched = false, painted = false, seedBack = false;
             std::string homeSetText[2], newSeedText;
+            // (round 454, the owner: "draw a new sector rather than an existing sector by default") each brush stroke
+            // or fill a new sector (the first number not drawn) until a colour is picked; New sector turns it back on
+            bool autoNew = true;
+            int borderColour = 0;                   // the border brush's sector: the one its stroke started in
+            std::string placedText, fullText, borderSeaText, toolHelp, addedText, landOnlyText, addHelp, placeHelp, borderHelp, shapeText;
+            // (round 454, the owner: "drop new sectors in similar size to the others and have them bounce around a
+            // little like jelly, still attached, but one piece maintaining volume"; "try to maintain shape too ... a
+            // tool slider 0 - 1") Add sector, the default tool: a new sector of the mean size dropped in where clicked,
+            // then every sector's place found again frame by frame (a weighted Voronoi over the land: each sector a
+            // seed on a spring towards its middle, so they overshoot and wobble; each seed's weight pushed until its
+            // area is its share, so each keeps its size; with Keep shape, a pull towards the pixels it had), drawn as
+            // it goes, and kept as one undoable stroke at the end. The coasts and the sea never move.
+            struct Seed { double x = 0, y = 0, vx = 0, vy = 0, w = 0, target = 0; int label = 0; };
+            struct Jelly
+            {
+                bool on = false;
+                int frame = 0, added = 0, step = 4, gw = 0, gh = 0;
+                double radius = 1;
+                std::vector<uint8_t> before;            // the drawing before it, for the undo and Keep shape
+                std::vector<Seed> seeds;
+                std::vector<int> cells;                 // the land's grid cells (index gy * gw + gx), each a seed's
+                std::vector<uint8_t> owner;             // each grid cell's seed (index into seeds)
+            } jelly;
+            int shapeStep = 2;                          // Keep shape: 0, 25, 50, 75, 100%
+            static constexpr int JellyFrames = 70;
+            double Warp(int x, int y, int k) const { return (Fuzz(x / 10 + k * 997, y / 10 + k * 331) - 0.5) * jelly.radius * 0.35; }
+            // the seed a point of the land goes to: the nearest by weight, its place a little warped so the borders
+            // are ragged as a made earth's, and (Keep shape) cheaper for the sector that had it
+            int Nearest(int x, int y) const
+            {
+                const double px = x + Warp(x, y, 1), py = y + Warp(x, y, 2);
+                const int had = jelly.before[size_t(y) * size_t(W) + size_t(x)];
+                const double keep = shapeStep * 0.25 * jelly.radius * jelly.radius * 0.6;
+                int best = 0;
+                double bestCost = 1e300;
+                for (size_t i = 0; i < jelly.seeds.size(); i++)
+                {
+                    const Seed& s = jelly.seeds[i];
+                    double c = (px - s.x) * (px - s.x) + (py - s.y) * (py - s.y) - s.w;
+                    if (s.label == had) c -= keep;
+                    if (c < bestCost) { bestCost = c; best = int(i); }
+                }
+                return best;
+            }
+            void StartJelly(int cx, int cy)
+            {
+                if (!At(cx, cy)) { note = landOnlyText; return; }
+                const int v = Unused();
+                if (std::count(labels.begin(), labels.end(), uint8_t(v)) > 0) { note = fullText; return; }
+                Jelly& j = jelly;
+                j = Jelly{};
+                j.before = labels;
+                std::array<double, 256> sx{}, sy{}, area{};
+                double land = 0;
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                        if (const int l = At(x, y)) { sx[size_t(l)] += x; sy[size_t(l)] += y; area[size_t(l)]++; land++; }
+                std::vector<int> present;
+                for (int l = 1; l <= warmap::SectorCount; l++) if (area[size_t(l)] > 0) present.push_back(l);
+                const double n = double(present.size() + 1), share = (land - land / n) / std::max(1.0, land);
+                j.radius = std::sqrt(land / n / 3.14159265);
+                for (int l : present)
+                {
+                    Seed s;
+                    s.label = l; s.x = sx[size_t(l)] / area[size_t(l)]; s.y = sy[size_t(l)] / area[size_t(l)];
+                    s.target = area[size_t(l)] * share;
+                    // a kick away from where the new one lands, so they bounce
+                    const double dx = s.x - cx, dy = s.y - cy, d = std::max(1.0, std::sqrt(dx * dx + dy * dy));
+                    const double kick = j.radius * 0.6 * std::exp(-d / (j.radius * 2.5));
+                    s.vx = dx / d * kick; s.vy = dy / d * kick;
+                    j.seeds.push_back(s);
+                }
+                Seed fresh;
+                fresh.label = v; fresh.x = cx; fresh.y = cy; fresh.target = land / n;
+                j.seeds.push_back(fresh);
+                j.added = v;
+                j.step = std::max(2, std::max(W, H) / 600);
+                j.gw = (W + j.step - 1) / j.step; j.gh = (H + j.step - 1) / j.step;
+                for (int gy = 0; gy < j.gh; gy++)
+                    for (int gx = 0; gx < j.gw; gx++)
+                        if (j.before[size_t(std::min(H - 1, gy * j.step)) * size_t(W) + size_t(std::min(W - 1, gx * j.step))]) j.cells.push_back(gy * j.gw + gx);
+                j.owner.assign(size_t(j.gw) * size_t(j.gh), 0);
+                j.on = true;
+                colour = v;
+                note.clear();
+            }
+            void Update() override
+            {
+                if (!jelly.on) return;
+                Jelly& j = jelly;
+                const double cell = double(j.step) * j.step;
+                std::vector<double> a(j.seeds.size(), 0), mx(j.seeds.size(), 0), my(j.seeds.size(), 0);
+                for (int c : j.cells)
+                {
+                    const int x = std::min(W - 1, (c % j.gw) * j.step), y = std::min(H - 1, (c / j.gw) * j.step);
+                    const int o = Nearest(x, y);
+                    j.owner[size_t(c)] = uint8_t(o);
+                    a[size_t(o)] += cell; mx[size_t(o)] += x * cell; my[size_t(o)] += y * cell;
+                }
+                const double r2 = j.radius * j.radius;
+                for (size_t i = 0; i < j.seeds.size(); i++)
+                {
+                    Seed& s = j.seeds[i];
+                    // its size: the weight pushed up when it's too small, down when too large
+                    s.w += 0.35 * r2 * (s.target - a[i]) / std::max(1.0, s.target);
+                    // its place: a spring towards the middle of what it has, a little damped, so it wobbles
+                    if (a[i] > 0)
+                    {
+                        s.vx = s.vx * 0.82 + (mx[i] / a[i] - s.x) * 0.18;
+                        s.vy = s.vy * 0.82 + (my[i] / a[i] - s.y) * 0.18;
+                    }
+                    s.x += s.vx; s.y += s.vy;
+                }
+                const bool last = ++j.frame >= JellyFrames;
+                // the drawing as it stands: the grid's owners, every land pixel (the last frame: each pixel its own)
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        const size_t i = size_t(y) * size_t(W) + size_t(x);
+                        if (!j.before[i]) continue;
+                        const int o = last ? Nearest(x, y) : j.owner[size_t(y / j.step) * size_t(j.gw) + size_t(x / j.step)];
+                        labels[i] = uint8_t(j.seeds[size_t(o)].label);
+                    }
+                version++;
+                if (!last) return;
+                j.on = false;
+                for (size_t i = 0; i < labels.size(); i++)
+                    if (labels[i] != j.before[i]) stroke.push_back({ uint32_t(i), j.before[i] });
+                EndStroke();
+                note = enginetext::FillText(addedText, std::to_string(j.added));
+                j.before.clear(); j.before.shrink_to_fit();
+            }
+            // a whole new sector plugged in at a point: a disc of the earth's mean sector size becomes the new sector
+            // and what was round it is pushed outward into a ring, so every sector keeps its shape, squeezed aside
+            void PlugIn(int cx, int cy)
+            {
+                const int v = Unused();
+                if (v == colour && std::count(labels.begin(), labels.end(), uint8_t(v)) > 0) { note = fullText; return; }
+                std::array<bool, 256> used{};
+                size_t land = 0;
+                for (uint8_t l : labels) { used[l] = true; land += l != 0; }
+                const int count = std::max<int>(1, int(std::count(used.begin() + 1, used.begin() + warmap::SectorCount + 1, true)));
+                const double r = std::max(6.0, std::sqrt(double(std::max<size_t>(land, 1)) / count / 3.14159265) * 0.9), r2 = r * 2.4;
+                const std::vector<uint8_t> old = labels;
+                // (an outline of a few waves round it, their phases from where it's placed: smooth, never a circle)
+                const double phase[3] = { Fuzz(cx, cy) * 6.283, Fuzz(cy + 17, cx + 5) * 6.283, Fuzz(cx + 91, cy + 33) * 6.283 };
+                for (int y = std::max(0, int(cy - r2)); y <= std::min(H - 1, int(cy + r2)); y++)
+                    for (int x = std::max(0, int(cx - r2)); x <= std::min(W - 1, int(cx + r2)); x++)
+                    {
+                        const double dx = x - cx, dy = y - cy, d = std::sqrt(dx * dx + dy * dy);
+                        if (d >= r2) continue;
+                        // its edge ragged as a made earth's border: the radius along each ray set by the noise where
+                        // the ray crosses it, so the ring outside follows the same edge
+                        const double t = std::atan2(dy, dx);
+                        const double rr = r * (1 + 0.13 * std::sin(3 * t + phase[0]) + 0.08 * std::sin(5 * t + phase[1]) + 0.04 * std::sin(11 * t + phase[2]));
+                        if (d < rr) { Set(x, y, v); continue; }
+                        // the ring [rr, r2) shows what lay within r2 before, pressed outward
+                        const double from = (d - rr) / (r2 - rr) * r2;
+                        const int sx = std::clamp(int(std::lround(cx + dx / d * from)), 0, W - 1), sy = std::clamp(int(std::lround(cy + dy / d * from)), 0, H - 1);
+                        Set(x, y, old[size_t(sy) * size_t(W) + size_t(sx)]);
+                    }
+                note = enginetext::FillText(placedText, std::to_string(v));
+                colour = v;
+            }
+            // the border brush's edge: a little noise so a pulled border is ragged as the made earths' are
+            static double Fuzz(int x, int y)
+            {
+                auto h = [](int a, int b) { uint32_t k = uint32_t(a) * 374761393u + uint32_t(b) * 668265263u; k = (k ^ (k >> 13)) * 1274126177u; return double((k ^ (k >> 16)) & 0xFFFF) / 65535.0; };
+                const int cx = x >> 2, cy = y >> 2;
+                const double fx = (x & 3) / 4.0, fy = (y & 3) / 4.0;
+                const double a = h(cx, cy), b = h(cx + 1, cy), c = h(cx, cy + 1), d = h(cx + 1, cy + 1);
+                return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+            }
             int W = 0, H = 0;
             std::vector<uint8_t> labels;            // each earth pixel's sector, 0 the sea
             int colour = 1, radius = 12, tool = Brush;
@@ -544,9 +717,17 @@ namespace wow
             }
             void Dab(int cx, int cy)
             {
+                const bool border = tool == Border;
                 for (int y = std::max(0, cy - radius); y <= std::min(H - 1, cy + radius); y++)
                     for (int x = std::max(0, cx - radius); x <= std::min(W - 1, cx + radius); x++)
-                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius) Set(x, y, colour);
+                    {
+                        const int d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                        if (d2 > radius * radius) continue;
+                        if (!border) { Set(x, y, colour); continue; }
+                        // (round 454) the border brush: land only, its edge ragged
+                        const double edge = radius * (0.65 + 0.35 * Fuzz(x, y));
+                        if (At(x, y) && d2 <= edge * edge) Set(x, y, borderColour);
+                    }
             }
             void Line(int x0, int y0, int x1, int y1)
             {
@@ -781,7 +962,7 @@ namespace wow
                 }
                 // the brush's circle under the mouse
                 int mex, mey;
-                if (tool == Brush && mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey))
+                if ((tool == Brush || tool == Border) && mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey))
                 {
                     const double r = radius * zoom;
                     for (int k = 0; k < 96; k++)
@@ -795,7 +976,8 @@ namespace wow
                 box(Rect{ -ox, -oy, cw, Bar }, 0xFF22252Bu);
                 for (int b = 0; b < BCount; b++)
                 {
-                    const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill) || (b == BHomeH && tool == HomeH) || (b == BHomeM && tool == HomeM);
+                    const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill) || (b == BHomeH && tool == HomeH) || (b == BHomeM && tool == HomeM)
+                                 || (b == BPlace && tool == Place) || (b == BBorder && tool == Border) || (b == BAdd && tool == Add);
                     box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
                     canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
@@ -840,7 +1022,7 @@ namespace wow
                 }
                 mouseX = x; mouseY = y;
                 int ex, ey;
-                if (painting && tool == Brush && ToEarth(x, y, ex, ey))
+                if (painting && (tool == Brush || tool == Border) && ToEarth(x, y, ex, ey))
                 {
                     if (lastEX >= 0) Line(lastEX, lastEY, ex, ey); else Dab(ex, ey);
                     lastEX = ex; lastEY = ey;
@@ -851,6 +1033,7 @@ namespace wow
             std::optional<Command> OnMouseButton(int x, int y, bool down) override
             {
                 mouseX = x; mouseY = y;
+                if (jelly.on) return std::nullopt;      // (round 454: the sectors still settling)
                 if (!down) { if (painting) EndStroke(); return std::nullopt; }
                 for (int b = 0; b < BCount; b++)
                 {
@@ -861,11 +1044,19 @@ namespace wow
                 for (int v = 0; v <= warmap::SectorCount; v++)
                 {
                     const Rect r = Swatch(v, cell);
-                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) { colour = v; note.clear(); return std::nullopt; }
+                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) { colour = v; autoNew = false; note.clear(); return std::nullopt; }
                 }
                 int ex, ey;
                 if (!ToEarth(x, y, ex, ey)) return std::nullopt;
                 note.clear();
+                if (tool == Add) { StartJelly(ex, ey); return std::nullopt; }
+                if (tool == Place) { PlugIn(ex, ey); EndStroke(); return std::nullopt; }
+                if (tool == Border)
+                {
+                    borderColour = At(ex, ey);
+                    if (!borderColour) { note = borderSeaText; return std::nullopt; }
+                }
+                if (autoNew && (tool == Brush || tool == Fill)) colour = Unused();
                 if (tool == Fill) { Flood(ex, ey); EndStroke(); return std::nullopt; }
                 if (tool == HomeH || tool == HomeM) { PlaceHome(tool == HomeH ? 0 : 1, At(ex, ey)); EndStroke(); return std::nullopt; }
                 painting = true;
@@ -880,7 +1071,7 @@ namespace wow
                 if (down) { rightDown = true; rightMoved = false; rightX = x; rightY = y; mouseX = x; mouseY = y; return std::nullopt; }
                 rightDown = false;
                 int ex, ey;
-                if (!rightMoved && x >= 0 && ToEarth(x, y, ex, ey)) { colour = At(ex, ey); note.clear(); }
+                if (!rightMoved && x >= 0 && ToEarth(x, y, ex, ey)) { colour = At(ex, ey); autoNew = false; note.clear(); }
                 return std::nullopt;
             }
 
@@ -889,9 +1080,13 @@ namespace wow
                 note.clear();
                 switch (b)
                 {
-                case BBrush: tool = Brush; break;
+                case BBrush: tool = Brush; note = toolHelp; break;
                 case BFill: tool = Fill; break;
-                case BNew: colour = Unused(); tool = tool == Fill ? Fill : Brush; break;
+                case BNew: colour = Unused(); autoNew = true; tool = tool == Fill ? Fill : Brush; break;
+                case BAdd: tool = Add; note = addHelp; break;
+                case BShape: shapeStep = (shapeStep + 1) % 5; names[BShape] = enginetext::FillText(shapeText, std::to_string(shapeStep * 25) + "%"); break;
+                case BPlace: tool = Place; note = placeHelp; break;
+                case BBorder: tool = Border; note = borderHelp; break;
                 case BHomeH: tool = HomeH; break;
                 case BHomeM: tool = HomeM; break;
                 case BSmaller: radius = std::max(1, radius * 4 / 5); break;
@@ -1310,18 +1505,30 @@ namespace wow
                         for (int k = 0; k < 4 && !d->labels[i]; k++)
                             if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < d->W && ny[k] < d->H) d->labels[i] = d->labels[size_t(ny[k]) * size_t(d->W) + size_t(nx[k])];
                     }
-        d->radius = std::max(4, std::max(d->W, d->H) / 120);
-        d->colour = 1;
+        d->radius = std::max(4, std::max(d->W, d->H) / 40);      // (round 454: a few screen pixels wide at the whole map, /120 before)
+        d->colour = d->Unused();     // (round 454: a new sector by default)
         // (round 453) the homes the earth has (a made earth's numbers are the drawing's, a drawn one's as drawn)
         d->homes = { uint8_t(std::clamp(g->humanHome, 0, warmap::SectorCount)), uint8_t(std::clamp(g->martianHome, 0, warmap::SectorCount)) };
         auto text = [&](int id) { return res.String(id); };
-        d->names = { text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
+        d->names = { text(enginetext::DrAdd), enginetext::FillText(text(enginetext::DrShape), "50%"), text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrPlace),
+                     text(enginetext::DrBorder), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
                      text(enginetext::DrSmaller), text(enginetext::DrLarger), text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
                      text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
                      text(enginetext::DrEditors), text(enginetext::DrBack) };
         d->homeSetText[0] = text(enginetext::DrHomeSetH);
         d->homeSetText[1] = text(enginetext::DrHomeSetM);
         d->newSeedText = text(enginetext::DrNewSeedDone);
+        d->placedText = text(enginetext::DrPlaced);
+        d->fullText = text(enginetext::DrFull);
+        d->borderSeaText = text(enginetext::DrBorderSea);
+        d->toolHelp = text(enginetext::DrToolHelp);
+        d->addedText = text(enginetext::DrAdded);
+        d->landOnlyText = text(enginetext::DrLandOnly);
+        d->addHelp = text(enginetext::DrAddHelp);
+        d->placeHelp = text(enginetext::DrPlaceHelp);
+        d->borderHelp = text(enginetext::DrBorderHelp);
+        d->shapeText = text(enginetext::DrShape);
+        d->tool = EarthDrawScreen::Add;      // (round 454, the owner: Add sector the default tool)
         d->help = text(enginetext::DrHelp);
         d->statusText = text(enginetext::DrStatus);
         d->seaText = text(enginetext::DrSea);
