@@ -88,6 +88,7 @@ namespace wow::settingstable
         { "Menu pages", "Units rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
         { "Menu pages", "Research rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
         { "Menu pages", "Seed keys rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
+        { "Menu pages", "Skirmish units rows", "0", "The most unit types a page of a skirmish's Attacking or Defending units shows (round 478), before Rows; 0 for no cap of its own." },
         { "Menu pages", "Saves room", "0", "With Longer menu pages: this list's own Room, before Room, for its screen's backdrop; 0 for none of its own (round 468)." },
         { "Menu pages", "Campaigns room", "0", "With Longer menu pages: this list's own Room, before Room, for its screen's backdrop; 0 for none of its own (round 468)." },
         { "Menu pages", "Mods room", "0", "With Longer menu pages: this list's own Room, before Room, for its screen's backdrop; 0 for none of its own (round 468)." },

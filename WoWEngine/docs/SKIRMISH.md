@@ -34,6 +34,8 @@ Each is fixed in the menu or left random (drawn from the seed). The menu keeps t
 | Attackers' strength (More choices; update 355) | the attackers' budget, percent of the Forces': 100, 150, 200 (the menu's default), 300, 400 (`attack=`, 25-1000) | battle |
 | Defenders' units (More choices; update 355) | the garrison's budget, percent of the Forces': 0, 30, 60 (as before), 100, 150 (`garrison=`, 0-1000) | battle |
 | Attackers come from (More choices; update 355) | random, or one of the sector's land neighbours (the `from` field, once the sector is chosen) | battle |
+| Attacking units, Defending units (More choices; round 478) | each unit type of the side's faction: ticked (it may come) or not (never), and its number: from the seed or exactly 1-20 counters (`attackunits=`, `defendunits=`) | battle |
+| Builders drawn (More choices; round 478) | the share of drawn builder types kept: 0, 5, 10 (the menu's default), 25, 50, 100 (as before) (`builders=`, 0-100) | battle |
 | Britain | evenly held, you're ahead, you're behind, a foothold | campaign |
 | Seed | 13 characters in groups, Crockford's base 32 (`4F2A-91C3-0000-1`); I, L and O read as 1, 1, 0 | both |
 
@@ -49,6 +51,29 @@ regular one (`civil=0`).
     v1 seed=4F2A-91C3-0000-1 kind=battle faction=1 civil=0 defends=0 sector=19 from=23 hour=6 size=1 base=2 gen=2,3 per=0 balance=0
 
 `-1` in any field is "drawn from the seed".
+
+(Round 478, the owner: "try to avoid builder units in the invading forces, they can still spawn if pushed that way
+but should be very uncommon", then "each unit type should just have a toggle on or off and the amount of them as
+well, a full loadout potential for the invading or defending forces essentially, but not a requirement, just
+exposing the variables from the seeds in a more open way".) Three more keys, each written only when set, so every
+older line, record and seed reads and plays as it did:
+
+- `builders=N`: of the types the draws pick, a builder (one that builds constructions: the Sappers Lorry, the
+  Construction Vehicle, the Handling Machine, the Digging Mechanism) is kept N times in 100, by a stream of its own
+  (`<force>-builders`), and drawn again otherwise. 100 (a line without it) makes no draw there at all, so the
+  forces are the old ones exactly. The menu's line takes 10 when it has none.
+- `attackunits=type:count,...` and `defendunits=...`: each named by the type's first generation (the weapons row
+  upgrades it, as the draws do). Count 0: never in that side's force. Count N: exactly N counters of it, made first
+  (their cost comes off the force's budget; past the sector's room they're cut as any are). A type not named is
+  drawn from the seed as before. A list may name both factions' types; each side takes its own faction's.
+
+The menu: More choices has "Attacking units" and "Defending units" (each "all from the seed" or "N types chosen")
+and "Builders drawn". Each units page shows one faction (the side's own when the settings fix it, "Show the
+Humans/Martians" for the other), a page of types at a time: down the left a tick for each type (builders in red),
+beside it its number, crossed while it's the seed's and ticked when it's a fixed number; a click on the number steps
+it from the seed, 1, 2 ... 20, and round. Unticking a type makes its number "never"; setting a number ticks it. "All
+from the seed again" clears the page's faction. The log names each force's make-up ("Skirmish: the attackers:
+3 x 66, 2 x 69, ...").
 
 (Update 355, the owner: "make the invading forces stronger ... the enemy has a base ... more options ... defaults
 should also offer stronger invading forces".) **v2** adds `attack=` and `garrison=` (neither drawn from the seed):

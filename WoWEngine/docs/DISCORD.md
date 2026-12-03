@@ -172,3 +172,4 @@ new lines go at the end.
 - You can now choose where the Martians' pods land and what they carry, or keep the original's random pick (Modern Gameplay: "Pods land", "Pods carry"); custom campaigns can set their own.
 - Martian players can now order a pod from their tripod factories and click the sector where it lands (Modern Gameplay: "Pod requests").
 - Pods can also be a research unlock: research "Pods from Mars" (General Enhancements, "Landing Pods") before your tripod factories can order them (Pod requests: researched). New research pages show an "IMAGE NOT FOUND" picture until art is made for them.
+- Skirmish: choose each side's units yourself (More choices, Attacking units / Defending units): tick a type in or out and set how many, or leave it to the seed. Builders now rarely invade (Builders drawn: 10%).

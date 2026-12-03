@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -50,7 +51,21 @@ namespace wow
         constexpr int CmdSkirmishAnyway = 0x902A;   // (update 330) started past the warning: beyond the original's numbers
         constexpr int CmdMultiverseLoad = 0x9051;   // (round 369) the Load menu of the Multiverse saves (FrontEnd.cpp)
         constexpr int CmdSkirmishMore = 0x9049;     // (update 355) More choices: the forces' strengths, where the attack comes from
-        constexpr int MostAdvisedPerObject = 6;     // (the owner's tests: 5 or 6 to an object ran fine; the original made 1-5)
+        constexpr int CmdSkirmishUnits = 0x9084;    // (round 478) a side's units page: param side x 10 + faction
+        constexpr int CmdSkirmishUnitsReset = 0x9085;   // its "all from the seed again"
+        // (round 478) the numbers a type's row steps through: -1 the seed's, then exactly that many
+        constexpr int UnitCounts[] = { -1, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20 };
+        constexpr int MostAdvisedPerObject = 6;
+        constexpr int MenuBackdrop = 0x36F;         // (FrontEnd.cpp's: the menus' backdrop)
+        // the faction of a side's force when the settings fix it (side 0 the attackers), else -1
+        int ForceFaction(const skirmish::Settings& s, int side)
+        {
+            if (s.faction < 0 || s.defends < 0) return -1;
+            const bool players = (side == 1) == (s.defends == 1);
+            if (players) return s.faction;
+            return s.civilWar == 1 ? s.faction : 1 - s.faction;
+        }
+     // (the owner's tests: 5 or 6 to an object ran fine; the original made 1-5)
         constexpr const char* Section = "Skirmish";
 
         // each row's values in turn (-1 drawn from the seed)
@@ -128,6 +143,8 @@ namespace wow
         // (update 355, the owner: stronger invaders by default) a line from before attack= was kept takes the new
         // default; the menu's line always keeps it (Describe's all), so a choice of 100% stays 100%
         if (line.find("attack=") == std::string::npos) s.attack = skirmish::DefaultAttack;
+        // (round 478, the owner: builders "should be very uncommon") the same for builders=: the menu's 10%
+        if (line.find("builders=") == std::string::npos) s.builders = skirmish::DefaultBuilders;
         return s;
     }
 
@@ -230,12 +247,137 @@ namespace wow
                                                    : res.String(warmap::NameText(s.from));
             if (s.sector >= 1) m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkAttackFrom, from), 32);
             else m->AddTextBlock(m->WrapBlock(fill(enginetext::SkAttackFrom, from)));
+            // (round 478, the owner: "each unit type should just have a toggle on or off and the amount of them as
+            // well, a full loadout potential for the invading or defending forces ... but not a requirement") each
+            // side's units, a page each, opened on the side's own faction when the settings fix it
+            for (int side = 0; side < 2; side++)
+            {
+                const size_t n = skirmish::UnitChoices(side ? s.defendUnits : s.attackUnits).size();
+                const std::string what = n ? enginetext::FillText(text(enginetext::SuChosen), std::to_string(n)) : text(enginetext::SuAllDrawn);
+                const int f = ForceFaction(s, side);
+                m->AddButtonText(CmdSkirmishUnits, fill(side ? enginetext::SuDefenders : enginetext::SuAttackers, what), side * 10 + std::max(0, f));
+                m->SetLastTip(text(enginetext::SuAbout));
+            }
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
+            m->SetLastTip(text(enginetext::SuBuildersTip));
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
         m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
         if (s.Multiverse()) m->AddTextBlock(m->WrapBlock(text(enginetext::MvAbout)));
         m->AddBottomButton(CmdSkirmish, 0x40F);
         m->SetPrevious(CmdSkirmish);
+        return m;
+    }
+
+    const std::map<int, ObjOjd::UnitData>& FrontEnd::SkirmishUnitData()
+    {
+        if (skirmishUnitData.empty())
+            if (auto obj = files.Resolve("OBJ.ojd"))
+                try { skirmishUnitData = ObjOjd::LoadUnits(ReadFileBytes(*obj)); }
+                catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
+        return skirmishUnitData;
+    }
+
+    namespace
+    {
+        // (round 478) a units page: each type's tick and number kept together (the number set ticks it; unticked
+        // puts the number back to the seed's), and the side's list written after every change
+        class SkirmishUnitsPage : public Menu
+        {
+        public:
+            using Menu::Menu;
+            struct Row { int base = 0; size_t tick = 0, number = 0; };
+            std::vector<Row> rows;
+            std::function<void(int, int)> save;              // a type's choice: -1 the seed's, 0 never, N exactly
+            std::function<std::string(int)> label;           // the number's row for a choice
+            std::map<int, int> now;                          // each type's choice as shown
+        protected:
+            void Changed(size_t index) override
+            {
+                Menu::Changed(index);
+                for (const Row& r : rows)
+                {
+                    int& c = now[r.base];
+                    if (r.tick == index) c = buttons[r.tick].value ? -1 : 0;
+                    else if (r.number == index)
+                    {
+                        // the number: from the seed, 1, 2 ... 20, round again; a number set ticks the type
+                        int next = UnitCounts[0];
+                        for (size_t k = 0; k + 1 < std::size(UnitCounts); k++) if (UnitCounts[k] == c) next = UnitCounts[k + 1];
+                        if (c == UnitCounts[std::size(UnitCounts) - 1] || c == 0) next = c == 0 ? 1 : -1;
+                        c = next;
+                    }
+                    else continue;
+                    buttons[r.tick].value = c != 0;
+                    buttons[r.number].value = c > 0;
+                    buttons[r.number].text = "  " + label(c);
+                    if (save) save(r.base, c);
+                }
+            }
+        };
+    }
+
+    std::unique_ptr<Screen> FrontEnd::SkirmishUnitsMenu(int param)
+    {
+        const skirmish::Settings s = SkirmishChoices();
+        const int side = std::clamp((param / 10) % 10, 0, 1), faction = std::clamp(param % 10, 0, 1);
+        const auto& units = SkirmishUnitData();
+        auto text = [&](int id) { return res.String(id); };
+        auto m = std::make_unique<SkirmishUnitsPage>(CmdSkirmishUnits, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 2);
+        m->AddHeadingText(enginetext::FillText(text(side ? enginetext::SuDefenders : enginetext::SuAttackers), text(faction == 0 ? enginetext::SkHumans : enginetext::SkMartians)));
+        // the names at the side's generation when it's fixed (the player's side's gen is the first)
+        const bool players = ForceFaction(s, side) >= 0 && (side == 1) == (s.defends == 1);
+        const int g = ForceFaction(s, side) < 0 ? 1 : std::clamp(s.generation[players ? 0 : 1], 1, 3);
+        const std::map<int, int> chosen = skirmish::UnitChoices(side ? s.defendUnits : s.attackUnits);
+        const std::vector<int> kinds = WarMap::SkirmishKinds(units, faction);
+        auto name = [&](int base) {
+            const int t = WarMap::SkirmishUpgrade(units, base, g);
+            auto u = units.find(t);
+            std::string n = u != units.end() && u->second.nameText ? res.String(u->second.nameText) : std::to_string(t);
+            // (the weapons row sets the generation: "Mark I " and " - 1st Gen" left off, so a name fits its column)
+            for (const char* tag : { "Mark III ", "Mark II ", "Mark I " }) if (n.rfind(tag, 0) == 0) { n.erase(0, std::strlen(tag)); break; }
+            if (const size_t dash = n.find(" - "); dash != std::string::npos && n.find("Gen", dash) != std::string::npos) n.erase(dash);
+            return n;
+        };
+        // each type's tick on the left and its number beside it on the right, a page of them at a time (as many as
+        // the view's height takes: 640 x 480 holds six)
+        const int per = std::max(3, PageRows(6, "Skirmish units"));
+        const int pages = std::max(1, int((kinds.size() + size_t(per) - 1) / size_t(per)));
+        const int page = std::clamp(param / 100, 0, pages - 1);
+        const std::string number = text(enginetext::SuNumber), seed = text(enginetext::SuDrawn), never = text(enginetext::SuNever);
+        m->label = [number, seed, never](int c) { return enginetext::FillText(number, c < 0 ? seed : c == 0 ? never : std::to_string(c)); };
+        std::vector<int> shown;
+        for (size_t i = size_t(page * per); i < kinds.size() && i < size_t((page + 1) * per); i++) shown.push_back(kinds[i]);
+        for (int base : shown)
+        {
+            auto c = chosen.find(base);
+            m->now[base] = c == chosen.end() ? -1 : c->second;
+            m->rows.push_back({ base, m->ButtonCount(), 0 });
+            m->AddEventCheckText(name(base), m->now[base] != 0, [](Button&) {});
+            m->SetLastTip(text(enginetext::SuCheckTip));
+            if (WarMap::SkirmishBuilder(units, base)) m->WarnLast();
+        }
+        // the numbers beside them: ticked when exactly that many, crossed when the seed's
+        m->NextColumn();
+        for (auto& r : m->rows)
+        {
+            r.number = m->ButtonCount();
+            m->AddEventCheckText(m->label(m->now[r.base]), m->now[r.base] > 0, [](Button&) {});
+            m->SetLastTip(text(enginetext::SuNumberTip));
+        }
+        m->EndColumns();
+        m->save = [this, side](int base, int choice) {
+            skirmish::Settings c = SkirmishChoices();
+            std::map<int, int> list = skirmish::UnitChoices(side ? c.defendUnits : c.attackUnits);
+            if (choice < 0) list.erase(base); else list[base] = choice;
+            (side ? c.defendUnits : c.attackUnits) = skirmish::UnitChoicesText(list);
+            KeepSkirmishChoices(c);
+        };
+        if (pages > 1) m->AddButtonText(CmdSkirmishUnits, res.String(enginetext::EdMoreTypes), side * 10 + faction + 100 * ((page + 1) % pages));
+        m->AddButtonText(CmdSkirmishUnitsReset, text(enginetext::SuReset), side * 10 + faction);
+        m->AddButtonText(CmdSkirmishUnits, enginetext::FillText(text(enginetext::SuShow), text(faction == 0 ? enginetext::SkMartians : enginetext::SkHumans)), side * 10 + (1 - faction));
+        m->AddBottomButton(CmdSkirmishMore, 0x40F);
+        m->SetPrevious(CmdSkirmishMore);
         return m;
     }
 
@@ -269,10 +411,12 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
-            if (command.param >= 30 && command.param <= 32)
+            if (command.param >= 30 && command.param <= 33)
             {
                 // (update 355) the More choices page's rows
-                if (command.param == 30) cycle(Attacks, 5, s.attack);
+                static const int Builders[] = { 0, 5, 10, 25, 50, 100 };     // (round 478)
+                if (command.param == 33) cycle(Builders, int(std::size(Builders)), s.builders);
+                else if (command.param == 30) cycle(Attacks, 5, s.attack);
                 else if (command.param == 31) cycle(Garrisons, 5, s.garrison);
                 else
                 {
@@ -314,6 +458,21 @@ namespace wow
         case CmdSkirmishMore:
             ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
             return true;
+        case CmdSkirmishUnits:
+            ShowMenu(SkirmishUnitsMenu(command.param), CmdSkirmishMore);
+            return true;
+        case CmdSkirmishUnitsReset:
+        {
+            // (round 478) the page's faction's types back to the seed's, the other faction's kept
+            skirmish::Settings c = SkirmishChoices();
+            const int side = std::clamp((command.param / 10) % 10, 0, 1), faction = std::clamp(command.param % 10, 0, 1);
+            std::map<int, int> list = skirmish::UnitChoices(side ? c.defendUnits : c.attackUnits);
+            for (int base : WarMap::SkirmishKinds(SkirmishUnitData(), faction)) list.erase(base);
+            (side ? c.defendUnits : c.attackUnits) = skirmish::UnitChoicesText(list);
+            KeepSkirmishChoices(c);
+            ShowMenu(SkirmishUnitsMenu(command.param), CmdSkirmishMore);
+            return true;
+        }
         case CmdSkirmishNew:
         {
             skirmish::Settings s = SkirmishChoices();

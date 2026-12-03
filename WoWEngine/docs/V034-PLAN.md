@@ -244,7 +244,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   Martian types' green ones, so neither side's list shows the leftovers. Built on round 469's other-side lists and
   round 472's filter (2.22): what's left is the choice of frame by the type's side rather than the list's, and the
   rules for building the other side's types outside the editor.
-- [ ] 2.26 (Noted round 477, the owner: "we should adjust the skirmish defaults and randoms so that they try to avoid
+- [x] 2.26 (Round 478: builders= (the menu's 10%), attackunits= / defendunits=, each type a tick and a number on More choices' Attacking units and Defending units pages, SKIRMISH.md. Noted round 477, the owner: "we should adjust the skirmish defaults and randoms so that they try to avoid
   builder units in the invading forces, they can still spawn if pushed that way but should be very uncommon as they
   arent much use or any use in battle for the human units"; "types of units to spawn etc could be a customisable list
   so you can only spawn one type of unit or another type of unit, it can re-use the menu list you made for the

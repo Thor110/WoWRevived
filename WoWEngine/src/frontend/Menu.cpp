@@ -143,6 +143,22 @@ namespace wow
         labels[buttons.size() - 1] = std::move(label);
     }
 
+    void Menu::AddButtonBeside(size_t beside, int command, std::string text, int param)
+    {
+        if (beside >= buttons.size()) { AddButtonText(command, std::move(text), param); return; }
+        Button b;
+        b.plate = 0x4B;
+        b.glass = 0x4C;
+        b.font = ButtonFont;
+        b.level = colours.items;
+        b.text = std::move(text);
+        b.command = { command, param };
+        b.rect.x = ScreenW / 2;
+        b.rect.y = buttons[beside].rect.y;
+        const size_t index = Place(std::move(b));
+        columnBottom = std::max(columnBottom, buttons[index].rect.y + buttons[index].rect.h - FirstItemY);
+    }
+
     void Menu::AddEventCheck(int textId, bool value, OnChange changed)
     {
         // the columns at W / 2 less the checkbox control's width and at W / 2 (0x40A54A-0x40A580), then centred with

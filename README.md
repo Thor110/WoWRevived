@@ -829,7 +829,9 @@ civil war's battle: Humans against Humans, Martians against Martians), your role
 base, each side's weapons generation and Britain's balance, or leave any of them random. **More choices** has the
 battle's hour, the attackers' strength (100% to
 400% of the forces' size, 200% by default, as the defenders have their base as well), the defenders' units (none to
-150%), which neighbouring sector the attack comes from, and the units to a group; more than six units to a group asks
+150%), which neighbouring sector the attack comes from, each side's units by type ( Attacking units and Defending units: a
+tick for whether a type can come, and beside it how many, from the seed or exactly 1 to 20 ), how often builders are
+drawn ( 10% by default, so they rarely invade ), and the units to a group; more than six units to a group asks
 first, as it goes beyond what the original was played with. Measured over twelve seeds, the attackers win 1 battle at
 100%, 4 at 200%, 6 at 300% and 9 at 400%. Every skirmish battle is recorded and can be watched again, checked tick for
 tick, cheats included; music plays through them. ( README-SKIRMISH.txt )

@@ -33,6 +33,9 @@
 
 namespace wow
 {
+    // (round 478) a skirmish battle's choices for one side's force (core/Skirmish.h attackunits= / defendunits=, builders=)
+    struct SkirmishForceChoices { std::map<int, int> units; int builders = skirmish::OldBuilders; };
+
     class WarMap : public Screen, public BuildHost
     {
     public:
@@ -148,16 +151,28 @@ namespace wow
         // (update 309) a war map skirmish: every sector made again from the settings' balance (SKIRMISH.md "Random
         // campaigns"); the campaign then plays as any other
         bool MakeSkirmishCampaign(const skirmish::Settings& s);
+        // (round 478) what a skirmish battle's forces are drawn from, for the menu too (no war map needed): a faction's
+        // vehicle types by their first generation, as the draws take them; a type at a generation (its upgrades);
+        // whether a type builds constructions (named as a builder by one: Sappers Lorry, Construction Vehicle,
+        // Handling Machine, Digging Mechanism)
+        static std::vector<int> SkirmishKinds(const std::map<int, ObjOjd::UnitData>& units, int faction);
+        static int SkirmishUpgrade(const std::map<int, ObjOjd::UnitData>& units, int base, int generation);
+        static bool SkirmishBuilder(const std::map<int, ObjOjd::UnitData>& units, int type);
     private:
         bool makingSkirmish = false;                                // (its buildings' events not raised)
         int SkirmishType(int base, int generation) const;           // a chain's type at a generation (1-3)
         int SkirmishGeneration(int type) const;
         void SkirmishResearch(const skirmish::Settings& s);
         int SkirmishBase(int sector, bool players, int level, int generation);    // level 0-2; the buildings made
-        int SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject);
+        int SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject,
+                           const SkirmishForceChoices& choices = {});
+        // the types the draws take from (the choices' never left out, their fixed counts made first) and those
+        // fixed ones, each as many times as chosen; a type drawn that's a builder kept builders% of the time
+        void SkirmishPlan(bool players, int generation, const SkirmishForceChoices& choices, std::vector<int>& kinds, std::vector<int>& fixed) const;
         // (update 355) the same draws, the whole budget kept: past the sector's room the objects made stand for more
         // units each (up to `most`, or the settings' count if more), so a stronger force isn't cut off at the limit
-        int SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most);
+        int SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most,
+                                  const SkirmishForceChoices& choices = {});
     public:
         DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCount))]; }
         void Encounter(const std::set<int>& types) { encountered.insert(types.begin(), types.end()); } // byte_51A19C from the battle map

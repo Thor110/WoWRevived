@@ -30,16 +30,48 @@ namespace wow
         game.dateTime[2] = uint16_t(std::clamp(hour, 0, 23));     // (update 324, wave 1: the briefing's clock reads this)
     }
 
-    int WarMap::SkirmishType(int base, int generation) const
+    int WarMap::SkirmishUpgrade(const std::map<int, ObjOjd::UnitData>& units, int base, int generation)
     {
         int t = base;
         for (int i = 1; i < generation; i++)
         {
-            auto u = unitData.find(t);
-            if (u == unitData.end() || u->second.upgrade == 0 || u->second.upgrade == t) break;
+            auto u = units.find(t);
+            if (u == units.end() || u->second.upgrade == 0 || u->second.upgrade == t) break;
             t = u->second.upgrade;
         }
         return t;
+    }
+
+    int WarMap::SkirmishType(int base, int generation) const { return SkirmishUpgrade(unitData, base, generation); }
+
+    std::vector<int> WarMap::SkirmishKinds(const std::map<int, ObjOjd::UnitData>& units, int faction)
+    {
+        std::vector<int> out;
+        for (const auto& [t, u] : units)
+            if (u.category == 1 && u.faction == faction && (u.baseType == 0 || u.baseType == t) && u.moveClass != 3 && u.builders[0] != 0)
+                out.push_back(t);
+        return out;
+    }
+
+    bool WarMap::SkirmishBuilder(const std::map<int, ObjOjd::UnitData>& units, int type)
+    {
+        for (const auto& [t, u] : units)
+            if (u.category >= 2 && type != 0 && (u.builders[0] == type || u.builders[1] == type || u.builders[2] == type)) return true;
+        return false;
+    }
+
+    void WarMap::SkirmishPlan(bool players, int generation, const SkirmishForceChoices& choices, std::vector<int>& kinds, std::vector<int>& fixed) const
+    {
+        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+        kinds.clear();
+        fixed.clear();
+        for (int base : SkirmishKinds(unitData, f))
+        {
+            auto c = choices.units.find(base);
+            if (c == choices.units.end()) kinds.push_back(SkirmishType(base, generation));
+            else for (int i = 0; i < c->second; i++) fixed.push_back(SkirmishType(base, generation));
+        }
+        // (a list that names every type leaves nothing to draw: the force is the fixed ones)
     }
 
     int WarMap::SkirmishGeneration(int type) const
@@ -106,20 +138,31 @@ namespace wow
         return made;
     }
 
-    int WarMap::SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject)
+    int WarMap::SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject,
+                               const SkirmishForceChoices& choices)
     {
-        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
-        std::vector<int> kinds;
-        for (const auto& [t, u] : unitData)
-            if (u.category == 1 && u.faction == f && (u.baseType == 0 || u.baseType == t) && u.moveClass != 3 && u.builders[0] != 0)
-                kinds.push_back(SkirmishType(t, generation));
-        if (kinds.empty() || budget <= 0) return 0;
-        skirmish::Stream pick(seed, stream);
+        std::vector<int> kinds, fixed;
+        SkirmishPlan(players, generation, choices, kinds, fixed);
         int made = 0;
         double spent = 0;
+        // (round 478) the chosen counts first, whatever the budget (the player asked for them); their cost comes off it
+        for (int type : fixed)
+        {
+            if (!HasRoom(unitData.at(type).moveClass != 3, sector, 1, players)) break;
+            const int k = AddObject(type, sector, players, 0, perObject);
+            if (k < 0) break;
+            counters[size_t(k)].previous = from;
+            spent += std::max(1.0, double(unitData.at(type).buildDays));
+            made++;
+        }
+        if (kinds.empty() || budget <= 0) return made;
+        skirmish::Stream pick(seed, stream);
+        skirmish::Stream keep(seed, (std::string(stream) + "-builders").c_str());
         for (int guard = 0; guard < 400; guard++)
         {
             const int type = kinds[size_t(pick.Below(int(kinds.size())))];
+            // (round 478) a builder drawn kept builders% of the time (100: always, and no draw made, as before)
+            if (choices.builders < 100 && SkirmishBuilder(unitData, type) && keep.Below(100) >= choices.builders) continue;
             const double cost = std::max(1.0, double(unitData.at(type).buildDays));
             if (made > 0 && spent + cost > budget) { if (spent >= budget * 0.8) break; continue; }
             if (!HasRoom(unitData.at(type).moveClass != 3, sector, 1, players)) break;      // (the sector's limit, 0x43AC40)
@@ -132,22 +175,25 @@ namespace wow
         return made;
     }
 
-    int WarMap::SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most)
+    int WarMap::SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most,
+                                      const SkirmishForceChoices& choices)
     {
-        const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
-        std::vector<int> kinds;
-        for (const auto& [t, u] : unitData)
-            if (u.category == 1 && u.faction == f && (u.baseType == 0 || u.baseType == t) && u.moveClass != 3 && u.builders[0] != 0)
-                kinds.push_back(SkirmishType(t, generation));
-        if (kinds.empty() || budget <= 0) return 0;
+        std::vector<int> kinds, fixed;
+        SkirmishPlan(players, generation, choices, kinds, fixed);
+        // (round 478) the chosen counts first, whatever the budget; their cost comes off it
+        std::vector<int> plan = fixed;
+        double spent = 0;
+        for (int type : fixed) spent += std::max(1.0, double(unitData.at(type).buildDays));
+        if (plan.empty() && (kinds.empty() || budget <= 0)) return 0;
         // the draws as SkirmishForces makes them (the same stream, the same rule for the budget), without the room
         skirmish::Stream pick(seed, stream);
-        std::vector<int> plan;
-        double spent = 0;
-        for (int guard = 0; guard < 1000; guard++)
+        skirmish::Stream keep(seed, (std::string(stream) + "-builders").c_str());
+        for (int guard = 0; guard < 1000 && !kinds.empty() && budget > 0; guard++)
         {
             const int type = kinds[size_t(pick.Below(int(kinds.size())))];
+            if (choices.builders < 100 && SkirmishBuilder(unitData, type) && keep.Below(100) >= choices.builders) continue;
             const double cost = std::max(1.0, double(unitData.at(type).buildDays));
+            // (the first drawn is always taken, as before, unless chosen ones came first)
             if (!plan.empty() && spent + cost > budget) { if (spent >= budget * 0.8) break; continue; }
             plan.push_back(type);
             spent += cost;
@@ -196,11 +242,22 @@ namespace wow
         // (update 355, the owner: the invaders stronger, as the defenders have a base) the settings' attack= and
         // garrison= share the size's budget; at v1's values (100 and 60) the forces are made exactly as before
         const bool old = s.OldForces();
-        const int garrison = old ? SkirmishForces(s.seed, "garrison", sector, defenders, budget * 0.6, 0, generationOf(defenders), s.perObject)
-                                 : SkirmishForcesStacked(s.seed, "garrison", sector, defenders, budget * s.garrison / 100.0, 0, generationOf(defenders), s.perObject, StackMost(s.garrison));
-        const int attackers = old ? SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject)
-                                  : SkirmishForcesStacked(s.seed, "attackers", sector, !defenders, budget * s.attack / 100.0, s.from, generationOf(!defenders), s.perObject, StackMost(s.attack));
+        // (round 478) each side's own choices: the base's side the defenders' list, the other the attackers'
+        SkirmishForceChoices attackChoices{ skirmish::UnitChoices(s.attackUnits), s.builders }, defendChoices{ skirmish::UnitChoices(s.defendUnits), s.builders };
+        const int garrison = old ? SkirmishForces(s.seed, "garrison", sector, defenders, budget * 0.6, 0, generationOf(defenders), s.perObject, defendChoices)
+                                 : SkirmishForcesStacked(s.seed, "garrison", sector, defenders, budget * s.garrison / 100.0, 0, generationOf(defenders), s.perObject, StackMost(s.garrison), defendChoices);
+        const int attackers = old ? SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject, attackChoices)
+                                  : SkirmishForcesStacked(s.seed, "attackers", sector, !defenders, budget * s.attack / 100.0, s.from, generationOf(!defenders), s.perObject, StackMost(s.attack), attackChoices);
         makingSkirmish = false;
+        // (round 478) what each force is made of, by type (the menu's choices and the builders' share, checked)
+        for (bool side : { defenders, !defenders })
+        {
+            std::map<int, int> made;
+            for (const Counter& k : counters) if (k.kind == 0 && k.sector == sector && k.players == side) made[k.type]++;
+            std::string list;
+            for (const auto& [type, n] : made) list += (list.empty() ? "" : ", ") + std::to_string(n) + " x " + std::to_string(type);
+            SDL_Log("Skirmish: the %s: %s", side == defenders ? "defenders" : "attackers", list.empty() ? "none" : list.c_str());
+        }
         SetHour(s.hour);
         RefreshSector(sector);
         pendingBattle = sector;

@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-478 (round 478, v0.3.4 update 478)
+
+- Skirmish forces your way (the owner: "each unit type should just have a toggle on or off and the amount of them as
+  well, a full loadout potential for the invading or defending forces essentially, but not a requirement"): Skirmish,
+  More choices, "Attacking units" and "Defending units". Each page lists one faction's unit types (the side's own
+  when the settings fix it; "Show the Humans/Martians" for the other), a page at a time: a tick for whether the type
+  can come at all, and beside it its number, "from the seed" (drawn as before) or exactly 1-20 counters, a click
+  stepping it. Builders are in red. "All from the seed again" clears the page. Nothing chosen plays as before.
+- Builders rarely invade (the owner: "they can still spawn if pushed that way but should be very uncommon"):
+  "Builders drawn" on More choices, 10% by default for the menu (0, 5, 10, 25, 50, 100). A builder chosen by number
+  always comes.
+- The settings line: `builders=`, `attackunits=` and `defendunits=` (SKIRMISH.md), written only when set, so older
+  lines, records and seeds play exactly as they did. The log lists each force's make-up.
+
 ## WoWEngine-update-477 (round 477, v0.3.4 update 477)
 
 - Pods researched as a unit (the owner: "the research panel version is so that you can research it as a unit"):

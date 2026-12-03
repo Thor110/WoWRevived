@@ -775,6 +775,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 113. **Round 476**: pods requested in play from a Martian factory's Build List, the sector picked on the war map ([Modern] "Pod requests", [Tweak] "Pod request hours"; WarMap::RequestPod, podPickRef, the queue entry's target tagged with the sector; LandPod shared with DropPod); the "one feature, several ways in" modding note.
 114. **Round 477**: the pod as a Martian research item ([Modern] "Pod requests" 2; Research::AddOwnPage, page 62 "Landing Pods" at the end of General Enhancements, and Research::AddOwnItem on it; WarMap::PodsOffered; [Tweak] "Pod research hours"); ResearchScreen::OwnPicture, the "IMAGE NOT FOUND" placeholder (dat\research\image_not_found_<side>.png, <side>_page_<NN>.png); pods landing among the Humans checked to start their battle.
 
+115. **Round 478**: skirmish forces by unit type (core/Skirmish `builders=`, `attackunits=`, `defendunits=`, UnitChoices; WarMap::SkirmishPlan, SkirmishKinds, SkirmishBuilder, SkirmishForceChoices; the More choices rows and FrontEnd::SkirmishUnitsMenu, two columns of ticks and numbers; Menu::AddButtonBeside, FocusAt).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

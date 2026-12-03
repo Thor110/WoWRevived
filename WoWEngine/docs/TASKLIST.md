@@ -212,7 +212,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A44. (Round 473) The pod in the editor's Build Lists; an editor's pod lands harmlessly in its scorched crater
 - [x] A45. (Noted round 473; round 477 the research way in; round 476 the Build List request with its sector picked on the war map; round 475 the rules: [Tweak] "Pod sector", "Pod load", "Pod units", mod keys, Modern Gameplay rows; next the request in play, kept in the save) Pod requests: their landing sector and load chosen or random (V034-PLAN.md 2.23)
 - [x] A46. (Noted round 473) Build List item tooltips: name, description or both (V034-PLAN.md 2.24)
-- [ ] A48. (Noted round 477) Skirmish forces mostly without builders; a chosen list of unit types (V034-PLAN.md 2.26)
+- [x] A48. (Round 478; noted round 477) Skirmish forces mostly without builders (`builders=`, the menu's 10%); each unit type ticked or not and its number, for the attackers and the defenders (`attackunits=`, `defendunits=`; More choices) (V034-PLAN.md 2.26)
 - [ ] A49. (Noted round 477, the owner: "this can tile out for new research options and remind me to make some or get
   you to make some") Research pictures for WoW Engine's own pages, which show "IMAGE NOT FOUND" until then: the
   Martians' "Landing Pods" (page 62), `dat\research\martian_page_62.png`, 310 x 240. Size and colours: the examples

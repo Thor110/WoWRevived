@@ -191,6 +191,11 @@ namespace wow
         bool SkirmishCommand(const Command& command);
         std::unique_ptr<Screen> SkirmishMenu();
         std::unique_ptr<Screen> SkirmishMoreMenu();    // (update 355)
+        // (round 478) a skirmish battle's force by unit type: param side x 10 + faction (side 0 the attackers, 1 the
+        // defenders); each type a tick (in the force at all) and beside it its number (from the seed, or exactly N)
+        std::unique_ptr<Screen> SkirmishUnitsMenu(int param);
+        const std::map<int, ObjOjd::UnitData>& SkirmishUnitData();     // OBJ.ojd's, read once for the menu
+        std::map<int, ObjOjd::UnitData> skirmishUnitData;
         skirmish::Settings SkirmishChoices() const;
         void KeepSkirmishChoices(const skirmish::Settings& s);
         void StartSkirmish(const skirmish::Settings& choices);

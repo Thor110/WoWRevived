@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 478
+
+- (The owner) "each unit type should just have a toggle on or off and the amount of them as well, a full loadout
+  potential for the invading or defending forces essentially, but not a requirement, just exposing the variables
+  from the seeds in a more open way ... intuitive and user friendly": a page per side (attackers, defenders) and
+  faction, each type a tick and beside it its number. A type left alone is the seed's, so nothing is required; the
+  pages only open up what the seed draws.
+- The lists are kept by each type's first generation (as the draws and the weapons row work), so one list holds for
+  any weapons setting; the names on the page are shown without "Mark I" / "- 1st Gen" for the same reason (and so
+  they fit their column).
+- A fixed number is made first and costs its share of the budget; the rest is drawn against what's left. A fixed
+  number past the sector's room is cut as any force is.
+- Builders: a drawn builder kept builders% of the time (its own stream), the menu's 10%; 100 makes no extra draw, so
+  lines and records from before are untouched. A builder fixed by number always comes ("if pushed that way").
+- The battle map editor's U list (the owner's suggestion, round 477) gave the shape (one faction's types, a page at a
+  time, the other faction a row away); the skirmish page has the tick and number columns the owner asked for.
+- Random campaigns keep their own draws for now: the lists are a battle's.
+
 ## Round 477
 
 - (The owner) "the research panel version is so that you can research it as a unit, I think I was wrong in that it

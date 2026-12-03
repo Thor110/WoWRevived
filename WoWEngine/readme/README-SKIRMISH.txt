@@ -62,6 +62,15 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                                           9 at 300%, 12 at 400%: those are slower)
                      Defenders' units     none, 30%, 60% (the first skirmishes'), 100% or 150%
                      Attackers come from  random, or one of the chosen sector's neighbours
+                     Attacking units,     a page for each side's force, one faction at a time (Show the
+                     Defending units      Humans / Martians for the other): each unit type with a tick
+                                          (untick it and it never comes) and beside it its number,
+                                          from the seed or exactly 1 to 20 counters (click to step it;
+                                          a number set comes first, the rest is drawn). Builders are in
+                                          red. "All from the seed again" clears the page. In the line:
+                                          attackunits=65:3,62:0 (type:count, by first generation)
+                     Builders drawn       how often a builder the seed draws is kept: 0% to 100%, 10%
+                                          unless you change it, so they rarely invade (builders=)
                      Units per counter    the game's own, or 2 to 256 machines to every unit (very large
                                           numbers are slow)
   Seed             the seed's code: type one to play it, or New seed for another; then Start

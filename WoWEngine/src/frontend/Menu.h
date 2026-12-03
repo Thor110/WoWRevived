@@ -61,6 +61,10 @@ namespace wow
         void AddRadio(int textId, int group, bool value, OnChange changed, int tooltip = 0);  // 0x40A630
         // label turns the value into the row's text ("Master Volume - 80%")
         void AddSlider(int value, int max, std::function<std::string(int)> label, OnChange changed); // 0x40AC80
+        // (round 478) a button in the second column, level with the row `beside` (a first column's check) and as wide
+        // as it: a row's tick and its amount side by side
+        void AddButtonBeside(size_t beside, int command, std::string text, int param = 0);
+        void FocusAt(size_t index) { if (index < buttons.size()) Focus(index); }
 
         // The critical event menu's rows (0x40A480, style 2): two columns either side of the screen's centre,
         // the label left-aligned 37 pixels in (0x4B8E00 + 0x4B8E04 + 0x4B8E08). NextColumn starts the second.

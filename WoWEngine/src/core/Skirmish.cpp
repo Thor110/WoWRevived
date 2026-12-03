@@ -99,6 +99,10 @@ namespace wow::skirmish
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
         if (s.kind == Kind::Battle && s.lands) out += " lands=1";    // (round 438) a battle on made land
+        // (round 478) only what isn't as before, so every older line, record and seed reads and plays as it did
+        if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
+        if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
+        if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
         if (s.Multiverse())
         {
             out += " sectors=" + std::to_string(s.sectors);
@@ -125,6 +129,33 @@ namespace wow::skirmish
                 if (s.fractalUse) out += " fuse=" + std::to_string(s.fractalUse);
             }
         }
+        return out;
+    }
+
+    std::map<int, int> UnitChoices(const std::string& text)
+    {
+        std::map<int, int> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string item = text.substr(at, end - at);
+            const size_t colon = item.find(':');
+            if (colon != std::string::npos)
+            {
+                const int type = std::atoi(item.substr(0, colon).c_str()), count = std::atoi(item.substr(colon + 1).c_str());
+                if (type > 0 && type < 1000 && count >= 0) out[type] = std::min(count, MostOfAType);
+            }
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string UnitChoicesText(const std::map<int, int>& choices)
+    {
+        std::string out;
+        for (const auto& [type, count] : choices) out += (out.empty() ? "" : ",") + std::to_string(type) + ":" + std::to_string(count);
         return out;
     }
 
@@ -163,6 +194,9 @@ namespace wow::skirmish
             else if (key == "balance") s.balance = n;
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
+            else if (key == "builders") s.builders = std::clamp(n, 0, 100);
+            else if (key == "attackunits") s.attackUnits = UnitChoicesText(UnitChoices(value));
+            else if (key == "defendunits") s.defendUnits = UnitChoicesText(UnitChoices(value));
             // (round 415, a sweep found: "sectors=-1", the random count a kept line writes, came back as 2, the
             // minimum, so every Multiverse earth left on random had two sectors once its line was read again)
             else if (key == "sectors") s.sectors = n == 0 ? 0 : n < 0 ? -1 : std::clamp(n, MinSectors, MaxSectors);

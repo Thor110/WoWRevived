@@ -91,6 +91,28 @@ TEST("skirmish: attack= and garrison= (update 355): v1's values keep a v1 line, 
     CHECK(skirmish::Parse("v1 seed=0000-0000-0ABC-1 attack=5")->attack == 25);   // (kept to its range)
 }
 
+TEST("skirmish: builders=, attackunits= and defendunits= (round 478): written only when set, read back")
+{
+    skirmish::Settings s;
+    s.seed = 0xABCDEF;
+    const std::string plain = skirmish::Describe(s);
+    CHECK(plain.find("builders=") == std::string::npos);
+    CHECK(plain.find("units=") == std::string::npos);
+    CHECK(skirmish::Parse(plain)->builders == skirmish::OldBuilders);       // (an older line plays as it did)
+    s.builders = 10;
+    s.attackUnits = "65:3,62:0";
+    s.defendUnits = "28:0";
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(back->builders, 10);
+    CHECK_EQ(back->attackUnits, std::string("62:0,65:3"));                  // (kept in type order)
+    CHECK_EQ(back->defendUnits, std::string("28:0"));
+    CHECK_EQ(skirmish::Parse("v2 seed=1 builders=250")->builders, 100);
+    CHECK_EQ(skirmish::Parse("v2 seed=1 attackunits=65:500,x:2,7")->attackUnits, std::string("65:99"));
+    const auto list = skirmish::UnitChoices("1:4,10:0");
+    CHECK(list.size() == 2 && list.at(1) == 4 && list.at(10) == 0);
+}
+
 TEST("skirmish: a known seed draws what it always has (the format is fixed)")
 {
     // (update 310: a review's suggestion to hash the names with core/Hash.h would have changed every seed; see Fnv)

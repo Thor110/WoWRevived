@@ -6,6 +6,7 @@
 // own systems, so a skirmish is a state the original's war map could have reached.
 #pragma once
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <algorithm>
@@ -20,6 +21,10 @@ namespace wow::skirmish
     // every older line, record and seed reads and plays as it did
     constexpr int OldAttack = 100, OldGarrison = 60;   // v1's: the attackers the size's budget, the garrison 60% of it
     constexpr int DefaultAttack = 200;                 // the menu's from update 355 (the owner: stronger invaders)
+    // (round 478, the owner: "try to avoid builder units in the invading forces, they can still spawn if pushed that
+    // way but should be very uncommon") the share of a battle's drawn builder types kept: 100 every one (as before,
+    // what a line without builders= plays), the menu's 10
+    constexpr int OldBuilders = 100, DefaultBuilders = 10;
 
     enum class Kind : int { Battle = 0, WarMap = 1 };
     constexpr int MinSectors = 2, MaxSectors = 30;     // (round 369) a Multiverse earth's (30 for now: MULTIVERSE.md)
@@ -69,6 +74,12 @@ namespace wow::skirmish
         // (round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per sector")
         // each side's home sector put by hand (homes=H:M, the Humans' first); 0: the generator's choice
         int humanHome = 0, martianHome = 0;
+        // (round 478, a battle's) builders=: the percent of drawn builder types kept (0-100; OldBuilders as before).
+        // attackunits= / defendunits=: each unit type's choice for that side's force, "type:count,..." by the type's
+        // first generation (the seed's draws upgrade it): 0 never, 1-99 exactly that many objects (counters); a type
+        // not named is drawn from the seed as before. A list may name both factions' types: each side takes its own
+        int builders = OldBuilders;
+        std::string attackUnits, defendUnits;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };
@@ -100,6 +111,10 @@ namespace wow::skirmish
     // and back
     // (update 355) `all`: attack= and garrison= written even at their v1 values (the menu's own line keeps them)
     std::string Describe(const Settings& s, bool all = false);
+    // (round 478) attackunits= / defendunits= read and written: type to its count (0 never), in type order
+    std::map<int, int> UnitChoices(const std::string& text);
+    std::string UnitChoicesText(const std::map<int, int>& choices);
+    constexpr int MostOfAType = 99;
     std::optional<Settings> Parse(const std::string& line);
 
     // ---- the draws ----
