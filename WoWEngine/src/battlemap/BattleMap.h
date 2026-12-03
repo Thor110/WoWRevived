@@ -851,6 +851,7 @@ namespace wow
         int mouseX = -1, mouseY = -1;
         int ticks = 0;
         std::vector<game::Command> issued, due, forwarded;
+        bool editorPaused = false;          // (round 480) the editor's pause
         Record* recordTo = nullptr;
         Sums* sumsTo = nullptr;
         Sums expect;
@@ -907,6 +908,10 @@ namespace wow
         bool PlayingBack() const { return playingBack; }
         // (update 310, docs/SKIRMISH.md "The editor") the side the player orders and sees, switched (only in the editor)
         bool EditorOn() const { return setup.editor; }     // (round 385: its keys bound by the Keys screen)
+        // (round 480, V034-PLAN.md 1.7f) the editor's pause: Space holds the battle while the map is edited; orders given
+        // meanwhile wait and are carried out on the first tick it runs again, as orders always are (so a record of it
+        // plays back the same)
+        bool EditorPaused() const { return editorPaused; }
         bool EditorSwitchSide()
         {
             if (!setup.editor && !setup.sideSwap) return false;

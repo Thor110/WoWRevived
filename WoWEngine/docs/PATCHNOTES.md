@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-480 (round 480, v0.3.4 update 480)
+
+- The battle map editor's pause (V034-PLAN.md 1.7f, the owner: "units could be ordered around in the battlemap
+  editor as well"): Space holds the battle while the map is edited, the top line saying so. Orders given meanwhile
+  (both sides, H switching) wait, counted on that line, and are carried out on the first tick it runs again, as every
+  order is, so a record of the battle plays back the same. A key of its own on the Keys screen ("Battle editor pause").
+- Underneath: BattleMap::editorPaused (Update runs PausedUpdate while it's on), EditorPaused; engine texts BeEdPaused,
+  BeEdWaiting, KyEdPause (2118-2120).
+
 ## WoWEngine-update-479 (round 479, v0.3.4 update 479)
 
 - Counters dragged between sectors (V034-PLAN.md 1.7, the owner: "a counter dragged between sectors on the war map

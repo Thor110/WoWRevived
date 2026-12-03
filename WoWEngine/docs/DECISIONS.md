@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 480
+
+- The battle map editor's pause holds orders rather than carrying them out at once: they're applied on the first tick
+  after it runs on, where every order is applied, so a record of an editor's battle stays the same played back and
+  nothing about the battle's order of updates changes. The top line counts what's waiting.
+- Space (free on the battle map) is the key, rebindable as the editor's others are; it does nothing outside the
+  editor, nor in a network match (which has its own pause, P).
+- Stepping orders back through the records is left to 1.7d (undo and redo in play), which is the same machinery.
+
 ## Round 479
 
 - (The owner) "finish phase 1 then continue": V034-PLAN.md Phase 1 worked through in order, a round a piece, each

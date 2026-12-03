@@ -174,7 +174,8 @@ namespace wow::enginetext
         SuAttackers, SuDefenders, SuAllDrawn, SuChosen, SuNumber, SuDrawn, SuNever, SuReset, SuShow,           // 2101-2109 (round 478)
         SuBuilders, SuAbout, SuCheckTip, SuNumberTip, SuBuildersTip,                                          // 2110-2114 (round 478)
         WmMoved, WmMoveNo, WmMovedKept,                                                                      // 2115-2117 (round 479)
-        Last = 2117,
+        BeEdPaused, BeEdWaiting, KyEdPause,                                                                  // 2118-2120 (round 480)
+        Last = 2120,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -908,6 +909,9 @@ namespace wow::enginetext
         { WmMoved, { "%s counter(s) moved to %s. Ctrl+Z puts them back.", "%s pion(s) déplacé(s) vers %s. Ctrl+Z annule.", "%s Marke(n) nach %s verschoben. Strg+Z macht es rückgängig.", "%s segnalino/i spostato/i in %s. Ctrl+Z annulla.", "%s ficha(s) movida(s) a %s. Ctrl+Z lo deshace." } },
         { WmMoveNo, { "They can't go there: no room for them, or boats inland.", "Ils ne peuvent pas aller là : pas de place, ou des bateaux à l'intérieur des terres.", "Dort können sie nicht hin: kein Platz, oder Schiffe im Binnenland.", "Non possono andare lì: niente spazio, o navi nell'entroterra.", "No pueden ir allí: no hay sitio, o barcos tierra adentro." } },
         { WmMovedKept, { "%s counter(s) moved to %s (this game has no save of its own: it can't be undone).", "%s pion(s) déplacé(s) vers %s (cette partie n'a pas de sauvegarde à elle : impossible d'annuler).", "%s Marke(n) nach %s verschoben (dieses Spiel hat keinen eigenen Spielstand: nicht rückgängig zu machen).", "%s segnalino/i spostato/i in %s (questa partita non ha un salvataggio suo: non si può annullare).", "%s ficha(s) movida(s) a %s (esta partida no tiene partida guardada propia: no se puede deshacer)." } },
+        { BeEdPaused, { "Editor: paused (Space runs it on). Orders given now are carried out when it runs.", "Éditeur : en pause (Espace pour reprendre). Les ordres donnés maintenant s'exécutent à la reprise.", "Editor: angehalten (Leertaste läuft weiter). Jetzt gegebene Befehle werden ausgeführt, wenn es weiterläuft.", "Editor: in pausa (Spazio per riprendere). Gli ordini dati ora si eseguono alla ripresa.", "Editor: en pausa (Espacio para seguir). Las órdenes dadas ahora se cumplen al seguir." } },
+        { BeEdWaiting, { "%s waiting.", "%s en attente.", "%s wartend.", "%s in attesa.", "%s en espera." } },
+        { KyEdPause, { "Pause the battle (orders wait)", "Mettre la bataille en pause (les ordres attendent)", "Schlacht anhalten (Befehle warten)", "Mettere in pausa la battaglia (gli ordini attendono)", "Pausar la batalla (las órdenes esperan)" } },
         { ResNoImage, { "IMAGE NOT FOUND", "IMAGE INTROUVABLE", "BILD NICHT GEFUNDEN", "IMMAGINE NON TROVATA", "IMAGEN NO ENCONTRADA" } },
         { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },
         { PdDrawn, { "drawn, as the original", "au hasard, comme l'original", "zufällig, wie im Original", "a caso, come l'originale", "al azar, como el original" } },

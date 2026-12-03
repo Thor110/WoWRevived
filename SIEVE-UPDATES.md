@@ -196,3 +196,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 477 | 477 (the engine at 383) | - | - | WoWEngine only: pods researched as a unit (General Enhancements), then built; "IMAGE NOT FOUND" research pictures |
 | 478 | 478 (the engine at 383) | - | - | WoWEngine only: skirmish forces by unit type (ticks and numbers); builders rarely drawn |
 | 479 | 479 (the engine at 383) | - | - | WoWEngine only: war map editor counters dragged between sectors, Ctrl+Z |
+| 480 | 480 (the engine at 383) | - | - | WoWEngine only: the battle map editor's pause, orders waiting |

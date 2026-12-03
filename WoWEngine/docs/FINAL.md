@@ -777,6 +777,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 115. **Round 478**: skirmish forces by unit type (core/Skirmish `builders=`, `attackunits=`, `defendunits=`, UnitChoices; WarMap::SkirmishPlan, SkirmishKinds, SkirmishBuilder, SkirmishForceChoices; the More choices rows and FrontEnd::SkirmishUnitsMenu, two columns of ticks and numbers; Menu::AddButtonBeside, FocusAt).
 116. **Round 479**: war map counters dragged between sectors in the editors (WarMap::CounterDropOk, EditorMoveCounters, DrawCounterDrag, EditMoveCommand; FrontEnd's EditMoveCommand case and ApplySaveEdit's `before`; Ctrl+Z as the editor's Undo on the map).
+117. **Round 480**: the battle map editor's pause (BattleMap::editorPaused, Space; orders wait in `issued` and are applied on the first running tick; "Battle editor pause" on the Keys screen).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

@@ -1,4 +1,5 @@
 #include "core/DetMath.h"
+#include "core/EngineText.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
@@ -2669,6 +2670,13 @@ namespace wow
             EditGround(key);
             return std::nullopt;
         }
+        // (round 480) Space: the editor's pause, the battle held while the map is edited
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_SPACE && !walk.on)
+        {
+            editorPaused = !editorPaused;
+            SDL_Log("Editor: the battle %s (%zu order(s) waiting)", editorPaused ? "paused" : "running again", issued.size());
+            return std::nullopt;
+        }
         // (round 411) I hides and shows the build sites' markers
         if (setup.editor && !setup.network && popup.empty() && key == SDLK_I && !walk.on)
         {
@@ -2850,6 +2858,7 @@ namespace wow
     {
         Crumb("battle map: update");
         if (walk.on) { WalkUpdate(); return; }      // (update 326: walking about, the battle paused)
+        if (editorPaused && setup.editor && !setup.network) { PausedUpdate(); return; }   // (round 480: the editor's pause)
         // (update 338, a developer's) WOWENGINE_DUMP_TICK=<tick> with WOWENGINE_WALK_DUMP=<file.bmp>: the whole
         // battlefield saved at that tick of any battle, a network match's too (only drawn: nothing in play changes)
         static const int dumpTick = std::getenv("WOWENGINE_DUMP_TICK") ? std::atoi(std::getenv("WOWENGINE_DUMP_TICK")) : -1;
@@ -3823,6 +3832,13 @@ namespace wow
                 for (int x = x0; x <= x1; x++) { plot(x, y0, rectColour); plot(x, y1, rectColour); }
                 for (int y = y0; y <= y1; y++) { plot(x0, y, rectColour); plot(x1, y, rectColour); }
             }
+        // (round 480) the editor's pause, said at the top with the orders waiting for it
+        if (editorPaused && setup.editor)
+        {
+            std::string note = res.String(enginetext::BeEdPaused);
+            if (!issued.empty()) note += " " + enginetext::FillText(res.String(enginetext::BeEdWaiting), std::to_string(issued.size()));
+            canvas.DrawString(0x72, note, { 8, 4, canvas.Width() - 16, 14 }, TextCentreX);
+        }
         // the Build List (a child of the view, 0x460B00)
         if (setup.build && setup.build->WindowOpen()) setup.build->DrawWindow(canvas);
         // the popup over everything, each item's next frame under the mouse

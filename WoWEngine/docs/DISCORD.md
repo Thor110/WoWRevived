@@ -174,3 +174,4 @@ new lines go at the end.
 - Pods can also be a research unlock: research "Pods from Mars" (General Enhancements, "Landing Pods") before your tripod factories can order them (Pod requests: researched). New research pages show an "IMAGE NOT FOUND" picture until art is made for them.
 - Skirmish: choose each side's units yourself (More choices, Attacking units / Defending units): tick a type in or out and set how many, or leave it to the seed. Builders now rarely invade (Builders drawn: 10%).
 - The war map editor: Ctrl+drag a unit to another sector. Green where it can go, red where it can't; Ctrl+Z puts it back.
+- The battle map editor: Space pauses the battle while you edit; orders given meanwhile wait and go when it runs on.

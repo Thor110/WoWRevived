@@ -59,7 +59,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   group when you place them with the holographic preview") a group placed or dragged in the battle map editor stands in
   a triangle (rows of 1, 2, 3 ... up to ten), a square grid past that, spaced by the type's size; the hologram shows
   each unit where it will stand. A dragged selection already spread keeps its own arrangement
-- [ ] 1.7f Orders in the battle map editor (round 460, the owner: "units could be ordered around in the battlemap
+- [x] 1.7f (Round 480: Space pauses the editor's battle, orders wait and are carried out as it runs on; the records'
+  stepping back goes with 1.7d) Orders in the battle map editor (round 460, the owner: "units could be ordered around in the battlemap
   editor as well, if this isnt already possible it should be, can be and sort of already is"): it is: the editor's
   battle runs, both sides are the player's (H switches), and every order works; next, the editor's pause (the battle
   held while the map is edited) with orders given while paused, and the records' replay to step them back
