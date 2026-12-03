@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-472 (round 472, v0.3.4 update 472)
+
+- The leftover icons are filtered out: with `[Editor] "Other side's icons"=1`, the Human types' pictures in the Martian
+  Build List sprite (other colour renders left from the game's making) are drawn grey instead; the Human sprite's
+  Martian pictures are the Martians' own renders and stay coloured. A new value, 2, shows the coloured set unfiltered.
+  0 (grey for the other side's types) stays the default.
+- The Human file's Build List sprite dumped and written up beside the Martian one (ARTWORK.md): the same layout.
+- Checked in a Human game: a Human factory's list shows the Martian types coloured at 1 and grey at 0.
+
 ## WoWEngine-update-471 (round 471, v0.3.4 update 471)
 
 - Notes only: the owner's reading of the Build List icons kept in ARTWORK.md (the grey set the Human side's own

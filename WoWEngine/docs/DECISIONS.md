@@ -5,6 +5,13 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 472
+
+- **The leftovers are the Martian file's Human types only**: dumped, the Human file's Martian pictures are proper
+  Martian renders, so only the Martian file's Human pictures are filtered.
+- **Filtered by default when coloured, unfiltered on request**: "Other side's icons"=1 filters them, and a new 2 shows
+  them as they are (the owner: "there might be use cases for them all").
+
 ## Round 471
 
 - **The grey icons are the Human side's; the Human units among the Martian green ones are leftovers** (the owner's

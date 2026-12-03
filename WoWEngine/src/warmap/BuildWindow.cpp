@@ -116,7 +116,12 @@ namespace wow
             // as well, not sure why the green building icons exist, just development leftovers")
             // (round 470, the owner: "there might be use cases for them all") [Editor] "Other side's icons": 0 the grey set,
             // 1 the coloured set as the list's own sprite holds it
-            const bool otherSide = EditorBuildLists() && otherSideIcons == 0 && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
+            // 2 the coloured set unfiltered. (Round 472, V034-PLAN.md 2.22) at 1 the leftovers are filtered out: the
+            // Human types' coloured frames in the Martian file (other colour renders from the game's making) are drawn
+            // grey; the Human file's Martian types are proper renders and stay coloured
+            const bool other = EditorBuildLists() && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
+            const bool leftover = !human && u != unitData.end() && u->second.faction == 0;
+            const bool otherSide = other && (otherSideIcons == 0 || (otherSideIcons == 1 && leftover));
             canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
             if (u == unitData.end()) continue;
             const float days = float(u->second.battleUnits) * ObjOjd::BuildTable(u->second, human, manufacture) / (1.0f / m);

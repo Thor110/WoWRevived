@@ -236,7 +236,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
-- [ ] 2.22 (Noted round 471, the owner: "the grey ones I belive are the human side ones which is worth noting as the
+- [x] 2.22 (Done round 472 for the editor's Build Lists: "Other side's icons"=1 filters, 2 doesn't; the Human file
+  dumped, its Martian pictures proper renders. Next: the same filter in any later icon picker.) (Noted round 471, the owner: "the grey ones I belive are the human side ones which is worth noting as the
   martian green ones have human units on some of them with slightly different colour renders, as mentioned they look
   to be development left overs ... make note of that somewhere so we can eventually filter them out") The leftover
   icons filtered out: the Human types' frames in the Martian Build List sprite's coloured set (ARTWORK.md "The Build

@@ -276,6 +276,11 @@ kept out of every picker that shows icons (the editor's lists with "Other side's
 icon tools), the grey frame used in their place. The Human file's own sets to be dumped the same way to see whether it
 holds Martian leftovers too.
 
+**Round 472, the Human file dumped**: the same layout (0-149 coloured on the Human side's brown backing, 150-299 grey,
+300 on empty placeholders). Its Martian types are drawn as the Martians' own renders, not other colourings, so the
+leftovers are the Martian file's Human types only. **Filtered** in the editor's Build Lists: `[Editor] "Other side's
+icons"=1` draws those grey (the Human file's Martian pictures stay coloured); 2 shows the coloured set unfiltered.
+
 Uses, each noted or built: the grey set for "can't build" (the game's) and for the other side's types in the editor
 (round 469, built); the coloured set's other-side pictures as the other side's icons where colour matters
 (`"Other side's icons"=1`, built round 470); the placeholders as room for new icons a mod brings (scenery, the pod,

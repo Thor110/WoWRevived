@@ -768,6 +768,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 106. **Round 469**: the editor's Build Lists with the other side's types of the builder's kind (WarMap::BuildOptions).
 107. **Round 470**: `[Editor] "Other side's icons"` (grey or coloured); the Build List's icon sets written up (ARTWORK.md).
 108. **Round 471**: the leftover icons noted for filtering (ARTWORK.md, V034-PLAN.md 2.22).
+109. **Round 472**: the leftover icons filtered (`"Other side's icons"` 1 filtered, 2 unfiltered); the Human file dumped.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
