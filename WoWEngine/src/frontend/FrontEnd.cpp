@@ -134,6 +134,7 @@ namespace wow
     FrontEnd::FrontEnd(Resources& r, FrontEndSettings s, Settings& i, const GameFiles& f)
         : res(r), settings(s), ini(i), files(f), sound(f, r.Human())
     {
+        live = this;
         ApplyVolumes();
         // (round 378, docs/FRACTALS.md) the fractal templates: the engine's Fractals (beside the program, or the
         // source folder's in a build run), then the main folder's and each mod's, one of a name replacing the last
@@ -1184,8 +1185,18 @@ namespace wow
     }
 
     // A save written whole to a file beside it, then put in its place, so a failed write leaves the old one
+    bool FrontEnd::SavesRefused(std::string* note) const
+    {
+        if (!ReplayPlaying()) return false;
+        if (note) *note = res.String(enginetext::RpNoSave);
+        SDL_Log("Replay: a save refused while the replay plays");
+        return true;
+    }
+
     bool FrontEnd::WriteSaveFile(const std::filesystem::path& path, const std::vector<uint8_t>& data)
     {
+        // (round 491) nothing written to the saves while a replay plays: no slot or edited game overwritten by accident
+        if (live && live->SavesRefused()) { SDL_Log("Replay: %s not written", path.string().c_str()); return false; }
         std::error_code ec;
         std::filesystem::create_directories(path.parent_path(), ec);
         std::filesystem::path temp = path;

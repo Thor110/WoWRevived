@@ -5,6 +5,32 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 491
+
+- The owner: "excellent work, repo updated, continue and as there are only four ojds, we may as well have them each work together but also have their own unique differences, text, ai, obj and sfx are the four that exist, text and sfx are mostly just lists but there are some unique properties amongst them all."
+- Then: "having unique editors might make more sense, as they all serve unique purposes and have unique properties and we only have f9-12 left so there is space if that would make more sense, I think it would / but the behind the scenes stuff can be somewhat shared"
+- So four editors, not one: Ctrl+F7 AI (round 490), Ctrl+F8 TEXT, Ctrl+F9 OBJ, Ctrl+F10 SFX; F11 and F12 stay free.
+  Behind them, one core (core/OjdFile): the record form all four share (0xFF, line, opcode, body) with each file's
+  opcode table (names, abouts, fields, what a field points at), its grouping and its original limits. The pages are
+  shared too (lists, group pages, record pages, the check page); what differs is each file's groups and extras
+  (a text's sound and Play, a sound's texts, a unit's name text and AI entry).
+- Every record keeps its bytes; an edited one is written again from its fields, an unchanged float or string kept bit
+  for bit. All four real files round-trip with every field set again (wowdump --ojdcheck, check_formats.py).
+- The baseline level is the original's (TEXT ids 0-1332, sounds 1-449, units 0-1008, sectors 0-30, SFX groups 1-3 of
+  at most 5 samples); the level is shared with the AI editor. *Put it in the game's folder* only with a clean check.
+- Enter in a menu's text field moves to the next row, so a list's *Go to number* has a *Go to it* button.
+- One back history (100) across the three editors; empty, Back returns where the editor was opened from (the AI
+  editor when it was opened from there).
+- Then: "make sure that changes and edits can flow through the replay and edit system accordingly, but also that the replay system is unable to save edits during a replay to prevent accidents"
+- Flow: a skirmish record gets a `data` line (DataFingerprint without the update number and the models' count: OBJ.ojd's
+  and AI.ojd's contents, the mods' folders and their units.txt and ai.txt), so the editors' saved changes are what
+  the record says it was made with. A record made with other data logs it when played, and `--replay --verify`
+  answers "not judged" (code 2), as for other rules. Older records without the line play and verify as before.
+- No accidents: while a replay plays (skirmishReplay set) the central save writer (WriteSaveFile) writes nothing,
+  and the editors' saves (the four .ojd editors' Save as a mod, Put it in the game's folder, the AI editor's Use it
+  in this game now, the battle map editor's unit records, texts and AI tables) refuse with "A replay is playing:
+  nothing is saved until it's over." Editing during a replay is still allowed (to look); only writing is refused.
+
 ## Round 490
 
 - The owner: "the AI and general ojd editor should be intuitive and easy to use, if possible where we can we should

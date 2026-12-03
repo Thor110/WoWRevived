@@ -205,6 +205,7 @@ namespace wow
     bool FrontEnd::EditorCommand(const Command& command)
     {
         if (AiEditorCommand(command)) return true;     // (round 490) the AI editor's pages, AiEditor.cpp
+        if (OjdEditorCommand(command)) return true;    // (round 491) the TEXT, OBJ and SFX editors' pages, OjdEditors.cpp
         // the menu the row was on, made again with its new value
         auto ShowAgain = [this]() {
             // (round 393: from the editor's question, the menu it was asked from)
@@ -301,6 +302,7 @@ namespace wow
         case CmdUnitRecordsSave:
         {
             std::string where;
+            if (SavesRefused(&unitRecordsNote)) { Show(UnitRecordsMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveUnitEditsMod(where);
             unitRecordsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
             Show(UnitRecordsMenu(command.param));
@@ -331,6 +333,7 @@ namespace wow
         case CmdTextsSave:
         {
             std::string where;
+            if (SavesRefused(&textsNote)) { Show(TextsMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveTextEditsMod(where);
             textsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
             Show(TextsMenu(command.param));
@@ -344,6 +347,7 @@ namespace wow
         case CmdAiTablesSave:
         {
             std::string where;
+            if (SavesRefused(&aiTablesNote)) { Show(AiTablesMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveAiEditsMod(where);
             aiTablesNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
             Show(AiTablesMenu(command.param));

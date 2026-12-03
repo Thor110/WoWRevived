@@ -680,6 +680,7 @@ namespace wow
         // (update 310) Game Hooks v1 (docs/HOOKS.md): the header, the settings, then the orders and the checksums in
         // tick order, and the end
         out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nupdate " << WOWENGINE_UPDATE << "\r\nhooks 1\r\nrules " << RulesFingerprint()
+            << "\r\ndata " << RecordData()     // (round 491) the data it was played with, the editors' saved changes among it
             << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n";
         // (update 335) the typed cheats it was played with, when any: a replay plays with the same
         if (skirmishCheats)
@@ -742,6 +743,7 @@ namespace wow
         std::optional<skirmish::Settings> parsed;
         bool separated = false;
         replayRules.clear();
+        replayData.clear();
         skirmishReplayCheats = 0;
         if (line.rfind("game-record", 0) == 0)
         {
@@ -757,6 +759,7 @@ namespace wow
                 if (line == "---") { separated = true; break; }
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
                 else if (line.rfind("rules ", 0) == 0) replayRules = line.substr(6);
+                else if (line.rfind("data ", 0) == 0) replayData = line.substr(5);     // (round 491)
                 else if (line.rfind("cheats", 0) == 0)
                 {
                     std::istringstream words(line.substr(6));
@@ -805,6 +808,9 @@ namespace wow
         if (!parsed) return refuse(1);
         if (!separated) { SDL_Log("Skirmish: the record has no \"---\" line after its header: not played"); return refuse(7); }
         // (update 326, wave 1) a record made under other rules may well play differently: said, and kept for --verify
+        if (ReplayDataDiffers())
+            SDL_Log("Skirmish: the record was made with data %s, this game's is %s (OBJ.ojd, AI.ojd or the mods changed): it may play differently",
+                    replayData.c_str(), RecordData().c_str());
         if (!replayRules.empty() && replayRules != RulesFingerprint())
             SDL_Log("Skirmish: the record was made under rules %s, this game's are %s: it may play differently", replayRules.c_str(), RulesFingerprint().c_str());
         s = *parsed;

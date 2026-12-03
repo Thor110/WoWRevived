@@ -8,6 +8,29 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-491 (round 491, v0.3.4 update 491)
+
+- **Three more editors, one for each .ojd file left** (V034-PLAN.md 1.7j): **Ctrl+F8** the TEXT editor, **Ctrl+F9**
+  the OBJ editor, **Ctrl+F10** the SFX editor (the AI editor stays Ctrl+F7). Each has its own home page, its own
+  *How it's read* pages and its own lists: TEXT by text id; OBJ by unit, graphics id, sector, time of day, arrow and
+  setting; SFX by sound and setting. A list is 7 a page, with *Go to number* and *Go to it*.
+- **Each record explained and edited**: its opcode's name and what it does, its fields 4 a page (typed in, checked as
+  you type), its bytes, *Copy* and *Take out*; *Add a record* picks an opcode from the file's own list.
+- **They work together**: a text says which sound speaks it (*Play* it) and which units use it; a sound lists the
+  texts it speaks; a unit links to its name's text and to its AI.ojd entry in the AI editor, and the AI editor's unit
+  types link back to the OBJ editor. Back walks one history across the editors.
+- **Kept to the original by default**, as every editor: TEXT ids 0-1332, sounds 1-449, units 0-1008, sectors 0-30,
+  factions 0-2, SFX groups 1-3 of at most 5 samples; the engine's level (shared with the AI editor) lifts them.
+  *Check it and save it*: the problems, *Save as a mod* (Mods\TEXT editor, OBJ editor, SFX editor), *Put it in the
+  game's folder* (only with a clean check; the original kept as X.ojd.original), *Undo* (50) and *Start again*.
+- **Replays and the editors**: a skirmish record now keeps the data it was played with (OBJ.ojd's and AI.ojd's
+  contents and the mods', so the editors' saved changes are part of it); a record played with other data says so, and
+  `--replay --verify` doesn't judge it (code 2), as with other rules. **While a replay plays nothing is saved**: the
+  save slots, the editors' *Save as a mod*, *Put it in the game's folder* and *Use it in this game now*, and the unit
+  records', texts' and AI tables' saves all refuse, with a note on the page, so a replay can't overwrite anything.
+- Underneath: `OjdFile` (core/OjdFile.h) reads and writes all four .ojd files from one record form, keeping every
+  record's bytes; `wowdump --ojdcheck` round-trips each real file with every field set again (check_formats.py).
+
 ## WoWEngine-update-490 (round 490, v0.3.4 update 490)
 
 - **The AI editor** (V034-PLAN.md 1.7j, Ctrl+F7, the seventh editor; the A panel's last row): AI.ojd, the computer

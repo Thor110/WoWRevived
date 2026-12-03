@@ -15,6 +15,7 @@
 //   wowdump --iob <archive> <name> <palette> <out.bmp>  save a building's pre-rendered picture
 #include "core/AiTable.h"
 #include "core/AiOjd.h"
+#include "core/OjdFile.h"
 #include "core/Archive.h"
 #include "core/Bmp.h"
 #include "core/BuildList.h"
@@ -94,6 +95,7 @@ static int Usage()
         "       wowdump --save <save file>         print a save's name, date and sections\n"
         "       wowdump --resave <save> [out]      read a save exactly, write it again and compare\n"
         "       wowdump --aicheck <AI.ojd>         read AI.ojd as the AI editor does, write it again and compare\n"
+        "       wowdump --ojdcheck <X.ojd>         TEXT, AI, OBJ or SFX.ojd read as the editors do, every field set again, compared\n"
         "       wowdump --models <archive>         check and summarise every WOF, IOB and CLS\n"
         "       wowdump --iob <archive> <name> <palette> <out.bmp>\n"
         "       wowdump --textures <game folder> <outdir> [level]\n"
@@ -673,6 +675,35 @@ int main(int argc, char** argv)
                         types.size(), doc.SiteCount(0), doc.SiteCount(1), doc.Problems(true).size(),
                         again == original ? "written the same" : "NOT written the same");
             return again == original ? 0 : 1;
+        }
+        // (round 491, docs/MODERN.md "TEXT, OBJ and SFX editors") any of the four .ojd files read record by record as
+        // the editors do, every record's fields read and set again unchanged, and written back: the same bytes
+        if (first == "--ojdcheck" && argc == 3)
+        {
+            std::ifstream in(argv[2], std::ios::binary);
+            const std::vector<uint8_t> original((std::istreambuf_iterator<char>(in)), {});
+            std::string name = std::filesystem::path(argv[2]).filename().string();
+            for (char& c : name) c = char(std::toupper((unsigned char)c));
+            int kind = -1;
+            for (int k = 0; k < wow::OjdFile::Kinds; k++)
+            {
+                std::string n = wow::OjdFile::FileName(wow::OjdFile::Kind(k));
+                for (char& c : n) c = char(std::toupper((unsigned char)c));
+                if (n == name) kind = k;
+            }
+            if (kind < 0) { std::fprintf(stderr, "not TEXT.ojd, AI.ojd, OBJ.ojd or SFX.ojd\n"); return 1; }
+            wow::OjdFile doc = wow::OjdFile::Parse(wow::OjdFile::Kind(kind), original);
+            size_t fields = 0, refused = 0;
+            for (size_t r = 0; r < doc.records.size(); r++)
+            {
+                const auto values = doc.Values(r);
+                for (size_t f = 0; f < values.size(); f++, fields++)
+                    if (!doc.SetValue(r, f, values[f])) refused++;
+            }
+            const std::vector<uint8_t> again = doc.Write();
+            std::printf("%s: %zu records, %zu fields set again (%zu refused), %zu past the original's limits; %s\n", wow::OjdFile::FileName(wow::OjdFile::Kind(kind)),
+                        doc.records.size(), fields, refused, doc.Problems(true).size(), again == original && !refused ? "written the same" : "NOT written the same");
+            return again == original && !refused ? 0 : 1;
         }
         if (first == "--resave" && (argc == 3 || argc == 4))
         {

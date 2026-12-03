@@ -17,6 +17,7 @@
 #include "core/Scenery.h"
 #include "core/AiTable.h"
 #include "core/AiOjd.h"
+#include "core/OjdFile.h"
 #include "core/TextOjd.h"
 #include "core/Sprite.h"
 #include "core/Bmp.h"
@@ -1207,4 +1208,55 @@ TEST("AI editor: AI.ojd's records written back the same, sites and types added a
     CHECK_EQ(int(edit.Problems(true).size()), 2);
     CHECK(edit.Problems(false).empty());
     CHECK_THROWS(wow::AiOjd::Parse(std::vector<uint8_t>{ 0xFF, 1, 0, 9, 0 }));
+}
+
+TEST("TEXT, OBJ and SFX editors: one record core, each file's opcodes, groups, edits that keep the bytes, the limits")
+{
+    // TEXT.ojd: a text both sides show (id 5, "Hi"), its speech (sound 7), a Martian-only text past the table
+    const std::vector<uint8_t> text = { 0xFF, 1, 0, 2, 0, 5, 0, 3, 0, 'H', 'i', 0,
+                                        0xFF, 2, 0, 4, 0, 5, 0, 7, 0,
+                                        0xFF, 3, 0, 0, 0, 0x40, 0x05, 1, 0, 0 };
+    wow::OjdFile t = wow::OjdFile::Parse(wow::OjdFile::Text, text);
+    REQUIRE(t.records.size() == 3);
+    CHECK(t.Write() == text);
+    CHECK(t.Values(0)[1] == "Hi");
+    CHECK_EQ(t.Number(1, 1), 7);
+    CHECK_EQ(int(t.RecordsOf(wow::OjdFile::TextId, 5).size()), 2);
+    CHECK_EQ(int(t.Problems(true).size()), 1);                // id 1344: past 0-1332
+    CHECK(t.Problems(false).empty());
+    CHECK(t.SetValue(0, 1, "Hello"));                          // a longer string: its length written again
+    CHECK_EQ(int(t.records[0].body.size()), 4 + 6);
+    CHECK(t.Values(0)[1] == "Hello");
+    CHECK(!t.SetValue(0, 0, "70000"));                         // not a u16
+    CHECK(!t.SetValue(0, 0, "x"));
+    CHECK(t.ProblemOf(1, true).empty());
+    CHECK(t.SetValue(1, 1, "450"));                            // past SFX.ojd's sounds
+    CHECK(!t.ProblemOf(1, true).empty());
+
+    // SFX.ojd: type 3, sound 2, group 1, six samples (one too many), loops
+    std::vector<uint8_t> sfx = { 0xFF, 1, 0, 0, 0, 3, 0, 0xFF, 2, 0, 1, 0, 2, 0, 0xFF, 3, 0, 17, 0, 1, 0 };
+    for (int i = 0; i < 6; i++) { const uint8_t s[] = { 0xFF, 4, 0, 2, 0, 2, 0, uint8_t('a' + i), 0 }; sfx.insert(sfx.end(), s, s + 9); }
+    const uint8_t loop[] = { 0xFF, 9, 0, 7, 0 };
+    sfx.insert(sfx.end(), loop, loop + 5);
+    wow::OjdFile f = wow::OjdFile::Parse(wow::OjdFile::Sfx, sfx);
+    CHECK(f.Write() == sfx);
+    CHECK_EQ(int(f.RecordsOf(wow::OjdFile::Sound, 2).size()), 9);
+    CHECK_EQ(int(f.RecordsOf(wow::OjdFile::Setting, 0).size()), 1);
+    CHECK_EQ(int(f.Problems(true).size()), 1);                // the sixth sample
+    f.Remove(8);
+    CHECK(f.Problems(true).empty());
+    const size_t added = f.Insert(f.records.size() - 1, 18);   // on screen only: no values
+    CHECK(f.records[added].body.empty());
+    CHECK_THROWS(wow::OjdFile::Parse(wow::OjdFile::Sfx, std::vector<uint8_t>{ 0xFF, 1, 0, 12, 0 }));
+
+    // OBJ.ojd: a unit type 1009 (past the table), its name text and scale; floats kept bit for bit
+    const std::vector<uint8_t> obj = { 0xFF, 1, 0, 15, 0, 0xF1, 0x03, 0xFF, 2, 0, 21, 0, 33, 0, 0xFF, 3, 0, 25, 0, 0xCD, 0xCC, 0x8C, 0x3F };
+    wow::OjdFile o = wow::OjdFile::Parse(wow::OjdFile::Obj, obj);
+    CHECK(o.Write() == obj);
+    CHECK_EQ(int(o.RecordsOf(wow::OjdFile::Unit, 1009).size()), 3);
+    CHECK_EQ(int(o.Problems(true).size()), 1);
+    CHECK(o.SetValue(2, 0, o.Values(2)[0]));
+    CHECK(o.Write() == obj);
+    CHECK(wow::OjdFile::Info(wow::OjdFile::Obj, 21).refKind == 'T');
+    CHECK(o.Bytes(1) == "FF 02 00 / 15 00 / 21 00");
 }

@@ -54,6 +54,15 @@ def main(argv):
         ok = code == 0 and out and 'written the same' in out[-1]
         print(('ok   ' if ok else 'FAIL ') + (out[-1] if out else 'AI.ojd: (nothing)'))
         bad += not ok
+    # (round 491) the four .ojd files read and written back as the TEXT, AI, OBJ and SFX editors do
+    for want in ('text.ojd', 'ai.ojd', 'obj.ojd', 'sfx.ojd'):
+        f = next((os.path.join(game, n) for n in os.listdir(game) if n.lower() == want), None)
+        if not f:
+            continue
+        code, out = run([wowdump, '--ojdcheck', f])
+        ok = code == 0 and out and 'written the same' in out[-1]
+        print(('ok   ' if ok else 'FAIL ') + (out[-1] if out else want + ': (nothing)'))
+        bad += not ok
     print('formats: ' + ('all the same' if not bad else f'{bad} not the same'))
     return 1 if bad else 0
 

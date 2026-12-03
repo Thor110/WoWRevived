@@ -41,7 +41,7 @@ Headroom numbers come from parsing an installed game's files. "WoW.exe table" = 
 - No byte-exact test runs in CI on real data. `--roundtrip`, `--resave` and `--objcheck` are manual tools.
 
 ## Gaps worth closing (ranked)
-1. **OBJ.ojd / AI.ojd / SFX.ojd / TEXT.ojd writers** (AI.ojd's done, round 490: core/AiOjd) that keep every record (with line numbers), plus `wowdump` round-trip checks on the disc files. Nothing can write these three today.
+1. ~~**OBJ.ojd / AI.ojd / SFX.ojd / TEXT.ojd writers**~~ (done: AI.ojd round 490, core/AiOjd; all four round 491, core/OjdFile, one record form with each file's opcode table; `wowdump --ojdcheck` round-trips each disc file with every field set again, in check_formats.py).
 2. **Bounds-check proof** for each loader (0x414410, 0x437750, 0x441580, 0x463D10, 0x40E7A0 GType size, 0x414DE0 KAT count), recorded in ENGINE_LIMITS.md with each table's free ids. An editor should refuse ids past them.
 3. ~~Keep engine-only TEXT ids away from any WoW.exe~~ (done in round 425, above).
 4. **Run the real-data round trips in ctest** when the game folder is there. Add VOX archives, fonts, sprites (engine multi-frame encoder) and IOB.

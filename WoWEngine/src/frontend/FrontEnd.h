@@ -11,6 +11,8 @@
 #include "core/Campaign.h"
 #include "core/AiTable.h"
 #include "core/AiOjd.h"
+#include "core/OjdFile.h"
+#include <array>
 #include "core/SaveFile.h"
 #include "core/Random.h"
 #include "core/Seasons.h"
@@ -55,6 +57,7 @@ namespace wow
         enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeyGroups = 4 };
         static const std::vector<KeyAction>& KeyActions(int group);
         FrontEnd(Resources& res, FrontEndSettings settings, Settings& ini, const GameFiles& files);
+        ~FrontEnd() { if (live == this) live = nullptr; }
 
         void Update();
         void Draw(Canvas& canvas) const;
@@ -257,6 +260,31 @@ namespace wow
         int aiOjdBack = 0, aiOjdBackScreen = 0;                     // where the editor's way out goes
         int aiOjdView = 0, aiOjdSide = 0, aiOjdSector = 1, aiOjdPickFor = -1;
         bool aiOjdArmed = false;                                    // this page's edits have their undo step already
+        void LoadAiOjd();                                           // AI.ojd (and OBJ.ojd's units) read once
+        // (round 491, V034-PLAN.md 1.7j, docs/MODERN.md "TEXT, OBJ and SFX editors") Ctrl+F8 TEXT.ojd, Ctrl+F9 OBJ.ojd,
+        // Ctrl+F10 SFX.ojd: each file's own pages over one record core (core/OjdFile.h) and one way back through all
+        // three (OjdEditors.cpp). The level kept to is the AI editor's (aiOjdOriginal).
+        struct OjdEditor
+        {
+            std::optional<OjdFile> doc;
+            std::vector<OjdFile> undo;
+            std::string note;
+            bool changed = false, armed = false;
+            int jump = -1;                                          // a number typed in a list's Go to
+        };
+        std::array<OjdEditor, OjdFile::Kinds> ojdEd;
+        std::vector<int> ojdHistory;                                // the pages to go back to (CmdOjdView params)
+        int ojdView = 0;                                            // the page shown (a CmdOjdView param)
+        int ojdLeave = 0x9054;                                      // where the way out goes
+        size_t ojdAddAfter = 0;                                     // where an added record goes
+        OjdFile* OjdDoc(int kind);
+        void OpenOjdEditor(int kind, int view = 0);
+        void ShowOjd(int view, bool push);
+        std::unique_ptr<Screen> OjdEditorMenu(int view);
+        bool OjdEditorCommand(const Command& command);
+    public:
+        static int OjdGroupView(int kind, int groupKind, int key); // a group's page, for links from the other editors
+    private:
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
@@ -279,6 +307,16 @@ namespace wow
         // the record's rules differ from this game's (a difference is then no proof of a fault)
         bool ReplayRulesDiffer() const { return !replayRules.empty() && replayRules != RulesFingerprint(); }
         std::string ReplayRules() const { return replayRules; }
+        // (round 491, the owner: "make sure that changes and edits can flow through the replay and edit system
+        // accordingly, but also that the replay system is unable to save edits during a replay to prevent accidents")
+        // a record keeps the data it was played with (RecordData: OBJ.ojd's and AI.ojd's contents, the mods and their
+        // units.txt and ai.txt, so the editors' saved changes are part of it); a replay made with other data isn't judged
+        std::string RecordData() const;
+        bool ReplayDataDiffers() const { return !replayData.empty() && replayData != RecordData(); }
+        std::string ReplayData() const { return replayData; }
+        // a replay playing: the editors and the saves write nothing (SavesRefused says so in a page's note)
+        bool ReplayPlaying() const { return skirmishReplay.has_value(); }
+        bool SavesRefused(std::string* note = nullptr) const;
         std::string GameRules() const { return RulesFingerprint(); }
         void SetReplayFile(std::filesystem::path p) { replayFile = std::move(p); forceSkipBriefings = true; }
         const ReplayProgress& Replay() const { return replayProgress; }
@@ -307,7 +345,9 @@ namespace wow
         bool EndDemo();     // true if a demo was showing (the key or click only ends it)
         bool arena = false;
         int arenaDepth[2] = { 0, 0 };
-        mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
+        mutable std::string replayRules;
+        static inline const FrontEnd* live = nullptr;   // (round 491) the game's front end: the static save writer asks it about a replay
+        mutable std::string replayData;         // (round 491) the record's data line        // (update 326) the record's rules, compared with this game's
         // (update 335) the typed cheats a skirmish's battle was played with (1 no fog, 2 the damage layer cleared, 4
         // the Mat flag): kept for its record, and a record's for its replay
         int skirmishCheats = 0;

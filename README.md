@@ -912,7 +912,14 @@ network match.
   sector, site and sets where each building goes ( a new site lands where the battle is looking ). By default every
   change stays within what the original game loads ( *Check it* lists anything past it ); *Use it in this game now*,
   *Save as a mod* ( Mods\AI editor ) or *Put it in the game's folder* ( the original keeps AI.ojd.original ).
-- **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
+- **Ctrl+F8**, **Ctrl+F9** and **Ctrl+F10**: the TEXT, OBJ and SFX editors. Each of the game's other .ojd files
+  opened record by record: what each opcode does, its fields typed in, its bytes; lists by text, unit, graphics id,
+  sector, sound ... with *Go to number*. They link to each other ( a text's sound with *Play*, a unit's name and its
+  AI entry ). By default every change stays within what the original loads; *Check it and save it* saves it as a
+  mod or puts it in the game's folder ( the original kept as X.ojd.original ).
+- A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
+  plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Ctrl+F1** to **Ctrl+F10** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a
   builder makes no longer stand on one spot.

@@ -895,7 +895,32 @@ the original games engine".
   AI.ojd.original. **Undo** (50 steps), **Start again from the file**.
 - Underneath: `AiOjd` (core/AiOjd.h) keeps every record as it is, line numbers too, so an untouched file writes back
   byte for byte (a test; `wowdump --aicheck`, in check_formats.py).
-- *Next for 1.7j*: the general OJD editor (Ctrl+F8), on the same pattern.
+- *Next for 1.7j*: the TEXT, OBJ and SFX editors (round 491, below).
+
+### TEXT, OBJ and SFX editors (round 491; V034-PLAN.md 1.7j)
+
+- The owner: "excellent work, repo updated, continue and as there are only four ojds, we may as well have them each work together but also have their own unique differences, text, ai, obj and sfx are the four that exist, text and sfx are mostly just lists but there are some unique properties amongst them all." Then: "having unique editors might make more sense, as they all serve unique purposes and have unique properties and we only have f9-12 left so there is space if that would make more sense, I think it would / but the behind the scenes stuff can be somewhat shared"
+- **Ctrl+F8 TEXT**, **Ctrl+F9 OBJ**, **Ctrl+F10 SFX**, each its own editor (its home, its *How it's read* pages, its
+  lists), all on one core: core/OjdFile (the record form, each file's opcode table, groups and limits) and
+  frontend/OjdEditors.cpp (the pages).
+- Lists, 7 a page, with *Go to number* and *Go to it*: TEXT by id; OBJ by unit (op 15 and its 12, 13, 16, 18-64),
+  graphics id (op 0 and its 1-7, 10, 11), sector (8), time of day (9), arrow (14), setting (17); SFX by sound (op 1
+  and what follows) and setting (0, 14).
+- A group's page lists its records; a record's page names its opcode and what it does, its fields 4 a page (each
+  typed in and checked as typed; a bad value says so and isn't kept), what a field points at (a text, a sound, a
+  unit: a link), its bytes, *Copy* and *Take out*. *Add a record* picks an opcode from the file's list.
+- Together: a text shows the sound that speaks it (*Play*) and the units that use it; a sound lists its texts; a unit
+  links to its name's text and its AI entry (the AI editor's type page); the AI editor's type page links back.
+- The level: the original's by default (TEXT ids 0-1332, sounds 1-449, units 0-1008, sectors 0-30, text references
+  0-1332, factions 0-2, SFX groups 1-3 of at most 5 samples, SFX types 0-5); the engine's (shared with the AI editor)
+  lifts them to the engine's tables.
+- *Check it and save it*: the level, the problems, *Save as a mod* (Mods\TEXT editor, OBJ editor, SFX editor),
+  *Put it in the game's folder* (a clean original-level check only; X.ojd.original kept), *Undo* (50), *Start
+  again from the file*. The game reads its changes at its next start.
+- Replays (the owner: "make sure that changes and edits can flow through the replay and edit system accordingly, but also that the replay system is unable to save edits during a replay to prevent accidents"): a skirmish record keeps a `data` line (OBJ.ojd's and AI.ojd's contents, the mods and their
+  units.txt and ai.txt); played with other data it logs so, and `--replay --verify` doesn't judge it (code 2).
+  While a replay plays nothing is saved: the save slots (WriteSaveFile), every editor's save, put-in-the-game and
+  use-it-now refuse with a note.
 
 ### Loose sound files (update 247; PLAN D1)
 

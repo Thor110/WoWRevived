@@ -72,6 +72,12 @@ namespace wow
             if (from == WarMap::Id) warMap.reset(screen.release());
             aiOjdBack = aiOjdBackScreen = from;
         }
+        LoadAiOjd();
+        ShowAiEditor(0);
+    }
+
+    void FrontEnd::LoadAiOjd()
+    {
         if (aiOjdUnits.empty())
             if (auto obj = files.Resolve("OBJ.ojd"))
                 try { aiOjdUnits = ObjOjd::LoadUnits(ReadFileBytes(*obj)); } catch (const std::exception&) {}
@@ -83,7 +89,6 @@ namespace wow
                 catch (const std::exception& e) { aiOjdNote = enginetext::FillText(res.String(enginetext::AeNoFile), e.what()); }
             else aiOjdNote = enginetext::FillText(res.String(enginetext::AeNoFile), "AI.ojd");
         }
-        ShowAiEditor(0);
     }
 
     void FrontEnd::ShowAiEditor(int view)
@@ -95,7 +100,9 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::AiEditorMenu(int view)
     {
-        const bool overBattle = aiOjdBack == BattleMap::MenuCommand && dynamic_cast<const BattleMap*>(battleMap.get());
+        // (round 491: opened from the TEXT, OBJ or SFX editor over the battle, over it too)
+        const bool overBattle = (aiOjdBack == BattleMap::MenuCommand || (aiOjdBack == 0x909D && ojdLeave == BattleMap::MenuCommand)) &&
+                                dynamic_cast<const BattleMap*>(battleMap.get());
         auto m = overBattle ? std::make_unique<Menu>(CmdAiEd, res, settings.colours, 0, 0x2F0) : NewMenu(CmdAiEd);
         auto name = [this](int type) {
             auto u = aiOjdUnits.find(type);
@@ -228,6 +235,8 @@ namespace wow
             for (int r : { int(t->record), t->classRecord, t->strengthRecord })
                 if (r >= 0) bytes += (bytes.empty() ? "" : "\n") + Shown(doc.Bytes(size_t(r))) + "  opcode " + std::to_string(doc.records[size_t(r)].op);
             m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::AeBytes), "") + "\n" + bytes));
+            // (round 491) the type's OBJ.ojd entry in the OBJ editor (Ctrl+F9)
+            m->AddButtonText(0x909D, enginetext::FillText(res.String(enginetext::OdGoUnit), std::to_string(t->type)), OjdGroupView(OjdFile::Obj, OjdFile::Unit, t->type));
             m->AddButtonText(CmdAiEdDo, res.String(enginetext::AeRemoveType), RemoveType);
             m->AddBottomButtonText(CmdAiEd, res.String(enginetext::AeBack));
             m->SetPrevious(CmdAiEd);
@@ -415,6 +424,8 @@ namespace wow
             aiOjdNote.clear();
             // (a sector page's More: the next ten sectors)
             if (command.param > 100) { aiOjdSector = command.param - 100; ShowAiEditor(0x2000 + aiOjdSide); return true; }
+            // (round 491) a replay playing: nothing saved or put in the game
+            if ((command.param == Apply || command.param == SaveMod || command.param == SaveToGame) && SavesRefused(&aiOjdNote)) { ShowAiEditor(view); return true; }
             switch (command.param)
             {
             case Level:

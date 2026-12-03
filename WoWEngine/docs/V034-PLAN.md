@@ -143,7 +143,8 @@ work; DECISIONS.md round 485.)
   text, the .ojd's records), the AI and OJD editors brought into the engine from WoW Viewer. Round 486: the .ojd's
   unit records (E, Unit records, docs/MODERN.md); round 488: the AI's tables (A, AI tables: the war map AI's tweaks,
   a type's strength); round 489: the game's texts (T, Texts); round 490: the AI editor (Ctrl+F7, AI.ojd explained and edited, kept to
-  the original by default); left: the OJD editor (Ctrl+F8)
+  the original by default); round 491: the TEXT, OBJ and SFX editors (Ctrl+F8-F10, one shared .ojd core; replays keep
+  their data and save nothing while playing). 1.7j done
 - [x] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
   the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
   earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves.

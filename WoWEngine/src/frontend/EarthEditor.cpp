@@ -75,7 +75,7 @@ namespace wow
         constexpr int CmdEarthDrawMake = 0x907C;    //  its earth made from the drawing
         constexpr int CmdEarthDrawSeed = 0x907D;    //  the drawing put aside: the seed's earth again
         constexpr int CmdEarthDrawNewSeed = 0x907E; // (round 453) a new seed's earth drawn (param 1: the one before, back)
-        constexpr int CmdEditors = 0x907F;          // (round 453) the editors' list; param 1-8 one of them (Ctrl+F1-F8)
+        constexpr int CmdEditors = 0x907F;          // (round 453) the editors' list; param 1-10 one of them (Ctrl+F1-F10)
         constexpr int CmdEarthDrag = 0x905F;    // param: the point << 24, the place x << 12 | y
         constexpr int CmdEarthAdd = 0x9060;     // param: the place, x << 12 | y
         constexpr int CmdEarthCut = 0x9061;     // param: the point
@@ -2293,7 +2293,7 @@ namespace wow
             return true;
         }
         case CmdEditors:
-            if (command.param >= 1 && command.param <= 8) { GoToEditor(command.param); return true; }
+            if (command.param >= 1 && command.param <= 10) { GoToEditor(command.param); return true; }
             if (screen && screen->Id() != CmdEditors) editorsFrom = InEditor() && screen->Id() != WarMap::Id ? screen->Id() : CmdEarthEditor;
             editorsNote.clear();
             ShowMenu(EditorsMenu(), editorsFrom);
@@ -2436,15 +2436,19 @@ namespace wow
 {
     // (round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they all need binding together in some way so
     // that they are together as options and all can flow between each other easily, similar to H swapping factions,
-    // perhaps F1 / F2 / F3 like the economies in the warmap") Ctrl+F1 to Ctrl+F8 from any editor to another (Ctrl, as
+    // perhaps F1 / F2 / F3 like the economies in the warmap") Ctrl+F1 to Ctrl+F8 (round 491: F10) from any editor to another (Ctrl, as
     // the war map's own F1-F5 are its views); a game being edited stays open behind the others and comes back with
-    // Ctrl+F3. The AI editor is the engine's own (round 490, AiEditor.cpp); the OJD editor is WoW Viewer's for now: its row
-    // says so.
+    // Ctrl+F3. The AI editor is the engine's own (round 490, AiEditor.cpp); the TEXT, OBJ and SFX editors (round 491,
+    // OjdEditors.cpp) are Ctrl+F8-F10.
     namespace
     {
         constexpr int CmdSaveEditorList = 0x9028, CmdMaker = 0x9045;
-        constexpr int EditorNames[9] = { 0, enginetext::EeMenu, enginetext::EdsDraw, enginetext::EdsWarMap, enginetext::EdsBattleMap,
-                                         enginetext::EdSaveEditor, enginetext::EdMakeCampaign, enginetext::EdsAi, enginetext::EdsOjd };
+        // (round 491) the OJD editor split into three, a file each: Ctrl+F8 TEXT.ojd, F9 OBJ.ojd, F10 SFX.ojd
+        constexpr int EditorCount = 10;
+        constexpr int EditorNames[EditorCount + 1] = { 0, enginetext::EeMenu, enginetext::EdsDraw, enginetext::EdsWarMap, enginetext::EdsBattleMap,
+                                                       enginetext::EdSaveEditor, enginetext::EdMakeCampaign, enginetext::EdsAi, enginetext::EdsText,
+                                                       enginetext::EdsObj, enginetext::EdsSfx };
+        int OjdKindFor(int which) { return which == 8 ? OjdFile::Text : which == 9 ? OjdFile::Obj : OjdFile::Sfx; }
     }
 
     bool FrontEnd::InEditor() const
@@ -2454,12 +2458,13 @@ namespace wow
         if (id == WarMap::Id) { const WarMap* map = ActiveWarMap(); return map && map->Editing(); }
         return (id >= 0x9054 && id <= 0x9070) || id == CmdEarthDraw || id == CmdEditors || id == CmdSaveEditorList || id == CmdMaker
             || (id >= 0x903A && id <= 0x9044) || id == 0x9068 || id == 0x9069
-            || (id == 0x9099 && aiOjdBack != BattleMap::MenuCommand);     // (round 490) the AI editor, not over a battle
+            || (id == 0x9099 && aiOjdBack != BattleMap::MenuCommand)
+            || (id == 0x909D && ojdLeave != BattleMap::MenuCommand);     // (round 491) the TEXT, OBJ and SFX editors     // (round 490) the AI editor, not over a battle
     }
 
     bool FrontEnd::EditorsKey(int key)
     {
-        if (key < int(SDLK_F1) || key > int(SDLK_F8) || !(SDL_GetModState() & SDL_KMOD_CTRL)) return false;
+        if (key < int(SDLK_F1) || key > int(SDLK_F10) || !(SDL_GetModState() & SDL_KMOD_CTRL)) return false;
         const int which = key - int(SDLK_F1) + 1;
         // (round 461, the owner: "they could all be launchable from anywhere in the warmap or battlemap in their own
         // way") from the battle map editor too: the battle map left as Return to Warmap leaves it (its edits and
@@ -2469,6 +2474,7 @@ namespace wow
             if (which == 4) return true;
             // (round 490) the AI editor over the held battle, as the battle map editor's A panel opens it
             if (which == 7) { OpenAiEditor(); return true; }
+            if (which >= 8) { OpenOjdEditor(OjdKindFor(which)); return true; }     // (round 491) the same for 8-10
             SDL_Log("Editors: Ctrl+F%d from the battle map editor", which);
             Execute(Command{ BattleMap::ReturnCommand, 0 });
             // the debriefing passed straight by (the editor's battle settles nothing to read), as its click would
@@ -2485,11 +2491,8 @@ namespace wow
     {
         auto m = NewMenu(CmdEditors);
         m->AddHeadingText(res.String(enginetext::EdsHeading));
-        for (int e = 1; e <= 8; e++)
-        {
+        for (int e = 1; e <= EditorCount; e++)
             m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F" + std::to_string(e) + "  " + res.String(EditorNames[e]), e);
-            if (e >= 8) m->WarnLast();     // (not in the engine yet)
-        }
         m->AddTextBlock(m->WrapBlock(editorsNote.empty() ? res.String(enginetext::EdsHelp) : editorsNote));
         m->AddBottomButton(editorsFrom, 0x40F);
         m->SetPrevious(editorsFrom);
@@ -2552,7 +2555,8 @@ namespace wow
         case 5: stash(); Execute({ CmdSaveEditorList, 0 }); return;
         case 6: stash(); Execute({ CmdMaker, 0 }); return;
         case 7: OpenAiEditor(); return;     // (round 490) AiEditor.cpp
-        default: list(enginetext::FillText(res.String(enginetext::EdsNotYet), res.String(EditorNames[8]))); return;
+        case 8: case 9: case 10: OpenOjdEditor(OjdKindFor(which)); return;     // (round 491) OjdEditors.cpp
+        default: return;
         }
     }
 }

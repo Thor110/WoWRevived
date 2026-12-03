@@ -223,6 +223,16 @@ namespace wow
                " folders=" + fb + " models=" + std::to_string(models);
     }
 
+    // (round 491) DataFingerprint without what doesn't change play (this build's update number, the models' count):
+    // what a record keeps of its data, so a record of this build and the next agree while the data's the same
+    std::string FrontEnd::RecordData() const
+    {
+        std::string d = DataFingerprint();
+        if (const size_t at = d.find(' '); d.rfind("update=", 0) == 0 && at != std::string::npos) d.erase(0, at + 1);
+        if (const size_t at = d.find(" models="); at != std::string::npos) d.erase(at);
+        return d;
+    }
+
     std::map<std::pair<std::string, std::string>, std::string> FrontEnd::ParseRules(const std::string& text)
     {
         std::map<std::pair<std::string, std::string>, std::string> out;

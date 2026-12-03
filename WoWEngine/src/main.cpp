@@ -316,6 +316,7 @@ namespace
             else if (k == "pageup") keys.push_back(SDLK_PAGEUP);
             else if (k == "pagedown") keys.push_back(SDLK_PAGEDOWN);
             else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') keys.push_back(int(SDLK_F1) + (k[1] - '1'));
+            else if (k == "f10" || k == "f11" || k == "f12") keys.push_back(int(SDLK_F10) + (k[2] - '0'));     // (round 491)
             else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') keys.push_back(int(SDLK_0) + (k[0] - '0'));
             else if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') keys.push_back(int(SDLK_A) + (k[0] - 'a'));   // (update 282)
             else if (k == "click") keys.push_back(-1); // a left click where --mouse put the mouse
@@ -1036,6 +1037,7 @@ int main(int argc, char** argv)
             if (stopped) { std::printf("replay %s: stopped\n", options.replay.string().c_str()); code = 2; }
             else if (!r.started) { std::printf("replay %s: not played (the log says why)\n", options.replay.string().c_str()); code = 2; }
             else if (r.expected == 0) { std::printf("replay %s: the record has no checksums to check\n", options.replay.string().c_str()); code = 2; }
+            else if (frontEnd.ReplayDataDiffers()) { std::printf("replay %s: made with data %s, this game's is %s: not judged\n", options.replay.string().c_str(), frontEnd.ReplayData().c_str(), frontEnd.RecordData().c_str()); code = 2; }
             else if (frontEnd.ReplayRulesDiffer()) { std::printf("replay %s: made under rules %s, this game's are %s: not judged\n", options.replay.string().c_str(), frontEnd.ReplayRules().c_str(), frontEnd.GameRules().c_str()); code = 2; }
             else if (r.firstDifference >= 0) { std::printf("replay %s: differs from tick %d (%zu of %zu checksums compared)\n", options.replay.string().c_str(), r.firstDifference, r.compared, r.expected); code = 1; }
             else if (r.compared < r.expected) { std::printf("replay %s: ended at tick %d with %zu of %zu checksums compared\n", options.replay.string().c_str(), r.lastTick, r.compared, r.expected); code = 1; }
