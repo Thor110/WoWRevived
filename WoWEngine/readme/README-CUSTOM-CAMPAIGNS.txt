@@ -72,6 +72,13 @@ The settings:
             original's 24). Optional: without them the player's own (Game Options, Modern Gameplay), or a
             mod's (its mod.txt, the same keys).
 
+    pod sector, pod load, pod units
+            Where the pods land and what they carry: a sector's number (0 drawn, as the original), one of
+            the original's loads (0 drawn; 1 a Scout Machine, 2 Scout and Handling Machines, 3 Scout Machine
+            and Digging Mechanism), or the unit types each pod carries (pod units = 62, 89, 91). Optional:
+            without them the player's own or a mod's. Like the count and hours, the campaign's own always
+            stand over the player's settings, so it plays as its maker set it.
+
     hue humans, hue martians, hue civil war other side
             The campaign's own battle colours: each side's turned round the colour wheel, in degrees
             (0 to 359), as Game Options > Colours turns them. For example

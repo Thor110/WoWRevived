@@ -210,7 +210,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A40. (Round 468) Each list's own room, in [Menu pages] and a mod's mod.txt (V034-PLAN.md 1.7o)
 - [x] A41. (Round 469) The editor's Build Lists hold the other side's types of the builder's kind (V034-PLAN.md 1.7k)
 - [x] A44. (Round 473) The pod in the editor's Build Lists; an editor's pod lands harmlessly in its scorched crater
-- [ ] A45. (Noted round 473) Pod requests: their landing sector and load chosen or random (V034-PLAN.md 2.23)
+- [~] A45. (Noted round 473; round 475 the rules: [Tweak] "Pod sector", "Pod load", "Pod units", mod keys, Modern Gameplay rows; next the request in play, kept in the save) Pod requests: their landing sector and load chosen or random (V034-PLAN.md 2.23)
 - [x] A46. (Noted round 473) Build List item tooltips: name, description or both (V034-PLAN.md 2.24)
 - [ ] A47. (Noted round 473) Both factions in every Build List, each type's own half of the icons (V034-PLAN.md 2.25)
 - [x] A43. (Done round 472, the editor's Build Lists) (Noted round 471) Filter the leftover icons out: the Human units in the Martian file's green set (V034-PLAN.md 2.22)
@@ -890,6 +890,11 @@ maybe the original engine can be hooked to accept more sectors anyway"): after A
 scales we will have a true infinite of sorts, plus a way to simulate all things within this and in theory other
 engines"): a sector, a faction, its economy, an era, the multiverse, each a layer the next holds, simulated or summed
 as needed; with K5 for other engines. V034-PLAN.md "Far future".
+
+**K7. A port to the PS1, one of the very lasts** (round 475, the owner: "a super far future idea for noting could be
+porting this to the PS1 through the various new PS1 dev kits and engines if possible, the kind of thing at the very end
+of the list alongside a few other very lasts"): through the homebrew PS1 SDKs and engines, the engine cut to the
+console's memory, its drawing and its CD. V034-PLAN.md "Far future".
 
 **K5. One engine to every engine: a translation database, codename Game Hook** (round 455, the owner: "could call it
 Game Hook as a codename the system that converts engines"; it grows out of HOOKS.md's Game Hooks files; the owner, far future: "taking the map and

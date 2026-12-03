@@ -948,11 +948,18 @@ namespace wow
         const std::array<int, 8>& Sectors = warmap::Geo().podSectors;      // (round 437: a made earth's its own)
         static const std::vector<int> Loads[4] = { { 62 }, { 62, 89 }, { 62, 91 }, { 62, 89 } };
         int sector = Sectors[random::Rand() & 7];
-        const std::vector<int>& load = Loads[random::Rand() % 4];
+        const std::vector<int>* load = &Loads[random::Rand() % 4];
+        // (round 475) the pod's own sector and load where they're chosen; both draws are still made, so the random
+        // numbers that follow are the original's either way
+        if (podChoice.sector >= 1 && podChoice.sector <= warmap::Geo().count) sector = podChoice.sector;
+        if (!podChoice.units.empty()) load = &podChoice.units;
+        else if (podChoice.load >= 1 && podChoice.load <= 4) load = &Loads[podChoice.load - 1];
         const bool human = PlayersHuman();
-        for (int type : load) AddUnit(type, sector, !human);
+        std::string types;
+        for (int type : *load)
+            if (unitData.count(type)) { AddUnit(type, sector, !human); types += (types.empty() ? "" : ",") + std::to_string(type); }
         pods++;
-        SDL_Log("War map: pod %d of %d landed in sector %d", pods, podCount, sector);
+        SDL_Log("War map: pod %d of %d landed in sector %d carrying %s", pods, podCount, sector, types.c_str());
         // who holds it now the pod's units are in (each one added worked it out again, 0x43CEB0 -> 0x43CA40), as
         // Human 0 / Martian 1 / no one 2: one no one held is the Martians' now, and PodLanded only notes the landing
         int who = owner[size_t(sector)] == 2 ? 2 : (owner[size_t(sector)] == 0) == human ? 0 : 1;

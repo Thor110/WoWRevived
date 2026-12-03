@@ -771,6 +771,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 109. **Round 472**: the leftover icons filtered (`"Other side's icons"` 1 filtered, 2 unfiltered); the Human file dumped.
 110. **Round 473**: the pod in a Martian builder's editor list (BattleMap::EditorLandPodBy); harmlessBlasts for the editor's pods.
 111. **Round 474**: Build List tooltips with the description ([Modern] "Build List tips" 0/1/2, 1 the default by the owner's choice; WarMap::BuildWindowTip, wrapped with WrapText).
+112. **Round 475**: pods' landing sector and load chosen or drawn ([Tweak] "Pod sector", "Pod load", "Pod units"; mod.txt keys; two Modern Gameplay rows; WarMap::PodChoice in DropPod; a custom campaign's own keys over them). The request in play (research or Build List, then a sector picked on the war map) and the PS1 port (K7, a very last) noted.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

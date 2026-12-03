@@ -275,6 +275,9 @@ namespace wow::settingstable
         { "Tweak", "Max boats in sector", "5", "How many boats a sector holds." },
         { "Tweak", "Pod Interval (hours)", "24", "Hours between the Martians' pods." },
         { "Tweak", "Pods", "8", "How many pods the Martians get in all (the original: 8; 0 none)." },
+        { "Tweak", "Pod sector", "0", "Where the Martians' pods land: 0 drawn from the eight pod sectors near their home, as the original; a\nsector's number (1-30, one the earth has), every pod there; a mod's \"pod sector\" over it (round 475)." },
+        { "Tweak", "Pod load", "0", "What each pod carries: 0 one of the original's four loads drawn; 1 a Scout Machine, 2 Scout and Handling\nMachines, 3 Scout Machine and Digging Mechanism (4 as 2, the original's fourth); a mod's \"pod load\" over it (round 475)." },
+        { "Tweak", "Pod units", "", "The types a pod carries, over Pod load: numbers apart by commas, as \"62, 89, 91\" (at most 16; ones the unit\ntable doesn't know left out); a mod's \"pod units\" over it (round 475)." },
         { "Tweak", "HumanFriend Armour Modifier", "1.800000", "" }, { "Tweak", "HumanEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "MartianFriend Armour Modifier", "1.800000", "" }, { "Tweak", "MartianEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "HumanFriend Manufacture Modifier", "1.000000", "" }, { "Tweak", "HumanEnemy Manufacture Modifier", "0.850000", "" },
@@ -380,6 +383,7 @@ namespace wow::settingstable
         // (round 437, the owner: the pods "a customisable control via the presets") the original's and the defaults'
         // 8 pods, one every 24 hours; every modern option on keeps the player's own
         if (is(s.section, "Tweak") && (is(s.name, "Pods") || is(s.name, "Pod Interval (hours)"))) return preset == 2 ? nullptr : s.example;
+        if (is(s.section, "Tweak") && (is(s.name, "Pod sector") || is(s.name, "Pod load") || is(s.name, "Pod units"))) return preset == 2 ? nullptr : s.example;   // (round 475)
         return nullptr;
     }
 }

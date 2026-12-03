@@ -63,6 +63,15 @@ host's rules count):
     pod count = 16
     pod hours = 12
 
+And where they land and what they carry (round 475), over the player's own [Tweak] "Pod sector", "Pod load" and
+"Pod units": a sector's number (0, or none given, one of the eight near the Martians' home drawn, as the original),
+one of the original's loads (0 drawn; 1 a Scout Machine, 2 Scout and Handling Machines, 3 Scout Machine and Digging
+Mechanism), or the unit types each pod carries, over the load (at most 16):
+
+    pod sector = 7
+    pod load = 2
+    pod units = 62, 62, 91
+
 And how its menus' pages fit its own backdrop, with Longer menu pages on (Game Options, Modern Gameplay): the
 tallest the menus grow, in their own pixels (480 is a 640 x 480 menu's), the most rows a page any list shows, and
 one list's own (saves, campaigns, mods, keys, save editor, units, research, seed keys). The player's own [Menu pages]

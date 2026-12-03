@@ -272,6 +272,55 @@ namespace wow
         }
     }
 
+    void FrontEnd::PodChoiceRules(int& sector, int& load, std::vector<int>& chosen) const
+    {
+        struct { int sector = 0, load = 0; std::vector<int>& units; } c{ 0, 0, chosen };
+        chosen.clear();
+        sector = load = 0;
+        if (networkGame || netMatch) return;
+        c.sector = std::clamp(ini.GetInt("Tweak", "Pod sector", 0), 0, warmap::SectorCount);
+        c.load = std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4);
+        std::string units = ini.GetString("Tweak", "Pod units", "");
+        std::optional<int> modSector, modLoad;
+        std::optional<std::string> modUnits;
+        for (const auto& folder : modFolders)
+        {
+            std::ifstream in(folder / "mod.txt", std::ios::binary);
+            std::string line;
+            while (std::getline(in, line))
+            {
+                const size_t eq = line.find('=');
+                if (eq == std::string::npos) continue;
+                std::string key = line.substr(0, eq);
+                while (!key.empty() && (key.back() == ' ' || key.back() == '\t')) key.pop_back();
+                if (key == "pod sector" && !modSector) modSector = std::clamp(std::atoi(line.c_str() + eq + 1), 0, warmap::SectorCount);
+                if (key == "pod load" && !modLoad) modLoad = std::clamp(std::atoi(line.c_str() + eq + 1), 0, 4);
+                if (key == "pod units" && !modUnits) modUnits = line.substr(eq + 1);
+            }
+        }
+        if (modSector) c.sector = *modSector;
+        if (modLoad) c.load = *modLoad;
+        if (modUnits) units = *modUnits;
+        // a custom campaign's own over both: its maker's rules stand, as its pod count and hours do
+        if (customCampaign && activeCustom)
+        {
+            if (activeCustom->podSector) c.sector = *activeCustom->podSector;
+            if (activeCustom->podLoad) c.load = *activeCustom->podLoad;
+            if (activeCustom->podUnits) units = *activeCustom->podUnits;
+        }
+        // "62, 89, 91": the types the pod carries (at most 16; any the unit table doesn't know is left out when it lands)
+        for (size_t at = 0; at < units.size() && c.units.size() < 16;)
+        {
+            while (at < units.size() && (units[at] < '0' || units[at] > '9')) at++;
+            if (at >= units.size()) break;
+            const int type = std::atoi(units.c_str() + at);
+            while (at < units.size() && units[at] >= '0' && units[at] <= '9') at++;
+            if (type > 0 && type < 0x10000) c.units.push_back(type);
+        }
+        sector = c.sector;
+        load = c.load;
+    }
+
     // `<save>.colours`: "hue humans = 30" lines, only the game's own; none, and the file goes
     void FrontEnd::SaveGameColours(const std::filesystem::path& save) const
     {

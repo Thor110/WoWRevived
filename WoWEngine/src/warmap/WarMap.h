@@ -228,6 +228,11 @@ namespace wow
         void SetPodInterval(int hours) { podInterval = hours; }
         // (round 423, the owner: pods' "frequency and amount should become an option") how many come in all
         void SetPodCount(int count) { podCount = count; }
+        // (round 475, V034-PLAN.md 2.23, the owner: "where it will land and what units it will contain or if it gets a
+        // random assortment like the original") a pod's landing sector (0: one of the eight drawn, as the original)
+        // and its load (0: one of the original's four drawn; 1-4 that one; units, when given, the types it carries)
+        struct PodChoice { int sector = 0; int load = 0; std::vector<int> units; };
+        void SetPodChoice(PodChoice choice) { podChoice = std::move(choice); }
         void SetZoomerSpeed(float speed) { zoomerSpeed = speed; }  // [Tweak] "Warmap Zoomer Speed" (dword_4E9F3C, 1.5)
         void SetClunting(int res, int adj) { clunRes = std::max(1, res); clunAdj = adj; for (auto& g : grids) g.size = 0; LayoutAll(); }
         // [Tweak] "Route clunting width" and "Route clunting spacing" (0x42AF20 / 0x42AF60, both 4)
@@ -523,6 +528,7 @@ namespace wow
         int podHours = 0, pods = 0;
         int podInterval = 24;            // [Tweak] "Pod Interval (hours)"
         int podCount = 8;                // [Tweak] "Pods" (the original's 8, fixed in its code)
+        PodChoice podChoice;             // [Tweak] "Pod sector", "Pod load", "Pod units" (round 475)
         void DropPod(int hours);
         int alertCount[3] = {}, warningCount[3] = {}; // 0x4E9BA0 / 0x4E9BB0
         void ResourceWarnings();

@@ -29,6 +29,10 @@ namespace wow
         // (round 437, the owner: "pod regularity ... a control for all game types and modes ... to the custom campaign
         // schema and mod system") "pod count =" (0-999) and "pod hours =" (1-720): its own over the player's [Tweak] ones
         std::optional<int> podCount, podHours;
+        // (round 475) "pod sector =" (0 drawn, or 1-30), "pod load =" (0 drawn, 1-4), "pod units =" (types, "62, 89"):
+        // where its pods land and what they carry, over a mod's and the player's own, as its count and hours are
+        std::optional<int> podSector, podLoad;
+        std::optional<std::string> podUnits;
         // (update 333, PLAN I10) "hue humans =", "hue martians =", "hue civil war other side =": the campaign's own
         // colours, in degrees round the colour wheel, used in its battles in place of the player's [Colours] ones
         std::optional<int> hueHumans, hueMartians, hueCivilOther;

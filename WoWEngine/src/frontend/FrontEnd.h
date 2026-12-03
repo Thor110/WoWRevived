@@ -456,6 +456,9 @@ namespace wow
         // campaign's "pod count =" / "pod hours =" over the first enabled mod's (mod.txt, the same keys) over the
         // player's [Tweak] "Pods" / "Pod Interval (hours)"; a network game's the host's [Tweak] ones only
         void PodRules(int& count, int& hours) const;
+        // (round 475) where the pods land and what they carry: [Tweak] "Pod sector", "Pod load" and "Pod units", a
+        // mod's "pod sector", "pod load", "pod units" (mod.txt) over them; the original's draws in a network game
+        void PodChoiceRules(int& sector, int& load, std::vector<int>& units) const;
         mutable std::optional<int> modHues[3];
         mutable bool modHuesRead = false;
         // (round 467) a number from the enabled mods' mod.txt files ("menu room = 400"), the first mod giving it

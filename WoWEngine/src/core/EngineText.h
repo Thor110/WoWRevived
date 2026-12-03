@@ -167,7 +167,8 @@ namespace wow::enginetext
         DrSize, DrSizeIn, DrSizeMap, DrSizeScreen, DrSmooth, DrRoughen, DrCoast, DrMirror, DrView, DrViewFlat, DrViewRelief, DrMirrored, DrSmoothHelp, DrRoughenHelp, DrCoastHelp, DrMakeFirst, DrBattleFor,   // 2058-2074 (round 456)
         EdPlacePod,                                                                                           // 2075 (round 461)
         KyBuildList, KyBigMap, KyEdPlaceMenu,                                                                 // 2076-2078 (round 463)
-        Last = 2078,
+        PdSector, PdLoad, PdSectorTip, PdLoadTip, PdDrawn, PdLoadScout, PdLoadHandling, PdLoadDigging, PdSectorN,  // 2079-2087 (round 475)
+        Last = 2087,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -868,6 +869,15 @@ namespace wow::enginetext
         { KyBuildList, { "The selected builder's Build List", "Liste de construction du bâtisseur choisi", "Bauliste des gewählten Erbauers", "Lista di costruzione del costruttore scelto", "Lista de construcción del constructor elegido" } },
         { KyBigMap, { "Large map (the minimap made big)", "Grande carte (la mini-carte agrandie)", "Große Karte (die Minikarte vergrößert)", "Mappa grande (la minimappa ingrandita)", "Mapa grande (el minimapa ampliado)" } },
         { KyEdPlaceMenu, { "Place menu (as U)", "Menu de placement (comme U)", "Platzierungsmenü (wie U)", "Menu di posizionamento (come U)", "Menú de colocación (como U)" } },
+        { PdSector, { "Pods land: %s", "Atterrissage des capsules : %s", "Kapseln landen: %s", "Le capsule atterrano: %s", "Las cápsulas aterrizan: %s" } },
+        { PdLoad, { "Pods carry: %s", "Contenu des capsules : %s", "Kapseln tragen: %s", "Le capsule portano: %s", "Las cápsulas llevan: %s" } },
+        { PdSectorTip, { "Where the Martians' pods land: drawn from the eight sectors near their home, as the original, or always in one of them (any sector: [Tweak] \"Pod sector\").", "Où atterrissent les capsules martiennes : tirées parmi les huit secteurs près de leur base, comme l'original, ou toujours dans l'un d'eux (tout secteur : [Tweak] \"Pod sector\").", "Wo die Kapseln der Marsianer landen: zufällig in einem der acht Sektoren nahe ihrer Basis wie im Original, oder immer in einem davon (jeder Sektor: [Tweak] \"Pod sector\").", "Dove atterrano le capsule marziane: estratte tra gli otto settori vicini alla loro base, come l'originale, o sempre in uno di essi (qualsiasi settore: [Tweak] \"Pod sector\").", "Dónde aterrizan las cápsulas marcianas: sorteadas entre los ocho sectores cerca de su base, como el original, o siempre en uno de ellos (cualquier sector: [Tweak] \"Pod sector\")." } },
+        { PdLoadTip, { "What each pod carries: drawn from the original's four loads, or always one of them (any units: [Tweak] \"Pod units\").", "Ce que porte chaque capsule : tiré parmi les quatre de l'original, ou toujours l'un d'eux (toutes unités : [Tweak] \"Pod units\").", "Was jede Kapsel trägt: zufällig eine der vier Ladungen des Originals, oder immer dieselbe (beliebige Einheiten: [Tweak] \"Pod units\").", "Cosa porta ogni capsula: estratto tra i quattro carichi dell'originale, o sempre uno di essi (qualsiasi unità: [Tweak] \"Pod units\").", "Lo que lleva cada cápsula: sorteado entre las cuatro cargas del original, o siempre una de ellas (cualquier unidad: [Tweak] \"Pod units\")." } },
+        { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },
+        { PdDrawn, { "drawn, as the original", "au hasard, comme l'original", "zufällig, wie im Original", "a caso, come l'originale", "al azar, como el original" } },
+        { PdLoadScout, { "a Scout Machine", "une machine d'éclaireur", "eine Spähmaschine", "una macchina esploratrice", "una máquina exploradora" } },
+        { PdLoadHandling, { "Scout and Handling Machines", "machines d'éclaireur et de manutention", "Späh- und Handhabungsmaschine", "macchine esploratrice e di movimentazione", "máquinas exploradora y de manipulación" } },
+        { PdLoadDigging, { "Scout Machine and Digging Mechanism", "machine d'éclaireur et mécanisme de forage", "Spähmaschine und Grabmechanismus", "macchina esploratrice e meccanismo di scavo", "máquina exploradora y mecanismo excavador" } },
         { EdPlacePod, { "A pod (lands where U was pressed)", "Une capsule (atterrit où U a été pressé)", "Eine Kapsel (landet, wo U gedrückt wurde)", "Una capsula (atterra dove è stato premuto U)", "Una cápsula (aterriza donde se pulsó U)" } },
         { DrSplit, { "Split", "Diviser", "Teilen", "Dividi", "Dividir" } },
         { DrMerge, { "Merge", "Fusionner", "Verbinden", "Unisci", "Unir" } },

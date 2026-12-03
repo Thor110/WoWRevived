@@ -8,6 +8,25 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-475 (round 475, v0.3.4 update 475)
+
+- Where the Martians' pods land and what they carry can now be chosen (V034-PLAN.md 2.23; the owner: "where it will
+  land and what units it will contain or if it gets a random assortment like the original"). Game Options, Modern
+  Gameplay has two new rows below the pods' count and interval:
+  - "Pods land": drawn as the original (the default), or every pod in one of the original's eight pod sectors.
+  - "Pods carry": drawn from the original's four loads (the default), or always one of them.
+- The same in WoWRevived.ini, [Tweak] "Pod sector" (any sector the earth has, 1-30), "Pod load" (0-4) and
+  "Pod units" (a list of unit types, "62, 89, 91", at most 16, over the load); a mod's mod.txt "pod sector",
+  "pod load" and "pod units" over them. The default settings button and the presets put them back to drawn.
+- Not in a network game: there the original's draws are used. Both random draws are still made when a pod's sector or
+  load is chosen, so the rest of the game's random numbers stay as the original's.
+- The log names each pod's units: "War map: pod 1 of 8 landed in sector 7 carrying 62,91".
+- A custom campaign's own "pod sector", "pod load" and "pod units", over a mod's and the player's, as its pod count and
+  hours already are (the owner: "settings that can be strictly set in custom campaigns setup files so that it follows
+  what the creator sets and isnt overridden").
+- Still to come for 2.23 (the owner's design, round 475): a pod requested in play, as a research item or a Build List
+  item (an option which, or both), then a sector picked on the war map for it to land, its load chosen or drawn.
+
 ## WoWEngine-update-474 (round 474, v0.3.4 update 474)
 
 - Build List tooltips with descriptions (`[Modern] "Build List tips"`, on by default at 1): 0 shows the name, as the

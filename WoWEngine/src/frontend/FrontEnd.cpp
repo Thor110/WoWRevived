@@ -77,6 +77,7 @@ namespace wow
         constexpr int CmdModernDefaults = 0x9035; // Modern Gameplay's rows to their defaults (update 342)
         constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
+        constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
         constexpr int CmdCustomLoad = 0x9007;       // the same: the Load menu of the custom saves
@@ -920,6 +921,15 @@ namespace wow
             m->AddButtonText(CmdPodInterval, enginetext::FillText(res.String(enginetext::PdInterval), std::to_string(std::clamp(ini.GetInt("Tweak", "Pod Interval (hours)", 24), 1, 720))));
             m->SetLastPlate(0x38, 0x39);
             m->SetLastTip(res.String(enginetext::PdIntervalTip));
+            // (round 475, V034-PLAN.md 2.23) the landing sector and the load, drawn as the original or chosen
+            const int sector = std::clamp(ini.GetInt("Tweak", "Pod sector", 0), 0, warmap::SectorCount);
+            m->AddButtonText(CmdPodSector, enginetext::FillText(res.String(enginetext::PdSector), sector ? enginetext::FillText(res.String(enginetext::PdSectorN), std::to_string(sector)) : res.String(enginetext::PdDrawn)));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PdSectorTip));
+            static const int LoadText[] = { enginetext::PdDrawn, enginetext::PdLoadScout, enginetext::PdLoadHandling, enginetext::PdLoadDigging, enginetext::PdLoadHandling };
+            m->AddButtonText(CmdPodLoad, enginetext::FillText(res.String(enginetext::PdLoad), res.String(LoadText[std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4)])));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PdLoadTip));
         }
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
         // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
@@ -1478,6 +1488,11 @@ namespace wow
             PodRules(pods, hours);
             map->SetPodInterval(hours);
             map->SetPodCount(pods);
+            WarMap::PodChoice choice;   // (round 475)
+            PodChoiceRules(choice.sector, choice.load, choice.units);
+            if (choice.sector || choice.load || !choice.units.empty())
+                SDL_Log("War map: pods land in sector %d (0 drawn), load %d (0 drawn), %zu chosen units", choice.sector, choice.load, choice.units.size());
+            map->SetPodChoice(std::move(choice));
             if (pods != 8 || hours != 24) SDL_Log("War map: %d pods, one every %d hours", pods, hours);
         }
         map->SetZoomerSpeed(ini.GetFloat("Tweak", "Warmap Zoomer Speed", 1.5f));
@@ -1789,6 +1804,24 @@ namespace wow
             ShowMenu(ModernGameplay(back), back);
         }
         break;
+        case CmdPodSector:
+        case CmdPodLoad:
+        {
+            // (round 475) the next step: the sector drawn, then each of the original's eight pod sectors; the load
+            // drawn, then each of the original's three different loads
+            const bool sector = command.id == CmdPodSector;
+            static const int Sectors[] = { 0, 2, 4, 6, 7, 8, 9, 10, 11 }, Loads[] = { 0, 1, 2, 3 };
+            const int now = sector ? ini.GetInt("Tweak", "Pod sector", 0) : ini.GetInt("Tweak", "Pod load", 0);
+            const int* steps = sector ? Sectors : Loads;
+            const int n = sector ? 9 : 4;
+            int next = steps[0];
+            for (int i = 0; i < n; i++)
+                if (steps[i] == now) { next = steps[(i + 1) % n]; break; }
+            ini.SetInt("Tweak", sector ? "Pod sector" : "Pod load", next);
+            const int back = screen ? screen->Previous() : CmdMainMenu;
+            ShowMenu(ModernGameplay(back), back);
+        }
+        break;
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
@@ -1796,6 +1829,8 @@ namespace wow
             ini.SetInt("Modern", "Difficulty", 0);
             ini.SetInt("Tweak", "Pods", 8);                     // (round 437) the pods' rows too
             ini.SetInt("Tweak", "Pod Interval (hours)", 24);
+            ini.SetInt("Tweak", "Pod sector", 0);               // (round 475)
+            ini.SetInt("Tweak", "Pod load", 0);
             ApplyModernOptions();
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);

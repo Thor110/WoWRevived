@@ -82,6 +82,10 @@ namespace wow
             if (const size_t at = rules.find(line); at != std::string::npos) rules.erase(at, rules.find('\n', at) + 1 - at);
         };
         if (std::clamp(ini.GetInt("Tweak", "Pods", 8), 0, 999) == 8) drop("Tweak|Pods=");
+        // (round 475) where the pods land and what they carry, the same way: drawn (0, none) leaves the code as it was
+        if (std::clamp(ini.GetInt("Tweak", "Pod sector", 0), 0, warmap::SectorCount) == 0) drop("Tweak|Pod sector=");
+        if (std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4) == 0) drop("Tweak|Pod load=");
+        if (ini.GetString("Tweak", "Pod units", "").find_first_of("0123456789") == std::string::npos) drop("Tweak|Pod units=");
         // (round 424) the two settings the multiplayer review added to the rules, the same way
         if (ini.GetInt("System", "ZMapRes", 400) == 400) drop("System|ZMapRes=");
         if (std::max(1, ini.GetInt("Main", "Game Frequency", 30)) == 30) drop("Main|Game Frequency=");

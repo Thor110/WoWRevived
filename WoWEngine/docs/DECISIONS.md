@@ -5,6 +5,29 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 475
+
+- The pods' landing sector and load (V034-PLAN.md 2.23) start as rules of the game, not yet a request in play: the
+  owner asked for "a way to request or specify ... where it will land and what units it will contain or if it gets a
+  random assortment like the original". No research item or Build List entry asks for a pod in play yet, so the
+  choice is made where the pods' other rules are (Modern Gameplay, [Tweak], a mod's mod.txt), all defaulting to
+  drawn, as the original. The research item, when it's made, carries the same three choices for its own pod.
+- Both draws (the sector's and the load's) are made whatever is chosen, so a chosen pod doesn't change any random
+  number after it: the same seed plays the same elsewhere.
+- In a network game the original's draws are kept (the choices are a single-player rule until the match carries them).
+- (The owner, round 475) A requested pod is asked for in the research panel or as a Build List item ("it could work as
+  either and this could be a toggle"), then its landing sector is picked on the war map ("as per always, everything is
+  a setting or an option"; "that would be more intuitive for gameplay as well"). The settings of this round are the
+  rules for every pod until then, and the request's defaults after.
+- (The owner, round 475) A custom campaign's pod rules stand: "some of those settings like pods and pods waiting period
+  etc can all be settings that can be strictly set in custom campaigns setup files so that it follows what the creator
+  sets and isnt overridden by these". Its pod count, hours, sector, load and units are over a mod's and the player's;
+  what it leaves out is the player's to set.
+- (The owner, round 475) A port to the PS1 through the new homebrew dev kits and engines, "a super far future idea",
+  at the very end of the list with the other very lasts (V034-PLAN.md "Far future", TASKLIST K7).
+- The menu's rows step through the original's eight pod sectors and its three different loads (its fourth repeats the
+  second); any sector and any list of units is set in the ini or a mod.
+
 ## Round 474
 
 - Build List tips are an option, `[Modern] "Build List tips"`, and on by default at 1, an exception to "new options

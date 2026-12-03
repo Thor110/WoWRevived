@@ -249,7 +249,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   buildings and units already have a name and description for example to pull from") A tooltip on each Build List item,
   war map and battle map, its type's name (the unit table's nameText, record 21), its description, or both (an
   option choosing which), in the tooltip style the battle map's right-click menu has (round 238).
-- [ ] 2.23 (Noted round 473, the owner: "for the custom pod research option there is a way to request or specificy
+- [~] 2.23 (Round 475, the first half: every pod's sector and load chosen or drawn, [Tweak] "Pod sector", "Pod load", "Pod units", a mod's "pod sector", "pod load", "pod units", two Modern Gameplay rows; a custom campaign's own "pod sector", "pod load", "pod units" over them; still to do (the owner's design, round 475: "the setting should be something you can set in the research panel or if it is a build option rather than a research option as it could work as either and this could be a toggle, then you might pick a sector on the warmap"): the request in play, from the research panel or a Build List (an option which), then its sector picked on the war map, its own choices kept in the save. Noted round 473, the owner: "for the custom pod research option there is a way to request or specificy
   when you start researching one or building one, where it will land and what units it will contain or if it gets a
   random assortment like the original"; "I believe we implemented that somewhere along the lines already but access to
   those options for it would be good") Not built yet: today DropPod always draws the sector (podSectors[rand() & 7])
@@ -386,4 +386,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   will have a true infinite of sorts, plus a way to simulate all things within this and in theory other engines"): each
   scale a layer the next one up holds (a sector's battle, a faction, its economy, an era, the multiverse), each
   simulated or summed up as the player's view needs; with Game Hook (K5) the same layers for other engines. TASKLIST K6.
+- A port to the PS1 (round 475, the owner: "a super far future idea for noting could be porting this to the PS1 through
+  the various new PS1 dev kits and engines if possible, the kind of thing at the very end of the list alongside a few
+  other very lasts"): through the homebrew PS1 SDKs and engines, the engine cut down to the console's 2 MB, its
+  GPU's own drawing and the CD's streaming, as one of the very last things. TASKLIST K7.
 - The rest of TASKLIST's later sections (Mars, eras, the real world as an earth, the injection DLL, railways).
