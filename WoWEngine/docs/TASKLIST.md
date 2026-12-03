@@ -265,11 +265,13 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A10. (Round 453, the owner: "the editors ... need to change render styles") a render style cycle button in
   every editor: shapes and plain colours (the default, as the drawing is), the war map's real colours (as the game
   shows the earth), and shaded relief once the war map's own pictures are made from the topology (O3)
-- [ ] A11. (Round 453, the owner: "insta build drag and drop units in the warmap and battlemap ... for when
+- [x] A11. (Round 453, the owner: "insta build drag and drop units in the warmap and battlemap ... for when
   editing") What's there: the battle map editor's U places either faction's units and buildings instantly where
   clicked (round 395-396), and the war map editor's Edit sector adds units, constructions and resources instantly
   (update 351-352), with instant builds in the editor (X1). Still to do: a unit or group dragged to a new place on
-  the battle map editor, and a counter dragged between sectors on the war map editor (the drop instant, undoable)
+  the battle map editor, and a counter dragged between sectors on the war map editor (the drop instant, undoable).
+  Done: the battle map editor's drag (rounds 460-461) and the war map editor's (round 479: Ctrl + the left button,
+  green or red, written to the save, Ctrl+Z)
 
 **Accessibility** (round 403, the owner: "accessibility should be the aim ... nothing can block any colour or change")
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the

@@ -43,7 +43,9 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   moved, the sea brush with the same edge)
 - [x] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar (round 456: the
   Brush slider in place of Brush - and +, Size: map / screen)
-- [ ] 1.7 Dragging in the editors (A11): a unit or group dragged on the battle map editor; a counter dragged between
+- [x] 1.7 Dragging in the editors (A11; round 479 the last of it, the war map's counters: Ctrl + the left button, the
+  hologram green or red, the drop written to the save, Ctrl+Z; what's left of the battle map's is noted under 1.7g and
+  1.7h): a unit or group dragged on the battle map editor; a counter dragged between
   sectors on the war map editor; the drop instant and undoable. (Round 459, the owner: "you could and should also be
   able to drag and drop any old map element around the map within reason as per the red/green viewing rules, as well as
   drag units in or out of groups easily": every element, units, buildings, scenery, pods, dragged with the round 458

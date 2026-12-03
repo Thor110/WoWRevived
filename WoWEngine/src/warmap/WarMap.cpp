@@ -1501,6 +1501,86 @@ namespace wow
         return true;
     }
 
+    // (round 479, V034-PLAN.md 1.7) units' counters carried between sectors in the editors
+    bool WarMap::CounterDropOk(const std::vector<int>& which, int sector) const
+    {
+        if (!editing || match || sector < 1 || sector > warmap::Count() || which.empty()) return false;
+        bool any = false;
+        std::map<std::pair<bool, bool>, int> coming;    // (players, boat): how many come in
+        for (int i : which)
+        {
+            if (i < 0 || size_t(i) >= counters.size()) return false;
+            const Counter& k = counters[size_t(i)];
+            if (k.kind != 0 || k.Travelling()) return false;
+            if (k.sector == sector) continue;
+            any = true;
+            const bool boat = k.moveClass == 3;
+            if (boat && warmap::Landlocked(sector)) return false;
+            coming[{ k.players, boat }] += k.count;
+        }
+        for (const auto& [key, n] : coming)
+            if (!HasRoom(!key.second, sector, n - 1, key.first)) return false;
+        return any;
+    }
+
+    bool WarMap::EditorMoveCounters(const std::vector<int>& which, int sector)
+    {
+        if (!CounterDropOk(which, sector)) return false;
+        std::vector<int> left;
+        int n = 0;
+        for (int i : which)
+        {
+            Counter& k = counters[size_t(i)];
+            if (k.sector == sector) continue;
+            const int from = k.sector;
+            FreeCounter(i);
+            k.moved = true;
+            Arrive(i, sector, from, false);
+            n++;
+            if (std::find(left.begin(), left.end(), from) == left.end()) left.push_back(from);
+        }
+        for (int from : left) { RecomputeOwner(from); RefreshSector(from); }
+        SDL_Log("Editor: %d counter(s) moved to sector %d", n, sector);
+        return true;
+    }
+
+    // the carried counters drawn under the mouse, each a light green (red where they can't go) see-through copy
+    void WarMap::DrawCounterDrag(Canvas& canvas) const
+    {
+        if (counterDrag.empty() || mouseX < 0) return;
+        const bool ok = CounterDropOk(counterDrag, SectorAt(mouseX, mouseY));
+        uint32_t* px = canvas.Pixels();
+        const int cw = canvas.Width(), ch = canvas.Height();
+        const int mx = MapX(mouseX), my = MapY(mouseY);
+        int n = 0;
+        for (int i : counterDrag)
+        {
+            if (i < 0 || size_t(i) >= counters.size()) continue;
+            const IndexedImage* face = res.GetFrame(0x77, counters[size_t(i)].frame);
+            if (!face) continue;
+            const ShadeTable* shade = res.ShadeFor(0x77);
+            const uint32_t* colours = shade ? shade->Level(0) : nullptr;
+            const int x0 = mx - face->width / 2 + (n % 4) * 10, y0 = my - face->height / 2 + (n / 4) * 10;
+            n++;
+            for (int y = 0; y < face->height; y++)
+                for (int x = 0; x < face->width; x++)
+                {
+                    const uint8_t v = face->pixels[size_t(y) * size_t(face->width) + size_t(x)];
+                    if (!v) continue;
+                    const int dx = x0 + x, dy = y0 + y;
+                    if (dx < 0 || dy < 0 || dx >= cw || dy >= ch) continue;
+                    const uint32_t c = colours ? colours[v] : 0xFFFFFFu;
+                    const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
+                    const int glow = (dy % 3 == 0) ? 40 : 0;
+                    const int hi = std::min(255, 150 + lum * 105 / 255 + glow), lo = std::min(255, lum * 2 / 3 + glow);
+                    const int r = ok ? lo : hi, g = ok ? hi : lo, b = ok ? std::min(255, lo + 30) : lo;
+                    uint32_t& d = px[size_t(dy) * size_t(cw) + size_t(dx)];
+                    const int dr = (d >> 16) & 0xFF, dg = (d >> 8) & 0xFF, db = d & 0xFF;
+                    d = 0xFF000000u | uint32_t((r * 3 + dr * 2) / 5) << 16 | uint32_t((g * 3 + dg * 2) / 5) << 8 | uint32_t((b * 3 + db * 2) / 5);
+                }
+        }
+    }
+
     // Where an entry stands (0x4252D0-0x4253D0, and 0x4258F8 as a route is loaded): (1 - +0x38 / +0x3C) of the way
     // along its segment's 32 curve points, the arrow drawn from that point on (+0x5C)
     void WarMap::PlaceOnRoute(Counter& k)
@@ -1682,6 +1762,7 @@ namespace wow
     {
         Crumb("war map: drawing");
         DrawMap(canvas);
+        DrawCounterDrag(canvas);    // (round 479) the editor's carried counters
         LayPanels(canvas.Pixels(), canvas.Width(), canvas.Height(), hudW, hudH, panelUnder, panelOver, [&](uint32_t* pixels, int w, int h) {
             Canvas panels(pixels, w, h, res);
             DrawPanels(panels);
@@ -2072,6 +2153,7 @@ namespace wow
     {
         int x = HudX(px), y = HudY(py);
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page, 0x4A41EF)
+        if (!counterDrag.empty()) { if (down) counterDrag.clear(); return std::nullopt; }   // (round 479) the drag cancelled
         if (podPickRef >= 0)    // (round 476) the right button: the requested pod's sector drawn
         {
             if (down) { Issue({ game::MapBuild, 0, {}, { 5, podPickRef, 0 } }); podPickRef = -1; }
@@ -2309,6 +2391,9 @@ namespace wow
             return std::nullopt;
         }
         const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+        // (round 479) the editor's carried counters: Esc lets them go where they were; Ctrl+Z puts the last move back
+        if (!counterDrag.empty() && key == SDLK_ESCAPE) { counterDrag.clear(); return std::nullopt; }
+        if (editing && !match && ctrl && key == SDLK_Z) return Command{ EditUndoCommand, 1 };
         // (round 459) + and - in the editor: the selected units' groups one larger or smaller
         if (editing && !match && !selection.empty())
         {
@@ -3601,6 +3686,36 @@ namespace wow
         }
         if (!down && dragging) { dragging = false; return std::nullopt; }
         const bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+        // (round 479) the editor's carried counters set down on the sector under the mouse (nothing where they can't go)
+        if (!down && !counterDrag.empty())
+        {
+            const int to = SectorAt(x, y);
+            if (CounterDropOk(counterDrag, to))
+            {
+                counterDropped = std::move(counterDrag);
+                counterDrag.clear();
+                leftHeld = false;
+                return Command{ EditMoveCommand, to };
+            }
+            if (to >= 1) message = res.String(enginetext::WmMoveNo);
+            counterDrag.clear();
+            leftHeld = false;
+            return std::nullopt;
+        }
+        if (down && editing && !match && (SDL_GetModState() & SDL_KMOD_CTRL) != 0)
+            if (const int at = CounterAt(x, y); at >= 0 && counters[size_t(at)].kind == 0 && !counters[size_t(at)].Travelling())
+            {
+                // (round 479) Ctrl + the left button picks a counter up, with the selection it's in
+                message.clear();
+                counterDrag.clear();
+                if (Selected(at))
+                    for (int k : selection)
+                        if (k >= 0 && size_t(k) < counters.size() && counters[size_t(k)].kind == 0 && !counters[size_t(k)].Travelling()) counterDrag.push_back(k);
+                if (counterDrag.empty()) counterDrag = { at };
+                AutoStop();
+                leftHeld = false;
+                return std::nullopt;
+            }
         if (down)
         {
             // a counter of the player's takes the mouse (0x42BEB0 0x201); otherwise the band starts (0x201); either

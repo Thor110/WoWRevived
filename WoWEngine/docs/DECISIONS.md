@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 479
+
+- (The owner) "finish phase 1 then continue": V034-PLAN.md Phase 1 worked through in order, a round a piece, each
+  with its zip.
+- A counter dragged in the war map editor is moved on the map and then written to the save as every other edit is
+  (the editor's promise: "each change is written to this game's save; while the game stays open, every change can be
+  undone from this menu"), so it goes into the same Undo as the rest, not an undo of its own. Ctrl+Z on the war map
+  is that Undo (it had no Ctrl+Z before), and stays on the map.
+- Units only (constructions and resources are 1.7c's, buildings placed by the rules); a drop is refused where play
+  would refuse the units: no room (the game's limit for land units or boats) or a boat inland. A drop into the other
+  side's sector is allowed, as the editor allows both sides anywhere; the battle comes when time runs.
+
 ## Round 478
 
 - (The owner) "each unit type should just have a toggle on or off and the amount of them as well, a full loadout

@@ -49,6 +49,10 @@ namespace wow
         // (round 459, the owner: "select a unit and click plus or minus to add a new unit to that group") + and - in
         // the editor: each selected counter's first object one battle unit more or fewer (param 1 more, 0 fewer)
         static constexpr int EditGroupCommand = 0x9080;
+        // (round 479) a counter dragged to another sector in the editor (param the sector), for the front end to write
+        // to the save as an edit (TakeEditorDrop gives what was carried); Ctrl+Z is the editor's Undo (0x902C, param 1:
+        // the map stays)
+        static constexpr int EditMoveCommand = 0x9086, EditUndoCommand = 0x902C;
         static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units
@@ -418,6 +422,14 @@ namespace wow
         // (round 464, V034-PLAN.md 1.7n) a travelling counter in the editors: arrive (1), called back (-1), moved along (0)
         void EditorTravel(int index, int how, float along = 0.0f);
         bool EditorWheel(int steps);    // the wheel over a travelling counter in the editors (true: taken)
+        // (round 479, V034-PLAN.md 1.7) units' counters dragged between sectors in the editors: Ctrl + the left button
+        // on a counter picks it up (with the selection it's in), carried as a hologram, green where they can go and
+        // red where not; let go on a sector they're there at once; the right button or Esc cancels; Ctrl+Z puts the
+        // last move back (the editor's Undo, as every edit). A drop needs a sector, room for them (the game's own limit) and, for boats, the sea
+        bool EditorMoveCounters(const std::vector<int>& which, int sector);
+        bool CounterDropOk(const std::vector<int>& which, int sector) const;
+        bool DraggingCounters() const { return !counterDrag.empty(); }
+        std::vector<int> TakeEditorDrop() { return std::exchange(counterDropped, {}); }
         void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }
         bool SideSwap() const { return sideSwap; }
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
@@ -859,6 +871,9 @@ namespace wow
         void DrawCalendar(Canvas& canvas) const;
         int CounterAt(int screenX, int screenY) const;
         int lastPressCounter = -1, lastPressAt = 0;     // (round 464) the editor's double click on a travelling counter
+        std::vector<int> counterDrag;                    // (round 479) the counters carried in the editor
+        std::vector<int> counterDropped;                 // and those set down, for the front end's EditMoveCommand
+        void DrawCounterDrag(Canvas& canvas) const;
         static constexpr int DoubleClickTicks = 12;
         bool HasCommandPost(int sector) const;
         // [Tweak] "Max units in sector" (0x42AAF0, default 15) and "Max boats in sector" (0x42AB30, default 5)

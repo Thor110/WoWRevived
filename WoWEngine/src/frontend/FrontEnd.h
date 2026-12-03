@@ -343,7 +343,9 @@ namespace wow
         std::unique_ptr<Screen> EditGameMenu();
         std::unique_ptr<Screen> EditResearchMenu(int faction, int page);
         bool WriteEditedSlot();             // the war map's state to its slot, as an edit made live leaves it
-        bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit);
+        // (round 479) before: the save as it was before an edit already made on the war map, kept to undo in place of
+        // the one read now
+        bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit, const std::vector<uint8_t>* before = nullptr);
         std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
         std::string editUndoPath;                       // the game they're of
         bool undoing = false;

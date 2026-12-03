@@ -904,6 +904,11 @@ network match.
 - In the war map and save editors, a counter on its way between sectors can be handled directly: **double click** it
   and it arrives at once, a quick **right click** calls it back to the last sector it reached, and the **wheel** over
   it moves it along its route ( forward or back ), so a save can be left with units part way.
+- In the war map and save editors, **Ctrl + the left button** on a unit's counter picks it up ( with the other selected
+  counters if it's one of them ) and carries it as a see-through copy, **green** over a sector it can go to and **red**
+  where it can't ( the sea, a sector with no room for it, or a boat inland ). Let go and it's there at once, written to
+  the save as any edit; **Ctrl+Z** puts it back ( the same as the menu's Undo ), and the right button or Escape calls
+  the drag off.
 - `[Modern] "Longer menu pages"=1`: on a screen taller than the menus need, the lists in them ( saves, campaigns, mods,
   keys, the editors' lists ) show more rows a page, so there are fewer pages to go through; it works with "Menu scale"
   too. At 640 x 480 every page is as it was.

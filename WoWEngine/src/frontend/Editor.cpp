@@ -290,7 +290,8 @@ namespace wow
             const bool done = ApplySaveEdit([&](SaveFile& save) { save = SaveFile::Parse(before); return true; });
             undoing = false;
             if (WarMap* map = ActiveWarMap(); map && done) map->Message(res.String(enginetext::EdUndone));
-            if (ActiveWarMap()) Show(WarMapMenu());
+            if (ActiveWarMap() && command.param != 1) Show(WarMapMenu());
+            else if (warMap) Show(std::move(warMap));   // (round 479: Ctrl+Z on the map stays there)
             return true;
         }
         case CmdEditorAi:
@@ -478,6 +479,23 @@ namespace wow
             editObject = command.param;
             Show(EditObjectMenu());
             return true;
+        case WarMap::EditMoveCommand:
+        {
+            // (round 479, V034-PLAN.md 1.7) counters dragged to another sector on the war map: moved there, then the
+            // game written to its save as any edit is, the save from before the move kept to undo
+            WarMap* map = ActiveWarMap();
+            if (!map || !map->Editing()) return true;
+            const std::vector<int> which = map->TakeEditorDrop();
+            const auto before = map->SaveData();
+            if (!map->EditorMoveCounters(which, command.param)) return true;
+            const bool kept = before && ApplySaveEdit([](SaveFile&) { return true; }, &*before);
+            const std::string note = enginetext::FillText(enginetext::FillText(res.String(kept ? enginetext::WmMoved : enginetext::WmMovedKept),
+                                                                               std::to_string(which.size())),
+                                                          res.String(warmap::NameText(command.param)));
+            if (WarMap* again = ActiveWarMap()) again->Message(note);
+            if (warMap) Show(std::move(warMap));        // (the edit put the war map aside; back on screen)
+            return true;
+        }
         case WarMap::EditGroupCommand:
         {
             // (round 459) from the war map itself: each selected counter's first object, found in the save by its id,
@@ -652,7 +670,7 @@ namespace wow
     // (update 351) an edit through the save's own form: the war map's state as the game would save it, changed, written
     // to its slot and opened again in the editor (the side it showed, and whether the computer plays, kept), so what
     // the editor makes is a save as the game makes them
-    bool FrontEnd::ApplySaveEdit(const std::function<bool(SaveFile&)>& edit)
+    bool FrontEnd::ApplySaveEdit(const std::function<bool(SaveFile&)>& edit, const std::vector<uint8_t>* before)
     {
         WarMap* map = ActiveWarMap();
         if (!map || playingSlot < SaveSlot::First || playingSlot > SaveSlot::Max)
@@ -672,7 +690,7 @@ namespace wow
             if (!undoing)
             {
                 if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoPath = lastGamePath; }
-                editUndo.push_back(*data);
+                editUndo.push_back(before ? *before : *data);
                 if (editUndo.size() > 200) editUndo.erase(editUndo.begin());
             }
         }

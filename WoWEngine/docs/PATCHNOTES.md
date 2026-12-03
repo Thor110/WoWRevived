@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-479 (round 479, v0.3.4 update 479)
+
+- Counters dragged between sectors (V034-PLAN.md 1.7, the owner: "a counter dragged between sectors on the war map
+  editor; the drop instant and undoable"): in the war map and save editors, Ctrl + the left button on a unit's counter
+  picks it up (with the selection it's in), carried as a light green see-through copy, red over the sea, a full sector
+  or (for a boat) an inland one. Let go on a sector and it's there at once, written to the game's save as every edit
+  is; Ctrl+Z on the map undoes it (the editor's Undo, which stays on the map from the key and opens the menu from the
+  menu). The right button or Escape calls the drag off. A game with no save of its own moves it and says it can't be
+  undone.
+- Underneath: WarMap::CounterDropOk, EditorMoveCounters, DrawCounterDrag, EditMoveCommand (0x9086), TakeEditorDrop;
+  FrontEnd::ApplySaveEdit takes the save from before an edit already made on the map; engine texts WmMoved, WmMoveNo,
+  WmMovedKept (2115-2117).
+
 ## WoWEngine-update-478 (round 478, v0.3.4 update 478)
 
 - Skirmish forces your way (the owner: "each unit type should just have a toggle on or off and the amount of them as
