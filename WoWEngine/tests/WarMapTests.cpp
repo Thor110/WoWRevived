@@ -1036,3 +1036,34 @@ TEST("drawing scripts: the same script and seed make the same earth; bad lines a
     CHECK(a.labels == start && a.homes[1] == 0);
     CHECK(std::string(draw::ScriptWords()).find("repeat") != std::string::npos);
 }
+
+TEST("drawing: Smooth and Roughen keep the land; Mirror makes the halves alike (round 456)")
+{
+    draw::Picture p = TestIsland();
+    const auto land = LandOf(p);
+    draw::Stroke s;
+    draw::Roughen(p, s, 120, 90, 60, 3);
+    CHECK(LandOf(p) == land);
+    CHECK(!s.empty());
+    draw::Smooth(p, s, 120, 90, 60);
+    CHECK(LandOf(p) == land);
+    draw::RaggedDab(p, s, 120, 10, 12, 0, false);       // (the coast brush: sea, ragged)
+    CHECK(p.At(120, 10) == 0);
+    draw::Picture m = TestIsland();
+    m.homes = { 1, 0 };
+    draw::Stroke ms;
+    CHECK(draw::Mirror(m, ms, false));
+    bool alike = true;
+    for (int y = 0; y < m.h; y++)
+        for (int x = 0; x < m.w / 2; x++)
+            alike &= (m.At(x, y) == 0) == (m.At(m.w - 1 - x, y) == 0);
+    CHECK(alike);
+    // the grid's left two columns of sectors (1, 2, 5, 6, 9, 10): 2, 6 and 10 touch the middle and stay one; 1, 5, 9
+    // get mirrored copies, the right two columns' numbers given out again
+    CHECK(m.Count() == 9);
+    CHECK(m.homes[1] != 0 && m.homes[1] != 1);
+    const auto one = draw::Middles(m)[1];
+    CHECK(m.At(m.w - 1 - int(one.x), int(one.y)) == m.homes[1]);     // (the Martians' home the Humans' mirror)
+    m.Swap(ms);
+    CHECK(m.labels == TestIsland().labels && m.homes[1] == 0);
+}

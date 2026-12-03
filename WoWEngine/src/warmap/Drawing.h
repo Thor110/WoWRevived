@@ -53,6 +53,18 @@ namespace wow::warmap::draw
     void BorderDab(Picture& p, Stroke& s, int cx, int cy, int r, int v);
     // dabs along a line (the brush's or the border brush's)
     void Line(Picture& p, Stroke& s, int x0, int y0, int x1, int y1, int r, int v, bool border);
+    // (round 456) a disc painted v with a ragged edge; landOnly leaves the sea as it is (the border brush), else the
+    // sea is painted too (the coast brush, v 0: the coast pulled in with the made earths' ragged edge)
+    void RaggedDab(Picture& p, Stroke& s, int cx, int cy, int r, int v, bool landOnly);
+    // (round 456) the borders in a disc smoothed: each land pixel the sector most of its neighbours are
+    void Smooth(Picture& p, Stroke& s, int cx, int cy, int r);
+    // (round 456) the borders in a disc roughened the generator's way: each land pixel near a border takes the sector
+    // of a point a little way off, the way warped by noise (seed: which noise)
+    void Roughen(Picture& p, Stroke& s, int cx, int cy, int r, int seed = 0);
+    // (round 456, for fair skirmish earths) one half copied onto the other, mirrored: the left onto the right (or the
+    // top onto the bottom); the copies are new sectors, but a sector across the middle stays one; a side's home on the
+    // first half gives the other side's its mirror. False when there aren't numbers enough
+    bool Mirror(Picture& p, Stroke& s, bool topToBottom);
     // the region of one value round a point filled with v
     void Flood(Picture& p, Stroke& s, int x, int y, int v);
     // a new sector plugged in at a point, what was round it pushed outward into a ring; its number, 0 when all are used

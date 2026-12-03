@@ -420,7 +420,8 @@ namespace wow
         void GoToEditor(int which);
         std::unique_ptr<Screen> EditorsMenu();
         bool InEditor() const;
-        uint64_t editorStartSeed = 0;      // a campaign started from Ctrl+F3: opened in the editor once it's up
+        uint64_t editorStartSeed = 0;
+        int editorStartSector = 0;      // (round 456) the sector whose battle map opens once the earth started for the editor is up      // a campaign started from Ctrl+F3: opened in the editor once it's up
         int editorsFrom = 0x9054;          // the editors' list's way back
         std::string editorsNote;           // what the list says (an editor not in the engine yet, no game to edit)
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();

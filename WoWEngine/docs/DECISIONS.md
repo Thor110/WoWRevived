@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 456
+
+- **Taking a unit in hand first person is end game, not far future** (the owner's word): V034-PLAN.md 4.6, after Walk
+  about and the free camera; the PC files' unused Martian HUD looked for first; the PlayStation game only an example.
+- **Placing shows a hologram** (V034-PLAN.md 2.10): the editor first; in play an option, the original's outline kept by
+  default.
+- **Mirror and flip move places, never the picture or the text** (the owner: "not the render / text but where everything
+  is on the screen"): the drawing's bar, colours and status swap sides; the map stays as drawn. Ini options, off by
+  default; the drawing first, every screen's in time (V034-PLAN.md 2.9).
+- **The size slider replaced Brush - and Brush +** so page one keeps its width; [ and ] still step it. Switching
+  map / screen keeps the brush the same size on screen.
+- **Mirror copies left onto right** (Shift: top onto bottom): the copies get new numbers, sectors across the middle stay
+  one, and the homes are mirrored so neither side starts better placed.
+- **Ctrl+F4 from the drawing asks for a made drawing**: an unmade drawing's numbers aren't the earth's yet, so it says
+  to make it first rather than open a battle map of the wrong sector.
+- **Moving a home in a running game waits** (V034-PLAN.md 1.8): the homes decide the end of the game, the AI's target
+  and two borrowed battle maps, so it needs the earth made again under the running game; it's done after the editors'
+  flow, not squeezed in.
+
 ## Round 455
 
 - **v0.3.4 isn't cut at Phase 8** (the owner: "we wont be ready for the next release until we are thinking of looking

@@ -74,15 +74,106 @@ namespace wow::warmap::draw
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) p.Set(x, y, v, s);
     }
 
-    void BorderDab(Picture& p, Stroke& s, int cx, int cy, int r, int v)
+    void BorderDab(Picture& p, Stroke& s, int cx, int cy, int r, int v) { RaggedDab(p, s, cx, cy, r, v, true); }
+
+    void RaggedDab(Picture& p, Stroke& s, int cx, int cy, int r, int v, bool landOnly)
     {
         for (int y = std::max(0, cy - r); y <= std::min(p.h - 1, cy + r); y++)
             for (int x = std::max(0, cx - r); x <= std::min(p.w - 1, cx + r); x++)
             {
                 const int d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
                 const double edge = r * (0.65 + 0.35 * Fuzz(x, y));
-                if (p.At(x, y) && d2 <= edge * edge) p.Set(x, y, v, s);
+                if ((p.At(x, y) || !landOnly) && d2 <= edge * edge) p.Set(x, y, v, s);
             }
+    }
+
+    void Smooth(Picture& p, Stroke& s, int cx, int cy, int r)
+    {
+        const std::vector<uint8_t> old = p.labels;
+        for (int y = std::max(0, cy - r); y <= std::min(p.h - 1, cy + r); y++)
+            for (int x = std::max(0, cx - r); x <= std::min(p.w - 1, cx + r); x++)
+            {
+                if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+                const uint8_t here = old[size_t(y) * size_t(p.w) + size_t(x)];
+                if (!here || p.locked[here]) continue;
+                std::array<int, 256> votes{};
+                int best = here;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        if (!p.Inside(x + dx, y + dy)) continue;
+                        const uint8_t l = old[size_t(y + dy) * size_t(p.w) + size_t(x + dx)];
+                        if (!l || p.locked[l]) continue;
+                        if (++votes[l] > votes[size_t(best)]) best = l;
+                    }
+                p.Set(x, y, best, s);
+            }
+    }
+
+    void Roughen(Picture& p, Stroke& s, int cx, int cy, int r, int seed)
+    {
+        const std::vector<uint8_t> old = p.labels;
+        const int a = std::max(2, r / 4);
+        auto at = [&](int x, int y) { return old[size_t(y) * size_t(p.w) + size_t(x)]; };
+        for (int y = std::max(0, cy - r); y <= std::min(p.h - 1, cy + r); y++)
+            for (int x = std::max(0, cx - r); x <= std::min(p.w - 1, cx + r); x++)
+            {
+                if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+                const uint8_t here = at(x, y);
+                if (!here || p.locked[here]) continue;
+                bool border = false;
+                for (int dy = -a; dy <= a && !border; dy += std::max(1, a / 2))
+                    for (int dx = -a; dx <= a && !border; dx += std::max(1, a / 2))
+                        if (p.Inside(x + dx, y + dy) && at(x + dx, y + dy) && at(x + dx, y + dy) != here) border = true;
+                if (!border) continue;
+                const int sx = std::clamp(x + int((Fuzz(x * 3 + seed * 131, y * 3) - 0.5) * 2 * a), 0, p.w - 1);
+                const int sy = std::clamp(y + int((Fuzz(x * 3 + 57, y * 3 + seed * 71 + 77) - 0.5) * 2 * a), 0, p.h - 1);
+                const uint8_t from = at(sx, sy);
+                if (from && !p.locked[from]) p.Set(x, y, from, s);
+            }
+    }
+
+    bool Mirror(Picture& p, Stroke& s, bool topToBottom)
+    {
+        // a point of the second half and its mirror in the first, along the axis chosen
+        const int across = topToBottom ? p.h : p.w, half = across / 2;
+        auto index = [&](int a, int b) { return topToBottom ? size_t(a) * size_t(p.w) + size_t(b) : size_t(b) * size_t(p.w) + size_t(a); };
+        const int along = topToBottom ? p.w : p.h;
+        std::array<bool, 256> first{}, middle{};
+        for (int a = 0; a < half; a++)
+            for (int b = 0; b < along; b++) first[p.labels[index(a, b)]] = true;
+        for (int b = 0; b < along; b++) middle[p.labels[index(half - 1, b)]] = true;
+        first[0] = false;
+        std::array<uint8_t, 256> to{};
+        std::array<bool, 256> taken = first;
+        int next = 1;
+        for (int l = 1; l < 256; l++)
+        {
+            if (!first[size_t(l)]) continue;
+            if (middle[size_t(l)]) { to[size_t(l)] = uint8_t(l); continue; }
+            while (next <= MostSectors && taken[size_t(next)]) next++;
+            if (next > MostSectors) return false;
+            to[size_t(l)] = uint8_t(next);
+            taken[size_t(next)] = true;
+        }
+        for (int a = across - half; a < across; a++)
+            for (int b = 0; b < along; b++)
+            {
+                const uint8_t src = p.labels[index(across - 1 - a, b)];
+                const size_t i = index(a, b);
+                const uint8_t v = src ? to[src] : 0;
+                if (p.labels[i] != v) { s.push_back({ uint32_t(i), p.labels[i] }); p.labels[i] = v; }
+            }
+        // fair homes: the other side's the mirror of the one on the first half
+        for (int side = 0; side < 2; side++)
+        {
+            const uint8_t h = p.homes[size_t(side)];
+            if (!h || !first[h] || middle[h]) continue;
+            const uint8_t other = to[h];
+            if (p.homes[size_t(1 - side)] != other) { s.push_back({ HomeSlot + uint32_t(1 - side), p.homes[size_t(1 - side)] }); p.homes[size_t(1 - side)] = other; }
+            break;
+        }
+        return true;
     }
 
     void Line(Picture& p, Stroke& s, int x0, int y0, int x1, int y1, int r, int v, bool border)

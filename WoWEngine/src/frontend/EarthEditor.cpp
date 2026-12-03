@@ -487,14 +487,34 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool };
+            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool, SmoothTool, RoughenTool, CoastTool };
+            // the tools dragged like a brush
+            bool Brushy() const { return tool == Brush || tool == Border || tool == SmoothTool || tool == RoughenTool || tool == CoastTool; }
             // (round 455) two pages of tools, the earth's own buttons on both: painting (Add sector to Brush +) and the
             // sector tools (Split to Scripts); More tools swaps them
-            enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSmaller, BLarger,
+            // (round 456) Brush - and Brush + became the size slider (BSize) and what it's measured in (BSizeIn)
+            enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSize, BSizeIn,
                           BSplit, BMerge, BRemove, BEven, BShake, BLock, BRenumber, BWheel, BRandom, BPoint, BScripts,
+                          BSmooth, BRoughen, BCoast, BMirror, BView,
                           BMore, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed, BEditors, BBack, BCount };
             int page = 0;
-            bool Shown(int b) const { return b >= BMore || (page == 0 ? b <= BLarger : b >= BSplit); }
+            bool Shown(int b) const { return b >= BMore || (page == 0 ? b <= BSizeIn : b >= BSplit); }
+            // (round 456, V034-PLAN.md 1.6) the brush's size: in the earth's pixels, or the screen's (the same on screen
+            // at any zoom); the slider on the bar sets it (1-300, by its share of the slider's width)
+            bool screenSize = false, sizeDragging = false;
+            int R() const { return screenSize ? std::max(1, int(radius / zoom + 0.5)) : radius; }
+            void SizeFrom(int x)
+            {
+                const Rect& r = buttons[BSize];
+                const double t = std::clamp(double(x - r.x) / std::max(1, r.w), 0.0, 1.0);
+                radius = std::clamp(int(std::lround(std::exp(t * std::log(300.0)))), 1, 300);
+                NameToggles();
+            }
+            std::string sizeText, sizeInText, sizeMapText, sizeScreenText, viewText, viewFlatText, viewReliefText, mirroredText, smoothHelp, roughenHelp, coastHelp;
+            // (round 456, V034-PLAN.md 2.3 / 2.8) how the drawing is shown: 0 flat colours, 1 shaded by the earth's relief
+            int viewMode = 0;
+            std::vector<uint8_t> relief;            // the earth's heights (0-255), as made; empty for the original's
+            int roughSeed = 0;
             // (round 455) the drawing itself, its tools in warmap/Drawing.h (the same ones a drawing script and the
             // command line call); the names below are the picture's own
             draw::Picture pic;
@@ -674,8 +694,16 @@ namespace wow
 
             EarthDrawScreen(Resources& res, int background, int group) : Screen(0x907B, res, background, group) {}
 
+            // (round 456, the owner: "a simple mirror and flip option to the x and y of the painting ui ... where everything
+            // is on the screen", [Editor] "Mirror layout" and "Flip layout") the bar, the colours and the status placed the
+            // other way round; the map and the text as they are
+            bool mirrorLayout = false, flipLayout = false;
+            int BarTop() const { return flipLayout ? ch - Bar : 0; }
+            int FootTop() const { return flipLayout ? 0 : ch - Foot; }
+            int MiddleTop() const { return flipLayout ? Foot : Bar; }
+            int SideLeft() const { return mirrorLayout ? cw - Side : 0; }
             // the drawing area, in the screen's own coordinates (the 640 x 480 origin's; the window can be larger)
-            Rect Area() const { return Rect{ -ox + Side, -oy + Bar, std::max(40, cw - Side), std::max(40, ch - Bar - Foot) }; }
+            Rect Area() const { return Rect{ -ox + (mirrorLayout ? 0 : Side), -oy + MiddleTop(), std::max(40, cw - Side), std::max(40, ch - Bar - Foot) }; }
             void Fit() const
             {
                 fitted = true;
@@ -694,8 +722,23 @@ namespace wow
             }
             int At(int ex, int ey) const { return labels[size_t(ey) * size_t(W) + size_t(ex)]; }
             void Set(int ex, int ey, int v) { pic.Set(ex, ey, v, stroke); }
-            void Dab(int cx, int cy) { if (tool == Border) draw::BorderDab(pic, stroke, cx, cy, radius, borderColour); else draw::Dab(pic, stroke, cx, cy, radius, colour); }
-            void Line(int x0, int y0, int x1, int y1) { draw::Line(pic, stroke, x0, y0, x1, y1, radius, tool == Border ? borderColour : colour, tool == Border); }
+            void Dab(int cx, int cy)
+            {
+                const int r = R();
+                switch (tool)
+                {
+                case Border: draw::BorderDab(pic, stroke, cx, cy, r, borderColour); break;
+                case SmoothTool: draw::Smooth(pic, stroke, cx, cy, r); break;
+                case RoughenTool: draw::Roughen(pic, stroke, cx, cy, r, roughSeed); break;
+                case CoastTool: draw::RaggedDab(pic, stroke, cx, cy, r, 0, false); break;
+                default: draw::Dab(pic, stroke, cx, cy, r, colour); break;
+                }
+            }
+            void Line(int x0, int y0, int x1, int y1)
+            {
+                const int steps = std::max(1, int(std::max(std::abs(x1 - x0), std::abs(y1 - y0)) / std::max(1.0, R() * 0.5)));
+                for (int k = 1; k <= steps; k++) Dab(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps);
+            }
             void Flood(int sx, int sy) { draw::Flood(pic, stroke, sx, sy, colour); }
             uint8_t& Slot(uint32_t i) { return pic.Slot(i); }
             // a side's home put on a sector; the other side's moved to where this one was if it's the same
@@ -783,10 +826,11 @@ namespace wow
                         const int w = (font ? font->Measure(names[size_t(b)]) : 60) + 16;
                         if (b == BMake) bx += 12;      // (the earth's own buttons set apart)
                         if (bx + w > cw - 6 && bx > 6) { bx = 6; rowsUsed++; }
-                        buttons[size_t(b)] = Rect{ -ox + bx, -oy + 4 + (rowsUsed - 1) * 26, w, 22 };
+                        buttons[size_t(b)] = Rect{ -ox + (mirrorLayout ? cw - bx - w : bx), -oy + 4 + (rowsUsed - 1) * 26, w, 22 };
                         bx += w + 4;
                     }
                     Bar = 4 + rowsUsed * 26 + 2;
+                    if (flipLayout) for (auto& r : buttons) if (r.w > 0) r.y += ch - Bar;
                     const std::string wrapped = font ? WrapText(*font, help, cw - 16) : help;
                     const int lines = 1 + int(std::count(wrapped.begin(), wrapped.end(), '\n'));
                     Foot = 24 + lines * 18;
@@ -837,7 +881,18 @@ namespace wow
                                         edge = u >= 0 && u != v && (d == 1 || k == 1 || k == 3);  // (3 pixels: 1 each way, 2 right and down)
                                     }
                             }
-                            cache[size_t(y) * size_t(a.w) + size_t(x)] = edge ? 0xFF101010u : colours[size_t(std::min(v, 255))];
+                            uint32_t c = edge ? 0xFF101010u : colours[size_t(std::min(v, 255))];
+                            // (round 456) shaded by the earth's relief: lit from the top left, higher land lighter
+                            if (viewMode == 1 && !edge && relief.size() == labels.size())
+                            {
+                                const int ex = std::clamp(col[size_t(x)], 1, W - 2), ey = std::clamp(row[size_t(y)], 1, H - 2);
+                                auto hgt = [&](int u, int w) { return double(relief[size_t(w) * size_t(W) + size_t(u)]); };
+                                const double slope = (hgt(ex - 1, ey) - hgt(ex + 1, ey)) + (hgt(ex, ey - 1) - hgt(ex, ey + 1));
+                                const double light = std::clamp((v ? 0.8 + 0.35 * hgt(ex, ey) / 255.0 : 0.85) + slope * 0.012, 0.45, 1.45);
+                                auto ch8 = [&](int sh) { return uint32_t(std::clamp(int(((c >> sh) & 0xFF) * light), 0, 255)) << sh; };
+                                c = 0xFF000000u | ch8(16) | ch8(8) | ch8(0);
+                            }
+                            cache[size_t(y) * size_t(a.w) + size_t(x)] = c;
                         }
                 }
                 for (int y = 0; y < a.h; y++)
@@ -864,9 +919,9 @@ namespace wow
                 }
                 // the brush's circle under the mouse
                 int mex, mey;
-                if ((tool == Brush || tool == Border) && mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey))
+                if (Brushy() && mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey))
                 {
-                    const double r = radius * zoom;
+                    const double r = R() * zoom;
                     for (int k = 0; k < 96; k++)
                     {
                         const double t = k * 6.2831853 / 96;
@@ -875,7 +930,7 @@ namespace wow
                     }
                 }
                 // the tool bar
-                box(Rect{ -ox, -oy, cw, Bar }, 0xFF22252Bu);
+                box(Rect{ -ox, -oy + BarTop(), cw, Bar }, 0xFF22252Bu);
                 for (int b = 0; b < BCount; b++)
                 {
                     if (!Shown(b)) continue;
@@ -883,13 +938,21 @@ namespace wow
                                  || (b == BPlace && tool == Place) || (b == BBorder && tool == Border) || (b == BAdd && tool == Add)
                                  || (b == BSplit && tool == SplitTool) || (b == BMerge && tool == MergeTool) || (b == BRemove && tool == RemoveTool)
                                  || (b == BLock && tool == LockTool) || (b == BWheel && wheelMode) || (b == BRandom && randomPoint)
-                                 || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen);
+                                 || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen)
+                                 || (b == BSmooth && tool == SmoothTool) || (b == BRoughen && tool == RoughenTool) || (b == BCoast && tool == CoastTool)
+                                 || (b == BSizeIn && screenSize) || (b == BView && viewMode);
                     box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
+                    if (b == BSize)
+                    {
+                        const Rect& r = buttons[size_t(b)];
+                        const int fill = int((r.w - 4) * std::log(double(std::max(1, radius))) / std::log(300.0));
+                        box(Rect{ r.x + 2, r.y + r.h - 5, std::max(1, fill), 3 }, 0xFF9FB8E0u);
+                    }
                     canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
                 }
                 // the colours: the sea, then the sectors
-                box(Rect{ -ox, -oy + Bar, Side, ch - Bar - Foot }, 0xFF1B1D22u);
+                box(Rect{ -ox + SideLeft(), -oy + MiddleTop(), Side, ch - Bar - Foot }, 0xFF1B1D22u);
                 const int cell = Cell();
                 for (int v = 0; v <= warmap::SectorCount; v++)
                 {
@@ -919,21 +982,22 @@ namespace wow
                     }
                 }
                 // the status: what's painted, the brush, what's under the mouse; the keys
-                box(Rect{ -ox, -oy + ch - Foot, cw, Foot }, 0xFF22252Bu);
+                box(Rect{ -ox, -oy + FootTop(), cw, Foot }, 0xFF22252Bu);
                 const std::string under = mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey) ? Name(At(mex, mey)) : "-";
                 std::string line = enginetext::FillText(enginetext::FillText(enginetext::FillText(enginetext::FillText(statusText,
-                    Name(colour)), std::to_string(radius)), under), std::to_string(Count()));
+                    Name(colour)), std::to_string(R())), under), std::to_string(Count()));
                 if (!note.empty()) line = note;
-                canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + ch - Foot + 3, cw - 16, 18 }, 0);
-                canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + ch - Foot + 22, cw - 16, Foot - 22 }, 0);
+                canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + FootTop() + 3, cw - 16, 18 }, 0);
+                canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + FootTop() + 22, cw - 16, Foot - 22 }, 0);
             }
             // the colours: the sea across the top, then sectors 1-15 and 16-30 side by side
             int Cell() const { return std::clamp((ch - Bar - Foot - 8) / 16, 12, 30); }
             Rect Swatch(int v, int cell) const
             {
-                if (v == 0) return Rect{ -ox + 4, -oy + Bar + 4, Side - 10, cell - 2 };
+                const int left = -ox + SideLeft(), top = -oy + MiddleTop();
+                if (v == 0) return Rect{ left + 4, top + 4, Side - 10, cell - 2 };
                 const int column = v <= 15 ? 0 : 1, rowAt = v <= 15 ? v : v - 15;
-                return Rect{ -ox + 4 + column * (Side - 8) / 2, -oy + Bar + 4 + rowAt * cell, (Side - 8) / 2 - 2, cell - 2 };
+                return Rect{ left + 4 + column * (Side - 8) / 2, top + 4 + rowAt * cell, (Side - 8) / 2 - 2, cell - 2 };
             }
 
             void OnMouseMove(int x, int y) override
@@ -945,7 +1009,8 @@ namespace wow
                 }
                 mouseX = x; mouseY = y;
                 int ex, ey;
-                if (painting && (tool == Brush || tool == Border) && ToEarth(x, y, ex, ey))
+                if (sizeDragging) { SizeFrom(x); return; }
+                if (painting && Brushy() && ToEarth(x, y, ex, ey))
                 {
                     if (lastEX >= 0) Line(lastEX, lastEY, ex, ey); else Dab(ex, ey);
                     lastEX = ex; lastEY = ey;
@@ -957,6 +1022,7 @@ namespace wow
             {
                 mouseX = x; mouseY = y;
                 if (jelly.Running()) return std::nullopt;      // (round 454: the sectors still settling)
+                if (!down && sizeDragging) { sizeDragging = false; return std::nullopt; }
                 if (!down)
                 {
                     int ux, uy;
@@ -992,7 +1058,9 @@ namespace wow
                 for (int b = 0; b < BCount; b++)
                 {
                     const Rect& r = buttons[size_t(b)];
-                    if (Shown(b) && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return Press(b);
+                    if (!Shown(b) || x < r.x || y < r.y || x >= r.x + r.w || y >= r.y + r.h) continue;
+                    if (b == BSize) { sizeDragging = true; SizeFrom(x); return std::nullopt; }
+                    return Press(b);
                 }
                 const int cell = Cell();
                 for (int v = 0; v <= warmap::SectorCount; v++)
@@ -1022,6 +1090,14 @@ namespace wow
                 if (autoNew && (tool == Brush || tool == Fill)) colour = Unused();
                 if (tool == Fill) { Flood(ex, ey); EndStroke(); return std::nullopt; }
                 if (tool == HomeH || tool == HomeM) { PlaceHome(tool == HomeH ? 0 : 1, At(ex, ey)); EndStroke(); return std::nullopt; }
+                // (round 456) Shift+click: a straight line from where the last stroke ended
+                if ((SDL_GetModState() & SDL_KMOD_SHIFT) != 0 && lastEX >= 0 && lastEX < W && lastEY < H)
+                {
+                    Line(lastEX, lastEY, ex, ey);
+                    lastEX = ex; lastEY = ey;
+                    EndStroke();
+                    return std::nullopt;
+                }
                 painting = true;
                 lastEX = ex; lastEY = ey;
                 Dab(ex, ey);
@@ -1072,8 +1148,25 @@ namespace wow
                     if (scripts.empty()) note = noScriptsText;
                     break;
                 case BMore: page = 1 - page; NameToggles(); break;
-                case BSmaller: radius = std::max(1, radius * 4 / 5); break;
-                case BLarger: radius = std::min(300, radius * 5 / 4 + 1); break;
+                case BSize: break;      // (the slider: OnMouseButton and OnMouseMove)
+                case BSizeIn:
+                    // the same size on screen as it was, in the other measure
+                    radius = std::clamp(int(std::lround(screenSize ? radius / zoom : radius * zoom)), 1, 300);
+                    screenSize = !screenSize;
+                    NameToggles();
+                    break;
+                case BSmooth: tool = SmoothTool; note = smoothHelp; break;
+                case BRoughen: tool = RoughenTool; note = roughenHelp; roughSeed++; break;
+                case BCoast: tool = CoastTool; note = coastHelp; break;
+                case BMirror:
+                {
+                    const bool down = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+                    if (!draw::Mirror(pic, stroke, down)) { stroke.clear(); note = fullText; break; }
+                    EndStroke();
+                    note = enginetext::FillText(mirroredText, std::to_string(pic.Count()));
+                    break;
+                }
+                case BView: viewMode = relief.size() == labels.size() ? 1 - viewMode : 0; NameToggles(); version++; break;
                 case BUndo:
                     // (round 453) past the drawing's first stroke after a new seed: the earth before it
                     if (undo.empty() && seedBack) return Command{ CmdEarthDrawNewSeed, 1 };
@@ -1098,6 +1191,9 @@ namespace wow
                 names[BRandom] = enginetext::FillText(randomText, randomPoint ? onText : offText);
                 names[BPoint] = enginetext::FillText(pointText, pointNames[selectedPoint ? 1 : 0]);
                 names[BMore] = page == 0 ? moreText : lessText;
+                names[BSize] = enginetext::FillText(sizeText, std::to_string(radius));
+                names[BSizeIn] = enginetext::FillText(sizeInText, screenSize ? sizeScreenText : sizeMapText);
+                names[BView] = enginetext::FillText(viewText, viewMode ? viewReliefText : viewFlatText);
             }
             std::optional<Command> Back()
             {
@@ -1113,8 +1209,9 @@ namespace wow
                 if (ctrl && key == SDLK_Y) return Press(BRedo);
                 if (key == SDLK_B) return Press(BBrush);
                 if (key == SDLK_F) return Press(BFill);
-                if (key == SDLK_LEFTBRACKET) return Press(BSmaller);
-                if (key == SDLK_RIGHTBRACKET) return Press(BLarger);
+                if (key == SDLK_LEFTBRACKET) { radius = std::max(1, radius * 4 / 5); NameToggles(); return std::nullopt; }
+                if (key == SDLK_RIGHTBRACKET) { radius = std::min(300, radius * 5 / 4 + 1); NameToggles(); return std::nullopt; }
+                if (key == SDLK_V) return Press(BView);
                 if (key == SDLK_HOME || key == SDLK_W) return Press(BWhole);
                 if (key == SDLK_N) return Press(BNew);
                 if (key == SDLK_EQUALS || key == SDLK_KP_PLUS) { Zoom(1, mouseX, mouseY); return std::nullopt; }
@@ -1506,9 +1603,10 @@ namespace wow
         auto text = [&](int id) { return res.String(id); };
         d->names = { text(enginetext::DrAdd), enginetext::FillText(text(enginetext::DrShape), "50%"), text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrPlace),
                      text(enginetext::DrBorder), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
-                     text(enginetext::DrSmaller), text(enginetext::DrLarger),
+                     "", "",
                      text(enginetext::DrSplit), text(enginetext::DrMerge), text(enginetext::DrRemove), text(enginetext::DrEven), text(enginetext::DrShake),
-                     text(enginetext::DrLock), text(enginetext::DrRenumber), "", "", "", text(enginetext::DrScripts), "",
+                     text(enginetext::DrLock), text(enginetext::DrRenumber), "", "", "", text(enginetext::DrScripts),
+                     text(enginetext::DrSmooth), text(enginetext::DrRoughen), text(enginetext::DrCoast), text(enginetext::DrMirror), "", "",
                      text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
                      text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
                      text(enginetext::DrEditors), text(enginetext::DrBack) };
@@ -1553,6 +1651,20 @@ namespace wow
         d->scriptBadText = text(enginetext::DrScriptBad);
         d->noScriptsText = text(enginetext::DrNoScripts);
         d->scriptsHeading = text(enginetext::DrScriptsHeading);
+        d->sizeText = text(enginetext::DrSize);
+        d->sizeInText = text(enginetext::DrSizeIn);
+        d->sizeMapText = text(enginetext::DrSizeMap);
+        d->sizeScreenText = text(enginetext::DrSizeScreen);
+        d->viewText = text(enginetext::DrView);
+        d->viewFlatText = text(enginetext::DrViewFlat);
+        d->viewReliefText = text(enginetext::DrViewRelief);
+        d->mirroredText = text(enginetext::DrMirrored);
+        d->smoothHelp = text(enginetext::DrSmoothHelp);
+        d->roughenHelp = text(enginetext::DrRoughenHelp);
+        d->coastHelp = text(enginetext::DrCoastHelp);
+        if (g->relief.size() == d->labels.size()) d->relief = g->relief;     // (round 456: the View's relief)
+        d->mirrorLayout = ini.GetInt("Editor", "Mirror layout", 0) != 0;
+        d->flipLayout = ini.GetInt("Editor", "Flip layout", 0) != 0;
         d->NameToggles();
         for (const auto& path : TextFilesIn(files, "Multiverse\\Scripts"))
         {
@@ -2312,6 +2424,22 @@ namespace wow
             }
             return;
         case 4:
+            // (round 456, the owner: "generate, click a sector, go into battle map, go into battlemap editor") from the
+            // drawing with no game being edited: the earth started for the editor, then the selected sector's (or the
+            // one under the mouse's) battle map opened in its editor
+            if ((!map || !map->Editing()) && screen && screen->Id() == CmdEarthDraw)
+            {
+                auto* d = static_cast<EarthDrawScreen*>(screen.get());
+                if (d->changed) { d->note = res.String(enginetext::DrMakeFirst); return; }
+                int sector = 0, ex, ey;
+                if (d->colour > 0 && d->Count() > 0) { d->Middles(); if (d->areas[size_t(std::min(d->colour, warmap::SectorCount))] > 0) sector = d->colour; }
+                if (!sector && d->mouseX >= 0 && d->ToEarth(d->mouseX, d->mouseY, ex, ey)) sector = d->At(ex, ey);
+                if (sector < 1 || sector > warmap::SectorCount) { d->note = res.String(enginetext::EdsPickSector); return; }
+                SDL_Log("Editors: sector %d's battle map from the drawing", sector);
+                GoToEditor(3);
+                editorStartSector = sector;
+                return;
+            }
             if (!map || !map->Editing()) { list(res.String(enginetext::EdsNoGame)); return; }
             if (!onMap && warMap) Show(std::move(warMap));
             if (WarMap* m = ActiveWarMap(); m && m->SelectedSector() > 0) m->ViewSelectedMap();     // its View map, as the popup's

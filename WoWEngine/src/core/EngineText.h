@@ -164,7 +164,8 @@ namespace wow::enginetext
         DrAdd, DrAdded, DrLandOnly, DrAddHelp, DrPlaceHelp, DrBorderHelp, DrShape,                            // 2013-2019
         DrSplit, DrMerge, DrRemove, DrEven, DrShake, DrLock, DrRenumber, DrWheel, DrWheelZoom, DrWheelAdd, DrWheelGrow, DrRandom, DrOn, DrOff, DrPoint, DrPointMouse, DrPointSelected, DrScripts, DrMore, DrLess,   // 2020-2039 (round 455)
         DrSplitDone, DrMerged, DrRemoved, DrEvened, DrShaken, DrLocked, DrUnlocked, DrRenumbered, DrLockedNo, DrSplitHelp, DrMergeHelp, DrRemoveHelp, DrLockHelp, DrWheelHelp, DrScriptRun, DrScriptBad, DrNoScripts, DrScriptsHeading,   // 2040-2057 (round 455)
-        Last = 2057,
+        DrSize, DrSizeIn, DrSizeMap, DrSizeScreen, DrSmooth, DrRoughen, DrCoast, DrMirror, DrView, DrViewFlat, DrViewRelief, DrMirrored, DrSmoothHelp, DrRoughenHelp, DrCoastHelp, DrMakeFirst, DrBattleFor,   // 2058-2074 (round 456)
+        Last = 2074,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -834,7 +835,7 @@ namespace wow::enginetext
         { DrPlaced, { "Sector %s placed, its neighbours moved aside. Ctrl+Z takes it out.", "Secteur %s placé, ses voisins écartés. Ctrl+Z le retire.", "Sektor %s gesetzt, die Nachbarn verschoben. Strg+Z nimmt ihn heraus.", "Settore %s piazzato, i vicini spostati. Ctrl+Z lo toglie.", "Sector %s colocado, sus vecinos apartados. Ctrl+Z lo quita." } },
         { DrFull, { "All 30 sectors are drawn, the most saves hold for now (more is planned).", "Les 30 secteurs sont dessinés, le maximum des sauvegardes pour l'instant (plus est prévu).", "Alle 30 Sektoren sind gezeichnet, vorerst das Maximum der Spielstände (mehr ist geplant).", "Tutti i 30 settori sono disegnati, il massimo dei salvataggi per ora (di più è previsto).", "Los 30 sectores están dibujados, el máximo de las partidas por ahora (habrá más)." } },
         { DrBorderSea, { "Start the border brush inside a sector: it pulls that sector's border where you drag.", "Commencez le pinceau dans un secteur : il tire sa frontière là où vous glissez.", "Den Grenzpinsel in einem Sektor ansetzen: er zieht dessen Grenze, wohin Sie ziehen.", "Inizia il pennello in un settore: tira il suo confine dove trascini.", "Empiece el pincel dentro de un sector: tira de su frontera hacia donde arrastre." } },
-        { DrToolHelp, { "Brush: a new sector each stroke, until you pick a colour.", "Pinceau : un nouveau secteur à chaque trait, sauf si vous choisissez une couleur.", "Pinsel: jeder Strich ein neuer Sektor, bis Sie eine Farbe wählen.", "Pennello: un nuovo settore a ogni tratto, finché non scegli un colore.", "Pincel: un sector nuevo en cada trazo, hasta que elija un color." } },
+        { DrToolHelp, { "Brush: a new sector each stroke, until you pick a colour. Shift+click: a straight line from the last point.", "Pinceau : un nouveau secteur à chaque trait, sauf si vous choisissez une couleur. Maj+clic : une ligne droite depuis le dernier point.", "Pinsel: jeder Strich ein neuer Sektor, bis Sie eine Farbe wählen. Umschalt+Klick: eine gerade Linie vom letzten Punkt.", "Pennello: un nuovo settore a ogni tratto, finché non scegli un colore. Maiusc+clic: una linea retta dall'ultimo punto.", "Pincel: un sector nuevo en cada trazo, hasta que elija un color. Mayús+clic: una línea recta desde el último punto." } },
         // (round 454, the owner: "generate a whole new sector similar size to the others and bounce the others around their
         // existing volume, it might make a fun little thing to watch ... like jelly, still attached, but one piece
         // maintaining volume"; "and try to maintain shape too, but that can be a tool slider 0 - 1") the default tool
@@ -845,6 +846,23 @@ namespace wow::enginetext
         { DrPlaceHelp, { "Place sector: a click plugs a new sector in, pushing what's round it aside.", "Placer : un clic insère un secteur et écarte ce qui l'entoure.", "Setzen: ein Klick fügt einen Sektor ein und schiebt die Umgebung beiseite.", "Piazza: un clic inserisce un settore spingendo via ciò che lo circonda.", "Colocar: un clic inserta un sector y aparta lo que lo rodea." } },
         { DrBorderHelp, { "Border brush: drag from inside a sector to pull its border along.", "Frontière : glissez depuis un secteur pour tirer sa frontière.", "Grenzpinsel: aus einem Sektor ziehen, um seine Grenze mitzuziehen.", "Confine: trascina da un settore per tirarne il confine.", "Frontera: arrastre desde un sector para tirar de su frontera." } },
         { DrShape, { "Keep shape %s", "Forme %s", "Form %s", "Forma %s", "Forma %s" } },
+        { DrSize, { "Brush %s", "Pinceau %s", "Pinsel %s", "Pennello %s", "Pincel %s" } },
+        { DrSizeIn, { "Size: %s", "Taille : %s", "Größe: %s", "Misura: %s", "Tamaño: %s" } },
+        { DrSizeMap, { "map", "carte", "Karte", "mappa", "mapa" } },
+        { DrSizeScreen, { "screen", "écran", "Bild", "schermo", "pantalla" } },
+        { DrSmooth, { "Smooth", "Lisser", "Glätten", "Smussa", "Suavizar" } },
+        { DrRoughen, { "Roughen", "Rendre rugueux", "Aufrauen", "Irruvidisci", "Rugoso" } },
+        { DrCoast, { "Coast", "Côte", "Küste", "Costa", "Costa" } },
+        { DrMirror, { "Mirror", "Miroir", "Spiegeln", "Specchia", "Espejo" } },
+        { DrView, { "View: %s", "Vue : %s", "Ansicht: %s", "Vista: %s", "Vista: %s" } },
+        { DrViewFlat, { "flat", "à plat", "flach", "piatta", "plana" } },
+        { DrViewRelief, { "relief", "relief", "Relief", "rilievo", "relieve" } },
+        { DrMirrored, { "Mirrored, left onto right (Shift: top onto bottom): %s sectors now.", "Miroir, gauche sur droite (Maj : haut sur bas) : %s secteurs.", "Gespiegelt, links nach rechts (Umschalt: oben nach unten): jetzt %s Sektoren.", "Specchiato, sinistra su destra (Maiusc: alto su basso): ora %s settori.", "Reflejado, izquierda sobre derecha (Mayús: arriba sobre abajo): ahora %s sectores." } },
+        { DrSmoothHelp, { "Smooth: drag over borders to smooth them.", "Lisser : glissez sur les frontières pour les adoucir.", "Glätten: über Grenzen ziehen, um sie zu glätten.", "Smussa: trascina sui confini per smussarli.", "Suavizar: arrastre sobre las fronteras para suavizarlas." } },
+        { DrRoughenHelp, { "Roughen: drag over borders to make them ragged, as a made earth's are.", "Rendre rugueux : glissez sur les frontières pour les rendre irrégulières.", "Aufrauen: über Grenzen ziehen, um sie zu zerfransen wie die einer erzeugten Erde.", "Irruvidisci: trascina sui confini per renderli frastagliati.", "Rugoso: arrastre sobre las fronteras para hacerlas irregulares." } },
+        { DrCoastHelp, { "Coast: paint sea with a ragged edge, to cut the coast in.", "Côte : peignez la mer avec un bord irrégulier, pour creuser la côte.", "Küste: Meer mit zerfranstem Rand malen, um die Küste einzuschneiden.", "Costa: dipingi il mare con un bordo frastagliato.", "Costa: pinte el mar con un borde irregular." } },
+        { DrMakeFirst, { "Make this earth first (Enter): a battle map is the made earth's.", "Faites d'abord cette Terre (Entrée) : la carte de bataille est celle de la Terre faite.", "Erst diese Erde machen (Eingabe): die Schlachtkarte gehört zur gemachten Erde.", "Prima crea questa Terra (Invio): la mappa di battaglia è della Terra creata.", "Primero cree esta Tierra (Intro): el mapa de batalla es de la Tierra creada." } },
+        { DrBattleFor, { "Starting the earth for sector %s's battle map ...", "Lancement de la Terre pour la carte de bataille du secteur %s ...", "Die Erde startet für die Schlachtkarte von Sektor %s ...", "Avvio della Terra per la mappa di battaglia del settore %s ...", "Iniciando la Tierra para el mapa de batalla del sector %s ..." } },
         { DrSplit, { "Split", "Diviser", "Teilen", "Dividi", "Dividir" } },
         { DrMerge, { "Merge", "Fusionner", "Verbinden", "Unisci", "Unir" } },
         { DrRemove, { "Take out", "Retirer", "Entfernen", "Togli", "Quitar" } },

@@ -255,6 +255,25 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### Smoothing, roughening, the coast, mirroring, the slider and the relief (round 456)
+
+- **Smooth** and **Roughen** (the second page): dragged over borders, Smooth makes each pixel the sector most of its
+  neighbours are; Roughen makes borders ragged the generator's way. **Coast** paints sea with a ragged edge.
+- **Mirror**: the left half copied onto the right, mirrored (Shift+click: the top onto the bottom), for fair skirmish
+  earths. The copies are new sectors; a sector across the middle stays one; a home on the first half gives the other
+  side's home its mirror. Locked sectors don't stop it (they're copied like the rest).
+- **Brush 63** is a slider: press on it and drag left or right (1-300, the bar under the name its share). **Size**:
+  map (the earth's pixels, as before) or screen (the same on screen at any zoom). [ and ] still step it.
+- **Shift+click** with any brush draws a straight line from where the last stroke ended.
+- **View** (or V): flat colours, or shaded by the earth's relief (lit from the top left, higher land lighter).
+- **Ctrl+F4** from the drawing goes straight to a sector's battle map in its editor: the earth is started as a campaign
+  for the editor (its slot and name asked as any), then the selected sector's battle map (the colour picked, or the
+  sector under the mouse) opens. Make the drawing first if it's changed: a battle map is the made earth's.
+- Script words: `smooth X Y R`, `roughen X Y R`, `coast X Y R`, `mirror` and `mirror vertical`.
+- The drawing's layout can be mirrored or flipped (WoWRevived.ini, `[Editor] "Mirror layout"=1`: the colours on the
+  right and the buttons from the right; `"Flip layout"=1`: the buttons at the bottom, the status at the top). The map
+  and the text stay as they are.
+
 ### Sector tools, the wheel and drawing scripts (round 455)
 
 The owner: "cycle mouse wheel to add new sectors and it could have another toggle to randomly add them or add them all

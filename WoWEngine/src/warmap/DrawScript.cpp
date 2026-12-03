@@ -130,6 +130,15 @@ namespace wow::warmap::draw
                     Line(p, stroke, x, y, x1, y1, std::max(0, r), v, true);
                     return true;
                 }
+                if ((c == "smooth" || c == "roughen" || c == "coast") && n == 4)
+                {
+                    if (!X(w[1], x) || !Y(w[2], y) || !Int(w[3], r)) return false;
+                    if (c == "smooth") Smooth(p, stroke, x, y, std::max(0, r));
+                    else if (c == "roughen") Roughen(p, stroke, x, y, std::max(0, r), int(NextRandom(random) % 997u));
+                    else RaggedDab(p, stroke, x, y, std::max(0, r), 0, false);
+                    return true;
+                }
+                if (c == "mirror" && n <= 2) return Mirror(p, stroke, n == 2 && (w[1] == "vertical" || w[1] == "down"));
                 if (c == "fill" && n == 4) { if (!X(w[1], x) || !Y(w[2], y) || !Int(w[3], s) || s < 0 || s > MostSectors) return false; Flood(p, stroke, x, y, s); return true; }
                 if (c == "place" && n == 3) return X(w[1], x) && Y(w[2], y) && PlugIn(p, stroke, x, y) != 0;
                 if (c == "home" && n == 3)
@@ -186,6 +195,10 @@ namespace wow::warmap::draw
             "line V X Y X2 Y2 R a line of discs\n"
             "border X Y X2 Y2 R the border of the sector at X Y pulled to X2 Y2\n"
             "fill X Y V         the region at X Y filled with V\n"
+            "smooth X Y R       the borders in a disc smoothed\n"
+            "roughen X Y R      the borders in a disc roughened the generator's way\n"
+            "coast X Y R        a disc of sea with a ragged edge\n"
+            "mirror [vertical]  the left half copied onto the right, mirrored (or the top onto the bottom)\n"
             "place X Y          a new sector plugged in, the others pushed into a ring\n"
             "home human S       a side's home (human or martian)\n"
             "seed N             the random numbers started again from N\n"

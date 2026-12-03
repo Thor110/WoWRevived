@@ -172,3 +172,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 453 | 453 (the engine at 383) | - | - | WoWEngine only: the editors bound together (Ctrl+F1-F8); homes put by hand; the drawing's New seed; new ideas noted |
 | 454 | 454 (the engine at 383) | - | - | WoWEngine only: the drawing's Add sector (jelly), Keep shape, Place sector, Border brush; the v0.3.4 plan |
 | 455 | 455 (the engine at 383) | - | - | WoWEngine only: the drawing's tools as functions and scripts (--draw-script); sector tools; the wheel's tools |
+| 456 | 456 (the engine at 383) | - | - | WoWEngine only: Smooth, Roughen, Coast, Mirror; the brush slider; the relief view; Ctrl+F4 from the drawing |

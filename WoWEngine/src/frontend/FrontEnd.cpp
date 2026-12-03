@@ -2021,6 +2021,7 @@ namespace wow
                         map->SetEditor(true, true);
                         map->Message(res.String(enginetext::EdOpened));
                     }
+                    else editorStartSector = 0;
                     editorStartSeed = 0;
                     // (round 369, a developer's: WOWENGINE_MULTIVERSE_BATTLE=<sector> starts a battle there at once,
                     // attacked from a neighbour, to see a Multiverse battle on its borrowed land; docs/TESTING.md)
@@ -2398,6 +2399,16 @@ namespace wow
 
     void FrontEnd::Update()
     {
+        // (round 456, V034-PLAN.md 2.8) the drawing's Ctrl+F4: once the earth is up in the editor, its sector's battle map
+        if (editorStartSector && screen && screen->Id() == WarMap::Id)
+        {
+            if (WarMap* m = ActiveWarMap(); m && m->Editing())
+            {
+                m->SelectSector(editorStartSector);
+                editorStartSector = 0;
+                m->ViewSelectedMap();
+            }
+        }
         // (round 400) the demo battle: minutes idle on the main menu start one; between battles (the result, a menu)
         // the next starts after five seconds
         {

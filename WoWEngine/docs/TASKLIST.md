@@ -198,6 +198,13 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   first form), each stroke a new sector by default; the rest are V034-PLAN.md 1.5
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
+- [ ] A17. (Round 456, the owner) A light green hologram of the unit or building being placed in the battle map editor
+  (and an option for play): V034-PLAN.md 2.10
+- [ ] A18. (Round 456, the owner) Every value of a game's state viewable, kept and editable: V034-PLAN.md 2.11
+- [ ] A19. (Round 456, the owner, end game) A lead unit taken in hand first person, a tripod's own HUD (the PC files'
+  unused Martian HUD): V034-PLAN.md 4.6
+- [~] A16. (Round 456, the owner) The UI and HUD scalable and customisable, the layout mirrored and flipped (where things
+  sit, not the text or the picture): the drawing's in ([Editor] "Mirror layout", "Flip layout"); the rest V034-PLAN.md 2.9
 - [x] A15. (Round 455, the owner: "making sure everything can always hook into and or call everything freely for the
   moddability") every tool a function, a script word, a command line and a test. The drawing's first:
   warmap/Drawing.h, warmap/DrawScript.h, --draw-script, Multiverse\Scripts (V034-PLAN.md 1.12); each editor after it
@@ -839,6 +846,11 @@ one game through many forms carried to the drawing.
 **K4. The original executable hooked to take more than 30 sectors** (round 454, the owner, far future: "eventually
 maybe the original engine can be hooked to accept more sectors anyway"): after A12 in this engine, with J's hooks.
 
+**K6. Every scale on one ladder** (round 456, the owner: "with the sector to factor to economy to era to multiverse
+scales we will have a true infinite of sorts, plus a way to simulate all things within this and in theory other
+engines"): a sector, a faction, its economy, an era, the multiverse, each a layer the next holds, simulated or summed
+as needed; with K5 for other engines. V034-PLAN.md "Far future".
+
 **K5. One engine to every engine: a translation database, codename Game Hook** (round 455, the owner: "could call it
 Game Hook as a codename the system that converts engines"; it grows out of HOOKS.md's Game Hooks files; the owner, far future: "taking the map and
 topological state space to game engine generation in such a path that it removes itself from the game and people
@@ -957,12 +969,13 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 
 - [ ] V34-1. The editors flow into one another: Ctrl+F1-F8 and the Editors list (built round 453, A4); from inside a
   battle map too (not yet); every editor's Escape back where it came from
-- [ ] V34-2. Seeds from the war map editor: the drawing's New seed (built round 453); the earth editor's N
+- [x] V34-2. Seeds from the war map editor: the drawing's New seed (built round 453); the earth editor's N
 - [ ] V34-3. Homes anywhere: on the drawing (built round 453, A7a); in a running game from the war map editor (A7b,
   not yet); undone, and recorded as replays record moves
 - [ ] V34-4. Instant builds and placing in the editors: the battle map editor's U (built 395-396), the war map
   editor's Edit sector (built 351-352), instant builds (X1); dragging units and counters (A11, not yet)
-- [ ] V34-5. A seam brush and more brushes on the drawing (A8, not yet)
+- [~] V34-5. A seam brush and more brushes on the drawing (A8: the border brush, Smooth, Roughen, Coast, Mirror, the sector
+  tools in, rounds 454-456; V034-PLAN.md 1.5 has what's left)
 - [ ] V34-6. The editors in the game's own look, right-click tool menus with the game's icons, the main menu's
   backdrop (A9, not yet)
 - [ ] V34-7. A render style button in the editors: shapes and plain colours, the real colours, shaded (A10, not yet)

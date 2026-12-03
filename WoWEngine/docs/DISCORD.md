@@ -150,3 +150,4 @@ new lines go at the end.
 - Editors now flow into each other with Ctrl+F1 to Ctrl+F8, and you can put each side's home on any sector of a new earth.
 - The war map drawing's new Add sector tool drops a new sector in and the others wobble like jelly to make room.
 - The war map drawing has a second page of tools (split, merge, take out, even out, shake, lock, renumber), the wheel can add sectors, and drawing scripts can draw a whole earth.
+- The war map drawing can mirror a map for fair skirmishes, smooth and roughen borders, show the relief, and jump straight to a sector's battle map editor with Ctrl+F4.

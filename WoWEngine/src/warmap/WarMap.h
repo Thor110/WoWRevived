@@ -121,6 +121,7 @@ namespace wow
         int BattleSector() const { return battleSector; }
         int SelectedSector() const { return selected; }     // (round 453: the editors' Ctrl+F4)
         void ViewSelectedMap() { PopupCommand(0x8133, 0x8019); }   // (round 453) the selected sector's View map, as its popup's
+        void SelectSector(int s) { if (s >= 1 && s <= warmap::Count()) selected = s; }     // (round 456: the drawing's Ctrl+F4)
         // (update 309, docs/SKIRMISH.md) a battle skirmish: the settings' sector cleared and made again (the base on
         // its faction's sites, both forces, the research, the hour), and its battle waiting; false if it can't be
         bool MakeSkirmishBattle(const skirmish::Settings& s);

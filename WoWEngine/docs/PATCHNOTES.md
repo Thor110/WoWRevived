@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-456 (round 456, v0.3.4 update 456)
+
+- The war map drawing: Smooth, Roughen and Coast (the sea brush with a ragged edge), and Mirror (the left half copied
+  onto the right, or Shift the top onto the bottom, for fair skirmish earths; the homes mirrored too).
+- The brush's size is a slider on the bar, in the map's pixels or the screen's (the same size on screen at any zoom).
+- Shift+click with a brush draws a straight line from the last point.
+- View (or V): the drawing flat or shaded by the earth's relief.
+- Ctrl+F4 from the drawing opens a sector's battle map in its editor, the earth started for the editor on the way.
+- Drawing scripts know smooth, roughen, coast and mirror. A new test for them.
+- Noted: the placement hologram (V034-PLAN.md 2.10), every value of the state viewable and editable (2.11), a lead unit
+  taken in hand first person with the unused Martian HUD (4.6), every scale on one ladder (far future).
+- The drawing's layout mirrored or flipped, options off by default ([Editor] "Mirror layout", "Flip layout"): the bar,
+  the colours and the status swap sides; the map and the text don't. Every screen's and a UI scale are planned
+  (V034-PLAN.md 2.9).
+- Looked into: moving a home in a running game (it means making the earth again under the game; next after the
+  editors' flow, V034-PLAN.md 1.8).
+
 ## WoWEngine-update-455 (round 455, v0.3.4 update 455)
 
 - The war map drawing's second page of tools (More tools, or Tab): Split, Merge, Take out, Even out, Shake, Lock and

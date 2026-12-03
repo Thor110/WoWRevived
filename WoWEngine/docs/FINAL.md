@@ -729,6 +729,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     Multiverse\Scripts, --draw-script); Split, Merge, Take out, Even out, Shake, Lock, Renumber; the wheel's tools and
     toggles; K5 and the release's timing noted.
 
+93. **Round 456**: Smooth, Roughen, Coast, Mirror; the brush slider in map or screen pixels; Shift+click lines; the
+    relief view; Ctrl+F4 from the drawing to a sector's battle map editor; the drawing's layout mirrored and flipped.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

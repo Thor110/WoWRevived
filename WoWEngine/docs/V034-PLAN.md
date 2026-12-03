@@ -37,12 +37,17 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.3 Border brush: dragged from inside a sector it pulls that sector's border along, land only, its edge ragged
   (round 454; the seam brush of A8, first form)
 - [x] 1.4 Homes put by hand (A7a, round 453); the drawing's New seed (round 453)
-- [~] 1.5 More brushes (A8; round 455: Split, Merge, Take out, Even out, Shake, Lock and Renumber in, below 1.11; left: smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
+- [~] 1.5 More brushes (A8; round 455: Split, Merge, Take out, Even out, Shake, Lock and Renumber in, below 1.11; round
+  456: Smooth, Roughen, Coast (the sea brush, ragged), Mirror (left onto right, Shift top onto bottom, homes mirrored)
+  and Shift+click lines in; left: smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
   moved, the sea brush with the same edge)
-- [ ] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar
+- [x] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar (round 456: the
+  Brush slider in place of Brush - and +, Size: map / screen)
 - [ ] 1.7 Dragging in the editors (A11): a unit or group dragged on the battle map editor; a counter dragged between
   sectors on the war map editor; the drop instant and undoable
-- [ ] 1.8 A home moved in a running game (A7b): Edit sector moving a side's HQ, undone, recorded as replays record moves
+- [ ] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
+  the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
+  earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves
 - [ ] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
   war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the
@@ -87,7 +92,30 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   the editors full screen at any window size; one key cycling the view modes (the drawing's flat colours, the war
   map's own look, relief once 3.1 is in) and one the editor modes; from a made earth straight to a sector's battle
   map and its editor and back, never through the main menu. What's in: Ctrl+F1-F8 (2.1), the drawing filling the
-  window; what's left is the battle map editor from the drawing in one step and the view cycle (with 2.3)
+  window. Round 456: Ctrl+F4 from the drawing starts the earth for the editor and opens the selected (or hovered)
+  sector's battle map in its editor; the drawing's View (V): flat or shaded by the earth's relief. Left: the war map's
+  own look as a third view, an editor-mode key, and back from the battle map editor to the drawing in one step
+- [~] 2.9 Every interface scalable, customisable, mirrored and flipped (round 456, the owner: "the ui and hud should all
+  be scaleable and customisable as well, perhaps a simple mirror and flip option to the x and y of the painting ui and
+  even all other uis at least for the vertical flip on game ones ... It would flip the layout and or arrangement of
+  buttons, not the render / text but where everything is on the screen"): options, off by default. In (round 456): the
+  war map drawing's [Editor] "Mirror layout" and "Flip layout". Next: the other editors; the menus; the war map's and
+  the battle map's HUD (the panel, the mini-map, the buttons) flipped top to bottom and mirrored; a scale for each
+  (the HUD and the menus drawn larger or smaller at any window size); then each piece movable (a layout file a mod can
+  carry)
+- [ ] 2.10 A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
+  already use a holographic light green theoretical model of units and buildings when we drag them off the build menu in
+  the build map editing mode for unit placement"): we don't yet. The battle map editor places at the point U was pressed
+  (the war map's add menu, round 395), and play's placement draws the original's green or red footprint outline
+  (battlemap/Building.cpp). Next: in the editor, the chosen unit's or building's own sprite drawn see-through and tinted
+  light green under the mouse, following it until a click sets it down (red-tinted where play wouldn't take it); the
+  same hologram an option for play's placement, off by default (the outline as the original's)
+- [ ] 2.11 Every value of a game's state viewable, kept and editable (round 456, the owner: "the economy arrangements
+  factor in to the games potential states as well as research, unit position, building arrangement and health, all
+  things, so it is almost incalculable, but these algorithms and values should all be viewable and stored or editable
+  somehow or somewhere always"): the save editor, Edit the game (date, research) and the editors cover part; next a
+  state browser listing every value (each side's economy, research, every unit's place and health, every building's
+  arrangement) with where it's kept, each editable, and the rules that move them (HOOKS.md) shown beside them
 - [ ] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md
 
 ## Phase 3: how the war map looks
@@ -106,6 +134,14 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 4.3 The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
 - [ ] 4.4 A cinematic flythrough (V9): a key or button in a battle to sit back and watch, the demo battles, replays
 - [ ] 4.5 Walk about's models seen from any side (WALKABOUT.md step 4)
+- [ ] 4.6 A lead unit taken in hand, first person (round 456, the owner, an end-game idea, not a far-future one: "making
+  it so that you can take control of individual or lead units in a first person way, such as martian tripods, there is
+  the ps1 game to take example from ... though it has most of the same stuff but also some of its own stuff, but we
+  could do it without, I think the game files have a martian hud that got used on the ps1 but are in the pc files and
+  werent used"): grows from Walk about (WALKABOUT.md) and 4.1's free camera: a key on a selected unit puts the view in
+  it, the mouse aims, its weapons fire, the battle runs on round it; an option, off by default. First: find the unused
+  Martian HUD in the PC files (WoWViewer over the .spr and the data) and use it; the PlayStation game only as an example
+  to look at, an import from it later and only from the player's own copy (no disc images fetched)
 
 ## Phase 5: skirmishes and sides
 
@@ -154,4 +190,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   engine can be hooked to accept more sectors anyway"): with J's hooks, TASKLIST K4.
 - One engine to every engine, codename Game Hook (round 455, the owner: "Game Engine : Game Engine Translation Database for all engines
   and modes and menus and settings to freely flow between all game engines"): TASKLIST K5.
+- Every scale on one ladder (round 456, the owner: "with the sector to factor to economy to era to multiverse scales we
+  will have a true infinite of sorts, plus a way to simulate all things within this and in theory other engines"): each
+  scale a layer the next one up holds (a sector's battle, a faction, its economy, an era, the multiverse), each
+  simulated or summed up as the player's view needs; with Game Hook (K5) the same layers for other engines. TASKLIST K6.
 - The rest of TASKLIST's later sections (Mars, eras, the real world as an earth, the injection DLL, railways).
