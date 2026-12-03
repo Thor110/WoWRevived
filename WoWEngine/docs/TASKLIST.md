@@ -839,7 +839,8 @@ one game through many forms carried to the drawing.
 **K4. The original executable hooked to take more than 30 sectors** (round 454, the owner, far future: "eventually
 maybe the original engine can be hooked to accept more sectors anyway"): after A12 in this engine, with J's hooks.
 
-**K5. One engine to every engine: a translation database** (round 455, the owner, far future: "taking the map and
+**K5. One engine to every engine: a translation database, codename Game Hook** (round 455, the owner: "could call it
+Game Hook as a codename the system that converts engines"; it grows out of HOOKS.md's Game Hooks files; the owner, far future: "taking the map and
 topological state space to game engine generation in such a path that it removes itself from the game and people
 build crazy wacky layers to it, it could almost plug in to sieve as well in a chain, to theoretically convert all games
 to all games, so you could plug in half life 2 and through a premade conversion chain get half life 2 factions, but the

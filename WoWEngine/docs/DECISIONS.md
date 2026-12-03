@@ -23,7 +23,8 @@ answers. Each round adds what its conversation settled.
   editor, and back, with view and editor modes cycled by key (V034-PLAN.md 2.8); agents test the whole flow at the end
   of the phases (8.1).
 - **Lock is not an undo step**: it changes no pixel, only what the other tools may touch.
-- **One engine to every engine is far future (K5)**: possible in pieces (a role list, each game's map made by hand,
+- **One engine to every engine is far future (K5), codename Game Hook** (the owner's name; it grows from HOOKS.md's Game
+  Hooks files): possible in pieces (a role list, each game's map made by hand,
   rules translated, chains through the Sieve); the maps hold no game's data, so they can be shared where the games
   can't.
 
