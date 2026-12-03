@@ -8,6 +8,27 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-463 (round 463, v0.3.4 update 463)
+
+- **B** on the battle map opens the selected builder's own Build List, by the same rules as the right-button menu's
+  Build (so in play only where Build would be offered); B again shuts it. In the battle map editor **N** opens the
+  place menu as U does, so the game's list and the editor's list each have a key.
+- **M** on the battle map makes the minimap large: as big as fits the screen with a margin, its width to height kept,
+  centred; the dots grow with it and a click on it moves the view as on the small one. M again puts it back.
+- In the battle map editor the **right button cancels**: during a Ctrl drag everything goes back where it was (a
+  building's ground and a scenery object's taken up again), and on a hologram from U the hologram is taken away with
+  the war map object made for it. The left button's release after a cancel is ignored.
+- The three keys are in the shortcuts screen and can be changed under `[Keys]` ("Battle build list", "Battle large
+  map", "Battle editor place menu").
+- Noted: everything with an icon and placeable, units, buildings and the natural world alike, laid out by the .ojd
+  records' own constraints (V034-PLAN.md 2.21); the menus' lists (saves, campaigns, settings) showing more rows a page
+  where the screen has room, one page system in the menus sized by every scaling (1.7l); in the editors, units
+  travelling between sectors made to arrive at once (double click), called back (right button) or moved along their
+  route (wheel) so a save can hold them part way (1.7n).
+- Underneath: BattleMap::SizeMinimap (the minimap's place and size, used at set-up and by M), the big minimap drawn
+  nearest-neighbour; EditorDragDrop(cancel); BuildHost::EditorUnmake (WarMap: RemoveObject in the editor); engine
+  texts KyBuildList, KyBigMap, KyEdPlaceMenu (2076-2078) in the five languages.
+
 ## WoWEngine-update-462 (round 462, v0.3.4 update 462)
 
 - New option, off by default: `[Editor] "Build lists in the editor"`. In the battle map editor, select a construction

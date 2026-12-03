@@ -89,6 +89,11 @@ namespace wow
             return out;
         }
         std::vector<int> editorMade;
+        void EditorUnmake(int ref) override
+        {
+            if (!editing || ref < 0 || size_t(ref) >= table.size()) return;
+            RemoveObject(CounterOf(ref), ref);
+        }
         void ToggleSuspend(int ref) override;
         void OpenBattleWindow(int ref, int height = 480) override;
         void CloseWindow() override { buildWindow.reset(); }

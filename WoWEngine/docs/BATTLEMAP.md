@@ -16,6 +16,15 @@ the Save Editor".
 - A group placed (U) or dragged stands in a triangle, rows of 1, 2, 3 (a grid past ten), the hologram showing each
   unit's place. Units already spread out keep their arrangement when dragged.
 
+### Keys for both lists, the large minimap, the right button cancels (round 463)
+
+- **Done**: B: the first selected own unit whose popup would offer Build (AddOrders, then the popup cleared) has its
+  Build List opened; B again shuts it. N: U's place menu. M: `bigMap`, `SizeMinimap` placing the picture as large as
+  fits less 24 each side, its width to height kept; drawn nearest, the dots 2 x the scale.
+- **Done**: the right button during a drag calls `EditorDragDrop(true)` (no point: each kind put back) and ignores the
+  next left release; on a U hologram, `BuildHost::EditorUnmake` takes the object it was made with off the war map.
+- **Noted**: M on the war map; everything placeable with an icon (V034-PLAN.md 2.21).
+
 ### The game's own Build Lists in the editor (round 462)
 
 - **Done**: `[Editor] "Build lists in the editor"`: the battle popup's Build stands in the editor even with both sides

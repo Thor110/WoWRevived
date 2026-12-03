@@ -129,6 +129,7 @@ namespace wow::settingstable
         { "Keys", "Battle next unit", ".", "" }, { "Keys", "Battle halt", "Backspace", "" },
         { "Keys", "Battle minimap", "Tab", "" }, { "Keys", "Battle zoom in", "=", "" },
         { "Keys", "Battle zoom out", "-", "" }, { "Keys", "Battle zoom reset", "R", "" },
+        { "Keys", "Battle build list", "B", "" }, { "Keys", "Battle large map", "M", "" },
         // (round 385) the battle map editor's and the war map editor's keys; a key's name may also be Mouse Middle,
         // Mouse 4, Mouse 5 or a game pad's button (Pad A, Pad D-pad Up...)
         { "Keys", "Battle editor raise", "PageUp", "" }, { "Keys", "Battle editor lower", "PageDown", "" },
@@ -144,6 +145,7 @@ namespace wow::settingstable
         { "Keys", "Battle editor place a unit", "U", "" },
         { "Keys", "Battle editor clone brush", "C", "" },
         { "Keys", "Battle editor build sites", "I", "" },
+        { "Keys", "Battle editor place menu", "N", "" },
         { "Keys", "War map editor merge", "M", "" },
         { "Keys", "War map editor border roughness", "E", "" },
         { "Keys", "War map editor border fractal", "F", "" },

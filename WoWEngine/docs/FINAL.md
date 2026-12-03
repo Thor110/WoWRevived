@@ -752,6 +752,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 99. **Round 462**: `[Editor] "Build lists in the editor"`: the game's own Build Lists in the battle map editor, every
     type offered and made at once (V034-PLAN.md 1.7k); generated and composed icons noted (2.20).
 
+100. **Round 463**: B for the builder's Build List, N for the place menu, M for a large minimap; the right button
+     cancels a drag or a U hologram; icons for everything and longer menu pages noted (V034-PLAN.md 2.21, 1.7l).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

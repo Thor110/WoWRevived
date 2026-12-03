@@ -88,6 +88,30 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   we can offer both as options"): in the battle map editor, the construction vehicle's and the factory's Build Lists
   (their icons, a pod's among the Martians') opening with every type of either side, a pick held as the hologram; an
   [Editor] setting choosing them or U's text menu, the text menu kept as the default
+- [x] 1.7m (Round 463, the owner: "with both menus possible it will just be easy for users I think to bring up one or
+  the other with the press of a key, maybe both should get their own key as well B and N maybe, then M can be reserved
+  for the full screen map ... that zooms the minimap in the battlemap to a larger almost full screen view but keeps
+  its scale"; "make sure that drag release has a right click potential to cancel unit placement rather than drop the
+  unit or building"): B the selected builder's Build List, N U's place menu, M the minimap large with its shape kept;
+  the right button cancels a drag or a U hologram. Next: M on the war map too (its panel's minimap)
+- [ ] 1.7l Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale
+  all the various menus to allow for larger lists instead of pages, such as the saves or campaign menus, but they could
+  still have pages, just more on screen per page ... even some settings pages have multiple pages but could show more
+  on larger resolutions"): each list's rows a page (SaveSlot::PerPage 5, Mods 6, Editor 5 and 8, Keys 9, EarthEditor
+  4) worked out from the room the menu has instead of fixed. The menus are laid out in the original's 640 x 480 space
+  and scaled up ([Modern] "Menu scale"), so first that space grows taller with the picture (the frame's middle
+  stretched, as DrawSpriteTaller does for panels), then the counts follow it; at 640 x 480 every page stays as now.
+  (The owner, round 463: "it organises lists into pages as per the current resolution, so that in some cases for larger
+  resolutions you would get less pages to sift through ... all the original resolutions would remain supported";
+  "it is half built already with resolution scaling menu scaling hud scaling ui scaling and the general sizing of the
+  menus, we just need to push the page system into a menu system that can scale with all of that": one page system in
+  the Menu class, rows a page from the menu's room under every scaling, used by every list in place of its constant)
+- [ ] 1.7n Units between sectors in the editors (round 463, the owner: "a double click or right click and speed up or
+  cancel to the unit transfers between sectors to the various editing modes, so that if you move units between sectors
+  you can speed it up to instant, or scroll across the route incase you want to leave some units mid transition in a
+  save state for a campaign or something"): on a travelling counter in the war map and save editors, a double click
+  makes it arrive at once, the right button calls it back (cancelled), and the wheel moves it along its route, so a
+  save can hold units part way between sectors, as the save's own travel fields already allow
 - [~] 1.7j Every editor and tool reachable from everywhere (round 461, the owner: "make sure it all flows evenly and
   freely between the tools and editors, for example the AI editor could be accessible while in the battlemap editor, it
   could in theory handle other things too like text editor etc, they could all be launchable from anywhere in the
@@ -206,6 +230,12 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   martian pod already has one of those icons for the build menu for some reason, so that will also be worth looking at
   in the hd, non hd and general icon packs"): an automated pass that renders a type's model into an empty icon slot,
   or lays its render over a stock icon frame; the pod's existing build-menu icon found in each pack and used
+- [ ] 2.21 Everything with an icon and placeable (round 463, the owner: "make sure icons and building placement and all
+  things flow naturally, such so that even units or building or natural world elements have icons and can be placed,
+  because why not, it can also in the long run hook up and flow through the ojd systems constraints in a way that just
+  help organise everything"): every OBJ.ojd record, scenery and trees included, given an icon (2.20) and offered by the
+  Build Lists and U alike, sorted and limited by the records' own fields (category, faction, builders, max per
+  sector), so the menus are the .ojd's organisation rather than lists kept by hand
 - [ ] 2.16 Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
   width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
 - [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling

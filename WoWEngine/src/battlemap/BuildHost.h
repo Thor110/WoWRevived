@@ -24,6 +24,8 @@ namespace wow
         virtual bool EditorLists() const { return false; }
         // (round 462) the vehicles the editor's Build Lists made, for the battle map to put beside their factory
         virtual std::vector<BattleGroup> TakeEditorMade() { return {}; }
+        // (round 463) an object the editor made for a hologram that was cancelled: taken off the war map again
+        virtual void EditorUnmake(int) {}
         // 0x813F (0x47DF74): Suspend / Resume (0x45FEF0, 0x45FE60)
         virtual void ToggleSuspend(int ref) = 0;
 

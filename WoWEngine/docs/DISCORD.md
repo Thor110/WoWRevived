@@ -157,3 +157,4 @@ new lines go at the end.
 - In the battle map editor, Ctrl+drag a unit to move it as a hologram, and Ctrl+Z to put it back; placed groups now stand in a triangle instead of on one spot.
 - In the battle map editor, Ctrl+drag now moves buildings, trees, houses and pods too; Ctrl+Shift+drag pulls one unit out of its group or into another; the pod is in the U menu; and Ctrl+F1 to F8 switch editors from the battle map as well.
 - New editor option: a construction vehicle's or factory's own Build List works in the battle map editor, offering everything it makes, finished at once.
+- Battle map: B opens a builder's Build List, M shows a big minimap, and in the editor N opens the place menu and right-click cancels a drag or placement.

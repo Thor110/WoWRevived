@@ -789,6 +789,9 @@ namespace wow
         bool miniShown = true, miniDrag = false;
         uint32_t rectColour = 0, vehicleColour = 0, otherColour = 0, enemyColour = 0;
         void SetUpMinimap();
+        void SizeMinimap();                                 // (round 463)
+        bool bigMap = false;                                // (round 463) M: the minimap made large
+        bool swallowLeftUp = false;                         // (round 463) a drag cancelled: the left button's release ignored
         void MakeDots();
         bool InMinimap(int x, int y) const { return miniShown && miniPicture && x >= miniX && y >= miniY && x < miniX + miniW && y < miniY + miniH; }
         void MinimapScroll(int x, int y);
@@ -963,7 +966,7 @@ namespace wow
         struct MoveUndo { std::vector<DragMove> was; size_t groundAt; };
         std::vector<MoveUndo> moveUndo;
         bool EditorDragStart(int x, int y, bool alone);
-        void EditorDragDrop();
+        void EditorDragDrop(bool cancel = false);   // (round 463: cancel puts it all back)
         void EditorDragUndo();          // the type's model cut out (CutOut), empty when none of it is on the map
         static constexpr int HoloW = 200, HoloH = 200;
         bool HoloPoint(int& wx, int& wy) const;

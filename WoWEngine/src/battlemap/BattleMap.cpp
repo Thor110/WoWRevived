@@ -245,6 +245,35 @@ namespace wow
     // player's others, and the other side's (4DAFA8: 63, 0, 0 / 0, 63, 0). (Update 143: the Human game's had red
     // and blue the wrong way round; the original's view rectangle is blue, seen in the owner's screenshot.)
     // In an 8-bit display these are the palette's nearest entries (0x40B42F), not the colours themselves.
+    // (round 463) the minimap's place and size: the picture's own at the bottom right, or with M (bigMap) as large
+    // as fits the screen less a margin, its width to height kept, centred
+    void BattleMap::SizeMinimap()
+    {
+        if (!miniPicture) return;
+        const int pw = std::max(1, miniPicture->width), ph = std::max(1, miniPicture->height);
+        if (bigMap)
+        {
+            const int margin = 24;
+            const float k = std::max(1.0f, std::min(float(hudW - 2 * margin) / float(pw), float(hudH - 2 * margin) / float(ph)));
+            miniW = int(float(pw) * k);
+            miniH = int(float(ph) * k);
+            miniX = (hudW - miniW) / 2;
+            miniY = (hudH - miniH) / 2;
+        }
+        else
+        {
+            const int border = 4;
+            miniW = pw;
+            miniH = ph;
+            miniX = hudW - miniW - border;
+            miniY = hudH - miniH - border;
+        }
+        rectW = std::min(miniW, miniW * viewW / std::max(1, land.WorldWidth()));
+        rectH = std::min(miniH, miniH * viewH / std::max(1, land.WorldHeight()));
+        rectX = std::clamp(miniW * scrollX / std::max(1, land.WorldWidth()), 0, std::max(0, miniW - rectW));
+        rectY = std::clamp(miniH * scrollY / std::max(1, land.WorldHeight()), 0, std::max(0, miniH - rectH));
+    }
+
     void BattleMap::SetUpMinimap()
     {
         char name[32];
@@ -252,13 +281,7 @@ namespace wow
         std::snprintf(name, sizeof(name), res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", setup.sector);
         miniPicture = res.GetFileImage(setup.miniMapFile.empty() ? std::string(name) : setup.miniMapFile);
         if (!miniPicture) return;
-        miniW = miniPicture->width;
-        miniH = miniPicture->height;
-        const int border = 4;
-        miniX = hudW - miniW - border;
-        miniY = hudH - miniH - border;
-        rectW = std::min(miniW, miniW * viewW / std::max(1, land.WorldWidth()));
-        rectH = std::min(miniH, miniH * viewH / std::max(1, land.WorldHeight()));
+        SizeMinimap();
         auto six = [](int r, int g, int b) {
             auto c = [](int v) { return uint32_t((v * 255 + 31) / 63); };
             return c(r) << 16 | c(g) << 8 | c(b);
@@ -2596,11 +2619,37 @@ namespace wow
         // 378, docs/FRACTALS.md) F stamps the chosen fractal into it (raised; with Shift cut down, to water), G picks
         // the next fractal (Shift+G the one before)
         // (round 395, TASKLIST A3) U: a unit of either faction placed where the mouse is, for the side being ordered
-        if (setup.editor && !setup.network && popup.empty() && key == SDLK_U && mouseX >= 0 && mouseY >= 0 && !walk.on)
+        if (setup.editor && !setup.network && popup.empty() && (key == SDLK_U || key == SDLK_N) && mouseX >= 0 && mouseY >= 0 && !walk.on)
         {
             placeX = mouseX + scrollX;
             placeY = land.ScreenYToWorldY(placeX, mouseY + scrollY);
             return Command{ PlaceCommand, 0 };
+        }
+        // (round 463, the owner: "maybe both should get their own key as well B and N") B: the selected builder's own
+        // Build List, as the popup's Build gives it (the same rules: AddOrders), or shut if it's open; N is U's
+        // place menu (above). M: the minimap made large, nearly the whole screen, its shape kept
+        if (popup.empty() && key == SDLK_B && setup.build && !walk.on && !holo && !Dragging())
+        {
+            if (setup.build->WindowOpen()) { setup.build->CloseWindow(); return std::nullopt; }
+            for (const Unit& u : units)
+            {
+                if (!Own(u.players) || u.group < 0 || size_t(u.group) >= selected.size() || !selected[size_t(u.group)]) continue;
+                AddOrders(u);
+                const bool build = std::any_of(popup.begin(), popup.end(), [](const PopupItem& p) { return p.param == 0x8065; });
+                const int ref = popupBuildRef;
+                ClosePopup(false);
+                if (build && ref >= 0) { setup.build->OpenBattleWindow(ref, hudH); return std::nullopt; }
+            }
+            SDL_Log("Battle: B with no builder selected");
+            return std::nullopt;
+        }
+        if (popup.empty() && key == SDLK_M && !walk.on && miniPicture)
+        {
+            bigMap = !bigMap;
+            miniShown = true;
+            SizeMinimap();
+            MakeDots();
+            return std::nullopt;
         }
         // (round 393, TASKLIST A2) Ctrl+Z undoes the last ground edit, Ctrl+R puts the ground back as it was before
         if (setup.editor && !setup.network && popup.empty() && (SDL_GetModState() & SDL_KMOD_CTRL) && (key == SDLK_Z || key == SDLK_R))
@@ -3264,6 +3313,7 @@ namespace wow
             if (!down && EndBoxButtonRect().Contains(hx, hy)) return EndBoxCommand();
             return std::nullopt;
         }
+        if (swallowLeftUp && !down) { swallowLeftUp = false; return std::nullopt; }   // (round 463: after a cancel)
         // (round 460) the editor's drag: Ctrl + the left button on a vehicle picks it up, letting go sets it down
         if (Dragging())
         {
@@ -3442,6 +3492,26 @@ namespace wow
     {
         const int x = HudX(px), y = HudY(py);     // (only the popup, a panel, is hit here)
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page)
+        // (round 463, the owner: "drag release has a right click potential to cancel unit placement rather than drop
+        // the unit or building") the right button while dragging puts everything back where it was; on the U
+        // hologram it's taken away, its war map object with it
+        if (Dragging())
+        {
+            if (down) { EditorDragDrop(true); swallowLeftUp = true; SDL_Log("Editor: the drag cancelled"); }
+            return std::nullopt;
+        }
+        if (holo && popup.empty())
+        {
+            if (down)
+            {
+                if (setup.build) setup.build->EditorUnmake(holo->ref);
+                holo.reset();
+                holoPic.clear();
+                holoOffsets.clear();
+                SDL_Log("Editor: the placing cancelled");
+            }
+            return std::nullopt;
+        }
         if (!popup.empty())
         {
             // held open: let go on an item it acts, anywhere else (or pressed off the items) the popup closes
@@ -3725,13 +3795,29 @@ namespace wow
         if (miniShown && miniPicture)
             if (const ShadeTable* shade = res.GetShade(21))
             {
-                canvas.DrawImage(*miniPicture, shade->Level(0), miniX, miniY);
                 uint32_t* px = canvas.Pixels();
                 const int cw = canvas.Width(), ch = canvas.Height();
                 auto plot = [&](int x, int y, uint32_t c) { if (x >= 0 && y >= 0 && x < cw && y < ch) px[size_t(y) * size_t(cw) + size_t(x)] = c; };
+                if (miniW == miniPicture->width && miniH == miniPicture->height)
+                    canvas.DrawImage(*miniPicture, shade->Level(0), miniX, miniY);
+                else
+                {
+                    // (round 463, M) the picture drawn larger, each of its pixels a block (nearest)
+                    const uint32_t* colours = shade->Level(0);
+                    for (int y = 0; y < miniH; y++)
+                    {
+                        const int sy = y * miniPicture->height / miniH;
+                        for (int x = 0; x < miniW; x++)
+                        {
+                            const uint8_t c = miniPicture->pixels[size_t(sy) * size_t(miniPicture->width) + size_t(x * miniPicture->width / miniW)];
+                            if (c) plot(miniX + x, miniY + y, colours[c]);
+                        }
+                    }
+                }
+                const int dotSize = bigMap ? std::max(2, 2 * miniW / std::max(1, miniPicture->width)) : 2;
                 for (const Dot& d : dots)
-                    for (int j = 0; j < 2; j++)
-                        for (int i = 0; i < 2; i++) plot(miniX + d.x + i, miniY + d.y + j, d.colour);
+                    for (int j = 0; j < dotSize; j++)
+                        for (int i = 0; i < dotSize; i++) plot(miniX + d.x + i, miniY + d.y + j, d.colour);
                 const int x0 = miniX + rectX, y0 = miniY + rectY, x1 = x0 + rectW - 1, y1 = y0 + rectH - 1;
                 for (int x = x0; x <= x1; x++) { plot(x, y0, rectColour); plot(x, y1, rectColour); }
                 for (int y = y0; y <= y1; y++) { plot(x0, y, rectColour); plot(x1, y, rectColour); }

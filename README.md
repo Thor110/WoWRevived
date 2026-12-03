@@ -888,6 +888,11 @@ network match.
   **Build List** ( select it, hold the right button, Build ) offers every type it makes, with research and the
   sector's limits set aside, and what it makes is finished at once: a vehicle stands beside its factory, a building
   is placed as usual and stands complete. U's place menu stays as it is.
+- On the battle map, **B** opens the selected builder's own Build List ( as the right-button menu's Build does; B again
+  shuts it ), and **M** makes the minimap large, nearly the whole screen with its shape kept ( M again puts it back;
+  clicking it still moves the view ). In the battle map editor **N** opens U's place menu.
+- The **right button** while dragging with Ctrl puts everything back where it was, and on a hologram from U takes it
+  away, so a drag or a placing can be called off instead of dropped.
 - On the war map, select a counter and press **+** for one more unit in its group or **-** for one fewer ( 1 to 256, the
   save's own limit; the line at the top says when it's past what the original game copes with ).
 - **Make a campaign** ( first in the save editor ): start from either side's start or from a random map made from a

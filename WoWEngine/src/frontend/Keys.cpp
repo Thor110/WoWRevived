@@ -45,6 +45,7 @@ namespace wow
             { "Battle next unit", SDLK_PERIOD, KyNextUnit }, { "Battle halt", SDLK_BACKSPACE, KyHalt },
             { "Battle minimap", SDLK_TAB, KyMinimap }, { "Battle zoom in", SDLK_EQUALS, KyZoomIn },
             { "Battle zoom out", SDLK_MINUS, KyZoomOut }, { "Battle zoom reset", SDLK_R, KyZoomReset },
+            { "Battle build list", SDLK_B, KyBuildList }, { "Battle large map", SDLK_M, KyBigMap },
         };
         // (round 385) the battle map editor's keys (the ground under the mouse; only while the editor's on)
         static const std::vector<KeyAction> BattleEditor = {
@@ -53,6 +54,7 @@ namespace wow
             { "Battle editor pod", SDLK_P, KyEdPod }, { "Battle editor fractal", SDLK_F, KyEdFractal },
             { "Battle editor next fractal", SDLK_G, KyEdNextFractal }, { "Battle editor place a unit", SDLK_U, KyEdPlace },
             { "Battle editor clone brush", SDLK_C, KyEdClone }, { "Battle editor build sites", SDLK_I, KyEdSites },
+            { "Battle editor place menu", SDLK_N, KyEdPlaceMenu },
         };
         // (round 385) the war map editor's keys (EarthEditor.cpp)
         static const std::vector<KeyAction> WarEditor = {

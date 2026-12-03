@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 463
+
+- **B opens the game's own Build List by the popup's rules**, in play as well as the editor: it is the same order,
+  only quicker, so it is not an option. N and M are new keys with nothing to change in play, so they aren't either.
+- **M keeps the minimap's shape** (the owner: "keeps its scale"): scaled up evenly to fit the screen, never stretched.
+- **The right button cancels, Escape still sets down** (round 458's Escape kept): a U hologram cancelled takes its
+  war map object away too, so nothing is left half made.
+- **Longer menu pages wait for a taller layout space** (1.7l): the counts are constants, but the menus are drawn in
+  640 x 480 and scaled, so more rows need the space itself to grow first; then one page system in the Menu class
+  serves every list, and 640 x 480 keeps today's pages.
+- **Travelling units in the editors** (1.7n) are an editor-only control, never play's: double click arrives, right
+  button calls back, the wheel moves along the route.
+
 ## Round 462
 
 - **The game's own Build Lists in the editor are an option beside U, not in its place** (the owner: "the old manual

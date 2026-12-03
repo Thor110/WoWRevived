@@ -501,10 +501,10 @@ namespace wow
 
     // let go: each dragged vehicle put about the point under the mouse as they stood round their middle (as Insert
     // does), what they were kept to undo; (round 461) a building moved, a vehicle alone into its own group or another's
-    void BattleMap::EditorDragDrop()
+    void BattleMap::EditorDragDrop(bool cancel)
     {
         int wx = 0, wy = 0;
-        const bool at = HoloPoint(wx, wy);
+        const bool at = !cancel && HoloPoint(wx, wy);
         if (at && !dragIds.empty() && !HoloOk(wx, wy)) SDL_Log("Editor: set down where play wouldn't take it");
         const std::vector<int> ids = std::move(dragIds);
         dragIds.clear();
