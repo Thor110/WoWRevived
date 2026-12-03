@@ -1185,6 +1185,18 @@ namespace wow
     }
 
     // A save written whole to a file beside it, then put in its place, so a failed write leaves the old one
+    bool FrontEnd::OriginalExportWarn(const std::string& what, const std::string& changes, std::string& note)
+    {
+        // true: warned now (nothing done); false: go ahead (warned of the same before, or nothing changes)
+        if (changes.empty()) { originalWarned.clear(); return false; }
+        const std::string key = what + "|" + changes;
+        if (originalWarned == key) { originalWarned.clear(); return false; }
+        originalWarned = key;
+        note = enginetext::FillText(res.String(enginetext::ExWarn), changes);
+        SDL_Log("For the original: warned (%s): %s", what.c_str(), changes.c_str());
+        return true;
+    }
+
     bool FrontEnd::SavesRefused(std::string* note) const
     {
         if (!ReplayPlaying()) return false;

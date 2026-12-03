@@ -52,6 +52,9 @@ namespace wow::hooks
         std::vector<uint8_t> bytes;         // the save in the target's form
         std::string name;                   // the name it loads under there ("Human.001")
         std::vector<std::string> cautions;  // as the check's
+        // (round 493, the owner: "the original game export should always notify users if it will make automatic changes
+        // to their files on export") what the conversion changed by itself, a short line each; empty when nothing
+        std::vector<std::string> changes;
     };
     // slot: the original's slot to name it for (1-5); 0 keeps a slot it already has, else 1
     // (round 386) an object with more battle units than `most` (the original made at most 5) is split into several

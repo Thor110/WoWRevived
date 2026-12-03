@@ -345,10 +345,16 @@ namespace wow
         bool EndDemo();     // true if a demo was showing (the key or click only ends it)
         bool arena = false;
         int arenaDepth[2] = { 0, 0 };
-        mutable std::string replayRules;
+        mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's
+        mutable std::string replayData;         // (round 491) the record's data line
         static inline const FrontEnd* live = nullptr;   // (round 491) the game's front end: the static save writer asks it about a replay
-        mutable std::string replayData;
-        bool earthPastAsked = false;            // (round 492) the earth editor's Add has said once that 30 is the original's most         // (round 491) the record's data line        // (update 326) the record's rules, compared with this game's
+        bool earthPastAsked = false;            // (round 492) the earth editor's Add has said once that 30 is the original's most
+        // (round 493, the owner: "the original game export should always notify users if it will make automatic changes
+        // to their files on export, but should be self explanitory with a simple warning") an export for the original
+        // that changes something by itself says what first; the same choice again goes ahead. What was warned of, so a
+        // second choice goes ahead only for the same changes
+        std::string originalWarned;
+        bool OriginalExportWarn(const std::string& what, const std::string& changes, std::string& note);
         // (update 335) the typed cheats a skirmish's battle was played with (1 no fog, 2 the damage layer cleared, 4
         // the Mat flag): kept for its record, and a record's for its replay
         int skirmishCheats = 0;
@@ -507,7 +513,7 @@ namespace wow
         skirmish::Settings EarthChoices() const;
         void PumpEarthPreview();
         std::unique_ptr<Screen> EarthEditor();
-        std::unique_ptr<Screen> EarthFilesMenu();
+        std::unique_ptr<Screen> EarthFilesMenu(const std::string& warning = {});
         // (round 379) the war map editor: the earth as the war map shows it, its sectors dragged, added and cut with
         // the mouse; every change kept on a history Backspace steps back through
         std::unique_ptr<Screen> EarthMapEditor();

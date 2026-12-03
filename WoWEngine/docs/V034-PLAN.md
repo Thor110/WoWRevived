@@ -189,10 +189,37 @@ work; DECISIONS.md round 485.)
   custom thing; the AI's path nodes (O1). Round 487: U's Everything else (scenery, kept as `<save>.sceneryNN`),
   resource buildings on U, O showing the path nodes; custom things wait on Phase 4's custom units
 
+- Round 493, the owner: "the original game export should always notify users if it will mak automatic changes to their files on export, but should be self explanitory with a simple warning". Every export for the original that changes something by itself says what, in
+  one plain line, and goes ahead only when it's chosen again: the save editor's *Save a copy for the original* (sectors
+  past 30 left out, a made earth played on the British Isles, groups past five split, the pods still to come), the
+  earth editor's *Pack for the original game* (the war map stays the original's, scenery in the new water taken out,
+  written to a folder of its own) and the AI and OJD editors' putting a file in the game's folder (the file it
+  replaces, and where the first is kept).
+
 ## Phase 2: the editors together and in the game's own look
 
+(Round 493, the owner: "now I believe all of phase 1 is done correct? so lay out what is to be done for Phase 2".)
+Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phase 2, in the order suggested for it:
+
+1. 2.7 the editors' hand checks in TESTING.md, so Phase 1's work is held down before more is built on it
+2. 2.8 one full-screen flow (the war map's own look as a third view, an editor-mode key, back from the battle map
+   editor to the drawing in one step), with 2.3's render style button, the same view key in every editor
+3. 2.4 the editors themed, then 2.9's rest (the other editors, the menus and the HUDs mirrored, flipped and scaled)
+4. 2.10 play's own hologram (an option; the outline stays the original's)
+5. 2.6 seeds everywhere (any saved seed in every seed box, Ctrl+C / Ctrl+V, chains)
+6. 2.13 neutral sectors in the generator, then 2.12 the war map previews on the skirmish menus (both need the
+   start's owners known before the game is made)
+7. 2.17 the original earth itself with its homes moved
+8. the icons, one building on the next: 2.18 one icon a unit recoloured, 2.20 icons made for the empty slots, 2.25
+   both sides in every Build List, 2.21 everything with an icon and placeable
+9. 2.19 the original's limits measured (the editors' baseline level comes from them)
+10. 2.16 each save block its own version and width, then 2.15 every save fixed, updated and sorted
+11. 2.11 every value of a game's state viewable and editable, last, as it gathers all of the above
+
 - [x] 2.1 Ctrl+F1-F8 between the editors and their list (A4, round 453)
-- [ ] 2.2 The keys from inside a battle map too (it leaves by its own way first, then goes on)
+- [x] 2.2 The keys from inside a battle map too (it leaves by its own way first, then goes on) (found done in round
+  493: the battle map editor takes Ctrl+F1-F10, rounds 461, 490 and 491: left as Return to Warmap leaves it, or the AI
+  and OJD editors over it; a battle in play doesn't take them, since leaving it would settle the battle)
 - [ ] 2.3 A render style button in every editor (A10): plain shapes and colours (default), the war map's real colours,
   shaded relief once Phase 3 makes it
 - [ ] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus

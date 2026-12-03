@@ -448,6 +448,7 @@ namespace wow
             if (!doc && action != Reload) return true;
             // (round 491) a replay playing: nothing saved
             if ((action == SaveMod || action == SaveToGame) && SavesRefused(&ed.note)) { Show(OjdEditorMenu(ojdView)); return true; }
+            if (action != SaveToGame) originalWarned.clear();       // (round 493: a warning holds for the next choice only)
             switch (action)
             {
             case Level: aiOjdOriginal = !aiOjdOriginal; break;
@@ -485,6 +486,10 @@ namespace wow
                 for (const auto& e : fs::directory_iterator(files.Root(), ec))
                     if (EqualsNoCase(e.path().filename().string(), name)) game = e.path();
                 const fs::path kept = game.parent_path() / (game.filename().string() + ".original");
+                // (round 493) the game's own file replaced: said first, chosen again to go ahead
+                if (fs::exists(game) && OriginalExportWarn(std::string("put ") + name,
+                        enginetext::FillText(enginetext::FillText(res.String(fs::exists(kept) ? enginetext::ExReplaceKept : enginetext::ExReplace), game.filename().string()), kept.filename().string()), ed.note))
+                    break;
                 if (fs::exists(game) && !fs::exists(kept)) fs::copy_file(game, kept, ec);
                 const std::vector<uint8_t> bytes = doc->Write();
                 std::ofstream out(game, std::ios::binary);

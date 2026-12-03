@@ -426,6 +426,7 @@ namespace wow
             if (command.param > 100) { aiOjdSector = command.param - 100; ShowAiEditor(0x2000 + aiOjdSide); return true; }
             // (round 491) a replay playing: nothing saved or put in the game
             if ((command.param == Apply || command.param == SaveMod || command.param == SaveToGame) && SavesRefused(&aiOjdNote)) { ShowAiEditor(view); return true; }
+            if (command.param != SaveToGame) originalWarned.clear();     // (round 493: a warning holds for the next choice only)
             switch (command.param)
             {
             case Level:
@@ -467,6 +468,10 @@ namespace wow
                 for (const auto& e : fs::directory_iterator(files.Root(), ec))
                     if (EqualsNoCase(e.path().filename().string(), "AI.ojd")) game = e.path();
                 const fs::path kept = game.parent_path() / "AI.ojd.original";
+                // (round 493) the game's own AI.ojd replaced: said first, chosen again to go ahead
+                if (fs::exists(game) && OriginalExportWarn("put AI.ojd",
+                        enginetext::FillText(enginetext::FillText(res.String(fs::exists(kept) ? enginetext::ExReplaceKept : enginetext::ExReplace), game.filename().string()), kept.filename().string()), aiOjdNote))
+                    break;
                 if (fs::exists(game) && !fs::exists(kept)) fs::copy_file(game, kept, ec);
                 const std::vector<uint8_t> bytes = aiOjd->Write();
                 std::ofstream out(game, std::ios::binary);

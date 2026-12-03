@@ -1564,7 +1564,7 @@ namespace wow
 
     // (round 378) the earth's files: a seed file read, its seed or itself dumped, its battle maps packed for the
     // original game; each goes back to the editor, its status under the earth
-    std::unique_ptr<Screen> FrontEnd::EarthFilesMenu()
+    std::unique_ptr<Screen> FrontEnd::EarthFilesMenu(const std::string& warning)
     {
         auto text = [&](int id) { return res.String(id); };
         auto m = NewMenu(CmdEarthFiles);
@@ -1574,6 +1574,7 @@ namespace wow
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
+        if (!warning.empty()) m->AddTextBlock(m->WrapBlock(warning));     // (round 493: what packing changes, said first)
         m->AddButtonText(CmdEarthExplain, text(enginetext::EeExplain), 0);     // (round 394, TASKLIST A5)
         m->AddButtonText(CmdEditors, text(enginetext::DrEditors), 0);          // (round 453: every editor, a key each)
         // (round 389) how many earths and maps there are to make, the original's and WoW Engine's (core/StateSpace.h)
@@ -1584,6 +1585,7 @@ namespace wow
         }
         m->AddBottomButton(CmdEarthEditor, 0x40F);
         m->SetPrevious(CmdEarthEditor);
+        if (!warning.empty()) m->FocusAt(4);       // (Pack, chosen again to go ahead; the heading is the first)
         return m;
     }
 
@@ -1806,6 +1808,7 @@ namespace wow
             reshow(-1);
             return true;
         case CmdEarthFiles:
+            originalWarned.clear();
             ShowMenu(EarthFilesMenu(), CmdEarthEditor);
             return true;
         case CmdEarthStep:
@@ -1910,6 +1913,16 @@ namespace wow
             // into a MAPS.WoW and their scenery kept off the new water, in Multiverse\For the original game\<code>
             if (packJob) return true;
             const skirmish::Settings s = EarthChoices();
+            // (round 493) what packing changes by itself said first; chosen again, it packs
+            // (the warning's shown in the Files menu, Pack still chosen, so a second Enter goes ahead)
+            {
+                std::string note;
+                if (OriginalExportWarn("pack", res.String(enginetext::ExPack), note))
+                {
+                    ShowMenu(EarthFilesMenu(note), CmdEarthEditor);
+                    return true;
+                }
+            }
             namespace fs = std::filesystem;
             auto mapsFile = files.Resolve("MAPS\\MAPS.WoW");
             if (!mapsFile)

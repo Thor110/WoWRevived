@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-493 (round 493, v0.3.4 update 493)
+
+- **Exports for the original warn first**: when an export for the original game would change something by itself,
+  it says what in one plain line ("For the original game: ... Choose it again to go ahead.") and does it only when
+  chosen again. The save editor's *Save a copy for the original* names what it changes: sectors past 30 left out
+  (with the units and buildings in them), a made earth's game played on the original's British Isles, groups of more
+  than 5 split into 5s (every unit kept), the pods still to come. The earth editor's *Pack for the original game* says
+  the war map stays the original's 30 sectors, bridges and scenery in the new water are taken out, and it's written to
+  a folder of its own. The AI and OJD editors' *put it in the game's folder* says which file it replaces and where the
+  game's first copy is kept. An export that changes nothing goes straight ahead, as before.
+- A save of more than 30 sectors, saved for the original, now comes out as the original's 30 sectors alone (before,
+  the engine's block for sectors 31 on was left on the end of the file).
+- Underneath: `hooks::Conversion::changes` lists what a conversion changed by itself; `FrontEnd::OriginalExportWarn`
+  holds the warning until the same choice comes again; a test makes a 45-sector save with a group of 12 and checks
+  the list. Phase 2 laid out in order (V034-PLAN.md); 2.2 found done.
+
 ## WoWEngine-update-492 (round 492, v0.3.4 update 492)
 
 - **More than 30 sectors** (V034-PLAN.md 1.10, the last of Phase 1): a made earth can now have up to **50**

@@ -295,6 +295,28 @@ namespace wow::hooks
         out.name = name;
         out.reason = tagged ? "the engine's header taken off: the original's layout under it, as the original writes it"
                             : c.verdict == Verdict::Original ? "already the original's: the same bytes" : "the original's layout: the same bytes, under the original's name";
+        // (round 493) a made earth of more than 30 sectors (round 492): the original's 30 kept, the engine's block for
+        // 31 on left out with what stands there, the tag taken off
+        if (tagged)
+            try
+            {
+                SaveFile whole = SaveFile::Parse(bytes);
+                const bool made = (whole.campaignFlags & CampaignFlags::Multiverse) != 0;
+                if (whole.SectorCount() > 30)
+                {
+                    size_t dropped = 0;
+                    for (int s = 31; s <= whole.SectorCount(); s++) for (const auto& list : whole.Sector(s).lists) dropped += list.size();
+                    out.changes.push_back("sectors 31-" + std::to_string(whole.SectorCount()) + " left out (the original holds 30)" +
+                                          (dropped ? ", with the " + std::to_string(dropped) + " units and buildings in them" : std::string()));
+                    whole.SetSectorCount(30);
+                    whole.campaign = Campaign::Regular;
+                    whole.campaignFlags = 0;
+                    out.bytes = whole.Write();
+                }
+                if (made)
+                    out.changes.push_back("a made earth's game: the original plays it on its own British Isles, sector by sector number");
+            }
+            catch (...) {}
         // (round 386) groups larger than the original made, split into ones it knows
         if (most > 0)
         {
@@ -306,6 +328,8 @@ namespace wow::hooks
                     out.bytes = save.Write();
                     out.reason += "; " + std::to_string(n) + (n == 1 ? " group" : " groups") + " of more than " + std::to_string(most) +
                                   " units split into groups of " + std::to_string(most) + " (the forces kept)";
+                    out.changes.push_back(std::to_string(n) + (n == 1 ? " group" : " groups") + " of more than " + std::to_string(most) +
+                                          " units split into groups of " + std::to_string(most) + ", every unit kept");
                     out.cautions.erase(std::remove_if(out.cautions.begin(), out.cautions.end(), [](const std::string& t) { return t.find("battle units") != std::string::npos; }), out.cautions.end());
                 }
             }

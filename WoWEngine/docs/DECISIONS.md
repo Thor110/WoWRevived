@@ -5,6 +5,27 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 493
+
+- The owner: "the original game export should always notify users if it will mak automatic changes to their files on export, but should be self explanitory with a simple warning".
+- **Warn, then choose again**: the warning is one plain line naming what changes ("For the original game: ... Choose
+  it again to go ahead."), shown where the choice was made; the same choice again goes ahead. Not a yes/no box: the
+  menus have none, and choosing again is how the drawing's past-30 warning already works (round 492). The warning
+  holds only for the same changes: if what would change differs, it warns again; another action in the AI or OJD
+  editor, or opening the earth's Files menu afresh, forgets it.
+- **What counts as a change by itself**: anything the export does that the user didn't do: sectors left out, a made
+  earth's game played on the British Isles, groups split, the pod count lowered, scenery taken out of new water, a
+  game file replaced. An export that changes nothing (a plain original-game save) goes straight ahead, so nothing new
+  is in the way of the ordinary case.
+- **A save of more than 30 sectors saved for the original** comes out as the original's 30 sectors alone and says so
+  (before, the engine's block for 31 on was left on the end of the file): the units and buildings in sectors 31 on are
+  counted in the warning.
+- The owner: "now I believe all of phase 1 is done correct? so lay out what is to be done for Phase 2". Phase 1 is
+  done; Phase 2's order is in V034-PLAN.md: hand checks first (2.7), then the flow and the look (2.8, 2.3, 2.4, 2.9,
+  2.10), seeds (2.6), neutral sectors and previews (2.13, 2.12), the original earth with homes moved (2.17), the icon
+  chain (2.18, 2.20, 2.25, 2.21), the original's limits (2.19), saves (2.16, 2.15) and the state browser (2.11) last.
+- 2.2 was found done (the battle map editor takes Ctrl+F1-F10); a battle in play doesn't, since leaving it settles it.
+
 ## Round 492
 
 - The owner: "continue with 1.10 next" (V034-PLAN.md 1.10; round 454's words: "if you try to draw twice at 30 sectors it can warn and then make a larger map than the original could handle").

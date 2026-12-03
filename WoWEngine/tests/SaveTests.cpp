@@ -614,3 +614,31 @@ TEST("save: sectors past 30 in the engine's own block, read back the same")
     try { (void)SaveFile::Parse(later); } catch (const std::exception&) { threw = true; }
     CHECK(threw);
 }
+
+// (round 493, the owner: "the original game export should always notify users if it will make automatic changes to
+// their files on export") a conversion says what it changed by itself: a 45-sector game made the original's 30, and a
+// group past five split; an untouched save says nothing
+TEST("save bridge: what a conversion for the original changes by itself is listed, to warn of first")
+{
+    SaveFile s = MakeSave();
+    const auto same = wow::hooks::ConvertForOriginal("Human.001", s.Write(), 1, 5);
+    REQUIRE(same.ok);
+    CHECK(same.changes.empty());
+    s.campaignFlags = CampaignFlags::Multiverse;
+    s.Sector(45).SetOwner(1);
+    std::vector<bool> used = s.UsedIds();
+    SaveObject big = SaveObject::MakeUnit(12, 0, 30, 12, 100, false);
+    big.Renumber(used);
+    s.Sector(30).lists[0].push_back(big);
+    const auto c = wow::hooks::ConvertForOriginal("Human.001", s.Write(), 1, 5);
+    REQUIRE(c.ok);
+    CHECK_EQ(SaveFile::Parse(c.bytes).SectorCount(), 30);
+    bool sectors = false, split = false;
+    for (const std::string& line : c.changes)
+    {
+        if (line.find("31-45") != std::string::npos) sectors = true;
+        if (line.find("split") != std::string::npos) split = true;
+    }
+    CHECK(sectors);
+    CHECK(split);
+}

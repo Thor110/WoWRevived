@@ -562,6 +562,7 @@ namespace wow
                     const uint32_t forOriginal = uint32_t(std::clamp(8 - left, 0, 8));
                     if (forOriginal != save.pods)
                     {
+                        c.changes.push_back(enginetext::FillText(res.String(enginetext::ExPods), std::to_string(std::min(left, 8))));
                         SDL_Log("For the original: the pod count %u made %u (%d still to come)", save.pods, forOriginal, std::min(left, 8));
                         save.pods = forOriginal;
                         c.bytes = save.Write();
@@ -575,6 +576,12 @@ namespace wow
                 SDL_Log("For the original: not made (%s)", c.reason.c_str());
                 if (map) map->Message(enginetext::FillText(res.String(enginetext::EdForOriginalNot), c.reason.empty() ? std::string("?") : c.reason));
                 return true;
+            }
+            // (round 493) what it changes by itself said first; chosen again, it's saved
+            {
+                std::string changes, note;
+                for (const std::string& ch : c.changes) changes += (changes.empty() ? "" : "; ") + ch;
+                if (OriginalExportWarn("save", changes, note)) { if (map) map->Message(note); return true; }
             }
             const std::filesystem::path folder = files.Root() / "For the original";
             std::error_code ec;
