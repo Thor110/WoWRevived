@@ -610,3 +610,8 @@ The earth editor's Files menu, **This seed, explained**: the line taken apart, f
 row (red where the original game's value differs: the per-group count, the size, the sectors, made battle maps) and
 under it what the key is and its range, in the game's language. The texts are `core/SeedKeys.h`; a test checks that
 every key a full line can carry has one in all five languages.
+
+## Ctrl+wheel grows a sector (round 464)
+
+On the drawing screen Ctrl and the wheel over a sector grow it (up, a quarter larger a step) or shrink it (down), the
+jelly pushing its neighbours, whatever the Wheel button's mode; the plain wheel keeps that mode (zoom by default).

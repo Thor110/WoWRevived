@@ -1413,6 +1413,64 @@ namespace wow
         }
     }
 
+    // (round 464, V034-PLAN.md 1.7n, the owner: "speed it up to instant, or scroll across the route incase you want to
+    // leave some units mid transition in a save state") the editors' hand on a travelling counter: 1 arrives at its
+    // route's end at once, -1 goes back to the last sector it reached (or its start), 0 moves it `along` pixels along its
+    // route (back where negative, never before its start; past the end it arrives). Its hours to go follow its speed,
+    // so the save holds it part way as the game would
+    void WarMap::EditorTravel(int index, int how, float along)
+    {
+        if (!editing || index < 0 || size_t(index) >= counters.size()) return;
+        Counter& k = counters[size_t(index)];
+        if (!k.Travelling() || k.arrow.size() < 2) return;
+        const int last = int(k.path.size()) - 1;
+        if (how == 1) { SDL_Log("Editor: counter %d arrives in sector %d", index, k.path[size_t(last)]); Arrive(index, k.path[size_t(last)], k.path[size_t(last - 1)]); return; }
+        if (how == -1)
+        {
+            const int at = std::clamp(k.segment, 0, last);
+            SDL_Log("Editor: counter %d called back to sector %d", index, k.path[size_t(at)]);
+            Arrive(index, k.path[size_t(at)], at > 0 ? k.path[size_t(at - 1)] : 0, false);
+            return;
+        }
+        auto length = [&](int n) {
+            auto a = warmap::Waypoint(k.path[size_t(n)]), b = warmap::Waypoint(k.path[size_t(n + 1)]);
+            const int dx = a.x - b.x, dy = a.y - b.y;
+            return float(std::sqrt(double(dx * dx + dy * dy)));
+        };
+        const float speed = k.hoursLeft > 0.0f ? k.remaining / k.hoursLeft : PixelsPerHour(k);
+        if (k.hoursOn == 0) { FreeCounter(index); k.hoursOn = 1; }     // (off its sector's placement, as its first hour)
+        k.segmentLeft -= along;
+        while (k.segmentLeft <= 0.0f)
+        {
+            if (++k.segment >= last) { Arrive(index, k.path[size_t(last)], k.path[size_t(last - 1)]); return; }
+            k.segmentLength = length(k.segment);
+            k.segmentLeft += k.segmentLength;
+        }
+        while (k.segmentLeft > k.segmentLength)
+        {
+            if (k.segment == 0) { k.segmentLeft = k.segmentLength; break; }
+            const float over = k.segmentLeft - k.segmentLength;
+            k.segment--;
+            k.segmentLength = length(k.segment);
+            k.segmentLeft = over;
+        }
+        k.remaining = k.segmentLeft;
+        for (int n = k.segment + 1; n < last; n++) k.remaining += length(n);
+        if (speed > 0.0f) k.hoursLeft = k.remaining / speed;
+        k.segmentStarted = k.segmentLeft > k.segmentLength * 0.5f;
+        PlaceOnRoute(k);
+    }
+
+    bool WarMap::EditorWheel(int steps)
+    {
+        if (!editing || match || mouseX < 0) return false;
+        const int k = CounterAt(mouseX, mouseY);
+        if (k < 0 || !counters[size_t(k)].Travelling()) return false;
+        // an eighth of the way to the next sector a step
+        EditorTravel(k, 0, float(steps) * std::max(4.0f, counters[size_t(k)].segmentLength / 8.0f));
+        return true;
+    }
+
     // Where an entry stands (0x4252D0-0x4253D0, and 0x4258F8 as a route is loaded): (1 - +0x38 / +0x3C) of the way
     // along its segment's 32 curve points, the arrow drawn from that point on (+0x5C)
     void WarMap::PlaceOnRoute(Counter& k)
@@ -1996,6 +2054,9 @@ namespace wow
         if (down) { AutoStop(); rightDownAt = viewTicks; return std::nullopt; } // 0x204: 0x41A6C0(0)
         bool quick = rightDownAt >= 0 && viewTicks - rightDownAt <= quickCancelTimeout;
         rightDownAt = -1;
+        // (round 464) the editor: a quick right click on a travelling counter calls it back to the last sector it reached
+        if (quick && editing && !match)
+            if (const int k = CounterAt(x, y); k >= 0 && counters[size_t(k)].Travelling()) { EditorTravel(k, -1); return std::nullopt; }
         if (quick && !(SDL_GetModState() & SDL_KMOD_CTRL)) ClearSelection(); // 0x73 -> the player's action 2
         return std::nullopt;
     }
@@ -3502,6 +3563,20 @@ namespace wow
             rubberBand = false;
             dragX = x; dragY = y;
             int counter = CounterAt(x, y);
+            // (round 464) the editor: a second press on a travelling counter soon after the first makes it arrive
+            if (editing && !match && counter >= 0 && counters[size_t(counter)].Travelling())
+            {
+                if (counter == lastPressCounter && viewTicks - lastPressAt <= DoubleClickTicks)
+                {
+                    lastPressCounter = -1;
+                    leftHeld = false;
+                    EditorTravel(counter, 1);
+                    return std::nullopt;
+                }
+                lastPressCounter = counter;
+                lastPressAt = viewTicks;
+            }
+            else lastPressCounter = -1;
             pressedCounter = counter >= 0 && Own(counters[size_t(counter)].players) ? counter : -1;
             return std::nullopt;
         }

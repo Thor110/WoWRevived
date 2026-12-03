@@ -3541,6 +3541,7 @@ namespace wow
     {
         if (!steps) return;
         if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
+        if (WarMap* map = dynamic_cast<WarMap*>(screen.get()); map && map->EditorWheel(steps)) return;   // (round 464)
         ZoomBattle(steps);
     }
 

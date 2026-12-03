@@ -158,3 +158,4 @@ new lines go at the end.
 - In the battle map editor, Ctrl+drag now moves buildings, trees, houses and pods too; Ctrl+Shift+drag pulls one unit out of its group or into another; the pod is in the U menu; and Ctrl+F1 to F8 switch editors from the battle map as well.
 - New editor option: a construction vehicle's or factory's own Build List works in the battle map editor, offering everything it makes, finished at once.
 - Battle map: B opens a builder's Build List, M shows a big minimap, and in the editor N opens the place menu and right-click cancels a drag or placement.
+- Editors: double-click a unit travelling between sectors to make it arrive, right-click to call it back, or scroll the wheel to move it along its route. Ctrl+wheel on the earth drawing screen grows or shrinks the sector under the mouse.

@@ -755,6 +755,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 100. **Round 463**: B for the builder's Build List, N for the place menu, M for a large minimap; the right button
      cancels a drag or a U hologram; icons for everything and longer menu pages noted (V034-PLAN.md 2.21, 1.7l).
 
+101. **Round 464**: travelling counters in the editors: double click arrives, right click calls back, the wheel moves
+     them along their route (V034-PLAN.md 1.7n); Ctrl+wheel grows a sector on the drawing screen.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

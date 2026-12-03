@@ -893,6 +893,11 @@ network match.
   clicking it still moves the view ). In the battle map editor **N** opens U's place menu.
 - The **right button** while dragging with Ctrl puts everything back where it was, and on a hologram from U takes it
   away, so a drag or a placing can be called off instead of dropped.
+- In the war map and save editors, a counter on its way between sectors can be handled directly: **double click** it
+  and it arrives at once, a quick **right click** calls it back to the last sector it reached, and the **wheel** over
+  it moves it along its route ( forward or back ), so a save can be left with units part way.
+- On the earth drawing screen, **Ctrl+wheel** over a sector grows it ( up ) or shrinks it ( down ), its neighbours
+  giving way, whatever the Wheel button is set to.
 - On the war map, select a counter and press **+** for one more unit in its group or **-** for one fewer ( 1 to 256, the
   save's own limit; the line at the top says when it's past what the original game copes with ).
 - **Make a campaign** ( first in the save editor ): start from either side's start or from a random map made from a

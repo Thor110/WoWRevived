@@ -560,7 +560,7 @@ namespace wow
             // sectors, 2 grows and shrinks; Random and Point say where; what's wheeled while the jelly runs waits its turn
             int wheelMode = 0;
             bool randomPoint = false, selectedPoint = false;
-            struct Pending { int what = 0, x = -1, y = -1, sector = 0; };     // what: +1 add, -1 take out, +2 grow, -2 shrink
+            struct Pending { int what = 0, x = -1, y = -1, sector = 0; bool atMouse = false; };     // what: +1 add, -1 take out, +2 grow, -2 shrink
             std::deque<Pending> pending;
             uint32_t randomState = 0x9E3779B9u;
             std::string wheelText, randomText, pointText, onText, offText, moreText, lessText;
@@ -603,6 +603,7 @@ namespace wow
             void Resolve(Pending& op)
             {
                 const bool adding = op.what == 1;
+                if (op.atMouse) { if (op.x >= 0 && op.y >= 0 && op.x < W && op.y < H) op.sector = At(op.x, op.y); return; }
                 if (randomPoint)
                 {
                     if (adding) { draw::RandomLand(pic, randomState, op.x, op.y); return; }
@@ -643,12 +644,17 @@ namespace wow
             }
             void Wheel(int steps)
             {
-                if (wheelMode == 0 || steps == 0) { Zoom(steps > 0 ? 1 : -1, mouseX, mouseY); return; }
+                // (round 464, the owner: "have the draw mode accept mouse wheel to increase the overall size or volume of
+                // a sector") Ctrl + the wheel grows (up) or shrinks (down) the sector under the mouse, whatever the
+                // wheel's mode
+                const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+                if ((wheelMode == 0 && !ctrl) || steps == 0) { Zoom(steps > 0 ? 1 : -1, mouseX, mouseY); return; }
                 Pending op;
-                op.what = (wheelMode == 1 ? 1 : 2) * (steps > 0 ? 1 : -1);
+                op.what = (wheelMode == 1 && !ctrl ? 1 : 2) * (steps > 0 ? 1 : -1);
+                op.atMouse = ctrl;
                 int ex, ey;
                 if (mouseX >= 0 && ToEarth(mouseX, mouseY, ex, ey)) { op.x = ex; op.y = ey; }
-                else if (!randomPoint && !selectedPoint) return;
+                else if (ctrl || (!randomPoint && !selectedPoint)) return;
                 if (pending.size() < 12) pending.push_back(op);
             }
             void RunScript(size_t which)

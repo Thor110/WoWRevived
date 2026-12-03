@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-464 (round 464, v0.3.4 update 464)
+
+- In the war map and save editors, units travelling between sectors can be handled directly:
+  - **Double click** a travelling counter: it arrives at the end of its route at once.
+  - A quick **right click** on it: it's called back to the last sector it reached (its start if it hadn't reached one),
+    with no arrival message, as a retreat before setting off is.
+  - The **wheel** over it: it moves along its route, an eighth of the way to the next sector a step, forward or back
+    (never before its start; past the end it arrives). Its hours still to go follow its own speed, so it can be left
+    part way and the save holds it there, as the game holds a route under way.
+- Only in the editors and never in a network game; play's orders are unchanged.
+- The earth drawing screen: **Ctrl+wheel** over a sector grows it (up) or shrinks it (down), its neighbours giving
+  way, whatever the Wheel button is set to (its grow mode from round 455 already did this without Ctrl; the war map
+  editor's earth view has grown sectors under the wheel since round 382).
+- Underneath: WarMap::EditorTravel (arrive, call back, move along) and EditorWheel; FrontEnd::OnWheel asks the war map
+  before the battle zoom; the double click is two presses on the same counter within 12 updates.
+
 ## WoWEngine-update-463 (round 463, v0.3.4 update 463)
 
 - **B** on the battle map opens the selected builder's own Build List, by the same rules as the right-button menu's

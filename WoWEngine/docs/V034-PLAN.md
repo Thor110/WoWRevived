@@ -106,7 +106,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   "it is half built already with resolution scaling menu scaling hud scaling ui scaling and the general sizing of the
   menus, we just need to push the page system into a menu system that can scale with all of that": one page system in
   the Menu class, rows a page from the menu's room under every scaling, used by every list in place of its constant)
-- [ ] 1.7n Units between sectors in the editors (round 463, the owner: "a double click or right click and speed up or
+- [x] 1.7n (Done in round 464: WarMap::EditorTravel and EditorWheel.) Units between sectors in the editors (round 463, the owner: "a double click or right click and speed up or
   cancel to the unit transfers between sectors to the various editing modes, so that if you move units between sectors
   you can speed it up to instant, or scroll across the route incase you want to leave some units mid transition in a
   save state for a campaign or something"): on a travelling counter in the war map and save editors, a double click

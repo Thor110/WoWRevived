@@ -103,3 +103,9 @@ Saves strung together as deltas, and the moves between two of them found to some
 keeps the moves themselves in its records (SKIRMISH.md "One state, three forms"), so a chain of a save, a record, the
 next save is the engine's own counter; working out the moves between two saves made without a record is the harder
 part, and not begun. Most players will keep to the original's save shapes and sizes, which is as it should be.
+
+## Units left part way between sectors (round 464)
+
+The editors can stop a travelling counter anywhere on its route (the wheel, V034-PLAN.md 1.7n). What the save keeps of
+it is what the game keeps of any route under way: its path, the segment it last reached, the way left on that segment
+and in all, and its hours still to go (worked out again from its speed). Loaded, it goes on from there.

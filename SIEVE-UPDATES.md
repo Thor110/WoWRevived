@@ -180,3 +180,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 461 | 461 (the engine at 383) | - | - | WoWEngine only: every battle map element dragged, groups by hand, the pod in the menu |
 | 462 | 462 (the engine at 383) | - | - | WoWEngine only: the game's own Build Lists in the battle map editor (option) |
 | 463 | 463 (the engine at 383) | - | - | WoWEngine only: B, N and M keys; right-click cancels a drag |
+| 464 | 464 (the engine at 383) | - | - | WoWEngine only: travelling units handled in the editors |

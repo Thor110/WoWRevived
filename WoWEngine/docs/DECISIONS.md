@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 464
+
+- **The editors' hand on a travelling counter is direct, not a command** (as the editors' other changes are): it never
+  reaches a network game or a record.
+- **Called back means the last sector reached**, not the route's start: a counter part way along a long route goes
+  back one step, which is what a campaign maker leaving units on the way most likely wants; a second right click on
+  nothing more to do does nothing.
+- **The wheel keeps the counter's speed**: its hours to go are worked out again from the way left, so the arrival time
+  a save shows stays true to the unit.
+- **Ctrl+wheel grows the sector under the mouse on the drawing screen** (the owner: "have the draw mode accept mouse
+  wheel to increase the overall size or volume of a sector"): the Wheel button's grow mode already did it, so Ctrl is
+  the shortcut that needs no switching, and the plain wheel keeps zooming.
+
 ## Round 463
 
 - **B opens the game's own Build List by the popup's rules**, in play as well as the editor: it is the same order,

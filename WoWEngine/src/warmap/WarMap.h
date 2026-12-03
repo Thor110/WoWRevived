@@ -386,6 +386,9 @@ namespace wow
         }
         // (round 387) [Modern] "Side swap": H switches the side in a single-player game, not only in the editor (the
         // computer goes on playing its own side, as in the editor without hotseat); never in a match
+        // (round 464, V034-PLAN.md 1.7n) a travelling counter in the editors: arrive (1), called back (-1), moved along (0)
+        void EditorTravel(int index, int how, float along = 0.0f);
+        bool EditorWheel(int steps);    // the wheel over a travelling counter in the editors (true: taken)
         void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }
         bool SideSwap() const { return sideSwap; }
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
@@ -820,6 +823,8 @@ namespace wow
         Rect SpeedRect() const;
         void DrawCalendar(Canvas& canvas) const;
         int CounterAt(int screenX, int screenY) const;
+        int lastPressCounter = -1, lastPressAt = 0;     // (round 464) the editor's double click on a travelling counter
+        static constexpr int DoubleClickTicks = 12;
         bool HasCommandPost(int sector) const;
         // [Tweak] "Max units in sector" (0x42AAF0, default 15) and "Max boats in sector" (0x42AB30, default 5)
         int maxUnits = 15, maxBoats = 5;
