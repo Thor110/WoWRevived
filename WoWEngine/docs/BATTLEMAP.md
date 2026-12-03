@@ -3,6 +3,39 @@
 Milestone 5. This page grows as the battle map's parts are worked out; so far it covers the terrain and the first
 form of the battle map screen.
 
+## The editors' placing, dragging and groups (rounds 458-460)
+
+The battle map editor's (and the war map editor's) hands-on tools; the keys are in README section 15, "The Editor and
+the Save Editor".
+
+### Dragging on the battle map (round 460)
+
+- In the battle map editor, hold **Ctrl** and press the left button on a vehicle (on its body, where its square is):
+  it, with the selection it's in or else its group, follows the mouse as a hologram, green where play would take it
+  and red where not. Let go to set them down, round the point as they stood. **Ctrl+Z** puts them back.
+- A group placed (U) or dragged stands in a triangle, rows of 1, 2, 3 (a grid past ten), the hologram showing each
+  unit's place. Units already spread out keep their arrangement when dragged.
+
+### Groups larger and smaller on the war map (round 459)
+
+- In the war map editor, click a counter, then **+** (or =) for one more unit in its group, **-** for one fewer: 1 to
+  256, the save's own bound. The line at the top says how many, and when it's past the original game's most.
+
+### Placing by hologram (round 458)
+
+- In WoWRevived.ini, `[Editor] "Place by hologram"=1`: in the battle map editor, a unit or building chosen from U's
+  place menu follows the mouse as a light green hologram of its own model (red where play wouldn't take it). Click to
+  set it down; Escape sets it down where U was pressed. With none of its kind on the map yet, it shows the space it takes.
+
+### Ideas for the battle map, still to build
+
+- The hologram in play, for the Build List's placing, as an option (V034-PLAN.md 2.10).
+- Dragging buildings, scenery and pods; a unit dragged out of its group or onto another, any mix of types (1.7).
+- Buildings ordered on the war map finding their own place on the battle map by the AI's placement rules (1.7c).
+- Undo and redo in single-player play through the records (1.7d); the editor's pause with orders given in it (1.7f).
+- A battle map as a game's starting level, made by hand or by script, the war map after it; live moves between the
+  two; groups for large multiplayer; larger battle maps (5.5).
+
 ## The screen (`src/battlemap/BattleMap`)
 
 **Built behind the Briefing**: the engine builds the battle map while the Briefing is up (from the Briefing's

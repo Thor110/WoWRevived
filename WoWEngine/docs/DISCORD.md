@@ -154,3 +154,4 @@ new lines go at the end.
 - The earth editor's preview can show the relief like the drawing does, remembers how you left it, and can zoom you straight into the drawing.
 - The battle map editor can show a light green hologram of the unit you're placing, following the mouse until you click.
 - In the war map editor, select a counter and press + or - to grow or shrink its group, up to 256 units.
+- In the battle map editor, Ctrl+drag a unit to move it as a hologram, and Ctrl+Z to put it back; placed groups now stand in a triangle instead of on one spot.

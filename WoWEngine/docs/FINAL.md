@@ -742,6 +742,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 96. **Round 459**: + and - on a selected counter in the war map editor (groups up to 256); dragging, mixed groups and
     each save block's own width noted (SAVES.md).
 
+97. **Round 460**: the battle map editor's Ctrl+drag of vehicles as the hologram, Ctrl+Z; war map buildings and undo
+    in play noted (V034-PLAN.md 1.7c, 1.7d).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

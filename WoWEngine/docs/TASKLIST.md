@@ -199,6 +199,13 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
 - [x] A25. (Round 459, the owner) + and - on a selected counter in the war map editor, groups up to 256: SAVES.md
+- [~] A26a. (Round 460) The battle map editor's Ctrl+drag of vehicles with the hologram, Ctrl+Z: V034-PLAN.md 1.7b
+- [x] A30. (Round 460, the owner) Groups placed and dragged in triangles (a grid for many), shown so by the hologram
+- [ ] A31. (Round 460, the owner) A battle map as a game's starting level, made by hand or script, the war map after
+  it; live moves between the two; groups for large multiplayer: V034-PLAN.md 5.5
+- [ ] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a
+  constructor needed, the place found by the AI's placement rules: V034-PLAN.md 1.7c
+- [ ] A29. (Round 460, the owner) Undo and redo in single-player play through the records: V034-PLAN.md 1.7d
 - [ ] A26. (Round 459, the owner) Every map element dragged in the editors with the hologram's green and red; units
   dragged into and out of groups, mixed types: V034-PLAN.md 1.7
 - [ ] A27. (Round 459, the owner) Each block of a save its own version and width (v1 a byte, v2 two): V034-PLAN.md 2.16

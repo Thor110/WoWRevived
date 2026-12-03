@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-460 (round 460, v0.3.4 update 460)
+
+- The battle map editor's drag: hold **Ctrl** and press the left button on a vehicle to pick it up (with the selection
+  it's in, or its whole group), carry it as the light green hologram (red where play wouldn't take it), let go to set
+  it down. **Ctrl+Z** puts it back.
+- A group placed or dragged in the battle map editor stands in a triangle (a grid for more than ten), and the
+  hologram shows every unit where it will stand: the three tripods of a builder's group no longer on one spot.
+- Noted: a battle map as a game's starting level (V034-PLAN.md 5.5); orders in the battle map editor (1.7f).
+- Noted: buildings on the war map (dragged in the editors; in play a constructor and the AI's placement rules), undo
+  and redo in single-player play through the records (V034-PLAN.md 1.7c, 1.7d).
+
 ## WoWEngine-update-459 (round 459, v0.3.4 update 459)
 
 - In the war map editor, select a unit's counter and press **+** for one more unit in its group or **-** for one

@@ -2605,6 +2605,17 @@ namespace wow
         // (round 393, TASKLIST A2) Ctrl+Z undoes the last ground edit, Ctrl+R puts the ground back as it was before
         if (setup.editor && !setup.network && popup.empty() && (SDL_GetModState() & SDL_KMOD_CTRL) && (key == SDLK_Z || key == SDLK_R))
         {
+            // (round 460) Ctrl+Z: a drag undone first when it came after the last ground edit
+            if (key == SDLK_Z && !moveUndo.empty() && moveUndo.back().groundAt >= groundUndo.size())
+            {
+                MoveUndo back = std::move(moveUndo.back());
+                moveUndo.pop_back();
+                for (const DragMove& m : back.was)
+                    for (size_t i = 0; i < units.size(); i++)
+                        if (units[i].id == m.id) { units[i].x = m.x; units[i].y = m.y; Muster(i, int(m.x), int(m.y)); }
+                SDL_Log("Editor: the drag of %zu vehicles undone", back.was.size());
+                return std::nullopt;
+            }
             GroundBack(key == SDLK_R);
             return std::nullopt;
         }
@@ -3256,6 +3267,15 @@ namespace wow
             if (!down && EndBoxButtonRect().Contains(hx, hy)) return EndBoxCommand();
             return std::nullopt;
         }
+        // (round 460) the editor's drag: Ctrl + the left button on a vehicle picks it up, letting go sets it down
+        if (!dragIds.empty())
+        {
+            if (!down) EditorDragDrop();
+            return std::nullopt;
+        }
+        if (setup.editor && !setup.network && down && !holo && popup.empty() && !walk.on && (SDL_GetModState() & SDL_KMOD_CTRL)
+            && EditorDragStart(x, y))
+            return std::nullopt;
         // (round 458) the hologram set down where the left button is pressed; the right button too (as Escape)
         if (holo && popup.empty())
         {
@@ -4047,7 +4067,19 @@ namespace wow
         AddGroup(g);
         std::vector<size_t> members;
         for (size_t i = first; i < units.size(); i++) members.push_back(i);
-        if (!members.empty() && !building) Place(members, placeX, placeY);
+        // (round 460, the owner: "spread them out a bit as per how many there are to triangle formations") the units
+        // set in a triangle (a grid for many) round the point, as the hologram showed them
+        if (!members.empty() && !building)
+        {
+            const auto at = Formation(int(members.size()), g.type);
+            for (size_t k = 0; k < members.size(); k++)
+            {
+                Unit& u = units[members[k]];
+                u.x = std::clamp(float(placeX) + at[k].first, 0.0f, float(land.WorldWidth() - 1));
+                u.y = std::max(0.0f, float(placeY) + at[k].second);
+                Muster(members[k], int(u.x), int(u.y));
+            }
+        }
         SDL_Log("Editor: type %d placed at %d,%d (%zu units)", g.type, placeX, placeY, members.size());
     }
 

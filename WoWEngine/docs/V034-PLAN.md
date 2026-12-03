@@ -49,6 +49,30 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   drag units in or out of groups easily": every element, units, buildings, scenery, pods, dragged with the round 458
   hologram, green where play would take it and red where not; a unit dragged off its group makes a group of its own,
   dropped on another joins it, any mix of types: SAVES.md "Groups up to 256")
+- [x] 1.7b (Round 460) The battle map editor's drag: Ctrl + the left button on a vehicle picks it up (with the
+  selection it's in, or its group), carried as the hologram (green or red), set down where the button is let go;
+  Ctrl+Z puts them back (after the ground edits since, as they were made). Next: buildings, scenery and pods dragged;
+  a unit dragged out of its group or onto another; the war map's counters dragged between sectors
+- [x] 1.7e (Round 460, the owner: "a triangle pathing or grid arrangement of units as per how many there are in the
+  group when you place them with the holographic preview") a group placed or dragged in the battle map editor stands in
+  a triangle (rows of 1, 2, 3 ... up to ten), a square grid past that, spaced by the type's size; the hologram shows
+  each unit where it will stand. A dragged selection already spread keeps its own arrangement
+- [ ] 1.7f Orders in the battle map editor (round 460, the owner: "units could be ordered around in the battlemap
+  editor as well, if this isnt already possible it should be, can be and sort of already is"): it is: the editor's
+  battle runs, both sides are the player's (H switches), and every order works; next, the editor's pause (the battle
+  held while the map is edited) with orders given while paused, and the records' replay to step them back
+- [ ] 1.7c Buildings placed on the war map (round 460, the owner: "as per placement rules in the battlemaps, especially
+  the original ai placement rules that we used for auto placement, could be extended to make buildings placeable in
+  the warmap in this way too which may need some refinement for the overall found location but we did try to tune the
+  level generation to building placement already so it should just fit ... at least in the editors, draggable
+  buildings from a build menu that gives all buildings, but in the warmap play menu it would require a constructor and
+  would just auto find its place on the buildmap"): in the editors, every building in a menu, dragged onto a sector of
+  the war map; in play, a building ordered on the war map needs a constructor there and finds its own place on the
+  sector's battle map by the AI's placement rules (the ones the battle uses for auto placement)
+- [ ] 1.7d Undo and redo in play (round 460, the owner: "with the replay system anyone could undo build or warmap moves
+  easily as well, so we can implement undo/redo there as well, during gameplay that is, provided it isnt online"): the
+  records already hold every order; a single-player game steps back through them (the state rebuilt from the last save
+  and the orders replayed short of the last), an option, off by default, never in a network match
 - [x] 1.7a (Round 459) + and - on a selected counter in the war map editor: its group one unit larger or smaller, up to
   the save's 256 (SAVES.md "Groups up to 256, mixed groups, and each block's own width")
 - [ ] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
@@ -215,6 +239,16 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   change; their reports kept in docs/review
 - [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
 - [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
+
+- [ ] 5.5 A battle map as a game's starting level (round 460, the owner: "in theory you could craft a battle map for
+  specific conditions and use scripts to craft it as well, then use that as the starting level for specially crafted
+  custom campaigns, note that somewhere the ability to use a battle map as the starting level or entry point to a game
+  rather than the warmap, then return to the warmap, along with super larger battlemaps and all the other before
+  scaled systems and ideas, IE : live battlemap to warmap level transition and groups to aid with making large
+  multiplayer more viable"): a custom campaign (or a skirmish) that opens on a battle map made by hand or by a script
+  (as the drawing scripts make earths), the war map coming after it; the live move between the two (a battle's end
+  handing straight on to the war map and back) and groups as the way large multiplayer games stay manageable; with
+  larger battle maps (the scales noted before)
 
 ## Far future (noted, not for v0.3.4)
 

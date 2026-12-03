@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 460
+
+- **Notes go where their subject is** (the owner: "properly split notes between markdown documents like sieve ideas or
+  battlemap ideas"): Sieve's in SIEVE-PROJECTS.md, the battle map's in BATTLEMAP.md, earths in MULTIVERSE.md, saves in
+  SAVES.md, every idea marked noted, done or built. Each round's changes in three places: PATCHNOTES.md (thorough),
+  DISCORD.md (short, for players) and README section 15 (the guide), kept agreeing.
+
+- **Placed groups stand in formation** (the owner): a triangle up to ten, a grid past that, the hologram showing it;
+  the original's own placing (Place) is left to the battle, the editor sets its units itself.
+- **Orders in the battle map editor already work** (the owner: "sort of already is"): both sides orderable; the
+  editor's pause and replay come next.
+- **A battle map can come first** (the owner): a game opening on a battle map, the war map after it, is planned as a
+  custom campaign's choice (V034-PLAN.md 5.5).
+- **Ctrl + drag moves, a plain drag still selects**: the editor's drag needs Ctrl so the battle's own box selection
+  and orders stay as they are; it takes the selection the unit is in, else its group, as Insert does.
+- **A drag's undo shares Ctrl+Z with the ground's**, each undone in the order made.
+- **War map buildings in play find their own place** (the owner): a constructor in the sector, the battle's AI
+  placement rules choosing where; the editors drag them where they like.
+- **Undo in play is single-player only** (the owner: "provided it isnt online"), built on the records' replay.
+
 ## Round 459
 
 - **+ and - go through the save's own form** (as the save editor's rows): found by the lead's id, so the war map's

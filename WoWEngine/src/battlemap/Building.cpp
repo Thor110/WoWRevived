@@ -202,6 +202,9 @@ namespace wow
         // else the space it takes is shown
         holoPic.clear();
         if (!CutOut(g.type, HoloW, HoloH, holoPic)) holoPic.clear();
+        holoType = g.type;
+        holoBuilding = g.list >= 2;
+        holoOffsets = holoBuilding ? std::vector<std::pair<float, float>>{ { 0.0f, 0.0f } } : Formation(int(std::max<size_t>(1, g.places.size())), g.type);
         holo = std::move(g);
         tool.reset();
         SDL_Log("Editor: type %d held to be placed (%s)", holo->type, holoPic.empty() ? "its footprint" : "its model");
@@ -220,18 +223,18 @@ namespace wow
     // as a small one
     bool BattleMap::HoloOk(int wx, int wy) const
     {
-        if (!holo) return false;
-        auto u = setup.units->find(holo->type);
+        if (!holo && dragIds.empty()) return false;
+        auto u = setup.units->find(holoType);
         const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
-        const bool building = holo->list >= 2;
-        const bool water = holo->type >= 0x27 && holo->type <= 0x29;
+        const bool building = holoBuilding;
+        const bool water = holoType >= 0x27 && holoType <= 0x29;
         return PostOk(wx, wy, building ? ((2 * half) + 14) & ~15 : 16, building && water);
     }
 
     void BattleMap::DrawHolo(Canvas& canvas) const
     {
         int wx, wy;
-        if (!holo || !HoloPoint(wx, wy)) return;
+        if ((!holo && dragIds.empty()) || !HoloPoint(wx, wy)) return;
         const bool ok = HoloOk(wx, wy);
         uint32_t* px = canvas.Pixels();
         const int cw = canvas.Width(), ch = canvas.Height();
@@ -249,21 +252,30 @@ namespace wow
         };
         if (!holoPic.empty())
         {
-            const int x0 = sx - HoloW / 2, y0 = sy - HoloH * 2 / 3;
-            for (int y = 0; y < HoloH; y++)
-                for (int x = 0; x < HoloW; x++)
-                {
-                    const uint32_t c = holoPic[size_t(y) * size_t(HoloW) + size_t(x)];
-                    if (!c) continue;
-                    const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
-                    tint(x0 + x, y0 + y, lum);
-                }
+            // one for each unit, at its place in the formation (the back ones first)
+            std::vector<std::pair<float, float>> at = holoOffsets.empty() ? std::vector<std::pair<float, float>>{ { 0.0f, 0.0f } } : holoOffsets;
+            std::sort(at.begin(), at.end(), [](const auto& a, const auto& b) { return a.second < b.second; });
+            for (const auto& [ox, oy] : at)
+            {
+                const int px0 = wx + int(ox), py0 = std::max(0, wy + int(oy));
+                const int gx = std::clamp(px0, 0, std::max(0, land.WorldWidth() - 1));
+                const int ux = px0 - scrollX, uy = land.ProjectY(py0, land.HeightAt(gx, py0)) - scrollY;
+                const int x0 = ux - HoloW / 2, y0 = uy - HoloH * 2 / 3;
+                for (int y = 0; y < HoloH; y++)
+                    for (int x = 0; x < HoloW; x++)
+                    {
+                        const uint32_t c = holoPic[size_t(y) * size_t(HoloW) + size_t(x)];
+                        if (!c) continue;
+                        const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
+                        tint(x0 + x, y0 + y, lum);
+                    }
+            }
             return;
         }
         // no model to show: the space it takes, filled, on the ground
-        auto u = setup.units->find(holo->type);
+        auto u = setup.units->find(holoType);
         const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
-        const int size = holo->list >= 2 ? ((2 * half) + 14) & ~15 : 24, h = size / 2;
+        const int size = holoBuilding ? ((2 * half) + 14) & ~15 : 24, h = size / 2;
         for (int y = -h; y <= h; y += 2)
             for (int x = -h; x <= h; x += 2)
             {
@@ -272,5 +284,114 @@ namespace wow
                 const int lum = (std::abs(x) >= h - 1 || std::abs(y) >= h - 1) ? 255 : 90;
                 tint(qx, qy, lum); tint(qx + 1, qy, lum); tint(qx, qy + 1, lum); tint(qx + 1, qy + 1, lum);
             }
+    }
+}
+
+namespace wow
+{
+    // (round 460) a drag begun on a vehicle under the mouse: the selected vehicles it's among, else its own group's
+    bool BattleMap::EditorDragStart(int x, int y)
+    {
+        const Unit* under = HotspotAt(x, y);
+        if (!under || !under->vehicle)
+        {
+            SDL_Log("Editor: no vehicle under %d,%d to drag", x, y);
+            return false;
+        }
+        const bool inSelection = under->group >= 0 && size_t(under->group) < selected.size() && selected[size_t(under->group)];
+        dragIds.clear();
+        for (const Unit& u : units)
+        {
+            if (!u.vehicle) continue;
+            const bool take = inSelection ? (u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
+                                          : u.group == under->group;
+            if (take) dragIds.push_back(u.id);
+        }
+        if (dragIds.empty()) return false;
+        holoType = under->type;
+        holoBuilding = false;
+        {
+            double cx = 0, cy = 0;
+            std::vector<const Unit*> ms;
+            for (const Unit& u : units) if (std::find(dragIds.begin(), dragIds.end(), u.id) != dragIds.end()) { ms.push_back(&u); cx += u.x; cy += u.y; }
+            cx /= double(ms.size());
+            cy /= double(ms.size());
+            double spread = 0;
+            for (const Unit* u : ms) spread = std::max(spread, std::abs(u->x - cx) + std::abs(u->y - cy));
+            holoOffsets.clear();
+            if (spread < Radius46(holoType)) holoOffsets = Formation(int(ms.size()), holoType);     // (all on one spot: spread out)
+            else for (const Unit* u : ms) holoOffsets.push_back({ float(u->x - cx), float(u->y - cy) });
+        }
+        holoPic.clear();
+        if (!CutOut(holoType, HoloW, HoloH, holoPic)) holoPic.clear();
+        SDL_Log("Editor: %zu vehicles picked up to drag", dragIds.size());
+        return true;
+    }
+
+    // let go: each dragged vehicle put about the point under the mouse as they stood round their middle (as Insert
+    // does), what they were kept to undo
+    void BattleMap::EditorDragDrop()
+    {
+        int wx = 0, wy = 0;
+        const bool at = HoloPoint(wx, wy);
+        if (at && !dragIds.empty() && !HoloOk(wx, wy)) SDL_Log("Editor: set down where play wouldn't take it");
+        const std::vector<int> ids = std::move(dragIds);
+        dragIds.clear();
+        holoPic.clear();
+        if (ids.empty() || !at) return;
+        double cx = 0, cy = 0;
+        int n = 0;
+        for (const Unit& u : units)
+            if (std::find(ids.begin(), ids.end(), u.id) != ids.end()) { cx += u.x; cy += u.y; n++; }
+        if (!n) return;
+        cx /= n;
+        cy /= n;
+        MoveUndo undo{ {}, groundUndo.size() };
+        size_t k = 0;
+        for (size_t i = 0; i < units.size(); i++)
+        {
+            Unit& u = units[i];
+            if (std::find(ids.begin(), ids.end(), u.id) == ids.end()) continue;
+            undo.was.push_back({ u.id, u.x, u.y });
+            const auto [ox, oy] = k < holoOffsets.size() ? holoOffsets[k] : std::pair<float, float>{ float(u.x - cx), float(u.y - cy) };
+            k++;
+            u.x = std::clamp(float(wx) + ox, 0.0f, float(land.WorldWidth() - 1));
+            u.y = std::max(0.0f, float(wy) + oy);
+            Muster(i, int(u.x), int(u.y));
+        }
+        holoOffsets.clear();
+        moveUndo.push_back(std::move(undo));
+        if (moveUndo.size() > 200) moveUndo.erase(moveUndo.begin());
+        SDL_Log("Editor: %d vehicles dragged to %d,%d", n, wx, wy);
+    }
+}
+
+namespace wow
+{
+    // (round 460) n units' places round a point: a triangle of rows (1, 2, 3 ... from the front), up to ten; a square
+    // grid past that; spaced by the type's size so none stands on another
+    std::vector<std::pair<float, float>> BattleMap::Formation(int n, int type) const
+    {
+        std::vector<std::pair<float, float>> at;
+        n = std::max(1, n);
+        const float gap = float(std::max(16, Radius46(type) * 2 + 8));
+        if (n <= 10)
+        {
+            for (int row = 0; int(at.size()) < n; row++)
+                for (int k = 0; k <= row && int(at.size()) < n; k++)
+                    at.push_back({ (float(k) - float(row) / 2.0f) * gap, float(row) * gap * 0.87f });
+        }
+        else
+        {
+            const int side = int(std::ceil(std::sqrt(double(n))));
+            for (int i = 0; i < n; i++) at.push_back({ float(i % side) * gap, float(i / side) * gap });
+        }
+        // about their middle
+        float mx = 0, my = 0;
+        for (const auto& [x, y] : at) { mx += x; my += y; }
+        mx /= float(at.size());
+        my /= float(at.size());
+        for (auto& [x, y] : at) { x -= mx; y -= my; }
+        return at;
     }
 }

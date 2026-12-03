@@ -936,7 +936,22 @@ namespace wow
         bool Holding() const { return holo.has_value(); }
     private:
         std::optional<BattleGroup> holo;
-        std::vector<uint32_t> holoPic;          // the type's model cut out (CutOut), empty when none of it is on the map
+        std::vector<uint32_t> holoPic;
+        // (round 460, the owner: "a triangle pathing or grid arrangement of units as per how many there are in the
+        // group when you place them with the holographic preview") each unit's place round the point, world units
+        std::vector<std::pair<float, float>> holoOffsets;
+        std::vector<std::pair<float, float>> Formation(int n, int type) const;
+        int holoType = 0;                       // (round 460) what the hologram is: the held group's, or the dragged units'
+        bool holoBuilding = false;
+        // (round 460, V034-PLAN.md 1.7, the owner: "drag and drop any old map element around the map within reason as
+        // per the red/green viewing rules") Ctrl + the left button on a vehicle in the editor: it (or the selection it's
+        // in) dragged as the hologram, set down where the button is let go; Ctrl+Z puts them back
+        struct DragMove { int id; float x, y; };
+        std::vector<int> dragIds;
+        struct MoveUndo { std::vector<DragMove> was; size_t groundAt; };
+        std::vector<MoveUndo> moveUndo;
+        bool EditorDragStart(int x, int y);
+        void EditorDragDrop();          // the type's model cut out (CutOut), empty when none of it is on the map
         static constexpr int HoloW = 200, HoloH = 200;
         bool HoloPoint(int& wx, int& wy) const;
         bool HoloOk(int wx, int wy) const;

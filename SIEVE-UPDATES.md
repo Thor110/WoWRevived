@@ -176,3 +176,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 457 | 457 (the engine at 383) | - | - | WoWEngine only: the drawing's View kept; the preview shaded alike (V); the zoom into the drawing |
 | 458 | 458 (the engine at 383) | - | - | WoWEngine only: the battle map editor's placing by hologram |
 | 459 | 459 (the engine at 383) | - | - | WoWEngine only: + and - on a war map editor counter's group |
+| 460 | 460 (the engine at 383) | - | - | WoWEngine only: the battle map editor's Ctrl+drag with the hologram |
