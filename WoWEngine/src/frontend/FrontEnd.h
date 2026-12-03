@@ -348,6 +348,7 @@ namespace wow
         // the one read now
         bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit, const std::vector<uint8_t>* before = nullptr);
         std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
+        std::vector<std::string> editUndoLine;          // (round 483) with each, a Multiverse game's line as it was
         std::string editUndoPath;                       // the game they're of
         bool undoing = false;
         int sureFrom = 0x90;

@@ -187,7 +187,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   earth: Make this earth sets homes= and keeps the earth as made, nothing drawn. (The drawing's New seed, the owner:
   "the warmap editor also needs to be able to generate seeds": a fresh seed's earth in the drawing, Ctrl+Z past its
   first stroke back to the earth before.)
-- [ ] A7b. A home moved in a running game (the owner, round 453: "from the warmap main map, editor map etc"): the
+- [x] A7b. A home moved in a running game (the owner, round 453: "from the warmap main map, editor map etc"): the
   war map editor's Edit sector moving a side's HQ (its command building) to another sector, undone as every edit
   is (A1), and recorded as the replays record moves
 - [ ] A8. (Round 453, the owner) Brushes for the war map drawing: a seam brush that pulls a border round and redraws
@@ -1022,7 +1022,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 - [ ] V34-1. The editors flow into one another: Ctrl+F1-F8 and the Editors list (built round 453, A4); from inside a
   battle map too (not yet); every editor's Escape back where it came from
 - [x] V34-2. Seeds from the war map editor: the drawing's New seed (built round 453); the earth editor's N
-- [ ] V34-3. Homes anywhere: on the drawing (built round 453, A7a); in a running game from the war map editor (A7b,
+- [ ] V34-3. Homes anywhere: on the drawing (built round 453, A7a); in a running game from the war map editor (A7b, round 483 for Multiverse games;
   not yet); undone, and recorded as replays record moves
 - [ ] V34-4. Instant builds and placing in the editors: the battle map editor's U (built 395-396), the war map
   editor's Edit sector (built 351-352), instant builds (X1); dragging units and counters (A11, not yet)

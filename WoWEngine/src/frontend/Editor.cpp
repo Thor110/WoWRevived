@@ -40,6 +40,7 @@ namespace wow
         constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
+        constexpr int CmdEditHome = 0x908B;         // (round 483, V034-PLAN.md 1.8) a Multiverse game's home moved here: param 0 the Humans', 1 the Martians'
         constexpr int CmdEditRemove = 0x903C;       // an object removed: param list x 1000 + its place in the list
         constexpr int CmdEditAddList = 0x903D;      // the unit types to add: param faction x 1000 + page
         constexpr int CmdEditAdd = 0x903E;          // a unit added: param faction x 100000 + type
@@ -234,7 +235,7 @@ namespace wow
                     Show(std::move(m));
                     return true;
                 }
-                if (!map->Editing()) { editUndo.clear(); editUndoPath = lastGamePath; }
+                if (!map->Editing()) { editUndo.clear(); editUndoLine.clear(); editUndoPath = lastGamePath; }
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
                 SDL_Log("Editor %s", map->Editing() ? "on" : "off");
@@ -310,6 +311,17 @@ namespace wow
             if (editUndo.empty() || editUndoPath != lastGamePath) return true;
             std::vector<uint8_t> before = std::move(editUndo.back());
             editUndo.pop_back();
+            // (round 483) the Multiverse line as it was with it (a home moved back), written before the reload reads it
+            if (!editUndoLine.empty())
+            {
+                const std::string line = std::move(editUndoLine.back());
+                editUndoLine.pop_back();
+                if (!line.empty() && playingEarth && line != skirmish::Describe(*playingEarth))
+                {
+                    const std::string text = line + "\r\n";
+                    WriteSaveFile(SlotFile(playingSlot).string() + ".multiverse", std::vector<uint8_t>(text.begin(), text.end()));
+                }
+            }
             undoing = true;
             const bool done = ApplySaveEdit([&](SaveFile& save) { save = SaveFile::Parse(before); return true; });
             undoing = false;
@@ -488,6 +500,39 @@ namespace wow
             });
             Show(EditSectorMenu(editSector));
             return true;
+        case CmdEditHome:
+        {
+            // (round 483, V034-PLAN.md 1.8; the owner: "less while it was running and more during the editor phases")
+            // the side's home moved to this sector: the line's homes= changed and written beside the save, the side's
+            // base (its constructions in the old home, which stand on the home's borrowed battle map, London's or the
+            // landing's, and so go with it) moved over, the sector made the side's; the earth made again on the reload
+            WarMap* map = ActiveWarMap();
+            if (!map || !playingEarth || !MultiverseGame() || playingSlot < SaveSlot::First) return true;
+            const bool human = command.param == 0;
+            const int from = human ? warmap::Geo().humanHome : warmap::Geo().martianHome;
+            const int other = human ? warmap::Geo().martianHome : warmap::Geo().humanHome;
+            const int to = editSector;
+            if (to == from || to == other || to < 1) { Show(EditSectorMenu(editSector)); return true; }
+            const size_t list = (human == map->PlayersHuman()) ? 2 : 3;
+            skirmish::Settings line = *playingEarth;
+            (human ? line.humanHome : line.martianHome) = to;
+            (human ? line.martianHome : line.humanHome) = other;
+            const bool done = ApplySaveEdit([&](SaveFile& save) {
+                auto& old = save.Sector(from).lists[list];
+                auto& here = save.Sector(to).lists[list];
+                SDL_Log("Editor: the %s' home moved from sector %d to %d, %zu constructions with it", human ? "Humans" : "Martians", from, to, old.size());
+                for (SaveObject& o : old) here.push_back(std::move(o));
+                old.clear();
+                save.Sector(to).SetOwner(human ? 0 : 1);
+                const std::string text = skirmish::Describe(line) + "\r\n";
+                return WriteSaveFile(SlotFile(playingSlot).string() + ".multiverse", std::vector<uint8_t>(text.begin(), text.end()));
+            });
+            if (WarMap* again = ActiveWarMap(); again && done)
+                again->Message(enginetext::FillText(enginetext::FillText(res.String(enginetext::EdHomeMoved),
+                    res.String(human ? enginetext::SkHumans : enginetext::SkMartians)), res.String(warmap::NameText(to))));
+            Show(EditSectorMenu(editSector));
+            return true;
+        }
         case CmdEditRemove:
             ApplySaveEdit([this, &command](SaveFile& save) {
                 auto& list = save.Sector(editSector).lists[size_t(std::clamp(command.param / 1000, 0, 5))];
@@ -720,7 +765,7 @@ namespace wow
             campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
             customCampaign = kind == Custom;
             const std::string path = KindPath(kind, res.Human(), slot);
-            editUndo.clear();     // (round 393: a game opened afresh, nothing of another's to undo)
+            editUndo.clear(); editUndoLine.clear();     // (round 393: a game opened afresh, nothing of another's to undo)
             StartWarMap(path, {}, slot, true);
             if (WarMap* map = ActiveWarMap())
             {
@@ -749,6 +794,8 @@ namespace wow
         }
         auto data = map->SaveData();
         if (!data) return false;
+        // (round 483) a Multiverse game's line as it was, kept with the save to undo a home moved
+        const std::string lineBefore = playingEarth && MultiverseGame() ? skirmish::Describe(*playingEarth) : std::string();
         try
         {
             SaveFile save = SaveFile::Parse(*data);
@@ -758,9 +805,10 @@ namespace wow
             // (round 393, TASKLIST A1) what it was before, kept to undo (the last 200 edits of this game)
             if (!undoing)
             {
-                if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoPath = lastGamePath; }
+                if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoLine.clear(); editUndoPath = lastGamePath; }
                 editUndo.push_back(before ? *before : *data);
-                if (editUndo.size() > 200) editUndo.erase(editUndo.begin());
+                editUndoLine.push_back(lineBefore);
+                if (editUndo.size() > 200) { editUndo.erase(editUndo.begin()); editUndoLine.erase(editUndoLine.begin()); }
             }
         }
         catch (const std::exception& e) { SDL_Log("Editor: the edit couldn't be made (%s)", e.what()); return false; }
@@ -793,6 +841,15 @@ namespace wow
             auto sideName = [&](bool human) { return res.String(human ? enginetext::SkHumans : enginetext::SkMartians); };
             const int owner = save->Sector(sector).Owner();
             m->AddButtonText(CmdEditOwner, res.String(enginetext::EdHeldBy) + ": " + (owner == 0 ? sideName(true) : owner == 1 ? sideName(false) : res.String(enginetext::EdNoOne)));
+            // (round 483, V034-PLAN.md 1.8) a Multiverse game's homes come from its line: either side's moved here
+            if (playingEarth && MultiverseGame())
+                for (int f = 0; f < 2; f++)
+                {
+                    const int home = f == 0 ? warmap::Geo().humanHome : warmap::Geo().martianHome;
+                    if (home == sector) m->AddHeadingText(enginetext::FillText(res.String(enginetext::EdHomeIs), sideName(f == 0)));
+                    else if (sector != (f == 0 ? warmap::Geo().martianHome : warmap::Geo().humanHome))
+                        m->AddButtonText(CmdEditHome, enginetext::FillText(res.String(enginetext::EdHomeHere), sideName(f == 0)), f);
+                }
             // the objects: the H lists the side played, the A lists the other (units, constructions, resources)
             int rows = 0;
             for (int list = 0; list < 6 && rows < 7; list++)

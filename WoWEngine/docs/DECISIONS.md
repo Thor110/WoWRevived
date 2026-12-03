@@ -5,7 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 483
+
+- (The owner) "continue working on that and try to get phase 1 finished up".
+- A home moved in the editor takes the side's base (its constructions in the old home) with it: the home sectors
+  borrow London's and the Martians' landing's battle maps, so the base's places only fit the home's map; units stay
+  where they are. Whatever stands in the new home already stays too.
+- Only for Multiverse games, whose homes come from their settings line (homes=, as the earth editor's drawing places
+  them, round 453); the original earth's homes are fixed by the original's tables until 2.17.
+- Undone as every edit is: the editor's Undo keeps the line with the save, and puts both back.
+
 ## Round 482
+
+- (The owner, on 1.8) "it would less be while it was running and more during the editor phases of the map, just to
+  make sure that is understood": moving a home is an editor's job (the earth editor, the war map editor, a game opened
+  in the save editor), not something done in the middle of play.
 
 - Undo in play steps back to the game as it was before an order, kept as the save's bytes, rather than replaying a
   record from the last save: the war map has no record of its own in single player, and the save's form is the one

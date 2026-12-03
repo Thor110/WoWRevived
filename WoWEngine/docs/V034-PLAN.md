@@ -136,9 +136,14 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   warmap or battlemap in their own way"): done, Ctrl+F1-F8 from the battle map editor (it's left as Return to Warmap
   leaves it, then the editor opens); next, editors over the battle without leaving it (the AI's tables, the game's
   text, the .ojd's records), the AI and OJD editors brought into the engine from WoW Viewer
-- [ ] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
+- [x] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
   the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
-  earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves
+  earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves.
+  (Round 482, the owner: "it would less be while it was running and more during the editor phases of the map, just to
+  make sure that is understood"): a home moved in the editors (the earth editor, the war map editor, the save
+  editor's game), not in the middle of play. Round 483: a Multiverse game opened in the editor, Edit sector, "Make it
+  the Humans' / Martians' home": the line's homes= written beside the save, the side's base moved with it, the earth
+  made again on the reload, Ctrl+Z (the editor's Undo) putting both back. The original earth's homes are 2.17's
 - [ ] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
   war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the

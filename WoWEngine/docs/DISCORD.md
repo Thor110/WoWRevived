@@ -177,3 +177,4 @@ new lines go at the end.
 - The battle map editor: Space pauses the battle while you edit; orders given meanwhile wait and go when it runs on.
 - The war map editor: B for a menu of every building; carry one over the map, green where it fits, click to place it. Ctrl+Z takes it out.
 - New option, Undo in play: Ctrl+Z on the war map takes your last order back, Ctrl+Y makes it again (single player).
+- The editor, Multiverse games: Edit sector can make any sector the Humans' or the Martians' home; the base moves with it, Ctrl+Z puts it back.

@@ -100,7 +100,8 @@ Humans' or the Martians' start, or a random map from a seed (the same seed and s
 the Skirmish menu's War map does). It opens in the editor; change what you like, then in the war map's menu
 (Escape) choose "Save as a campaign", type its name and author, and "Save it". Two files are written in the
 Campaigns folder of the main folder, <name>.000 and <name>.txt, and the campaign is offered under Custom Campaigns
-straight away. README-CUSTOM-CAMPAIGNS.txt says what else it can have: a briefing, movies, its own colours. (A civil
+straight away. In a Multiverse game in the editor, a sector's Edit sector menu can make it either side's home: its
+base moves with it, the earth is made again, and Undo (Ctrl+Z on the map) puts it back. README-CUSTOM-CAMPAIGNS.txt says what else it can have: a briefing, movies, its own colours. (A civil
 war's save can't be made a campaign yet.)
 
 Each save gets a small file beside it, <save>.rules, with a code for the rules it was played with (the settings

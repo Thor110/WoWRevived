@@ -177,7 +177,8 @@ namespace wow::enginetext
         BeEdPaused, BeEdWaiting, KyEdPause,                                                                  // 2118-2120 (round 480)
         WmHolding, WmPlaced, KyWarBuildings,                                                                 // 2121-2123 (round 481)
         PlUndone, PlRedone, PlNoUndo, PlSetOff,                                                              // 2124-2127 (round 482)
-        Last = 2127,
+        EdHomeHere, EdHomeIs, EdHomeMoved,                                                                   // 2128-2130 (round 483)
+        Last = 2130,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -920,6 +921,9 @@ namespace wow::enginetext
         { PlRedone, { "The order made again.", "L'ordre refait.", "Der Befehl wieder gegeben.", "L'ordine ridato.", "La orden rehecha." } },
         { PlNoUndo, { "Nothing to take back or make again.", "Rien à annuler ni à refaire.", "Nichts zurückzunehmen oder wiederzugeben.", "Niente da annullare o rifare.", "Nada que deshacer ni rehacer." } },
         { PlSetOff, { "Too late to take it back: they've set off.", "Trop tard pour l'annuler : ils sont partis.", "Zu spät zum Zurücknehmen: sie sind aufgebrochen.", "Troppo tardi per annullarlo: sono partiti.", "Demasiado tarde para deshacerla: ya han partido." } },
+        { EdHomeHere, { "Make it the %s' home", "En faire le foyer des %s", "Zur Heimat der %s machen", "Farne la patria dei %s", "Hacerlo el hogar de los %s" } },
+        { EdHomeIs, { "The %s' home", "Le foyer des %s", "Die Heimat der %s", "La patria dei %s", "El hogar de los %s" } },
+        { EdHomeMoved, { "The %s' home moved to %s, their base with it. Ctrl+Z puts it back.", "Le foyer des %s déplacé à %s, avec leur base. Ctrl+Z le remet.", "Die Heimat der %s nach %s verlegt, ihre Basis mit. Strg+Z setzt sie zurück.", "La patria dei %s spostata a %s, con la loro base. Ctrl+Z la rimette.", "El hogar de los %s movido a %s, con su base. Ctrl+Z lo devuelve." } },
         { KyWarBuildings, { "Editor: buildings to place", "Éditeur : bâtiments à placer", "Editor: Gebäude zum Setzen", "Editor: edifici da piazzare", "Editor: edificios para colocar" } },
         { ResNoImage, { "IMAGE NOT FOUND", "IMAGE INTROUVABLE", "BILD NICHT GEFUNDEN", "IMMAGINE NON TROVATA", "IMAGEN NO ENCONTRADA" } },
         { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },

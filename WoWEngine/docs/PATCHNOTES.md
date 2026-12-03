@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-483 (round 483, v0.3.4 update 483)
+
+- A home moved in the editor (V034-PLAN.md 1.8; the owner: "it would less be while it was running and more during
+  the editor phases of the map"): in a Multiverse game opened in the editor, a sector's Edit sector menu has "Make it
+  the Humans' home" and "Make it the Martians' home" (the home it already is says so). The side's base (its buildings
+  in the old home, which stand on the home's battle map, London's or the landing's, and go with it) moves there, the
+  sector becomes the side's, and the earth is made again with the new home (the game's settings line beside its save
+  gets homes=). Ctrl+Z on the map, or the editor's Undo, puts the home, the base and the line back. The original
+  earth's homes stay where they are (V034-PLAN.md 2.17).
+- Underneath: CmdEditHome (0x908B) in FrontEnd::EditorCommand; FrontEnd::editUndoLine (the Multiverse line kept with
+  each edit, written back before the undo's reload); engine texts EdHomeHere, EdHomeIs, EdHomeMoved (2128-2130).
+
 ## WoWEngine-update-482 (round 482, v0.3.4 update 482)
 
 - Undo and redo in play (V034-PLAN.md 1.7d, the owner: "undo build or warmap moves ... during gameplay that is,

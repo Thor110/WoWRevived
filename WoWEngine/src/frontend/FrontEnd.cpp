@@ -2083,7 +2083,7 @@ namespace wow
                     // (round 453) started from the editors' Ctrl+F3: opened in the editor, both sides the player's
                     if (editorStartSeed && editorStartSeed == skirmishCampaign->seed)
                     {
-                        editUndo.clear();
+                        editUndo.clear(); editUndoLine.clear();
                         map->SetEditor(true, true);
                         map->Message(res.String(enginetext::EdOpened));
                     }

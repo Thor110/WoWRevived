@@ -783,6 +783,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 119. **Round 482**: undo and redo in play, `[Modern] "Undo in play"` (WarMap::undoPoint before each changing order; Ctrl+Z / Ctrl+Y reopen the war map from the kept bytes; cleared by a battle; never networked; refused once the move's units have set off, WarMap::AnySetOff, as the right button's cancel).
 
+120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
