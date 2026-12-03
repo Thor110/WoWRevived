@@ -409,8 +409,26 @@ namespace wow
 
     void BattleMap::EditorLandPod()
     {
+        harmlessBlasts = true;      // (round 473: its blasts shown, nothing harmed)
         LandPod(sun, placeX, placeY);
+        harmlessBlasts = false;
         SDL_Log("Editor: a pod landed at %d,%d from the place menu", placeX, placeY);
+    }
+
+    void BattleMap::EditorLandPodBy(int builderRef)
+    {
+        int x = placeX, y = placeY;
+        for (const Unit& u : units)
+            if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && setup.groups[size_t(u.ref)].ref == builderRef)
+            {
+                x = int(u.x);
+                y = int(u.y) + Radius46(u.type) + Radius46(0xB3) + 32;     // (clear of the builder, the pod's own radius out)
+                break;
+            }
+        harmlessBlasts = true;      // (the owner: the game's landing explosion shown "in the editor as well when you place one")
+        LandPod(sun, x, y);
+        harmlessBlasts = false;
+        SDL_Log("Editor: a pod landed at %d,%d from the Build List", x, y);
     }
 
     // (round 462) [Editor] "Build lists in the editor": the vehicles a factory's Build List made at once on the war map

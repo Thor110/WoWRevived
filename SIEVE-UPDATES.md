@@ -189,3 +189,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 470 | 470 (the engine at 383) | - | - | WoWEngine only: the editor's choice of icon set for the other side's types |
 | 471 | 471 (the engine at 383) | - | - | WoWEngine only: notes on the leftover Build List icons |
 | 472 | 472 (the engine at 383) | - | - | WoWEngine only: the leftover Build List icons filtered |
+| 473 | 473 (the engine at 383) | - | - | WoWEngine only: the pod in the editor's Build Lists, harmless editor pods |

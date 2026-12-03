@@ -934,7 +934,9 @@ namespace wow
         int Sector() const { return setup.sector; }
         void EditorPlace(BattleGroup g);
         void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
-        void EditorLandPod();       // (round 461) the place menu's pod: landed where U was pressed
+        void EditorLandPodBy(int builderRef);   // (round 473) the editor's Build List's pod: landed below the builder
+        void EditorLandPod();
+        bool harmlessBlasts = false;    // (round 473) Explode shows and sounds, but harms nothing (the editor's pods)       // (round 461) the place menu's pod: landed where U was pressed
         // (round 458, V034-PLAN.md 2.10, the owner: "a holographic light green theoretical model of units and buildings
         // when we drag them off the build menu") the group held under the mouse as a light green hologram (red where
         // play wouldn't take it) until a click sets it down there; Escape sets it down where U was pressed

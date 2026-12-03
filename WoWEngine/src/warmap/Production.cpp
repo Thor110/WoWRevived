@@ -70,6 +70,10 @@ namespace wow
                         if (type >= 1 && type <= 1008 && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
                             && std::find(others.begin(), others.end(), type) == others.end()) others.push_back(type);
             out.insert(out.end(), others.begin(), others.end());
+            // (round 473, V034-PLAN.md 1.7k; the owner: "for the pod I mostly meant that we can find it in a menu
+            // somewhere, like the build menu") a Martian builder's list ends with the pod, as U's place menu has it
+            if (side == 1 && unitData.count(warmap::PodType) && std::find(out.begin(), out.end(), warmap::PodType) == out.end())
+                out.push_back(warmap::PodType);
             return out;
         }
         for (const auto& [type, u] : unitData)

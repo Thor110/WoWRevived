@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 473
+
+- **An editor's pod harms nothing**: its landing blasts are heard and scorch the ground as the original's do, but their
+  damage is left out in the editor, as a placement tool shouldn't destroy what's being laid out. In play a pod's
+  blasts are as the original's.
+- **A pod request carries its sector and load** (the owner's ask, V034-PLAN.md 2.23): random as the original where not
+  chosen, so the original's behaviour is the default of the new one.
+- **Both factions in a Build List only with each type's own half of the icons** (the owner, V034-PLAN.md 2.25): Human
+  types grey, Martian types green, whichever list they're in.
+
 ## Round 472
 
 - **The leftovers are the Martian file's Human types only**: dumped, the Human file's Martian pictures are proper

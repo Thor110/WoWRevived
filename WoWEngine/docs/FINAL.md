@@ -769,6 +769,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 107. **Round 470**: `[Editor] "Other side's icons"` (grey or coloured); the Build List's icon sets written up (ARTWORK.md).
 108. **Round 471**: the leftover icons noted for filtering (ARTWORK.md, V034-PLAN.md 2.22).
 109. **Round 472**: the leftover icons filtered (`"Other side's icons"` 1 filtered, 2 unfiltered); the Human file dumped.
+110. **Round 473**: the pod in a Martian builder's editor list (BattleMap::EditorLandPodBy); harmlessBlasts for the editor's pods.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

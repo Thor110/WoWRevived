@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-473 (round 473, v0.3.4 update 473)
+
+- The pod in the editor's Build Lists: with `[Editor] "Build lists in the editor"` on, a Martian builder's list ends
+  with the pod (type 0xB3); picked on the battle map, a pod lands below the builder, clear of it.
+- An editor's pod lands as the game's does, with its two blasts (type 0x3DA: heard, and the ground scorched into the
+  crater the original leaves; the owner: "I believe there is an explosion animation for a pod landing ... we could do
+  that in the editor as well"), but harms nothing: the blasts' damage is left out in the editor (U's pod and P's too),
+  so a pod set down beside a building doesn't destroy it. 0x3DA itself has no picture of its own (no model, no parts):
+  what the original shows is the scorched crater.
+- Noted (V034-PLAN.md 2.23-2.25): asking for a pod with its landing sector and load chosen or random; a tooltip on
+  every Build List item (name, description or both); both factions in every Build List, each type's own icons.
+
 ## WoWEngine-update-472 (round 472, v0.3.4 update 472)
 
 - The leftover icons are filtered out: with `[Editor] "Other side's icons"=1`, the Human types' pictures in the Martian

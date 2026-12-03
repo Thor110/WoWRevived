@@ -227,6 +227,8 @@ namespace wow
         if (hit >= 200 && hit < 300)
         {
             const int type = l.items[size_t(hit - 200)].first;
+            // (round 473) the editor's pod: landed by the battle map beside the builder
+            if (type == warmap::PodType && EditorBuildLists()) { result.pod = battle; return result; }
             if (!ItemEnabled(ref, type)) return result;
             auto u = unitData.find(type);
             // (update 280) the click's action is the caller's to issue as a command (BuildAction carries it out)

@@ -3362,6 +3362,7 @@ namespace wow
             if (c.taken)
             {
                 if (c.placeType) StartPlacing(c.placeType);
+                if (c.pod && setup.editor) EditorLandPodBy(setup.build->WindowRef());     // (round 473)
                 if (c.action) Issue({ game::BattleBuild, 0, {}, { c.action, c.actionRef, c.actionValue } });
                 return std::nullopt;
             }

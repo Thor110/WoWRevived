@@ -322,6 +322,19 @@ namespace wow
             else if (part.a >= 334 && part.a <= 346) AddLight(part.a, px, py, land.HeightAt(px, py) + pz);
             else SpawnPart(part.a, px, py, pz, 0);
         }
+        // (round 473) the editor's pod: its landing blasts heard and the ground scorched (the original's "scorched
+        // crater with the blast"), nothing harmed
+        if (harmlessBlasts)
+        {
+            if (z < 64)
+            {
+                const int vx = std::clamp((int(uint32_t(x) << 16) + land.HalfCell()) / land.Cell(), 0, land.Width() - 1);
+                const int vy = std::clamp((int(uint32_t(y) << 16) + land.HalfCell()) / land.Cell(), 0, land.Height() - 1);
+                const int terrain = land.At(vx, vy).atm & 15;
+                if (terrain < 1 || terrain > 3) land.Scorch(x, y, radius, power);
+            }
+            return;
+        }
         if (area)
         {
             AreaDetonate(type, x, y, radius, power, firer, attacker, weapon);

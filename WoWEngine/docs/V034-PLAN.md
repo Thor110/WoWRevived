@@ -84,7 +84,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   menu") the pod in the battle map editor's place menu (U), first among the Martian units
 - [x] 1.7k (Done in round 462: `[Editor] "Build lists in the editor"`, U's menu kept; the vehicles stand beside their
   factory, buildings placed finished. Round 469: the other side's types of the builder's kind after its own (a factory's the other side's
-  factories', a builder's the other side's builders'). Next: the pod in a Martian builder's list, as U's menu has it.) The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
+  factories', a builder's the other side's builders'). Round 473: the pod at the end of a Martian builder's list, landed below the builder, harmless in the editor.) The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
   repurpose and re-use the construction vehicle and factorys building menus rather than a new one like that, perhaps
   we can offer both as options"): in the battle map editor, the construction vehicle's and the factory's Build Lists
   (their icons, a pod's among the Martians') opening with every type of either side, a pick held as the hologram; an
@@ -236,6 +236,28 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
+- [ ] 2.25 (Noted round 473, the owner: "my thinking is eventually the human and martian build lists can show both
+  factions, but only when we have made it so that it shows the grey ones for the human units and the green ones for
+  the martian units, this should be easy to figure out as it will be one half of them as per the ones used or not used
+  in the build list for each faction currently") Both factions in every Build List, in play as well as the editor (an
+  option): each type's picture from the half of the sprite its own side uses, the Human types' grey frames and the
+  Martian types' green ones, so neither side's list shows the leftovers. Built on round 469's other-side lists and
+  round 472's filter (2.22): what's left is the choice of frame by the type's side rather than the list's, and the
+  rules for building the other side's types outside the editor.
+- [ ] 2.24 (Noted round 473, the owner: "we can also add a hover over tooltip to the build list items throughout the
+  game that describes or states what it is you are hovering over by name or description or both, most or all
+  buildings and units already have a name and description for example to pull from") A tooltip on each Build List item,
+  war map and battle map, its type's name (the unit table's nameText, record 21), its description, or both (an
+  option choosing which), in the tooltip style the battle map's right-click menu has (round 238).
+- [ ] 2.23 (Noted round 473, the owner: "for the custom pod research option there is a way to request or specificy
+  when you start researching one or building one, where it will land and what units it will contain or if it gets a
+  random assortment like the original"; "I believe we implemented that somewhere along the lines already but access to
+  those options for it would be good") Not built yet: today DropPod always draws the sector (podSectors[rand() & 7])
+  and the load (one of the original's four) at random; the count and interval are the only rules (pod count, pod
+  hours). To build: a requested pod (the "Request a pod from Mars" research item, TASKLIST's notes of rounds 424 and
+  438, and the editor's Build List pod) carrying its own landing sector (chosen, or random among the pod sectors as the
+  original) and its own load (chosen types and counts, or one of the original's four at random), kept in the save,
+  shown when it's asked for; the same keys for a campaign or mod's own pods (pod sectors, pod loads).
 - [x] 2.22 (Done round 472 for the editor's Build Lists: "Other side's icons"=1 filters, 2 doesn't; the Human file
   dumped, its Martian pictures proper renders. Next: the same filter in any later icon picker.) (Noted round 471, the owner: "the grey ones I belive are the human side ones which is worth noting as the
   martian green ones have human units on some of them with slightly different colour renders, as mentioned they look
