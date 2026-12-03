@@ -154,7 +154,8 @@ namespace wow::enginetext
         CoVision, CoVisNormal, CoVisProtan, CoVisDeutan, CoVisTritan,                                         // 1951-1955 (round 431)
         MoHdGet,                                                                                              // 1956 (round 431)
         PdCount, PdInterval, PdCountTip, PdIntervalTip,                                                       // 1957-1960 (round 437)
-        Last = 1960,
+        SkFaction, SkEnemy, SkRoleRow, SkOtherFaction, SkOwnFaction,                                          // 1961-1965 (round 450)
+        Last = 1965,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -770,6 +771,12 @@ namespace wow::enginetext
         { MoHdGet, { "Download the HD movies (%s, about 600 MB)", "Télécharger les films HD (%s, environ 600 Mo)", "HD-Filme herunterladen (%s, ca. 600 MB)", "Scarica i filmati HD (%s, circa 600 MB)", "Descargar los vídeos HD (%s, unos 600 MB)" } },
         // (round 437, the owner: "the pods in campaign and all the mods and multiplayer or modern options ... behind a
         // toggle") [Tweak] "Pods" and "Pod Interval (hours)" on the Modern Gameplay menu, each a step through its values
+        // (round 450) the Skirmish menu's faction, enemy and role, each its own short row
+        { SkFaction, { "Faction: %s", "Faction : %s", "Fraktion: %s", "Fazione: %s", "Facción: %s" } },
+        { SkEnemy, { "Enemy: %s", "Ennemi : %s", "Feind: %s", "Nemico: %s", "Enemigo: %s" } },
+        { SkRoleRow, { "Role: %s", "Rôle : %s", "Rolle: %s", "Ruolo: %s", "Papel: %s" } },
+        { SkOtherFaction, { "the other faction", "l'autre faction", "die andere Fraktion", "l'altra fazione", "la otra facción" } },
+        { SkOwnFaction, { "your own (civil war)", "la vôtre (guerre civile)", "die eigene (Bürgerkrieg)", "la tua (guerra civile)", "la tuya (guerra civil)" } },
         { PdCount, { "Pods: %s", "Capsules : %s", "Kapseln: %s", "Capsule: %s", "Cápsulas: %s" } },
         { PdInterval, { "A pod every %s hours", "Une capsule toutes les %s heures", "Eine Kapsel alle %s Stunden", "Una capsula ogni %s ore", "Una cápsula cada %s horas" } },
         { PdCountTip, { "How many pods the Martians get in all: the original's 8, none, or more.", "Le nombre de capsules des Martiens : 8 dans l'original, aucune, ou plus.", "Wie viele Kapseln die Marsianer bekommen: 8 im Original, keine oder mehr.", "Quante capsule ricevono i marziani: 8 nell'originale, nessuna o di più.", "Cuántas cápsulas reciben los marcianos: 8 en el original, ninguna o más." } },

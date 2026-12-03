@@ -46,6 +46,13 @@ the middle of a 1080 x 1920 one on a blurred copy of itself, the captions kept: 
 one button, the arena's card and battle, a Multiverse earth, the British Isles made again, the state space's number, the
 pod's battle, the release link.
 
+## The title cards (round 449, the owner: "title cards please for when I upload them")
+
+`tools/trailer/titlecard033.py` makes the videos' thumbnails from the clips' own frames, in the trailer's typeface:
+the trailer's at 1920 x 1080 and YouTube's 1280 x 720 (the battle at the Human base, "WoW Engine", "v0.3.3", "The War
+Of The Worlds, rebuilt", "Windows · macOS · Linux"), the Short's at 1080 x 1920 (the same battle upright), and each
+without the version for later use. In `$TRAILER_DIR/titlecards/`.
+
 ## Where it goes (TRAILER.md, round 440)
 
 - The release: github.com/Thor110/WoWRevived/releases (v0.3.3, the workflow's files), linked in the description of

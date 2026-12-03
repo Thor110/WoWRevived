@@ -15,9 +15,12 @@
 
 #include <SDL3/SDL_log.h>
 
+#include "core/CivilWar.h"
 #include "core/Deployment.h"
 #include "core/EngineText.h"
+#include "core/FileBytes.h"
 #include "core/Random.h"
+#include "core/SaveFile.h"
 #include "core/SaveGame.h"
 #include "core/Skirmish.h"
 #include "frontend/Briefing.h"
@@ -73,6 +76,7 @@ namespace wow
             case 5: case 6: return three;
             case 7: case 8: return gens;
             case 9: return per;
+            case 14: return side;       // (round 450) the enemy: -1 drawn (the other faction), 0 the other, 1 the same
             default: return four;
             }
         }
@@ -91,6 +95,7 @@ namespace wow
             case 7: return s.generation[0];
             case 8: return s.generation[1];
             case 9: return s.perObject;
+            case 14: return s.civilWar;
             default: return s.balance;
             }
         }
@@ -151,18 +156,28 @@ namespace wow
         // (round 384) the original's earth has the editor too: its 30 sectors shown, and a made earth a step away
         else if (s.kind == skirmish::Kind::WarMap)
             m->AddButtonText(0x9054, enginetext::FillText(text(enginetext::EeRow), "30"));
-        // (the side and the role share a row, and the two sides' weapons another: the menu fits 640 x 480)
+        // (round 450, the owner: "faction martian/human and enemy faction human/martian and role defend or attack as
+        // three options ... just Faction : Human etc works better") the player's faction, the enemy's and the role,
+        // each its own short row; the enemy of the same faction is a civil war's battle (civil=1)
         const std::string side = s.faction < 0 ? random : text(s.faction == 0 ? enginetext::SkHumans : enginetext::SkMartians);
+        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkFaction, side), 1);
         if (battle)
         {
-            const std::string role = s.faction < 0 || s.defends < 0 ? random : side + ", " + text(s.defends ? enginetext::SkDefend : enginetext::SkAttack);
-            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkRole, role), 11);
+            std::string enemy = random;
+            if (s.civilWar >= 0)
+            {
+                const bool same = s.civilWar == 1;
+                if (s.faction < 0) enemy = text(same ? enginetext::SkOwnFaction : enginetext::SkOtherFaction);
+                else enemy = text((s.faction == 0) == same ? enginetext::SkHumans : enginetext::SkMartians);
+            }
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkEnemy, enemy), 14);
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkRoleRow, s.defends < 0 ? random : text(s.defends ? enginetext::SkDefend : enginetext::SkAttack)), 2);
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSector, s.sector < 1 ? random : res.String(warmap::NameText(s.sector))), 3);
         }
-        else m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSide, side), 1);
         char hour[16];
         std::snprintf(hour, sizeof hour, "%02d:00", s.hour);
-        m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkTime, s.hour < 0 ? random : hour), 4);
+        // (round 450) a battle's hour on the More page: the faction, enemy and role rows take its place, the menu fits 640 x 480
+        if (!battle) m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkTime, s.hour < 0 ? random : hour), 4);
         static const int Sizes[3] = { enginetext::SkSmall, enginetext::SkMedium, enginetext::SkLarge };
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkForces, s.size < 0 ? random : text(Sizes[s.size])), 5);
         if (battle)
@@ -206,6 +221,9 @@ namespace wow
         m->AddHeadingText(text(enginetext::SkMoreHeading));
         if (s.kind == skirmish::Kind::Battle)
         {
+            char hour[16];
+            std::snprintf(hour, sizeof hour, "%02d:00", s.hour);
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkTime, s.hour < 0 ? text(enginetext::SkRandom) : hour), 4);
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkAttackStrength, std::to_string(s.attack) + "%"), 30);
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkDefenders, std::to_string(s.garrison) + "%"), 31);
             const std::string from = s.sector < 1 ? text(enginetext::SkFromAnySector) : s.from < 1 ? text(enginetext::SkRandom)
@@ -237,7 +255,6 @@ namespace wow
         {
             skirmish::Settings s = SkirmishChoices();
             // (the shared rows: the side with the role, and both sides' weapons, each stepping through their pairs)
-            static const int Roles[5][2] = { { -1, -1 }, { 0, 1 }, { 0, 0 }, { 1, 1 }, { 1, 0 } };
             static const int Weapons[10][2] = { { -1, -1 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 1, 2 }, { 2, 1 }, { 1, 3 }, { 3, 1 }, { 2, 3 }, { 3, 2 } };
             auto step = [](const int (*pairs)[2], int count, int& a, int& b) {
                 int at = 0;
@@ -277,7 +294,6 @@ namespace wow
                 else { s.kind = skirmish::Kind::Battle; s.sectors = 0; }
             }
             else if (command.param == 13) cycle(SectorSteps, int(std::size(SectorSteps)), s.sectors);
-            else if (command.param == 11) step(Roles, 5, s.faction, s.defends);
             else if (command.param == 12) step(Weapons, 10, s.generation[0], s.generation[1]);
             else
             {
@@ -290,7 +306,8 @@ namespace wow
                 if (command.param == 3) s.from = -1;    // (update 355: a new sector, its attack from any neighbour)
             }
             KeepSkirmishChoices(s);
-            if (command.param == 9) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            // (round 450: a battle's hour is on the More page too)
+            if (command.param == 9 || (command.param == 4 && s.kind == skirmish::Kind::Battle)) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
             else ShowMenu(SkirmishMenu(), CmdMainMenu);
             return true;
         }
@@ -370,7 +387,33 @@ namespace wow
         // (update 337, a developer's: WOWENGINE_SKIRMISH_START names another start file, a civil war's or a custom
         // campaign's, to build the battle from: for checking how its battles look; docs/TESTING.md "Retreat arrows")
         const char* startOverride = std::getenv("WOWENGINE_SKIRMISH_START");
-        StartWarMap(startOverride && *startOverride ? startOverride : res.Human() ? "Human.000" : "Martian.000", res.String(enginetext::Skirmish));
+        std::string start = startOverride && *startOverride ? startOverride : res.Human() ? "Human.000" : "Martian.000";
+        // (round 450) an enemy of the player's own faction: the battle made on a civil war's start of that faction
+        // (core/CivilWar.h, the draft layout), written beside the saves for the war map to start from
+        if (s.civilWar == 1 && !(startOverride && *startOverride))
+            if (auto base = files.Resolve(start))
+                try
+                {
+                    const Campaign kind = res.Human() ? Campaign::HumanCivilWar : Campaign::MartianCivilWar;
+                    // the layout from dat\CivilWar.txt when there is one, as a new civil war's (FrontEnd::NewCampaignFile)
+                    CivilWarLayout layout = CivilWarLayout::Default(kind);
+                    if (auto txt = files.Resolve("dat\\CivilWar.txt"))
+                    {
+                        std::vector<std::string> warnings;
+                        layout = CivilWarLayout::Parse(ReadFileText(*txt), kind, warnings);
+                    }
+                    SaveFile made = MakeCivilWarStart(SaveFile::Parse(ReadFileBytes(*base)), kind, layout);
+                    std::error_code ec;
+                    std::filesystem::create_directories(SaveFolder(), ec);
+                    const std::vector<uint8_t> bytes = made.Write();
+                    std::ofstream out(SaveFolder() / "Skirmish.civil", std::ios::binary);
+                    out.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+                    out.close();
+                    start = "SaveGame\\Skirmish.civil";
+                    SDL_Log("Skirmish: a civil war's battle, the %s on both sides", res.Human() ? "Humans" : "Martians");
+                }
+                catch (const std::exception& e) { SDL_Log("Skirmish: the civil war's start couldn't be made (%s)", e.what()); }
+        StartWarMap(start, res.String(enginetext::Skirmish));
         WarMap* map = ActiveWarMap();
         if (!map || !map->MakeSkirmishBattle(s))
         {

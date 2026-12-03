@@ -103,7 +103,9 @@ namespace wow::skirmish
     {
         const uint64_t k = s.seed;
         if (s.faction < 0) s.faction = Stream(k, "faction").Below(2);
-        s.civilWar = 0;     // (the civil wars' skirmishes are to come: SKIRMISH.md "Still to do"; none drawn yet)
+        // (round 450) the enemy of the player's own faction only when asked for (civil=1); left to the seed, the other
+        // faction, as every seed before played it
+        if (s.civilWar < 0 || s.kind != Kind::Battle) s.civilWar = 0;   // (a battle's only: the war map kinds start the regular campaign)
         if (s.defends < 0) s.defends = Stream(k, "defends").Below(2);
         if (s.sector < 0) s.sector = Stream(k, "sector").Between(1, 30);
         // (update 324, wave 1) a fixed neighbour that isn't one (a line kept from another sector) is drawn again

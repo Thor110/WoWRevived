@@ -824,8 +824,10 @@ away ).
 ### Skirmishes
 
 Main Menu, Skirmish: a single battle, or a whole random campaign, made from a seed. Each seed is a 13-character code to
-share: the same code makes the same battle. Choose the side and role, sector, hour, forces, base, each side's weapons
-generation and Britain's balance, or leave any of them random. **More choices** has the attackers' strength (100% to
+share: the same code makes the same battle. Choose your faction, the enemy's (the other faction, or your own for a
+civil war's battle: Humans against Humans, Martians against Martians), your role (defend or attack), sector, forces,
+base, each side's weapons generation and Britain's balance, or leave any of them random. **More choices** has the
+battle's hour, the attackers' strength (100% to
 400% of the forces' size, 200% by default, as the defenders have their base as well), the defenders' units (none to
 150%), which neighbouring sector the attack comes from, and the units to a group; more than six units to a group asks
 first, as it goes beyond what the original was played with. Measured over twelve seeds, the attackers win 1 battle at

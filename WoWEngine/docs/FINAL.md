@@ -709,6 +709,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 86. **Round 449**: the v0.3.3 trailer: TRAILER-033.md (the cut, the Short, the description, the notes from
     recording), shots033.py (25 shots), timeline033.py, short033.py; main.cpp's arena drawn with --frames; cap.sh's
     arguments as the shell takes them.
+87. **Round 450**: the Skirmish menu's Faction, Enemy and Role rows (short labels, five languages; EngineText
+    1961-1965); same-faction battles requestable (`civil=1`, made on the faction's civil war start, written to
+    SaveGame\Skirmish.civil); left random, the other faction as before; a battle's hour on More choices; a test.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

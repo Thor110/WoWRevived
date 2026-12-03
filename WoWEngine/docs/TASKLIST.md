@@ -197,6 +197,9 @@ multiplayer "and all the different options are all cross compatible and might be
 format, such as a format that can boot and or access wowrelay servers and or just setup various games and game
 types"; the many menus liked as they are; "customisable in a free flowing nature such that mods could do whatever they
 wanted")
+- [x] U0. (round 450, the owner: "faction martian/human and enemy faction human/martian and role defend or attack as
+  three options ... just Faction : Human etc works better") the Skirmish menu's Faction, Enemy and Role rows; a battle
+  against your own faction (`civil=1`, on the faction's civil war start). Still to come: a civil war's random campaign.
 - [ ] U1. One page to set up any game: campaign, civil war, skirmish, Multiverse, and a match through a wowrelay server
   or direct, from one set of choices that cross over (side, faction, earth, start file, forces, AI, rules), the whole
   game its seed line; a Modern option beside the menus, which stay as they are

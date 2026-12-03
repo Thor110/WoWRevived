@@ -133,3 +133,17 @@ TEST("skirmish: sectors=-1 (random) reads back as random")
     const auto r = wow::skirmish::Resolve(*s, [](int) { return std::vector<int>{ 1 }; });
     CHECK(r.sectors >= wow::skirmish::MinSectors && r.sectors <= wow::skirmish::MaxSectors);
 }
+
+TEST("skirmish: the enemy of the player's own faction (round 450) only when asked for, and only in a battle")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234567;
+    s.kind = skirmish::Kind::Battle;
+    CHECK(skirmish::Resolve(s, TwoNeighbours).civilWar == 0);        // left to the seed: the other faction, as before
+    s.civilWar = 1;
+    const skirmish::Settings r = skirmish::Resolve(s, TwoNeighbours);
+    CHECK(r.civilWar == 1);
+    CHECK(skirmish::Parse(skirmish::Describe(r))->civilWar == 1);   // and its line keeps it
+    s.kind = skirmish::Kind::WarMap;
+    CHECK(skirmish::Resolve(s, TwoNeighbours).civilWar == 0);        // a random campaign is the regular one
+}

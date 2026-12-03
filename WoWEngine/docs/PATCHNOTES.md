@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-450 (round 450, v0.3.4 update 450)
+
+- The Skirmish menu's faction, enemy and role are three short rows: "Faction: Humans", "Enemy: Martians", "Role:
+  defend the base" (they shared one long row before).
+- A battle against your own faction: the Enemy row steps through random, the other faction and your own. Humans
+  against Humans or Martians against Martians is made on that faction's civil war start (its layout from
+  dat\CivilWar.txt when there is one), `civil=1` in the settings' line. Left random, the enemy is the other faction,
+  so every seed and record made before plays as it did; a random campaign is always the regular one.
+- A battle's hour moved to More choices, so the menu still fits 640 x 480.
+
 ## WoWEngine-update-449 (round 449, v0.3.4 update 449)
 
 - The v0.3.3 trailer planned, recorded and cut (docs/TRAILER-033.md): its shots scripted and filmed from the engine

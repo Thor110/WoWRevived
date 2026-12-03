@@ -144,3 +144,4 @@ new lines go at the end.
 - Each release now comes with its notes ready for Discord and Steam.
 - v0.3.3 is out! Work on v0.3.4 has begun.
 - The v0.3.3 trailer is cut: about three minutes, and a Short.
+- Skirmish: pick your faction, the enemy's (your own for Humans against Humans or Martians against Martians) and your role, each its own row.

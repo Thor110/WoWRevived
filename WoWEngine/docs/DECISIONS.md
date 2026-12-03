@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 450
+
+- **The Skirmish menu says "Faction: Humans", "Enemy: Martians", "Role: defend the base"**: three short rows, not
+  one long one (the owner: "just Faction : Human etc works better").
+- **Same-faction battles are requested, never drawn**: the Enemy row (or `civil=1`) asks for one; left random the
+  enemy is the other faction, so the seeds and records made before play exactly as they did.
+- **A battle's hour moves to More choices** to keep the menu inside 640 x 480.
+- **Random campaigns stay regular** (`civil=0`); a civil war's random campaign is still to come.
+
 ## Round 449
 
 - **The v0.3.3 trailer is made from the engine's own footage**, by the first trailer's tools and rules (TRAILER-033.md).

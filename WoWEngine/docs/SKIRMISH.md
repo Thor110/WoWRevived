@@ -21,11 +21,12 @@ Each is fixed in the menu or left random (drawn from the seed). The menu keeps t
 | Setting | Values | Kind |
 | --- | --- | --- |
 | Kind | one battle, random campaign | both |
-| Your side | Humans, Martians | both |
-| You (in one battle the side and this share a row) | defend the base, attack it | battle |
+| Faction (round 450: "Faction: Humans") | Humans, Martians | both |
+| Enemy (round 450) | the other faction (as every seed draws it), or the player's own: a civil war's battle (`civil=1`) | battle |
+| Role (round 450, its own row) | defend the base, attack it | battle |
 | Sector | 1-30 | battle |
 | (from) | the neighbour the attackers come from: drawn among the sector's (0x4BD260), their entry edge 0x436050 | battle |
-| Time | the hour, 0-23 (the menu steps by 3) | both |
+| Time (a battle's on More choices since round 450) | the hour, 0-23 (the menu steps by 3) | both |
 | Forces | small, medium, large: a budget of build days, 80 / 200 / 400 (the defenders' garrison 60% of it) | both |
 | Base | outpost, base, fortress: a third, two thirds or all of the sector's site plan | battle |
 | Weapons (yours, theirs: one row, stepping through the pairs) | generation 1-3 (each type's upgrade chain) | both |
@@ -36,8 +37,12 @@ Each is fixed in the menu or left random (drawn from the seed). The menu keeps t
 | Britain | evenly held, you're ahead, you're behind, a foothold | campaign |
 | Seed | 13 characters in groups, Crockford's base 32 (`4F2A-91C3-0000-1`); I, L and O read as 1, 1, 0 | both |
 
-Civil war pairings (Humans against Humans, Martians against Martians) are in the settings' layout (`civil`) but
-not drawn yet: they need the civil war's own war map under the skirmish (still to do, below).
+Civil war pairings (Humans against Humans, Martians against Martians, round 450): the Enemy row, or `civil=1` in
+the line. The battle is made on the faction's civil war start (core/CivilWar.h, the layout from `dat\CivilWar.txt`
+when there is one, as a new civil war's), written to `SaveGame\Skirmish.civil` for the war map to start from; the
+forces are drawn from the faction's own tables on both sides. They're never drawn from the seed: left random, the
+enemy is the other faction, so every seed and record made before plays as it did. A random campaign is always the
+regular one (`civil=0`).
 
 **The settings' line** (`core/Skirmish.h` `Describe` / `Parse`), used in the ini, the record and the history:
 
@@ -309,7 +314,7 @@ keep every AI model through the same state-space records: Potentia's own aim.)
 - **Network skirmishes**: a random campaign can go to the other player as the host's made save (the match sends the
   war map's bytes already); a battle skirmish needs the match's start to be a war map with a battle waiting. Both
   need the host's flow to make the skirmish before the match starts.
-- **Civil war pairings**: the skirmish made on the faction's civil war start (its sides' tables and texts).
+- ~~**Civil war pairings**~~: done in round 450 for one battle (the Enemy row); a civil war's random campaign is still to come.
 - **Boats** in the forces, where the sector has a coast and the attackers a water edge.
 - **War map records**: the war map's orders (its commands are the same kind) recorded with its ticks, so a random
   campaign's whole history replays from its seed.
