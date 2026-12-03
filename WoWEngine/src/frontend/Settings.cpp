@@ -15,6 +15,7 @@
 
 #include "core/SettingsTable.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -34,6 +35,26 @@ namespace wow
     }
 
     bool Settings::HasValues(const char* section) const { return !ini->Values(section).empty(); }
+
+    bool Settings::OnlyDefaults(const char* section) const
+    {
+        for (const auto& [name, value] : ini->Values(section))
+        {
+            bool known = false;
+            for (const settingstable::Setting& s : settingstable::Settings)
+                if (std::string(s.section) == section && name == s.name)
+                {
+                    known = true;
+                    char* ea = nullptr; char* eb = nullptr;
+                    const double x = std::strtod(value.c_str(), &ea), y = std::strtod(s.example, &eb);
+                    const bool same = value == s.example || (!value.empty() && *s.example && *ea == 0 && *eb == 0 && std::abs(x - y) < 1e-6);
+                    if (!same) return false;
+                    break;
+                }
+            if (!known) return false;
+        }
+        return true;
+    }
 
     bool Settings::RestoreDefaults()
     {

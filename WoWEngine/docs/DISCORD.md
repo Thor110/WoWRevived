@@ -179,3 +179,4 @@ new lines go at the end.
 - New option, Undo in play: Ctrl+Z on the war map takes your last order back, Ctrl+Y makes it again (single player).
 - The editor, Multiverse games: Edit sector can make any sector the Humans' or the Martians' home; the base moves with it, Ctrl+Z puts it back.
 - The war map drawing has Move: drag a sector and its whole outline moves, its neighbours filling the gap.
+- WoWRevived.ini now comes out with every setting live, not commented out: edit a value and it works (an old ini is put right, keeping what you wrote).

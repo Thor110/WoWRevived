@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 485
+
+- A player on 0.3.3: "Somehow the changes I try to add to the WoWRevived.ini file don't work, am I doing something
+  wrong? ... Build Time and being able to build at the edges of the sector. As well as turning the Fog of War off".
+  Their ini had the edits on commented lines (`; EnableFogOfWar=0`, `; No-build border width (vertices)=1`,
+  `; Max Slope For Building On=16`, the four `; ...Manufacture Modifier=0.850000`). Every one of those is read by
+  the engine; the `;` made them notes. The owner guessed "maybe a few old settings haven't been hooked up properly",
+  then: "I think the old version generated them commented out, we should remove or update that so the inis come
+  out usable from the get go".
+- Decided: the ini is written with live lines. An old commented example becomes a live line with what's written in
+  it, so a player's edit there is kept and starts working. The answer for the player: take the `;` off (or let the
+  new build do it); build time is `[Tweak]` "...Manufacture Modifier" (lower is faster; Friend is your side), the
+  edges are `[Tweak]` "No-build border width (vertices)", the steepness "Max Slope For Building On", the fog
+  `[BattleMap]` EnableFogOfWar=0.
+- Not written: `[Screen]` Size (the desktop's on the first start), the window's size and `[WoW Engine]` Started, so
+  the first start still finds them unset. The first start's check reads a `[Modern]` holding only defaults as
+  untouched, since the defaults are written now.
+
 ## Round 484
 
 - 1.5's list read against what's built: Smooth, Roughen (the generator's way), Coast (the sea brush with the ragged

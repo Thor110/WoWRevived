@@ -1092,6 +1092,8 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 
 ## Phase 1: the editors finished and checked (the map editor suite)
 
+(Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and
    Down, End, W, P, F, Shift+F, G), the instant builds, Ctrl+C / Ctrl+V, the wheel in the earth editor, the war map
    editor's drag and keys, a double click on the earth (TESTING.md gets a section for each).

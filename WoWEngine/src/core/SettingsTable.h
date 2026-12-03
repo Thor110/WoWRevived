@@ -1,8 +1,10 @@
 // MODERN (update 248, docs/MODERN.md "The documented WoWRevived.ini"): every setting the engine reads from
 // WoWRevived.ini, with its default and what it does, so the file can document itself. The launcher (and wowdump
 // --default-ini, for the release's WoWRevived.default.ini) adds to the ini each setting's description and, where
-// it isn't set, its default as a commented example ("; Name=default"), which does nothing until it's uncommented
-// or the game sets it (IniStore keeps comments, and a value set takes its example's place). The settings the
+// it isn't set, its default as a live line ("Name=default", round 485: the commented examples confused players,
+// whose edits to "; Name=..." lines did nothing). An old ini's commented example becomes a live line with the
+// example's value, so what a player wrote there is kept. The window's and screen's sizes and the first start
+// stay unwritten (they're taken from the desktop the first time). The settings the
 // original game reads that the engine doesn't (the platform's, the network game's, the developers' logging:
 // docs/review/SETTINGS.md) aren't listed: the engine ignores them.
 //
@@ -44,7 +46,7 @@ namespace wow::settingstable
         { "Debriefing", "" },
         { "BuildList", "Where the Build List opens on the war map, in pixels." },
         { "Research", "" },
-        { "BattleMap", "The battle map's fog of war and damage. (As everywhere in this file, a line starting with ; is only an\nexample: take the ; off for it to count.)" },
+        { "BattleMap", "The battle map's fog of war and damage. (As everywhere in this file, a line starting with ; is a note\nonly: the settings are the lines without one.)" },
         { "Demo", "" },
         { "System", "" },
         { "Debug", "The developers' switches. Leave them off to play." },
@@ -285,9 +287,9 @@ namespace wow::settingstable
         { "Tweak", "Pod units", "", "The types a pod carries, over Pod load: numbers apart by commas, as \"62, 89, 91\" (at most 16; ones the unit\ntable doesn't know left out); a mod's \"pod units\" over it (round 475)." },
         { "Tweak", "HumanFriend Armour Modifier", "1.800000", "" }, { "Tweak", "HumanEnemy Armour Modifier", "1.800000", "" },
         { "Tweak", "MartianFriend Armour Modifier", "1.800000", "" }, { "Tweak", "MartianEnemy Armour Modifier", "1.800000", "" },
-        { "Tweak", "HumanFriend Manufacture Modifier", "1.000000", "" }, { "Tweak", "HumanEnemy Manufacture Modifier", "0.850000", "" },
+        { "Tweak", "HumanFriend Manufacture Modifier", "1.000000", "How long building takes: a building's or unit's days times this, so lower is faster (0.5 twice as fast).\nFriend is the side you play, Enemy the computer's (its times by the difficulty too)." }, { "Tweak", "HumanEnemy Manufacture Modifier", "0.850000", "" },
         { "Tweak", "MartianFriend Manufacture Modifier", "1.000000", "" }, { "Tweak", "MartianEnemy Manufacture Modifier", "0.850000", "" },
-        { "Tweak", "HumanFriend Research Modifier", "0.750000", "" }, { "Tweak", "HumanEnemy Research Modifier", "0.750000", "" },
+        { "Tweak", "HumanFriend Research Modifier", "0.750000", "How long research takes, as the Manufacture Modifiers: lower is faster." }, { "Tweak", "HumanEnemy Research Modifier", "0.750000", "" },
         { "Tweak", "MartianFriend Research Modifier", "0.750000", "" }, { "Tweak", "MartianEnemy Research Modifier", "0.750000", "" },
         { "Tweak", "Scenery Armour Modifier", "1.200000", "" },
         { "Tweak", "Resource Buffer", "30.000000", "" },
@@ -346,6 +348,16 @@ namespace wow::settingstable
 
     // Every setting documented in an ini (IniStore, WoWPatches/Common: its Document, which adds nothing twice).
     // True if anything was added (then the caller saves it).
+    // (round 485) whether Document writes the setting as a live line (see there)
+    inline bool Written(const Setting& s)
+    {
+        auto is = [](const char* a, const char* b) { return std::string_view(a) == b; };
+        if (!*s.example) return false;
+        if (is(s.section, "WoW Engine") && (is(s.name, "Window Size") || is(s.name, "Started") || is(s.name, "Language"))) return false;
+        if (is(s.section, "Screen") && is(s.name, "Size")) return false;
+        return true;
+    }
+
     template <class Ini> bool Document(Ini& ini)
     {
         bool changed = false;
@@ -355,6 +367,19 @@ namespace wow::settingstable
             for (const SectionInfo& info : Sections)
                 if (std::string(info.name) == s.section) sectionComment = Lines(info.description);
             changed |= ini.Document(s.section, sectionComment, s.name, s.example, Lines(s.description));
+            // (round 485, the owner: "the old version generated them commented out, we should remove or update that so
+            // the inis come out usable from the get go"; a player's 0.3.3 report: edits behind the ; did nothing) each
+            // setting written as a live line, at the value its example shows (a player's edit kept, the default
+            // otherwise), but those whose example isn't a default (the window's and the screen's size: left out,
+            // the desktop's), the empty ones and the first start's mark
+            std::string set;
+            if (Written(s) && !ini.Get(s.section, s.name, set))
+            {
+                std::string value = s.example;
+                ini.ExampleValue(s.section, s.name, value);
+                ini.Set(s.section, s.name, value);
+                changed = true;
+            }
         }
         return changed;
     }

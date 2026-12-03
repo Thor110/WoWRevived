@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-485 (round 485, v0.3.4 update 485)
+
+- **WoWRevived.ini comes out usable**: every setting is now written as a live line with its default
+  (`EnableFogOfWar=1`), not as a commented example (`; EnableFogOfWar=1`) that did nothing until the `;` was taken
+  off. A player on 0.3.3 edited the commented lines for the fog of war, the build times and building near the edges
+  and nothing changed; an ini like theirs is put right as the game or launcher starts, keeping the values they wrote.
+  A line starting with `;` is a note only.
+- The build and research time settings are described in the ini: `[Tweak]` "...Manufacture Modifier" and
+  "...Research Modifier" multiply the days, so lower is faster; Friend is your side, Enemy the computer's.
+- Underneath: `settingstable::Document` sets each unset setting (an old commented example's value, or the default);
+  `IniStore::ExampleValue`; the window's and screen's sizes and the first-start mark stay unwritten; the first
+  start is told by `[Modern]` holding only defaults (`Settings::OnlyDefaults`); the engine documents the ini after
+  the first start's and the language's settings. Two tests (142).
+
 ## WoWEngine-update-484 (round 484, v0.3.4 update 484)
 
 - The war map drawing's last brush from the list (V034-PLAN.md 1.5, "a whole sector's outline moved"): **Move** on

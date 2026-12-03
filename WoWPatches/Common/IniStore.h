@@ -85,6 +85,21 @@ namespace wow
             dirty = true;
         }
 
+        // (WoWEngine round 485) the value a commented example ("; Name=value") shows, if the section has one
+        bool ExampleValue(const std::string& section, const std::string& name, std::string& value) const
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            const Section* s = FindSection(section);
+            if (!s) return false;
+            const size_t at = ExampleOf(*s, name);
+            if (at == std::string::npos) return false;
+            const std::string& text = s->items[at].text;
+            const size_t eq = text.find('=');
+            if (eq == std::string::npos) return false;
+            value = Trim(text.substr(eq + 1));
+            return true;
+        }
+
         bool Delete(const std::string& section, const std::string& name)
         {
             std::lock_guard<std::mutex> lock(mutex);

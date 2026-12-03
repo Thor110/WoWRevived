@@ -189,7 +189,7 @@ TEST("settings table: a missing WoWRevived.ini is made whole from the table, and
     }
 }
 
-TEST("settings table: documenting an install's ini keeps what's set, sets nothing, and adds nothing twice")
+TEST("settings table: documenting an install's ini keeps what's set, writes the rest as live lines, and adds nothing twice")
 {
     const std::string path = TempIni("wowtests-doc.ini");
     WriteAll(path,
@@ -209,12 +209,33 @@ TEST("settings table: documenting an install's ini keeps what's set, sets nothin
     CHECK(back.Get("Main", "Full Screen", v) && v == "1");             // (the original's, not in the table: kept)
     CHECK(back.Get("Sound\\Volume", "Master", v) && v == "0.500000");
     CHECK(back.Get("WoW Engine", "Language", v) && v == "Italian");
-    CHECK(!back.Get("Modern", "Battle zoom", v));                       // documented, not set
+    CHECK(back.Get("Modern", "Battle zoom", v));                        // (round 485) written live, so an edit works
     CHECK(!back.Get("Screen", "Size", v));                              // (so the first start still takes the desktop's)
     const std::string once = back.Serialize();
-    CHECK(once.find("; The CD music. 1 on, 0 off.\r\n; CD=1\r\n") != std::string::npos);
+    CHECK(once.find("; The CD music. 1 on, 0 off.\r\nCD=1\r\n") != std::string::npos);
+    CHECK(once.find("; CD=1") == std::string::npos);
     CHECK(!wow::settingstable::Document(back));
     CHECK(back.Serialize() == once);
+}
+
+// (round 485, a player's report: their edits to the commented examples did nothing) an old ini's commented
+// example comes out a live line, with what the player wrote in it
+TEST("settings table: an old ini's commented examples become live lines, keeping the player's values")
+{
+    const std::string path = TempIni("wowtests-doc-old.ini");
+    WriteAll(path,
+        "\r\n[BattleMap]\r\n; EnableFogOfWar=0\r\n");
+    {
+        wow::IniStore ini;
+        REQUIRE(ini.Load(path));
+        CHECK(wow::settingstable::Document(ini));
+        CHECK(ini.Save());
+    }
+    wow::IniStore back;
+    REQUIRE(back.Load(path));
+    std::string v;
+    CHECK(back.Get("BattleMap", "EnableFogOfWar", v) && v == "0");
+    CHECK(back.Serialize().find("; EnableFogOfWar=") == std::string::npos);
 }
 
 // (round 369, Presets.cpp) the presets by each setting's type: every [Modern] switch has its place in each, without a

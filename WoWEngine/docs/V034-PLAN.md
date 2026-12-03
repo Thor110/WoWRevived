@@ -24,6 +24,9 @@ the drawing's tools are the first so made (warmap/Drawing.h, warmap/DrawScript.h
 
 The war map drawing first, as the owner asked ("we especially need new drawing tools").
 
+(Round 485, between 1.5 and the rest: a player's report on 0.3.3, the ini's settings written as live lines so edits
+work; DECISIONS.md round 485.)
+
 - [x] 1.1 A new sector by default: each brush stroke or fill a new sector until a colour is picked; New sector turns
   it back on (round 454)
 - [x] 1.2 Add sector, the default tool (round 454, the owner: "generate a whole new sector similar size to the others

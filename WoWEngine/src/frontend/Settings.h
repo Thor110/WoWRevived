@@ -49,6 +49,8 @@ namespace wow
         bool RestoreDefaults();
         // (round 390) whether a section has any value set (not only its documented examples)
         bool HasValues(const char* section) const;
+        // (round 485) whether every value set in a section is the table's default (as Document writes them)
+        bool OnlyDefaults(const char* section) const;
         static constexpr const char* DefaultKeep = "Screen|WoW Engine|Keys|Colours|Mods|Skirmish|Restore";
 
     private:

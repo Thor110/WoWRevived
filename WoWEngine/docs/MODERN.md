@@ -750,10 +750,14 @@ them: the original's it uses and the engine's own) has its default and a descrip
 
 - **What's written**: under each section a line on what the section is, and for each setting its description
   (where one helps; a list such as `[Keys]` or `[Colours]` only has its section's) and, while it isn't set, its
-  default as a commented example: `; Battle zoom=1`. A commented example does nothing: the engine and the patched
-  original game read their own defaults, as before. Several defaults aren't fixed values but worked out at run
-  time (no `[Screen] Size` means the desktop's resolution on the first start; the sound borders scale with the
-  view; the window's size), so writing them as values would change things; as examples they can't.
+  default as a live line: `Battle zoom=1`. (Round 485: until then it was a commented example, `; Battle zoom=1`,
+  which did nothing; a player edited `; EnableFogOfWar=0` and the manufacture modifiers and wondered why nothing
+  changed, and the owner: "I think the old version generated them commented out, we should remove or update that
+  so the inis come out usable from the get go".) An old ini's commented example becomes a live line with what was
+  written in it, so an edit made there now works. Only lines starting with `;` are notes. Some defaults aren't
+  fixed values but worked out at run time, and stay unwritten: no `[Screen] Size` means the desktop's resolution
+  on the first start, and the window's size and the first-start mark likewise. The first start is now told by
+  `[Modern]` holding only defaults (`Settings::OnlyDefaults`), since the table writes them.
 - **Who writes it**: WoWLauncher, at the end of an install and each time it starts on an installed game
   (`DocumentSettings`, `settingstable::Document`). A setting already set keeps its value and gets its description
   above it; nothing is added twice. (Round 381) The engine does the same as it starts (`Settings::Document`; not in

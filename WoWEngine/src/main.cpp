@@ -830,9 +830,6 @@ int main(int argc, char** argv)
             }
             SDL_Log("Settings not at their defaults: %s", count ? changed.c_str() : "none");
         }
-        // (round 381) WoWRevived.ini made and documented if it's missing or a setting is new (not in a screenshot or
-        // agent run: those leave the install as it is), so no default copy is shipped
-        if (options.screenshot.empty() && options.agent.empty() && !ini.Document()) SDL_Log("WoWRevived.ini: couldn't be written");
         // (round 390, the owner: "startup should startup without access to anything new") a player's first start, the
         // ini holding nothing of WoW Engine's own yet: the original game only, its values and its menus, with H on the
         // main menu and the one button in Game Options that turns everything on. An install played before keeps what
@@ -840,7 +837,9 @@ int main(int argc, char** argv)
         if (options.screenshot.empty() && options.agent.empty() && options.arena == 0 && options.replay.empty() && options.skirmish.empty() &&
             options.hostMatch == 0 && options.joinMatch.empty() && options.open == 0 && ini.GetString("WoW Engine", "Started", "").empty())
         {
-            if (!ini.HasValues("Modern"))
+            // (round 485: the launcher writes the settings as live lines now, so a [Modern] holding nothing but the
+            // defaults is as untouched as an empty one)
+            if (!ini.HasValues("Modern") || ini.OnlyDefaults("Modern"))
             {
                 for (const wow::settingstable::Setting& st : wow::settingstable::Settings)
                     if (const char* v = wow::settingstable::PresetValue(0, st)) ini.SetString(st.section, st.name, v);
@@ -865,6 +864,10 @@ int main(int argc, char** argv)
             std::error_code ec;
             if (!ini.GetString("WoW Engine", "Language", "").empty()) fs::remove(*old, ec);
         }
+        // (round 381; round 485: after the first start's and the language's, which read what's unset) WoWRevived.ini made and documented if it's missing or a setting is new (not in a screenshot or
+        // agent run: those leave the install as it is), so no default copy is shipped
+        if (options.screenshot.empty() && options.agent.empty() && !ini.Document()) SDL_Log("WoWRevived.ini: couldn't be written");
+
         wow::Resources resources(vfs, human);
         {
             // (round 415) the engine's own words in the install's language where TEXT.ojd hasn't them
