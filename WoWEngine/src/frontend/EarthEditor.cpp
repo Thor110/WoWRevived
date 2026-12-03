@@ -32,6 +32,7 @@
 #include "core/Package.h"
 #include "core/StateSpace.h"
 #include "warmap/Generate.h"
+#include "warmap/WarMap.h"
 
 namespace wow
 {
@@ -69,6 +70,8 @@ namespace wow
         constexpr int CmdEarthDraw = 0x907B;        // (round 451) the war map drawn by hand
         constexpr int CmdEarthDrawMake = 0x907C;    //  its earth made from the drawing
         constexpr int CmdEarthDrawSeed = 0x907D;    //  the drawing put aside: the seed's earth again
+        constexpr int CmdEarthDrawNewSeed = 0x907E; // (round 453) a new seed's earth drawn (param 1: the one before, back)
+        constexpr int CmdEditors = 0x907F;          // (round 453) the editors' list; param 1-8 one of them (Ctrl+F1-F8)
         constexpr int CmdEarthDrag = 0x905F;    // param: the point << 24, the place x << 12 | y
         constexpr int CmdEarthAdd = 0x9060;     // param: the place, x << 12 | y
         constexpr int CmdEarthCut = 0x9061;     // param: the point
@@ -480,8 +483,15 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill };
-            enum Button { BBrush, BFill, BNew, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BBack, BCount };
+            enum Tool { Brush, Fill, HomeH, HomeM };
+            enum Button { BBrush, BFill, BNew, BHomeH, BHomeM, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed,
+                          BEditors, BBack, BCount };
+            // (round 453) each side's home sector (as drawn; 0 none), changed with the home tools and undone with the
+            // drawing's strokes: an undo entry past HomeSlot is a home's (HomeSlot + 0 the Humans', + 1 the Martians')
+            static constexpr uint32_t HomeSlot = 0xFFFFFFF0u;
+            std::array<uint8_t, 2> homes{};
+            bool homesTouched = false, painted = false, seedBack = false;
+            std::string homeSetText[2], newSeedText;
             int W = 0, H = 0;
             std::vector<uint8_t> labels;            // each earth pixel's sector, 0 the sea
             int colour = 1, radius = 12, tool = Brush;
@@ -561,10 +571,23 @@ namespace wow
                         }
                 }
             }
+            uint8_t& Slot(uint32_t i) { return i >= HomeSlot ? homes[i - HomeSlot] : labels[i]; }
+            // a side's home put on a sector; the other side's moved to where this one was if it's the same
+            void PlaceHome(int side, int v)
+            {
+                if (v < 1 || homes[size_t(side)] == v) return;
+                const uint8_t was = homes[size_t(side)];
+                if (homes[size_t(1 - side)] == v) { stroke.push_back({ HomeSlot + uint32_t(1 - side), homes[size_t(1 - side)] }); homes[size_t(1 - side)] = was; }
+                stroke.push_back({ HomeSlot + uint32_t(side), was });
+                homes[size_t(side)] = uint8_t(v);
+                homesTouched = true;
+                note = enginetext::FillText(homeSetText[side], std::to_string(v));
+            }
             void EndStroke()
             {
                 painting = false;
                 if (stroke.empty()) return;
+                for (const auto& e : stroke) if (e.first < HomeSlot) { painted = true; break; }
                 undo.push_back(std::move(stroke));
                 stroke.clear();
                 if (undo.size() > 200) undo.erase(undo.begin());
@@ -578,7 +601,7 @@ namespace wow
                 if (from.empty()) return;
                 auto s = std::move(from.back());
                 from.pop_back();
-                for (auto it = s.rbegin(); it != s.rend(); ++it) std::swap(labels[it->first], it->second);
+                for (auto it = s.rbegin(); it != s.rend(); ++it) { std::swap(Slot(it->first), it->second); if (it->first >= HomeSlot) homesTouched = true; }
                 std::reverse(s.begin(), s.end());
                 to.push_back(std::move(s));
                 changed = true;
@@ -746,6 +769,15 @@ namespace wow
                     if (x < a.x + 10 || y < a.y + 8 || x > a.x + a.w - 10 || y > a.y + a.h - 8) continue;
                     box(Rect{ x - 11, y - 8, 22, 16 }, 0xFF101010u);
                     canvas.DrawString(0x73, std::to_string(s), Rect{ x - 11, y - 8, 22, 16 }, TextCentreX | TextCentreY);
+                    // (round 453) a home: a flag below its number, blue the Humans', red the Martians'
+                    for (int side = 0; side < 2; side++)
+                        if (homes[size_t(side)] == s)
+                        {
+                            const uint32_t c = side == 0 ? 0xFF3A78E0u : 0xFFD8402Au;
+                            box(Rect{ x - 8, y + 9, 2, 16 }, 0xFFF0F0F0u);
+                            box(Rect{ x - 6, y + 9, 14, 9 }, c);
+                            frame(Rect{ x - 6, y + 9, 14, 9 }, 0xFF101010u, 1);
+                        }
                 }
                 // the brush's circle under the mouse
                 int mex, mey;
@@ -763,8 +795,8 @@ namespace wow
                 box(Rect{ -ox, -oy, cw, Bar }, 0xFF22252Bu);
                 for (int b = 0; b < BCount; b++)
                 {
-                    const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill);
-                    box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : 0xFF33373Fu);
+                    const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill) || (b == BHomeH && tool == HomeH) || (b == BHomeM && tool == HomeM);
+                    box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
                     canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
                 }
@@ -835,6 +867,7 @@ namespace wow
                 if (!ToEarth(x, y, ex, ey)) return std::nullopt;
                 note.clear();
                 if (tool == Fill) { Flood(ex, ey); EndStroke(); return std::nullopt; }
+                if (tool == HomeH || tool == HomeM) { PlaceHome(tool == HomeH ? 0 : 1, At(ex, ey)); EndStroke(); return std::nullopt; }
                 painting = true;
                 lastEX = ex; lastEY = ey;
                 Dab(ex, ey);
@@ -858,15 +891,25 @@ namespace wow
                 {
                 case BBrush: tool = Brush; break;
                 case BFill: tool = Fill; break;
-                case BNew: colour = Unused(); break;
+                case BNew: colour = Unused(); tool = tool == Fill ? Fill : Brush; break;
+                case BHomeH: tool = HomeH; break;
+                case BHomeM: tool = HomeM; break;
                 case BSmaller: radius = std::max(1, radius * 4 / 5); break;
                 case BLarger: radius = std::min(300, radius * 5 / 4 + 1); break;
-                case BUndo: Step(undo, redo); break;
+                case BUndo:
+                    // (round 453) past the drawing's first stroke after a new seed: the earth before it
+                    if (undo.empty() && seedBack) return Command{ CmdEarthDrawNewSeed, 1 };
+                    Step(undo, redo);
+                    break;
                 case BRedo: Step(redo, undo); break;
                 case BWhole: Fit(); break;
                 case BMake: return Command{ 0x907C, 0 };
                 case BReshape: return Command{ 0x905E, 0 };
                 case BSeed: return Command{ 0x907D, 0 };
+                case BNewSeed:
+                    if (changed && !leaving) { leaving = true; note = unsavedText; return std::nullopt; }
+                    return Command{ CmdEarthDrawNewSeed, 0 };
+                case BEditors: return Command{ CmdEditors, 0 };
                 case BBack: return Back();
                 }
                 return std::nullopt;
@@ -1176,6 +1219,7 @@ namespace wow
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
         m->AddButtonText(CmdEarthExplain, text(enginetext::EeExplain), 0);     // (round 394, TASKLIST A5)
+        m->AddButtonText(CmdEditors, text(enginetext::DrEditors), 0);          // (round 453: every editor, a key each)
         // (round 389) how many earths and maps there are to make, the original's and WoW Engine's (core/StateSpace.h)
         {
             double o = 0, e = 0;
@@ -1268,10 +1312,16 @@ namespace wow
                     }
         d->radius = std::max(4, std::max(d->W, d->H) / 120);
         d->colour = 1;
+        // (round 453) the homes the earth has (a made earth's numbers are the drawing's, a drawn one's as drawn)
+        d->homes = { uint8_t(std::clamp(g->humanHome, 0, warmap::SectorCount)), uint8_t(std::clamp(g->martianHome, 0, warmap::SectorCount)) };
         auto text = [&](int id) { return res.String(id); };
-        d->names = { text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrSmaller), text(enginetext::DrLarger),
-                     text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole), text(enginetext::DrMake),
-                     text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrBack) };
+        d->names = { text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
+                     text(enginetext::DrSmaller), text(enginetext::DrLarger), text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
+                     text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
+                     text(enginetext::DrEditors), text(enginetext::DrBack) };
+        d->homeSetText[0] = text(enginetext::DrHomeSetH);
+        d->homeSetText[1] = text(enginetext::DrHomeSetM);
+        d->newSeedText = text(enginetext::DrNewSeedDone);
         d->help = text(enginetext::DrHelp);
         d->statusText = text(enginetext::DrStatus);
         d->seaText = text(enginetext::DrSea);
@@ -1757,6 +1807,17 @@ namespace wow
             if (count < 2) { d->note = res.String(enginetext::DrTooFew); return true; }
             const skirmish::Settings before = EarthChoices();
             skirmish::Settings s = before;
+            // (round 453) only the homes moved on a made earth (nothing painted): the line's homes=, its earth as it was
+            if (!d->painted && d->homesTouched && s.drawn.empty() && s.Multiverse())
+            {
+                s.humanHome = d->homes[0];
+                s.martianHome = d->homes[1] != d->homes[0] ? d->homes[1] : 0;
+                EarthEdited(before, s);
+                earthStatus = enginetext::FillText(enginetext::FillText(res.String(enginetext::DrHomesNow), std::to_string(s.humanHome)), std::to_string(s.martianHome));
+                earthWarn = false;
+                reshow(-1);
+                return true;
+            }
             const std::string name = warmap::DrawnName(skirmish::Code(s.seed), d->labels);
             namespace fs = std::filesystem;
             const fs::path folder = files.Root() / "Multiverse" / "Drawn";
@@ -1771,6 +1832,19 @@ namespace wow
             for (uint8_t v : d->labels) if (v <= warmap::SectorCount) most = std::max(most, int(v));
             s.drawn = name;
             s.sectors = std::max(2, most);
+            // (round 453) the homes, numbered as the earth will be: the drawn numbers closed up where one isn't drawn
+            {
+                std::array<bool, 256> present{};
+                for (uint8_t v : d->labels) present[v] = true;
+                std::array<int, 256> renumber{};
+                int next = 1;
+                for (int v = 1; v <= warmap::SectorCount; v++) if (present[size_t(v)]) renumber[size_t(v)] = next++;
+                if (d->homesTouched || before.humanHome || before.martianHome)
+                {
+                    s.humanHome = renumber[d->homes[0]];
+                    s.martianHome = renumber[d->homes[1]] != s.humanHome ? renumber[d->homes[1]] : 0;
+                }
+            }
             s.width = d->W;
             s.height = d->H;
             SDL_Log("Multiverse: the war map drawn by hand, %d sectors, %s.png", count, name.c_str());
@@ -1779,6 +1853,40 @@ namespace wow
             if (const int stray = d->StrayPieces()) earthStatus += " " + enginetext::FillText(res.String(enginetext::DrStray), std::to_string(stray));
             earthWarn = false;
             reshow(-1);
+            return true;
+        }
+        case CmdEditors:
+            if (command.param >= 1 && command.param <= 8) { GoToEditor(command.param); return true; }
+            if (screen && screen->Id() != CmdEditors) editorsFrom = InEditor() && screen->Id() != WarMap::Id ? screen->Id() : CmdEarthEditor;
+            editorsNote.clear();
+            ShowMenu(EditorsMenu(), editorsFrom);
+            return true;
+        case CmdEarthDrawNewSeed:
+        {
+            // (round 453, the owner: "the warmap editor also needs to be able to generate seeds") a new seed's earth in
+            // the drawing (its other settings kept; no drawing, no homes put by hand); param 1: the earth before it
+            if (command.param == 1)
+            {
+                Execute({ CmdEarthUndoMove, 0 });
+                ShowMenu(EarthDrawEditor(), CmdEarthEditor);
+                if (screen && screen->Id() == CmdEarthDraw) static_cast<EarthDrawScreen*>(screen.get())->note = res.String(enginetext::EeUndone);
+                return true;
+            }
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            s.seed = skirmish::FreshSeed();
+            s.drawn.clear();
+            s.humanHome = s.martianHome = 0;
+            if (s.sectors == 0) s.sectors = -1;
+            EarthEdited(before, s);
+            ShowMenu(EarthDrawEditor(), CmdEarthEditor);
+            if (screen && screen->Id() == CmdEarthDraw)
+            {
+                auto* d = static_cast<EarthDrawScreen*>(screen.get());
+                d->seedBack = true;
+                d->note = enginetext::FillText(d->newSeedText, skirmish::Code(s.seed));
+            }
+            SDL_Log("Multiverse: the drawing's new seed %s", skirmish::Code(s.seed).c_str());
             return true;
         }
         case CmdEarthDrawSeed:
@@ -1883,6 +1991,95 @@ namespace wow
         }
         default:
             return false;
+        }
+    }
+}
+
+namespace wow
+{
+    // (round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they all need binding together in some way so
+    // that they are together as options and all can flow between each other easily, similar to H swapping factions,
+    // perhaps F1 / F2 / F3 like the economies in the warmap") Ctrl+F1 to Ctrl+F8 from any editor to another (Ctrl, as
+    // the war map's own F1-F5 are its views); a game being edited stays open behind the others and comes back with
+    // Ctrl+F3. The AI and OJD editors are WoW Viewer's for now: their rows say so.
+    namespace
+    {
+        constexpr int CmdSaveEditorList = 0x9028, CmdMaker = 0x9045;
+        constexpr int EditorNames[9] = { 0, enginetext::EeMenu, enginetext::EdsDraw, enginetext::EdsWarMap, enginetext::EdsBattleMap,
+                                         enginetext::EdSaveEditor, enginetext::EdMakeCampaign, enginetext::EdsAi, enginetext::EdsOjd };
+    }
+
+    bool FrontEnd::InEditor() const
+    {
+        if (!screen || netMatch) return false;
+        const int id = screen->Id();
+        if (id == WarMap::Id) { const WarMap* map = ActiveWarMap(); return map && map->Editing(); }
+        return (id >= 0x9054 && id <= 0x9070) || id == CmdEarthDraw || id == CmdEditors || id == CmdSaveEditorList || id == CmdMaker
+            || (id >= 0x903A && id <= 0x9044) || id == 0x9068 || id == 0x9069;
+    }
+
+    bool FrontEnd::EditorsKey(int key)
+    {
+        if (key < int(SDLK_F1) || key > int(SDLK_F8) || !(SDL_GetModState() & SDL_KMOD_CTRL) || !InEditor()) return false;
+        GoToEditor(key - int(SDLK_F1) + 1);
+        return true;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::EditorsMenu()
+    {
+        auto m = NewMenu(CmdEditors);
+        m->AddHeadingText(res.String(enginetext::EdsHeading));
+        for (int e = 1; e <= 8; e++)
+        {
+            m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F" + std::to_string(e) + "  " + res.String(EditorNames[e]), e);
+            if (e >= 7) m->WarnLast();     // (not in the engine yet)
+        }
+        m->AddTextBlock(m->WrapBlock(editorsNote.empty() ? res.String(enginetext::EdsHelp) : editorsNote));
+        m->AddBottomButton(editorsFrom, 0x40F);
+        m->SetPrevious(editorsFrom);
+        return m;
+    }
+
+    void FrontEnd::GoToEditor(int which)
+    {
+        SDL_Log("Editors: Ctrl+F%d", which);
+        WarMap* map = ActiveWarMap();
+        const bool onMap = screen && screen->Id() == WarMap::Id;
+        // the game being edited kept behind the editor shown next, as a briefing keeps it
+        auto stash = [&] { if (screen && screen->Id() == WarMap::Id) warMap.reset(screen.release()); };
+        auto list = [&](const std::string& note) {
+            stash();
+            if (screen && screen->Id() != CmdEditors) editorsFrom = screen->Id();
+            else if (!screen) editorsFrom = CmdEarthEditor;
+            editorsNote = note;
+            ShowMenu(EditorsMenu(), editorsFrom);
+        };
+        switch (which)
+        {
+        case 1: stash(); Execute({ CmdEarthEditor, 0 }); return;
+        case 2: stash(); Execute({ CmdEarthDraw, 0 }); return;
+        case 3:
+            if (map && map->Editing()) { if (!onMap && warMap) Show(std::move(warMap)); return; }
+            {
+                // the earth editor's earth as a new campaign (its slot chosen as any), opened in the editor once it's up
+                skirmish::Settings s = EarthChoices();
+                KeepSkirmishChoices(s);
+                skirmishReplay.reset();
+                warMap.reset();
+                StartSkirmish(s);
+                editorStartSeed = s.seed ? s.seed : 1;
+                SDL_Log("Editors: %s started as a campaign for the editor", skirmish::Code(s.seed).c_str());
+            }
+            return;
+        case 4:
+            if (!map || !map->Editing()) { list(res.String(enginetext::EdsNoGame)); return; }
+            if (!onMap && warMap) Show(std::move(warMap));
+            if (WarMap* m = ActiveWarMap(); m && m->SelectedSector() > 0) m->ViewSelectedMap();     // its View map, as the popup's
+            else if (m) m->Message(res.String(enginetext::EdsPickSector));
+            return;
+        case 5: stash(); Execute({ CmdSaveEditorList, 0 }); return;
+        case 6: stash(); Execute({ CmdMaker, 0 }); return;
+        default: list(enginetext::FillText(res.String(enginetext::EdsNotYet), res.String(EditorNames[std::clamp(which, 7, 8)]))); return;
         }
     }
 }

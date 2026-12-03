@@ -157,7 +157,10 @@ namespace wow::enginetext
         SkFaction, SkEnemy, SkRoleRow, SkOtherFaction, SkOwnFaction,                                          // 1961-1965 (round 450)
         DrBrush, DrFill, DrSmaller, DrLarger, DrUndo, DrRedo, DrWhole, DrMake, DrBack, DrReshape, DrSeedEarth,  // 1966-1976 (round 451)
         DrHelp, DrStatus, DrSea, DrSectorN, DrMade, DrTooFew, DrUnsaved, DrNewSector, DrDrawnNote, DrStray,    // 1977-1986
-        Last = 1986,
+        DrHomeHumans, DrHomeMartians, DrNewSeed, DrEditors, DrHomeSetH, DrHomeSetM, DrNewSeedDone,           // 1987-1993 (round 453)
+        EdsHeading, EdsDraw, EdsWarMap, EdsBattleMap, EdsAi, EdsOjd, EdsNotYet, EdsPickSector, EdsStarting,  // 1994-2002
+        EdsHelp, EdsNoGame, EdsCtrl, DrHomesNow,                                                              // 2003-2006
+        Last = 2006,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -797,6 +800,30 @@ namespace wow::enginetext
         { DrTooFew, { "Draw at least two sectors first.", "Dessinez d'abord au moins deux secteurs.", "Zeichnen Sie zuerst mindestens zwei Sektoren.", "Disegna prima almeno due settori.", "Dibuje primero al menos dos sectores." } },
         { DrUnsaved, { "Not made yet: Esc again leaves without it, Enter makes it.", "Pas encore créée : Échap encore pour partir sans, Entrée pour créer.", "Noch nicht gemacht: Esc nochmals verlässt ohne, Eingabe macht sie.", "Non ancora creata: Esc di nuovo esce senza, Invio la crea.", "Aún no creada: Esc otra vez sale sin ella, Intro la crea." } },
         { DrStray, { "%s sectors are in pieces: a piece touching another sector joins it.", "%s secteurs sont en morceaux : un morceau touchant un autre secteur s'y joint.", "%s Sektoren sind geteilt: ein Teil, der einen anderen Sektor berührt, geht an ihn.", "%s settori sono a pezzi: un pezzo che tocca un altro settore vi si unisce.", "%s sectores están en trozos: un trozo que toca otro sector se une a él." } },
+        // (round 453, the owner: "the HQ or home base can be anywhere ... per sector, as well as undo"; "the warmap editor
+        // also needs to be able to generate seeds")
+        { DrHomeHumans, { "Human home", "Base humaine", "Heimat Menschen", "Base umana", "Base humana" } },
+        { DrHomeMartians, { "Martian home", "Base martienne", "Heimat Marsianer", "Base marziana", "Base marciana" } },
+        { DrNewSeed, { "New seed", "Nouvelle graine", "Neuer Startwert", "Nuovo seme", "Nueva semilla" } },
+        { DrEditors, { "Editors", "Éditeurs", "Editoren", "Editor", "Editores" } },
+        { DrHomeSetH, { "The Humans' home: sector %s. Ctrl+Z puts it back.", "Base des Humains : secteur %s. Ctrl+Z annule.", "Heimat der Menschen: Sektor %s. Strg+Z macht es rückgängig.", "Base degli Umani: settore %s. Ctrl+Z annulla.", "Base de los humanos: sector %s. Ctrl+Z lo deshace." } },
+        { DrHomeSetM, { "The Martians' home: sector %s. Ctrl+Z puts it back.", "Base des Martiens : secteur %s. Ctrl+Z annule.", "Heimat der Marsianer: Sektor %s. Strg+Z macht es rückgängig.", "Base dei Marziani: settore %s. Ctrl+Z annulla.", "Base de los marcianos: sector %s. Ctrl+Z lo deshace." } },
+        { DrNewSeedDone, { "A new seed's earth: %s. Ctrl+Z goes back to the one before.", "La terre d'une nouvelle graine : %s. Ctrl+Z revient à la précédente.", "Die Erde eines neuen Startwerts: %s. Strg+Z geht zur vorigen zurück.", "La terra di un nuovo seme: %s. Ctrl+Z torna alla precedente.", "La tierra de una nueva semilla: %s. Ctrl+Z vuelve a la anterior." } },
+        // (round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they all need binding together ... perhaps
+        // F1 / F2 / F3 like the economies in the warmap") the editors, each a key from any of the others
+        { EdsHeading, { "Editors", "Éditeurs", "Editoren", "Editor", "Editores" } },
+        { EdsDraw, { "War map drawing", "Dessin de la carte", "Kriegskarte zeichnen", "Disegno della mappa", "Dibujo del mapa" } },
+        { EdsWarMap, { "War map editor (in the game)", "Éditeur de carte (en jeu)", "Kriegskarten-Editor (im Spiel)", "Editor della mappa (in gioco)", "Editor del mapa (en juego)" } },
+        { EdsBattleMap, { "Battle map editor", "Éditeur de champ de bataille", "Schlachtfeld-Editor", "Editor del campo di battaglia", "Editor del campo de batalla" } },
+        { EdsAi, { "AI editor", "Éditeur d'IA", "KI-Editor", "Editor dell'IA", "Editor de IA" } },
+        { EdsOjd, { "OJD editor", "Éditeur OJD", "OJD-Editor", "Editor OJD", "Editor OJD" } },
+        { EdsNotYet, { "%s: not in the engine yet (WoW Viewer has it, on Windows).", "%s : pas encore dans le moteur (WoW Viewer l'a, sous Windows).", "%s: noch nicht in der Engine (WoW Viewer hat ihn, unter Windows).", "%s: non ancora nel motore (WoW Viewer lo ha, su Windows).", "%s: aún no está en el motor (WoW Viewer lo tiene, en Windows)." } },
+        { EdsPickSector, { "Select a sector on the war map, then Ctrl+F4.", "Choisissez un secteur sur la carte, puis Ctrl+F4.", "Wählen Sie einen Sektor auf der Karte, dann Strg+F4.", "Scegli un settore sulla mappa, poi Ctrl+F4.", "Elija un sector en el mapa y luego Ctrl+F4." } },
+        { EdsStarting, { "The earth editor's earth starts as a new campaign, opened in the editor: choose its slot.", "La terre de l'éditeur commence en nouvelle campagne, ouverte dans l'éditeur : choisissez son emplacement.", "Die Erde des Editors beginnt als neuer Feldzug im Editor: Wählen Sie den Platz.", "La terra dell'editor inizia come nuova campagna, aperta nell'editor: scegli lo slot.", "La tierra del editor empieza como nueva campaña, abierta en el editor: elija su ranura." } },
+        { EdsHelp, { "From any editor, Ctrl+F1 to Ctrl+F8 goes straight to another; a game being edited stays open.", "Depuis tout éditeur, Ctrl+F1 à Ctrl+F8 mène à un autre ; une partie éditée reste ouverte.", "Aus jedem Editor führt Strg+F1 bis Strg+F8 direkt zu einem anderen; ein bearbeitetes Spiel bleibt offen.", "Da ogni editor, Ctrl+F1 a Ctrl+F8 porta a un altro; una partita in modifica resta aperta.", "Desde cualquier editor, Ctrl+F1 a Ctrl+F8 lleva a otro; una partida editada sigue abierta." } },
+        { EdsNoGame, { "A game opened in the editor: from the save editor, or this earth with Ctrl+F3.", "Une partie ouverte dans l'éditeur : depuis l'éditeur de sauvegardes, ou cette terre avec Ctrl+F3.", "Ein im Editor geöffnetes Spiel: aus dem Spielstand-Editor oder diese Erde mit Strg+F3.", "Una partita aperta nell'editor: dall'editor dei salvataggi, o questa terra con Ctrl+F3.", "Una partida abierta en el editor: desde el editor de partidas, o esta tierra con Ctrl+F3." } },
+        { EdsCtrl, { "Ctrl", "Ctrl", "Strg", "Ctrl", "Ctrl" } },
+        { DrHomesNow, { "Homes: the Humans' sector %s, the Martians' sector %s.", "Bases : secteur %s pour les Humains, secteur %s pour les Martiens.", "Heimat: Sektor %s der Menschen, Sektor %s der Marsianer.", "Basi: settore %s degli Umani, settore %s dei Marziani.", "Bases: sector %s de los humanos, sector %s de los marcianos." } },
         { DrNewSector, { "New sector", "Nouveau secteur", "Neuer Sektor", "Nuovo settore", "Nuevo sector" } },
         { DrDrawnNote, { "Drawn by hand: the size, land, islands, roughness and fractal rows don't change it.", "Dessinée à la main : taille, terres, îles, rugosité et fractale ne la changent pas.", "Von Hand gezeichnet: Größe, Land, Inseln, Rauheit und Fraktal ändern sie nicht.", "Disegnata a mano: dimensione, terra, isole, ruvidità e frattale non la cambiano.", "Dibujada a mano: tamaño, tierra, islas, aspereza y fractal no la cambian." } },
         // (round 450) the Skirmish menu's faction, enemy and role, each its own short row

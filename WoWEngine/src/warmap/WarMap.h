@@ -119,6 +119,8 @@ namespace wow
         // byte a landscape vertex, kept between battles and saved as DMGL; empty (0 x 0) until its first battle
         struct DamageLayer { int width = 0, height = 0; std::vector<uint8_t> grid; };
         int BattleSector() const { return battleSector; }
+        int SelectedSector() const { return selected; }     // (round 453: the editors' Ctrl+F4)
+        void ViewSelectedMap() { PopupCommand(0x8133, 0x8019); }   // (round 453) the selected sector's View map, as its popup's
         // (update 309, docs/SKIRMISH.md) a battle skirmish: the settings' sector cleared and made again (the base on
         // its faction's sites, both forces, the research, the hour), and its battle waiting; false if it can't be
         bool MakeSkirmishBattle(const skirmish::Settings& s);

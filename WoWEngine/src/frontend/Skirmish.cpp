@@ -494,6 +494,7 @@ namespace wow
     // intro), its sectors made from the seed once its war map is up (FrontEnd.cpp, 0x8A)
     void FrontEnd::StartSkirmishCampaign(const skirmish::Settings& s)
     {
+        editorStartSeed = 0;    // (round 453: the editors' Ctrl+F3 sets it again once this returns)
         if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
         skirmishCampaign = s;
         campaignName = res.String(s.Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + " " + skirmish::Code(s.seed);

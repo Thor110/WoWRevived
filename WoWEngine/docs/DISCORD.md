@@ -147,3 +147,4 @@ new lines go at the end.
 - Skirmish: pick your faction, the enemy's (your own for Humans against Humans or Martians against Martians) and your role, each its own row.
 - The war map editor is a simple drawing program now: paint sectors in flat colours with thick borders, fill, zoom, undo; Make this earth plays exactly what you drew.
 - The earth editor's preview has thick borders now, easy to read however large the earth.
+- Editors now flow into each other with Ctrl+F1 to Ctrl+F8, and you can put each side's home on any sector of a new earth.

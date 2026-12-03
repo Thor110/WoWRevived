@@ -869,3 +869,36 @@ TEST("drawn earth: made as drawn, its numbers kept, its picture read back")
     // without its picture, an earth made as any other
     CHECK(wow::warmap::GenerateEarth(e)->count >= 2);
 }
+
+TEST("homes: each side's home put by hand, kept in the line")
+{
+    wow::warmap::EarthSettings e;
+    e.seed = 4242;
+    e.sectors = 10;
+    auto plain = wow::warmap::GenerateEarth(e);
+    CHECK(plain->humanHome != plain->martianHome);
+    // both put by hand
+    e.humanHome = 4; e.martianHome = 9;
+    auto g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->humanHome, 4);
+    CHECK_EQ(g->martianHome, 9);
+    CHECK_EQ(int(g->land[4]), 30);     // (the Humans' home borrows London's battle map, as the generator's did)
+    CHECK_EQ(int(g->land[9]), 3);
+    // only the Humans', on the generator's Martian home: the Martians take the one left
+    e.humanHome = plain->martianHome; e.martianHome = 0;
+    g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->humanHome, plain->martianHome);
+    CHECK_EQ(g->martianHome, plain->humanHome);
+    // a number the earth hasn't: the generator's
+    e.humanHome = 25; e.martianHome = 0;
+    g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->humanHome, plain->humanHome);
+    // the line
+    auto s = wow::skirmish::Parse("v3 seed=7 kind=multiverse sectors=10 homes=4:9");
+    CHECK(s && s->humanHome == 4 && s->martianHome == 9);
+    CHECK(wow::skirmish::Describe(*s).find("homes=4:9") != std::string::npos);
+    CHECK_EQ(wow::warmap::EarthOf(*s).martianHome, 9);
+    auto same = wow::skirmish::Parse("v3 seed=7 kind=multiverse sectors=10 homes=5:5");
+    CHECK(same && same->humanHome == 5 && same->martianHome == 0);
+    CHECK(wow::skirmish::Describe(*wow::skirmish::Parse("v3 seed=7 kind=multiverse sectors=10")).find("homes") == std::string::npos);
+}

@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 453
+
+- **The editors' keys are Ctrl+F1-F8, not F1-F3 alone** (the owner suggested F1/F2/F3 "like the economies"): the war
+  map's F1-F5 are its views, and the war map editor is the war map, so Ctrl keeps both. The list is always one
+  button away, so the keys needn't be remembered.
+- **A game being edited stays open behind the other editors**, as a briefing keeps the war map: Ctrl+F3 brings it
+  back. Starting the earth as a game for the editor goes through Start New Campaign (its slot chosen as any), so
+  nothing is overwritten unasked.
+- **Homes are numbers of the earth as made**: a drawn earth's numbers close up where one isn't drawn, so the drawing
+  maps its homes the same way when it's made. A home on a number the earth hasn't is the generator's choice again.
+- **New seed asks once if the drawing isn't made yet**, as Esc does, and is undone through the earth's own history.
+- **v0.3.4 aims to be much stronger than v0.3.3** (the owner: "the release was a lot more weak than it could have
+  been given all the new systems"): TASKLIST "v0.3.4: check everything over" lists every system the owner asked
+  about, as built or not yet, to check and finish before the owner's testing.
+- **The owner's new ideas are noted, not built this round** (as asked: "you note the new ideas and we implement them
+  afterwards"): the seam brush (A8), the editors' look and right-click tools (A9), the render style button (A10),
+  dragging in the editors (A11), war map pictures from the relief (O3), the BSP view as an option with a free camera
+  on the pause (H1), the flythrough (V9, noted since round 411), several bases in a skirmish (28b, needs 4 sides).
+
 ## Round 452
 
 - **The earth editor's preview draws thick lines** (the owner: scaled down they "fade or blend together"): borders

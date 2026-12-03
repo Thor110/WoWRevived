@@ -414,6 +414,15 @@ namespace wow
         // the mouse; every change kept on a history Backspace steps back through
         std::unique_ptr<Screen> EarthMapEditor();
         std::unique_ptr<Screen> EarthDrawEditor();     // (round 451) the war map drawn by hand
+        // (round 453, the owner: the editors "all need binding together ... so that they are together as options and all
+        // can flow between each other easily") Ctrl+F1-F8 from any editor to another, and their list (EarthEditor.cpp)
+        bool EditorsKey(int key);
+        void GoToEditor(int which);
+        std::unique_ptr<Screen> EditorsMenu();
+        bool InEditor() const;
+        uint64_t editorStartSeed = 0;      // a campaign started from Ctrl+F3: opened in the editor once it's up
+        int editorsFrom = 0x9054;          // the editors' list's way back
+        std::string editorsNote;           // what the list says (an editor not in the engine yet, no game to edit)
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();
         void KeepOriginalShape();
         std::unique_ptr<Screen> EarthExplainMenu(int page);

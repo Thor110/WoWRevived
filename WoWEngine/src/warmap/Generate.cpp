@@ -949,6 +949,16 @@ namespace wow::warmap
         // the original's pod sectors
         const bool asOriginal = shape && !drawn && sectors == SectorCount && settings.cut.empty();
         if (asOriginal) { g->humanHome = 30; g->martianHome = 3; }
+        // (round 453) the homes put by hand: a side's own where it names a sector of this earth; where only one is
+        // named and it is the other side's choice, the other side takes the one left
+        {
+            const int autoH = g->humanHome, autoM = g->martianHome;
+            const bool hSet = settings.humanHome >= 1 && settings.humanHome <= sectors;
+            const bool mSet = settings.martianHome >= 1 && settings.martianHome <= sectors && settings.martianHome != settings.humanHome;
+            int h = hSet ? settings.humanHome : autoH, m = mSet ? settings.martianHome : autoM;
+            if (h == m) { if (hSet) m = h == autoM ? autoH : autoM; else h = m == autoH ? autoM : autoH; }
+            if (h != m) { g->humanHome = h; g->martianHome = m; }
+        }
         {
             // (round 437) the pods' landing sectors as the original's lie round its Martian home: the sectors fewest
             // borders from it (then by number), neither home, as many times round as fills 8 (no rand() drawn)

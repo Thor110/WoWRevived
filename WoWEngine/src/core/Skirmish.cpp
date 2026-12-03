@@ -116,6 +116,7 @@ namespace wow::skirmish
             if (s.shape == 1) out += " shape=original";
             if (!s.paint.empty()) out += " paint=" + s.paint;
             if (!s.drawn.empty()) out += " drawn=" + s.drawn;
+            if (s.humanHome || s.martianHome) out += " homes=" + std::to_string(s.humanHome) + ":" + std::to_string(s.martianHome);
             if (!s.edges.empty()) out += " edges=" + s.edges;
             if (!s.fractal.empty())
             {
@@ -174,6 +175,14 @@ namespace wow::skirmish
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
             else if (key == "shape") s.shape = value == "original" ? 1 : 0;
+            else if (key == "homes")
+            {
+                // (round 453) "H:M", each 0 (the generator's) or a sector, 1-30
+                const size_t colon = value.find(':');
+                const int h = std::atoi(value.substr(0, colon).c_str()), m = colon == std::string::npos ? 0 : std::atoi(value.substr(colon + 1).c_str());
+                s.humanHome = h >= 1 && h <= MaxSectors ? h : 0;
+                s.martianHome = m >= 1 && m <= MaxSectors && m != s.humanHome ? m : 0;
+            }
             else if (key == "drawn") { s.drawn.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.drawn.size() < 64) s.drawn += c; }
             else if (key == "paint") { s.paint.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.paint += c; }
             else if (key == "edges") { s.edges.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.edges += c; }

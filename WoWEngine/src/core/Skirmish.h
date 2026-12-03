@@ -66,6 +66,9 @@ namespace wow::skirmish
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)
         std::string edges;      // (round 390) borders' own roughness ("3:7:90,2:5:0"; warmap::ParseEdges)
         std::string drawn;      // (round 451) an earth drawn by hand: its picture's name (Multiverse\Drawn\<name>.png)
+        // (round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per sector")
+        // each side's home sector put by hand (homes=H:M, the Humans' first); 0: the generator's choice
+        int humanHome = 0, martianHome = 0;
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

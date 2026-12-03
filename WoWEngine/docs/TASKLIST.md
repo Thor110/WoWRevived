@@ -159,7 +159,14 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   them; checked in London. Next: the path nodes (O1))
 - [~] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
   where they were opened from, its back button and Escape, checked with the agent; the battle map from the war map
-  editor's game through View map, round 395)
+  editor's game through View map, round 395. Round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they
+  all need binding together ... perhaps F1 / F2 / F3 like the economies": Ctrl+F1-F8 from any editor to another
+  (Ctrl, as the war map's own F1-F5 are its views), their list on the drawing's Editors button and the earth
+  editor's Files page; the game being edited kept open behind the others. Ctrl+F1 earth editor, F2 war map drawing,
+  F3 the war map editor in the game (the earth started as a new campaign opened in the editor), F4 the selected
+  sector's battle map, F5 save editor, F6 Make a campaign, F7 AI editor and F8 OJD editor (WoW Viewer's for now,
+  their rows red). Checked with the agent: F3 then F4 into sector 3's and 27's battle maps. Still to do: the keys
+  from inside a battle map (it has to be left by its own menu first), and the AI and OJD editors in the engine)
 - [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
@@ -172,6 +179,31 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   from the map's own road texels, as made maps already borrow the original's; roads are in the painted ground, not
   the tile types), W already making water; on the war map editor, a sea and land brush over the earth (kept in the
   line, as the moves are); both under the original-constraints toggle (B3) and the viewfinders (B4)
+
+- [x] A7a. (Round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per
+  sector, as well as undo") each side's home put by hand on a Multiverse earth: the drawing's Human home and Martian
+  home tools (a click on a sector; the other side's moves to the old one if they meet), flags on the drawing, undone
+  and redone with the strokes; the line's homes=H:M (core/Skirmish, SeedKeys, tested). Only homes moved on a made
+  earth: Make this earth sets homes= and keeps the earth as made, nothing drawn. (The drawing's New seed, the owner:
+  "the warmap editor also needs to be able to generate seeds": a fresh seed's earth in the drawing, Ctrl+Z past its
+  first stroke back to the earth before.)
+- [ ] A7b. A home moved in a running game (the owner, round 453: "from the warmap main map, editor map etc"): the
+  war map editor's Edit sector moving a side's HQ (its command building) to another sector, undone as every edit
+  is (A1), and recorded as the replays record moves
+- [ ] A8. (Round 453, the owner) Brushes for the war map drawing: a seam brush that pulls a border round and redraws
+  it fuzzy, as the made earths' borders are ("so that you can in a sense pull the sector border around and redraw
+  it"); more brushes and tools after it (smooth, roughen, a line tool, a sector's outline moved whole)
+- [ ] A9. (Round 453, the owner) The editors in the game's own look: each side's aesthetic, the main menu's
+  backdrop behind them, a right-click menu for the tools that reuses the game's right-click icons where they fit,
+  and the other loose logos and pictures in the files (J1's unused right-click menus and editor boxes)
+- [ ] A10. (Round 453, the owner: "the editors ... need to change render styles") a render style cycle button in
+  every editor: shapes and plain colours (the default, as the drawing is), the war map's real colours (as the game
+  shows the earth), and shaded relief once the war map's own pictures are made from the topology (O3)
+- [ ] A11. (Round 453, the owner: "insta build drag and drop units in the warmap and battlemap ... for when
+  editing") What's there: the battle map editor's U places either faction's units and buildings instantly where
+  clicked (round 395-396), and the war map editor's Edit sector adds units, constructions and resources instantly
+  (update 351-352), with instant builds in the editor (X1). Still to do: a unit or group dragged to a new place on
+  the battle map editor, and a counter dragged between sectors on the war map editor (the drop instant, undoable)
 
 **Accessibility** (round 403, the owner: "accessibility should be the aim ... nothing can block any colour or change")
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
@@ -353,6 +385,11 @@ before it)
   its path nodes, shown as icons in the battle map editor (A3), carried over by the old-to-new map translation (made
   maps get theirs too); then, as a Modern Gameplay option, a better system of them (more and smarter sites, nodes
   the computer's routes follow), for battles that look and play better
+- [ ] O3. (Round 453, the owner: "use the map topology to generate the warmap sector shading and topology colours ...
+  it wouldn't look like ... every sector was cut out of the old british isles map for both factions ... make sure it
+  flows better, much better") a made earth's war map pictures (each side's look) made from its own relief: shading
+  from the heights, colours by height and land, the sectors' tints laid over one continuous picture, no seams where
+  borrowed pieces of the British Isles meet; the original's earth kept as it was, this an option for made ones
 - [ ] O2. The original earth made again by the generator: from the game's own sector colour map (the earth editor's
   preview already reads it), the generator tuned to come as close as it can to the original's own war map pictures,
   the Human and the Martian, by comparing the images; the comparison's settings (each a tweakable parameter) a new
@@ -470,7 +507,9 @@ the code, the docs and the comments each round.
 - [ ] V9. Flythroughs (round 411, the owner): the camera flying round a battle on its own, smooth and flowing, panning
   across the field from one fight to the next (as space battles' cameras roam in some strategy games): for replays
   and the movie editor, for the demo battles on the menus, and a toggle or a key in a real battle to sit back and
-  watch; its path, speed and choices settings in the seed system like the rest (fractal paths among them)
+  watch; its path, speed and choices settings in the seed system like the rest (fractal paths among them). (Round
+  453, the owner asked if it was built: not yet; noted here since round 411. With the battle's pause and Walk about,
+  it's the cinematic flow: the pause, the free camera, back to play.)
 - [ ] V5. The demo's own menu (round 400, the owner): its side (half each, Humans, Martians), size, forces, base,
   map and more as rows of a menu of their own (today `[Modern] "Demo battle side"` and `"Demo battle settings"`)
 - [ ] V6. Replays reskinned (round 400, the owner; round 401: a reskin pack picked for a replay, or for a mode, "watch
@@ -732,7 +771,13 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   What's there now: zoom (+, -, the wheel, R) and Walk about's paused first-person view (F8), which turns and flies
   through the battle in 3D; the view turned in a running battle isn't built yet. (Round 452, the owner asked: not
   yet. Walk about draws the field as flat cut-outs; the BSP buildings as 3D meshes (45) and the view turned in a
-  running battle are both still to do.)
+  running battle are both still to do.) (Round 453, the owner: "the BSP viewer is meant to be a toggle on option, as
+  always and kind of a free camera with the pause, but one could also toggle it on or off and go directly back to
+  gameplay"; "if the right scale can be found, which is the scale it is rendered at already, ... we can make it all
+  look right maybe ... use it as a space to map out what would need to be made and ... view what is missing from as
+  a level viewer") The BSP view an option, off by default: the battle paused and a free camera over the buildings
+  as 3D at the game's own scale, a key back to play at once; doubling as a level viewer that shows what's missing
+  (faces, walls, models never made), a checklist for H3.
 - [ ] H2. A unit played in first person (46); the tripod HUD (47)
 - [ ] H3. A simple model editor, the missing walls (44)
 
@@ -855,6 +900,32 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   green weed of the Martians who spare the Earth, a setting each (skirmish and Multiverse seed keys, CivilWar.txt for
   the civil wars), the original's growth the default, counted in the state space
 
+## v0.3.4: check everything over, then build what's missing (round 453)
+
+The owner: "I believe most of the stuff in the last two messages sort of exists, if not note it down for double
+checking and implementation. I actually think the release was a lot more weak than it could have been given all the
+new systems, so we will aim for [v0.3.4] to be much better. I need to do more testing once all of this is ready."
+Each line is checked by hand in the game (and with the agent where it can) before v0.3.4, marked as it stands now:
+
+- [ ] V34-1. The editors flow into one another: Ctrl+F1-F8 and the Editors list (built round 453, A4); from inside a
+  battle map too (not yet); every editor's Escape back where it came from
+- [ ] V34-2. Seeds from the war map editor: the drawing's New seed (built round 453); the earth editor's N
+- [ ] V34-3. Homes anywhere: on the drawing (built round 453, A7a); in a running game from the war map editor (A7b,
+  not yet); undone, and recorded as replays record moves
+- [ ] V34-4. Instant builds and placing in the editors: the battle map editor's U (built 395-396), the war map
+  editor's Edit sector (built 351-352), instant builds (X1); dragging units and counters (A11, not yet)
+- [ ] V34-5. A seam brush and more brushes on the drawing (A8, not yet)
+- [ ] V34-6. The editors in the game's own look, right-click tool menus with the game's icons, the main menu's
+  backdrop (A9, not yet)
+- [ ] V34-7. A render style button in the editors: shapes and plain colours, the real colours, shaded (A10, not yet)
+- [ ] V34-8. Made earths' war map pictures from the relief, no seams, both sides' looks (O3, not yet)
+- [ ] V34-9. The BSP view as an option: a free camera on the pause, a key straight back to play, a level viewer of
+  what's missing (H1, not yet; Walk about, F8, is the paused 3D view there now)
+- [ ] V34-10. A cinematic flythrough button in a battle (V9, not yet)
+- [ ] V34-11. Skirmishes with two to four bases, players or bots (28b, not yet; needs four sides on a battle map)
+- [ ] V34-12. Factions as plug-ins (K2): far future, not for v0.3.4
+- [ ] V34-13. The owner's own testing pass once the above are in, with TESTING.md's lists brought up to date
+
 ## Phase 0: reports and quick ones (round 384)
 
 0a. [x] **Side shortcuts**: a release has "WoW Human Game" and "WoW Martian Game" (.cmd / .command / .sh) beside
@@ -925,7 +996,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
 4. [~] **Placing anything on the battle map** (X7; round 395: U in the battle editor, below): both factions' build menus, H swapping the open one's faction,
    instant drop-in; an extra menu for every other unit, building and custom thing; drag units; the AI's preset
    sites and building sites as icons.
-5. [ ] **Editors linked** (X5): from the war map editor into a sector's battle map and back; the save editor, the
+5. [~] **Editors linked** (X5; round 453: Ctrl+F1-F8 and the Editors list, A4): from the war map editor into a sector's battle map and back; the save editor, the
    campaign maker, the earth editor and the battle map editor each a key from the others, the menu path kept so
    Escape goes back to where it was, every change carried and cached.
 6. [x] **Clear and recorded flow** (round 380; round 393: R, N and Backspace on the earth editor's screen too, R
@@ -1033,6 +1104,10 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
 28. [ ] **The network game's rest** (M1, M2, M4, M5, M6): background battles, joining a battle under way, peace
     between sides, up to 4 sides on a battle map, network skirmishes, single player with up to 29 bots, then 30
     online.
+28b. [ ] **Skirmishes with several bases** (the owner asked, round 453: "the dual fortress version of skirmish ...
+    two or more defending bases as per players or bots up to 4 on battlemap"): not built yet. A battle skirmish of
+    two to four bases on one battle map, each a player's or a bot's, its sides and bases in the seed line; it needs
+    item 28's up to 4 sides on a battle map first.
 29. [ ] **Crowded battles faster** (REMAINING A7): the buckets kept as lists.
 29a. [ ] **Units and build lists across the sides** (round 392, the owner): a custom campaign, a save, a faction or a
     mod able to give a side the other's units as its own (a Martian unit controlled as a friendly one), and to add or

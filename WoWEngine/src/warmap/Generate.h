@@ -63,6 +63,9 @@ namespace wow::warmap
         // makes what a picture can't say (the relief, the names, the battle maps borrowed). The moves, cuts, grows,
         // edges and paints are for made earths and are left out of a drawn one.
         std::string drawn;
+        // (round 453, the owner: "the HQ or home base can be anywhere") each side's home sector put by hand, as
+        // numbered on the earth made; 0 (or a number the earth hasn't): the generator's own choice
+        int humanHome = 0, martianHome = 0;
     };
     // (round 451) a drawn earth's picture read: each pixel's sector (1-30) or 0 the sea
     struct DrawnShape { int width = 0, height = 0; std::vector<uint8_t> labels; };
@@ -113,6 +116,8 @@ namespace wow::warmap
         e.originalShape = s.shape == 1;
         e.paints = ParsePaints(s.paint);
         e.drawn = s.drawn;
+        e.humanHome = s.humanHome;
+        e.martianHome = s.martianHome;
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

@@ -237,6 +237,24 @@ the original's (its border lines given to the sector beside them).
 Still to come: choosing the homes by hand, drawing the land's height, a drawing larger or smaller than the earth it
 started from (Size in the earth editor sets the canvas first).
 
+### Homes, new seeds and the other editors (round 453)
+
+The owner: "the HQ or home base can be anywhere, you should be able to place it ... per sector, as well as undo";
+"the warmap editor also needs to be able to generate seeds rather than having to go back to the main menu";
+"WarMap Editor, Save Editor, Level Editor, they all need binding together ... perhaps F1 / F2 / F3".
+
+- **Human home** and **Martian home**: tools on the drawing's bar; a click on a sector puts that side's home there
+  (if it was the other side's, the other side takes the old one). A flag marks each, blue the Humans', red the
+  Martians'. They undo and redo with the strokes. The line keeps them as `homes=H:M` (0: the generator's choice);
+  the generator puts the side's home there and the London and Grampian battle maps with it (warmap::GenerateEarth).
+  Moving only the homes on a made earth sets homes= and leaves the earth as the seed made it.
+- **New seed**: a fresh seed's earth in the drawing, its other settings kept (no drawing, no homes put by hand);
+  asks once if the drawing isn't made yet; Ctrl+Z past its first stroke goes back to the earth before.
+- **Editors** (and Ctrl+F1-F8 from any editor): 1 the earth editor, 2 the drawing, 3 the war map editor in the game
+  (a game being edited comes back; else the earth starts as a new campaign, its slot chosen as any, opened in the
+  editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
+  and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
+
 ## The war map editor (round 379; since round 451 "Reshape by points" on the drawing)
 
 The earth editor's **War map editor** row (or a double click on its earth, round 380) opens the earth as the war map shows it (painted the side's own way,

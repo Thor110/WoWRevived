@@ -719,6 +719,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     1966-1986; a test; MULTIVERSE.md "The war map drawn by hand".
 89. **Round 452**: the earth editor's preview with thick borders and coasts at any scale, in DrawnColour's colours;
     TASKLIST K2 (factions as plug-ins, far future); H1 answered (3D rotation and the BSP buildings not built yet).
+90. **Round 453**: the editors bound together (Ctrl+F1-F8, the Editors list); homes put by hand (homes=); the
+    drawing's New seed; the owner's new ideas noted (TASKLIST A7b-A11, O3, H1, V9, 28b).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

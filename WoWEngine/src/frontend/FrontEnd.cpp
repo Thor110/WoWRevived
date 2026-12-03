@@ -2014,6 +2014,14 @@ namespace wow
                     random::StartMatch(skirmish::GameSeed(skirmishCampaign->seed));
                     map->Message(res.String(skirmishCampaign->Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + ": " + skirmish::Code(skirmishCampaign->seed));
                     SaveCampaign();
+                    // (round 453) started from the editors' Ctrl+F3: opened in the editor, both sides the player's
+                    if (editorStartSeed && editorStartSeed == skirmishCampaign->seed)
+                    {
+                        editUndo.clear();
+                        map->SetEditor(true, true);
+                        map->Message(res.String(enginetext::EdOpened));
+                    }
+                    editorStartSeed = 0;
                     // (round 369, a developer's: WOWENGINE_MULTIVERSE_BATTLE=<sector> starts a battle there at once,
                     // attacked from a neighbour, to see a Multiverse battle on its borrowed land; docs/TESTING.md)
                     const char* battleAt = std::getenv("WOWENGINE_MULTIVERSE_BATTLE");
@@ -3667,6 +3675,7 @@ namespace wow
                 return;
             }
         }
+        if (EditorsKey(key)) return;    // (round 453: Ctrl+F1-F8, from any editor to another)
         // a key's command fades out as a click does: Escape's back too (0x40A1B0 sends 0x8123, then the previous
         // command, which the menu hands its Fullscreen View, 0x40A1ED -> 0x40A272 -> 0x40A245 -> 0x4065E0)
         // MODERN: the maps' keys as [Keys] has them (a key with nothing bound to it any more does nothing)

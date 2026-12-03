@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-453 (round 453, v0.3.4 update 453)
+
+- The editors flow into one another: Ctrl+F1 to Ctrl+F8 from any editor goes straight to another (the earth
+  editor, the war map drawing, the war map editor in the game, the selected sector's battle map, the save editor,
+  Make a campaign; the AI and OJD editors are WoW Viewer's for now). Their list is on the drawing's Editors button
+  and the earth editor's Files page. A game being edited stays open behind the others.
+- The war map editor in the game from the drawing: Ctrl+F3 starts the earth as a new campaign opened in the editor.
+- Each side's home placed by hand on a Multiverse earth: the drawing's Human home and Martian home tools, flags on
+  the sectors, undone with Ctrl+Z; kept in the seed line as homes=.
+- The drawing's New seed: a fresh seed's earth without going back to the menus; Ctrl+Z goes back to the one before.
+- Noted for later (TASKLIST): a seam brush, editors in the game's own look, a render style button, war map pictures
+  made from the relief, the BSP view as a free camera toggled on the pause, dragging units in the editors, and
+  skirmishes with several bases.
+
 ## WoWEngine-update-452 (round 452, v0.3.4 update 452)
 
 - The earth editor's preview draws its borders and coasts as thick dark lines, worked out at the preview's own size,
