@@ -407,6 +407,13 @@ namespace wow
             std::ofstream out(mod / "Multiverse" / "Seeds" / (code + ".txt"), std::ios::binary);
             out << line << "\r\n";
         }
+        // (round 451) a drawn earth's picture goes with it, so the mod's earth is made the same anywhere
+        if (!s.drawn.empty())
+            if (auto drawing = files.Resolve("Multiverse\\Drawn\\" + s.drawn + ".png"))
+            {
+                fs::create_directories(mod / "Multiverse" / "Drawn", ec);
+                fs::copy_file(*drawing, mod / "Multiverse" / "Drawn" / (s.drawn + ".png"), fs::copy_options::overwrite_existing, ec);
+            }
         {
             std::ofstream out(mod / "README.txt", std::ios::binary);
             out << "WoW Engine - an earth of the Multiverse, as a mod\r\n=================================================\r\n\r\n"

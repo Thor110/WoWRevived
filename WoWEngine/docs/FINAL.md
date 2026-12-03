@@ -712,6 +712,11 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 87. **Round 450**: the Skirmish menu's Faction, Enemy and Role rows (short labels, five languages; EngineText
     1961-1965); same-faction battles requestable (`civil=1`, made on the faction's civil war start, written to
     SaveGame\Skirmish.civil); left random, the other faction as before; a battle's hour on More choices; a test.
+88. **Round 451**: the war map drawn by hand: `EarthDrawScreen` (EarthEditor.cpp: full window, flat colours, thick
+    borders, brush, fill, take a colour, pan, zoom, undo/redo, Make this earth); `drawn=` (Skirmish, SeedKeys, five
+    languages) and `warmap::GenerateEarth` making an earth exactly as drawn (`SetDrawnLoader`, `DrawnColour`,
+    `DrawnFromPicture`, `DrawnName`); Bmp.cpp's compressed paletted PNG; the mod dump takes the picture; EngineText
+    1966-1986; a test; MULTIVERSE.md "The war map drawn by hand".
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

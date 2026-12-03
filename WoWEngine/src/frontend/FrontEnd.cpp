@@ -2404,7 +2404,7 @@ namespace wow
             // [Modern] "Demo battle in editors" is on; never in a game or a match)
             else if (minutes > 0 && screen && !netMatch && !networkGame && !InGame() && !warMap && [&] {
                          const int id = screen->Id();
-                         const bool editor = (id >= 0x9026 && id <= 0x902D) || (id >= 0x9040 && id <= 0x9049) || (id >= 0x9054 && id <= 0x9072);
+                         const bool editor = (id >= 0x9026 && id <= 0x902D) || (id >= 0x9040 && id <= 0x9049) || (id >= 0x9054 && id <= 0x9072) || id == 0x907B;
                          if (editor) return ini.GetBool("Modern", "Demo battle in editors", false);
                          return id == CmdMainMenu || id == CdPlayer::Id || screen->Background() == 0x36F;
                      }())

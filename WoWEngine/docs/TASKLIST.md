@@ -200,6 +200,10 @@ wanted")
 - [x] U0. (round 450, the owner: "faction martian/human and enemy faction human/martian and role defend or attack as
   three options ... just Faction : Human etc works better") the Skirmish menu's Faction, Enemy and Role rows; a battle
   against your own faction (`civil=1`, on the faction's civil war start). Still to come: a civil war's random campaign.
+- [x] U0b. (round 451, the owner: "I can't make heads nor tails of the war map editor ... a simple drawing program
+  ... the original untextured colour to sector map and thick basic lines") the war map drawn by hand
+  (MULTIVERSE.md "The war map drawn by hand"). Still to come there: the homes chosen by hand, the land's height
+  drawn, a drawing of another size than the earth it began from.
 - [ ] U1. One page to set up any game: campaign, civil war, skirmish, Multiverse, and a match through a wowrelay server
   or direct, from one set of choices that cross over (side, faction, earth, start file, forces, AI, rules), the whole
   game its seed line; a Modern option beside the menus, which stay as they are

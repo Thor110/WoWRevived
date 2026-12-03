@@ -193,7 +193,51 @@ mini-map the made ones.
   the exe's to be patched, so that part stays WoW Engine's unless a patcher is made).
 - New ideas and modern options to be suggested as they come up, the documentation and old ideas reviewed.
 
-## The war map editor (round 379)
+## The war map drawn by hand (round 451)
+
+The owner (round 451): "I can't make heads nor tails of the war map editor. It should really be a simple drawing
+program that can display much larger if necessary rather than locked at the centre. Its drawing tools or features
+should focus on the edges as if it was the original untextured colour to sector map and thick basic lines ... I can
+only just about tell that I can make sectors bigger sometimes by dragging sectors, but other times it just
+regenerates a new world" (that was N, a new seed, and R, the edits reset: neither is on the drawing screen).
+
+The earth editor's **War map editor** row (and a double click on its earth) opens the drawing (frontend/EarthEditor.cpp,
+`EarthDrawScreen`): the whole window, whatever its size, the sector map in flat colours (`warmap::DrawnColour`: the
+sea a deep blue, each of the 30 sectors its own, far apart), every border and coast a dark line three screen pixels
+thick at any zoom, each sector's number at its middle.
+
+- The colours' column on the left: the sea, then sectors 1-15 and 16-30. **New sector** (N) picks the first number
+  not drawn.
+- **Brush** (B): paint with the left button, a circle the brush's size (**Brush -**, **Brush +**, `[` and `]`, in
+  the earth's pixels, shown round the mouse). **Fill** (F): one click fills the region of one colour under it.
+- A right click takes the colour under the mouse; dragging with the right button moves the view; the wheel (or `+`,
+  `-`) zooms about the mouse; the arrows move; **Whole map** (W or Home) fits it again.
+- **Undo** and **Redo** (Ctrl+Z, Ctrl+Y), 200 strokes back.
+- The status line: the colour, the brush, what's under the mouse, how many sectors are drawn; the keys under it.
+- Nothing is made while drawing. **Make this earth** (Enter) writes the picture to `Multiverse\Drawn\<name>.png`
+  (8-bit paletted, each sector's index its number, compressed: a few tens of kilobytes; the name is the seed's code
+  and the drawing's hash, so a changed drawing is a new line) and sets the line's `drawn=<name>` and `sectors=`; the
+  earth is made from it and the earth editor shows it, saying how many sectors were drawn and how many have a stray
+  piece (one cut off from its sector and touching another joins that one, as a made earth's do; an island apart in
+  the sea stays its sector's).
+- **Seed's earth** clears `drawn=`: the earth the seed makes again (the picture stays in its folder). **Reshape by
+  points** opens the older editor below. **Back** (Esc) asks once if the drawing hasn't been made.
+
+How a drawn earth is made (`warmap::GenerateEarth`, `EarthSettings::drawn`): the picture is read through the front
+end's loader (`SetDrawnLoader`: the main folder's Multiverse\Drawn, then each mod's), each pixel the nearest of
+`DrawnColour`'s 31 colours, so a picture painted in another program reads back too. The land is exactly the drawn
+land (lakes kept), each land pixel's sector exactly as drawn, the numbers kept as drawn (closed up where one is
+missing); the moves, cuts, grows, edges and paints of a made earth are left out. The seed still makes what a
+picture can't say: the relief, the names, the homes (the two sectors furthest apart), the battle maps each sector
+borrows. Without its picture (another machine, a missing file) the line makes the seed's earth instead, so a drawn
+earth is shared as its mod (Dump as a mod copies the picture into the mod's Multiverse\Drawn). The test "drawn earth:
+made as drawn" checks it pixel for pixel. The editor starts from the earth as it stands: a made one, a drawn one or
+the original's (its border lines given to the sector beside them).
+
+Still to come: choosing the homes by hand, drawing the land's height, a drawing larger or smaller than the earth it
+started from (Size in the earth editor sets the canvas first).
+
+## The war map editor (round 379; since round 451 "Reshape by points" on the drawing)
 
 The earth editor's **War map editor** row (or a double click on its earth, round 380) opens the earth as the war map shows it (painted the side's own way,
 filling the screen), to change it by hand and see it made again at once:

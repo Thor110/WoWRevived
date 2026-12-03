@@ -115,6 +115,7 @@ namespace wow::skirmish
             if (s.landPull) out += " landpull=" + std::to_string(s.landPull);
             if (s.shape == 1) out += " shape=original";
             if (!s.paint.empty()) out += " paint=" + s.paint;
+            if (!s.drawn.empty()) out += " drawn=" + s.drawn;
             if (!s.edges.empty()) out += " edges=" + s.edges;
             if (!s.fractal.empty())
             {
@@ -173,6 +174,7 @@ namespace wow::skirmish
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
             else if (key == "shape") s.shape = value == "original" ? 1 : 0;
+            else if (key == "drawn") { s.drawn.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.drawn.size() < 64) s.drawn += c; }
             else if (key == "paint") { s.paint.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.paint += c; }
             else if (key == "edges") { s.edges.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.edges += c; }
             else if (key == "grow") { s.grow.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.grow += c; }

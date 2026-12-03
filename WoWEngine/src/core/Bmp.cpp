@@ -44,8 +44,58 @@ namespace wow
     {
         // a PNG of the rows given (each a filter byte, 0, then the pixels), the colour type's header, any chunks
         // before the data (PLTE, tRNS), stored as zlib stored blocks
+        // (round 451) a deflate stream of fixed Huffman codes whose only matches are runs (a byte repeated, distance
+        // 1): small for pictures of flat colour (a drawn earth's sectors, its rows filtered against the row above)
+        std::vector<uint8_t> DeflateRuns(const std::vector<uint8_t>& raw)
+        {
+            std::vector<uint8_t> out;
+            uint32_t bits = 0;
+            int count = 0;
+            auto put = [&](uint32_t value, int n) {     // n bits, least significant first
+                for (int i = 0; i < n; i++)
+                {
+                    bits |= ((value >> i) & 1u) << count;
+                    if (++count == 8) { out.push_back(uint8_t(bits)); bits = 0; count = 0; }
+                }
+            };
+            auto code = [&](uint32_t value, int n) {    // a Huffman code: its most significant bit first
+                for (int i = n - 1; i >= 0; i--) put((value >> i) & 1u, 1);
+            };
+            auto symbol = [&](int s) {
+                if (s < 144) code(0x30u + uint32_t(s), 8);
+                else if (s < 256) code(0x190u + uint32_t(s - 144), 9);
+                else if (s < 280) code(uint32_t(s - 256), 7);
+                else code(0xC0u + uint32_t(s - 280), 8);
+            };
+            static const int Base[29] = { 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
+            static const int Extra[29] = { 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0 };
+            put(1, 1);      // the last block
+            put(1, 2);      // fixed Huffman codes
+            for (size_t i = 0; i < raw.size();)
+            {
+                symbol(raw[i]);
+                size_t run = 0;
+                while (i + 1 + run < raw.size() && raw[i + 1 + run] == raw[i]) run++;
+                i++;
+                while (run >= 3)
+                {
+                    const int length = int(std::min<size_t>(run, 258));
+                    int c = 28;
+                    while (Base[c] > length) c--;
+                    symbol(257 + c);
+                    put(uint32_t(length - Base[c]), Extra[c]);
+                    code(0, 5);     // distance 1
+                    run -= size_t(length);
+                    i += size_t(length);
+                }
+            }
+            symbol(256);
+            if (count) out.push_back(uint8_t(bits));
+            return out;
+        }
+
         void WritePngFile(const std::filesystem::path& path, int width, int height, uint8_t colourType, const std::vector<uint8_t>& raw,
-                          const std::vector<std::pair<const char*, std::vector<uint8_t>>>& before)
+                          const std::vector<std::pair<const char*, std::vector<uint8_t>>>& before, bool compressed = false)
         {
             static uint32_t crcTable[256];
             static const bool made = [] {
@@ -75,7 +125,8 @@ namespace wow
             chunk("IHDR", ihdr);
             for (const auto& [type, data] : before) chunk(type, data);
             std::vector<uint8_t> z = { 0x78, 0x01 };
-            for (size_t at = 0; at < raw.size() || at == 0; )
+            if (compressed) { const auto d = DeflateRuns(raw); z.insert(z.end(), d.begin(), d.end()); }
+            else for (size_t at = 0; at < raw.size() || at == 0; )
             {
                 const size_t n = std::min<size_t>(65535, raw.size() - at);
                 z.push_back(at + n >= raw.size() ? 1 : 0);
@@ -113,14 +164,18 @@ namespace wow
     }
 
     void WriteIndexedPng(const std::filesystem::path& path, const uint8_t* indices, int width, int height, const uint32_t* colours,
-                         bool zeroClear)
+                         bool zeroClear, bool compressed)
     {
         std::vector<uint8_t> raw;
         raw.reserve(size_t(height) * (size_t(width) + 1));
         for (int y = 0; y < height; y++)
         {
-            raw.push_back(0);
-            raw.insert(raw.end(), indices + size_t(y) * size_t(width), indices + size_t(y + 1) * size_t(width));
+            // (round 451: compressed, each row but the first filtered against the one above: PNG's Up filter)
+            const bool up = compressed && y > 0;
+            raw.push_back(up ? 2 : 0);
+            const uint8_t* row = indices + size_t(y) * size_t(width);
+            if (!up) raw.insert(raw.end(), row, row + width);
+            else for (int x = 0; x < width; x++) raw.push_back(uint8_t(row[x] - row[x - width]));
         }
         std::vector<uint8_t> plte;
         for (int i = 0; i < 256; i++)
@@ -130,6 +185,6 @@ namespace wow
         }
         std::vector<std::pair<const char*, std::vector<uint8_t>>> before = { { "PLTE", plte } };
         if (zeroClear) before.push_back({ "tRNS", { 0 } });     // (index 0 see-through, as the game draws it)
-        WritePngFile(path, width, height, 3, raw, before);
+        WritePngFile(path, width, height, 3, raw, before, compressed);
     }
 }

@@ -16,6 +16,9 @@
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
 #include "core/Sprite.h"
+#include "core/Bmp.h"
+#include "core/Png.h"
+#include <array>
 #include "core/Campaign.h"
 #include "warmap/WarMapData.h"
 
@@ -489,7 +492,7 @@ TEST("earth: shape=original takes the land and sectors from the original's map")
 TEST("seed keys: every key of a full line has its explanation")
 {
     auto s = wow::skirmish::Parse("v3 seed=1 kind=multiverse sectors=12 width=900 height=900 land=40 islands=5 rough=60 lands=1 "
-                                  "moves=1:2:3 cut=2 grow=3:150 landpull=50 shape=original edges=1:2:30:25 fractal=koch fpower=60 fuse=2 paint=100:120:30:0");
+                                  "moves=1:2:3 cut=2 grow=3:150 landpull=50 shape=original edges=1:2:30:25 fractal=koch fpower=60 fuse=2 paint=100:120:30:0 drawn=ABC-12ef");
     CHECK(s.has_value());
     const std::string line = wow::skirmish::Describe(*s, true);
     size_t keys = 0;
@@ -805,4 +808,64 @@ TEST("earth: shape=original keeps the original's homes, battle maps, pod sectors
             for (int b = 1; b <= 30; b++) n += g->adjacent[size_t(s)][size_t(b)];
             CHECK(n >= 2);
         }
+}
+
+// (round 451, the owner: "a simple drawing program ... the original untextured colour to sector map") an earth drawn
+// by hand is made exactly as drawn: its sectors' pixels, their numbers, the borders between them; its picture read
+// back from the colours it's saved in
+TEST("drawn earth: made as drawn, its numbers kept, its picture read back")
+{
+    const int W = 700, H = 640;
+    wow::warmap::DrawnShape d{ W, H, std::vector<uint8_t>(size_t(W) * H, 0) };
+    for (int y = 60; y < H - 60; y++)
+        for (int x = 60; x < W - 60; x++)
+            d.labels[size_t(y) * W + size_t(x)] = y < 220 ? 3 : x < W / 2 ? 1 : 2;
+    // the picture as the editor saves it, read back
+    std::vector<uint32_t> picture(d.labels.size());
+    for (size_t i = 0; i < picture.size(); i++) picture[i] = wow::warmap::DrawnColour(d.labels[i]);
+    CHECK(wow::warmap::DrawnFromPicture(picture.data(), W, H).labels == d.labels);
+    std::set<uint32_t> colours;
+    for (int s = 0; s <= 30; s++) colours.insert(wow::warmap::DrawnColour(s));
+    CHECK_EQ(colours.size(), size_t(31));
+    // written as the editor writes it (paletted, its runs deflated) and read back the same, and small
+    {
+        std::array<uint32_t, 256> palette{};
+        for (int v = 0; v < 256; v++) palette[size_t(v)] = wow::warmap::DrawnColour(std::min(v, 30)) & 0xFFFFFFu;
+        const std::filesystem::path file = std::filesystem::temp_directory_path() / "wowengine-drawn-test.png";
+        wow::WriteIndexedPng(file, d.labels.data(), W, H, palette.data(), false, true);
+        std::ifstream in(file, std::ios::binary);
+        const std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+        const wow::PngImage img = wow::DecodePng(bytes);
+        CHECK_EQ(img.width, W);
+        CHECK(wow::warmap::DrawnFromPicture(img.rgba.data(), img.width, img.height).labels == d.labels);
+        CHECK(bytes.size() < size_t(W) * H / 20);
+        std::error_code ec;
+        std::filesystem::remove(file, ec);
+    }
+    wow::warmap::SetDrawnLoader([d](const std::string& name) -> std::optional<wow::warmap::DrawnShape> {
+        if (name == "test-drawn") return d;
+        return std::nullopt;
+    });
+    wow::warmap::EarthSettings e;
+    e.seed = 77;
+    e.sectors = 12;
+    e.drawn = "test-drawn";
+    e.moves = { { 0, 10, 10 } };     // (a made earth's edit: left out of a drawn one)
+    auto g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->count, 3);
+    CHECK_EQ(g->width, W);
+    CHECK_EQ(g->height, H);
+    int wrong = 0;
+    for (size_t i = 0; i < d.labels.size(); i++) if (g->labels[i] != d.labels[i]) wrong++;
+    CHECK_EQ(wrong, 0);
+    CHECK(g->adjacent[1][2] && g->adjacent[1][3] && g->adjacent[2][3]);
+    // the same line twice, the same earth; the line keeps its picture's name
+    auto again = wow::warmap::GenerateEarth(e);
+    CHECK(again->labels == g->labels);
+    auto s = wow::skirmish::Parse("v3 seed=7 kind=multiverse sectors=3 drawn=test-drawn");
+    CHECK(s && s->drawn == "test-drawn");
+    CHECK(wow::skirmish::Describe(*s).find("drawn=test-drawn") != std::string::npos);
+    wow::warmap::SetDrawnLoader(nullptr);
+    // without its picture, an earth made as any other
+    CHECK(wow::warmap::GenerateEarth(e)->count >= 2);
 }

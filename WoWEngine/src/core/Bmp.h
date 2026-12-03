@@ -12,5 +12,5 @@ namespace wow
     // (round 365) an 8-bit paletted PNG: the indices kept, the 256 colours (0xRRGGBB) its palette; zeroClear: index 0
     // magenta and see-through, as the game's sprites and textures have it
     void WriteIndexedPng(const std::filesystem::path& path, const uint8_t* indices, int width, int height, const uint32_t* colours,
-                         bool zeroClear = true);
+                         bool zeroClear = true, bool compressed = false);    // (round 451) compressed: runs deflated
 }

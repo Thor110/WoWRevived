@@ -155,7 +155,9 @@ namespace wow::enginetext
         MoHdGet,                                                                                              // 1956 (round 431)
         PdCount, PdInterval, PdCountTip, PdIntervalTip,                                                       // 1957-1960 (round 437)
         SkFaction, SkEnemy, SkRoleRow, SkOtherFaction, SkOwnFaction,                                          // 1961-1965 (round 450)
-        Last = 1965,
+        DrBrush, DrFill, DrSmaller, DrLarger, DrUndo, DrRedo, DrWhole, DrMake, DrBack, DrReshape, DrSeedEarth,  // 1966-1976 (round 451)
+        DrHelp, DrStatus, DrSea, DrSectorN, DrMade, DrTooFew, DrUnsaved, DrNewSector, DrDrawnNote, DrStray,    // 1977-1986
+        Last = 1986,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -771,6 +773,32 @@ namespace wow::enginetext
         { MoHdGet, { "Download the HD movies (%s, about 600 MB)", "Télécharger les films HD (%s, environ 600 Mo)", "HD-Filme herunterladen (%s, ca. 600 MB)", "Scarica i filmati HD (%s, circa 600 MB)", "Descargar los vídeos HD (%s, unos 600 MB)" } },
         // (round 437, the owner: "the pods in campaign and all the mods and multiplayer or modern options ... behind a
         // toggle") [Tweak] "Pods" and "Pod Interval (hours)" on the Modern Gameplay menu, each a step through its values
+        // (round 451) the war map editor's drawing: a plain paint program over the sector map
+        { DrBrush, { "Brush", "Pinceau", "Pinsel", "Pennello", "Pincel" } },
+        { DrFill, { "Fill", "Remplir", "Füllen", "Riempi", "Rellenar" } },
+        { DrSmaller, { "Brush -", "Pinceau -", "Pinsel -", "Pennello -", "Pincel -" } },
+        { DrLarger, { "Brush +", "Pinceau +", "Pinsel +", "Pennello +", "Pincel +" } },
+        { DrUndo, { "Undo", "Annuler", "Rückgängig", "Annulla", "Deshacer" } },
+        { DrRedo, { "Redo", "Rétablir", "Wiederholen", "Ripeti", "Rehacer" } },
+        { DrWhole, { "Whole map", "Carte entière", "Ganze Karte", "Mappa intera", "Mapa entero" } },
+        { DrMake, { "Make this earth", "Créer cette terre", "Diese Erde machen", "Crea questa terra", "Crear esta tierra" } },
+        { DrBack, { "Back", "Retour", "Zurück", "Indietro", "Volver" } },
+        { DrReshape, { "Reshape by points", "Remodeler par points", "Mit Punkten formen", "Rimodella per punti", "Remodelar por puntos" } },
+        { DrSeedEarth, { "Seed's earth", "Terre de la graine", "Erde des Startwerts", "Terra del seme", "Tierra de la semilla" } },
+        { DrHelp, { "Left button: paint. Right click: take a colour. Right drag: move. Wheel: zoom. [ ]: brush size. N: a new sector. Ctrl+Z, Ctrl+Y: undo, redo. Enter: make the earth. Esc: back.",
+                    "Gauche : peindre. Clic droit : prendre une couleur. Glisser à droite : déplacer. Molette : zoom. [ ] : taille. N : nouveau secteur. Ctrl+Z, Ctrl+Y : annuler, rétablir. Entrée : créer. Échap : retour.",
+                    "Links: malen. Rechtsklick: Farbe nehmen. Rechts ziehen: verschieben. Mausrad: Zoom. [ ]: Pinselgröße. N: neuer Sektor. Strg+Z, Strg+Y: rückgängig, wiederholen. Eingabe: Erde machen. Esc: zurück.",
+                    "Sinistro: dipingi. Clic destro: prendi un colore. Trascina col destro: sposta. Rotellina: zoom. [ ]: pennello. N: nuovo settore. Ctrl+Z, Ctrl+Y: annulla, ripeti. Invio: crea. Esc: indietro.",
+                    "Izquierdo: pintar. Clic derecho: tomar un color. Arrastrar con el derecho: mover. Rueda: zoom. [ ]: pincel. N: nuevo sector. Ctrl+Z, Ctrl+Y: deshacer, rehacer. Intro: crear. Esc: volver." } },
+        { DrStatus, { "Painting: %s   Brush: %s   Under the mouse: %s   Sectors: %s", "Couleur : %s   Pinceau : %s   Sous la souris : %s   Secteurs : %s", "Farbe: %s   Pinsel: %s   Unter der Maus: %s   Sektoren: %s", "Colore: %s   Pennello: %s   Sotto il mouse: %s   Settori: %s", "Color: %s   Pincel: %s   Bajo el ratón: %s   Sectores: %s" } },
+        { DrSea, { "sea", "mer", "Meer", "mare", "mar" } },
+        { DrSectorN, { "sector %s", "secteur %s", "Sektor %s", "settore %s", "sector %s" } },
+        { DrMade, { "Made from your drawing: %s sectors. Play this earth, or draw it again.", "Créée d'après votre dessin : %s secteurs. Jouez cette terre ou redessinez-la.", "Aus Ihrer Zeichnung gemacht: %s Sektoren. Diese Erde spielen oder neu zeichnen.", "Creata dal tuo disegno: %s settori. Gioca questa terra o ridisegnala.", "Creada con su dibujo: %s sectores. Juegue esta tierra o vuelva a dibujarla." } },
+        { DrTooFew, { "Draw at least two sectors first.", "Dessinez d'abord au moins deux secteurs.", "Zeichnen Sie zuerst mindestens zwei Sektoren.", "Disegna prima almeno due settori.", "Dibuje primero al menos dos sectores." } },
+        { DrUnsaved, { "Not made yet: Esc again leaves without it, Enter makes it.", "Pas encore créée : Échap encore pour partir sans, Entrée pour créer.", "Noch nicht gemacht: Esc nochmals verlässt ohne, Eingabe macht sie.", "Non ancora creata: Esc di nuovo esce senza, Invio la crea.", "Aún no creada: Esc otra vez sale sin ella, Intro la crea." } },
+        { DrStray, { "%s sectors are in pieces: a piece touching another sector joins it.", "%s secteurs sont en morceaux : un morceau touchant un autre secteur s'y joint.", "%s Sektoren sind geteilt: ein Teil, der einen anderen Sektor berührt, geht an ihn.", "%s settori sono a pezzi: un pezzo che tocca un altro settore vi si unisce.", "%s sectores están en trozos: un trozo que toca otro sector se une a él." } },
+        { DrNewSector, { "New sector", "Nouveau secteur", "Neuer Sektor", "Nuovo settore", "Nuevo sector" } },
+        { DrDrawnNote, { "Drawn by hand: the size, land, islands, roughness and fractal rows don't change it.", "Dessinée à la main : taille, terres, îles, rugosité et fractale ne la changent pas.", "Von Hand gezeichnet: Größe, Land, Inseln, Rauheit und Fraktal ändern sie nicht.", "Disegnata a mano: dimensione, terra, isole, ruvidità e frattale non la cambiano.", "Dibujada a mano: tamaño, tierra, islas, aspereza y fractal no la cambian." } },
         // (round 450) the Skirmish menu's faction, enemy and role, each its own short row
         { SkFaction, { "Faction: %s", "Faction : %s", "Fraktion: %s", "Fazione: %s", "Facción: %s" } },
         { SkEnemy, { "Enemy: %s", "Ennemi : %s", "Feind: %s", "Nemico: %s", "Enemigo: %s" } },

@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-451 (round 451, v0.3.4 update 451)
+
+- The war map editor is a plain drawing program now: the whole window, the sector map in flat colours with thick
+  dark borders and coasts and each sector's number. Pick a colour (the sea, or sectors 1-30, or New sector), paint
+  with the brush or fill a region, take a colour with a right click, drag with the right button to move, the wheel
+  to zoom; undo and redo. Nothing changes until Make this earth: the drawing is saved as a picture
+  (Multiverse\Drawn, which any paint program can open) and the earth is made exactly as drawn (`drawn=` in the
+  seed line). Seed's earth goes back to the seed's; Reshape by points opens the old editor.
+- A drawn earth's picture goes with it when it's dumped as a mod.
+- Underneath: PNG pictures can be written compressed (runs deflated), a drawing a few tens of kilobytes.
+
 ## WoWEngine-update-450 (round 450, v0.3.4 update 450)
 
 - The Skirmish menu's faction, enemy and role are three short rows: "Faction: Humans", "Enemy: Martians", "Role:

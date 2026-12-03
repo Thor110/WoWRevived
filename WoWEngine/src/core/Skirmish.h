@@ -65,6 +65,7 @@ namespace wow::skirmish
         std::string paint;      // (round 404) the sea and land brush's circles ("x:y:r:land,..."; warmap::ParsePaints)
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)
         std::string edges;      // (round 390) borders' own roughness ("3:7:90,2:5:0"; warmap::ParseEdges)
+        std::string drawn;      // (round 451) an earth drawn by hand: its picture's name (Multiverse\Drawn\<name>.png)
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };

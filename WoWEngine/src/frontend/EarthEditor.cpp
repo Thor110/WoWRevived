@@ -9,6 +9,7 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -22,6 +23,8 @@
 
 #include "core/EngineText.h"
 #include "core/Archive.h"
+#include "core/Bmp.h"
+#include "core/Png.h"
 #include "core/FileBytes.h"
 #include "core/Fractal.h"
 #include "core/SeedKeys.h"
@@ -63,6 +66,9 @@ namespace wow
         constexpr int CmdEarthFiles = 0x905D;   // (round 378) the earth's files: seed file, the dumps, the pack
         // (round 379) the war map editor and what it sends
         constexpr int CmdEarthMap = 0x905E;
+        constexpr int CmdEarthDraw = 0x907B;        // (round 451) the war map drawn by hand
+        constexpr int CmdEarthDrawMake = 0x907C;    //  its earth made from the drawing
+        constexpr int CmdEarthDrawSeed = 0x907D;    //  the drawing put aside: the seed's earth again
         constexpr int CmdEarthDrag = 0x905F;    // param: the point << 24, the place x << 12 | y
         constexpr int CmdEarthAdd = 0x9060;     // param: the place, x << 12 | y
         constexpr int CmdEarthCut = 0x9061;     // param: the point
@@ -202,7 +208,7 @@ namespace wow
                     const bool twice = now - lastTicks < 450 && std::abs(x - lastX) + std::abs(y - lastY) < 6;
                     lastTicks = twice ? 0 : now;
                     lastX = x; lastY = y;
-                    if (twice) return Command{ CmdEarthMap, 0 };
+                    if (twice) return Command{ CmdEarthDraw, 0 };     // (round 451: the drawing)
                     const int mx = std::clamp(int((x - left + 0.5) * pscale), 0, 4095), my = std::clamp(int((y - top + 0.5) * pscale), 0, 4095);
                     return Command{ CmdEarthPick, mx * 8192 + my };
                 }
@@ -451,6 +457,441 @@ namespace wow
             }
         };
 
+        // (round 451, the owner: "I can't make heads nor tails of the war map editor ... It should really be a simple
+        // drawing program that can display much larger ... focus on the edges as if it was the original untextured
+        // colour to sector map and thick basic lines") the war map drawn by hand: the sector map in flat colours, each
+        // sector its own, the sea blue, every border and coast a thick dark line, over the whole window. Paint with
+        // the left button in the chosen sector's colour (or the sea), fill a region, take a colour with a right click,
+        // move the view by dragging with the right button, zoom with the wheel. Nothing is made again while drawing:
+        // Make this earth writes the picture (Multiverse\Drawn) and the earth is made from it, its sectors exactly as
+        // drawn (warmap::GenerateEarth, drawn=).
+        class EarthDrawScreen : public Screen
+        {
+        public:
+            static constexpr int Side = 70;                         // the colours' column (pixels)
+            mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
+            enum Tool { Brush, Fill };
+            enum Button { BBrush, BFill, BNew, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BBack, BCount };
+            int W = 0, H = 0;
+            std::vector<uint8_t> labels;            // each earth pixel's sector, 0 the sea
+            int colour = 1, radius = 12, tool = Brush;
+            mutable double zoom = 1, viewX = 0, viewY = 0;  // screen pixels to an earth pixel; the earth point at the area's top left
+            mutable bool fitted = false;            // (the whole earth in view once the window's size is known)
+            bool painting = false, rightDown = false, rightMoved = false, changed = false, leaving = false;
+            int lastEX = -1, lastEY = -1, rightX = 0, rightY = 0, mouseX = -1, mouseY = -1;
+            std::vector<std::vector<std::pair<uint32_t, uint8_t>>> undo, redo;
+            std::vector<std::pair<uint32_t, uint8_t>> stroke;
+            std::string note;                       // the last thing said (made, too few, unsaved)
+            std::array<std::string, BCount> names;
+            std::string help, statusText, seaText, sectorText;
+            mutable int cw = 640, ch = 480, ox = 0, oy = 0;     // the window, and where the 640 x 480 origin sits in it
+            mutable std::array<Rect, BCount> buttons{};
+            mutable std::vector<uint32_t> cache;
+            mutable int cacheVersion = -1, version = 0;
+            mutable double cacheZoom = 0, cacheX = 0, cacheY = 0;
+            mutable int cacheW = 0, cacheH = 0;
+            mutable std::array<std::pair<double, double>, warmap::SectorCount + 1> middles{};
+            mutable std::array<int, warmap::SectorCount + 1> areas{};
+            mutable int middlesVersion = -1;
+
+            EarthDrawScreen(Resources& res, int background, int group) : Screen(0x907B, res, background, group) {}
+
+            // the drawing area, in the screen's own coordinates (the 640 x 480 origin's; the window can be larger)
+            Rect Area() const { return Rect{ -ox + Side, -oy + Bar, std::max(40, cw - Side), std::max(40, ch - Bar - Foot) }; }
+            void Fit() const
+            {
+                fitted = true;
+                const Rect a = Area();
+                zoom = std::min(double(a.w) / W, double(a.h) / H) * 0.96;
+                viewX = -(a.w / zoom - W) / 2;
+                viewY = -(a.h / zoom - H) / 2;
+            }
+            bool ToEarth(int x, int y, int& ex, int& ey) const
+            {
+                const Rect a = Area();
+                if (x < a.x || y < a.y || x >= a.x + a.w || y >= a.y + a.h) return false;
+                ex = int(std::floor(viewX + (x - a.x + 0.5) / zoom));
+                ey = int(std::floor(viewY + (y - a.y + 0.5) / zoom));
+                return ex >= 0 && ey >= 0 && ex < W && ey < H;
+            }
+            int At(int ex, int ey) const { return labels[size_t(ey) * size_t(W) + size_t(ex)]; }
+            void Set(int ex, int ey, int v)
+            {
+                const size_t i = size_t(ey) * size_t(W) + size_t(ex);
+                if (labels[i] == v) return;
+                stroke.push_back({ uint32_t(i), labels[i] });
+                labels[i] = uint8_t(v);
+            }
+            void Dab(int cx, int cy)
+            {
+                for (int y = std::max(0, cy - radius); y <= std::min(H - 1, cy + radius); y++)
+                    for (int x = std::max(0, cx - radius); x <= std::min(W - 1, cx + radius); x++)
+                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius) Set(x, y, colour);
+            }
+            void Line(int x0, int y0, int x1, int y1)
+            {
+                const int steps = std::max(1, int(std::max(std::abs(x1 - x0), std::abs(y1 - y0)) / std::max(1.0, radius * 0.5)));
+                for (int k = 1; k <= steps; k++) Dab(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps);
+            }
+            void Flood(int sx, int sy)
+            {
+                const int from = At(sx, sy);
+                if (from == colour) return;
+                std::vector<uint32_t> queue{ uint32_t(size_t(sy) * size_t(W) + size_t(sx)) };
+                Set(sx, sy, colour);
+                for (size_t q = 0; q < queue.size(); q++)
+                {
+                    const int x = int(queue[q] % uint32_t(W)), y = int(queue[q] / uint32_t(W));
+                    const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                    for (int k = 0; k < 4; k++)
+                        if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < W && ny[k] < H && At(nx[k], ny[k]) == from)
+                        {
+                            Set(nx[k], ny[k], colour);
+                            queue.push_back(uint32_t(size_t(ny[k]) * size_t(W) + size_t(nx[k])));
+                        }
+                }
+            }
+            void EndStroke()
+            {
+                painting = false;
+                if (stroke.empty()) return;
+                undo.push_back(std::move(stroke));
+                stroke.clear();
+                if (undo.size() > 200) undo.erase(undo.begin());
+                redo.clear();
+                changed = true;
+                leaving = false;
+                version++;
+            }
+            void Step(std::vector<std::vector<std::pair<uint32_t, uint8_t>>>& from, std::vector<std::vector<std::pair<uint32_t, uint8_t>>>& to)
+            {
+                if (from.empty()) return;
+                auto s = std::move(from.back());
+                from.pop_back();
+                for (auto it = s.rbegin(); it != s.rend(); ++it) std::swap(labels[it->first], it->second);
+                std::reverse(s.begin(), s.end());
+                to.push_back(std::move(s));
+                changed = true;
+                version++;
+            }
+            // (round 451) how many sectors have a piece apart from their largest that touches another sector: the
+            // earth gives such a piece to the sector beside it (an island apart in the sea stays its sector's)
+            int StrayPieces() const
+            {
+                std::vector<int> comp(labels.size(), -1);
+                std::vector<int> compLabel, compSize;
+                std::vector<bool> touches;
+                std::vector<uint32_t> queue;
+                for (size_t start = 0; start < labels.size(); start++)
+                {
+                    if (!labels[start] || comp[start] >= 0) continue;
+                    const int id = int(compLabel.size());
+                    compLabel.push_back(labels[start]); compSize.push_back(0); touches.push_back(false);
+                    queue.assign(1, uint32_t(start));
+                    comp[start] = id;
+                    for (size_t q = 0; q < queue.size(); q++)
+                    {
+                        const int x = int(queue[q] % uint32_t(W)), y = int(queue[q] / uint32_t(W));
+                        compSize.back()++;
+                        const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                        for (int k = 0; k < 4; k++)
+                        {
+                            if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
+                            const size_t n = size_t(ny[k]) * size_t(W) + size_t(nx[k]);
+                            if (labels[n] == labels[start]) { if (comp[n] < 0) { comp[n] = id; queue.push_back(uint32_t(n)); } }
+                            else if (labels[n]) touches.back() = true;
+                        }
+                    }
+                }
+                std::array<int, 256> largest{};
+                largest.fill(-1);
+                for (size_t c = 0; c < compLabel.size(); c++)
+                    if (largest[size_t(compLabel[c])] < 0 || compSize[c] > compSize[size_t(largest[size_t(compLabel[c])])]) largest[size_t(compLabel[c])] = int(c);
+                std::array<bool, 256> stray{};
+                for (size_t c = 0; c < compLabel.size(); c++)
+                    if (int(c) != largest[size_t(compLabel[c])] && touches[c]) stray[size_t(compLabel[c])] = true;
+                return int(std::count(stray.begin(), stray.end(), true));
+            }
+            // the first sector number not drawn anywhere
+            int Unused() const
+            {
+                std::array<bool, 256> used{};
+                for (uint8_t v : labels) used[v] = true;
+                for (int s = 1; s <= warmap::SectorCount; s++) if (!used[size_t(s)]) return s;
+                return colour;
+            }
+            int Count() const
+            {
+                Middles();
+                int n = 0;
+                for (int s = 1; s <= warmap::SectorCount; s++) n += areas[size_t(s)] > 0;
+                return n;
+            }
+            void Middles() const
+            {
+                if (middlesVersion == version) return;
+                middlesVersion = version;
+                std::array<double, warmap::SectorCount + 1> sx{}, sy{};
+                areas.fill(0);
+                for (int y = 0; y < H; y += 2)
+                    for (int x = 0; x < W; x += 2)
+                    {
+                        const int v = At(x, y);
+                        if (v < 1 || v > warmap::SectorCount) continue;
+                        sx[size_t(v)] += x; sy[size_t(v)] += y; areas[size_t(v)]++;
+                    }
+                for (int s = 1; s <= warmap::SectorCount; s++)
+                    middles[size_t(s)] = areas[size_t(s)] ? std::pair<double, double>{ sx[size_t(s)] / areas[size_t(s)], sy[size_t(s)] / areas[size_t(s)] } : std::pair<double, double>{ -1, -1 };
+            }
+            void Zoom(int steps, int x, int y)
+            {
+                const Rect a = Area();
+                if (x < a.x || y < a.y || x >= a.x + a.w || y >= a.y + a.h) { x = a.x + a.w / 2; y = a.y + a.h / 2; }
+                const double ex = viewX + (x - a.x) / zoom, ey = viewY + (y - a.y) / zoom;
+                zoom = std::clamp(zoom * std::pow(1.25, steps), 0.05, 16.0);
+                viewX = ex - (x - a.x) / zoom;
+                viewY = ey - (y - a.y) / zoom;
+            }
+            std::string Name(int v) const { return v == 0 ? seaText : enginetext::FillText(sectorText, std::to_string(v)); }
+
+            void Draw(Canvas& canvas) const override
+            {
+                cw = canvas.Width(); ch = canvas.Height(); ox = canvas.OriginX(); oy = canvas.OriginY();
+                uint32_t* px = canvas.Pixels();
+                const Font* font = res.GetFont(0x73);
+                // the tool bar's buttons laid out first, in as many rows as the window's width needs; the keys' help
+                // wrapped to it too: the drawing has the rest
+                {
+                    int bx = 6, rowsUsed = 1;
+                    for (int b = 0; b < BCount; b++)
+                    {
+                        const int w = (font ? font->Measure(names[size_t(b)]) : 60) + 16;
+                        if (b == BMake) bx += 12;      // (the earth's own buttons set apart)
+                        if (bx + w > cw - 6 && bx > 6) { bx = 6; rowsUsed++; }
+                        buttons[size_t(b)] = Rect{ -ox + bx, -oy + 4 + (rowsUsed - 1) * 26, w, 22 };
+                        bx += w + 4;
+                    }
+                    Bar = 4 + rowsUsed * 26 + 2;
+                    const std::string wrapped = font ? WrapText(*font, help, cw - 16) : help;
+                    const int lines = 1 + int(std::count(wrapped.begin(), wrapped.end(), '\n'));
+                    Foot = 24 + lines * 18;
+                }
+                if (!fitted) Fit();
+                auto put = [&](int x, int y, uint32_t c) {
+                    const int sx = ox + x, sy = oy + y;
+                    if (sx >= 0 && sy >= 0 && sx < cw && sy < ch) px[size_t(sy) * size_t(cw) + size_t(sx)] = c;
+                };
+                auto box = [&](const Rect& r, uint32_t c) { for (int y = r.y; y < r.y + r.h; y++) for (int x = r.x; x < r.x + r.w; x++) put(x, y, c); };
+                auto frame = [&](const Rect& r, uint32_t c, int t) {
+                    box(Rect{ r.x, r.y, r.w, t }, c); box(Rect{ r.x, r.y + r.h - t, r.w, t }, c);
+                    box(Rect{ r.x, r.y, t, r.h }, c); box(Rect{ r.x + r.w - t, r.y, t, r.h }, c);
+                };
+                box(Rect{ -ox, -oy, cw, ch }, 0xFF14161Au);
+                const Rect a = Area();
+                // the map: each screen pixel its earth pixel's colour; a border or coast where the colour changes
+                // within a pixel or two on screen, so the lines are thick at any zoom
+                if (cacheVersion != version || cacheZoom != zoom || cacheX != viewX || cacheY != viewY || cacheW != a.w || cacheH != a.h)
+                {
+                    cacheVersion = version; cacheZoom = zoom; cacheX = viewX; cacheY = viewY; cacheW = a.w; cacheH = a.h;
+                    std::vector<int> lab(size_t(a.w) * size_t(a.h));
+                    std::vector<int> col(size_t(a.w)), row(size_t(a.h));
+                    for (int x = 0; x < a.w; x++) col[size_t(x)] = int(std::floor(viewX + (x + 0.5) / zoom));
+                    for (int y = 0; y < a.h; y++) row[size_t(y)] = int(std::floor(viewY + (y + 0.5) / zoom));
+                    for (int y = 0; y < a.h; y++)
+                        for (int x = 0; x < a.w; x++)
+                        {
+                            const int ex = col[size_t(x)], ey = row[size_t(y)];
+                            lab[size_t(y) * size_t(a.w) + size_t(x)] = ex < 0 || ey < 0 || ex >= W || ey >= H ? -1 : At(ex, ey);
+                        }
+                    std::array<uint32_t, 256> colours{};
+                    for (int s = 0; s <= warmap::SectorCount; s++) colours[size_t(s)] = warmap::DrawnColour(s);
+                    cache.assign(lab.size(), 0xFF14161Au);
+                    for (int y = 0; y < a.h; y++)
+                        for (int x = 0; x < a.w; x++)
+                        {
+                            const int v = lab[size_t(y) * size_t(a.w) + size_t(x)];
+                            if (v < 0) continue;
+                            bool edge = false;
+                            for (int d = 1; d <= 2 && !edge; d++)
+                            {
+                                const int nx[4] = { x - d, x + d, x, x }, ny[4] = { y, y, y - d, y + d };
+                                for (int k = 0; k < 4 && !edge; k++)
+                                    if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < a.w && ny[k] < a.h)
+                                    {
+                                        const int u = lab[size_t(ny[k]) * size_t(a.w) + size_t(nx[k])];
+                                        edge = u >= 0 && u != v && (d == 1 || k == 1 || k == 3);  // (3 pixels: 1 each way, 2 right and down)
+                                    }
+                            }
+                            cache[size_t(y) * size_t(a.w) + size_t(x)] = edge ? 0xFF101010u : colours[size_t(std::min(v, 255))];
+                        }
+                }
+                for (int y = 0; y < a.h; y++)
+                    for (int x = 0; x < a.w; x++) put(a.x + x, a.y + y, cache[size_t(y) * size_t(a.w) + size_t(x)]);
+                // each sector's number at its middle
+                Middles();
+                for (int s = 1; s <= warmap::SectorCount; s++)
+                {
+                    if (!areas[size_t(s)]) continue;
+                    const int x = a.x + int((middles[size_t(s)].first - viewX) * zoom), y = a.y + int((middles[size_t(s)].second - viewY) * zoom);
+                    if (x < a.x + 10 || y < a.y + 8 || x > a.x + a.w - 10 || y > a.y + a.h - 8) continue;
+                    box(Rect{ x - 11, y - 8, 22, 16 }, 0xFF101010u);
+                    canvas.DrawString(0x73, std::to_string(s), Rect{ x - 11, y - 8, 22, 16 }, TextCentreX | TextCentreY);
+                }
+                // the brush's circle under the mouse
+                int mex, mey;
+                if (tool == Brush && mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey))
+                {
+                    const double r = radius * zoom;
+                    for (int k = 0; k < 96; k++)
+                    {
+                        const double t = k * 6.2831853 / 96;
+                        const int x = mouseX + int(std::cos(t) * r), y = mouseY + int(std::sin(t) * r);
+                        if (x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) put(x, y, 0xFFFFFFFFu);
+                    }
+                }
+                // the tool bar
+                box(Rect{ -ox, -oy, cw, Bar }, 0xFF22252Bu);
+                for (int b = 0; b < BCount; b++)
+                {
+                    const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill);
+                    box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : 0xFF33373Fu);
+                    if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
+                    canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
+                }
+                // the colours: the sea, then the sectors
+                box(Rect{ -ox, -oy + Bar, Side, ch - Bar - Foot }, 0xFF1B1D22u);
+                const int cell = Cell();
+                for (int v = 0; v <= warmap::SectorCount; v++)
+                {
+                    const Rect r = Swatch(v, cell);
+                    box(r, warmap::DrawnColour(v));
+                    frame(r, v == colour ? 0xFFFFFFFFu : 0xFF101010u, v == colour ? 2 : 1);
+                    const std::string label = v == 0 ? seaText : std::to_string(v);
+                    const int lw = font ? font->Measure(label) + 6 : 18;
+                    box(Rect{ r.x + (r.w - lw) / 2, r.y + r.h / 2 - 7, lw, 14 }, 0xFF101010u);
+                    canvas.DrawString(0x73, label, r, TextCentreX | TextCentreY);
+                }
+                // the status: what's painted, the brush, what's under the mouse; the keys
+                box(Rect{ -ox, -oy + ch - Foot, cw, Foot }, 0xFF22252Bu);
+                const std::string under = mouseX >= 0 && ToEarth(mouseX, mouseY, mex, mey) ? Name(At(mex, mey)) : "-";
+                std::string line = enginetext::FillText(enginetext::FillText(enginetext::FillText(enginetext::FillText(statusText,
+                    Name(colour)), std::to_string(radius)), under), std::to_string(Count()));
+                if (!note.empty()) line = note;
+                canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + ch - Foot + 3, cw - 16, 18 }, 0);
+                canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + ch - Foot + 22, cw - 16, Foot - 22 }, 0);
+            }
+            // the colours: the sea across the top, then sectors 1-15 and 16-30 side by side
+            int Cell() const { return std::clamp((ch - Bar - Foot - 8) / 16, 12, 30); }
+            Rect Swatch(int v, int cell) const
+            {
+                if (v == 0) return Rect{ -ox + 4, -oy + Bar + 4, Side - 10, cell - 2 };
+                const int column = v <= 15 ? 0 : 1, rowAt = v <= 15 ? v : v - 15;
+                return Rect{ -ox + 4 + column * (Side - 8) / 2, -oy + Bar + 4 + rowAt * cell, (Side - 8) / 2 - 2, cell - 2 };
+            }
+
+            void OnMouseMove(int x, int y) override
+            {
+                if (rightDown)
+                {
+                    if (std::abs(x - rightX) + std::abs(y - rightY) > 3) rightMoved = true;
+                    if (rightMoved && mouseX >= 0) { viewX -= (x - mouseX) / zoom; viewY -= (y - mouseY) / zoom; }
+                }
+                mouseX = x; mouseY = y;
+                int ex, ey;
+                if (painting && tool == Brush && ToEarth(x, y, ex, ey))
+                {
+                    if (lastEX >= 0) Line(lastEX, lastEY, ex, ey); else Dab(ex, ey);
+                    lastEX = ex; lastEY = ey;
+                    version++;
+                }
+            }
+
+            std::optional<Command> OnMouseButton(int x, int y, bool down) override
+            {
+                mouseX = x; mouseY = y;
+                if (!down) { if (painting) EndStroke(); return std::nullopt; }
+                for (int b = 0; b < BCount; b++)
+                {
+                    const Rect& r = buttons[size_t(b)];
+                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return Press(b);
+                }
+                const int cell = Cell();
+                for (int v = 0; v <= warmap::SectorCount; v++)
+                {
+                    const Rect r = Swatch(v, cell);
+                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) { colour = v; note.clear(); return std::nullopt; }
+                }
+                int ex, ey;
+                if (!ToEarth(x, y, ex, ey)) return std::nullopt;
+                note.clear();
+                if (tool == Fill) { Flood(ex, ey); EndStroke(); return std::nullopt; }
+                painting = true;
+                lastEX = ex; lastEY = ey;
+                Dab(ex, ey);
+                version++;
+                return std::nullopt;
+            }
+
+            std::optional<Command> OnRightButton(int x, int y, bool down) override
+            {
+                if (down) { rightDown = true; rightMoved = false; rightX = x; rightY = y; mouseX = x; mouseY = y; return std::nullopt; }
+                rightDown = false;
+                int ex, ey;
+                if (!rightMoved && x >= 0 && ToEarth(x, y, ex, ey)) { colour = At(ex, ey); note.clear(); }
+                return std::nullopt;
+            }
+
+            std::optional<Command> Press(int b)
+            {
+                note.clear();
+                switch (b)
+                {
+                case BBrush: tool = Brush; break;
+                case BFill: tool = Fill; break;
+                case BNew: colour = Unused(); break;
+                case BSmaller: radius = std::max(1, radius * 4 / 5); break;
+                case BLarger: radius = std::min(300, radius * 5 / 4 + 1); break;
+                case BUndo: Step(undo, redo); break;
+                case BRedo: Step(redo, undo); break;
+                case BWhole: Fit(); break;
+                case BMake: return Command{ 0x907C, 0 };
+                case BReshape: return Command{ 0x905E, 0 };
+                case BSeed: return Command{ 0x907D, 0 };
+                case BBack: return Back();
+                }
+                return std::nullopt;
+            }
+            std::optional<Command> Back()
+            {
+                if (changed && !leaving) { leaving = true; note = unsavedText; return std::nullopt; }
+                return Command{ 0x9054, 0 };
+            }
+            std::string unsavedText;
+
+            std::optional<Command> OnKey(int key) override
+            {
+                const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+                if (ctrl && key == SDLK_Z) return Press(BUndo);
+                if (ctrl && key == SDLK_Y) return Press(BRedo);
+                if (key == SDLK_B) return Press(BBrush);
+                if (key == SDLK_F) return Press(BFill);
+                if (key == SDLK_LEFTBRACKET) return Press(BSmaller);
+                if (key == SDLK_RIGHTBRACKET) return Press(BLarger);
+                if (key == SDLK_HOME || key == SDLK_W) return Press(BWhole);
+                if (key == SDLK_N) return Press(BNew);
+                if (key == SDLK_EQUALS || key == SDLK_KP_PLUS) { Zoom(1, mouseX, mouseY); return std::nullopt; }
+                if (key == SDLK_MINUS || key == SDLK_KP_MINUS) { Zoom(-1, mouseX, mouseY); return std::nullopt; }
+                const double pan = 80 / zoom;
+                if (key == SDLK_LEFT) { viewX -= pan; return std::nullopt; }
+                if (key == SDLK_RIGHT) { viewX += pan; return std::nullopt; }
+                if (key == SDLK_UP) { viewY -= pan; return std::nullopt; }
+                if (key == SDLK_DOWN) { viewY += pan; return std::nullopt; }
+                if (key == SDLK_RETURN || key == SDLK_KP_ENTER) return Press(BMake);
+                if (key == SDLK_ESCAPE) return Back();
+                return std::nullopt;
+            }
+        };
+
         std::vector<std::filesystem::path> SeedFiles(const GameFiles& files)
         {
             std::vector<std::filesystem::path> out;
@@ -607,6 +1048,23 @@ namespace wow
     // handed to the generator once for shape=original
     void FrontEnd::KeepOriginalShape()
     {
+        // (round 451) a drawn earth's picture found by its name: Multiverse\Drawn\<name>.png, the main folder's or
+        // a mod's; read on whichever thread makes the earth
+        static bool loader = false;
+        if (!loader)
+        {
+            loader = true;
+            warmap::SetDrawnLoader([this](const std::string& name) -> std::optional<warmap::DrawnShape> {
+                auto path = files.Resolve("Multiverse\\Drawn\\" + name + ".png");
+                if (!path) { SDL_Log("Multiverse: no drawing %s.png", name.c_str()); return std::nullopt; }
+                try
+                {
+                    const PngImage img = DecodePng(ReadFileBytes(*path));
+                    return warmap::DrawnFromPicture(img.rgba.data(), img.width, img.height);
+                }
+                catch (const std::exception& e) { SDL_Log("Multiverse: the drawing %s can't be read (%s)", name.c_str(), e.what()); return std::nullopt; }
+            });
+        }
         if (warmap::HasOriginalShape() || !activeEarthLine.empty()) return;
         if (const IndexedImage* os = res.GetFrame(warmap::SectorMapGType))
         {
@@ -648,6 +1106,8 @@ namespace wow
         m->shown = &earthShown;
         m->busy = &earthBusy;
         m->status = !earthStatus.empty() ? earthStatus : text(enginetext::EeHelp);
+        // (round 451) a drawn earth: the rows that make an earth from the seed don't change it
+        if (earthStatus.empty() && !s.drawn.empty()) m->status = text(enginetext::DrDrawnNote);
         m->making = text(enginetext::EeMaking);
         const warmap::EarthSettings e = warmap::EarthOf(s);
         const std::string random = text(enginetext::SkRandom);
@@ -681,7 +1141,8 @@ namespace wow
             const std::string how = text(use == 0 ? enginetext::EeFractalLand : use == 1 ? enginetext::EeFractalSea : enginetext::EeFractalBorders);
             m->AddButtonText(CmdEarthStep, enginetext::FillText(how, std::to_string(s.fractalPower ? s.fractalPower : 50) + "%"), FractalHow);
         }
-        m->AddButtonText(CmdEarthMap, text(enginetext::EeMapEditor));       // (round 379: the war map editor)
+        // (round 379: the war map editor; round 451: drawn by hand, its points' reshaping a button on it)
+        m->AddButtonText(CmdEarthDraw, text(enginetext::EeMapEditor));
         // (round 378: the files' rows on a menu of their own, so the editor fits 640 x 480)
         m->AddButtonText(CmdEarthFiles, text(enginetext::EeFiles));
         m->warn = earthWarn;
@@ -756,6 +1217,61 @@ namespace wow
         return m;
     }
 
+    // (round 451) the war map drawn by hand: started from the earth as it stands (made, drawn or the original's)
+    std::unique_ptr<Screen> FrontEnd::EarthDrawEditor()
+    {
+        const std::string line = skirmish::Describe(EarthChoices());
+        earthWanted = line;
+        PumpEarthPreview();
+        std::shared_ptr<const warmap::Geography> g = earthShownLine == line ? earthShown : nullptr;
+        if (!g)
+        {
+            // (made here and now: a drawing starts from the earth it's of, not the last one shown)
+            KeepOriginalShape();
+            auto parsed = skirmish::Parse(line);
+            if (parsed && parsed->Multiverse())
+            {
+                skirmish::Settings t = *parsed;
+                if (t.sectors < 0) t.sectors = 12;
+                g = warmap::GenerateEarth(warmap::EarthOf(t));
+            }
+            else g = OriginalEarthPreview();
+        }
+        auto d = std::make_unique<EarthDrawScreen>(res, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
+        d->W = g->width;
+        d->H = g->height;
+        d->labels.assign(size_t(d->W) * size_t(d->H), 0);
+        for (size_t i = 0; i < d->labels.size() && i < g->labels.size(); i++)
+            d->labels[i] = g->labels[i] <= warmap::SectorCount ? g->labels[i] : 0;
+        // the original's border lines (its sector map's values past 30) are land of no sector: each given the sector
+        // beside it, so the drawing has no sea lines through it
+        if (!g->generated && g->sectorMap.size() == d->labels.size())
+            for (int pass = 0; pass < 4; pass++)
+                for (int y = 0; y < d->H; y++)
+                    for (int x = 0; x < d->W; x++)
+                    {
+                        const size_t i = size_t(y) * size_t(d->W) + size_t(x);
+                        if (d->labels[i] || g->sectorMap[i] <= 30) continue;
+                        const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                        for (int k = 0; k < 4 && !d->labels[i]; k++)
+                            if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < d->W && ny[k] < d->H) d->labels[i] = d->labels[size_t(ny[k]) * size_t(d->W) + size_t(nx[k])];
+                    }
+        d->radius = std::max(4, std::max(d->W, d->H) / 120);
+        d->colour = 1;
+        auto text = [&](int id) { return res.String(id); };
+        d->names = { text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrSmaller), text(enginetext::DrLarger),
+                     text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole), text(enginetext::DrMake),
+                     text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrBack) };
+        d->help = text(enginetext::DrHelp);
+        d->statusText = text(enginetext::DrStatus);
+        d->seaText = text(enginetext::DrSea);
+        d->sectorText = text(enginetext::DrSectorN);
+        d->unsavedText = text(enginetext::DrUnsaved);
+        // the whole earth in view, the window's size known once it's drawn (the 640 x 480's until then)
+        d->SetPrevious(CmdEarthEditor);
+        return d;
+    }
+
     std::optional<Command> FrontEnd::EarthWheel(int steps)
     {
         // (round 382) in the war map editor, the wheel over a sector grows or shrinks it
@@ -768,6 +1284,12 @@ namespace wow
             if (s <= 0 || s > warmap::SectorCount) return std::nullopt;
             const bool side = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;     // (round 383: Shift, all of its side)
             return Command{ CmdEarthGrow, (earthShown->pointOf[size_t(s)] << 8) | (side ? 2 : 0) | (steps > 0 ? 1 : 0) };
+        }
+        if (screen && screen->Id() == CmdEarthDraw)     // (round 451: the drawing zoomed about the mouse)
+        {
+            auto* d = static_cast<EarthDrawScreen*>(screen.get());
+            d->Zoom(steps > 0 ? 1 : -1, d->mouseX, d->mouseY);
+            return std::nullopt;
         }
         if (!screen || screen->Id() != CmdEarthEditor) return std::nullopt;
         return static_cast<EarthMenu*>(screen.get())->Step(steps);
@@ -1209,6 +1731,54 @@ namespace wow
             earthStatus = res.String(enginetext::EeTranslated);
             earthWarn = false;
             EarthEdited(before, s);
+            reshow(-1);
+            return true;
+        }
+        case CmdEarthDraw:
+            earthStatus.clear();
+            ShowMenu(EarthDrawEditor(), CmdEarthEditor);
+            return true;
+        case CmdEarthDrawMake:
+        {
+            // (round 451) the drawing written as its picture and the earth made from it, its sectors as drawn
+            if (!screen || screen->Id() != CmdEarthDraw) return true;
+            auto* d = static_cast<EarthDrawScreen*>(screen.get());
+            const int count = d->Count();
+            if (count < 2) { d->note = res.String(enginetext::DrTooFew); return true; }
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            const std::string name = warmap::DrawnName(skirmish::Code(s.seed), d->labels);
+            namespace fs = std::filesystem;
+            const fs::path folder = files.Root() / "Multiverse" / "Drawn";
+            std::error_code ec;
+            fs::create_directories(folder, ec);
+            // a paletted picture, each sector's index its number (any paint program keeps it; read back by colour)
+            std::array<uint32_t, 256> palette{};
+            for (int v = 0; v < 256; v++) palette[size_t(v)] = warmap::DrawnColour(std::min(v, warmap::SectorCount)) & 0xFFFFFFu;
+            try { WriteIndexedPng(folder / (name + ".png"), d->labels.data(), d->W, d->H, palette.data(), false, true); }
+            catch (const std::exception& e) { d->note = e.what(); return true; }
+            int most = 0;
+            for (uint8_t v : d->labels) if (v <= warmap::SectorCount) most = std::max(most, int(v));
+            s.drawn = name;
+            s.sectors = std::max(2, most);
+            s.width = d->W;
+            s.height = d->H;
+            SDL_Log("Multiverse: the war map drawn by hand, %d sectors, %s.png", count, name.c_str());
+            EarthEdited(before, s);
+            earthStatus = enginetext::FillText(res.String(enginetext::DrMade), std::to_string(count));
+            if (const int stray = d->StrayPieces()) earthStatus += " " + enginetext::FillText(res.String(enginetext::DrStray), std::to_string(stray));
+            earthWarn = false;
+            reshow(-1);
+            return true;
+        }
+        case CmdEarthDrawSeed:
+        {
+            // (round 451) the seed's own earth again (the drawing kept in its folder, the line no longer naming it)
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            s.drawn.clear();
+            EarthEdited(before, s);
+            earthStatus.clear();
             reshow(-1);
             return true;
         }

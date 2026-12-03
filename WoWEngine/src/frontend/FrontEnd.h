@@ -413,6 +413,7 @@ namespace wow
         // (round 379) the war map editor: the earth as the war map shows it, its sectors dragged, added and cut with
         // the mouse; every change kept on a history Backspace steps back through
         std::unique_ptr<Screen> EarthMapEditor();
+        std::unique_ptr<Screen> EarthDrawEditor();     // (round 451) the war map drawn by hand
         std::shared_ptr<const warmap::Geography> OriginalEarthPreview();
         void KeepOriginalShape();
         std::unique_ptr<Screen> EarthExplainMenu(int page);

@@ -285,15 +285,116 @@ namespace wow::warmap
 
     bool HasOriginalShape() { return !Shape().labels.empty(); }
 
-    std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings)
+    namespace
     {
+        std::function<std::optional<DrawnShape>(const std::string&)>& DrawnLoader() { static std::function<std::optional<DrawnShape>(const std::string&)> f; return f; }
+    }
+
+    void SetDrawnLoader(std::function<std::optional<DrawnShape>(const std::string&)> loader) { DrawnLoader() = std::move(loader); }
+
+    std::optional<DrawnShape> LoadDrawn(const std::string& name)
+    {
+        if (name.empty() || !DrawnLoader()) return std::nullopt;
+        auto shape = DrawnLoader()(name);
+        if (!shape || shape->width < 600 || shape->height < 600 || shape->width > 4096 || shape->height > 4096 ||
+            shape->labels.size() != size_t(shape->width) * size_t(shape->height)) return std::nullopt;
+        return shape;
+    }
+
+    uint32_t DrawnColour(int sector)
+    {
+        if (sector <= 0) return 0xFF27467Eu;   // the sea, a plain deep blue
+        // the hues a golden angle apart, two strengths and lightnesses in turn, so neighbouring numbers differ
+        const int s = std::clamp(sector, 1, SectorCount) - 1;
+        const double hue = std::fmod(s * 137.508 + 20.0, 360.0) / 60.0;
+        const double sat = s % 3 == 0 ? 0.55 : s % 3 == 1 ? 0.75 : 0.40, val = s % 2 == 0 ? 0.92 : 0.72;
+        const double c = val * sat, x = c * (1 - std::fabs(std::fmod(hue, 2.0) - 1)), m = val - c;
+        double r = 0, g = 0, b = 0;
+        switch (int(hue) % 6)
+        {
+        case 0: r = c; g = x; break;
+        case 1: r = x; g = c; break;
+        case 2: g = c; b = x; break;
+        case 3: g = x; b = c; break;
+        case 4: r = x; b = c; break;
+        default: r = c; b = x; break;
+        }
+        auto byte = [](double v) { return uint32_t(std::clamp(int(v * 255 + 0.5), 0, 255)); };
+        return 0xFF000000u | byte(r + m) << 16 | byte(g + m) << 8 | byte(b + m);
+    }
+
+    DrawnShape DrawnFromPicture(const uint32_t* pixels, int width, int height)
+    {
+        DrawnShape d;
+        d.width = width;
+        d.height = height;
+        d.labels.assign(size_t(width) * size_t(height), 0);
+        std::array<uint32_t, SectorCount + 1> colours{};
+        for (int s = 0; s <= SectorCount; s++) colours[size_t(s)] = DrawnColour(s) & 0xFFFFFFu;
+        std::map<uint32_t, uint8_t> seen;
+        for (size_t i = 0; i < d.labels.size(); i++)
+        {
+            const uint32_t p = pixels[i] & 0xFFFFFFu;
+            auto it = seen.find(p);
+            if (it == seen.end())
+            {
+                int best = 0;
+                long bestD = -1;
+                for (int s = 0; s <= SectorCount; s++)
+                {
+                    const long dr = long(p >> 16 & 0xFF) - long(colours[size_t(s)] >> 16 & 0xFF);
+                    const long dg = long(p >> 8 & 0xFF) - long(colours[size_t(s)] >> 8 & 0xFF);
+                    const long db = long(p & 0xFF) - long(colours[size_t(s)] & 0xFF);
+                    const long dd = dr * dr + dg * dg + db * db;
+                    if (bestD < 0 || dd < bestD) { bestD = dd; best = s; }
+                }
+                it = seen.emplace(p, uint8_t(best)).first;
+            }
+            d.labels[i] = it->second;
+        }
+        return d;
+    }
+
+    std::string DrawnName(const std::string& code, const std::vector<uint8_t>& labels)
+    {
+        uint64_t h = 0xCBF29CE484222325ull;
+        for (uint8_t v : labels) { h ^= v; h *= 0x100000001B3ull; }
+        char buf[16];
+        std::snprintf(buf, sizeof buf, "%08llx", static_cast<unsigned long long>(h & 0xFFFFFFFFull));
+        std::string name;
+        for (char ch : code) if (ch != '-') name += ch;
+        return name + "-" + buf;
+    }
+
+    std::shared_ptr<Geography> GenerateEarth(const EarthSettings& asked)
+    {
+        // (round 451) a drawn earth: its picture read; the made earths' hand edits left out of it
+        const std::optional<DrawnShape> drawnShape = LoadDrawn(asked.drawn);
+        OriginalShape drawnAsShape;
+        EarthSettings plain;
+        if (drawnShape)
+        {
+            plain = asked;
+            plain.moves.clear(); plain.cut.clear(); plain.grow.clear(); plain.edges.clear(); plain.paints.clear();
+            plain.originalShape = false;
+            drawnAsShape = { drawnShape->width, drawnShape->height, drawnShape->labels };
+        }
+        const EarthSettings& settings = drawnShape ? plain : asked;
+        const bool drawn = drawnShape.has_value();
         const uint64_t seed = settings.seed;
         int sectors = std::clamp(settings.sectors, 2, SectorCount);
         W = std::clamp(settings.width, 600, 4096);
         H = std::clamp(settings.height, 600, 4096);
-        // (round 393) the original's shape: its size, its land, its 30 sectors
-        const OriginalShape* shape = settings.originalShape && HasOriginalShape() ? &Shape() : nullptr;
+        // (round 393) the original's shape: its size, its land, its 30 sectors (round 451: or a drawn earth's)
+        const OriginalShape* shape = drawn ? &drawnAsShape : settings.originalShape && HasOriginalShape() ? &Shape() : nullptr;
         if (shape) { W = std::clamp(shape->width, 600, 4096); H = std::clamp(shape->height, 600, 4096); sectors = SectorCount; }
+        if (drawn)
+        {
+            // as many sectors as the highest number drawn (those not drawn get no land, and are numbered past)
+            int most = 0;
+            for (uint8_t v : shape->labels) if (v <= SectorCount) most = std::max(most, int(v));
+            sectors = std::max(2, most);
+        }
         auto shapeAt = [&](int x, int y) -> int {
             if (!shape) return 0;
             const int sx = x * shape->width / W, sy = y * shape->height / H;
@@ -464,7 +565,9 @@ namespace wow::warmap
                     const size_t at = idx(std::clamp(p.x, 0, W - 1), std::clamp(p.y, 0, H - 1));
                     if (!land[at] && comp[at] >= 0) painted[size_t(comp[at])] = true;
                 }
-            for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean && !painted[size_t(comp[i])]) land[i] = 1;
+            // (round 451: a drawn earth's lakes are its own: the sea where it's drawn)
+            if (!drawn)
+                for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean && !painted[size_t(comp[i])]) land[i] = 1;
         }
         std::vector<int> landPixels;
         for (size_t i = 0; i < N; i++) if (land[i]) landPixels.push_back(int(i));
@@ -504,7 +607,7 @@ namespace wow::warmap
                 for (int p : landPixels)
                 {
                     const int l = shapeAt(p % W, p / W);
-                    if (l < 1 || l > SectorCount || !sn[size_t(l)]) continue;
+                    if (l < 1 || l > SectorCount || l > int(points.size()) || !sn[size_t(l)]) continue;
                     const double cx = sx[size_t(l)] / sn[size_t(l)], cy = sy[size_t(l)] / sn[size_t(l)];
                     const double d = (p % W - cx) * (p % W - cx) + (p / W - cy) * (p / W - cy);
                     if (d < bestD[size_t(l)]) { bestD[size_t(l)] = d; points[size_t(l - 1)] = { p % W, p / W }; }
@@ -608,6 +711,13 @@ namespace wow::warmap
                 label[size_t(p)] = uint8_t(best);
             }
         }
+        // (round 451) a drawn earth's sectors as drawn, pixel for pixel
+        if (drawn)
+            for (int p : landPixels)
+            {
+                const int l = shapeAt(p % W, p / W);
+                if (l >= 1 && l <= sectors) label[size_t(p)] = uint8_t(l);
+            }
         // (round 383) an island a moved point stands on, apart from the main land, is wholly that point's sector
         {
             std::vector<int> comp;
@@ -697,7 +807,8 @@ namespace wow::warmap
             // (round 441: the British Isles made again, its 30 sectors all there, keep the original's own numbers, its
             // points made in that order; numbered from the north they had been the original's in another order, so
             // London's sector 30 was Cornwall)
-            const bool keepNumbers = shape && settings.cut.empty() && int(order.size()) == SectorCount;
+            // (round 451: a drawn earth keeps the numbers it was drawn with, closed up where one isn't drawn)
+            const bool keepNumbers = shape && settings.cut.empty() && (drawn || int(order.size()) == SectorCount);
             if (!keepNumbers)
                 std::sort(order.begin(), order.end(), [&](int a, int b) {
                     const double ya = sy[size_t(a)] / count[size_t(a)], yb = sy[size_t(b)] / count[size_t(b)];
@@ -836,7 +947,7 @@ namespace wow::warmap
         // map sort of but generated") the original's shape with its 30 sectors as they are (none cut): numbered as the
         // original's, so the original's homes (London 30, the Grampian Mountains 3), each sector its own battle map and
         // the original's pod sectors
-        const bool asOriginal = shape && sectors == SectorCount && settings.cut.empty();
+        const bool asOriginal = shape && !drawn && sectors == SectorCount && settings.cut.empty();
         if (asOriginal) { g->humanHome = 30; g->martianHome = 3; }
         {
             // (round 437) the pods' landing sectors as the original's lie round its Martian home: the sectors fewest

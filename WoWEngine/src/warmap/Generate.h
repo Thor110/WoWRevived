@@ -10,7 +10,9 @@
 #pragma once
 #include <cstdlib>
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -55,7 +57,26 @@ namespace wow::warmap
         // (round 404, TASKLIST A6) the sea and land brush: circles painted sea (land 0) or land (1), in order
         struct Paint { int x, y, r, land; };
         std::vector<Paint> paints;
+        // (round 451, the owner: "a simple drawing program ... the original untextured colour to sector map and
+        // thick basic lines") an earth drawn by hand: the name of its picture (Multiverse\Drawn\<name>.png, each
+        // sector a colour of DrawnColour's, the sea its own); its sectors are exactly as drawn, and the seed only
+        // makes what a picture can't say (the relief, the names, the battle maps borrowed). The moves, cuts, grows,
+        // edges and paints are for made earths and are left out of a drawn one.
+        std::string drawn;
     };
+    // (round 451) a drawn earth's picture read: each pixel's sector (1-30) or 0 the sea
+    struct DrawnShape { int width = 0, height = 0; std::vector<uint8_t> labels; };
+    // the front end says how a drawn earth's picture is found (by its name; nothing if there's none), so every
+    // earth made from a line, on any thread, can read it; without one, a drawn earth is made as any other
+    void SetDrawnLoader(std::function<std::optional<DrawnShape>(const std::string&)> loader);
+    std::optional<DrawnShape> LoadDrawn(const std::string& name);
+    // the colours a drawn earth is painted in: 0 the sea, 1-30 the sectors (each far from the others, so a picture
+    // painted elsewhere reads back by the nearest)
+    uint32_t DrawnColour(int sector);
+    // a picture (0xAARRGGBB) read as a drawn earth: each pixel the sector of the nearest of DrawnColour's
+    DrawnShape DrawnFromPicture(const uint32_t* pixels, int width, int height);
+    // its name for a drawing: the seed's code and the drawing's own hash, so a changed drawing is a new line
+    std::string DrawnName(const std::string& code, const std::vector<uint8_t>& labels);
     std::vector<EarthSettings::Paint> ParsePaints(const std::string& text);
     std::string PaintsText(const std::vector<EarthSettings::Paint>& paints);
     // (round 393) the original's sector map (each pixel its sector, 1-30, else 0), for originalShape: the front end gives
@@ -91,6 +112,7 @@ namespace wow::warmap
         e.edges = ParseEdges(s.edges);
         e.originalShape = s.shape == 1;
         e.paints = ParsePaints(s.paint);
+        e.drawn = s.drawn;
         for (const char* p = s.cut.c_str(); *p;)
         {
             char* end = nullptr;

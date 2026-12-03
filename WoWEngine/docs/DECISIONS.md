@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 451
+
+- **The war map editor is a simple drawing program** (the owner: "I can't make heads nor tails of the war map
+  editor"): the sector map in flat colours with thick basic lines, over the whole window, not the 640 x 480 in the
+  middle. The old point-moving editor stays, as "Reshape by points" on it.
+- **Nothing is made again while drawing**: the earth is made only on Make this earth, so a stroke never turns into
+  a new world (the old editor's N, a new seed, and R, its edits reset, were what did that).
+- **A drawn earth is a picture beside its line** (`drawn=`, Multiverse\Drawn): exactly as drawn, the seed making
+  only what a picture can't (relief, names, homes, borrowed battle maps). It can be painted in any paint program;
+  it travels in its mod. Without the picture the line makes the seed's earth.
+
 ## Round 450
 
 - **The Skirmish menu says "Faction: Humans", "Enemy: Martians", "Role: defend the base"**: three short rows, not
