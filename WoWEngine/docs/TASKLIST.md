@@ -211,7 +211,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A41. (Round 469) The editor's Build Lists hold the other side's types of the builder's kind (V034-PLAN.md 1.7k)
 - [x] A44. (Round 473) The pod in the editor's Build Lists; an editor's pod lands harmlessly in its scorched crater
 - [ ] A45. (Noted round 473) Pod requests: their landing sector and load chosen or random (V034-PLAN.md 2.23)
-- [ ] A46. (Noted round 473) Build List item tooltips: name, description or both (V034-PLAN.md 2.24)
+- [x] A46. (Noted round 473) Build List item tooltips: name, description or both (V034-PLAN.md 2.24)
 - [ ] A47. (Noted round 473) Both factions in every Build List, each type's own half of the icons (V034-PLAN.md 2.25)
 - [x] A43. (Done round 472, the editor's Build Lists) (Noted round 471) Filter the leftover icons out: the Human units in the Martian file's green set (V034-PLAN.md 2.22)
 - [x] A42. (Round 470) [Editor] "Other side's icons"; the Build List's icon sets written up (ARTWORK.md)

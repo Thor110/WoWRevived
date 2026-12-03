@@ -2,6 +2,7 @@
 // popup (Build, 0x813E with 0x8065, 0x428E41: the factory's war map mode +0x20 set, then its Open, 0x45FA80). See
 // docs/WARMAP.md "The Build List window".
 #include "warmap/WarMap.h"
+#include "frontend/Canvas.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -263,6 +264,14 @@ namespace wow
         auto u = unitData.find(type);
         if (u == unitData.end()) return {};
         std::string text = res.String(u->second.nameText);
+        // (round 474, [Modern] "Build List tips": 1 the name and the type's description, the text of its
+        // information page, 2 the description alone; word wrapped, the description's own breaks kept)
+        std::string about = buildListTips && u->second.infoPage ? res.String(u->second.infoPage) : std::string();
+        if (!about.empty())
+        {
+            if (const Font* font = res.GetFont(0x6F)) about = WrapText(*font, about, 240);
+            text = buildListTips == 2 ? about : text + "\n" + about;
+        }
         if (hit >= 300) return text;
         if (u->second.prerequisite)
         {

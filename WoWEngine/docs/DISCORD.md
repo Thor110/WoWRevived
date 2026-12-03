@@ -168,3 +168,4 @@ new lines go at the end.
 - Noted: some Martian Build List icons are leftover Human pictures from development; they'll be filtered out later.
 - The leftover Martian-file pictures of Human units are now filtered out of the editor's coloured icons (option 2 still shows them).
 - Editor: Martian Build Lists end with a pod; editor pods land in their scorched crater without damaging anything nearby.
+- Build List tooltips can now show each unit's and building's description as well as its name (Modern option "Build List tips").

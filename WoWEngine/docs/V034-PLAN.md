@@ -244,7 +244,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   Martian types' green ones, so neither side's list shows the leftovers. Built on round 469's other-side lists and
   round 472's filter (2.22): what's left is the choice of frame by the type's side rather than the list's, and the
   rules for building the other side's types outside the editor.
-- [ ] 2.24 (Noted round 473, the owner: "we can also add a hover over tooltip to the build list items throughout the
+- [x] 2.24 (Done round 474: [Modern] "Build List tips" 0 name, 1 both (the default, the owner's choice), 2 description; noted round 473, the owner: "we can also add a hover over tooltip to the build list items throughout the
   game that describes or states what it is you are hovering over by name or description or both, most or all
   buildings and units already have a name and description for example to pull from") A tooltip on each Build List item,
   war map and battle map, its type's name (the unit table's nameText, record 21), its description, or both (an

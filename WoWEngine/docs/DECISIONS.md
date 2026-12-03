@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 474
+
+- Build List tips are an option, `[Modern] "Build List tips"`, and on by default at 1, an exception to "new options
+  off by default" that the owner made: "the first with the name and description in the tooltip is the best of the two
+  I think so that should be default, it should help players understand the game better". 0 is the name, as the original;
+  1 is the name and description; 2 is the description alone. The description is the type's information-page text
+  (unitData infoPage), the same text the war map's information page shows, so mods that change that text change the
+  tip too. It is wrapped to 240 pixels because the tooltip box only breaks lines at '\n'.
+
 ## Round 473
 
 - **An editor's pod harms nothing**: its landing blasts are heard and scorch the ground as the original's do, but their

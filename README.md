@@ -892,6 +892,8 @@ network match.
   `[Editor] "Other side's icons"=1` ( the Martian file's leftover Human pictures kept grey; 2 shows them too ). A
   Martian builder's list ends with the pod: picked, one lands below the builder. An editor's pod scorches the ground
   as the game's does but harms nothing. U's place menu stays as it is.
+- `[Modern] "Build List tips"`: the tooltip over a Build List item, on the war map or the battle map, gives the
+  type's description too ( 1, the default: name and description; 2: the description alone; 0: the name only, as the original ).
 - On the battle map, **B** opens the selected builder's own Build List ( as the right-button menu's Build does; B again
   shuts it ), and **M** makes the minimap large, nearly the whole screen with its shape kept ( M again puts it back;
   clicking it still moves the view ). In the battle map editor **N** opens U's place menu.

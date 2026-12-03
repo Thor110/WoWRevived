@@ -770,6 +770,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 108. **Round 471**: the leftover icons noted for filtering (ARTWORK.md, V034-PLAN.md 2.22).
 109. **Round 472**: the leftover icons filtered (`"Other side's icons"` 1 filtered, 2 unfiltered); the Human file dumped.
 110. **Round 473**: the pod in a Martian builder's editor list (BattleMap::EditorLandPodBy); harmlessBlasts for the editor's pods.
+111. **Round 474**: Build List tooltips with the description ([Modern] "Build List tips" 0/1/2, 1 the default by the owner's choice; WarMap::BuildWindowTip, wrapped with WrapText).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

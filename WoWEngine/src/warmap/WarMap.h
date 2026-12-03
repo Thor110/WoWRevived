@@ -338,6 +338,7 @@ namespace wow
         // offer every type their builder makes (research, command posts and the sector's limits aside), and a
         // construction ordered from one stands finished at once, as the editor's vehicles are made at once
         void SetEditorBuildLists(bool on) { editorBuildLists = on; }
+        void SetBuildListTips(int set) { buildListTips = set; }       // (round 474) 0 the name, 1 name and description, 2 description
         void SetOtherSideIcons(int set) { otherSideIcons = set; }     // (round 470) 0 grey, 1 coloured (leftovers filtered, round 472), 2 unfiltered
         bool EditorBuildLists() const { return editing && editorBuildLists; }
         bool BridgesStayBroken() const { return bridgesStayBroken; }
@@ -915,6 +916,7 @@ namespace wow
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
         bool editorBuildLists = false;                   // [Editor] "Build lists in the editor" (round 462)
         int otherSideIcons = 0;
+        int buildListTips = 1;
         int applyingPlayer = 0;                          // the player whose command Apply is carrying out
         std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector
         const AiSite* FreeSite(int sector, int type) const;

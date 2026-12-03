@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-474 (round 474, v0.3.4 update 474)
+
+- Build List tooltips with descriptions (`[Modern] "Build List tips"`, on by default at 1): 0 shows the name, as the
+  original does (with "Requires ..." and the battle-map-only line); 1 adds the type's description, the text of its
+  information page; 2 shows the description alone. It applies on the war map and the battle map, to items and queue
+  slots alike. The description is word wrapped to 240 pixels, and its own line breaks are kept. The owner chose 1 as the default:
+  "the first with the name and description in the tooltip is the best of the two I think so that should be default,
+  it should help players understand the game better".
+
 ## WoWEngine-update-473 (round 473, v0.3.4 update 473)
 
 - The pod in the editor's Build Lists: with `[Editor] "Build lists in the editor"` on, a Martian builder's list ends
