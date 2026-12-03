@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-462 (round 462, v0.3.4 update 462)
+
+- New option, off by default: `[Editor] "Build lists in the editor"`. In the battle map editor, select a construction
+  vehicle or a factory, hold the right button and choose **Build**: its own Build List opens (as in play, even with
+  both sides there) and offers **every type it makes**, research and the sector's limits set aside. A vehicle picked
+  is made at once and stands beside its factory, its place saved as a moved unit's is; a building picked is placed
+  as in play and stands finished. U's text place menu is kept as it is, so both ways are there.
+- Noted: icons rendered into the game files' empty icon slots by an automated pass; a thing with no icon of its own
+  (a street lamp, the Matter Transfer Station, the cut unit) shown as a stock icon with its render over it; the
+  Martian pod's own build-menu icon looked at in the HD, standard and general icon packs (V034-PLAN.md 2.20).
+- Underneath: WarMap::EditorBuildLists (BuildOptions, ItemEnabled and OrderConstruction in the editor), the
+  vehicles it makes kept in `editorMade` and handed over by BuildHost::TakeEditorMade; BuildHost::EditorLists lets
+  the battle popup's Build stand in the editor; BattleMap::EditorPlaceMade puts them beside the factory.
+
 ## WoWEngine-update-461 (round 461, v0.3.4 update 461)
 
 - The battle map editor's Ctrl drag now takes **buildings** (press on the ground the building stands on) and

@@ -178,3 +178,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 459 | 459 (the engine at 383) | - | - | WoWEngine only: + and - on a war map editor counter's group |
 | 460 | 460 (the engine at 383) | - | - | WoWEngine only: the battle map editor's Ctrl+drag with the hologram |
 | 461 | 461 (the engine at 383) | - | - | WoWEngine only: every battle map element dragged, groups by hand, the pod in the menu |
+| 462 | 462 (the engine at 383) | - | - | WoWEngine only: the game's own Build Lists in the battle map editor (option) |

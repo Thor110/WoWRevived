@@ -113,7 +113,10 @@ namespace wow
             // the Build List's action on the war map (BuildHost::BuildAction); a cancelled construction dies here
             if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)
+            {
                 if (const int kill = setup.build->BuildAction(a, b, c.args[2], true); kill >= 0) KillGroupOf(kill);
+                if (setup.editor) EditorPlaceMade(b);
+            }
             break;
         // (update 282) a network match's Return to Warmap and Auto Resolve, agreed: the battle map is left on this
         // tick on both machines (param 1: carried out, not asked)

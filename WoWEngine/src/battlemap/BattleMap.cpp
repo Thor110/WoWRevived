@@ -3211,7 +3211,9 @@ namespace wow
             const BuildHost::Factory f = setup.build->FactoryOf(ref);
             bool ours = false, theirs = false;
             for (const Unit& u : units) (u.players ? ours : theirs) = true;
-            if (f.exists && !(ours && theirs) && (t->second.category == 1 || double(Progress(first)) > 0.9999))
+            // (round 462) the editor's Build Lists: Build with both sides about too
+            const bool editorLists = setup.editor && !setup.network && setup.build->EditorLists();
+            if (f.exists && (editorLists || !(ours && theirs)) && (t->second.category == 1 || double(Progress(first)) > 0.9999))
             {
                 popupBuildRef = ref;
                 add(0x813E, 0x8065, 0x20, 0x470);

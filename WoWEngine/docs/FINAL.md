@@ -749,6 +749,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     group or into another; the pod in the place menu; Ctrl+F1-F8 from the battle map editor; the original's limits
     begun in ENGINE_LIMITS.md; homes on the original earth, recoloured icons and cleaned files noted (V034-PLAN.md).
 
+99. **Round 462**: `[Editor] "Build lists in the editor"`: the game's own Build Lists in the battle map editor, every
+    type offered and made at once (V034-PLAN.md 1.7k); generated and composed icons noted (2.20).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

@@ -413,6 +413,39 @@ namespace wow
         SDL_Log("Editor: a pod landed at %d,%d from the place menu", placeX, placeY);
     }
 
+    // (round 462) [Editor] "Build lists in the editor": the vehicles a factory's Build List made at once on the war map
+    // go onto the battle map beside the factory (below it, in a row), moved by the editor so their places are saved
+    void BattleMap::EditorPlaceMade(int factoryRef)
+    {
+        if (!setup.build) return;
+        std::vector<BattleGroup> made = setup.build->TakeEditorMade();
+        if (made.empty()) return;
+        float fx = placeX, fy = placeY;
+        for (const Unit& u : units)
+            if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && setup.groups[size_t(u.ref)].ref == factoryRef)
+            {
+                fx = u.x;
+                fy = u.y + float(Radius46(u.type)) + 24.0f;
+                break;
+            }
+        int n = 0;
+        for (BattleGroup& g : made)
+        {
+            const size_t count = std::max<size_t>({ g.places.size(), g.healths.size(), size_t(1) });
+            const float gap = float(std::max(16, Radius46(g.type) * 2 + 8));
+            g.places.assign(count, { 0.0f, 0.0f });
+            for (size_t i = 0; i < count; i++, n++)
+            {
+                const float x = std::clamp(fx + float((n % 6) - 2) * gap, 0.0f, float(land.WorldWidth() - 1));
+                g.places[i] = { x, std::max(0.0f, fy + float(n / 6) * gap) };
+            }
+            const size_t before = units.size();
+            AddGroup(g);
+            for (size_t i = before; i < units.size(); i++) units[i].editorMoved = true;
+            SDL_Log("Editor: type %d made by the Build List, %zu on the battle map", g.type, count);
+        }
+    }
+
     // (round 461) a scenery object's ground (its footprint, as Occupy and RemoveProp have it) taken up or let go
     void BattleMap::PropGround(size_t index, bool take)
     {

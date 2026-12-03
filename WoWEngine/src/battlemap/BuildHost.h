@@ -20,6 +20,10 @@ namespace wow
         // whether it's busy (+0x12C)
         struct Factory { bool exists = false; int queued = 0; bool busy = false; };
         virtual Factory FactoryOf(int ref) const = 0;
+        // (round 462) the editor's Build Lists ([Editor] "Build lists in the editor"): every type, no limits
+        virtual bool EditorLists() const { return false; }
+        // (round 462) the vehicles the editor's Build Lists made, for the battle map to put beside their factory
+        virtual std::vector<BattleGroup> TakeEditorMade() { return {}; }
         // 0x813F (0x47DF74): Suspend / Resume (0x45FEF0, 0x45FE60)
         virtual void ToggleSuspend(int ref) = 0;
 

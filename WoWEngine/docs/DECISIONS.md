@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 462
+
+- **The game's own Build Lists in the editor are an option beside U, not in its place** (the owner: "the old manual
+  one could remain or be optional"): `[Editor] "Build lists in the editor"`, off by default.
+- **What they make is finished at once**, as the war map editor's factories already make vehicles at once (round 373):
+  the editor sets up a battle, it doesn't play one. A vehicle goes onto the battle map beside its factory and is
+  saved as a moved unit; a building's war map object is made with its work done.
+- **Every type the builder makes**, research and the sector's limits aside, only the queue's 32 entries kept: the
+  limits are play's, and the editor is where a player sets up what play then starts from.
+- **Icons for things with none are made, not drawn by hand** (V034-PLAN.md 2.20): an automated pass, a render into an
+  empty slot or over a stock frame.
+
 ## Round 461
 
 - **Every element on the battle map moves with the same Ctrl drag** (the owner: "make sure pods and buildings and all

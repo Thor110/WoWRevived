@@ -1025,6 +1025,7 @@ namespace wow
             map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
+            map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false));
         }
     }
 
@@ -1469,6 +1470,7 @@ namespace wow
         map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
         map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false)); // the same (update 249)
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
+        map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false));  // (round 462)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
         map->SetDeposits(std::move(deposits), ini.GetFloat("Tweak", "Resource Drop Off Rate", 3.0f));
         {

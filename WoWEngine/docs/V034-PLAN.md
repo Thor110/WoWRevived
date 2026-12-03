@@ -82,7 +82,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   vehicle into that group, any mix of types. Next: the new grouping carried into the save as war map objects
 - [x] 1.7i (Round 461, the owner: "for the pod I mostly meant that we can find it in a menu somewhere, like the build
   menu") the pod in the battle map editor's place menu (U), first among the Martian units
-- [ ] 1.7k The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
+- [x] 1.7k (Done in round 462: `[Editor] "Build lists in the editor"`, U's menu kept; the vehicles stand beside their
+  factory, buildings placed finished. Next: the pod and the other side's types in a constructor's list.) The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
   repurpose and re-use the construction vehicle and factorys building menus rather than a new one like that, perhaps
   we can offer both as options"): in the battle map editor, the construction vehicle's and the factory's Build Lists
   (their icons, a pod's among the Martians') opening with every type of either side, a pick held as the hologram; an
@@ -198,6 +199,13 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
+- [ ] 2.20 Icons made where the files have none (round 462, the owner: "there are luckily some empty icons throughout
+  the games files that have no unit or building on them, so we could render or construct any of them possible through
+  an automated layer or system"; "for units that dont exist or have a proper icon which even the matter transfer
+  station or cut unit does, say for example a street lamp, could just render as icon + the street lamp ... I think the
+  martian pod already has one of those icons for the build menu for some reason, so that will also be worth looking at
+  in the hd, non hd and general icon packs"): an automated pass that renders a type's model into an empty icon slot,
+  or lays its render over a stock icon frame; the pod's existing build-menu icon found in each pack and used
 - [ ] 2.16 Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
   width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
 - [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling

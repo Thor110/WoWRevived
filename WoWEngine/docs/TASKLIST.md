@@ -205,6 +205,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   it; live moves between the two; groups for large multiplayer: V034-PLAN.md 5.5
 - [x] A32. (Round 461) The battle map editor: buildings, scenery and pods dragged; a vehicle alone out of its group or
   into another (Ctrl+Shift); the pod in the place menu; Ctrl+F1-F8 from the battle map editor (V034-PLAN.md 1.7g-1.7j)
+- [x] A34. (Round 462) The game's own Build Lists in the battle map editor, every type, made at once (option, off by
+  default; V034-PLAN.md 1.7k); generated icons noted (2.20)
 - [ ] A33. (Round 461, the owner) The original earth as it is with its homes moved (2.17); one icon recoloured per side
   (2.18); the original's limits measured (2.19); every editor over the battle without leaving it (1.7j)
 - [ ] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a

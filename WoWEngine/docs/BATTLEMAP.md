@@ -16,6 +16,16 @@ the Save Editor".
 - A group placed (U) or dragged stands in a triangle, rows of 1, 2, 3 (a grid past ten), the hologram showing each
   unit's place. Units already spread out keep their arrangement when dragged.
 
+### The game's own Build Lists in the editor (round 462)
+
+- **Done**: `[Editor] "Build lists in the editor"`: the battle popup's Build stands in the editor even with both sides
+  there; the window lists every type the builder makes (`WarMap::BuildOptions`), each enabled while the queue has
+  room (`ItemEnabled`). A vehicle is made at once (`BuildAtOnce`); the made objects are handed over
+  (`BuildHost::TakeEditorMade`) and `BattleMap::EditorPlaceMade` sets them in rows of six below the factory, marked
+  moved so their places are saved. A construction is placed as in play and its object made finished.
+- **Noted**: the pod and the other side's types in a constructor's list; icons for things without one (V034-PLAN.md
+  2.20).
+
 ### Every element dragged, groups changed by hand, the pod in the menu (round 461)
 
 - **Done**: Ctrl + the left button on a building (on the ground it stands on: buildings have no hotspot of their own)

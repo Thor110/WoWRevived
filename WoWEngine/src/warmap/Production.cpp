@@ -55,6 +55,8 @@ namespace wow
         {
             if (type < 1 || type > 1008) continue;
             if (u.builders[0] != self && u.builders[1] != self && u.builders[2] != self) continue;
+            // (round 462) the editor's Build Lists: everything the builder makes
+            if (EditorBuildLists()) { out.push_back(type); continue; }
             bool researched = true;
             // (MODERN: in a civil war both sides' trees have every type, so the builder side's own tree decides;
             // in the game a type is in one tree only, which is the same thing)
@@ -205,6 +207,8 @@ namespace wow
                 // factory's group that many battle units instead of the type's own (0 the type's own)
                 const int k = builtGroup > 0 ? AddObject(e.type, sector, players, 0, builtGroup) : AddUnit(e.type, sector, players);
                 if (Own(players) && k >= 0) RaiseEvent(UnitCompleted, k);
+                // (round 462) the editor's Build Lists: the vehicle made goes onto the battle map open over the sector
+                if (EditorBuildLists() && k >= 0 && !counters[size_t(k)].refs.empty()) editorMade.push_back(counters[size_t(k)].refs.back());
                 e.target = 0xDEADDEAD;
             }
             else
@@ -387,11 +391,18 @@ namespace wow
         {
             e.target = uint32_t(table[size_t(target)].Id());
             StartConstruction(target, e.hours);
+            // (round 462) the editor's Build Lists: standing finished at once, its entry done
+            if (EditorBuildLists())
+            {
+                table[size_t(target)].SetValue(0, 1.0f);
+                table[size_t(target)].SetValue(1, 1.0f);
+            }
             if (made) *made = target;
             if (!players && !match) AiPlaceAtSite(target); // 0x43CD10 -> 0x441420 (the computer player's: none in a match, update 292)
         }
         else if (k >= 0) { counters[size_t(k)].unfinished = true; counters[size_t(k)].progress = 0.0f; }
         SaveFactory(ref);
+        if (EditorBuildLists()) BuildAtOnce(ref);       // (round 462: its entry done, as a vehicle's are)
         return true;
     }
 
@@ -716,6 +727,7 @@ namespace wow
         const bool mapOnly = !warMapBuilding && at >= 0 && counters[size_t(at)].kind == 0 && !fromBattle && !(buildWindow && buildWindow->battle && buildWindow->ref == ref);
         if (battleMapOnly) *battleMapOnly = mapOnly;
         if (mapOnly) return false;
+        if (EditorBuildLists()) return it->second.queue.entries.size() < 32;    // (round 462: the editor's, no limits)
         const int who = owner[size_t(sector)];
         if (who == 2) return false;
         // (update 292) whose objects count against the limits: the player's (the game's, for every factory), in a

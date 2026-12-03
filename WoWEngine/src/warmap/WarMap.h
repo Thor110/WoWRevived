@@ -78,6 +78,17 @@ namespace wow
 
         // Building on the battle map (battlemap/BuildHost.h): the factories, asked from the battle
         Factory FactoryOf(int ref) const override;
+        bool EditorLists() const override { return EditorBuildLists(); }
+        // (round 462) the vehicles the editor's Build Lists made since last asked, each its battle group
+        std::vector<BattleGroup> TakeEditorMade() override
+        {
+            std::vector<BattleGroup> out;
+            for (int r : editorMade)
+                if (r >= 0 && size_t(r) < table.size()) out.push_back(GroupOf(r, 0));
+            editorMade.clear();
+            return out;
+        }
+        std::vector<int> editorMade;
         void ToggleSuspend(int ref) override;
         void OpenBattleWindow(int ref, int height = 480) override;
         void CloseWindow() override { buildWindow.reset(); }
@@ -318,6 +329,11 @@ namespace wow
         // MODERN (update 294, the owner; docs/MODERN.md "Building from the war map"): a construction vehicle's
         // buildings ordered from the war map's Build List, each put on its faction's first free preset site
         void SetWarMapBuilding(bool on) { warMapBuilding = on; }
+        // (round 462, V034-PLAN.md 1.7k) [Editor] "Build lists in the editor": in the editor the game's own Build Lists
+        // offer every type their builder makes (research, command posts and the sector's limits aside), and a
+        // construction ordered from one stands finished at once, as the editor's vehicles are made at once
+        void SetEditorBuildLists(bool on) { editorBuildLists = on; }
+        bool EditorBuildLists() const { return editing && editorBuildLists; }
         bool BridgesStayBroken() const { return bridgesStayBroken; }
         const std::vector<BrokenBridge>& BrokenBridges(int sector) const;
         // after a battle: the sector's bridges down now (those already down keep their hours)
@@ -886,6 +902,7 @@ namespace wow
         int builtGroup = 0;     // (round 406) a factory's group size, 0 the type's own (never in a match)
         bool bridgesStayBroken = false;
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
+        bool editorBuildLists = false;                   // [Editor] "Build lists in the editor" (round 462)
         int applyingPlayer = 0;                          // the player whose command Apply is carrying out
         std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector
         const AiSite* FreeSite(int sector, int type) const;

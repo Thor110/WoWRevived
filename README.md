@@ -884,6 +884,10 @@ network match.
   builder makes no longer stand on one spot.
 - `[Editor] "Place by hologram"=1`: what **U** places waits under the mouse as that hologram, showing each unit where it
   will stand, until a click sets it down ( Escape sets it down where U was pressed ).
+- `[Editor] "Build lists in the editor"=1`: in the battle map editor a construction vehicle's or a factory's own
+  **Build List** ( select it, hold the right button, Build ) offers every type it makes, with research and the
+  sector's limits set aside, and what it makes is finished at once: a vehicle stands beside its factory, a building
+  is placed as usual and stands complete. U's place menu stays as it is.
 - On the war map, select a counter and press **+** for one more unit in its group or **-** for one fewer ( 1 to 256, the
   save's own limit; the line at the top says when it's past what the original game copes with ).
 - **Make a campaign** ( first in the save editor ): start from either side's start or from a random map made from a

@@ -930,6 +930,7 @@ namespace wow
         bool OrderingPlayers() const { return !viewOther; }
         int Sector() const { return setup.sector; }
         void EditorPlace(BattleGroup g);
+        void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
         void EditorLandPod();       // (round 461) the place menu's pod: landed where U was pressed
         // (round 458, V034-PLAN.md 2.10, the owner: "a holographic light green theoretical model of units and buildings
         // when we drag them off the build menu") the group held under the mouse as a light green hologram (red where
