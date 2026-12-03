@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-452 (round 452, v0.3.4 update 452)
+
+- The earth editor's preview draws its borders and coasts as thick dark lines, worked out at the preview's own size,
+  so they no longer fade or run together when a large earth is scaled down; its sectors are in the drawing's colours,
+  so a sector is the same colour in the preview and the war map editor.
+- Noted for the far future: factions as plug-ins (TASKLIST K2).
+
 ## WoWEngine-update-451 (round 451, v0.3.4 update 451)
 
 - The war map editor is a plain drawing program now: the whole window, the sector map in flat colours with thick

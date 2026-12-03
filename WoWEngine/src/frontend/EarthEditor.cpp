@@ -151,21 +151,31 @@ namespace wow
                     pw = std::max(1, int(g->width / scale));
                     ph = std::max(1, int(g->height / scale));
                     picture.assign(size_t(pw) * size_t(ph), 0);
+                    // (round 452, the owner: "the menu preview should show some thicker lines ... where it is scaled
+                    // down they sometimes fade or blend together") each preview pixel's sector first (0 the sea, -1 a
+                    // border line of the original's), then a dark line wherever it differs from the pixel beside it,
+                    // so borders and coasts stay two or three pixels thick however far the earth is scaled down; the
+                    // sectors in the drawing's colours (DrawnColour), so a sector is the same colour in both
+                    std::vector<int> lab(picture.size());
                     for (int y = 0; y < ph; y++)
                         for (int x = 0; x < pw; x++)
                         {
                             const int sx = std::min(g->width - 1, int((x + 0.5) * scale)), sy = std::min(g->height - 1, int((y + 0.5) * scale));
                             const size_t i = size_t(sy) * size_t(g->width) + size_t(sx);
                             const int v = g->sectorMap[i], l = g->labels[i];
-                            uint32_t c;
-                            if (v == 0) c = 0xFF0A1E46u;
-                            else if (v > 31) c = 0xFF1A1A1Au;
-                            else
-                            {
-                                const uint32_t h = uint32_t(l) * 2654435761u;
-                                c = 0xFF000000u | ((((h >> 8) & 0x7F) + 80) << 16) | ((((h >> 16) & 0x7F) + 80) << 8) | (((h >> 24) & 0x7F) + 80);
-                            }
-                            if (l && (l == g->humanHome || l == g->martianHome) && ((x + y) & 3) == 0) c = l == g->humanHome ? 0xFF3060FFu : 0xFFFF3030u;
+                            lab[size_t(y) * size_t(pw) + size_t(x)] = v == 0 ? 0 : l > 0 && l <= warmap::SectorCount ? l : -1;
+                        }
+                    for (int y = 0; y < ph; y++)
+                        for (int x = 0; x < pw; x++)
+                        {
+                            const int l = lab[size_t(y) * size_t(pw) + size_t(x)];
+                            bool edge = l < 0;
+                            const int nx[3] = { x + 1, x - 1, x }, ny[3] = { y, y, y + 1 };
+                            for (int k = 0; k < 3 && !edge; k++)
+                                if (nx[k] >= 0 && nx[k] < pw && ny[k] < ph && lab[size_t(ny[k]) * size_t(pw) + size_t(nx[k])] != l) edge = true;
+                            if (y > 0 && !edge && lab[size_t(y - 1) * size_t(pw) + size_t(x)] != l) edge = true;
+                            uint32_t c = edge ? 0xFF080808u : warmap::DrawnColour(l);
+                            if (!edge && l && (l == g->humanHome || l == g->martianHome) && ((x + y) & 3) == 0) c = l == g->humanHome ? 0xFF3060FFu : 0xFFFF3030u;
                             picture[size_t(y) * size_t(pw) + size_t(x)] = c;
                         }
                     drawn = g;

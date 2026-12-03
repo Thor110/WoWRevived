@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 452
+
+- **The earth editor's preview draws thick lines** (the owner: scaled down they "fade or blend together"): borders
+  found at the preview's size, not the earth's, and the drawing's colours.
+- **Factions as plug-ins is a far-future direction, noted, not started** (TASKLIST K2): the engine apart from its
+  factions, any faction in any slot unless a scripted campaign needs particular ones, factions converted from games
+  the player owns, the state space counting them. Selling it as a tool is the owner's thought only; the rights come
+  first.
+- **3D rotation of the battle map and the BSP buildings drawn are not built yet** (the owner asked, round 452):
+  Walk about (F8) is the 3D view there is, of flat cut-outs; TASKLIST H1 and Phase 6c hold the rest.
+
 ## Round 451
 
 - **The war map editor is a simple drawing program** (the owner: "I can't make heads nor tails of the war map

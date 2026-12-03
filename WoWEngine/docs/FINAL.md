@@ -717,6 +717,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     languages) and `warmap::GenerateEarth` making an earth exactly as drawn (`SetDrawnLoader`, `DrawnColour`,
     `DrawnFromPicture`, `DrawnName`); Bmp.cpp's compressed paletted PNG; the mod dump takes the picture; EngineText
     1966-1986; a test; MULTIVERSE.md "The war map drawn by hand".
+89. **Round 452**: the earth editor's preview with thick borders and coasts at any scale, in DrawnColour's colours;
+    TASKLIST K2 (factions as plug-ins, far future); H1 answered (3D rotation and the BSP buildings not built yet).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

@@ -730,7 +730,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   view whatever the models are: turn, pan and tilt even with the 3D models off and the BSPs incomplete (the
   missing faces shown as they are, mirrored where the model is symmetric, or the pictures kept facing the camera).
   What's there now: zoom (+, -, the wheel, R) and Walk about's paused first-person view (F8), which turns and flies
-  through the battle in 3D; the view turned in a running battle isn't built yet
+  through the battle in 3D; the view turned in a running battle isn't built yet. (Round 452, the owner asked: not
+  yet. Walk about draws the field as flat cut-outs; the BSP buildings as 3D meshes (45) and the view turned in a
+  running battle are both still to do.)
 - [ ] H2. A unit played in first person (46); the tripod HUD (47)
 - [ ] H3. A simple model editor, the missing walls (44)
 
@@ -747,6 +749,27 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   (37); the release (38, the owner)
 - [ ] I3. After the release (round 396, the owner): the trailer, mid-length, made from a planned series of skirmish
   simulations and footage captured automatically (TRAILER.md "The next trailer's shots")
+
+**K2. Factions as plug-ins** (round 452, the owner, far future: "line up the ojd / faction system in such a way we
+can separate the base engine from itself and factions become a plug and play type system where any faction can
+take almost any old spot unless scripted campaigns require specific units that only belong to specific factions via
+specific research trees ... Load factions from the games you own and play them like this in many different ways ...
+a state space that can flatten all multiverses down into this game's engine systems")
+- [ ] K2a. The engine apart from its two factions: everything that says Human or Martian (the OJD tables, the
+  research trees, the pictures, sounds and texts, the AI's build lists) read from a faction's own package, so a
+  faction is a folder a mod adds; the engine's rules (one ruleset, the state space's bounds) the same for every one.
+  The civil wars and the side/faction split (round 236 on) are the first step already taken: a side is a slot, a
+  faction what fills it.
+- [ ] K2b. Any faction in any slot: a skirmish, a Multiverse earth or a network match picks a faction per side from
+  those installed; a scripted campaign names the factions (or units and research trees) it needs, and only those
+  fill its slots.
+- [ ] K2c. Factions converted from other games the player owns, "flat packed" to this engine's ruleset (one or two
+  games may fit as they are; others converted down): an importer per game, reading the player's own files, never
+  shipping theirs.
+- [ ] K2d. The state space widened to count factions: units, research and designed units bounded by the ruleset and
+  the map sizes (STATESPACE.md), every installed faction a dimension of it.
+- Commercial note (the owner's thought, nothing decided): a game tool that loads factions from games the player
+  owns; rights, licences and what may be sold are the owner's to settle first.
 
 **J. The original executable too** (Phase 8, for later and for fun)
 - [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
