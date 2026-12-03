@@ -1401,7 +1401,7 @@ namespace wow
         int language = enginetext::English;
         for (int l = 0; l < enginetext::Languages; l++)
             if (const char* t = enginetext::Find(enginetext::EeMenu, enginetext::Language(l)); t && enginetext::Latin1(t) == res.String(enginetext::EeMenu)) language = l;
-        constexpr int PerPage = 4;
+        const int PerPage = PageRows(4);      // (round 465: more where the menus have room)
         const int pages = std::max(1, int((keys.size() + PerPage - 1) / PerPage));
         page = std::clamp(page, 0, pages - 1);
         auto m = NewMenu(CmdEarthExplain);

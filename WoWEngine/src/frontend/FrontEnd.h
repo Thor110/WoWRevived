@@ -507,6 +507,11 @@ namespace wow
         // MODERN ([Modern] "Menu scale", update 231): a menu's 640 x 480 drawn larger, in the middle of the picture.
         // MenuArea gives where it lies on the picture (x, y, w, h); false when the showing screen isn't scaled.
         bool MenuArea(int& x, int& y, int& w, int& h) const;
+        // (round 465, V034-PLAN.md 1.7l) [Modern] "Longer menu pages": the menus' room, 640 wide and this tall in their
+        // own pixels (480, the original's, with the option off or on a 640 x 480 picture), and a list's rows a page:
+        // its own count at 480, more as the room grows (each extra row the tallest row's height)
+        int MenuRoom() const;
+        int PageRows(int base) const;
         void ToScreen(int& x, int& y) const;     // a picture point to the showing screen's
         mutable std::vector<uint32_t> menuUnder, menuOver, menuPart;
         int pointerX = -1, pointerY = -1;        // the mouse on the picture, for the pointer of a scaled menu

@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-465 (round 465, v0.3.4 update 465)
+
+- New option, off by default: `[Modern] "Longer menu pages"`. Where the screen is taller than the menus need, the menus
+  get the room: their lists show more rows a page and so have fewer pages. At 1280 x 1024 the keys screen goes from 9
+  pages to 5 (the war map's keys on one page); with "Menu scale" at 150, to 8. The saves (Load, Save, Resume custom
+  campaign, Multiverse), the custom campaigns, the mods, the keys, the save editor's list, the editors' unit and
+  research lists and the seed explanation all follow it. At 640 x 480 every page stays as the original's.
+- Underneath: one page system for every list, FrontEnd::PageRows(base): the list's own count at 480, one more row for
+  each tallest row's height of room beyond it; FrontEnd::MenuRoom: the picture's height in the menus' own pixels at the
+  menu scale. The menus are still laid out in 640 x 480 and centred on its middle; with the option the rows past it
+  draw above and below, and a scaled menu is laid on a layer that tall (MenuArea, ToScreen and the layer's origin).
+- The UI's scales (the owner: "make sure it all also accounts for the ability to scale the UI up or down"): the room
+  is counted in the menus' own pixels at "Menu scale" (as large as the screen holds), so a larger menu scale gives fewer
+  extra rows and never runs a page off the screen; "HUD scale" (50 to 300) sizes the maps' panels, whose lists (the
+  Build List) are laid out in the panels' own space already, so they follow it as before.
+
 ## WoWEngine-update-464 (round 464, v0.3.4 update 464)
 
 - In the war map and save editors, units travelling between sectors can be handled directly:

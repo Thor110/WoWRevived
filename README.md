@@ -896,6 +896,9 @@ network match.
 - In the war map and save editors, a counter on its way between sectors can be handled directly: **double click** it
   and it arrives at once, a quick **right click** calls it back to the last sector it reached, and the **wheel** over
   it moves it along its route ( forward or back ), so a save can be left with units part way.
+- `[Modern] "Longer menu pages"=1`: on a screen taller than the menus need, the lists in them ( saves, campaigns, mods,
+  keys, the editors' lists ) show more rows a page, so there are fewer pages to go through; it works with "Menu scale"
+  too. At 640 x 480 every page is as it was.
 - On the earth drawing screen, **Ctrl+wheel** over a sector grows it ( up ) or shrinks it ( down ), its neighbours
   giving way, whatever the Wheel button is set to.
 - On the war map, select a counter and press **+** for one more unit in its group or **-** for one fewer ( 1 to 256, the

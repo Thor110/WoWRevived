@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 465
+
+- **One page system, not each list's own** (the owner: "push the page system into a menu system that can scale with all
+  of that"): every list asks FrontEnd::PageRows for its rows, from its own count at 480.
+- **The menus' layout stays 640 x 480 and centred**: the extra rows go above and below it, so nothing about a menu at
+  640 x 480 changes and every hand-placed menu stays where it was; only the room grows.
+- **An option, off by default**, as everything new is; on a 640 x 480 picture it changes nothing either way.
+- **Every UI scale counted** (the owner: "make sure it all also accounts for the ability to scale the UI up or down"):
+  the menus' room is the picture's height at "Menu scale"'s size; the maps' panels have "HUD scale" and their own
+  space, which the Build List already fills. Menus below 100% wait for a menu scale that goes down (V034-PLAN.md 1.7l).
+- **The extra rows are counted at the tallest row's height**, so a page never runs past the room, whatever the menu's
+  style.
+
 ## Round 464
 
 - **The editors' hand on a travelling counter is direct, not a command** (as the editors' other changes are): it never

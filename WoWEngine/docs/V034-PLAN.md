@@ -94,7 +94,9 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   its scale"; "make sure that drag release has a right click potential to cancel unit placement rather than drop the
   unit or building"): B the selected builder's Build List, N U's place menu, M the minimap large with its shape kept;
   the right button cancels a drag or a U hologram. Next: M on the war map too (its panel's minimap)
-- [ ] 1.7l Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale
+- [x] 1.7l (Done in round 465: `[Modern] "Longer menu pages"`, FrontEnd::PageRows and MenuRoom. Menu scale counted; HUD scale
+  is the panels'. Next: the options pages in more columns where there's width; "Menu scale" below 100 (smaller menus,
+  more rows still) where the lettering stays readable.) Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale
   all the various menus to allow for larger lists instead of pages, such as the saves or campaign menus, but they could
   still have pages, just more on screen per page ... even some settings pages have multiple pages but could show more
   on larger resolutions"): each list's rows a page (SaveSlot::PerPage 5, Mods 6, Editor 5 and 8, Keys 9, EarthEditor

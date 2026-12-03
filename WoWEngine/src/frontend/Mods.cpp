@@ -29,7 +29,7 @@ namespace wow
     {
         constexpr int CmdMods = 0x904F;         // the menu: param the page
         constexpr int CmdModToggle = 0x9050;    // a mod on or off: param its place in the list
-        constexpr int PerPage = 6;
+        constexpr int PerPageBase = 6;
         constexpr int CmdModHd = 0x9078;     // (round 431) the HD movies fetched by the launcher
         constexpr int CmdOptions = 0x8E;     // (the main menu's Options)
 
@@ -143,10 +143,10 @@ namespace wow
         // launcher's Options offer it; the game only when [Modern] "Downloads in the game" is on
         if (std::string language; ini.GetBool("Modern", "Downloads in the game", false) && !netMatch && !InGame() && !HdMoviesLink(language).empty())
             m->AddButtonText(CmdModHd, enginetext::FillText(res.String(enginetext::MoHdGet), language));
-        const int pages = std::max(1, int((mods.size() + PerPage - 1) / PerPage));
+        const int pages = std::max(1, int((mods.size() + PageRows(PerPageBase) - 1) / PageRows(PerPageBase)));
         page = std::clamp(page, 0, pages - 1);
         modsPage = page;
-        for (size_t i = size_t(page) * PerPage; i < mods.size() && i < size_t(page + 1) * PerPage; i++)
+        for (size_t i = size_t(page) * PageRows(PerPageBase); i < mods.size() && i < size_t(page + 1) * PageRows(PerPageBase); i++)
         {
             const bool isOn = std::find(on.begin(), on.end(), mods[i].folder) != on.end();
             const std::string label = mods[i].name + (mods[i].author.empty() ? "" : " (" + mods[i].author + ")") + ": " +

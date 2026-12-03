@@ -76,6 +76,7 @@ namespace wow::settingstable
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
         { "Modern", "Enhanced assets", "0", "WoWRevived's enhanced sprites (DAT\\extra\\HD), texture packs (TEXTURES) and PNG sprite overrides\n(README-OVERRIDE.txt, README-TEXTURE-PACKS.txt)." },
         { "Modern", "Original Display Settings", "0", "Display Settings with the original's 8 / 16-bit and Lights boxes (Lights can crash infiltration)." },
+        { "Modern", "Longer menu pages", "0", "1: where the screen is taller than the menus need (480 rows of their own pixels at the menu scale), the lists in them (saves, campaigns, mods, keys, the editors' lists) show more rows a page and so have fewer pages (round 465); 640 x 480 keeps the original's pages." },
         { "Modern", "Menu fade", "0", "The original's fade to black between menus." },
         { "Modern", "Discord rich presence", "1", "Show what you're playing on Discord." },
         { "Modern", "Modern options", "1", "WoW Engine's options shown and on (round 387). 0: the original game only, its menus as they were and its\nvalues (Game Options, Presets, The original game only); Game Options then has one button to turn them on again.\nA first start (round 390) begins with it off." },
