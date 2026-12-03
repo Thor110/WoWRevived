@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-455 (round 455, v0.3.4 update 455)
+
+- The war map drawing's second page of tools (More tools, or Tab): Split, Merge, Take out, Even out, Shake, Lock and
+  Renumber. Taking a sector out, evening out and shaking all wobble like Add sector, each sector keeping its share.
+- The wheel can add and take out sectors, or grow and shrink them, as well as zoom: Wheel, Random and At (the mouse or
+  the selected sector) on the bar. What's wheeled while the sectors settle waits its turn.
+- Drawing scripts: text files in Multiverse\Scripts (and in mods), a tool a line, run from the drawing's Scripts button
+  and undone in one step. Four examples come with the game. `--draw-script` runs one from the command line.
+- Underneath: every drawing tool is now a function of its own (warmap/Drawing.h), called by the screen, the scripts,
+  the command line and five new tests alike, so anything can call any of them.
+- The screenshot scripts take wheelup and wheeldown.
+- Noted: v0.3.4 waits until the far future ideas are next (V034-PLAN.md); one engine to every engine, a translation
+  database (K5, far future).
+
 ## WoWEngine-update-454 (round 454, v0.3.4 update 454)
 
 - The war map drawing opens with Add sector: a click on land drops in a new sector the size of the others, and for

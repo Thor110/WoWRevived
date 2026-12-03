@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 455
+
+- **v0.3.4 isn't cut at Phase 8** (the owner: "we wont be ready for the next release until we are thinking of looking
+  at the far far future ideas"): the plan is worked through until its far future section is next.
+- **Every tool a function first** (the owner: "everything can always hook into and or call everything freely"): the
+  tool lives in the core without SDL, takes a picture and gives back an undoable stroke; the screen, a text script,
+  the command line and the tests are its callers. The drawing is the first; each editor follows as it's reached.
+- **Scripts are plain lines, not a language yet**: a word and its numbers, `repeat` the only control; the scripting
+  language of SCRIPTING.md can call the same functions later. Shares (`40%`) so a script fits any earth's size.
+- **The bar has two pages, not more rows**: at 640 x 480 in German the bar already took four rows; More tools (or
+  Tab) swaps the painting tools for the sector tools, the earth's own buttons on both.
+- **The wheel's toggles are three buttons** (the owner: "all these binary toggles add up to simple tool
+  combinations"): Wheel (zoom / add / grow), Random (on / off), At (mouse / selected); taking out and shrinking are the
+  wheel down. Zoom stays on + and - whatever the wheel does.
+- **The editors are one full-screen flow** (the owner, round 455): generate, click a sector, its battle map, its
+  editor, and back, with view and editor modes cycled by key (V034-PLAN.md 2.8); agents test the whole flow at the end
+  of the phases (8.1).
+- **Lock is not an undo step**: it changes no pixel, only what the other tools may touch.
+- **One engine to every engine is far future (K5)**: possible in pieces (a role list, each game's map made by hand,
+  rules translated, chains through the Sieve); the maps hold no game's data, so they can be shared where the games
+  can't.
+
 ## Round 454
 
 - **Add sector is the default tool, Place sector a second one** (the owner: "the way you have it now can be one tool

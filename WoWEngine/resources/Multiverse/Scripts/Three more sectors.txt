@@ -1,0 +1,4 @@
+# (WoW Engine drawing script, MULTIVERSE.md "Drawing scripts") three new sectors dropped in at random, then numbered again
+keep 50
+repeat 3 add random
+renumber

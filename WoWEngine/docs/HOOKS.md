@@ -60,7 +60,7 @@ each range), `--replay <rec> --verify` (exit 0 when every checksum matches, 1 wi
 the record can't be played), `--skirmish "<line>" --arena <ticks>` (both sides the original's AI, one result line;
 docs/ARENA.md), `--check-manifest <file>` (0 within this build, 2 beyond it, 1 not a manifest),
 `--check-save <file>` (1 when it isn't a save; a line for each target game since update 327), `--convert-save <save>
-<out> [--slot n]` (the save in the original's form, docs/SAVES.md; 1 when it can't be), `--padmap <file>`, `--export-canonical <file> <out>` (writes `<out>`
+<out> [--slot n]` (the save in the original's form, docs/SAVES.md; 1 when it can't be), `--padmap <file>`, `--draw-script <script> <out.png> ["<seed line>"]` (a war map drawing script run headless, MULTIVERSE.md; round 455), `--export-canonical <file> <out>` (writes `<out>`
 and `<out>.padmap`) and `--expand-canonical <content> <padmap> <out>` (1 when the pair doesn't make the file). A
 command missing its file names, or naming a file that can't be read, exits 3 (update 324).
 

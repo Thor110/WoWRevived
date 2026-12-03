@@ -12,6 +12,14 @@ checks (`full.sh`: the tests, the records, the seeds, the configuration cases, t
 languages at 640 x 480, and the docs. Everything new is an option, off by default, the original game untouched.
 Ticks are kept here as each lands; a round's PATCHNOTES say what moved.
 
+**When it's ready** (round 455, the owner): "we wont be ready for the next release until we are thinking of looking at
+the far far future ideas, okay? So aim for that next and we will see what we can do". So v0.3.4 isn't cut when Phase 8
+is reached: the phases are worked through until the far future section below is what's next, and the owner decides
+then. **How it's built** (round 455, the owner: "doing as much along the same utility lines as possible, making sure
+everything can always hook into and or call everything freely for the moddability"): each tool a function of its own
+in the core (no screen, no SDL), a word in a text script, a command line and a test, the screen only one caller of it;
+the drawing's tools are the first so made (warmap/Drawing.h, warmap/DrawScript.h, --draw-script).
+
 ## Phase 1: the editors' tools (drawing, placing, homes)
 
 The war map drawing first, as the owner asked ("we especially need new drawing tools").
@@ -29,8 +37,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.3 Border brush: dragged from inside a sector it pulls that sector's border along, land only, its edge ragged
   (round 454; the seam brush of A8, first form)
 - [x] 1.4 Homes put by hand (A7a, round 453); the drawing's New seed (round 453)
-- [ ] 1.5 More brushes (A8): smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
-  moved, a sector grown or shrunk in place (as Reshape by points' wheel does), the sea brush with the same edge
+- [~] 1.5 More brushes (A8; round 455: Split, Merge, Take out, Even out, Shake, Lock and Renumber in, below 1.11; left: smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
+  moved, the sea brush with the same edge)
 - [ ] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar
 - [ ] 1.7 Dragging in the editors (A11): a unit or group dragged on the battle map editor; a counter dragged between
   sectors on the war map editor; the drop instant and undoable
@@ -39,7 +47,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
   war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the
   engine's own for such earths, the original's left alone
-- [ ] 1.11 Tools from toggles (round 454, the owner: "cycle mouse wheel to add new sectors and it could have another
+- [x] 1.11 Tools from toggles (round 454, the owner: "cycle mouse wheel to add new sectors and it could have another
   toggle to randomly add them or add them all from a point, either selected or hovered, another toggle, all these
   binary toggles add up to simple tool combinations for the warmap painting"): the wheel adds (and takes out) sectors
   one at a time with the jelly; toggles for where (random places / one point), which point (the selected sector /
@@ -48,7 +56,17 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   sizes), Merge (a sector dragged onto a neighbour), Grow / shrink (the wheel over a sector, the others jellying
   round it), Even out (every sector jellied to the same area), Lock (a sector the jelly leaves alone), Mirror (a
   symmetry toggle for fair skirmish earths), Shake (the borders roughened afresh, areas kept), Renumber (numbers by
-  position, top left first), and the land's own jelly (land added or cut at the coast, the sectors keeping shares)
+  position, top left first), and the land's own jelly (land added or cut at the coast, the sectors keeping shares).
+  Round 455: a second page of the bar (More tools, or Tab): Split, Merge (drag one onto another), Take out (the jelly
+  filling its place), Even out, Shake, Lock (a yellow frame; the jelly and the sector tools leave it alone), Renumber;
+  Wheel: zoom / add (up adds, down takes out) / grow (up grows, down shrinks); Random on/off; At: mouse / selected;
+  what's wheeled during the jelly queued (up to 12, each at half the frames). Left of the list: Mirror, the land's
+  own jelly, a line split
+- [x] 1.12 The drawing's tools callable from anything (round 455): warmap/Drawing.h (every tool a function on a picture,
+  its change an undoable stroke), warmap/DrawScript.h (a text script, a tool a line: add, remove, grow, even, shake,
+  keep, split, merge, renumber, lock, brush, sea, line, border, fill, place, home, seed, repeat), the drawing's
+  Scripts button (Multiverse\Scripts, the game's and each mod's; four examples shipped), `--draw-script` on the
+  command line, and five tests
 - [ ] 1.9 Placing anything on the battle map, finished (A3): the extra menu for every other unit, building and
   custom thing; the AI's path nodes (O1)
 
@@ -63,6 +81,13 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1)
 - [ ] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains
+- [ ] 2.8 One full-screen flow through everything (round 455, the owner: "for the editor flow I meant for essentially
+  the thing to be full screen and for you to be able to cycle through all view modes and all editor modes would flow
+  such that you could generate, click a sector, go into battle map, go into battlemap editor etc"): the drawing and
+  the editors full screen at any window size; one key cycling the view modes (the drawing's flat colours, the war
+  map's own look, relief once 3.1 is in) and one the editor modes; from a made earth straight to a sector's battle
+  map and its editor and back, never through the main menu. What's in: Ctrl+F1-F8 (2.1), the drawing filling the
+  window; what's left is the battle map editor from the drawing in one step and the view cycle (with 2.3)
 - [ ] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md
 
 ## Phase 3: how the war map looks
@@ -110,7 +135,12 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 
 ## Phase 8: testing and the release
 
-- [ ] 8.1 TESTING.md brought up to date with everything new; the agents' sweep of every mode (I2)
+- [ ] 8.1 TESTING.md brought up to date with everything new; the agents' sweep of every mode (I2). Round 455, the
+  owner: "super double triple check everything gets done for the end of these rounds and tested by agents to see if
+  they can figure it all out or have any suggestions"; "when we are done with everything and looking at the release /
+  far future stuff": at the very end, once every phase is done, agents given only the game and its readmes, asked to do each
+  thing a player would (draw an earth, play it, edit a battle map), reporting what they couldn't find and what they'd
+  change; their reports kept in docs/review
 - [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
 - [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
 
@@ -122,4 +152,6 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   TASKLIST K3.
 - The original executable hooked to take more than 30 sectors (round 454, the owner: "eventually maybe the original
   engine can be hooked to accept more sectors anyway"): with J's hooks, TASKLIST K4.
+- One engine to every engine (round 455, the owner: "Game Engine : Game Engine Translation Database for all engines
+  and modes and menus and settings to freely flow between all game engines"): TASKLIST K5.
 - The rest of TASKLIST's later sections (Mars, eras, the real world as an earth, the injection DLL, railways).

@@ -3,6 +3,9 @@
 #include "Version.h"
 #include "core/EngineText.h"
 #include "core/Hooks.h"
+#include "core/Skirmish.h"
+#include "warmap/Generate.h"
+#include "warmap/DrawScript.h"
 #include "core/InputNames.h"
 #include "core/SettingsTable.h"
 #include "platform/Launch.h"
@@ -203,6 +206,35 @@ namespace
             for (const std::string& w : o.cautions) std::printf("  caution: %s\n", w.c_str());
             return 0;
         }
+        // (round 455, V034-PLAN.md 1.11) --draw-script <script> <out.png> ["<seed line>"]: a drawing script run on the
+        // earth a seed line makes (a made earth of 12 sectors without one), the drawing written as a picture in the
+        // drawing's colours (one a drawn earth reads: MULTIVERSE.md "Drawing scripts"); exit 0 when every line ran, 1
+        // when one didn't (its numbers printed), 3 when the script can't be read or the picture written
+        if (cmd == "--draw-script")
+        {
+            if (argc < 4) { std::printf("--draw-script <script> <out.png> [\"<seed line>\"]\n%s", wow::warmap::draw::ScriptWords()); return 3; }
+            bool ok = false;
+            const std::vector<uint8_t> text = ReadAllBytes(argv[2], &ok);
+            if (!ok) { std::printf("--draw-script: can't read %s\n", argv[2]); return 3; }
+            auto parsed = wow::skirmish::Parse(argc >= 5 ? argv[4] : "v3 seed=1 kind=multiverse sectors=12");
+            if (!parsed || !parsed->Multiverse()) { std::printf("--draw-script: not a Multiverse earth's line\n"); return 3; }
+            wow::skirmish::Settings t = *parsed;
+            if (t.sectors < 0) t.sectors = 12;
+            const auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(t));
+            wow::warmap::draw::Picture pic;
+            pic.w = g->width; pic.h = g->height;
+            pic.labels.assign(size_t(pic.w) * size_t(pic.h), 0);
+            for (size_t i = 0; i < pic.labels.size() && i < g->labels.size(); i++) pic.labels[i] = g->labels[i] <= wow::warmap::draw::MostSectors ? g->labels[i] : 0;
+            pic.homes = { uint8_t(std::clamp(g->humanHome, 0, 30)), uint8_t(std::clamp(g->martianHome, 0, 30)) };
+            const auto r = wow::warmap::draw::RunScript(pic, std::string(text.begin(), text.end()), t.seed ? uint32_t(t.seed) : 1u);
+            std::vector<uint32_t> px(pic.labels.size());
+            for (size_t i = 0; i < px.size(); i++) px[i] = wow::warmap::DrawnColour(pic.labels[i]);
+            wow::WritePng(argv[3], px.data(), pic.w, pic.h);
+            if (!fs::exists(argv[3])) { std::printf("--draw-script: couldn't write %s\n", argv[3]); return 3; }
+            std::printf("%s: %d lines run, %d sectors, homes %d:%d; written %s (%d x %d)\n", argv[2], r.run, pic.Count(), pic.homes[0], pic.homes[1], argv[3], pic.w, pic.h);
+            for (int b : r.bad) std::printf("  line %d not understood or couldn't be done\n", b);
+            return r.bad.empty() ? 0 : 1;
+        }
         if (cmd == "--padmap" && argc >= 3)
         {
             const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
@@ -278,6 +310,8 @@ namespace
             else if (k == "period") keys.push_back(SDLK_PERIOD);
             else if (k == "space") keys.push_back(SDLK_SPACE);         // (update 298, for the agents)
             else if (k == "tab") keys.push_back(SDLK_TAB);
+            else if (k == "wheelup") keys.push_back(int(SDLK_F24));     // (round 455) the mouse wheel, a step up or down
+            else if (k == "wheeldown") keys.push_back(int(SDLK_F23));
             else if (k == "pageup") keys.push_back(SDLK_PAGEUP);
             else if (k == "pagedown") keys.push_back(SDLK_PAGEDOWN);
             else if (k.size() == 2 && k[0] == 'f' && k[1] >= '1' && k[1] <= '9') keys.push_back(int(SDLK_F1) + (k[1] - '1'));
@@ -1069,6 +1103,7 @@ int main(int argc, char** argv)
                     continue;
                 }
                 if (key == int(SDLK_PAUSE)) { frontEnd.RequestMatchPause(); continue; }
+                if (key == int(SDLK_F24) || key == int(SDLK_F23)) { frontEnd.OnWheel(key == int(SDLK_F24) ? 1 : -1); continue; }
                 frontEnd.OnKey(key);
                 // letters are typed too, as SDL's text input would send them
                 if (key >= int(SDLK_A) && key <= int(SDLK_Z)) { char text[2] = { char('a' + (key - int(SDLK_A))), 0 }; frontEnd.OnText(text); }

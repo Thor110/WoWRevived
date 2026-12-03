@@ -198,7 +198,11 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   first form), each stroke a new sector by default; the rest are V034-PLAN.md 1.5
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
-- [ ] A14. (Round 454, the owner) The drawing's tools as toggles that add up: the wheel adding sectors, random or from
+- [x] A15. (Round 455, the owner: "making sure everything can always hook into and or call everything freely for the
+  moddability") every tool a function, a script word, a command line and a test. The drawing's first:
+  warmap/Drawing.h, warmap/DrawScript.h, --draw-script, Multiverse\Scripts (V034-PLAN.md 1.12); each editor after it
+  the same way as it's reached
+- [~] A14. (Round 454, the owner; round 455: the wheel, Random and At toggles, and the sector tools in) The drawing's tools as toggles that add up: the wheel adding sectors, random or from
   a point, the selected sector or the hovered one; more tools as they come (V034-PLAN.md 1.11, with a list of ideas)
 - [ ] A13. (Round 454, the owner) Custom campaigns from the Discord's custom campaigns forum: "hook into discord as I
   have a custom campaigns forum where people post custom campaigns and we could access them all". V034-PLAN.md 6.1
@@ -834,6 +838,28 @@ one game through many forms carried to the drawing.
 
 **K4. The original executable hooked to take more than 30 sectors** (round 454, the owner, far future: "eventually
 maybe the original engine can be hooked to accept more sectors anyway"): after A12 in this engine, with J's hooks.
+
+**K5. One engine to every engine: a translation database** (round 455, the owner, far future: "taking the map and
+topological state space to game engine generation in such a path that it removes itself from the game and people
+build crazy wacky layers to it, it could almost plug in to sieve as well in a chain, to theoretically convert all games
+to all games, so you could plug in half life 2 and through a premade conversion chain get half life 2 factions, but the
+list of what files to use for what in what ways would all have to be manually crafted"; "the end result would [be] a
+game like the war of the worlds and infinite sector generation tiling with infinite factions that could get premade
+flows for what models and animations and resources to use for what things plus all the file format specs and
+conversion tools etc"; "Game Engine : Game Engine Translation Database for all engines and modes and menus and settings
+to freely flow between all game engines at their absolute top performance"). What it stands on already: the seed line
+and records (a game as text), the hooks' manifests (HOOKS.md), the formats written down (FORMATS.md), the drawing as
+scripts (round 455), factions as plug-ins (K2) and the Sieve's chains. What it would need, in order:
+- [ ] K5a. A role list: every kind of thing a game is made of (a unit's model, its animations, its sounds, its stats,
+  a building, a map's tiles, a menu, a setting), one name each, the engine reading everything through it
+- [ ] K5b. A game's map onto it, made by hand as the owner says: for each game, which of its files fill which role
+  and how (the converters per format; WoW's own first, as the worked example)
+- [ ] K5c. Rules translated: what a unit does in its own game said in this engine's terms (an FPS's soldier has no
+  war map stats; someone decides them), kept beside the map so each game's flow is a file anyone can change
+- [ ] K5d. Chains: one game's map feeding another's, through the Sieve where it fits
+- Notes: only files the player owns, never shipped; each game's licence decides what may be shared (a map of roles
+  holds no game's data, so maps can be shared); "absolute top performance" is per engine: each keeps its own fastest
+  way, the database only says what's what.
 
 **J. The original executable too** (Phase 8, for later and for fun)
 - [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,

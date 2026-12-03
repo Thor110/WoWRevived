@@ -1,0 +1,5 @@
+# four random sectors each cut in two, then all evened out a little and numbered again
+repeat 4 split random
+keep 75
+even
+renumber

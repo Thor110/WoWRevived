@@ -149,3 +149,4 @@ new lines go at the end.
 - The earth editor's preview has thick borders now, easy to read however large the earth.
 - Editors now flow into each other with Ctrl+F1 to Ctrl+F8, and you can put each side's home on any sector of a new earth.
 - The war map drawing's new Add sector tool drops a new sector in and the others wobble like jelly to make room.
+- The war map drawing has a second page of tools (split, merge, take out, even out, shake, lock, renumber), the wheel can add sectors, and drawing scripts can draw a whole earth.

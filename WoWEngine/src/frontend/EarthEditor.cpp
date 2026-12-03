@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <deque>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -33,9 +34,12 @@
 #include "core/StateSpace.h"
 #include "warmap/Generate.h"
 #include "warmap/WarMap.h"
+#include "warmap/Drawing.h"
+#include "warmap/DrawScript.h"
 
 namespace wow
 {
+    namespace draw = warmap::draw;
     struct FrontEnd::EarthJob
     {
         std::mutex lock;
@@ -483,13 +487,24 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add };
-            enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSmaller, BLarger, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed,
-                          BEditors, BBack, BCount };
+            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool };
+            // (round 455) two pages of tools, the earth's own buttons on both: painting (Add sector to Brush +) and the
+            // sector tools (Split to Scripts); More tools swaps them
+            enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSmaller, BLarger,
+                          BSplit, BMerge, BRemove, BEven, BShake, BLock, BRenumber, BWheel, BRandom, BPoint, BScripts,
+                          BMore, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed, BEditors, BBack, BCount };
+            int page = 0;
+            bool Shown(int b) const { return b >= BMore || (page == 0 ? b <= BLarger : b >= BSplit); }
+            // (round 455) the drawing itself, its tools in warmap/Drawing.h (the same ones a drawing script and the
+            // command line call); the names below are the picture's own
+            draw::Picture pic;
+            int& W = pic.w;
+            int& H = pic.h;
+            std::vector<uint8_t>& labels = pic.labels;
             // (round 453) each side's home sector (as drawn; 0 none), changed with the home tools and undone with the
             // drawing's strokes: an undo entry past HomeSlot is a home's (HomeSlot + 0 the Humans', + 1 the Martians')
             static constexpr uint32_t HomeSlot = 0xFFFFFFF0u;
-            std::array<uint8_t, 2> homes{};
+            std::array<uint8_t, 2>& homes = pic.homes;
             bool homesTouched = false, painted = false, seedBack = false;
             std::string homeSetText[2], newSeedText;
             // (round 454, the owner: "draw a new sector rather than an existing sector by default") each brush stroke
@@ -504,169 +519,139 @@ namespace wow
             // seed on a spring towards its middle, so they overshoot and wobble; each seed's weight pushed until its
             // area is its share, so each keeps its size; with Keep shape, a pull towards the pixels it had), drawn as
             // it goes, and kept as one undoable stroke at the end. The coasts and the sea never move.
-            struct Seed { double x = 0, y = 0, vx = 0, vy = 0, w = 0, target = 0; int label = 0; };
-            struct Jelly
-            {
-                bool on = false;
-                int frame = 0, added = 0, step = 4, gw = 0, gh = 0;
-                double radius = 1;
-                std::vector<uint8_t> before;            // the drawing before it, for the undo and Keep shape
-                std::vector<Seed> seeds;
-                std::vector<int> cells;                 // the land's grid cells (index gy * gw + gx), each a seed's
-                std::vector<uint8_t> owner;             // each grid cell's seed (index into seeds)
-            } jelly;
+            draw::Jelly jelly;
+            int jellyKind = 0;                          // what the jelly is doing: Add, RemoveTool, BEven + 100, BShake + 100, BWheel + 100 (grow)
             int shapeStep = 2;                          // Keep shape: 0, 25, 50, 75, 100%
-            static constexpr int JellyFrames = 70;
-            double Warp(int x, int y, int k) const { return (Fuzz(x / 10 + k * 997, y / 10 + k * 331) - 0.5) * jelly.radius * 0.35; }
-            // the seed a point of the land goes to: the nearest by weight, its place a little warped so the borders
-            // are ragged as a made earth's, and (Keep shape) cheaper for the sector that had it
-            int Nearest(int x, int y) const
+            // (round 455, the owner: "cycle mouse wheel to add new sectors ... another toggle to randomly add them or add
+            // them all from a point, either selected or hovered") the wheel: 0 zooms, 1 adds (up) and takes out (down)
+            // sectors, 2 grows and shrinks; Random and Point say where; what's wheeled while the jelly runs waits its turn
+            int wheelMode = 0;
+            bool randomPoint = false, selectedPoint = false;
+            struct Pending { int what = 0, x = -1, y = -1, sector = 0; };     // what: +1 add, -1 take out, +2 grow, -2 shrink
+            std::deque<Pending> pending;
+            uint32_t randomState = 0x9E3779B9u;
+            std::string wheelText, randomText, pointText, onText, offText, moreText, lessText;
+            std::array<std::string, 3> wheelNames;
+            std::array<std::string, 2> pointNames;
+            std::string splitText, mergedText, removedText, evenText, shakenText, lockedText, unlockedText, renumberedText, lockedNoText,
+                        splitHelp, mergeHelp, removeHelp, lockHelp, wheelHelp, scriptRunText, scriptBadText, noScriptsText, scriptsHeading;
+            int mergeFrom = 0;
+            // (round 455) the drawing scripts found (Multiverse\Scripts, the game's and each mod's): a list over the map
+            struct Script { std::string name, text; };
+            std::vector<Script> scripts;
+            bool scriptsOpen = false;
+            mutable std::vector<Rect> scriptRows;
+
+            void Refused(int why)
             {
-                const double px = x + Warp(x, y, 1), py = y + Warp(x, y, 2);
-                const int had = jelly.before[size_t(y) * size_t(W) + size_t(x)];
-                const double keep = shapeStep * 0.25 * jelly.radius * jelly.radius * 0.6;
-                int best = 0;
-                double bestCost = 1e300;
-                for (size_t i = 0; i < jelly.seeds.size(); i++)
-                {
-                    const Seed& s = jelly.seeds[i];
-                    double c = (px - s.x) * (px - s.x) + (py - s.y) * (py - s.y) - s.w;
-                    if (s.label == had) c -= keep;
-                    if (c < bestCost) { bestCost = c; best = int(i); }
-                }
-                return best;
+                note = why == draw::Jelly::NotLand ? landOnlyText : why == draw::Jelly::Full ? fullText : why == draw::Jelly::Locked ? lockedNoText : note;
             }
             void StartJelly(int cx, int cy)
             {
-                if (!At(cx, cy)) { note = landOnlyText; return; }
-                const int v = Unused();
-                if (std::count(labels.begin(), labels.end(), uint8_t(v)) > 0) { note = fullText; return; }
-                Jelly& j = jelly;
-                j = Jelly{};
-                j.before = labels;
-                std::array<double, 256> sx{}, sy{}, area{};
-                double land = 0;
-                for (int y = 0; y < H; y++)
-                    for (int x = 0; x < W; x++)
-                        if (const int l = At(x, y)) { sx[size_t(l)] += x; sy[size_t(l)] += y; area[size_t(l)]++; land++; }
-                std::vector<int> present;
-                for (int l = 1; l <= warmap::SectorCount; l++) if (area[size_t(l)] > 0) present.push_back(l);
-                const double n = double(present.size() + 1), share = (land - land / n) / std::max(1.0, land);
-                j.radius = std::sqrt(land / n / 3.14159265);
-                for (int l : present)
-                {
-                    Seed s;
-                    s.label = l; s.x = sx[size_t(l)] / area[size_t(l)]; s.y = sy[size_t(l)] / area[size_t(l)];
-                    s.target = area[size_t(l)] * share;
-                    // a kick away from where the new one lands, so they bounce
-                    const double dx = s.x - cx, dy = s.y - cy, d = std::max(1.0, std::sqrt(dx * dx + dy * dy));
-                    const double kick = j.radius * 0.6 * std::exp(-d / (j.radius * 2.5));
-                    s.vx = dx / d * kick; s.vy = dy / d * kick;
-                    j.seeds.push_back(s);
-                }
-                Seed fresh;
-                fresh.label = v; fresh.x = cx; fresh.y = cy; fresh.target = land / n;
-                j.seeds.push_back(fresh);
-                j.added = v;
-                j.step = std::max(2, std::max(W, H) / 600);
-                j.gw = (W + j.step - 1) / j.step; j.gh = (H + j.step - 1) / j.step;
-                for (int gy = 0; gy < j.gh; gy++)
-                    for (int gx = 0; gx < j.gw; gx++)
-                        if (j.before[size_t(std::min(H - 1, gy * j.step)) * size_t(W) + size_t(std::min(W - 1, gx * j.step))]) j.cells.push_back(gy * j.gw + gx);
-                j.owner.assign(size_t(j.gw) * size_t(j.gh), 0);
-                j.on = true;
-                colour = v;
+                jelly.keep = shapeStep * 0.25;
+                jelly.frames = pending.empty() ? 70 : 35;
+                const int why = jelly.StartAdd(pic, cx, cy);
+                if (why) { Refused(why); return; }
+                jellyKind = Add;
+                colour = jelly.Added();
                 note.clear();
+            }
+            void StartJellyOf(int kind, int sector, double by = 1)
+            {
+                jelly.keep = kind == BShake + 100 ? 0 : shapeStep * 0.25;
+                jelly.frames = pending.empty() ? 70 : 35;
+                const int why = kind == RemoveTool ? jelly.StartRemove(pic, sector) : kind == BEven + 100 ? jelly.StartEven(pic)
+                              : kind == BShake + 100 ? jelly.StartShake(pic, draw::NextRandom(randomState)) : jelly.StartGrow(pic, sector, by);
+                if (why) { Refused(why); return; }
+                jellyKind = kind;
+                note.clear();
+            }
+            // where a wheeled sector goes or which it is: anywhere at random, the selected sector's middle, the mouse
+            void Resolve(Pending& op)
+            {
+                const bool adding = op.what == 1;
+                if (randomPoint)
+                {
+                    if (adding) { draw::RandomLand(pic, randomState, op.x, op.y); return; }
+                    std::vector<int> there;
+                    const auto mid = draw::Middles(pic);
+                    for (int l = 1; l <= draw::MostSectors; l++) if (mid[size_t(l)].area > 0 && !pic.locked[size_t(l)]) there.push_back(l);
+                    if (!there.empty()) op.sector = there[draw::NextRandom(randomState) % uint32_t(there.size())];
+                    return;
+                }
+                if (selectedPoint && colour > 0)
+                {
+                    const auto mid = draw::Middles(pic);
+                    if (mid[size_t(colour)].area > 0) { op.x = int(mid[size_t(colour)].x); op.y = int(mid[size_t(colour)].y); }
+                }
+                if (op.x >= 0 && op.y >= 0 && op.x < W && op.y < H && !adding) op.sector = At(op.x, op.y);
             }
             void Update() override
             {
-                if (!jelly.on) return;
-                Jelly& j = jelly;
-                const double cell = double(j.step) * j.step;
-                std::vector<double> a(j.seeds.size(), 0), mx(j.seeds.size(), 0), my(j.seeds.size(), 0);
-                for (int c : j.cells)
+                if (!jelly.Running())
                 {
-                    const int x = std::min(W - 1, (c % j.gw) * j.step), y = std::min(H - 1, (c / j.gw) * j.step);
-                    const int o = Nearest(x, y);
-                    j.owner[size_t(c)] = uint8_t(o);
-                    a[size_t(o)] += cell; mx[size_t(o)] += x * cell; my[size_t(o)] += y * cell;
+                    if (pending.empty()) return;
+                    Pending op = pending.front();
+                    pending.pop_front();
+                    Resolve(op);
+                    if (op.what == 1) { if (op.x >= 0) StartJelly(op.x, op.y); }
+                    else if (op.sector > 0) StartJellyOf(op.what == -1 ? RemoveTool : BWheel + 100, op.sector, op.what == 2 ? 1.25 : op.what == -2 ? 0.8 : 1);
+                    if (!jelly.Running()) pending.clear();      // (refused: the rest would be too)
+                    return;
                 }
-                const double r2 = j.radius * j.radius;
-                for (size_t i = 0; i < j.seeds.size(); i++)
-                {
-                    Seed& s = j.seeds[i];
-                    // its size: the weight pushed up when it's too small, down when too large
-                    s.w += 0.35 * r2 * (s.target - a[i]) / std::max(1.0, s.target);
-                    // its place: a spring towards the middle of what it has, a little damped, so it wobbles
-                    if (a[i] > 0)
-                    {
-                        s.vx = s.vx * 0.82 + (mx[i] / a[i] - s.x) * 0.18;
-                        s.vy = s.vy * 0.82 + (my[i] / a[i] - s.y) * 0.18;
-                    }
-                    s.x += s.vx; s.y += s.vy;
-                }
-                const bool last = ++j.frame >= JellyFrames;
-                // the drawing as it stands: the grid's owners, every land pixel (the last frame: each pixel its own)
-                for (int y = 0; y < H; y++)
-                    for (int x = 0; x < W; x++)
-                    {
-                        const size_t i = size_t(y) * size_t(W) + size_t(x);
-                        if (!j.before[i]) continue;
-                        const int o = last ? Nearest(x, y) : j.owner[size_t(y / j.step) * size_t(j.gw) + size_t(x / j.step)];
-                        labels[i] = uint8_t(j.seeds[size_t(o)].label);
-                    }
+                const bool done = jelly.Step(pic, stroke);
                 version++;
-                if (!last) return;
-                j.on = false;
-                for (size_t i = 0; i < labels.size(); i++)
-                    if (labels[i] != j.before[i]) stroke.push_back({ uint32_t(i), j.before[i] });
+                if (!done) return;
+                const int kind = jellyKind;
                 EndStroke();
-                note = enginetext::FillText(addedText, std::to_string(j.added));
-                j.before.clear(); j.before.shrink_to_fit();
+                note = kind == Add ? enginetext::FillText(addedText, std::to_string(jelly.Added()))
+                     : kind == RemoveTool ? enginetext::FillText(removedText, std::to_string(jelly.Sector()))
+                     : kind == BEven + 100 ? evenText : kind == BShake + 100 ? shakenText : note;
             }
-            // a whole new sector plugged in at a point: a disc of the earth's mean sector size becomes the new sector
-            // and what was round it is pushed outward into a ring, so every sector keeps its shape, squeezed aside
-            void PlugIn(int cx, int cy)
+            void Wheel(int steps)
             {
-                const int v = Unused();
-                if (v == colour && std::count(labels.begin(), labels.end(), uint8_t(v)) > 0) { note = fullText; return; }
-                std::array<bool, 256> used{};
-                size_t land = 0;
-                for (uint8_t l : labels) { used[l] = true; land += l != 0; }
-                const int count = std::max<int>(1, int(std::count(used.begin() + 1, used.begin() + warmap::SectorCount + 1, true)));
-                const double r = std::max(6.0, std::sqrt(double(std::max<size_t>(land, 1)) / count / 3.14159265) * 0.9), r2 = r * 2.4;
-                const std::vector<uint8_t> old = labels;
-                // (an outline of a few waves round it, their phases from where it's placed: smooth, never a circle)
-                const double phase[3] = { Fuzz(cx, cy) * 6.283, Fuzz(cy + 17, cx + 5) * 6.283, Fuzz(cx + 91, cy + 33) * 6.283 };
-                for (int y = std::max(0, int(cy - r2)); y <= std::min(H - 1, int(cy + r2)); y++)
-                    for (int x = std::max(0, int(cx - r2)); x <= std::min(W - 1, int(cx + r2)); x++)
-                    {
-                        const double dx = x - cx, dy = y - cy, d = std::sqrt(dx * dx + dy * dy);
-                        if (d >= r2) continue;
-                        // its edge ragged as a made earth's border: the radius along each ray set by the noise where
-                        // the ray crosses it, so the ring outside follows the same edge
-                        const double t = std::atan2(dy, dx);
-                        const double rr = r * (1 + 0.13 * std::sin(3 * t + phase[0]) + 0.08 * std::sin(5 * t + phase[1]) + 0.04 * std::sin(11 * t + phase[2]));
-                        if (d < rr) { Set(x, y, v); continue; }
-                        // the ring [rr, r2) shows what lay within r2 before, pressed outward
-                        const double from = (d - rr) / (r2 - rr) * r2;
-                        const int sx = std::clamp(int(std::lround(cx + dx / d * from)), 0, W - 1), sy = std::clamp(int(std::lround(cy + dy / d * from)), 0, H - 1);
-                        Set(x, y, old[size_t(sy) * size_t(W) + size_t(sx)]);
-                    }
-                note = enginetext::FillText(placedText, std::to_string(v));
-                colour = v;
+                if (wheelMode == 0 || steps == 0) { Zoom(steps > 0 ? 1 : -1, mouseX, mouseY); return; }
+                Pending op;
+                op.what = (wheelMode == 1 ? 1 : 2) * (steps > 0 ? 1 : -1);
+                int ex, ey;
+                if (mouseX >= 0 && ToEarth(mouseX, mouseY, ex, ey)) { op.x = ex; op.y = ey; }
+                else if (!randomPoint && !selectedPoint) return;
+                if (pending.size() < 12) pending.push_back(op);
             }
-            // the border brush's edge: a little noise so a pulled border is ragged as the made earths' are
-            static double Fuzz(int x, int y)
+            void RunScript(size_t which)
             {
-                auto h = [](int a, int b) { uint32_t k = uint32_t(a) * 374761393u + uint32_t(b) * 668265263u; k = (k ^ (k >> 13)) * 1274126177u; return double((k ^ (k >> 16)) & 0xFFFF) / 65535.0; };
-                const int cx = x >> 2, cy = y >> 2;
-                const double fx = (x & 3) / 4.0, fy = (y & 3) / 4.0;
-                const double a = h(cx, cy), b = h(cx + 1, cy), c = h(cx, cy + 1), d = h(cx + 1, cy + 1);
-                return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+                scriptsOpen = false;
+                if (which >= scripts.size()) return;
+                const auto r = draw::RunScript(pic, scripts[which].text, draw::NextRandom(randomState));
+                stroke.insert(stroke.end(), r.stroke.begin(), r.stroke.end());
+                EndStroke();
+                note = r.bad.empty() ? enginetext::FillText(enginetext::FillText(scriptRunText, scripts[which].name), std::to_string(r.run))
+                                     : enginetext::FillText(enginetext::FillText(scriptBadText, scripts[which].name), std::to_string(r.bad.front()));
             }
-            int W = 0, H = 0;
-            std::vector<uint8_t> labels;            // each earth pixel's sector, 0 the sea
+            void PressSector(int ex, int ey)
+            {
+                const int v = At(ex, ey);
+                if (tool == LockTool)
+                {
+                    if (!v) return;
+                    pic.locked[size_t(v)] = !pic.locked[size_t(v)];
+                    note = enginetext::FillText(pic.locked[size_t(v)] ? lockedText : unlockedText, std::to_string(v));
+                    version++;
+                    return;
+                }
+                if (!v) { note = landOnlyText; return; }
+                if (pic.locked[size_t(v)]) { note = enginetext::FillText(lockedNoText, std::to_string(v)); return; }
+                if (tool == SplitTool)
+                {
+                    const int n = draw::Split(pic, stroke, v);
+                    if (!n) { note = fullText; return; }
+                    EndStroke();
+                    note = enginetext::FillText(enginetext::FillText(splitText, std::to_string(v)), std::to_string(n));
+                    colour = n;
+                }
+                else if (tool == RemoveTool) StartJellyOf(RemoveTool, v);
+                else if (tool == MergeTool) { mergeFrom = v; painting = true; }
+            }
             int colour = 1, radius = 12, tool = Brush;
             mutable double zoom = 1, viewX = 0, viewY = 0;  // screen pixels to an earth pixel; the earth point at the area's top left
             mutable bool fitted = false;            // (the whole earth in view once the window's size is known)
@@ -708,59 +693,15 @@ namespace wow
                 return ex >= 0 && ey >= 0 && ex < W && ey < H;
             }
             int At(int ex, int ey) const { return labels[size_t(ey) * size_t(W) + size_t(ex)]; }
-            void Set(int ex, int ey, int v)
-            {
-                const size_t i = size_t(ey) * size_t(W) + size_t(ex);
-                if (labels[i] == v) return;
-                stroke.push_back({ uint32_t(i), labels[i] });
-                labels[i] = uint8_t(v);
-            }
-            void Dab(int cx, int cy)
-            {
-                const bool border = tool == Border;
-                for (int y = std::max(0, cy - radius); y <= std::min(H - 1, cy + radius); y++)
-                    for (int x = std::max(0, cx - radius); x <= std::min(W - 1, cx + radius); x++)
-                    {
-                        const int d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-                        if (d2 > radius * radius) continue;
-                        if (!border) { Set(x, y, colour); continue; }
-                        // (round 454) the border brush: land only, its edge ragged
-                        const double edge = radius * (0.65 + 0.35 * Fuzz(x, y));
-                        if (At(x, y) && d2 <= edge * edge) Set(x, y, borderColour);
-                    }
-            }
-            void Line(int x0, int y0, int x1, int y1)
-            {
-                const int steps = std::max(1, int(std::max(std::abs(x1 - x0), std::abs(y1 - y0)) / std::max(1.0, radius * 0.5)));
-                for (int k = 1; k <= steps; k++) Dab(x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps);
-            }
-            void Flood(int sx, int sy)
-            {
-                const int from = At(sx, sy);
-                if (from == colour) return;
-                std::vector<uint32_t> queue{ uint32_t(size_t(sy) * size_t(W) + size_t(sx)) };
-                Set(sx, sy, colour);
-                for (size_t q = 0; q < queue.size(); q++)
-                {
-                    const int x = int(queue[q] % uint32_t(W)), y = int(queue[q] / uint32_t(W));
-                    const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
-                    for (int k = 0; k < 4; k++)
-                        if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < W && ny[k] < H && At(nx[k], ny[k]) == from)
-                        {
-                            Set(nx[k], ny[k], colour);
-                            queue.push_back(uint32_t(size_t(ny[k]) * size_t(W) + size_t(nx[k])));
-                        }
-                }
-            }
-            uint8_t& Slot(uint32_t i) { return i >= HomeSlot ? homes[i - HomeSlot] : labels[i]; }
+            void Set(int ex, int ey, int v) { pic.Set(ex, ey, v, stroke); }
+            void Dab(int cx, int cy) { if (tool == Border) draw::BorderDab(pic, stroke, cx, cy, radius, borderColour); else draw::Dab(pic, stroke, cx, cy, radius, colour); }
+            void Line(int x0, int y0, int x1, int y1) { draw::Line(pic, stroke, x0, y0, x1, y1, radius, tool == Border ? borderColour : colour, tool == Border); }
+            void Flood(int sx, int sy) { draw::Flood(pic, stroke, sx, sy, colour); }
+            uint8_t& Slot(uint32_t i) { return pic.Slot(i); }
             // a side's home put on a sector; the other side's moved to where this one was if it's the same
             void PlaceHome(int side, int v)
             {
-                if (v < 1 || homes[size_t(side)] == v) return;
-                const uint8_t was = homes[size_t(side)];
-                if (homes[size_t(1 - side)] == v) { stroke.push_back({ HomeSlot + uint32_t(1 - side), homes[size_t(1 - side)] }); homes[size_t(1 - side)] = was; }
-                stroke.push_back({ HomeSlot + uint32_t(side), was });
-                homes[size_t(side)] = uint8_t(v);
+                if (!draw::PlaceHome(pic, stroke, side, v)) return;
                 homesTouched = true;
                 note = enginetext::FillText(homeSetText[side], std::to_string(v));
             }
@@ -790,50 +731,9 @@ namespace wow
             }
             // (round 451) how many sectors have a piece apart from their largest that touches another sector: the
             // earth gives such a piece to the sector beside it (an island apart in the sea stays its sector's)
-            int StrayPieces() const
-            {
-                std::vector<int> comp(labels.size(), -1);
-                std::vector<int> compLabel, compSize;
-                std::vector<bool> touches;
-                std::vector<uint32_t> queue;
-                for (size_t start = 0; start < labels.size(); start++)
-                {
-                    if (!labels[start] || comp[start] >= 0) continue;
-                    const int id = int(compLabel.size());
-                    compLabel.push_back(labels[start]); compSize.push_back(0); touches.push_back(false);
-                    queue.assign(1, uint32_t(start));
-                    comp[start] = id;
-                    for (size_t q = 0; q < queue.size(); q++)
-                    {
-                        const int x = int(queue[q] % uint32_t(W)), y = int(queue[q] / uint32_t(W));
-                        compSize.back()++;
-                        const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
-                        for (int k = 0; k < 4; k++)
-                        {
-                            if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
-                            const size_t n = size_t(ny[k]) * size_t(W) + size_t(nx[k]);
-                            if (labels[n] == labels[start]) { if (comp[n] < 0) { comp[n] = id; queue.push_back(uint32_t(n)); } }
-                            else if (labels[n]) touches.back() = true;
-                        }
-                    }
-                }
-                std::array<int, 256> largest{};
-                largest.fill(-1);
-                for (size_t c = 0; c < compLabel.size(); c++)
-                    if (largest[size_t(compLabel[c])] < 0 || compSize[c] > compSize[size_t(largest[size_t(compLabel[c])])]) largest[size_t(compLabel[c])] = int(c);
-                std::array<bool, 256> stray{};
-                for (size_t c = 0; c < compLabel.size(); c++)
-                    if (int(c) != largest[size_t(compLabel[c])] && touches[c]) stray[size_t(compLabel[c])] = true;
-                return int(std::count(stray.begin(), stray.end(), true));
-            }
+            int StrayPieces() const { return draw::StrayPieces(pic); }
             // the first sector number not drawn anywhere
-            int Unused() const
-            {
-                std::array<bool, 256> used{};
-                for (uint8_t v : labels) used[v] = true;
-                for (int s = 1; s <= warmap::SectorCount; s++) if (!used[size_t(s)]) return s;
-                return colour;
-            }
+            int Unused() const { const int v = pic.Unused(); return v ? v : colour; }
             int Count() const
             {
                 Middles();
@@ -879,6 +779,7 @@ namespace wow
                     int bx = 6, rowsUsed = 1;
                     for (int b = 0; b < BCount; b++)
                     {
+                        if (!Shown(b)) { buttons[size_t(b)] = Rect{ -100000, -100000, 0, 0 }; continue; }
                         const int w = (font ? font->Measure(names[size_t(b)]) : 60) + 16;
                         if (b == BMake) bx += 12;      // (the earth's own buttons set apart)
                         if (bx + w > cw - 6 && bx > 6) { bx = 6; rowsUsed++; }
@@ -949,6 +850,7 @@ namespace wow
                     const int x = a.x + int((middles[size_t(s)].first - viewX) * zoom), y = a.y + int((middles[size_t(s)].second - viewY) * zoom);
                     if (x < a.x + 10 || y < a.y + 8 || x > a.x + a.w - 10 || y > a.y + a.h - 8) continue;
                     box(Rect{ x - 11, y - 8, 22, 16 }, 0xFF101010u);
+                    if (pic.locked[size_t(s)]) frame(Rect{ x - 13, y - 10, 26, 20 }, 0xFFE8C040u, 2);     // (round 455: locked)
                     canvas.DrawString(0x73, std::to_string(s), Rect{ x - 11, y - 8, 22, 16 }, TextCentreX | TextCentreY);
                     // (round 453) a home: a flag below its number, blue the Humans', red the Martians'
                     for (int side = 0; side < 2; side++)
@@ -976,8 +878,12 @@ namespace wow
                 box(Rect{ -ox, -oy, cw, Bar }, 0xFF22252Bu);
                 for (int b = 0; b < BCount; b++)
                 {
+                    if (!Shown(b)) continue;
                     const bool on = (b == BBrush && tool == Brush) || (b == BFill && tool == Fill) || (b == BHomeH && tool == HomeH) || (b == BHomeM && tool == HomeM)
-                                 || (b == BPlace && tool == Place) || (b == BBorder && tool == Border) || (b == BAdd && tool == Add);
+                                 || (b == BPlace && tool == Place) || (b == BBorder && tool == Border) || (b == BAdd && tool == Add)
+                                 || (b == BSplit && tool == SplitTool) || (b == BMerge && tool == MergeTool) || (b == BRemove && tool == RemoveTool)
+                                 || (b == BLock && tool == LockTool) || (b == BWheel && wheelMode) || (b == BRandom && randomPoint)
+                                 || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen);
                     box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
                     canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
@@ -994,6 +900,23 @@ namespace wow
                     const int lw = font ? font->Measure(label) + 6 : 18;
                     box(Rect{ r.x + (r.w - lw) / 2, r.y + r.h / 2 - 7, lw, 14 }, 0xFF101010u);
                     canvas.DrawString(0x73, label, r, TextCentreX | TextCentreY);
+                }
+                // (round 455) the drawing scripts, a list over the map
+                scriptRows.clear();
+                if (scriptsOpen)
+                {
+                    const int rows = int(std::min<size_t>(scripts.size(), size_t(std::max(1, (a.h - 40) / 24))));
+                    const Rect panel{ a.x + 20, a.y + 10, std::min(a.w - 40, 420), 30 + rows * 24 };
+                    box(panel, 0xF0202329u);
+                    frame(panel, 0xFF8090B0u, 1);
+                    canvas.DrawString(0x73, scriptsHeading, Rect{ panel.x + 8, panel.y + 4, panel.w - 16, 20 }, 0);
+                    for (int k = 0; k < rows; k++)
+                    {
+                        const Rect r{ panel.x + 8, panel.y + 26 + k * 24, panel.w - 16, 22 };
+                        box(r, 0xFF33373Fu);
+                        canvas.DrawString(0x73, scripts[size_t(k)].name, Rect{ r.x + 6, r.y, r.w - 12, r.h }, TextCentreY);
+                        scriptRows.push_back(r);
+                    }
                 }
                 // the status: what's painted, the brush, what's under the mouse; the keys
                 box(Rect{ -ox, -oy + ch - Foot, cw, Foot }, 0xFF22252Bu);
@@ -1033,12 +956,43 @@ namespace wow
             std::optional<Command> OnMouseButton(int x, int y, bool down) override
             {
                 mouseX = x; mouseY = y;
-                if (jelly.on) return std::nullopt;      // (round 454: the sectors still settling)
-                if (!down) { if (painting) EndStroke(); return std::nullopt; }
+                if (jelly.Running()) return std::nullopt;      // (round 454: the sectors still settling)
+                if (!down)
+                {
+                    int ux, uy;
+                    if (tool == MergeTool && mergeFrom)
+                    {
+                        // (round 455) let go over the sector it joins
+                        const int into = ToEarth(x, y, ux, uy) ? At(ux, uy) : 0;
+                        const int from = mergeFrom;
+                        mergeFrom = 0;
+                        painting = false;
+                        if (into && into != from && draw::Merge(pic, stroke, from, into))
+                        {
+                            EndStroke();
+                            note = enginetext::FillText(enginetext::FillText(mergedText, std::to_string(from)), std::to_string(into));
+                            colour = into;
+                        }
+                        else if (into && pic.locked[size_t(into)]) note = enginetext::FillText(lockedNoText, std::to_string(into));
+                        return std::nullopt;
+                    }
+                    if (painting) EndStroke();
+                    return std::nullopt;
+                }
+                if (scriptsOpen)
+                {
+                    for (size_t k = 0; k < scriptRows.size(); k++)
+                    {
+                        const Rect& r = scriptRows[k];
+                        if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) { RunScript(k); return std::nullopt; }
+                    }
+                    scriptsOpen = false;
+                    return std::nullopt;
+                }
                 for (int b = 0; b < BCount; b++)
                 {
                     const Rect& r = buttons[size_t(b)];
-                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return Press(b);
+                    if (Shown(b) && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return Press(b);
                 }
                 const int cell = Cell();
                 for (int v = 0; v <= warmap::SectorCount; v++)
@@ -1050,7 +1004,16 @@ namespace wow
                 if (!ToEarth(x, y, ex, ey)) return std::nullopt;
                 note.clear();
                 if (tool == Add) { StartJelly(ex, ey); return std::nullopt; }
-                if (tool == Place) { PlugIn(ex, ey); EndStroke(); return std::nullopt; }
+                if (tool == Place)
+                {
+                    const int v = draw::PlugIn(pic, stroke, ex, ey);
+                    if (!v) { note = fullText; return std::nullopt; }
+                    EndStroke();
+                    note = enginetext::FillText(placedText, std::to_string(v));
+                    colour = v;
+                    return std::nullopt;
+                }
+                if (tool == SplitTool || tool == MergeTool || tool == RemoveTool || tool == LockTool) { PressSector(ex, ey); return std::nullopt; }
                 if (tool == Border)
                 {
                     borderColour = At(ex, ey);
@@ -1089,6 +1052,26 @@ namespace wow
                 case BBorder: tool = Border; note = borderHelp; break;
                 case BHomeH: tool = HomeH; break;
                 case BHomeM: tool = HomeM; break;
+                // (round 455) the sector tools
+                case BSplit: tool = SplitTool; note = splitHelp; break;
+                case BMerge: tool = MergeTool; note = mergeHelp; break;
+                case BRemove: tool = RemoveTool; note = removeHelp; break;
+                case BLock: tool = LockTool; note = lockHelp; break;
+                case BEven: StartJellyOf(BEven + 100, 0); break;
+                case BShake: StartJellyOf(BShake + 100, 0); break;
+                case BRenumber:
+                    draw::Renumber(pic, stroke);
+                    EndStroke();
+                    note = renumberedText;
+                    break;
+                case BWheel: wheelMode = (wheelMode + 1) % 3; NameToggles(); note = wheelHelp; break;
+                case BRandom: randomPoint = !randomPoint; NameToggles(); break;
+                case BPoint: selectedPoint = !selectedPoint; NameToggles(); break;
+                case BScripts:
+                    scriptsOpen = !scriptsOpen && !scripts.empty();
+                    if (scripts.empty()) note = noScriptsText;
+                    break;
+                case BMore: page = 1 - page; NameToggles(); break;
                 case BSmaller: radius = std::max(1, radius * 4 / 5); break;
                 case BLarger: radius = std::min(300, radius * 5 / 4 + 1); break;
                 case BUndo:
@@ -1108,6 +1091,13 @@ namespace wow
                 case BBack: return Back();
                 }
                 return std::nullopt;
+            }
+            void NameToggles()
+            {
+                names[BWheel] = enginetext::FillText(wheelText, wheelNames[size_t(wheelMode)]);
+                names[BRandom] = enginetext::FillText(randomText, randomPoint ? onText : offText);
+                names[BPoint] = enginetext::FillText(pointText, pointNames[selectedPoint ? 1 : 0]);
+                names[BMore] = page == 0 ? moreText : lessText;
             }
             std::optional<Command> Back()
             {
@@ -1135,12 +1125,16 @@ namespace wow
                 if (key == SDLK_UP) { viewY -= pan; return std::nullopt; }
                 if (key == SDLK_DOWN) { viewY += pan; return std::nullopt; }
                 if (key == SDLK_RETURN || key == SDLK_KP_ENTER) return Press(BMake);
-                if (key == SDLK_ESCAPE) return Back();
+                if (key == SDLK_ESCAPE) { if (scriptsOpen) { scriptsOpen = false; return std::nullopt; } return Back(); }
+                if (key == SDLK_TAB) return Press(BMore);
                 return std::nullopt;
             }
         };
 
-        std::vector<std::filesystem::path> SeedFiles(const GameFiles& files)
+        std::vector<std::filesystem::path> TextFilesIn(const GameFiles& files, const char* where);
+        std::vector<std::filesystem::path> SeedFiles(const GameFiles& files) { return TextFilesIn(files, "Multiverse\\Seeds"); }
+        // (round 455) the game's and every mod's folder of the kind, each's .txt files in name order
+        std::vector<std::filesystem::path> TextFilesIn(const GameFiles& files, const char* where)
         {
             std::vector<std::filesystem::path> out;
             std::vector<std::filesystem::path> places{ files.Root() };
@@ -1148,7 +1142,7 @@ namespace wow
             for (const auto& place : places)
             {
                 std::error_code ec;
-                auto folder = GameFiles::ResolveIn(place, "Multiverse\\Seeds");
+                auto folder = GameFiles::ResolveIn(place, where);
                 if (!folder || !std::filesystem::is_directory(*folder, ec)) continue;
                 std::vector<std::filesystem::path> here;
                 for (const auto& e : std::filesystem::directory_iterator(*folder, ec))
@@ -1512,7 +1506,10 @@ namespace wow
         auto text = [&](int id) { return res.String(id); };
         d->names = { text(enginetext::DrAdd), enginetext::FillText(text(enginetext::DrShape), "50%"), text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrPlace),
                      text(enginetext::DrBorder), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
-                     text(enginetext::DrSmaller), text(enginetext::DrLarger), text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
+                     text(enginetext::DrSmaller), text(enginetext::DrLarger),
+                     text(enginetext::DrSplit), text(enginetext::DrMerge), text(enginetext::DrRemove), text(enginetext::DrEven), text(enginetext::DrShake),
+                     text(enginetext::DrLock), text(enginetext::DrRenumber), "", "", "", text(enginetext::DrScripts), "",
+                     text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
                      text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
                      text(enginetext::DrEditors), text(enginetext::DrBack) };
         d->homeSetText[0] = text(enginetext::DrHomeSetH);
@@ -1528,6 +1525,42 @@ namespace wow
         d->placeHelp = text(enginetext::DrPlaceHelp);
         d->borderHelp = text(enginetext::DrBorderHelp);
         d->shapeText = text(enginetext::DrShape);
+        // (round 455) the sector tools, the wheel's toggles and the drawing scripts
+        d->wheelText = text(enginetext::DrWheel);
+        d->wheelNames = { text(enginetext::DrWheelZoom), text(enginetext::DrWheelAdd), text(enginetext::DrWheelGrow) };
+        d->randomText = text(enginetext::DrRandom);
+        d->onText = text(enginetext::DrOn);
+        d->offText = text(enginetext::DrOff);
+        d->pointText = text(enginetext::DrPoint);
+        d->pointNames = { text(enginetext::DrPointMouse), text(enginetext::DrPointSelected) };
+        d->moreText = text(enginetext::DrMore);
+        d->lessText = text(enginetext::DrLess);
+        d->splitText = text(enginetext::DrSplitDone);
+        d->mergedText = text(enginetext::DrMerged);
+        d->removedText = text(enginetext::DrRemoved);
+        d->evenText = text(enginetext::DrEvened);
+        d->shakenText = text(enginetext::DrShaken);
+        d->lockedText = text(enginetext::DrLocked);
+        d->unlockedText = text(enginetext::DrUnlocked);
+        d->renumberedText = text(enginetext::DrRenumbered);
+        d->lockedNoText = text(enginetext::DrLockedNo);
+        d->splitHelp = text(enginetext::DrSplitHelp);
+        d->mergeHelp = text(enginetext::DrMergeHelp);
+        d->removeHelp = text(enginetext::DrRemoveHelp);
+        d->lockHelp = text(enginetext::DrLockHelp);
+        d->wheelHelp = text(enginetext::DrWheelHelp);
+        d->scriptRunText = text(enginetext::DrScriptRun);
+        d->scriptBadText = text(enginetext::DrScriptBad);
+        d->noScriptsText = text(enginetext::DrNoScripts);
+        d->scriptsHeading = text(enginetext::DrScriptsHeading);
+        d->NameToggles();
+        for (const auto& path : TextFilesIn(files, "Multiverse\\Scripts"))
+        {
+            std::ifstream in(path, std::ios::binary);
+            std::string body((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            d->scripts.push_back({ path.stem().string(), body });
+        }
+        d->randomState = uint32_t(std::hash<std::string>{}(line)) | 1u;
         d->tool = EarthDrawScreen::Add;      // (round 454, the owner: Add sector the default tool)
         d->help = text(enginetext::DrHelp);
         d->statusText = text(enginetext::DrStatus);
@@ -1554,8 +1587,8 @@ namespace wow
         }
         if (screen && screen->Id() == CmdEarthDraw)     // (round 451: the drawing zoomed about the mouse)
         {
-            auto* d = static_cast<EarthDrawScreen*>(screen.get());
-            d->Zoom(steps > 0 ? 1 : -1, d->mouseX, d->mouseY);
+            // (round 455) or adds, takes out, grows and shrinks sectors (the bar's Wheel)
+            static_cast<EarthDrawScreen*>(screen.get())->Wheel(steps);
             return std::nullopt;
         }
         if (!screen || screen->Id() != CmdEarthEditor) return std::nullopt;

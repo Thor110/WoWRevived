@@ -725,6 +725,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 91. **Round 454**: the drawing's Add sector (the default tool, the jelly), Keep shape, Place sector and the Border
     brush; a new sector by default; V034-PLAN.md (v0.3.4 in phases); A12, A13, K3 and K4 noted.
 
+92. **Round 455**: the drawing's tools as functions (warmap/Drawing.h), drawing scripts (warmap/DrawScript.h,
+    Multiverse\Scripts, --draw-script); Split, Merge, Take out, Even out, Shake, Lock, Renumber; the wheel's tools and
+    toggles; K5 and the release's timing noted.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

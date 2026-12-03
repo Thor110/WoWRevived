@@ -1,0 +1,4 @@
+# new sectors dropped in from the middle of the earth, one after another (18: a 12-sector earth to all 30)
+keep 25
+repeat 18 add 50% 50%
+renumber

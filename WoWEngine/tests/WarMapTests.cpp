@@ -902,3 +902,137 @@ TEST("homes: each side's home put by hand, kept in the line")
     CHECK(same && same->humanHome == 5 && same->martianHome == 0);
     CHECK(wow::skirmish::Describe(*wow::skirmish::Parse("v3 seed=7 kind=multiverse sectors=10")).find("homes") == std::string::npos);
 }
+
+// ---- (round 455) the drawing's tools as functions (warmap/Drawing.h) and drawing scripts (warmap/DrawScript.h) ----
+#include "warmap/Drawing.h"
+#include "warmap/DrawScript.h"
+
+namespace
+{
+    // an oval island cut into a 4 x 3 grid of sectors, 1-12, numbered in rows from the top left; the sea round it
+    draw::Picture TestIsland()
+    {
+        draw::Picture p;
+        p.w = 240; p.h = 180;
+        p.labels.assign(size_t(p.w) * size_t(p.h), 0);
+        for (int y = 0; y < p.h; y++)
+            for (int x = 0; x < p.w; x++)
+            {
+                const double dx = (x - 120) / 110.0, dy = (y - 90) / 82.0;
+                if (dx * dx + dy * dy <= 1) p.labels[size_t(y) * size_t(p.w) + size_t(x)] = uint8_t(1 + (x * 4 / p.w) + 4 * (y * 3 / p.h));
+            }
+        return p;
+    }
+    std::vector<bool> LandOf(const draw::Picture& p) { std::vector<bool> l; for (uint8_t v : p.labels) l.push_back(v != 0); return l; }
+}
+
+TEST("drawing: Add sector drops in one more, keeps the coast, and undoes exactly")
+{
+    draw::Picture p = TestIsland();
+    const auto start = p.labels;
+    const auto land = LandOf(p);
+    draw::Jelly j;
+    CHECK(j.StartAdd(p, 120, 90) == draw::Jelly::Started);
+    CHECK(j.StartAdd(p, 2, 2) == draw::Jelly::NotLand);     // (refused; the earlier start is replaced by nothing)
+    CHECK(j.StartAdd(p, 120, 90) == draw::Jelly::Started);
+    draw::Stroke s;
+    j.Run(p, s);
+    CHECK(p.Count() == 13);
+    CHECK(LandOf(p) == land);
+    const auto mid = draw::Middles(p);
+    double total = 0;
+    for (int l = 1; l <= 13; l++) total += mid[size_t(l)].area;
+    CHECK(mid[13].area > total / 13 * 0.5 && mid[13].area < total / 13 * 1.6);
+    CHECK(draw::StrayPieces(p) <= 2);
+    p.Swap(s);
+    CHECK(p.labels == start);
+}
+
+TEST("drawing: Remove, Even out and Grow keep the land and the count they should")
+{
+    draw::Picture p = TestIsland();
+    const auto land = LandOf(p);
+    draw::Stroke s;
+    draw::Jelly j;
+    CHECK(j.StartRemove(p, 6) == draw::Jelly::Started);
+    j.Run(p, s);
+    CHECK(p.Count() == 11 && LandOf(p) == land);
+    CHECK(j.StartEven(p) == draw::Jelly::Started);
+    j.Run(p, s);
+    const auto mid = draw::Middles(p);
+    double most = 0, least = 1e9, total = 0;
+    for (int l = 1; l <= 12; l++) if (mid[size_t(l)].area > 0) { most = std::max(most, mid[size_t(l)].area); least = std::min(least, mid[size_t(l)].area); total += mid[size_t(l)].area; }
+    CHECK(most < total / 11 * 1.3 && least > total / 11 * 0.7);
+    const double before = mid[1].area;
+    CHECK(j.StartGrow(p, 1, 1.6) == draw::Jelly::Started);
+    j.Run(p, s);
+    CHECK(draw::Middles(p)[1].area > before * 1.3);
+    CHECK(j.StartGrow(p, 6, 2) == draw::Jelly::NoSector);
+}
+
+TEST("drawing: a locked sector stays as it was through the jelly")
+{
+    draw::Picture p = TestIsland();
+    p.locked[5] = true;
+    std::vector<size_t> five;
+    for (size_t i = 0; i < p.labels.size(); i++) if (p.labels[i] == 5) five.push_back(i);
+    draw::Jelly j;
+    draw::Stroke s;
+    CHECK(j.StartAdd(p, 120, 90) == draw::Jelly::Started);
+    j.Run(p, s);
+    CHECK(j.StartEven(p) == draw::Jelly::Started);
+    j.Run(p, s);
+    size_t still = 0, now = 0;
+    for (size_t i : five) still += p.labels[i] == 5;
+    for (uint8_t v : p.labels) now += v == 5;
+    CHECK(still == five.size() && now == five.size());
+    CHECK(j.StartRemove(p, 5) == draw::Jelly::Locked);
+}
+
+TEST("drawing: Split halves a sector, Merge joins one with its home, Renumber goes by rows")
+{
+    draw::Picture p = TestIsland();
+    draw::Stroke s;
+    const int v = draw::Split(p, s, 6);
+    CHECK(v == 13);
+    const auto mid = draw::Middles(p);
+    CHECK(std::abs(mid[6].area - mid[13].area) <= 1);
+    p.homes = { 3, 7 };
+    CHECK(draw::Merge(p, s, 3, 2));
+    CHECK(p.homes[0] == 2 && p.Count() == 12);
+    CHECK(!draw::Merge(p, s, 3, 2));      // (3 is gone)
+    draw::Renumber(p, s);
+    const auto after = draw::Middles(p);
+    int highest = 0;
+    for (int l = 1; l < 256; l++) if (after[size_t(l)].area > 0) highest = l;
+    CHECK(highest == 12);                // (1-12, no gaps)
+    CHECK(after[1].y < after[12].y);
+    CHECK(p.homes[0] >= 1 && p.homes[0] <= 12);
+}
+
+TEST("drawing scripts: the same script and seed make the same earth; bad lines are named; one undo")
+{
+    const std::string script =
+        "# a test\n"
+        "keep 25\n"
+        "add 50% 50%\n"
+        "repeat 2 add random\n"
+        "split random\n"
+        "merge 1 2\n"
+        "fly to the moon\n"
+        "shake\n"
+        "renumber\n"
+        "home martian 4\n";
+    draw::Picture a = TestIsland(), b = TestIsland();
+    const auto start = a.labels;
+    const auto ra = draw::RunScript(a, script, 7), rb = draw::RunScript(b, script, 7);
+    CHECK(a.labels == b.labels);
+    CHECK(ra.bad.size() == 1 && ra.bad[0] == 7);
+    CHECK(ra.run == 8);
+    CHECK(a.homes[1] == 4);
+    CHECK(LandOf(a) == LandOf(TestIsland()));
+    draw::Stroke undo = ra.stroke;
+    a.Swap(undo);
+    CHECK(a.labels == start && a.homes[1] == 0);
+    CHECK(std::string(draw::ScriptWords()).find("repeat") != std::string::npos);
+}

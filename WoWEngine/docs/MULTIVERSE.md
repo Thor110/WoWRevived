@@ -255,6 +255,50 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### Sector tools, the wheel and drawing scripts (round 455)
+
+The owner: "cycle mouse wheel to add new sectors and it could have another toggle to randomly add them or add them all
+from a point, either selected or hovered"; "making sure everything can always hook into and or call everything freely
+for the moddability".
+
+The bar has a second page (**More tools**, or Tab; **Paint tools** goes back):
+- **Split**: a click cuts a sector in two halves of the same size across its longest way, the cut ragged.
+- **Merge**: press on a sector and let go over the one it joins (a home on it goes with it).
+- **Take out**: a click takes a sector out; the others wobble in to fill its place, keeping their shares.
+- **Even out**: every sector settles to the same size. **Shake**: the borders made afresh, every size kept.
+- **Lock**: a click locks a sector (a yellow frame round its number) or frees it; the jelly, Place sector, Split,
+  Merge and Take out leave it alone (the brushes still paint it).
+- **Renumber**: the sectors numbered again in rows from the top left; homes and locks follow.
+- **Wheel**: zoom (as before), add (up drops a sector in, down takes one out) or grow (up grows a sector by a quarter,
+  down shrinks it); + and - still zoom. **Random**: on, anywhere on the land (or any sector); off, **At** the mouse or
+  the selected sector (the colour picked). What's wheeled while the sectors settle waits its turn, up to 12.
+- **Scripts**: the drawing scripts in Multiverse\Scripts (the main folder's and every mod's on); a click runs one, and
+  one Ctrl+Z undoes all of it. Four come with the game: Three more sectors, Even and shaken, Split four, Fill to
+  thirty.
+
+**Drawing scripts** are text files, a tool a line (`#` starts a note). X and Y are earth pixels or shares (`40%`), S a
+sector's number or `random`:
+
+    add X Y | add random | add at S     a new sector dropped in (the jelly)
+    remove S                            a sector taken out, the others filling its place
+    grow S F                            grown or shrunk (1.5 or 150%)
+    even | shake [N]                    every sector the same size | the borders made afresh
+    keep P                              Keep shape, 0-100, for what follows (50 to start)
+    split S | merge A B | renumber      as the buttons
+    lock S | unlock S
+    brush V X Y R | sea X Y R | line V X Y X2 Y2 R | fill X Y V
+    border X Y X2 Y2 R                  the border of the sector at X Y pulled to X2 Y2
+    place X Y                           a new sector plugged in, the others pushed into a ring
+    home human S | home martian S
+    seed N | repeat N <line>
+
+The same script and seed make the same earth. A line that isn't understood, or can't be done (a 31st sector, a locked
+one), is named and the rest still run. On the command line, headless: `WoWEngine --draw-script <script> <out.png>
+["<seed line>"]` runs one on the earth a line makes and writes the drawing as a picture in the drawing's colours (one a
+drawn earth reads back); exit 0 when every line ran, 1 when one didn't. In code, every tool is a function of
+warmap/Drawing.h on a picture, its change an undoable stroke: the screen, the scripts, the command line and the tests
+all call the same ones.
+
 ### New sectors and new brushes (round 454)
 
 The owner: "we could just draw a new sector rather than an existing sector by default"; "generate a whole new sector

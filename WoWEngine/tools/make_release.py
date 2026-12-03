@@ -322,6 +322,11 @@ def main():
     if (ROOT / 'resources' / 'HD-MOVIES.txt').exists():
         shutil.copy2(ROOT / 'resources' / 'HD-MOVIES.txt', out / 'HD-MOVIES.txt')
         print('  HD-MOVIES.txt')
+    # (round 455) the example drawing scripts, in the main folder's Multiverse\\Scripts where the drawing finds them
+    for source in sorted((ROOT / 'resources' / 'Multiverse' / 'Scripts').glob('*.txt')):
+        (out / 'Multiverse' / 'Scripts').mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, out / 'Multiverse' / 'Scripts' / source.name)
+        print('  Multiverse/Scripts/' + source.name)
     for extra in ('HumanMartianPlaylist.m3u8', 'wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
         source = ROOT / 'resources' / extra
         if source.exists():
