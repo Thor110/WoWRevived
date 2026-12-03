@@ -181,7 +181,8 @@ namespace wow::enginetext
         DrMove, DrMoved, DrMoveHelp,                                                                          // 2131-2133 (round 484)
         UrHeading, UrHealth, UrSight, UrSpeed, UrBuild, UrResearch, UrMost, UrPutBack, UrSave, UrSaved,      // 2134-2143 (round 486)
         UrPick, UrHelp, KyEdUnitRecords,                                                                     // 2144-2146
-        Last = 2146,
+        EdEverythingElse, EdSceneryHere, EdSceneryAll, EdTenOn, KyEdNodes,                                   // 2147-2151 (round 487)
+        Last = 2151,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -927,6 +928,11 @@ namespace wow::enginetext
         { EdHomeHere, { "Make it the %s' home", "En faire le foyer des %s", "Zur Heimat der %s machen", "Farne la patria dei %s", "Hacerlo el hogar de los %s" } },
         { EdHomeIs, { "The %s' home", "Le foyer des %s", "Die Heimat der %s", "La patria dei %s", "El hogar de los %s" } },
         { EdHomeMoved, { "The %s' home moved to %s, their base with it. Ctrl+Z puts it back.", "Le foyer des %s déplacé à %s, avec leur base. Ctrl+Z le remet.", "Die Heimat der %s nach %s verlegt, ihre Basis mit. Strg+Z setzt sie zurück.", "La patria dei %s spostata a %s, con la loro base. Ctrl+Z la rimette.", "El hogar de los %s movido a %s, con su base. Ctrl+Z lo devuelve." } },
+        { EdEverythingElse, { "Everything else (scenery)", "Tout le reste (décor)", "Alles andere (Kulisse)", "Tutto il resto (scenario)", "Todo lo demás (escenario)" } },
+        { EdSceneryHere, { "Scenery on this map", "Décor de cette carte", "Kulisse dieser Karte", "Scenario di questa mappa", "Escenario de este mapa" } },
+        { EdSceneryAll, { "Every scenery type", "Tous les décors", "Jede Kulisse", "Ogni scenario", "Todo el escenario" } },
+        { KyEdNodes, { "Path nodes (the route finder's)", "Nœuds de chemin (du calcul d'itinéraire)", "Wegknoten (der Routensuche)", "Nodi di percorso (del calcolo dei percorsi)", "Nodos de ruta (del buscador de rutas)" } },
+        { EdTenOn, { "Ten pages on", "Dix pages plus loin", "Zehn Seiten weiter", "Dieci pagine avanti", "Diez páginas más" } },
         { UrHeading, { "Unit records: %s", "Fiche : %s", "Einheitendaten: %s", "Dati dell'unità: %s", "Datos de la unidad: %s" } },
         { UrHealth, { "Health", "Santé", "Gesundheit", "Salute", "Salud" } },
         { UrSight, { "Sight", "Vue", "Sicht", "Vista", "Vista" } },

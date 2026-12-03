@@ -143,6 +143,15 @@ namespace wow
                 for (size_t i = 0; i < g.places.size(); i++) phases.push_back(vehicle ? int16_t(random::Rand()) : int16_t(0));
             }
         if (s.loadScenery) LoadScenery(sun, letter);
+        // (round 487, V034-PLAN.md 1.9) what the battle map editor placed in this sector, kept beside the save (made
+        // lands too, which load no .nsb)
+        if (setup.units)
+            for (const PlacedObject& o : setup.placedScenery)
+            {
+                const size_t before = props.size();
+                PlaceSceneryObject(o);
+                placedProps.push_back(props.size() > before ? int(props.size()) - 1 : -1);
+            }
         // the units with saved places start, then the pod lands (0x439ADE-0x439B20: made, added and started before
         // the six deployments, 0x439B24, so the Martians deploy round it), in Deploy
         Deploy();
@@ -1769,6 +1778,72 @@ namespace wow
     // the battle map editor, the sector's build sites from AI.ojd (the computer player's plan, each faction's own) as
     // markers on the ground: the Humans' blue, the Martians' red, a cross in a square; the one under the mouse named
     // in a box as a unit's label is. I hides and shows them. Only in the editor: a game is drawn as it was.
+    void BattleMap::DrawNodes(Canvas& canvas) const
+    {
+        if (!setup.editor || !nodesShown || rfX.empty()) return;
+        uint32_t* out = canvas.Pixels();
+        const int W = canvas.Width(), H = canvas.Height();
+        auto put = [&](int x, int y, uint32_t c) { if (x >= 0 && y >= 0 && x < W && y < H) out[size_t(y) * size_t(W) + size_t(x)] = c; };
+        const int32_t cell = land.Cell(), half = land.HalfCell();
+        // a node's vertex to the screen, as a waypoint is aimed at (Driving.cpp: v x the cell less a half, >> 16)
+        auto screen = [&](int vx, int vy, int& sx, int& sy) {
+            const int wx = int32_t(int64_t(vx) * cell - half) >> 16, wy = int32_t(int64_t(vy) * cell - half) >> 16;
+            sx = wx - scrollX;
+            sy = land.ProjectY(wy, land.HeightAt(std::max(0, wx), std::max(0, wy))) - scrollY;
+        };
+        auto line = [&](int x0, int y0, int x1, int y1, uint32_t c) {
+            const int n = std::max({ std::abs(x1 - x0), std::abs(y1 - y0), 1 });
+            if (n > 4000) return;
+            for (int i = 0; i <= n; i++) put(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c);
+        };
+        // the group a red node is judged for: the first selected vehicle's
+        int group = -1;
+        for (const Unit& u : units)
+            if (u.health > 0 && u.vehicle && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)]) { group = u.group; break; }
+        const size_t gridNodes = size_t(rfCols) * size_t(rfRows);
+        for (size_t n = 0; n < rfX.size(); n++)
+        {
+            int sx = 0, sy = 0;
+            screen(rfX[n], rfY[n], sx, sy);
+            if (sx < -4 || sy < -4 || sx > W + 4 || sy > H + 4) continue;
+            if (n >= gridNodes)
+            {
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++) put(sx + dx, sy + dy, 0xFFE040u);
+                continue;
+            }
+            const int vx = std::clamp(int(rfX[n]), 0, land.Width() - 1), vy = std::clamp(int(rfY[n]), 0, land.Height() - 1);
+            uint32_t c = Landscape::IsWater(land.At(vx, vy).atm & 15) ? 0x4080FFu : 0xD0D0D0u;
+            if (group >= 0 && CellCost(group, rfX[n], rfY[n], true) == 0) c = 0xFF3030u;
+            put(sx, sy, c); put(sx + 1, sy, c); put(sx, sy + 1, c); put(sx + 1, sy + 1, c);
+        }
+        for (const BridgeLink& b : bridgeLinks)
+        {
+            if (b.gone || b.nodeA < 0 || b.nodeB < 0 || size_t(b.nodeA) >= rfX.size() || size_t(b.nodeB) >= rfX.size()) continue;
+            int ax = 0, ay = 0, bx = 0, by = 0;
+            screen(rfX[size_t(b.nodeA)], rfY[size_t(b.nodeA)], ax, ay);
+            screen(rfX[size_t(b.nodeB)], rfY[size_t(b.nodeB)], bx, by);
+            line(ax, ay, bx, by, 0xFFE040u);
+        }
+        // the selected units' routes, as they follow them
+        for (const Unit& u : units)
+        {
+            if (u.health <= 0 || !u.drive.route || u.group < 0 || size_t(u.group) >= selected.size() || !selected[size_t(u.group)]) continue;
+            const auto& nodes = u.drive.route->nodes;
+            int px = 0, py = 0;
+            for (size_t k = 0; k < nodes.size(); k++)
+            {
+                int sx = 0, sy = 0;
+                screen(nodes[k].x, nodes[k].y, sx, sy);
+                if (k > 0) line(px, py, sx, sy, 0x40FF60u);
+                const uint32_t c = int(k) == u.drive.waypoint + 1 ? 0xFFFFFFu : 0x40FF60u;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++) put(sx + dx, sy + dy, c);
+                px = sx; py = sy;
+            }
+        }
+    }
+
     void BattleMap::DrawSites(Canvas& canvas) const
     {
         if (!setup.editor || !sitesShown || setup.sites.empty()) return;
@@ -2198,6 +2273,111 @@ namespace wow
         land.SetPointLight(int(x), int(y), sun);
     }
 
+    // (round 487: the scenery loader's body, one object at a time, so the battle map editor can place one) an object
+    // of the scenery started on the map: a bridge, a sprite (the lamps) or an IOB model, its shadow and its light
+    void BattleMap::PlaceSceneryObject(const PlacedObject& o)
+    {
+        const int worldW = land.WorldWidth(), worldH = land.Height() * land.Cell() >> 16;
+        auto lightPart = [&](int type) -> const ObjOjd::UnitData::Part* {
+            auto u = setup.units->find(type);
+            if (u == setup.units->end()) return nullptr;
+            for (const auto& part : u->second.parts)
+                if (part.a >= 334 && part.a <= 346) return &part;
+            return nullptr;
+        };
+        // 0x48DE80, as the light starts: for a parent of category 0 to 3 it stays when rand() % 100 is at most 100 x
+        // the hour's fourth float (flt_4DA768: 1 at night, 0 by day) and the parent isn't Martian; then only with
+        // "Show lights" on. It's raised 16 (+0xA0), and lights the ground (RTypeLight, 0x4A2980) with record 13's
+        // float as its intensity (0x48E050) out to its type's +0x44 word.
+        const float chance = setup.dayTime ? setup.dayTime->sets[0].f[3] : 0.0f;
+        auto addLight = [&](const PlacedObject& o, const ObjOjd::UnitData& parent) {
+            const ObjOjd::UnitData::Part* part = lightPart(o.type);
+            if (!part) return;
+            const int c = parent.category;
+            if (c >= 0 && c <= 3)
+            {
+                if (double(chance) * 100.0 < double(o.roll)) return;
+                if (parent.faction == 1) return;
+            }
+            if (!setup.showLights) return;
+            auto pu = setup.units->find(part->a);
+            if (pu == setup.units->end()) return;
+            float intensity = 0;
+            if (setup.lights)
+                if (auto t = setup.lights->find(part->a); t != setup.lights->end()) intensity = t->second.f;
+            const int range = int(int16_t(pu->second.hitPoints));
+            const int x = int(o.x) + int16_t(part->b), y = int(o.y) + int16_t(part->c);
+            const int z = land.HeightAt(x, y) + int(o.z) + int16_t(part->d) + 16;
+            objects.push_back({ y + (-32 - range), x, y, nullptr, nullptr, 0, 0, int(lights.size()) });
+            lights.push_back({ x, y, z, range, intensity });
+        };
+        auto u = setup.units->find(o.type);
+        if (u == setup.units->end()) return;
+        if (o.type >= 445 && o.type <= 447) { Occupy(o.type, o.x, o.y, o.tree); PlaceBridge(o); return; }
+        const int gtype = u->second.field28;
+        const GType* g = res.FindGType(gtype);
+        if (!g || (g->gclass != 0 && g->gclass != 1)) { Occupy(o.type, o.x, o.y, o.tree); return; }
+        if (g->gclass == 0)
+        {
+            // a sprite (RType 0x40EC50, the street lamps): drawn from its hot spot at the renderer's point, its
+            // +0x26 1; the half width its shadow takes is half the sprite's width
+            const IndexedImage* image = res.GetFrame(gtype, 0);
+            Occupy(o.type, o.x, o.y, o.tree);
+            if (!image) return;
+            const int ix = int(o.x), iy = int(o.y);
+            const int h = int(float(land.HeightAt(ix, iy)) + o.z);
+            props.push_back({ o.type, o.x, o.y, o.z, MaxHealth(o.type) });
+            props.back().circle = o.circle;
+            props.back().tree = o.tree;
+            objects.push_back({ iy + 1, ix, land.ProjectY(iy, h), nullptr, nullptr, g->paletteSlot, gtype, -1, -1, 0, -1, int(props.size()) - 1 });
+            // its level (+0x34, the sprite's vt+0x18 0x40F040 keeps the argument >> 2): WScenery's 0x4897D0 gives
+            // ftol(255 x the fog level), a street lamp's (type 0x110, 0x48F2E0) and type 0x1C0's (0x48D000)
+            // ftol(its type's +0xA1 x it); 1.0 out of the fog. (Was 0, the darkest: the lamps looked black.)
+            objects.back().level = (o.type == 0x110 || o.type == 0x1C0 ? (u->second.fieldA1 & 0xFF) : 255) >> 2;
+            LayShadows(u->second, o.x, o.y, image->width / 2, 1);
+            if (const size_t before = lights.size(); addLight(o, u->second), lights.size() > before) props.back().light = int(before);
+            land.SetPointLight(ix, iy, sun);
+            return;
+        }
+        auto m = models.find(gtype);
+        if (m == models.end())
+        {
+            IsoModel im;
+            auto file = res.LoadFile(g->file);
+            if (!file) { models[gtype]; Occupy(o.type, o.x, o.y, o.tree); return; }
+            try { im.model = IobModel::Load(*file); }
+            catch (const std::exception&) { models[gtype]; Occupy(o.type, o.x, o.y, o.tree); return; }
+            PackIob(im.model, gtype, false);        // (MODERN: the texture pack)
+            im.lights = IsoObject::BaseLights(im.model, sun, levels);
+            im.slot = g->paletteSlot;
+            m = models.emplace(gtype, std::move(im)).first;
+        }
+        if (m->second.model.patches.empty()) { Occupy(o.type, o.x, o.y, o.tree); return; }
+        const IobModel& model = m->second.model;
+        // 0x47EB10: the collision radius, max(2 x half width, depth) x [Tweak] "ISO obj col rad mul" (0.66);
+        // 0x47F960 keeps the object that far inside the map
+        const int r = int(float(std::max(2 * IsoObject::HalfWidth(model), IsoObject::Depth(model))) * setup.isoColRadMul);
+        // its type's +0x44 from then on, and its +0x46 for the scenery classes (vt+0xB8)
+        NoteModel(o.type, SceneryClass(o.type));
+        float x = o.x, y = o.y;
+        if (float(worldW - r) < x) x = float(worldW - r);
+        if (float(worldH - r) < y) y = float(worldH - r);
+        if (float(r) > x) x = float(r);
+        if (float(r) > y) y = float(r);
+        Occupy(o.type, x, y, o.tree);
+        // 0x47F480: the renderer's point, the ground's height there plus the object's own (+0x80)
+        const int ix = int(x), iy = int(y);
+        const int h = int(float(land.HeightAt(ix, iy)) + o.z);
+        props.push_back({ o.type, x, y, o.z, MaxHealth(o.type) });
+        props.back().circle = o.circle;
+        props.back().tree = o.tree;
+        objects.push_back({ iy + IsoObject::Depth(model), ix, land.ProjectY(iy, h), &m->second, nullptr, 0, 0, -1, -1, 0, -1, int(props.size()) - 1 });
+        LayShadows(u->second, x, y, (IsoObject::HalfWidth(model) - -IsoObject::HalfWidth(model)) / 2, IsoObject::Depth(model));
+        if (const size_t before = lights.size(); addLight(PlacedObject{ o.type, x, y, o.z, {}, o.roll }, u->second), lights.size() > before)
+            props.back().light = int(before);
+        land.SetPointLight(ix, iy, sun);
+    }
+
     // EnterBattleMap's scenery (0x439770 with [Debug] "Load scenery"): dat\<sector>.nsb, placed as the game does
     // (core/Scenery.h). The objects with an RTypeISO model (GType class 1) and the bridges (core/Bridge.h) are drawn;
     // *not yet*: the sprites (class 0, 14: lamps, the buildings' shadows) and the ambient sound scenery.
@@ -2250,100 +2430,7 @@ namespace wow
             return u == setup.units->end() ? -1 : u->second.category;
         };
         auto rolls = [&](int type) { const int c = category(type); return lightPart(type) && c >= 0 && c <= 3; };
-        // 0x48DE80, as the light starts: for a parent of category 0 to 3 it stays when rand() % 100 is at most 100 x
-        // the hour's fourth float (flt_4DA768: 1 at night, 0 by day) and the parent isn't Martian; then only with
-        // "Show lights" on. It's raised 16 (+0xA0), and lights the ground (RTypeLight, 0x4A2980) with record 13's
-        // float as its intensity (0x48E050) out to its type's +0x44 word.
-        const float chance = setup.dayTime ? setup.dayTime->sets[0].f[3] : 0.0f;
-        auto addLight = [&](const PlacedObject& o, const ObjOjd::UnitData& parent) {
-            const ObjOjd::UnitData::Part* part = lightPart(o.type);
-            if (!part) return;
-            const int c = parent.category;
-            if (c >= 0 && c <= 3)
-            {
-                if (double(chance) * 100.0 < double(o.roll)) return;
-                if (parent.faction == 1) return;
-            }
-            if (!setup.showLights) return;
-            auto pu = setup.units->find(part->a);
-            if (pu == setup.units->end()) return;
-            float intensity = 0;
-            if (setup.lights)
-                if (auto t = setup.lights->find(part->a); t != setup.lights->end()) intensity = t->second.f;
-            const int range = int(int16_t(pu->second.hitPoints));
-            const int x = int(o.x) + int16_t(part->b), y = int(o.y) + int16_t(part->c);
-            const int z = land.HeightAt(x, y) + int(o.z) + int16_t(part->d) + 16;
-            objects.push_back({ y + (-32 - range), x, y, nullptr, nullptr, 0, 0, int(lights.size()) });
-            lights.push_back({ x, y, z, range, intensity });
-        };
-        for (const PlacedObject& o : PlaceScenery(list, setup.enemyCount, radius, rolls))
-        {
-            auto u = setup.units->find(o.type);
-            if (u == setup.units->end()) continue;
-            if (o.type >= 445 && o.type <= 447) { Occupy(o.type, o.x, o.y, o.tree); PlaceBridge(o); continue; }
-            const int gtype = u->second.field28;
-            const GType* g = res.FindGType(gtype);
-            if (!g || (g->gclass != 0 && g->gclass != 1)) { Occupy(o.type, o.x, o.y, o.tree); continue; }
-            if (g->gclass == 0)
-            {
-                // a sprite (RType 0x40EC50, the street lamps): drawn from its hot spot at the renderer's point, its
-                // +0x26 1; the half width its shadow takes is half the sprite's width
-                const IndexedImage* image = res.GetFrame(gtype, 0);
-                Occupy(o.type, o.x, o.y, o.tree);
-                if (!image) continue;
-                const int ix = int(o.x), iy = int(o.y);
-                const int h = int(float(land.HeightAt(ix, iy)) + o.z);
-                props.push_back({ o.type, o.x, o.y, o.z, MaxHealth(o.type) });
-                props.back().circle = o.circle;
-                props.back().tree = o.tree;
-                objects.push_back({ iy + 1, ix, land.ProjectY(iy, h), nullptr, nullptr, g->paletteSlot, gtype, -1, -1, 0, -1, int(props.size()) - 1 });
-                // its level (+0x34, the sprite's vt+0x18 0x40F040 keeps the argument >> 2): WScenery's 0x4897D0 gives
-                // ftol(255 x the fog level), a street lamp's (type 0x110, 0x48F2E0) and type 0x1C0's (0x48D000)
-                // ftol(its type's +0xA1 x it); 1.0 out of the fog. (Was 0, the darkest: the lamps looked black.)
-                objects.back().level = (o.type == 0x110 || o.type == 0x1C0 ? (u->second.fieldA1 & 0xFF) : 255) >> 2;
-                LayShadows(u->second, o.x, o.y, image->width / 2, 1);
-                if (const size_t before = lights.size(); addLight(o, u->second), lights.size() > before) props.back().light = int(before);
-                land.SetPointLight(ix, iy, sun);
-                continue;
-            }
-            auto m = models.find(gtype);
-            if (m == models.end())
-            {
-                IsoModel im;
-                auto file = res.LoadFile(g->file);
-                if (!file) { models[gtype]; Occupy(o.type, o.x, o.y, o.tree); continue; }
-                try { im.model = IobModel::Load(*file); }
-                catch (const std::exception&) { models[gtype]; Occupy(o.type, o.x, o.y, o.tree); continue; }
-                PackIob(im.model, gtype, false);        // (MODERN: the texture pack)
-                im.lights = IsoObject::BaseLights(im.model, sun, levels);
-                im.slot = g->paletteSlot;
-                m = models.emplace(gtype, std::move(im)).first;
-            }
-            if (m->second.model.patches.empty()) { Occupy(o.type, o.x, o.y, o.tree); continue; }
-            const IobModel& model = m->second.model;
-            // 0x47EB10: the collision radius, max(2 x half width, depth) x [Tweak] "ISO obj col rad mul" (0.66);
-            // 0x47F960 keeps the object that far inside the map
-            const int r = int(float(std::max(2 * IsoObject::HalfWidth(model), IsoObject::Depth(model))) * setup.isoColRadMul);
-            // its type's +0x44 from then on, and its +0x46 for the scenery classes (vt+0xB8)
-            NoteModel(o.type, SceneryClass(o.type));
-            float x = o.x, y = o.y;
-            if (float(worldW - r) < x) x = float(worldW - r);
-            if (float(worldH - r) < y) y = float(worldH - r);
-            if (float(r) > x) x = float(r);
-            if (float(r) > y) y = float(r);
-            Occupy(o.type, x, y, o.tree);
-            // 0x47F480: the renderer's point, the ground's height there plus the object's own (+0x80)
-            const int ix = int(x), iy = int(y);
-            const int h = int(float(land.HeightAt(ix, iy)) + o.z);
-            props.push_back({ o.type, x, y, o.z, MaxHealth(o.type) });
-            props.back().circle = o.circle;
-            props.back().tree = o.tree;
-            objects.push_back({ iy + IsoObject::Depth(model), ix, land.ProjectY(iy, h), &m->second, nullptr, 0, 0, -1, -1, 0, -1, int(props.size()) - 1 });
-            LayShadows(u->second, x, y, (IsoObject::HalfWidth(model) - -IsoObject::HalfWidth(model)) / 2, IsoObject::Depth(model));
-            if (const size_t before = lights.size(); addLight(PlacedObject{ o.type, x, y, o.z, {}, o.roll }, u->second), lights.size() > before)
-                props.back().light = int(before);
-            land.SetPointLight(ix, iy, sun);
-        }
+        for (const PlacedObject& o : PlaceScenery(list, setup.enemyCount, radius, rolls)) PlaceSceneryObject(o);
         // ActivateAll (0x47D030), after each object's start: one that answers vt+0x64 is taken out again (vt+0x78,
         // 0x4895A0, no explosion). For WScenery (0x489380), the street lamp (0x48F290), the pod's class (0x48F590:
         // 0xB3, 0xCB-0xCE) and the tree circles vt+0x64 is 0x489750: whether the sector's Damage Layer (the
@@ -2678,6 +2765,13 @@ namespace wow
         {
             editorPaused = !editorPaused;
             SDL_Log("Editor: the battle %s (%zu order(s) waiting)", editorPaused ? "paused" : "running again", issued.size());
+            return std::nullopt;
+        }
+        // (round 487) O shows and hides the route finder's path nodes
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_O && !walk.on)
+        {
+            nodesShown = !nodesShown;
+            SDL_Log("Editor: path nodes %s (%zu, %d x %d grid)", nodesShown ? "shown" : "hidden", rfX.size(), rfCols, rfRows);
             return std::nullopt;
         }
         // (round 411) I hides and shows the build sites' markers
@@ -3796,6 +3890,7 @@ namespace wow
         DrawPlacing(canvas);
         DrawHolo(canvas);
         DrawLabels(canvas);
+        DrawNodes(canvas);
         DrawSites(canvas);
     }
 
@@ -4152,6 +4247,35 @@ namespace wow
 
     // (round 395, TASKLIST A3) a group the war map made in the editor, its units set down in a small square round where
     // U was pressed (the battle's own placing then spreads them over open ground)
+    bool BattleMap::EditorPlaceScenery(int type)
+    {
+        if (!setup.editor || setup.network || !setup.units || setup.units->find(type) == setup.units->end()) return false;
+        PlacedObject o;
+        o.type = type;
+        o.x = float(std::clamp(placeX, 0, land.WorldWidth() - 1));
+        o.y = float(std::max(0, placeY));
+        o.roll = 0;
+        const size_t before = props.size();
+        PlaceSceneryObject(o);
+        if (props.size() == before) { SDL_Log("Editor: scenery type %d has nothing to show", type); return false; }
+        RekeyViews();
+        setup.placedScenery.push_back(o);
+        placedProps.push_back(int(props.size()) - 1);
+        moveUndo.push_back({ { DragMove{ int(props.size()) - 1, o.x, o.y, -1, false, true, true } }, groundUndo.size() });
+        if (setup.sceneryPlaced) setup.sceneryPlaced(setup.placedScenery);
+        SDL_Log("Editor: scenery type %d placed at %d,%d", type, int(o.x), int(o.y));
+        return true;
+    }
+
+    std::vector<int> BattleMap::EditorSceneryHere() const
+    {
+        std::vector<int> types;
+        for (const Prop& p : props)
+            if (p.alive && std::find(types.begin(), types.end(), p.type) == types.end()) types.push_back(p.type);
+        std::sort(types.begin(), types.end());
+        return types;
+    }
+
     int BattleMap::EditorPickedType() const
     {
         for (const Unit& u : units)

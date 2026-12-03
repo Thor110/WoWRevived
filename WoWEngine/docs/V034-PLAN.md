@@ -178,8 +178,9 @@ work; DECISIONS.md round 485.)
   keep, split, merge, renumber, lock, brush, sea, line, border, fill, place, home, seed, repeat), the drawing's
   Scripts button (Multiverse\Scripts, the game's and each mod's; four examples shipped), `--draw-script` on the
   command line, and five tests
-- [ ] 1.9 Placing anything on the battle map, finished (A3): the extra menu for every other unit, building and
-  custom thing; the AI's path nodes (O1)
+- [x] 1.9 Placing anything on the battle map, finished (A3): the extra menu for every other unit, building and
+  custom thing; the AI's path nodes (O1). Round 487: U's Everything else (scenery, kept as `<save>.sceneryNN`),
+  resource buildings on U, O showing the path nodes; custom things wait on Phase 4's custom units
 
 ## Phase 2: the editors together and in the game's own look
 

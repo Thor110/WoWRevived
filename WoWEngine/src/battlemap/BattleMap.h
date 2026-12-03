@@ -183,6 +183,10 @@ namespace wow
             // (round 411, TASKLIST A3 / O1) the sector's build sites from AI.ojd, both factions', shown in the editor
             struct SiteMark { int type = 0, x = 0, y = 0, faction = 0; };
             std::vector<SiteMark> sites;
+            // (round 487, V034-PLAN.md 1.9) the scenery the battle map editor placed in the sector, kept beside the save
+            // (<save>.sceneryNN), and where a change to it is written
+            std::vector<PlacedObject> placedScenery;
+            std::function<void(const std::vector<PlacedObject>&)> sceneryPlaced;
             std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
@@ -335,6 +339,8 @@ namespace wow
         std::vector<Light> lights;                           // the light parts that stayed (RTypeLight 0x4A27A0)
         Landscape::Sun sun;
         void LoadScenery(const Landscape::Sun& sun, char letter);
+        void PlaceSceneryObject(const PlacedObject& o);     // (round 487) one object of the scenery started
+        std::vector<int> placedProps;                       // (round 487) placedScenery's props, in its order
         void PlaceBridge(const PlacedObject& o);
         void Occupy(int type, float x, float y, bool tree = false);   // vt+0xE4, 0x48A950
         // 0x47EB10, as an object's renderer is made: an IOB model's radius, ftol(max(2 x its half width, its depth) x
@@ -824,7 +830,12 @@ namespace wow
         void DrawGroupIcons(Canvas& canvas) const;              // 0x4842E0
         void DrawLabels(Canvas& canvas) const;                  // 0x4991D0's label on a unit gone under
         void DrawSites(Canvas& canvas) const;                   // (round 411) the editor's site markers
-        bool sitesShown = true;                                 // (round 411) I in the editor hides and shows them
+        bool sitesShown = true;
+        // (round 487, V034-PLAN.md 1.9, TASKLIST O1) O in the editor: the route finder's path nodes (the grid's, a node
+        // every 4 vertices, grey on land, blue on water, red where the selected group can't go; the bridges' yellow,
+        // joined) and the selected units' routes (green, the next waypoint white)
+        void DrawNodes(Canvas& canvas) const;
+        bool nodesShown = false;                                 // (round 411) I in the editor hides and shows them
         void RecomputeGroup(int group);                     // 0x800F -> 0x4802E0 when its members change
         bool dragging = false, boxActive = false;
         int dragX0 = 0, dragY0 = 0, dragX1 = 0, dragY1 = 0;
@@ -944,7 +955,11 @@ namespace wow
         int EditorPickedType() const;
         void EditorHealthScaled(int type, double ratio);
         std::vector<int> EditorTypesHere() const;
-        int EditorMaxHealth(int type) const { return MaxHealth(type); }   // every type standing on the map, for the panel's list
+        int EditorMaxHealth(int type) const { return MaxHealth(type); }
+        // (round 487, V034-PLAN.md 1.9) the place menu's Everything else: a scenery type set down where U was pressed,
+        // kept with the sector (Ctrl+Z takes it out); the scenery types standing on this map
+        bool EditorPlaceScenery(int type);
+        std::vector<int> EditorSceneryHere() const;   // every type standing on the map, for the panel's list
         void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
         void EditorLandPodBy(int builderRef);   // (round 473) the editor's Build List's pod: landed below the builder
         void EditorLandPod();
@@ -968,7 +983,7 @@ namespace wow
         // in) dragged as the hologram, set down where the button is let go; Ctrl+Z puts them back
         // (round 461) a building dragged too (moved where it stands, started again there), and Shift+Ctrl a single
         // vehicle out of its group (a group of its own) or onto another's vehicle (into that group)
-        struct DragMove { int id; float x, y; int group = -1; bool building = false; bool prop = false; };   // (prop: id is its index)
+        struct DragMove { int id; float x, y; int group = -1; bool building = false; bool prop = false; bool placed = false; };   // (prop: id is its index; placed: the editor set it down, round 487)
         std::vector<int> dragIds;
         bool dragOne = false;
         int dragProp = -1;                  // (round 461) a scenery object (props' index) being dragged

@@ -127,6 +127,8 @@ places, its header's top edge kept, so an original map looks as it did where it 
 against itself) and the land, its light and its scorch with them. Kept beside the game's save as `<save>.groundNN`
 (heights, then ATM) and laid on the map whenever it's entered (`Setup::groundEdits`, `groundEdited`). Not yet: the
 vertices' occupied marks (buildings standing) are made afresh, so building checks forget them until the next battle.
+Scenery placed from U's Everything else (round 487) is kept the same way, as `<save>.sceneryNN` (`type x y` lines,
+`Setup::placedScenery`, `sceneryPlaced`), and stands again whenever the sector's map is made.
 
 **Round 375**: the earth editor's moves (X4, first part): click a sector on the earth, then where its middle goes;
 its point moves and every border forms round the points again (the seed line's `moves=point:x:y,...`, so an edited

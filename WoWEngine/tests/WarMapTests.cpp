@@ -1119,3 +1119,18 @@ TEST("unit records: units.txt lines change a type's records by name")
     CHECK(!wow::ObjOjd::GetUnitField(units[12], "wings", v));
     CHECK_EQ(int(wow::ObjOjd::UnitFieldNames().size()), 6);
 }
+
+// (round 487, V034-PLAN.md 1.9) the scenery the battle map editor placed, kept beside the save as text
+TEST("placed scenery: written as type x y lines and read back, notes and bad lines left out")
+{
+    std::vector<wow::PlacedObject> placed(2);
+    placed[0].type = 213; placed[0].x = 1200; placed[0].y = 860;
+    placed[1].type = 272; placed[1].x = 40.7f; placed[1].y = 3000;
+    const std::string text = wow::PlacedSceneryText(placed) + "; a note\r\nnonsense\r\n0 5 5\r\n";
+    const auto back = wow::ParsePlacedScenery(text);
+    REQUIRE(back.size() == 2);
+    CHECK_EQ(back[0].type, 213);
+    CHECK(back[0].x == 1200.0f && back[0].y == 860.0f);
+    CHECK_EQ(back[1].type, 272);
+    CHECK(back[1].x == 40.0f && back[1].y == 3000.0f);
+}

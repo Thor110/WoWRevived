@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-487 (round 487, v0.3.4 update 487)
+
+- **Scenery placed in the battle map editor** (V034-PLAN.md 1.9, A3's extra menu): U's place menu has a last row,
+  **Everything else (scenery)**: the scenery on this map, or every scenery type the game has (trees, houses, lamps,
+  silos, walls...), a page at a time with More and Ten pages on. The picked object stands where U was pressed;
+  Ctrl drags it, Ctrl+Z takes it away. Placed scenery is kept beside the save (`<save>.sceneryNN`, `type x y`
+  lines) and stands there again each time the sector's battle map is made, made lands' too.
+- **Resource buildings** (the kinds a sector's resources come from) are on U's buildings pages with the rest.
+- **O shows the path nodes** (O1): the route finder's grid, grey on land, blue on water, red where the first selected
+  vehicle can't go; bridge nodes yellow with their links; the selected units' routes green, the next step white.
+- Underneath: `BattleMap::PlaceSceneryObject` (LoadScenery's body, shared), `EditorPlaceScenery / EditorSceneryHere /
+  DrawNodes`, `Setup::placedScenery / sceneryPlaced`, `PlacedSceneryText / ParsePlacedScenery` (core/Scenery.h);
+  texts 2147-2151; Keys "Battle editor path nodes"; a test (144).
+
 ## WoWEngine-update-486 (round 486, v0.3.4 update 486)
 
 - **Unit records over the battle** (V034-PLAN.md 1.7j, the first editor opened over a battle without leaving it): E

@@ -156,7 +156,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   checked with the agent; round 396: buildings too, finished, the menu's rows switching faction and kind, the log
   saying where the ground wouldn't take one in play. Round 411: the AI's build sites as markers in the battle map
   editor, both factions' from AI.ojd (blue the Humans', red the Martians'), the one under the mouse named, I hiding
-  them; checked in London. Next: the path nodes (O1))
+  them; checked in London. Round 487: the extra menu, U's Everything else (scenery, kept beside the save as
+  `<save>.sceneryNN`), resource buildings on U's pages, O showing the path nodes (O1). Left: custom things)
 - [~] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
   where they were opened from, its back button and Escape, checked with the agent; the battle map from the war map
   editor's game through View map, round 395. Round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they
@@ -452,7 +453,8 @@ before it)
 - [ ] O1. The battle maps' markers read and placed: the original's sites (the AI's suggestions of where to build) and
   its path nodes, shown as icons in the battle map editor (A3), carried over by the old-to-new map translation (made
   maps get theirs too); then, as a Modern Gameplay option, a better system of them (more and smarter sites, nodes
-  the computer's routes follow), for battles that look and play better
+  the computer's routes follow), for battles that look and play better. (Round 487: the path nodes shown, O in the
+  battle map editor; the sites since round 411. Left: carried over by the translation, the better system.)
 - [ ] O3. (Round 453, the owner: "use the map topology to generate the warmap sector shading and topology colours ...
   it wouldn't look like ... every sector was cut out of the old british isles map for both factions ... make sure it
   flows better, much better") a made earth's war map pictures (each side's look) made from its own relief: shading
@@ -1093,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 487: 1.9 done, scenery and resource buildings from U, the path nodes on O; A3 and O1's first half noted.)
 (Round 486: 1.7j begun, Unit records over the battle map editor's battle, E; the AI's tables and the text next.)
 
 1. [ ] **Hand checks by the owner** of what's only been checked headless: the battle map editor's keys (Page Up and

@@ -78,5 +78,5 @@ playing them back, so nothing has to be trusted), by seed, by earth, by players-
 - Seeds and the settings line (SKIRMISH.md, MULTIVERSE.md); This seed, explained (core/SeedKeys.h).
 - Records and replays that play back exactly (`--replay --verify`).
 - Hashes of content (core/Hash), the rules fingerprint in the skirmish history.
-- The editor's undo history; side files beside saves (`.colours`, `.multiverse`, `.groundNN`, `.rules`).
+- The editor's undo history; side files beside saves (`.colours`, `.multiverse`, `.groundNN`, `.sceneryNN`, `.rules`).
 - Player icons and, to come, clan tags (TASKLIST N0-N1).

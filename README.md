@@ -891,6 +891,13 @@ network match.
   game's** undoes the type's, turning the editor off undoes them all, and **Save as a mod** writes them to
   Mods\Unit records\units.txt, which Game Options, Mods turns on for any game. Any mod can carry a units.txt:
   `<type> <name> <value>` a line ( `1 health 135` ), the names health, sight, speed, build, research and most.
+- **U**'s place menu ends with **Everything else (scenery)**: the scenery on this map, or every scenery type there is,
+  a page at a time ( **More**, **Ten pages on** ). The object stands where U was pressed; **Ctrl** drags it and
+  **Ctrl+Z** takes it away. Placed scenery is kept beside the save ( `<save>.sceneryNN` ) and stands there each time
+  the sector's battle map is made. Resource buildings are on U's buildings pages too.
+- **O** in the battle map editor shows the path nodes the route finder uses: grey on land, blue on water, red where
+  the first selected vehicle can't go, bridges' yellow with their links, the selected units' routes green ( the next
+  step white ). O again hides them.
 - **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

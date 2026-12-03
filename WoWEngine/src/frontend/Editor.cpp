@@ -40,6 +40,7 @@ namespace wow
         constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
+        constexpr int CmdBattlePlaceScenery = 0x9090;   // (round 487) the place menu's Everything else: param the type
         constexpr int CmdUnitRecordsPut = 0x908D;   // (round 486) Unit records: param the type put back as the game's
         constexpr int CmdUnitRecordsSave = 0x908E;  // the session's changes written as a mod: param the type shown
         constexpr int CmdUnitRecordsList = 0x908F;  // the types on the map: param the page
@@ -322,15 +323,27 @@ namespace wow
             const int type = command.param % 100000;
             const bool building = command.param >= 1000000;
             const bool players = bm->OrderingPlayers();
-            const int counter = map->EditorAdd(type, bm->Sector(), players, building ? 2 : 0);
+            // (round 487) a resource building (category 3) goes in the resources' lists, as the war map's own do
+            auto u = map->Units().find(type);
+            const int kind = !building ? 0 : u != map->Units().end() && u->second.category == 3 ? 4 : 2;
+            const int counter = map->EditorAdd(type, bm->Sector(), players, kind);
             if (auto g = map->EditorGroup(counter))
             {
-                g->list = (building ? 2 : 0) + (players ? 0 : 1);
+                g->list = kind + (players ? 0 : 1);
                 // (round 458, [Editor] "Place by hologram") held under the mouse as a hologram until a click
                 if (ini.GetInt("Editor", "Place by hologram", 0)) bm->EditorHold(std::move(*g));
                 else bm->EditorPlace(std::move(*g));
             }
             else SDL_Log("Editor: type %d couldn't be made", type);
+            std::unique_ptr<Screen> keep = std::move(battleMap);
+            Show(std::move(keep));
+            return true;
+        }
+        case CmdBattlePlaceScenery:
+        {
+            BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+            if (!bm) return true;
+            bm->EditorPlaceScenery(command.param);
             std::unique_ptr<Screen> keep = std::move(battleMap);
             Show(std::move(keep));
             return true;
@@ -1001,22 +1014,58 @@ namespace wow
     // mouse was. Kept with the save as any unit is.
     std::unique_ptr<Screen> FrontEnd::BattlePlaceMenu(int faction, int page)
     {
-        // (round 396: buildings too) param: kind x 10000 + faction x 1000 + page; kind 0 units, 1 buildings
-        const int kind = std::clamp(faction / 10, 0, 1);
+        // (round 396: buildings too) param: kind x 10000 + faction x 1000 + page; kind 0 units, 1 buildings; (round 487,
+        // V034-PLAN.md 1.9) 2 everything else: the scenery standing on this map, then 3 every type with something to
+        // show (trees, houses, lamps, rocks, the original's unnamed objects by their number and code)
+        const int kind = std::clamp(faction / 10, 0, 3);
         faction = std::clamp(faction % 10, 0, 1);
         WarMap* map = ActiveWarMap();
         auto m = std::make_unique<Menu>(CmdBattlePlaceList, res, settings.colours, 0, 0x2F0);
+        if (kind >= 2)
+        {
+            std::vector<int> types;
+            const BattleMap* bm = dynamic_cast<const BattleMap*>(battleMap.get());
+            if (map && kind == 2 && bm)
+                for (int t : bm->EditorSceneryHere()) types.push_back(t);
+            if (map && kind == 3)
+                for (const auto& [type, u] : map->Units())
+                {
+                    if (u.faction != 2 || type == 59 || (type >= 445 && type <= 447)) continue;     // (not the bridges: a pair of ends)
+                    const GType* g = res.FindGType(u.field28);
+                    if (g && (g->gclass == 0 || g->gclass == 1)) types.push_back(type);
+                }
+            const size_t per = size_t(std::max(1, PageRows(TypesPerPageBase, "Units") - 1));
+            const int pages = std::max(1, int((types.size() + per - 1) / per));
+            page = std::clamp(page, 0, pages - 1);
+            char heading[96];
+            std::snprintf(heading, sizeof heading, "%s (%d / %d)", res.String(kind == 2 ? enginetext::EdSceneryHere : enginetext::EdSceneryAll).c_str(), page + 1, pages);
+            m->AddHeadingText(heading);
+            for (size_t i = size_t(page) * per; i < types.size() && i < size_t(page + 1) * per; i++)
+            {
+                const ObjOjd::UnitData& u = map->Units().at(types[i]);
+                std::string name = u.nameText ? res.String(u.nameText) : std::string();
+                if (name.empty()) name = std::to_string(types[i]) + (u.code.empty() ? "" : " (" + u.code + ")");
+                m->AddButtonText(CmdBattlePlaceScenery, name, types[i]);
+            }
+            if (pages > 1) m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdMoreTypes), kind * 10000 + (page + 1) % pages);
+            if (pages > 5) m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdTenOn), kind * 10000 + (page + 10) % pages);
+            m->AddButtonText(CmdBattlePlaceList, res.String(kind == 2 ? enginetext::EdSceneryAll : enginetext::EdSceneryHere), (5 - kind) * 10000);
+            m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdAddHuman), 0);
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+            return m;
+        }
         static const int Heads[2][2] = { { enginetext::EdAddHuman, enginetext::EdAddMartian },
                                          { enginetext::EdAddHumanBuilding, enginetext::EdAddMartianBuilding } };
         m->AddHeadingText(res.String(Heads[kind][faction]));
         std::vector<int> types;
         if (map)
             for (const auto& [type, u] : map->Units())
-                if (u.category == kind + 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
+                if ((u.category == kind + 1 || (kind == 1 && u.category == 3)) && u.faction == faction && u.nameText && type != 59) types.push_back(type);
         // (round 461, the owner: "for the pod ... we can find it in a menu somewhere, like the build menu alongside
         // everything else") the Martians' units list a pod as well, a row of each page (so the menu still fits 640x480)
         const bool pod = kind == 0 && faction == 1;
-        const size_t per = pod ? std::max(1, PageRows(TypesPerPageBase, "Units") - 1) : PageRows(TypesPerPageBase, "Units");
+        const size_t per = size_t(std::max(1, PageRows(TypesPerPageBase, "Units") - 1 - (pod ? 1 : 0)));    // (round 487: one row for Everything else)
         const int pages = std::max(1, int((types.size() + per - 1) / per));
         page = std::clamp(page, 0, pages - 1);
         if (pod) m->AddButtonText(CmdBattlePlaceUnit, res.String(enginetext::EdPlacePod), PlacePod);
@@ -1029,6 +1078,7 @@ namespace wow
         // the other faction's, then the other kind
         m->AddButtonText(CmdBattlePlaceList, res.String(Heads[kind][1 - faction]), kind * 10000 + (1 - faction) * 1000);
         m->AddButtonText(CmdBattlePlaceList, res.String(Heads[1 - kind][faction]), (1 - kind) * 10000 + faction * 1000);
+        m->AddButtonText(CmdBattlePlaceList, res.String(enginetext::EdEverythingElse), 2 * 10000);     // (round 487)
         m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
         m->SetPrevious(BattleMap::Id);
         return m;

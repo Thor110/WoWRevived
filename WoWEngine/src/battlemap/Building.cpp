@@ -503,6 +503,14 @@ namespace wow
         }
         PropGround(index, true);
         RekeyViews();
+        // (round 487) one the editor set down keeps its new place with the sector
+        for (size_t k = 0; k < placedProps.size(); k++)
+            if (placedProps[k] == int(index) && k < setup.placedScenery.size())
+            {
+                setup.placedScenery[k].x = p.x;
+                setup.placedScenery[k].y = p.y;
+                if (setup.sceneryPlaced) setup.sceneryPlaced(setup.placedScenery);
+            }
     }
 
     // (round 461) an empty battle group like another's: a vehicle taken out of its group stands in it; it has no war
@@ -635,6 +643,20 @@ namespace wow
         moveUndo.pop_back();
         for (const DragMove& m : back.was)
         {
+            // (round 487) one the editor set down: taken out again, and out of what's kept with the sector
+            if (m.placed)
+            {
+                if (size_t(m.id) < props.size() && props[size_t(m.id)].alive) RemoveProp(size_t(m.id));
+                for (size_t k = 0; k < placedProps.size(); k++)
+                    if (placedProps[k] == m.id)
+                    {
+                        placedProps.erase(placedProps.begin() + std::ptrdiff_t(k));
+                        setup.placedScenery.erase(setup.placedScenery.begin() + std::ptrdiff_t(k));
+                        break;
+                    }
+                if (setup.sceneryPlaced) setup.sceneryPlaced(setup.placedScenery);
+                continue;
+            }
             if (m.prop) { if (size_t(m.id) < props.size()) { PropGround(size_t(m.id), false); EditorMoveProp(size_t(m.id), m.x, m.y); } continue; }
             for (size_t i = 0; i < units.size(); i++)
             {

@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+124. **Round 487**: Scenery placed from U's Everything else (kept as `<save>.sceneryNN`), resource buildings on U, O shows the path nodes (1.9).
 123. **Round 486**: Unit records over the battle map editor's battle (1.7j's first editor; mods' units.txt).
 122. **Round 485**: WoWRevived.ini written as live lines, not commented examples (a player's report; settingstable::Document).
 

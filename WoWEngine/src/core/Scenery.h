@@ -8,6 +8,9 @@
 // See docs/BATTLEMAP.md.
 #pragma once
 #include <cstdint>
+#include <cstdio>
+#include <string>
+#include <string_view>
 #include <span>
 #include <vector>
 #include "core/DetMath.h"
@@ -143,5 +146,37 @@ namespace wow
             }
         }
         return out;
+    }
+
+    // (round 487, V034-PLAN.md 1.9) the scenery the battle map editor placed in a sector, kept beside the save as
+    // <save>.sceneryNN: a line "<type> <x> <y>" each, world units; ; starts a note
+    inline std::string PlacedSceneryText(const std::vector<PlacedObject>& placed)
+    {
+        std::string text = "; WoW Engine: scenery placed in the battle map editor (type x y)\r\n";
+        for (const PlacedObject& o : placed)
+            text += std::to_string(o.type) + " " + std::to_string(int(o.x)) + " " + std::to_string(int(o.y)) + "\r\n";
+        return text;
+    }
+    inline std::vector<PlacedObject> ParsePlacedScenery(std::string_view text)
+    {
+        std::vector<PlacedObject> placed;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find('\n', at);
+            if (end == std::string_view::npos) end = text.size();
+            std::string line(text.substr(at, end - at));
+            at = end + 1;
+            if (const size_t note = line.find(';'); note != std::string::npos) line.resize(note);
+            int type = 0, x = 0, y = 0;
+            if (std::sscanf(line.c_str(), "%d %d %d", &type, &x, &y) != 3 || type <= 0) continue;
+            PlacedObject o;
+            o.type = type;
+            o.x = float(x);
+            o.y = float(y);
+            o.roll = 0;
+            placed.push_back(o);
+        }
+        return placed;
     }
 }

@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 487
+
+- The owner: "continue finishing up phase 1". 1.9 (A3's "extra menu for everything else" and O1's path nodes) done
+  in the battle map editor: scenery as U's last row rather than another key, since U is already "place a thing here".
+- Placed scenery is kept as its own file beside the save (`<save>.sceneryNN`), like the ground edits, not in the
+  .001 itself: the original's save has no room for it, and the original game still loads the save unchanged.
+- Both lists are offered: the scenery this map already has (short, what fits the place) and every scenery type.
+- A scenery object stands where its model's own anchor says, as the map's own scenery does (a silo's body sits off
+  its point), so it can look a little off the mouse; Ctrl drags it where wanted.
+- O shows the nodes the engine's route finder uses (the original's, from the assembly), not new ones; the better
+  system of nodes stays O1's later Modern Gameplay option.
+
 ## Round 486
 
 - The owner: "yes continue with that" (1.7j, editors over the battle without leaving it). Started with the unit

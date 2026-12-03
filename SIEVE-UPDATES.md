@@ -203,3 +203,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 484 | 484 (the engine at 383) | - | - | WoWEngine only: the war map drawing's Move (a sector's whole outline moved) |
 | 485 | 485 (the engine at 383) | - | - | WoWEngine only: WoWRevived.ini written as live lines, not commented examples |
 | 486 | 486 (the engine at 383) | - | - | WoWEngine only: Unit records over the battle map editor's battle (E); mods' units.txt |
+| 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |

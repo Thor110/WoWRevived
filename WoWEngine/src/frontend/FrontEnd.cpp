@@ -2825,6 +2825,18 @@ namespace wow
                 all.insert(all.end(), tail.begin(), tail.end());     // (round 409) the clone brush's strokes
                 WriteSaveFile(ground, all);
             };
+            // (round 487, V034-PLAN.md 1.9) the scenery the editor placed here, <save>.sceneryNN
+            std::snprintf(tail, sizeof tail, ".scenery%02d", b.sector);
+            const std::filesystem::path scenery = SlotFile(playingSlot).string() + tail;
+            if (std::filesystem::exists(scenery, ec))
+            {
+                const std::vector<uint8_t> text = ReadFileBytes(scenery);
+                s.placedScenery = ParsePlacedScenery(std::string_view(reinterpret_cast<const char*>(text.data()), text.size()));
+            }
+            s.sceneryPlaced = [this, scenery](const std::vector<PlacedObject>& placed) {
+                const std::string text = PlacedSceneryText(placed);
+                WriteSaveFile(scenery, std::vector<uint8_t>(text.begin(), text.end()));
+            };
         }
         if (WarMap* wm = ActiveWarMap())
         {
