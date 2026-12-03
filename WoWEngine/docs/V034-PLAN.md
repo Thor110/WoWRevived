@@ -97,8 +97,10 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.7o (Round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp for
   example, that way it can flow freely for all systems, menus, mods and more, plus have a limit per page or cap set if
   required, for per page"; "the cap should also be constrained by resolution, so that if the cap doesnt fit the
-  resolution, it gets ignored"): [Menu pages] Room, Rows and each list's own; a cap only shortens. Next: a mod's own
-  [Menu pages] in its folder, and a backdrop's room given with the backdrop (its picture's clear band)
+  resolution, it gets ignored"): [Menu pages] Room, Rows and each list's own; a cap only shortens. Round 467: a mod's own
+  in its mod.txt (`menu room`, `menu rows`, `<list> rows`, the player's [Menu pages] first): a mod with its own
+  backdrop gives that backdrop's clear band as its `menu room`. Next (noted): a room per screen (the keys screen's
+  backdrop and the save screen's differ) as `menu room <screen id>`
 - [x] 1.7l (Done in round 465: `[Modern] "Longer menu pages"`, FrontEnd::PageRows and MenuRoom. Menu scale counted; HUD scale
   is the panels'. Next: the options pages in more columns where there's width; "Menu scale" below 100 (smaller menus,
   more rows still) where the lettering stays readable.) Longer pages where the screen has room (round 463, the owner: "where resolution allows, we could also scale

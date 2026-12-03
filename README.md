@@ -902,6 +902,8 @@ network match.
 - `[Menu pages]` limits them: **Room** the tallest a menu grows ( in its own pixels; 600 keeps the keys screen's menu
   under its lamp at 1280 x 1024 ), **Rows** the most rows a page any list shows, and **Saves rows**, **Campaigns rows**,
   **Mods rows**, **Keys rows**, **Save editor rows**, **Units rows**, **Research rows**, **Seed keys rows** one list's.
+- A mod can give its own in its mod.txt (`menu room = 560`, `menu rows`, `keys rows` and the rest, lower case), for
+  its own backdrop; the player's `[Menu pages]` values win over a mod's.
   A cap only ever shortens a page: one that doesn't fit the screen is ignored, and the page shows what fits.
 - On the earth drawing screen, **Ctrl+wheel** over a sector grows it ( up ) or shrinks it ( down ), its neighbours
   giving way, whatever the Wheel button is set to.

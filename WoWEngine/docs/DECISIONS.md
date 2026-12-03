@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 467
+
+- **A mod's page limits sit under the player's**: a mod knows its own backdrop, so it may say how tall the menus grow
+  over it, but the player's own [Menu pages] values win, as their screen and taste are theirs. (Pods are the other
+  way round, a mod's over the player's, since they're the mod's rules of play; menu room is presentation.)
+- **The keys live in mod.txt**, beside the mod's colours and pods, not a second ini in the mod's folder: one plain file
+  a mod maker already writes.
+
 ## Round 466
 
 - **Caps only shorten** (the owner: "if the cap doesnt fit the resolution, it gets ignored"): rows a page are the

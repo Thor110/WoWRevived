@@ -377,7 +377,7 @@ namespace wow
     public:
         // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):
         // their TEXTURES before the program's
-        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); }
+        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); modNumbers.reset(); }
         // the mods named on in [Mods] "Enabled" (names a "|" apart) that are folders in Mods, in that order
         static std::vector<std::filesystem::path> EnabledMods(const std::filesystem::path& root, const std::string& enabled);
     private:
@@ -458,6 +458,9 @@ namespace wow
         void PodRules(int& count, int& hours) const;
         mutable std::optional<int> modHues[3];
         mutable bool modHuesRead = false;
+        // (round 467) a number from the enabled mods' mod.txt files ("menu room = 400"), the first mod giving it
+        std::optional<int> ModNumber(const std::string& key) const;
+        mutable std::optional<std::map<std::string, int>> modNumbers;
         int Hue(int which) const;
         bool InGame() const;          // a single-player game under way (the picker then sets its colours)
         void SaveGameColours(const std::filesystem::path& save) const;

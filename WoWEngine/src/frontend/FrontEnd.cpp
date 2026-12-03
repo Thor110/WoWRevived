@@ -3408,7 +3408,10 @@ namespace wow
         int room = std::max(480, h * 100 / p);
         // (round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp")
         // [Menu pages] "Room": the tallest the menus grow, in their own pixels (0 or under 480: as tall as the screen)
-        if (const int most = ini.GetInt("Menu pages", "Room", 0); most >= 480) room = std::min(room, most);
+        // (round 467) a mod's backdrop gives its own clear band: mod.txt "menu room", under the player's own
+        int most = ini.GetInt("Menu pages", "Room", 0);
+        if (most <= 0) most = ModNumber("menu room").value_or(0);
+        if (most >= 480) room = std::min(room, most);
         return room;
     }
 
@@ -3422,8 +3425,44 @@ namespace wow
         // (round 466) the caps: the list's own, else every list's (0: none)
         int cap = list ? ini.GetInt("Menu pages", (std::string(list) + " rows").c_str(), 0) : 0;
         if (cap <= 0) cap = ini.GetInt("Menu pages", "Rows", 0);
+        // (round 467) else a mod's own (mod.txt "saves rows", "menu rows"): the player's settings come first
+        if (cap <= 0 && list)
+        {
+            std::string key = std::string(list) + " rows";
+            for (char& c : key) c = char(std::tolower((unsigned char)c));
+            cap = ModNumber(key).value_or(0);
+        }
+        if (cap <= 0) cap = ModNumber("menu rows").value_or(0);
         if (cap > 0) rows = std::min(rows, cap);
         return std::max(1, rows);
+    }
+
+    std::optional<int> FrontEnd::ModNumber(const std::string& key) const
+    {
+        if (!modNumbers)
+        {
+            modNumbers.emplace();
+            for (const auto& folder : modFolders)
+            {
+                std::ifstream in(folder / "mod.txt", std::ios::binary);
+                std::string line;
+                while (std::getline(in, line))
+                {
+                    const size_t eq = line.find('=');
+                    if (eq == std::string::npos) continue;
+                    std::string k = line.substr(0, eq);
+                    while (!k.empty() && (k.back() == ' ' || k.back() == '\t')) k.pop_back();
+                    while (!k.empty() && (k.front() == ' ' || k.front() == '\t')) k.erase(k.begin());
+                    for (char& c : k) c = char(std::tolower((unsigned char)c));
+                    const std::string v = line.substr(eq + 1);
+                    if (v.find_first_of("0123456789") == std::string::npos) continue;
+                    modNumbers->emplace(k, std::atoi(v.c_str()));      // (emplace: the first mod's stays)
+                }
+            }
+        }
+        const auto it = modNumbers->find(key);
+        if (it == modNumbers->end()) return std::nullopt;
+        return it->second;
     }
 
     bool FrontEnd::MenuArea(int& x, int& y, int& w, int& h) const

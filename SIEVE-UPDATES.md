@@ -183,3 +183,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 464 | 464 (the engine at 383) | - | - | WoWEngine only: travelling units handled in the editors |
 | 465 | 465 (the engine at 383) | - | - | WoWEngine only: longer menu pages by the screen's room (option) |
 | 466 | 466 (the engine at 383) | - | - | WoWEngine only: [Menu pages] limits |
+| 467 | 467 (the engine at 383) | - | - | WoWEngine only: a mod's own menu page limits (mod.txt) |

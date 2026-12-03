@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-467 (round 467, v0.3.4 update 467)
+
+- A mod can bring its own menu page limits in its mod.txt (README-MODS.txt), for a backdrop of its own whose clear
+  band is shorter or taller than the original's:
+  - `menu room = 560`: the tallest the menus grow with "Longer menu pages", in their own pixels (as [Menu pages] Room).
+  - `menu rows = 10`: the most rows a page any list shows (as Rows).
+  - `saves rows`, `campaigns rows`, `mods rows`, `keys rows`, `save editor rows`, `units rows`, `research rows`,
+    `seed keys rows`: one list's (as the [Menu pages] row of the same name).
+- The player's own `[Menu pages]` values come first; a mod's are used only where the player's is 0. The first mod in
+  the list that gives a key wins, and the rules stay: a limit only shortens, and one past what fits the screen is
+  ignored. Checked at 1280 x 1024 on the keys screen: a mod's `keys rows = 6` gives 12 pages, the player's Keys
+  rows=12 over it gives 8, and a mod's `menu room = 560` gives 11 rows a page.
+
 ## WoWEngine-update-466 (round 466, v0.3.4 update 466)
 
 - Limits for the menu pages, in a new `[Menu pages]` section (all 0, no limit, by default):

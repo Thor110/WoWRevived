@@ -161,3 +161,4 @@ new lines go at the end.
 - Editors: double-click a unit travelling between sectors to make it arrive, right-click to call it back, or scroll the wheel to move it along its route. Ctrl+wheel on the earth drawing screen grows or shrinks the sector under the mouse.
 - New option: Longer menu pages. On bigger screens the save, campaign, mod and key lists show more per page.
 - Menu pages can be limited in the ini ([Menu pages]): how tall menus grow, and how many rows each list shows; caps that don't fit the screen are ignored.
+- Mods can set their own menu page limits in mod.txt (menu room, menu rows, keys rows and so on); yours in the ini still win.

@@ -25,7 +25,7 @@ namespace wow::settingstable
     inline constexpr SectionInfo Sections[] = {
         { "Modern", "WoWEngine's own options (the Modern Options and Modern Gameplay menus). 1 on, 0 off." },
         { "WoW Engine", "WoWEngine's window and language." },
-        { "Menu pages", "Limits for the menus' pages (round 466): how tall the menus grow with Longer menu pages, and how many rows a\npage each list shows. A limit only shortens a page; one past what fits the screen is ignored. 0 for none." },
+        { "Menu pages", "Limits for the menus' pages (round 466): how tall the menus grow with Longer menu pages, and how many rows a\npage each list shows. A limit only shortens a page; one past what fits the screen is ignored. 0 for none (then a mod's\nmod.txt may give its own, round 467)." },
         { "Launcher", "WoWLauncher's own options (its Options pages, round 399)." },
         { "Multiplayer", "The multiplayer menus' choices (README-MULTIPLAYER.txt). The host's game-changing settings are both players'\nfor a match; these are only this machine's." },
         { "Keys", "Key bindings: a key's name as SDL names it (Up, Down, F1, Space, Backspace, R, ...).\nEmpty or left out: the game's own key." },

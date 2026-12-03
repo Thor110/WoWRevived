@@ -63,6 +63,15 @@ host's rules count):
     pod count = 16
     pod hours = 12
 
+And how its menus' pages fit its own backdrop, with Longer menu pages on (Game Options, Modern Gameplay): the
+tallest the menus grow, in their own pixels (480 is a 640 x 480 menu's), the most rows a page any list shows, and
+one list's own (saves, campaigns, mods, keys, save editor, units, research, seed keys). The player's own [Menu pages]
+settings come first, and a limit only shortens a page, never past what fits the screen:
+
+    menu room = 560
+    menu rows = 10
+    keys rows = 6
+
 A mod can also give WoW Engine's own interface icons other pictures: UI-ICONS.txt beside the programs names each
 icon by its role (cancel, repair, pause, play, download, ...) and the sprite and frame it's drawn from; a
 UI-ICONS.txt in the mod's folder, with only the lines it changes, points any role at another sprite, the game's or
