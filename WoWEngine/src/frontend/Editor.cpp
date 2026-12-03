@@ -204,6 +204,7 @@ namespace wow
 
     bool FrontEnd::EditorCommand(const Command& command)
     {
+        if (AiEditorCommand(command)) return true;     // (round 490) the AI editor's pages, AiEditor.cpp
         // the menu the row was on, made again with its new value
         auto ShowAgain = [this]() {
             // (round 393: from the editor's question, the menu it was asked from)
@@ -1234,6 +1235,7 @@ namespace wow
             m->AddTextBlock(m->WrapBlock(aiTablesNote.empty() ? res.String(enginetext::AtHelp) : aiTablesNote));
             m->AddButtonText(CmdAiTablesPut, res.String(enginetext::AtPutBack), view);
             m->AddButtonText(CmdAiTablesSave, res.String(enginetext::UrSave), view);
+            m->AddButtonText(0x9099, res.String(enginetext::EdsAi) + " (Ctrl+F7)");     // (round 490) the AI editor: AI.ojd itself
             m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
             m->SetPrevious(BattleMap::Id);
         };

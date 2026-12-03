@@ -16,6 +16,7 @@
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
 #include "core/AiTable.h"
+#include "core/AiOjd.h"
 #include "core/TextOjd.h"
 #include "core/Sprite.h"
 #include "core/Bmp.h"
@@ -1165,4 +1166,45 @@ TEST("texts: texts.txt's lines written and read back, new lines and backslashes 
     CHECK(back.at(21) == "Heavy Lorry");
     CHECK(back.at(1500) == "Two\nlines\twith a \\ in");
     CHECK(wow::TextUnescaped(wow::TextEscaped("a\\nb\n")) == "a\\nb\n");
+}
+
+TEST("AI editor: AI.ojd's records written back the same, sites and types added and taken away, the original's limits")
+{
+    wow::AiOjd doc;
+    doc.records = { { 13, 0, { 1 } }, { 14, 1, { 1 } }, { 15, 2, { 31 } }, { 17, 0, { 50 } }, { 18, 1, { 7 } }, { 19, 2, { 40 } },
+                    { 21, 3, { 0 } }, { 22, 4, { 1 } }, { 23, 5, { 50, 1000, 1200 } }, { 24, 6, { 451, 10, 20, 30, 40 } },
+                    { 30, 3, { 1 } }, { 31, 4, { 2 } }, { 32, 5, { 52, 500, 600 } } };
+    const std::vector<uint8_t> bytes = doc.Write();
+    REQUIRE(bytes.size() == 13 * 5 + 2 * 10 + 6 + 10 + 6);
+    const wow::AiOjd back = wow::AiOjd::Parse(bytes);
+    CHECK(back.Write() == bytes);
+    CHECK(back.Bytes(0) == "FF 0D 00 | 00 00 | 01 00");
+    REQUIRE(back.Types().size() == 2);
+    CHECK_EQ(back.Types()[1].type, 50);
+    CHECK_EQ(back.Types()[1].strengthRecord, 5);
+    CHECK_EQ(int(back.Sites(0, 1).size()), 2);
+    CHECK_EQ(int(back.Sites(1, 2).size()), 1);
+    CHECK(back.Problems(true).empty());
+
+    wow::AiOjd edit = back;
+    const size_t at = edit.AddSite(0, 1, 52, 7, 8, false);      // after sector 1's last site
+    CHECK_EQ(int(at), 10);
+    CHECK_EQ(int(edit.records[at].line), 25);
+    CHECK_EQ(int(edit.Sites(0, 1).size()), 3);
+    edit.AddSite(1, 9, 52, 1, 2, false);                         // a list it hasn't: its side and sector added
+    CHECK_EQ(int(edit.Sites(1, 9).size()), 1);
+    CHECK_EQ(int(edit.records.size()), 13 + 1 + 3);
+    edit.RemoveSite(at);
+    CHECK_EQ(int(edit.Sites(0, 1).size()), 2);
+    const size_t t = edit.AddType(60, 3, 0);
+    CHECK_EQ(int(t), 6);
+    CHECK_EQ(int(edit.Types().size()), 3);
+    edit.RemoveType(t);
+    CHECK_EQ(int(edit.Types().size()), 2);
+
+    edit.records[2].words[0] = 20000;                          // twice it isn't an i16
+    edit.records[8].op = 6; edit.records[8].words = { 50, 1, 2, 3, 4 };   // two points for a turret
+    CHECK_EQ(int(edit.Problems(true).size()), 2);
+    CHECK(edit.Problems(false).empty());
+    CHECK_THROWS(wow::AiOjd::Parse(std::vector<uint8_t>{ 0xFF, 1, 0, 9, 0 }));
 }

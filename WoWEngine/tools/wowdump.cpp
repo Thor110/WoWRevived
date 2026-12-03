@@ -14,6 +14,7 @@
 //   wowdump --models <archive>             read every WOF, IOB and CLS/ATM in an archive and summarise them
 //   wowdump --iob <archive> <name> <palette> <out.bmp>  save a building's pre-rendered picture
 #include "core/AiTable.h"
+#include "core/AiOjd.h"
 #include "core/Archive.h"
 #include "core/Bmp.h"
 #include "core/BuildList.h"
@@ -92,6 +93,7 @@ static int Usage()
         "       wowdump --smk <movie.smk> <outdir> [every]  decode a Smacker movie: frames as BMPs, sound as a WAV\n"
         "       wowdump --save <save file>         print a save's name, date and sections\n"
         "       wowdump --resave <save> [out]      read a save exactly, write it again and compare\n"
+        "       wowdump --aicheck <AI.ojd>         read AI.ojd as the AI editor does, write it again and compare\n"
         "       wowdump --models <archive>         check and summarise every WOF, IOB and CLS\n"
         "       wowdump --iob <archive> <name> <palette> <out.bmp>\n"
         "       wowdump --textures <game folder> <outdir> [level]\n"
@@ -658,6 +660,19 @@ int main(int argc, char** argv)
                 }
             std::printf("%zu entries\n", table.entries.size());
             return 0;
+        }
+        // (round 490, docs/MODERN.md "AI editor") AI.ojd read record by record and written back: the same bytes
+        if (first == "--aicheck" && argc == 3)
+        {
+            std::ifstream in(argv[2], std::ios::binary);
+            const std::vector<uint8_t> original((std::istreambuf_iterator<char>(in)), {});
+            const wow::AiOjd doc = wow::AiOjd::Parse(original);
+            const std::vector<uint8_t> again = doc.Write();
+            const auto types = doc.Types();
+            std::printf("AI.ojd: %zu records, %zu types, %d + %d build sites, %zu past the original's limits; %s\n", doc.records.size(),
+                        types.size(), doc.SiteCount(0), doc.SiteCount(1), doc.Problems(true).size(),
+                        again == original ? "written the same" : "NOT written the same");
+            return again == original ? 0 : 1;
         }
         if (first == "--resave" && (argc == 3 || argc == 4))
         {

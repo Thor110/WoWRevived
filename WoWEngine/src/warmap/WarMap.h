@@ -276,6 +276,7 @@ namespace wow
             return nullptr;
         }
         const AiTweaks& Tweaks() const { return aiTweaks; }
+        void SetObjectClasses(std::map<int, int> classes) { objectClasses = std::move(classes); }   // (round 490, the AI editor)
         void SetAiTweak(std::string_view name, float value) { if (float* f = AiTweakField(aiTweaks, name)) *f = value; }
         const std::map<int, int>& AiWeights() const { return aiWeights; }
         void SetAiWeight(int type, int weight) { aiWeights[type] = weight; }

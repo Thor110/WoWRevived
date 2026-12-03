@@ -907,6 +907,11 @@ network match.
   texts, or every text by number ( ten a page ). Pick one and type: it shows at once and lasts while that game is
   edited ( `\n` is a new line ); **Put back as the game's** undoes it and **Save as a mod** writes
   Mods\Texts\texts.txt. Any mod can carry a texts.txt: `<id> <text>` a line ( `3 Garholm Keep` ).
+- **Ctrl+F7** opens the **AI editor**: AI.ojd, the computer player's table. *How AI.ojd is read* explains its records
+  and bytes and how the computer uses them; *Unit types* sets each type's class and strength; *Build sites* goes side,
+  sector, site and sets where each building goes ( a new site lands where the battle is looking ). By default every
+  change stays within what the original game loads ( *Check it* lists anything past it ); *Use it in this game now*,
+  *Save as a mod* ( Mods\AI editor ) or *Put it in the game's folder* ( the original keeps AI.ojd.original ).
 - **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

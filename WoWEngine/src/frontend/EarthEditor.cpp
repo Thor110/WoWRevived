@@ -2438,7 +2438,8 @@ namespace wow
     // that they are together as options and all can flow between each other easily, similar to H swapping factions,
     // perhaps F1 / F2 / F3 like the economies in the warmap") Ctrl+F1 to Ctrl+F8 from any editor to another (Ctrl, as
     // the war map's own F1-F5 are its views); a game being edited stays open behind the others and comes back with
-    // Ctrl+F3. The AI and OJD editors are WoW Viewer's for now: their rows say so.
+    // Ctrl+F3. The AI editor is the engine's own (round 490, AiEditor.cpp); the OJD editor is WoW Viewer's for now: its row
+    // says so.
     namespace
     {
         constexpr int CmdSaveEditorList = 0x9028, CmdMaker = 0x9045;
@@ -2452,7 +2453,8 @@ namespace wow
         const int id = screen->Id();
         if (id == WarMap::Id) { const WarMap* map = ActiveWarMap(); return map && map->Editing(); }
         return (id >= 0x9054 && id <= 0x9070) || id == CmdEarthDraw || id == CmdEditors || id == CmdSaveEditorList || id == CmdMaker
-            || (id >= 0x903A && id <= 0x9044) || id == 0x9068 || id == 0x9069;
+            || (id >= 0x903A && id <= 0x9044) || id == 0x9068 || id == 0x9069
+            || (id == 0x9099 && aiOjdBack != BattleMap::MenuCommand);     // (round 490) the AI editor, not over a battle
     }
 
     bool FrontEnd::EditorsKey(int key)
@@ -2465,6 +2467,8 @@ namespace wow
         if (screen && screen->Id() == BattleMap::Id && !netMatch && static_cast<BattleMap*>(screen.get())->EditorOn())
         {
             if (which == 4) return true;
+            // (round 490) the AI editor over the held battle, as the battle map editor's A panel opens it
+            if (which == 7) { OpenAiEditor(); return true; }
             SDL_Log("Editors: Ctrl+F%d from the battle map editor", which);
             Execute(Command{ BattleMap::ReturnCommand, 0 });
             // the debriefing passed straight by (the editor's battle settles nothing to read), as its click would
@@ -2484,7 +2488,7 @@ namespace wow
         for (int e = 1; e <= 8; e++)
         {
             m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F" + std::to_string(e) + "  " + res.String(EditorNames[e]), e);
-            if (e >= 7) m->WarnLast();     // (not in the engine yet)
+            if (e >= 8) m->WarnLast();     // (not in the engine yet)
         }
         m->AddTextBlock(m->WrapBlock(editorsNote.empty() ? res.String(enginetext::EdsHelp) : editorsNote));
         m->AddBottomButton(editorsFrom, 0x40F);
@@ -2547,7 +2551,8 @@ namespace wow
             return;
         case 5: stash(); Execute({ CmdSaveEditorList, 0 }); return;
         case 6: stash(); Execute({ CmdMaker, 0 }); return;
-        default: list(enginetext::FillText(res.String(enginetext::EdsNotYet), res.String(EditorNames[std::clamp(which, 7, 8)]))); return;
+        case 7: OpenAiEditor(); return;     // (round 490) AiEditor.cpp
+        default: list(enginetext::FillText(res.String(enginetext::EdsNotYet), res.String(EditorNames[8]))); return;
         }
     }
 }

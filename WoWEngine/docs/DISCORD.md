@@ -184,3 +184,4 @@ new lines go at the end.
 - Battle map editor: U's place menu now places scenery too (trees, houses, silos...), kept with the save; resource buildings on U; O shows the AI's path nodes.
 - Battle map editor: A opens the AI tables over the battle (the computer's war map tweaks and each type's strength), saved as a mod if you like.
 - Battle map editor: T opens the game's texts over the battle: rename a unit, a sector, anything, saved as a mod if you like.
+- Ctrl+F7, the AI editor: AI.ojd opened and explained, byte by byte. Change what the computer thinks each unit is worth and where it builds, then use it in your game, save it as a mod, or put it in the original game's folder: by default every change stays within what the original game loads.

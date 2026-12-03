@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-490 (round 490, v0.3.4 update 490)
+
+- **The AI editor** (V034-PLAN.md 1.7j, Ctrl+F7, the seventh editor; the A panel's last row): AI.ojd, the computer
+  player's table, opened and explained. *How AI.ojd is read* walks through it in six pages: the records and their
+  bytes, the unit types (class and strength), the build sites, the AI's turn every 5 game hours, how it builds, and
+  the limits kept to. *Unit types* lists each type with its class (what the computer does with it) and strength;
+  a type's page cycles its class, takes a new strength, says what one counts for in a Human and a Martian game, and
+  shows its three records' bytes. *Build sites* goes side, sector, site: a site's type (picked from that side's
+  buildings), its point or a fence's two points, and its bytes. Types and sites can be added and taken out.
+- **Kept to the original by default**: every change stays within what WoW.exe's loader takes (types 1-695, classes
+  1-7, strength 0-16383, sectors 1-30, points 0-32767, two points only for fences), and *Check it* lists anything
+  past them. The engine's own level (the row, marked) lifts these for the engine alone.
+- **Use it in this game now** puts the edited file into the war map being edited (its classes, strengths and sites,
+  the battle's site marks too); **Save as a mod** writes Mods\AI editor\AI.ojd; **Put it in the game's folder** writes
+  the game's own AI.ojd (the original reads it), only when the check at the original's level is clean, keeping the
+  first one as AI.ojd.original. Undo (50 steps) and Start again from the file.
+- Underneath: `AiOjd` (core/AiOjd.h: every record kept, line numbers and all, so it writes back the same bytes; Types,
+  Sites, AddSite, AddType, RemoveSite, RemoveType, LimitsFor, Problems); `wowdump --aicheck`, run by check_formats.py
+  on the game's AI.ojd; `FrontEnd::OpenAiEditor / AiEditorMenu / AiEditorCommand / ApplyAiOjdToGame` (AiEditor.cpp),
+  the war map's AI read from bytes once (`ReadAi`); `BattleMap::EditorSector / EditorSetSites / EditorViewMiddle`;
+  texts 2171-2226; a test (147).
+
 ## WoWEngine-update-489 (round 489, v0.3.4 update 489)
 
 - **The game's texts over the battle** (V034-PLAN.md 1.7j, the third editor over a battle): T in the battle map editor

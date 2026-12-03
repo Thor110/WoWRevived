@@ -5,6 +5,33 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 490
+
+- The owner: "the AI and general ojd editor should be intuitive and easy to use, if possible where we can we should
+  explain what sections of the AI.ojd means, how its bytes convert to rules for the AI to state machine follow etc ...
+  try to make it as intuitive and straightforward as it can, again applying the ruleset that every editor has a
+  baseline default level constraint which is geared towards and aimed towards making edits work with the original
+  games engine".
+- The AI editor first (Ctrl+F7); the general OJD editor (Ctrl+F8) is the next round, on the same pattern.
+- Explained in the editor itself, not only in the docs: six *How AI.ojd is read* pages, each class's line on what the
+  computer does with it, a strength's worth in each kind of game, a site's line on how it's used, and every record's
+  bytes beside its fields, so the bytes and the rules can be read side by side.
+- The document keeps every record as it is (line numbers too, though the game skips them, and they aren't always in
+  order on the disc), so an untouched file writes back byte for byte and an edit changes only its own record.
+- The original's level (the default): types 1-695 (the table at 0x518B10 has 696 entries), classes 1-7 (the ones the
+  AI reads), strength 0-16383 (twice it, a Martian game's multiplier, still fits the i16), sectors 1-30, sides 0/1,
+  points 0-32767, op 6 only for fences 451-456 and fences only as op 6. The disc's file is clean at it. An entry past
+  the level isn't taken; *Put it in the game's folder* is refused while the check isn't clean. The engine's level is
+  marked as the other options past the original are.
+- A new site goes where the editor's battle is looking when it's that sector's battle (else beside the sector's last
+  site), so it can be seen at once with I; a fence's second point starts 200 to the right.
+- A site's type is picked from that side's buildings that are their own base type (the game matches a site to a
+  building's base type), keeping a fence a fence at the original's level. A new type starts as a combat unit of
+  strength 10.
+- *Use it in this game now* reads the edited bytes as the war map read the file at its start (one `ReadAi` for both),
+  then lays the AI tables' changes (mods' and the session's) over it again, so the two editors don't undo each other.
+- The game's font has no `|`, so bytes are shown split by `/`.
+
 ## Round 489
 
 - The owner: "the games text editor you mean, excellent work, repo updated, continue". 1.7j's text: any of the game's

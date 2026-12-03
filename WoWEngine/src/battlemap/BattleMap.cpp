@@ -4289,6 +4289,12 @@ namespace wow
         return 0;
     }
 
+    void BattleMap::EditorViewMiddle(int& x, int& y) const
+    {
+        x = scrollX + viewW / 2;
+        y = land.ScreenYToWorldY(x, scrollY + viewH / 2);
+    }
+
     std::vector<int> BattleMap::EditorTypesHere() const
     {
         std::vector<int> types;

@@ -10,6 +10,7 @@
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
 #include "core/AiTable.h"
+#include "core/AiOjd.h"
 #include "core/SaveFile.h"
 #include "core/Random.h"
 #include "core/Seasons.h"
@@ -239,6 +240,23 @@ namespace wow
         std::map<int, std::string> textEdits;                       // the session's
         std::string textEditsPath;
         std::string textsNote;
+        // (round 490, V034-PLAN.md 1.7j, docs/MODERN.md "AI editor") Ctrl+F7: AI.ojd's types and build sites, explained
+        // and edited record by record, kept to what the original game loads unless the engine's level is chosen
+        // (AiEditor.cpp)
+        std::unique_ptr<Screen> AiEditorMenu(int view);
+        bool AiEditorCommand(const Command& command);
+        void OpenAiEditor();
+        void ShowAiEditor(int view);
+        bool ApplyAiOjdToGame(const std::vector<uint8_t>& aiData);
+        float AiMultiplier(bool simHuman) const;
+        std::optional<AiOjd> aiOjd;
+        std::vector<AiOjd> aiOjdUndo;
+        std::map<int, ObjOjd::UnitData> aiOjdUnits;                 // OBJ.ojd's, for the types' names and kinds
+        bool aiOjdOriginal = true;                                  // the level: kept to what the original loads
+        std::string aiOjdNote;
+        int aiOjdBack = 0, aiOjdBackScreen = 0;                     // where the editor's way out goes
+        int aiOjdView = 0, aiOjdSide = 0, aiOjdSector = 1, aiOjdPickFor = -1;
+        bool aiOjdArmed = false;                                    // this page's edits have their undo step already
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The game's own files written back the same (round 431, docs/FORMATS.md gap 4): every archive rebuilt from its
 entries (Dat.wow, MAPS.WoW, sfx.wow and the two VOX archives) and every FFUH entry compressed again, the two start
-saves read and written again, and every unit model taken to OBJ and back; each compared byte for byte.
+saves read and written again, every unit model taken to OBJ and back, and (round 490) AI.ojd read and written again by
+the AI editor; each compared byte for byte.
 
   check_formats.py <wowdump> <game folder>
 
@@ -45,6 +46,13 @@ def main(argv):
         code, out = run([wowdump, '--objcheck', dat])
         ok = code == 0 and out and ' 0 differ' in out[-1]
         print(('ok   ' if ok else 'FAIL ') + 'models: ' + (out[-1] if out else '(nothing)'))
+        bad += not ok
+    # (round 490) AI.ojd read and written back by the AI editor's reader and writer
+    ai = next((os.path.join(game, n) for n in os.listdir(game) if n.lower() == 'ai.ojd'), None)
+    if ai:
+        code, out = run([wowdump, '--aicheck', ai])
+        ok = code == 0 and out and 'written the same' in out[-1]
+        print(('ok   ' if ok else 'FAIL ') + (out[-1] if out else 'AI.ojd: (nothing)'))
         bad += not ok
     print('formats: ' + ('all the same' if not bad else f'{bad} not the same'))
     return 1 if bad else 0

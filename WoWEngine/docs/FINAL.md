@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+127. **Round 490**: The AI editor (Ctrl+F7): AI.ojd explained and edited, kept to the original by default (1.7j).
 126. **Round 489**: The game's texts over the battle map editor's battle (T; mods' texts.txt) (1.7j).
 125. **Round 488**: AI tables over the battle map editor's battle (A: the war map AI's tweaks, a type's strength; mods' ai.txt) (1.7j).
 124. **Round 487**: Scenery placed from U's Everything else (kept as `<save>.sceneryNN`), resource buildings on U, O shows the path nodes (1.9).

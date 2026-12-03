@@ -957,6 +957,11 @@ namespace wow
         int EditorPickedType() const;
         void EditorHealthScaled(int type, double ratio);
         std::vector<int> EditorTypesHere() const;
+        // (round 490, the AI editor) the sector's build-site markers (I) made again from an edited AI.ojd, and a point
+        // for a new site: the middle of the view
+        int EditorSector() const { return setup.sector; }
+        void EditorSetSites(std::vector<Setup::SiteMark> marks) { setup.sites = std::move(marks); }
+        void EditorViewMiddle(int& x, int& y) const;
         int EditorMaxHealth(int type) const { return MaxHealth(type); }
         // (round 487, V034-PLAN.md 1.9) the place menu's Everything else: a scenery type set down where U was pressed,
         // kept with the sector (Ctrl+Z takes it out); the scenery types standing on this map

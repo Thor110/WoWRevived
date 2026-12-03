@@ -841,7 +841,61 @@ third editor on Unit records' conditions (the battle map editor's own battle onl
   line stays. The mods' texts are laid over everything else (`Resources::SetTextEdits`; `GameString` is a text
   without them), from the moment the mods are chosen, the front end's menus included. Texts don't change play, so a
   network match doesn't compare them.
-- *Next for 1.7j*: WoW Viewer's AI and OJD editors brought into the engine.
+- *Next for 1.7j*: WoW Viewer's AI and OJD editors brought into the engine (the AI editor round 490, below).
+
+### AI editor (round 490; V034-PLAN.md 1.7j)
+
+The owner: "the AI and general ojd editor should be intuitive and easy to use, if possible where we can we should
+explain what sections of the AI.ojd means, how its bytes convert to rules for the AI to state machine follow etc ...
+every editor has a baseline default level constraint which is geared towards and aimed towards making edits work with
+the original games engine".
+
+- **Ctrl+F7** from any editor (the Editors list's seventh row), or from the battle map editor over its held battle
+  (also the last row of the A panel, AI tables). It opens the AI.ojd the game reads: a mod's, or the game's own.
+- **What AI.ojd is.** A list of records. Each is `FF`, a line number (two bytes, low first; the game skips it), an
+  opcode (two bytes) and the opcode's numbers (two bytes each):
+
+  | opcode | numbers | what it says | what the computer does with it |
+  |---|---|---|---|
+  | 0 | type | a unit type's entry starts | (the table at 0x518B10, 696 entries) |
+  | 1 | class | the type's AI class | see the classes below |
+  | 2 | strength | what one counts for | times 1.0 in a Human game, 2.0 in a Martian one ([Tweak] multipliers), as it's read |
+  | 3 | side | 0 Humans, 1 Martians | the sites after it are that side's |
+  | 4 | sector | 1-30 | the sites after it are that sector's |
+  | 5 | type, x, y | a build site | the first free site of a wanted type is where it's built |
+  | 6 | type, x, y, x2, y2 | a site with a run | a fence's two ends (451-456 only) |
+
+  The classes: **1** combat unit (counted in its sector's strength, moved and sent to invade), **2** constructor (what
+  an idle factory makes first when none is free), **3** command building (one site a sector), **4** factory (kept
+  busy), **5** other building (built at its sites), **6** resource facility (built as Build Resfac Eagerness says),
+  **7** defence (counted in its sector's defence; one war map counter for a kind).
+- **The AI's turn** (every 5 game hours, survey part07.md 2.1): it gathers its groups and weighs them (count times
+  strength, class 1); scores its frontline sectors by the enemy's strength against its own defences (class 7);
+  invades where its strength beats the enemy's by the Outnumber Force; builds, each at the sector's first free site
+  of the class it wants; then gives each idle factory (4) a constructor (2) to make if none is free, else a combat
+  unit. The editor says all this on six *How AI.ojd is read* pages, the first showing the file's first record's
+  bytes and what they say.
+- **Unit types**: each type with its class's name and strength, ten a page. A type's page: *Class* cycles 1-7, with
+  the line on what the computer does with that class; *Strength* takes a number, with what one counts for in each
+  kind of game; the bytes of its three records (opcodes 0, 1, 2), shown as they change. *Take this type out*; *Add a
+  type the file hasn't* (from OBJ.ojd's types within the table; it starts as a combat unit of strength 10).
+- **Build sites**: the Humans' or the Martians', then a sector (ten a page, with its count), then its sites (type and
+  point, a fence's two points). A site's page: its type (picked from that side's buildings that are their own base
+  type), x and y (and x2, y2), what the site does, and its record's bytes. *Add a site* puts the new one where the
+  battle is looking when it's that sector's battle (else beside the sector's last site); I in the battle map editor
+  shows it once it's in use.
+- **Level: kept to what the original game loads** (the default): types 1-695, classes 1-7, strength 0-16383 (twice it
+  still fits), sectors 1-30, sides 0 and 1, points 0-32767, two points only for fences and fences always with two.
+  A number past these isn't taken (a note says so). **The engine's own level** (marked) lifts them for the engine.
+  **Check it** lists every record past the level chosen, by line and opcode; the disc's file is clean.
+- **Use it in this game now** (with a game being edited): the war map's classes, strengths and sites read again from
+  the edited bytes, the AI tables' changes laid over them again, the battle's site marks too. **Save as a mod**:
+  Mods\AI editor\AI.ojd (with a mod.txt). **Put it in the game's folder**: the game's own AI.ojd, which the original
+  reads too, only while the check at the original's level is clean; the first time it keeps the old one as
+  AI.ojd.original. **Undo** (50 steps), **Start again from the file**.
+- Underneath: `AiOjd` (core/AiOjd.h) keeps every record as it is, line numbers too, so an untouched file writes back
+  byte for byte (a test; `wowdump --aicheck`, in check_formats.py).
+- *Next for 1.7j*: the general OJD editor (Ctrl+F8), on the same pattern.
 
 ### Loose sound files (update 247; PLAN D1)
 

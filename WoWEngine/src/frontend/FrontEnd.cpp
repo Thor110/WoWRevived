@@ -1308,6 +1308,79 @@ namespace wow
         else WriteSaveFile(bridges, std::vector<uint8_t>(text.begin(), text.end()));
     }
 
+    // AI.ojd read for the war map (0x441580): each type's class and strength (times the side's multiplier as the file's
+    // read: 0x441625, fild, fmul, ftol), the computer player's sites (the side not being played, 0x518814; MODERN: its
+    // faction's, which in a civil war is the player's own) and (update 294) both factions' lists. (Round 490: shared
+    // with the AI editor's "Use it in this game now".)
+    namespace
+    {
+        struct AiRead
+        {
+            std::map<int, int> classes, weights;
+            std::map<int, std::vector<WarMap::AiSite>> sites, factionSites[2];
+        };
+    }
+    static AiRead ReadAi(const std::vector<uint8_t>& aiData, float mult, int computerFaction)
+    {
+        AiRead out;
+        AiTable table = AiTable::Load(aiData);
+        for (const auto& [id, e] : table.entries)
+        {
+            out.classes[id] = e.value;
+            out.weights[id] = int(int16_t(int(double(e.weight) * double(mult))));
+        }
+        auto site = [](const AiRule& r) {
+            WarMap::AiSite s{ int16_t(r.words[0]), int16_t(r.words[1]), int16_t(r.words[2]), 0, 0 };
+            if (r.count == 5) { s.x2 = int16_t(r.words[3]); s.y2 = int16_t(r.words[4]); }
+            return s;
+        };
+        for (const auto& [sector, rules] : table.rules[computerFaction])
+            for (const AiRule& r : rules) out.sites[sector].push_back(site(r));
+        for (int f = 0; f < 2; f++)
+            for (const auto& [sector, rules] : table.rules[f])
+                for (const AiRule& r : rules) out.factionSites[f][sector].push_back(site(r));
+        return out;
+    }
+
+    // the player's faction picks the multiplier, as in the game; in a civil war the computer plays the same faction
+    float FrontEnd::AiMultiplier(bool simHuman) const
+    {
+        return simHuman ? ini.GetFloat("Tweak", "AI strength table Human multiplier", 1.0f)
+                        : ini.GetFloat("Tweak", "AI strength table Martian multiplier", 2.0f);
+    }
+
+    // (round 490, docs/MODERN.md "AI editor") the AI editor's AI.ojd used in the game being edited, as StartWarMap reads
+    // the file: the classes, the strengths (with the mods' ai.txt and the AI tables' changes over them) and the sites,
+    // and the battle map editor's site markers (I) made again
+    bool FrontEnd::ApplyAiOjdToGame(const std::vector<uint8_t>& aiData)
+    {
+        WarMap* map = ActiveWarMap();
+        if (!map) return false;
+        const bool simHuman = netMatch ? netMatch->setup.hostHuman != 0 : res.Human();
+        AiRead read;
+        try { read = ReadAi(aiData, AiMultiplier(simHuman), OtherHuman(map->CampaignKind(), simHuman) ? 0 : 1); }
+        catch (const std::exception& e) { SDL_Log("AI editor: %s", e.what()); return false; }
+        AiEdits values;
+        for (const auto& [name, field] : WarMap::AiTweakFields()) values.tweaks[name] = map->Tweaks().*field;
+        values.weights = read.weights;
+        ApplyAiEdits(values, false);
+        aiBase.weights = values.weights;
+        ApplyAiEdits(values, true);
+        map->SetObjectClasses(std::move(read.classes));
+        map->SetAi(map->Tweaks(), std::move(values.weights), std::move(read.sites));
+        if (BattleMap* bm = dynamic_cast<BattleMap*>(battleMap ? battleMap.get() : screen && screen->Id() == BattleMap::Id ? screen.get() : nullptr))
+        {
+            std::vector<BattleMap::Setup::SiteMark> marks;
+            for (int f = 0; f < 2; f++)
+                if (auto it = read.factionSites[f].find(bm->EditorSector()); it != read.factionSites[f].end())
+                    for (const WarMap::AiSite& a : it->second) marks.push_back({ a.type, a.x, a.y, f });
+            bm->EditorSetSites(std::move(marks));
+        }
+        map->SetFactionSites(std::move(read.factionSites[0]), std::move(read.factionSites[1]));
+        SDL_Log("AI editor: AI.ojd used in this game");
+        return true;
+    }
+
     void FrontEnd::StartWarMap(const std::string& gamePath, const std::string& name, int slot, bool loaded, const std::vector<uint8_t>* bytes)
     {
         lastGamePath = gamePath;    // (update 351: the save editor's edits open it again)
@@ -1425,39 +1498,16 @@ namespace wow
         std::map<int, std::vector<WarMap::AiSite>> sites, factionSites[2];
         if (auto ai = files.Resolve("AI.ojd"))
         {
-            std::vector<uint8_t> aiData = ReadFileBytes(*ai);
-            // each weight times the side's multiplier as the file's read (0x441625: fild, fmul, ftol). (The player's
-            // faction picks it, as in the game; in a civil war the computer plays the same faction.)
             // (a network match: the host's faction on both machines, as the simulation's)
             const bool simHuman = netMatch ? netMatch->setup.hostHuman != 0 : res.Human();
-            const float mult = simHuman ? ini.GetFloat("Tweak", "AI strength table Human multiplier", 1.0f)
-                                           : ini.GetFloat("Tweak", "AI strength table Martian multiplier", 2.0f);
             try
             {
-                AiTable table = AiTable::Load(aiData);
-                for (const auto& [id, e] : table.entries)
-                {
-                    classes[id] = e.value;
-                    weights[id] = int(int16_t(int(double(e.weight) * double(mult))));
-                }
-                // the computer player's sites: the side not being played (0x518814); MODERN: its faction's, which in a
-                // civil war is the player's own
-                for (const auto& [sector, rules] : table.rules[OtherHuman(campaign, simHuman) ? 0 : 1])
-                    for (const AiRule& r : rules)
-                    {
-                        WarMap::AiSite site{ int16_t(r.words[0]), int16_t(r.words[1]), int16_t(r.words[2]), 0, 0 };
-                        if (r.count == 5) { site.x2 = int16_t(r.words[3]); site.y2 = int16_t(r.words[4]); }
-                        sites[sector].push_back(site);
-                    }
-                // (update 294) both factions' lists (rules[0] the Humans'), for "Building from the war map"
-                for (int f = 0; f < 2; f++)
-                    for (const auto& [sector, rules] : table.rules[f])
-                        for (const AiRule& r : rules)
-                        {
-                            WarMap::AiSite site{ int16_t(r.words[0]), int16_t(r.words[1]), int16_t(r.words[2]), 0, 0 };
-                            if (r.count == 5) { site.x2 = int16_t(r.words[3]); site.y2 = int16_t(r.words[4]); }
-                            factionSites[f][sector].push_back(site);
-                        }
+                AiRead read = ReadAi(ReadFileBytes(*ai), AiMultiplier(simHuman), OtherHuman(campaign, simHuman) ? 0 : 1);
+                classes = std::move(read.classes);
+                weights = std::move(read.weights);
+                sites = std::move(read.sites);
+                factionSites[0] = std::move(read.factionSites[0]);
+                factionSites[1] = std::move(read.factionSites[1]);
             }
             catch (const std::exception& e) { SDL_Log("AI.ojd: %s", e.what()); }
         }
