@@ -5,6 +5,12 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 471
+
+- **The grey icons are the Human side's; the Human units among the Martian green ones are leftovers** (the owner's
+  reading): kept in the files, noted to be filtered out of anything that offers icons (V034-PLAN.md 2.22). Until then
+  the editor's default for the other side's types stays the grey set, which never shows them.
+
 ## Round 470
 
 - **Every icon set kept for a use** (the owner: "there are also some unit icons like the first set you showed which

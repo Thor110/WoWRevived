@@ -165,3 +165,4 @@ new lines go at the end.
 - Each menu list can have its own height limit too (Keys room, Saves room and so on), for screens with different backdrops.
 - In the editor, Build Lists (with the option on) now also offer the other side's units and buildings after the builder's own.
 - Editor option: show the other side's units in a Build List with grey icons (default) or coloured ones.
+- Noted: some Martian Build List icons are leftover Human pictures from development; they'll be filtered out later.

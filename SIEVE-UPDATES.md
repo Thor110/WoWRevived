@@ -187,3 +187,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 468 | 468 (the engine at 383) | - | - | WoWEngine only: each list's own menu room |
 | 469 | 469 (the engine at 383) | - | - | WoWEngine only: the editor's Build Lists with the other side's types |
 | 470 | 470 (the engine at 383) | - | - | WoWEngine only: the editor's choice of icon set for the other side's types |
+| 471 | 471 (the engine at 383) | - | - | WoWEngine only: notes on the leftover Build List icons |

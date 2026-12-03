@@ -767,6 +767,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 105. **Round 468**: each list's own room (`[Menu pages]` "<list> room", a mod's "<list> room"), FrontEnd::MenuRoom(list).
 106. **Round 469**: the editor's Build Lists with the other side's types of the builder's kind (WarMap::BuildOptions).
 107. **Round 470**: `[Editor] "Other side's icons"` (grey or coloured); the Build List's icon sets written up (ARTWORK.md).
+108. **Round 471**: the leftover icons noted for filtering (ARTWORK.md, V034-PLAN.md 2.22).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

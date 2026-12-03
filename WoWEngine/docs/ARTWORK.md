@@ -259,9 +259,22 @@ table counter frame (record 23). Dumped from the Martian file (the owner: "there
 - **Frames 0-149, the coloured set**: every type of both sides, each on its side's backing. In a side's own file the
   other side's types are there too, on this side's green backing (the owner's "green building icons ... just
   development leftovers"): pictures of the other side never shown in the game.
-- **Frames 150-299 (0x96 on), the grey set**: the same pictures greyed, every type. The game draws an item it can't
+- **Frames 150-299 (0x96 on), the grey set**: the same pictures greyed, every type (the owner: the Human side's own
+  icons, below). The game draws an item it can't
   build with these (0x4619A0); the editor draws the other side's types with them (`[Editor] "Other side's icons"=0`).
 - **Frames 300 on**: empty placeholders (the backing only), a slot for every type number past the two sets.
+
+The owner's reading (round 471): "the grey ones I believe are the human side ones ... as the martian green ones have
+human units on some of them with slightly different colour renders, as mentioned they look to be development left
+overs". So the grey pictures are taken as the Human side's own icons (the Human Build List's look), and the Human
+units among the Martian file's green-backed coloured frames as leftovers from development: renders of the Human
+units in other colours, never meant to be seen.
+
+**Noted, to filter them out** (V034-PLAN.md 2.22): a list of the leftover frames, each a Human type's frame in the
+Martian file's coloured set (found by the unit table: a type of faction 0 whose counter frame falls in 0-149 there),
+kept out of every picker that shows icons (the editor's lists with "Other side's icons"=1, an icon browser, a mod's
+icon tools), the grey frame used in their place. The Human file's own sets to be dumped the same way to see whether it
+holds Martian leftovers too.
 
 Uses, each noted or built: the grey set for "can't build" (the game's) and for the other side's types in the editor
 (round 469, built); the coloured set's other-side pictures as the other side's icons where colour matters

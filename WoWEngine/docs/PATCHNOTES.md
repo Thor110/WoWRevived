@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-471 (round 471, v0.3.4 update 471)
+
+- Notes only: the owner's reading of the Build List icons kept in ARTWORK.md (the grey set the Human side's own
+  icons; the Human units among the Martian file's green-backed pictures leftovers from development, in other colour
+  renders), and a filter for those leftovers planned (V034-PLAN.md 2.22, TASKLIST A43). The settings' text updated
+  to match.
+
 ## WoWEngine-update-470 (round 470, v0.3.4 update 470)
 
 - `[Editor] "Other side's icons"` (0 by default): with Build lists in the editor, the other side's types are drawn
