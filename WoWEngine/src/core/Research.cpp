@@ -231,15 +231,61 @@ namespace wow
         return std::to_string(days % 10000) + text.Get(days > 1 ? 0x45E : 0x45D);
     }
 
+    bool Research::AddOwnPage(int besidePage, int number)
+    {
+        int plan = -1;
+        for (const Page& p : pages)
+        {
+            if (p.number == number) return false;
+            if (p.number == besidePage) plan = p.plan;
+        }
+        if (plan < 0 || size_t(plan) >= plans.size()) return false;
+        pages.push_back({ number, plan, 1, {}, 0, human ? 0x18 : 0x14 });
+        plans[size_t(plan)].pages.push_back(int(pages.size()) - 1);
+        return true;
+    }
+
+    void Research::AddOwnItem(int page, int kind, int type, int preType, int hours, const std::string& name,
+                              int researchName, int researchingText, int researchedText, std::array<std::string, 3> texts)
+    {
+        int at = -1;
+        for (size_t p = 0; p < pages.size(); p++) if (pages[p].number == page) { at = int(p); break; }
+        if (at < 0 || byType.count(type)) return;
+        const bool was = notifications;
+        notifications = false;
+        Item item;
+        item.number = int(items.size());
+        item.kind = kind;
+        item.type = type;
+        item.total = std::max(1, hours);
+        item.name = name;
+        item.researchName = researchName;
+        item.researchingText = researchingText;
+        item.researchedText = researchedText;
+        item.page = at;
+        if (auto pre = byType.find(preType); pre != byType.end()) item.pre[0] = pre->second;
+        pages[size_t(at)].items.push_back(item.number);
+        byType[type] = item.number;
+        ownTexts[item.number] = std::move(texts);
+        items.push_back(item);
+        TryMakeAvailable(items.back());
+        notifications = was;
+    }
+
     std::string Research::NameWithTime(const Item& item, bool playingHuman) const
     {
         if (item.kind == TriggerItem) return "Trigger";
+        if (auto own = ownTexts.find(item.number); own != ownTexts.end())
+            return own->second[0] + " (" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ")";
         return text->Get(item.researchName) + " (" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ")";
     }
 
     std::string Research::StatusText(const Item& item, bool playingHuman) const
     {
         if (item.kind == TriggerItem) return "Trigger";
+        if (auto own = ownTexts.find(item.number); own != ownTexts.end())
+            return item.state == Done || item.state == Obsolete ? own->second[2]
+                 : own->second[1] + " <<" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ">>";
         if (item.state == Done || item.state == Obsolete) return text->Get(item.researchedText);
         return text->Get(item.researchingText) + " <<" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ">>";
     }

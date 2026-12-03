@@ -149,7 +149,8 @@ Martians' pods show it:
     on a timer      The original's: [Tweak] "Pods" and "Pod Interval (hours)".
     built           [Modern] "Pod requests" = 1: the pod at the end of a Martian vehicle factory's Build List,
                     a sector clicked on the war map for it, landing [Tweak] "Pod request hours" later.
-    researched      (To come) the same request from the research panel, as a research item.
+    researched      [Modern] "Pod requests" = 2: "Pods from Mars" researched first (General Enhancements,
+                    its own page "Landing Pods"), then built as above.
 
 Every way in uses the same rule, so whoever sets it (the player, a mod, a campaign) sets it once for all of
 them, and each way can be turned on or off without the others. When you make something new, ask whether it fits

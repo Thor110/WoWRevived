@@ -8,6 +8,30 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-477 (round 477, v0.3.4 update 477)
+
+- Pods researched as a unit (the owner: "the research panel version is so that you can research it as a unit"):
+  `[Modern] "Pod requests"` = 2 (Modern Gameplay, "Pod requests: researched, then in the Build Lists"). A Martian
+  player's research has a page of its own, "Landing Pods", at the end of General Enhancements (the owner: "as a
+  research option it should go under general enhancements"), with "Pods from Mars" on it, open from the start; it
+  takes `[Tweak] "Pod research hours"` (240, ten cycles). Until it's done the tripod factories don't offer the pod;
+  once it is, they do, and ordering one works as with 1 (the sector picked on the war map, landing "Pod request
+  hours" later).
+- The page is added at the end of its plan and the item on it, so saves made with or without them load either way
+  (round 438's rule). A Martian computer player never researches it. Not in a network game.
+- "IMAGE NOT FOUND" (the owner: "make a blank image tile that just uses the background image colour and has text
+  saying IMAGE NOT FOUND ... for new research options"): no picture of the game's shows a pod (all 38 Martian
+  research pictures checked), so a research page without a picture shows a placeholder in the side's own picture
+  size and background colour: `DAT\research\image_not_found_human.png` (334 x 234, the papers' colour) and
+  `image_not_found_martian.png` (310 x 240, the panel's purple), shipped as examples to paint over. A page's own
+  picture goes in `DAT\research\<human | martian>_page_<NN>.png` (the pods' page is 62); without either file the
+  engine draws the placeholder itself.
+- Checked: a pod landing in a Human-held sector starts a battle, as in the game ("Pod landed in enemy sector" with
+  Attack, then the battle map with the pod in its crater). The war map's log now says "among the Humans" for one.
+- The "Pod requests" row now steps through none, in the Build Lists, and researched then in the Build Lists.
+- Noted for next (the owner): skirmish invasions mostly without builder units, and a list of the unit types a
+  skirmish may send (V034-PLAN.md 2.26).
+
 ## WoWEngine-update-476 (round 476, v0.3.4 update 476)
 
 - Pods asked for in play (V034-PLAN.md 2.23, the owner's design: "something you can set in the research panel or if

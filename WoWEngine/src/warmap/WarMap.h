@@ -237,7 +237,8 @@ namespace wow
         // or if it is a build option ... then you might pick a sector on the warmap") [Modern] "Pod requests": 0 none,
         // as the original; 1 the pod in a Martian vehicle factory's Build List, its sector picked on the war map
         // (right click: drawn), landing when it's built, [Tweak] "Pod request hours" after it's ordered
-        void SetPodRequests(int mode, int hours) { podRequests = mode; podRequestHours = std::max(1, hours); }
+        void SetPodRequests(int mode, int hours, int researchHours = 240) { podRequests = mode; podRequestHours = std::max(1, hours); podResearchHours = std::max(1, researchHours); }
+        bool PodsOffered(int ref) const;   // (round 477) the pod in this factory's list: 1 always, 2 once researched
         static constexpr uint32_t PodTargetTag = 0x504F0000;   // a requested pod's entry: its sector in the low byte
         void SetZoomerSpeed(float speed) { zoomerSpeed = speed; }  // [Tweak] "Warmap Zoomer Speed" (dword_4E9F3C, 1.5)
         void SetClunting(int res, int adj) { clunRes = std::max(1, res); clunAdj = adj; for (auto& g : grids) g.size = 0; LayoutAll(); }
@@ -536,6 +537,7 @@ namespace wow
         int podCount = 8;                // [Tweak] "Pods" (the original's 8, fixed in its code)
         PodChoice podChoice;             // [Tweak] "Pod sector", "Pod load", "Pod units" (round 475)
         int podRequests = 0, podRequestHours = 72;   // (round 476)
+        int podResearchHours = 240;                  // (round 477) [Tweak] "Pod research hours"
         int podPickRef = -1;             // (round 476) the factory whose pod waits for its sector to be picked
         void LandPod(int sector, const std::vector<int>& load, bool requested);
         bool RequestPod(int ref, int sector);

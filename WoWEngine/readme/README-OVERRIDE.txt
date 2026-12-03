@@ -116,3 +116,17 @@ the name and folder are right.
 2. Edit the frames you want (keep the size, or work at 2x, 4x or 8x).
 3. Put the edited PNGs in the same folder as the .spr (see 3).
 4. Tick Enhanced assets and look at the screen that uses the sprite.
+
+## Research pictures for new pages (round 477)
+
+A research page that has no picture of the game's (WoW Engine's own pages, such as the Martians' "Landing Pods",
+page 62, or a mod's) shows, in order of what's found:
+
+1. `dat\research\<human | martian>_page_<NN>.png`, NN the page's number (`martian_page_62.png` for Landing Pods);
+2. `dat\research\image_not_found_<human | martian>.png`, the blank "IMAGE NOT FOUND" examples that ship in `DAT\research`;
+3. one the engine draws: the side's picture size in its background colour with "IMAGE NOT FOUND" on it.
+
+These are read whether or not Enhanced assets is on (there's no picture of the game's to fall back on). Make them
+the size of the side's pictures: Human 334 x 234, Martian 310 x 240. The Martian ones are drawn see-through over the
+panel, as the game draws its own; magenta (255, 0, 255) is see-through in both. The two examples are a page's
+background colour with the words on it, to paint over or to copy for a new page.

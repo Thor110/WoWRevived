@@ -5,6 +5,33 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 477
+
+- (The owner) "the research panel version is so that you can research it as a unit, I think I was wrong in that it
+  would make sense to request it from the research menu": the research panel unlocks the pod; the Build List orders
+  it. [Modern] "Pod requests": 0 none, 1 always in the tripod factories' lists, 2 once researched.
+- The research item is WoW Engine's own (Research::AddOwnItem) on a page of WoW Engine's own (Research::AddOwnPage),
+  "Landing Pods" (page 62), at the end of General Enhancements, after Surveillance. First placed on the Handling
+  Machine's page; the owner moved it: "I think as a research option it should go under general enhancements". No
+  prerequisite: it's open from the start. Its texts are the engine's own in five languages; page and item go at the
+  end so a save's pages and items keep their places either way.
+- (The owner) "there is also a research image that I believe has the pods in it", then "yeah there isnt a pod that is
+  my bad": every Martian research picture (0x31A-0x33F) was checked; none shows a pod (0x31A-0x320 are empty).
+- (The owner) "make a blank image tile that just uses the background image colour and has text saying IMAGE NOT
+  FOUND this can tile out for new research options and remind me to make some or get you to make some ... make a
+  default empty one for both factions from the current ones as examples": dat\research\image_not_found_human.png
+  and _martian.png, each the side's picture size in the colour measured from its research screen (the papers
+  #E1D5CA, the Martian panel #342551). A page with no picture of the game's takes <side>_page_<NN>.png, else the
+  side's image_not_found, else one the engine draws in the same colours. Pictures for new research pages are on the
+  task list (A49) for the owner or for us to make.
+- (The owner) "make sure that pods can land in enemy sectors and kick off a battlemap battle like they can in the game
+  already, it should just work": it did (LandPod sets the pod flag; DetectBattles raises "Pod landed in enemy sector"
+  and the battle follows). Seen in play; the log line now names a landing among the Humans.
+- Only the player's own Martian research has it, so a Martian computer player's choices are the original's.
+- (The owner, round 477) Skirmish invasions should mostly leave out builder units ("they arent much use or any use in
+  battle for the human units"), still possible when pushed that way, and the types a skirmish sends should be a list
+  to choose from, re-using the battle map editor's unit list: V034-PLAN.md 2.26, next.
+
 ## Round 476
 
 - The requested pod's first way in is the Build List: the player's Martian tripod factories (96-98), whose lists are

@@ -103,9 +103,7 @@ namespace wow
         }
         // (round 476) [Modern] "Pod requests": the player's Martian vehicle factories (the tripods', 96-98) end their
         // list with the pod
-        if (podRequests == 1 && !match && (self >= 96 && self <= 98) && unitData.count(warmap::PodType)
-            && (at < 0 || counters[size_t(at)].players) && !PlayersHuman())
-            out.push_back(warmap::PodType);
+        if (PodsOffered(ref)) out.push_back(warmap::PodType);
         return out;
     }
 
@@ -400,12 +398,28 @@ namespace wow
         return true;
     }
 
+    // (round 476) the player's Martian tripod factories (96-98) offer the pod with [Modern] "Pod requests" 1; with 2
+    // (round 477) once the Martians' research has the pod done
+    bool WarMap::PodsOffered(int ref) const
+    {
+        if (podRequests < 1 || match || PlayersHuman() || ref < 0 || size_t(ref) >= table.size()) return false;
+        const int self = table[size_t(ref)].Type();
+        const int at = CounterOf(ref);
+        if (self < 96 || self > 98 || !unitData.count(warmap::PodType) || (at >= 0 && !counters[size_t(at)].players)) return false;
+        if (podRequests == 1) return true;
+        for (const auto& r : research)
+            if (r && !r->Human())
+                if (const Research::Item* item = r->ItemFor(warmap::PodType))
+                    return item->state == Research::Done || item->state == Research::Obsolete;
+        return false;
+    }
+
     // (round 476) a requested pod: its own entry at the end of the factory's queue, the sector picked for it (0 drawn
     // as the pods' rules say) kept in the entry's target; it lands when its [Tweak] "Pod request hours" are done
     bool WarMap::RequestPod(int ref, int sector)
     {
         auto it = factories.find(ref);
-        if (it == factories.end() || podRequests != 1) return false;
+        if (it == factories.end() || !PodsOffered(ref)) return false;
         ObjectTail& f = it->second;
         if (f.queue.entries.size() >= 32) return false;
         BuildEntry e;

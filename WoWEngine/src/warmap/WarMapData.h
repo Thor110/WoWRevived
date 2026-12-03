@@ -26,6 +26,7 @@ namespace wow::warmap
     constexpr int MapWidth = 1498, MapHeight = 2544;
     constexpr int MapGType = 0x7D, SectorMapGType = 0x7E;
     constexpr int MiniMapGType = 0x7F, MiniMapHighlightGType = 0x82, MiniSectorGType = 0x83;
+    constexpr int PodPage = 62;        // (round 477) the pod's own research page, in General Enhancements after Surveillance (61)
     constexpr int PodType = 0xB3;      // (round 473) the pod's unit type (Pod.iob; the battle map's LandPod)
     constexpr int PaletteGroup = 0x2ED; // hw: {S}W{S}W in slot 6, {S}W{S}I in 5, {S}WGI in 9
     constexpr int NormalLevel = 11;     // 0x49BE70 sets every value's level to 0xB

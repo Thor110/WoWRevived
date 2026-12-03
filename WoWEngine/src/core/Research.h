@@ -61,6 +61,15 @@ namespace wow
             std::string name;          // +0x0C: "Trigger" or the type's name
             int researchName = 0, researchingText = 0, researchedText = 0; // the type's records 40-42
         };
+        // (round 476, [Modern] "Pod requests" 2) an item of WoW Engine's own, at the end of the page numbered page
+        // (so an older save's items keep their places), its prerequisite the item for preType; its texts are the
+        // engine's own ids (Resources::String reads them; text holds the game's only, so the name is given too)
+        // (round 477) a page of WoW Engine's own, numbered number, at the end of the plan that holds the page
+        // numbered besidePage (so an older save's pages keep their places); nothing if there's no such page or the
+        // number is taken. The screen gives it its name and picture (ResearchScreen, "IMAGE NOT FOUND" without one)
+        bool AddOwnPage(int besidePage, int number);
+        void AddOwnItem(int page, int kind, int type, int preType, int hours, const std::string& name,
+                        int researchName, int researchingText, int researchedText, std::array<std::string, 3> texts);
         // A page (0x45CB70): its number in the category table, its plan, +0x60, its items; on the screen how far
         // it's unrolled (+0x44, up to +0x48: 0x18 Human, 0x14 Martian)
         struct Page { int number = 0; int plan = 0; uint8_t fresh = 1; std::vector<int> items; int height = 0, full = 0; };
@@ -184,6 +193,7 @@ namespace wow
         std::vector<Plan> plans;
         std::vector<Page> pages;
         std::map<int, int> byType;
+        std::map<int, std::array<std::string, 3>> ownTexts;   // (round 476) an own item's research, researching, researched
         int selectedPlan = -1, currentPage = -1, selectedItem = -1; // +0x58, +0x5C, +0x60
         int idle = 0;                      // +0x64
         uint8_t flag6C = 0, flag6D = 0;    // +0x6C (0xB8), +0x6D (0xB9)

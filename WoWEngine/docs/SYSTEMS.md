@@ -53,7 +53,7 @@ campaigns". The pattern, as the pods have it:
   "Pod load", "Pod units"; a mod's and a custom campaign's keys over them, the campaign's last and strict).
 - Each way in a toggle over the same rule, off by default: on a timer (the original's, "Pods", "Pod Interval
   (hours)"), built ([Modern] "Pod requests" = 1, a Martian vehicle factory's Build List, the sector picked on the war
-  map), researched (to come: the research panel's own request).
+  map), researched ("Pod requests" = 2, round 477: "Pods from Mars" unlocks the Build List's pod).
 - Whatever sets the rule sets it for every way in; each way can be on or off without the others.
 
 README-MODS.txt section 5 tells mod makers the same, with other things that might fit (a missile strike, reinforcements,

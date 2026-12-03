@@ -169,7 +169,9 @@ namespace wow::enginetext
         KyBuildList, KyBigMap, KyEdPlaceMenu,                                                                 // 2076-2078 (round 463)
         PdSector, PdLoad, PdSectorTip, PdLoadTip, PdDrawn, PdLoadScout, PdLoadHandling, PdLoadDigging, PdSectorN,  // 2079-2087 (round 475)
         PdPick, PdRequests, PdRequestsTip, PdReqOff, PdReqBuild,                                             // 2088-2092 (round 476)
-        Last = 2092,
+        PdReqResearch, PdResName, PdResearching, PdResearched, PdItemName,                                    // 2093-2097 (round 477)
+        PdPageName, PdPageText, ResNoImage,                                                                  // 2098-2100 (round 477)
+        Last = 2100,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -879,6 +881,14 @@ namespace wow::enginetext
         { PdRequestsTip, { "Whether a pod can be asked for in play: in a Martian vehicle factory's Build List, then a sector picked on the war map for it to land in.", "Si une capsule peut être demandée en jeu : dans la liste de construction d'une usine martienne, puis un secteur choisi sur la carte.", "Ob eine Kapsel im Spiel angefordert werden kann: in der Bauliste einer marsianischen Fabrik, dann ein Sektor auf der Kriegskarte gewählt.", "Se una capsula può essere richiesta in gioco: nella lista di costruzione di una fabbrica marziana, poi un settore scelto sulla mappa.", "Si se puede pedir una cápsula en juego: en la lista de construcción de una fábrica marciana, y luego un sector elegido en el mapa." } },
         { PdReqOff, { "none, as the original", "aucune, comme l'original", "keine, wie im Original", "nessuna, come l'originale", "ninguna, como el original" } },
         { PdReqBuild, { "in the Build Lists", "dans les listes de construction", "in den Baulisten", "nelle liste di costruzione", "en las listas de construcción" } },
+        { PdReqResearch, { "researched, then in the Build Lists", "recherchées, puis dans les listes", "erforscht, dann in den Baulisten", "ricercate, poi nelle liste", "investigadas, luego en las listas" } },
+        { PdResName, { "Pods from Mars", "Capsules de Mars", "Kapseln vom Mars", "Capsule da Marte", "Cápsulas de Marte" } },
+        { PdResearching, { "Researching pods from Mars", "Recherche : capsules de Mars", "Erforsche Kapseln vom Mars", "Ricerca: capsule da Marte", "Investigando cápsulas de Marte" } },
+        { PdResearched, { "Pods can now be ordered from the tripod factories.", "Les capsules peuvent être commandées aux usines de tripodes.", "Kapseln können jetzt in den Dreibeinfabriken bestellt werden.", "Le capsule possono essere ordinate alle fabbriche di tripodi.", "Las cápsulas pueden pedirse a las fábricas de trípodes." } },
+        { PdItemName, { "Pod", "Capsule", "Kapsel", "Capsula", "Cápsula" } },
+        { PdPageName, { "Landing Pods", "Capsules d'atterrissage", "Landekapseln", "Capsule di atterraggio", "Cápsulas de aterrizaje" } },
+        { PdPageText, { "Machines sent from Mars in a pod, to land wherever on Earth we choose.", "Des machines envoyées de Mars dans une capsule, pour atterrir où nous voulons sur Terre.", "Maschinen, in einer Kapsel vom Mars geschickt, landen auf der Erde, wo wir wollen.", "Macchine inviate da Marte in una capsula, per atterrare dove vogliamo sulla Terra.", "Máquinas enviadas desde Marte en una cápsula, para aterrizar donde queramos en la Tierra." } },
+        { ResNoImage, { "IMAGE NOT FOUND", "IMAGE INTROUVABLE", "BILD NICHT GEFUNDEN", "IMMAGINE NON TROVATA", "IMAGEN NO ENCONTRADA" } },
         { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },
         { PdDrawn, { "drawn, as the original", "au hasard, comme l'original", "zufällig, wie im Original", "a caso, come l'originale", "al azar, como el original" } },
         { PdLoadScout, { "a Scout Machine", "une machine d'éclaireur", "eine Spähmaschine", "una macchina esploratrice", "una máquina exploradora" } },

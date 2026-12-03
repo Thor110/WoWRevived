@@ -233,7 +233,7 @@ namespace wow
             // (round 476) a requested pod: the window shuts and the war map waits for its sector to be picked
             if (type == warmap::PodType)
             {
-                if (podRequests == 1 && !battle) { podPickRef = ref; buildWindow.reset(); }
+                if (PodsOffered(ref) && !battle) { podPickRef = ref; buildWindow.reset(); }
                 return result;
             }
             if (!ItemEnabled(ref, type)) return result;

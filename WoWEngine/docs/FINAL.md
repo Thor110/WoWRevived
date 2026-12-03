@@ -773,6 +773,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 111. **Round 474**: Build List tooltips with the description ([Modern] "Build List tips" 0/1/2, 1 the default by the owner's choice; WarMap::BuildWindowTip, wrapped with WrapText).
 112. **Round 475**: pods' landing sector and load chosen or drawn ([Tweak] "Pod sector", "Pod load", "Pod units"; mod.txt keys; two Modern Gameplay rows; WarMap::PodChoice in DropPod; a custom campaign's own keys over them). The request in play (research or Build List, then a sector picked on the war map) and the PS1 port (K7, a very last) noted.
 113. **Round 476**: pods requested in play from a Martian factory's Build List, the sector picked on the war map ([Modern] "Pod requests", [Tweak] "Pod request hours"; WarMap::RequestPod, podPickRef, the queue entry's target tagged with the sector; LandPod shared with DropPod); the "one feature, several ways in" modding note.
+114. **Round 477**: the pod as a Martian research item ([Modern] "Pod requests" 2; Research::AddOwnPage, page 62 "Landing Pods" at the end of General Enhancements, and Research::AddOwnItem on it; WarMap::PodsOffered; [Tweak] "Pod research hours"); ResearchScreen::OwnPicture, the "IMAGE NOT FOUND" placeholder (dat\research\image_not_found_<side>.png, <side>_page_<NN>.png); pods landing among the Humans checked to start their battle.
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

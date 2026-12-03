@@ -69,6 +69,10 @@ namespace wow
         void BuildDetail();                // 0x45D3F0 / 0x45DD50
         int SpriteWidth(int gtype) const;
         int SpriteHeight(int gtype) const;
+        // (round 477) a page without a picture of the game's (WoW Engine's own pages, a mod's): its own PNG,
+        // dat\research\<human | martian>_page_<NN>.png, else dat\research\image_not_found_<human | martian>.png,
+        // else one made here, the side's picture size in its background colour with "IMAGE NOT FOUND" on it
+        void OwnPicture(int pageNumber);
         void Activate(size_t hotspot);     // a hotspot's command (0x45ECB0: a click, Enter or Space)
         void PageGoes();                   // 0x45E4A0: the speech faded, the delay dropped
         int PageSpeech() const;            // the shown page's speech sound (0 for none)
@@ -77,6 +81,8 @@ namespace wow
         Research& research;
         std::function<bool(int)> choose;
         std::map<int, ObjOjd::ResearchPageInfo> pageInfo;
+        Resources::ColourImage ownPicture;  // (round 477) the shown page's, when it has none of the game's
+        bool ownPictureMade = false;        // made here (no PNG found): "IMAGE NOT FOUND" is written over it
         Colours colours;
         int openRate;
         bool animating = false;            // 0xBC re-posting itself

@@ -933,7 +933,8 @@ namespace wow
             m->SetLastTip(res.String(enginetext::PdLoadTip));
             // (round 476) a pod asked for in play, from a Build List
             m->AddButtonText(CmdPodRequests, enginetext::FillText(res.String(enginetext::PdRequests),
-                res.String(std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1) ? enginetext::PdReqBuild : enginetext::PdReqOff)));
+                res.String(std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2) == 2 ? enginetext::PdReqResearch
+                           : std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2) == 1 ? enginetext::PdReqBuild : enginetext::PdReqOff)));
             m->SetLastPlate(0x38, 0x39);
             m->SetLastTip(res.String(enginetext::PdRequestsTip));
         }
@@ -1500,8 +1501,9 @@ namespace wow
                 SDL_Log("War map: pods land in sector %d (0 drawn), load %d (0 drawn), %zu chosen units", choice.sector, choice.load, choice.units.size());
             map->SetPodChoice(std::move(choice));
             // (round 476) a pod asked for in play; not in a network game (the match's rules don't carry it yet)
-            map->SetPodRequests(networkGame || netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1),
-                                std::clamp(ini.GetInt("Tweak", "Pod request hours", 72), 1, 720));
+            map->SetPodRequests(networkGame || netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2),
+                                std::clamp(ini.GetInt("Tweak", "Pod request hours", 72), 1, 720),
+                                std::clamp(ini.GetInt("Tweak", "Pod research hours", 240), 1, 2000));
             if (pods != 8 || hours != 24) SDL_Log("War map: %d pods, one every %d hours", pods, hours);
         }
         map->SetZoomerSpeed(ini.GetFloat("Tweak", "Warmap Zoomer Speed", 1.5f));
@@ -1815,7 +1817,7 @@ namespace wow
         break;
         case CmdPodRequests:
         {
-            ini.SetInt("Modern", "Pod requests", std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 1) ? 0 : 1);
+            ini.SetInt("Modern", "Pod requests", (std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2) + 1) % 3);   // (round 477: off, built, researched)
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);
         }
@@ -2144,7 +2146,10 @@ namespace wow
                 c.glowFirst = settings.colours.glowFirst;
                 c.glowLast = settings.colours.glowLast;
                 const int rate = res.Human() ? ini.GetInt("Research", "Human Open Rate", 20) : ini.GetInt("Research", "Martian Open Rate", 10);
-                auto rs = std::make_unique<ResearchScreen>(res, *map->LocalResearch(), researchPages, c, rate);
+                // (round 477) WoW Engine's own pages: their names and texts (pictures: ResearchScreen::OwnPicture)
+                auto pages = researchPages;
+                pages.try_emplace(warmap::PodPage, ObjOjd::ResearchPageInfo{ enginetext::PdPageName, 0, enginetext::PdPageText });
+                auto rs = std::make_unique<ResearchScreen>(res, *map->LocalResearch(), std::move(pages), c, rate);
                 if (netMatch && netMatch->playing) rs->SetChoose([map](int item) { map->IssueResearch(item); return true; });
                 Show(std::move(rs));
             }

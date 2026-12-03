@@ -1,5 +1,8 @@
 #include "frontend/ResearchScreen.h"
 
+#include "core/EngineText.h"
+#include "core/Png.h"
+
 #include <SDL3/SDL_keycode.h>
 
 #include <algorithm>
@@ -27,6 +30,31 @@ namespace wow
         exitRect = { human ? 0x1AF : 0x1B7, human ? 0x1A4 : 0x1BD, SpriteWidth(ExitSprite), SpriteHeight(ExitSprite) };
         Layout();
         BuildDetail();
+    }
+
+    void ResearchScreen::OwnPicture(int pageNumber)
+    {
+        const bool human = res.Human();
+        const std::string side = human ? "human" : "martian";
+        for (const std::string& path : { "dat\\research\\" + side + "_page_" + std::to_string(pageNumber) + ".png",
+                                         "dat\\research\\image_not_found_" + side + ".png" })
+        {
+            auto data = res.LoadFile(path);
+            if (!data) continue;
+            try
+            {
+                PngImage png = DecodePng(*data);
+                ownPicture = { png.width, png.height, std::move(png.rgba) };
+                // (magenta, the game's see-through, as the PNG overrides have it)
+                for (uint32_t& px : ownPicture.rgba) if ((px & 0xFFFFFFu) == 0xFF00FFu) px = 0;
+                return;
+            }
+            catch (const std::exception&) {}
+        }
+        // none found: the side's picture size (as the game's pictures are) in its background colour
+        const int w = human ? 334 : 310, h = human ? 234 : 240;
+        ownPicture = { w, h, std::vector<uint32_t>(size_t(w) * size_t(h), human ? 0xFFE1D5CAu : 0xFF342551u) };
+        ownPictureMade = true;
     }
 
     int ResearchScreen::SpriteWidth(int gtype) const
@@ -111,8 +139,11 @@ namespace wow
         const Research::Page& page = research.Pages()[size_t(g)];
         auto info = pageInfo.find(page.number);
         const int picture = info != pageInfo.end() ? info->second.picture : 0;
-        const int w = picture ? SpriteWidth(picture) : 0;
-        blueprint = { human ? 0x118 : 0x143, human ? 0x16 : 0x2F, w, picture ? SpriteHeight(picture) : 0 };
+        ownPicture = {};
+        ownPictureMade = false;
+        if (!picture || !res.GetFrame(picture, 0)) OwnPicture(page.number);
+        const int w = ownPicture.width ? ownPicture.width : picture ? SpriteWidth(picture) : 0;
+        blueprint = { human ? 0x118 : 0x143, human ? 0x16 : 0x2F, w, ownPicture.width ? ownPicture.height : picture ? SpriteHeight(picture) : 0 };
         // a text window: its lines, size and place (centred as the side does it)
         auto add = [&](const std::string& text, int wrap, int y, int level, int item, Rect area) {
             Line l;
@@ -310,7 +341,14 @@ namespace wow
             // Martians' picture and proposals are see-through, as the game shows them (the owner, update 265)
             const Canvas::Blend look = human ? Canvas::Blend::Opaque : Canvas::Blend::Translucent;
             if (human) canvas.DrawSprite(0x8C, 0, blueprint.x, blueprint.y);
-            if (info != pageInfo.end() && info->second.picture) canvas.DrawSprite(info->second.picture, 0, blueprint.x, blueprint.y, 0, look);
+            if (ownPicture.width)
+            {
+                canvas.DrawColour(ownPicture, blueprint.x, blueprint.y, 0, ownPicture.height, look);
+                if (ownPictureMade)
+                    canvas.DrawString(TextFont, res.String(enginetext::ResNoImage),
+                                      { blueprint.x, blueprint.y + blueprint.h / 2 + 30, blueprint.w, 12 }, TextCentreX, colours.heading);
+            }
+            else if (info != pageInfo.end() && info->second.picture) canvas.DrawSprite(info->second.picture, 0, blueprint.x, blueprint.y, 0, look);
             if (proposals.w) canvas.DrawSprite(0x90, 0, proposals.x, proposals.y, 0, look);
             for (const Line& l : detail) canvas.DrawString(TextFont, l.text, { l.x, l.y, 0, 0 }, 0, l.level);
         }

@@ -965,11 +965,13 @@ namespace wow
         std::string types;
         for (int type : load)
             if (unitData.count(type)) { AddUnit(type, sector, !human); types += (types.empty() ? "" : ",") + std::to_string(type); }
-        if (requested) SDL_Log("War map: a requested pod landed in sector %d carrying %s", sector, types.c_str());
-        else SDL_Log("War map: pod %d of %d landed in sector %d carrying %s", pods, podCount, sector, types.c_str());
         // who holds it now the pod's units are in (each one added worked it out again, 0x43CEB0 -> 0x43CA40), as
         // Human 0 / Martian 1 / no one 2: one no one held is the Martians' now, and PodLanded only notes the landing
         int who = owner[size_t(sector)] == 2 ? 2 : (owner[size_t(sector)] == 0) == human ? 0 : 1;
+        // (round 477) the log says whose sector it came down in: among the Humans it's a battle (DetectBattles)
+        const char* among = who == 0 ? ", among the Humans" : "";
+        if (requested) SDL_Log("War map: a requested pod landed in sector %d carrying %s%s", sector, types.c_str(), among);
+        else SDL_Log("War map: pod %d of %d landed in sector %d carrying %s%s", pods, podCount, sector, types.c_str(), among);
         if (who == 0) { podFlag[size_t(sector)] = true; return; }
         RaiseEvent(PodLanded, sector);
     }
@@ -1122,6 +1124,20 @@ namespace wow
             research[0] = std::make_unique<Research>(human, true, unitData, res.Text(), modifiers, human, local);
             research[1] = std::make_unique<Research>(OtherIsHuman(), false, unitData, res.Text(), modifiers, ModifierHuman(false), other);
         }
+        // (round 477, [Modern] "Pod requests" 2, the owner: "the research panel version is so that you can research it as a
+        // unit", then "it should go under general enhancements") the pod as a Martian research item on a page of its
+        // own, "Pods from Mars" (PodPage), at the end of General Enhancements, open from the start; before a save's
+        // research is read, so a save made with it keeps its state and one made without it starts it afresh. No
+        // picture of the game's shows a pod: the page has the "IMAGE NOT FOUND" picture until one is made
+        if (podRequests == 2 && !match && !PlayersHuman())
+            for (auto& r : research)
+                if (r && !r->Human() && r->Local())     // (the player's own: a Martian computer player never spends time on it)
+                {
+                    r->AddOwnPage(61, warmap::PodPage);
+                    r->AddOwnItem(warmap::PodPage, Research::UnitItem, warmap::PodType, -1, podResearchHours, res.String(enginetext::PdItemName),
+                                  enginetext::PdResName, enginetext::PdResearching, enginetext::PdResearched,
+                                  { res.String(enginetext::PdResName), res.String(enginetext::PdResearching), res.String(enginetext::PdResearched) });
+                }
         if (save && !save->research.empty())
         {
             // 0x41AC40: HRSH then MRSH (0x45A160 reads the tag, then 0x4584C0)
