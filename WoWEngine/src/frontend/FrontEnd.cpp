@@ -2409,6 +2409,13 @@ namespace wow
                 m->ViewSelectedMap();
             }
         }
+        // (round 461) Ctrl+F from the battle map editor: the editor asked for once its war map is back
+        if (editorAfterBattle && screen && screen->Id() == WarMap::Id)
+        {
+            const int which = editorAfterBattle;
+            editorAfterBattle = 0;
+            if (WarMap* m = ActiveWarMap(); m && m->Editing()) GoToEditor(which);
+        }
         // (round 400) the demo battle: minutes idle on the main menu start one; between battles (the result, a menu)
         // the next starts after five seconds
         {

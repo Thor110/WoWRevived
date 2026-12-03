@@ -203,6 +203,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A30. (Round 460, the owner) Groups placed and dragged in triangles (a grid for many), shown so by the hologram
 - [ ] A31. (Round 460, the owner) A battle map as a game's starting level, made by hand or script, the war map after
   it; live moves between the two; groups for large multiplayer: V034-PLAN.md 5.5
+- [x] A32. (Round 461) The battle map editor: buildings, scenery and pods dragged; a vehicle alone out of its group or
+  into another (Ctrl+Shift); the pod in the place menu; Ctrl+F1-F8 from the battle map editor (V034-PLAN.md 1.7g-1.7j)
+- [ ] A33. (Round 461, the owner) The original earth as it is with its homes moved (2.17); one icon recoloured per side
+  (2.18); the original's limits measured (2.19); every editor over the battle without leaving it (1.7j)
 - [ ] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a
   constructor needed, the place found by the AI's placement rules: V034-PLAN.md 1.7c
 - [ ] A29. (Round 460, the owner) Undo and redo in single-player play through the records: V034-PLAN.md 1.7d

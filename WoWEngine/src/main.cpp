@@ -305,6 +305,7 @@ namespace
             else if (k == "shift") keys.push_back(SDLK_LSHIFT);
             else if (k == "ctrl") keys.push_back(SDLK_LCTRL);
             else if (k == "nomods") keys.push_back(SDLK_LALT);
+            else if (k == "ctrlshift") keys.push_back(SDLK_RCTRL);     // (round 461) both held
             else if (k == "comma") keys.push_back(SDLK_COMMA);
             else if (k == "pause") keys.push_back(SDLK_PAUSE);   // (update 283: a network match's pause)
             else if (k == "period") keys.push_back(SDLK_PERIOD);
@@ -1081,6 +1082,7 @@ int main(int argc, char** argv)
                 if (key < 0 && key > WaitKey) sync();
                 if (key == int(SDLK_LSHIFT)) { SDL_SetModState(SDL_KMOD_LSHIFT); continue; }
                 if (key == int(SDLK_LCTRL)) { SDL_SetModState(SDL_KMOD_LCTRL); continue; }
+                if (key == int(SDLK_RCTRL)) { SDL_SetModState(SDL_Keymod(SDL_KMOD_LCTRL | SDL_KMOD_LSHIFT)); continue; }
                 if (key == int(SDLK_LALT)) { SDL_SetModState(SDL_KMOD_NONE); continue; }
                 if (key <= MoveKey && key > WaitKey)
                 {

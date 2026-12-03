@@ -8,6 +8,27 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-461 (round 461, v0.3.4 update 461)
+
+- The battle map editor's Ctrl drag now takes **buildings** (press on the ground the building stands on) and
+  **scenery**: trees, houses, lamps and landed pods, each shown as the hologram (green or red) and set down where the
+  button is let go. **Ctrl+Z** puts each back. A moved building keeps its health, side and group, and its new place is
+  written to the save as the vehicles' are. A scenery object's shadow is part of the ground's lighting, so it stays
+  where it was until the map is made again.
+- **Ctrl+Shift** and the left button on a vehicle takes it alone: let go on open ground and it stands in a group of its
+  own; let go on another group's vehicle of the same side and it joins that group, whatever the types. Ctrl+Z puts it
+  back in its old group. (The save keeps its war map grouping for now: the battle's groups are the editor's.)
+- **U**'s list of Martian units starts with **A pod**, landing where U was pressed (as P does).
+- **Ctrl+F1 to Ctrl+F8 from the battle map editor**: it's left as Return to Warmap leaves it (the debriefing passed
+  by), then the editor asked for opens; Ctrl+F3 is back to the war map editor.
+- Noted: the original earth as it is with the homes put anywhere (V034-PLAN.md 2.17); one icon recoloured for each
+  side in place of the files' two copies (2.18); the original's limits measured, begun in ENGINE_LIMITS.md (2.19);
+  every editor over the battle without leaving it (1.7j); the game's own Build Lists as the editor's place menu, an option beside U's (1.7k); the game's files cleaned of padding and duplicates and laid
+  out for the original executable too, and the engine's own simple factions for other games (far future).
+- Underneath: BattleMap::EditorMoveBuilding (a building started again where it's set down), EditorMoveProp and
+  PropGround, EditorNewGroup and AddGroupSlots (AddGroup split), FreeGround (Die's ground taken out alone),
+  EditorDragUndo; the screenshot script's `ctrlshift`; engine text EdPlacePod (2075) in the five languages.
+
 ## WoWEngine-update-460 (round 460, v0.3.4 update 460)
 
 - The battle map editor's drag: hold **Ctrl** and press the left button on a vehicle to pick it up (with the selection

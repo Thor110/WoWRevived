@@ -115,6 +115,29 @@ namespace wow
         }
     }
 
+    // vt+0xE8's part of a death: the ground an object (and its parts still standing) kept, let go; (round 461) a
+    // building the editor moves lets its ground go so too
+    void BattleMap::FreeGround(const Unit& u)
+    {
+        auto t = setup.units->find(u.type);
+        if (t == setup.units->end()) return;
+        // vt+0xE8 (0x48A9A0): a category 0, 2 or 3 object, not a tree, frees its footprint (0x47C3A0 with 2)
+        // (a mine's own, 0x48CB60: flag 8, if it was built)
+        if (u.type >= 0x273 && u.type <= 0x276)
+        {
+            if (double(Progress(u)) > 0.9999) land.ClearOccupied(int(u.x), int(u.y), Radius46(u.type), 8);
+        }
+        else if (const int c = t->second.category; u.fenceOf < 0 && (c == 0 || c == 2 || c == 3) && !(u.type >= 0xCF && u.type <= 0xE5))
+            land.ClearOccupied(int(u.x), int(u.y), Radius46(u.type), 2);
+        // and its parts still standing theirs (its children go with it, 0x47EAA0)
+        for (const Attached& a : u.attached)
+            if (a.part >= 0 && size_t(a.part) < t->second.parts.size() && a.light < 0 && !a.wof)
+            {
+                const int pt = t->second.parts[size_t(a.part)].a;
+                if (modelFootprint.count(pt)) land.ClearOccupied(int(u.x) + a.ox, int(u.y) + a.oy, Radius46(pt), 2);
+            }
+    }
+
     // 0x80A0 (0x489FA0): the object posts itself 0x8057 (gone) and makes its type's destruction effect (+0x98,
     // 0x488070) at its point, ftol(+0x84 + its +0x41 byte x 1.414) up, with its parent as the firer; the battle's
     // key building (the Martian Base 0x33E where the kind is 3, else the Communications Centre 0x78; Parliament
@@ -168,21 +191,7 @@ namespace wow
             return;
         }
         if (t == setup.units->end()) return;
-        // vt+0xE8 (0x48A9A0): a category 0, 2 or 3 object, not a tree, frees its footprint (0x47C3A0 with 2)
-        // (a mine's own, 0x48CB60: flag 8, if it was built)
-        if (u.type >= 0x273 && u.type <= 0x276)
-        {
-            if (double(Progress(u)) > 0.9999) land.ClearOccupied(int(u.x), int(u.y), Radius46(u.type), 8);
-        }
-        else if (const int c = t->second.category; u.fenceOf < 0 && (c == 0 || c == 2 || c == 3) && !(u.type >= 0xCF && u.type <= 0xE5))
-            land.ClearOccupied(int(u.x), int(u.y), Radius46(u.type), 2);
-        // and its parts still standing theirs (its children go with it, 0x47EAA0)
-        for (const Attached& a : u.attached)
-            if (a.part >= 0 && size_t(a.part) < t->second.parts.size() && a.light < 0 && !a.wof)
-            {
-                const int pt = t->second.parts[size_t(a.part)].a;
-                if (modelFootprint.count(pt)) land.ClearOccupied(int(u.x) + a.ox, int(u.y) + a.oy, Radius46(pt), 2);
-            }
+        FreeGround(u);
         if (quietly) return;    // 0x495BB0: 0x807B to both players, off its list and out of the world, nothing more
         const int z = int(double(u.drive.lift) - double(t->second.size41) * -1.414);
         Explode(t->second.field98, int(u.x), int(u.y), z);

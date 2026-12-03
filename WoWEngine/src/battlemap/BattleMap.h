@@ -447,6 +447,7 @@ namespace wow
                       // and still standing (+0x110)
                       int fenceOf = -1, prevPost = -1, postsLaid = 0, postsLeft = 0;
                       bool dieQuietly = false;  // its dieAt is a quiet one (vt+0x78 0x495BB0: no explosion)
+                      bool editorMoved = false; // (round 461) a building the editor moved: its place goes back to the save
                       int startSeq = 0;     // the order it started in (0x495740 adds it to the screen's children,
                                             // 0x440060 on [dword_4D2550+0x20], which the update goes through)
                     };
@@ -929,6 +930,7 @@ namespace wow
         bool OrderingPlayers() const { return !viewOther; }
         int Sector() const { return setup.sector; }
         void EditorPlace(BattleGroup g);
+        void EditorLandPod();       // (round 461) the place menu's pod: landed where U was pressed
         // (round 458, V034-PLAN.md 2.10, the owner: "a holographic light green theoretical model of units and buildings
         // when we drag them off the build menu") the group held under the mouse as a light green hologram (red where
         // play wouldn't take it) until a click sets it down there; Escape sets it down where U was pressed
@@ -946,12 +948,22 @@ namespace wow
         // (round 460, V034-PLAN.md 1.7, the owner: "drag and drop any old map element around the map within reason as
         // per the red/green viewing rules") Ctrl + the left button on a vehicle in the editor: it (or the selection it's
         // in) dragged as the hologram, set down where the button is let go; Ctrl+Z puts them back
-        struct DragMove { int id; float x, y; };
+        // (round 461) a building dragged too (moved where it stands, started again there), and Shift+Ctrl a single
+        // vehicle out of its group (a group of its own) or onto another's vehicle (into that group)
+        struct DragMove { int id; float x, y; int group = -1; bool building = false; bool prop = false; };   // (prop: id is its index)
         std::vector<int> dragIds;
+        bool dragOne = false;
+        int dragProp = -1;                  // (round 461) a scenery object (props' index) being dragged
+        bool Dragging() const { return !dragIds.empty() || dragProp >= 0; }
+        void PropGround(size_t index, bool take);
+        void EditorMoveProp(size_t index, float x, float y);
+        bool EditorMoveBuilding(size_t index, float x, float y);
+        int EditorNewGroup(int like);       // an empty battle group like another's (no war map object of its own)
         struct MoveUndo { std::vector<DragMove> was; size_t groundAt; };
         std::vector<MoveUndo> moveUndo;
-        bool EditorDragStart(int x, int y);
-        void EditorDragDrop();          // the type's model cut out (CutOut), empty when none of it is on the map
+        bool EditorDragStart(int x, int y, bool alone);
+        void EditorDragDrop();
+        void EditorDragUndo();          // the type's model cut out (CutOut), empty when none of it is on the map
         static constexpr int HoloW = 200, HoloH = 200;
         bool HoloPoint(int& wx, int& wy) const;
         bool HoloOk(int wx, int wy) const;
@@ -1015,7 +1027,9 @@ namespace wow
         bool PostOk(int x, int y, int size, bool water) const;  // 0x47B610 over a footprint at a world point
         void DrawPlacing(Canvas& canvas) const;
         void PlaceNow(int x0, int y0, int x1, int y1);          // the order (0x80A4 -> packet 0x16)
-        void AddGroup(const BattleGroup& g);                    // a construction made in the sector during the battle (0x43CD10)
+        void AddGroup(const BattleGroup& g);
+        void AddGroupSlots(const BattleGroup& g);               // (round 461) a group's own lists, no units yet
+        void FreeGround(const Unit& u);                         // (round 461) Die's ground let go, alone                    // a construction made in the sector during the battle (0x43CD10)
         void KillGroupOf(int ref);                              // 0x80A0 to a construction cancelled from the Build List
         static bool IsFence(int type) { return type >= 451 && type <= 456; }
         void LayFence(size_t index);                            // vt+0x24 0x48D800 and the start 0x4989F0

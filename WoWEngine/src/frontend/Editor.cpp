@@ -57,6 +57,7 @@ namespace wow
         constexpr int CmdEditObject = 0x9068;       // (round 387) an object's own menu: param list x 1000 + its place
         constexpr int CmdEditGroup = 0x9069;        // a unit's group one larger (param + 100000) or one smaller
         constexpr int TypesPerPage = 8;
+        constexpr int PlacePod = 99999;             // (round 461) CmdBattlePlaceUnit's param for a pod
         constexpr int PerPage = 5;          // (update 351: 8 before; two new-save rows above them now; 354: and Make a campaign)
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3, Multiverse = 4 };     // (Multiverse: round 374)
         std::string KindPath(int kind, bool human, int slot)
@@ -249,6 +250,13 @@ namespace wow
             BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
             WarMap* map = ActiveWarMap();
             if (!bm || !map) return true;
+            if (command.param == PlacePod)
+            {
+                bm->EditorLandPod();
+                std::unique_ptr<Screen> keep = std::move(battleMap);
+                Show(std::move(keep));
+                return true;
+            }
             const int type = command.param % 100000;
             const bool building = command.param >= 1000000;
             const bool players = bm->OrderingPlayers();
@@ -801,9 +809,14 @@ namespace wow
         if (map)
             for (const auto& [type, u] : map->Units())
                 if (u.category == kind + 1 && u.faction == faction && u.nameText && type != 59) types.push_back(type);
-        const int pages = std::max(1, int((types.size() + TypesPerPage - 1) / TypesPerPage));
+        // (round 461, the owner: "for the pod ... we can find it in a menu somewhere, like the build menu alongside
+        // everything else") the Martians' units list a pod as well, a row of each page (so the menu still fits 640x480)
+        const bool pod = kind == 0 && faction == 1;
+        const size_t per = pod ? TypesPerPage - 1 : TypesPerPage;
+        const int pages = std::max(1, int((types.size() + per - 1) / per));
         page = std::clamp(page, 0, pages - 1);
-        for (size_t i = size_t(page) * TypesPerPage; i < types.size() && i < size_t(page + 1) * TypesPerPage; i++)
+        if (pod) m->AddButtonText(CmdBattlePlaceUnit, res.String(enginetext::EdPlacePod), PlacePod);
+        for (size_t i = size_t(page) * per; i < types.size() && i < size_t(page + 1) * per; i++)
         {
             m->AddButtonText(CmdBattlePlaceUnit, res.String(map->Units().at(types[i]).nameText), kind * 1000000 + faction * 100000 + types[i]);
             if (types[i] == 122) m->WarnLast();     // (the Matter Transfer Station: LENS.md "The tip")

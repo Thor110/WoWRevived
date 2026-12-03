@@ -745,6 +745,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 97. **Round 460**: the battle map editor's Ctrl+drag of vehicles as the hologram, Ctrl+Z; war map buildings and undo
     in play noted (V034-PLAN.md 1.7c, 1.7d).
 
+98. **Round 461**: buildings, scenery and pods dragged in the battle map editor; a vehicle dragged alone out of its
+    group or into another; the pod in the place menu; Ctrl+F1-F8 from the battle map editor; the original's limits
+    begun in ENGINE_LIMITS.md; homes on the original earth, recoloured icons and cleaned files noted (V034-PLAN.md).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

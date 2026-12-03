@@ -147,6 +147,26 @@ game, or `wowdump --package`).
 
 ---
 
+## The .ojd files and the executable's counts (round 461, begun)
+
+The owner (round 461): "learning the limits of the original ojd format and executable, such as in how many units and
+types and ai things it can handle". What's measured so far, from the English game's own files (`wowdump --units
+OBJ.ojd`, `wowdump --ai AI.ojd`), and what's still to find:
+
+| What | The original's | How it was found |
+|------|----------------|------------------|
+| Unit type records in OBJ.ojd | **538**, numbered up to **1008** | `wowdump --units` |
+| By category | 67 vehicles (1), 59 buildings (2), 85 of category 3, 327 of category 4 (scenery, parts, effects) | the same |
+| Battle units a war map counter's type makes | 1, 3 or 5 in the files (505, 18 and 15 types) | the same |
+| Battle units in one war map group | 256 in the save's form; the original copes with far fewer (the war map editor's + and - say where) | SAVES.md "Groups up to 256" |
+| AI.ojd | **130** entries (value and weight), and a list of rules for each of the 30 sectors per side | `wowdump --ai` |
+| Sectors | **30**, fixed in the executable's tables | above, "War Map" |
+
+Still to find, in the executable (each a test of the original as it is, LENS.md's first lens): the most objects one
+battle holds (the world's lists and the grid's buckets), the most battle groups, the most war map objects, how many
+types OBJ.ojd may hold before the tables indexed by type overflow, and the AI's own tables' sizes. WoW Engine keeps
+none of these as limits: they're the frame the lens shows in red.
+
 ## Sprite / Minimap Format (.SPR)
 
 Used for `maps\hmin%02d.spr` and `maps\mmin%02d.spr` (minimap sprites).

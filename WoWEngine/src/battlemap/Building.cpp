@@ -141,26 +141,8 @@ namespace wow
     // makes them.
     void BattleMap::AddGroup(const BattleGroup& g)
     {
-        setup.groups.push_back(g);
+        AddGroupSlots(g);
         const int gi = int(setup.groups.size()) - 1;
-        selected.push_back(false);
-        groupPlayers.push_back(g.Players());
-        groupRetreat.push_back(0);
-        groupLeft.push_back(false);
-        groupStance.push_back(1);
-        groupTargets.push_back(GroupTarget{});
-        groupMode.push_back(0);
-        groupRange.push_back(100000);
-        groupTicks.push_back(0);
-        groupInterval.push_back(90);
-        groupHomeX.push_back(0);
-        groupHomeY.push_back(0);
-        groupBusy.push_back(false);
-        groupHalted.push_back(false);
-        groupOrdered.push_back(false);
-        groupArrived.push_back(0);
-        groupSelfMove.push_back(false);
-        grounds.push_back(GroundGroup{});
         for (size_t slot = 0; slot < g.places.size(); slot++)
         {
             Unit u{};
@@ -179,6 +161,29 @@ namespace wow
         }
         RecomputeGroup(gi);
         RekeyViews();
+    }
+
+    void BattleMap::AddGroupSlots(const BattleGroup& g)
+    {
+        setup.groups.push_back(g);
+        selected.push_back(false);
+        groupPlayers.push_back(g.Players());
+        groupRetreat.push_back(0);
+        groupLeft.push_back(false);
+        groupStance.push_back(1);
+        groupTargets.push_back(GroupTarget{});
+        groupMode.push_back(0);
+        groupRange.push_back(100000);
+        groupTicks.push_back(0);
+        groupInterval.push_back(90);
+        groupHomeX.push_back(0);
+        groupHomeY.push_back(0);
+        groupBusy.push_back(false);
+        groupHalted.push_back(false);
+        groupOrdered.push_back(false);
+        groupArrived.push_back(0);
+        groupSelfMove.push_back(false);
+        grounds.push_back(GroundGroup{});
     }
 
     void BattleMap::KillGroupOf(int ref)
@@ -223,10 +228,10 @@ namespace wow
     // as a small one
     bool BattleMap::HoloOk(int wx, int wy) const
     {
-        if (!holo && dragIds.empty()) return false;
+        if (!holo && !Dragging()) return false;
         auto u = setup.units->find(holoType);
         const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
-        const bool building = holoBuilding;
+        const bool building = holoBuilding && dragProp < 0;     // (round 461: scenery tested as a small thing)
         const bool water = holoType >= 0x27 && holoType <= 0x29;
         return PostOk(wx, wy, building ? ((2 * half) + 14) & ~15 : 16, building && water);
     }
@@ -234,12 +239,10 @@ namespace wow
     void BattleMap::DrawHolo(Canvas& canvas) const
     {
         int wx, wy;
-        if ((!holo && dragIds.empty()) || !HoloPoint(wx, wy)) return;
+        if ((!holo && !Dragging()) || !HoloPoint(wx, wy)) return;
         const bool ok = HoloOk(wx, wy);
         uint32_t* px = canvas.Pixels();
         const int cw = canvas.Width(), ch = canvas.Height();
-        const int cx = std::clamp(wx, 0, std::max(0, land.WorldWidth() - 1));
-        const int sx = wx - scrollX, sy = land.ProjectY(wy, land.HeightAt(cx, std::max(0, wy))) - scrollY;
         // light green (or red), half seen through, every third line brighter: a hologram's look
         auto tint = [&](int x, int y, int lum) {
             if (x < 0 || y < 0 || x >= cw || y >= ch) return;
@@ -275,7 +278,8 @@ namespace wow
         // no model to show: the space it takes, filled, on the ground
         auto u = setup.units->find(holoType);
         const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
-        const int size = holoBuilding ? ((2 * half) + 14) & ~15 : 24, h = size / 2;
+        // (round 461) scenery: its own ground's size (Radius46), kept to a sensible square
+        const int size = dragProp >= 0 ? std::clamp(2 * Radius46(holoType), 16, 96) : holoBuilding ? ((2 * half) + 14) & ~15 : 24, h = size / 2;
         for (int y = -h; y <= h; y += 2)
             for (int x = -h; x <= h; x += 2)
             {
@@ -289,17 +293,72 @@ namespace wow
 
 namespace wow
 {
-    // (round 460) a drag begun on a vehicle under the mouse: the selected vehicles it's among, else its own group's
-    bool BattleMap::EditorDragStart(int x, int y)
+    // (round 460) a drag begun on a vehicle under the mouse: the selected vehicles it's among, else its own group's;
+    // (round 461) with Shift that vehicle alone (out of its group, or into another's where it's let go); a building
+    // under the mouse is dragged on its own
+    bool BattleMap::EditorDragStart(int x, int y, bool alone)
     {
         const Unit* under = HotspotAt(x, y);
-        if (!under || !under->vehicle)
+        if (!under)
         {
-            SDL_Log("Editor: no vehicle under %d,%d to drag", x, y);
+            // a building has no hotspot of its own unless its type gives one: the one whose ground the point is on
+            const int wx = x + scrollX, wy = land.ScreenYToWorldY(wx, y + scrollY);
+            double best = 1e18;
+            for (const Unit& u : units)
+            {
+                if (u.vehicle || !IsBuilding(u) || IsFence(u.type) || u.fenceOf >= 0) continue;
+                const double r = std::max(16, Radius46(u.type)), dx = u.x - wx, dy = u.y - wy, d = dx * dx + dy * dy;
+                if (d <= r * r && d < best) { best = d; under = &u; }
+            }
+        }
+        const bool building = under && !under->vehicle && IsBuilding(*under) && !IsFence(under->type) && under->fenceOf < 0;
+        if (!under || (!under->vehicle && !building))
+        {
+            // (round 461) else the scenery whose ground the point is on (a tree, a house, a lamp, a landed pod)
+            const int wx = x + scrollX, wy = land.ScreenYToWorldY(wx, y + scrollY);
+            double best = 1e18;
+            int found = -1;
+            for (size_t i = 0; i < props.size(); i++)
+            {
+                const Prop& p = props[i];
+                if (!p.alive) continue;
+                const double r = std::max(16, Radius46(p.type)), dx = p.x - wx, dy = p.y - wy, d = dx * dx + dy * dy;
+                if (d <= r * r && d < best) { best = d; found = int(i); }
+            }
+            if (found >= 0)
+            {
+                dragIds.clear();
+                dragOne = false;
+                dragProp = found;
+                holoType = props[size_t(found)].type;
+                holoBuilding = true;
+                holoPic.clear();
+                holoOffsets = { { 0.0f, 0.0f } };
+                PropGround(size_t(found), false);       // (its own ground let go while it's carried)
+                SDL_Log("Editor: scenery (type %d) picked up to drag", holoType);
+                return true;
+            }
+            SDL_Log("Editor: nothing under %d,%d to drag", x, y);
             return false;
         }
-        const bool inSelection = under->group >= 0 && size_t(under->group) < selected.size() && selected[size_t(under->group)];
         dragIds.clear();
+        dragOne = false;
+        holoType = under->type;
+        holoBuilding = building;
+        holoPic.clear();
+        if (!CutOut(holoType, HoloW, HoloH, holoPic)) holoPic.clear();
+        if (building || alone)
+        {
+            dragIds.push_back(under->id);
+            dragOne = !building;
+            holoOffsets = { { 0.0f, 0.0f } };
+            // a building's own ground let go while it's carried, so the hologram isn't red over where it stood
+            // (EditorMoveBuilding takes it up again wherever it's set down)
+            if (building) FreeGround(*under);
+            SDL_Log("Editor: %s picked up to drag", building ? "a building" : "a vehicle alone");
+            return true;
+        }
+        const bool inSelection = under->group >= 0 && size_t(under->group) < selected.size() && selected[size_t(under->group)];
         for (const Unit& u : units)
         {
             if (!u.vehicle) continue;
@@ -308,8 +367,6 @@ namespace wow
             if (take) dragIds.push_back(u.id);
         }
         if (dragIds.empty()) return false;
-        holoType = under->type;
-        holoBuilding = false;
         {
             double cx = 0, cy = 0;
             std::vector<const Unit*> ms;
@@ -322,14 +379,95 @@ namespace wow
             if (spread < Radius46(holoType)) holoOffsets = Formation(int(ms.size()), holoType);     // (all on one spot: spread out)
             else for (const Unit* u : ms) holoOffsets.push_back({ float(u->x - cx), float(u->y - cy) });
         }
-        holoPic.clear();
-        if (!CutOut(holoType, HoloW, HoloH, holoPic)) holoPic.clear();
         SDL_Log("Editor: %zu vehicles picked up to drag", dragIds.size());
         return true;
     }
 
+    // (round 461) a building moved where it stands: its ground, view objects, lights and parts let go, then started
+    // again at the new point (its health, side, group and war map object kept); its place goes back to the save
+    bool BattleMap::EditorMoveBuilding(size_t index, float x, float y)
+    {
+        if (index >= units.size()) return false;
+        Unit& u = units[index];
+        if (u.vehicle || IsFence(u.type) || u.fenceOf >= 0) return false;
+        ClearFootprint(u);
+        StopUnitSounds(u);
+        FreeGround(u);
+        for (const Attached& a : u.attached)
+            if (a.light >= 0 && size_t(a.light) < lights.size()) lights[size_t(a.light)].alive = false;
+        objects.erase(std::remove_if(objects.begin(), objects.end(), [&](const ViewObject& o) { return o.unit == int(index); }), objects.end());
+        u.savedHealth = u.health;
+        u.x = std::clamp(x, 0.0f, float(land.WorldWidth() - 1));
+        u.y = std::max(0.0f, y);
+        u.started = false;
+        u.attached.clear();
+        u.editorMoved = true;
+        StartUnit(index);
+        RekeyViews();
+        return true;
+    }
+
+    void BattleMap::EditorLandPod()
+    {
+        LandPod(sun, placeX, placeY);
+        SDL_Log("Editor: a pod landed at %d,%d from the place menu", placeX, placeY);
+    }
+
+    // (round 461) a scenery object's ground (its footprint, as Occupy and RemoveProp have it) taken up or let go
+    void BattleMap::PropGround(size_t index, bool take)
+    {
+        const Prop& p = props[index];
+        auto t = setup.units->find(p.type);
+        if (t == setup.units->end() || p.tree || (p.type >= 0xCF && p.type <= 0xE5)) return;
+        const int c = t->second.category;
+        if (c != 0 && c != 2 && c != 3) return;
+        if (take) land.MarkOccupied(int(p.x), int(p.y), Radius46(p.type), 2);
+        else land.ClearOccupied(int(p.x), int(p.y), Radius46(p.type), 2);
+    }
+
+    // (round 461) a scenery object moved: its view objects and light go with it, its ground taken up where it now
+    // stands (its ground must be let go first: PropGround). Its shadow is laid into the ground's light as the map is
+    // made, so it stays where it was until the map is made again
+    void BattleMap::EditorMoveProp(size_t index, float x, float y)
+    {
+        Prop& p = props[index];
+        const int ox = int(p.x), oy = int(p.y);
+        p.x = std::clamp(x, 0.0f, float(land.WorldWidth() - 1));
+        p.y = std::max(0.0f, y);
+        const int ix = int(p.x), iy = int(p.y);
+        for (ViewObject& o : objects)
+            if (o.prop == int(index) && o.light < 0)
+            {
+                o.x += ix - ox;
+                o.y = land.ProjectY(iy, int(float(land.HeightAt(ix, iy)) + p.z));
+                o.key += iy - oy;
+            }
+        if (p.light >= 0 && size_t(p.light) < lights.size())
+        {
+            Light& l = lights[size_t(p.light)];
+            l.x += ix - ox;
+            l.y += iy - oy;
+            for (ViewObject& o : objects)
+                if (o.light == p.light) { o.x = l.x; o.y = l.y; o.key = l.y + (-32 - l.range); }
+        }
+        PropGround(index, true);
+        RekeyViews();
+    }
+
+    // (round 461) an empty battle group like another's: a vehicle taken out of its group stands in it; it has no war
+    // map object of its own (the vehicle's own stays its), so the save keeps its units as they were
+    int BattleMap::EditorNewGroup(int like)
+    {
+        BattleGroup g = like >= 0 && size_t(like) < setup.groups.size() ? setup.groups[size_t(like)] : BattleGroup{};
+        g.places.clear();
+        g.healths.clear();
+        g.ref = -1;
+        AddGroupSlots(g);
+        return int(setup.groups.size()) - 1;
+    }
+
     // let go: each dragged vehicle put about the point under the mouse as they stood round their middle (as Insert
-    // does), what they were kept to undo
+    // does), what they were kept to undo; (round 461) a building moved, a vehicle alone into its own group or another's
     void BattleMap::EditorDragDrop()
     {
         int wx = 0, wy = 0;
@@ -338,7 +476,80 @@ namespace wow
         const std::vector<int> ids = std::move(dragIds);
         dragIds.clear();
         holoPic.clear();
+        const bool one = dragOne;
+        dragOne = false;
+        if (dragProp >= 0)
+        {
+            const size_t pi = size_t(dragProp);
+            dragProp = -1;
+            holoOffsets.clear();
+            if (pi >= props.size()) return;
+            if (!at) { PropGround(pi, true); return; }
+            MoveUndo undo{ {}, groundUndo.size() };
+            undo.was.push_back({ int(pi), props[pi].x, props[pi].y, -1, false, true });
+            EditorMoveProp(pi, float(wx), float(wy));
+            moveUndo.push_back(std::move(undo));
+            SDL_Log("Editor: scenery dragged to %d,%d", wx, wy);
+            return;
+        }
+        if (!ids.empty() && !at && holoBuilding)
+            for (size_t i = 0; i < units.size(); i++)
+                if (units[i].id == ids[0]) { EditorMoveBuilding(i, units[i].x, units[i].y); break; }  // (its ground back)
         if (ids.empty() || !at) return;
+        MoveUndo undo{ {}, groundUndo.size() };
+        if (holoBuilding)
+        {
+            for (size_t i = 0; i < units.size(); i++)
+                if (units[i].id == ids[0])
+                {
+                    undo.was.push_back({ units[i].id, units[i].x, units[i].y, -1, true });
+                    if (EditorMoveBuilding(i, float(wx), float(wy)))
+                    {
+                        moveUndo.push_back(std::move(undo));
+                        SDL_Log("Editor: a building dragged to %d,%d", wx, wy);
+                    }
+                    break;
+                }
+            holoOffsets.clear();
+            return;
+        }
+        if (one)
+        {
+            // onto another group's vehicle (the same side's): into that group; else a group of its own
+            const Unit* onto = mouseX >= 0 ? HotspotAt(mouseX, mouseY) : nullptr;
+            for (size_t i = 0; i < units.size(); i++)
+            {
+                if (units[i].id != ids[0]) continue;
+                const int was = units[i].group;
+                int to = -1;
+                if (onto && onto->id != ids[0] && onto->vehicle && onto->players == units[i].players && onto->group != was) to = onto->group;
+                undo.was.push_back({ units[i].id, units[i].x, units[i].y, was, false });
+                const bool joined = to >= 0;
+                if (!joined) to = EditorNewGroup(was);
+                Unit& u = units[i];         // (EditorNewGroup doesn't move the units)
+                u.group = to;
+                if (joined)
+                {
+                    // beside the vehicle it joined
+                    const float gap = float(std::max(16, Radius46(u.type) * 2 + 8));
+                    u.x = std::clamp(onto->x + gap, 0.0f, float(land.WorldWidth() - 1));
+                    u.y = onto->y;
+                }
+                else
+                {
+                    u.x = std::clamp(float(wx), 0.0f, float(land.WorldWidth() - 1));
+                    u.y = std::max(0.0f, float(wy));
+                }
+                Muster(i, int(u.x), int(u.y));
+                if (was >= 0) RecomputeGroup(was);
+                RecomputeGroup(to);
+                SDL_Log(joined ? "Editor: a vehicle dragged into group %d" : "Editor: a vehicle dragged out into a group of its own (%d)", to);
+                break;
+            }
+            holoOffsets.clear();
+            if (!undo.was.empty()) moveUndo.push_back(std::move(undo));
+            return;
+        }
         double cx = 0, cy = 0;
         int n = 0;
         for (const Unit& u : units)
@@ -346,7 +557,6 @@ namespace wow
         if (!n) return;
         cx /= n;
         cy /= n;
-        MoveUndo undo{ {}, groundUndo.size() };
         size_t k = 0;
         for (size_t i = 0; i < units.size(); i++)
         {
@@ -363,6 +573,32 @@ namespace wow
         moveUndo.push_back(std::move(undo));
         if (moveUndo.size() > 200) moveUndo.erase(moveUndo.begin());
         SDL_Log("Editor: %d vehicles dragged to %d,%d", n, wx, wy);
+    }
+
+    // (round 461) Ctrl+Z on a drag: each unit back where it stood (a building started again there), a vehicle back
+    // in the group it was in
+    void BattleMap::EditorDragUndo()
+    {
+        if (moveUndo.empty()) return;
+        MoveUndo back = std::move(moveUndo.back());
+        moveUndo.pop_back();
+        for (const DragMove& m : back.was)
+        {
+            if (m.prop) { if (size_t(m.id) < props.size()) { PropGround(size_t(m.id), false); EditorMoveProp(size_t(m.id), m.x, m.y); } continue; }
+            for (size_t i = 0; i < units.size(); i++)
+            {
+                if (units[i].id != m.id) continue;
+                if (m.building) { EditorMoveBuilding(i, m.x, m.y); break; }
+                const int now = units[i].group;
+                if (m.group >= 0 && m.group != now) units[i].group = m.group;
+                units[i].x = m.x;
+                units[i].y = m.y;
+                Muster(i, int(m.x), int(m.y));
+                if (m.group >= 0 && m.group != now) { RecomputeGroup(now); RecomputeGroup(m.group); }
+                break;
+            }
+        }
+        SDL_Log("Editor: the drag of %zu undone", back.was.size());
     }
 }
 

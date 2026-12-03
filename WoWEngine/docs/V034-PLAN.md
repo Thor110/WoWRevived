@@ -75,6 +75,24 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   and the orders replayed short of the last), an option, off by default, never in a network match
 - [x] 1.7a (Round 459) + and - on a selected counter in the war map editor: its group one unit larger or smaller, up to
   the save's 256 (SAVES.md "Groups up to 256, mixed groups, and each block's own width")
+- [x] 1.7g (Round 461) Buildings, scenery and pods dragged in the battle map editor (Ctrl + the left button on the ground
+  they stand on), the hologram green or red, Ctrl+Z undoing; a building's new place kept in the save (BATTLEMAP.md
+  "Every element dragged"). Next: bridges and fences; scenery's shadows laid again where it's set down
+- [x] 1.7h (Round 461) A vehicle dragged alone (Ctrl+Shift) out of its group into one of its own, or onto another group's
+  vehicle into that group, any mix of types. Next: the new grouping carried into the save as war map objects
+- [x] 1.7i (Round 461, the owner: "for the pod I mostly meant that we can find it in a menu somewhere, like the build
+  menu") the pod in the battle map editor's place menu (U), first among the Martian units
+- [ ] 1.7k The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
+  repurpose and re-use the construction vehicle and factorys building menus rather than a new one like that, perhaps
+  we can offer both as options"): in the battle map editor, the construction vehicle's and the factory's Build Lists
+  (their icons, a pod's among the Martians') opening with every type of either side, a pick held as the hologram; an
+  [Editor] setting choosing them or U's text menu, the text menu kept as the default
+- [~] 1.7j Every editor and tool reachable from everywhere (round 461, the owner: "make sure it all flows evenly and
+  freely between the tools and editors, for example the AI editor could be accessible while in the battlemap editor, it
+  could in theory handle other things too like text editor etc, they could all be launchable from anywhere in the
+  warmap or battlemap in their own way"): done, Ctrl+F1-F8 from the battle map editor (it's left as Return to Warmap
+  leaves it, then the editor opens); next, editors over the battle without leaving it (the AI's tables, the game's
+  text, the .ojd's records), the AI and OJD editors brought into the engine from WoW Viewer
 - [ ] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
   the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
   earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves
@@ -168,6 +186,18 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   recorded, so that if you set it to preview with the terrain rather than as just colours, it does in the menu preview
   as well"): [Editor] "Earth view", "Preview view", V on the earth editor; a double click on the preview opens the
   drawing (since round 380/451), growing out of it with [Editor] "Zoom into the drawing"
+- [ ] 2.17 The original earth as it is with its homes moved (round 461, the owner: "generate the original maps in
+  different ways such as the human main base being the grampian mountains, but not altering the general topology or
+  artwork, such that the original is always acting like a lens on all implementations and generations between all
+  scales and faction combinations"): already, shape=original with homes=3:30 puts the Humans at the Grampians on the
+  made copy of the original's shape (its borders made); next, the original's own map, borders and pictures untouched,
+  with the homes (and the start's HQs, pods and garrisons) put by the line, every faction pairing
+- [ ] 2.18 One icon a unit, recoloured for each side (round 461, the owner: "there are duplicate icons per both factions
+  ... icons could be given recolours in the long run, they are just renders mostly"): the sprite files hold each icon
+  twice, a copy per faction in its colours; one render, recoloured by the side's colours as the models are
+- [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
+  executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
+  files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
 - [ ] 2.16 Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
   width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
 - [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
@@ -260,6 +290,17 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   engine can be hooked to accept more sectors anyway"): with J's hooks, TASKLIST K4.
 - One engine to every engine, codename Game Hook (round 455, the owner: "Game Engine : Game Engine Translation Database for all engines
   and modes and menus and settings to freely flow between all game engines"): TASKLIST K5.
+- Its own factions for other games (round 461, the owner: "in the long run if we convert this out and let it install
+  other games it will need its own factions, the simplest things possible I guess but that is also far future"): the
+  engine made general enough to install and play other games, so it carries a faction set of its own, as simple as can
+  be (a side, its colours, a unit or two, a building), standing in where no game's files are there
+- The game's files cleaned (round 461, the owner: "in the very long run we will strip out all padding bytes and junk
+  data such as the duplicate icons from all the games formats and files as much as possible, even re-encoding and
+  extracting all the loose game files and maybe even organising the other folders such that they load for the original
+  executable, as I recall it just not using the SFX or VOX folder names but expecting something else for some
+  reason"): every format's padding and duplicates (the per-faction icons, 2.18) taken out where WoW Engine reads them,
+  the archives' entries as loose files, re-encoded; and the loose folders laid out so the original executable finds
+  them too (which names it expects in place of SFX and VOX to be found, ENGINE_LIMITS.md / OVERRIDE.md)
 - Every scale on one ladder (round 456, the owner: "with the sector to factor to economy to era to multiverse scales we
   will have a true infinite of sorts, plus a way to simulate all things within this and in theory other engines"): each
   scale a layer the next one up holds (a sector's battle, a faction, its economy, an era, the multiverse), each

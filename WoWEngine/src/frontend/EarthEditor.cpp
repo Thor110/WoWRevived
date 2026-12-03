@@ -2432,8 +2432,23 @@ namespace wow
 
     bool FrontEnd::EditorsKey(int key)
     {
-        if (key < int(SDLK_F1) || key > int(SDLK_F8) || !(SDL_GetModState() & SDL_KMOD_CTRL) || !InEditor()) return false;
-        GoToEditor(key - int(SDLK_F1) + 1);
+        if (key < int(SDLK_F1) || key > int(SDLK_F8) || !(SDL_GetModState() & SDL_KMOD_CTRL)) return false;
+        const int which = key - int(SDLK_F1) + 1;
+        // (round 461, the owner: "they could all be launchable from anywhere in the warmap or battlemap in their own
+        // way") from the battle map editor too: the battle map left as Return to Warmap leaves it (its edits and
+        // places kept with the game), then the editor asked for; Ctrl+F4 is where it already is
+        if (screen && screen->Id() == BattleMap::Id && !netMatch && static_cast<BattleMap*>(screen.get())->EditorOn())
+        {
+            if (which == 4) return true;
+            SDL_Log("Editors: Ctrl+F%d from the battle map editor", which);
+            Execute(Command{ BattleMap::ReturnCommand, 0 });
+            // the debriefing passed straight by (the editor's battle settles nothing to read), as its click would
+            if (screen && screen->Id() == 0x97) Execute(Command{ 0x99, 0 });
+            if (which != 3) editorAfterBattle = which;     // (once the war map's back: Update)
+            return true;
+        }
+        if (!InEditor()) return false;
+        GoToEditor(which);
         return true;
     }
 

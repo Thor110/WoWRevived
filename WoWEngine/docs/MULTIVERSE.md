@@ -597,6 +597,13 @@ and names, London (30) and the Grampian Mountains (3) the homes, each sector its
 pod sectors; only its borders and land are made. Its border lines come in as land (they had been taken for sea,
 leaving 30 islands joined only by sea). `WOWENGINE_DEBUG_EARTH=1` prints each made sector's neighbours and waypoint.
 
+(Round 461, the owner: "generate the original maps in different ways such as the human main base being the grampian
+mountains, but not altering the general topology or artwork, such that the original is always acting like a lens on
+all implementations and generations between all scales and faction combinations".) Already: this earth with
+`homes=3:30` has the Humans at the Grampian Mountains and the Martians in London, each sector keeping its own battle
+map. Still to come (V034-PLAN.md 2.17): the original's own map, its borders and pictures as they are, with the homes,
+the starting HQs, pods and garrisons put by the line, for every pairing of factions.
+
 ## This seed, explained (round 394, TASKLIST A5)
 
 The earth editor's Files menu, **This seed, explained**: the line taken apart, four keys a page, each key's value as a

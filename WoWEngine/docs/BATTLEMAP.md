@@ -3,7 +3,7 @@
 Milestone 5. This page grows as the battle map's parts are worked out; so far it covers the terrain and the first
 form of the battle map screen.
 
-## The editors' placing, dragging and groups (rounds 458-460)
+## The editors' placing, dragging and groups (rounds 458-461)
 
 The battle map editor's (and the war map editor's) hands-on tools; the keys are in README section 15, "The Editor and
 the Save Editor".
@@ -15,6 +15,30 @@ the Save Editor".
   and red where not. Let go to set them down, round the point as they stood. **Ctrl+Z** puts them back.
 - A group placed (U) or dragged stands in a triangle, rows of 1, 2, 3 (a grid past ten), the hologram showing each
   unit's place. Units already spread out keep their arrangement when dragged.
+
+### Every element dragged, groups changed by hand, the pod in the menu (round 461)
+
+- **Done**: Ctrl + the left button on a building (on the ground it stands on: buildings have no hotspot of their own)
+  drags it as the hologram; let go and it is moved where it stands (its ground, parts, lights and view objects let
+  go, then started again at the new point with its health, side, group and war map object kept: `EditorMoveBuilding`).
+  Its new place goes back to the save with the units' (`UnitHealths`, `editorMoved`).
+- **Done**: the same on scenery: a tree, a house, a lamp, a landed pod (`EditorMoveProp`: its view objects and light
+  moved, its ground taken up where it now stands). Its shadow is baked into the ground's light when the map is made,
+  so it stays where it was until then.
+- **Done**: Ctrl+Shift on a vehicle takes it alone: let go on open ground, a group of its own (a new battle group like
+  its old one, with no war map object of its own: the save keeps it in its war map object); let go on another group's
+  vehicle of the same side, into that group, beside it, whatever its type. Ctrl+Z puts it back, in its old group.
+- **Done**: the place menu (U) lists a pod first among the Martian units (the owner: "for the pod I mostly meant that
+  we can find it in a menu somewhere, like the build menu alongside everything else"); it lands where U was pressed.
+- **Done**: Ctrl+F1 to Ctrl+F8 from the battle map editor (the owner: "they could all be launchable from anywhere in the
+  warmap or battlemap in their own way"): the battle map left as Return to Warmap leaves it, the debriefing passed by,
+  then the editor asked for.
+- **Noted**: a unit taken out of its group into a war map object of its own in the save (today the save keeps the
+  original grouping: the battle's group is the editor's); bridges and fences dragged; scenery's shadows laid again.
+- **Noted** (the owner): the construction vehicle's and factory's own Build Lists, with their icons, as the place
+  menu, offered beside U's text menu as an option (V034-PLAN.md 1.7k).
+- **Noted** (the owner): the AI editor, a text editor and the rest reachable from inside the battle map editor without
+  leaving it (V034-PLAN.md 1.7j).
 
 ### Groups larger and smaller on the war map (round 459)
 
@@ -30,7 +54,8 @@ the Save Editor".
 ### Ideas for the battle map, still to build
 
 - The hologram in play, for the Build List's placing, as an option (V034-PLAN.md 2.10).
-- Dragging buildings, scenery and pods; a unit dragged out of its group or onto another, any mix of types (1.7).
+- (Done in round 461: buildings, scenery and pods dragged; a unit dragged out of its group or onto another.) Next:
+  bridges and fences dragged, and a unit's new group carried into the save as a war map object of its own (1.7).
 - Buildings ordered on the war map finding their own place on the battle map by the AI's placement rules (1.7c).
 - Undo and redo in single-player play through the records (1.7d); the editor's pause with orders given in it (1.7f).
 - A battle map as a game's starting level, made by hand or by script, the war map after it; live moves between the

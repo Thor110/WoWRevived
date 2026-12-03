@@ -873,6 +873,13 @@ network match.
 - On the battle map, **Ctrl** and the left button on a vehicle ( on its body ) picks it up, with the selection it's in
   or its group: it follows the mouse as a light green hologram ( red where the game wouldn't let it stand ) and is set
   down where the button is let go; **Ctrl+Z** puts it back.
+- The same **Ctrl** drag moves a building ( press on the ground it stands on ) and any scenery: trees, houses, lamps and
+  landed pods. **Ctrl+Shift** on a vehicle takes it alone: let go on open ground and it becomes a group of its own, let
+  go on another group's vehicle of the same side and it joins that group ( any mix of types ). **Ctrl+Z** undoes each.
+  A building's new place is kept in the save; a scenery object's shadow stays where it was until the map is made again.
+- **U**'s list of Martian units starts with **A pod**: it lands where U was pressed, as **P** does.
+- **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
+  kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a
   builder makes no longer stand on one spot.
 - `[Editor] "Place by hologram"=1`: what **U** places waits under the mouse as that hologram, showing each unit where it

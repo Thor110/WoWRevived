@@ -2608,12 +2608,7 @@ namespace wow
             // (round 460) Ctrl+Z: a drag undone first when it came after the last ground edit
             if (key == SDLK_Z && !moveUndo.empty() && moveUndo.back().groundAt >= groundUndo.size())
             {
-                MoveUndo back = std::move(moveUndo.back());
-                moveUndo.pop_back();
-                for (const DragMove& m : back.was)
-                    for (size_t i = 0; i < units.size(); i++)
-                        if (units[i].id == m.id) { units[i].x = m.x; units[i].y = m.y; Muster(i, int(m.x), int(m.y)); }
-                SDL_Log("Editor: the drag of %zu vehicles undone", back.was.size());
+                EditorDragUndo();
                 return std::nullopt;
             }
             GroundBack(key == SDLK_R);
@@ -3268,13 +3263,13 @@ namespace wow
             return std::nullopt;
         }
         // (round 460) the editor's drag: Ctrl + the left button on a vehicle picks it up, letting go sets it down
-        if (!dragIds.empty())
+        if (Dragging())
         {
             if (!down) EditorDragDrop();
             return std::nullopt;
         }
         if (setup.editor && !setup.network && down && !holo && popup.empty() && !walk.on && (SDL_GetModState() & SDL_KMOD_CTRL)
-            && EditorDragStart(x, y))
+            && EditorDragStart(x, y, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0))
             return std::nullopt;
         // (round 458) the hologram set down where the left button is pressed; the right button too (as Escape)
         if (holo && popup.empty())
@@ -3887,7 +3882,7 @@ namespace wow
         std::vector<UnitHealth> out;
         for (const Unit& u : units)
             if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)
-                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), u.x, u.y, u.vehicle && !u.leaving });
+                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), u.x, u.y, (u.vehicle && !u.leaving) || u.editorMoved });
         return out;
     }
 

@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 461
+
+- **Every element on the battle map moves with the same Ctrl drag** (the owner: "make sure pods and buildings and all
+  map elements are placeable or draggable"): vehicles, buildings, scenery and pods; a building is started again where
+  it's set down (as the original starts one), so its parts, lights and ground come out right.
+- **Taking a unit out of its group is Ctrl+Shift**, so the plain Ctrl drag keeps carrying the whole selection; a unit
+  dropped on another group's vehicle joins it, any type with any (SAVES.md mixed groups). The save's war map objects
+  stay as they were until the save's side of it is built.
+- **Both place menus, as options** (the owner: "repurpose and re-use the construction vehicle and factorys building
+  menus rather than a new one like that, perhaps we can offer both as options"): the game's own Build Lists with
+  their icons to come as a choice beside U's text menu (V034-PLAN.md 1.7k); the text menu stays until then.
+- **The pod sits in the place menu** (the owner: "we can find it in a menu somewhere, like the build menu alongside
+  everything else"), first among the Martian units, a row of each page so the menu still fits 640x480.
+- **Editors from everywhere** (the owner): Ctrl+F1-F8 work in the battle map editor, leaving it the way Return to
+  Warmap does so nothing edited is lost; editors over the battle without leaving it (the AI's, a text editor) next.
+- **The original stays the lens** (the owner): its earth with its homes moved, its artwork and borders untouched
+  (2.17); its limits measured from its own files (ENGINE_LIMITS.md); duplicate per-faction icons one render recoloured
+  in time (2.18); its files cleaned of padding and laid out for both executables in the far future.
+
+- **Other games, in the far future, bring the engine's own factions** (the owner): the simplest possible, standing in
+  where no game's files are there (V034-PLAN.md far future).
+
 ## Round 460
 
 - **Notes go where their subject is** (the owner: "properly split notes between markdown documents like sieve ideas or

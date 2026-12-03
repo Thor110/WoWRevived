@@ -165,7 +165,8 @@ namespace wow::enginetext
         DrSplit, DrMerge, DrRemove, DrEven, DrShake, DrLock, DrRenumber, DrWheel, DrWheelZoom, DrWheelAdd, DrWheelGrow, DrRandom, DrOn, DrOff, DrPoint, DrPointMouse, DrPointSelected, DrScripts, DrMore, DrLess,   // 2020-2039 (round 455)
         DrSplitDone, DrMerged, DrRemoved, DrEvened, DrShaken, DrLocked, DrUnlocked, DrRenumbered, DrLockedNo, DrSplitHelp, DrMergeHelp, DrRemoveHelp, DrLockHelp, DrWheelHelp, DrScriptRun, DrScriptBad, DrNoScripts, DrScriptsHeading,   // 2040-2057 (round 455)
         DrSize, DrSizeIn, DrSizeMap, DrSizeScreen, DrSmooth, DrRoughen, DrCoast, DrMirror, DrView, DrViewFlat, DrViewRelief, DrMirrored, DrSmoothHelp, DrRoughenHelp, DrCoastHelp, DrMakeFirst, DrBattleFor,   // 2058-2074 (round 456)
-        Last = 2074,
+        EdPlacePod,                                                                                           // 2075 (round 461)
+        Last = 2075,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -863,6 +864,7 @@ namespace wow::enginetext
         { DrCoastHelp, { "Coast: paint sea with a ragged edge, to cut the coast in.", "Côte : peignez la mer avec un bord irrégulier, pour creuser la côte.", "Küste: Meer mit zerfranstem Rand malen, um die Küste einzuschneiden.", "Costa: dipingi il mare con un bordo frastagliato.", "Costa: pinte el mar con un borde irregular." } },
         { DrMakeFirst, { "Make this earth first (Enter): a battle map is the made earth's.", "Faites d'abord cette Terre (Entrée) : la carte de bataille est celle de la Terre faite.", "Erst diese Erde machen (Eingabe): die Schlachtkarte gehört zur gemachten Erde.", "Prima crea questa Terra (Invio): la mappa di battaglia è della Terra creata.", "Primero cree esta Tierra (Intro): el mapa de batalla es de la Tierra creada." } },
         { DrBattleFor, { "Starting the earth for sector %s's battle map ...", "Lancement de la Terre pour la carte de bataille du secteur %s ...", "Die Erde startet für die Schlachtkarte von Sektor %s ...", "Avvio della Terra per la mappa di battaglia del settore %s ...", "Iniciando la Tierra para el mapa de batalla del sector %s ..." } },
+        { EdPlacePod, { "A pod (lands where U was pressed)", "Une capsule (atterrit où U a été pressé)", "Eine Kapsel (landet, wo U gedrückt wurde)", "Una capsula (atterra dove è stato premuto U)", "Una cápsula (aterriza donde se pulsó U)" } },
         { DrSplit, { "Split", "Diviser", "Teilen", "Dividi", "Dividir" } },
         { DrMerge, { "Merge", "Fusionner", "Verbinden", "Unisci", "Unir" } },
         { DrRemove, { "Take out", "Retirer", "Entfernen", "Togli", "Quitar" } },
