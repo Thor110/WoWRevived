@@ -43,6 +43,10 @@ namespace wow
         // strings in place of the game's (its sectors' names). Each call replaces the last set; empty for none.
         void SetGenerated(std::map<std::pair<int, int>, IndexedImage> pictures);
         void SetStringOverrides(std::map<int, std::string> strings) { stringOverrides = std::move(strings); }
+        // (round 489, docs/MODERN.md "Texts") the texts changed by the mods' texts.txt and the battle map editor's
+        // Texts, over everything else; GameString is a text without them (what Put back returns to)
+        void SetTextEdits(std::map<int, std::string> edits) { textEdits = std::move(edits); }
+        const std::string& GameString(int id) const;
         // (round 415, a sweep found) the language of the engine's own words where TEXT.ojd hasn't them (a string added
         // in an update the launcher hasn't merged into TEXT.ojd yet): the install's ([WoW Engine] "Language"), not English
         void SetEngineLanguage(int language) { engineLanguage = language; }
@@ -129,6 +133,7 @@ namespace wow
         std::map<std::pair<int, int>, IndexedImage> generated;      // (round 369) SetGenerated's
         std::vector<std::map<std::pair<int, int>, IndexedImage>> retiredGenerated;
         std::map<int, std::string> stringOverrides;
+        std::map<int, std::string> textEdits;
         int engineLanguage = 0;      // enginetext::Language
         std::map<std::string, std::vector<uint8_t>> generatedFiles;     // (round 372)
         std::map<std::string, IndexedImage> generatedImages;            // (round 373)

@@ -43,6 +43,9 @@ namespace wow
         constexpr int CmdAiTablesPut = 0x9092;      // (round 488) AI tables: every change put back as the game's (param the view)
         constexpr int CmdAiTablesSave = 0x9093;     // the session's changes written as a mod (param the view)
         constexpr int CmdAiTablesView = 0x9094;     // param the view: 0 / 1 the tweaks' pages, 0x10000 + type, -1 - page the types
+        constexpr int CmdTextsView = 0x9096;        // (round 489) Texts: param the view (TextsMenu)
+        constexpr int CmdTextsPut = 0x9097;         // the text put back as the game's: param its id
+        constexpr int CmdTextsSave = 0x9098;        // the session's texts written as a mod: param the view
         constexpr int CmdBattlePlaceScenery = 0x9090;   // (round 487) the place menu's Everything else: param the type
         constexpr int CmdUnitRecordsPut = 0x908D;   // (round 486) Unit records: param the type put back as the game's
         constexpr int CmdUnitRecordsSave = 0x908E;  // the session's changes written as a mod: param the type shown
@@ -255,6 +258,8 @@ namespace wow
                             }
                     unitEdits.clear();
                     PutBackAiEdits();       // (round 488) and the AI tables'
+                    textEdits.clear();      // (round 489) and the texts
+                    ApplyTextEdits();
                 }
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
@@ -308,6 +313,28 @@ namespace wow
             if (command.id == BattleMap::AiTablesCommand) aiTablesNote.clear();
             Show(AiTablesMenu(command.id == CmdAiTablesView ? command.param : command.param > 0 ? 0x10000 + command.param : 0));
             return true;
+        // (round 489, V034-PLAN.md 1.7j, docs/MODERN.md "Texts") the battle map editor's T over the held battle
+        case BattleMap::TextsCommand:
+        case CmdTextsView:
+            if (screen && screen->Id() == BattleMap::Id) battleMap = std::move(screen);
+            if (!dynamic_cast<const BattleMap*>(battleMap.get())) return true;
+            if (command.id == BattleMap::TextsCommand) textsNote.clear();
+            Show(TextsMenu(command.id == CmdTextsView ? command.param : command.param > 0 ? 0x10000 + command.param : 0));
+            return true;
+        case CmdTextsPut:
+            textEdits.erase(command.param);
+            ApplyTextEdits();
+            textsNote.clear();
+            Show(TextsMenu(command.param));
+            return true;
+        case CmdTextsSave:
+        {
+            std::string where;
+            const bool saved = SaveTextEditsMod(where);
+            textsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            Show(TextsMenu(command.param));
+            return true;
+        }
         case CmdAiTablesPut:
             PutBackAiEdits();
             aiTablesNote.clear();
@@ -1291,6 +1318,70 @@ namespace wow
         m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtNextPage), 1 - page);
         m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtTypes), -1);
         finish();
+        return m;
+    }
+
+    // (round 489, V034-PLAN.md 1.7j, docs/MODERN.md "Texts") the battle map editor's T over the held battle: any of
+    // the game's texts (TEXT.ojd's and the engine's own) retyped, shown at once wherever it's used. view: an id (1 to
+    // 0xFFFF) that text in a field, 0x10000 + type that type's texts, 0 or less -view the page of the list of them all
+    std::unique_ptr<Screen> FrontEnd::TextsMenu(int view)
+    {
+        auto m = std::make_unique<Menu>(BattleMap::TextsCommand, res, settings.colours, 0, 0x2F0);
+        auto shortened = [](std::string t) {
+            for (char& c : t) if (c == '\n' || c == '\t') c = ' ';
+            if (t.size() > 44) { t.resize(41); t += "..."; }
+            return t;
+        };
+        if (view >= 0x10000)
+        {
+            const int type = view - 0x10000;
+            WarMap* map = ActiveWarMap();
+            auto u = map ? map->Units().find(type) : decltype(map->Units().end()){};
+            if (!map || u == map->Units().end()) return TextsMenu(0);
+            m->AddHeadingText(enginetext::FillText(res.String(enginetext::TxHeading), u->second.nameText ? res.String(u->second.nameText) : std::to_string(type)));
+            const std::pair<int, int> rows[] = { { u->second.nameText, enginetext::TxName }, { u->second.researchName, enginetext::TxResearchName },
+                { u->second.researchingText, enginetext::TxResearching }, { u->second.researchedText, enginetext::TxResearched } };
+            for (const auto& [id, label] : rows)
+                if (id > 0) m->AddButtonText(CmdTextsView, shortened(res.String(label) + ": " + res.String(id)), id);
+            m->AddButtonText(CmdTextsView, res.String(enginetext::TxAll), 0);
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+            return m;
+        }
+        if (view > 0)
+        {
+            const int id = view;
+            m->AddHeadingText(enginetext::FillText(res.String(enginetext::TxHeading), std::to_string(id)));
+            m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::TxGameIs), res.GameString(id))));
+            m->AddTextEntry(TextEscaped(res.String(id)), 255, 0, [this, id](const std::string& typed) {
+                const std::string text = TextUnescaped(typed);
+                if (text == res.GameString(id)) textEdits.erase(id);
+                else textEdits[id] = text;
+                textEditsPath = lastGamePath;
+                ApplyTextEdits();
+            });
+            m->CaretAtEnd();
+            m->FocusLast();
+            m->AddTextBlock(m->WrapBlock(textsNote.empty() ? res.String(enginetext::TxHelp) : textsNote));
+            m->AddButtonText(CmdTextsPut, res.String(enginetext::UrPutBack), id);
+            m->AddButtonText(CmdTextsSave, res.String(enginetext::UrSave), id);
+            m->AddButtonText(CmdTextsView, res.String(enginetext::TxAll), -((id - 1) / 10));
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+            return m;
+        }
+        // every text there is, ten a page (by id, so a page holds ten ids, the empty ones left out)
+        constexpr int Per = 10;
+        const int pages = (enginetext::Last + Per - 1) / Per;
+        const int page = std::clamp(-view, 0, pages - 1);
+        m->AddHeadingText(res.String(enginetext::TxPick));
+        for (int id = page * Per + 1; id <= (page + 1) * Per && id <= enginetext::Last; id++)
+            if (!res.String(id).empty())
+                m->AddButtonText(CmdTextsView, shortened(std::to_string(id) + "  " + res.String(id)), id);
+        m->AddButtonText(CmdTextsView, res.String(enginetext::EdMoreTypes), -((page + 1) % pages));
+        m->AddButtonText(CmdTextsView, res.String(enginetext::EdTenOn), -((page + 10) % pages));
+        m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+        m->SetPrevious(BattleMap::Id);
         return m;
     }
 

@@ -205,3 +205,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 486 | 486 (the engine at 383) | - | - | WoWEngine only: Unit records over the battle map editor's battle (E); mods' units.txt |
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
+| 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |

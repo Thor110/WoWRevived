@@ -72,4 +72,58 @@ namespace wow
         for (const Entry& e : entries) n += e.present;
         return n;
     }
+
+    std::string TextEscaped(std::string_view text)
+    {
+        std::string out;
+        for (char c : text)
+            if (c == '\n') out += "\\n";
+            else if (c == '\t') out += "\\t";
+            else if (c == '\\') out += "\\\\";
+            else if (c != '\r') out += c;
+        return out;
+    }
+
+    std::string TextUnescaped(std::string_view text)
+    {
+        std::string out;
+        for (size_t i = 0; i < text.size(); i++)
+        {
+            if (text[i] == '\\' && i + 1 < text.size())
+            {
+                const char n = text[i + 1];
+                if (n == 'n') { out += '\n'; i++; continue; }
+                if (n == 't') { out += '\t'; i++; continue; }
+                if (n == '\\') { out += '\\'; i++; continue; }
+            }
+            out += text[i];
+        }
+        return out;
+    }
+
+    std::map<int, std::string> ParseTextEdits(std::string_view text)
+    {
+        std::map<int, std::string> edits;
+        while (!text.empty())
+        {
+            const size_t end = text.find('\n');
+            std::string_view line = text.substr(0, end);
+            text = end == std::string_view::npos ? std::string_view{} : text.substr(end + 1);
+            if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+            if (line.empty() || line.front() == ';') continue;
+            size_t i = 0;
+            int id = 0;
+            while (i < line.size() && line[i] >= '0' && line[i] <= '9' && id < 100000) id = id * 10 + (line[i++] - '0');
+            if (i == 0 || id <= 0 || i >= line.size() || line[i] != ' ') continue;
+            edits[id] = TextUnescaped(line.substr(i + 1));
+        }
+        return edits;
+    }
+
+    std::string TextEditsText(const std::map<int, std::string>& edits)
+    {
+        std::string out = "; WoW Engine texts (docs/MODERN.md \"Texts\"): <id> <text> a line, Latin-1, \\n a new line\r\n";
+        for (const auto& [id, text] : edits) out += std::to_string(id) + " " + TextEscaped(text) + "\r\n";
+        return out;
+    }
 }

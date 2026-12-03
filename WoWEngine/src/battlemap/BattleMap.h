@@ -42,6 +42,7 @@ namespace wow
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
         static constexpr int UnitRecordsCommand = 0x908C;   // (round 486) the editor's E: param the selected type (0: none)
         static constexpr int AiTablesCommand = 0x9091;      // (round 488) the editor's A: param the selected type (0: none)
+        static constexpr int TextsCommand = 0x9095;         // (round 489) the editor's T: param the selected type (0: none)
         static constexpr int PlaceCommand = 0x9070;     // (round 395) the editor's U: a unit of either faction placed
         static constexpr int ReturnCommand = 0x76;      // Return to Warmap: to the world, which ends the battle map
         static constexpr int ResolveCommand = 0x900D;   // (MODERN, update 270) Battle Options' Auto Resolve Battle

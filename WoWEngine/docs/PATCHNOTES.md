@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-489 (round 489, v0.3.4 update 489)
+
+- **The game's texts over the battle** (V034-PLAN.md 1.7j, the third editor over a battle): T in the battle map editor
+  opens Texts: the selected type's name and research texts, or every text by number, ten a page. Pick one and type:
+  it shows at once wherever it's used and lasts while that game is edited (`\n` a new line). Put back as the game's
+  undoes it; Save as a mod writes Mods\Texts\texts.txt.
+- **Mods can change any text**: a texts.txt of `<id> <text>` lines, laid over TEXT.ojd's and the engine's own.
+- A text field picked to be changed starts with its caret at the end.
+- Underneath: `TextEscaped / TextUnescaped / ParseTextEdits / TextEditsText` (core/TextOjd.h), `Resources::SetTextEdits
+  / GameString`, `FrontEnd::TextsMenu / LoadModTexts / ApplyTextEdits / SaveTextEditsMod`, `Menu::CaretAtEnd`; texts
+  2161-2170; Keys "Battle editor texts"; a test (146).
+
 ## WoWEngine-update-488 (round 488, v0.3.4 update 488)
 
 - **AI tables over the battle** (V034-PLAN.md 1.7j, the second editor over a battle): A in the battle map editor opens

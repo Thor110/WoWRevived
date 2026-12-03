@@ -183,3 +183,4 @@ new lines go at the end.
 - Battle map editor: E opens Unit records over the battle (health, sight, speed, build and research days), live, saved as a mod if you like.
 - Battle map editor: U's place menu now places scenery too (trees, houses, silos...), kept with the save; resource buildings on U; O shows the AI's path nodes.
 - Battle map editor: A opens the AI tables over the battle (the computer's war map tweaks and each type's strength), saved as a mod if you like.
+- Battle map editor: T opens the game's texts over the battle: rename a unit, a sector, anything, saved as a mod if you like.

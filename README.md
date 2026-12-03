@@ -903,6 +903,10 @@ network match.
   sliders. They count when the war map's AI runs again and last while that game is edited; **Put all back as the
   game's** undoes them and **Save as a mod** writes Mods\AI tables\ai.txt. Any mod can carry an ai.txt:
   `tweak AI Eff Threshold = 0.6` and `weight 1 40` lines.
+- **T** in the battle map editor opens the game's **Texts** over the battle: the selected unit's name and research
+  texts, or every text by number ( ten a page ). Pick one and type: it shows at once and lasts while that game is
+  edited ( `\n` is a new line ); **Put back as the game's** undoes it and **Save as a mod** writes
+  Mods\Texts\texts.txt. Any mod can carry a texts.txt: `<id> <text>` a line ( `3 Garholm Keep` ).
 - **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

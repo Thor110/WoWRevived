@@ -1540,7 +1540,8 @@ namespace wow
             values.weights = weights;
             ApplyAiEdits(values, false);
             aiBase = values;
-            if (gamePath == aiEditsPath) ApplyAiEdits(values, true);
+            if (gamePath != textEditsPath) { textEdits.clear(); ApplyTextEdits(); }    // (round 489) the editor's texts were that game's
+        if (gamePath == aiEditsPath) ApplyAiEdits(values, true);
             else aiEdits = {};
             for (const auto& [name, field] : WarMap::AiTweakFields()) aiTweaks.*field = float(values.tweaks[name]);
             weights = values.weights;

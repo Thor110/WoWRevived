@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 489
+
+- The owner: "the games text editor you mean, excellent work, repo updated, continue". 1.7j's text: any of the game's
+  texts retyped over the battle, T (free in the battle map editor).
+- Edits are laid over everything, the Multiverse's sector names too, since the editor shows what's on screen; Put
+  back returns to what the game would show without them (`GameString`).
+- The list goes by number (ten numbers a page, empty ones left out), as WoW Viewer's text editor and TEXT.ojd do, with
+  the selected type's texts as the quick way in. One line a text in the field, `\n` for a new line, so long texts
+  can be typed without a box of their own.
+- Texts are cosmetic: a network match doesn't compare a mod's texts.txt.
+
 ## Round 488
 
 - The owner: "continue with the last items from phase 1". 1.7j's AI tables next, the way Unit records went.

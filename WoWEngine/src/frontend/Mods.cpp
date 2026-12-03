@@ -305,4 +305,49 @@ namespace wow
         SDL_Log("AI tables saved as a mod: %s", where.c_str());
         return bool(out);
     }
+
+    // (round 489, docs/MODERN.md "Texts") the mods' texts.txt ("<id> <text>" a line, ParseTextEdits), the first mod's
+    // line the one that stays
+    void FrontEnd::LoadModTexts()
+    {
+        modTexts.clear();
+        for (auto folder = modFolders.rbegin(); folder != modFolders.rend(); ++folder)
+        {
+            std::ifstream in(*folder / "texts.txt", std::ios::binary);
+            if (!in) continue;
+            std::stringstream text;
+            text << in.rdbuf();
+            const auto edits = ParseTextEdits(text.str());
+            for (const auto& [id, t] : edits) modTexts[id] = t;
+            SDL_Log("Mod %s: %d texts changed (texts.txt)", folder->filename().string().c_str(), int(edits.size()));
+        }
+        ApplyTextEdits();
+    }
+
+    void FrontEnd::ApplyTextEdits()
+    {
+        std::map<int, std::string> all = modTexts;
+        for (const auto& [id, t] : textEdits) all[id] = t;
+        res.SetTextEdits(std::move(all));
+    }
+
+    // the session's texts written as a mod, Mods\Texts\texts.txt (with its mod.txt)
+    bool FrontEnd::SaveTextEditsMod(std::string& where) const
+    {
+        namespace fs = std::filesystem;
+        const fs::path mod = files.Root() / "Mods" / "Texts";
+        std::error_code ec;
+        fs::create_directories(mod, ec);
+        where = mod.string();
+        std::ofstream out(mod / "texts.txt", std::ios::binary);
+        if (!out) { where = "can't write " + where; return false; }
+        out << TextEditsText(textEdits);
+        if (!fs::exists(mod / "mod.txt"))
+        {
+            std::ofstream about(mod / "mod.txt", std::ios::binary);
+            about << "name = Texts\r\nabout = The game's texts changed in the battle map editor\r\n";
+        }
+        SDL_Log("Texts saved as a mod: %s", where.c_str());
+        return bool(out);
+    }
 }

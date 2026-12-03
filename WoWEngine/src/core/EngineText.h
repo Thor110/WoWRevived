@@ -183,7 +183,9 @@ namespace wow::enginetext
         UrPick, UrHelp, KyEdUnitRecords,                                                                     // 2144-2146
         EdEverythingElse, EdSceneryHere, EdSceneryAll, EdTenOn, KyEdNodes,                                   // 2147-2151 (round 487)
         AtHeading, AtStrength, AtStrengthOf, AtPick, AtHelp, AtNextPage, AtTypes, AtPutBack, KyEdAiTables,     // 2152-2160 (round 488)
-        Last = 2160,
+        TxHeading, TxGameIs, TxPick, TxHelp, TxName, TxResearchName, TxResearching, TxResearched, TxAll,       // 2161-2169 (round 489)
+        KyEdTexts,                                                                                            // 2170
+        Last = 2170,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -942,6 +944,16 @@ namespace wow::enginetext
         { AtTypes, { "A type's strength", "La force d'un type", "Die Stärke eines Typs", "La forza di un tipo", "La fuerza de un tipo" } },
         { AtPutBack, { "Put all back as the game's", "Tout remettre comme le jeu", "Alles wie im Spiel zurücksetzen", "Rimetti tutto come nel gioco", "Volver todo a lo del juego" } },
         { KyEdAiTables, { "AI tables (over the battle)", "Tables de l'IA (sur la bataille)", "KI-Tabellen (über der Schlacht)", "Tabelle dell'IA (sopra la battaglia)", "Tablas de la IA (sobre la batalla)" } },
+        { TxHeading, { "Texts: %s", "Textes : %s", "Texte: %s", "Testi: %s", "Textos: %s" } },
+        { TxGameIs, { "The game's: %s", "Celui du jeu : %s", "Im Spiel: %s", "Quello del gioco: %s", "El del juego: %s" } },
+        { TxPick, { "Texts: which one?", "Textes : lequel ?", "Texte: welcher?", "Testi: quale?", "Textos: ¿cuál?" } },
+        { TxHelp, { "Type the new text: it shows at once and stays while this game is edited (\\n starts a new line). Save as a mod keeps it.", "Tapez le nouveau texte : il s'affiche aussitôt et reste tant que cette partie est éditée (\\n commence une ligne). Enregistrer comme mod le garde.", "Den neuen Text tippen: er gilt sofort und bleibt, solange dieses Spiel bearbeitet wird (\\n beginnt eine Zeile). Als Mod speichern behält ihn.", "Scrivi il nuovo testo: vale subito e resta finché questa partita è in modifica (\\n inizia una riga). Salva come mod lo conserva.", "Escribe el texto nuevo: vale al momento y queda mientras se edita esta partida (\\n empieza una línea). Guardar como mod lo conserva." } },
+        { TxName, { "Its name", "Son nom", "Sein Name", "Il suo nome", "Su nombre" } },
+        { TxResearchName, { "Its name in research", "Son nom en recherche", "Sein Name in der Forschung", "Il suo nome nella ricerca", "Su nombre en investigación" } },
+        { TxResearching, { "While researched", "En recherche", "Während der Forschung", "Durante la ricerca", "Mientras se investiga" } },
+        { TxResearched, { "Once researched", "Une fois trouvé", "Nach der Forschung", "Dopo la ricerca", "Una vez investigado" } },
+        { TxAll, { "Every text", "Tous les textes", "Alle Texte", "Tutti i testi", "Todos los textos" } },
+        { KyEdTexts, { "Texts (over the battle)", "Textes (sur la bataille)", "Texte (über der Schlacht)", "Testi (sopra la battaglia)", "Textos (sobre la batalla)" } },
         { EdTenOn, { "Ten pages on", "Dix pages plus loin", "Zehn Seiten weiter", "Dieci pagine avanti", "Diez páginas más" } },
         { UrHeading, { "Unit records: %s", "Fiche : %s", "Einheitendaten: %s", "Dati dell'unità: %s", "Datos de la unidad: %s" } },
         { UrHealth, { "Health", "Santé", "Gesundheit", "Salute", "Salud" } },

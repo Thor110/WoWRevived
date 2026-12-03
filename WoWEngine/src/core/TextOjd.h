@@ -9,6 +9,8 @@
 // at load time; here the text stays Latin-1 and the font code does that conversion when drawing.
 #pragma once
 #include <cstdint>
+#include <map>
+#include <string_view>
 #include <span>
 #include <string>
 #include <vector>
@@ -41,4 +43,12 @@ namespace wow
         };
         std::vector<Entry> entries = std::vector<Entry>(MaxIds);
     };
+
+    // (round 489, V034-PLAN.md 1.7j, docs/MODERN.md "Texts") the battle map editor's Texts and a mod's texts.txt: a
+    // line each, "<id> <text>", the text Latin-1 as TEXT.ojd's, "\n" a new line, "\t" a tab, "\\" a backslash; ';'
+    // at the start of a line a note. TextEscaped / TextUnescaped turn a text to and from that form.
+    std::string TextEscaped(std::string_view text);
+    std::string TextUnescaped(std::string_view text);
+    std::map<int, std::string> ParseTextEdits(std::string_view text);
+    std::string TextEditsText(const std::map<int, std::string>& edits);
 }

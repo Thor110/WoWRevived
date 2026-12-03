@@ -822,7 +822,26 @@ The second editor over the battle, on the same conditions as Unit records (the b
 - **Save as a mod** writes `Mods\AI tables\ai.txt` (with a mod.txt). **ai.txt** in any mod: `tweak <[Tweak] key> =
   <value>` and `weight <type> <value>` lines, `;` a note (`ParseAiEdits`, a unit test); the first mod's line stays, and
   they're laid over the ini's tweaks and AI.ojd's weights. A network match compares the mods' ai.txt too.
-- *Next for 1.7j*: the game's text over the battle.
+- *Next for 1.7j*: the game's text over the battle (round 489, below).
+
+### Texts (round 489; V034-PLAN.md 1.7j)
+
+The owner (round 488's answer, "the games text editor you mean"): the game's own texts retyped over the battle, the
+third editor on Unit records' conditions (the battle map editor's own battle only).
+
+- **T** in the battle map editor (Keys: "Battle editor texts") opens the panel over the held battle. With a unit
+  selected: its type's texts (its name, its name in research, what research says while and once it's done); with
+  nothing selected, or *Every text*, the list of every text by its number, ten numbers a page (*More of them*, *Ten
+  pages on*), TEXT.ojd's and the engine's own (a Multiverse earth's sector names among the first).
+- **Picking one** shows the game's text and a field holding the text as it is now, the caret at its end. What's typed
+  shows at once wherever that text is used and lasts while that game is edited; `\n` in the field is a new line, `\t`
+  a tab. *Put back as the game's* undoes that text; turning the editor off undoes them all.
+- **Save as a mod** writes `Mods\Texts\texts.txt` (with a mod.txt). **texts.txt** in any mod: `<id> <text>` a line,
+  Latin-1 as TEXT.ojd is, `\n` a new line, `;` at a line's start a note (`ParseTextEdits`, a unit test); the first mod's
+  line stays. The mods' texts are laid over everything else (`Resources::SetTextEdits`; `GameString` is a text
+  without them), from the moment the mods are chosen, the front end's menus included. Texts don't change play, so a
+  network match doesn't compare them.
+- *Next for 1.7j*: WoW Viewer's AI and OJD editors brought into the engine.
 
 ### Loose sound files (update 247; PLAN D1)
 

@@ -16,6 +16,7 @@
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
 #include "core/AiTable.h"
+#include "core/TextOjd.h"
 #include "core/Sprite.h"
 #include "core/Bmp.h"
 #include "core/Png.h"
@@ -1151,4 +1152,17 @@ TEST("AI tables: ai.txt's tweaks and weights written and read back, notes and ba
     REQUIRE(back.weights.size() == 2);
     CHECK_EQ(back.weights.at(1), 135);
     CHECK_EQ(back.weights.at(39), 0);
+}
+
+TEST("texts: texts.txt's lines written and read back, new lines and backslashes kept, notes and bad lines left out")
+{
+    std::map<int, std::string> edits;
+    edits[21] = "Heavy Lorry";
+    edits[1500] = "Two\nlines\twith a \\ in";
+    const std::string text = wow::TextEditsText(edits) + "; a note\r\nnonsense\r\n0 zero\r\n12\r\n";
+    const auto back = wow::ParseTextEdits(text);
+    REQUIRE(back.size() == 2);
+    CHECK(back.at(21) == "Heavy Lorry");
+    CHECK(back.at(1500) == "Two\nlines\twith a \\ in");
+    CHECK(wow::TextUnescaped(wow::TextEscaped("a\\nb\n")) == "a\\nb\n");
 }

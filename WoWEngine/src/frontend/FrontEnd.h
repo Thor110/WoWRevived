@@ -229,6 +229,16 @@ namespace wow
         AiEdits aiBase;                                             // as loaded (the ini's, the mods'), before the session's
         std::string aiEditsPath;                                    // the game they're for
         std::string aiTablesNote;
+        // (round 489, V034-PLAN.md 1.7j, docs/MODERN.md "Texts") the battle map editor's T: any of the game's texts
+        // retyped over the held battle; the mods' texts.txt then the session's laid over TEXT.ojd's (Resources)
+        std::unique_ptr<Screen> TextsMenu(int view);
+        void LoadModTexts();
+        void ApplyTextEdits();
+        bool SaveTextEditsMod(std::string& where) const;
+        std::map<int, std::string> modTexts;                        // the mods' texts.txt, merged
+        std::map<int, std::string> textEdits;                       // the session's
+        std::string textEditsPath;
+        std::string textsNote;
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
@@ -406,7 +416,7 @@ namespace wow
     public:
         // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):
         // their TEXTURES before the program's
-        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); modNumbers.reset(); }
+        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); modNumbers.reset(); LoadModTexts(); }
         // the mods named on in [Mods] "Enabled" (names a "|" apart) that are folders in Mods, in that order
         static std::vector<std::filesystem::path> EnabledMods(const std::filesystem::path& root, const std::string& enabled);
     private:

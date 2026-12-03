@@ -53,6 +53,8 @@ namespace wow
         void AddGap(int pixels) { nextY += pixels; }
         // Gives the last row added the keyboard focus (0x42EBE0 on the control just made).
         void FocusLast() { if (!buttons.empty()) Focus(buttons.size() - 1); }
+        // (round 489) the last row's caret after its text, for a text that's there to be changed
+        void CaretAtEnd() { if (!buttons.empty()) buttons.back().caret = int(buttons.back().text.size()); }
         size_t ButtonCount() const { return buttons.size(); }      // (the next row added is this one)
 
         // Rows that change a value; changed is called with the control after every change.
