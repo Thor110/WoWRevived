@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-470 (round 470, v0.3.4 update 470)
+
+- `[Editor] "Other side's icons"` (0 by default): with Build lists in the editor, the other side's types are drawn
+  from the grey set (0) or the coloured set as the list's own sprite holds them (1, on this side's green backing).
+- The Build List's icon sprite written up (ARTWORK.md "The Build List's icon sets"): frames 0-149 coloured, every type
+  of both sides; 150-299 grey (the game's "can't build"); 300 on empty placeholders, room for a mod's new icons
+  (scenery, the pod) through the PNG override.
+
 ## WoWEngine-update-469 (round 469, v0.3.4 update 469)
 
 - With `[Editor] "Build lists in the editor"` on, a builder's Build List also holds the other side's types of its

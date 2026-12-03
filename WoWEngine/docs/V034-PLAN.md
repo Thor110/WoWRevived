@@ -236,7 +236,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
-- [ ] 2.20 Icons made where the files have none (round 462, the owner: "there are luckily some empty icons throughout
+- [ ] 2.20 (Round 470: the Build List sprite mapped, ARTWORK.md "The Build List's icon sets": frames 300 on are the
+  empty placeholders to fill; the coloured and grey sets each kept for a use.) Icons made where the files have none (round 462, the owner: "there are luckily some empty icons throughout
   the games files that have no unit or building on them, so we could render or construct any of them possible through
   an automated layer or system"; "for units that dont exist or have a proper icon which even the matter transfer
   station or cut unit does, say for example a street lamp, could just render as icon + the street lamp ... I think the

@@ -5,6 +5,13 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 470
+
+- **Every icon set kept for a use** (the owner: "there are also some unit icons like the first set you showed which
+  are greyed out rather than active, there might be use cases for them all"): grey for "can't build" and, by default,
+  the other side's types in the editor; the coloured set's other-side pictures as a choice; the empty placeholder
+  frames as room for new icons. None is dropped.
+
 ## Round 469
 
 - **No large mini-map on the war map** (the owner: "no large minimap on the warmap, we only needed that on the battle

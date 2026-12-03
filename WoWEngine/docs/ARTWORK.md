@@ -251,6 +251,23 @@ ways, none of which needs the game's sprites at all:
 The roles so far: cancel, cancel-large, fail, repair, settings, done, pause, play, stop, previous, next, download,
 info, log, busy. A role a new feature needs is added to the file with its sprite, and written here.
 
+## The Build List's icon sets (round 470)
+
+The Build List's item pictures are GType 0x78 (a side's own file, Human or Martian), each type's frame its unit
+table counter frame (record 23). Dumped from the Martian file (the owner: "there might be use cases for them all"):
+
+- **Frames 0-149, the coloured set**: every type of both sides, each on its side's backing. In a side's own file the
+  other side's types are there too, on this side's green backing (the owner's "green building icons ... just
+  development leftovers"): pictures of the other side never shown in the game.
+- **Frames 150-299 (0x96 on), the grey set**: the same pictures greyed, every type. The game draws an item it can't
+  build with these (0x4619A0); the editor draws the other side's types with them (`[Editor] "Other side's icons"=0`).
+- **Frames 300 on**: empty placeholders (the backing only), a slot for every type number past the two sets.
+
+Uses, each noted or built: the grey set for "can't build" (the game's) and for the other side's types in the editor
+(round 469, built); the coloured set's other-side pictures as the other side's icons where colour matters
+(`"Other side's icons"=1`, built round 470); the placeholders as room for new icons a mod brings (scenery, the pod,
+natural features: V034-PLAN.md 2.20, noted), through the PNG override (OVERRIDE.md) frame by frame.
+
 ## Everything WoW Engine adds is an option
 
 What WoW Engine draws beyond the original is switched by settings (MODERN.md); with them off, the game's own

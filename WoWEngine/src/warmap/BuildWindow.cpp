@@ -114,7 +114,9 @@ namespace wow
             // (round 469) the other side's types in the editor's lists: their grey frames, as the list's own set holds
             // the other side's only as green-backed leftovers (the owner: "I believe there are grey ones for everything
             // as well, not sure why the green building icons exist, just development leftovers")
-            const bool otherSide = EditorBuildLists() && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
+            // (round 470, the owner: "there might be use cases for them all") [Editor] "Other side's icons": 0 the grey set,
+            // 1 the coloured set as the list's own sprite holds it
+            const bool otherSide = EditorBuildLists() && otherSideIcons == 0 && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
             canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
             if (u == unitData.end()) continue;
             const float days = float(u->second.battleUnits) * ObjOjd::BuildTable(u->second, human, manufacture) / (1.0f / m);

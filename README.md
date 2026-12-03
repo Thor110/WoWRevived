@@ -888,7 +888,8 @@ network match.
   **Build List** ( select it, hold the right button, Build ) offers every type it makes, with research and the
   sector's limits set aside, and what it makes is finished at once: a vehicle stands beside its factory, a building
   is placed as usual and stands complete. After its own types come the other side's of its kind ( a factory's the
-  other side's factories', a construction vehicle's the other side's builders' ). U's place menu stays as it is.
+  other side's factories', a construction vehicle's the other side's builders' ), in grey icons, or coloured with
+  `[Editor] "Other side's icons"=1`. U's place menu stays as it is.
 - On the battle map, **B** opens the selected builder's own Build List ( as the right-button menu's Build does; B again
   shuts it ), and **M** makes the minimap large, nearly the whole screen with its shape kept ( M again puts it back;
   clicking it still moves the view ). In the battle map editor **N** opens U's place menu.
