@@ -111,6 +111,9 @@ namespace wow
             mutable std::vector<uint32_t> picture;
             mutable int pw = 0, ph = 0;
             mutable double pscale = 1;
+            int view = 0;               // (round 457) 0 flat colours, 1 shaded by the relief (as the drawing's View)
+            // the earth's picture on screen (the menu's 640 x 480), for the zoom into the drawing
+            Rect PictureRect() const { return Rect{ Area.x + (Area.w - pw) / 2, Area.y + (Area.h - ph) / 2, pw, ph }; }
 
             void Draw(Canvas& canvas) const override
             {
@@ -182,6 +185,9 @@ namespace wow
                                 if (nx[k] >= 0 && nx[k] < pw && ny[k] < ph && lab[size_t(ny[k]) * size_t(pw) + size_t(nx[k])] != l) edge = true;
                             if (y > 0 && !edge && lab[size_t(y - 1) * size_t(pw) + size_t(x)] != l) edge = true;
                             uint32_t c = edge ? 0xFF080808u : warmap::DrawnColour(l);
+                            if (view == 1 && !edge)
+                                c = draw::Shade(c, g->relief, g->width, g->height, std::min(g->width - 1, int((x + 0.5) * scale)),
+                                                std::min(g->height - 1, int((y + 0.5) * scale)), l != 0);
                             if (!edge && l && (l == g->humanHome || l == g->martianHome) && ((x + y) & 3) == 0) c = l == g->humanHome ? 0xFF3060FFu : 0xFFFF3030u;
                             picture[size_t(y) * size_t(pw) + size_t(x)] = c;
                         }
@@ -241,6 +247,7 @@ namespace wow
                 if (key == SDLK_RIGHT) return Step(1);
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };   // (round 374: the last move undone)
                 if (key == SDLK_E) return Command{ 0x9028, 0 };                     // (round 374: E, the save editor)
+                if (key == SDLK_V) return Command{ CmdEarthReset, 4 };              // (round 457: the preview flat or shaded)
                 // (round 393, TASKLIST A2) the war map editor's R and N here too: the hand edits reset, a new seed
                 if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
                 if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
@@ -513,6 +520,12 @@ namespace wow
             std::string sizeText, sizeInText, sizeMapText, sizeScreenText, viewText, viewFlatText, viewReliefText, mirroredText, smoothHelp, roughenHelp, coastHelp;
             // (round 456, V034-PLAN.md 2.3 / 2.8) how the drawing is shown: 0 flat colours, 1 shaded by the earth's relief
             int viewMode = 0;
+            std::function<void(int)> viewChosen;     // (round 457) the View kept as the general setting ([Editor] Earth view)
+            // (round 457, [Editor] "Zoom into the drawing") the preview's place it grows from, in the menu's 640 x 480,
+            // and when it began (0: no zoom)
+            Rect zoomFrom{};
+            uint64_t zoomStart = 0;
+            int zoomMs = 0;
             std::vector<uint8_t> relief;            // the earth's heights (0-255), as made; empty for the original's
             int roughSeed = 0;
             // (round 455) the drawing itself, its tools in warmap/Drawing.h (the same ones a drawing script and the
@@ -885,12 +898,7 @@ namespace wow
                             // (round 456) shaded by the earth's relief: lit from the top left, higher land lighter
                             if (viewMode == 1 && !edge && relief.size() == labels.size())
                             {
-                                const int ex = std::clamp(col[size_t(x)], 1, W - 2), ey = std::clamp(row[size_t(y)], 1, H - 2);
-                                auto hgt = [&](int u, int w) { return double(relief[size_t(w) * size_t(W) + size_t(u)]); };
-                                const double slope = (hgt(ex - 1, ey) - hgt(ex + 1, ey)) + (hgt(ex, ey - 1) - hgt(ex, ey + 1));
-                                const double light = std::clamp((v ? 0.8 + 0.35 * hgt(ex, ey) / 255.0 : 0.85) + slope * 0.012, 0.45, 1.45);
-                                auto ch8 = [&](int sh) { return uint32_t(std::clamp(int(((c >> sh) & 0xFF) * light), 0, 255)) << sh; };
-                                c = 0xFF000000u | ch8(16) | ch8(8) | ch8(0);
+                                c = draw::Shade(c, relief, W, H, col[size_t(x)], row[size_t(y)], v != 0);
                             }
                             cache[size_t(y) * size_t(a.w) + size_t(x)] = c;
                         }
@@ -989,6 +997,29 @@ namespace wow
                 if (!note.empty()) line = note;
                 canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + FootTop() + 3, cw - 16, 18 }, 0);
                 canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + FootTop() + 22, cw - 16, Foot - 22 }, 0);
+                // (round 457) grown from the menu's preview: the whole frame drawn small at the preview's place and
+                // growing to the window over zoomMs
+                if (zoomMs > 0 && zoomFrom.w > 0)
+                {
+                    const uint64_t now = SDL_GetTicks();
+                    const double t = double(now - zoomStart) / zoomMs;
+                    if (t < 1.0)
+                    {
+                        const double e = 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t);     // (eased out)
+                        const double fx = ox + zoomFrom.x, fy = oy + zoomFrom.y;
+                        const int rx = int(fx * (1 - e)), ry = int(fy * (1 - e));
+                        const int rw = std::max(1, int(zoomFrom.w + (cw - zoomFrom.w) * e)), rh = std::max(1, int(zoomFrom.h + (ch - zoomFrom.h) * e));
+                        const std::vector<uint32_t> whole(px, px + size_t(cw) * size_t(ch));
+                        std::fill(px, px + size_t(cw) * size_t(ch), 0xFF06080Cu);
+                        for (int y = 0; y < rh; y++)
+                            for (int x = 0; x < rw; x++)
+                            {
+                                const int sx = rx + x, sy = ry + y;
+                                if (sx < 0 || sy < 0 || sx >= cw || sy >= ch) continue;
+                                px[size_t(sy) * size_t(cw) + size_t(sx)] = whole[size_t(y * ch / rh) * size_t(cw) + size_t(x * cw / rw)];
+                            }
+                    }
+                }
             }
             // the colours: the sea across the top, then sectors 1-15 and 16-30 side by side
             int Cell() const { return std::clamp((ch - Bar - Foot - 8) / 16, 12, 30); }
@@ -1166,7 +1197,7 @@ namespace wow
                     note = enginetext::FillText(mirroredText, std::to_string(pic.Count()));
                     break;
                 }
-                case BView: viewMode = relief.size() == labels.size() ? 1 - viewMode : 0; NameToggles(); version++; break;
+                case BView: viewMode = relief.size() == labels.size() ? 1 - viewMode : 0; NameToggles(); version++; if (viewChosen) viewChosen(viewMode); break;
                 case BUndo:
                     // (round 453) past the drawing's first stroke after a new seed: the earth before it
                     if (undo.empty() && seedBack) return Command{ CmdEarthDrawNewSeed, 1 };
@@ -1444,6 +1475,11 @@ namespace wow
         m->AddHeadingText(text(enginetext::EeMenu));
         m->shown = &earthShown;
         m->busy = &earthBusy;
+        // (round 457) the preview's view: its own ([Editor] "Preview view", 0 or 1), else the drawing's (Earth view)
+        {
+            const int own = ini.GetInt("Editor", "Preview view", -1);
+            m->view = own >= 0 ? std::min(own, 1) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
+        }
         m->status = !earthStatus.empty() ? earthStatus : text(enginetext::EeHelp);
         // (round 451) a drawn earth: the rows that make an earth from the seed don't change it
         if (earthStatus.empty() && !s.drawn.empty()) m->status = text(enginetext::DrDrawnNote);
@@ -1663,6 +1699,16 @@ namespace wow
         d->roughenHelp = text(enginetext::DrRoughenHelp);
         d->coastHelp = text(enginetext::DrCoastHelp);
         if (g->relief.size() == d->labels.size()) d->relief = g->relief;     // (round 456: the View's relief)
+        // (round 457, the owner: "your general setting for the preview type stays recorded") the View as last chosen
+        d->viewMode = d->relief.empty() ? 0 : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
+        d->viewChosen = [this](int v) { ini.SetInt("Editor", "Earth view", v); };
+        if (earthZoomFrom.w > 0 && ini.GetInt("Editor", "Zoom into the drawing", 0) > 0)
+        {
+            d->zoomFrom = earthZoomFrom;
+            d->zoomMs = std::clamp(ini.GetInt("Editor", "Zoom into the drawing", 0), 50, 3000);
+            d->zoomStart = SDL_GetTicks();
+        }
+        earthZoomFrom = Rect{};
         d->mirrorLayout = ini.GetInt("Editor", "Mirror layout", 0) != 0;
         d->flipLayout = ini.GetInt("Editor", "Flip layout", 0) != 0;
         d->NameToggles();
@@ -2087,6 +2133,18 @@ namespace wow
         {
             // R: the moves and cuts gone; N: a new seed (its shape kept); both on the history, so Backspace brings
             // back what was
+            if (command.param == 4)
+            {
+                // (round 457) V on the earth editor: the preview flat or shaded; its own setting if it has one, else
+                // the general one the drawing's View keeps too
+                const int own = ini.GetInt("Editor", "Preview view", -1);
+                const int now = own >= 0 ? std::min(own, 1) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
+                ini.SetInt("Editor", own >= 0 ? "Preview view" : "Earth view", 1 - now);
+                earthStatus = enginetext::FillText(res.String(enginetext::DrView), res.String(now ? enginetext::DrViewFlat : enginetext::DrViewRelief));
+                earthWarn = false;
+                reshow(-1);
+                return true;
+            }
             if (command.param == 2)
             {
                 earthJelly = !earthJelly;
@@ -2148,6 +2206,8 @@ namespace wow
         }
         case CmdEarthDraw:
             earthStatus.clear();
+            // (round 457) from the preview: where the drawing grows from
+            if (screen && screen->Id() == CmdEarthEditor) earthZoomFrom = static_cast<EarthMenu*>(screen.get())->PictureRect();
             ShowMenu(EarthDrawEditor(), CmdEarthEditor);
             return true;
         case CmdEarthDrawMake:

@@ -255,6 +255,15 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### The view kept, the preview shaded and the zoom (round 457)
+
+- The drawing's **View** (flat colours or the relief) is kept in WoWRevived.ini, `[Editor] "Earth view"` (0 or 1).
+- The earth editor's preview shows the earth the same way. **V** on the earth editor switches it. `[Editor] "Preview
+  view"` gives the preview its own: -1 (the default) follows Earth view, 0 flat, 1 the relief.
+- A double click on the preview opens the drawing. `[Editor] "Zoom into the drawing"=300` makes it grow out of the
+  preview over 300 milliseconds (0, the default: at once).
+- Restore every setting (Game Options) puts all three back to their defaults.
+
 ### Smoothing, roughening, the coast, mirroring, the slider and the relief (round 456)
 
 - **Smooth** and **Roughen** (the second page): dragged over borders, Smooth makes each pixel the sector most of its

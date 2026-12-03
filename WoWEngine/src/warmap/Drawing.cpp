@@ -54,6 +54,17 @@ namespace wow::warmap::draw
         return m;
     }
 
+    uint32_t Shade(uint32_t c, const std::vector<uint8_t>& relief, int w, int h, int x, int y, bool land)
+    {
+        if (w < 3 || h < 3 || relief.size() != size_t(w) * size_t(h)) return c;
+        const int ex = std::clamp(x, 1, w - 2), ey = std::clamp(y, 1, h - 2);
+        auto hgt = [&](int u, int v) { return double(relief[size_t(v) * size_t(w) + size_t(u)]); };
+        const double slope = (hgt(ex - 1, ey) - hgt(ex + 1, ey)) + (hgt(ex, ey - 1) - hgt(ex, ey + 1));
+        const double light = std::clamp((land ? 0.8 + 0.35 * hgt(ex, ey) / 255.0 : 0.85) + slope * 0.012, 0.45, 1.45);
+        auto ch8 = [&](int sh) { return uint32_t(std::clamp(int(((c >> sh) & 0xFF) * light), 0, 255)) << sh; };
+        return (c & 0xFF000000u) | ch8(16) | ch8(8) | ch8(0);
+    }
+
     double Fuzz(int x, int y)
     {
         auto hash = [](int a, int b) {

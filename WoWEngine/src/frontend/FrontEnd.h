@@ -434,6 +434,7 @@ namespace wow
         bool LayeredLook() const;
         std::vector<uint32_t> earthPainted;
         const warmap::Geography* earthPaintedOf = nullptr;
+        Rect earthZoomFrom{};                   // (round 457) the earth preview's place, the drawing grown from it
         std::vector<std::string> earthHistory;
         bool earthJelly = true;     // (round 383) a dragged sector's neighbours follow it (J)
         void EarthEdited(const skirmish::Settings& before, const skirmish::Settings& after);

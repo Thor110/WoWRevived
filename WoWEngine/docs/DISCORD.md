@@ -151,3 +151,4 @@ new lines go at the end.
 - The war map drawing's new Add sector tool drops a new sector in and the others wobble like jelly to make room.
 - The war map drawing has a second page of tools (split, merge, take out, even out, shake, lock, renumber), the wheel can add sectors, and drawing scripts can draw a whole earth.
 - The war map drawing can mirror a map for fair skirmishes, smooth and roughen borders, show the relief, and jump straight to a sector's battle map editor with Ctrl+F4.
+- The earth editor's preview can show the relief like the drawing does, remembers how you left it, and can zoom you straight into the drawing.

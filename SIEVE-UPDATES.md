@@ -173,3 +173,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 454 | 454 (the engine at 383) | - | - | WoWEngine only: the drawing's Add sector (jelly), Keep shape, Place sector, Border brush; the v0.3.4 plan |
 | 455 | 455 (the engine at 383) | - | - | WoWEngine only: the drawing's tools as functions and scripts (--draw-script); sector tools; the wheel's tools |
 | 456 | 456 (the engine at 383) | - | - | WoWEngine only: Smooth, Roughen, Coast, Mirror; the brush slider; the relief view; Ctrl+F4 from the drawing |
+| 457 | 457 (the engine at 383) | - | - | WoWEngine only: the drawing's View kept; the preview shaded alike (V); the zoom into the drawing |

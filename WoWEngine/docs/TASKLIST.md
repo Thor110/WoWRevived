@@ -198,6 +198,15 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   first form), each stroke a new sector by default; the rest are V034-PLAN.md 1.5
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
+- [ ] A23. (Round 457, the owner) Every save fixed and updated, the original game's too, and detected (which game,
+  campaign, mod, earth) and kept sorted: V034-PLAN.md 2.15
+- [ ] A24. (Round 457, the owner) Every earth of up to 30 sectors written in the original's own save form, whatever its
+  shape: the goal of what plugs into the original; past it, the engine's own: V034-PLAN.md 1.10
+- [ ] A20. (Round 457, the owner) War map previews on the skirmish menus and others, sectors red and green by side
+  (the map as a health bar), neutral grey, at larger sizes: V034-PLAN.md 2.12
+- [ ] A21. (Round 457, the owner) Neutral sectors as a factor for generating earths: V034-PLAN.md 2.13
+- [x] A22. (Round 457, the owner) The preview's view kept and shared with the drawing; the zoom into the drawing:
+  V034-PLAN.md 2.14
 - [ ] A17. (Round 456, the owner) A light green hologram of the unit or building being placed in the battle map editor
   (and an option for play): V034-PLAN.md 2.10
 - [ ] A18. (Round 456, the owner) Every value of a game's state viewable, kept and editable: V034-PLAN.md 2.11

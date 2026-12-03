@@ -51,7 +51,11 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [ ] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
   war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the
-  engine's own for such earths, the original's left alone
+  engine's own for such earths, the original's left alone. (Round 457, the owner: "the 30 sector saves in theory can
+  translate between any map arrangement within the confines or the original games transform, so what we can plug in
+  to it at most, that is our goal, from there everything else is our engine and beyond": first, every earth of 30 or
+  fewer sectors written in the original's own save form, whatever its shape, so the original game could load it as far
+  as its transform allows; past that, the engine's own form)
 - [x] 1.11 Tools from toggles (round 454, the owner: "cycle mouse wheel to add new sectors and it could have another
   toggle to randomly add them or add them all from a point, either selected or hovered, another toggle, all these
   binary toggles add up to simple tool combinations for the warmap painting"): the wheel adds (and takes out) sectors
@@ -116,6 +120,30 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   somehow or somewhere always"): the save editor, Edit the game (date, research) and the editors cover part; next a
   state browser listing every value (each side's economy, research, every unit's place and health, every building's
   arrangement) with where it's kept, each editable, and the rules that move them (HOOKS.md) shown beside them
+- [ ] 2.12 A war map preview on the skirmish menus and others (round 457, the owner: "we can give warmap previews on the
+  skirmishes and things like that, but with a red/green combo for the colours instead so that it shows the strength or
+  whatever else if there is only 2 players or 2 factions, but this might or I think would only work on larger
+  resolutions so that has to be accounted for, this way most menus other than the main campaign menu which doesnt need
+  it, offer a preview of the map you are playing in some form ... the classic red/green as that is the way the colours
+  are for martian/human, plus all things can, are and should be customisable, I always viewed the map as a sort of
+  health bar between 2 players with potential neutral sectors too"): the earth editor's preview code (EarthMenu) made
+  a piece any menu can hold; a Sides view (each sector green for the Humans, red for the Martians, grey for no one,
+  the colours in [Colours]); shown only where the window is past 640 x 480 or the menu has room; a bar of the two
+  sides' shares under it. Needs the start's owners known before the game is made (the generator's homes and the
+  start file's owners)
+- [ ] 2.13 Neutral sectors as a factor for generating earths and sectors (round 457, the owner: "neutral can be a factor
+  for map and sector generation too by the way if it isnt already"): it isn't yet. A seed line word for how many start
+  held by no one (owner 2), where (between the homes, the edges, islands), and their battle maps' look
+- [x] 2.14 The preview's view kept and shared (round 457, the owner: "your general setting for the preview type stays
+  recorded, so that if you set it to preview with the terrain rather than as just colours, it does in the menu preview
+  as well"): [Editor] "Earth view", "Preview view", V on the earth editor; a double click on the preview opens the
+  drawing (since round 380/451), growing out of it with [Editor] "Zoom into the drawing"
+- [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
+  stuff for the launcher, it should always work and be able to fix or update saves, even old game ones etc ... plus the
+  detection system can try to make sure it always knows what game or campaign it is for and keep things organised"):
+  every save, the original game's and every engine version's, read, repaired where it can be and brought up to the
+  current form (the old kept beside it); each save's game, campaign, mod and earth detected from what's in it and its
+  name, and the Load lists and the launcher sorting them by those
 - [ ] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md
 
 ## Phase 3: how the war map looks

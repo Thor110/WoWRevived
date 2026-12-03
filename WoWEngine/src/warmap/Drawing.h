@@ -44,6 +44,10 @@ namespace wow::warmap::draw
     struct Middle { double x = 0, y = 0, area = 0; };
     std::array<Middle, 256> Middles(const Picture& p);
 
+    // (round 457) a colour shaded by the earth's relief (heights 0-255, w x h), lit from the top left, higher land
+    // lighter: the drawing's View and the menu's preview shade alike
+    uint32_t Shade(uint32_t colour, const std::vector<uint8_t>& relief, int w, int h, int x, int y, bool land);
+
     // a little noise, 0-1, smooth over 4 pixels: the ragged edges
     double Fuzz(int x, int y);
 

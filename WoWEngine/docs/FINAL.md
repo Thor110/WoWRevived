@@ -732,6 +732,10 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 93. **Round 456**: Smooth, Roughen, Coast, Mirror; the brush slider in map or screen pixels; Shift+click lines; the
     relief view; Ctrl+F4 from the drawing to a sector's battle map editor; the drawing's layout mirrored and flipped.
 
+94. **Round 457**: the drawing's View kept ([Editor] Earth view) and the earth editor's preview shaded the same way
+    (V; its own Preview view); the drawing grown from the preview ([Editor] Zoom into the drawing); skirmish previews
+    by side and neutral generation noted (V034-PLAN.md 2.12, 2.13).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

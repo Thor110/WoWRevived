@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-457 (round 457, v0.3.4 update 457)
+
+- The war map drawing's View (flat colours or the relief) is kept as a setting ([Editor] "Earth view"), so it's as
+  you left it next time, and the earth editor's preview follows it: the preview shaded by the relief too.
+- V on the earth editor switches its preview flat or shaded. The preview can have its own ([Editor] "Preview view":
+  -1 as the drawing, 0 flat, 1 relief); Restore every setting puts all three back.
+- Double-clicking the earth editor's preview can grow the drawing out of it ([Editor] "Zoom into the drawing", the
+  milliseconds it takes; 0, the default, opens it at once as before).
+- Underneath: the relief shading is one function (warmap::draw::Shade) the drawing and the preview share.
+- Noted: war map previews on the skirmish menus and others, the sectors red and green by side (a health bar between
+  two players), neutral sectors in the generator, at larger window sizes (V034-PLAN.md 2.12, 2.13); every save fixed,
+  updated and sorted by what it's for (2.15); every earth of up to 30 sectors in the original's save form (1.10).
+
 ## WoWEngine-update-456 (round 456, v0.3.4 update 456)
 
 - The war map drawing: Smooth, Roughen and Coast (the sea brush with a ragged edge), and Mirror (the left half copied

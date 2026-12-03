@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 457
+
+- **A view setting has three layers** (the owner: "different settings and general settings as well as default
+  settings, all settings can be restored"): the general one ([Editor] "Earth view", kept by the drawing's View), a
+  screen's own if set ([Editor] "Preview view", -1 to follow the general), and the default (the settings table), which
+  Restore every setting goes back to. Other screens' views follow the same pattern.
+- **The zoom into the drawing is an option, off by default** (new things off by default): its length in milliseconds.
+- **The map read as a health bar** (the owner: "I always viewed the map as a sort of health bar between 2 players with
+  potential neutral sectors too"): the skirmish previews colour sectors by side, the classic green for the Humans and
+  red for the Martians, customisable; neutral grey. Only where the window has room (V034-PLAN.md 2.12).
+- **The original's 30-sector save form is the bridge** (the owner: "what we can plug in to it at most, that is our
+  goal, from there everything else is our engine and beyond"): as much as fits the original's form is written in it;
+  only past that does the engine's own form take over.
+- **Saves are always repaired, updated and sorted** (the owner): no save left unreadable; old ones brought up to date
+  with the original kept; each detected for its game, campaign, mod and earth (V034-PLAN.md 2.15).
+- **Neutral sectors are a factor for generation** (V034-PLAN.md 2.13): not yet in the generator; the game itself has
+  them (owner 2, "no one").
+
 ## Round 456
 
 - **Taking a unit in hand first person is end game, not far future** (the owner's word): V034-PLAN.md 4.6, after Walk
