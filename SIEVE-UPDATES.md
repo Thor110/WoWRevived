@@ -200,3 +200,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 481 | 481 (the engine at 383) | - | - | WoWEngine only: buildings placed on the war map in the editors (B) |
 | 482 | 482 (the engine at 383) | - | - | WoWEngine only: undo and redo of war map orders in play ([Modern] "Undo in play") |
 | 483 | 483 (the engine at 383) | - | - | WoWEngine only: a Multiverse game's home moved in the editor, its base with it |
+| 484 | 484 (the engine at 383) | - | - | WoWEngine only: the war map drawing's Move (a sector's whole outline moved) |

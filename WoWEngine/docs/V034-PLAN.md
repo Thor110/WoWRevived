@@ -37,10 +37,12 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.3 Border brush: dragged from inside a sector it pulls that sector's border along, land only, its edge ragged
   (round 454; the seam brush of A8, first form)
 - [x] 1.4 Homes put by hand (A7a, round 453); the drawing's New seed (round 453)
-- [~] 1.5 More brushes (A8; round 455: Split, Merge, Take out, Even out, Shake, Lock and Renumber in, below 1.11; round
+- [x] 1.5 More brushes (A8; round 455: Split, Merge, Take out, Even out, Shake, Lock and Renumber in, below 1.11; round
   456: Smooth, Roughen, Coast (the sea brush, ragged), Mirror (left onto right, Shift top onto bottom, homes mirrored)
   and Shift+click lines in; left: smooth a border, roughen it the generator's way, a line tool, a whole sector's outline
-  moved, the sea brush with the same edge)
+  moved, the sea brush with the same edge). Round 484: Move (More tools), a sector dragged and its whole outline moved
+  onto the land there, the sectors round it filling its old place (draw::MoveSector; the script's "move S DX DY");
+  with Smooth, Roughen, Coast and Shift+click lines from 456, the list is done
 - [x] 1.6 The drawing's brush sizes in screen pixels as well as the earth's, and a size slider on the bar (round 456: the
   Brush slider in place of Brush - and +, Size: map / screen)
 - [x] 1.7 Dragging in the editors (A11; round 479 the last of it, the war map's counters: Ctrl + the left button, the

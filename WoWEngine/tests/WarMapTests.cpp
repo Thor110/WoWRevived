@@ -989,6 +989,29 @@ TEST("drawing: a locked sector stays as it was through the jelly")
     CHECK(j.StartRemove(p, 5) == draw::Jelly::Locked);
 }
 
+TEST("drawing: MoveSector moves a sector's outline, its old place filled, undone exactly (round 484)")
+{
+    draw::Picture p = TestIsland();
+    const std::vector<uint8_t> before = p.labels;
+    const auto mid = draw::Middles(p);
+    draw::Stroke s;
+    CHECK(draw::MoveSector(p, s, 6, 6, 3));
+    const auto after = draw::Middles(p);
+    CHECK(after[6].area > 0);
+    CHECK(std::abs(after[6].x - mid[6].x - 6) < 3);          // (moved about as far as asked)
+    CHECK(p.Count() == 12);                                   // (every sector still drawn)
+    int sea = 0, seaBefore = 0;
+    for (size_t i = 0; i < before.size(); i++) { sea += p.labels[i] == 0; seaBefore += before[i] == 0; }
+    CHECK(sea == seaBefore);                                  // (the coast as it was)
+    p.Swap(s);
+    CHECK(p.labels == before);
+    p.locked[6] = true;
+    draw::Stroke t;
+    CHECK(!draw::MoveSector(p, t, 6, 4, 0));                  // (locked)
+    CHECK(!draw::MoveSector(p, t, 40, 4, 0));                 // (not drawn)
+    CHECK(t.empty());
+}
+
 TEST("drawing: Split halves a sector, Merge joins one with its home, Renumber goes by rows")
 {
     draw::Picture p = TestIsland();

@@ -178,7 +178,8 @@ namespace wow::enginetext
         WmHolding, WmPlaced, KyWarBuildings,                                                                 // 2121-2123 (round 481)
         PlUndone, PlRedone, PlNoUndo, PlSetOff,                                                              // 2124-2127 (round 482)
         EdHomeHere, EdHomeIs, EdHomeMoved,                                                                   // 2128-2130 (round 483)
-        Last = 2130,
+        DrMove, DrMoved, DrMoveHelp,                                                                          // 2131-2133 (round 484)
+        Last = 2133,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -924,6 +925,9 @@ namespace wow::enginetext
         { EdHomeHere, { "Make it the %s' home", "En faire le foyer des %s", "Zur Heimat der %s machen", "Farne la patria dei %s", "Hacerlo el hogar de los %s" } },
         { EdHomeIs, { "The %s' home", "Le foyer des %s", "Die Heimat der %s", "La patria dei %s", "El hogar de los %s" } },
         { EdHomeMoved, { "The %s' home moved to %s, their base with it. Ctrl+Z puts it back.", "Le foyer des %s déplacé à %s, avec leur base. Ctrl+Z le remet.", "Die Heimat der %s nach %s verlegt, ihre Basis mit. Strg+Z setzt sie zurück.", "La patria dei %s spostata a %s, con la loro base. Ctrl+Z la rimette.", "El hogar de los %s movido a %s, con su base. Ctrl+Z lo devuelve." } },
+        { DrMove, { "Move", "Déplacer", "Bewegen", "Sposta", "Mover" } },
+        { DrMoved, { "Sector %s moved; the sectors round it filled its old place.", "Secteur %s déplacé ; ses voisins ont rempli sa place.", "Sektor %s bewegt; die Nachbarn füllen seinen alten Platz.", "Settore %s spostato; i vicini ne riempiono il posto.", "Sector %s movido; los vecinos llenan su sitio." } },
+        { DrMoveHelp, { "Move: drag a sector to move its whole outline (onto land; the sectors round it fill where it was).", "Déplacer : faites glisser un secteur pour déplacer tout son contour (sur la terre ; ses voisins remplissent sa place).", "Bewegen: einen Sektor ziehen, um seinen ganzen Umriss zu bewegen (auf Land; die Nachbarn füllen seinen Platz).", "Sposta: trascina un settore per spostarne tutto il contorno (sulla terra; i vicini ne riempiono il posto).", "Mover: arrastre un sector para mover todo su contorno (sobre tierra; los vecinos llenan su sitio)." } },
         { KyWarBuildings, { "Editor: buildings to place", "Éditeur : bâtiments à placer", "Editor: Gebäude zum Setzen", "Editor: edifici da piazzare", "Editor: edificios para colocar" } },
         { ResNoImage, { "IMAGE NOT FOUND", "IMAGE INTROUVABLE", "BILD NICHT GEFUNDEN", "IMMAGINE NON TROVATA", "IMAGEN NO ENCONTRADA" } },
         { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },

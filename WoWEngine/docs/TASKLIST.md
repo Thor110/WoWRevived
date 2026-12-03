@@ -190,7 +190,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A7b. A home moved in a running game (the owner, round 453: "from the warmap main map, editor map etc"): the
   war map editor's Edit sector moving a side's HQ (its command building) to another sector, undone as every edit
   is (A1), and recorded as the replays record moves
-- [ ] A8. (Round 453, the owner) Brushes for the war map drawing: a seam brush that pulls a border round and redraws
+- [x] A8. (Round 453, the owner; done round 484 with Move) Brushes for the war map drawing: a seam brush that pulls a border round and redraws
   it fuzzy, as the made earths' borders are ("so that you can in a sense pull the sector border around and redraw
   it"); more brushes and tools after it (smooth, roughen, a line tool, a sector's outline moved whole)
   Round 454: [~] Add sector (the default tool: a new sector dropped in, the others wobbling like jelly to keep their

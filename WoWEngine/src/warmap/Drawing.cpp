@@ -121,6 +121,64 @@ namespace wow::warmap::draw
             }
     }
 
+    bool MoveSector(Picture& p, Stroke& s, int sector, int dx, int dy)
+    {
+        if (sector < 1 || sector > 255 || p.locked[size_t(sector)] || (dx == 0 && dy == 0)) return false;
+        const size_t n = p.labels.size();
+        std::vector<uint8_t> next = p.labels;
+        constexpr uint8_t Hole = 0xFF;      // (sector numbers stop at MostSectors, far below)
+        bool any = false, landed = false;
+        for (size_t i = 0; i < n; i++)
+            if (p.labels[i] == sector) { next[i] = Hole; any = true; }
+        if (!any) return false;
+        for (int y = 0; y < p.h; y++)
+            for (int x = 0; x < p.w; x++)
+            {
+                if (p.At(x, y) != sector) continue;
+                const int tx = x + dx, ty = y + dy;
+                if (!p.Inside(tx, ty)) continue;
+                const size_t t = size_t(ty) * size_t(p.w) + size_t(tx);
+                const uint8_t was = p.labels[t];
+                if (!was || (was != sector && p.locked[was])) continue;     // onto land only, past locked sectors
+                next[t] = uint8_t(sector);
+                landed = true;
+            }
+        if (!landed) return false;
+        // the holes filled from the sectors round them, a ring at a time (the moved sector too, last of all, where
+        // nothing else reaches: a piece cut off by the sea)
+        for (int pass = 0; pass < p.w + p.h; pass++)
+        {
+            std::vector<std::pair<size_t, uint8_t>> fill;
+            for (int y = 0; y < p.h; y++)
+                for (int x = 0; x < p.w; x++)
+                {
+                    const size_t i = size_t(y) * size_t(p.w) + size_t(x);
+                    if (next[i] != Hole) continue;
+                    std::array<int, 256> votes{};
+                    int best = 0;
+                    for (int ny = -1; ny <= 1; ny++)
+                        for (int nx = -1; nx <= 1; nx++)
+                        {
+                            if (!p.Inside(x + nx, y + ny)) continue;
+                            const uint8_t l = next[size_t(y + ny) * size_t(p.w) + size_t(x + nx)];
+                            if (!l || l == Hole || l == sector) continue;
+                            if (++votes[l] > votes[size_t(best)]) best = l;
+                        }
+                    if (best) fill.push_back({ i, uint8_t(best) });
+                }
+            if (fill.empty()) break;
+            for (const auto& [i, v] : fill) next[i] = v;
+        }
+        for (uint8_t& l : next) if (l == Hole) l = uint8_t(sector);
+        for (int y = 0; y < p.h; y++)
+            for (int x = 0; x < p.w; x++)
+            {
+                const size_t i = size_t(y) * size_t(p.w) + size_t(x);
+                if (next[i] != p.labels[i]) p.Set(x, y, next[i], s);
+            }
+        return true;
+    }
+
     void Roughen(Picture& p, Stroke& s, int cx, int cy, int r, int seed)
     {
         const std::vector<uint8_t> old = p.labels;

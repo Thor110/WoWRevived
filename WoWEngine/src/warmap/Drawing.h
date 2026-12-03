@@ -69,6 +69,10 @@ namespace wow::warmap::draw
     // top onto the bottom); the copies are new sectors, but a sector across the middle stays one; a side's home on the
     // first half gives the other side's its mirror. False when there aren't numbers enough
     bool Mirror(Picture& p, Stroke& s, bool topToBottom);
+    // (round 484, V034-PLAN.md 1.5: "a whole sector's outline moved") a sector's every pixel moved by dx, dy onto the
+    // land there (the sea and locked sectors left as they are), where it was filled by the sectors round it, as the
+    // jelly fills a sector taken out; false when it can't (not drawn, locked, nothing of it would land)
+    bool MoveSector(Picture& p, Stroke& s, int sector, int dx, int dy);
     // the region of one value round a point filled with v
     void Flood(Picture& p, Stroke& s, int x, int y, int v);
     // a new sector plugged in at a point, what was round it pushed outward into a ring; its number, 0 when all are used

@@ -5,6 +5,13 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 484
+
+- 1.5's list read against what's built: Smooth, Roughen (the generator's way), Coast (the sea brush with the ragged
+  edge) and the line tool (Shift+click) came in round 456, so the one left was a whole sector's outline moved: Move.
+- A moved sector lands only on land (the coast is the earth's, not the sector's) and not over locked sectors; where it
+  was is filled by its neighbours a ring at a time, as the jelly would; a piece nothing else reaches stays its own.
+
 ## Round 483
 
 - (The owner) "continue working on that and try to get phase 1 finished up".

@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-484 (round 484, v0.3.4 update 484)
+
+- The war map drawing's last brush from the list (V034-PLAN.md 1.5, "a whole sector's outline moved"): **Move** on
+  the More tools page. Drag a sector and let go: its whole outline moves by that much onto the land there (the sea and
+  locked sectors stay as they are), and the sectors round it fill where it was, a ring at a time. One stroke, so
+  Ctrl+Z puts it back. Scripts have it too: `move 6 10% -5%` (or in the earth's pixels).
+- Underneath: draw::MoveSector (Drawing.h); the script's move; the drawing's MoveTool and BMove; engine texts DrMove,
+  DrMoved, DrMoveHelp (2131-2133); a test (moved about as far as asked, every sector still drawn, the coast as it was,
+  undone exactly, locked and missing sectors refused).
+
 ## WoWEngine-update-483 (round 483, v0.3.4 update 483)
 
 - A home moved in the editor (V034-PLAN.md 1.8; the owner: "it would less be while it was running and more during

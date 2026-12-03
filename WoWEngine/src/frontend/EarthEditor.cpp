@@ -494,7 +494,7 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool, SmoothTool, RoughenTool, CoastTool };
+            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool, SmoothTool, RoughenTool, CoastTool, MoveTool };
             // the tools dragged like a brush
             bool Brushy() const { return tool == Brush || tool == Border || tool == SmoothTool || tool == RoughenTool || tool == CoastTool; }
             // (round 455) two pages of tools, the earth's own buttons on both: painting (Add sector to Brush +) and the
@@ -502,7 +502,7 @@ namespace wow
             // (round 456) Brush - and Brush + became the size slider (BSize) and what it's measured in (BSizeIn)
             enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSize, BSizeIn,
                           BSplit, BMerge, BRemove, BEven, BShake, BLock, BRenumber, BWheel, BRandom, BPoint, BScripts,
-                          BSmooth, BRoughen, BCoast, BMirror, BView,
+                          BSmooth, BRoughen, BCoast, BMirror, BView, BMove,
                           BMore, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed, BEditors, BBack, BCount };
             int page = 0;
             bool Shown(int b) const { return b >= BMore || (page == 0 ? b <= BSizeIn : b >= BSplit); }
@@ -566,9 +566,10 @@ namespace wow
             std::string wheelText, randomText, pointText, onText, offText, moreText, lessText;
             std::array<std::string, 3> wheelNames;
             std::array<std::string, 2> pointNames;
-            std::string splitText, mergedText, removedText, evenText, shakenText, lockedText, unlockedText, renumberedText, lockedNoText,
+            std::string movedText, moveHelp, splitText, mergedText, removedText, evenText, shakenText, lockedText, unlockedText, renumberedText, lockedNoText,
                         splitHelp, mergeHelp, removeHelp, lockHelp, wheelHelp, scriptRunText, scriptBadText, noScriptsText, scriptsHeading;
             int mergeFrom = 0;
+            int moveFrom = 0, moveX = 0, moveY = 0;     // (round 484) the sector being moved, and where it was picked up
             // (round 455) the drawing scripts found (Multiverse\Scripts, the game's and each mod's): a list over the map
             struct Script { std::string name, text; };
             std::vector<Script> scripts;
@@ -690,6 +691,7 @@ namespace wow
                 }
                 else if (tool == RemoveTool) StartJellyOf(RemoveTool, v);
                 else if (tool == MergeTool) { mergeFrom = v; painting = true; }
+                else if (tool == MoveTool) { moveFrom = v; moveX = ex; moveY = ey; painting = true; }     // (round 484)
             }
             int colour = 1, radius = 12, tool = Brush;
             mutable double zoom = 1, viewX = 0, viewY = 0;  // screen pixels to an earth pixel; the earth point at the area's top left
@@ -954,7 +956,7 @@ namespace wow
                                  || (b == BLock && tool == LockTool) || (b == BWheel && wheelMode) || (b == BRandom && randomPoint)
                                  || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen)
                                  || (b == BSmooth && tool == SmoothTool) || (b == BRoughen && tool == RoughenTool) || (b == BCoast && tool == CoastTool)
-                                 || (b == BSizeIn && screenSize) || (b == BView && viewMode);
+                                 || (b == BSizeIn && screenSize) || (b == BView && viewMode) || (b == BMove && tool == MoveTool);
                     box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
                     if (b == BSize)
@@ -1063,6 +1065,20 @@ namespace wow
                 if (!down)
                 {
                     int ux, uy;
+                    // (round 484, V034-PLAN.md 1.5) let go: the sector's whole outline moved by the drag
+                    if (tool == MoveTool && moveFrom)
+                    {
+                        const int from = moveFrom;
+                        moveFrom = 0;
+                        painting = false;
+                        if (ToEarth(x, y, ux, uy) && draw::MoveSector(pic, stroke, from, ux - moveX, uy - moveY))
+                        {
+                            EndStroke();
+                            note = enginetext::FillText(movedText, std::to_string(from));
+                            colour = from;
+                        }
+                        return std::nullopt;
+                    }
                     if (tool == MergeTool && mergeFrom)
                     {
                         // (round 455) let go over the sector it joins
@@ -1118,7 +1134,7 @@ namespace wow
                     colour = v;
                     return std::nullopt;
                 }
-                if (tool == SplitTool || tool == MergeTool || tool == RemoveTool || tool == LockTool) { PressSector(ex, ey); return std::nullopt; }
+                if (tool == SplitTool || tool == MergeTool || tool == RemoveTool || tool == LockTool || tool == MoveTool) { PressSector(ex, ey); return std::nullopt; }
                 if (tool == Border)
                 {
                     borderColour = At(ex, ey);
@@ -1193,6 +1209,7 @@ namespace wow
                     NameToggles();
                     break;
                 case BSmooth: tool = SmoothTool; note = smoothHelp; break;
+                case BMove: tool = MoveTool; note = moveHelp; break;     // (round 484)
                 case BRoughen: tool = RoughenTool; note = roughenHelp; roughSeed++; break;
                 case BCoast: tool = CoastTool; note = coastHelp; break;
                 case BMirror:
@@ -1648,7 +1665,7 @@ namespace wow
                      "", "",
                      text(enginetext::DrSplit), text(enginetext::DrMerge), text(enginetext::DrRemove), text(enginetext::DrEven), text(enginetext::DrShake),
                      text(enginetext::DrLock), text(enginetext::DrRenumber), "", "", "", text(enginetext::DrScripts),
-                     text(enginetext::DrSmooth), text(enginetext::DrRoughen), text(enginetext::DrCoast), text(enginetext::DrMirror), "", "",
+                     text(enginetext::DrSmooth), text(enginetext::DrRoughen), text(enginetext::DrCoast), text(enginetext::DrMirror), "", text(enginetext::DrMove), "",
                      text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
                      text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
                      text(enginetext::DrEditors), text(enginetext::DrBack) };
@@ -1676,6 +1693,8 @@ namespace wow
         d->moreText = text(enginetext::DrMore);
         d->lessText = text(enginetext::DrLess);
         d->splitText = text(enginetext::DrSplitDone);
+        d->movedText = text(enginetext::DrMoved);
+        d->moveHelp = text(enginetext::DrMoveHelp);
         d->mergedText = text(enginetext::DrMerged);
         d->removedText = text(enginetext::DrRemoved);
         d->evenText = text(enginetext::DrEvened);

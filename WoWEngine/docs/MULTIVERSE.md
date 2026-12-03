@@ -313,6 +313,7 @@ sector's number or `random`:
     even | shake [N]                    every sector the same size | the borders made afresh
     keep P                              Keep shape, 0-100, for what follows (50 to start)
     split S | merge A B | renumber      as the buttons
+    move S DX DY                        (round 484) sector S's whole outline moved by DX, DY (pixels or %, may be minus)
     lock S | unlock S
     brush V X Y R | sea X Y R | line V X Y X2 Y2 R | fill X Y V
     border X Y X2 Y2 R                  the border of the sector at X Y pulled to X2 Y2

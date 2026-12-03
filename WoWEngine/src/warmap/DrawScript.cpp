@@ -1,6 +1,7 @@
 #include "warmap/DrawScript.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <cstdlib>
 #include <sstream>
@@ -109,6 +110,13 @@ namespace wow::warmap::draw
                 }
                 if (c == "split" && n == 2) return Sector(w[1], s) && Split(p, stroke, s) != 0;
                 if (c == "merge" && n == 3) return Sector(w[1], s) && Sector(w[2], t) && Merge(p, stroke, s, t);
+                // (round 484) a sector's whole outline moved: "move 5 10% -4%" (or earth pixels)
+                if (c == "move" && n == 4)
+                {
+                    double ddx, ddy;    // (the deltas unclamped: they may be negative)
+                    if (!Sector(w[1], s) || !Number(w[2], p.w, ddx) || !Number(w[3], p.h, ddy)) return false;
+                    return MoveSector(p, stroke, s, int(std::lround(ddx)), int(std::lround(ddy)));
+                }
                 if (c == "renumber" && n == 1) { Renumber(p, stroke); return true; }
                 if ((c == "lock" || c == "unlock") && n == 2) { if (!Sector(w[1], s)) return false; p.locked[size_t(s)] = c == "lock"; return true; }
                 if (c == "brush" && n == 5) { if (!Int(w[1], s) || s < 0 || s > MostSectors || !X(w[2], x) || !Y(w[3], y) || !Int(w[4], r)) return false; Dab(p, stroke, x, y, std::max(0, r), s); return true; }
