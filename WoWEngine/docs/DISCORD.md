@@ -176,3 +176,4 @@ new lines go at the end.
 - The war map editor: Ctrl+drag a unit to another sector. Green where it can go, red where it can't; Ctrl+Z puts it back.
 - The battle map editor: Space pauses the battle while you edit; orders given meanwhile wait and go when it runs on.
 - The war map editor: B for a menu of every building; carry one over the map, green where it fits, click to place it. Ctrl+Z takes it out.
+- New option, Undo in play: Ctrl+Z on the war map takes your last order back, Ctrl+Y makes it again (single player).

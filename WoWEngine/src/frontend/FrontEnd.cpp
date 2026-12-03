@@ -1308,11 +1308,13 @@ namespace wow
         else WriteSaveFile(bridges, std::vector<uint8_t>(text.begin(), text.end()));
     }
 
-    void FrontEnd::StartWarMap(const std::string& gamePath, const std::string& name, int slot, bool loaded)
+    void FrontEnd::StartWarMap(const std::string& gamePath, const std::string& name, int slot, bool loaded, const std::vector<uint8_t>* bytes)
     {
         lastGamePath = gamePath;    // (update 351: the save editor's edits open it again)
         std::vector<uint8_t> data;
-        if (auto path = files.Resolve(gamePath))
+        if (!bytes) { playUndo.clear(); playRedo.clear(); }     // (round 482) a game opened afresh: nothing to step back to
+        if (bytes) data = *bytes;
+        else if (auto path = files.Resolve(gamePath))
         {
             std::ifstream in(*path, std::ios::binary);
             data.assign(std::istreambuf_iterator<char>(in), {});
@@ -1582,6 +1584,14 @@ namespace wow
                 SDL_Log("Match: the clock constant at speed %d (the host's)", netMatch->setup.options.constantSpeed);
         }
         map->StartResearch(modifiers);
+        // (round 482, V034-PLAN.md 1.7d) [Modern] "Undo in play": the game before each order kept (the last 50), never
+        // in a network match
+        if (!netMatch && !networkGame && ini.GetBool("Modern", "Undo in play", false))
+            map->undoPoint = [this](std::vector<uint8_t> d, std::vector<std::array<int, 2>> sent) {
+                playUndo.push_back({ std::move(d), std::move(sent) });
+                if (playUndo.size() > 50) playUndo.erase(playUndo.begin());
+                playRedo.clear();
+            };
         if (loaded) map->Message(res.String(0x465)); // 0x80B3: "Game Loaded"
         Show(std::move(map));
     }
@@ -3019,6 +3029,7 @@ namespace wow
         try
         {
             auto battle = std::make_unique<BattleMap>(res, s);
+            playUndo.clear(); playRedo.clear();     // (round 482) a battle fought isn't taken back
             SDL_Log("Battle map: sector %d, %s, hour %d, view at %d,%d", s.sector, s.mapName.c_str(), int(b.hours) % 24, battle->ScrollX(), battle->ScrollY());
             return battle;
         }

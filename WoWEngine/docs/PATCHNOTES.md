@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-482 (round 482, v0.3.4 update 482)
+
+- Undo and redo in play (V034-PLAN.md 1.7d, the owner: "undo build or warmap moves ... during gameplay that is,
+  provided it isnt online"), an option, off: `[Modern] "Undo in play"`. On a single-player game's war map Ctrl+Z
+  takes your last order back (a move sent, a Build List's order, a retreat, a factory held or let go), the war map
+  opened from the game as it was just before it; Ctrl+Y makes it again. A move can be taken back only until its units
+  set off (an hour of the route gone), in the spirit of the right button's cancel (the owner: "make sure undo cant do
+  if units have started moving between sectors"); after that the map says it's too late. The last 50, until a battle is fought or
+  another game opened; never in a network match.
+- Underneath: WarMap::undoPoint (handed the save's bytes in Tick before the orders that change the game are applied),
+  WarMap::PlayUndoCommand (0x908A); FrontEnd::playUndo/playRedo; StartWarMap takes the game's bytes; engine texts
+  PlUndone, PlRedone, PlNoUndo, PlSetOff (2124-2127); WarMap::AnySetOff over
+  each point's sent counters (their first ref and the sector they left); the settings table's entry.
+
 ## WoWEngine-update-481 (round 481, v0.3.4 update 481)
 
 - Buildings on the war map in the editors (V034-PLAN.md 1.7c, the owner: "draggable buildings from a build menu that

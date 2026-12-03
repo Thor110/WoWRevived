@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 482
+
+- Undo in play steps back to the game as it was before an order, kept as the save's bytes, rather than replaying a
+  record from the last save: the war map has no record of its own in single player, and the save's form is the one
+  the game already loads exactly, so stepping back is a load of that moment. What a save leaves out (routes still
+  being worked out, the random state) starts again from there, as after any load.
+- Only the orders that change the game make a point to step back to (moves, Build List orders, retreats, a factory
+  held); the clock's speed, time on and off and research picks don't.
+- (The owner, during the round) "just make sure undo cant do if units have started moving between sectors in the
+  regular gameplay of course, I believe you can cancel units mid move but that is a right click option only available
+  when they haven't started moving, so this undo feature meets the same spirit": each point keeps the counters its
+  move sent (their first object's ref and the sector they left); Ctrl+Z is refused ("Too late") once any of them has
+  an hour of its route gone (Retreat's own test, hoursOn), has arrived elsewhere, or is gone. A move sent with the
+  clock stopped can be taken back until the clock runs it on.
+- A battle fought clears what can be taken back: its result stands. Opening another game clears it too.
+- An option, off (`[Modern] "Undo in play"`), single player only.
+
 ## Round 481
 
 - The editors' buildings go where the rules would put them: a sector is green only when it has a free site of the

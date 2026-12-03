@@ -1723,6 +1723,27 @@ namespace wow
         // the players' orders for this update (the game loop's 0x403680, before the world's tick)
         {
             std::vector<game::Command> now = lockstep ? std::exchange(due, {}) : std::exchange(issued, {});
+            // (round 482) the game before an order that changes it, kept by the front end to step back to
+            if (undoPoint && !lockstep && !editing && std::any_of(now.begin(), now.end(), [](const game::Command& c) {
+                    return c.code == game::MapSend || c.code == game::MapBuild || c.code == game::MapRetreat || c.code == game::MapBusy; }))
+                if (auto d = SaveData())
+                {
+                    std::vector<std::array<int, 2>> sent;
+                    for (const game::Command& c : now)
+                        if (c.code == game::MapSend)
+                            for (size_t at = 0, route = 0; route < size_t(std::max(0, c.args[0])) && at < c.ids.size(); route++)
+                            {
+                                const size_t n = size_t(std::max(0, c.ids[at++]));
+                                for (size_t k = 0; k < n && at < c.ids.size(); k++, at++)
+                                {
+                                    const int i = c.ids[at];
+                                    if (i >= 0 && size_t(i) < counters.size() && !counters[size_t(i)].refs.empty())
+                                        sent.push_back({ counters[size_t(i)].refs.front(), counters[size_t(i)].sector });
+                                }
+                                if (at < c.ids.size()) at += size_t(std::max(0, c.ids[at])) + 1;
+                            }
+                    undoPoint(std::move(*d), std::move(sent));
+                }
             for (const game::Command& c : now) Apply(c);
         }
 
@@ -2423,6 +2444,8 @@ namespace wow
         // (round 481) B in the editor: the menu of buildings to drop on sectors, the faction of the side being ordered
         if (editing && !match && !ctrl && key == SDLK_B) return Command{ EditBuildingsCommand, (viewOther ? (OtherIsHuman() ? 0 : 1) : (PlayersHuman() ? 0 : 1)) * 1000 };
         if (editing && !match && ctrl && key == SDLK_Z) return Command{ EditUndoCommand, 1 };
+        // (round 482) in play, with [Modern] "Undo in play": Ctrl+Z the last order back, Ctrl+Y it again
+        if (undoPoint && !editing && !lockstep && ctrl && (key == SDLK_Z || key == SDLK_Y)) return Command{ PlayUndoCommand, key == SDLK_Y ? 1 : 0 };
         // (round 459) + and - in the editor: the selected units' groups one larger or smaller
         if (editing && !match && !selection.empty())
         {

@@ -281,6 +281,29 @@ namespace wow
             Show(std::move(keep));
             return true;
         }
+        case WarMap::PlayUndoCommand:
+        {
+            // (round 482, V034-PLAN.md 1.7d) a single-player game stepped back to before its last order, or on again:
+            // the war map opened from the game as it was, as a load is, the slot and its file left as they are
+            WarMap* map = ActiveWarMap();
+            if (!map || InMatch() || networkGame) return true;
+            auto& from = command.param == 1 ? playRedo : playUndo;
+            auto& to = command.param == 1 ? playUndo : playRedo;
+            if (from.empty()) { map->Message(res.String(enginetext::PlNoUndo)); return true; }
+            // (the owner: "make sure undo cant do if units have started moving between sectors ... the same spirit"
+            // as the right button's cancel, which only calls back a route that hasn't started)
+            if (command.param != 1 && map->AnySetOff(from.back().sent)) { map->Message(res.String(enginetext::PlSetOff)); return true; }
+            auto now = map->SaveData();
+            if (!now) return true;
+            PlayPoint back = std::move(from.back());
+            from.pop_back();
+            to.push_back({ std::move(*now), back.sent });
+            StartWarMap(lastGamePath, {}, playingSlot, false, &back.bytes);
+            if (WarMap* again = ActiveWarMap())
+                again->Message(command.param == 1 ? res.String(enginetext::PlRedone)
+                                                  : enginetext::FillText(res.String(enginetext::PlUndone), std::to_string(playUndo.size())));
+            return true;
+        }
         case CmdEditorUndo:
         {
             // (round 393) the save as it was before the last edit, written back and opened again as an edit is

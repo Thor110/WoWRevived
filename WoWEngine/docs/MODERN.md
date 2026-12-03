@@ -427,6 +427,18 @@ are never touched.
 `[Modern] "Side swap"` (off): H in a single-player game switches the side you order on the war map and the battle
 map, as it does in the editor; never in a network match. The computer goes on playing its own side.
 
+### Undo in play (round 482)
+
+`[Modern] "Undo in play"` (off; V034-PLAN.md 1.7d, the owner: "with the replay system anyone could undo build or warmap
+moves easily as well ... during gameplay that is, provided it isnt online"): on the war map of a single-player game,
+Ctrl+Z takes the last order back (a move sent, a Build List's order, a retreat, a factory held or let go) and Ctrl+Y
+makes it again. A move can only be taken back while its units haven't set off (no hour of the route gone), as the
+right button's cancel only calls back a route that hasn't started (the owner: "make sure undo cant do if units have
+started moving between sectors ... this undo feature meets the same spirit"); after that it says it's too late. The game as it was just before each such order is kept (the last 50, in memory), and stepping back
+opens the war map from it as a load does: the clock, the computer's side and everything else go back with it. A
+battle fought clears them (its result isn't taken back), as does opening another game. Never in a network match;
+the save's slot isn't written until the game is saved, as always.
+
 ### Key bindings (update 209)
 
 The two maps' keys can be changed in WoWRevived.ini, section `[Keys]`: an entry for an action with the key's

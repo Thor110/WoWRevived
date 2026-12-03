@@ -719,6 +719,10 @@ A first start is **the original game only**: its menus and its values, with H on
 button in Game Options, **WoW Engine's options: turn them on**, which brings every new option and menu entry in ( the
 main menu is made again to show them ). After that, Game Options, Presets, **The original game only** turns them off
 again.
+**Undo in play** ( `Undo in play = 1` under [Modern] in WoWRevived.ini ): on the war map of a single-player game Ctrl+Z
+takes your last order back ( a move, a Build List's order, a retreat; a move only until its units set off, as the
+right button's cancel ) and Ctrl+Y makes it again, the last 50, until a
+battle is fought; never online.
 **Side swap** ( `Side swap = 1` under [Modern] in WoWRevived.ini ) lets H switch the side you play in a single-player game, never online. In the save
 editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
 original game would crash on it ( WoW Engine plays it ).

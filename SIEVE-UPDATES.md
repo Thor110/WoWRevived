@@ -198,3 +198,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 479 | 479 (the engine at 383) | - | - | WoWEngine only: war map editor counters dragged between sectors, Ctrl+Z |
 | 480 | 480 (the engine at 383) | - | - | WoWEngine only: the battle map editor's pause, orders waiting |
 | 481 | 481 (the engine at 383) | - | - | WoWEngine only: buildings placed on the war map in the editors (B) |
+| 482 | 482 (the engine at 383) | - | - | WoWEngine only: undo and redo of war map orders in play ([Modern] "Undo in play") |

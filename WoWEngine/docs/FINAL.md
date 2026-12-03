@@ -781,6 +781,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 
 118. **Round 481**: buildings on the war map in the editors (B: FrontEnd::EditBuildingsMenu, WarMap::EditorHoldBuilding/BuildingDropOk/EditorPlaceBuilding; placed on a free AI site, undoable through the save's Undo).
 
+119. **Round 482**: undo and redo in play, `[Modern] "Undo in play"` (WarMap::undoPoint before each changing order; Ctrl+Z / Ctrl+Y reopen the war map from the kept bytes; cleared by a battle; never networked; refused once the move's units have set off, WarMap::AnySetOff, as the right button's cancel).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

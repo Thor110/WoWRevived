@@ -58,6 +58,16 @@ namespace wow
         // a hologram, green over a sector with a free preset site for it (the one play's "Building from the war map"
         // takes), red where there's none; a click there is EditPlaceCommand (param the sector), made as an edit
         static constexpr int EditBuildingsCommand = 0x9087, EditPlaceCommand = 0x9089;
+        // (round 482, V034-PLAN.md 1.7d; [Modern] "Undo in play") a single-player game's orders stepped back: Ctrl+Z
+        // is PlayUndoCommand 0, Ctrl+Y 1 (redo). undoPoint is handed the game as it was before each order that changes
+        // it (a move, a Build List's order, a retreat, a factory held or let go), never in a network match
+        static constexpr int PlayUndoCommand = 0x908A;
+        // with each, the counters a move in it sent: their first object's ref and the sector they set off from
+        std::function<void(std::vector<uint8_t>, std::vector<std::array<int, 2>>)> undoPoint;
+        // (round 482, the owner: "make sure undo cant do if units have started moving between sectors", as the
+        // right button's cancel only calls back a route that hasn't started) true if any of them has: on its way
+        // with an hour gone, arrived elsewhere, or no longer found
+        bool AnySetOff(const std::vector<std::array<int, 2>>& sent) const;
         static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units

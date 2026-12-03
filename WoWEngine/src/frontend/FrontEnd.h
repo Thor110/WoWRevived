@@ -500,7 +500,12 @@ namespace wow
         std::unique_ptr<Screen> WarMapMenu();                // 0x80B5, 0x49B980
         void AddEarthLine(Menu& m);       // (round 409) Original or Custom, under the war and battle map menus' headings
         // slot: the campaign's save slot (1-5) it's saved to when left, 0 for none
-        void StartWarMap(const std::string& gamePath, const std::string& name, int slot = 0, bool loaded = false);
+        void StartWarMap(const std::string& gamePath, const std::string& name, int slot = 0, bool loaded = false,
+                         const std::vector<uint8_t>* bytes = nullptr);   // (round 482: bytes, the game as it was, for undo in play)
+        // (round 482, [Modern] "Undo in play") the game before each order, the last on top, and those taken back
+        // (with the counters a move in it sent, which mustn't have set off for it to be taken back)
+        struct PlayPoint { std::vector<uint8_t> bytes; std::vector<std::array<int, 2>> sent; };
+        std::vector<PlayPoint> playUndo, playRedo;
         // 0x404660: a new campaign's save: the side's start file (Human.000 / Martian.000) under the new name in
         // its slot. False if it couldn't be written.
         bool NewCampaignFile(int slot, const std::string& name);

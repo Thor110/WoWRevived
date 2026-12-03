@@ -73,10 +73,11 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   the war map; in play, a building ordered on the war map needs a constructor there and finds its own place on the
   sector's battle map by the AI's placement rules (the ones the battle uses for auto placement). Round 481: the editors' side (B, a
   menu of all, green/red over sectors by free site); the play side was update 294's "Building from the war map"
-- [ ] 1.7d Undo and redo in play (round 460, the owner: "with the replay system anyone could undo build or warmap moves
+- [x] 1.7d Undo and redo in play (round 460, the owner: "with the replay system anyone could undo build or warmap moves
   easily as well, so we can implement undo/redo there as well, during gameplay that is, provided it isnt online"): the
   records already hold every order; a single-player game steps back through them (the state rebuilt from the last save
-  and the orders replayed short of the last), an option, off by default, never in a network match
+  and the orders replayed short of the last), an option, off by default, never in a network match.
+  Round 482: `[Modern] "Undo in play"`, Ctrl+Z / Ctrl+Y on the war map, the game kept before each order (the last 50)
 - [x] 1.7a (Round 459) + and - on a selected counter in the war map editor: its group one unit larger or smaller, up to
   the save's 256 (SAVES.md "Groups up to 256, mixed groups, and each block's own width")
 - [x] 1.7g (Round 461) Buildings, scenery and pods dragged in the battle map editor (Ctrl + the left button on the ground

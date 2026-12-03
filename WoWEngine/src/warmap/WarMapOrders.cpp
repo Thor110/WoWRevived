@@ -16,6 +16,18 @@ namespace wow
         issued.push_back(std::move(c));
     }
 
+    bool WarMap::AnySetOff(const std::vector<std::array<int, 2>>& sent) const
+    {
+        for (const auto& [ref, from] : sent)
+        {
+            const int at = CounterOf(ref);
+            if (at < 0 || size_t(at) >= counters.size()) return true;
+            const Counter& k = counters[size_t(at)];
+            if (k.Travelling() ? k.hoursOn > 0 : k.sector != from) return true;
+        }
+        return false;
+    }
+
     int WarMap::BuildAction(int action, int ref, int value, bool fromBattle)
     {
         switch (action)

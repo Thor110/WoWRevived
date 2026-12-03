@@ -230,7 +230,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   (2.18); the original's limits measured (2.19); every editor over the battle without leaving it (1.7j)
 - [x] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a
   constructor needed, the place found by the AI's placement rules: V034-PLAN.md 1.7c (round 481 the editors' side; play was update 294)
-- [ ] A29. (Round 460, the owner) Undo and redo in single-player play through the records: V034-PLAN.md 1.7d
+- [x] A29. (Round 460, the owner) Undo and redo in single-player play through the records: V034-PLAN.md 1.7d (round 482, [Modern] "Undo in play")
 - [ ] A26. (Round 459, the owner) Every map element dragged in the editors with the hologram's green and red; units
   dragged into and out of groups, mixed types: V034-PLAN.md 1.7
 - [ ] A27. (Round 459, the owner) Each block of a save its own version and width (v1 a byte, v2 two): V034-PLAN.md 2.16
