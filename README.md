@@ -919,6 +919,8 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **E edits a sector** in the war map editor ( the selected one ), beside holding the right button on it. Walking about
+  in the battle map editor ( F8 ) keeps W and Page Up / Down for walking.
 - **Exports for the original warn first**: saving a copy for the original, packing an earth's battle maps for it, or
   putting an edited .ojd in the game's folder says first, in one line, what it will change by itself ( sectors left
   out, groups split, a file replaced ); choose it again to go ahead. Nothing to change: it goes straight ahead.

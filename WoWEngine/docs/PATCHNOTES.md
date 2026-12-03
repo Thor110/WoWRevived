@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-494 (round 494, v0.3.4 update 494)
+
+- **The editors' hand checks** (V034-PLAN.md 2.7, the first of Phase 2): TESTING.md has a tick-box for every key, click
+  and menu row of all ten editors (Ctrl+F1 to Ctrl+F10), what each should do in the editors' own words, which keys can
+  be changed in [Keys], and what still needs the mouse.
+- **E edits a sector** in the war map editor: with a sector selected, E opens its Edit sector (holding the right button
+  still does). It's on Options, Keys' War map page ("Editor: edit the selected sector"). The line at the foot of the map
+  now says so and fits at 640 x 480: "Editor: ordering the Humans. H: other side; E: edit a sector."
+- **Walking about in the battle map editor**: W, Page Up, Page Down, End, P, F, G, Delete and Insert walk (or do
+  nothing) while walking about, rather than editing the ground or the units under the view.
+
 ## WoWEngine-update-493 (round 493, v0.3.4 update 493)
 
 - **Exports for the original warn first**: when an export for the original game would change something by itself,

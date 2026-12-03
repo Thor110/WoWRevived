@@ -36,6 +36,7 @@ namespace wow
             { "War map next view", SDLK_SPACE, KyNextView }, { "War map research", SDLK_R, KyResearch },
             { "War map stop time", SDLK_BACKSPACE, KyStopClock }, { "War map message history", SDLK_M, KyMessages },
             { "War map panel", SDLK_TAB, KyMinimap }, { "War map editor buildings", SDLK_B, KyWarBuildings },
+            { "War map editor edit sector", SDLK_E, KyWarEditSector },      // (round 494: Edit sector without the mouse)
         };
         static const std::vector<KeyAction> Battle = {
             { "Battle scroll up", SDLK_UP, KyScrollUp }, { "Battle scroll down", SDLK_DOWN, KyScrollDown },

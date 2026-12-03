@@ -2664,7 +2664,7 @@ namespace wow
         // (quietly, no explosion; gone from the war map and the save as units lost in a battle are), and Insert moves
         // the selected vehicles to the point under the mouse, as they stand round their middle (their places go back
         // to the war map with them, as a battle's do)
-        if (setup.editor && !setup.network && (key == SDLK_DELETE || key == SDLK_INSERT) && popup.empty())
+        if (setup.editor && !setup.network && (key == SDLK_DELETE || key == SDLK_INSERT) && popup.empty() && !walk.on)
         {
             // (the selection itself: SelectedGroups names units by id when the battle is recorded)
             auto picked = [&](const Unit& u) { return u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] && Own(u.players); };
@@ -2760,7 +2760,8 @@ namespace wow
             GroundBack(key == SDLK_R);
             return std::nullopt;
         }
-        if (setup.editor && !setup.network && popup.empty() &&
+        // (round 494: not while walking about, whose W and Page Up / Down are its own, the hand checks' find)
+        if (setup.editor && !setup.network && popup.empty() && !walk.on &&
             (key == SDLK_PAGEUP || key == SDLK_PAGEDOWN || key == SDLK_END || key == SDLK_W || key == SDLK_P || key == SDLK_F || key == SDLK_G))
         {
             EditGround(key);

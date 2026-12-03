@@ -10,6 +10,152 @@ and the save it happened in (SaveGame), plus the same moment in the original gam
 from the original is the most useful thing to report: the engine's aim is to play as the original does, and the
 Modern options are the only deliberate differences.
 
+## The editors' hand checks (round 494, V034-PLAN.md 2.7)
+
+Every key, click and row of the ten editors, to try by hand: tick each when it does what's written, and say the round
+it was seen in; a difference goes to DECISIONS.md or the editor's doc. Made from the code (round 494), so it's what the
+editors are meant to do. Keys marked *[Keys]* can be changed in WoWRevived.ini's [Keys] (Options, Keys); the rest are
+fixed. "Mouse only" marks what has no key yet.
+
+### Everywhere
+
+- [ ] Ctrl+F1 to Ctrl+F10 from any editor go straight to: 1 Earth editor, 2 the drawing, 3 the war map editor (in the
+  game; with no game, the earth editor's earth started as a campaign), 4 the battle map editor (the selected sector's
+  map; no sector: "Select a sector on the war map, then Ctrl+F4."; no game: the Editors list says how to open one), 5
+  Save editor, 6 Make a campaign, 7 AI editor, 8 Text editor, 9 Object editor, 10 Sound editor. A game being edited stays
+  open. Outside the editors they do nothing.
+- [ ] From the battle map editor: Ctrl+F4 does nothing; Ctrl+F7 to F10 open over the held battle, and their Back returns
+  to it; the others leave the battle as Return to Warmap does (edits kept, no debriefing), then open.
+- [ ] The Editors list (the Files menu's or the drawing's Editors): ten rows, each opening its editor; Back to where it
+  was opened from.
+- [ ] Every menu page: Escape is Back; Up / Down (and Tab, Shift+Tab) move; Left / Right step a slider; Enter or Space
+  presses; a click acts on release over the row; sliders drag.
+- [ ] H, with a game open in the editor (war map or battle map): the side being ordered switches; the war map says
+  "Editor: now ordering the Humans." / "... Martians."; the battle drops its selection.
+- [ ] Options, Keys: the Battle map editor's and War map editor's pages list their keys; a row pressed takes the next key
+  and keeps it; The game's own keys puts the page back.
+
+### 1. Earth editor (Ctrl+F1)
+
+- [ ] Seed: a click or Enter steps it on, Left / Right or the wheel either way; the preview makes the new earth.
+- [ ] Sectors: 2 up to the most, past either end the original's 30 ("Sectors: the original's (30)"), on again; random
+  goes to 12. On the original's: Translate to the new format makes the British Isles a made earth (Backspace goes back).
+- [ ] Size (x1.1 a step, 600-4096), Land (+-2, 10-80%), Islands (+-5), Roughness (+-5), Battle maps (the original's /
+  made), Fractal (none, then each); with a fractal, its three uses (10-100%). A drawn earth says these don't change it.
+- [ ] War map editor row (and a double click on the preview, mouse only): the drawing.
+- [ ] Files: Seed file loads the next in Multiverse\Seeds; Dump the seed and Dump as a mod say "Written: ..."; Pack for
+  the original game first says what it changes ("For the original game: ... Choose it again to go ahead."), Pack still
+  chosen; Enter again packs ("sector n of 30", then "Packed in ..."); This seed, explained (pages of key = value, red
+  past the original); Editors.
+- [ ] Play this earth starts a skirmish on it; Back goes to where the editor was opened from.
+- [ ] Keys: Left / Right step the row; Backspace undoes the last change; E the save editor (its Back comes back); V the
+  preview flat or shaded (kept for next time); R resets the hand edits; N a new seed.
+- [ ] Mouse only: click a sector in the preview, then where its middle goes: moved, the borders made round it again.
+
+### 2. The drawing (Ctrl+F2)
+
+- [ ] Keys: Ctrl+Z undo, Ctrl+Y redo; B Brush, F Fill, N New sector; [ and ] the brush smaller and larger (1-300); V
+  View flat / relief; Home or W the whole map; = and - zoom about the mouse; the arrows pan; Enter makes the earth; Tab
+  More tools / Paint tools; Escape closes the scripts list, else Back (unsaved: first "Not made yet: Esc again leaves
+  without it, Enter makes it.").
+- [ ] Left button, by tool: Add sector (a new sector dropped in, the others settle; at 30 the warning, then on to 50),
+  Place sector, Brush and Border brush (Shift+click a straight line), Fill, Human home, Martian home, Split, Merge (press
+  on one, let go on the other), Take out, Lock (a locked sector refuses the others), Smooth, Roughen, Coast, Move.
+- [ ] Right click takes the colour under the mouse; right drag pans; the wheel zooms, adds or grows as Wheel says;
+  Ctrl+wheel grows or shrinks the sector under the mouse (mouse only).
+- [ ] The bar (mouse only): the colour swatches; Keep shape (0-100%); the Brush size slider and Size: map / screen; Even
+  out; Shake; Renumber; Wheel / Random / At; Scripts (a .txt in Multiverse\Scripts run, Ctrl+Z undoes it); Mirror
+  (Shift+click top onto bottom); Reshape by points; Seed's earth; New seed (unsaved: warns first); Editors.
+- [ ] Make this earth: under two sectors "Draw at least two sectors first."; homes only: written; else the picture
+  written and back to the earth editor ("Made from your drawing: n sectors ...").
+- [ ] [Editor] Mirror layout and Flip layout move the bar and the colours.
+
+### 3. War map editor (Ctrl+F3)
+
+- [ ] Turned on from the war map's menu (Escape) or Options, Editor; off again the same way. The foot of the map says
+  who's being ordered. Not offered in skirmishes or network matches.
+- [ ] Menu rows: The other side (the computer plays it / yours too); Undo the last edit; Edit the game; Save as a
+  campaign.
+- [ ] Keys: B the buildings menu of the side being ordered *[Keys]*; E the selected sector's Edit sector *[Keys]*
+  (round 494); Ctrl+Z undoes the last edit; with counters selected,
+  = and - make each group one larger or smaller (the message says if it's past the original's most); Escape drops
+  carried counters or a held building; Ctrl+F4 the selected sector's battle map. The war map's own keys still work.
+- [ ] Buildings menu: a row a building (Matter Transfer Station red) takes it in hand; a click on a sector places it on
+  a free site ("No free preset slots available, ..." when none); Shift+click keeps it in hand; right click or Escape lets
+  it go.
+- [ ] Edit sector (hold the right button on a sector, or E with it selected): Held by (Humans, Martians, no one); a made earth's
+  Make it the Humans' / Martians' home; each object (one more, one fewer, Remove); Add (a unit, construction or resource
+  of either side, then its type).
+- [ ] Mouse only: Ctrl+drag a counter to another sector ("n counter(s) moved to ..."; refused where there's no room or
+  for boats inland); a second press on a travelling counter brings it in at once; a quick right click calls it back; the
+  wheel moves it along its route.
+- [ ] Edit the game: the date a day or a month on; each side's research (a row done at a press; Everything done).
+- [ ] Save as a campaign: a name and an author typed, Save it (Campaigns\<name>); Save a copy for the original game says
+  first what it changes, if anything, then writes For the original\<file>.
+- [ ] Reshape by points (the drawing's button): drag a sector's point, drag a border, the wheel grows a sector (Shift:
+  its whole side); keys A add, Delete or X cut, = - larger smaller, ] [ wider narrower, E border rougher (Shift
+  smoother), F the fractal along it (Shift none), W paint sea (Shift land), M merge, J jelly, L pull from the land, H the
+  other side's look, R reset, N new seed, Backspace undo, Escape back. All but X, the keypad's + - and Escape are in
+  [Keys]' War map editor page.
+
+### 4. Battle map editor (Ctrl+F4)
+
+- [ ] Ground, under the mouse *[Keys]*: Page Up raise, Page Down lower, End flatten, W water (again: land), P a pod
+  lands, F the fractal stamped up (Shift+F cut down), G the next fractal (Shift+G the one before), C lays the clone brush
+  (Shift+C picks it up); Ctrl+Z undoes (a drag first if it came after), Ctrl+R puts the ground back as it was.
+- [ ] Units: U or N the place menu at the mouse *[Keys]*; Delete takes the selected off quietly; Insert moves them to
+  the mouse, keeping their places; B the selected builder's Build List (its pod item lands a pod).
+- [ ] Panels over the held battle *[Keys]*: E Unit records, A AI tables, T Texts. Space pauses (orders wait), O the path
+  nodes, I the build sites.
+- [ ] With walk-about on (F8): W, Page Up / Down, Delete and the rest walk, not edit (round 494's fix).
+- [ ] Mouse only: Ctrl+drag a vehicle (its selection or group), a building or scenery; Ctrl+Shift+drag one vehicle out of
+  its group or into another; a right press while dragging puts everything back; Ctrl+Z undoes a drag.
+- [ ] [Editor] Place by hologram = 1: the picked unit follows the mouse, a click sets it down, a right click cancels it,
+  Escape sets it where U was pressed.
+- [ ] Place menu: the side's units (Martians: a pod first), More of them, the other side, constructions, Everything else
+  (scenery on this map / every scenery type, Ten pages on).
+- [ ] Unit records: a type, its six sliders (10-300%) changing the battle at once; Put back as the game's; Save as a mod.
+- [ ] AI tables: the tweaks (two pages), a type's strength; Put all back; Save as a mod; AI editor (Ctrl+F7).
+- [ ] Texts: ten a page, a type's four texts, a text typed (it changes at once); Put back; Save as a mod.
+
+### 5. Save editor (Ctrl+F5)
+
+- [ ] Make a campaign; Earth editor (Back returns); A new Human save / A new Martian save (opened in the editor; every
+  slot taken: says so); a row a save of either side (civil war, custom, multiplayer, Multiverse in red) opened in the
+  editor; More saves; Back.
+
+### 6. Make a campaign (Ctrl+F6)
+
+- [ ] From the Humans' / Martians' start; the seed field (a typed code becomes the seed); New seed; A random map, as the
+  Humans / Martians ("Random campaign: <code>" on the map). Back to the save editor.
+
+### 7. AI editor (Ctrl+F7)
+
+- [ ] How AI.ojd is read (six pages, Next); Unit types (a type's Class 1-7 and Strength, its OBJ.ojd link, Take this type
+  out; Add a type the file hasn't); Build sites for each side (a sector's sites, a site's type and points, fences' two
+  ends, Add a site, Take this site out).
+- [ ] Level (kept to the original / the engine's own, red); Check it; Use it in this game now; Save as a mod; Put it in
+  the game's folder (refused with problems at the original's level; first says what it replaces, again writes, the
+  game's own kept as AI.ojd.original); Undo the last change; Start again from the file.
+- [ ] A value past the level: "... is past the limits kept to; not changed."
+
+### 8-10. Text, Object and Sound editors (Ctrl+F8, F9, F10)
+
+- [ ] How it's read (two pages); the lists (Texts by number; Unit types and buildings, Graphics ids, Sectors, Times of
+  day, Arrow types, Records that set what follows; Sounds by number), More of them, Go to number.
+- [ ] A group's links: a text's sound (Play it), the units that use it; a sound's texts; a unit's text and its AI.ojd
+  entry (Ctrl+F7). Each link opens the other editor's page; Back to the list walks back through them.
+- [ ] A record: its fields typed (a bad value or one past the level: not changed, saying why), its links, Copy this
+  record, Take this record out; Add a record (Which opcode?).
+- [ ] Check it and save it: the level, the check, Save as a mod, Put it in the game's folder (warns first what it
+  replaces), Undo the last change, Start again from the file.
+- [ ] While a replay plays, every editor's save is refused.
+
+Noted from the code while writing these (round 494): Edit sector was reached only by holding the right button on a
+sector (now E as well); with walk-about on in the battle map editor, W and Page Up / Down edited the ground (now they
+walk); the [Keys] War map editor page is Reshape by points' (the in-game war map editor's only changeable key is B,
+on the War map page); in the battle map editor Page Up / Page Down raise and lower the ground rather than scroll.
+
 ## The hooks' commands (update 316, docs/HOOKS.md)
 
 Tried here: `--hooks`; `--check-save` on the start files (as they are), a civil war save (engine only) and a slot

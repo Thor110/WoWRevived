@@ -345,7 +345,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   every save, the original game's and every engine version's, read, repaired where it can be and brought up to the
   current form (the old kept beside it); each save's game, campaign, mod and earth detected from what's in it and its
   name, and the Load lists and the launcher sorting them by those
-- [ ] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md
+- [x] 2.7 The editors' hand checks (Phase 1 item 1 of TASKLIST): every key of every editor in TESTING.md (round 494:
+  TESTING.md "The editors' hand checks", a tick-box a key or row for all ten editors; two finds fixed on the way: E opens
+  the selected sector's Edit sector, and walk-about's keys no longer edit the battle map's ground)
 
 ## Phase 3: how the war map looks
 

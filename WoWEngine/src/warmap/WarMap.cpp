@@ -2444,6 +2444,9 @@ namespace wow
         // (round 481) B in the editor: the menu of buildings to drop on sectors, the faction of the side being ordered
         if (editing && !match && !ctrl && key == SDLK_B) return Command{ EditBuildingsCommand, (viewOther ? (OtherIsHuman() ? 0 : 1) : (PlayersHuman() ? 0 : 1)) * 1000 };
         if (editing && !match && ctrl && key == SDLK_Z) return Command{ EditUndoCommand, 1 };
+        // (round 494, the hand checks: Edit sector had no key) E in the editor: the selected sector's Edit sector, as
+        // its popup's information icon
+        if (editing && !match && !ctrl && key == SDLK_E && selected >= 1) return Command{ EditSectorCommand, selected };
         // (round 482) in play, with [Modern] "Undo in play": Ctrl+Z the last order back, Ctrl+Y it again
         if (undoPoint && !editing && !lockstep && ctrl && (key == SDLK_Z || key == SDLK_Y)) return Command{ PlayUndoCommand, key == SDLK_Y ? 1 : 0 };
         // (round 459) + and - in the editor: the selected units' groups one larger or smaller

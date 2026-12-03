@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 494
+
+- The owner: "excellent work, repo updated, make a start on and work through phase 2 next". Phase 2 in the order of round 493, 2.7 first.
+- **The hand checks are made from the code**: what each key and row is meant to do, in the editors' own words, so a
+  tick means "does what it says" and a difference is a report. They're grouped by editor in Ctrl+F order, with a list
+  for what all ten share.
+- **Gaps found while listing are fixed when small**: Edit sector had no key (E now, a [Keys] action beside B); walk-about
+  in the battle map editor lost W and Page Up / Down to the ground tools (the ground keys, Delete and Insert are off
+  while walking). Larger finds are noted in TESTING.md: the [Keys] War map editor page is Reshape by points', and the
+  battle map editor's Page Up / Down raise and lower ground rather than scroll.
+- The editor's foot line was cut off behind the panel at 640 x 480; shortened in all five languages so it fits.
+
 ## Round 493
 
 - The owner: "the original game export should always notify users if it will mak automatic changes to their files on export, but should be self explanitory with a simple warning".

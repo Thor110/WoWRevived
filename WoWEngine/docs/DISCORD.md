@@ -188,3 +188,4 @@ new lines go at the end.
 - Ctrl+F8, F9 and F10: the TEXT, OBJ and SFX editors. Every record of the game's other three .ojd files explained and editable, linked together (a text's sound, a unit's name and AI entry), kept to what the original loads by default. Replays now remember the data they were played with, and never save anything while playing.
 - Made earths past the original's 30 sectors: draw up to 50 (it warns once at 30, then lets you go on), play them, save and load them. Seeds you already have make the same earths as before.
 - Saving or packing anything for the original game now tells you first, in one line, what it will change by itself (sectors left out, groups split, a game file replaced...) - choose it again to go ahead.
+- War map editor: press E to edit the selected sector (no more hunting for the right-click). Walking about in the battle map editor no longer digs up the ground when you press W.
