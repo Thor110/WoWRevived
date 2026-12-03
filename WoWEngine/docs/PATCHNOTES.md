@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-469 (round 469, v0.3.4 update 469)
+
+- With `[Editor] "Build lists in the editor"` on, a builder's Build List also holds the other side's types of its
+  kind, after its own: a factory's the other side's factories' (the Martian Constructor lists the Human factory's
+  vehicles), a construction vehicle's the other side's builders'. Picked, they're made at once and placed as its own
+  are (vehicles in rows below the factory). Checked: five type 10 vehicles made from a Martian Constructor's list.
+- The other side's types are drawn with their grey icons: a side's icon set holds the other side's only as green-backed
+  pictures (the owner: "not sure why the green building icons exist, just development leftovers"), while the grey
+  set has every type.
+- Not built, at the owner's word ("no large minimap on the warmap, we only needed that on the battle map"): the war
+  map keeps its small mini-map; M on the battle map is unchanged.
+
 ## WoWEngine-update-468 (round 468, v0.3.4 update 468)
 
 - Each list can have its own room, for a screen whose backdrop differs from the rest: `[Menu pages]` **Saves room**,

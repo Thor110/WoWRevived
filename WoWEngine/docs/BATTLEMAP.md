@@ -23,7 +23,8 @@ the Save Editor".
   fits less 24 each side, its width to height kept; drawn nearest, the dots 2 x the scale.
 - **Done**: the right button during a drag calls `EditorDragDrop(true)` (no point: each kind put back) and ignores the
   next left release; on a U hologram, `BuildHost::EditorUnmake` takes the object it was made with off the war map.
-- **Noted**: M on the war map; everything placeable with an icon (V034-PLAN.md 2.21).
+- **Not wanted** (round 469, the owner: "no large minimap on the warmap, we only needed that on the battle map"): M on
+  the war map. **Noted**: everything placeable with an icon (V034-PLAN.md 2.21).
 
 ### The game's own Build Lists in the editor (round 462)
 

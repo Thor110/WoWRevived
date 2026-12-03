@@ -765,6 +765,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 104. **Round 467**: a mod's own menu page limits (mod.txt `menu room`, `menu rows`, `<list> rows`), under the
      player's [Menu pages] (FrontEnd::ModNumber).
 105. **Round 468**: each list's own room (`[Menu pages]` "<list> room", a mod's "<list> room"), FrontEnd::MenuRoom(list).
+106. **Round 469**: the editor's Build Lists with the other side's types of the builder's kind (WarMap::BuildOptions).
 
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 

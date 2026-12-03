@@ -83,7 +83,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
 - [x] 1.7i (Round 461, the owner: "for the pod I mostly meant that we can find it in a menu somewhere, like the build
   menu") the pod in the battle map editor's place menu (U), first among the Martian units
 - [x] 1.7k (Done in round 462: `[Editor] "Build lists in the editor"`, U's menu kept; the vehicles stand beside their
-  factory, buildings placed finished. Next: the pod and the other side's types in a constructor's list.) The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
+  factory, buildings placed finished. Round 469: the other side's types of the builder's kind after its own (a factory's the other side's
+  factories', a builder's the other side's builders'). Next: the pod in a Martian builder's list, as U's menu has it.) The game's own build menus as the editor's place menu (round 461, the owner: "I was thinking we could
   repurpose and re-use the construction vehicle and factorys building menus rather than a new one like that, perhaps
   we can offer both as options"): in the battle map editor, the construction vehicle's and the factory's Build Lists
   (their icons, a pod's among the Martians') opening with every type of either side, a pick held as the hologram; an
@@ -93,7 +94,8 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   for the full screen map ... that zooms the minimap in the battlemap to a larger almost full screen view but keeps
   its scale"; "make sure that drag release has a right click potential to cancel unit placement rather than drop the
   unit or building"): B the selected builder's Build List, N U's place menu, M the minimap large with its shape kept;
-  the right button cancels a drag or a U hologram. Next: M on the war map too (its panel's minimap)
+  the right button cancels a drag or a U hologram. (A large war map minimap: not wanted, the owner, round 469: "we
+  only needed that on the battle map".)
 - [x] 1.7o (Round 466, the owner: "set limits to menu lengths as well, such that we dont run over the backdrop lamp for
   example, that way it can flow freely for all systems, menus, mods and more, plus have a limit per page or cap set if
   required, for per page"; "the cap should also be constrained by resolution, so that if the cap doesnt fit the

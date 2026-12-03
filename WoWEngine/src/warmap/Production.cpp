@@ -1,5 +1,6 @@
 // The war map's factories (WBuildList 0x45F770-0x462EE0): their hourly progress and what comes of it. See
 // docs/WARMAP.md "Production" and core/BuildList.h for the save format.
+#include <algorithm>
 #include <SDL3/SDL_log.h>
 #include <sstream>
 #include "warmap/WarMap.h"
@@ -51,12 +52,30 @@ namespace wow
         const int sector = at >= 0 ? counters[size_t(at)].sector : table[size_t(ref)].Sector();
         const bool hasPost = HasCommandPost(sector);
         const bool working = Working(ref);
+        // (round 469, V034-PLAN.md 1.7k: "opening with every type of either side") the editor's Build Lists: what
+        // this builder makes and what the other side's builders of its kind make (a constructor's the other side's
+        // constructors', a factory's the other side's factories'), its own side's first
+        if (EditorBuildLists())
+        {
+            const auto me = unitData.find(self);
+            const bool mobile = me != unitData.end() && me->second.category == 1;
+            const int side = me != unitData.end() ? me->second.faction : 2;
+            auto builds = [&](const ObjOjd::UnitData& u, int b) { return u.builders[0] == b || u.builders[1] == b || u.builders[2] == b; };
+            std::vector<int> others;
+            for (const auto& [type, u] : unitData)
+                if (type >= 1 && type <= 1008 && builds(u, self)) out.push_back(type);
+            for (const auto& [b, bu] : unitData)
+                if (b != self && b >= 1 && b <= 1008 && (bu.category == 1) == mobile && bu.faction != side && bu.faction < 2)
+                    for (const auto& [type, u] : unitData)
+                        if (type >= 1 && type <= 1008 && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
+                            && std::find(others.begin(), others.end(), type) == others.end()) others.push_back(type);
+            out.insert(out.end(), others.begin(), others.end());
+            return out;
+        }
         for (const auto& [type, u] : unitData)
         {
             if (type < 1 || type > 1008) continue;
             if (u.builders[0] != self && u.builders[1] != self && u.builders[2] != self) continue;
-            // (round 462) the editor's Build Lists: everything the builder makes
-            if (EditorBuildLists()) { out.push_back(type); continue; }
             bool researched = true;
             // (MODERN: in a civil war both sides' trees have every type, so the builder side's own tree decides;
             // in the game a type is in one tree only, which is the same thing)

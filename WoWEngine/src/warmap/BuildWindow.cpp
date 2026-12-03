@@ -98,6 +98,9 @@ namespace wow
             const size_t k = size_t(SlotBase(at < 0 || counters[size_t(at)].players));   // (MODERN: the side's slots)
             m = r[k] * r[k + 1] * r[k + 2];
         }
+        int builderFaction = 2;
+        if (buildWindow->ref >= 0 && size_t(buildWindow->ref) < table.size())
+            if (auto b = unitData.find(table[size_t(buildWindow->ref)].Type()); b != unitData.end()) builderFaction = b->second.faction;
         for (size_t i = 0; i < l.items.size(); i++)
         {
             const auto& [type, r] = l.items[i];
@@ -108,7 +111,11 @@ namespace wow
                 canvas.DrawSprite(ItemSprite, frame + 0x96, r.x, r.y);
                 continue;
             }
-            canvas.DrawSprite(ItemSprite, frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
+            // (round 469) the other side's types in the editor's lists: their grey frames, as the list's own set holds
+            // the other side's only as green-backed leftovers (the owner: "I believe there are grey ones for everything
+            // as well, not sure why the green building icons exist, just development leftovers")
+            const bool otherSide = EditorBuildLists() && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
+            canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
             if (u == unitData.end()) continue;
             const float days = float(u->second.battleUnits) * ObjOjd::BuildTable(u->second, human, manufacture) / (1.0f / m);
             char text[32];

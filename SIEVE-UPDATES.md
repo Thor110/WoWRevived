@@ -185,3 +185,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 466 | 466 (the engine at 383) | - | - | WoWEngine only: [Menu pages] limits |
 | 467 | 467 (the engine at 383) | - | - | WoWEngine only: a mod's own menu page limits (mod.txt) |
 | 468 | 468 (the engine at 383) | - | - | WoWEngine only: each list's own menu room |
+| 469 | 469 (the engine at 383) | - | - | WoWEngine only: the editor's Build Lists with the other side's types |

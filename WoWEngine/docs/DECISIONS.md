@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 469
+
+- **No large mini-map on the war map** (the owner: "no large minimap on the warmap, we only needed that on the battle
+  map"): M's large map is the battle map's only; a start on the war map's (V) was taken out before it was committed.
+- **The other side's types go by the builder's kind**: a factory lists the other side's factories' types and a
+  construction vehicle the other side's builders', so each list stays the kind of list it is, and its own side's types
+  come first, as the game has them.
+- **The other side's icons are the grey ones** (the owner: "I believe there are grey ones for everything as well, not
+  sure why the green building icons exist, just development leftovers"): the green-backed frames are left unused.
+  Noted: the queue's slot pictures for the other side's types (a second sprite set) to be checked the same way.
+
 ## Round 468
 
 - **A screen's room goes by its list's name, not the screen's id** ("Keys room", like "Keys rows"): the names are

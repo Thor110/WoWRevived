@@ -208,6 +208,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A38. (Round 466) [Menu pages] Room, Rows and each list's cap, kept to the screen (V034-PLAN.md 1.7o)
 - [x] A39. (Round 467) A mod's own menu page limits in its mod.txt, under the player's (V034-PLAN.md 1.7o)
 - [x] A40. (Round 468) Each list's own room, in [Menu pages] and a mod's mod.txt (V034-PLAN.md 1.7o)
+- [x] A41. (Round 469) The editor's Build Lists hold the other side's types of the builder's kind (V034-PLAN.md 1.7k)
 - [x] A37. (Round 465) Longer menu pages by the screen's room (option; V034-PLAN.md 1.7l)
 - [x] A36. (Round 464) Travelling counters in the editors: double click, right click, the wheel (V034-PLAN.md 1.7n); Ctrl+wheel grows a sector on the drawing screen
 - [x] A35. (Round 463) B, N and M on the battle map; the right button cancels a drag or a hologram (V034-PLAN.md
