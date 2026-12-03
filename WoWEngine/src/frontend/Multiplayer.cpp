@@ -212,7 +212,8 @@ namespace wow
         for (const auto& f : modFolders) { const std::u8string u = f.filename().u8string(); folders += std::string(u.begin(), u.end()) + "+"; }
         // (round 486) a mod's units.txt changes the unit records, so its contents count, not only its name
         for (const auto& f : modFolders)
-            if (std::filesystem::exists(f / "units.txt")) { const std::vector<uint8_t> b = ReadFileBytes(f / "units.txt"); folders.append(b.begin(), b.end()); }
+            for (const char* file : { "units.txt", "ai.txt" })   // (round 488) and its ai.txt, the computer's tables
+                if (std::filesystem::exists(f / file)) { const std::vector<uint8_t> b = ReadFileBytes(f / file); folders.append(b.begin(), b.end()); }
         Hash fh;
         fh.Bytes(folders.data(), folders.size());
         char fb[20];

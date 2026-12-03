@@ -2716,6 +2716,9 @@ namespace wow
         // (round 486, V034-PLAN.md 1.7j) E: the Unit records panel over the held battle, the selected type's
         if (setup.editor && !setup.network && popup.empty() && key == SDLK_E && !walk.on && !holo && !Dragging())
             return Command{ UnitRecordsCommand, EditorPickedType() };
+        // (round 488) A: the AI tables over the held battle (the war map AI's tweaks; the selected type's strength)
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_A && !walk.on && !holo && !Dragging())
+            return Command{ AiTablesCommand, EditorPickedType() };
         // (round 463, the owner: "maybe both should get their own key as well B and N") B: the selected builder's own
         // Build List, as the popup's Build gives it (the same rules: AddOrders), or shut if it's open; N is U's
         // place menu (above). M: the minimap made large, nearly the whole screen, its shape kept

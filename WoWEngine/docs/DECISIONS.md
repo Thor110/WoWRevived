@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 488
+
+- The owner: "continue with the last items from phase 1". 1.7j's AI tables next, the way Unit records went.
+- What "the AI's tables" are, over a battle: the battle AI reads no table of its own (its build sites come from AI.ojd
+  and are already shown, I), so the panel holds the computer player's war map values: the fourteen [Tweak] AI values
+  and AI.ojd's strength weights. They take effect when the war map's AI runs again, and the panel says so.
+- A weight in ai.txt is the value the computer counts (after the side's multiplier), so a mod says what it means
+  whichever faction is played. A weight's slider goes down to 0% (a type the computer ignores); the tweaks keep 10%
+  as their floor, as the unit records do.
+- Its key is A (free in the battle map editor; walk about's A only applies while walking).
+
 ## Round 487
 
 - The owner: "continue finishing up phase 1". 1.9 (A3's "extra menu for everything else" and O1's path nodes) done

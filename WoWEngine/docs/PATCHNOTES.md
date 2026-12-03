@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-488 (round 488, v0.3.4 update 488)
+
+- **AI tables over the battle** (V034-PLAN.md 1.7j, the second editor over a battle): A in the battle map editor opens
+  the computer player's war map tweaks (fourteen [Tweak] values, two pages) and, with a unit selected, the strength it
+  counts that type at, as sliders over the held battle. Changes count when the war map's AI runs again and last while
+  that game is edited; Put all back undoes them, turning the editor off too. Save as a mod writes Mods\AI tables\ai.txt.
+- **Mods can change the AI's tables**: an ai.txt of `tweak <key> = <value>` and `weight <type> <value>` lines; network
+  matches compare it.
+- Underneath: `AiEdits / ParseAiEdits / AiEditsText` (core/AiTable.h), `WarMap::AiTweakFields / SetAiTweak /
+  SetAiWeight`, `FrontEnd::AiTablesMenu / ApplyAiEdits / SaveAiEditsMod / PutBackAiEdits`, the ini's tweaks read
+  through the one table; texts 2152-2160; Keys "Battle editor AI tables"; a test (145).
+
 ## WoWEngine-update-487 (round 487, v0.3.4 update 487)
 
 - **Scenery placed in the battle map editor** (V034-PLAN.md 1.9, A3's extra menu): U's place menu has a last row,

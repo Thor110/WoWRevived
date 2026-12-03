@@ -182,3 +182,4 @@ new lines go at the end.
 - WoWRevived.ini now comes out with every setting live, not commented out: edit a value and it works (an old ini is put right, keeping what you wrote).
 - Battle map editor: E opens Unit records over the battle (health, sight, speed, build and research days), live, saved as a mod if you like.
 - Battle map editor: U's place menu now places scenery too (trees, houses, silos...), kept with the save; resource buildings on U; O shows the AI's path nodes.
+- Battle map editor: A opens the AI tables over the battle (the computer's war map tweaks and each type's strength), saved as a mod if you like.

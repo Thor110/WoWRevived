@@ -15,6 +15,7 @@
 #include <algorithm>
 #include "core/LandMaker.h"
 #include "core/Scenery.h"
+#include "core/AiTable.h"
 #include "core/Sprite.h"
 #include "core/Bmp.h"
 #include "core/Png.h"
@@ -1133,4 +1134,21 @@ TEST("placed scenery: written as type x y lines and read back, notes and bad lin
     CHECK(back[0].x == 1200.0f && back[0].y == 860.0f);
     CHECK_EQ(back[1].type, 272);
     CHECK(back[1].x == 40.0f && back[1].y == 3000.0f);
+}
+
+TEST("AI tables: ai.txt's tweaks and weights written and read back, notes and bad lines left out")
+{
+    wow::AiEdits edits;
+    edits.tweaks["AI Eff Threshold"] = 0.9;
+    edits.tweaks["AI Frontline Attractor for Defences"] = 3;
+    edits.weights[1] = 135;
+    edits.weights[39] = 0;
+    const std::string text = wow::AiEditsText(edits) + "; a note\r\nweight 0 5\r\ntweak no value\r\nnonsense\r\n";
+    const wow::AiEdits back = wow::ParseAiEdits(text);
+    REQUIRE(back.tweaks.size() == 2);
+    CHECK(back.tweaks.at("AI Eff Threshold") == 0.9);
+    CHECK(back.tweaks.at("AI Frontline Attractor for Defences") == 3.0);
+    REQUIRE(back.weights.size() == 2);
+    CHECK_EQ(back.weights.at(1), 135);
+    CHECK_EQ(back.weights.at(39), 0);
 }

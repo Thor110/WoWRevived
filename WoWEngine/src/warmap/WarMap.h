@@ -255,6 +255,30 @@ namespace wow
             aiWeights = std::move(weights);
             aiSites = std::move(sites);
         }
+        // (round 488, the battle map editor's AI tables) each tweak by its [Tweak] key; the live values, changed at once
+        static const std::vector<std::pair<const char*, float AiTweaks::*>>& AiTweakFields()
+        {
+            static const std::vector<std::pair<const char*, float AiTweaks::*>> fields = {
+                { "AI Frontline Attractor for Defences", &AiTweaks::frontlineDefences }, { "AI Eff Threshold", &AiTweaks::effThreshold },
+                { "AI Panic Build Threshold", &AiTweaks::panicBuild }, { "AI Move Threshold", &AiTweaks::moveThreshold },
+                { "AI Frontline Attractor", &AiTweaks::frontlineAttractor }, { "AI Build Resfac Eagerness", &AiTweaks::resfacEagerness },
+                { "AI Aggression Value", &AiTweaks::aggression }, { "AI Invasion Threshold PC", &AiTweaks::invasionThreshold },
+                { "AI Outnumber Force", &AiTweaks::outnumberForce }, { "AI Retain Force", &AiTweaks::retainForce },
+                { "AI Invader NFriend Mul", &AiTweaks::invaderNFriendMul }, { "AI safe sector repeller Mul", &AiTweaks::safeRepeller },
+                { "AI Minimum Rr", &AiTweaks::minimumRr }, { "AI Movement Temperature", &AiTweaks::temperature },
+            };
+            return fields;
+        }
+        static float* AiTweakField(AiTweaks& t, std::string_view name)
+        {
+            for (const auto& [key, field] : AiTweakFields())
+                if (name == key) return &(t.*field);
+            return nullptr;
+        }
+        const AiTweaks& Tweaks() const { return aiTweaks; }
+        void SetAiTweak(std::string_view name, float value) { if (float* f = AiTweakField(aiTweaks, name)) *f = value; }
+        const std::map<int, int>& AiWeights() const { return aiWeights; }
+        void SetAiWeight(int type, int weight) { aiWeights[type] = weight; }
         // (update 295) a sector's battle map landscape, for a borrowed site's ground (the front end loads it)
         void SetSectorLand(std::function<const Landscape*(int sector)> f) { sectorLand = std::move(f); }
         // (round 411) a faction's preset sites in a sector (the battle map editor's markers)

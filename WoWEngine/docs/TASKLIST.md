@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 488: 1.7j's AI tables, A over the battle map editor's battle; the game's text next.)
 (Round 487: 1.9 done, scenery and resource buildings from U, the path nodes on O; A3 and O1's first half noted.)
 (Round 486: 1.7j begun, Unit records over the battle map editor's battle, E; the AI's tables and the text next.)
 

@@ -56,6 +56,7 @@ namespace wow
             { "Battle editor clone brush", SDLK_C, KyEdClone }, { "Battle editor build sites", SDLK_I, KyEdSites },
             { "Battle editor place menu", SDLK_N, KyEdPlaceMenu }, { "Battle editor pause", SDLK_SPACE, KyEdPause },
             { "Battle editor unit records", SDLK_E, KyEdUnitRecords }, { "Battle editor path nodes", SDLK_O, KyEdNodes },
+            { "Battle editor AI tables", SDLK_A, KyEdAiTables },
         };
         // (round 385) the war map editor's keys (EarthEditor.cpp)
         static const std::vector<KeyAction> WarEditor = {

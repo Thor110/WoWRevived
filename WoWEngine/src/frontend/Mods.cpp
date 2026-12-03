@@ -262,4 +262,47 @@ namespace wow
         SDL_Log("Unit records saved as a mod: %s", where.c_str());
         return bool(out);
     }
+
+    // (round 488, docs/MODERN.md "AI tables") a mod's ai.txt changes the war map AI's tweaks and the types' strengths
+    // (ParseAiEdits), the first mod's last so it's the one that stays; session: the battle map editor's AI tables
+    void FrontEnd::ApplyAiEdits(AiEdits& values, bool session) const
+    {
+        auto apply = [&](const AiEdits& edits) {
+            int applied = 0;
+            for (const auto& [name, value] : edits.tweaks)
+                if (auto t = values.tweaks.find(name); t != values.tweaks.end()) { t->second = value; applied++; }
+            for (const auto& [type, value] : edits.weights) { values.weights[type] = value; applied++; }
+            return applied;
+        };
+        if (session) { apply(aiEdits); return; }
+        for (auto folder = modFolders.rbegin(); folder != modFolders.rend(); ++folder)
+        {
+            std::ifstream in(*folder / "ai.txt", std::ios::binary);
+            if (!in) continue;
+            std::stringstream text;
+            text << in.rdbuf();
+            const int applied = apply(ParseAiEdits(text.str()));
+            SDL_Log("Mod %s: %d AI table values changed (ai.txt)", folder->filename().string().c_str(), applied);
+        }
+    }
+
+    // the session's AI tables written as a mod, Mods\AI tables\ai.txt (with its mod.txt)
+    bool FrontEnd::SaveAiEditsMod(std::string& where) const
+    {
+        namespace fs = std::filesystem;
+        const fs::path mod = files.Root() / "Mods" / "AI tables";
+        std::error_code ec;
+        fs::create_directories(mod, ec);
+        where = mod.string();
+        std::ofstream out(mod / "ai.txt", std::ios::binary);
+        if (!out) { where = "can't write " + where; return false; }
+        out << AiEditsText(aiEdits);
+        if (!fs::exists(mod / "mod.txt"))
+        {
+            std::ofstream about(mod / "mod.txt", std::ios::binary);
+            about << "name = AI tables\r\nabout = The computer player's tables changed in the battle map editor\r\n";
+        }
+        SDL_Log("AI tables saved as a mod: %s", where.c_str());
+        return bool(out);
+    }
 }

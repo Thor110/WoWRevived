@@ -40,6 +40,9 @@ namespace wow
         constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
+        constexpr int CmdAiTablesPut = 0x9092;      // (round 488) AI tables: every change put back as the game's (param the view)
+        constexpr int CmdAiTablesSave = 0x9093;     // the session's changes written as a mod (param the view)
+        constexpr int CmdAiTablesView = 0x9094;     // param the view: 0 / 1 the tweaks' pages, 0x10000 + type, -1 - page the types
         constexpr int CmdBattlePlaceScenery = 0x9090;   // (round 487) the place menu's Everything else: param the type
         constexpr int CmdUnitRecordsPut = 0x908D;   // (round 486) Unit records: param the type put back as the game's
         constexpr int CmdUnitRecordsSave = 0x908E;  // the session's changes written as a mod: param the type shown
@@ -251,6 +254,7 @@ namespace wow
                                 if (ObjOjd::GetUnitField(base->second, field, was)) map->SetUnitField(type, field, was);
                             }
                     unitEdits.clear();
+                    PutBackAiEdits();       // (round 488) and the AI tables'
                 }
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
@@ -294,6 +298,27 @@ namespace wow
             const bool saved = SaveUnitEditsMod(where);
             unitRecordsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
             Show(UnitRecordsMenu(command.param));
+            return true;
+        }
+        // (round 488, V034-PLAN.md 1.7j, docs/MODERN.md "AI tables") the battle map editor's A over the held battle
+        case BattleMap::AiTablesCommand:
+        case CmdAiTablesView:
+            if (screen && screen->Id() == BattleMap::Id) battleMap = std::move(screen);
+            if (!dynamic_cast<const BattleMap*>(battleMap.get()) || !ActiveWarMap()) return true;
+            if (command.id == BattleMap::AiTablesCommand) aiTablesNote.clear();
+            Show(AiTablesMenu(command.id == CmdAiTablesView ? command.param : command.param > 0 ? 0x10000 + command.param : 0));
+            return true;
+        case CmdAiTablesPut:
+            PutBackAiEdits();
+            aiTablesNote.clear();
+            Show(AiTablesMenu(command.param));
+            return true;
+        case CmdAiTablesSave:
+        {
+            std::string where;
+            const bool saved = SaveAiEditsMod(where);
+            aiTablesNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            Show(AiTablesMenu(command.param));
             return true;
         }
         case BattleMap::PlaceCommand:
@@ -1150,6 +1175,122 @@ namespace wow
         m->AddButtonText(CmdUnitRecordsList, res.String(enginetext::UrPick), 0);
         m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
         m->SetPrevious(BattleMap::Id);
+        return m;
+    }
+
+    // every session change undone, the tables as loaded again
+    void FrontEnd::PutBackAiEdits()
+    {
+        if (WarMap* map = ActiveWarMap())
+        {
+            for (const auto& [name, value] : aiEdits.tweaks)
+                if (auto base = aiBase.tweaks.find(name); base != aiBase.tweaks.end()) map->SetAiTweak(name, float(base->second));
+            for (const auto& [type, value] : aiEdits.weights)
+            {
+                auto base = aiBase.weights.find(type);
+                map->SetAiWeight(type, base == aiBase.weights.end() ? 0 : base->second);
+            }
+        }
+        aiEdits = {};
+    }
+
+    // (round 488, V034-PLAN.md 1.7j, docs/MODERN.md "AI tables") the battle map editor's A over the held battle: the war
+    // map AI's [Tweak] values, seven a page, as sliders in tenths of the loaded value (10% to 300%), and a type's
+    // strength (0% to 300%), each changed at once in the war map, whose AI reads them when it runs again. view: 0 / 1
+    // the tweaks' pages, 0x10000 + type a type's strength, -1 - page the types on the map
+    std::unique_ptr<Screen> FrontEnd::AiTablesMenu(int view)
+    {
+        WarMap* map = ActiveWarMap();
+        BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+        auto m = std::make_unique<Menu>(BattleMap::AiTablesCommand, res, settings.colours, 0, 0x2F0);
+        auto finish = [&]() {
+            m->AddTextBlock(m->WrapBlock(aiTablesNote.empty() ? res.String(enginetext::AtHelp) : aiTablesNote));
+            m->AddButtonText(CmdAiTablesPut, res.String(enginetext::AtPutBack), view);
+            m->AddButtonText(CmdAiTablesSave, res.String(enginetext::UrSave), view);
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+        };
+        if (!map) { finish(); return m; }
+        if (view < 0)
+        {
+            m->AddHeadingText(res.String(enginetext::AtPick));
+            std::vector<int> types;
+            if (bm)
+                for (int t : bm->EditorTypesHere())
+                    if (auto u = map->Units().find(t); u != map->Units().end() && u->second.nameText && t != 59) types.push_back(t);
+            const size_t per = size_t(PageRows(TypesPerPageBase, "Units"));
+            const int pages = std::max(1, int((types.size() + per - 1) / per));
+            const int page = std::clamp(-1 - view, 0, pages - 1);
+            for (size_t i = size_t(page) * per; i < types.size() && i < size_t(page + 1) * per; i++)
+                m->AddButtonText(CmdAiTablesView, res.String(map->Units().at(types[i]).nameText), 0x10000 + types[i]);
+            if (pages > 1) m->AddButtonText(CmdAiTablesView, res.String(enginetext::EdMoreTypes), -1 - (page + 1) % pages);
+            m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtNextPage), 0);
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+            return m;
+        }
+        if (view >= 0x10000)
+        {
+            const int type = view - 0x10000;
+            auto u = map->Units().find(type);
+            const std::string name = u != map->Units().end() && u->second.nameText ? res.String(u->second.nameText) : std::to_string(type);
+            m->AddHeadingText(enginetext::FillText(res.String(enginetext::AtStrength), name));
+            auto base = aiBase.weights.find(type);
+            const int was = base == aiBase.weights.end() ? 0 : base->second;
+            auto now = map->AiWeights().find(type);
+            if (was > 0)
+            {
+                const int tenths = std::clamp(int(std::lround(double(now == map->AiWeights().end() ? 0 : now->second) / was * 10.0)), 0, 30);
+                const std::string label = res.String(enginetext::AtStrengthOf);
+                m->AddSlider(tenths, 30, [label, was](int v) {
+                        char text[96];
+                        std::snprintf(text, sizeof text, "%s - %ld (%d%%)", label.c_str(), std::lround(was * v / 10.0), v * 10);
+                        return std::string(text);
+                    },
+                    [this, type, was](Button& b) {
+                        WarMap* map = ActiveWarMap();
+                        if (!map) return;
+                        const int value = int(std::lround(was * b.value / 10.0));
+                        map->SetAiWeight(type, value);
+                        if (b.value == 10) aiEdits.weights.erase(type);
+                        else aiEdits.weights[type] = value;
+                        aiEditsPath = lastGamePath;
+                    });
+            }
+            m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtTypes), -1);
+            m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtNextPage), 0);
+            finish();
+            return m;
+        }
+        const int page = std::clamp(view, 0, 1);
+        m->AddHeadingText(enginetext::FillText(res.String(enginetext::AtHeading), std::to_string(page + 1) + "/2"));
+        const auto& fields = WarMap::AiTweakFields();
+        for (size_t i = size_t(page) * 7; i < fields.size() && i < size_t(page + 1) * 7; i++)
+        {
+            const std::string key = fields[i].first;
+            auto base = aiBase.tweaks.find(key);
+            const double was = base == aiBase.tweaks.end() ? 0.0 : base->second;
+            if (!(was > 0)) continue;
+            const double now = double(map->Tweaks().*(fields[i].second));
+            const int tenths = std::clamp(int(std::lround(now / was * 10.0)), 1, 30);
+            m->AddSlider(tenths - 1, 29, [key, was](int v) {
+                    char text[128];
+                    std::snprintf(text, sizeof text, "%s - %g (%d%%)", key.c_str(), was * double(v + 1) / 10.0, (v + 1) * 10);
+                    return std::string(text);
+                },
+                [this, key, was](Button& b) {
+                    WarMap* map = ActiveWarMap();
+                    if (!map) return;
+                    const double value = was * double(b.value + 1) / 10.0;
+                    map->SetAiTweak(key, float(value));
+                    if (b.value + 1 == 10) aiEdits.tweaks.erase(key);
+                    else aiEdits.tweaks[key] = value;
+                    aiEditsPath = lastGamePath;
+                });
+        }
+        m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtNextPage), 1 - page);
+        m->AddButtonText(CmdAiTablesView, res.String(enginetext::AtTypes), -1);
+        finish();
         return m;
     }
 

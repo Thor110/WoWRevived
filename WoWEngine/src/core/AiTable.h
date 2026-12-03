@@ -17,6 +17,8 @@
 #include <cstdint>
 #include <map>
 #include <span>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace wow
@@ -42,4 +44,17 @@ namespace wow
         // Throws FormatError on a malformed file.
         static AiTable Load(std::span<const uint8_t> data);
     };
+
+    // (round 488, V034-PLAN.md 1.7j, docs/MODERN.md "AI tables") the battle map editor's AI tables, and a mod's ai.txt:
+    //   tweak <the [Tweak] key> = <value>    a war map AI tweak ("tweak AI Eff Threshold = 0.6")
+    //   weight <type> <value>                the strength the computer counts a type at (after the side's multiplier)
+    // ';' begins a note; anything else is passed over
+    struct AiEdits
+    {
+        std::map<std::string, double> tweaks;
+        std::map<int, int> weights;
+        bool Empty() const { return tweaks.empty() && weights.empty(); }
+    };
+    AiEdits ParseAiEdits(std::string_view text);
+    std::string AiEditsText(const AiEdits& edits);
 }

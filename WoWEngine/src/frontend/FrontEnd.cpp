@@ -1531,21 +1531,20 @@ namespace wow
         map->SetManufacture(manufacture);
         map->SetBuildListPlace(ini.GetInt("BuildList", "Left", 0), ini.GetInt("BuildList", "Top", 70));
         WarMap::AiTweaks aiTweaks;
-        auto tweak = [&](const char* name, float& v) { v = ini.GetFloat("Tweak", name, v); };
-        tweak("AI Frontline Attractor for Defences", aiTweaks.frontlineDefences);
-        tweak("AI Eff Threshold", aiTweaks.effThreshold);
-        tweak("AI Panic Build Threshold", aiTweaks.panicBuild);
-        tweak("AI Move Threshold", aiTweaks.moveThreshold);
-        tweak("AI Frontline Attractor", aiTweaks.frontlineAttractor);
-        tweak("AI Build Resfac Eagerness", aiTweaks.resfacEagerness);
-        tweak("AI Aggression Value", aiTweaks.aggression);
-        tweak("AI Invasion Threshold PC", aiTweaks.invasionThreshold);
-        tweak("AI Outnumber Force", aiTweaks.outnumberForce);
-        tweak("AI Retain Force", aiTweaks.retainForce);
-        tweak("AI Invader NFriend Mul", aiTweaks.invaderNFriendMul);
-        tweak("AI safe sector repeller Mul", aiTweaks.safeRepeller);
-        tweak("AI Minimum Rr", aiTweaks.minimumRr);
-        tweak("AI Movement Temperature", aiTweaks.temperature);
+        for (const auto& [name, field] : WarMap::AiTweakFields()) aiTweaks.*field = ini.GetFloat("Tweak", name, aiTweaks.*field);
+        // (round 488, docs/MODERN.md "AI tables") the mods' ai.txt, then (this game's, in its editor) the battle map
+        // editor's AI tables
+        {
+            AiEdits values;
+            for (const auto& [name, field] : WarMap::AiTweakFields()) values.tweaks[name] = aiTweaks.*field;
+            values.weights = weights;
+            ApplyAiEdits(values, false);
+            aiBase = values;
+            if (gamePath == aiEditsPath) ApplyAiEdits(values, true);
+            else aiEdits = {};
+            for (const auto& [name, field] : WarMap::AiTweakFields()) aiTweaks.*field = float(values.tweaks[name]);
+            weights = values.weights;
+        }
         map->SetAi(aiTweaks, std::move(weights), std::move(sites));
         map->SetFactionSites(std::move(factionSites[0]), std::move(factionSites[1]));
         // (update 295) a sector's landscape for a borrowed site's ground, the last one kept (as the battle map loads it)

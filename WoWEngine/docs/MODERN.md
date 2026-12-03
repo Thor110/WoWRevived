@@ -800,7 +800,29 @@ network game's).
 - **units.txt** in any mod: `<type> <name> <value>` a line (`1 health 135`), `;` or `#` a note; unknown types and names
   are left out (`ObjOjd::ApplyUnitEdits`, a unit test). With several mods the first one's line stays. A network match
   compares the mods' units.txt as well as their names, so two machines can't play with different records.
-- *Next for 1.7j*: the AI's tables, the game's text, and WoW Viewer's AI and OJD editors brought in, the same way.
+- *Next for 1.7j*: the AI's tables (round 488, below), the game's text, and WoW Viewer's AI and OJD editors brought
+  in, the same way.
+
+### AI tables (round 488; V034-PLAN.md 1.7j)
+
+The second editor over the battle, on the same conditions as Unit records (the battle map editor's own battle only).
+
+- **A** in the battle map editor (Keys: "Battle editor AI tables") opens the panel over the held battle. With nothing
+  selected it shows the war map AI's fourteen [Tweak] values, seven a page (*The other tweaks* turns the page); with a
+  unit selected, that type's strength. *A type's strength* lists the types on the map.
+- **The tweaks** are the computer player's war map values the engine reads from the ini's [Tweak] section (AI Eff
+  Threshold, AI Move Threshold, AI Frontline Attractor and the rest, `WarMap::AiTweaks`, traced at 0x4424D0-0x442850),
+  each a slider from 10% to 300% of the loaded value. A tweak that's 0 is left out.
+- **A type's strength** is the value the computer counts the type at when it weighs its forces against the player's
+  (AI.ojd's weight for the type times the side's "AI strength table" multiplier, as the game reads it), a slider from
+  0% to 300%.
+- **Live**: each change is made in the running war map, whose AI reads them the next time it runs (the battle itself
+  doesn't read these tables; the battle AI has none of its own to edit), and lasts while that game is edited.
+  *Put all back as the game's* undoes them all; turning the editor off does too.
+- **Save as a mod** writes `Mods\AI tables\ai.txt` (with a mod.txt). **ai.txt** in any mod: `tweak <[Tweak] key> =
+  <value>` and `weight <type> <value>` lines, `;` a note (`ParseAiEdits`, a unit test); the first mod's line stays, and
+  they're laid over the ini's tweaks and AI.ojd's weights. A network match compares the mods' ai.txt too.
+- *Next for 1.7j*: the game's text over the battle.
 
 ### Loose sound files (update 247; PLAN D1)
 

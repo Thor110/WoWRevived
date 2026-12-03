@@ -9,6 +9,7 @@
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
+#include "core/AiTable.h"
 #include "core/SaveFile.h"
 #include "core/Random.h"
 #include "core/Seasons.h"
@@ -218,6 +219,16 @@ namespace wow
         std::map<int, ObjOjd::UnitData> unitBase;                   // the table as loaded, before the session's
         std::string unitEditsPath;                                  // the game they're for (edited in its editor)
         std::string unitRecordsNote;                                // the panel's last word (saved where)
+        // (round 488, V034-PLAN.md 1.7j, docs/MODERN.md "AI tables") the battle map editor's A: the war map AI's tweaks
+        // and each type's strength over the held battle; the mods' ai.txt then the session's changes
+        std::unique_ptr<Screen> AiTablesMenu(int view);
+        void ApplyAiEdits(AiEdits& values, bool session) const;   // values: every tweak by its key, every weight
+        bool SaveAiEditsMod(std::string& where) const;
+        void PutBackAiEdits();
+        AiEdits aiEdits;                                            // the session's
+        AiEdits aiBase;                                             // as loaded (the ini's, the mods'), before the session's
+        std::string aiEditsPath;                                    // the game they're for
+        std::string aiTablesNote;
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;

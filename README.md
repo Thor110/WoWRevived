@@ -898,6 +898,11 @@ network match.
 - **O** in the battle map editor shows the path nodes the route finder uses: grey on land, blue on water, red where
   the first selected vehicle can't go, bridges' yellow with their links, the selected units' routes green ( the next
   step white ). O again hides them.
+- **A** in the battle map editor opens the **AI tables** over the battle: the computer player's war map tweaks ( the
+  fourteen [Tweak] AI values, two pages ) and, with a unit selected, the strength the computer counts its type at, as
+  sliders. They count when the war map's AI runs again and last while that game is edited; **Put all back as the
+  game's** undoes them and **Save as a mod** writes Mods\AI tables\ai.txt. Any mod can carry an ai.txt:
+  `tweak AI Eff Threshold = 0.6` and `weight 1 40` lines.
 - **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

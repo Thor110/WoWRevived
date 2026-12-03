@@ -182,7 +182,8 @@ namespace wow::enginetext
         UrHeading, UrHealth, UrSight, UrSpeed, UrBuild, UrResearch, UrMost, UrPutBack, UrSave, UrSaved,      // 2134-2143 (round 486)
         UrPick, UrHelp, KyEdUnitRecords,                                                                     // 2144-2146
         EdEverythingElse, EdSceneryHere, EdSceneryAll, EdTenOn, KyEdNodes,                                   // 2147-2151 (round 487)
-        Last = 2151,
+        AtHeading, AtStrength, AtStrengthOf, AtPick, AtHelp, AtNextPage, AtTypes, AtPutBack, KyEdAiTables,     // 2152-2160 (round 488)
+        Last = 2160,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -932,6 +933,15 @@ namespace wow::enginetext
         { EdSceneryHere, { "Scenery on this map", "Décor de cette carte", "Kulisse dieser Karte", "Scenario di questa mappa", "Escenario de este mapa" } },
         { EdSceneryAll, { "Every scenery type", "Tous les décors", "Jede Kulisse", "Ogni scenario", "Todo el escenario" } },
         { KyEdNodes, { "Path nodes (the route finder's)", "Nœuds de chemin (du calcul d'itinéraire)", "Wegknoten (der Routensuche)", "Nodi di percorso (del calcolo dei percorsi)", "Nodos de ruta (del buscador de rutas)" } },
+        { AtHeading, { "AI tables: the computer's war map tweaks (%s)", "Tables de l'IA : réglages de l'ordinateur sur la carte de guerre (%s)", "KI-Tabellen: die Kriegskarten-Werte des Computers (%s)", "Tabelle dell'IA: le regolazioni del computer sulla mappa di guerra (%s)", "Tablas de la IA: los ajustes del ordenador en el mapa de guerra (%s)" } },
+        { AtStrength, { "AI tables: %s", "Tables de l'IA : %s", "KI-Tabellen: %s", "Tabelle dell'IA: %s", "Tablas de la IA: %s" } },
+        { AtStrengthOf, { "Strength the computer counts", "Force comptée par l'ordinateur", "Stärke, die der Computer zählt", "Forza contata dal computer", "Fuerza que cuenta el ordenador" } },
+        { AtPick, { "AI tables: whose strength?", "Tables de l'IA : la force de quel type ?", "KI-Tabellen: wessen Stärke?", "Tabelle dell'IA: la forza di quale tipo?", "Tablas de la IA: ¿la fuerza de qué tipo?" } },
+        { AtHelp, { "The computer player's war map tables: they count when the war map runs again. Changes stay while this game is edited; Save as a mod keeps them.", "Les tables de l'ordinateur sur la carte de guerre : elles comptent quand la carte reprend. Les changements restent tant que cette partie est éditée ; Enregistrer comme mod les garde.", "Die Kriegskarten-Tabellen des Computers: sie zählen, wenn die Kriegskarte weiterläuft. Änderungen bleiben, solange dieses Spiel bearbeitet wird; Als Mod speichern behält sie.", "Le tabelle del computer sulla mappa di guerra: contano quando la mappa riprende. Le modifiche restano finché questa partita è in modifica; Salva come mod le conserva.", "Las tablas del ordenador en el mapa de guerra: cuentan cuando el mapa sigue. Los cambios quedan mientras se edita esta partida; Guardar como mod los conserva." } },
+        { AtNextPage, { "The other tweaks", "Les autres réglages", "Die anderen Werte", "Le altre regolazioni", "Los otros ajustes" } },
+        { AtTypes, { "A type's strength", "La force d'un type", "Die Stärke eines Typs", "La forza di un tipo", "La fuerza de un tipo" } },
+        { AtPutBack, { "Put all back as the game's", "Tout remettre comme le jeu", "Alles wie im Spiel zurücksetzen", "Rimetti tutto come nel gioco", "Volver todo a lo del juego" } },
+        { KyEdAiTables, { "AI tables (over the battle)", "Tables de l'IA (sur la bataille)", "KI-Tabellen (über der Schlacht)", "Tabelle dell'IA (sopra la battaglia)", "Tablas de la IA (sobre la batalla)" } },
         { EdTenOn, { "Ten pages on", "Dix pages plus loin", "Zehn Seiten weiter", "Dieci pagine avanti", "Diez páginas más" } },
         { UrHeading, { "Unit records: %s", "Fiche : %s", "Einheitendaten: %s", "Dati dell'unità: %s", "Datos de la unidad: %s" } },
         { UrHealth, { "Health", "Santé", "Gesundheit", "Salute", "Salud" } },
