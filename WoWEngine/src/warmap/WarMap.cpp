@@ -1544,19 +1544,46 @@ namespace wow
         return true;
     }
 
+    // (round 481, V034-PLAN.md 1.7c) a building dropped on a sector in the editor: on the first free preset site of its
+    // type there (FreeSite, as play's "Building from the war map" and the computer player find theirs), made finished
+    bool WarMap::BuildingDropOk(int type, int sector) const
+    {
+        return editing && !match && sector >= 1 && sector <= warmap::Count() && FreeSite(sector, type) != nullptr;
+    }
+
+    int WarMap::EditorPlaceBuilding(int type, int sector, bool players)
+    {
+        if (!BuildingDropOk(type, sector)) return -1;
+        const AiSite site = *FreeSite(sector, type);
+        auto u = unitData.find(type);
+        const int kind = u != unitData.end() && u->second.category == 3 ? 4 : 2;
+        const int k = EditorAdd(type, sector, players, kind);
+        if (k < 0 || counters[size_t(k)].refs.empty()) return -1;
+        SaveObject& o = table[size_t(counters[size_t(k)].refs.back())];
+        o.SetBattlePosition(float(site.x), float(site.y));
+        const int line[4] = { site.x, site.y, site.x2, site.y2 };
+        o.SetLinePoints(line);
+        counters[size_t(k)].moved = true;
+        SDL_Log("Editor: type %d placed in sector %d on the preset site at %d,%d", type, sector, site.x, site.y);
+        return k;
+    }
+
     // the carried counters drawn under the mouse, each a light green (red where they can't go) see-through copy
     void WarMap::DrawCounterDrag(Canvas& canvas) const
     {
-        if (counterDrag.empty() || mouseX < 0) return;
-        const bool ok = CounterDropOk(counterDrag, SectorAt(mouseX, mouseY));
+        if ((counterDrag.empty() && !heldBuilding) || mouseX < 0) return;
+        const int under = SectorAt(mouseX, mouseY);
+        const bool ok = heldBuilding ? BuildingDropOk(heldBuilding, under) : CounterDropOk(counterDrag, under);
+        std::vector<int> frames;
+        if (heldBuilding) { auto u = unitData.find(heldBuilding); frames.push_back(u == unitData.end() ? 0 : u->second.counterFrame); }
+        else for (int i : counterDrag) if (i >= 0 && size_t(i) < counters.size()) frames.push_back(counters[size_t(i)].frame);
         uint32_t* px = canvas.Pixels();
         const int cw = canvas.Width(), ch = canvas.Height();
         const int mx = MapX(mouseX), my = MapY(mouseY);
         int n = 0;
-        for (int i : counterDrag)
+        for (int frame : frames)
         {
-            if (i < 0 || size_t(i) >= counters.size()) continue;
-            const IndexedImage* face = res.GetFrame(0x77, counters[size_t(i)].frame);
+            const IndexedImage* face = res.GetFrame(0x77, frame);
             if (!face) continue;
             const ShadeTable* shade = res.ShadeFor(0x77);
             const uint32_t* colours = shade ? shade->Level(0) : nullptr;
@@ -2153,7 +2180,7 @@ namespace wow
     {
         int x = HudX(px), y = HudY(py);
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page, 0x4A41EF)
-        if (!counterDrag.empty()) { if (down) counterDrag.clear(); return std::nullopt; }   // (round 479) the drag cancelled
+        if (!counterDrag.empty() || heldBuilding) { if (down) { counterDrag.clear(); heldBuilding = 0; } return std::nullopt; }   // (round 479, 481) the drag or held building let go
         if (podPickRef >= 0)    // (round 476) the right button: the requested pod's sector drawn
         {
             if (down) { Issue({ game::MapBuild, 0, {}, { 5, podPickRef, 0 } }); podPickRef = -1; }
@@ -2392,7 +2419,9 @@ namespace wow
         }
         const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
         // (round 479) the editor's carried counters: Esc lets them go where they were; Ctrl+Z puts the last move back
-        if (!counterDrag.empty() && key == SDLK_ESCAPE) { counterDrag.clear(); return std::nullopt; }
+        if ((!counterDrag.empty() || heldBuilding) && key == SDLK_ESCAPE) { counterDrag.clear(); heldBuilding = 0; return std::nullopt; }
+        // (round 481) B in the editor: the menu of buildings to drop on sectors, the faction of the side being ordered
+        if (editing && !match && !ctrl && key == SDLK_B) return Command{ EditBuildingsCommand, (viewOther ? (OtherIsHuman() ? 0 : 1) : (PlayersHuman() ? 0 : 1)) * 1000 };
         if (editing && !match && ctrl && key == SDLK_Z) return Command{ EditUndoCommand, 1 };
         // (round 459) + and - in the editor: the selected units' groups one larger or smaller
         if (editing && !match && !selection.empty())
@@ -3700,6 +3729,15 @@ namespace wow
             if (to >= 1) message = res.String(enginetext::WmMoveNo);
             counterDrag.clear();
             leftHeld = false;
+            return std::nullopt;
+        }
+        // (round 481) a held building set down on the sector under the mouse (where it has a free site)
+        if (heldBuilding && editing && !match)
+        {
+            if (!down) return std::nullopt;
+            const int to = SectorAt(x, y);
+            if (BuildingDropOk(heldBuilding, to)) return Command{ EditPlaceCommand, to };
+            if (to >= 1) message = res.String(enginetext::NoFreeSite);
             return std::nullopt;
         }
         if (down && editing && !match && (SDL_GetModState() & SDL_KMOD_CTRL) != 0)

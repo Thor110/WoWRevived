@@ -175,3 +175,4 @@ new lines go at the end.
 - Skirmish: choose each side's units yourself (More choices, Attacking units / Defending units): tick a type in or out and set how many, or leave it to the seed. Builders now rarely invade (Builders drawn: 10%).
 - The war map editor: Ctrl+drag a unit to another sector. Green where it can go, red where it can't; Ctrl+Z puts it back.
 - The battle map editor: Space pauses the battle while you edit; orders given meanwhile wait and go when it runs on.
+- The war map editor: B for a menu of every building; carry one over the map, green where it fits, click to place it. Ctrl+Z takes it out.

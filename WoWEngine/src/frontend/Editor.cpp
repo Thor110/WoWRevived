@@ -57,6 +57,7 @@ namespace wow
         constexpr int CmdEditObject = 0x9068;       // (round 387) an object's own menu: param list x 1000 + its place
         constexpr int CmdEditGroup = 0x9069;        // a unit's group one larger (param + 100000) or one smaller
         constexpr int TypesPerPageBase = 8;
+        constexpr int EditHoldCommand = 0x9088;     // (round 481) a building picked to drop on the war map (param faction x 100000 + type)
         constexpr int PlacePod = 99999;             // (round 461) CmdBattlePlaceUnit's param for a pod
         constexpr int PerPageBase = 5;          // (update 351: 8 before; two new-save rows above them now; 354: and Make a campaign)
         enum Kind { Regular = 0, Civil = 1, Custom = 2, Network = 3, Multiverse = 4 };     // (Multiverse: round 374)
@@ -479,6 +480,51 @@ namespace wow
             editObject = command.param;
             Show(EditObjectMenu());
             return true;
+        case WarMap::EditBuildingsCommand:
+            if (WarMap* map = ActiveWarMap(); map && map->Editing())
+            {
+                if (screen && screen->Id() == WarMap::Id) warMap.reset(static_cast<WarMap*>(screen.release()));
+                Show(EditBuildingsMenu(command.param / 1000, command.param % 1000));
+            }
+            return true;
+        case EditHoldCommand:
+        {
+            // (round 481) a building picked (param faction x 100000 + type; 0 none): held on the map for whichever side is
+            // of its faction (the side being ordered when both are)
+            WarMap* map = ActiveWarMap();
+            if (!map) return true;
+            if (command.param > 0)
+            {
+                const int faction = command.param / 100000, type = command.param % 100000;
+                const bool viewedHuman = map->ViewingOther() ? map->OtherIsHuman() : map->PlayersHuman();
+                const bool players = ((faction == 0) == viewedHuman) ? !map->ViewingOther() : map->ViewingOther();
+                map->EditorHoldBuilding(type, players);
+                map->Message(enginetext::FillText(res.String(enginetext::WmHolding), res.String(map->Units().at(type).nameText)));
+            }
+            if (warMap) Show(std::move(warMap));
+            return true;
+        }
+        case WarMap::EditPlaceCommand:
+        {
+            // (round 481) the held building set down on a sector, then written to the save as any edit; Shift keeps it held
+            WarMap* map = ActiveWarMap();
+            if (!map || !map->Editing() || !map->HeldBuilding()) return true;
+            const int type = map->HeldBuilding();
+            const bool players = map->HeldPlayers(), keep = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+            const auto before = map->SaveData();
+            if (map->EditorPlaceBuilding(type, command.param, players) < 0) return true;
+            const std::string name = res.String(map->Units().at(type).nameText);
+            const bool kept = before && ApplySaveEdit([](SaveFile&) { return true; }, &*before);
+            if (WarMap* again = ActiveWarMap())
+            {
+                if (keep) again->EditorHoldBuilding(type, players);
+                std::string note = enginetext::FillText(enginetext::FillText(res.String(enginetext::WmPlaced), name), res.String(warmap::NameText(command.param)));
+                if (!kept) note = enginetext::FillText(enginetext::FillText(res.String(enginetext::WmMovedKept), name), res.String(warmap::NameText(command.param)));
+                again->Message(note);
+            }
+            if (warMap) Show(std::move(warMap));
+            return true;
+        }
         case WarMap::EditMoveCommand:
         {
             // (round 479, V034-PLAN.md 1.7) counters dragged to another sector on the war map: moved there, then the
@@ -879,6 +925,34 @@ namespace wow
         }
         if (pages > 1) m->AddButtonText(CmdEditAddList, res.String(enginetext::EdMoreTypes), faction * 10000 + kind * 1000 + (page + 1) % pages);
         m->AddBottomButton(CmdEditAddKind, 0x40F);
+        return m;
+    }
+
+    // (round 481, V034-PLAN.md 1.7c) the war map editor's B: a faction's buildings (constructions, then resources), a page
+    // at a time, the other faction a row away; a pick goes back to the map held as a hologram to drop on a sector
+    std::unique_ptr<Screen> FrontEnd::EditBuildingsMenu(int faction, int page)
+    {
+        WarMap* map = ActiveWarMap();
+        faction = std::clamp(faction, 0, 1);
+        auto m = std::make_unique<Menu>(WarMap::EditBuildingsCommand, res, settings.colours, 0, warmap::PaletteGroup);
+        m->AddHeadingText(res.String(faction == 0 ? enginetext::EdAddHumanBuilding : enginetext::EdAddMartianBuilding));
+        std::vector<int> types;
+        if (map)
+            for (int category : { 2, 3 })
+                for (const auto& [type, u] : map->Units())
+                    if (u.category == category && u.faction == faction && u.nameText && type != 59 && (!u.baseType || u.baseType == type))
+                        types.push_back(type);
+        const size_t per = size_t(PageRows(TypesPerPageBase, "Units"));
+        const int pages = std::max(1, int((types.size() + per - 1) / per));
+        page = std::clamp(page, 0, pages - 1);
+        for (size_t i = size_t(page) * per; i < types.size() && i < size_t(page + 1) * per; i++)
+        {
+            m->AddButtonText(EditHoldCommand, res.String(map->Units().at(types[i]).nameText), faction * 100000 + types[i]);
+            if (types[i] == 122) m->WarnLast();
+        }
+        if (pages > 1) m->AddButtonText(WarMap::EditBuildingsCommand, res.String(enginetext::EdMoreTypes), faction * 1000 + (page + 1) % pages);
+        m->AddButtonText(WarMap::EditBuildingsCommand, res.String(faction == 0 ? enginetext::EdAddMartianBuilding : enginetext::EdAddHumanBuilding), (1 - faction) * 1000);
+        m->AddBottomButton(EditHoldCommand, 0x40F);
         return m;
     }
 

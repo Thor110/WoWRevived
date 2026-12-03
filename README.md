@@ -899,6 +899,10 @@ network match.
 - On the battle map, **B** opens the selected builder's own Build List ( as the right-button menu's Build does; B again
   shuts it ), and **M** makes the minimap large, nearly the whole screen with its shape kept ( M again puts it back;
   clicking it still moves the view ). In the battle map editor **N** opens U's place menu.
+- In the war map and save editors **B** opens a menu of every building of the side you're viewing; pick one and carry
+  it over the map ( green over a sector with a free place for it, red where there's none ), click to place it there,
+  on the place the computer would build it ( Shift keeps it in hand; right button or Escape puts it down; Ctrl+Z
+  takes it out ).
 - In the battle map editor **Space** pauses the battle while you edit the map ( "Paused" at the top ); orders given
   while it's paused wait ( the top line counts them ) and are carried out the moment Space runs it on again.
 - The **right button** while dragging with Ctrl puts everything back where it was, and on a hologram from U takes it

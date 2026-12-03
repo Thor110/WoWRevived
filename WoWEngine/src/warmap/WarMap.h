@@ -53,6 +53,11 @@ namespace wow
         // to the save as an edit (TakeEditorDrop gives what was carried); Ctrl+Z is the editor's Undo (0x902C, param 1:
         // the map stays)
         static constexpr int EditMoveCommand = 0x9086, EditUndoCommand = 0x902C;
+        // (round 481, V034-PLAN.md 1.7c) the editors' buildings dropped on the war map: B opens the front end's menu of a
+        // faction's buildings (EditBuildingsCommand, param faction x 1000 + page); a pick is held (EditorHoldBuilding) as
+        // a hologram, green over a sector with a free preset site for it (the one play's "Building from the war map"
+        // takes), red where there's none; a click there is EditPlaceCommand (param the sector), made as an edit
+        static constexpr int EditBuildingsCommand = 0x9087, EditPlaceCommand = 0x9089;
         static constexpr int QuestionCommand = 0x9201;  // (update 285) a match's question's box button: accepted
         BriefingInfo Briefing() const;             // the Briefing's figures (0x4999E0) for the battle's sector
         // 0x71 / 0x98 -> 0x97: the battle's end. With the battle map's losses (the war map objects whose battle units
@@ -430,6 +435,11 @@ namespace wow
         bool CounterDropOk(const std::vector<int>& which, int sector) const;
         bool DraggingCounters() const { return !counterDrag.empty(); }
         std::vector<int> TakeEditorDrop() { return std::exchange(counterDropped, {}); }
+        void EditorHoldBuilding(int type, bool players) { heldBuilding = editing && !match ? type : 0; heldPlayers = players; }
+        int HeldBuilding() const { return heldBuilding; }
+        bool HeldPlayers() const { return heldPlayers; }
+        bool BuildingDropOk(int type, int sector) const;
+        int EditorPlaceBuilding(int type, int sector, bool players);   // the counter made, -1 for none
         void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }
         bool SideSwap() const { return sideSwap; }
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
@@ -873,6 +883,8 @@ namespace wow
         int lastPressCounter = -1, lastPressAt = 0;     // (round 464) the editor's double click on a travelling counter
         std::vector<int> counterDrag;                    // (round 479) the counters carried in the editor
         std::vector<int> counterDropped;                 // and those set down, for the front end's EditMoveCommand
+        int heldBuilding = 0;                            // (round 481) the building held to drop on a sector (0 none)
+        bool heldPlayers = true;
         void DrawCounterDrag(Canvas& canvas) const;
         static constexpr int DoubleClickTicks = 12;
         bool HasCommandPost(int sector) const;

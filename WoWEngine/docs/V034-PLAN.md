@@ -64,14 +64,15 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   editor as well, if this isnt already possible it should be, can be and sort of already is"): it is: the editor's
   battle runs, both sides are the player's (H switches), and every order works; next, the editor's pause (the battle
   held while the map is edited) with orders given while paused, and the records' replay to step them back
-- [ ] 1.7c Buildings placed on the war map (round 460, the owner: "as per placement rules in the battlemaps, especially
+- [x] 1.7c Buildings placed on the war map (round 460, the owner: "as per placement rules in the battlemaps, especially
   the original ai placement rules that we used for auto placement, could be extended to make buildings placeable in
   the warmap in this way too which may need some refinement for the overall found location but we did try to tune the
   level generation to building placement already so it should just fit ... at least in the editors, draggable
   buildings from a build menu that gives all buildings, but in the warmap play menu it would require a constructor and
   would just auto find its place on the buildmap"): in the editors, every building in a menu, dragged onto a sector of
   the war map; in play, a building ordered on the war map needs a constructor there and finds its own place on the
-  sector's battle map by the AI's placement rules (the ones the battle uses for auto placement)
+  sector's battle map by the AI's placement rules (the ones the battle uses for auto placement). Round 481: the editors' side (B, a
+  menu of all, green/red over sectors by free site); the play side was update 294's "Building from the war map"
 - [ ] 1.7d Undo and redo in play (round 460, the owner: "with the replay system anyone could undo build or warmap moves
   easily as well, so we can implement undo/redo there as well, during gameplay that is, provided it isnt online"): the
   records already hold every order; a single-player game steps back through them (the state rebuilt from the last save

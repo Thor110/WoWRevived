@@ -779,6 +779,8 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 116. **Round 479**: war map counters dragged between sectors in the editors (WarMap::CounterDropOk, EditorMoveCounters, DrawCounterDrag, EditMoveCommand; FrontEnd's EditMoveCommand case and ApplySaveEdit's `before`; Ctrl+Z as the editor's Undo on the map).
 117. **Round 480**: the battle map editor's pause (BattleMap::editorPaused, Space; orders wait in `issued` and are applied on the first running tick; "Battle editor pause" on the Keys screen).
 
+118. **Round 481**: buildings on the war map in the editors (B: FrontEnd::EditBuildingsMenu, WarMap::EditorHoldBuilding/BuildingDropOk/EditorPlaceBuilding; placed on a free AI site, undoable through the save's Undo).
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force

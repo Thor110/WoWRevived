@@ -175,7 +175,8 @@ namespace wow::enginetext
         SuBuilders, SuAbout, SuCheckTip, SuNumberTip, SuBuildersTip,                                          // 2110-2114 (round 478)
         WmMoved, WmMoveNo, WmMovedKept,                                                                      // 2115-2117 (round 479)
         BeEdPaused, BeEdWaiting, KyEdPause,                                                                  // 2118-2120 (round 480)
-        Last = 2120,
+        WmHolding, WmPlaced, KyWarBuildings,                                                                 // 2121-2123 (round 481)
+        Last = 2123,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -912,6 +913,9 @@ namespace wow::enginetext
         { BeEdPaused, { "Editor: paused (Space runs it on). Orders given now are carried out when it runs.", "Éditeur : en pause (Espace pour reprendre). Les ordres donnés maintenant s'exécutent à la reprise.", "Editor: angehalten (Leertaste läuft weiter). Jetzt gegebene Befehle werden ausgeführt, wenn es weiterläuft.", "Editor: in pausa (Spazio per riprendere). Gli ordini dati ora si eseguono alla ripresa.", "Editor: en pausa (Espacio para seguir). Las órdenes dadas ahora se cumplen al seguir." } },
         { BeEdWaiting, { "%s waiting.", "%s en attente.", "%s wartend.", "%s in attesa.", "%s en espera." } },
         { KyEdPause, { "Pause the battle (orders wait)", "Mettre la bataille en pause (les ordres attendent)", "Schlacht anhalten (Befehle warten)", "Mettere in pausa la battaglia (gli ordini attendono)", "Pausar la batalla (las órdenes esperan)" } },
+        { WmHolding, { "%s in hand: click a sector to place it on a free site (Shift keeps it in hand; right button or Escape lets it go).", "%s en main : cliquez sur un secteur pour le placer sur un emplacement libre (Maj le garde en main ; bouton droit ou Échap le lâche).", "%s in der Hand: Klicken Sie auf einen Sektor, um es auf einem freien Platz zu setzen (Umschalt behält es; rechte Taste oder Esc lässt es los).", "%s in mano: clicca su un settore per piazzarlo su un posto libero (Maiusc lo tiene in mano; tasto destro o Esc lo lascia).", "%s en la mano: pulse en un sector para ponerlo en un sitio libre (Mayús lo mantiene; botón derecho o Esc lo suelta)." } },
+        { WmPlaced, { "%s placed in %s. Ctrl+Z takes it out.", "%s placé(e) dans %s. Ctrl+Z le retire.", "%s in %s gesetzt. Strg+Z nimmt es heraus.", "%s piazzato in %s. Ctrl+Z lo toglie.", "%s colocado en %s. Ctrl+Z lo quita." } },
+        { KyWarBuildings, { "Editor: buildings to place", "Éditeur : bâtiments à placer", "Editor: Gebäude zum Setzen", "Editor: edifici da piazzare", "Editor: edificios para colocar" } },
         { ResNoImage, { "IMAGE NOT FOUND", "IMAGE INTROUVABLE", "BILD NICHT GEFUNDEN", "IMMAGINE NON TROVATA", "IMAGEN NO ENCONTRADA" } },
         { PdSectorN, { "in sector %s", "dans le secteur %s", "in Sektor %s", "nel settore %s", "en el sector %s" } },
         { PdDrawn, { "drawn, as the original", "au hasard, comme l'original", "zufällig, wie im Original", "a caso, come l'originale", "al azar, como el original" } },

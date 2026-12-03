@@ -228,8 +228,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   default; V034-PLAN.md 1.7k); generated icons noted (2.20)
 - [ ] A33. (Round 461, the owner) The original earth as it is with its homes moved (2.17); one icon recoloured per side
   (2.18); the original's limits measured (2.19); every editor over the battle without leaving it (1.7j)
-- [ ] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a
-  constructor needed, the place found by the AI's placement rules: V034-PLAN.md 1.7c
+- [x] A28. (Round 460, the owner) Buildings on the war map: dragged in the editors from a menu of all; in play a
+  constructor needed, the place found by the AI's placement rules: V034-PLAN.md 1.7c (round 481 the editors' side; play was update 294)
 - [ ] A29. (Round 460, the owner) Undo and redo in single-player play through the records: V034-PLAN.md 1.7d
 - [ ] A26. (Round 459, the owner) Every map element dragged in the editors with the hologram's green and red; units
   dragged into and out of groups, mixed types: V034-PLAN.md 1.7

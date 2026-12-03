@@ -339,6 +339,7 @@ namespace wow
         int editObject = 0;
         std::unique_ptr<Screen> EditSectorMenu(int sector);
         std::unique_ptr<Screen> EditAddMenu(int faction, int kind, int page);
+        std::unique_ptr<Screen> EditBuildingsMenu(int faction, int page);   // (round 481) buildings to drop on the war map
         std::unique_ptr<Screen> EditAddKindMenu();
         std::unique_ptr<Screen> EditGameMenu();
         std::unique_ptr<Screen> EditResearchMenu(int faction, int page);

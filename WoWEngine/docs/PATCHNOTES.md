@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-481 (round 481, v0.3.4 update 481)
+
+- Buildings on the war map in the editors (V034-PLAN.md 1.7c, the owner: "draggable buildings from a build menu that
+  gives all buildings"): in the war map and save editors, B opens a menu of every construction and resource of the
+  side being viewed (More of them for the next page, the other faction's from its own row). Pick one and it's carried
+  as a see-through copy of its counter, green over a sector with a free place for it, red where there's none. A click
+  puts it there at once, on the place the AI's placement rules keep for it (the same sites the battle and the computer
+  build on), written to the save as every edit is; Ctrl+Z takes it out. Shift keeps it in hand for another; the right
+  button or Escape puts it down. In play, building from the war map (a constructor there, the place found for it)
+  is the [Modern] "Building from the war map" option, as before.
+- Underneath: WarMap::EditorHoldBuilding, BuildingDropOk (FreeSite), EditorPlaceBuilding (EditorAdd at the site's
+  battle position), EditBuildingsCommand (0x9087), EditPlaceCommand (0x9089); FrontEnd::EditBuildingsMenu; engine
+  texts WmHolding, WmPlaced, KyWarBuildings (2121-2123); "War map editor buildings" on the Keys screen.
+
 ## WoWEngine-update-480 (round 480, v0.3.4 update 480)
 
 - The battle map editor's pause (V034-PLAN.md 1.7f, the owner: "units could be ordered around in the battlemap

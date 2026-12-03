@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 481
+
+- The editors' buildings go where the rules would put them: a sector is green only when it has a free site of the
+  AI's placement for that type (FreeSite, the sites the computer builds on), and the building stands on that site, so
+  the battle map it's fought on agrees. A home sector whose site for a type is taken shows red for it; another
+  sector takes it.
+- The menu lists base types (each machine's later generations come from research), constructions and resources, of
+  the faction of the side being viewed; the other faction's are a row away. Placing one is written to the save and
+  undone with Ctrl+Z, as the counters' drag is.
+- The play side of 1.7c was already built (update 294, [Modern] "Building from the war map": a constructor in the
+  sector, the place found for it), so 1.7c is done with this round.
+
 ## Round 480
 
 - The battle map editor's pause holds orders rather than carrying them out at once: they're applied on the first tick
