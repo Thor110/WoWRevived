@@ -111,7 +111,16 @@ namespace wow
             mutable std::vector<uint32_t> picture;
             mutable int pw = 0, ph = 0;
             mutable double pscale = 1;
-            int view = 0;               // (round 457) 0 flat colours, 1 shaded by the relief (as the drawing's View)
+            int view = 0;               // (round 457) 0 flat colours, 1 shaded by the relief (as the drawing's View), 2 (round 495) the war map's own look
+            // (round 495, V034-PLAN.md 2.3 / 2.8) the war map's own picture of the earth shown, painted on the main thread
+            // (FrontEnd::PaintEarthIfShown) once the earth's made; until then the flat colours
+            const std::vector<uint32_t>* painted = nullptr;
+            const warmap::Geography* const* paintedOf = nullptr;
+            mutable bool drawnWar = false;
+            bool WarReady(const warmap::Geography* g) const
+            {
+                return view == 2 && g && painted && paintedOf && *paintedOf == g && painted->size() == size_t(g->width) * size_t(g->height);
+            }
             // the earth's picture on screen (the menu's 640 x 480), for the zoom into the drawing
             Rect PictureRect() const { return Rect{ Area.x + (Area.w - pw) / 2, Area.y + (Area.h - ph) / 2, pw, ph }; }
 
@@ -153,8 +162,9 @@ namespace wow
                         }
                     }
                 const warmap::Geography* g = shown->get();
-                if (g && g != drawn)
+                if (g && (g != drawn || (WarReady(g) && !drawnWar)))
                 {
+                    drawnWar = WarReady(g);
                     // fitted to the space, its shape kept
                     const double scale = std::max(double(g->width) / (r.w - 8), double(g->height) / (r.h - 8));
                     pscale = scale;
@@ -185,6 +195,8 @@ namespace wow
                                 if (nx[k] >= 0 && nx[k] < pw && ny[k] < ph && lab[size_t(ny[k]) * size_t(pw) + size_t(nx[k])] != l) edge = true;
                             if (y > 0 && !edge && lab[size_t(y - 1) * size_t(pw) + size_t(x)] != l) edge = true;
                             uint32_t c = edge ? 0xFF080808u : warmap::DrawnColour(l);
+                            if (drawnWar && !edge)
+                                c = (*painted)[size_t(std::min(g->height - 1, int((y + 0.5) * scale))) * size_t(g->width) + size_t(std::min(g->width - 1, int((x + 0.5) * scale)))];
                             if (view == 1 && !edge)
                                 c = draw::Shade(c, g->relief, g->width, g->height, std::min(g->width - 1, int((x + 0.5) * scale)),
                                                 std::min(g->height - 1, int((y + 0.5) * scale)), l != 0);
@@ -520,6 +532,17 @@ namespace wow
             std::string sizeText, sizeInText, sizeMapText, sizeScreenText, viewText, viewFlatText, viewReliefText, mirroredText, smoothHelp, roughenHelp, coastHelp;
             // (round 456, V034-PLAN.md 2.3 / 2.8) how the drawing is shown: 0 flat colours, 1 shaded by the earth's relief
             int viewMode = 0;
+            // (round 495) 2: the war map's own look, its picture painted as the game paints it (FrontEnd::PaintedEarth) the
+            // first time it's asked for; a pixel the drawing's changed since shows its flat colour until the earth's made
+            std::vector<uint32_t> warPicture;
+            std::vector<uint8_t> warLabels;
+            std::function<std::vector<uint32_t>()> paintWar;
+            std::string viewWarText;
+            bool WarView()
+            {
+                if (warPicture.empty() && paintWar) { warPicture = paintWar(); paintWar = nullptr; }
+                return warPicture.size() == labels.size() && warLabels.size() == labels.size();
+            }
             std::function<void(int)> viewChosen;     // (round 457) the View kept as the general setting ([Editor] Earth view)
             // (round 457, [Editor] "Zoom into the drawing") the preview's place it grows from, in the menu's 640 x 480,
             // and when it began (0: no zoom)
@@ -912,6 +935,11 @@ namespace wow
                             }
                             uint32_t c = edge ? 0xFF101010u : colours[size_t(std::min(v, 255))];
                             // (round 456) shaded by the earth's relief: lit from the top left, higher land lighter
+                            if (viewMode == 2 && !edge && warPicture.size() == labels.size())
+                            {
+                                const size_t i = size_t(row[size_t(y)]) * size_t(W) + size_t(col[size_t(x)]);
+                                if (i < warLabels.size() && warLabels[i] == labels[i]) c = warPicture[i];
+                            }
                             if (viewMode == 1 && !edge && relief.size() == labels.size())
                             {
                                 c = draw::Shade(c, relief, W, H, col[size_t(x)], row[size_t(y)], v != 0);
@@ -1231,7 +1259,14 @@ namespace wow
                     note = enginetext::FillText(mirroredText, std::to_string(pic.Count()));
                     break;
                 }
-                case BView: viewMode = relief.size() == labels.size() ? 1 - viewMode : 0; NameToggles(); version++; if (viewChosen) viewChosen(viewMode); break;
+                case BView:
+                    // (round 495) flat, relief, the war map's own look, round again; a view the earth hasn't is passed by
+                    for (int k = 0; k < 3; k++)
+                    {
+                        viewMode = (viewMode + 1) % 3;
+                        if (viewMode == 0 || (viewMode == 1 && relief.size() == labels.size()) || (viewMode == 2 && WarView())) break;
+                    }
+                    NameToggles(); version++; if (viewChosen) viewChosen(viewMode); break;
                 case BUndo:
                     // (round 453) past the drawing's first stroke after a new seed: the earth before it
                     if (undo.empty() && seedBack) return Command{ CmdEarthDrawNewSeed, 1 };
@@ -1258,7 +1293,7 @@ namespace wow
                 names[BMore] = page == 0 ? moreText : lessText;
                 names[BSize] = enginetext::FillText(sizeText, std::to_string(radius));
                 names[BSizeIn] = enginetext::FillText(sizeInText, screenSize ? sizeScreenText : sizeMapText);
-                names[BView] = enginetext::FillText(viewText, viewMode ? viewReliefText : viewFlatText);
+                names[BView] = enginetext::FillText(viewText, viewMode == 2 ? viewWarText : viewMode ? viewReliefText : viewFlatText);
             }
             std::optional<Command> Back()
             {
@@ -1512,7 +1547,9 @@ namespace wow
         // (round 457) the preview's view: its own ([Editor] "Preview view", 0 or 1), else the drawing's (Earth view)
         {
             const int own = ini.GetInt("Editor", "Preview view", -1);
-            m->view = own >= 0 ? std::min(own, 1) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
+            m->view = own >= 0 ? std::min(own, 2) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 2);
+            m->painted = &earthPainted;         // (round 495: the war map's own look, 2)
+            m->paintedOf = &earthPaintedOf;
         }
         m->status = !earthStatus.empty() ? earthStatus : text(enginetext::EeHelp);
         // (round 451) a drawn earth: the rows that make an earth from the seed don't change it
@@ -1606,7 +1643,13 @@ namespace wow
     // the war map editor's picture painted again when a new earth has come (on the main thread: the pictures)
     void FrontEnd::PaintEarthIfShown()
     {
-        if (!screen || screen->Id() != CmdEarthMap || !earthShown || earthPaintedOf == earthShown.get()) return;
+        // (round 495) the earth editor's preview too, when its view is the war map's own look (a made earth's)
+        auto previewWar = [&] {
+            if (!screen || screen->Id() != CmdEarthEditor || !earthShown || !earthShown->generated) return false;
+            const int own = ini.GetInt("Editor", "Preview view", -1);
+            return (own >= 0 ? own : ini.GetInt("Editor", "Earth view", 0)) == 2;
+        };
+        if (!screen || (screen->Id() != CmdEarthMap && !previewWar()) || !earthShown || earthPaintedOf == earthShown.get()) return;
         const auto started = SDL_GetTicks();
         earthPainted = PaintedEarth(*earthShown);
         earthPaintedOf = earthShown.get();
@@ -1741,7 +1784,15 @@ namespace wow
         d->coastHelp = text(enginetext::DrCoastHelp);
         if (g->relief.size() == d->labels.size()) d->relief = g->relief;     // (round 456: the View's relief)
         // (round 457, the owner: "your general setting for the preview type stays recorded") the View as last chosen
-        d->viewMode = d->relief.empty() ? 0 : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
+        d->viewWarText = text(enginetext::DrViewWar);
+        // (round 495) the war map's own look, for a made earth (painted when it's first asked for)
+        if (g->generated)
+        {
+            d->warLabels = d->labels;
+            d->paintWar = [this, g] { return PaintedEarth(*g); };
+        }
+        d->viewMode = std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 2);
+        if ((d->viewMode == 1 && d->relief.empty()) || (d->viewMode == 2 && !d->WarView())) d->viewMode = 0;
         d->viewChosen = [this](int v) { ini.SetInt("Editor", "Earth view", v); };
         if (earthZoomFrom.w > 0 && ini.GetInt("Editor", "Zoom into the drawing", 0) > 0)
         {
@@ -2190,9 +2241,12 @@ namespace wow
                 // (round 457) V on the earth editor: the preview flat or shaded; its own setting if it has one, else
                 // the general one the drawing's View keeps too
                 const int own = ini.GetInt("Editor", "Preview view", -1);
-                const int now = own >= 0 ? std::min(own, 1) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 1);
-                ini.SetInt("Editor", own >= 0 ? "Preview view" : "Earth view", 1 - now);
-                earthStatus = enginetext::FillText(res.String(enginetext::DrView), res.String(now ? enginetext::DrViewFlat : enginetext::DrViewRelief));
+                // (round 495) and the war map's own look: flat, relief, war map, round again
+                const int now = own >= 0 ? std::min(own, 2) : std::clamp(ini.GetInt("Editor", "Earth view", 0), 0, 2);
+                const int next = (now + 1) % 3;
+                ini.SetInt("Editor", own >= 0 ? "Preview view" : "Earth view", next);
+                earthStatus = enginetext::FillText(res.String(enginetext::DrView),
+                                                   res.String(next == 2 ? enginetext::DrViewWar : next == 1 ? enginetext::DrViewRelief : enginetext::DrViewFlat));
                 earthWarn = false;
                 reshow(-1);
                 return true;
@@ -2493,8 +2547,32 @@ namespace wow
 
     bool FrontEnd::EditorsKey(int key)
     {
-        if (key < int(SDLK_F1) || key > int(SDLK_F10) || !(SDL_GetModState() & SDL_KMOD_CTRL)) return false;
-        const int which = key - int(SDLK_F1) + 1;
+        if (!(SDL_GetModState() & SDL_KMOD_CTRL)) return false;
+        int which = 0;
+        if (key >= int(SDLK_F1) && key <= int(SDLK_F10)) which = key - int(SDLK_F1) + 1;
+        else if (key == int(SDLK_TAB))
+        {
+            // (round 495, V034-PLAN.md 2.8, the owner: "cycle through ... all editor modes") Ctrl+Tab the next editor in
+            // Ctrl+F order, Ctrl+Shift+Tab the one before, round from 10 to 1
+            int now = 0;
+            if (screen && !netMatch)
+            {
+                const int id = screen->Id();
+                if (id == BattleMap::Id && static_cast<BattleMap*>(screen.get())->EditorOn()) now = 4;
+                else if (id == WarMap::Id) { const WarMap* map = ActiveWarMap(); if (map && map->Editing()) now = 3; }
+                else if (id == CmdEarthDraw) now = 2;
+                else if (id == CmdSaveEditorList) now = 5;
+                else if (id == CmdMaker) now = 6;
+                else if (id == 0x9099) now = 7;
+                else if (id == 0x909D) { const int k = (ojdView >> 28) & 3; now = k == OjdFile::Text ? 8 : k == OjdFile::Obj ? 9 : 10; }
+                else if (InEditor()) now = 1;
+            }
+            if (!now) return false;
+            const bool back = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+            which = back ? (now == 1 ? EditorCount : now - 1) : (now == EditorCount ? 1 : now + 1);
+            SDL_Log("Editors: Ctrl+%sTab, %d to %d", back ? "Shift+" : "", now, which);
+        }
+        else return false;
         // (round 461, the owner: "they could all be launchable from anywhere in the warmap or battlemap in their own
         // way") from the battle map editor too: the battle map left as Return to Warmap leaves it (its edits and
         // places kept with the game), then the editor asked for; Ctrl+F4 is where it already is

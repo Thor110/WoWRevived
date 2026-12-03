@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 495
+
+- Phase 2 on (the owner, round 494's words). 2.3 and 2.8 together, as round 493's order put them.
+- **The third view is the game's own painter**, the one the war map uses (FrontEnd::PaintedEarth, round 379), not a new
+  look: what the drawing shows is what the war map will. It's painted only when chosen (about 165 ms), and only for a
+  made earth; the original's earth keeps flat and relief.
+- **Edits since the earth was made show flat** in the war map view: the painter needs a made earth, so the picture is
+  of the last one made, and a pixel that's changed since is shown in its flat colour rather than a stale one.
+- **Ctrl+Tab for the editors**, Ctrl+Shift+Tab back: Tab alone is already the drawing's More tools and the maps' panel;
+  with Ctrl it's free everywhere. The order is Ctrl+F's.
+- 2.8 stays open for the menu-built editors drawn at the window's size.
+
 ## Round 494
 
 - The owner: "excellent work, repo updated, make a start on and work through phase 2 next". Phase 2 in the order of round 493, 2.7 first.

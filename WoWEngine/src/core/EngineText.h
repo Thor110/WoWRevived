@@ -202,7 +202,8 @@ namespace wow::enginetext
         DrMost, EePastOriginal,                                                                               // 2273-2274 (round 492)
         ExWarn, ExReplace, ExReplaceKept, ExPack, ExPods,                                                     // 2275-2279 (round 493)
         KyWarEditSector,                                                                                      // 2280 (round 494)
-        Last = 2280,
+        DrViewWar,                                                                                            // 2281 (round 495)
+        Last = 2281,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -902,6 +903,7 @@ namespace wow::enginetext
         { DrView, { "View: %s", "Vue : %s", "Ansicht: %s", "Vista: %s", "Vista: %s" } },
         { DrViewFlat, { "flat", "à plat", "flach", "piatta", "plana" } },
         { DrViewRelief, { "relief", "relief", "Relief", "rilievo", "relieve" } },
+        { DrViewWar, { "war map", "carte de guerre", "Kriegskarte", "mappa di guerra", "mapa de guerra" } },
         { DrMirrored, { "Mirrored, left onto right (Shift: top onto bottom): %s sectors now.", "Miroir, gauche sur droite (Maj : haut sur bas) : %s secteurs.", "Gespiegelt, links nach rechts (Umschalt: oben nach unten): jetzt %s Sektoren.", "Specchiato, sinistra su destra (Maiusc: alto su basso): ora %s settori.", "Reflejado, izquierda sobre derecha (Mayús: arriba sobre abajo): ahora %s sectores." } },
         { DrSmoothHelp, { "Smooth: drag over borders to smooth them.", "Lisser : glissez sur les frontières pour les adoucir.", "Glätten: über Grenzen ziehen, um sie zu glätten.", "Smussa: trascina sui confini per smussarli.", "Suavizar: arrastre sobre las fronteras para suavizarlas." } },
         { DrRoughenHelp, { "Roughen: drag over borders to make them ragged, as a made earth's are.", "Rendre rugueux : glissez sur les frontières pour les rendre irrégulières.", "Aufrauen: über Grenzen ziehen, um sie zu zerfransen wie die einer erzeugten Erde.", "Irruvidisci: trascina sui confini per renderli frastagliati.", "Rugoso: arrastre sobre las fronteras para hacerlas irregulares." } },

@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+132. **Round 495**: The war map's own look as the earth editors' third view (2.3); Ctrl+Tab cycles the editors (2.8).
 131. **Round 494**: Phase 2 begun: the editors' hand checks in TESTING.md (2.7); E opens Edit sector; walk-about's keys no longer edit the battle map.
 130. **Round 493**: Exports for the original warn first, a plain line of what they change by themselves, and go ahead when chosen again; a wide save saved for the original comes out as its 30 sectors alone; Phase 2 laid out in order, 2.2 found done.
 129. **Round 492**: More than 30 sectors (up to 50): warned once at 30, then drawn, played and saved in the engine's own sector block; Phase 1 done (1.10).

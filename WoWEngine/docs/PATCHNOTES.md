@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-495 (round 495, v0.3.4 update 495)
+
+- **The war map's own look in the earth editors** (V034-PLAN.md 2.3, 2.8): the drawing's View (V) and the earth editor
+  preview's V now go round three ways: flat colours, shaded by relief, and the war map as the game paints it (the side's
+  own colours, the sea, the homes). It's painted the first time it's chosen; in the drawing, what you've changed since
+  the earth was made shows in flat colours until Enter makes it again. The choice is kept ([Editor] "Earth view" and
+  "Preview view", 0-2).
+- **Ctrl+Tab cycles the editors**: from any editor, Ctrl+Tab goes to the next in Ctrl+F order (earth editor, drawing,
+  war map, battle map, save editor, campaign maker, AI, text, object, sound) and Ctrl+Shift+Tab to the one before.
+
 ## WoWEngine-update-494 (round 494, v0.3.4 update 494)
 
 - **The editors' hand checks** (V034-PLAN.md 2.7, the first of Phase 2): TESTING.md has a tick-box for every key, click

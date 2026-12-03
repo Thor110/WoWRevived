@@ -26,6 +26,7 @@ fixed. "Mouse only" marks what has no key yet.
   open. Outside the editors they do nothing.
 - [ ] From the battle map editor: Ctrl+F4 does nothing; Ctrl+F7 to F10 open over the held battle, and their Back returns
   to it; the others leave the battle as Return to Warmap does (edits kept, no debriefing), then open.
+- [ ] Ctrl+Tab the next editor in that order, Ctrl+Shift+Tab the one before, round from 10 to 1 (round 495).
 - [ ] The Editors list (the Files menu's or the drawing's Editors): ten rows, each opening its editor; Back to where it
   was opened from.
 - [ ] Every menu page: Escape is Back; Up / Down (and Tab, Shift+Tab) move; Left / Right step a slider; Enter or Space
@@ -49,13 +50,13 @@ fixed. "Mouse only" marks what has no key yet.
   past the original); Editors.
 - [ ] Play this earth starts a skirmish on it; Back goes to where the editor was opened from.
 - [ ] Keys: Left / Right step the row; Backspace undoes the last change; E the save editor (its Back comes back); V the
-  preview flat or shaded (kept for next time); R resets the hand edits; N a new seed.
+  preview flat, shaded by relief, or the war map's own look (round 495), round again (kept for next time); R resets the hand edits; N a new seed.
 - [ ] Mouse only: click a sector in the preview, then where its middle goes: moved, the borders made round it again.
 
 ### 2. The drawing (Ctrl+F2)
 
 - [ ] Keys: Ctrl+Z undo, Ctrl+Y redo; B Brush, F Fill, N New sector; [ and ] the brush smaller and larger (1-300); V
-  View flat / relief; Home or W the whole map; = and - zoom about the mouse; the arrows pan; Enter makes the earth; Tab
+  View flat / relief / war map (a pixel changed since the earth was made shows flat until Enter makes it again); Home or W the whole map; = and - zoom about the mouse; the arrows pan; Enter makes the earth; Tab
   More tools / Paint tools; Escape closes the scripts list, else Back (unsaved: first "Not made yet: Esc again leaves
   without it, Enter makes it.").
 - [ ] Left button, by tool: Add sector (a new sector dropped in, the others settle; at 30 the warning, then on to 50),

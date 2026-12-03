@@ -220,15 +220,17 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 - [x] 2.2 The keys from inside a battle map too (it leaves by its own way first, then goes on) (found done in round
   493: the battle map editor takes Ctrl+F1-F10, rounds 461, 490 and 491: left as Return to Warmap leaves it, or the AI
   and OJD editors over it; a battle in play doesn't take them, since leaving it would settle the battle)
-- [ ] 2.3 A render style button in every editor (A10): plain shapes and colours (default), the war map's real colours,
-  shaded relief once Phase 3 makes it
+- [x] 2.3 A render style button in every editor (A10): plain shapes and colours (default), the war map's real colours,
+  shaded relief once Phase 3 makes it (round 495: the drawing's View and the earth editor's V go flat, relief, war map,
+  [Editor] "Earth view" / "Preview view" 0-2; the war map, battle map and Reshape by points editors are the game's own
+  look already; Phase 3's relief joins the same cycle)
 - [ ] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
   with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes)
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)
 - [ ] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains
-- [ ] 2.8 One full-screen flow through everything (round 455, the owner: "for the editor flow I meant for essentially
+- [~] 2.8 One full-screen flow through everything (round 455, the owner: "for the editor flow I meant for essentially
   the thing to be full screen and for you to be able to cycle through all view modes and all editor modes would flow
   such that you could generate, click a sector, go into battle map, go into battlemap editor etc"): the drawing and
   the editors full screen at any window size; one key cycling the view modes (the drawing's flat colours, the war
@@ -236,7 +238,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   map and its editor and back, never through the main menu. What's in: Ctrl+F1-F8 (2.1), the drawing filling the
   window. Round 456: Ctrl+F4 from the drawing starts the earth for the editor and opens the selected (or hovered)
   sector's battle map in its editor; the drawing's View (V): flat or shaded by the earth's relief. Left: the war map's
-  own look as a third view, an editor-mode key, and back from the battle map editor to the drawing in one step
+  own look as a third view, an editor-mode key, and back from the battle map editor to the drawing in one step.
+  Round 495: the war map's own look is the third view (2.3); Ctrl+Tab and Ctrl+Shift+Tab cycle the ten editors; back
+  from the battle map editor to the drawing is Ctrl+F2 (one press, since round 461). Left: the menu-built editors (the
+  earth editor, the save editor, the AI and OJD editors) drawn at the window's size rather than the 640 x 480 scaled
 - [~] 2.9 Every interface scalable, customisable, mirrored and flipped (round 456, the owner: "the ui and hud should all
   be scaleable and customisable as well, perhaps a simple mirror and flip option to the x and y of the painting ui and
   even all other uis at least for the vertical flip on game ones ... It would flip the layout and or arrangement of
