@@ -4,6 +4,8 @@
 // packet 0x16), the construction made where it was put at once (0x43CD10) and growing with its factory's hours.
 #include "battlemap/BattleMap.h"
 
+#include <SDL3/SDL_log.h>
+
 #include <algorithm>
 #include <cmath>
 
@@ -188,5 +190,87 @@ namespace wow
             if (g >= 0 && size_t(g) < setup.groups.size() && setup.groups[size_t(g)].ref == ref) Die(i);
             else i++;
         }
+    }
+}
+
+namespace wow
+{
+    // (round 458, V034-PLAN.md 2.10) the editor's hologram: the group chosen from the place menu held under the mouse
+    void BattleMap::EditorHold(BattleGroup g)
+    {
+        // the type's own model, cut out of the ground once, if one of its kind stands on the map (CutOut needs one);
+        // else the space it takes is shown
+        holoPic.clear();
+        if (!CutOut(g.type, HoloW, HoloH, holoPic)) holoPic.clear();
+        holo = std::move(g);
+        tool.reset();
+        SDL_Log("Editor: type %d held to be placed (%s)", holo->type, holoPic.empty() ? "its footprint" : "its model");
+    }
+
+    // the mouse's world point (its x, the ground's y under it)
+    bool BattleMap::HoloPoint(int& wx, int& wy) const
+    {
+        if (mouseX < 0 || mouseY < 0) return false;
+        wx = mouseX + scrollX;
+        wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+        return true;
+    }
+
+    // whether play would take it there: a building's footprint as the placement tool tests it, a vehicle's ground
+    // as a small one
+    bool BattleMap::HoloOk(int wx, int wy) const
+    {
+        if (!holo) return false;
+        auto u = setup.units->find(holo->type);
+        const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
+        const bool building = holo->list >= 2;
+        const bool water = holo->type >= 0x27 && holo->type <= 0x29;
+        return PostOk(wx, wy, building ? ((2 * half) + 14) & ~15 : 16, building && water);
+    }
+
+    void BattleMap::DrawHolo(Canvas& canvas) const
+    {
+        int wx, wy;
+        if (!holo || !HoloPoint(wx, wy)) return;
+        const bool ok = HoloOk(wx, wy);
+        uint32_t* px = canvas.Pixels();
+        const int cw = canvas.Width(), ch = canvas.Height();
+        const int cx = std::clamp(wx, 0, std::max(0, land.WorldWidth() - 1));
+        const int sx = wx - scrollX, sy = land.ProjectY(wy, land.HeightAt(cx, std::max(0, wy))) - scrollY;
+        // light green (or red), half seen through, every third line brighter: a hologram's look
+        auto tint = [&](int x, int y, int lum) {
+            if (x < 0 || y < 0 || x >= cw || y >= ch) return;
+            uint32_t& d = px[size_t(y) * size_t(cw) + size_t(x)];
+            const int glow = (y % 3 == 0) ? 40 : 0;
+            const int hi = std::min(255, 150 + lum * 105 / 255 + glow), lo = std::min(255, lum * 2 / 3 + glow);
+            const int r = ok ? lo : hi, gg = ok ? hi : lo, b = ok ? std::min(255, lo + 30) : lo;
+            const int dr = (d >> 16) & 0xFF, dg = (d >> 8) & 0xFF, db = d & 0xFF;
+            d = 0xFF000000u | uint32_t((r * 3 + dr * 2) / 5) << 16 | uint32_t((gg * 3 + dg * 2) / 5) << 8 | uint32_t((b * 3 + db * 2) / 5);
+        };
+        if (!holoPic.empty())
+        {
+            const int x0 = sx - HoloW / 2, y0 = sy - HoloH * 2 / 3;
+            for (int y = 0; y < HoloH; y++)
+                for (int x = 0; x < HoloW; x++)
+                {
+                    const uint32_t c = holoPic[size_t(y) * size_t(HoloW) + size_t(x)];
+                    if (!c) continue;
+                    const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
+                    tint(x0 + x, y0 + y, lum);
+                }
+            return;
+        }
+        // no model to show: the space it takes, filled, on the ground
+        auto u = setup.units->find(holo->type);
+        const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;
+        const int size = holo->list >= 2 ? ((2 * half) + 14) & ~15 : 24, h = size / 2;
+        for (int y = -h; y <= h; y += 2)
+            for (int x = -h; x <= h; x += 2)
+            {
+                const int gx = std::clamp(wx + x, 0, std::max(0, land.WorldWidth() - 1)), gy = std::max(0, wy + y);
+                const int qx = wx + x - scrollX, qy = land.ProjectY(gy, land.HeightAt(gx, gy)) - scrollY;
+                const int lum = (std::abs(x) >= h - 1 || std::abs(y) >= h - 1) ? 255 : 90;
+                tint(qx, qy, lum); tint(qx + 1, qy, lum); tint(qx, qy + 1, lum); tint(qx + 1, qy + 1, lum);
+            }
     }
 }

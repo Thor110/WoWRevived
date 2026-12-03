@@ -107,7 +107,7 @@ The war map drawing first, as the owner asked ("we especially need new drawing t
   the battle map's HUD (the panel, the mini-map, the buttons) flipped top to bottom and mirrored; a scale for each
   (the HUD and the menus drawn larger or smaller at any window size); then each piece movable (a layout file a mod can
   carry)
-- [ ] 2.10 A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
+- [~] 2.10 (round 458: the editor's, [Editor] "Place by hologram"; play's own still to come) A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
   already use a holographic light green theoretical model of units and buildings when we drag them off the build menu in
   the build map editing mode for unit placement"): we don't yet. The battle map editor places at the point U was pressed
   (the war map's add menu, round 395), and play's placement draws the original's green or red footprint outline

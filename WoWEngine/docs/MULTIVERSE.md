@@ -255,6 +255,12 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   editor), 4 the selected sector's battle map (its View map), 5 the save editor, 6 Make a campaign, 7 and 8 the AI
   and OJD editors (WoW Viewer's for now). Ctrl, not F alone: the war map's F1-F5 are its views.
 
+### Placing by hologram (round 458)
+
+- In WoWRevived.ini, `[Editor] "Place by hologram"=1`: in the battle map editor, a unit or building chosen from U's
+  place menu follows the mouse as a light green hologram of its own model (red where play wouldn't take it). Click to
+  set it down; Escape sets it down where U was pressed. With none of its kind on the map yet, it shows the space it takes.
+
 ### The view kept, the preview shaded and the zoom (round 457)
 
 - The drawing's **View** (flat colours or the relief) is kept in WoWRevived.ini, `[Editor] "Earth view"` (0 or 1).

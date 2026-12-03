@@ -929,7 +929,18 @@ namespace wow
         bool OrderingPlayers() const { return !viewOther; }
         int Sector() const { return setup.sector; }
         void EditorPlace(BattleGroup g);
+        // (round 458, V034-PLAN.md 2.10, the owner: "a holographic light green theoretical model of units and buildings
+        // when we drag them off the build menu") the group held under the mouse as a light green hologram (red where
+        // play wouldn't take it) until a click sets it down there; Escape sets it down where U was pressed
+        void EditorHold(BattleGroup g);
+        bool Holding() const { return holo.has_value(); }
     private:
+        std::optional<BattleGroup> holo;
+        std::vector<uint32_t> holoPic;          // the type's model cut out (CutOut), empty when none of it is on the map
+        static constexpr int HoloW = 200, HoloH = 200;
+        bool HoloPoint(int& wx, int& wy) const;
+        bool HoloOk(int wx, int wy) const;
+        void DrawHolo(Canvas& canvas) const;
         // The fog of war (WFogOfWar at the world's +0x84): the [BattleMap] keys, the FogMap and the stamps
         struct FogOfWar
         {

@@ -2540,6 +2540,15 @@ namespace wow
             if (key == SDLK_ESCAPE) ClosePopup(true);
             return std::nullopt;
         }
+        // (round 458) Escape with a hologram: set down where U was pressed (the war map's counter is made already)
+        if (holo && key == SDLK_ESCAPE)
+        {
+            BattleGroup g = std::move(*holo);
+            holo.reset();
+            holoPic.clear();
+            EditorPlace(std::move(g));
+            return std::nullopt;
+        }
         // (update 353, the save editor) in a game opened in the editor: Delete takes the selected groups off the field
         // (quietly, no explosion; gone from the war map and the save as units lost in a battle are), and Insert moves
         // the selected vehicles to the point under the mouse, as they stand round their middle (their places go back
@@ -3247,6 +3256,20 @@ namespace wow
             if (!down && EndBoxButtonRect().Contains(hx, hy)) return EndBoxCommand();
             return std::nullopt;
         }
+        // (round 458) the hologram set down where the left button is pressed; the right button too (as Escape)
+        if (holo && popup.empty())
+        {
+            if (!down) return std::nullopt;
+            int wx = placeX, wy = placeY;
+            if (mouseX >= 0) HoloPoint(wx, wy);
+            if (!HoloOk(wx, wy)) SDL_Log("Editor: set down where play wouldn't take it");
+            placeX = wx; placeY = wy;
+            BattleGroup g = std::move(*holo);
+            holo.reset();
+            holoPic.clear();
+            EditorPlace(std::move(g));
+            return std::nullopt;
+        }
         // the popup has the mouse (0x42E9B0). The game's (WPopupMenu 0x4330B0): a press or a release of either button
         // off its items closes it (0x42F2A0); an item acts as a button is let go on it (0x202 / 0x205). With
         // [Modern] "Sticky popup menus" an item acts as it's pressed and a press elsewhere closes the popup.
@@ -3671,6 +3694,7 @@ namespace wow
         DrawWires(canvas);
         DrawSelection(canvas);
         DrawPlacing(canvas);
+        DrawHolo(canvas);
         DrawLabels(canvas);
         DrawSites(canvas);
     }

@@ -256,7 +256,9 @@ namespace wow
             if (auto g = map->EditorGroup(counter))
             {
                 g->list = (building ? 2 : 0) + (players ? 0 : 1);
-                bm->EditorPlace(std::move(*g));
+                // (round 458, [Editor] "Place by hologram") held under the mouse as a hologram until a click
+                if (ini.GetInt("Editor", "Place by hologram", 0)) bm->EditorHold(std::move(*g));
+                else bm->EditorPlace(std::move(*g));
             }
             else SDL_Log("Editor: type %d couldn't be made", type);
             std::unique_ptr<Screen> keep = std::move(battleMap);

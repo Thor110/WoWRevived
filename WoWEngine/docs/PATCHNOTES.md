@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-458 (round 458, v0.3.4 update 458)
+
+- The battle map editor's placing by hologram ([Editor] "Place by hologram"=1, off by default): a unit or building
+  chosen from the place menu (U) waits under the mouse as a see-through light green hologram of its own model, red
+  where play wouldn't take it; a click sets it down there, Escape where U was pressed. When none of its kind is on the
+  map yet, the hologram is the space it takes.
+- Underneath: BattleMap::EditorHold, drawn from the model the Colours page cuts out (CutOut) once per hold.
+
 ## WoWEngine-update-457 (round 457, v0.3.4 update 457)
 
 - The war map drawing's View (flat colours or the relief) is kept as a setting ([Editor] "Earth view"), so it's as

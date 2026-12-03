@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 458
+
+- **The hologram is the unit's own model, cut out once** (CutOut, as the Colours page's models): a held unit isn't
+  added to the battle until it's set down, so nothing fights or is counted meanwhile; when none of its kind is on the
+  map to cut out, the space it takes is shown instead. Escape sets it down where U was pressed rather than cancelling,
+  since the war map's counter is already made (cancelling would need the counter taken off again: later, with 1.7).
+- **An option, off by default** ([Editor] "Place by hologram"): U places at once as before unless it's on.
+
 ## Round 457
 
 - **A view setting has three layers** (the owner: "different settings and general settings as well as default

@@ -207,7 +207,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A21. (Round 457, the owner) Neutral sectors as a factor for generating earths: V034-PLAN.md 2.13
 - [x] A22. (Round 457, the owner) The preview's view kept and shared with the drawing; the zoom into the drawing:
   V034-PLAN.md 2.14
-- [ ] A17. (Round 456, the owner) A light green hologram of the unit or building being placed in the battle map editor
+- [~] A17. (Round 456, the owner; round 458 the editor's in, [Editor] "Place by hologram") A light green hologram of the unit or building being placed in the battle map editor
   (and an option for play): V034-PLAN.md 2.10
 - [ ] A18. (Round 456, the owner) Every value of a game's state viewable, kept and editable: V034-PLAN.md 2.11
 - [ ] A19. (Round 456, the owner, end game) A lead unit taken in hand first person, a tripod's own HUD (the PC files'

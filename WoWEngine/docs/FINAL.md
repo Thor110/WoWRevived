@@ -736,6 +736,9 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
     (V; its own Preview view); the drawing grown from the preview ([Editor] Zoom into the drawing); skirmish previews
     by side and neutral generation noted (V034-PLAN.md 2.12, 2.13).
 
+95. **Round 458**: the battle map editor's placing by hologram ([Editor] Place by hologram): the chosen unit's own
+    model, light green (red where play wouldn't take it), set down with a click.
+
 ## Needing the owner (when the list above runs out, in the order they unblock work)
 
 - **Play** what TESTING.md lists: the editor's battles, a match's Build List cancel on two machines, the force
