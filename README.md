@@ -884,6 +884,13 @@ network match.
   go on another group's vehicle of the same side and it joins that group ( any mix of types ). **Ctrl+Z** undoes each.
   A building's new place is kept in the save; a scenery object's shadow stays where it was until the map is made again.
 - **U**'s list of Martian units starts with **A pod**: it lands where U was pressed, as **P** does.
+- **E** in the battle map editor opens **Unit records** over the battle, held while it's open: the selected unit's
+  type ( or, with nothing selected, a list of the types on the map ) with its health, sight, speed, build days,
+  research days and most in a sector as sliders, 10% to 300% of the game's own. A change shows in the battle at once
+  ( the type's units keep their health in proportion ) and lasts while that game is edited; **Put back as the
+  game's** undoes the type's, turning the editor off undoes them all, and **Save as a mod** writes them to
+  Mods\Unit records\units.txt, which Game Options, Mods turns on for any game. Any mod can carry a units.txt:
+  `<type> <name> <value>` a line ( `1 health 135` ), the names health, sight, speed, build, research and most.
 - **Ctrl+F1** to **Ctrl+F8** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

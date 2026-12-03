@@ -206,4 +206,60 @@ namespace wow
         }
         return false;
     }
+
+    // (round 486, docs/MODERN.md "Unit records") a mod's units.txt changes OBJ.ojd's records ("<type> <name> <value>"
+    // a line, ObjOjd::ApplyUnitEdits), the first mod's last so it's the one that stays; session: the battle map
+    // editor's Unit records instead
+    void FrontEnd::ApplyUnitEdits(std::map<int, ObjOjd::UnitData>& units, bool session) const
+    {
+        if (session)
+        {
+            for (const auto& [type, fields] : unitEdits)
+                if (auto u = units.find(type); u != units.end())
+                    for (const auto& [name, value] : fields) ObjOjd::SetUnitField(u->second, name, value);
+            return;
+        }
+        for (auto folder = modFolders.rbegin(); folder != modFolders.rend(); ++folder)
+        {
+            std::ifstream in(*folder / "units.txt", std::ios::binary);
+            if (!in) continue;
+            std::stringstream text;
+            text << in.rdbuf();
+            const int applied = ObjOjd::ApplyUnitEdits(units, text.str());
+            SDL_Log("Mod %s: %d unit records changed (units.txt)", folder->filename().string().c_str(), applied);
+        }
+    }
+
+    // the session's Unit records written as a mod, Mods\Unit records\units.txt (with its mod.txt and a README), each
+    // change a line with the type's name in a note; Game Options, Mods turns it on for any game
+    bool FrontEnd::SaveUnitEditsMod(std::string& where) const
+    {
+        namespace fs = std::filesystem;
+        const fs::path mod = files.Root() / "Mods" / "Unit records";
+        std::error_code ec;
+        fs::create_directories(mod, ec);
+        where = mod.string();
+        std::ofstream out(mod / "units.txt", std::ios::binary);
+        if (!out) { where = "can't write " + where; return false; }
+        out << "; WoW Engine unit records: <type> <name> <value> a line, over OBJ.ojd's (docs/MODERN.md \"Unit records\").\r\n"
+               "; Names: health, sight, speed, build (days), research (days), most (in a sector).\r\n";
+        for (const auto& [type, fields] : unitEdits)
+        {
+            std::string name;
+            if (auto u = unitBase.find(type); u != unitBase.end() && u->second.nameText) name = res.String(u->second.nameText);
+            for (const auto& [field, value] : fields)
+            {
+                char line[160];
+                std::snprintf(line, sizeof line, "%d %s %g", type, field.c_str(), value);
+                out << line << (name.empty() ? "" : "    ; " + name) << "\r\n";
+            }
+        }
+        if (!fs::exists(mod / "mod.txt"))
+        {
+            std::ofstream about(mod / "mod.txt", std::ios::binary);
+            about << "name = Unit records\r\nabout = Unit records changed in the battle map editor\r\n";
+        }
+        SDL_Log("Unit records saved as a mod: %s", where.c_str());
+        return bool(out);
+    }
 }

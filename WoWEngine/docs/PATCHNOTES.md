@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-486 (round 486, v0.3.4 update 486)
+
+- **Unit records over the battle** (V034-PLAN.md 1.7j, the first editor opened over a battle without leaving it): E
+  in the battle map editor opens the selected type's health, sight, speed, build days, research days and most in a
+  sector as sliders (10% to 300% of the game's own), the battle held behind. Changes show in the battle at once and
+  last while that game is edited; Put back as the game's undoes a type's, turning the editor off undoes them all.
+  Save as a mod writes Mods\Unit records\units.txt.
+- **Mods can change unit records**: a units.txt of `<type> <name> <value>` lines; network matches compare it.
+- Underneath: `ObjOjd::SetUnitField / GetUnitField / ApplyUnitEdits`, `WarMap::SetUnitField`, `FrontEnd::UnitRecordsMenu`,
+  `BattleMap::EditorPickedType / EditorHealthScaled / EditorTypesHere`; texts 2134-2146; a test (143).
+
 ## WoWEngine-update-485 (round 485, v0.3.4 update 485)
 
 - **WoWRevived.ini comes out usable**: every setting is now written as a live line with its default

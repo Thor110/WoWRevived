@@ -273,7 +273,7 @@ namespace wow
     {
         if (skirmishUnitData.empty())
             if (auto obj = files.Resolve("OBJ.ojd"))
-                try { skirmishUnitData = ObjOjd::LoadUnits(ReadFileBytes(*obj)); }
+                try { skirmishUnitData = ObjOjd::LoadUnits(ReadFileBytes(*obj)); ApplyUnitEdits(skirmishUnitData, false); }
                 catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
         return skirmishUnitData;
     }

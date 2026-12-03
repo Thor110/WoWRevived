@@ -40,6 +40,7 @@ namespace wow
         // The command that ends the battle map (0x97, the battle's end, 0x41A0DC)
         static constexpr int EndCommand = 0x97;
         static constexpr int MenuCommand = 0x80B8;      // the battle map menu (0x49BD50)
+        static constexpr int UnitRecordsCommand = 0x908C;   // (round 486) the editor's E: param the selected type (0: none)
         static constexpr int PlaceCommand = 0x9070;     // (round 395) the editor's U: a unit of either faction placed
         static constexpr int ReturnCommand = 0x76;      // Return to Warmap: to the world, which ends the battle map
         static constexpr int ResolveCommand = 0x900D;   // (MODERN, update 270) Battle Options' Auto Resolve Battle
@@ -938,6 +939,12 @@ namespace wow
         bool OrderingPlayers() const { return !viewOther; }
         int Sector() const { return setup.sector; }
         void EditorPlace(BattleGroup g);
+        // (round 486, V034-PLAN.md 1.7j) the Unit records panel: the selected unit's type (else the one under the mouse,
+        // else 0), and a type's health kept in proportion when its records' health changes
+        int EditorPickedType() const;
+        void EditorHealthScaled(int type, double ratio);
+        std::vector<int> EditorTypesHere() const;
+        int EditorMaxHealth(int type) const { return MaxHealth(type); }   // every type standing on the map, for the panel's list
         void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
         void EditorLandPodBy(int builderRef);   // (round 473) the editor's Build List's pod: landed below the builder
         void EditorLandPod();

@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 486
+
+- The owner: "yes continue with that" (1.7j, editors over the battle without leaving it). Started with the unit
+  records, the .ojd editor's most-asked part, as a menu over the held battle (U's place menu's way), since every
+  value it shows is read by the battle as it runs.
+- Conditions, as the owner presumed: only in the battle map editor's own battle; the changes are the edited game's
+  (gone with another game, undone when the editor's turned off) unless saved as a mod, which then works for any
+  game like any other mod. Sliders in tenths of the game's own value (10% to 300%) keep it in sensible bounds.
+- A mod's units.txt counts in a network match's data check, as OBJ.ojd does.
+
 ## Round 485
 
 - A player on 0.3.3: "Somehow the changes I try to add to the WoWRevived.ini file don't work, am I doing something
@@ -22,6 +32,14 @@ answers. Each round adds what its conversation settled.
 - Not written: `[Screen]` Size (the desktop's on the first start), the window's size and `[WoW Engine]` Started, so
   the first start still finds them unset. The first start's check reads a `[Modern]` holding only defaults as
   untouched, since the defaults are written now.
+
+- 1.7j explained (the owner: "what do you mean by editing a battle without leaving it? I presume that still all falls
+  under the right editors/conditions such that it makes sense"): yes. It is only for the battle map editor's own
+  battle, never a campaign's battle, a skirmish's or a network game's. Today Ctrl+F1-F8 there leaves the battle
+  (as Return to Warmap does) and then opens the other editor; 1.7j is the other editors (the AI's tables, the
+  game's text, the .ojd unit records, WoW Viewer's AI and OJD editors brought into the engine) opened as a panel
+  over that battle, held on the editor's pause, so a change is seen in the same battle when it runs on. The same
+  undo as the editors', and the original game untouched.
 
 ## Round 484
 

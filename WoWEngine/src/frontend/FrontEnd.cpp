@@ -1395,6 +1395,11 @@ namespace wow
             std::vector<uint8_t> objData = ReadFileBytes(*obj);
             try { units = ObjOjd::LoadUnits(objData); }
             catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
+            // (round 486) the mods' units.txt, kept as the panel's 100%, then the battle map editor's changes
+            ApplyUnitEdits(units, false);
+            unitBase = units;
+            if (gamePath == unitEditsPath) ApplyUnitEdits(units, true);
+            else unitEdits.clear();         // (another game: the editor's changes were that one's)
             try { arrows = ObjOjd::LoadArrowTypes(objData); }
             catch (const std::exception& e) { SDL_Log("OBJ.ojd arrow types: %s", e.what()); }
             try { researchPages = ObjOjd::LoadResearchPages(objData); }

@@ -40,6 +40,9 @@ namespace wow
         constexpr int CmdEditorSure = 0x902D;       // (round 393) the editor turned on mid-game, once it's said what it does
         constexpr int CmdEditSector = 0x903A;       // (update 351) the war map's Edit sector (WarMap::EditSectorCommand)
         constexpr int CmdEditOwner = 0x903B;        // the sector's holder changed
+        constexpr int CmdUnitRecordsPut = 0x908D;   // (round 486) Unit records: param the type put back as the game's
+        constexpr int CmdUnitRecordsSave = 0x908E;  // the session's changes written as a mod: param the type shown
+        constexpr int CmdUnitRecordsList = 0x908F;  // the types on the map: param the page
         constexpr int CmdEditHome = 0x908B;         // (round 483, V034-PLAN.md 1.8) a Multiverse game's home moved here: param 0 the Humans', 1 the Martians'
         constexpr int CmdEditRemove = 0x903C;       // an object removed: param list x 1000 + its place in the list
         constexpr int CmdEditAddList = 0x903D;      // the unit types to add: param faction x 1000 + page
@@ -236,12 +239,62 @@ namespace wow
                     return true;
                 }
                 if (!map->Editing()) { editUndo.clear(); editUndoLine.clear(); editUndoPath = lastGamePath; }
+                else
+                {
+                    // (round 486) the editor off: the Unit records' changes are the editor's, the game's own again
+                    for (const auto& [type, fields] : unitEdits)
+                        if (auto base = unitBase.find(type); base != unitBase.end())
+                            for (const auto& [field, value] : fields)
+                            {
+                                double was = 0;
+                                if (ObjOjd::GetUnitField(base->second, field, was)) map->SetUnitField(type, field, was);
+                            }
+                    unitEdits.clear();
+                }
                 map->SetEditor(!map->Editing(), true);
                 if (map->Editing()) map->Message(res.String(enginetext::EdOpened));
                 SDL_Log("Editor %s", map->Editing() ? "on" : "off");
                 ShowAgain();
             }
             return true;
+        // (round 486, V034-PLAN.md 1.7j, docs/MODERN.md "Unit records") the battle map editor's E: the records over the
+        // held battle (the menu holds it, as U's does)
+        case BattleMap::UnitRecordsCommand:
+        case CmdUnitRecordsList:
+            if (screen && screen->Id() == BattleMap::Id) battleMap = std::move(screen);
+            if (!dynamic_cast<const BattleMap*>(battleMap.get()) || !ActiveWarMap()) return true;
+            if (command.id == BattleMap::UnitRecordsCommand && command.param == 0) unitRecordsNote.clear();
+            Show(command.id == CmdUnitRecordsList ? UnitRecordsMenu(-1 - command.param) : UnitRecordsMenu(command.param));
+            return true;
+        case CmdUnitRecordsPut:
+            if (WarMap* map = ActiveWarMap())
+            {
+                auto edits = unitEdits.find(command.param);
+                auto base = unitBase.find(command.param);
+                if (edits != unitEdits.end() && base != unitBase.end())
+                {
+                    BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+                    const int before = bm ? bm->EditorMaxHealth(command.param) : 0;
+                    for (const auto& [name, value] : edits->second)
+                    {
+                        double was = 0;
+                        if (ObjOjd::GetUnitField(base->second, name, was)) map->SetUnitField(command.param, name, was);
+                    }
+                    unitEdits.erase(edits);
+                    if (bm && before > 0) bm->EditorHealthScaled(command.param, double(bm->EditorMaxHealth(command.param)) / double(before));
+                }
+                unitRecordsNote.clear();
+                Show(UnitRecordsMenu(command.param));
+            }
+            return true;
+        case CmdUnitRecordsSave:
+        {
+            std::string where;
+            const bool saved = SaveUnitEditsMod(where);
+            unitRecordsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            Show(UnitRecordsMenu(command.param));
+            return true;
+        }
         case BattleMap::PlaceCommand:
         case CmdBattlePlaceList:
         {
@@ -976,6 +1029,75 @@ namespace wow
         // the other faction's, then the other kind
         m->AddButtonText(CmdBattlePlaceList, res.String(Heads[kind][1 - faction]), kind * 10000 + (1 - faction) * 1000);
         m->AddButtonText(CmdBattlePlaceList, res.String(Heads[1 - kind][faction]), (1 - kind) * 10000 + faction * 1000);
+        m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+        m->SetPrevious(BattleMap::Id);
+        return m;
+    }
+
+    // (round 486, V034-PLAN.md 1.7j, docs/MODERN.md "Unit records") the battle map editor's E over the held battle:
+    // a type's records as sliders in tenths of the game's own (10% to 300%), each change made at once in the war map's
+    // tables, which the battle reads as it runs (the type's health kept in proportion); type -1 - page: the types on
+    // the map, a page at a time
+    std::unique_ptr<Screen> FrontEnd::UnitRecordsMenu(int type)
+    {
+        WarMap* map = ActiveWarMap();
+        BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+        auto m = std::make_unique<Menu>(BattleMap::UnitRecordsCommand, res, settings.colours, 0, 0x2F0);
+        auto shown = map ? map->Units().find(type) : decltype(map->Units().end()){};
+        if (!map || type <= 0 || shown == map->Units().end() || !shown->second.nameText)
+        {
+            m->AddHeadingText(res.String(enginetext::UrPick));
+            std::vector<int> types;
+            if (map && bm)
+                for (int t : bm->EditorTypesHere())
+                    if (auto u = map->Units().find(t); u != map->Units().end() && u->second.nameText && t != 59) types.push_back(t);
+            const size_t per = size_t(PageRows(TypesPerPageBase, "Units"));
+            const int pages = std::max(1, int((types.size() + per - 1) / per));
+            const int page = std::clamp(type < 0 ? -1 - type : 0, 0, pages - 1);
+            for (size_t i = size_t(page) * per; i < types.size() && i < size_t(page + 1) * per; i++)
+                m->AddButtonText(BattleMap::UnitRecordsCommand, res.String(map->Units().at(types[i]).nameText), types[i]);
+            if (pages > 1) m->AddButtonText(CmdUnitRecordsList, res.String(enginetext::EdMoreTypes), (page + 1) % pages);
+            m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
+            m->SetPrevious(BattleMap::Id);
+            return m;
+        }
+        m->AddHeadingText(enginetext::FillText(res.String(enginetext::UrHeading), res.String(shown->second.nameText)));
+        static const std::pair<const char*, int> Fields[] = { { "health", enginetext::UrHealth }, { "sight", enginetext::UrSight },
+            { "speed", enginetext::UrSpeed }, { "build", enginetext::UrBuild }, { "research", enginetext::UrResearch },
+            { "most", enginetext::UrMost } };
+        const auto base = unitBase.find(type);
+        for (const auto& [name, textId] : Fields)
+        {
+            double was = 0, now = 0;
+            if (base == unitBase.end() || !ObjOjd::GetUnitField(base->second, name, was) || !ObjOjd::GetUnitField(shown->second, name, now)) continue;
+            if (!(was > 0)) continue;       // (nothing to scale: a building's speed, a type never researched)
+            const int tenths = std::clamp(int(std::lround(now / was * 10.0)), 1, 30);
+            const std::string label = res.String(textId), key = name;
+            const bool whole = key != "build";
+            m->AddSlider(tenths - 1, 29, [label, was, whole](int v) {
+                    const double value = was * double(v + 1) / 10.0;
+                    char text[96];
+                    if (whole) std::snprintf(text, sizeof text, "%s - %ld (%d%%)", label.c_str(), std::lround(value), (v + 1) * 10);
+                    else std::snprintf(text, sizeof text, "%s - %.1f (%d%%)", label.c_str(), value, (v + 1) * 10);
+                    return std::string(text);
+                },
+                [this, type, key, was](Button& b) {
+                    WarMap* map = ActiveWarMap();
+                    BattleMap* bm = dynamic_cast<BattleMap*>(battleMap.get());
+                    if (!map) return;
+                    const int before = bm ? bm->EditorMaxHealth(type) : 0;
+                    const double value = was * double(b.value + 1) / 10.0;
+                    map->SetUnitField(type, key, value);
+                    if (b.value + 1 == 10) { unitEdits[type].erase(key); if (unitEdits[type].empty()) unitEdits.erase(type); }
+                    else unitEdits[type][key] = value;
+                    unitEditsPath = lastGamePath;
+                    if (bm && before > 0 && key == "health") bm->EditorHealthScaled(type, double(bm->EditorMaxHealth(type)) / double(before));
+                });
+        }
+        m->AddTextBlock(m->WrapBlock(unitRecordsNote.empty() ? res.String(enginetext::UrHelp) : unitRecordsNote));
+        m->AddButtonText(CmdUnitRecordsPut, res.String(enginetext::UrPutBack), type);
+        m->AddButtonText(CmdUnitRecordsSave, res.String(enginetext::UrSave), type);
+        m->AddButtonText(CmdUnitRecordsList, res.String(enginetext::UrPick), 0);
         m->AddBottomButton(BattleMap::MenuCommand, 0x40F);
         m->SetPrevious(BattleMap::Id);
         return m;

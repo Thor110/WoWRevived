@@ -209,6 +209,15 @@ namespace wow
         bool editingNetwork = false;
         bool EditorCommand(const Command& command);
         std::unique_ptr<Screen> BattlePlaceMenu(int faction, int page);     // (round 395) the battle editor's U
+        // (round 486, V034-PLAN.md 1.7j, docs/MODERN.md "Unit records") the battle map editor's E: the selected type's
+        // records over the held battle, changed live; the mods' units.txt then the session's changes over OBJ.ojd's
+        std::unique_ptr<Screen> UnitRecordsMenu(int type);
+        void ApplyUnitEdits(std::map<int, ObjOjd::UnitData>& units, bool session) const;
+        bool SaveUnitEditsMod(std::string& where) const;
+        std::map<int, std::map<std::string, double>> unitEdits;     // the session's: type, name, value
+        std::map<int, ObjOjd::UnitData> unitBase;                   // the table as loaded, before the session's
+        std::string unitEditsPath;                                  // the game they're for (edited in its editor)
+        std::string unitRecordsNote;                                // the panel's last word (saved where)
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;

@@ -775,6 +775,33 @@ them: the original's it uses and the engine's own) has its default and a descrip
   settings the engine doesn't read (docs/review/SETTINGS.md: the platform's, the network game's, the developers'
   logging) aren't listed; a new setting the engine reads goes in the table too.
 
+### Unit records (round 486; V034-PLAN.md 1.7j)
+
+The owner (round 461): "make sure it all flows evenly and freely between the tools and editors, for example the AI
+editor could be accessible while in the battlemap editor ... they could all be launchable from anywhere in the
+warmap or battlemap in their own way". And (round 485, asked what "editing a battle without leaving it" meant): "I
+presume that still all falls under the right editors/conditions such that it makes sense". It does: the first of
+the editors over a battle, only in the battle map editor's own battle (never a campaign's, a skirmish's or a
+network game's).
+
+- **E** in the battle map editor (Keys: "Battle editor unit records") opens the panel as a menu over the battle,
+  which is held while it's open, as U's place menu holds it. The selected unit's type is shown; with nothing
+  selected, a list of the types on the map (a page at a time).
+- **The records**: health (OBJ.ojd record 34, before the armour modifiers), sight (32), speed (37, the war map speed,
+  which the battle map's driving goes by), build days (43), research days (39) and most in a sector (52). Each is a
+  slider from 10% to 300% of the game's own value, in tenths; a record the type doesn't have (a building's speed) is
+  left out.
+- **Live**: a change is made in the war map's two tables (the player's side's and the other's), which the battle
+  reads as it runs, so it shows at once; the type's units on the map keep their health in proportion. It lasts while
+  that game is edited (the war map made again from its save takes it again) and goes with another game. *Put back as
+  the game's* undoes the type's; turning the editor off undoes them all.
+- **Save as a mod** writes the session's changes to `Mods\Unit records\units.txt` (with a mod.txt), which Game Options,
+  Mods turns on for any game.
+- **units.txt** in any mod: `<type> <name> <value>` a line (`1 health 135`), `;` or `#` a note; unknown types and names
+  are left out (`ObjOjd::ApplyUnitEdits`, a unit test). With several mods the first one's line stays. A network match
+  compares the mods' units.txt as well as their names, so two machines can't play with different records.
+- *Next for 1.7j*: the AI's tables, the game's text, and WoW Viewer's AI and OJD editors brought in, the same way.
+
 ### Loose sound files (update 247; PLAN D1)
 
 A sound sample can be replaced by a loose file, as a DAT file can (README-SOUNDS.txt is the players' version):

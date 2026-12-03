@@ -95,6 +95,16 @@ namespace wow
         const std::map<int, ObjOjd::UnitData>& Units() const { return unitData; }
         // a side's unit table: the player's, or (MODERN) the other side's copy
         const std::map<int, ObjOjd::UnitData>& Units(bool players) const { return players ? unitData : otherUnitData; }
+        // (round 486, V034-PLAN.md 1.7j) the battle map editor's Unit records: a type's record changed in both tables
+        bool SetUnitField(int type, std::string_view name, double value)
+        {
+            auto a = unitData.find(type);
+            auto b = otherUnitData.find(type);
+            if (a == unitData.end()) return false;
+            ObjOjd::SetUnitField(a->second, name, value);
+            if (b != otherUnitData.end()) ObjOjd::SetUnitField(b->second, name, value);
+            return true;
+        }
         const DebriefingInfo& Debriefing() const { return debriefing; }
         void ReturnFromBattle();                   // 0x99 / 0x8017, then the view's 0x418980: 0x808D and 0x41E730
 

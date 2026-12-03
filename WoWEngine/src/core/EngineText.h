@@ -179,7 +179,9 @@ namespace wow::enginetext
         PlUndone, PlRedone, PlNoUndo, PlSetOff,                                                              // 2124-2127 (round 482)
         EdHomeHere, EdHomeIs, EdHomeMoved,                                                                   // 2128-2130 (round 483)
         DrMove, DrMoved, DrMoveHelp,                                                                          // 2131-2133 (round 484)
-        Last = 2133,
+        UrHeading, UrHealth, UrSight, UrSpeed, UrBuild, UrResearch, UrMost, UrPutBack, UrSave, UrSaved,      // 2134-2143 (round 486)
+        UrPick, UrHelp, KyEdUnitRecords,                                                                     // 2144-2146
+        Last = 2146,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -925,6 +927,19 @@ namespace wow::enginetext
         { EdHomeHere, { "Make it the %s' home", "En faire le foyer des %s", "Zur Heimat der %s machen", "Farne la patria dei %s", "Hacerlo el hogar de los %s" } },
         { EdHomeIs, { "The %s' home", "Le foyer des %s", "Die Heimat der %s", "La patria dei %s", "El hogar de los %s" } },
         { EdHomeMoved, { "The %s' home moved to %s, their base with it. Ctrl+Z puts it back.", "Le foyer des %s déplacé à %s, avec leur base. Ctrl+Z le remet.", "Die Heimat der %s nach %s verlegt, ihre Basis mit. Strg+Z setzt sie zurück.", "La patria dei %s spostata a %s, con la loro base. Ctrl+Z la rimette.", "El hogar de los %s movido a %s, con su base. Ctrl+Z lo devuelve." } },
+        { UrHeading, { "Unit records: %s", "Fiche : %s", "Einheitendaten: %s", "Dati dell'unità: %s", "Datos de la unidad: %s" } },
+        { UrHealth, { "Health", "Santé", "Gesundheit", "Salute", "Salud" } },
+        { UrSight, { "Sight", "Vue", "Sicht", "Vista", "Vista" } },
+        { UrSpeed, { "Speed", "Vitesse", "Tempo", "Velocità", "Velocidad" } },
+        { UrBuild, { "Build days", "Jours de construction", "Bautage", "Giorni di costruzione", "Días de construcción" } },
+        { UrResearch, { "Research days", "Jours de recherche", "Forschungstage", "Giorni di ricerca", "Días de investigación" } },
+        { UrMost, { "Most in a sector", "Maximum par secteur", "Höchstens je Sektor", "Massimo per settore", "Máximo por sector" } },
+        { UrPutBack, { "Put back as the game's", "Remettre comme le jeu", "Wie im Spiel zurücksetzen", "Rimetti come nel gioco", "Volver a lo del juego" } },
+        { UrSave, { "Save as a mod", "Enregistrer comme mod", "Als Mod speichern", "Salva come mod", "Guardar como mod" } },
+        { UrSaved, { "Saved as a mod: %s", "Enregistré comme mod : %s", "Als Mod gespeichert: %s", "Salvato come mod: %s", "Guardado como mod: %s" } },
+        { UrPick, { "Unit records: which type?", "Fiches : quel type ?", "Einheitendaten: welcher Typ?", "Dati delle unità: quale tipo?", "Datos de unidades: ¿qué tipo?" } },
+        { UrHelp, { "Changes show in this battle at once and stay while this game is edited; Save as a mod keeps them.", "Les changements valent tout de suite dans cette bataille et tant que cette partie est éditée ; Enregistrer comme mod les garde.", "Änderungen gelten sofort in dieser Schlacht und solange dieses Spiel bearbeitet wird; Als Mod speichern behält sie.", "Le modifiche valgono subito in questa battaglia e finché questa partita è in modifica; Salva come mod le conserva.", "Los cambios valen al momento en esta batalla y mientras se edita esta partida; Guardar como mod los conserva." } },
+        { KyEdUnitRecords, { "Unit records (over the battle)", "Fiches des unités (sur la bataille)", "Einheitendaten (über der Schlacht)", "Dati delle unità (sopra la battaglia)", "Datos de unidades (sobre la batalla)" } },
         { DrMove, { "Move", "Déplacer", "Bewegen", "Sposta", "Mover" } },
         { DrMoved, { "Sector %s moved; the sectors round it filled its old place.", "Secteur %s déplacé ; ses voisins ont rempli sa place.", "Sektor %s bewegt; die Nachbarn füllen seinen alten Platz.", "Settore %s spostato; i vicini ne riempiono il posto.", "Sector %s movido; los vecinos llenan su sitio." } },
         { DrMoveHelp, { "Move: drag a sector to move its whole outline (onto land; the sectors round it fill where it was).", "Déplacer : faites glisser un secteur pour déplacer tout son contour (sur la terre ; ses voisins remplissent sa place).", "Bewegen: einen Sektor ziehen, um seinen ganzen Umriss zu bewegen (auf Land; die Nachbarn füllen seinen Platz).", "Sposta: trascina un settore per spostarne tutto il contorno (sulla terra; i vicini ne riempiono il posto).", "Mover: arrastre un sector para mover todo su contorno (sobre tierra; los vecinos llenan su sitio)." } },

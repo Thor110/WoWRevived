@@ -18,6 +18,7 @@
 #include <vector>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace wow
 {
@@ -124,6 +125,17 @@ namespace wow
         // take the Enemy ones too. A texture pack for the other side would hang from here as well.
         static std::map<int, UnitData> OtherSideUnits(std::map<int, UnitData> units);
         static int Vision(const UnitData& unit, const ArmourModifiers& m);                    // +0x48
+        // MODERN (round 486, V034-PLAN.md 1.7j, docs/MODERN.md "Unit records"): a type's records changed by name, as
+        // the battle map editor's Unit records panel and a mod's units.txt change them. The names: health (record 34,
+        // before the armour modifiers; a type with none takes its faction's), sight (record 32), speed (record 37's
+        // war map speed, which the battle map's driving goes by too), build (record 43's days), research (record
+        // 39's days), most (record 52, how many a sector holds).
+        static const std::vector<std::string>& UnitFieldNames();
+        static bool GetUnitField(const UnitData& unit, std::string_view name, double& value);
+        static bool SetUnitField(UnitData& unit, std::string_view name, double value);
+        // units.txt: a line "<type> <name> <value>" (as "12 health 450"); ; or # starts a note. Each line applied to
+        // the type in the table (unknown types and names left out); the count applied
+        static int ApplyUnitEdits(std::map<int, UnitData>& units, std::string_view text);
         // The loader's tables kept by graphics id (the current record 0) and by unit type, for the battle map
         struct BattleTables
         {

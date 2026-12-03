@@ -140,7 +140,8 @@ work; DECISIONS.md round 485.)
   could in theory handle other things too like text editor etc, they could all be launchable from anywhere in the
   warmap or battlemap in their own way"): done, Ctrl+F1-F8 from the battle map editor (it's left as Return to Warmap
   leaves it, then the editor opens); next, editors over the battle without leaving it (the AI's tables, the game's
-  text, the .ojd's records), the AI and OJD editors brought into the engine from WoW Viewer
+  text, the .ojd's records), the AI and OJD editors brought into the engine from WoW Viewer. Round 486: the .ojd's
+  unit records (E, Unit records, docs/MODERN.md); the AI's tables and the text next
 - [x] 1.8 A home moved in a running game (A7b; round 456 looked: a game's homes come from its earth (the end of the game,
   the AI's target and the London and Grampian battle maps follow them), so moving one is the line's homes= changed, the
   earth made again under a running game, and the HQ buildings moved; next after Phase 2's flow): Edit sector moving a side's HQ, undone, recorded as replays record moves.

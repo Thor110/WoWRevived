@@ -1090,3 +1090,32 @@ TEST("drawing: Smooth and Roughen keep the land; Mirror makes the halves alike (
     m.Swap(ms);
     CHECK(m.labels == TestIsland().labels && m.homes[1] == 0);
 }
+
+// (round 486, V034-PLAN.md 1.7j, docs/MODERN.md "Unit records") the battle map editor's Unit records and a mod's
+// units.txt: a type's records changed by name, notes and unknown types or names left out
+TEST("unit records: units.txt lines change a type's records by name")
+{
+    std::map<int, wow::ObjOjd::UnitData> units;
+    wow::ObjOjd::UnitData tripod;
+    tripod.faction = 1;
+    tripod.armourRaw = 200;
+    tripod.armourFaction = 1;
+    tripod.visionRaw = 50;
+    tripod.buildDays = 4.0f;
+    units[12] = tripod;
+    wow::ObjOjd::UnitData shed;     // no record 34: health is 100 until set, then its faction's
+    shed.faction = 0;
+    units[40] = shed;
+    const int applied = wow::ObjOjd::ApplyUnitEdits(units,
+        "; a note\r\n12 health 450   ; the tripod\r\n12 Sight 75\r\n12 build 2.5\r\n99 health 1\r\n12 wings 3\r\n40 health 300\r\n");
+    CHECK_EQ(applied, 4);
+    CHECK_EQ(units[12].armourRaw, 450);
+    CHECK_EQ(units[12].visionRaw, 75);
+    CHECK(units[12].buildDays == 2.5f);
+    CHECK_EQ(units[40].armourRaw, 300);
+    CHECK_EQ(units[40].armourFaction, 0);
+    double v = 0;
+    CHECK(wow::ObjOjd::GetUnitField(units[12], "health", v) && v == 450);
+    CHECK(!wow::ObjOjd::GetUnitField(units[12], "wings", v));
+    CHECK_EQ(int(wow::ObjOjd::UnitFieldNames().size()), 6);
+}

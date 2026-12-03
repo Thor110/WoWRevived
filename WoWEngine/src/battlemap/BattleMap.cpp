@@ -2626,6 +2626,9 @@ namespace wow
             placeY = land.ScreenYToWorldY(placeX, mouseY + scrollY);
             return Command{ PlaceCommand, 0 };
         }
+        // (round 486, V034-PLAN.md 1.7j) E: the Unit records panel over the held battle, the selected type's
+        if (setup.editor && !setup.network && popup.empty() && key == SDLK_E && !walk.on && !holo && !Dragging())
+            return Command{ UnitRecordsCommand, EditorPickedType() };
         // (round 463, the owner: "maybe both should get their own key as well B and N") B: the selected builder's own
         // Build List, as the popup's Build gives it (the same rules: AddOrders), or shut if it's open; N is U's
         // place menu (above). M: the minimap made large, nearly the whole screen, its shape kept
@@ -4149,6 +4152,28 @@ namespace wow
 
     // (round 395, TASKLIST A3) a group the war map made in the editor, its units set down in a small square round where
     // U was pressed (the battle's own placing then spreads them over open ground)
+    int BattleMap::EditorPickedType() const
+    {
+        for (const Unit& u : units)
+            if (u.health > 0 && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)]) return u.type;
+        return 0;
+    }
+
+    std::vector<int> BattleMap::EditorTypesHere() const
+    {
+        std::vector<int> types;
+        for (const Unit& u : units)
+            if (u.health > 0 && std::find(types.begin(), types.end(), u.type) == types.end()) types.push_back(u.type);
+        std::sort(types.begin(), types.end());
+        return types;
+    }
+
+    void BattleMap::EditorHealthScaled(int type, double ratio)
+    {
+        for (Unit& u : units)
+            if (u.type == type && u.health > 0) u.health = std::max(1, int(std::lround(double(u.health) * ratio)));
+    }
+
     void BattleMap::EditorPlace(BattleGroup g)
     {
         const size_t n = std::max<size_t>(1, g.places.empty() ? 1 : g.places.size());

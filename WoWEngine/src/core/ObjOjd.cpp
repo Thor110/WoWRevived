@@ -2,6 +2,10 @@
 #include "core/Bytes.h"
 
 #include <cstring>
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <sstream>
 
 namespace wow
 {
@@ -312,6 +316,72 @@ namespace wow
     int ObjOjd::Vision(const UnitData& unit, const ArmourModifiers& m) // record 32 (0x438208)
     {
         return int(int16_t(int(double(unit.visionRaw) * double(m.visRadMul))));
+    }
+
+    const std::vector<std::string>& ObjOjd::UnitFieldNames()
+    {
+        static const std::vector<std::string> names = { "health", "sight", "speed", "build", "research", "most" };
+        return names;
+    }
+
+    bool ObjOjd::GetUnitField(const UnitData& unit, std::string_view name, double& value)
+    {
+        if (name == "health") value = unit.armourFaction >= 0 ? unit.armourRaw : 100;
+        else if (name == "sight") value = unit.visionRaw;
+        else if (name == "speed") value = unit.warMapSpeed;
+        else if (name == "build") value = unit.buildDays;
+        else if (name == "research") value = unit.researchDays;
+        else if (name == "most") value = unit.maxPerSector;
+        else return false;
+        return true;
+    }
+
+    bool ObjOjd::SetUnitField(UnitData& unit, std::string_view name, double value)
+    {
+        auto whole = [&](double lo, double hi) { return int(std::lround(std::clamp(value, lo, hi))); };
+        if (name == "health")
+        {
+            unit.armourRaw = whole(1, 32767);
+            if (unit.armourFaction < 0) unit.armourFaction = unit.faction;
+        }
+        else if (name == "sight") unit.visionRaw = whole(0, 21000);
+        else if (name == "speed") unit.warMapSpeed = whole(0, 32767);
+        else if (name == "build")
+        {
+            unit.buildDays = float(std::clamp(value, 0.0, 10000.0));
+            if (unit.buildFaction == 2 && unit.faction < 2) unit.buildFaction = unit.faction;
+        }
+        else if (name == "research")
+        {
+            unit.researchDays = whole(0, 1300);
+            if (unit.researchFaction == 2 && unit.faction < 2) unit.researchFaction = unit.faction;
+        }
+        else if (name == "most") unit.maxPerSector = whole(0, 255);
+        else return false;
+        return true;
+    }
+
+    int ObjOjd::ApplyUnitEdits(std::map<int, UnitData>& units, std::string_view text)
+    {
+        int applied = 0;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find('\n', at);
+            if (end == std::string_view::npos) end = text.size();
+            std::string line(text.substr(at, end - at));
+            at = end + 1;
+            if (const size_t note = line.find_first_of(";#"); note != std::string::npos) line.resize(note);
+            std::istringstream in(line);
+            int type = 0;
+            std::string name;
+            double value = 0;
+            if (!(in >> type >> name >> value)) continue;
+            for (char& c : name) c = char(std::tolower((unsigned char)c));
+            auto u = units.find(type);
+            if (u != units.end() && SetUnitField(u->second, name, value)) applied++;
+        }
+        return applied;
     }
 
     ObjOjd::BattleTables ObjOjd::LoadBattleTables(std::span<const uint8_t> data)
