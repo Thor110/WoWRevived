@@ -18,8 +18,9 @@ namespace wow::warmap::draw
     using Change = std::pair<uint32_t, uint8_t>;
     using Stroke = std::vector<Change>;
     constexpr uint32_t HomeSlot = 0xFFFFFFF0u;
-    // the most sectors a drawing may have (the war map's and the saves' 30 for now: V034-PLAN.md 1.10)
-    constexpr int MostSectors = 30;
+    // the most sectors a drawing may have: (round 492, V034-PLAN.md 1.10) the engine's 50 (warmap::SectorCapacity);
+    // past the original's 30 (OriginalMost) the drawing warns once, then draws on: an earth only the engine plays
+    constexpr int MostSectors = 50, OriginalMost = 30;
 
     struct Picture
     {
@@ -27,6 +28,9 @@ namespace wow::warmap::draw
         std::vector<uint8_t> labels;            // each pixel's sector, 0 the sea
         std::array<uint8_t, 2> homes{};         // each side's home sector (0: the generator's choice)
         std::array<bool, 256> locked{};         // (round 455) sectors the jelly and the sector tools leave alone
+        // (round 492) the most sectors the tools make: the original's 30 until the drawing is told it's full once
+        // (EarthEditor's SayFull), then the engine's MostSectors
+        int most = OriginalMost;
 
         bool Inside(int x, int y) const { return x >= 0 && y >= 0 && x < w && y < h; }
         uint8_t At(int x, int y) const { return labels[size_t(y) * size_t(w) + size_t(x)]; }

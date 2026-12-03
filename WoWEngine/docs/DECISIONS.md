@@ -5,6 +5,30 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 492
+
+- The owner: "continue with 1.10 next" (V034-PLAN.md 1.10; round 454's words: "if you try to draw twice at 30 sectors it can warn and then make a larger map than the original could handle").
+- **50 is the engine's most for now**: the sector map stays a byte a pixel (the war map's drawing, its highlights and
+  the resources' pictures are all a byte), with a value for each sector and each border. A flat map's borders stay
+  under about 4 for each sector, so 50 sectors and their borders fit 255 (tests make earths of 45 and 50 and check
+  it); past 50 the map's values need two bytes, the next widening when it's wanted. An earth of 30 or fewer keeps
+  HWMHI's values (borders from 32: `borderBase` 31); one of more numbers its borders straight after its sectors.
+- **Seeds stay as they were**: a seed drawing its own sector count still draws 2-30; only `sectors=` past 30 (typed,
+  drawn, or Add) makes more.
+- **"Warn, then go past"**: the drawing's tools stop at 30 the first time with the warning, and the next try goes
+  past (the drawing's limit is raised by the warning itself); an earth already past 30 opens with the limit raised.
+  The earth editor's Add the same.
+- **The save, by SAVES.md's "each block's own width"**: the original's layout untouched for sectors 1-30 (a
+  30-sector save is byte for byte what it was), then the engine's block: "SCTN", its version (1), the sectors in all,
+  sectors 31 on as 1-30 are; the very end says where the block starts ("SCTN" after it), so it's found from the end
+  and nothing in the original's part has to be searched past. The tag's flag WideSectors (0x4000) makes older engines
+  refuse such a save rather than misread it.
+- Sector names past 30 can't be TEXT.ojd's (ids 33 on are other texts): ids from 0x7000, set over by the earth's
+  own names.
+- Battle maps: a made earth borrows one of the original's 30 for each sector; past 30 they're dealt out again.
+- Round 457's first part (an earth of 30 or fewer in the original's own save form): its body already is the
+  original's; only the engine's tag is in front (the original's exe would still need the earth's tables, K4).
+
 ## Round 491
 
 - The owner: "excellent work, repo updated, continue and as there are only four ojds, we may as well have them each work together but also have their own unique differences, text, ai, obj and sfx are the four that exist, text and sfx are mostly just lists but there are some unique properties amongst them all."

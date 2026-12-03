@@ -1260,3 +1260,58 @@ TEST("TEXT, OBJ and SFX editors: one record core, each file's opcodes, groups, e
     CHECK(wow::OjdFile::Info(wow::OjdFile::Obj, 21).refKind == 'T');
     CHECK(o.Bytes(1) == "FF 02 00 / 15 00 / 21 00");
 }
+
+// (round 492, V034-PLAN.md 1.10, the owner: "if you try to draw twice at 30 sectors it can warn and then make a larger
+// map than the original could handle") earths past the original's 30: up to the engine's 50, each sector whole, the
+// sector map's values a byte (the sectors, then the borders after them), the graph one piece
+TEST("multiverse: earths of 45 and 50 sectors, past the original's 30, their sector maps a byte")
+{
+    for (int n : { 45, 50 })
+    {
+        auto a = wow::warmap::GenerateEarth(0x51C7A9E200031ull + uint64_t(n), n);
+        REQUIRE(a->count == n);
+        CHECK_EQ(a->borderBase, n);
+        std::set<int> values;
+        for (uint8_t v : a->sectorMap) values.insert(v);
+        for (int v : values) if (v > n) CHECK(v - a->borderBase <= 255 - n);
+        for (int s = 1; s <= n; s++)
+        {
+            CHECK(values.count(s) == 1);
+            const auto& w = a->info[size_t(s - 1)];
+            CHECK_EQ(int(a->sectorMap[size_t(w.ay) * size_t(a->width) + size_t(w.ax)]), s);
+            CHECK(a->land[size_t(s)] >= 1 && a->land[size_t(s)] <= SectorCount);     // a battle map of the original's each
+            CHECK(!a->names[size_t(s)].empty());
+            // every border value in the map is one of a sector's own borders
+            for (int b : a->borders[size_t(s)]) if (b > 0) CHECK(b + a->borderBase <= 255);
+        }
+        std::set<int> seen{ 1 };
+        std::vector<int> q{ 1 };
+        for (size_t i = 0; i < q.size(); i++)
+            for (const auto& l : a->routeLinks)
+                for (auto [x, y] : { std::pair{ l.a, l.b }, std::pair{ l.b, l.a } })
+                    if (x == q[i] && seen.insert(y).second) q.push_back(y);
+        CHECK(int(seen.size()) == n);
+        CHECK(a->humanHome != a->martianHome);
+    }
+    // an earth of 30 or fewer keeps the original's border values (HWMHI's, from 32)
+    CHECK_EQ(wow::warmap::GenerateEarth(0x51C7A9E200031ull, 30)->borderBase, 31);
+    // names past 30 aren't TEXT.ojd's (whose 33 on are other texts)
+    CHECK_EQ(NameText(30), 0x002 + 30);
+    CHECK(NameText(31) >= WideNameText);
+}
+
+// (round 492) the drawing: at the original's 30 a new sector is refused until the drawing has been told it's full
+// (the screen's first warning), then it draws on up to the engine's 50
+TEST("drawing: 30 sectors the original's most, then on to 50 once told")
+{
+    wow::warmap::draw::Picture p;
+    p.w = 60; p.h = 10;
+    p.labels.assign(600, 0);
+    for (int s = 1; s <= 30; s++) p.labels[size_t(s)] = uint8_t(s);
+    CHECK_EQ(p.Unused(), 0);
+    p.most = wow::warmap::draw::MostSectors;
+    CHECK_EQ(p.Unused(), 31);
+    for (int s = 31; s <= 50; s++) p.labels[size_t(s)] = uint8_t(s);
+    CHECK_EQ(p.Unused(), 0);
+    CHECK_EQ(p.Count(), 50);
+}

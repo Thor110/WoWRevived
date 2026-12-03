@@ -276,7 +276,7 @@ namespace wow
     {
         const int home = PlayerHome(), away = OtherHome();
         auto distances = [](int from) {
-            std::array<int, warmap::SectorCount + 1> d;
+            std::array<int, warmap::SectorCapacity + 1> d;
             d.fill(99);
             std::deque<int> q{ from };
             d[size_t(from)] = 0;

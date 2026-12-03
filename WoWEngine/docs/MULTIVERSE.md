@@ -346,6 +346,10 @@ one piece maintaining volume"; "try to maintain shape too ... a tool slider".
 - **Brush** and **Fill** paint a new sector each stroke until a colour is picked (a swatch or a right click); **New
   sector** turns that back on. The brush starts larger (an earth's width / 40).
 - All 30 sectors drawn: the tools say so (30 is what the saves hold for now; more is V034-PLAN.md 1.10).
+- (Round 492, the owner: "if you try to draw twice at 30 sectors it can warn and then make a larger map than the original could handle") **Past 30**: the first time all 30 are drawn the tools say so, the original's most,
+  and the next try goes past it, up to the engine's 50; the swatches become 1-25 and 26-50. An earth already past 30
+  opens ready to draw on. The earth editor's Add does the same at 30. Such an earth plays and saves in WoW Engine
+  only (its save's sectors 31 on in the engine's own block, SAVES.md).
 
 ## The war map editor (round 379; since round 451 "Reshape by points" on the drawing)
 

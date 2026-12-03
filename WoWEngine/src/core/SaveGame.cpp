@@ -145,10 +145,12 @@ namespace wow
     {
         std::vector<int> owners(31, 2);
         int sector = 0;
-        for (size_t i = 0; i + 4 <= d.size() && sector < 30; i++)
+        // (round 492) a made earth's sectors past 30 too (its SCTN block holds them in order after the 30th)
+        for (size_t i = 0; i + 4 <= d.size() && sector < 50; i++)
         {
             if (std::memcmp(&d[i], "SECT", 4) != 0) continue;
             sector++;
+            if (size_t(sector) >= owners.size()) owners.resize(size_t(sector) + 1, 2);
             for (size_t j = i + 4; j + 4 <= d.size(); j++)
                 if (std::memcmp(&d[j], "DMGL", 4) == 0)
                 {

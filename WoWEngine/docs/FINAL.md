@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+129. **Round 492**: More than 30 sectors (up to 50): warned once at 30, then drawn, played and saved in the engine's own sector block; Phase 1 done (1.10).
 128. **Round 491**: The TEXT, OBJ and SFX editors (Ctrl+F8-F10) on one shared .ojd core, linked to each other and the AI editor; replays keep their data and save nothing while playing (1.7j).
 127. **Round 490**: The AI editor (Ctrl+F7): AI.ojd explained and edited, kept to the original by default (1.7j).
 126. **Round 489**: The game's texts over the battle map editor's battle (T; mods' texts.txt) (1.7j).

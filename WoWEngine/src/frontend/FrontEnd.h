@@ -347,7 +347,8 @@ namespace wow
         int arenaDepth[2] = { 0, 0 };
         mutable std::string replayRules;
         static inline const FrontEnd* live = nullptr;   // (round 491) the game's front end: the static save writer asks it about a replay
-        mutable std::string replayData;         // (round 491) the record's data line        // (update 326) the record's rules, compared with this game's
+        mutable std::string replayData;
+        bool earthPastAsked = false;            // (round 492) the earth editor's Add has said once that 30 is the original's most         // (round 491) the record's data line        // (update 326) the record's rules, compared with this game's
         // (update 335) the typed cheats a skirmish's battle was played with (1 no fog, 2 the damage layer cleared, 4
         // the Mat flag): kept for its record, and a record's for its replay
         int skirmishCheats = 0;

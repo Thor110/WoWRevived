@@ -8,6 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-492 (round 492, v0.3.4 update 492)
+
+- **More than 30 sectors** (V034-PLAN.md 1.10, the last of Phase 1): a made earth can now have up to **50**
+  sectors, the engine's most. The original's 30 stays the default and the most a seed picks by itself, so every
+  seed's earth is as it was.
+- **Warned once, then past it**: in the drawing, when all 30 are drawn a new sector says "All 30 sectors are drawn,
+  the original's most. Again goes past it, up to 50: an earth only WoW Engine plays"; the next try draws sector 31,
+  and the colour swatches become 1-25 and 26-50. At 50 it says that's the most. The earth editor's **Add** does the
+  same at 30, and a seed line's `sectors=` takes 2-50.
+- **Played and saved**: an earth of 31-50 sectors plays as any made earth (its borders, its owners, the mini-map,
+  each sector its own name and a battle map of the original's dealt out again once all 30 are taken). Its save
+  keeps the original's layout for sectors 1-30, then the engine's own block for 31 on, so it loads again
+  (`wowdump --resave` writes it back the same). An earth of 30 or fewer saves exactly as before.
+- Underneath: the war map's tables hold 50 (`warmap::SectorCapacity`); the sector map stays a byte a pixel, an earth
+  of more than 30 numbering its borders straight after its sectors (`Geography::borderBase`; 31 for 30 or fewer, as
+  the original's HWMHI); sector names past 30 use text ids of their own; the save's sectors are a list, with
+  `CampaignFlags::WideSectors` and the versioned `SCTN` block (core/SaveFile.h).
+
 ## WoWEngine-update-491 (round 491, v0.3.4 update 491)
 
 - **Three more editors, one for each .ojd file left** (V034-PLAN.md 1.7j): **Ctrl+F8** the TEXT editor, **Ctrl+F9**

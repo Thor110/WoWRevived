@@ -203,7 +203,7 @@ namespace wow
         int SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most,
                                   const SkirmishForceChoices& choices = {});
     public:
-        DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCount))]; }
+        DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCapacity))]; }
         void Encounter(const std::set<int>& types) { encountered.insert(types.begin(), types.end()); } // byte_51A19C from the battle map
         void OnMouseMove(int x, int y) override;
         void OnKeyUp(int sdlKey) override;
@@ -626,8 +626,8 @@ namespace wow
         void DropPod(int hours);
         int alertCount[3] = {}, warningCount[3] = {}; // 0x4E9BA0 / 0x4E9BB0
         void ResourceWarnings();
-        std::array<bool, warmap::SectorCount + 1> podFlag{}; // a sector's +0x64: a pod landed among the Humans
-        std::array<bool, warmap::SectorCount + 1> battle{};  // a sector's +0x124: a battle there
+        std::array<bool, warmap::SectorCapacity + 1> podFlag{}; // a sector's +0x64: a pod landed among the Humans
+        std::array<bool, warmap::SectorCapacity + 1> battle{};  // a sector's +0x124: a battle there
         int AddUnit(int type, int sector, bool players); // the new counter, or -1
         int AddCounter(int type, int sector, bool players, int ref, int kind = 0); // kind 0 units, 1 constructions, 2 resources
         int AddObject(int type, int sector, bool players, int kind, int vehicles = 0); // kind as a save list: 0, 2 or 4; vehicles 0: the type's own
@@ -691,7 +691,7 @@ namespace wow
         // the computer player's command building: a Communications Centre (0x78) or a Command Post (0x3A)
         int AiPost() const { return OtherIsHuman() ? 0x3A : 0x78; }
     private:
-        std::array<DamageLayer, warmap::SectorCount + 1> damage{};
+        std::array<DamageLayer, warmap::SectorCapacity + 1> damage{};
         bool resourceCheat = false;     // byte_58913C: every product of supply ratios taken as 1 (0x41AA16, 0x45F82F, 0x460717)
         std::vector<SaveObject> table;
         std::vector<int> destroyed;      // refs into the table of objects gone from the map (not written back)
@@ -761,8 +761,8 @@ namespace wow
         struct AiState { int phase = 0; size_t cursor = 0; std::vector<int> groups; float clock = 0, total = 0; int researchItem = -1; } ai;
         AiTweaks aiTweaks;
         std::map<int, int> aiWeights;                   // word_518B10
-        std::array<int, warmap::SectorCount + 1> aiCooldown{}; // each sector's +0x68: days before it's invaded again
-        std::array<int, warmap::SectorCount + 1> sectorHours{}; // +0x6C: hours towards the next day
+        std::array<int, warmap::SectorCapacity + 1> aiCooldown{}; // each sector's +0x68: days before it's invaded again
+        std::array<int, warmap::SectorCapacity + 1> sectorHours{}; // +0x6C: hours towards the next day
         float ObjectStrength(int counter) const;        // 0x441E70
         int AiClass(int type) const;                    // 0x441EB0
         void AiApplyUpgrade(int type);                  // 0x442D80
@@ -788,8 +788,8 @@ namespace wow
             bool idleFactory = false, resfacBuilding = false, factoryBuilding = false, needsPost = false; // +0x14-0x17
         };
         struct AiCandidate { float score; int sector; int k; };
-        std::array<AiSector, warmap::SectorCount + 1> aiSectors{};
-        std::array<std::array<float, 3>, warmap::SectorCount + 1> aiPriority{};
+        std::array<AiSector, warmap::SectorCapacity + 1> aiSectors{};
+        std::array<std::array<float, 3>, warmap::SectorCapacity + 1> aiPriority{};
         std::vector<AiCandidate> aiResource, aiFront;
         std::map<int, std::vector<AiSite>> aiSites;     // by sector
         const std::vector<AiSite>& AiSites(int sector) const;
@@ -844,7 +844,7 @@ namespace wow
         int RetreatTo(int index) const;             // 0x4249B0
         void ArriveTogether();           // 0x41FCF0
         // who holds each sector: 0 the side being played, 1 the other side, 2 no one
-        std::array<int, warmap::SectorCount + 1> owner{};
+        std::array<int, warmap::SectorCapacity + 1> owner{};
         int viewMode = 1;                // 1 units, 2 constructions, 3 resources (0x419810, the WWarMapWorld's +0x70)
         int rightDownAt = -1;            // the update the right button went down on (in viewTicks)
         int viewTicks = 0;               // (update 283) updates, counted whether the game moves or not
@@ -940,16 +940,16 @@ namespace wow
         float resourceDropOff = 3.0f;                 // [Tweak] "Resource Drop Off Rate" (0x423F40)
         float ResourceGain(int sector, int kind) const;
         float crippleX = 0.5f, crippleY = 0.5f, resourceBuffer = 30.0f;
-        std::array<SectorEconomy, warmap::SectorCount + 1> economy{};
-        std::array<float, warmap::SectorCount + 1> efficiency{}; // table 1 (0x4E9930): the Construction view
+        std::array<SectorEconomy, warmap::SectorCapacity + 1> economy{};
+        std::array<float, warmap::SectorCapacity + 1> efficiency{}; // table 1 (0x4E9930): the Construction view
         float efficiencyMin = 0, efficiencyMax = 0;               // 0x4E99A8 / 0x4E99AC
         bool economyStarted = false;
         void EconomyPhase(int phase);
         float FacilityOutput(int sector, int kind) const;
         // the sectors' cached paths (each sector's +0xA0, WSectorPath 0x4A39E0, rebuilt on 0xB7), and what they
         // were built from: each sector's owner and whether it has its command building
-        std::array<std::array<int, warmap::SectorCount + 1>, warmap::SectorCount + 1> pathLength{};
-        std::array<int, warmap::SectorCount + 1> pathsBuiltFrom{};
+        std::array<std::array<int, warmap::SectorCapacity + 1>, warmap::SectorCapacity + 1> pathLength{};
+        std::array<int, warmap::SectorCapacity + 1> pathsBuiltFrom{};
         bool pathsBuilt = false;
         void BuildSectorPaths();
         void ShadeSectors();
@@ -961,7 +961,7 @@ namespace wow
         // `size` pixels square over the sector's bounds rounded out, a cell usable when CHI.SPR (GType 0x84) has the
         // sector's number at its corner; 1 usable, 0x81 taken. A search keeps its place in the spiral (`index`).
         struct CellGrid { int size = 0, left = 0, top = 0, w = 0, h = 0, index = 0; std::vector<uint8_t> cells; };
-        std::array<CellGrid, warmap::SectorCount + 1> grids;
+        std::array<CellGrid, warmap::SectorCapacity + 1> grids;
         int clunRes = 36, clunAdj = 4;   // [Tweak] "WM clunting res" (0x4EA0D4) / "WM clunting adj" (0x4EA0EC)
         std::vector<int> placed;         // the counters placed, in order (+0x8)
         void BuildGrid(int sector, int size);

@@ -74,7 +74,10 @@ namespace wow
         // (round 437) a Multiverse game with the Martians' pods ([Modern] "Pods on made earths" on as it started): they
         // land round its Martian home (Geography::podSectors); an engine from before round 437 refuses it
         inline constexpr uint32_t MultiversePods = 0x2000;
-        inline constexpr uint32_t Known = Custom | NoPods | Martian | OtherSide | Multiverse | MultiversePods;
+        // (round 492, V034-PLAN.md 1.10) a made earth of more than the original's 30 sectors: sectors 31 on in the
+        // engine's own block after the original's 30 (core/SaveFile.h); an engine from before round 492 refuses it
+        inline constexpr uint32_t WideSectors = 0x4000;
+        inline constexpr uint32_t Known = Custom | NoPods | Martian | OtherSide | Multiverse | MultiversePods | WideSectors;
     }
     // Whether the Martians' pods land: in a custom campaign as it says, else in the regular game and not in a civil war
     // (round 369: none on a Multiverse earth: the pods' landing sectors are the British Isles')

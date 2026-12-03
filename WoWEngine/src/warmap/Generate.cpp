@@ -142,7 +142,7 @@ namespace wow::warmap
             if (end == std::string::npos) end = text.size();
             const std::string part = text.substr(at, end - at);
             int k = -1, x = 0, y = 0;
-            if (std::sscanf(part.c_str(), "%d:%d:%d", &k, &x, &y) == 3 && k >= 0 && k < SectorCount)
+            if (std::sscanf(part.c_str(), "%d:%d:%d", &k, &x, &y) == 3 && k >= 0 && k < SectorCapacity)
             {
                 std::erase_if(out, [&](const EarthSettings::Move& m) { return m.point == k; });
                 out.push_back({ k, x, y });
@@ -305,7 +305,7 @@ namespace wow::warmap
     {
         if (sector <= 0) return 0xFF27467Eu;   // the sea, a plain deep blue
         // the hues a golden angle apart, two strengths and lightnesses in turn, so neighbouring numbers differ
-        const int s = std::clamp(sector, 1, SectorCount) - 1;
+        const int s = std::clamp(sector, 1, SectorCapacity) - 1;     // (round 492: 31-50 their own hues too)
         const double hue = std::fmod(s * 137.508 + 20.0, 360.0) / 60.0;
         const double sat = s % 3 == 0 ? 0.55 : s % 3 == 1 ? 0.75 : 0.40, val = s % 2 == 0 ? 0.92 : 0.72;
         const double c = val * sat, x = c * (1 - std::fabs(std::fmod(hue, 2.0) - 1)), m = val - c;
@@ -329,8 +329,8 @@ namespace wow::warmap
         d.width = width;
         d.height = height;
         d.labels.assign(size_t(width) * size_t(height), 0);
-        std::array<uint32_t, SectorCount + 1> colours{};
-        for (int s = 0; s <= SectorCount; s++) colours[size_t(s)] = DrawnColour(s) & 0xFFFFFFu;
+        std::array<uint32_t, SectorCapacity + 1> colours{};
+        for (int s = 0; s <= SectorCapacity; s++) colours[size_t(s)] = DrawnColour(s) & 0xFFFFFFu;
         std::map<uint32_t, uint8_t> seen;
         for (size_t i = 0; i < d.labels.size(); i++)
         {
@@ -340,7 +340,7 @@ namespace wow::warmap
             {
                 int best = 0;
                 long bestD = -1;
-                for (int s = 0; s <= SectorCount; s++)
+                for (int s = 0; s <= SectorCapacity; s++)
                 {
                     const long dr = long(p >> 16 & 0xFF) - long(colours[size_t(s)] >> 16 & 0xFF);
                     const long dg = long(p >> 8 & 0xFF) - long(colours[size_t(s)] >> 8 & 0xFF);
@@ -382,7 +382,7 @@ namespace wow::warmap
         const EarthSettings& settings = drawnShape ? plain : asked;
         const bool drawn = drawnShape.has_value();
         const uint64_t seed = settings.seed;
-        int sectors = std::clamp(settings.sectors, 2, SectorCount);
+        int sectors = std::clamp(settings.sectors, 2, SectorCapacity);     // (round 492: past the original's 30, V034-PLAN.md 1.10)
         W = std::clamp(settings.width, 600, 4096);
         H = std::clamp(settings.height, 600, 4096);
         // (round 393) the original's shape: its size, its land, its 30 sectors (round 451: or a drawn earth's)
@@ -392,7 +392,7 @@ namespace wow::warmap
         {
             // as many sectors as the highest number drawn (those not drawn get no land, and are numbered past)
             int most = 0;
-            for (uint8_t v : shape->labels) if (v <= SectorCount) most = std::max(most, int(v));
+            for (uint8_t v : shape->labels) if (v <= SectorCapacity) most = std::max(most, int(v));
             sectors = std::max(2, most);
         }
         auto shapeAt = [&](int x, int y) -> int {
@@ -596,18 +596,18 @@ namespace wow::warmap
             // (round 393) the original's: each sector's point its middle (the land pixel of it nearest its centroid)
             if (shape)
             {
-                std::vector<double> sx(size_t(SectorCount) + 1, 0), sy(size_t(SectorCount) + 1, 0), sn(size_t(SectorCount) + 1, 0);
+                std::vector<double> sx(size_t(SectorCapacity) + 1, 0), sy(size_t(SectorCapacity) + 1, 0), sn(size_t(SectorCapacity) + 1, 0);
                 for (int p : landPixels)
                 {
                     const int l = shapeAt(p % W, p / W);
-                    if (l < 1 || l > SectorCount) continue;
+                    if (l < 1 || l > SectorCapacity) continue;
                     sx[size_t(l)] += p % W; sy[size_t(l)] += p / W; sn[size_t(l)]++;
                 }
-                std::vector<double> bestD(size_t(SectorCount) + 1, 1e18);
+                std::vector<double> bestD(size_t(SectorCapacity) + 1, 1e18);
                 for (int p : landPixels)
                 {
                     const int l = shapeAt(p % W, p / W);
-                    if (l < 1 || l > SectorCount || l > int(points.size()) || !sn[size_t(l)]) continue;
+                    if (l < 1 || l > SectorCapacity || l > int(points.size()) || !sn[size_t(l)]) continue;
                     const double cx = sx[size_t(l)] / sn[size_t(l)], cy = sy[size_t(l)] / sn[size_t(l)];
                     const double d = (p % W - cx) * (p % W - cx) + (p / W - cy) * (p / W - cy);
                     if (d < bestD[size_t(l)]) { bestD[size_t(l)] = d; points[size_t(l - 1)] = { p % W, p / W }; }
@@ -870,15 +870,20 @@ namespace wow::warmap
             std::vector<int> coastBorder(size_t(sectors) + 1, 0);
             for (int s = 1; s <= sectors; s++) if (coastPixels[size_t(s)]) coastBorder[size_t(s)] = next++;
             g->sectorMap.assign(N, 0);
+            // (round 492) an earth of 30 or fewer keeps HWMHI's values (borders from 32); one of more numbers its
+            // borders straight after its sectors, so 50 sectors and their borders fit a byte
+            g->borderBase = sectors > SectorCount ? sectors : 31;
+            if (next - 1 + g->borderBase > 255)
+                std::fprintf(stderr, "earth: %d borders past the sector map's byte; the last share its top value\n", next - 1 + g->borderBase - 255);
             for (int p : landPixels)
             {
                 const int k = pairOf[size_t(p)];
                 int value = label[size_t(p)];
-                if (k >= 1000) value = coastBorder[size_t(k - 1000)] + 31;
-                else if (k >= 0) value = pairBorder[size_t(k)] + 31;
+                if (k >= 1000) value = coastBorder[size_t(k - 1000)] + g->borderBase;
+                else if (k >= 0) value = pairBorder[size_t(k)] + g->borderBase;
                 g->sectorMap[size_t(p)] = uint8_t(std::min(value, 255));
             }
-            for (int s = 0; s <= SectorCount; s++) { g->borders[size_t(s)].fill(0); g->neighbours[size_t(s)].fill(-1); }
+            for (int s = 0; s <= SectorCapacity; s++) { g->borders[size_t(s)].fill(0); g->neighbours[size_t(s)].fill(-1); }
             std::vector<int> used(size_t(sectors) + 1, 0);
             auto addBorder = [&](int s, int b) { if (used[size_t(s)] < 15) g->borders[size_t(s)][size_t(used[size_t(s)]++)] = b; };
             for (int i : sorted) { addBorder(pairList[size_t(i)].first, pairBorder[size_t(i)]); addBorder(pairList[size_t(i)].second, pairBorder[size_t(i)]); }
@@ -889,7 +894,7 @@ namespace wow::warmap
 
         // ---- 4. each sector's bounds, its waypoint (the point farthest inside it), and the coast's ----
         std::vector<uint8_t> feature(N);
-        for (size_t i = 0; i < N; i++) feature[i] = g->sectorMap[i] == 0 || g->sectorMap[i] > 31 ? 1 : 0;
+        for (size_t i = 0; i < N; i++) feature[i] = g->sectorMap[i] == 0 || g->sectorMap[i] > g->borderBase ? 1 : 0;
         const std::vector<uint16_t> inside = Distance(feature);
         for (size_t i = 0; i < N; i++) feature[i] = land[i];
         const std::vector<uint16_t> offshore = Distance(feature);
@@ -989,6 +994,14 @@ namespace wow::warmap
                 if (g->land[size_t(s)]) continue;
                 std::vector<int>& first = coastal[size_t(s)] ? coast : inland;
                 std::vector<int>& second = coastal[size_t(s)] ? inland : coast;
+                // (round 492) past 30 sectors every original battle map is taken: they're dealt out again
+                if (first.empty() && second.empty())
+                {
+                    for (int o = 1; o <= SectorCount; o++)
+                        if (o != 3 && o != 30) (originalLandlocked.count(o) ? inland : coast).push_back(o);
+                    shuffle(inland);
+                    shuffle(coast);
+                }
                 std::vector<int>& from = first.empty() ? second : first;
                 g->land[size_t(s)] = from.back();
                 from.pop_back();
@@ -1028,7 +1041,7 @@ namespace wow::warmap
             }
         }
 
-        for (int s = 0; s <= SectorCount; s++) g->info[size_t(s)] = {};
+        for (int s = 0; s <= SectorCapacity; s++) g->info[size_t(s)] = {};
         for (int s = 1; s <= sectors; s++)
         {
             const auto& b = bounds[size_t(s)];

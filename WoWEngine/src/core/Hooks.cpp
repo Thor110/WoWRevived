@@ -183,7 +183,7 @@ namespace wow::hooks
         // battle objects past the original's own counts (it made 1-5 to an object): the BMOL count is read whole, but
         // the original was never seen with more
         size_t most = 0;
-        for (int s = 1; s <= 30; s++)
+        for (int s = 1; s <= save->SectorCount(); s++)
             for (const auto& list : save->Sector(s).lists)
                 for (const SaveObject& o : list) most = std::max(most, o.BattleUnitCount());
         if (most > 5) c.cautions.push_back("an object has " + std::to_string(most) + " battle units; the original made at most 5, and more is untried there");
@@ -220,7 +220,7 @@ namespace wow::hooks
         if (most < 1) return 0;
         std::vector<bool> used = save.UsedIds();
         int split = 0;
-        for (int s = 1; s <= 30; s++)
+        for (int s = 1; s <= save.SectorCount(); s++)
             for (int l = 0; l < 2; l++)         // (the units' lists, HUNI and AUNI: a building has one battle object)
             {
                 auto& list = save.Sector(s).lists[size_t(l)];

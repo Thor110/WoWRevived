@@ -276,7 +276,7 @@ namespace wow
         int value = sectorMap->pixels[size_t(my) * size_t(sectorMap->width) + size_t(mx)];
         if (value <= warmap::Count()) return warmap::SectorOfValue(value);
         // a border pixel (0x49BF50) belongs to the lowest-numbered sector whose border list has it
-        int border = value - 31;
+        int border = warmap::BorderOfValue(value);      // (round 492: past the earth's border base)
         for (int sector = 1; sector <= warmap::Count(); sector++)
             for (int b : warmap::Borders(sector))
                 if (border > 0 && b == border) return sector;
@@ -440,7 +440,7 @@ namespace wow
     // hands (0x418890); here they're rebuilt when either has changed.
     void WarMap::BuildSectorPaths()
     {
-        std::array<int, warmap::SectorCount + 1> from{};
+        std::array<int, warmap::SectorCapacity + 1> from{};
         for (int s = 1; s <= warmap::Count(); s++) from[size_t(s)] = owner[size_t(s)] * 2 + (HasCommandPost(s) ? 1 : 0);
         if (pathsBuilt && from == pathsBuiltFrom) return;
         pathsBuilt = true;
@@ -569,7 +569,7 @@ namespace wow
     void WarMap::ShadeSectors()
     {
         levels.fill(warmap::NormalLevel);
-        std::array<float, warmap::SectorCount + 1> v{};
+        std::array<float, warmap::SectorCapacity + 1> v{};
         if (viewMode == 2) v = efficiency;
         if (viewMode == 1)
             for (const Counter& k : counters)
@@ -1692,7 +1692,7 @@ namespace wow
     // too).
     void WarMap::ArriveTogether()
     {
-        std::array<float, warmap::SectorCount + 1> longest{};
+        std::array<float, warmap::SectorCapacity + 1> longest{};
         for (const Counter& k : counters)
             if (k.Travelling()) longest[size_t(k.path.back())] = std::max(longest[size_t(k.path.back())], k.hoursLeft);
         for (Counter& k : counters)
@@ -1827,11 +1827,11 @@ namespace wow
             // every pixel takes its colour from the level its sector map value has
             std::array<int, 256> lv = levels;
             // every border, from the owners either side (a coastline has the sea on its other side)
-            std::array<int, 128> sideA{}, sideB{};
+            std::array<int, 256> sideA{}, sideB{};
             for (int sector = 1; sector <= warmap::Count(); sector++)
                 for (int border : warmap::Borders(sector))
-                    if (border > 0 && border < 128) (sideA[size_t(border)] ? sideB : sideA)[size_t(border)] = sector;
-            for (int border = 1; border < 128 && border + 31 < 256; border++)
+                    if (border > 0 && border < 256) (sideA[size_t(border)] ? sideB : sideA)[size_t(border)] = sector;
+            for (int border = 1; border < 256 && warmap::BorderValue(border) < 256; border++)
             {
                 int a = sideA[size_t(border)], b = sideB[size_t(border)];
                 if (!a) continue;
@@ -1849,7 +1849,7 @@ namespace wow
                         else level = FrontLevel;
                     }
                 }
-                lv[size_t(border + 31)] = level;
+                lv[size_t(warmap::BorderValue(border))] = level;
             }
             const uint32_t* palettes[256];
             for (int v = 0; v < 256; v++) palettes[v] = shade->Level(lv[size_t(v)]);
@@ -2860,7 +2860,7 @@ namespace wow
     // waits there.
     void WarMap::DetectBattles()
     {
-        std::array<int, warmap::SectorCount + 1> mine{}, theirs{};
+        std::array<int, warmap::SectorCapacity + 1> mine{}, theirs{};
         for (const Counter& k : counters)
             if (k.kind <= 1 && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::Count())
                 (k.players ? mine : theirs)[size_t(k.sector)] += k.count;
@@ -3343,7 +3343,7 @@ namespace wow
     // 0x4228B0) while the other does too won't (a battle to come).
     bool WarMap::SpeedChangeAllowed() const
     {
-        std::array<int, warmap::SectorCount + 1> mine{}, theirs{};
+        std::array<int, warmap::SectorCapacity + 1> mine{}, theirs{};
         for (const Counter& k : counters)
         {
             if (k.kind > 1 || k.Travelling() || k.sector < 1 || k.sector > warmap::Count()) continue;
@@ -3516,7 +3516,7 @@ namespace wow
     // wherever the layout put them, so this, not the regular game's two capitals
     int WarMap::OwnHeartland() const
     {
-        std::array<int, warmap::SectorCount + 1> n{};
+        std::array<int, warmap::SectorCapacity + 1> n{};
         for (const Counter& k : counters)
             if (Own(k.players) && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::Count()) n[size_t(k.sector)] += std::max(1, k.count);
         int best = 0;

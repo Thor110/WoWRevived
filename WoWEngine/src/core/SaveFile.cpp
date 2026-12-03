@@ -335,6 +335,29 @@ namespace wow
         return at;
     }
 
+    SaveSector SaveSector::Empty()
+    {
+        SaveSector s;
+        s.rest.assign(140, 0);
+        Put32(s.rest, 0, 2);
+        std::memcpy(&s.rest[4], "DMGL", 4);
+        return s;
+    }
+
+    const SaveSector& SaveFile::Sector(int s) const
+    {
+        static const SaveSector empty = SaveSector::Empty();
+        if (s == 0) return sector0;
+        return s >= 1 && s <= int(sectors.size()) ? sectors[size_t(s - 1)] : empty;
+    }
+
+    void SaveFile::SetSectorCount(int n)
+    {
+        n = std::max(n, 30);
+        while (int(sectors.size()) < n) sectors.push_back(SaveSector::Empty());
+        if (int(sectors.size()) > n) sectors.resize(size_t(n));
+    }
+
     int SaveSector::Owner() const { return int(Get32(rest, 0)); }
     void SaveSector::SetOwner(int owner) { Put32(rest, 0, uint32_t(owner)); }
 
@@ -433,11 +456,26 @@ namespace wow
             if (u32(4) != EngineSaveVersion) throw FormatError("save: the engine's save version " + std::to_string(u32(4)) + " isn't known");
             const uint32_t word = u32(8), c = word & CampaignFlags::KindMask;
             if ((word & ~(CampaignFlags::KindMask | CampaignFlags::Known)) != 0 || c > uint32_t(Campaign::MartianCivilWar) ||
-                (c == uint32_t(Campaign::Regular) && !(word & (CampaignFlags::Custom | CampaignFlags::Multiverse))))
+                (c == uint32_t(Campaign::Regular) && !(word & (CampaignFlags::Custom | CampaignFlags::Multiverse | CampaignFlags::WideSectors))))
                 throw FormatError("save: unknown campaign " + std::to_string(word));
             campaign = Campaign(c);
             flags = word & ~CampaignFlags::KindMask;
             data = whole.subspan(EngineSaveHeader);
+        }
+        // (round 492) sectors past 30: the engine's block, found from the end; the rest read as the original's
+        int total = 30;
+        std::span<const uint8_t> wide;
+        if (flags & CampaignFlags::WideSectors)
+        {
+            if (data.size() < 8 || std::memcmp(&data[data.size() - 4], "SCTN", 4) != 0) throw FormatError("save: the sectors past 30 aren't there");
+            const size_t at = size_t(Get32(std::vector<uint8_t>(data.end() - 8, data.end() - 4), 0));
+            if (at + 12 > data.size() - 8 || std::memcmp(&data[at], "SCTN", 4) != 0) throw FormatError("save: the sectors past 30 aren't where the end says");
+            wide = data.subspan(at, data.size() - 8 - at);
+            data = data.subspan(0, at);
+            Reader head{ wide, 4 };
+            if (head.U32() != 1) throw FormatError("save: the sectors past 30 in a version this engine doesn't know");
+            total = int(head.U32());
+            if (total <= 30 || total > 50) throw FormatError("save: " + std::to_string(total) + " sectors");
         }
         Reader r{ data };
         SaveFile s;
@@ -522,7 +560,7 @@ namespace wow
                     // the next route's header: the first place after this one's units that reads as one (sectors
                     // 1-30, the flags 0 or 1, the 5, a path from its origin to its destination, a count, and a
                     // unit's type and SELO after it)
-                    auto sector = [](uint32_t v) { return v >= 1 && v <= 30; };
+                    auto sector = [total](uint32_t v) { return v >= 1 && v <= uint32_t(total); };
                     for (size_t h = r.p + 4; h + 37 <= sector0At && end == std::string::npos; h++)
                     {
                         Reader peek{ data, h };
@@ -585,34 +623,44 @@ namespace wow
         if (first == std::string::npos) throw FormatError("save: no sectors");
         s.sector0.rest.assign(data.begin() + std::ptrdiff_t(r.p), data.begin() + std::ptrdiff_t(first));
         r.p = first;
-        for (int sector = 1; sector <= 30; sector++)
-        {
-            SaveSector& sec = s.sectors[size_t(sector - 1)];
-            r.Tag("SECT");
-            for (int l = 0; l < 6; l++)
+        // each sector: SECT, the six lists, then its rest up to the next SECT (the last's up to the end)
+        auto readSectors = [&](Reader& rr, std::span<const uint8_t> dd, int first, int last) {
+            for (int sector = first; sector <= last; sector++)
             {
-                r.Tag(ListTags[l]);
-                r.Tag("WMOB");
-                uint32_t count = r.U32();
-                size_t end;
-                if (l < 5)
+                SaveSector& sec = s.sectors[size_t(sector - 1)];
+                rr.Tag("SECT");
+                for (int l = 0; l < 6; l++)
                 {
-                    end = std::string::npos;
-                    for (size_t q = r.Find(ListTags[l + 1], r.p); q != std::string::npos; q = r.Find(ListTags[l + 1], q + 4))
-                        if (r.At("WMOB", q + 4)) { end = q; break; }
+                    rr.Tag(ListTags[l]);
+                    rr.Tag("WMOB");
+                    uint32_t count = rr.U32();
+                    size_t end;
+                    if (l < 5)
+                    {
+                        end = std::string::npos;
+                        for (size_t q = rr.Find(ListTags[l + 1], rr.p); q != std::string::npos; q = rr.Find(ListTags[l + 1], q + 4))
+                            if (rr.At("WMOB", q + 4)) { end = q; break; }
+                    }
+                    else
+                    {
+                        end = rr.Find("DMGL", rr.p);
+                        if (end != std::string::npos) end -= 4;
+                    }
+                    if (end == std::string::npos || end < rr.p) throw FormatError("save: sector " + std::to_string(sector) + " doesn't read");
+                    sec.lists[size_t(l)] = rr.Objects(l, count, end, l >= 2 ? 12 : 4);
                 }
-                else
-                {
-                    end = r.Find("DMGL", r.p);
-                    if (end != std::string::npos) end -= 4;
-                }
-                if (end == std::string::npos || end < r.p) throw FormatError("save: sector " + std::to_string(sector) + " doesn't read");
-                sec.lists[size_t(l)] = r.Objects(l, count, end, l >= 2 ? 12 : 4);
+                size_t next = sector < last ? rr.Find("SECT", rr.p) : dd.size();
+                if (next == std::string::npos) throw FormatError("save: sector " + std::to_string(sector + 1) + " missing");
+                sec.rest.assign(dd.begin() + std::ptrdiff_t(rr.p), dd.begin() + std::ptrdiff_t(next));
+                rr.p = next;
             }
-            size_t next = sector < 30 ? r.Find("SECT", r.p) : data.size();
-            if (next == std::string::npos) throw FormatError("save: sector " + std::to_string(sector + 1) + " missing");
-            sec.rest.assign(data.begin() + std::ptrdiff_t(r.p), data.begin() + std::ptrdiff_t(next));
-            r.p = next;
+        };
+        s.SetSectorCount(total);
+        readSectors(r, data, 1, 30);
+        if (total > 30)
+        {
+            Reader w{ wide, 12 };
+            readSectors(w, wide, 31, total);
         }
         return s;
     }
@@ -620,12 +668,15 @@ namespace wow
     std::vector<uint8_t> SaveFile::Write() const
     {
         Writer w;
-        if (TaggedSave(campaign, campaignFlags))
+        const bool wideSectors = sectors.size() > 30;      // (round 492)
+        const uint32_t flags = (campaignFlags & CampaignFlags::Known & ~CampaignFlags::WideSectors) | (wideSectors ? CampaignFlags::WideSectors : 0u);
+        if (TaggedSave(campaign, flags) || wideSectors)
         {
             w.o.insert(w.o.end(), EngineSaveTag, EngineSaveTag + 4);
             w.U32(EngineSaveVersion);
-            w.U32(uint32_t(campaign) | (campaignFlags & CampaignFlags::Known));
+            w.U32(uint32_t(campaign) | flags);
         }
+        const size_t body = w.o.size();
         w.U32(version);
         w.Tag("GAME");
         w.U32(uint32_t(game.size()));
@@ -683,8 +734,7 @@ namespace wow
         w.U32(podHours);
         w.U32(pods);
         w.Bytes(sector0.rest);
-        for (const SaveSector& sec : sectors)
-        {
+        auto sectorOut = [&](const SaveSector& sec) {
             w.Tag("SECT");
             for (int l = 0; l < 6; l++)
             {
@@ -692,6 +742,18 @@ namespace wow
                 w.List(sec.lists[size_t(l)]);
             }
             w.Bytes(sec.rest);
+        };
+        for (size_t i = 0; i < 30 && i < sectors.size(); i++) sectorOut(sectors[i]);
+        if (wideSectors)
+        {
+            // (round 492) the engine's block for sectors 31 on, and where it starts at the very end
+            const uint32_t at = uint32_t(w.o.size() - body);
+            w.Tag("SCTN");
+            w.U32(1);
+            w.U32(uint32_t(sectors.size()));
+            for (size_t i = 30; i < sectors.size(); i++) sectorOut(sectors[i]);
+            w.U32(at);
+            w.Tag("SCTN");
         }
         return std::move(w.o);
     }
@@ -744,7 +806,7 @@ namespace wow
     std::optional<bool> PlayerHumanIn(const SaveFile& save)
     {
         size_t human = 0, martian = 0;
-        for (int sector = 1; sector <= 30; sector++)
+        for (int sector = 1; sector <= save.SectorCount(); sector++)
         {
             const SaveSector& sec = save.Sector(sector);
             const int owner = sec.Owner();

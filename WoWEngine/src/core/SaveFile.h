@@ -20,6 +20,12 @@
 //   sectors 1-30: SECT, then six lists, HUNI AUNI HCON ACON HRES ARES (the H lists the side being played), each
 //          "WMOB" u32 count and the objects; then u32 owner, DMGL and the rest                0x43C5E0, 0x421B80
 //
+// (round 492, V034-PLAN.md 1.10) A made earth of more than 30 sectors (the tag's CampaignFlags::WideSectors): the
+// original's layout as above for sectors 1-30, then the engine's own block, versioned as SAVES.md's "each block's own
+// width" asks: "SCTN", u32 its version (1), u32 the sectors in all (31-50), then sectors 31 on, each as 1-30 are;
+// and last, u32 where "SCTN" starts (from the end of the tag) and "SCTN" again, so a reader finds the block from the
+// end and the original's part stays exactly the original's.
+//
 // An object (0x421B80 writes its type, then its own writer): u32 type, two f32s for a construction or a resource,
 // SELO u32 id, x, y, WMOB u32 sector, then its battle map part (BMOL: its units, each with SELO ids of their own).
 #pragma once
@@ -158,6 +164,8 @@ namespace wow
     {
         std::array<std::vector<SaveObject>, 6> lists;
         std::vector<uint8_t> rest;     // u32 owner, DMGL and the sector's own data
+        // (round 492) a sector no one holds, no damage map, its economy 0 (140 bytes, as the start files' empty ones)
+        static SaveSector Empty();
         int Owner() const;
         void SetOwner(int owner);
         // The sector's Damage Layer (DMGL after the owner, 0x405100 / 0x4051B0): "DMGL", u32 width, height, the
@@ -184,7 +192,7 @@ namespace wow
         std::vector<SaveRoute> routes;
         uint32_t podHours = 0, pods = 0;
         SaveSector sector0;            // its lists are always empty
-        std::array<SaveSector, 30> sectors;
+        std::vector<SaveSector> sectors = std::vector<SaveSector>(30);    // (round 492) 30, or up to 50 (WideSectors)
 
         // Throws FormatError when the data isn't a save this can read exactly.
         static SaveFile Parse(std::span<const uint8_t> data);
@@ -192,8 +200,11 @@ namespace wow
 
         std::string Name() const;
         void SetName(const std::string& latin1);
-        SaveSector& Sector(int s) { return s == 0 ? sector0 : sectors[size_t(s - 1)]; }
-        const SaveSector& Sector(int s) const { return s == 0 ? sector0 : sectors[size_t(s - 1)]; }
+        // (round 492) a sector past the save's last: the save grows to it (each new one Empty); read, an empty one
+        SaveSector& Sector(int s) { if (s > int(sectors.size())) SetSectorCount(s); return s == 0 ? sector0 : sectors[size_t(s - 1)]; }
+        const SaveSector& Sector(int s) const;
+        int SectorCount() const { return int(sectors.size()); }
+        void SetSectorCount(int n);     // never fewer than the original's 30
 
         // Object ids (0x4A....): 32768 of them, the lowest free one first.
         std::vector<bool> UsedIds() const;

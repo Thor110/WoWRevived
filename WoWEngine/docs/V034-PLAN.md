@@ -135,7 +135,7 @@ work; DECISIONS.md round 485.)
   save state for a campaign or something"): on a travelling counter in the war map and save editors, a double click
   makes it arrive at once, the right button calls it back (cancelled), and the wheel moves it along its route, so a
   save can hold units part way between sectors, as the save's own travel fields already allow
-- [~] 1.7j Every editor and tool reachable from everywhere (round 461, the owner: "make sure it all flows evenly and
+- [x] 1.7j Every editor and tool reachable from everywhere (round 461, the owner: "make sure it all flows evenly and
   freely between the tools and editors, for example the AI editor could be accessible while in the battlemap editor, it
   could in theory handle other things too like text editor etc, they could all be launchable from anywhere in the
   warmap or battlemap in their own way"): done, Ctrl+F1-F8 from the battle map editor (it's left as Return to Warmap
@@ -153,7 +153,7 @@ work; DECISIONS.md round 485.)
   editor's game), not in the middle of play. Round 483: a Multiverse game opened in the editor, Edit sector, "Make it
   the Humans' / Martians' home": the line's homes= written beside the save, the side's base moved with it, the earth
   made again on the reload, Ctrl+Z (the editor's Undo) putting both back. The original earth's homes are 2.17's
-- [ ] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
+- [x] 1.10 More than 30 sectors (round 454, the owner: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle"): the warning is in (all 30 drawn says so); past 30 needs the
   war map's sector tables, the saves (the original's form holds 30) and the counters widened, a save form of the
   engine's own for such earths, the original's left alone. (Round 457, the owner: "the 30 sector saves in theory can
@@ -161,6 +161,10 @@ work; DECISIONS.md round 485.)
   to it at most, that is our goal, from there everything else is our engine and beyond": first, every earth of 30 or
   fewer sectors written in the original's own save form, whatever its shape, so the original game could load it as far
   as its transform allows; past that, the engine's own form)
+  (Done in round 492: up to 50 sectors, warned once at 30 then drawn past it (the drawing and Add); the war map's
+  tables hold 50, the sector map's borders numbered after the sectors past 30; the save's sectors 31 on in the
+  engine's versioned SCTN block after the original's 30; DECISIONS.md round 492. Past 50: the sector map's values
+  two bytes.)
 - [x] 1.11 Tools from toggles (round 454, the owner: "cycle mouse wheel to add new sectors and it could have another
   toggle to randomly add them or add them all from a point, either selected or hovered, another toggle, all these
   binary toggles add up to simple tool combinations for the warmap painting"): the wheel adds (and takes out) sectors
@@ -193,8 +197,9 @@ work; DECISIONS.md round 485.)
   shaded relief once Phase 3 makes it
 - [ ] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
   with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes)
-- [ ] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
-  strings (FORMATS.md gap 1)
+- [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
+  strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
+  491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)
 - [ ] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains
 - [ ] 2.8 One full-screen flow through everything (round 455, the owner: "for the editor flow I meant for essentially
   the thing to be full screen and for you to be able to cycle through all view modes and all editor modes would flow

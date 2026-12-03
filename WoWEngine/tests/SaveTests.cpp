@@ -577,3 +577,40 @@ TEST("save editor: a group grown by one gets a new id; shrunk by one, the count 
     s.Sector(30).lists[0].push_back(o);
     CHECK(SaveFile::Parse(s.Write()).Sector(30).lists[0].back().BattleUnitCount() == 3);
 }
+
+// (round 492, V034-PLAN.md 1.10) a made earth of more than 30 sectors: the original's layout for 1-30, then the
+// engine's own versioned block for 31 on, found from the end; read back the same, and a save of 30 stays the original's
+TEST("save: sectors past 30 in the engine's own block, read back the same")
+{
+    SaveFile s = MakeSave();
+    s.campaignFlags = CampaignFlags::Multiverse;
+    const std::vector<uint8_t> thirty = s.Write();
+    CHECK(!(SaveFile::Parse(thirty).campaignFlags & CampaignFlags::WideSectors));
+    CHECK_EQ(SaveFile::Parse(thirty).SectorCount(), 30);
+    s.Sector(45).SetOwner(1);       // (the save grows to it)
+    s.Sector(40).rest = SectorRest(0);
+    CHECK_EQ(s.SectorCount(), 45);
+    CHECK_EQ(s.Sector(44).Owner(), 2);
+    const std::vector<uint8_t> first = s.Write();
+    REQUIRE(first.size() > thirty.size());
+    // the original's part is the 30-sector save's, but for the tag's flag
+    CHECK(std::equal(thirty.begin() + 12, thirty.end(), first.begin() + 12));
+    const SaveFile back = SaveFile::Parse(first);
+    CHECK(back.campaignFlags & CampaignFlags::WideSectors);
+    CHECK_EQ(back.SectorCount(), 45);
+    CHECK_EQ(back.Sector(45).Owner(), 1);
+    CHECK_EQ(back.Sector(40).Owner(), 0);
+    CHECK_EQ(back.Sector(3).Owner(), 1);
+    CHECK(back.Write() == first);
+    // the owners read straight from the bytes (the load menu's) reach past 30 too
+    const std::vector<int> owners = SaveInfo::SectorOwners(first);
+    REQUIRE(owners.size() >= 46);
+    CHECK_EQ(owners[45], 1);
+    // the block's version unknown: refused, not misread
+    std::vector<uint8_t> later = first;
+    const size_t at = 12 + size_t(later[later.size() - 8] | later[later.size() - 7] << 8 | later[later.size() - 6] << 16 | later[later.size() - 5] << 24);
+    later[at + 4] = 2;
+    bool threw = false;
+    try { (void)SaveFile::Parse(later); } catch (const std::exception&) { threw = true; }
+    CHECK(threw);
+}

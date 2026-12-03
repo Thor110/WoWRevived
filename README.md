@@ -919,6 +919,8 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **More than 30 sectors**: a made earth can have up to 50. Drawing past 30 warns once ( the original's most ), then
+  goes on; the earth editor's Add the same. Such an earth plays, saves and loads in WoW Engine only.
 - **Ctrl+F1** to **Ctrl+F10** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a

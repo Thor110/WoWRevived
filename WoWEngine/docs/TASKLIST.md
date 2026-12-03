@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 492: 1.10, more than 30 sectors: up to 50, warned once at 30, the save's own SCTN block for 31 on; Phase 1 done.)
 (Round 491: 1.7j's TEXT, OBJ and SFX editors, Ctrl+F8-F10, on one .ojd core; replays keep their data line and save nothing while playing.)
 (Round 490: 1.7j's AI editor, Ctrl+F7, AI.ojd explained and edited, kept to the original by default; the OJD editor left.)
 (Round 489: 1.7j's text, T over the battle map editor's battle; the AI and OJD editors from WoW Viewer left.)

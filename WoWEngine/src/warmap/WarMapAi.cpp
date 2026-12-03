@@ -835,7 +835,7 @@ namespace wow
     {
         ai.cursor = 0;
         aiFront.clear();
-        std::array<bool, warmap::SectorCount + 1> front{};
+        std::array<bool, warmap::SectorCapacity + 1> front{};
         for (int s = 1; s <= warmap::Count(); s++)
             front[size_t(s)] = owner[size_t(s)] == 1 && !AiNeighbours(s, 2).empty();
         for (int s = 1; s <= warmap::Count(); s++)

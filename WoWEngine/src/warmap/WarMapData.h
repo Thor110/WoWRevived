@@ -22,7 +22,12 @@ namespace wow::warmap
     // Modern option off by default (the original prints 00am and 00pm)
     inline bool& TwelveOClock() { static bool on = false; return on; }
 
-    constexpr int SectorCount = 30;
+    constexpr int SectorCount = 30;     // the original's sectors (its tables, its saves' sector block)
+    // (round 492, V034-PLAN.md 1.10, the owner: "if you try to draw twice at 30 sectors it can warn and then make a
+    // larger map than the original could handle") the most a made earth of the engine's own may have. The sector map
+    // is a byte a pixel, a value for each sector and each border (an earth's borders stay under 4 for each sector, a
+    // flat map's), so 50 sectors and their borders fit in 255; past it the map's values would need two bytes.
+    constexpr int SectorCapacity = 50;
     constexpr int MapWidth = 1498, MapHeight = 2544;
     constexpr int MapGType = 0x7D, SectorMapGType = 0x7E;
     constexpr int MiniMapGType = 0x7F, MiniMapHighlightGType = 0x82, MiniSectorGType = 0x83;
@@ -329,16 +334,20 @@ namespace wow::warmap
     struct Geography
     {
         int count = SectorCount;
-        std::array<SectorInfo, SectorCount + 1> info{};     // as the exe's table: a sector's waypoint in the entry before
-        std::array<std::array<int, 16>, SectorCount + 1> borders{};      // 0 ended
+        std::array<SectorInfo, SectorCapacity + 1> info{};     // as the exe's table: a sector's waypoint in the entry before
+        std::array<std::array<int, 16>, SectorCapacity + 1> borders{};      // 0 ended
         std::vector<SectorLink> links;
         std::vector<RouteLink> routeLinks;
-        std::array<std::array<int, 16>, SectorCount + 1> neighbours{};   // -1 ended
-        std::array<bool, 32> landlocked{};
-        std::array<std::array<bool, SectorCount + 1>, SectorCount + 1> adjacent{};
-        std::array<int, SectorCount + 1> land{};            // the original sector whose battle map a sector borrows
-        std::array<std::string, SectorCount + 1> names;     // empty: the game's (TEXT.ojd)
+        std::array<std::array<int, 16>, SectorCapacity + 1> neighbours{};   // -1 ended
+        std::array<bool, SectorCapacity + 1> landlocked{};
+        std::array<std::array<bool, SectorCapacity + 1>, SectorCapacity + 1> adjacent{};
+        std::array<int, SectorCapacity + 1> land{};            // the original sector whose battle map a sector borrows
+        std::array<std::string, SectorCapacity + 1> names;     // empty: the game's (TEXT.ojd)
         int humanHome = 30, martianHome = 3;
+        // (round 492) the sector map's values: 1-count the sectors, past borderBase a border (border = value - borderBase).
+        // The original's and every earth of 30 or fewer keep HWMHI's 31; an earth of more its own count, so its borders
+        // follow its sectors
+        int borderBase = 31;
         // (round 437) where the Martians' pods land, one drawn by rand() & 7 (0x41A330's byte_4B9DE8, near the Martians'
         // home); a made earth's the 8 sectors nearest its Martian home ([Modern] "Pods on made earths")
         std::array<int, 8> podSectors{ 2, 4, 6, 7, 8, 9, 10, 11 };
@@ -352,7 +361,7 @@ namespace wow::warmap
         int width = MapWidth, height = MapHeight;
         double miniScale = 0;
         int miniX = 0, miniY = 0;
-        std::array<int, SectorCount + 1> pointOf{};         // generated: each sector's point's number, as drawn (the moves')
+        std::array<int, SectorCapacity + 1> pointOf{};         // generated: each sector's point's number, as drawn (the moves')
         std::vector<std::pair<int, int>> points;            // (round 383) generated: each drawn point's place (-1, -1 cut)
     };
 
@@ -389,11 +398,11 @@ namespace wow::warmap
     // the earth a game is played on (nothing: the original's)
     inline void SetGeography(std::shared_ptr<const Geography> g) { ActiveGeography() = std::move(g); }
     inline int Count() { return Geo().count; }
-    inline const SectorInfo& Bounds(int sector) { return Geo().info[size_t(sector >= 0 && sector <= SectorCount ? sector : 0)]; }
-    inline const std::array<int, 16>& Borders(int sector) { return Geo().borders[size_t(sector >= 0 && sector <= SectorCount ? sector : 0)]; }
+    inline const SectorInfo& Bounds(int sector) { return Geo().info[size_t(sector >= 0 && sector <= SectorCapacity ? sector : 0)]; }
+    inline const std::array<int, 16>& Borders(int sector) { return Geo().borders[size_t(sector >= 0 && sector <= SectorCapacity ? sector : 0)]; }
     inline int LandOf(int sector) { return sector >= 1 && sector <= Count() ? Geo().land[size_t(sector)] : sector; }
 
-    inline bool Landlocked(int sector) { return sector >= 0 && sector < 32 && Geo().landlocked[size_t(sector)]; }
+    inline bool Landlocked(int sector) { return sector >= 0 && sector <= SectorCapacity && Geo().landlocked[size_t(sector)]; }
 
     inline Point Waypoint(int sector)
     {
@@ -453,8 +462,12 @@ namespace wow::warmap
     inline int SectorOfValue(int value) { return value >= 1 && value <= Count() ? value : 0; }
 
     // What a sector map value is: a sector (1-30), a border, or the sea (0).
-    inline int BorderOfValue(int value) { return value >= 32 ? value - 31 : 0; }
-    inline int NameText(int sector) { return 0x002 + sector; }
+    inline int BorderOfValue(int value) { return value > Geo().borderBase ? value - Geo().borderBase : 0; }
+    inline int BorderValue(int border) { return border + Geo().borderBase; }
+    // a sector's name: TEXT.ojd's 0x002 + sector for the original's 30; (round 492) past them, ids of the engine's own
+    // far from any text (a made earth's names are set over them, Earth.cpp)
+    constexpr int WideNameText = 0x7000;
+    inline int NameText(int sector) { return sector <= SectorCount ? 0x002 + sector : WideNameText + sector; }
 
     // The game clock (the calendar, 0x41F550): its time in hours goes up by Speeds[speed] / 30 every game update
     // (0x41F640 keeps speed / "Game Frequency" at +0x2C, 0x41F6C0 adds it), and each whole hour moves the date on

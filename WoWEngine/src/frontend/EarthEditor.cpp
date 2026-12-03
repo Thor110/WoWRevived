@@ -173,7 +173,7 @@ namespace wow
                             const int sx = std::min(g->width - 1, int((x + 0.5) * scale)), sy = std::min(g->height - 1, int((y + 0.5) * scale));
                             const size_t i = size_t(sy) * size_t(g->width) + size_t(sx);
                             const int v = g->sectorMap[i], l = g->labels[i];
-                            lab[size_t(y) * size_t(pw) + size_t(x)] = v == 0 ? 0 : l > 0 && l <= warmap::SectorCount ? l : -1;
+                            lab[size_t(y) * size_t(pw) + size_t(x)] = v == 0 ? 0 : l > 0 && l <= warmap::SectorCapacity ? l : -1;
                         }
                     for (int y = 0; y < ph; y++)
                         for (int x = 0; x < pw; x++)
@@ -385,7 +385,7 @@ namespace wow
                         if (BorderPoints(ex, ey, a, b)) { borderA = a; borderB = b; borderX = ex; borderY = ey; return std::nullopt; }
                     }
                     const int s = SectorAt(ex, ey);
-                    if (s > 0 && s <= warmap::SectorCount) { dragPoint = shown->get()->pointOf[size_t(s)]; dragFromX = x; dragFromY = y; }
+                    if (s > 0 && s <= warmap::SectorCapacity) { dragPoint = shown->get()->pointOf[size_t(s)]; dragFromX = x; dragFromY = y; }
                     return std::nullopt;
                 }
                 if (borderA >= 0)
@@ -425,7 +425,7 @@ namespace wow
                         const size_t i = size_t(yy) * size_t(g->width) + size_t(xx);
                         if (g->sectorMap[i] > 31) continue;
                         const int l = g->labels[i];
-                        if (l <= 0 || l > warmap::SectorCount) continue;
+                        if (l <= 0 || l > warmap::SectorCapacity) continue;
                         if (!a) a = l; else if (l != a) b = l;
                     }
                 if (!a || !b) return false;
@@ -458,7 +458,7 @@ namespace wow
                 if ((key == SDLK_DELETE || key == SDLK_X) && at)
                 {
                     const int s = SectorAt(ex, ey);
-                    if (s > 0 && s <= warmap::SectorCount) return Command{ CmdEarthCut, shown->get()->pointOf[size_t(s)] };
+                    if (s > 0 && s <= warmap::SectorCapacity) return Command{ CmdEarthCut, shown->get()->pointOf[size_t(s)] };
                     return std::nullopt;
                 }
                 if (key == SDLK_EQUALS || key == SDLK_KP_PLUS) return Command{ CmdEarthSize, 1 };
@@ -472,7 +472,7 @@ namespace wow
                 if (key == SDLK_M && at)                                    // (round 388: merged into its main neighbour)
                 {
                     const int sct = SectorAt(ex, ey);
-                    if (sct > 0 && sct <= warmap::SectorCount) return Command{ CmdEarthMerge, shown->get()->pointOf[size_t(sct)] };
+                    if (sct > 0 && sct <= warmap::SectorCapacity) return Command{ CmdEarthMerge, shown->get()->pointOf[size_t(sct)] };
                 }
                 if (key == SDLK_N) return Command{ CmdEarthReset, 1 };
                 if (key == SDLK_BACKSPACE) return Command{ CmdEarthUndoMove, 0 };
@@ -544,7 +544,7 @@ namespace wow
             // or fill a new sector (the first number not drawn) until a colour is picked; New sector turns it back on
             bool autoNew = true;
             int borderColour = 0;                   // the border brush's sector: the one its stroke started in
-            std::string placedText, fullText, borderSeaText, toolHelp, addedText, landOnlyText, addHelp, placeHelp, borderHelp, shapeText;
+            std::string placedText, fullText, mostText, borderSeaText, toolHelp, addedText, landOnlyText, addHelp, placeHelp, borderHelp, shapeText;
             // (round 454, the owner: "drop new sectors in similar size to the others and have them bounce around a
             // little like jelly, still attached, but one piece maintaining volume"; "try to maintain shape too ... a
             // tool slider 0 - 1") Add sector, the default tool: a new sector of the mean size dropped in where clicked,
@@ -576,9 +576,17 @@ namespace wow
             bool scriptsOpen = false;
             mutable std::vector<Rect> scriptRows;
 
+            // (round 492, V034-PLAN.md 1.10, the owner: "if you try to draw twice at 30 sectors it can warn and then make
+            // a larger map than the original could handle") the first time all 30 are drawn it says so and lets the
+            // next try go past them, up to the engine's 50; at 50 it says that's the most
+            void SayFull()
+            {
+                if (pic.most < draw::MostSectors) { pic.most = draw::MostSectors; note = fullText; }
+                else note = mostText;
+            }
             void Refused(int why)
             {
-                note = why == draw::Jelly::NotLand ? landOnlyText : why == draw::Jelly::Full ? fullText : why == draw::Jelly::Locked ? lockedNoText : note;
+                note = why == draw::Jelly::NotLand ? landOnlyText : why == draw::Jelly::Full ? (SayFull(), note) : why == draw::Jelly::Locked ? lockedNoText : note;
             }
             void StartJelly(int cx, int cy)
             {
@@ -684,7 +692,7 @@ namespace wow
                 if (tool == SplitTool)
                 {
                     const int n = draw::Split(pic, stroke, v);
-                    if (!n) { note = fullText; return; }
+                    if (!n) { SayFull(); return; }
                     EndStroke();
                     note = enginetext::FillText(enginetext::FillText(splitText, std::to_string(v)), std::to_string(n));
                     colour = n;
@@ -709,8 +717,8 @@ namespace wow
             mutable int cacheVersion = -1, version = 0;
             mutable double cacheZoom = 0, cacheX = 0, cacheY = 0;
             mutable int cacheW = 0, cacheH = 0;
-            mutable std::array<std::pair<double, double>, warmap::SectorCount + 1> middles{};
-            mutable std::array<int, warmap::SectorCount + 1> areas{};
+            mutable std::array<std::pair<double, double>, warmap::SectorCapacity + 1> middles{};
+            mutable std::array<int, warmap::SectorCapacity + 1> areas{};
             mutable int middlesVersion = -1;
 
             EarthDrawScreen(Resources& res, int background, int group) : Screen(0x907B, res, background, group) {}
@@ -802,23 +810,23 @@ namespace wow
             {
                 Middles();
                 int n = 0;
-                for (int s = 1; s <= warmap::SectorCount; s++) n += areas[size_t(s)] > 0;
+                for (int s = 1; s <= warmap::SectorCapacity; s++) n += areas[size_t(s)] > 0;
                 return n;
             }
             void Middles() const
             {
                 if (middlesVersion == version) return;
                 middlesVersion = version;
-                std::array<double, warmap::SectorCount + 1> sx{}, sy{};
+                std::array<double, warmap::SectorCapacity + 1> sx{}, sy{};
                 areas.fill(0);
                 for (int y = 0; y < H; y += 2)
                     for (int x = 0; x < W; x += 2)
                     {
                         const int v = At(x, y);
-                        if (v < 1 || v > warmap::SectorCount) continue;
+                        if (v < 1 || v > warmap::SectorCapacity) continue;
                         sx[size_t(v)] += x; sy[size_t(v)] += y; areas[size_t(v)]++;
                     }
-                for (int s = 1; s <= warmap::SectorCount; s++)
+                for (int s = 1; s <= warmap::SectorCapacity; s++)
                     middles[size_t(s)] = areas[size_t(s)] ? std::pair<double, double>{ sx[size_t(s)] / areas[size_t(s)], sy[size_t(s)] / areas[size_t(s)] } : std::pair<double, double>{ -1, -1 };
             }
             void Zoom(int steps, int x, int y)
@@ -884,7 +892,7 @@ namespace wow
                             lab[size_t(y) * size_t(a.w) + size_t(x)] = ex < 0 || ey < 0 || ex >= W || ey >= H ? -1 : At(ex, ey);
                         }
                     std::array<uint32_t, 256> colours{};
-                    for (int s = 0; s <= warmap::SectorCount; s++) colours[size_t(s)] = warmap::DrawnColour(s);
+                    for (int s = 0; s <= warmap::SectorCapacity; s++) colours[size_t(s)] = warmap::DrawnColour(s);
                     cache.assign(lab.size(), 0xFF14161Au);
                     for (int y = 0; y < a.h; y++)
                         for (int x = 0; x < a.w; x++)
@@ -915,7 +923,7 @@ namespace wow
                     for (int x = 0; x < a.w; x++) put(a.x + x, a.y + y, cache[size_t(y) * size_t(a.w) + size_t(x)]);
                 // each sector's number at its middle
                 Middles();
-                for (int s = 1; s <= warmap::SectorCount; s++)
+                for (int s = 1; s <= warmap::SectorCapacity; s++)
                 {
                     if (!areas[size_t(s)]) continue;
                     const int x = a.x + int((middles[size_t(s)].first - viewX) * zoom), y = a.y + int((middles[size_t(s)].second - viewY) * zoom);
@@ -970,7 +978,7 @@ namespace wow
                 // the colours: the sea, then the sectors
                 box(Rect{ -ox + SideLeft(), -oy + MiddleTop(), Side, ch - Bar - Foot }, 0xFF1B1D22u);
                 const int cell = Cell();
-                for (int v = 0; v <= warmap::SectorCount; v++)
+                for (int v = 0; v <= Swatches(); v++)
                 {
                     const Rect r = Swatch(v, cell);
                     box(r, warmap::DrawnColour(v));
@@ -1029,13 +1037,16 @@ namespace wow
                     }
                 }
             }
-            // the colours: the sea across the top, then sectors 1-15 and 16-30 side by side
-            int Cell() const { return std::clamp((ch - Bar - Foot - 8) / 16, 12, 30); }
+            // the colours: the sea across the top, then sectors 1-15 and 16-30 side by side; (round 492) once the
+            // drawing goes past 30, 1-25 and 26-50
+            int Rows() const { return pic.most > draw::OriginalMost ? draw::MostSectors / 2 : draw::OriginalMost / 2; }
+            int Swatches() const { return Rows() * 2; }
+            int Cell() const { return std::clamp((ch - Bar - Foot - 8) / (Rows() + 1), 8, 30); }
             Rect Swatch(int v, int cell) const
             {
                 const int left = -ox + SideLeft(), top = -oy + MiddleTop();
                 if (v == 0) return Rect{ left + 4, top + 4, Side - 10, cell - 2 };
-                const int column = v <= 15 ? 0 : 1, rowAt = v <= 15 ? v : v - 15;
+                const int column = v <= Rows() ? 0 : 1, rowAt = v <= Rows() ? v : v - Rows();
                 return Rect{ left + 4 + column * (Side - 8) / 2, top + 4 + rowAt * cell, (Side - 8) / 2 - 2, cell - 2 };
             }
 
@@ -1116,7 +1127,7 @@ namespace wow
                     return Press(b);
                 }
                 const int cell = Cell();
-                for (int v = 0; v <= warmap::SectorCount; v++)
+                for (int v = 0; v <= Swatches(); v++)
                 {
                     const Rect r = Swatch(v, cell);
                     if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) { colour = v; autoNew = false; note.clear(); return std::nullopt; }
@@ -1128,7 +1139,7 @@ namespace wow
                 if (tool == Place)
                 {
                     const int v = draw::PlugIn(pic, stroke, ex, ey);
-                    if (!v) { note = fullText; return std::nullopt; }
+                    if (!v) { SayFull(); return std::nullopt; }
                     EndStroke();
                     note = enginetext::FillText(placedText, std::to_string(v));
                     colour = v;
@@ -1215,7 +1226,7 @@ namespace wow
                 case BMirror:
                 {
                     const bool down = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
-                    if (!draw::Mirror(pic, stroke, down)) { stroke.clear(); note = fullText; break; }
+                    if (!draw::Mirror(pic, stroke, down)) { stroke.clear(); SayFull(); break; }
                     EndStroke();
                     note = enginetext::FillText(mirroredText, std::to_string(pic.Count()));
                     break;
@@ -1641,7 +1652,7 @@ namespace wow
         d->H = g->height;
         d->labels.assign(size_t(d->W) * size_t(d->H), 0);
         for (size_t i = 0; i < d->labels.size() && i < g->labels.size(); i++)
-            d->labels[i] = g->labels[i] <= warmap::SectorCount ? g->labels[i] : 0;
+            d->labels[i] = g->labels[i] <= warmap::SectorCapacity ? g->labels[i] : 0;     // (round 492: an earth's 31-50 too)
         // the original's border lines (its sector map's values past 30) are land of no sector: each given the sector
         // beside it, so the drawing has no sea lines through it
         if (!g->generated && g->sectorMap.size() == d->labels.size())
@@ -1656,9 +1667,11 @@ namespace wow
                             if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < d->W && ny[k] < d->H) d->labels[i] = d->labels[size_t(ny[k]) * size_t(d->W) + size_t(nx[k])];
                     }
         d->radius = std::max(4, std::max(d->W, d->H) / 40);      // (round 454: a few screen pixels wide at the whole map, /120 before)
+        // (round 492) an earth already past the original's 30 draws on up to the engine's most
+        if (std::any_of(d->labels.begin(), d->labels.end(), [](uint8_t v) { return v > draw::OriginalMost && v <= draw::MostSectors; })) d->pic.most = draw::MostSectors;
         d->colour = d->Unused();     // (round 454: a new sector by default)
         // (round 453) the homes the earth has (a made earth's numbers are the drawing's, a drawn one's as drawn)
-        d->homes = { uint8_t(std::clamp(g->humanHome, 0, warmap::SectorCount)), uint8_t(std::clamp(g->martianHome, 0, warmap::SectorCount)) };
+        d->homes = { uint8_t(std::clamp(g->humanHome, 0, warmap::SectorCapacity)), uint8_t(std::clamp(g->martianHome, 0, warmap::SectorCapacity)) };
         auto text = [&](int id) { return res.String(id); };
         d->names = { text(enginetext::DrAdd), enginetext::FillText(text(enginetext::DrShape), "50%"), text(enginetext::DrBrush), text(enginetext::DrFill), text(enginetext::DrNewSector), text(enginetext::DrPlace),
                      text(enginetext::DrBorder), text(enginetext::DrHomeHumans), text(enginetext::DrHomeMartians),
@@ -1674,6 +1687,7 @@ namespace wow
         d->newSeedText = text(enginetext::DrNewSeedDone);
         d->placedText = text(enginetext::DrPlaced);
         d->fullText = text(enginetext::DrFull);
+        d->mostText = text(enginetext::DrMost);
         d->borderSeaText = text(enginetext::DrBorderSea);
         d->toolHelp = text(enginetext::DrToolHelp);
         d->addedText = text(enginetext::DrAdded);
@@ -1764,7 +1778,7 @@ namespace wow
             int ex, ey;
             if (steps == 0 || m->mouseX < 0 || !m->ToEarth(m->mouseX, m->mouseY, ex, ey)) return std::nullopt;
             const int s = m->SectorAt(ex, ey);
-            if (s <= 0 || s > warmap::SectorCount) return std::nullopt;
+            if (s <= 0 || s > warmap::SectorCapacity) return std::nullopt;
             const bool side = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;     // (round 383: Shift, all of its side)
             return Command{ CmdEarthGrow, (earthShown->pointOf[size_t(s)] << 8) | (side ? 2 : 0) | (steps > 0 ? 1 : 0) };
         }
@@ -2080,22 +2094,22 @@ namespace wow
                 int sector = 0;
                 for (int k = 1; k <= g->count; k++) if (g->pointOf[size_t(k)] == point) sector = k;
                 if (!sector) return true;
-                std::vector<size_t> touch(size_t(warmap::SectorCount) + 1, 0);
+                std::vector<size_t> touch(size_t(warmap::SectorCapacity) + 1, 0);
                 size_t own = 0;
-                std::vector<size_t> area(size_t(warmap::SectorCount) + 1, 0);
+                std::vector<size_t> area(size_t(warmap::SectorCapacity) + 1, 0);
                 for (int y = 1; y < g->height - 1; y++)
                     for (int x = 1; x < g->width - 1; x++)
                     {
                         const size_t i = size_t(y) * size_t(g->width) + size_t(x);
                         const int l = g->labels[i];
-                        if (l > 0 && l <= warmap::SectorCount) area[size_t(l)]++;
+                        if (l > 0 && l <= warmap::SectorCapacity) area[size_t(l)]++;
                         if (l != sector) continue;
                         own++;
                         for (const size_t n : { i - 3, i + 3, i - 3 * size_t(g->width), i + 3 * size_t(g->width) })
                         {
                             if (n >= g->labels.size()) continue;
                             const int m = g->labels[n];
-                            if (m > 0 && m <= warmap::SectorCount && m != sector) touch[size_t(m)]++;
+                            if (m > 0 && m <= warmap::SectorCapacity && m != sector) touch[size_t(m)]++;
                         }
                     }
                 const int into = int(std::max_element(touch.begin(), touch.end()) - touch.begin());
@@ -2262,11 +2276,11 @@ namespace wow
             fs::create_directories(folder, ec);
             // a paletted picture, each sector's index its number (any paint program keeps it; read back by colour)
             std::array<uint32_t, 256> palette{};
-            for (int v = 0; v < 256; v++) palette[size_t(v)] = warmap::DrawnColour(std::min(v, warmap::SectorCount)) & 0xFFFFFFu;
+            for (int v = 0; v < 256; v++) palette[size_t(v)] = warmap::DrawnColour(std::min(v, warmap::SectorCapacity)) & 0xFFFFFFu;
             try { WriteIndexedPng(folder / (name + ".png"), d->labels.data(), d->W, d->H, palette.data(), false, true); }
             catch (const std::exception& e) { d->note = e.what(); return true; }
             int most = 0;
-            for (uint8_t v : d->labels) if (v <= warmap::SectorCount) most = std::max(most, int(v));
+            for (uint8_t v : d->labels) if (v <= warmap::SectorCapacity) most = std::max(most, int(v));
             s.drawn = name;
             s.sectors = std::max(2, most);
             // (round 453) the homes, numbered as the earth will be: the drawn numbers closed up where one isn't drawn
@@ -2275,7 +2289,7 @@ namespace wow
                 for (uint8_t v : d->labels) present[v] = true;
                 std::array<int, 256> renumber{};
                 int next = 1;
-                for (int v = 1; v <= warmap::SectorCount; v++) if (present[size_t(v)]) renumber[size_t(v)] = next++;
+                for (int v = 1; v <= warmap::SectorCapacity; v++) if (present[size_t(v)]) renumber[size_t(v)] = next++;
                 if (d->homesTouched || before.humanHome || before.martianHome)
                 {
                     s.humanHome = renumber[d->homes[0]];
@@ -2383,6 +2397,8 @@ namespace wow
             {
                 // a new point after the drawn ones (the earlier ones come out as they were), put where the mouse is
                 const int drawn = s.sectors < 0 ? 12 : s.sectors;
+                // (round 492) at the original's 30 it says so once; the next Add goes past it
+                if (drawn == skirmish::OriginalMostSectors && !earthPastAsked) { earthPastAsked = true; earthStatus = res.String(enginetext::EePastOriginal); earthWarn = true; return true; }
                 if (drawn >= skirmish::MaxSectors) { earthStatus = enginetext::FillText(res.String(enginetext::EeBeyond), std::to_string(skirmish::MaxSectors) + " sectors"); earthWarn = true; return true; }
                 s.sectors = drawn + 1;
                 place(drawn, (command.param >> 12) & 4095, command.param & 4095);
@@ -2539,9 +2555,9 @@ namespace wow
                 auto* d = static_cast<EarthDrawScreen*>(screen.get());
                 if (d->changed) { d->note = res.String(enginetext::DrMakeFirst); return; }
                 int sector = 0, ex, ey;
-                if (d->colour > 0 && d->Count() > 0) { d->Middles(); if (d->areas[size_t(std::min(d->colour, warmap::SectorCount))] > 0) sector = d->colour; }
+                if (d->colour > 0 && d->Count() > 0) { d->Middles(); if (d->areas[size_t(std::min(d->colour, warmap::SectorCapacity))] > 0) sector = d->colour; }
                 if (!sector && d->mouseX >= 0 && d->ToEarth(d->mouseX, d->mouseY, ex, ey)) sector = d->At(ex, ey);
-                if (sector < 1 || sector > warmap::SectorCount) { d->note = res.String(enginetext::EdsPickSector); return; }
+                if (sector < 1 || sector > warmap::SectorCapacity) { d->note = res.String(enginetext::EdsPickSector); return; }
                 SDL_Log("Editors: sector %d's battle map from the drawing", sector);
                 GoToEditor(3);
                 editorStartSector = sector;

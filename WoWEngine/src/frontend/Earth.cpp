@@ -183,7 +183,7 @@ namespace wow
                             continue;
                         }
                         // the earth's own borders, dark (the sector map's lines, 32 and up)
-                        if (g.sectorMap[i] > 31) { map.pixels[i] = Pick(landRamp, 0.02); continue; }
+                        if (g.sectorMap[i] > g.borderBase) { map.pixels[i] = Pick(landRamp, 0.02); continue; }
                         constexpr int Bands = 6;
                         auto bandAt = [&](int xx, int yy) { return std::min(Bands - 1, int(relief(xx, yy) * Bands / 256.0)); };
                         const int band = bandAt(x, y);
@@ -246,7 +246,7 @@ namespace wow
                     if (edge) mini.pixels[i] = landRamp.front();
                 }
             // each sector's highlight on the mini-map (HSECTOR.SPR's frames): its outline, the rest clear
-            for (int s = 0; s <= warmap::SectorCount; s++)
+            for (int s = 0; s <= std::max(warmap::SectorCount, g.count); s++)     // (round 492: an earth of more, each its own)
             {
                 IndexedImage f{ MiniW, MiniH, std::vector<uint8_t>(size_t(MiniW) * MiniH, 0) };
                 if (s >= 1 && s <= g.count)

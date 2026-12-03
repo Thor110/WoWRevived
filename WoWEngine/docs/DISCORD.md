@@ -186,3 +186,4 @@ new lines go at the end.
 - Battle map editor: T opens the game's texts over the battle: rename a unit, a sector, anything, saved as a mod if you like.
 - Ctrl+F7, the AI editor: AI.ojd opened and explained, byte by byte. Change what the computer thinks each unit is worth and where it builds, then use it in your game, save it as a mod, or put it in the original game's folder: by default every change stays within what the original game loads.
 - Ctrl+F8, F9 and F10: the TEXT, OBJ and SFX editors. Every record of the game's other three .ojd files explained and editable, linked together (a text's sound, a unit's name and AI entry), kept to what the original loads by default. Replays now remember the data they were played with, and never save anything while playing.
+- Made earths past the original's 30 sectors: draw up to 50 (it warns once at 30, then lets you go on), play them, save and load them. Seeds you already have make the same earths as before.

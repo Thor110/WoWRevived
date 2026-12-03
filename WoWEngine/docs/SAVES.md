@@ -86,6 +86,11 @@ the tip of the original game complexity save lens".
   (a byte where the original has a byte), v2 two bytes, and so on, a block widened only when what it holds needs it.
   So a save stays the original's wherever it can, and its shape alone says which game and which variation can read
   it. The sector block (past 30, V034-PLAN.md 1.10) is the first that will need it.
+- **(Round 492) The sector block past 30, done**: a made earth of 31-50 sectors keeps the original's layout for
+  sectors 1-30, then "SCTN", u32 the block's version (1), u32 the sectors in all, sectors 31 on as 1-30 are written;
+  then u32 where "SCTN" starts (counted from the end of the engine's tag) and "SCTN" again, the save's last 8 bytes,
+  so a reader finds it from the end. The tag's campaign word has WideSectors (0x4000); an engine from before refuses
+  it. A save of 30 or fewer is byte for byte as before. (core/SaveFile.h; SaveTests "sectors past 30".)
 
 The owner took this further for Sieve (round 459): addresses written as scales (`symbol^n`), counts by their byte-sized
 factors (128 = 64 x 2 = 32 x 4 = 16 x 8, each layer up to 256 by 256), aimed at real files' patterns; his words are in

@@ -27,7 +27,9 @@ namespace wow::skirmish
     constexpr int OldBuilders = 100, DefaultBuilders = 10;
 
     enum class Kind : int { Battle = 0, WarMap = 1 };
-    constexpr int MinSectors = 2, MaxSectors = 30;     // (round 369) a Multiverse earth's (30 for now: MULTIVERSE.md)
+    // (round 369) a Multiverse earth's sectors; (round 492, V034-PLAN.md 1.10) up to the engine's 50 (warmap::
+    // SectorCapacity), the original's 30 still the most a seed draws by itself (so every seed's earth stays as it was)
+    constexpr int MinSectors = 2, MaxSectors = 50, OriginalMostSectors = 30;
 
     // -1 in any of these: drawn from the seed
     struct Settings
@@ -144,7 +146,7 @@ namespace wow::skirmish
         if (s.generation[0] < 0) s.generation[0] = Stream(k, "gen0").Between(1, 3);
         if (s.generation[1] < 0) s.generation[1] = Stream(k, "gen1").Between(1, 3);
         if (s.balance < 0) s.balance = Stream(k, "balance").Below(4);
-        if (s.kind == Kind::WarMap && s.sectors < 0) s.sectors = Stream(k, "sectors").Between(MinSectors, MaxSectors);
+        if (s.kind == Kind::WarMap && s.sectors < 0) s.sectors = Stream(k, "sectors").Between(MinSectors, OriginalMostSectors);
         if (s.perObject < 0 || s.perObject > 256) s.perObject = 0;
         return s;
     }

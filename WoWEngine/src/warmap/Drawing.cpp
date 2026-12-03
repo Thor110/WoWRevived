@@ -22,7 +22,7 @@ namespace wow::warmap::draw
     {
         std::array<bool, 256> used{};
         for (uint8_t v : labels) used[v] = true;
-        for (int s = 1; s <= MostSectors; s++) if (!used[size_t(s)]) return s;
+        for (int s = 1; s <= std::min(most, MostSectors); s++) if (!used[size_t(s)]) return s;
         return 0;
     }
 
@@ -220,8 +220,8 @@ namespace wow::warmap::draw
         {
             if (!first[size_t(l)]) continue;
             if (middle[size_t(l)]) { to[size_t(l)] = uint8_t(l); continue; }
-            while (next <= MostSectors && taken[size_t(next)]) next++;
-            if (next > MostSectors) return false;
+            while (next <= p.most && taken[size_t(next)]) next++;
+            if (next > p.most) return false;
             to[size_t(l)] = uint8_t(next);
             taken[size_t(next)] = true;
         }

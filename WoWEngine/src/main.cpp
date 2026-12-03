@@ -225,7 +225,7 @@ namespace
             pic.w = g->width; pic.h = g->height;
             pic.labels.assign(size_t(pic.w) * size_t(pic.h), 0);
             for (size_t i = 0; i < pic.labels.size() && i < g->labels.size(); i++) pic.labels[i] = g->labels[i] <= wow::warmap::draw::MostSectors ? g->labels[i] : 0;
-            pic.homes = { uint8_t(std::clamp(g->humanHome, 0, 30)), uint8_t(std::clamp(g->martianHome, 0, 30)) };
+            pic.homes = { uint8_t(std::clamp(g->humanHome, 0, wow::warmap::SectorCapacity)), uint8_t(std::clamp(g->martianHome, 0, wow::warmap::SectorCapacity)) };
             const auto r = wow::warmap::draw::RunScript(pic, std::string(text.begin(), text.end()), t.seed ? uint32_t(t.seed) : 1u);
             std::vector<uint32_t> px(pic.labels.size());
             for (size_t i = 0; i < px.size(); i++) px[i] = wow::warmap::DrawnColour(pic.labels[i]);
