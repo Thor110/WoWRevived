@@ -1527,9 +1527,12 @@ namespace wow
         m->AddTextEntry(skirmish::Code(*makerSeed), 16, 0, [this](const std::string& t) {
             if (auto v = skirmish::ParseCode(t)) makerSeed = *v;
         });
+        m->SetLastTip(res.String(enginetext::SbTip));
         m->AddButtonText(CmdMakerStart, res.String(enginetext::SkNewSeed), 20);
         m->AddButtonText(CmdMakerStart, res.String(enginetext::EdRandomHumans), 11);
         m->AddButtonText(CmdMakerStart, res.String(enginetext::EdRandomMartians), 10);
+        // (round 507, V034-PLAN.md 2.6) a kept seed's code into the box (Ctrl+L too)
+        m->AddButtonText(0x90A1, enginetext::FillText(res.String(enginetext::SbSaved), std::to_string(SavedSeeds().size())), 20000);
         m->AddBottomButton(CmdSaveEditor, 0x40F);
         m->SetPrevious(CmdSaveEditor);
         return m;

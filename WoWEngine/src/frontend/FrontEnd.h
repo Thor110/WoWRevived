@@ -1,6 +1,7 @@
 // The front end: the screens and the command handling that moves between them (WGame's command handler, vanilla
 // 0x402B80). Commands are the ids the game's buttons send.
 #pragma once
+#include "core/SeedBook.h"
 #include "core/HudPieces.h"
 #include <functional>
 #include <chrono>
@@ -197,6 +198,11 @@ namespace wow
         bool SkirmishCommand(const Command& command);
         std::unique_ptr<Screen> SkirmishMenu();
         std::unique_ptr<Screen> SkirmishMoreMenu();    // (update 355)
+        // (round 507, V034-PLAN.md 2.6) every seed line the game has kept (core/SeedBook.h), and the list a seed box
+        // loads one from: target 0 the Skirmish menu, 1 the earth editor, 2 the campaign maker
+        std::vector<seedbook::Saved> SavedSeeds() const;
+        std::unique_ptr<Screen> SeedBookMenu(int target, int page);
+        bool SeedBookCommand(const Command& command);
         // (round 478) a skirmish battle's force by unit type: param side x 10 + faction (side 0 the attackers, 1 the
         // defenders); each type a tick (in the force at all) and beside it its number (from the seed, or exactly N)
         std::unique_ptr<Screen> SkirmishUnitsMenu(int param);

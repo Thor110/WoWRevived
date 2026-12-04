@@ -29,6 +29,7 @@
 #include "core/FileBytes.h"
 #include "core/Fractal.h"
 #include "core/SeedKeys.h"
+#include "core/SeedBook.h"
 #include "core/ObjOjd.h"
 #include "core/Package.h"
 #include "core/StateSpace.h"
@@ -75,6 +76,10 @@ namespace wow
         constexpr int CmdEarthDrawMake = 0x907C;    //  its earth made from the drawing
         constexpr int CmdEarthDrawSeed = 0x907D;    //  the drawing put aside: the seed's earth again
         constexpr int CmdEarthDrawNewSeed = 0x907E; // (round 453) a new seed's earth drawn (param 1: the one before, back)
+        constexpr int CmdSeedBook = 0x90A1;         // (round 507) the saved seeds: param target x 10000 + page
+        constexpr int CmdSeedPick = 0x90A2;         //  one loaded: param target x 100000 + its place in the list
+        constexpr int CmdCampaignMakerMenu = 0x9045;
+        constexpr int CmdMainMenu = 0x90;
         constexpr int CmdEditors = 0x907F;          // (round 453) the editors' list; param 1-10 one of them (Ctrl+F1-F10)
         constexpr int CmdEarthDrag = 0x905F;    // param: the point << 24, the place x << 12 | y
         constexpr int CmdEarthAdd = 0x9060;     // param: the place, x << 12 | y
@@ -1904,6 +1909,7 @@ namespace wow
         m->AddHeadingText(text(enginetext::EeFiles));
         const auto seedFiles = SeedFiles(files);
         m->AddButtonText(CmdEarthFile, enginetext::FillText(text(enginetext::EeFile), seedFiles.empty() ? text(enginetext::EeNone) : std::to_string(seedFiles.size())));
+        m->AddButtonText(CmdSeedBook, enginetext::FillText(text(enginetext::SbSaved), std::to_string(SavedSeeds().size())), 10000);   // (round 507)
         m->AddButtonText(CmdEarthDumpSeed, text(enginetext::EeDumpSeed));
         m->AddButtonText(CmdEarthDumpMod, text(enginetext::EeDumpMod));
         m->AddButtonText(CmdEarthPack, text(enginetext::EePack));
@@ -1918,7 +1924,7 @@ namespace wow
         }
         m->AddBottomButton(CmdEarthEditor, 0x40F);
         m->SetPrevious(CmdEarthEditor);
-        if (!warning.empty()) m->FocusAt(4);       // (Pack, chosen again to go ahead; the heading is the first)
+        if (!warning.empty()) m->FocusAt(5);       // (Pack, chosen again to go ahead; the heading is the first)
         return m;
     }
 
@@ -2154,8 +2160,93 @@ namespace wow
         return static_cast<EarthMenu*>(screen.get())->Step(steps);
     }
 
+    // (round 507, V034-PLAN.md 2.6, TASKLIST A5 / X6) every seed the game has kept, newest first: the skirmish history,
+    // the last record, the lines beside the Multiverse saves (newest saved first), the seed files (the game's and the mods')
+    std::vector<seedbook::Saved> FrontEnd::SavedSeeds() const
+    {
+        namespace fs = std::filesystem;
+        std::vector<seedbook::Saved> book;
+        const fs::path saves = SaveFolder();
+        seedbook::AddHistory(book, ReadFileText(saves / "Skirmish.txt"));
+        seedbook::AddRecord(book, ReadFileText(saves / "Skirmish.rec"), "Skirmish.rec");
+        std::vector<std::pair<fs::file_time_type, fs::path>> lines;
+        for (const fs::path& folder : { files.Root() / "GameSave", saves })
+        {
+            std::error_code ec;
+            if (!fs::is_directory(folder, ec)) continue;
+            for (const auto& e : fs::directory_iterator(folder, ec))
+                if (e.is_regular_file(ec) && e.path().extension() == ".multiverse") lines.emplace_back(e.last_write_time(ec), e.path());
+        }
+        std::sort(lines.begin(), lines.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        for (const auto& [when, path] : lines) seedbook::AddLineFile(book, ReadFileText(path), path.stem().string());
+        for (const fs::path& f : SeedFiles(files)) seedbook::AddLineFile(book, ReadFileText(f), f.filename().string());
+        return book;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::SeedBookMenu(int target, int page)
+    {
+        const auto book = SavedSeeds();
+        auto m = NewMenu(CmdSeedBook);
+        const int per = PageRows(6, "Seeds");
+        const int pages = std::max(1, int((book.size() + size_t(per) - 1) / size_t(per)));
+        page = std::clamp(page, 0, pages - 1);
+        m->AddHeadingText(res.String(enginetext::SbHeading) + (pages > 1 ? " " + std::to_string(page + 1) + "/" + std::to_string(pages) : std::string()));
+        if (book.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::SbNone)));
+        for (size_t i = size_t(page) * size_t(per); i < book.size() && i < size_t(page + 1) * size_t(per); i++)
+        {
+            // the row: the line without its version and "seed=" (the code first, then what it makes); the tip: where
+            // it was found and the whole line
+            m->AddButtonText(CmdSeedPick, seedbook::Summary(book[i]), target * 100000 + int(i));
+            m->SetLastTip(book[i].from + ": " + book[i].line);
+        }
+        if (pages > 1) m->AddButtonText(CmdSeedBook, res.String(enginetext::EdMoreTypes), target * 10000 + (page + 1) % pages);
+        const int back = target == 1 ? CmdEarthFiles : target == 2 ? CmdCampaignMakerMenu : 0x9049;    // (the Skirmish menu's More choices)
+        m->AddBottomButton(back, 0x40F);
+        m->SetPrevious(back);
+        return m;
+    }
+
+    bool FrontEnd::SeedBookCommand(const Command& command)
+    {
+        if (command.id == CmdSeedBook)
+        {
+            ShowMenu(SeedBookMenu(command.param / 10000, command.param % 10000), 0);
+            return true;
+        }
+        if (command.id != CmdSeedPick) return false;
+        const int target = command.param / 100000, at = command.param % 100000;
+        const auto book = SavedSeeds();
+        if (at < 0 || size_t(at) >= book.size()) return true;
+        const auto parsed = skirmish::Parse(book[size_t(at)].line);
+        if (!parsed) return true;
+        SDL_Log("Seeds: %s loaded into %s", book[size_t(at)].line.c_str(), target == 1 ? "the earth editor" : target == 2 ? "the campaign maker" : "the skirmish menu");
+        if (target == 2)
+        {
+            makerSeed = parsed->seed;
+            Show(CampaignMakerMenu());
+        }
+        else if (target == 1)
+        {
+            // the earth's keys from the line, the player's own (side, hour, size, balance, weapons) kept, as a seed file
+            skirmish::Settings keep = SkirmishChoices(), s = *parsed;
+            s.faction = keep.faction; s.hour = keep.hour; s.size = keep.size; s.balance = keep.balance;
+            s.generation[0] = keep.generation[0]; s.generation[1] = keep.generation[1];
+            EarthEdited(EarthChoices(), s);
+            earthStatus = enginetext::FillText(res.String(enginetext::SbLoaded), skirmish::Code(s.seed));
+            earthFocus = -1;
+            ShowMenu(EarthEditor(), earthFrom);
+        }
+        else
+        {
+            KeepSkirmishChoices(*parsed);       // the whole line: its kind and every choice as it was played
+            ShowMenu(SkirmishMenu(), CmdMainMenu);
+        }
+        return true;
+    }
+
     bool FrontEnd::EarthCommand(const Command& command)
     {
+        if (SeedBookCommand(command)) return true;
         auto reshow = [&](int focus) { earthFocus = focus; ShowMenu(EarthEditor(), earthFrom); };
         switch (command.id)
         {

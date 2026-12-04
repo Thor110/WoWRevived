@@ -701,3 +701,30 @@ TEST("hud pieces: layout.txt and [Layout] values")
     CHECK_EQ(x, 540);
     CHECK_EQ(y, 0);
 }
+
+#include "core/SeedBook.h"
+TEST("seed book: saved seeds gathered once each, newest first")
+{
+    std::vector<wow::seedbook::Saved> book;
+    const int fromHistory = wow::seedbook::AddHistory(book,
+        "2026-12-01 10:00  v3 seed=AAAA-BBBB-CCCC-1 kind=battle  result=won seconds=60 rules=x\r\n"
+        "2026-12-02 11:00  v3 seed=DDDD-EEEE-FFFF-2 kind=multiverse sectors=12  result=lost seconds=9 rules=x\r\n"
+        "not a line\r\n"
+        "2026-12-03 12:00  v3 seed=AAAA-BBBB-CCCC-1 kind=battle  result=lost seconds=5 rules=x\r\n");
+    CHECK_EQ(fromHistory, 2);
+    CHECK_EQ(book.size(), size_t(2));
+    CHECK(book[0].line == "v3 seed=AAAA-BBBB-CCCC-1 kind=battle");
+    CHECK(book[0].from == "history 2026-12-03 12:00");
+    CHECK(book[1].line == "v3 seed=DDDD-EEEE-FFFF-2 kind=multiverse sectors=12");
+    CHECK_EQ(wow::seedbook::AddRecord(book, "WOWREC 1\r\ntick-hz 30\r\nsettings v3 seed=1111-2222-3333-4 kind=warmap\r\n", "Skirmish.rec"), 1);
+    CHECK_EQ(wow::seedbook::AddLineFile(book, "# a note\r\n\r\nv3 seed=DDDD-EEEE-FFFF-2 kind=multiverse sectors=12\r\n", "x.txt"), 0);
+    CHECK_EQ(wow::seedbook::AddLineFile(book, "v3 seed=5555-6666-7777-8 kind=multiverse\r\n", "Multiverse.001"), 1);
+    CHECK_EQ(wow::seedbook::AddLineFile(book, "hello\r\n", "y.txt"), 0);
+    CHECK_EQ(book.size(), size_t(4));
+    CHECK(book[3].from == "Multiverse.001");
+}
+TEST("seed book: a row's summary")
+{
+    const wow::seedbook::Saved s{ "v3 seed=0Z5P-3GHC-7MM0-4 kind=multiverse faction=1 sectors=12 hour=1", "Multiverse.001" };
+    CHECK(wow::seedbook::Summary(s) == "0Z5P-3GHC-7MM0-4  multiverse 12  (Multiverse.001)");
+}

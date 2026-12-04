@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 507
+
+- **Neutral sectors (the owner, for 2.13)**: "I believe the original game has some sectors start neutral so
+  technically the option exists, it just isn't a part of the generation or seed system and should be, allowing for
+  full neutral sectors vs minimum players etc". So 2.13 isn't a new kind of sector: the original's starts already hold
+  sectors for no one (owner 2); what's missing is the generator and the seed line choosing them, from none up to a
+  map that is all neutral but the players' least (their homes), with the range between.
+- **Saved seeds, one list for every box** (2.6): rather than each seed box knowing its own files, every place the game
+  keeps a seed line is gathered once (history, record, the Multiverse saves' lines, the seed files of the game and the
+  mods), newest first, a line once. A box loads what it can use: the Skirmish menu the whole line, the earth editor its
+  earth (the player's own choices kept, as the earth editor's Seed file does), the campaign maker the code.
+- **Ctrl+L rather than another row everywhere**: the Skirmish menu and a battle's More choices are full at 640 x 480,
+  and a row pushed off the screen is worse than none. Ctrl+L works in every seed box, its tool tip says so, and the row
+  is shown wherever there's room. The rest of 2.6, the chains, is next.
+
 ## Round 506
 
 - **The editors on the window, not a scaled 640 x 480** (V034-PLAN.md 2.8's last part, an option as everything new

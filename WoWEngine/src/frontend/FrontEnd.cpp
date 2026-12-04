@@ -3996,6 +3996,14 @@ namespace wow
             else cheatCode = 0;
         }
         if (!screen) return;
+        // (round 507, V034-PLAN.md 2.6) Ctrl+L on a menu with a seed box (the Skirmish menu and its More choices, the
+        // earth editor and its Files, the campaign maker): the saved seeds, any one loaded into it
+        if (key == int(SDLK_L) && (SDL_GetModState() & SDL_KMOD_CTRL))
+        {
+            const int id = screen->Id();
+            const int target = id == 0x9020 || id == 0x9049 ? 0 : id == 0x9054 || id == 0x905D ? 1 : id == 0x9045 ? 2 : -1;
+            if (target >= 0) { Execute(Command{ 0x90A1, target * 10000 }); return; }
+        }
         // (update 310, docs/SKIRMISH.md "The editor") H in a game opened in the editor: the other side to order. Only
         // there: in a game played as it is (single player or a match) H does nothing, so it can't be pressed by chance
         if (key == int(SDLK_H) && cheatCode == 0 && !netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))

@@ -201,3 +201,4 @@ new lines go at the end.
 - New Menu layout slider in Modern Options: mirror and/or flip where every menu's rows sit (the heading at the foot when flipped).
 - Mods (and players, in [Layout]) can now move each HUD piece: the war map's panel, calendar, messages and strip, the battle's minimap and icons.
 - New [Editor] "Full window" option: the earth editor, save editor, AI and OJD editors fill the window, the earth bigger and the lists longer.
+- Ctrl+L in any seed box (Skirmish, earth editor, campaign maker) lists every seed the game has kept and loads the one you pick.

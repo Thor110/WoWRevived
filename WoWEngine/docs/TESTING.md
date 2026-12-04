@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 507) Ctrl+L on the Skirmish menu, its More choices, the earth editor, its Files and the campaign maker
+  opens Saved seeds; each kept seed is listed once, newest first; picking one loads it (the Skirmish menu every choice,
+  the earth editor its earth with Backspace undoing it, the campaign maker its code); Previous Menu goes back.
 - [ ] (round 506) [Editor] Full window=1 at a large window: the earth editor's earth fills the room beside the menu
   (mirrored: the menu on the left), clicks on the earth pick the right sector; the AI editor's type list and the save
   editor's list show more rows a page; clicks land on the rows; off, every editor is as before.

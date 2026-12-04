@@ -217,7 +217,10 @@ namespace wow
         m->AddTextEntry(skirmish::Code(s.seed), 16, 0, [this](const std::string& t) {
             if (auto v = skirmish::ParseCode(t)) { skirmish::Settings c = SkirmishChoices(); c.seed = *v; KeepSkirmishChoices(c); }
         });
+        m->SetLastTip(text(enginetext::SbTip));
         m->AddButtonText(CmdSkirmishOption, text(enginetext::SkNewSeed), 20);
+        // (round 507) the saved seeds here too where the menu has room (Longer menu pages); Ctrl+L in the seed box always
+        if (MenuRoom() > 480) m->AddButtonText(0x90A1, enginetext::FillText(text(enginetext::SbSaved), std::to_string(SavedSeeds().size())), 0);
         m->AddButtonText(CmdSkirmishStart, text(enginetext::SkStart));
         if (s.Multiverse() && !MultiverseSlots(true).empty()) m->AddButtonText(CmdMultiverseLoad, text(enginetext::MvResume));
         if (!s.Multiverse() && std::filesystem::exists(SaveFolder() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
@@ -263,6 +266,10 @@ namespace wow
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
         m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
+        // (round 507, V034-PLAN.md 2.6) any seed the game has kept, loaded with all its choices: a row here where the
+        // page has room (a battle's is full at 640 x 480); Ctrl+L in the seed box always
+        if (s.kind != skirmish::Kind::Battle || MenuRoom() > 480)
+            m->AddButtonText(0x90A1, enginetext::FillText(text(enginetext::SbSaved), std::to_string(SavedSeeds().size())), 0);
         if (s.Multiverse()) m->AddTextBlock(m->WrapBlock(text(enginetext::MvAbout)));
         m->AddBottomButton(CmdSkirmish, 0x40F);
         m->SetPrevious(CmdSkirmish);

@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-507 (round 507, v0.3.4 update 507)
+
+- **Saved seeds in every seed box** (V034-PLAN.md 2.6, its first half): every seed the game has kept is gathered into
+  one list (the skirmish history, the last skirmish's record, the line beside each Multiverse save, the seed files of
+  the game and its mods), newest first, each once, with where it was found. **Ctrl+L** in any seed box (the Skirmish
+  menu and its More choices, the earth editor and its Files, the campaign maker) opens it, and a *Saved seeds* row
+  shows it wherever the menu has room (the earth editor's Files, the campaign maker, a war map skirmish's More choices,
+  and the Skirmish menu itself with Longer menu pages). Picking one loads it: the Skirmish menu takes the whole line
+  (its kind and every choice as it was played), the earth editor its earth (your side, hour, size and weapons kept;
+  undoable as any edit), the campaign maker its code. The seed boxes' tool tip says so (Ctrl+C / Ctrl+V were already in).
+- Underneath: core/SeedBook.h gathers and summarises the lines, with two unit tests (155 tests now).
+
 ## WoWEngine-update-506 (round 506, v0.3.4 update 506)
 
 - **The editors filling the window** (V034-PLAN.md 2.8, its last part): `[Editor]` "Full window" (off by default).

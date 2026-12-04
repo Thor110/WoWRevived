@@ -269,7 +269,7 @@ def cases(game):
                     never=[r"research can't be read", r"made for another tree"]))
     # (update 354) the campaign maker: a random map made in the editor from the preface, then saved as a campaign
     out.append(case("forbidden", "the campaign maker: a random map saved as a campaign", None, ini={"Screen": {"Size": "640,480"}},
-                    args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:371,wait:200",
+                    args=["--human", "--open", "0x9045", "--then", "0x9048", "--then-ticks", "150"], keys="wait:10,click:320:355,wait:200",  # (round 507: one row more under it, Saved seeds)
                     want=[r"Campaign maker: a random map from seed", r"Campaign maker: .+\.txt and .+\.000 written"]))
     # (update 344, lock-down 6: every refusal says why) records this build can't play, each refused with its reason
     kept = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "records", "4F2A-91C3-0000-2-auto-resolve.rec"),

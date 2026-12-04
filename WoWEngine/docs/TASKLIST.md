@@ -168,7 +168,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   sector's battle map, F5 save editor, F6 Make a campaign, F7 AI editor and F8 OJD editor (WoW Viewer's for now,
   their rows red). Checked with the agent: F3 then F4 into sector 3's and 27's battle maps. Still to do: the keys
   from inside a battle map (it has to be left by its own menu first), and the AI and OJD editors in the engine)
-- [~] A5. Seeds everywhere: every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (33); a seed line explained
+- [~] A5. Seeds everywhere: every seed box loads any saved seed (round 507: Ctrl+L, Saved seeds), Ctrl+C / Ctrl+V, chains (33); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
 
@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 507: saved seeds in every seed box, Ctrl+L (2.6's first half); the owner's note on neutral sectors for 2.13.)
 (Round 506: [Editor] "Full window", the menu-built editors on the whole window (2.8 done).)
 (Round 505: the HUD's pieces movable, a mod's layout.txt and [Layout] (2.9 done).)
 (Round 504: [Modern] "Menu layout", every menu mirrored / flipped (2.9).)

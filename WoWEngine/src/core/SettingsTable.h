@@ -100,6 +100,7 @@ namespace wow::settingstable
         { "Menu pages", "Units rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
         { "Menu pages", "Research rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
         { "Menu pages", "Seed keys rows", "0", "The most rows a page of this list shows, before Rows; 0 for no cap of its own (round 466)." },
+        { "Menu pages", "Seeds rows", "0", "The most rows a page of the Saved seeds list (Ctrl+L in a seed box) shows, before Rows; 0 for no cap of its own (round 507)." },
         { "Menu pages", "AI editor rows", "0", "The most rows a page of the AI editor's lists show, before Rows (10 unless [Editor] Full window gives more); 0 for no cap of its own (round 506)." },
         { "Menu pages", "OJD editor rows", "0", "The most rows a page of the OJD editors' lists show, before Rows (7 unless [Editor] Full window gives more); 0 for no cap of its own (round 506)." },
         { "Menu pages", "Skirmish units rows", "0", "The most unit types a page of a skirmish's Attacking or Defending units shows (round 478), before Rows; 0 for no cap of its own." },
