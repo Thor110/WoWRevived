@@ -8,6 +8,27 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-537 (round 537, v0.3.4 update 537)
+
+- **Made battle maps' slopes measured as the original's** (V034-PLAN.md 3.4, experimental, lands=1 and 2): how steep
+  a cell is now follows its rise in the world, the way the original's maps record it, instead of the raw height
+  numbers. The original maps differ up to seven times in how tall a height step stands, so on a low map (sector 26)
+  the original's own gentle hills read as cliffs: round a town kept on its own ground, rings of "cliff" walled in
+  small pockets of land no vehicle could reach. They're gone: lands=2 now leaves no more land out of reach than the
+  original does (its islands across water), and the made hills keep within what vehicles climb on every map.
+- **Every building kept**: a watermill or jetty the original stands in its river stays there (the original's water is
+  the made map's own), so all 1,787 houses, mills, walls and fences across the 30 sectors are kept, with every lamp,
+  bridge and sound marker; tree circles moved 6 of 15,312 (126 before).
+- **No dark squares by the rivers**: a narrow bank in a river's bend, all four corners at the water's edge, was taken
+  for water (drawn as a dark block, closed to vehicles); it stays land as the original has it.
+- The battle map editor's terrain brush measures slopes at the map's own scale too.
+- The standoff seed (BAK6-TB3X-VXT3-Y, sector 17, open since round 439) is decided on made land as on the original's,
+  by the same side.
+- Checked with the computer on both sides, six seeds, the original's land against lands=1 and lands=2: every decided
+  battle won by the same side as on the original's land; one the original's land leaves undecided decided by the
+  side ahead; one (seed 5, lands=2) left with a single unhurt vehicle of the losing side against 139.
+- 176 tests.
+
 ## WoWEngine-update-536 (round 536, v0.3.4 update 536)
 
 - **Made battle maps laid out like the original's** (V034-PLAN.md 3.4, experimental, lands=2; the owner: "make

@@ -513,7 +513,7 @@ int main(int argc, char** argv)
                 const auto made = wow::package::MakeSector(wow::package::SectorSeed(seed, sector), src, wow::package::WaterFor(wow::warmap::OriginalGeography().landlocked[size_t(sector)]), &list);
                 wow::landmaker::SceneryKept n;
                 if (std::getenv("WOWENGINE_SURVEY_ORIGINAL")) wow::landmaker::KeepScenery(src, list, &n);   // the control: the original's own land
-                else wow::landmaker::KeepScenery(made.land, list, &n);
+                else wow::landmaker::KeepScenery(made.land, list, &n, &src);
                 int here[Kinds][3] = {};
                 for (size_t i = 0; i < list.size() && i < n.each.size(); i++) { here[kindOf(list[i].type)][n.each[i]]++; total[kindOf(list[i].type)][n.each[i]]++; }
                 {

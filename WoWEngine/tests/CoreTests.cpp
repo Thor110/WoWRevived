@@ -614,6 +614,30 @@ TEST("landmaker: scenery kept, moved and left out by the made land")
     CHECK_EQ(kept[3].x, list[3].x);
     CHECK_EQ(kept[4].type, 995);
     CHECK(n.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
+    // (round 537) with the borrowed map: the house in the lake stands where the original's lake is too; where the
+    // original had dry land under it, still left out
+    wow::Terrain borrowed = t;
+    wow::landmaker::SceneryKept b;
+    wow::landmaker::KeepScenery(t, list, &b, &borrowed);
+    CHECK(b.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 0, 0, 2 }));
+    borrowed.tiles[10 * 20 + 10] = 4;
+    wow::landmaker::KeepScenery(t, list, &b, &borrowed);
+    CHECK(b.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
+}
+
+// (round 537) a cell's slope from its rise in world units, as the original's maps measure it
+TEST("landmaker: slopes measured at the map's height scale")
+{
+    using wow::landmaker::SlopeNibble;
+    CHECK_EQ(int(SlopeNibble(10, 10, 10, 10, 65536)), 0);
+    CHECK_EQ(int(SlopeNibble(10, 11, 10, 10, 65536)), 1);
+    CHECK_EQ(int(SlopeNibble(10, 18, 10, 10, 65536)), 4);      // 8 world units
+    CHECK_EQ(int(SlopeNibble(10, 50, 10, 10, 65536)), 5);      // 40: as far as vehicles climb
+    CHECK_EQ(int(SlopeNibble(10, 51, 10, 10, 65536)), 6);
+    CHECK_EQ(int(SlopeNibble(10, 50, 10, 10, 17572)), 4);      // the same rise on a map of a quarter the scale: 10 world units
+    CHECK(int(SlopeNibble(0, 255, 0, 0, 1 << 20)) <= 15);
+    CHECK_EQ(wow::landmaker::ClimbableRise(65536), 40);
+    CHECK_EQ(wow::landmaker::ClimbableRise(17572), 149);
 }
 
 // (round 536) the made land's heights take the original's spread, and no slope steeper than the limit

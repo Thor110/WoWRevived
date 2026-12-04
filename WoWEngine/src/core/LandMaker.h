@@ -60,12 +60,17 @@ namespace wow::landmaker
     int GroundTop(const Terrain& cls);
     // the ATM bytes: the land's own
     inline std::vector<uint8_t> WriteAtm(const Land& land) { return land.atm; }
-    // the slope part of a cell's ATM byte from its corners' heights (the original's: the steepest rise over a cell, in
-    // eighths of the height range, less 1, kept to 0-15)
-    uint8_t SlopeNibble(int h0, int h1, int h2, int h3);
+    // the slope part of a cell's ATM byte from its corners' heights, as the original's maps have it (round 537, measured
+    // over all 30: it follows the cell's rise in world units, the heights times the map's `heightScale` (header 0x2C),
+    // about one step a doubling: under 1 is 0, 1 is 1, 2-3 2, 4-7 3, 8-20 4, 21-40 5 (as far as vehicles climb), 41-74
+    // 6, 75-139 7, then one a doubling to 15). Before round 537 the raw heights' range, 3 + a quarter of it, whatever
+    // the map's scale: on a map of a small scale its own gentle hills read as cliffs.
+    uint8_t SlopeNibble(int h0, int h1, int h2, int h3, int32_t heightScale = 69070);
+    // the most a cell may rise, in raw heights, and stay within slope 5 on a map of this scale (40 world units)
+    int ClimbableRise(int32_t heightScale);
     // A land from a seed: rolling hills from noise, `water` percent of it under the sea's level (heights 0, ATM 1), the
     // rest land (ATM 4 or 5 by a second noise), each cell's slope from its corners
-    Land MakeLand(uint64_t seed, int width, int height, int water);
+    Land MakeLand(uint64_t seed, int width, int height, int water, int32_t heightScale = 69070);
     // (round 438) every piece of dry land made one for the ground units: pieces under 40 cells put under the water,
     // larger ones joined to the largest by a causeway three cells wide across the shortest water (MakeLand does it);
     // the number joined
@@ -85,10 +90,11 @@ namespace wow::landmaker
                            std::vector<uint8_t>* fixed = nullptr);
     // (round 536) the made land no steeper than the original's gentle ground: no vertex more than `rise` above or
     // below a neighbour (8-way), peaks lowered and the ground round fixed high places raised as needed, the water and
-    // the `fixed` vertices (if given) left as they are; so a cell climbs at most 2 x `rise` corner to corner (4: the
-    // ATM's slope 5, as far as vehicles climb). Exact: the lower envelope of the heights and the upper one of the
+    // the `fixed` vertices (if given) left as they are; so a cell climbs at most 2 x `rise` corner to corner (`rise` 0:
+    // half of ClimbableRise for the land's height scale, so a cell stays within the ATM's slope 5, as far as vehicles
+    // climb; round 537, before a fixed 4). Exact: the lower envelope of the heights and the upper one of the
     // fixed vertices, each a pass forward and back. The vertices changed.
-    int LimitSlopes(Land& land, const std::vector<uint8_t>* fixed = nullptr, int rise = 4);
+    int LimitSlopes(Land& land, const std::vector<uint8_t>* fixed = nullptr, int rise = 0);
     // (round 536) the made land's heights given the original's spread: each dry vertex's height by its rank among the
     // made land's dry vertices becomes the original's dry height at the same rank, so the made map has the original's
     // lowlands and hills (as many, as high) in new places; the water untouched
@@ -116,9 +122,13 @@ namespace wow::landmaker
     // (round 536) the unseen markers (UnseenScenery) always; anything else (houses, lamps, fences, walls) where its own
     // cell is dry, never moved (RestoreBuiltGround has given it the original's ground); a bridge unless an end is in
     // the water. The list's order is kept (the game's rand() goes by it).
-    // `made` the made map (its ATM and cell size); how many were kept, moved and left out given back.
+    // `made` the made map (its ATM and cell size); how many were kept, moved and left out given back. (Round 537) with
+    // `original` (the borrowed map, the same size) a solid thing standing in water is kept where the original's cell is
+    // water too: the original's water is the made map's, so it stands as the original has it (a watermill, a jetty).
     struct SceneryKept { int kept = 0, moved = 0, dropped = 0; std::vector<uint8_t> each; };   // each: 0 kept, 1 moved, 2 left out, in the list's order
-    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);
+    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr,
+                                           const Terrain* borrowed = nullptr);
     // the same from a made Land (the pack for the original game, core/Package, keeps its scenery this way too)
-    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);
+    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr,
+                                           const Terrain* borrowed = nullptr);
 }

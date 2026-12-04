@@ -20,7 +20,8 @@ namespace wow::package
         // sea on a coast and lakes inland, laid over the original's land, its towns and the bases' sites, and drawn
         // flat, as the original painted no water there)
         (void)water;
-        m.land = landmaker::MakeLand(seed, src.width, src.height, 0);
+        // (round 537: at the original's own height scale, so its slopes are measured as the original's are)
+        m.land = landmaker::MakeLand(seed, src.width, src.height, 0, int32_t(src.header[11] ? src.header[11] : 69070));
         // (round 536) its hills as many and as high as the original's (the original's lowlands and peaks, elsewhere)
         landmaker::MatchHeights(m.land, src);
         // (round 438, the owner: the AI "can traverse the new terrain easily and properly"; an arena on made land found
@@ -46,10 +47,19 @@ namespace wow::package
             // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
             landmaker::LimitSlopes(m.land, scenery ? &fixed : nullptr);
             landmaker::JoinLand(m.land);
+            // (round 537) a cell the original has as land, all four corners on its water's edge (a narrow bank in a river's
+            // bend), stays land as the original's: its corners at the water's level made it water, drawn as a dark block
+            // and closed to vehicles where the original drew its bank and let them by
+            for (int y = 0; y < ch; y++)
+                for (int x = 0; x < cw; x++)
+                {
+                    const size_t ci = size_t(y) * size_t(cw) + size_t(x);
+                    const int was = src.tiles[ci] & 15, now = m.land.atm[ci] & 15;
+                    if ((was < 1 || was > 3) && now >= 1 && now <= 3) m.land.atm[ci] = uint8_t(was);
+                }
         }
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);
-        m.land.heightScale = int32_t(src.header[11]);
         m.cls = landmaker::WriteClsDraped(m.land, ground, src, seed);     // (round 535: draped, not at an offset)
         m.atm = landmaker::WriteAtm(m.land);
         return m;
@@ -145,7 +155,7 @@ namespace wow::package
                         replaced[mini] = EncodeSprite(landmaker::MakeMiniMap(m.land, src, original));
                     }
                 }
-                if (nsb) r.scenery[sector] = WriteScenery(landmaker::KeepScenery(m.land, list));
+                if (nsb) r.scenery[sector] = WriteScenery(landmaker::KeepScenery(m.land, list, nullptr, &src));
                 replaced[base + ".CLS"] = std::move(m.cls);
                 replaced[base + ".ATM"] = std::move(m.atm);
                 r.sectors++;

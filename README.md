@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Made battle maps' slopes as the original's**: made battle maps measure their hills as the original's do, so no land is walled in, the banks by the rivers stay land, and the watermills stay by their rivers.
 - **Made battle maps laid out as the original's**: with lands=2, every town, street lamp, fence and bridge stands where the original put it, on its own ground, the new hills rising round it, no steeper than vehicles climb.
 - **Made battle maps draped**: made battle maps (lands=1, 2) show the original's own painting draped over the new hills, the banks sloping to the water, no squares.
 - **Scenery on made battle maps** (experimental): `lands=2` makes each sector's battle map from the seed and keeps the original's trees, houses, lamps and fences wherever the new ground lets them stand.

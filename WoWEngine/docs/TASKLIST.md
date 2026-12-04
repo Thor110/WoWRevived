@@ -282,7 +282,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
 (Round 531: the Martian weather on made earths, still (3.2c, first half; O4).)
 (Round 530: real earths from a heights file, real=, at the original's scale (3.5, first step; O6).)
 (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)
@@ -779,6 +779,8 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   follow the new hills (the borrowed map's painting is laid at an offset, so its fields and roads cross them), ramps
   long enough to climb into a plateau the cliffs wall in, and one seed (BAK6-TB3X-VXT3-Y, sector 17) still a
   standoff on made land where the original's is decided; made battle maps stay experimental, off by default)
+  (Rounds 534-537: scenery kept, the ground draped, laid out as the original's, slopes measured as its own; no walled
+  pockets left and the standoff seed decided. Still to do: roads, houses and lamps from the seed.)
 - [ ] D3. Fractals as a toggle and a tool everywhere (22)
 - [ ] D4. Styles and mash-ups (19); skirmish bases (20); the fairness check (21)
 - [ ] D5. Battle maps extended at their edges (23)

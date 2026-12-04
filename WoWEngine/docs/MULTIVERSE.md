@@ -451,6 +451,10 @@ Round 536: made battle maps laid out as the original's: the made heights given t
 vertices, blended to 12) and no slope past 4 a vertex (LimitSlopes); then every house, lamp, fence, wall and bridge whose
 cell is dry kept where the original put it, unseen markers always, trees moved as before. wowdump --scenery-survey
 counts them for every sector.
+Round 537: made battle maps' slopes measured as the original's (landmaker::SlopeNibble at the map's height scale, in
+world units, fitted to the original's 30 ATMs), so the original's ground kept round towns no longer walls in pockets;
+a solid thing in the original's water kept there (the borrowed map given to KeepScenery); a land cell whose corners
+all sit at the water stays land as the original's.
 Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
 sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
 orange haze strongest within about 500 pixels of the map's edges.

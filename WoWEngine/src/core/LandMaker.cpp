@@ -47,11 +47,12 @@ namespace wow::landmaker
         }
     }
 
-    Land MakeLand(uint64_t seed, int width, int height, int water)
+    Land MakeLand(uint64_t seed, int width, int height, int water, int32_t heightScale)
     {
         Land l;
         l.width = width;
         l.height = height;
+        l.heightScale = heightScale;
         std::vector<double> e(size_t(width) * size_t(height));
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++) e[size_t(y) * size_t(width) + size_t(x)] = Fbm(Mix(seed ^ 0x1A2Dull), x / 48.0, y / 48.0, 5);
@@ -71,7 +72,7 @@ namespace wow::landmaker
                 const int h2 = l.heights[size_t(y + 1) * size_t(width) + size_t(x)], h3 = l.heights[size_t(y + 1) * size_t(width) + size_t(x + 1)];
                 const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
                 const int type = wet ? 1 : Noise(Mix(seed ^ 0x7E77ull), x / 20.0, y / 20.0) < 0.5 ? 4 : 5;
-                l.atm[size_t(y) * size_t(width - 1) + size_t(x)] = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
+                l.atm[size_t(y) * size_t(width - 1) + size_t(x)] = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3, l.heightScale) << 4));
             }
         JoinLand(l);
         return l;
@@ -136,6 +137,7 @@ namespace wow::landmaker
     {
         const int w = l.width, h = l.height;
         if (w < 2 || h < 2 || l.heights.size() < size_t(w) * size_t(h)) return 0;
+        if (rise <= 0) rise = std::max(1, ClimbableRise(l.heightScale) / 2);
         auto isFixed = [&](size_t i) { return fixed && i < fixed->size() && (*fixed)[i]; };
         auto held = [&](size_t i) { return l.heights[i] == 0 || isFixed(i); };
         // the lower envelope: each vertex no higher than any other's height plus `rise` a step (8-way), exact in a
@@ -352,7 +354,7 @@ namespace wow::landmaker
                 const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
                 const int was = a & 15;
                 const int type = wet ? 1 : (was == 4 || was == 5) ? was : 4;
-                a = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3) << 4));
+                a = uint8_t(type | (wet ? 0 : SlopeNibble(h0, h1, h2, h3, l.heightScale) << 4));
             }
         return joined;
     }
@@ -413,10 +415,20 @@ namespace wow::landmaker
         return out;
     }
 
-    uint8_t SlopeNibble(int h0, int h1, int h2, int h3)
+    uint8_t SlopeNibble(int h0, int h1, int h2, int h3, int32_t heightScale)
     {
         const int d = std::max({ h0, h1, h2, h3 }) - std::min({ h0, h1, h2, h3 });
-        return uint8_t(d < 4 ? d : std::min(15, 3 + d / 4));
+        const int64_t world = (int64_t(d) * std::max<int32_t>(1, heightScale)) >> 16;
+        // the steps' lower ends (round 537: each the rise at which most of the original's cells have that slope)
+        static constexpr int64_t Step[] = { 1, 2, 4, 8, 21, 41, 75, 140, 260, 480, 900, 1700, 3200, 6000, 11000 };
+        int n = 0;
+        while (n < 15 && world >= Step[n]) n++;
+        return uint8_t(n);
+    }
+
+    int ClimbableRise(int32_t heightScale)
+    {
+        return std::max(1, int((int64_t(40) << 16) / std::max<int32_t>(1, heightScale)));
     }
 
     Ground GroundImage(const Terrain& t)
@@ -797,22 +809,26 @@ namespace wow::landmaker
 
     namespace
     {
-        std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts);
+        std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts,
+                                          const std::vector<uint8_t>* borrowedTiles);
     }
 
-    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts, const Terrain* borrowed)
     {
-        return KeepOn(made.tiles, made.width, made.height, made.header[9] ? int64_t(made.header[9]) : 1310982, original, counts);
+        const bool same = borrowed && borrowed->width == made.width && borrowed->height == made.height;
+        return KeepOn(made.tiles, made.width, made.height, made.header[9] ? int64_t(made.header[9]) : 1310982, original, counts, same ? &borrowed->tiles : nullptr);
     }
 
-    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts, const Terrain* borrowed)
     {
-        return KeepOn(made.atm, made.width, made.height, made.cell > 0 ? int64_t(made.cell) : 1310982, original, counts);
+        const bool same = borrowed && borrowed->width == made.width && borrowed->height == made.height;
+        return KeepOn(made.atm, made.width, made.height, made.cell > 0 ? int64_t(made.cell) : 1310982, original, counts, same ? &borrowed->tiles : nullptr);
     }
 
     namespace
     {
-    std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts,
+                                      const std::vector<uint8_t>* borrowedTiles)
     {
         std::vector<SceneryObject> out;
         SceneryKept n;
@@ -866,7 +882,13 @@ namespace wow::landmaker
                 if (!found) { n.dropped++; n.each.push_back(2); }
                 continue;
             }
-            const bool fits = dry(cx, cy);
+            // (round 537) or in the water where the original stood it in the water too
+            auto wetBoth = [&]() {
+                if (!borrowedTiles || cx < 0 || cy < 0 || cx >= cw || cy >= ch || borrowedTiles->size() < tiles.size()) return false;
+                const int a = at(cx, cy) & 0xF, b = (*borrowedTiles)[size_t(cy) * size_t(cw) + size_t(cx)] & 0xF;
+                return a >= 1 && a <= 3 && b >= 1 && b <= 3;
+            };
+            const bool fits = dry(cx, cy) || wetBoth();
             if (fits) { out.push_back(o); n.kept++; n.each.push_back(0); }
             else { n.dropped++; n.each.push_back(2); }
         }

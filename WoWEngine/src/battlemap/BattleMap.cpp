@@ -4259,7 +4259,7 @@ namespace wow
                 const bool wet = h0 == 0 && h1 == 0 && h2 == 0 && h3 == 0;
                 if (wet) type = 1;
                 else if (type >= 1 && type <= 3) type = 4;
-                a = uint8_t(type | (wet ? 0 : landmaker::SlopeNibble(h0, h1, h2, h3) << 4));
+                a = uint8_t(type | (wet ? 0 : landmaker::SlopeNibble(h0, h1, h2, h3, int32_t(t.heightScale ? t.heightScale : 69070)) << 4));
             }
         RebuildGround();
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());

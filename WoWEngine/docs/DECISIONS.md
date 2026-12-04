@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 537
+
+- **The owner: "excellent work, continue with phase 3"**: the rest of 3.4 first (the standoff seed, walled plateaus),
+  then roads, houses and lamps from the seed.
+- **Slopes in world units, fitted to the original's own ATMs**: measured over all 30 original maps, a cell's slope
+  nibble follows its corners' rise times the map's height scale (header 0x2C, 17,572 to 121,176), close to one step a
+  doubling: under 1 is 0, 1 is 1, 2-3 2, 4-7 3, 8-20 4, 21-40 5, 41-74 6, 75-139 7 (each band where most of the
+  original's cells of that slope fall). The made maps' rule (3 + a quarter of the raw rise, since round 372) ignored
+  the scale, so the original's ground kept round towns (round 536) read as cliffs on low-scale maps and walled in
+  pockets (sector 26: 58 cells; sectors 4, 11, 22, 27, 28 as well). LimitSlopes' step follows (ClimbableRise: 40 world
+  units a cell, half that a vertex). An inference from the data, not from the executable's code; the original's own
+  ATMs are never rewritten by it.
+- **A solid thing in the water kept where the original has it in the water**: the original's water is the made map's,
+  so its watermills and jetties stand as built (the two "left out" since round 534).
+- **A land cell stays land when the original has it as land**, though its four corners all sit at the water's level
+  (a bank in a river's bend): the made ATM had called it water, drawn by the fallback blocks as a dark square.
+- **Seed 5's lone survivor**: an unhurt vehicle parked where the winning side never goes (round 536 found the same);
+  the AI's, not the land's. The standoff seed BAK6-TB3X-VXT3-Y is now decided on made land (TASKLIST D2's last named
+  case).
+
 ## Round 536
 
 - **The owner: "make everything spawn semi-similar to the original game and how it was laid out even across the

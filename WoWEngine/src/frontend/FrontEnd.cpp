@@ -2989,7 +2989,13 @@ namespace wow
                     try
                     {
                         landmaker::SceneryKept n;
-                        const std::vector<SceneryObject> kept = landmaker::KeepScenery(Terrain::Load(*madeCls, *madeAtm), wow::LoadScenery(*nsb), &n);
+                        // (round 537) with the borrowed map, so what the original stands in its water stays there
+                        std::optional<Terrain> borrowedMap;
+                        const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
+                        if (auto bc = res.LoadFile("maps\\" + borrowed + ".cls"))
+                            if (auto ba = res.LoadFile("maps\\" + borrowed + ".atm")) borrowedMap = Terrain::Load(*bc, *ba);
+                        const std::vector<SceneryObject> kept = landmaker::KeepScenery(Terrain::Load(*madeCls, *madeAtm), wow::LoadScenery(*nsb), &n,
+                                                                                       borrowedMap ? &*borrowedMap : nullptr);
                         const std::string sceneryFile = std::string("dat\\") + file + ".nsb";
                         res.SetGeneratedFile(sceneryFile, WriteScenery(kept));
                         s.sceneryFile = sceneryFile;

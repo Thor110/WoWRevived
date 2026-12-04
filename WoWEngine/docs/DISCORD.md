@@ -231,3 +231,4 @@ new lines go at the end.
 - Made battle maps can keep the original's trees, houses and lamps now (lands=2): wherever the new hills and rivers leave room for them.
 - Made battle maps look like the game's own now: the original's painting draped over the new hills, river banks sloping down to the water, no more squares.
 - Made battle maps keep the original's towns, street lamps, fences and bridges where they were, on their own flat ground, with the new hills rising round them (lands=2).
+- Made battle maps: no more walled-in pockets or dark squares by the rivers, the watermills stay, and the hills are as steep as the original's own and no steeper.
