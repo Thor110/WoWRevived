@@ -592,14 +592,14 @@ int main(int argc, char** argv)
             if (const char* folder = std::getenv("WOWENGINE_REAL"))
             {
                 const std::string dir = folder;
-                wow::warmap::SetRealLoader([dir](const std::string& name, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+                wow::warmap::SetRealLoader([dir](const std::string& name, const wow::warmap::Projection& p, int w, int h) -> std::optional<wow::warmap::RealHeights> {
                     std::ifstream in(dir + "/" + name + ".asc", std::ios::binary);
                     if (!in) return std::nullopt;
                     const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
                     std::string why;
                     auto grid = wow::warmap::ParseAsciiGrid(text, &why);
                     if (!grid) { std::fprintf(stderr, "real earth %s: %s\n", name.c_str(), why.c_str()); return std::nullopt; }
-                    return wow::warmap::ProjectGrid(*grid, wow::warmap::ProjectionFor(w, h), w, h);
+                    return wow::warmap::ProjectGrid(*grid, p, w, h);
                 });
             }
             auto line = wow::skirmish::Parse(argv[3]);

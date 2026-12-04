@@ -67,6 +67,11 @@ namespace wow::warmap
         // warmap/RealEarth) laid on the canvas through the original's projection; its land and relief are the earth's,
         // the seed only lays the sectors over it
         std::string real;
+        // (round 532) where on the globe: realat= lon:lat at the canvas's middle (none: the British Isles where the
+        // original has them), realscale= percent of the original's scale (100: 274 pixels a degree of latitude)
+        bool realAt = false;
+        double realLon = 0, realLat = 0;
+        int realScale = 100;
         // (round 453, the owner: "the HQ or home base can be anywhere") each side's home sector put by hand, as
         // numbered on the earth made; 0 (or a number the earth hasn't): the generator's own choice
         int humanHome = 0, martianHome = 0;
@@ -99,6 +104,8 @@ namespace wow::warmap
     std::vector<EarthSettings::Move> ParseMoves(const std::string& text);
     std::string MovesText(const std::vector<EarthSettings::Move>& moves);
     std::shared_ptr<Geography> GenerateEarth(const EarthSettings& settings);
+    // (round 532) the projection an earth of these settings lies in on a canvas of w x h
+    Projection EarthProjection(const EarthSettings& settings, int w, int h);
     // a skirmish line's earth (its 0s the defaults)
     inline EarthSettings EarthOf(const skirmish::Settings& s)
     {
@@ -121,6 +128,13 @@ namespace wow::warmap
         e.paints = ParsePaints(s.paint);
         e.drawn = s.drawn;
         e.real = s.real;
+        if (!s.realAt.empty())
+        {
+            char* end = nullptr;
+            e.realLon = std::strtod(s.realAt.c_str(), &end);
+            if (end && *end == ':') { e.realLat = std::strtod(end + 1, nullptr); e.realAt = true; }
+        }
+        if (s.realScale > 0) e.realScale = s.realScale;
         e.humanHome = s.humanHome;
         e.martianHome = s.martianHome;
         for (const char* p = s.cut.c_str(); *p;)

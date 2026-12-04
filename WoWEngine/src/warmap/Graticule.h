@@ -37,6 +37,9 @@ namespace wow::warmap
     // the original's scale on a canvas of w x h: its upright meridian as far across, 50 north as far from the bottom
     // (the original's own when the size is the original's)
     Projection ProjectionFor(int w, int h);
+    // (round 532, 3.5) a region anywhere: (lon, lat) at the canvas's middle, the original's scale times `scale`
+    // (1 as the original's: 274 pixels a degree of latitude), upright, without the British map's shear and turn
+    Projection ProjectionAt(int w, int h, double lon, double lat, double scale);
     void ToMap(const Projection& p, double lon, double lat, double& x, double& y);
     // the inverse (exact)
     void ToEarth(const Projection& p, double x, double y, double& lon, double& lat);

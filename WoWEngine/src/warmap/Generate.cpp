@@ -367,6 +367,25 @@ namespace wow::warmap
         return name + "-" + buf;
     }
 
+    Projection EarthProjection(const EarthSettings& settings, int w, int h)
+    {
+        const double scale = std::clamp(settings.realScale, 5, 400) / 100.0;
+        if (settings.realAt) return ProjectionAt(w, h, std::clamp(settings.realLon, -180.0, 180.0), std::clamp(settings.realLat, -85.0, 85.0), scale);
+        Projection p = ProjectionFor(w, h);
+        if (scale != 1.0)
+        {
+            // (the scale about the canvas's middle, the British map's angle kept)
+            double lon, lat;
+            ToEarth(p, w / 2.0, h / 2.0, lon, lat);
+            p.ppd *= scale;
+            double x, y;
+            ToMap(p, lon, lat, x, y);
+            p.cx += w / 2.0 - x;
+            p.cy += h / 2.0 - y;
+        }
+        return p;
+    }
+
     std::shared_ptr<Geography> GenerateEarth(const EarthSettings& asked)
     {
         // (round 451) a drawn earth: its picture read; the made earths' hand edits left out of it
@@ -397,7 +416,8 @@ namespace wow::warmap
             sectors = std::max(2, most);
         }
         // (round 530, 3.5) a real earth's heights, laid on this canvas through the original's projection
-        const std::optional<RealHeights> real = shape ? std::nullopt : LoadReal(settings.real, W, H);
+        const Projection projection = EarthProjection(settings, W, H);
+        const std::optional<RealHeights> real = shape ? std::nullopt : LoadReal(settings.real, projection, W, H);
         auto shapeAt = [&](int x, int y) -> int {
             if (!shape) return 0;
             const int sx = x * shape->width / W, sy = y * shape->height / H;
@@ -1227,6 +1247,7 @@ namespace wow::warmap
                                    : uint8_t(std::min<int>(offshore[i] / 3, 255));
         g->width = W;
         g->height = H;
+        g->projection = projection;
         // the mini-map's 100 x 170: the whole earth in it, its shape kept, in the middle
         g->miniScale = std::max(W / 100.0, H / 170.0);
         g->miniX = int((100 - W / g->miniScale) / 2);

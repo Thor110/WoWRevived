@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-532 (round 532, v0.3.4 update 532)
+
+- **Real earths anywhere** (V034-PLAN.md 3.5): `realat=<longitude>:<latitude>` puts that place at the middle of a
+  real earth's map (east and north positive, so `realat=-18.8:64.9` is Iceland), and `realscale=<percent>` sets its
+  scale against the original war map's (100: 274 pixels a degree of latitude, as the original's British Isles).
+  Without `realat` the British Isles lie where the original has them, as in round 530.
+- The Human map's grid (round 529) follows the earth: on a real earth its lines are that region's true meridians and
+  parallels.
+- Past the edge of a heights file the sea at its edge carries on, so there's no seam where the file ends.
+- 173 tests.
+
 ## WoWEngine-update-531 (round 531, v0.3.4 update 531)
 
 - **The Martian map's weather on made earths** (V034-PLAN.md 3.2c): `[Modern] "Martian map weather"` (0; 100 as the

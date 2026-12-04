@@ -479,7 +479,8 @@ The order (round 524):
   latitude and longitude go straight to the original's pixels.) Round 530, the first step: real=<name>,
   Multiverse\Real\<name>.asc (ESRI ASCII grid) laid through the projection (warmap/RealEarth), its land, relief and
   depths the earth's, the seed's sectors over it; checked against a public 1 km land mask (the coasts meet the
-  original's). Next: another region's middle (keys for its centre), real lakes, the sectors following real borders
+  original's). Round 532: another region by realat=lon:lat and realscale= (warmap::ProjectionAt; the earth keeps its
+  projection, the grid follows it). Next: real lakes, the sectors following real borders
   or counties if a file gives them. First the British Isles themselves from real heights (so it can be laid beside the original's
   picture and compared), then a region, then the world in pieces
 

@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 532 | 532 (the engine at 383) | - | - | WoWEngine only: real earths anywhere, realat= and realscale= (3.5) |
 | 531 | 531 (the engine at 383) | - | - | WoWEngine only: the Martian weather on made earths (3.2c) |
 | 530 | 530 (the engine at 383) | - | - | WoWEngine only: real earths from a heights file at the original's scale (3.5) |
 | 529 | 529 (the engine at 383) | - | - | WoWEngine only: the Human map's grid measured and drawn on made earths (3.2b) |

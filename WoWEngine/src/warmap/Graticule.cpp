@@ -29,6 +29,19 @@ namespace wow::warmap
         return p;
     }
 
+    Projection ProjectionAt(int w, int h, double lon, double lat, double scale)
+    {
+        Projection p;
+        p.ppd *= scale;
+        p.cx = w / 2.0;
+        p.cy = h / 2.0;
+        p.lon0 = lon;
+        p.lat0 = lat;
+        p.shear = 0;
+        p.turn = 0;
+        return p;
+    }
+
     void ToMap(const Projection& p, double lon, double lat, double& x, double& y)
     {
         const double X = p.ppd * (lon - p.lon0) * std::cos(lat * Radian), Y = p.ppd * (p.lat0 - lat);

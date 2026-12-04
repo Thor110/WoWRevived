@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 
+#include "warmap/Graticule.h"
+
 namespace wow::warmap
 {
     // (round 398, TASKLIST Q12, ODDITIES.md "Midnight and noon show as 00") the finishing times' hour 0 shown as 12, a
@@ -333,6 +335,9 @@ namespace wow::warmap
     // reads the active one, so the original's game reads exactly the tables above.
     struct Geography
     {
+        // (round 532) where the earth lies on the globe: a made earth the original's scale on its canvas, a real one
+        // its own region (the grid lines and real places go through it)
+        Projection projection;
         int count = SectorCount;
         std::array<SectorInfo, SectorCapacity + 1> info{};     // as the exe's table: a sector's waypoint in the entry before
         std::array<std::array<int, 16>, SectorCapacity + 1> borders{};      // 0 ended

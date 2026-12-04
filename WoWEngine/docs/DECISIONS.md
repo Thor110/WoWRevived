@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 532
+
+- **A middle and a scale, not a bounding box**: a region is said as the place at the map's middle and how large, so
+  the canvas keeps its size (the war map's own, by default) and the scale stays comparable with the original's
+  (100 is the original's British Isles, 274 pixels a degree); the same file can be played at several sizes.
+- **Upright, without the British map's slant**: the shear and turn measured in round 529 belong to the original's
+  drawing of the British Isles, so a region placed by realat= is drawn true (its middle meridian upright); without
+  realat= the original's own projection is kept, so the British Isles still lie exactly over the original's picture.
+- **The earth carries its projection**: the grid lines (and later real places, names, a real earth's own grid) go
+  through Geography::projection, so whatever lies where on the globe is said once.
+- **No seam at the file's edge**: past it the edge's sea depth carries on (land at the edge as shallow sea), rather
+  than a fixed depth that drew the file's rectangle on the sea.
+
 ## Round 531
 
 - **Made, not borrowed**: the original's weather is painted into MWM over the British Isles' own coasts, so cutting

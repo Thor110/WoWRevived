@@ -416,7 +416,7 @@ namespace wow::warmap
         // the light from the north west, 45 degrees up
         const double lx = -0.5, ly = -0.5, lz = 0.7071;
         const double z = 2.5 * 255.0 / span;      // the relief's heights against the map's pixels
-        const Projection projection = ProjectionFor(W, H);     // (round 529) the grid's
+        const Projection& projection = g.projection;     // (round 529) the grid's (round 532: the earth's own)
         // (round 531, 3.2c) the Martian weather: a field of cloud (noise warped by noise, turned round a few vortices,
         // so it swirls) and one of haze, worked out every other pixel and filled between
         std::vector<float> cloudF, hazeF;

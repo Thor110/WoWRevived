@@ -1821,19 +1821,22 @@ namespace wow
         if (!realLoader)
         {
             realLoader = true;
-            warmap::SetRealLoader([this](const std::string& name, int w, int h) -> std::optional<warmap::RealHeights> {
+            warmap::SetRealLoader([this](const std::string& name, const warmap::Projection& p, int w, int h) -> std::optional<warmap::RealHeights> {
                 static std::mutex lock;
                 static std::string keptName;
+                static warmap::Projection keptP;
                 static std::optional<warmap::RealHeights> kept;
                 std::lock_guard<std::mutex> hold(lock);
-                if (kept && keptName == name && kept->width == w && kept->height == h) return kept;
+                if (kept && keptName == name && kept->width == w && kept->height == h && keptP.cx == p.cx && keptP.cy == p.cy &&
+                    keptP.ppd == p.ppd && keptP.lon0 == p.lon0 && keptP.lat0 == p.lat0) return kept;
                 auto path = files.Resolve("Multiverse\\Real\\" + name + ".asc");
                 if (!path) { SDL_Log("Multiverse: no real earth %s.asc", name.c_str()); return std::nullopt; }
                 std::string why;
                 auto grid = warmap::ParseAsciiGrid(ReadFileText(*path), &why);
                 if (!grid) { SDL_Log("Multiverse: the real earth %s can't be read (%s)", name.c_str(), why.c_str()); return std::nullopt; }
-                kept = warmap::ProjectGrid(*grid, warmap::ProjectionFor(w, h), w, h);
+                kept = warmap::ProjectGrid(*grid, p, w, h);
                 keptName = name;
+                keptP = p;
                 return kept;
             });
         }

@@ -1519,9 +1519,9 @@ TEST("real earths: heights read, laid at the original's scale, made into an eart
     CHECK(centred->west == 0.0 && centred->south == 10.0);
 
     const int W = wow::warmap::OriginalWidth, H = wow::warmap::OriginalHeight;
-    wow::warmap::SetRealLoader([&](const std::string& name, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+    wow::warmap::SetRealLoader([&](const std::string& name, const wow::warmap::Projection& pr, int w, int h) -> std::optional<wow::warmap::RealHeights> {
         if (name != "square") return std::nullopt;
-        return wow::warmap::ProjectGrid(*grid, wow::warmap::ProjectionFor(w, h), w, h);
+        return wow::warmap::ProjectGrid(*grid, pr, w, h);
     });
     wow::warmap::EarthSettings e;
     e.seed = 0x4F2A91C300002ull;
@@ -1542,12 +1542,37 @@ TEST("real earths: heights read, laid at the original's scale, made into an eart
     std::set<int> sectors;
     for (uint8_t v : g->labels) if (v >= 1 && v <= 30) sectors.insert(v);
     CHECK(sectors.size() == 4);
+    // (round 532) a region by its middle and scale: the square at the canvas's middle, twice as large
+    {
+        wow::warmap::SetRealLoader([&](const std::string& name, const wow::warmap::Projection& pr, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+            if (name != "square") return std::nullopt;
+            return wow::warmap::ProjectGrid(*grid, pr, w, h);
+        });
+        wow::warmap::EarthSettings r = e;
+        r.realAt = true; r.realLon = -2.5; r.realLat = 54.5; r.realScale = 200;
+        auto gr = wow::warmap::GenerateEarth(r);
+        wow::warmap::SetRealLoader(nullptr);
+        REQUIRE(gr != nullptr);
+        double mx, my;
+        wow::warmap::ToMap(gr->projection, -2.5, 54.5, mx, my);
+        CHECK(std::abs(mx - W / 2.0) < 1e-6 && std::abs(my - H / 2.0) < 1e-6);
+        CHECK(gr->labels[size_t(H / 2) * size_t(W) + size_t(W / 2)] != 0);
+        size_t landA = 0, landB = 0;
+        for (size_t i = 0; i < g->labels.size(); i++) { landA += g->labels[i] != 0; landB += gr->labels[i] != 0; }
+        CHECK(landB > landA * 3 && landB < landA * 5);      // (twice the scale, four times the land)
+        CHECK(g->projection.ppd == wow::warmap::OriginalProjection().ppd);
+    }
     // a line keeps it
     auto s = wow::skirmish::Parse("v3 seed=4F2A-91C3-0000-2 kind=multiverse sectors=4 real=british-isles");
     REQUIRE(s.has_value());
     CHECK(s->real == "british-isles");
     CHECK(wow::warmap::EarthOf(*s).real == "british-isles");
     CHECK(wow::skirmish::Describe(*s).find(" real=british-isles") != std::string::npos);
+    auto t = wow::skirmish::Parse("v3 seed=4F2A-91C3-0000-2 kind=multiverse sectors=4 real=iceland realat=-19:65 realscale=50");
+    REQUIRE(t.has_value());
+    const auto te = wow::warmap::EarthOf(*t);
+    CHECK(te.realAt && te.realLon == -19.0 && te.realLat == 65.0 && te.realScale == 50);
+    CHECK(wow::skirmish::Describe(*t).find(" realat=-19:65 realscale=50") != std::string::npos);
 }
 
 // (round 531, 3.2c) the Martian weather: none unless asked, the same picture from the same seed, another from another,

@@ -81,26 +81,31 @@ namespace wow::warmap
                 double lon, lat;
                 ToEarth(p, x + 0.5, y + 0.5, lon, lat);
                 float m;
-                if (grid.Sample(lon, lat, m)) out.metres[size_t(y) * size_t(width) + size_t(x)] = m;
+                if (grid.Sample(lon, lat, m)) { out.metres[size_t(y) * size_t(width) + size_t(x)] = m; continue; }
+                // (round 532) past the grid's edge its edge carried on, the sea only (so no seam where the file ends)
+                const double e = grid.cell * 0.5001;
+                const double clon = std::clamp(lon, grid.west + e, grid.west + grid.cols * grid.cell - e);
+                const double clat = std::clamp(lat, grid.south + e, grid.south + grid.rows * grid.cell - e);
+                if (grid.Sample(clon, clat, m)) out.metres[size_t(y) * size_t(width) + size_t(x)] = std::min(m, -1.0f);
             }
         return out;
     }
 
     namespace
     {
-        std::function<std::optional<RealHeights>(const std::string&, int, int)>& Loader()
+        std::function<std::optional<RealHeights>(const std::string&, const Projection&, int, int)>& Loader()
         {
-            static std::function<std::optional<RealHeights>(const std::string&, int, int)> f;
+            static std::function<std::optional<RealHeights>(const std::string&, const Projection&, int, int)> f;
             return f;
         }
     }
 
-    void SetRealLoader(std::function<std::optional<RealHeights>(const std::string& name, int w, int h)> loader) { Loader() = std::move(loader); }
+    void SetRealLoader(std::function<std::optional<RealHeights>(const std::string& name, const Projection& p, int w, int h)> loader) { Loader() = std::move(loader); }
 
-    std::optional<RealHeights> LoadReal(const std::string& name, int w, int h)
+    std::optional<RealHeights> LoadReal(const std::string& name, const Projection& p, int w, int h)
     {
         if (name.empty() || !Loader()) return std::nullopt;
-        auto r = Loader()(name, w, h);
+        auto r = Loader()(name, p, w, h);
         if (!r || r->width != w || r->height != h || r->metres.size() != size_t(w) * size_t(h)) return std::nullopt;
         return r;
     }

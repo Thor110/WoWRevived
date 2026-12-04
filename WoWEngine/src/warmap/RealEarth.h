@@ -31,12 +31,14 @@ namespace wow::warmap
     std::optional<RealGrid> ParseAsciiGrid(const std::string& text, std::string* why = nullptr);
 
     // a canvas's heights in metres (land above 0), each pixel the grid's at its longitude and latitude through the
-    // projection; outside the grid (or on no data) the sea, 100 metres down
+    // projection; outside the grid its edge's depth carried on (round 532: no seam where the file ends; land at the
+    // edge as shallow sea), on no data the sea 100 metres down
     struct RealHeights { int width = 0, height = 0; std::vector<float> metres; };
     RealHeights ProjectGrid(const RealGrid& grid, const Projection& p, int width, int height);
 
     // the front end says how a real earth's file is found and laid on a canvas of w x h (by its name; nothing if
     // there's none), as for drawn earths; without one, a real earth is made as any other
-    void SetRealLoader(std::function<std::optional<RealHeights>(const std::string& name, int w, int h)> loader);
-    std::optional<RealHeights> LoadReal(const std::string& name, int w, int h);
+    // (round 532: laid through the projection given, a region's own)
+    void SetRealLoader(std::function<std::optional<RealHeights>(const std::string& name, const Projection& p, int w, int h)> loader);
+    std::optional<RealHeights> LoadReal(const std::string& name, const Projection& p, int w, int h);
 }
