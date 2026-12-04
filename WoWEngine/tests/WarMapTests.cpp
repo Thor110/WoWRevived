@@ -564,7 +564,7 @@ TEST("seed keys: every kind's keys explained; every number kept to its range")
         { "land", "multiverse", 10, 80, [](const S& s) { return s.land; } },
         { "islands", "multiverse", 0, 100, [](const S& s) { return s.islands; } },
         { "rough", "multiverse", 1, 100, [](const S& s) { return s.rough; } },
-        { "lands", "multiverse", 0, 1, [](const S& s) { return s.lands; } },
+        { "lands", "multiverse", 0, 2, [](const S& s) { return s.lands; } },
         { "landpull", "multiverse", 0, 100, [](const S& s) { return s.landPull; } },
         { "fpower", "multiverse", 1, 100, [](const S& s) { return s.fractalPower; } },
         { "fuse", "multiverse", 0, 2, [](const S& s) { return s.fractalUse; } },

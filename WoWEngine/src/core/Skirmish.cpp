@@ -98,7 +98,7 @@ namespace wow::skirmish
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
-        if (s.kind == Kind::Battle && s.lands) out += " lands=1";    // (round 438) a battle on made land
+        if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);    // (round 438) a battle on made land
         // (round 478) only what isn't as before, so every older line, record and seed reads and plays as it did
         if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
@@ -214,7 +214,7 @@ namespace wow::skirmish
             else if (key == "land") s.land = n ? std::clamp(n, 10, 80) : 0;
             else if (key == "islands") s.islands = std::clamp(n, 0, 100);
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
-            else if (key == "lands") s.lands = std::clamp(n, 0, 1);
+            else if (key == "lands") s.lands = std::clamp(n, 0, 2);   // (round 534: 2 with scenery)
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
             else if (key == "shape") s.shape = value == "original" ? 1 : 0;

@@ -59,6 +59,7 @@ namespace wow
             int quickCancelTimeout = 5; // [Tweak] "Quick Cancel Timeout": updates the right button is held for the popup
             int enemyCount = 0;         // dword_4F7430 for this battle (the scenery's burnt trees)
             bool loadScenery = true;    // [Debug] "Load scenery" (0x4F73F1)
+            std::string sceneryFile;    // (round 534) the list loaded in place of dat\<sector>.nsb (a made land's own)
             bool pod = false;           // the sector's +0x64: a pod landed here since the last battle (0x41A3BC)
             const std::map<int, ObjOjd::UnitData>* units = nullptr;
             // the war map's factories, for building on the battle map (BuildHost); none: no Build

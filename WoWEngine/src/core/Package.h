@@ -51,6 +51,6 @@ namespace wow::package
                     const std::function<std::string(int)>& mapOf, const std::function<bool(int)>& landlocked,
                     const std::function<std::optional<std::vector<uint8_t>>(int)>& scenery = {},
                     const std::function<void(int)>& progress = {});
-    // the scenery kept on a made map: no bridges (their rivers have gone), nothing whose cell is water
+    // the scenery kept on a made map (round 534: landmaker::KeepScenery's rule; before, everything not on water but the bridges)
     std::vector<uint8_t> KeepScenery(std::span<const uint8_t> nsb, const landmaker::Land& land);
 }

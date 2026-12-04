@@ -576,6 +576,38 @@ TEST("made battle maps: every coastal one has a stretch of sea an Ironclad fits 
     CHECK(remade > 0);   // the noise does leave some without, so the check is doing something
 }
 
+// (round 534, V034-PLAN.md 3.4) the borrowed map's scenery kept on a made land where it can stand
+TEST("landmaker: scenery kept, moved and left out by the made land")
+{
+    // 20 x 20 cells, all dry and flat but a lake in the middle (cells 8-11) and a steep cell at (2, 2)
+    wow::Terrain t;
+    t.width = t.height = 21;
+    t.header[9] = 1310982;
+    t.tiles.assign(20 * 20, 4);
+    for (int y = 8; y < 12; y++) for (int x = 8; x < 12; x++) t.tiles[size_t(y) * 20 + size_t(x)] = 1;
+    t.tiles[2 * 20 + 2] = 4 | (9 << 4);
+    auto at = [](int cx, int cy) { return std::pair<int, int>{ cx * 20 + 10, cy * 20 + 10 }; };
+    std::vector<wow::SceneryObject> list;
+    auto add = [&](int type, int cx, int cy) { wow::SceneryObject o; o.type = type; std::tie(o.x, o.y) = at(cx, cy); list.push_back(o); };
+    add(0xD5, 15, 15);      // a tree on dry land: kept
+    add(0xD5, 9, 9);        // a tree in the lake: moved to the shore
+    add(0x2C0, 16, 4);      // a house far from water: kept
+    add(0x2C0, 7, 10);      // a house by the lake: left out
+    add(0x2C0, 2, 2);       // a house on the steep cell: left out
+    wow::landmaker::SceneryKept n;
+    const auto kept = wow::landmaker::KeepScenery(t, list, &n);
+    CHECK_EQ(n.kept, 2);
+    CHECK_EQ(n.moved, 1);
+    CHECK_EQ(n.dropped, 2);
+    CHECK_EQ(int(kept.size()), 3);
+    CHECK_EQ(kept[0].x, list[0].x);
+    CHECK_EQ(kept[1].type, 0xD5);
+    const int mx = kept[1].x * 65536 / 1310982, my = kept[1].y * 65536 / 1310982;
+    CHECK(mx == 7 || my == 7);           // the nearest ring: the cell just outside the lake
+    CHECK_EQ(kept[2].type, 0x2C0);
+    CHECK_EQ(kept[2].x, list[2].x);
+}
+
 // (round 414) the player icons: an icon written and read back the same; a 4-bit one with its AND mask; the shipped ones
 TEST("icons: a 32-bit icon written and read back, see-through kept")
 {

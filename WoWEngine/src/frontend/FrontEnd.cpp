@@ -2972,6 +2972,26 @@ namespace wow
             {
                 madeLand = std::string(file) + ".cls";
                 s.loadScenery = false;
+                // (round 534, V034-PLAN.md 3.4, lands=2) the borrowed map's scenery kept where the made land lets it
+                // stand (made again each battle from the two files, so it always matches the land)
+                const int lands = skirmishLand ? skirmishActive->lands : playingEarth->lands;
+                auto madeCls = res.LoadFile(base + ".cls");
+                auto madeAtm = res.LoadFile(base + ".atm");
+                auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb");
+                if (lands == 2 && madeCls && madeAtm && nsb)
+                {
+                    try
+                    {
+                        landmaker::SceneryKept n;
+                        const std::vector<SceneryObject> kept = landmaker::KeepScenery(Terrain::Load(*madeCls, *madeAtm), wow::LoadScenery(*nsb), &n);
+                        const std::string sceneryFile = std::string("dat\\") + file + ".nsb";
+                        res.SetGeneratedFile(sceneryFile, WriteScenery(kept));
+                        s.sceneryFile = sceneryFile;
+                        s.loadScenery = true;
+                        SDL_Log("Multiverse: sector %d's scenery on its made land: %d kept, %d moved, %d left out", b.sector, n.kept, n.moved, n.dropped);
+                    }
+                    catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's scenery not kept: %s", b.sector, e.what()); }
+                }
                 if (res.GetFileImage(base + (res.Human() ? "h.spr" : "m.spr"))) s.miniMapFile = base + (res.Human() ? "h.spr" : "m.spr");
             }
         }

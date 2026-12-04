@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-534 (round 534, v0.3.4 update 534)
+
+- **Scenery on made battle maps** (V034-PLAN.md 3.4, experimental, off by default): `lands=2` in a seed line (or the
+  earth editor's Battle maps row, "made, with scenery") makes each sector's battle map from the seed as `lands=1`
+  does, and keeps the original map's own trees, houses, lamps, fences and walls on it wherever the new ground lets
+  them stand: a tree whose spot is now water or a cliff moves to the nearest dry, gentle ground (within 4 cells) or
+  is left out; a house, lamp, fence or wall stays only where its ground is gentle and there's no water within 2 cells
+  (never moved, so towns stay together and nothing narrows a causeway); a bridge only where it still spans water.
+- Checked with the computer on both sides, six seeds, lands=1 against lands=2: the same side won each time, and the
+  battles left undecided stayed so.
+- The log says how many were kept, moved and left out.
+- The pack for the original game (made battle maps written as a mod) keeps its scenery by the same rule; before, it
+  kept everything not standing in water.
+- 174 tests.
+
 ## WoWEngine-update-533 (round 533, v0.3.4 update 533)
 
 - **The Martian map's weather moves** (V034-PLAN.md 3.2c, the second half): `[Modern] "Martian map weather moving"`

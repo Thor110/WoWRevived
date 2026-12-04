@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "core/Models.h"
+#include "core/Scenery.h"
 #include "core/Sprite.h"
 
 namespace wow::landmaker
@@ -75,4 +76,16 @@ namespace wow::landmaker
     // (round 373) the land's mini-map (maps\hmin / mmin), the original's size and colours: its water the original's
     // commonest water colour, its land the original's own picture where that is land too, else its commonest land's
     IndexedImage MakeMiniMap(const Land& land, const Terrain& original, const IndexedImage& originalMini);
+
+    // (round 534, V034-PLAN.md 3.4, lands=2) the borrowed map's own scenery on a made land, wherever the new ground
+    // lets it stand: a tree (a lone one or a circle's centre) where its cell is dry and gentle (ATM not water or
+    // impassable, slope no steeper than 5), else moved to the nearest such cell within 4 cells, else left out;
+    // anything else (houses, lamps, fences, walls, the ambient sounds) only where every cell within 2 of it is dry
+    // and its own no steeper than 3, never moved (a town stays together, and nothing narrows a causeway); a bridge
+    // where its middle is water and both ends dry. The list's order is kept (the game's rand() goes by it).
+    // `made` the made map (its ATM and cell size); how many were kept, moved and left out given back.
+    struct SceneryKept { int kept = 0, moved = 0, dropped = 0; };
+    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);
+    // the same from a made Land (the pack for the original game, core/Package, keeps its scenery this way too)
+    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);
 }

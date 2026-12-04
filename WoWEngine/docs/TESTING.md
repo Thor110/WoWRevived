@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 534) Skirmish, a battle with "lands=2": trees and houses on the made hills (lands=1 has none); none in
+  water or on cliffs; the log line "scenery on its made land: N kept, N moved, N left out"; the earth editor's Battle
+  maps row steps original, made, made with scenery.
 - [ ] (round 533) Martians, Layered war map, Martians=2, Martian map weather=100, Martian map weather moving=1; a
   Multiverse game: thin cloud drifts slowly over the sea (fainter over the land); =0: still, as round 531; on the
   Humans' side or the original's earth: nothing moves.

@@ -2386,7 +2386,7 @@ namespace wow
     // *not yet*: the sprites (class 0, 14: lamps, the buildings' shadows) and the ambient sound scenery.
     void BattleMap::LoadScenery(const Landscape::Sun& sun, char)
     {
-        auto data = res.LoadFile("dat\\" + std::to_string(setup.sector) + ".nsb");
+        auto data = res.LoadFile(setup.sceneryFile.empty() ? "dat\\" + std::to_string(setup.sector) + ".nsb" : setup.sceneryFile);
         if (!data || !setup.units) return;
         std::vector<SceneryObject> list;
         try { list = wow::LoadScenery(*data); }

@@ -470,7 +470,8 @@ The order (round 524):
   round 533 the animated half: [Modern] "Martian map weather moving", WarMap::DrawMovingWeather
 - [ ] 3.4 **Made battle maps that look made** (D2): what round 439 left (scenery on made land, the ground painted to
   follow the new hills, ramps into walled plateaus, the standoff seed BAK6-TB3X-VXT3-Y sector 17), then roads, houses
-  along them and street lamps, each in the seed; the cliffs smoothed. Experimental and off by default
+  along them and street lamps, each in the seed; the cliffs smoothed. Experimental and off by default. Round 534: scenery
+  on made land, lands=2 (the borrowed map's own, kept where the new ground lets it stand: landmaker::KeepScenery)
 - [ ] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
   heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on

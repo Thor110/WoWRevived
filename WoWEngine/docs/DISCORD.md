@@ -228,3 +228,4 @@ new lines go at the end.
 - Made earths' Martian maps can have the original's weather: swirling cloud over the sea and an orange haze at the edges (Martian map weather).
 - Real earths can be anywhere: realat=lon:lat for the map's middle and realscale= for its size against the original's (Iceland, Japan, the Alps... from a heights file).
 - The Martian map's weather can move now: thin cloud drifting over the sea as you watch (Martian map weather moving).
+- Made battle maps can keep the original's trees, houses and lamps now (lands=2): wherever the new hills and rivers leave room for them.

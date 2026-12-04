@@ -65,21 +65,8 @@ namespace wow::package
 
     std::vector<uint8_t> KeepScenery(std::span<const uint8_t> nsb, const landmaker::Land& land)
     {
-        const std::vector<SceneryObject> all = LoadScenery(nsb);
-        std::vector<SceneryObject> kept;
-        const int cell = std::max(1, land.cell >> 16), cw = land.width - 1, ch = land.height - 1;
-        auto water = [&](int x, int y) {
-            const int cx = std::clamp(x / cell, 0, cw - 1), cy = std::clamp(y / cell, 0, ch - 1);
-            const int t = land.atm[size_t(cy) * size_t(cw) + size_t(cx)] & 15;
-            return t >= 1 && t <= 3;
-        };
-        for (const SceneryObject& o : all)
-        {
-            if (o.type >= 445 && o.type <= 447) continue;
-            if (water(o.x, o.y)) continue;
-            kept.push_back(o);
-        }
-        return WriteScenery(kept);
+        // (round 534) landmaker::KeepScenery's rule, the battle maps' lands=2 too
+        return WriteScenery(landmaker::KeepScenery(land, LoadScenery(nsb)));
     }
 
     namespace

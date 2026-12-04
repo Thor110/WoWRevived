@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 534
+
+- **The borrowed map's own scenery, not new scenery**: a made battle map keeps the borrowed map's sea, sites and entry
+  points (round 439), so its towns and woods belong there too; laying them where the new land allows keeps the
+  original's look and density, and the computer player's sites still sit among buildings as it expects.
+- **Trees may move, buildings may not**: a tree moved a few cells reads the same; a house moved away from its street
+  would break a town, so it's left out instead.
+- **Two cells clear of water for anything solid**: the causeways JoinLand makes are three cells wide, and a building
+  kept on one would cut the land in two again.
+- **A seed key, not an ini setting**: scenery stands in units' way, so it is part of the game (replays and network
+  games must agree); lands=2 beside lands=1, still experimental and off by default.
+- **Made again each battle from the made map's own files**, so it always matches the land (an edited sector's too).
+
 ## Round 533
 
 - **Moving weather drawn over the shown map, not painted into it**: the still weather (round 531) is part of the

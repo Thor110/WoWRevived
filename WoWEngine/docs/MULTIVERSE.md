@@ -435,6 +435,12 @@ the original's own projection, scaled about the canvas's middle. Past the file's
 Round 533: `[Modern] "Martian map weather moving"` (0 off, 1 on): with Martian map weather on, thin cloud drifts over
 the sea (two fifths as strong over the land) as the Martians' map is shown: two layers of a 256-pixel cloud that
 wraps, made from the seed, laid over the drawn map each frame (nothing in the game or its saves changes).
+Round 534: `lands=2`, made battle maps with scenery (experimental): as lands=1, and the borrowed sector's own
+scenery (dat\<sector>.nsb) kept where the made land lets it stand (landmaker::KeepScenery): trees on dry ground of
+slope 5 or less, else moved to the nearest such cell within 4, else left out; anything else only where its slope is 3
+or less and no water lies within 2 cells; bridges only still over water. Written as dat\mvNN.nsb (skNN in a battle
+skirmish) each battle and loaded in place of the original's. The arena, six seeds, lands=1 against lands=2: the same
+side won each, the undecided stayed undecided.
 Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
 sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
 orange haze strongest within about 500 pixels of the map's edges.

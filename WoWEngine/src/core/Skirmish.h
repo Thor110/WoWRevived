@@ -65,7 +65,8 @@ namespace wow::skirmish
         // (0-100; 0 one land mass), the coasts' and borders' roughness (1-100; 50)
         int width = 0, height = 0, land = 0, islands = 0, rough = 0;
         // (round 372, docs/MULTIVERSE.md "Battle maps") 1: each sector's battle map made from the seed (experimental),
-        // 0: the original's it borrows
+        // 0: the original's it borrows; (round 534, V034-PLAN.md 3.4) 2: made, with the borrowed map's own scenery kept
+        // wherever the new ground lets it stand (landmaker::KeepScenery)
         int lands = 0;
         std::string moves;      // (round 374) the earth editor's moved points ("3:640:1200,..."; warmap::ParseMoves)
         // (round 378, docs/FRACTALS.md) a fractal template laid over the earth (its name; empty none), how strongly

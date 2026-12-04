@@ -620,4 +620,81 @@ namespace wow::landmaker
         Put32(out, 0x40, uint32_t(patchAt));
         return out;
     }
+
+    namespace
+    {
+        std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts);
+    }
+
+    std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    {
+        return KeepOn(made.tiles, made.width, made.height, made.header[9] ? int64_t(made.header[9]) : 1310982, original, counts);
+    }
+
+    std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    {
+        return KeepOn(made.atm, made.width, made.height, made.cell > 0 ? int64_t(made.cell) : 1310982, original, counts);
+    }
+
+    namespace
+    {
+    std::vector<SceneryObject> KeepOn(const std::vector<uint8_t>& tiles, int vw, int vh, int64_t cell, const std::vector<SceneryObject>& original, SceneryKept* counts)
+    {
+        std::vector<SceneryObject> out;
+        SceneryKept n;
+        const int cw = vw - 1, ch = vh - 1;
+        if (cw < 1 || ch < 1 || tiles.size() < size_t(cw) * size_t(ch)) { if (counts) *counts = n; return original; }
+        auto at = [&](int cx, int cy) { return tiles[size_t(cy) * size_t(cw) + size_t(cx)]; };
+        auto dry = [&](int cx, int cy) {
+            if (cx < 0 || cy < 0 || cx >= cw || cy >= ch) return false;
+            const int type = at(cx, cy) & 0xF;
+            return type != 1 && type != 2 && type != 3 && type != 8;
+        };
+        auto slope = [&](int cx, int cy) { return at(cx, cy) >> 4; };
+        auto cellOf = [&](int world) { return int((int64_t(world) << 16) / cell); };
+        auto middleOf = [&](int c) { return int((int64_t(c) * cell + cell / 2) >> 16); };    // a cell's middle, world units
+        for (const SceneryObject& o : original)
+        {
+            const int cx = cellOf(o.x), cy = cellOf(o.y);
+            const bool tree = o.type >= 0xCF && o.type <= 0xE5;
+            if (o.type >= 445 && o.type <= 447)
+            {
+                const int mx = cellOf((o.extra[0] + o.extra[2]) / 2), my = cellOf((o.extra[1] + o.extra[3]) / 2);
+                const bool water = mx >= 0 && my >= 0 && mx < cw && my < ch && !dry(mx, my) && (at(mx, my) & 0xF) != 8;
+                if (water && dry(cellOf(o.extra[0]), cellOf(o.extra[1])) && dry(cellOf(o.extra[2]), cellOf(o.extra[3]))) { out.push_back(o); n.kept++; }
+                else n.dropped++;
+                continue;
+            }
+            if (tree)
+            {
+                auto fits = [&](int x, int y) { return dry(x, y) && slope(x, y) <= 5; };
+                if (fits(cx, cy)) { out.push_back(o); n.kept++; continue; }
+                // the nearest cell that fits, ring by ring (the first found on the nearest ring, read row by row)
+                bool found = false;
+                for (int r = 1; r <= 4 && !found; r++)
+                    for (int y = cy - r; y <= cy + r && !found; y++)
+                        for (int x = cx - r; x <= cx + r && !found; x++)
+                        {
+                            if (std::max(std::abs(x - cx), std::abs(y - cy)) != r || !fits(x, y)) continue;
+                            SceneryObject m = o;
+                            m.x = middleOf(x);
+                            m.y = middleOf(y);
+                            out.push_back(m);
+                            n.moved++;
+                            found = true;
+                        }
+                if (!found) n.dropped++;
+                continue;
+            }
+            bool fits = dry(cx, cy) && slope(cx, cy) <= 3;
+            for (int y = cy - 2; y <= cy + 2 && fits; y++)
+                for (int x = cx - 2; x <= cx + 2 && fits; x++)
+                    if (x >= 0 && y >= 0 && x < cw && y < ch && !dry(x, y)) fits = false;
+            if (fits) { out.push_back(o); n.kept++; }
+            else n.dropped++;
+        }
+        if (counts) *counts = n;
+        return out;
+    }
+    }
 }

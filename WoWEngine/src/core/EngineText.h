@@ -217,7 +217,8 @@ namespace wow::enginetext
         TxBoxDetail, TxBoxCommand, TxBrSector, TxBrHeading, TxBrDetail, TxReCurrent, TxReNormal, TxReNew,      // 2347-2354
         TxReHeading, TxReProposal, TxReDetail, TxReSpec, TxReEnh,                                             // 2355-2359
         RlHeading, RlAbout, RlLight, RlHeight, RlDither, RlShallows, RlOriginal,                              // 2360-2366
-        Last = 2366,
+        EeLandsScenery,                                                                                       // 2367 (round 534)
+        Last = 2367,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -993,6 +994,7 @@ namespace wow::enginetext
         { RlDither, { "Dither: %s%", "Tramage : %s %", "Rasterung: %s %", "Retinatura: %s%", "Tramado: %s %" } },
         { RlShallows, { "Shallows: %s", "Hauts-fonds : %s", "Untiefen: %s", "Bassifondi: %s", "Bajíos: %s" } },
         { RlOriginal, { "As made", "Comme à l'origine", "Wie gemacht", "Come fatto", "Como se hizo" } },
+        { EeLandsScenery, { "made, with scenery (experimental)", "faites, avec décor (expérimental)", "erzeugt, mit Landschaft (experimentell)", "create, con scenario (sperimentale)", "creados, con escenario (experimental)" } },
         { SvOpen, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvHeading, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvEconomyTip, { "The economy as the war map works it out now: demand / spread demand, supply / spread supply, the ratio (1 or more: short of it past 1).", "L'économie telle que la carte de guerre la calcule : demande / demande étendue, offre / offre étendue, le rapport (1 ou plus : manque au-delà de 1).", "Die Wirtschaft, wie die Kriegskarte sie jetzt berechnet: Bedarf / verteilter Bedarf, Angebot / verteiltes Angebot, das Verhältnis (1 oder mehr: über 1 knapp).", "L'economia come la mappa di guerra la calcola ora: domanda / domanda distribuita, offerta / offerta distribuita, il rapporto (1 o più: carenza oltre 1).", "La economía tal como la calcula ahora el mapa de guerra: demanda / demanda repartida, oferta / oferta repartida, la proporción (1 o más: escasez por encima de 1)." } },
