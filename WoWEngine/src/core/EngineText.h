@@ -210,7 +210,9 @@ namespace wow::enginetext
         NeNeutral, NeAsBalance, NeNone, NeAll, NeTip,                                                         // 2303-2307 (round 509)
         HmHumans, HmMartians, HmOriginal, HmTip,                                                              // 2308-2311 (round 511)
         SvOpen, SvHeading, SvEconomyTip, SvEfficiency, SvEfficiencyTip, SvReadOnly, SvNotNumber,              // 2312-2318 (round 522)
-        Last = 2318,
+        TcForest, TcMeadow, TcSand, TcRock, TcSnow, TcMarsh, TcRedWeed, TcShallows, TcDeep,                  // 2319-2327 (round 527)
+        EeTintColour, EeTintPainted, EeTintUnseen, KyMapTint,                                                 // 2328-2331 (round 527)
+        Last = 2331,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -938,6 +940,19 @@ namespace wow::enginetext
         { HmMartians, { "Martians' home: %s", "Base martienne : %s", "Heimat der Marsianer: %s", "Base marziana: %s", "Base marciana: %s" } },
         { HmOriginal, { "%s (the original's)", "%s (celle de l'original)", "%s (die des Originals)", "%s (quella originale)", "%s (la del original)" } },
         { HmTip, { "Where the side's capital stands: the original's map as it is, the capital's HQ and its base laid on the new sector's own sites, each moved only as far as its ground needs.", "Où se trouve la capitale du camp : la carte d'origine telle quelle, le QG de la capitale et sa base posés sur les emplacements du nouveau secteur, chacun déplacé juste assez pour son terrain.", "Wo die Hauptstadt der Seite steht: die Karte des Originals wie sie ist, das Hauptquartier und seine Basis auf die Plätze des neuen Sektors gesetzt, jedes nur so weit verschoben, wie sein Boden verlangt.", "Dove sta la capitale dello schieramento: la mappa originale com'è, il QG della capitale e la sua base posati sui siti del nuovo settore, ognuno spostato solo quanto serve al terreno.", "Dónde está la capital del bando: el mapa original tal cual, el cuartel general y su base colocados en los sitios del nuevo sector, cada uno movido solo lo que su terreno pide." } },
+        { TcForest, { "forest", "forêt", "Wald", "foresta", "bosque" } },
+        { TcMeadow, { "meadow", "prairie", "Wiese", "prato", "pradera" } },
+        { TcSand, { "sand", "sable", "Sand", "sabbia", "arena" } },
+        { TcRock, { "rock", "roche", "Fels", "roccia", "roca" } },
+        { TcSnow, { "snow", "neige", "Schnee", "neve", "nieve" } },
+        { TcMarsh, { "marsh", "marais", "Sumpf", "palude", "pantano" } },
+        { TcRedWeed, { "red weed", "herbe rouge", "rotes Kraut", "erba rossa", "hierba roja" } },
+        { TcShallows, { "shallows", "hauts-fonds", "Untiefen", "bassi fondali", "bajíos" } },
+        { TcDeep, { "deep water", "eaux profondes", "tiefes Wasser", "acque profonde", "aguas profundas" } },
+        { EeTintColour, { "Colour brush: %s (T paints, Shift+T the next).", "Pinceau de couleur : %s (T peint, Maj+T la suivante).", "Farbpinsel: %s (T malt, Umschalt+T die nächste).", "Pennello colore: %s (T dipinge, Maiusc+T il prossimo).", "Pincel de color: %s (T pinta, Mayús+T el siguiente)." } },
+        { EeTintPainted, { "Painted %s (Backspace undoes).", "%s peint (Retour arrière annule).", "%s gemalt (Rücktaste macht rückgängig).", "%s dipinto (Backspace annulla).", "%s pintado (Retroceso deshace)." } },
+        { EeTintUnseen, { "Seen with Layered war map 2.", "Visible avec Carte de guerre en couches 2.", "Sichtbar mit Kriegskarte in Schichten 2.", "Visibile con Mappa di guerra a strati 2.", "Visible con Mapa de guerra en capas 2." } },
+        { KyMapTint, { "Paint a colour (Shift: the next colour)", "Peindre une couleur (Maj : la suivante)", "Eine Farbe malen (Umschalt: die nächste)", "Dipingi un colore (Maiusc: il prossimo)", "Pintar un color (Mayús: el siguiente)" } },
         { SvOpen, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvHeading, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvEconomyTip, { "The economy as the war map works it out now: demand / spread demand, supply / spread supply, the ratio (1 or more: short of it past 1).", "L'économie telle que la carte de guerre la calcule : demande / demande étendue, offre / offre étendue, le rapport (1 ou plus : manque au-delà de 1).", "Die Wirtschaft, wie die Kriegskarte sie jetzt berechnet: Bedarf / verteilter Bedarf, Angebot / verteiltes Angebot, das Verhältnis (1 oder mehr: über 1 knapp).", "L'economia come la mappa di guerra la calcola ora: domanda / domanda distribuita, offerta / offerta distribuita, il rapporto (1 o più: carenza oltre 1).", "La economía tal como la calcula ahora el mapa de guerra: demanda / demanda repartida, oferta / oferta repartida, la proporción (1 o más: escasez por encima de 1)." } },

@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 527 | 527 (the engine at 383) | - | - | WoWEngine only: the colour brush on made earths, tint= (3.3b) |
 | 526 | 526 (the engine at 383) | - | - | WoWEngine only: the relief look's settings and colours files (3.3a) |
 | 525 | 525 (the engine at 383) | - | - | WoWEngine only: rivers on made earths from the relief (3.1b) |
 | 524 | 524 (the engine at 383) | - | - | WoWEngine only: made earths painted from their relief (3.1a); Phase 3 amended |

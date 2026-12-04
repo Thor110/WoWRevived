@@ -1403,3 +1403,40 @@ TEST("earth pictures: the colours file written, read back and overriding the mea
     CHECK(why.find("line 4") != std::string::npos);
     CHECK(d.land == c.land);        // (the bad line changed nothing)
 }
+
+// (round 527, 3.3b) the colour brush: tint= read and written the same, kept by the settings line, and a disc's
+// colour reaching only its own pixels
+TEST("earth pictures: painted colours kept in the line and only inside their circles")
+{
+    const auto tints = wow::warmap::ParseTints("100:200:40:3C6E2E,5:6:7:eaeaee,bad,1:2:0:000000");
+    REQUIRE(tints.size() == 2);
+    CHECK(tints[1].rgb == 0xEAEAEEu);
+    CHECK(wow::warmap::TintsText(tints) == "100:200:40:3C6E2E,5:6:7:EAEAEE");
+    auto s = wow::skirmish::Parse("v3 seed=4F2A-91C3-0000-2 kind=multiverse sectors=7 tint=100:200:40:3C6E2E");
+    REQUIRE(s.has_value());
+    CHECK(s->tint == "100:200:40:3C6E2E");
+    CHECK(wow::skirmish::Describe(*s).find(" tint=100:200:40:3C6E2E") != std::string::npos);
+
+    wow::warmap::EarthColours c;
+    for (int i = 0; i < 256; i++) c.rgb[size_t(i)] = uint32_t(i) * 0x010101u;
+    for (int i = 1; i < 255; i += 2) c.land.push_back(uint8_t(i));
+    for (int i = 2; i < 255; i += 2) c.sea.push_back(uint8_t(i));
+    c.land.push_back(255); c.landCount.assign(c.land.size(), 1); c.seaCount.assign(c.sea.size(), 1);
+    c.rgb[255] = 0xFFFFFF;
+    auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    wow::warmap::ReliefLook plain, painted;
+    plain.dither = painted.dither = 0;
+    const int cx = g->info[1].ax, cy = g->info[1].ay;       // (sector 1's waypoint: on land)
+    painted.tints.push_back({ cx, cy, 30, 0xFFFFFF });
+    const auto a = wow::warmap::PaintRelief(*g, c, plain), b = wow::warmap::PaintRelief(*g, c, painted);
+    size_t inside = 0, outside = 0;
+    for (int y = 0; y < g->height; y++)
+        for (int x = 0; x < g->width; x++)
+        {
+            const size_t i = size_t(y) * size_t(g->width) + size_t(x);
+            if (a[i] == b[i]) continue;
+            ((x - cx) * (x - cx) + (y - cy) * (y - cy) < 30 * 30 ? inside : outside)++;
+        }
+    CHECK(inside > 500);
+    CHECK(outside == 0);
+}

@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 527: the colour brush on made earths, tint= in the seed line (3.3b).)
 (Round 526: the relief look's settings and each side's colours file (3.3a).)
 (Round 525: rivers on made earths from the relief (3.1b).)
 (Round 524: 3.1a made earths painted from their relief; Phase 3 amended, 3.5 the real world at the original's scale.)

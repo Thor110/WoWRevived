@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 527) Earth editor on a made earth, Layered war map Humans=2: T paints a green circle at the mouse with
+  the hills still shaded; Shift+T then T: sand; Backspace takes it back; save, reload: the circles are there (tint= in
+  the line); with Layered war map=0 T says the colours only show at 2.
 - [ ] (round 526) As round 524 with Relief light=200 (stronger hills), 0 (flat); Relief dither=0 (steps); a
   Multiverse\Colours\Humans.txt with "plains #5E8A3C": greener lowland; a bad line is logged and the rest applies.
 - [ ] (round 525) As round 524, Rivers on made earths=3000: rivers from the high ground to the coasts, wider

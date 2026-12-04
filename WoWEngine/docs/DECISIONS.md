@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 527
+
+- **A brush of soft circles, not a pixel layer**: each stroke is a centre, a radius and a colour, so it is a few bytes
+  in the seed line (tint=, beside paint=), survives the picture being painted again at any size, and undo is the
+  editor's own. The weight falls off as (1-d²)², up to 0.9, so strokes blend into the land and each other.
+- **The shading kept**: the tint changes the colour the light and shade are applied to, not the result, so a
+  painted forest still has its hills.
+- **The whole palette where the brush is strong**: inside a strong stroke the nearest of all 255 indices is taken,
+  because the side's own land indices have nothing near snow or sand (found trying it); outside, the side's indices
+  only, as before, so the sector tints stay as they were across most of the map.
+- **Nine named colours** (forest, meadow, sand, rock, snow, marsh, red weed, shallows, deep) on one key cycling,
+  rather than a colour picker; the seed line takes any RRGGBB, for a mod or a hand.
+- **Lakes stay later**: a hollow kept as water belongs with the painter's relief, not the brush.
+
 ## Round 526
 
 - **Key colours, not a ramp**: the file sets four colours (plains, hills, shallows, deeps) the painter mixes between,

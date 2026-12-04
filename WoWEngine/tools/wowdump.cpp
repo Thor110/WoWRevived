@@ -609,6 +609,7 @@ int main(int argc, char** argv)
             auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(*line));
             wow::warmap::ReliefLook look;
             if (const char* r = std::getenv("WOWENGINE_RIVERS")) look.riverArea = std::atoi(r);
+            look.tints = wow::warmap::ParseTints(line->tint);
             // (round 526, 3.3a) a colours file over the measured, and the measured written out to start one from
             if (const char* f = std::getenv("WOWENGINE_COLOURS"))
             {

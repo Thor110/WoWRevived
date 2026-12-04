@@ -235,6 +235,41 @@ namespace wow::warmap
         return out + buf;
     }
 
+    std::vector<ReliefLook::Tint> ParseTints(const std::string& text)
+    {
+        std::vector<ReliefLook::Tint> out;
+        size_t at = 0;
+        while (at <= text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string piece = text.substr(at, end - at);
+            at = end + 1;
+            ReliefLook::Tint t;
+            unsigned rgb = 0;
+            char tail = 0;
+            if (std::sscanf(piece.c_str(), "%d:%d:%d:%6x%c", &t.x, &t.y, &t.r, &rgb, &tail) == 4 && t.r > 0 && t.x >= 0 && t.y >= 0)
+            {
+                t.rgb = rgb & 0xFFFFFFu;
+                out.push_back(t);
+            }
+            if (end == text.size()) break;
+        }
+        return out;
+    }
+
+    std::string TintsText(const std::vector<ReliefLook::Tint>& tints)
+    {
+        std::string out;
+        char buf[48];
+        for (const auto& t : tints)
+        {
+            std::snprintf(buf, sizeof buf, "%s%d:%d:%d:%06X", out.empty() ? "" : ",", t.x, t.y, t.r, t.rgb);
+            out += buf;
+        }
+        return out;
+    }
+
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
     {
         const int W = g.width, H = g.height;
@@ -309,6 +344,45 @@ namespace wow::warmap
         // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
         const KeyColours keys = KeysOf(c);
         const Rgb plains = Of(keys.plains), hills = Of(keys.hills), shallow = Of(keys.shallow), deep = Of(keys.deep);
+        // (round 527) the painted colours: each pixel's pull towards them, the later disc over the earlier
+        std::vector<float> tintW;
+        std::vector<uint32_t> tintRgb;
+        if (!look.tints.empty())
+        {
+            tintW.assign(out.size(), 0.0f);
+            tintRgb.assign(out.size(), 0);
+            for (const auto& t : look.tints)
+                for (int y = std::max(0, t.y - t.r); y <= std::min(H - 1, t.y + t.r); y++)
+                    for (int x = std::max(0, t.x - t.r); x <= std::min(W - 1, t.x + t.r); x++)
+                    {
+                        const double d2 = (double(x - t.x) * (x - t.x) + double(y - t.y) * (y - t.y)) / (double(t.r) * t.r);
+                        if (d2 >= 1.0) continue;
+                        const float w = float((1.0 - d2) * (1.0 - d2) * 0.9);
+                        const size_t i = size_t(y) * size_t(W) + size_t(x);
+                        // (blended with what's there, so overlapping discs mix)
+                        const Rgb had = Of(tintRgb[i]), now = Of(t.rgb);
+                        const float total = tintW[i] + w * (1.0f - tintW[i]);
+                        const double share = total > 0 ? double(w) / double(total) : 1.0;
+                        const Rgb mix = Mix(had, now, std::clamp(share, 0.0, 1.0));
+                        tintRgb[i] = (uint32_t(std::clamp(mix.r, 0.0, 255.0)) << 16) | (uint32_t(std::clamp(mix.g, 0.0, 255.0)) << 8) | uint32_t(std::clamp(mix.b, 0.0, 255.0));
+                        tintW[i] = std::min(0.9f, total);
+                    }
+        }
+        // a painted colour may be one the side's map never uses (its snow, its sand): where the brush is strong the
+        // nearest is taken from the whole palette (1-255; the 89-level table tints every index alike)
+        std::vector<uint8_t> every;
+        for (int i = 1; i < 256; i++) every.push_back(uint8_t(i));
+        auto choose = [&](size_t i, const Rgb& want, const std::vector<uint8_t>& own) {
+            return Nearest(want, (!tintW.empty() && tintW[i] > 0.35f) ? every : own, c.rgb);
+        };
+        auto tinted = [&](size_t i, Rgb c) {
+            if (tintW.empty() || tintW[i] <= 0) return c;
+            // the painted colour keeps the shading: its brightness follows what the pixel had
+            const Rgb t = Of(tintRgb[i]);
+            const double lt = std::max(1.0, Luminance(t)), lc = Luminance(c);
+            const Rgb shaded = Scale(t, std::clamp(lc / lt, 0.4, 1.6) * 0.5 + 0.5);
+            return Mix(c, shaded, double(tintW[i]));
+        };
         // the land's height range, so a low earth and a high one both use the whole ramp
         double lo = 255, hi = 0;
         for (size_t i = 0; i < out.size(); i++)
@@ -326,9 +400,9 @@ namespace wow::warmap
                 {
                     // the sea: shallow by the coast, deeper away from it
                     const double depth = std::clamp(relief(x, y) / std::max(1.0, look.shallows), 0.0, 1.0);
-                    Rgb want = Mix(shallow, deep, depth);
+                    Rgb want = tinted(i, Mix(shallow, deep, depth));
                     want.r += d; want.g += d; want.b += d;
-                    out[i] = Nearest(want, c.sea, c.rgb);
+                    out[i] = choose(i, want, c.sea);
                     continue;
                 }
                 if (look.borders && g.sectorMap.size() == out.size() && g.sectorMap[i] > g.borderBase) { out[i] = c.land.front(); continue; }
@@ -351,9 +425,9 @@ namespace wow::warmap
                 const double lit = std::clamp(nx * lx + ny * ly + nz * lz, 0.0, 1.0) / lz;      // 1 on the flat
                 const double h = (smooth(x, y) - lo) / span;
                 Rgb want = Mix(plains, hills, std::clamp(h * h * 1.6 * look.heightTint, 0.0, 1.0));
-                want = Scale(want, 1.0 + (lit - 1.0) * 0.9 * look.light);
+                want = tinted(i, Scale(want, 1.0 + (lit - 1.0) * 0.9 * look.light));
                 want.r += d; want.g += d; want.b += d;
-                out[i] = Nearest(want, c.land, c.rgb);
+                out[i] = choose(i, want, c.land);
             }
         return out;
     }

@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-527 (round 527, v0.3.4 update 527)
+
+- **Painting colours onto a made earth** (V034-PLAN.md 3.3b): in the war map editor on a made earth painted from its
+  hills (Layered war map = 2), **T** paints a soft circle of colour at the mouse (forest, meadow, sand, rock, snow,
+  marsh, red weed, shallows, deep) and **Shift+T** picks the next colour. The hills' light and shade stay over it, the
+  sector colours still work, and undo takes it back. Where the brush is strong the painting may use any of the
+  palette's colours, so snow and sand show even on a side whose map has none.
+- **Kept in the seed line**: `tint=x:y:radius:RRGGBB,...` beside paint=, so the same earth comes back painted.
+- The key is in Settings, Keys ("War map editor paint colour").
+- 170 tests.
+
 ## WoWEngine-update-526 (round 526, v0.3.4 update 526)
 
 - **A made earth's relief look, adjustable** (V034-PLAN.md 3.3a): `[Modern] "Relief light"` (how strongly the hills

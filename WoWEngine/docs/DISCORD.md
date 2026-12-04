@@ -221,3 +221,4 @@ new lines go at the end.
 - Made earths' war maps can now be painted from their own hills and seas (Layered war map = 2): smooth shading, shallows by the coast, no seams, and the sector colours work over it as ever.
 - Made earths painted from their hills can have rivers too (Rivers on made earths): they run downhill to the sea, wider as they go.
 - Made earths' relief look can be tuned (light, height colours, dither, shallows) and each side's colours set in a text file a mod can ship.
+- Made earths can be painted: T in the war map editor paints forest, sand, snow, marsh and more (Shift+T picks), kept in the seed line, the hills' shading kept over it.

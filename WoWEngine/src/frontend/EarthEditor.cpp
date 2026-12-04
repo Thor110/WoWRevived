@@ -92,6 +92,13 @@ namespace wow
         constexpr int CmdEarthSide = 0x9063;    // H: the other side's look
         constexpr int CmdEarthBorder = 0x906B;  // (round 388) a border dragged: param a << 16 | b << 8 | amount + 128
         constexpr int CmdEarthMerge = 0x906C;   // (round 388) M: the sector (param its point) into its main neighbour
+        constexpr int CmdEarthTint = 0x90AF;        // (round 527, V034-PLAN.md 3.3b) T: the colour brush at the mouse; param x << 12 | y, bit 24: Shift, the next colour
+        // (round 527) the colour brush's colours, in turn with Shift+T: the side's own looks first, then the earth's kinds
+        struct TintColour { uint32_t rgb; int name; };
+        const TintColour TintColours[] = {
+            { 0x3C6E2E, enginetext::TcForest }, { 0x7FA04A, enginetext::TcMeadow }, { 0xC9B27A, enginetext::TcSand },
+            { 0x7A6A58, enginetext::TcRock }, { 0xEAEAEE, enginetext::TcSnow }, { 0x5C6A48, enginetext::TcMarsh },
+            { 0x8A3A2A, enginetext::TcRedWeed }, { 0x6FA6B4, enginetext::TcShallows }, { 0x1E3550, enginetext::TcDeep } };
         constexpr int CmdEarthPaint = 0x9074;       // (round 404) W: sea at the mouse (Shift: land); param x << 12 | y, bit 24 land
         constexpr int CmdEarthExplain = 0x906F;     // (round 394) the line explained key by key: param the page
         constexpr int CmdEarthTranslate = 0x906E;   // (round 393) the original's earth as a made one, to edit
@@ -697,6 +704,8 @@ namespace wow
                         return Command{ CmdEarthEdge, (a << 16) | (b << 8) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? 0 : 1) };
                     return std::nullopt;
                 }
+                if (key == SDLK_T && (at || (SDL_GetModState() & SDL_KMOD_SHIFT)))     // (round 527: the colour brush; Shift the next colour)
+                    return Command{ CmdEarthTint, (std::max(0, std::min(ex, 4095)) << 12) | std::max(0, std::min(ey, 4095)) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? (1 << 24) : 0) };
                 if (key == SDLK_W && at)                                    // (round 404: the sea and land brush)
                     return Command{ CmdEarthPaint, (std::min(ex, 4095) << 12) | std::min(ey, 4095) | ((SDL_GetModState() & SDL_KMOD_SHIFT) ? (1 << 24) : 0) };
                 if (key == SDLK_F && at)                                    // (round 392: the earth's fractal along the border)
@@ -1957,7 +1966,7 @@ namespace wow
         };
         if (!screen || (screen->Id() != CmdEarthMap && !previewWar()) || !earthShown || earthPaintedOf == earthShown.get()) return;
         const auto started = SDL_GetTicks();
-        earthPainted = PaintedEarth(*earthShown);
+        earthPainted = PaintedEarth(*earthShown, earthShownLine);
         earthPaintedOf = earthShown.get();
         SDL_Log("Earth editor: the war map painted in %u ms", unsigned(SDL_GetTicks() - started));
     }
@@ -2778,6 +2787,33 @@ namespace wow
         case CmdEarthExplain:
             ShowMenu(EarthExplainMenu(command.param), CmdEarthFiles);
             return true;
+        case CmdEarthTint:
+        {
+            // (round 527, V034-PLAN.md 3.3b) Shift+T: the next colour; T: a soft circle of it where the mouse is, a
+            // twenty-fifth of the earth across, kept in the line's tint= (shown with Layered war map 2)
+            const int count = int(std::size(TintColours));
+            if ((command.param >> 24) & 1)
+            {
+                tintPick = (tintPick + 1) % count;
+                earthStatus = enginetext::FillText(res.String(enginetext::EeTintColour), res.String(TintColours[tintPick].name));
+                earthWarn = false;
+                if (screen && screen->Id() == CmdEarthMap) ShowMenu(EarthMapEditor(), CmdEarthEditor);
+                return true;
+            }
+            const skirmish::Settings before = EarthChoices();
+            skirmish::Settings s = before;
+            const warmap::EarthSettings e = warmap::EarthOf(s);
+            auto tints = warmap::ParseTints(s.tint);
+            const auto& colour = TintColours[std::clamp(tintPick, 0, count - 1)];
+            tints.push_back({ (command.param >> 12) & 4095, command.param & 4095, std::max(16, std::max(e.width, e.height) / 25), colour.rgb });
+            s.tint = warmap::TintsText(tints);
+            if (s.sectors < 0) s.sectors = e.sectors;
+            earthStatus = enginetext::FillText(res.String(enginetext::EeTintPainted), res.String(colour.name));
+            earthWarn = LayeredLook() != 2;      // (seen only on an earth painted from its relief)
+            if (earthWarn) earthStatus += " " + res.String(enginetext::EeTintUnseen);
+            EarthEdited(before, s);
+            return true;
+        }
         case CmdEarthPaint:
         {
             // (round 404, TASKLIST A6) a circle of sea (or land) where the mouse is, a fiftieth of the earth across,

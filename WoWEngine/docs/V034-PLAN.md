@@ -451,8 +451,10 @@ The order (round 524):
   player's or a mod's, `Multiverse\Colours\Humans.txt` / `Martians.txt` (land / sea indices, plains / hills /
   shallow / deep key colours; warmap::ApplyColoursText / ColoursText, `WOWENGINE_COLOURS_OUT` writes the measured to
   start from); a test. The Colours page's row for them goes with 3.3c's UI colours
-- [ ] 3.3b **Painting the land's and water's colours** (O8b): the drawing's and earth editor's brushes given a colour,
-  kept in the seed line beside paint=
+- [x] 3.3b **Painting the land's and water's colours** (O8b): the drawing's and earth editor's brushes given a colour,
+  kept in the seed line beside paint=. Round 527: the war map editor's T paints a soft circle (Shift+T the colour:
+  forest, meadow, sand, rock, snow, marsh, red weed, shallows, deep), `tint=x:y:radius:RRGGBB,...` in the seed line;
+  the shading kept; strong strokes may use the whole palette; a test
 - [ ] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting
 - [ ] 3.2b **The Human map's folds and angle** (O3, second half): measured from HWM, drawn over a made earth's Human
   picture as parameters (0 none); the closeness to the original's pictures written down (O2)

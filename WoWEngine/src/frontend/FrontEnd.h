@@ -574,8 +574,9 @@ namespace wow
         std::unique_ptr<Screen> StateSpaceView(int chart);
         void ColourVisionPass(Canvas& canvas) const;           // (round 403) [Modern] "Colour vision"     // (round 402) the state space drawn (StateSpaceView.cpp)
         bool StateSpaceCommand(const Command& command);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
-        std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
-        warmap::ReliefLook ReliefLookOf() const;     // (round 525)
+        std::vector<uint32_t> PaintedEarth(const warmap::Geography& g, const std::string& line = {});
+        warmap::ReliefLook ReliefLookOf(const std::string& line = {}) const;     // (round 525; 527: the line's tint=)
+        int tintPick = 0;           // (round 527) the earth editor's colour brush: which of TintColours
         int LayeredLook() const;     // (0 blocks, 1 layers, 2 relief: round 524)
         std::vector<uint32_t> earthPainted;
         const warmap::Geography* earthPaintedOf = nullptr;

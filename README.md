@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Painted colours**: in the war map editor on a made earth (Layered war map = 2) T paints a soft circle of colour, Shift+T picks the colour (forest, meadow, sand, rock, snow, marsh, red weed, shallows, deep); kept in the seed line as `tint=x:y:radius:RRGGBB,...`.
 - **Relief colours**: `[Modern] "Relief light"`, `"Relief height colours"`, `"Relief dither"`, `"Relief shallows"`, and `Multiverse\\Colours\\Humans.txt` / `Martians.txt` (the side's colours for made earths: land / sea indices, plains / hills / shallow / deep).
 - **Rivers on made earths**: `[Modern] "Rivers on made earths"` (with Layered war map 2) draws rivers worked out from the earth's hills, running downhill to the sea; 3000 is a good start.
 - **Made earths painted from their hills**: `[Modern] "Layered war map, Humans"` / `"... Martians"` = 2 paints a made earth's war map from its own relief in one piece, shaded hills and shallows by the coast, in the side's own colours; `wowdump --earth-picture` writes one.

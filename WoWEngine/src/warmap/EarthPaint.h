@@ -62,6 +62,10 @@ namespace wow::warmap
         // (round 525, 3.1b) rivers: where more than this many pixels of land drain through a pixel, it's a river
         // (0 none); four times as many, two pixels wide, sixteen times, three
         int riverArea = 0;
+        // (round 527, 3.3b) colours painted by hand: each disc moves its pixels' colour towards its own, fading to
+        // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
+        struct Tint { int x = 0, y = 0, r = 0; uint32_t rgb = 0; };
+        std::vector<Tint> tints;
         std::string coloursText;    // (round 526) a colours file's text, applied over the measured (ApplyColoursText)
     };
 
@@ -69,6 +73,10 @@ namespace wow::warmap
     // included) down to the sea, over a height field (w x h; 0 for the sea in `land`). The hollows are filled first
     // (a priority flood from the coast), so every pixel of land reaches the sea and a river never stops in a pit
     std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h);
+
+    // (round 527) the seed line's tint= ("x:y:r:RRGGBB,...") and back; bad pieces are skipped
+    std::vector<ReliefLook::Tint> ParseTints(const std::string& text);
+    std::string TintsText(const std::vector<ReliefLook::Tint>& tints);
 
     // the earth's war map picture, g.width x g.height, of the side's indices
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& colours, const ReliefLook& look = {});

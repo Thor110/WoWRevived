@@ -415,6 +415,10 @@ Round 526: the look's settings (`"Relief light"`, `"Relief height colours"`, `"R
 `land` and `sea` lines of palette indices (1-255), `plains`, `hills`, `shallow`, `deep` lines of #RRGGBB; `#` starts a
 remark; what's left out keeps the measured. `wowdump --earth-picture` with `WOWENGINE_COLOURS_OUT=<file>` writes the
 measured ones (a file ready to edit), `WOWENGINE_COLOURS=<file>` paints with one.
+Round 527: the colour brush. `tint=x:y:radius:RRGGBB,...` in the seed line (map pixels, as paint=), each a soft
+circle of colour (weight (1-d²)², up to 0.9) mixed into the colour the light is applied to; inside a strong one the
+nearest of all 255 palette indices is used. In the war map editor T paints one at the mouse (radius a 25th of the
+map, at least 16), Shift+T steps the colour.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"
