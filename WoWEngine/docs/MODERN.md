@@ -293,6 +293,21 @@ plate and its text as drawn; the menu stays where it was on the screen (the rows
 bounding box). It is taken as each menu first shows (`Menu::Arrange`), so a change shows from the next menu opened.
 Every menu, the menu-built editors included (the save, AI, text, object and sound editors, the earth editor's rows).
 
+**Moving the HUD's pieces** (round 505, V034-PLAN.md 2.9, `core/HudPieces.h`): each piece of the maps' HUD can be
+moved by a number of pixels (in the panels' space, after the HUD layout has mirrored and flipped it), and is always
+kept on the screen. A mod carries them in a `layout.txt` beside its other files, a line a piece (its name, then how
+far right and how far down; negative is left and up; `#` starts a note):
+
+    war map panel -40 0
+    battle minimap 0 -20
+
+The player's own go in WoWRevived.ini's `[Layout]` section, the same names as keys (`battle icons=0,40` or
+`battle icons=0 40`), and win over the mods' (the first mod listed wins over the others); `0 0`, the value written by default, is no
+move and leaves a mod's as it is. The pieces: `war map
+panel` (the frame, the view buttons, Research and the minimap, as one), `war map calendar` (with its speed
+slider), `war map messages`, `war map strip` (the status strip and the editor's line), `battle minimap` (not the
+big map, M) and `battle icons` (the group icons together). Clicks follow the pieces. Nothing moves unless set.
+
 *Waiting on the testers* (the owner, update 206): the selection's brackets over a unit are drawn with the land,
 so they grow and shrink with the zoom and look a little smudged when scaled. That is probably right (kept
 small they would sit on top of a zoomed unit); to be decided when a build has been tried.

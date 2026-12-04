@@ -1,6 +1,7 @@
 // The front end: the screens and the command handling that moves between them (WGame's command handler, vanilla
 // 0x402B80). Commands are the ids the game's buttons send.
 #pragma once
+#include "core/HudPieces.h"
 #include <functional>
 #include <chrono>
 #include "core/Ico.h"
@@ -289,7 +290,7 @@ namespace wow
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
         std::string HdMoviesLink(std::string& language) const;   // (round 431, Mods.cpp)
-        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0, menuLayout = 0; };
+        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0, menuLayout = 0; hud::Offsets hudOffsets; };
         mutable FrameSettings frameSettings;
         const FrameSettings& DrawSettings() const;          // (round 424) "christmas" on its day, else ""
         void DrawSeason(Canvas& canvas) const;
@@ -481,7 +482,7 @@ namespace wow
     public:
         // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):
         // their TEXTURES before the program's
-        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); modNumbers.reset(); LoadModTexts(); }
+        void SetMods(std::vector<std::filesystem::path> folders) { modFolders = std::move(folders); modNumbers.reset(); LoadModTexts(); frameSettings.generation = 0; }     // (round 505: the layout.txt read again)
         // the mods named on in [Mods] "Enabled" (names a "|" apart) that are folders in Mods, in that order
         static std::vector<std::filesystem::path> EnabledMods(const std::filesystem::path& root, const std::string& enabled);
     private:

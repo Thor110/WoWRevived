@@ -6,6 +6,7 @@
 // with a shade level for every sector map value. Not yet: the exact scroll rules, the HUD's own controls, the
 // units, the clock running, and everything the war map does.
 #pragma once
+#include "core/HudPieces.h"
 #include "core/Skirmish.h"
 #include "game/Command.h"
 #include "battlemap/BuildHost.h"
@@ -157,6 +158,8 @@ namespace wow
         // (round 502, [Modern] "HUD layout", V034-PLAN.md 2.9) 1 mirrored, 2 flipped, 3 both: where the panel, the
         // calendar, the messages and the strips sit; the pictures and the text as they are
         void SetHudLayout(int layout) { hudLayout = layout & 3; }
+        // (round 505, core/HudPieces.h) each piece moved by hand (a mod's layout.txt, [Layout]), after the above
+        void SetHudOffsets(const hud::Offsets& o) { hudOffsets = o; }
         bool HudMirrored() const { return (hudLayout & 1) != 0; }
         bool HudFlipped() const { return (hudLayout & 2) != 0; }
         int PictureH() const { return viewH; }
@@ -1016,6 +1019,7 @@ namespace wow
         bool Option(const char* name, bool on) const { return eventOption ? eventOption(name, on) : on; }
         bool stickyPopup = false;   // [Modern] "Sticky popup menus": the popup stays open once the right button's let go
         int hudLayout = 0;          // (round 502) [Modern] "HUD layout"
+        hud::Offsets hudOffsets;    // (round 505) layout.txt / [Layout]
         bool statusStrip = false;   // [Modern] "War map status strip": the engine's strip with the sector's name (not in the game)
         // MODERN (update 246, docs/MODERN.md "Unlimited building"): the player's factories and construction vehicles
         // ignore each type's "max per sector" (OBJ.ojd record 52; not the command buildings', 1) and the sector's

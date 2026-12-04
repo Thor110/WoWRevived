@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 505: the HUD's pieces movable, a mod's layout.txt and [Layout] (2.9 done).)
 (Round 504: [Modern] "Menu layout", every menu mirrored / flipped (2.9).)
 (Round 503: the drawing's Mirror / Flip layout in the earth editor and Reshape by points (2.9).)
 (Round 502: [Modern] "HUD layout", the maps' panels mirrored and flipped (2.9).)

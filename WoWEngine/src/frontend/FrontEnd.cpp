@@ -2645,6 +2645,7 @@ namespace wow
                 BattleView(*battle, battleZoom, w, h, lw, lh, pw, ph);
                 battle->SetView(w, h, lw, lh, pw, ph);
                 battle->SetHudLayout(DrawSettings().hudLayout);     // (round 502, [Modern] "HUD layout")
+                battle->SetHudOffsets(DrawSettings().hudOffsets);   // (round 505, layout.txt / [Layout])
             }
         // the war map's view is the view size (one of the sizes, else 640 x 480)
         if (WarMap* map = ActiveWarMap())
@@ -2657,6 +2658,7 @@ namespace wow
             PanelSize(w, h, pw, ph);
             map->SetHudSize(pw, ph);
             map->SetHudLayout(DrawSettings().hudLayout);            // (round 502, [Modern] "HUD layout")
+            map->SetHudOffsets(DrawSettings().hudOffsets);          // (round 505, layout.txt / [Layout])
         }
         // the cursor animates (0x403890 -> 0x40CDC0 -> 0x40EF20(0x80, loop)): the wait cursor's frames go round, a
         // one-frame cursor stays as it is
@@ -3577,6 +3579,24 @@ namespace wow
             frameSettings.hudScale = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
             frameSettings.hudLayout = std::clamp(ini.GetInt("Modern", "HUD layout", 0), 0, 3);     // (round 502)
             frameSettings.menuLayout = std::clamp(ini.GetInt("Modern", "Menu layout", 0), 0, 3);   // (round 504)
+            // (round 505, core/HudPieces.h) each HUD piece moved by hand: the mods' layout.txt (the first mod's last,
+            // so it's the one that stays), then the player's [Layout], which wins
+            frameSettings.hudOffsets = {};
+            for (auto folder = modFolders.rbegin(); folder != modFolders.rend(); ++folder)
+            {
+                std::ifstream in(*folder / "layout.txt", std::ios::binary);
+                if (!in) continue;
+                std::stringstream text;
+                text << in.rdbuf();
+                hud::Apply(frameSettings.hudOffsets, text.str());
+            }
+            // ("0 0", the written default, is no move: it leaves a mod's as it is)
+            for (int i = 0; i < hud::PieceCount; i++)
+            {
+                hud::Offsets one;
+                if (hud::Set(one, hud::Names[i], ini.GetString("Layout", hud::Names[i], "")) && (one.dx[size_t(i)] || one.dy[size_t(i)]))
+                    hud::Set(frameSettings.hudOffsets, hud::Names[i], ini.GetString("Layout", hud::Names[i], ""));
+            }
         }
         return frameSettings;
     }

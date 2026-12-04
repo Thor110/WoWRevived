@@ -277,6 +277,7 @@ namespace wow
             miniH = ph;
             miniX = hudLayout & 1 ? border : hudW - miniW - border;     // (round 502, [Modern] "HUD layout")
             miniY = hudLayout & 2 ? border : hudH - miniH - border;
+            hud::Place(miniX, miniY, miniW, miniH, hudOffsets.dx[hud::BattleMinimap], hudOffsets.dy[hud::BattleMinimap], hudW, hudH);   // (round 505)
         }
         rectW = std::min(miniW, miniW * viewW / std::max(1, land.WorldWidth()));
         rectH = std::min(miniH, miniH * viewH / std::max(1, land.WorldHeight()));
@@ -1971,6 +1972,7 @@ namespace wow
             // (round 502, [Modern] "HUD layout") the rows from the right and / or up from the foot, the same order
             icon.x = hudLayout & 1 ? hudW - x - icon.w : x;
             icon.y = hudLayout & 2 ? hudH - y - icon.h : y;
+            hud::Place(icon.x, icon.y, icon.w, icon.h, hudOffsets.dx[hud::BattleIcons], hudOffsets.dy[hud::BattleIcons], hudW, hudH);   // (round 505)
             x += icon.w + 2;
         }
         groupIcons = std::move(icons);

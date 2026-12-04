@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-505 (round 505, v0.3.4 update 505)
+
+- **The HUD's pieces movable** (V034-PLAN.md 2.9, finished): a mod can carry a `layout.txt` moving the war map's
+  panel, calendar, messages and status strip and the battle's minimap and group icons by any number of pixels; the
+  player's own `[Layout]` section in WoWRevived.ini wins over it. Pieces are kept on the screen and clicks follow
+  them. With HUD layout, Menu layout, the HUD and Menu scales and the editors' Mirror / Flip, 2.9 is done.
+- Underneath: core/HudPieces.h reads both forms, with a unit test (153 tests now).
+
 ## WoWEngine-update-504 (round 504, v0.3.4 update 504)
 
 - **Menu layout: the menus mirrored and flipped** (V034-PLAN.md 2.9): a new slider at the foot of Modern Options,

@@ -4,6 +4,7 @@
 // Escape opens the battle map menu (0x80B8); the right button held opens the popup with Return to Warmap (0x76).
 // See docs/BATTLEMAP.md.
 #pragma once
+#include "core/HudPieces.h"
 #include "game/Command.h"
 #include <array>
 #include <functional>
@@ -242,6 +243,8 @@ namespace wow
         // (round 502, [Modern] "HUD layout", V034-PLAN.md 2.9) 1 mirrored, 2 flipped, 3 both: the minimap and the
         // group icons at the other side and / or edge
         void SetHudLayout(int layout) { if ((layout & 3) != hudLayout) { hudLayout = layout & 3; SizeMinimap(); } }
+        // (round 505, core/HudPieces.h) the minimap and the group icons moved by hand (layout.txt, [Layout])
+        void SetHudOffsets(const hud::Offsets& o) { if (!(o == hudOffsets)) { hudOffsets = o; SizeMinimap(); } }
         int ViewW() const { return viewW; }
         int WorldW() const { return land.WorldWidth(); }
         int WorldH() const { return land.WorldHeight(); }
@@ -785,6 +788,7 @@ namespace wow
         struct Dot { int x, y; uint32_t colour; };
         const IndexedImage* miniPicture = nullptr;
         int hudLayout = 0;      // (round 502)
+        hud::Offsets hudOffsets;    // (round 505)
         int miniX = 0, miniY = 0, miniW = 0, miniH = 0;
         int rectW = 0, rectH = 0, rectX = 0, rectY = 0;   // +0x98's size, +0x90 / +0x94
         int viewW = 640, viewH = 480;                     // the land's view

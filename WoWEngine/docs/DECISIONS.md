@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 505
+
+- **Moved by offsets, not placed absolutely**: each piece is moved from where the game (and the HUD layout) puts it,
+  so a layout works at every window size and with every HUD scale and layout, and an empty file changes nothing.
+  Every piece is kept wholly on the screen.
+- **Two places, one form**: a mod's `layout.txt` (as units.txt and ai.txt are carried, round 486 / 488; the first mod
+  listed wins) and the player's `[Layout]` section in WoWRevived.ini, which wins over the mods. The names are plain
+  words (`war map panel`, `battle minimap`, ...), the values two numbers.
+- Six pieces: the war map's panel (one block: its frame isn't cut up), calendar (with its speed slider), messages,
+  status strip (with the editor's line), and the battle's minimap and group icons. The big map (M) stays centred.
+- With this 2.9 is done: mirror and flip in every editor, the HUDs and the menus; the scales (HUD scale, Menu scale);
+  each piece movable.
+
 ## Round 504
 
 - **Menus mirrored and flipped by one setting**, `[Modern]` "Menu layout" 0-3, a slider at the foot of Modern

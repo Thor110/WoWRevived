@@ -680,3 +680,24 @@ TEST("zip: stored and deflated entries taken out; a name out of the folder refus
     CHECK(!fs::exists(dir / "evil.txt"));
     fs::remove_all(dir, ec);
 }
+
+// (round 505) the maps' HUD pieces moved by a mod's layout.txt and [Layout]
+#include "core/HudPieces.h"
+TEST("hud pieces: layout.txt and [Layout] values")
+{
+    wow::hud::Offsets o;
+    const int taken = wow::hud::Apply(o, "# a note\nwar map panel -40 0\n  Battle Minimap  12  -20  # moved\nnonsense 1 2\nwar map calendar x 3\n\n");
+    CHECK_EQ(taken, 2);
+    CHECK_EQ(o.dx[wow::hud::WarPanel], -40);
+    CHECK_EQ(o.dy[wow::hud::WarPanel], 0);
+    CHECK_EQ(o.dx[wow::hud::BattleMinimap], 12);
+    CHECK_EQ(o.dy[wow::hud::BattleMinimap], -20);
+    CHECK_EQ(o.dx[wow::hud::WarCalendar], 0);
+    CHECK(wow::hud::Set(o, "battle icons", "5,7"));
+    CHECK_EQ(o.dy[wow::hud::BattleIcons], 7);
+    CHECK(!wow::hud::Set(o, "battle icons", "5"));
+    int x = 600, y = 10;
+    wow::hud::Place(x, y, 100, 50, 100, -40, 640, 480);    // pushed past the right and the top: kept inside
+    CHECK_EQ(x, 540);
+    CHECK_EQ(y, 0);
+}

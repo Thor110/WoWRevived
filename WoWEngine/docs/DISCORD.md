@@ -199,3 +199,4 @@ new lines go at the end.
 - New HUD layout slider in Modern Options: mirror and/or flip where the war map's and the battle's panels, calendar and minimap sit.
 - The editors' Mirror and Flip layout now also apply to the earth editor and Reshape by points.
 - New Menu layout slider in Modern Options: mirror and/or flip where every menu's rows sit (the heading at the foot when flipped).
+- Mods (and players, in [Layout]) can now move each HUD piece: the war map's panel, calendar, messages and strip, the battle's minimap and icons.

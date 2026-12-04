@@ -272,6 +272,15 @@ namespace wow
             const int dx = HudMirrored() ? (hudW - right) - left : 0, dy = HudFlipped() ? (hudH - bottom) - top : 0;
             for (Rect* r : { &p.frame, &p.mini, &p.buttons[0], &p.buttons[1], &p.buttons[2], &p.research }) { r->x += dx; r->y += dy; }
         }
+        // (round 505) moved by hand as one, kept on the screen
+        if (const int ox = hudOffsets.dx[hud::WarPanel], oy = hudOffsets.dy[hud::WarPanel]; ox || oy)
+        {
+            const int left = std::min(p.frame.x, p.mini.x), right = std::max(p.frame.x + p.frame.w, p.mini.x + p.mini.w);
+            const int top = std::min(p.frame.y, p.mini.y), bottom = std::max(p.frame.y + p.frame.h, p.mini.y + p.mini.h);
+            int x = left, y = top;
+            hud::Place(x, y, right - left, bottom - top, ox, oy, hudW, hudH);
+            for (Rect* r : { &p.frame, &p.mini, &p.buttons[0], &p.buttons[1], &p.buttons[2], &p.research }) { r->x += x - left; r->y += y - top; }
+        }
         return p;
     }
 
@@ -2152,6 +2161,8 @@ namespace wow
                 for (const LogLine& line : log) if (line.life > 0 || line.state == 1) shown++;
                 y = hudH - 4 - 16 * shown + logScroll;
             }
+            x = std::clamp(x + hudOffsets.dx[hud::WarMessages], 0, std::max(0, hudW - 40));     // (round 505)
+            y += hudOffsets.dy[hud::WarMessages];
             for (const LogLine& line : log)
                 if (line.life > 0 || line.state == 1) { canvas.DrawString(0x72, line.text, { x, y, hudW - x, 14 }, 0, colours.messageText); y += 16; }
         }
@@ -2166,7 +2177,8 @@ namespace wow
         else if (hovered) status = res.String(warmap::NameText(hovered));
         if (!calendarWaiting || !(animation & 2)) DrawCalendar(canvas);
         // (round 502, [Modern] "HUD layout") the strip at the edge and side the panel isn't
-        const int stripX = HudMirrored() ? hudW - 240 : 4, stripY = HudFlipped() ? 4 : hudH - 20;
+        int stripX = HudMirrored() ? hudW - 240 : 4, stripY = HudFlipped() ? 4 : hudH - 20;
+        hud::Place(stripX, stripY, 236, 16, hudOffsets.dx[hud::WarStrip], hudOffsets.dy[hud::WarStrip], hudW, hudH);   // (round 505)
         {
             // a darkened strip behind the text so it reads on either map
             uint32_t* out = canvas.Pixels();
@@ -2185,7 +2197,8 @@ namespace wow
         {
             const std::string line = res.String((viewOther ? OtherIsHuman() : PlayersHuman()) ? enginetext::EdStatusHumans : enginetext::EdStatusMartians);
             const int below = statusStrip && !status.empty() ? 38 : 20, w = std::max(200, hudW - 230);
-            const int y = HudFlipped() ? below - 16 : hudH - below, x0 = HudMirrored() ? hudW - w : 0;    // (round 502)
+            int y = HudFlipped() ? below - 16 : hudH - below, x0 = HudMirrored() ? hudW - w : 0;    // (round 502)
+            hud::Place(x0, y, w, 16, hudOffsets.dx[hud::WarStrip], hudOffsets.dy[hud::WarStrip], hudW, hudH);   // (round 505)
             uint32_t* px = canvas.Pixels();
             const int W = canvas.Width(), H = canvas.Height();
             for (int yy = std::max(0, canvas.OriginY() + y - 2); yy < std::min(H, canvas.OriginY() + y + 16); yy++)
@@ -3937,7 +3950,9 @@ namespace wow
         // (round 502, [Modern] "HUD layout") at the other side and / or the foot; the Martian twirl, drawn to its
         // left, kept on the screen
         const int x = HudMirrored() ? 4 + (res.Human() ? 0 : SpriteRect(0x9A, 0, 0).w) : hudW - size.w - 4;
-        return { x, HudFlipped() ? hudH - size.h - 4 : 4, size.w, size.h };
+        int cx = x, cy = HudFlipped() ? hudH - size.h - 4 : 4;
+        hud::Place(cx, cy, size.w, size.h, hudOffsets.dx[hud::WarCalendar], hudOffsets.dy[hud::WarCalendar], hudW, hudH);   // (round 505)
+        return { cx, cy, size.w, size.h };
     }
 
     // The speed slider (0x431E30 with GType 0x97: hu_speed.spr 120 x 58, ma_speed.spr 65 x 26, 22 frames: 11
