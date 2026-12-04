@@ -96,6 +96,7 @@ check boxes, and each box is a setting in WoWRevived.ini that can be set there a
 | Battle zoom (+, -, wheel, R) | `[Modern]` "Battle zoom" | on | at once |
 | HUD scale (a slider) | `[Modern]` "HUD scale" | 100 | at once |
 | HUD layout (a slider, round 502) | `[Modern]` "HUD layout" | 0 | at once |
+| Menu layout (a slider, round 504) | `[Modern]` "Menu layout" | 0 | as each menu opens |
 | Menu scale (a slider, 231) | `[Modern]` "Menu scale" | 100 | at once |
 | Fade between menus | `[Modern]` "Menu fade" | off | at once |
 | Discord rich presence | `[Modern]` "Discord rich presence" | on | the next start |
@@ -284,6 +285,13 @@ on the right; flipped puts the panel at the top and the calendar, messages and s
 map's minimap goes to the other corner and its group icons are laid from the right and / or up from the foot.
 Only where the pieces sit changes: each picture and all the text are drawn as they are, and the panel's pieces
 keep their places on it. The clicks follow (they use the same rectangles). Off by default.
+
+**Menu layout** (round 504, V034-PLAN.md 2.9; `[Modern]` "Menu layout", the last slider in Modern Options): 0 the
+original's, 1 mirrored (the rows mirrored across the menu: Modern Options' two columns swap sides), 2 flipped (the
+heading at the foot, the last row at the top; Up and Down follow what's on the screen), 3 both. Each row keeps its
+plate and its text as drawn; the menu stays where it was on the screen (the rows are turned inside their own
+bounding box). It is taken as each menu first shows (`Menu::Arrange`), so a change shows from the next menu opened.
+Every menu, the menu-built editors included (the save, AI, text, object and sound editors, the earth editor's rows).
 
 *Waiting on the testers* (the owner, update 206): the selection's brackets over a unit are drawn with the land,
 so they grow and shrink with the zoom and look a little smudged when scaled. That is probably right (kept

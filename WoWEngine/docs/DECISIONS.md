@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 504
+
+- **Menus mirrored and flipped by one setting**, `[Modern]` "Menu layout" 0-3, a slider at the foot of Modern
+  Options, off by default; its four positions named as the HUD layout's (original, mirrored, flipped, both).
+- **The rows are turned inside their own bounding box**, so the menu stays where the game centres it and only the
+  rows change places; each row's plate and text are drawn as they are (the heading's plate is still the heading's,
+  now at the foot), as the owner asked for the drawing (round 456).
+- **Up and Down swap when flipped**, so the keys move the way the rows are seen. Left and Right stay the sliders'.
+- Taken once, as each menu first shows (`Menu::Arrange`, from its first update), not at every centring: menus are
+  centred more than once as they're built, and doing it once keeps it from undoing itself. A change shows from the
+  next menu opened.
+- The menu-built editors are menus, so they come with it; with this, 2.9's mirror and flip cover the drawing, the
+  earth editor, Reshape by points, the maps' HUDs and the menus. Left in 2.9: each piece movable (a layout file a mod
+  can carry).
+
 ## Round 503
 
 - **The editors share one pair of switches**: the drawing's `[Editor]` "Mirror layout" and "Flip layout" (round 456)

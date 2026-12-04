@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 504) Modern Options' Menu layout slider: from the next menu opened, mirrored swaps the columns, flipped
+  puts the heading at the foot (Up and Down follow); clicks, sliders and checkboxes still work; original unchanged.
 - [ ] (round 503) With [Editor] Mirror layout=1 the earth editor's menu is on the left and the earth on the right
   (clicks on the earth and the rows still land); Flip layout=1 puts its text above the earth and Reshape by points'
   help at the top (drag, add and cut still land where shown).

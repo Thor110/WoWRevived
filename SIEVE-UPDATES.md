@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 504 | 504 (the engine at 383) | - | - | WoWEngine only: Menu layout, every menu mirrored and flipped |
 | 503 | 503 (the engine at 383) | - | - | WoWEngine only: Mirror / Flip layout in the earth editor and Reshape by points |
 | 502 | 502 (the engine at 383) | - | - | WoWEngine only: HUD layout, the maps' panels mirrored and flipped |
 | 501 | 501 (the engine at 383) | - | - | WoWEngine only: the themed Editors list on the game's sepia title picture with the Rage logo |

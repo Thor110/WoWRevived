@@ -39,6 +39,10 @@ namespace wow
         void AddButton(int command, int textId, int param = 0);
         // the menu put in the middle of the screen, as a bottom button does (for a menu that ends without one)
         void Centre();
+        // (round 504, V034-PLAN.md 2.9, [Modern] "Menu layout") 1 mirrored, 2 flipped, 3 both: where the rows sit in
+        // the menu (the columns swapped, the heading at the foot), the plates and text drawn as they are; set by the
+        // front end, taken as each menu is first shown
+        static inline int layout = 0;
         void AddButtonText(int command, std::string text, int param = 0); // a caption that isn't a TEXT.ojd string
         // MODERN (update 264): text wrapped to the menu's width (WrapBlock; up to 16 lines), drawn on no plate in the
         // menus' static text colour, taking no part in input (a custom campaign's briefing)
@@ -94,6 +98,8 @@ namespace wow
         // level steps between "Menu Glow First" and "Menu Glow Last" and back; when the focus moves, the control
         // it leaves goes back to "Menu Items".
         void Update() override;
+        void Arrange();             // (round 504) the menu's rows mirrored / flipped once, as Menu::layout says
+        bool arranged = false;
 
         const MenuColours& TextColours() const { return colours; }     // (round 403: for screens drawing beside a menu)
     private:

@@ -171,6 +171,7 @@ namespace wow
         std::vector<Button> buttons;
         int selected = -1;
         int pressed = -1;
+        bool rowsFlipped = false;   // (round 504, [Modern] "Menu layout" flipped) Up and Down swapped to match the rows
         std::optional<Command> sent;
         std::vector<int> sounds;
 

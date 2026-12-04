@@ -258,10 +258,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   buttons, not the render / text but where everything is on the screen"): options, off by default. In (round 456): the
   war map drawing's [Editor] "Mirror layout" and "Flip layout". Round 502: [Modern] "HUD layout" (0-3), the war map's and
   the battle map's panels mirrored and / or flipped (the HUD scale and the Menu scale were already in). Round 503: the
-  drawing's Mirror / Flip layout in the earth editor and Reshape by points (the map editors follow the HUD layout). Next: the menus; the war map's and
-  the battle map's HUD (the panel, the mini-map, the buttons) flipped top to bottom and mirrored; a scale for each
-  (the HUD and the menus drawn larger or smaller at any window size); then each piece movable (a layout file a mod can
-  carry)
+  drawing's Mirror / Flip layout in the earth editor and Reshape by points (the map editors follow the HUD layout). Round
+  504: [Modern] "Menu layout" (0-3), every menu's rows mirrored and / or flipped (the menu-built editors with them). Mirror, flip
+  and scale done everywhere (the scales: HUD scale, update 205; Menu scale, update 231). Next: each piece movable (a
+  layout file a mod can carry)
 - [x] 2.10 (round 458: the editor's, [Editor] "Place by hologram"; round 497: play's own, [Modern] "Placement hologram", off by default) A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
   already use a holographic light green theoretical model of units and buildings when we drag them off the build menu in
   the build map editing mode for unit placement"): we don't yet. The battle map editor places at the point U was pressed

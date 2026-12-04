@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-504 (round 504, v0.3.4 update 504)
+
+- **Menu layout: the menus mirrored and flipped** (V034-PLAN.md 2.9): a new slider at the foot of Modern Options,
+  `[Modern]` "Menu layout": original, mirrored, flipped, or both. Mirrored swaps the two columns; flipped puts the
+  heading at the foot and the last row at the top, with Up and Down following. The plates and text are drawn as they
+  are and the menu stays in its place. Every menu, the menu-built editors included; taken as each menu opens.
+
 ## WoWEngine-update-503 (round 503, v0.3.4 update 503)
 
 - **Mirror and flip in the earth editor and Reshape by points** (V034-PLAN.md 2.9): the drawing's `[Editor]` "Mirror

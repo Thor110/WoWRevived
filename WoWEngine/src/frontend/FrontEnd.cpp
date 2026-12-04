@@ -860,6 +860,15 @@ namespace wow
             [this](Button& b) { ini.SetInt("Modern", "Menu scale", 100 + b.value * 25); });
         m->WidenLast();
         m->SetLastTip(res.String(enginetext::MenuScale + enginetext::TipOffset));
+        // (round 504, V034-PLAN.md 2.9) where the menus' rows sit: the original's, mirrored, flipped, or both
+        {
+            const std::string layout = res.String(enginetext::MenuLayout);
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Menu layout", 0), 0, 3), 3,
+                [this, layout](int v) { return layout + ": " + res.String(enginetext::HudOriginal + v); },
+                [this](Button& b) { ini.SetInt("Modern", "Menu layout", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::MenuLayoutTip));
+        }
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();
         return m;
@@ -2556,6 +2565,7 @@ namespace wow
 
     void FrontEnd::Update()
     {
+        Menu::layout = DrawSettings().menuLayout;      // (round 504, [Modern] "Menu layout": taken as each menu opens)
         // (round 456, V034-PLAN.md 2.8) the drawing's Ctrl+F4: once the earth is up in the editor, its sector's battle map
         if (editorStartSector && screen && screen->Id() == WarMap::Id)
         {
@@ -3566,6 +3576,7 @@ namespace wow
             frameSettings.menuScale = std::clamp(ini.GetInt("Modern", "Menu scale", 100), 100, 300);
             frameSettings.hudScale = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
             frameSettings.hudLayout = std::clamp(ini.GetInt("Modern", "HUD layout", 0), 0, 3);     // (round 502)
+            frameSettings.menuLayout = std::clamp(ini.GetInt("Modern", "Menu layout", 0), 0, 3);   // (round 504)
         }
         return frameSettings;
     }

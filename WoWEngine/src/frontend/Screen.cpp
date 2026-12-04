@@ -295,6 +295,7 @@ namespace wow
     {
         if (key == SDLK_ESCAPE) return Command{ Commands::Back, 0 };
         if (buttons.empty()) return std::nullopt;
+        if (rowsFlipped) key = key == SDLK_UP ? SDLK_DOWN : key == SDLK_DOWN ? SDLK_UP : key;    // (round 504)
         if (!Usable(selected)) selected = NextUsable(-1, 1);
         bool slider = Usable(selected) && buttons[size_t(selected)].kind == Button::Kind::Slider;
         if (Usable(selected) && buttons[size_t(selected)].kind == Button::Kind::Edit)

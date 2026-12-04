@@ -282,8 +282,32 @@ namespace wow
         for (Button& b : buttons) { b.rect.x += dx; b.rect.y += dy; }
     }
 
+    // (round 504, [Modern] "Menu layout") once the menu is built: each row mirrored and / or flipped inside the rows'
+    // bounding box (so the box, the menu's place, stays), and Up and Down swapped when flipped
+    void Menu::Arrange()
+    {
+        if (arranged) return;
+        arranged = true;
+        if (!layout || buttons.empty()) return;
+        int left = buttons[0].rect.x, top = buttons[0].rect.y, right = left, bottom = top;
+        for (const Button& b : buttons)
+        {
+            left = std::min(left, b.rect.x);
+            top = std::min(top, b.rect.y);
+            right = std::max(right, b.rect.x + b.rect.w);
+            bottom = std::max(bottom, b.rect.y + b.rect.h);
+        }
+        for (Button& b : buttons)
+        {
+            if (layout & 1) b.rect.x = left + right - b.rect.x - b.rect.w;
+            if (layout & 2) b.rect.y = top + bottom - b.rect.y - b.rect.h;
+        }
+        rowsFlipped = (layout & 2) != 0;
+    }
+
     void Menu::Update()
     {
+        Arrange();
         Screen::Update();
         if (++glowTicks < 2) return;
         glowTicks = 0;
