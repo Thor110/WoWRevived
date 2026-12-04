@@ -784,3 +784,29 @@ TEST("icon frames: each Build List sprite's frames by what they're for (round 51
     CHECK(hu[134] == FrameUse::Backing && hu[135] == FrameUse::Empty && hu[299] == FrameUse::Empty && hu[284] == FrameUse::Empty);
     CHECK(hu[1] == FrameUse::Unused && hu[133] == FrameUse::Unused);
 }
+
+#include "core/OriginalLimits.h"
+#include "core/AiOjd.h"
+#include "core/TextOjd.h"
+
+TEST("the original's limits: one place, as measured in WoW.exe (round 516, V034-PLAN.md 2.19)")
+{
+    using namespace wow::original;
+    // each bound as the executable sizes its table
+    CHECK_EQ(MaxUnitType + 1, 0xAD6C * 4 / 0xB0);                 // 0x437750's rep stosd over 0x51A0F0
+    CHECK_EQ(0x51A0F0 + (MaxUnitType + 1) * 0xB0, 0x5456A0);      // its loop's end, 0x5456AC less the first field's 0xC
+    CHECK_EQ(MaxAiType + 1, (0x51A0D0 - 0x518B10) / 8);           // 0x441580's loop up to the Martian multiplier
+    CHECK_EQ(MaxTextId + 1, 0x29A8 / 8);                          // WText's allocation
+    CHECK_EQ(MaxSoundId + 1, 0x1C2);                              // SoundDef[0x1C2] at 0x58FE88
+    CHECK_EQ(int(wow::TextTable::GameIds), MaxTextId + 1);
+    // the editors' baseline level reads them
+    CHECK_EQ(wow::AiOjd::LimitsFor(true).maxType, MaxAiType);
+    CHECK_EQ(wow::AiOjd::LimitsFor(true).maxSector, MaxSector);
+    CHECK(wow::AiOjd::LimitsFor(false).maxType > MaxAiType);
+    // a table's fill
+    TableFill f{ "t", 10, 3, 10 };
+    CHECK(!f.Past());
+    f.highest = 11;
+    CHECK(f.Past());
+    CHECK(MeasureFiles("/nonexistent-folder-for-a-test").empty());
+}

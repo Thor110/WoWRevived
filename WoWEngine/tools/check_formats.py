@@ -63,6 +63,11 @@ def main(argv):
         ok = code == 0 and out and 'written the same' in out[-1]
         print(('ok   ' if ok else 'FAIL ') + (out[-1] if out else want + ': (nothing)'))
         bad += not ok
+    # (round 516) the game's .ojd files within the original's fixed tables (wowdump --limits)
+    code, out = run([wowdump, '--limits', game])
+    ok = code == 0 and len(out) >= 1
+    print(('ok   ' if ok else 'FAIL ') + 'the original\'s tables: ' + ('; '.join(o.split('  ')[0] for o in out) if out else '(nothing)'))
+    bad += not ok
     print('formats: ' + ('all the same' if not bad else f'{bad} not the same'))
     return 1 if bad else 0
 

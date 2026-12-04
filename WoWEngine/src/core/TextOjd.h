@@ -8,6 +8,7 @@
 // "\n" and "\t" in the text are escapes. The game also runs every character through Latin1ToFont (Charset.h)
 // at load time; here the text stays Latin-1 and the font code does that conversion when drawing.
 #pragma once
+#include "core/OriginalLimits.h"
 #include <cstdint>
 #include <map>
 #include <string_view>
@@ -20,7 +21,7 @@ namespace wow
     class TextTable
     {
     public:
-        static constexpr size_t GameIds = 0x29A8 / 8; // the game allocates room for 1333 ids
+        static constexpr size_t GameIds = wow::original::MaxTextId + 1; // the game allocates room for 1333 ids (0x29A8 / 8)
         // MODERN: the engine's own strings have ids past the game's (core/EngineText.h), so the engine reads more
         static constexpr size_t MaxIds = 2048;
 

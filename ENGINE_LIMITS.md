@@ -147,25 +147,75 @@ game, or `wowdump --package`).
 
 ---
 
-## The .ojd files and the executable's counts (round 461, begun)
+## The .ojd files and the executable's counts (round 461, measured round 516)
 
 The owner (round 461): "learning the limits of the original ojd format and executable, such as in how many units and
-types and ai things it can handle". What's measured so far, from the English game's own files (`wowdump --units
-OBJ.ojd`, `wowdump --ai AI.ojd`), and what's still to find:
+types and ai things it can handle". Measured in WoW.exe (WoWEngine/resources/original, the English game's files),
+round 516 (V034-PLAN.md 2.19). WoW Engine keeps all of these in one header, `src/core/OriginalLimits.h`, which the
+editors' baseline level (the original's limits, docs/LENS.md) reads; a test checks each against the executable's own
+sizes. `wowdump --limits <game folder>` says how full the four tables a mod fills are.
 
-| What | The original's | How it was found |
-|------|----------------|------------------|
-| Unit type records in OBJ.ojd | **538**, numbered up to **1008** | `wowdump --units` |
-| By category | 67 vehicles (1), 59 buildings (2), 85 of category 3, 327 of category 4 (scenery, parts, effects) | the same |
-| Battle units a war map counter's type makes | 1, 3 or 5 in the files (505, 18 and 15 types) | the same |
-| Battle units in one war map group | 256 in the save's form; the original copes with far fewer (the war map editor's + and - say where) | SAVES.md "Groups up to 256" |
-| AI.ojd | **130** entries (value and weight), and a list of rules for each of the 30 sectors per side | `wowdump --ai` |
-| Sectors | **30**, fixed in the executable's tables | above, "War Map" |
+Kinds: **fixed** (a table of that size; nothing checks, so a bigger id writes past it), **checked** (the game tests
+and refuses), **tunable** (a `[Tweak]` value), **heap** (no cap but memory).
 
-Still to find, in the executable (each a test of the original as it is, LENS.md's first lens): the most objects one
-battle holds (the world's lists and the grid's buckets), the most battle groups, the most war map objects, how many
-types OBJ.ojd may hold before the tables indexed by type overflow, and the AI's own tables' sizes. WoW Engine keeps
-none of these as limits: they're the frame the lens shows in red.
+### The tables a mod's files fill
+
+| What | The original's | Kind | Where | The English files |
+|------|----------------|------|-------|-------------------|
+| Unit types (OBJ.ojd) | **1009**, ids 0-1008, 0xB0 bytes each | fixed | 0x51A0F0, cleared by 0x437750 (0xAD6C dwords), indexed id x 0xB0 unchecked (0x437D79) | 923 ids used (538 of them unit records proper, round 461), the highest 1008: full to its last id |
+| AI types (AI.ojd) | **696**, ids 0-695, 8 bytes each | fixed | 0x518B10, cleared to 0x51A0D4 by 0x441580, written unchecked (0x44165A); id 696 would land on the Martian multiplier at 0x51A0D0 | the highest 630; a type past 695 can never have AI |
+| Text lines (TEXT.ojd) | **1333**, ids 0-1332 | fixed | WText allocates 0x29A8 bytes (0x4144D5) | full to its last id |
+| Sounds (SFX.ojd) | **450**, ids 0-449, 0x70 bytes each | fixed | SoundDef[0x1C2] at 0x58FE88 (0x466A50) | full to its last id |
+| Samples cached | **500** | fixed | 0x5898B0, 0x34 bytes each | one side's 378 or 384 |
+| A sound's samples | **3 groups of 5** | fixed | SoundDef +0x04-0x3F, counts at +0x40 | |
+| Battle unit counters' units | 1, 3 or 5 | | OBJ.ojd | 505, 18 and 15 types |
+
+### The war map
+
+| What | The original's | Kind | Where |
+|------|----------------|------|-------|
+| Sectors | **30** (0 the sea) | fixed | 0xC0 bytes each at 0x4EAE18 |
+| Units in a sector | **15** (and on their way) | tunable, checked | `[Tweak] Max units in sector`, 0x42AAF0, checked at 0x43AC40, refusal 7 at 0x42ABD0 |
+| Boats in a sector | **5** | tunable, checked | `[Tweak] Max boats in sector`, 0x42AB30, refusal 8 |
+| One type in a sector | 20, turrets 12, command buildings 1 | checked | OBJ.ojd record 52, 0x43C7F0 (the item greyed) |
+| A factory's queue | **32** | checked | 0x4604B0 |
+| Pods landed | **8** | checked | +0x4C < 8 (0x41A330); sectors from byte_4B9DE8[rand()&7] |
+| Units coming into a sector | 32 + 32 counters | fixed | 0x4F76F0 (boats), 0x4F86B8 (land), cleared at 0x439770 |
+| Objects in a sector | six lists | heap | sector +0x4C..+0x60 |
+| AI build sites | a list per sector per side | heap | 0x518810 / 0x518990 |
+| Messages on screen | **10** | checked | 0x420A30 |
+| The view's objects | **1024** (x 10 draw nodes) | fixed | 0x41C24A -> 0x40CF00 |
+| Battle units a counter makes | **5** | crash | a save may say up to 256; more than 5 crash WoW.exe (SAVES.md) |
+
+### The battle map
+
+| What | The original's | Kind | Where |
+|------|----------------|------|-------|
+| Object ids (everything selectable, both maps) | **32768** | fixed | dword_4F8748[0x8000], free ids on the stack at 0x518748 |
+| The 3D view's objects | **4096**, a draw-list pool of 40,960 nodes | fixed | 0x484D00 -> 0x49F240 -> 0x40CF00 (maxObj 0x1000); the pool (0x44ED50) gives back null once empty (0x44EE00), x 50 more with `[Debug] Edit functionality` |
+| Objects themselves | 1024 a chunk, more chunks as needed | heap | 0x40E700, 0x2AC bytes each |
+| The battle AI's threats | **16** | checked | +0x47C |
+| The battle AI's tasks | **32** | checked | +0x470, 0x4456B0 |
+| Spare route nodes | **1024** | checked | 0x494220 ("insertNode: out of extra node space") |
+| Mini-map dots | **1024** | checked | 0x4A1CD0 |
+| A model's piece's children | **16** | checked | 0x49EB2A |
+| Battle groups | not capped | heap | dword_59D9A4 |
+
+### Elsewhere
+
+| What | The original's | Where |
+|------|----------------|-------|
+| Players | 2 (the local player and one opponent) | dword_4E9B74 / 4E9B78 |
+| Network providers and sessions listed | 10 each | 0x406E20, 0x44A4B0 |
+| Save slots | 5, a 36-byte name | 0x44E7D0 |
+| Text objects | 16 lines, 0x200 bytes; Printf 256 bytes | 0x40FA90, 0x40FA50 |
+| Hours of the day | 24 | 0x4DA828 |
+| The random table | 1024 | 0x4D14A8 |
+
+Not yet proven: the GType table's size (0x4DAFD0, 56 bytes an id, the files' highest 880), the archives' counts
+(read from the file, no cap found) and the research items' total. A bound not proven stays unknown, not guessed
+(STATESPACE.md). The ida notes' "20 mines" and "12 turrets" (0x496A04, 0x496A5E) are equality tests in a jump table
+over types (cases compare eax with 0x0D-0x18 in turn, each `je`), so they say which kind, not how many; the per-sector counts are OBJ.ojd's record 52.
 
 ## Sprite / Minimap Format (.SPR)
 

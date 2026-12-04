@@ -1,3 +1,4 @@
+#include "core/OriginalLimits.h"
 #include "core/AiOjd.h"
 #include "core/Bytes.h"
 
@@ -161,7 +162,7 @@ namespace wow
 
     AiOjd::Limits AiOjd::LimitsFor(bool original)
     {
-        if (original) return { 695, 1, 7, 16383, 30, true };
+        if (original) return { wow::original::MaxAiType, 1, 7, 16383, wow::original::MaxSector, true };
         return { 32767, 0, 32767, 32767, 255, false };
     }
 

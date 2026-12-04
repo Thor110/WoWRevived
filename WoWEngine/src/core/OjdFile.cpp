@@ -1,3 +1,4 @@
+#include "core/OriginalLimits.h"
 #include "core/OjdFile.h"
 #include "core/AiOjd.h"
 #include "core/Bytes.h"
@@ -474,8 +475,8 @@ namespace wow
         const auto& info = Info(kind, op);
         auto n = [&](size_t f) { return Number(i, f); };
         // the original's tables: TEXT 1333 ids (0x414410), sounds SoundDef[450], units 1009 (0x51A0F0), sectors 0-30
-        const int maxText = original ? 1332 : 2047, maxSound = original ? 449 : 32767, maxUnit = original ? 1008 : 32767;
-        const int maxSector = original ? 30 : 255;
+        const int maxText = original ? wow::original::MaxTextId : 2047, maxSound = original ? wow::original::MaxSoundId : 32767;
+        const int maxUnit = original ? wow::original::MaxUnitType : 32767, maxSector = original ? wow::original::MaxSector : 255;
         if (kind == Text)
         {
             if (n(0) > maxText) return original ? "a text id past the game's table (0-1332)" : "a text id past 2047";

@@ -335,7 +335,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   extra is the leftover frames (each pack's other-side units in a slightly different render, never seen in the game),
   already kept out of the pickers by 2.22's filter. 2.18 stays as the last icon step, a far-future tidy: those unused
   frames listed and, for a mod or pack that wants it, left out, nothing in the original's files removed.
-- [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
+- [x] 2.19 (Done round 516: ENGINE_LIMITS.md's full table, core/OriginalLimits.h read by the editors' baseline,
+  wowdump --limits; DECISIONS.md round 516) The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
 - [x] 2.25 (Done round 513: [Modern] "Both sides' Build Lists", 1 seen, 2 ordered, each type in its own side's

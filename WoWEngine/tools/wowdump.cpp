@@ -14,6 +14,7 @@
 //   wowdump --models <archive>             read every WOF, IOB and CLS/ATM in an archive and summarise them
 //   wowdump --iob <archive> <name> <palette> <out.bmp>  save a building's pre-rendered picture
 #include "core/MadeIcon.h"
+#include "core/OriginalLimits.h"
 #include "core/AiTable.h"
 #include "core/AiOjd.h"
 #include "core/OjdFile.h"
@@ -85,7 +86,7 @@ static int Usage()
         "       wowdump --obj <obj.ojd> [martian]   print the graphics table\n"
         "       wowdump --sfx <SFX.ojd> [martian]   print the sound table\n"
         "       wowdump --ai <AI.ojd>              print the AI table\n"
-        "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n       wowdump --icon-frames <OBJ.ojd>    each Build List sprite's frames by what they're for (picture, grey, leftover, empty)\n"
+        "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n       wowdump --icon-frames <OBJ.ojd>    each Build List sprite's frames by what they're for (picture, grey, leftover, empty)\n       wowdump --limits <game folder>     how full the original's fixed tables are (unit types, AI types, sounds, text lines)\n"
                      "       wowdump --earth <seed> <sectors> <out.bmp>  a Multiverse earth (docs/MULTIVERSE.md): its sector map and tables\n"
                      "       wowdump --earth \"<settings line>\" <out.bmp>  the same from a whole line (width=, height=, land=, islands=, rough=)\n"
         "       wowdump --default-ini <out.ini>     write the documented WoWRevived.ini (every setting, nothing set)\n"
@@ -647,6 +648,18 @@ int main(int argc, char** argv)
         }
 
         // (round 515, V034-PLAN.md 2.18) each Build List sprite's frames by what they're for (core/MadeIcon.h)
+        // (round 516, V034-PLAN.md 2.19) the four tables a game's .ojd files fill, against the original's sizes
+        if (first == "--limits" && argc == 3)
+        {
+            bool past = false;
+            for (const auto& f : wow::original::MeasureFiles(argv[2]))
+            {
+                std::printf("%-20s %4d used, the highest %4d of 0-%d%s\n", f.table.c_str(), f.used, f.highest, f.maxId,
+                    f.Past() ? "  PAST THE ORIGINAL'S TABLE" : f.highest == f.maxId ? "  (full to its last id)" : "");
+                past = past || f.Past();
+            }
+            return past ? 1 : 0;
+        }
         if (first == "--icon-frames" && argc == 3)
         {
             std::vector<wow::icons::TypeFrame> types;

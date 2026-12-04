@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-516 (round 516, v0.3.4 update 516)
+
+- **The original's limits measured** (V034-PLAN.md 2.19): ENGINE_LIMITS.md "The .ojd files and the executable's
+  counts" is now a full table: the files' tables (1009 unit types, 696 AI types, 1333 text lines, 450 sounds, 500
+  samples), the war map's (30 sectors, 15 units and 5 boats a sector, a queue of 32, 8 pods, 10 messages) and the
+  battle's (32768 object ids, a 3D view of 4096 objects and 40,960 draw nodes, the AI's 16 threats and 32 tasks, 1024
+  spare route nodes and mini-map dots), each with where in WoW.exe it was found and whether the game checks it.
+- They're kept in one place, `src/core/OriginalLimits.h`; the editors' original level (TEXT, AI, OBJ and SFX editors,
+  the Build Lists) reads its bounds from there, so the baseline is the measured one.
+- `wowdump --limits <game folder>`: how full each of the four tables a mod fills is, and whether anything is past
+  the original's. The English game's: unit types, text lines and sounds all full to their last id; AI types up to 630
+  of 695. The formats check runs it.
+- 162 tests now.
+
 ## WoWEngine-update-515 (round 515, v0.3.4 update 515)
 
 - **The icon frames listed** (V034-PLAN.md 2.18, the last of the icon passes): `wowdump --icon-frames OBJ.ojd` says

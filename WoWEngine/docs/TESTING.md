@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 516) `wowdump --limits <game folder>`: four lines, unit types, text lines and sounds "full to its last
+  id", AI types up to 630; a mod's OBJ.ojd with a type past 1008 says PAST and the command fails.
 - [ ] (round 515) `wowdump --icon-frames OBJ.ojd` (the developer tools build): both files listed, 300 frames each, the
   Martian file's leftovers 0-11, 13-23, 27-36, 71-94, 96-97, 125-127, 131-133; dump one (wowdump --sprite) to see.
 - [ ] (round 514) [Editor] Build lists in the editor=1, Scenery in the Build Lists=1, icons made (--make-icons): in the

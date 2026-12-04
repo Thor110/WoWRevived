@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 516
+
+- **2.19, the original's limits**: measured in WoW.exe itself (objdump of resources/original/WoW_patched.exe), with
+  the survey's findings gathered beside them; ENGINE_LIMITS.md's round 461 "still to find" list answered: the unit
+  table is 1009 records (0x51A0F0, cleared as 0xAD6C dwords), the AI table 696 (0x518B10 up to the Martian
+  multiplier), text 1333 (0x29A8 / 8), sounds 450 (SoundDef[0x1C2]); none of the four loaders checks an id, so past
+  them the original writes over what follows. The battle's view holds 4096 objects (maxObj 0x1000 through 0x49F240),
+  its draw-list pool 40,960 nodes that run out rather than grow; object ids 32768; battle groups and a sector's
+  objects are lists with no cap.
+- **One place**: `core/OriginalLimits.h` holds them, with where each was found, and the editors' original level reads
+  from it (OjdFile::ProblemOf, AiOjd::LimitsFor, TextTable::GameIds, the Build Lists' 1008). The owner's rule that
+  every editor keeps a baseline aimed at the original's engine now has a single source; a bound corrected later is
+  corrected once. A test checks each constant against the executable's own sizes.
+- **What isn't proven stays unknown**: the GType table's size, the archives' counts, the research total. The ida
+  notes' "20 mines / 12 turrets" turned out to be equality tests over types, not counts.
+- Nothing about play changes: WoW Engine keeps none of these as its own limits (LENS.md: the frame the lens shows).
+
 ## Round 515
 
 - **2.18 as settled in round 497**: not a recolouring system (every unit already has its picture in each side's

@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 516: the original's limits measured, ENGINE_LIMITS.md, core/OriginalLimits.h, wowdump --limits (2.19 done).)
 (Round 515: the Build List sprites' frames listed by use, wowdump --icon-frames (2.18 done; the icon passes finished).)
 (Round 514: scenery in the editor's Build Lists, every type placeable with its icon (2.21 done).)
 (Round 513: both sides' Build Lists in play, [Modern] "Both sides' Build Lists" (2.25 done).)

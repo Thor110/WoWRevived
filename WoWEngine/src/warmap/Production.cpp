@@ -1,5 +1,6 @@
 // The war map's factories (WBuildList 0x45F770-0x462EE0): their hourly progress and what comes of it. See
 // docs/WARMAP.md "Production" and core/BuildList.h for the save format.
+#include "core/OriginalLimits.h"
 #include <algorithm>
 #include <SDL3/SDL_log.h>
 #include <sstream>
@@ -30,7 +31,7 @@ namespace wow
         return it != factories.end() && !it->second.queue.entries.empty();
     }
 
-    // 0x45F970: what the object can be told to make, in type order (1-1008). A type is offered when the object's
+    // 0x45F970: what the object can be told to make, in type order (1-wow::original::MaxUnitType). A type is offered when the object's
     // type is one of its builders (OBJ.ojd records 49-51) and its research (the unit table's +0x04) is done or
     // obsolete, or it has none (0x442460). Where the sector has no command building finished (0x43C990) the only
     // thing offered is that building (58, or 278 in sector 30; 120, or 830 in sector 3; both are tried whoever's
@@ -62,7 +63,7 @@ namespace wow
             const int side = me != unitData.end() ? me->second.faction : 2;
             auto builds = [&](const ObjOjd::UnitData& u, int b) { return u.builders[0] == b || u.builders[1] == b || u.builders[2] == b; };
             for (const auto& [type, u] : unitData)
-                if (type >= 1 && type <= 1008 && builds(u, self)) out.push_back(type);
+                if (type >= 1 && type <= wow::original::MaxUnitType && builds(u, self)) out.push_back(type);
             AddOtherSidesTypes(self, out);
             // (round 473, V034-PLAN.md 1.7k; the owner: "for the pod I mostly meant that we can find it in a menu
             // somewhere, like the build menu") a Martian builder's list ends with the pod, as U's place menu has it
@@ -84,7 +85,7 @@ namespace wow
         }
         for (const auto& [type, u] : unitData)
         {
-            if (type < 1 || type > 1008) continue;
+            if (type < 1 || type > wow::original::MaxUnitType) continue;
             if (u.builders[0] != self && u.builders[1] != self && u.builders[2] != self) continue;
             bool researched = true;
             // (MODERN: in a civil war both sides' trees have every type, so the builder side's own tree decides;
@@ -144,9 +145,9 @@ namespace wow
         auto builds = [&](const ObjOjd::UnitData& u, int b) { return u.builders[0] == b || u.builders[1] == b || u.builders[2] == b; };
         std::vector<int> others;
         for (const auto& [b, bu] : unitData)
-            if (b != self && b >= 1 && b <= 1008 && (bu.category == 1) == mobile && bu.faction != side && bu.faction < 2)
+            if (b != self && b >= 1 && b <= wow::original::MaxUnitType && (bu.category == 1) == mobile && bu.faction != side && bu.faction < 2)
                 for (const auto& [type, u] : unitData)
-                    if (type >= 1 && type <= 1008 && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
+                    if (type >= 1 && type <= wow::original::MaxUnitType && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
                         && std::find(others.begin(), others.end(), type) == others.end()) others.push_back(type);
         out.insert(out.end(), others.begin(), others.end());
     }
