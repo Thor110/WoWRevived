@@ -27,7 +27,7 @@ namespace wow::warmap
     struct EarthSettings
     {
         uint64_t seed = 0;
-        int sectors = 12;                       // 2-30
+        int sectors = 12;                       // 2-50 (SectorCapacity, round 492)
         int width = MapWidth, height = MapHeight;   // the canvas, 600-4096 each
         int land = 42;                          // percent of the canvas that is land, 10-80
         int islands = 0;                        // 0 one land mass; up to 100, the land broken into many islands

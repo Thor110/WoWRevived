@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-538 (round 538, v0.3.4 update 538)
+
+- **A catalogue of the original's battle maps** (docs/CATALOGUE.md, made by `wowdump --catalogue <game folder>`):
+  every sector's buildings, street lamps, tree circles, lone trees and bridges, its style (city, town, villages and
+  farms, woodland, open country) and how far apart its things stand; every scenery type with its own name from
+  OBJ.ojd (OTYPE_StreetLamp, OTYPE_WaterMill, London's houses OTYPE_LH1-23 in five turned variants). It is what the
+  made towns (roads, houses and lamps from the seed, next in 3.4) will follow: London's 959 houses in sector 30; the
+  towns in sectors 4, 6, 8, 11 and 15; street lamps 4-7 cells apart.
+- **The seed keys' help**: `sectors` takes 2-50 (it has since round 492); the help said 2-30.
+- **Ideas noted as future toggles** (TASKLIST G2-G5, STATESPACE.md): a group's members fighting on their own (a
+  Modern option: five Constrictors stunning five trucks, not one); the right-click special orders a file a mod ships
+  (Black Dust for any unit); the original's fixed limits as settings; a larger British Isles from the original's shape
+  with more sectors fitted to its own, and battle maps larger than the borrowed map.
+- Underneath: OBJ.ojd's whole object name kept for each type (ObjOjd objectName). 177 tests.
+
 ## WoWEngine-update-537 (round 537, v0.3.4 update 537)
 
 - **Made battle maps' slopes measured as the original's** (V034-PLAN.md 3.4, experimental, lands=1 and 2): how steep

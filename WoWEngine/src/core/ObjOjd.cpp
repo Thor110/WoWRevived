@@ -153,6 +153,8 @@ namespace wow
                 std::string data(len, '\0');
                 for (uint16_t i = 0; i < len; i++) data[i] = char(r.U8());
                 units[unit].code = len >= 5 ? data.substr(size_t(len) - 5, 4) : std::string();
+                // (round 538, the catalogue) the whole name, to its NUL (the game keeps only the four above)
+                units[unit].objectName = data.substr(0, data.find('\0'));
                 break;
             }
             case 22: units[unit].infoPage = int16_t(r.U16()); break;    // 0x437ED3

@@ -232,3 +232,4 @@ new lines go at the end.
 - Made battle maps look like the game's own now: the original's painting draped over the new hills, river banks sloping down to the water, no more squares.
 - Made battle maps keep the original's towns, street lamps, fences and bridges where they were, on their own flat ground, with the new hills rising round them (lands=2).
 - Made battle maps: no more walled-in pockets or dark squares by the rivers, the watermills stay, and the hills are as steep as the original's own and no steeper.
+- A catalogue of every building, lamp, tree and bridge on the original's battle maps, the guide for towns built from the seed next.

@@ -104,6 +104,39 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   stance 0 sent 400 away in a random direction, 0x483880) kept on the map. The game's own rule can pick a point past
   the edge; the route ends on the map but the last leg drives to the point, so the vehicle parks off the map and the
   battle can't be finished by force (seed 4F2A-91C3-0006-1, lands=2, a type 29 at 559,-13).
+- [ ] (Round 538, the owner: "if we properly catalogue the buildings, objects, units and more we could make things
+  better") **G1. A catalogue of everything the game places**: every scenery type the 30 battle maps use (its name,
+  what it is, its footprint, where and how often, how far apart), every unit's special orders and research gates,
+  the map styles (town, London, countryside, coast, the Martians' ground). Started round 538 (`wowdump --catalogue`,
+  docs/CATALOGUE.md); the guide for made towns (D2) and for the toggles below.
+- [ ] (Round 538, the owner, from a tester) **G2. Group members fighting on their own** (a Modern option, off by
+  default; the player's own units first, the computer's later if wanted): "a group of 5 martian constrictors ... against
+  5 human trucks, they split up and stun them". Now (the original's rule, BattleMap::GroupTarget, 0x482880) a group has
+  one target and every member fights it; a Constrictor's hold (its weapon, types 0x53-0x55: no special order of its
+  own in 0x47DA80) stops that one, and the rest sit by. The option: when a group ordered to attack has more members
+  than its target needs (the target held, stunned or dying, or a spare member), each spare member takes the nearest
+  enemy no groupmate has, and moves and fires on its own, the group regathering when the fight ends. A seed key or an
+  ini setting by what it changes (it changes play: a seed key, kept with replays and network games).
+- [ ] (Round 538, the owner) **G3. Special orders moddable**: the right-click menu's special orders (Black Dust
+  0x80D5-0x80D7, Shock Bomb, Explosives, Infiltrate, Pulse, Freeze, Scare, Control, Scan, Submerge, Tunnel) come from a
+  fixed table in the executable (0x47DA80, BattleMap::CanDo: types, levels and research gates). Make it a file a mod
+  can ship (specials.txt beside units.txt: type, order, level, research item), so e.g. the Constrictors can be given
+  Black Dust ("the user said they should have black smoke"); the original's table the default, each change a layer
+  the player turns on, as every other change is.
+- [ ] (Round 538) **G4. The original's limits as toggles**: G2 and G3 join the scatter point (round 536) as rules the
+  original's executable fixes that become settings; the state space (docs/STATESPACE.md "The rules") lists each, the
+  OJD files' (OBJ.ojd's unit records, AI.ojd's) and the game's own, and what scripting and the editors can change.
+- [ ] (Round 538, the owner) **G5. A larger UK and more sectors from any shape**: "you could take any old map shape
+  and cycle it through scales sectors etc all settings and keep the shape even with more sectors IE UK with 100
+  generated sectors and try to retain the original if possible". Today: `real=` with `realscale=` (percent) makes a
+  real-heights British Isles larger on the canvas (`width`/`height` 600-4096), with made sectors laid over it;
+  `sectors=` takes 2-50 (SectorCapacity, round 492; the help said 2-30 until round 538). Not yet: `shape=original`
+  keeps the original's 1498x2544 and its 30 sectors whatever `width`, `height` and `sectors` say; no setting fits
+  the original's sectors into more made ones; a battle map is always its borrowed map's size (D5). To do, each a
+  toggle: (a) `shape=original` scaled (`width`/`height` or a percent) with `sectors=N` splitting each original
+  sector into several along its own borders (capacity raised past 50 for 100); (b) a general "fit the original's
+  sectors" toggle, the made sectors placed where the original's fall when the shape allows, for any shape "just for
+  fun"; (c) a battle map size (`battlesize=` percent), the made land larger than the borrowed map (D5).
 - [ ] C9. The battle maps' colours checked against the original executable (round 439, the owner: "that looks too
   red far too red or orange"): a sector's shading follows its Martian infestation, the original's rule (the red weed
   where the Martians have built); WoW Engine's whole-battlefield picture (WOWENGINE_WALK_DUMP) draws it unlit, so it
@@ -282,7 +315,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 538: the battle maps catalogued (G1, docs/CATALOGUE.md); G2-G5 noted as toggles.) (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
 (Round 531: the Martian weather on made earths, still (3.2c, first half; O4).)
 (Round 530: real earths from a heights file, real=, at the original's scale (3.5, first step; O6).)
 (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)

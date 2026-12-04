@@ -5,6 +5,30 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 538
+
+- **The owner: "if we properly catalogue the buildings, objects, units and more we could make things better"**:
+  `wowdump --catalogue` writes docs/CATALOGUE.md from the game's own files (MAPS.WoW, the NSBs, OBJ.ojd's object
+  names). The styles are a rule of thumb from the counts (300 buildings a city, 10 lamps a town, 15 buildings
+  villages and farms), not a field the original keeps. It guides the made towns next (3.4).
+- **The owner on the Constrictors** ("a tester reported that the martian constrictor unit ... in a 5 vs a human unit of
+  5 they stun one then sit around, instead of split up and fight individually"): the original gives a group one
+  target (GroupTarget, 0x482880); its Constrictors' hold is their weapon, with no special order (BattleMap::CanDo,
+  0x47DA80). Noted as G2, a Modern option, off by default ("at least for the human player AI units when you order
+  them to attack"), the original's rule the default.
+- **The owner: "make the right click to menu system moddable ... you could add the black smoke ability to any unit
+  ... it should be a layer or toggle or option as all things are"**: G3, specials.txt a mod ships, the original's table
+  the default. G4: these and the scatter point listed in STATESPACE.md "The rules" as the original's limits made
+  settings.
+- **The owner on scale** ("you should be able to select scale which controls the overall size as well as individual
+  battlemap size or warmap sector size as well as count ... UK with 100 generated sectors and try to retain the
+  original if possible ... a general toggle for trying to fit the original maps in to the sector generation somewhere
+  just for fun"): checked. A larger British Isles exists today (`real=` with `realscale=`, on a canvas up to
+  4096x4096, made sectors laid over it); `sectors=` goes to 50 (SectorCapacity; the help text said 30, corrected).
+  `shape=original` keeps the original's size and 30 sectors, nothing fits the original's sectors into more, and a
+  battle map is its borrowed map's size: noted as G5 (a, b, c), each a toggle, the general "fit the original's
+  sectors" toggle in place of UK-only options as the owner suggests.
+
 ## Round 537
 
 - **The owner: "excellent work, continue with phase 3"**: the rest of 3.4 first (the standoff seed, walled plateaus),

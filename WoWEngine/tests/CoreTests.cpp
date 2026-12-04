@@ -3,6 +3,7 @@
 #include "core/MadeIcon.h"
 #include "core/DetMath.h"
 #include "core/LandMaker.h"
+#include "core/ObjOjd.h"
 #include "core/Ico.h"
 #include "core/Package.h"
 #include "core/Hash.h"
@@ -623,6 +624,23 @@ TEST("landmaker: scenery kept, moved and left out by the made land")
     borrowed.tiles[10 * 20 + 10] = 4;
     wow::landmaker::KeepScenery(t, list, &b, &borrowed);
     CHECK(b.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
+}
+
+// (round 538, the catalogue) record 16's whole object name kept beside the four characters the game keeps
+TEST("OBJ.ojd: a type's whole object name and its code")
+{
+    std::vector<uint8_t> b;
+    auto rec = [&](int type) { b.push_back(0xFF); b.push_back(0); b.push_back(0); b.push_back(uint8_t(type)); b.push_back(uint8_t(type >> 8)); };
+    rec(17); b.push_back(4); b.push_back(0);
+    rec(15); b.push_back(0x10); b.push_back(0x01);         // type 272
+    const std::string name = "OTYPE_StreetLamp";
+    rec(16); b.push_back(uint8_t(name.size() + 1)); b.push_back(0);
+    for (char c : name) b.push_back(uint8_t(c));
+    b.push_back(0);
+    const auto units = wow::ObjOjd::LoadUnits(b);
+    CHECK(units.count(272) == 1);
+    CHECK_EQ(units.at(272).objectName, name);
+    CHECK_EQ(units.at(272).code, std::string("Lamp"));
 }
 
 // (round 537) a cell's slope from its rise in world units, as the original's maps measure it

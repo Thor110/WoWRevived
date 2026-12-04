@@ -543,6 +543,132 @@ int main(int argc, char** argv)
             for (int k = 0; k < Kinds; k++) std::printf("  %-18s %5d %5d %5d\n", names[k], total[k][0], total[k][1], total[k][2]);
             return 0;
         }
+        // (round 538, TASKLIST D1 / G1) a catalogue of what the 30 battle maps place: every scenery type (its name, kind,
+        // footprint, count, sectors, how far apart) and each sector's make-up (its style, density, lamps' and houses'
+        // spacing), as Markdown (docs/CATALOGUE.md is this command's output)
+        if (first == "--catalogue" && argc == 3)
+        {
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            auto obj = findCi(game, "OBJ.ojd");
+            auto datDir = findCi(game, "DAT");
+            if (!mapsFile || !obj || !datDir ) { std::fprintf(stderr, "MAPS\\MAPS.WoW, DAT or OBJ.ojd not found in %s\n", argv[2]); return 1; }
+            const std::vector<uint8_t> objBytes = ReadFile(obj->string());
+            const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            const auto units = wow::ObjOjd::LoadUnits(objBytes);
+            const auto gtypes = wow::ObjOjd::LoadGTypes(objBytes, true);
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            enum Kind { Circle, Tree, Fence, Model, Lamp, Bridge, Unseen, Kinds };
+            const char* names[Kinds] = { "tree circle", "lone tree", "fence", "building/model", "lamp", "bridge", "unseen" };
+            auto kindOf = [&](int type) {
+                if (type >= 0xCF && type <= 0xD4) return Circle;
+                if (type >= 0xD5 && type <= 0xE5) return Tree;
+                if (type >= 445 && type <= 447) return Bridge;
+                if (type >= 451 && type <= 456) return Fence;
+                if (wow::landmaker::UnseenScenery(type)) return Unseen;
+                auto u = units.find(type);
+                if (u == units.end()) return Unseen;
+                for (const auto& part : u->second.parts) if (part.a >= 334 && part.a <= 346) return Lamp;
+                auto g = gtypes.find(u->second.field28);
+                return g != gtypes.end() && g->second.gclass == 1 ? Model : Unseen;
+            };
+            struct TypeRow { int count = 0; std::set<int> sectors; std::vector<double> nearest; };
+            std::map<int, TypeRow> rows;
+            auto median = [](std::vector<double> v) { if (v.empty()) return 0.0; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+            std::string sectorTable;
+            for (int sector = 1; sector <= 30; sector++)
+            {
+                auto m = sectorMaps.find(sector);
+                auto nsbPath = findCi(*datDir, std::to_string(sector) + ".nsb");
+                if (m == sectorMaps.end() || !nsbPath) continue;
+                std::string file = m->second;
+                const size_t slash = file.find_last_of("\\/");
+                if (slash != std::string::npos) file = file.substr(slash + 1);
+                const std::string base = file.substr(0, file.rfind('.'));
+                auto cls = entry(base + ".cls"), atm = entry(base + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+                const auto list = wow::LoadScenery(ReadFile(nsbPath->string()));
+                const double cell = t.header[9] ? t.header[9] / 65536.0 : 20.0;
+                int dry = 0, wet = 0;
+                for (uint8_t v : t.tiles) { const int ty = v & 15; if (ty >= 1 && ty <= 3) wet++; else dry++; }
+                int count[Kinds] = {};
+                std::map<int, std::vector<std::pair<double, double>>> byType;
+                std::vector<std::pair<double, double>> lamps, houses;
+                for (const auto& o : list)
+                {
+                    const Kind k = kindOf(o.type);
+                    count[k]++;
+                    rows[o.type].count++;
+                    rows[o.type].sectors.insert(sector);
+                    byType[o.type].push_back({ o.x / cell, o.y / cell });
+                    if (k == Lamp) lamps.push_back({ o.x / cell, o.y / cell });
+                    if (k == Model) houses.push_back({ o.x / cell, o.y / cell });
+                }
+                // each object's nearest of the same kind / type, in cells
+                auto nearestOf = [](const std::vector<std::pair<double, double>>& pts) {
+                    std::vector<double> out;
+                    for (size_t i = 0; i < pts.size(); i++)
+                    {
+                        double best = 1e18;
+                        for (size_t j = 0; j < pts.size(); j++)
+                            if (i != j) best = std::min(best, std::hypot(pts[i].first - pts[j].first, pts[i].second - pts[j].second));
+                        if (best < 1e17) out.push_back(best);
+                    }
+                    return out;
+                };
+                for (auto& [type, pts] : byType) for (double d : nearestOf(pts)) rows[type].nearest.push_back(d);
+                const double per = dry ? 1000.0 / dry : 0;
+                const double built = count[Model] * per, water = 100.0 * wet / std::max(1, dry + wet);
+                // (by what the 30 hold: London's hundreds of buildings, the towns' street lamps, a village's dozen or more houses)
+                std::string style = count[Model] >= 300 ? "city (London)" : count[Lamp] >= 10 ? "town" : count[Model] >= 15 ? "villages and farms"
+                                  : count[Circle] * per >= 15 ? "woodland" : "open country";
+                (void)built;
+                if (water >= 25) style += ", much water";
+                else if (water >= 5) style += ", river or coast";
+                char line[400];
+                std::snprintf(line, sizeof line, "| %d | %s | %d x %d | %.0f%% | %s | %d | %d | %d | %d | %d | %.1f | %.1f |\n", sector, base.c_str(), t.width - 1,
+                              t.height - 1, water, style.c_str(), count[Model], count[Lamp], count[Circle], count[Tree], count[Bridge],
+                              median(nearestOf(lamps)), median(nearestOf(houses)));
+                sectorTable += line;
+            }
+            std::printf("# The battle maps' catalogue\n\n");
+            std::printf("Made by `wowdump --catalogue <game folder>` (round 538, TASKLIST D1 / G1): what the original's 30 battle maps\n");
+            std::printf("place, read from MAPS.WoW, DAT\\<sector>.nsb and OBJ.ojd (scenery has no names in TEXT.ojd; its object names are OBJ.ojd's). Distances are in cells (20 world\n");
+            std::printf("units); \"nearest\" is the median distance from each object to the nearest other of its kind (sectors) or type\n");
+            std::printf("(types), 0 where two stand on one spot. The style is a rule of thumb: 300 buildings or more a city, 10 street\n");
+            std::printf("lamps or more a town, 15 buildings or more villages and farms, else woodland or open country by its tree circles.\n\n");
+            std::printf("## The sectors\n\n");
+            std::printf("| Sector | Map | Cells | Water | Style | Buildings | Lamps | Tree circles | Lone trees | Bridges | Lamps nearest | Buildings nearest |\n");
+            std::printf("|---|---|---|---|---|---|---|---|---|---|---|---|\n%s\n", sectorTable.c_str());
+            std::printf("## The types\n\n");
+            std::printf("| Type | Object name (OBJ.ojd) | Kind | Count | Sectors | Nearest of its type |\n|---|---|---|---|---|---|\n");
+            for (const auto& [type, r] : rows)
+            {
+                auto u = units.find(type);
+                std::string code = u != units.end() ? u->second.objectName : "";
+                for (char& c : code) if (c == '|' || !std::isprint(static_cast<unsigned char>(c))) c = ' ';
+                std::string where;
+                if (r.sectors.size() > 8) where = std::to_string(r.sectors.size()) + " sectors";
+                else for (int sct : r.sectors) where += (where.empty() ? "" : " ") + std::to_string(sct);
+                std::printf("| %d (0x%X) | %s | %s | %d | %s | %.1f |\n", type, type, code.c_str(), names[kindOf(type)], r.count,
+                            where.c_str(), median(r.nearest));
+            }
+            return 0;
+        }
         if (first == "--package" && argc == 5)
         {
             uint64_t seed = 0;

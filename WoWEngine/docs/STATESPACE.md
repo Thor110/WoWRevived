@@ -38,6 +38,16 @@ building, bridges stay broken, bridge control, building from the war map, enemy 
 briefings. **Accessibility** as a group of its own doesn't exist yet: the nearest are the HUD and menu scales, the
 system pointer, sticky popups and selection keys (an idea: PLAN I9's keyboard screen, larger text, colour choices).
 
+Round 538, the owner: rules the original fixes in its code that could be toggles, noted in TASKLIST.md G2-G4: a
+group's single target (each member could fight its own), the special orders' table (0x47DA80: which types may lay
+Black Dust and the rest, a file a mod could change), the scatter point past the map's edge (round 536). Each would be
+a layer over the original's rule, off by default, a seed key where it changes play.
+
+Round 538 (TASKLIST G5): the earths' scale. `width`/`height` 600-4096, `sectors` 2-50, `real=` with `realat=` and
+`realscale=` a real British Isles larger on the canvas; `shape=original` fixed at the original's size and 30 sectors
+for now. To come, each a toggle: the original's shape scaled with its sectors split along their own borders, a
+general "fit the original's sectors" placement for any shape, and a battle map size.
+
 ## The game
 
 | Dimension | Range now | Where |
