@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 523
+
+- **Phase 3's order** (the owner: "line up the phase 3 items next"): measure before painting. The original's two maps'
+  colours are read first (3.2a), so a made earth's picture (3.1) starts from the original's own colours rather than
+  guessed ones, and the colour settings (3.3) change numbers already there. The picture comes before what's made from
+  it (the mini-map, the sector lights, the editors' views); the colours' settings before the painting brushes that
+  use them; the folds, angle and weather (the look's finishing) after the picture they lie on; the battle maps (3.4)
+  last, being the battle map's look rather than the war map's and the largest piece.
+- **The Martian weather is found before it's drawn**: the plan says the original draws it behind the sectors, but the
+  engine's notes (WARMAP.md) don't trace it yet; 3.2c starts by finding which file and which code, so it's matched,
+  not invented.
+- **Real weather stays far future**: O8 (a weather service, the Humans' grey shimmer) isn't in Phase 3; only the
+  original's own Martian weather (O4) is.
+- **The original earth untouched**: every Phase 3 step is for made earths, behind a setting off by default.
+
 ## Round 522
 
 - **The screen hangs off the war map editor's sector menu**: the browser's values are the game's own and the sector's,

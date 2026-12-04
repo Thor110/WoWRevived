@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-523 (round 523, v0.3.4 update 523)
+
+- **Phase 3 laid out** (V034-PLAN.md): how a made earth's war map looks, in nine steps: the original's two maps'
+  colours measured first, then a made earth's picture painted from its own relief (no seams of borrowed British Isles
+  pieces) and everything made from it (the mini-map, the sector lights, the drawing's and the earth editor's views),
+  each side's colours a setting, the land's and water's colours painted by brush and kept in the seed, the rest of the
+  UI's colours, the Human map's folds and angle, the Martian map's weather, and last made battle maps with scenery,
+  roads, towns and smoothed cliffs. Each an option, off by default; nothing changes in play this update.
+
 ## WoWEngine-update-522 (round 522, v0.3.4 update 522)
 
 - **The state browser in the game** (V034-PLAN.md 2.11, now done): with `[Editor] "State browser"=1` the war map

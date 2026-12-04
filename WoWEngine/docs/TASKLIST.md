@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 523: Phase 3 laid out in V034-PLAN.md, nine steps in order.)
 (Round 522: the state browser in the game, [Editor] "State browser" (2.11 done).)
 (Round 521: the research in the state browser, items' state and hours settable (2.11 continues).)
 (Round 520: the state browser begun, core/StateBrowser, --state [--set path=value --out file] (2.11 continues).)

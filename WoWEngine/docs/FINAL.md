@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+160. **Round 523**: Phase 3 laid out in V034-PLAN.md, nine steps in order (3.2a measure, 3.1a-b relief pictures, 3.3a-c colours, 3.2b folds, 3.2c weather, 3.4 battle maps).
 159. **Round 522**: The state browser in the game ([Editor] "State browser"): Game state on the war map editor's sector menu, by section, the sector's economy live from the war map, settable values stepped through ApplySaveEdit; 2.11 done.
 158. **Round 521**: The research in the state browser, by the block's own counts, items' state and hours settable; 2.11 continues (the economy, a screen).
 157. **Round 520**: The state browser begun: every value of a save viewable and settable by path (core/StateBrowser, --state); 2.11 continues (research, economy, a screen).
