@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+168. **Round 531**: 3.2c's first half, the Martian weather on made earths (ReliefLook::weather / weatherSeed: noise warped by noise round seven vortices, a veil, the haze at the edges; [Modern] "Martian map weather").
 167. **Round 530**: 3.5's first step, real earths: warmap/RealEarth (ParseAsciiGrid, RealGrid::Sample, ProjectGrid through ProjectionFor, SetRealLoader / LoadReal), EarthSettings / skirmish::Settings real=, the generator's land, relief and sea depths from the heights (a square root of the metres; the sea's level 0; islands of 300 pixels and more kept).
 166. **Round 529**: 3.2b, the Human map's grid measured from HWM (warmap/Graticule: OriginalProjection, ProjectionFor, ToMap, ToEarth, GridWeight; WARMAP.md "The Human map's grid") and drawn on made earths' sea ([Modern] "Human map grid", "... folds", "Human map paper rows").
 165. **Round 528**: 3.3c, the Text colours page (every [Colours] text level, four groups, each row in its own level; CmdTextColours 0x90B0-0x90B2, frontend/TextColours.cpp) and the Made earths' look page (the relief settings, CmdReliefLook 0x90B3-0x90B4); texts 2332-2366.

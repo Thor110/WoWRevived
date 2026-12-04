@@ -630,6 +630,7 @@ int main(int argc, char** argv)
             if (const char* fo = std::getenv("WOWENGINE_FOLDS")) look.gridLook.folds = std::atoi(fo) / 100.0;
             look.gridLook.seed = uint32_t(line->seed ^ (line->seed >> 32));
             if (std::getenv("WOWENGINE_PAPER")) look.paperRows = true;
+            if (const char* we = std::getenv("WOWENGINE_WEATHER")) { look.weather = std::atoi(we) / 100.0; look.weatherSeed = uint32_t(line->seed ^ (line->seed >> 32)); }
             // (round 526, 3.3a) a colours file over the measured, and the measured written out to start one from
             if (const char* f = std::getenv("WOWENGINE_COLOURS"))
             {

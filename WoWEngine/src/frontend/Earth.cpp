@@ -337,6 +337,12 @@ namespace wow
             look.gridLook.seed = parsed ? uint32_t(parsed->seed ^ (parsed->seed >> 32)) : 0;
             look.paperRows = ini.GetBool("Modern", "Human map paper rows", false);
         }
+        else
+        {
+            // (round 531, 3.2c) the Martian map's weather (percent of the original's; 0 none)
+            look.weather = std::clamp(ini.GetInt("Modern", "Martian map weather", 0), 0, 200) / 100.0;
+            look.weatherSeed = parsed ? uint32_t(parsed->seed ^ (parsed->seed >> 32)) : 0;
+        }
         look.riverArea = std::clamp(ini.GetInt("Modern", "Rivers on made earths", 0), 0, 1000000);
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;

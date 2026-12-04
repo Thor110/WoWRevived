@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 531
+
+- **Made, not borrowed**: the original's weather is painted into MWM over the British Isles' own coasts, so cutting
+  it out and laying it over another earth would carry the old coastline's shapes with it. The weather is made
+  instead: noise warped by noise (so it streams), turned round a few vortices from the seed (so it swirls), a softer
+  veil under it, and the orange haze strongest along the map's edges as the original's lies along its top and west.
+- **Over the sea, thinner over the land**: as the original, whose wisps cross the land but don't hide it; the land's
+  light kept under them.
+- **The whole palette where it's thick**: as the colour brush (round 527), so the cloud's lavender and the haze's
+  orange come out where the side's own sea and land colours have nothing near them.
+- **A first match, tunable**: the original's wisps are bolder in places; 100 is a starting point and the setting
+  goes to 200. Animated weather (the rest of 3.2c) moves the same field over time.
+
 ## Round 530
 
 - **ESRI ASCII grids**: the simplest format every elevation source can export (GDAL's gdal_translate -of AAIGrid,

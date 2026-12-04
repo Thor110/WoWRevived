@@ -141,6 +141,7 @@ namespace wow::settingstable
         { "Modern", "Human map grid", "0", "With Layered war map 2, the Humans' map of a made earth: lines of latitude and longitude over its sea, as\nthe original's map has them (a line every this many degrees, 1 as the original; 0 none), at the original's scale\nand angle, measured from its picture (round 529)." },
         { "Modern", "Human map grid folds", "100", "How far each grid line has a tilt and shift of its own, as the original's lines have (hundredths of the\noriginal's; 0 straight) (round 529)." },
         { "Modern", "Human map paper rows", "0", "With Layered war map 2, the Humans' map of a made earth: every other row of the sea a little lighter, as the\noriginal's picture is (0 off, 1 on) (round 529)." },
+        { "Modern", "Martian map weather", "0", "With Layered war map 2, the Martians' map of a made earth: swirling cloud over its sea and wisps over its land,\nand an orange haze, as the original's Martian map has painted in; made from the seed (percent: 100 as the\noriginal's, up to 200; 0 none) (round 531)." },
         // [Multiplayer] (update 282)
         { "Multiplayer", "Campaign", "0", "Host Game's campaign: 0 a new campaign, 1 the side's civil war, 2 a custom campaign (below)." },
         { "Multiplayer", "Civil side", "0", "The civil war's side the host plays: 0 the first (the Rebels, the Resistance), 1 the second." },

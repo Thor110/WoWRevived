@@ -1549,3 +1549,31 @@ TEST("real earths: heights read, laid at the original's scale, made into an eart
     CHECK(wow::warmap::EarthOf(*s).real == "british-isles");
     CHECK(wow::skirmish::Describe(*s).find(" real=british-isles") != std::string::npos);
 }
+
+// (round 531, 3.2c) the Martian weather: none unless asked, the same picture from the same seed, another from another,
+// the sea changed more than the land
+TEST("earth pictures: the Martian weather, from the seed, over the sea more than the land")
+{
+    wow::warmap::EarthColours c;
+    for (int i = 0; i < 256; i++) c.rgb[size_t(i)] = uint32_t(i) * 0x010101u;
+    for (int i = 1; i < 255; i += 2) c.land.push_back(uint8_t(i));
+    for (int i = 2; i < 255; i += 2) c.sea.push_back(uint8_t(i));
+    c.landCount.assign(c.land.size(), 1); c.seaCount.assign(c.sea.size(), 1);
+    auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    wow::warmap::ReliefLook plain, weather, other;
+    plain.dither = weather.dither = other.dither = 0;
+    weather.weather = other.weather = 1.0;
+    weather.weatherSeed = 7;
+    other.weatherSeed = 8;
+    const auto a = wow::warmap::PaintRelief(*g, c, plain), b = wow::warmap::PaintRelief(*g, c, weather);
+    CHECK(wow::warmap::PaintRelief(*g, c, weather) == b);
+    CHECK(wow::warmap::PaintRelief(*g, c, other) != b);
+    size_t sea = 0, seaChanged = 0, land = 0, landChanged = 0;
+    for (size_t i = 0; i < a.size(); i++)
+    {
+        if (g->labels[i] == 0) { sea++; if (a[i] != b[i]) seaChanged++; }
+        else { land++; if (a[i] != b[i]) landChanged++; }
+    }
+    CHECK(seaChanged > sea / 4);
+    CHECK(double(seaChanged) / double(sea) > double(landChanged) / double(land));
+}

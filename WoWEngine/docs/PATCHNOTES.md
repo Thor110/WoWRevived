@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-531 (round 531, v0.3.4 update 531)
+
+- **The Martian map's weather on made earths** (V034-PLAN.md 3.2c): `[Modern] "Martian map weather"` (0; 100 as the
+  original's, up to 200) paints the Martians' map of a made earth (Layered war map 2) with swirling cloud over its
+  sea, thinner wisps over its land and an orange haze along the map's edges, as the original's Martian map has them
+  painted in. Made from the seed, so the same earth has the same weather. Still, for now; animated is to come.
+- `wowdump --earth-picture` takes `WOWENGINE_WEATHER=<percent>`.
+- 173 tests.
+
 ## WoWEngine-update-530 (round 530, v0.3.4 update 530)
 
 - **Real earths** (V034-PLAN.md 3.5, the first step): `real=<name>` in a Multiverse seed line makes the earth from a

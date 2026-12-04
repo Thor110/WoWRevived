@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Martian map weather**: `[Modern] "Martian map weather"` (0; 100 as the original's): swirling cloud over a made earth's sea and an orange haze at the map's edges, on the Martians' map with Layered war map 2.
 - **Real earths**: `real=<name>` in a Multiverse seed line: `Multiverse\\Real\\<name>.asc` (an ESRI ASCII grid of real heights in metres by longitude and latitude, the player's or a mod's) made into the earth at the original war map's scale and projection, the sectors laid over it from the seed.
 - **Human map grid**: `[Modern] "Human map grid"` (0; 1 a line every degree), `"Human map grid folds"` (100), `"Human map paper rows"` (0): the original Human map's latitude and longitude lines, measured from its picture (274 pixels a degree), drawn over a made earth's sea with Layered war map 2.
 - **Text colours**: Colours, Text colours: every `[Colours]` text level (menus, messages, briefing, research) as a slider, each row drawn in its colour; Colours, Made earths' look: the relief settings as sliders.

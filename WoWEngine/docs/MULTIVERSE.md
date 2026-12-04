@@ -429,6 +429,9 @@ xllcorner / xllcenter, yllcorner / yllcenter, cellsize, NODATA_value; rows of me
 canvas through the original's projection (WARMAP.md "The Human map's grid"): land above 0 metres, relief the square
 root of the height, the sea's depth its shallows and deeps, islands of 300 pixels and more kept; the seed lays the
 sectors. A file not found is logged and the earth is made as without it.
+Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
+sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
+orange haze strongest within about 500 pixels of the map's edges.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

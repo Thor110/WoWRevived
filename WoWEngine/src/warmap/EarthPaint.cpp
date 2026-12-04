@@ -46,6 +46,30 @@ namespace wow::warmap
             return best;
         }
 
+        // (round 531) value noise and its octaves, for the Martian weather (hashing only, so the same everywhere)
+        double Lattice(uint32_t seed, int x, int y)
+        {
+            uint32_t h = seed ^ uint32_t(x) * 0x8DA6B343u ^ uint32_t(y) * 0xD8163841u;
+            h ^= h >> 13; h *= 0x5BD1E995u; h ^= h >> 15;
+            return double(h & 0xFFFFFF) / double(0x1000000);
+        }
+        double Noise(uint32_t seed, double x, double y)
+        {
+            const double fx = std::floor(x), fy = std::floor(y);
+            const int ix = int(fx), iy = int(fy);
+            double ax = x - fx, ay = y - fy;
+            ax = ax * ax * (3 - 2 * ax); ay = ay * ay * (3 - 2 * ay);
+            const double a = Lattice(seed, ix, iy), b = Lattice(seed, ix + 1, iy), c = Lattice(seed, ix, iy + 1), d = Lattice(seed, ix + 1, iy + 1);
+            return (a * (1 - ax) + b * ax) * (1 - ay) + (c * (1 - ax) + d * ax) * ay;
+        }
+        double Octaves(uint32_t seed, double x, double y, int n)
+        {
+            double sum = 0, amp = 0.5, total = 0;
+            for (int k = 0; k < n; k++) { sum += amp * Noise(seed + uint32_t(k) * 0x9E3779B9u, x, y); total += amp; x *= 2.03; y *= 2.03; amp *= 0.5; }
+            return sum / total;
+        }
+        double Smooth(double a, double b, double v) { const double t = std::clamp((v - a) / (b - a), 0.0, 1.0); return t * t * (3 - 2 * t); }
+
         constexpr int Bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
     }
 
@@ -370,10 +394,11 @@ namespace wow::warmap
         }
         // a painted colour may be one the side's map never uses (its snow, its sand): where the brush is strong the
         // nearest is taken from the whole palette (1-255; the 89-level table tints every index alike)
+        bool wide = false;      // (round 531: a pixel the weather covers strongly may take any of the palette's colours)
         std::vector<uint8_t> every;
         for (int i = 1; i < 256; i++) every.push_back(uint8_t(i));
         auto choose = [&](size_t i, const Rgb& want, const std::vector<uint8_t>& own) {
-            return Nearest(want, (!tintW.empty() && tintW[i] > 0.35f) ? every : own, c.rgb);
+            return Nearest(want, (wide || (!tintW.empty() && tintW[i] > 0.35f)) ? every : own, c.rgb);
         };
         auto tinted = [&](size_t i, Rgb c) {
             if (tintW.empty() || tintW[i] <= 0) return c;
@@ -392,6 +417,54 @@ namespace wow::warmap
         const double lx = -0.5, ly = -0.5, lz = 0.7071;
         const double z = 2.5 * 255.0 / span;      // the relief's heights against the map's pixels
         const Projection projection = ProjectionFor(W, H);     // (round 529) the grid's
+        // (round 531, 3.2c) the Martian weather: a field of cloud (noise warped by noise, turned round a few vortices,
+        // so it swirls) and one of haze, worked out every other pixel and filled between
+        std::vector<float> cloudF, hazeF;
+        const int fw = W / 2 + 2, fh = H / 2 + 2;
+        if (look.weather > 0)
+        {
+            cloudF.assign(size_t(fw) * size_t(fh), 0.0f);
+            hazeF.assign(size_t(fw) * size_t(fh), 0.0f);
+            const uint32_t s = look.weatherSeed * 0x2545F491u + 0x6A09E667u;
+            struct Vortex { double x, y, r, turn; };
+            std::vector<Vortex> vortices;
+            for (int k = 0; k < 7; k++)
+                vortices.push_back({ Lattice(s, k, 1) * W, Lattice(s, k, 2) * H, 120 + Lattice(s, k, 3) * 260, (Lattice(s, k, 4) - 0.5) * 7.0 });
+            for (int fy = 0; fy < fh; fy++)
+                for (int fx = 0; fx < fw; fx++)
+                {
+                    double x = fx * 2.0, y = fy * 2.0;
+                    for (const Vortex& v : vortices)
+                    {
+                        const double dx = x - v.x, dy = y - v.y, a = v.turn * std::exp(-(dx * dx + dy * dy) / (v.r * v.r));
+                        const double c = std::cos(a), sn = std::sin(a);
+                        x = v.x + dx * c - dy * sn;
+                        y = v.y + dx * sn + dy * c;
+                    }
+                    const double px = x / 300.0, py = y / 300.0;
+                    const double qx = Octaves(s + 1, px, py, 4), qy = Octaves(s + 2, px + 5.2, py + 1.3, 4);
+                    const double rx = Octaves(s + 3, px + 4 * qx + 1.7, py + 4 * qy + 9.2, 4), ry = Octaves(s + 4, px + 4 * qx + 8.3, py + 4 * qy + 2.8, 4);
+                    const double f = Octaves(s + 5, px + 3.5 * rx, py + 3.5 * ry, 5);
+                    // (soft: the original's wisps are blurred, a broad veil under them)
+                    const double veil = Octaves(s + 7, px * 0.6, py * 0.6, 3);
+                    cloudF[size_t(fy) * size_t(fw) + size_t(fx)] = float(0.75 * Smooth(0.42, 0.86, f) + 0.25 * Smooth(0.35, 0.75, veil));
+                    // the haze lies at the map's edges, as the original's orange does (along its top and its west)
+                    const double edge = std::min(std::min(fx * 2.0, double(W) - fx * 2.0), std::min(fy * 2.0, double(H) - fy * 2.0));
+                    const double nearEdge = 1.0 - Smooth(80.0, 520.0, edge);
+                    hazeF[size_t(fy) * size_t(fw) + size_t(fx)] = float(Smooth(0.42, 0.85, Octaves(s + 6, x / 1100.0, y / 1100.0, 3)) * (0.25 + 0.75 * nearEdge));
+                }
+        }
+        auto weatherAt = [&](int x, int y, double& cl, double& hz) {
+            const double gx = x * 0.5, gy = y * 0.5;
+            const int x0 = std::min(int(gx), fw - 2), y0 = std::min(int(gy), fh - 2);
+            const double ax = gx - x0, ay = gy - y0;
+            auto at = [&](const std::vector<float>& f) {
+                const size_t i = size_t(y0) * size_t(fw) + size_t(x0);
+                return (f[i] * (1 - ax) + f[i + 1] * ax) * (1 - ay) + (f[i + size_t(fw)] * (1 - ax) + f[i + size_t(fw) + 1] * ax) * ay;
+            };
+            cl = at(cloudF); hz = at(hazeF);
+        };
+        const Rgb cloudColour = Of(0x9A86B4), hazeColour = Of(0xA5493A);    // (the original's wisps and its orange)
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
@@ -402,6 +475,15 @@ namespace wow::warmap
                     // the sea: shallow by the coast, deeper away from it
                     const double depth = std::clamp(relief(x, y) / std::max(1.0, look.shallows), 0.0, 1.0);
                     Rgb want = tinted(i, Mix(shallow, deep, depth));
+                    wide = false;
+                    if (look.weather > 0)
+                    {
+                        double cl, hz;
+                        weatherAt(x, y, cl, hz);
+                        const double wc = std::clamp(cl * 0.6 * look.weather, 0.0, 0.9), wh = std::clamp(hz * 0.7 * look.weather, 0.0, 0.9);
+                        want = Mix(Mix(want, hazeColour, wh), cloudColour, wc);
+                        wide = wc > 0.3 || wh > 0.3;
+                    }
                     // (round 529, 3.2b) the original's paper rows and its grid, as the Human map has them
                     if (look.paperRows) want = Scale(want, (y & 1) ? 1.08 : 0.97);
                     if (look.grid)
@@ -431,6 +513,16 @@ namespace wow::warmap
                 const double h = (smooth(x, y) - lo) / span;
                 Rgb want = Mix(plains, hills, std::clamp(h * h * 1.6 * look.heightTint, 0.0, 1.0));
                 want = tinted(i, Scale(want, 1.0 + (lit - 1.0) * 0.9 * look.light));
+                wide = false;
+                if (look.weather > 0)
+                {
+                    // (over the land the wisps thinner, the land's light kept under them)
+                    double cl, hz;
+                    weatherAt(x, y, cl, hz);
+                    const double wc = std::clamp(cl * 0.35 * look.weather, 0.0, 0.6), wh = std::clamp(hz * 0.45 * look.weather, 0.0, 0.6);
+                    want = Mix(Mix(want, hazeColour, wh), Scale(cloudColour, std::clamp(lit, 0.7, 1.2)), wc);
+                    wide = wc > 0.3 || wh > 0.3;
+                }
                 want.r += d; want.g += d; want.b += d;
                 out[i] = choose(i, want, c.land);
             }

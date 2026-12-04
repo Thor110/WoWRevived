@@ -73,6 +73,10 @@ namespace wow::warmap
         bool grid = false;
         GridLook gridLook;
         bool paperRows = false;
+        // (round 531, 3.2c) the Martian map's weather: swirling cloud over the sea (wisps over the land) and an orange
+        // haze, as the original's picture has them painted in (MWM), made from the seed; 0 none, 1 as the original's
+        double weather = 0;
+        uint32_t weatherSeed = 0;
         std::string coloursText;    // (round 526) a colours file's text, applied over the measured (ApplyColoursText)
     };
 

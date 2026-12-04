@@ -225,3 +225,4 @@ new lines go at the end.
 - Every text colour in the game can be set from the Colours page (Text colours), each row drawn in its colour as you pick it; and the made earths' look has its own page there too.
 - The original Human war map turns out to be a real map: its faint grid is latitude and longitude, 274 pixels a degree. Made earths can have the same grid now (Human map grid), and it sets the scale for a real-world earth.
 - Real earths: a file of real heights (Multiverse\Real\<name>.asc) makes a Multiverse earth at the original war map's exact scale, the British Isles landing on the original's own coasts, sectors laid over it from the seed.
+- Made earths' Martian maps can have the original's weather: swirling cloud over the sea and an orange haze at the edges (Martian map weather).
