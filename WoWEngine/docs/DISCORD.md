@@ -220,3 +220,4 @@ new lines go at the end.
 - Next: Phase 3, how a made earth's war map looks: its picture painted from its own hills and seas, colours you can set and paint, the Martian map's weather, and battle maps with roads and towns.
 - Made earths' war maps can now be painted from their own hills and seas (Layered war map = 2): smooth shading, shallows by the coast, no seams, and the sector colours work over it as ever.
 - Made earths painted from their hills can have rivers too (Rivers on made earths): they run downhill to the sea, wider as they go.
+- Made earths' relief look can be tuned (light, height colours, dither, shallows) and each side's colours set in a text file a mod can ship.

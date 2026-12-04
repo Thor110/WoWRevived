@@ -13,6 +13,8 @@
 // indices taken, an ordered dither between them so the shading runs smooth. No screen, no SDL: the earth editor, the
 // drawing, the war map and wowdump --earth-picture call it alike.
 #include <array>
+#include <optional>
+#include <string>
 #include <cstdint>
 #include <vector>
 
@@ -29,7 +31,21 @@ namespace wow::warmap
         std::vector<uint8_t> land, sea;
         std::array<uint32_t, 256> rgb{};
         std::vector<uint64_t> landCount, seaCount;      // how often each of land / sea is used on the original
+        // (round 526, 3.3a) the look's four key colours (0xRRGGBB), worked out from the measuring unless a colours
+        // file sets them: the plains (low land), the hill country (high land), the shallows, the deeps
+        std::optional<uint32_t> plains, hills, shallow, deep;
     };
+
+    // (round 526, 3.3a) a side's colours as text, a file a player edits or a mod ships (Multiverse\Colours\Humans.txt,
+    // Martians.txt): lines "land 10 11 12", "sea 20 21" (the indices the painting may use, darkest first or not:
+    // they're sorted), "plains #407030", "hills #305020", "shallow #203060", "deep #102040"; "#" begins a remark.
+    // Anything left out keeps the measured; returns what it couldn't read, one line each
+    std::string ApplyColoursText(EarthColours& c, const std::string& text);
+    // the side's colours as that text, the measured ones written out in full with the key colours worked out
+    std::string ColoursText(const EarthColours& c);
+    // the four key colours as the painter works them out (a file's, else from the measured colours)
+    struct KeyColours { uint32_t plains = 0, hills = 0, shallow = 0, deep = 0; };
+    KeyColours KeysOf(const EarthColours& c);
     // measured from the side's map (HWM / MWM) over its sector map (HWMHI / MWMHI): land the sectors 1-30, sea 0;
     // an index is kept when it covers at least 1 / `rare` of its part, the `most` commonest of those
     EarthColours MeasureColours(const IndexedImage& map, const IndexedImage& sectors, const uint32_t* normal,
@@ -41,10 +57,12 @@ namespace wow::warmap
         double light = 1.0;         // the strength of the hills' light and shadow (0 flat)
         double heightTint = 1.0;    // how far high ground moves from the land's commonest colour to its darker ones
         double dither = 1.0;        // the ordered dither between two indices (0 none)
+        double shallows = 90.0;     // (round 526) how far from the coast the sea deepens, in the relief's depth (0-255)
         bool borders = true;        // the sector map's border lines painted darkest (as the layered look paints them)
         // (round 525, 3.1b) rivers: where more than this many pixels of land drain through a pixel, it's a river
         // (0 none); four times as many, two pixels wide, sixteen times, three
         int riverArea = 0;
+        std::string coloursText;    // (round 526) a colours file's text, applied over the measured (ApplyColoursText)
     };
 
     // (round 525) where each pixel of land drains: every pixel's count of the land that flows through it (itself

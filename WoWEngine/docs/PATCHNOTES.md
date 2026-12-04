@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-526 (round 526, v0.3.4 update 526)
+
+- **A made earth's relief look, adjustable** (V034-PLAN.md 3.3a): `[Modern] "Relief light"` (how strongly the hills
+  are lit and shaded), `"Relief height colours"` (how far high ground turns to the hills' colour), `"Relief dither"`
+  (the fine pattern blending one colour into the next) and `"Relief shallows"` (how far out the sea stays light). All
+  as before at their defaults.
+- **Each side's colours as a file**: `Multiverse\Colours\Humans.txt` and `Martians.txt`, a player's or a mod's, set
+  which of the side's palette colours the painting may use (`land`, `sea`) and its four key colours (`plains`, `hills`,
+  `shallow`, `deep`, as #RRGGBB); anything left out keeps the side's own. The nearest of the side's colours is taken
+  for each pixel, so the sector tints keep working; for a colour the side's map never uses, add its index to the line.
+  `wowdump --earth-picture` with `WOWENGINE_COLOURS_OUT=<file>` writes the side's measured colours to start from, and
+  `WOWENGINE_COLOURS=<file>` paints with one.
+- 169 tests.
+
 ## WoWEngine-update-525 (round 525, v0.3.4 update 525)
 
 - **Rivers on made earths** (V034-PLAN.md 3.1b): with a made earth painted from its relief (Layered war map = 2),

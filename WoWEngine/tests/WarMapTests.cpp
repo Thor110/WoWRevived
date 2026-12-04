@@ -1381,3 +1381,25 @@ TEST("earth pictures: drainage reaches the sea from every pixel of land, through
         for (int x = 1; x < 20; x++) CHECK(acc[size_t(y * w + x)] >= 1);
     CHECK(acc[size_t(3 * w + 10)] >= 2);        // (the hollow takes what flows into it, and passes it on)
 }
+
+// (round 526, 3.3a) a side's colours as a file: written out and read back the same, a key colour set, a bad line said
+TEST("earth pictures: the colours file written, read back and overriding the measured")
+{
+    wow::warmap::EarthColours c;
+    for (int i = 0; i < 256; i++) c.rgb[size_t(i)] = uint32_t(i) * 0x010101u;
+    c.land = { 10, 40, 90 }; c.landCount = { 5, 9, 2 };
+    c.sea = { 3, 7 }; c.seaCount = { 4, 4 };
+    const std::string text = wow::warmap::ColoursText(c);
+    wow::warmap::EarthColours d = c;
+    d.land = { 1 }; d.sea = { 2 };
+    CHECK(wow::warmap::ApplyColoursText(d, text).empty());
+    CHECK(d.land == c.land);
+    CHECK(d.sea == c.sea);
+    CHECK(wow::warmap::KeysOf(d).plains == *d.plains);
+    CHECK(wow::warmap::ColoursText(d) == text);
+    const std::string why = wow::warmap::ApplyColoursText(d, "# a remark\nhills #123456\nland 0 300\nfog 1\n");
+    CHECK(wow::warmap::KeysOf(d).hills == 0x123456u);
+    CHECK(why.find("line 3") != std::string::npos);
+    CHECK(why.find("line 4") != std::string::npos);
+    CHECK(d.land == c.land);        // (the bad line changed nothing)
+}

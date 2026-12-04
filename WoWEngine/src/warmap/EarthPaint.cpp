@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <queue>
 
 #include "warmap/WarMapData.h"
@@ -141,6 +143,98 @@ namespace wow::warmap
         return acc;
     }
 
+    KeyColours KeysOf(const EarthColours& c)
+    {
+        auto pack = [](const Rgb& v) {
+            auto ch = [](double x) { return uint32_t(std::clamp(std::lround(x), 0L, 255L)); };
+            return (ch(v.r) << 16) | (ch(v.g) << 8) | ch(v.b);
+        };
+        KeyColours k;
+        if (c.land.empty() || c.sea.empty()) return k;
+        // the land's: the commonest (the plains), and the darker third (hill country); the sea's: its brightest third
+        // (the shallows) and its darkest third (the deeps), each weighted by how often it's used
+        size_t commonest = 0;
+        for (size_t i = 1; i < c.land.size() && i < c.landCount.size(); i++) if (c.landCount[i] > c.landCount[commonest]) commonest = i;
+        std::vector<uint64_t> lc = c.landCount, sc = c.seaCount;
+        lc.resize(c.land.size(), 1); sc.resize(c.sea.size(), 1);
+        k.plains = c.plains ? *c.plains : pack(Mean(c.land, lc, c.rgb, commonest > 0 ? commonest - 1 : 0, commonest + 2));
+        k.hills = c.hills ? *c.hills : pack(Mean(c.land, lc, c.rgb, 0, std::max<size_t>(1, c.land.size() / 3)));
+        k.shallow = c.shallow ? *c.shallow : pack(Mean(c.sea, sc, c.rgb, c.sea.size() - std::max<size_t>(1, c.sea.size() / 3), c.sea.size()));
+        k.deep = c.deep ? *c.deep : pack(Mean(c.sea, sc, c.rgb, 0, std::max<size_t>(1, c.sea.size() / 3)));
+        return k;
+    }
+
+    std::string ApplyColoursText(EarthColours& c, const std::string& text)
+    {
+        std::string problems;
+        size_t at = 0, lineNo = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find('\n', at);
+            if (end == std::string::npos) end = text.size();
+            std::string line = text.substr(at, end - at);
+            at = end + 1;
+            lineNo++;
+            if (const size_t hash = line.find(" #"); hash != std::string::npos && line.compare(0, 6, "plains") && line.compare(0, 5, "hills") &&
+                line.compare(0, 7, "shallow") && line.compare(0, 4, "deep")) line.resize(hash);
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) line.pop_back();
+            size_t s = line.find_first_not_of(" \t");
+            if (s == std::string::npos || line[s] == '#') continue;
+            line = line.substr(s);
+            const size_t sp = line.find_first_of(" \t");
+            const std::string key = line.substr(0, sp), rest = sp == std::string::npos ? "" : line.substr(sp + 1);
+            auto bad = [&](const char* why) { problems += "line " + std::to_string(lineNo) + ": " + why + "\n"; };
+            if (key == "land" || key == "sea")
+            {
+                std::vector<uint8_t> idx;
+                size_t p = 0;
+                bool ok = true;
+                while (p < rest.size())
+                {
+                    while (p < rest.size() && (rest[p] == ' ' || rest[p] == '\t' || rest[p] == ',')) p++;
+                    if (p >= rest.size()) break;
+                    char* e = nullptr;
+                    const long v = std::strtol(rest.c_str() + p, &e, 10);
+                    if (e == rest.c_str() + p || v < 1 || v > 255) { ok = false; break; }
+                    idx.push_back(uint8_t(v));
+                    p = size_t(e - rest.c_str());
+                }
+                if (!ok || idx.empty()) { bad("indices 1-255 expected"); continue; }
+                std::stable_sort(idx.begin(), idx.end(), [&](uint8_t a, uint8_t b) { return Luminance(Of(c.rgb[a])) < Luminance(Of(c.rgb[b])); });
+                auto& to = key == "land" ? c.land : c.sea;
+                auto& counts = key == "land" ? c.landCount : c.seaCount;
+                to = idx;
+                counts.assign(idx.size(), 1);
+            }
+            else if (key == "plains" || key == "hills" || key == "shallow" || key == "deep")
+            {
+                std::string v = rest;
+                while (!v.empty() && v.front() == ' ') v.erase(v.begin());
+                if (!v.empty() && v.front() == '#') v.erase(v.begin());
+                char* e = nullptr;
+                const unsigned long rgb = std::strtoul(v.c_str(), &e, 16);
+                if (v.size() < 6 || e != v.c_str() + 6 || rgb > 0xFFFFFF) { bad("a colour #RRGGBB expected"); continue; }
+                (key == "plains" ? c.plains : key == "hills" ? c.hills : key == "shallow" ? c.shallow : c.deep) = uint32_t(rgb);
+            }
+            else bad("unknown word (land, sea, plains, hills, shallow, deep)");
+        }
+        return problems;
+    }
+
+    std::string ColoursText(const EarthColours& c)
+    {
+        const KeyColours k = KeysOf(c);
+        char buf[64];
+        std::string out = "# a side's colours for made earths painted from their relief (WoW Engine, round 526)\n"
+                          "# land / sea: the palette indices the painting may use; plains / hills / shallow / deep: the look's\n"
+                          "# four key colours, the nearest of the indices taken for each pixel\nland";
+        for (uint8_t i : c.land) out += " " + std::to_string(i);
+        out += "\nsea";
+        for (uint8_t i : c.sea) out += " " + std::to_string(i);
+        std::snprintf(buf, sizeof buf, "\nplains #%06X\nhills #%06X\nshallow #%06X\ndeep #%06X\n", k.plains, k.hills, k.shallow, k.deep);
+        return out + buf;
+    }
+
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
     {
         const int W = g.width, H = g.height;
@@ -213,12 +307,8 @@ namespace wow::warmap
         }
         // the land's key colours: the commonest (the plains), and the darker third (hill country); the sea's
         // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
-        size_t commonest = 0;
-        for (size_t i = 1; i < c.land.size(); i++) if (c.landCount[i] > c.landCount[commonest]) commonest = i;
-        const Rgb plains = Mean(c.land, c.landCount, c.rgb, commonest > 0 ? commonest - 1 : 0, commonest + 2);
-        const Rgb hills = Mean(c.land, c.landCount, c.rgb, 0, std::max<size_t>(1, c.land.size() / 3));
-        const Rgb shallow = Mean(c.sea, c.seaCount, c.rgb, c.sea.size() - std::max<size_t>(1, c.sea.size() / 3), c.sea.size());
-        const Rgb deep = Mean(c.sea, c.seaCount, c.rgb, 0, std::max<size_t>(1, c.sea.size() / 3));
+        const KeyColours keys = KeysOf(c);
+        const Rgb plains = Of(keys.plains), hills = Of(keys.hills), shallow = Of(keys.shallow), deep = Of(keys.deep);
         // the land's height range, so a low earth and a high one both use the whole ramp
         double lo = 255, hi = 0;
         for (size_t i = 0; i < out.size(); i++)
@@ -235,7 +325,7 @@ namespace wow::warmap
                 if (g.labels[i] == 0)
                 {
                     // the sea: shallow by the coast, deeper away from it
-                    const double depth = std::clamp(relief(x, y) / 90.0, 0.0, 1.0);
+                    const double depth = std::clamp(relief(x, y) / std::max(1.0, look.shallows), 0.0, 1.0);
                     Rgb want = Mix(shallow, deep, depth);
                     want.r += d; want.g += d; want.b += d;
                     out[i] = Nearest(want, c.sea, c.rgb);

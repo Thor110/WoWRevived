@@ -223,7 +223,14 @@ namespace wow
             // (round 524, V034-PLAN.md 3.1a) look 2: the picture painted from the earth's relief in one piece
             // (warmap/EarthPaint), the side's own measured colours shaded by the hills, the sea by its depth
             if (look == 2 && om && os && shade)
-                map.pixels = warmap::PaintRelief(g, warmap::MeasureColours(*om, *os, shade->Level(warmap::NormalLevel)), reliefLook);
+            {
+                auto colours = warmap::MeasureColours(*om, *os, shade->Level(warmap::NormalLevel));
+                // (round 526, 3.3a) the side's colours file, the player's or a mod's, over the measured
+                if (!reliefLook.coloursText.empty())
+                    if (const std::string why = warmap::ApplyColoursText(colours, reliefLook.coloursText); !why.empty())
+                        SDL_Log("Earth: the colours file: %s", why.c_str());
+                map.pixels = warmap::PaintRelief(g, colours, reliefLook);
+            }
             out[{ MapGType, 0 }] = std::move(map);
             out[{ SectorMapGType, 0 }] = IndexedImage{ W, H, g.sectorMap };
 
@@ -319,6 +326,13 @@ namespace wow
     {
         warmap::ReliefLook look;
         look.riverArea = std::clamp(ini.GetInt("Modern", "Rivers on made earths", 0), 0, 1000000);
+        // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
+        look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;
+        look.heightTint = std::clamp(ini.GetInt("Modern", "Relief height colours", 100), 0, 300) / 100.0;
+        look.dither = std::clamp(ini.GetInt("Modern", "Relief dither", 100), 0, 300) / 100.0;
+        look.shallows = std::clamp(ini.GetInt("Modern", "Relief shallows", 90), 1, 255);
+        if (auto path = files.Resolve(std::string("Multiverse\\Colours\\") + (res.Human() ? "Humans" : "Martians") + ".txt"))
+            look.coloursText = ReadFileText(*path);
         return look;
     }
 

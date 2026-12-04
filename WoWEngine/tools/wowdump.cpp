@@ -596,7 +596,7 @@ int main(int argc, char** argv)
             const auto shade = wow::ShadeTable::LoadShh(archive.Read(s + "W" + s + "W.SHH"));
             const auto map = wow::Sprite(archive.Read(s + "WM.SPR")).Decode(0);
             const auto sectors = wow::Sprite(archive.Read(s + "WMHI.SPR")).Decode(0);
-            const auto colours = wow::warmap::MeasureColours(map, sectors, shade.Level(wow::warmap::NormalLevel));
+            auto colours = wow::warmap::MeasureColours(map, sectors, shade.Level(wow::warmap::NormalLevel));
             std::printf("land %zu colours, sea %zu\n", colours.land.size(), colours.sea.size());
             for (size_t i = 0; i < colours.land.size(); i++) std::printf("  land %3d #%06X %llu\n", colours.land[i], colours.rgb[colours.land[i]], (unsigned long long)colours.landCount[i]);
             for (size_t i = 0; i < colours.sea.size(); i++) std::printf("  sea  %3d #%06X %llu\n", colours.sea[i], colours.rgb[colours.sea[i]], (unsigned long long)colours.seaCount[i]);
@@ -609,6 +609,14 @@ int main(int argc, char** argv)
             auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(*line));
             wow::warmap::ReliefLook look;
             if (const char* r = std::getenv("WOWENGINE_RIVERS")) look.riverArea = std::atoi(r);
+            // (round 526, 3.3a) a colours file over the measured, and the measured written out to start one from
+            if (const char* f = std::getenv("WOWENGINE_COLOURS"))
+            {
+                const auto bytes = ReadFile(f);
+                if (const std::string why = wow::warmap::ApplyColoursText(colours, std::string(bytes.begin(), bytes.end())); !why.empty())
+                    std::printf("the colours file: %s", why.c_str());
+            }
+            if (const char* f = std::getenv("WOWENGINE_COLOURS_OUT")) { std::ofstream(f, std::ios::binary) << wow::warmap::ColoursText(colours); }
             const auto picture = wow::warmap::PaintRelief(*g, colours, look);
             std::vector<uint32_t> px(picture.size());
             for (size_t i = 0; i < px.size(); i++) px[i] = 0xFF000000u | colours.rgb[picture[i]];

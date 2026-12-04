@@ -446,8 +446,11 @@ The order (round 524):
   their floors so a river wanders across, then every pixel's count of the land draining through it), a river where
   more than `[Modern] "Rivers on made earths"` pixels drain (0 none, 3000 a good start), wider downstream; a test.
   Lakes (a hollow kept as water rather than filled) are left for 3.3b's painting
-- [ ] 3.3a **Each side's colours a setting**: the measured indices and PaintRelief's look (light, height tint, dither,
-  the shallows' width) as settings and a data file a mod ships, shown on the Colours page with presets
+- [x] 3.3a **Each side's colours a setting** (done round 526): `[Modern] "Relief light"`, `"Relief height colours"`,
+  `"Relief dither"` (hundredths, 100 as made) and `"Relief shallows"` (90); the side's colours as a text file, a
+  player's or a mod's, `Multiverse\Colours\Humans.txt` / `Martians.txt` (land / sea indices, plains / hills /
+  shallow / deep key colours; warmap::ApplyColoursText / ColoursText, `WOWENGINE_COLOURS_OUT` writes the measured to
+  start from); a test. The Colours page's row for them goes with 3.3c's UI colours
 - [ ] 3.3b **Painting the land's and water's colours** (O8b): the drawing's and earth editor's brushes given a colour,
   kept in the seed line beside paint=
 - [ ] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting

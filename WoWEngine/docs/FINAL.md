@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+163. **Round 526**: 3.3a, the relief look's settings (light, height colours, dither, shallows) and each side's colours file (Multiverse\Colours, ApplyColoursText / ColoursText).
 162. **Round 525**: 3.1b, rivers from the relief (warmap::Drainage, a priority flood, [Modern] "Rivers on made earths"); the editors' views follow the look.
 161. **Round 524**: 3.1a, made earths painted from their relief (warmap/EarthPaint, Layered war map = 2, wowdump --earth-picture); Phase 3 amended (3.2a dropped, the goal, 3.5 the real world at the original's scale); the Martian weather found in MWM.SPR.
 160. **Round 523**: Phase 3 laid out in V034-PLAN.md, nine steps in order (3.2a measure, 3.1a-b relief pictures, 3.3a-c colours, 3.2b folds, 3.2c weather, 3.4 battle maps).

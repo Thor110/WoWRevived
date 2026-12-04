@@ -410,6 +410,11 @@ Round 525: its rivers (`[Modern] "Rivers on made earths"`, the area of land a ri
 fills the relief's hollows by a priority flood from the coast (with a little hash on their floors, so a river wanders
 across), counts the land draining through each pixel, and paints a river where the count passes the setting, a
 pixel wide, two past four times it, three past sixteen; in the sea's colours, still land in the sector map.
+Round 526: the look's settings (`"Relief light"`, `"Relief height colours"`, `"Relief dither"` in hundredths,
+`"Relief shallows"` in depth) and each side's colours file, `Multiverse\Colours\Humans.txt` / `Martians.txt`:
+`land` and `sea` lines of palette indices (1-255), `plains`, `hills`, `shallow`, `deep` lines of #RRGGBB; `#` starts a
+remark; what's left out keeps the measured. `wowdump --earth-picture` with `WOWENGINE_COLOURS_OUT=<file>` writes the
+measured ones (a file ready to edit), `WOWENGINE_COLOURS=<file>` paints with one.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

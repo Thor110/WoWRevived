@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 526
+
+- **Key colours, not a ramp**: the file sets four colours (plains, hills, shallows, deeps) the painter mixes between,
+  and which of the side's indices it may use; the nearest index is taken per pixel. So a player describes the look
+  in colours they can see, and the picture still keeps to indices the 89-level table tints properly.
+- **The palette is the limit, and said so**: a key colour far from every index the side uses comes out as the
+  nearest it has; the way past that is adding indices to the land or sea line (the palette has 256), which the docs
+  say rather than the game silently mixing in colours that might tint badly.
+- **A file in Multiverse\Colours**, beside Multiverse\Drawn and \Chains: the same place a mod already ships earth
+  pieces, read through the game's files so a mod's copy is found.
+- **The Colours page waits for 3.3c**, where all the UI's colours get their rows together.
+
 ## Round 525
 
 - **Rivers that always reach the sea**: the made relief has hollows everywhere, so plain downhill flow would end
