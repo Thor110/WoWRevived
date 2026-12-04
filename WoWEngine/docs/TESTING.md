@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 543) Phase 3 as a whole: a Multiverse earth with Layered war map 2 on both sides and Rivers on made
+  earths 3000, played as Humans and as Martians: the map painted from its hills, the tints, highlights and frontiers
+  as on the original's; the same in French, German, Italian and Spanish.
 - [ ] (round 542) With a real earth whose folder has `<name>.water.asc` and `<name>.regions.asc` beside
   `<name>.asc`: its lakes are water on the war map, and the sectors' borders run along the regions'.
 - [ ] (round 541) Skirmish, "lands=4" on sectors 4 and 8: more farms and villages in the fields than on lands=3, each

@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-543 (round 543, v0.3.4 update 543)
+
+- **Phase 3 done** (V034-PLAN.md): how the war map looks. Made earths painted from their own hills and seas, rivers,
+  the Human map's grid, the Martian map's weather (moving too), every colour a setting and paintable, real earths from
+  height files anywhere at the original's scale with their lakes and borders, and made battle maps that look like the
+  game's own (the original's painting, towns, villages, lamps and bridges, moved or added by the seed). Each an
+  option, off by default.
+- The phase's checks: every test, record, seed and configuration case as before; the war maps seen in all five
+  languages at 640 x 480, a made earth beside the original's, Humans and Martians, and the Earth editor.
+- Found by the screenshots: the Earth editor's Battle maps row ran off both edges at 640 x 480 in French, German,
+  Italian and Spanish; its label and the made choices' "(experimental)" are shorter there now ("Batailles",
+  "Battaglie", "Batallas"; "essai", "Test", "prova", "prueba"). French "Islands" read "les" (the game's font has no
+  capital I with a circumflex): "Iles" now.
+- For testers' scripts: `sleep:n` waits n milliseconds of real time (docs/PLAYTEST.md), for an earth being made.
+
 ## WoWEngine-update-542 (round 542, v0.3.4 update 542)
 
 - **Real earths' lakes and borders** (V034-PLAN.md 3.5): beside `Multiverse\Real\<name>.asc` (the heights), two more

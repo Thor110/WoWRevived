@@ -56,6 +56,7 @@ can't go on while yours waits.
 | `down:x:y`, `up:x:y` | the left button pressed or let go at x,y (a drag: `down`, then `move`s, then `up`) |
 | `rdown:x:y`, `rup:x:y` | the right button pressed or let go (popup menus: below) |
 | `wait:n` | n updates (30 a second) in the middle of a turn: a popup needs `wait:10` after `rdown` to open |
+| `sleep:n` | (round 543) updates for n milliseconds of real time: for work done on another thread (an earth being made in the Earth editor or a Multiverse game's start), which `wait:n` alone runs past |
 | `enter`, `escape`, `space`, `tab`, `backspace`, `up`, `down`, `left`, `right`, `home`, `pageup`, `pagedown`, `insert`, `delete` | keys |
 | `a` ... `z`, `0` ... `9` | letter and digit keys; `=text` types text (spaces and capitals too: `=Hello there`) |
 | `pause` | the Pause key (P does the same in a match) |

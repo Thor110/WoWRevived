@@ -412,6 +412,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 
 ## Phase 3: how the war map looks
 
+**Phase 3 done (round 543)**: every item ticked (3.1a-3.5); the checks (`full.sh`), the war maps in all five
+languages at 640 x 480 (a made earth painted from its relief beside the borrowed map, each side; the Earth editor),
+and the docs. Next: Phase 4.
+
 (Round 523, the owner: "line up the phase 3 items next"; round 524, the owner, on 3.2a: "Remind me the justification
 of 3.2a? The colour ramping is applied afterwards to sectors, no? ... I just want to make sure that it is right", then
 "make a start on everything you can through phase 3 next then, I believe the overall goal is to make map drawing more
@@ -478,7 +482,7 @@ The order (round 524):
   like its own (MatchHeights) and no steeper than vehicles climb (LimitSlopes). Round 537: slopes
   measured as the original's (in world units, at each map's height scale), so no walled pockets; every building kept;
   the standoff seed decided. Round 538: the original's maps catalogued (docs/CATALOGUE.md), the pattern for the made towns. Round 539: lands=3, the original's towns moved by the seed (whole: scenery, ground and painting). Round 540: the original's high ground kept, its crags on ridges. Round 541: lands=4, new villages of the original's own kinds; no cell left undrawn. Done (roads joining towns noted with M1's road brush). Was left:, houses along them and street lamps from the seed
-- [ ] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
+- [x] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
   heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on
   HWM, the generator laying its sectors over it, 3.1's painter drawing it; its own seed key (the region, the sectors'
@@ -489,7 +493,10 @@ The order (round 524):
   original's). Round 532: another region by realat=lon:lat and realscale= (warmap::ProjectionAt; the earth keeps its
   projection, the grid follows it). Round 542: real lakes (<name>.water.asc) and
   the sectors following real borders or counties (<name>.regions.asc). First the British Isles themselves from real heights (so it can be laid beside the original's
-  picture and compared), then a region, then the world in pieces
+  picture and compared), then a region, then the world in pieces. Done round 542 for what a file gives (heights,
+  depths, lakes, borders, any region at any scale); the real files themselves (the British Isles' heights at the
+  original's scale, a whole world cut into earths) are data a player or a mod supplies, and the larger British Isles
+  is TASKLIST G5
 
 Phase 3 ends as each phase does: `full.sh`, screenshots in all five languages at 640 x 480 (a made earth's picture
 beside the borrowed one, each side), and the docs.

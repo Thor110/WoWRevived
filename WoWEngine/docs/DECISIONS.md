@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 543
+
+- **The owner: "ok phase 3 it is finish and wrap up phase 3 if you can"**: Phase 3 ends as each phase does: full.sh,
+  the five languages at 640 x 480 (a made earth painted from its relief beside the borrowed map, Humans and
+  Martians, and the Earth editor), the docs. 3.5 ticked: the engine reads whatever a file gives (heights, depths,
+  lakes, borders, any region at any scale); the files themselves are data a player or mod supplies (nothing
+  fetched), the larger British Isles is TASKLIST G5.
+- **Screenshot scripts wait on real time too (`sleep:n`)**: an earth is made on its own thread, so `wait:n` (n
+  updates, as fast as the machine runs them headless) ran past it and caught "Making the earth...". A test tool
+  only; the game is unchanged.
+- **What the five languages showed, fixed**: the Battle maps row too wide at 640 x 480 in four languages (shorter
+  label and a shorter word for experimental: still a trial, still said on the row); "Îles" drawn as "les" (the
+  font has no Î; French leaves capitals unaccented often enough: "Iles"). The war maps, made and borrowed, each
+  side, alike in every language.
+- **Next: Phase 4** (3D, the camera and the cinema), as V034-PLAN.md orders it.
+
 ## Round 542
 
 - **The owner: "ok phase 3 it is finish and wrap up phase 3 if you can"**: 3.5's last named step, "real lakes, the

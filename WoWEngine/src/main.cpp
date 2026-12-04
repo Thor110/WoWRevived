@@ -82,6 +82,7 @@ namespace
     // the timer's period (0x401CAA-0x401CBD): 1000 / "Game Frequency" ms in whole numbers, 33 ms at 30
     uint64_t TickNs = 33'000'000ull;
     constexpr int WaitKey = -100'000'000; // a "wait:n" in the screenshot keys, less n
+    constexpr int SleepKey = -200'000'000;   // (round 543) "sleep:n": updates for n ms of wall time (an earth made on its thread), less n
     constexpr int NetTickKey = -300'000'000; // (update 282) "nett:n": updates until a network match has run n ticks, less n
     constexpr int MoveKey = -50'000'000;  // a "move:x:y", less x << 12 | y
     constexpr int DownKey = -60'000'000;  // "down:x:y"
@@ -405,6 +406,8 @@ namespace
                 keys.push_back(NetTickKey - std::max(0, std::atoi(k.c_str() + 5)));
             else if (k == "netwait")             // until the network match is playing
                 keys.push_back(NetTickKey);
+            else if (k.rfind("sleep:", 0) == 0)  // sleep:n updates for n milliseconds (work on other threads finishing)
+                keys.push_back(SleepKey - std::clamp(std::atoi(k.c_str() + 6), 0, 50'000'000));
             else if (k.rfind("wait:", 0) == 0)   // wait:n runs n updates
                 keys.push_back(WaitKey - std::max(0, std::atoi(k.c_str() + 5)));
             else if (k.rfind("move:", 0) == 0 || k.rfind("down:", 0) == 0 || k.rfind("up:", 0) == 0 ||
@@ -1165,6 +1168,12 @@ int main(int argc, char** argv)
                         SDL_Delay(1);
                     }
                     SDL_Log("Script: the match %s, %u ticks run", frontEnd.MatchPlaying() ? "playing" : "not playing", frontEnd.MatchTicksRun());
+                    continue;
+                }
+                if (key <= SleepKey && key > NetTickKey)
+                {
+                    const uint64_t until = SDL_GetTicks() + uint64_t(SleepKey - key);
+                    while (SDL_GetTicks() < until) { update(); SDL_Delay(5); }
                     continue;
                 }
                 if (key < 0 && key > WaitKey) sync();
