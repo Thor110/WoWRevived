@@ -8,6 +8,12 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-500 (round 500, v0.3.4 update 500)
+
+- **The tool menu in Reshape by points too** (V034-PLAN.md 2.4): Shift + a right click (or the Menu key) opens the
+  game's popup plates there: Cancel, Undo, Add, Cut and Merge (on the spot where it was opened), Larger, A new seed,
+  The other side's look, Reset the hand edits and Back. One shared menu now serves both editors.
+
 ## WoWEngine-update-499 (round 499, v0.3.4 update 499)
 
 - **A right-click tool menu in the war map drawing, in the game's own popup plates** (V034-PLAN.md 2.4): Shift + a

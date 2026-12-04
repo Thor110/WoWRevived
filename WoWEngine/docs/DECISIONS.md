@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 500
+
+- The tool menu made one piece (PlateMenu in EarthEditor.cpp: the plates, the light, the name box, the keys) and used
+  by both hand-drawn editors, so a third gets it by listing its plates.
+- **Reshape by points' plates act where the menu was opened**, not where the mouse is when a plate is clicked (the
+  plates cover the earth there): Add puts the sector at that point, Cut and Merge take the sector under it.
+- The names are the [Keys] screen's for the same keys (Add a sector, Cut a sector, Merge a sector, Larger, A new
+  seed, The other side's look, Reset the hand edits, Undo), so nothing new needed translating; Back the drawing's.
+- Plates: the crane Add, the black X Cut, the gold mark (Pulse) Merge, the magnifier Larger, the compasses A new seed,
+  the hills The other side's look, the retreating tank Reset, the return arrow Back; Cancel and Undo as the drawing's.
+- **The battle map editor needs no menu of its own**: its right click is already the game's own popup, with the
+  editor's items added to it. So 2.4's right-click tool menus are done; the loose logos are what's left of 2.4.
+- (Screenshot note: `--then` opens its screen after the script's keys, so a script that needs Reshape by points goes
+  there by the drawing's button.)
+
 ## Round 499
 
 - 2.4's "right-click tool menus with the game's own right-click icons", begun in the drawing. **Shift + a right click

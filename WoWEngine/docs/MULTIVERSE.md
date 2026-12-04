@@ -275,6 +275,9 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   lit, its name beside it; a click takes it, a right click, Escape or a click off it shuts the menu; the arrows and
   Enter work it from the keyboard. A Martian game shows the Martians' own pod plates. A plain right click still
   takes a colour.
+- (Round 500) **Reshape by points** has the same menu (Shift + a right click, or the Menu key): Cancel, Undo, Add a
+  sector, Cut a sector, Merge a sector (the three on the sector where the menu was opened), Larger, A new seed, The
+  other side's look, Reset the hand edits and Back, named as the [Keys] screen names those keys.
 - A double click on the preview opens the drawing. `[Editor] "Zoom into the drawing"=300` makes it grow out of the
   preview over 300 milliseconds (0, the default: at once).
 - Restore every setting (Game Options) puts all three back to their defaults.

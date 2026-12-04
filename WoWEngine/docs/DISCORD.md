@@ -194,3 +194,4 @@ new lines go at the end.
 - New option: Placement hologram. Buildings you place from the Build List show as a see-through green (or red) model of themselves.
 - The side's look (T) now also dresses Reshape by points and the earth editor's preview.
 - War map drawing: Shift + right click opens a tool menu made of the game's own right-click icons.
+- Reshape by points gets the same Shift + right click tool menu in the game's own icons.
