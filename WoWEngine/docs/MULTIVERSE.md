@@ -432,6 +432,9 @@ sectors. A file not found is logged and the earth is made as without it.
 Round 532: `realat=<lon>:<lat>` (degrees, east and north positive) puts that place at the canvas's middle, upright
 (no shear or turn), and `realscale=<percent>` scales it (100: 274 pixels a degree of latitude; 5-400); without realat
 the original's own projection, scaled about the canvas's middle. Past the file's edge its edge's sea carries on.
+Round 533: `[Modern] "Martian map weather moving"` (0 off, 1 on): with Martian map weather on, thin cloud drifts over
+the sea (two fifths as strong over the land) as the Martians' map is shown: two layers of a 256-pixel cloud that
+wraps, made from the seed, laid over the drawn map each frame (nothing in the game or its saves changes).
 Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
 sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
 orange haze strongest within about 500 pixels of the map's edges.

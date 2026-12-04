@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 533
+
+- **Moving weather drawn over the shown map, not painted into it**: the still weather (round 531) is part of the
+  earth's picture; the moving layer is laid over the pixels as the map is drawn each frame (WarMap::DrawMovingWeather),
+  so nothing about the game, its saves or its records changes, and turning it off costs nothing.
+- **A small tile that wraps, two layers**: a 256 x 256 cloud made once from the seed (value noise on lattices that wrap)
+  read at two offsets and scales drifting different ways, so it never visibly repeats at the war map's speed and
+  costs one lookup and one blend a pixel.
+- **The sea full, the land two fifths**: as the painted weather's own split, so the cloud doesn't stop hard at the coast.
+- **Its strength is the painted weather's**: one slider ("Martian map weather") for both; "moving" is just on or off.
+- **Bool settings are numbers**: the ini reads 0 and 1 (a "true" reads as 0), so the new row's default is "0".
+
 ## Round 532
 
 - **A middle and a scale, not a bounding box**: a region is said as the place at the map's middle and how large, so

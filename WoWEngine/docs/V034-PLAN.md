@@ -463,11 +463,11 @@ The order (round 524):
   lines are a real graticule; fitted (warmap/Graticule, WARMAP.md "The Human map's grid") as 274 pixels a degree of
   latitude, longitude by cos(latitude), the meridian of 1.02 W upright, a 1 in 38 shear, to 3.8 pixels; the folds
   are each line's own tilt and shift (no crease). [Modern] "Human map grid", "... folds", "Human map paper rows"
-- [ ] 3.2c **The Martian war map's weather** (O4): found in round 524 to be painted into MWM.SPR itself (the swirling
+- [x] 3.2c **The Martian war map's weather** (O4): found in round 524 to be painted into MWM.SPR itself (the swirling
   clouds over its sea, and the orange over Ireland), not a layer of its own: first a made earth's Martian sea given
   the same swirls (the original's cloud pieces laid over the sea, or made), then, as an option, animated. Round 531: the still half, made
   (not borrowed, which would carry the British Isles' coasts): ReliefLook::weather, [Modern] "Martian map weather";
-  animated next
+  round 533 the animated half: [Modern] "Martian map weather moving", WarMap::DrawMovingWeather
 - [ ] 3.4 **Made battle maps that look made** (D2): what round 439 left (scenery on made land, the ground painted to
   follow the new hills, ramps into walled plateaus, the standoff seed BAK6-TB3X-VXT3-Y sector 17), then roads, houses
   along them and street lamps, each in the seed; the cliffs smoothed. Experimental and off by default

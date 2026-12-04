@@ -1731,6 +1731,7 @@ namespace wow
     void WarMap::Tick(bool paused)
     {
         Crumb("war map: update");
+        weatherFrame++;     // (round 533: the moving weather drifts while the map is open, paused or not)
         if (infoPage && infoPage->speechIn > 0 && --infoPage->speechIn == 0) infoSpeechStart = res.Text().Extra(infoPage->textId);
         AgeLog();
         // (MODERN: the pictures again when Resources has let go of frames, Enhanced assets toggled: the new ones)
@@ -1835,6 +1836,73 @@ namespace wow
         });
     }
 
+    // (round 533, V034-PLAN.md 3.2c) the moving weather: two layers of a cloud that tiles (value noise on lattices that
+    // wrap at 256, made once from the seed) drifting at their own speeds and directions over the sea's pixels (the
+    // sector map's 0), mixed toward the painted weather's cloud colour; over the land two fifths as strong (wisps). Made from hashes
+    // only, so the same on every machine; cheap (a lookup and a blend a sea pixel).
+    void WarMap::DrawMovingWeather(uint32_t* out, int pitch, const IndexedImage* s, int dx, int dy, int sx, int sy, int w, int h) const
+    {
+        constexpr int N = 256;
+        if (weatherTexture.empty())
+        {
+            weatherTexture.resize(size_t(N) * N);
+            auto hash = [&](int x, int y, int octave) {
+                uint32_t v = movingWeatherSeed * 0x9E3779B1u ^ uint32_t(x) * 0x85EBCA77u ^ uint32_t(y) * 0xC2B2AE3Du ^ uint32_t(octave) * 0x27D4EB2Fu;
+                v ^= v >> 15; v *= 0x2C1B3C6Du; v ^= v >> 12; v *= 0x297A2D39u; v ^= v >> 15;
+                return double(v) / 4294967296.0;
+            };
+            std::vector<double> f(size_t(N) * N, 0.0);
+            double amp = 1, total = 0;
+            for (int o = 0, cells = 4; o < 5; o++, cells *= 2, amp *= 0.5)
+            {
+                const int step = N / cells;
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        const int x0 = x / step, y0 = y / step;
+                        double ax = double(x % step) / step, ay = double(y % step) / step;
+                        ax = ax * ax * (3 - 2 * ax); ay = ay * ay * (3 - 2 * ay);
+                        const int x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+                        const double v = (hash(x0, y0, o) * (1 - ax) + hash(x1, y0, o) * ax) * (1 - ay)
+                                       + (hash(x0, y1, o) * (1 - ax) + hash(x1, y1, o) * ax) * ay;
+                        f[size_t(y) * N + size_t(x)] += amp * v;
+                    }
+                total += amp;
+            }
+            // thin cloud with clear sky between: what's above the middle, softened
+            for (size_t i = 0; i < f.size(); i++)
+            {
+                const double c = std::clamp((f[i] / total - 0.5) * 3.2, 0.0, 1.0);
+                weatherTexture[i] = uint8_t(std::lround(255 * c * c * (3 - 2 * c)));
+            }
+        }
+        // two layers, each drifting its own way (pixels an update over 16), the second turned and larger
+        const int t = int(weatherFrame & 0xFFFFFF);
+        const int ax = t * 3 / 16, ay = t / 16, bx = -t * 2 / 16, by = t * 2 / 16;
+        const int strength = std::clamp(int(std::lround(movingWeather * 120)), 0, 230);    // the most of 256 a pixel takes
+        constexpr int cr = 0x9A, cg = 0x86, cb = 0xB4;     // the painted weather's cloud
+        for (int y = 0; y < h; y++)
+        {
+            const uint8_t* sec = &s->pixels[size_t(sy + y) * size_t(s->width) + size_t(sx)];
+            uint32_t* dst = out + size_t(dy + y) * size_t(pitch) + size_t(dx);
+            const int my = sy + y;
+            const uint8_t* rowA = &weatherTexture[size_t((my + ay) & (N - 1)) * N];
+            for (int x = 0; x < w; x++)
+            {
+                const int mx = sx + x;
+                const int a = rowA[(mx + ax) & (N - 1)];
+                const int b = weatherTexture[size_t(((my + by) >> 1) & (N - 1)) * N + size_t((((mx + bx) >> 1) + 97) & (N - 1))];
+                int k = (std::max(a, b) + (a * b >> 8)) / 2 * strength >> 8;     // 0-230
+                if (sec[x]) k = k * 2 / 5;      // wisps over the land, as the painted weather's
+                if (!k) continue;
+                const uint32_t p = dst[x];
+                const int r = int(p >> 16 & 0xFF), g = int(p >> 8 & 0xFF), bl = int(p & 0xFF);
+                const uint32_t nr = uint32_t(r + ((cr - r) * k >> 8)), ng = uint32_t(g + ((cg - g) * k >> 8)), nb = uint32_t(bl + ((cb - bl) * k >> 8));
+                dst[x] = (p & 0xFF000000u) | nr << 16 | ng << 8 | nb;
+            }
+        }
+    }
+
     void WarMap::DrawMap(Canvas& canvas) const
     {
         const IndexedImage* m = map;
@@ -1886,6 +1954,7 @@ namespace wow
                 uint32_t* dst = out + size_t(dy + y) * size_t(canvas.Width()) + size_t(dx);
                 for (int x = 0; x < w; x++) dst[x] = palettes[sec[x]][src[x]];
             }
+            if (movingWeather > 0) DrawMovingWeather(out, canvas.Width(), s, dx, dy, sx, sy, w, h);
         }
 
         // Routes: an arrow from each travelling counter through the rest of its points. A route that has set off has

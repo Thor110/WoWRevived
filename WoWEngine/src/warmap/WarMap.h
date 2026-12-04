@@ -153,6 +153,9 @@ namespace wow
         std::optional<Command> OnMouseButton(int x, int y, bool down) override;
         std::optional<Command> OnRightButton(int x, int y, bool down) override;
         void SetQuickCancelTimeout(int ticks) { quickCancelTimeout = ticks; }
+        // (round 533, V034-PLAN.md 3.2c, [Modern] "Martian map weather moving") thin cloud drifting over a made earth's
+        // sea on the Martians' map as it's shown, `strength` 1 as the painted weather's own (0 none), from `seed`
+        void SetMovingWeather(double strength, uint32_t seed) { movingWeather = strength; movingWeatherSeed = seed; weatherTexture.clear(); }
         void SetViewSize(int width, int height);    // MODERN FIX: the view at the view size (docs/MODERN.md "Resolution")
         int PictureW() const { return viewW; }
         // MODERN: the panels' space (the view's size over the HUD scale)
@@ -580,6 +583,7 @@ namespace wow
         int MapX(int hx) const { return hx < 0 ? hx : int(int64_t(hx) * viewW / hudW); }
         int MapY(int hy) const { return hy < 0 ? hy : int(int64_t(hy) * viewH / hudH); }
         void DrawMap(Canvas& canvas) const;
+        void DrawMovingWeather(uint32_t* out, int pitch, const IndexedImage* sectors, int dx, int dy, int sx, int sy, int w, int h) const;    // (round 533)
         void DrawPanels(Canvas& canvas) const;
         mutable std::vector<uint32_t> panelUnder, panelOver;
         int MapW() const;
@@ -876,6 +880,10 @@ namespace wow
         void Tick(bool paused);
         void ViewTick();
         int quickCancelTimeout = 5;      // [Tweak] "Quick Cancel Timeout"
+        double movingWeather = 0;        // (round 533) the drifting cloud's strength, 0 none
+        uint32_t movingWeatherSeed = 0;
+        uint32_t weatherFrame = 0;       // updates since the map was opened, for the drift
+        mutable std::vector<uint8_t> weatherTexture;    // 256 x 256 cloud that tiles, made when first drawn
         int hotButton = -1;              // the panel button under the mouse (3: the Research button)
         bool researchHeld = false;       // the Research button, pressed
         int resourceKind = 0;            // the Resource view's kind, 0-2 (dword_4E9F40; F3-F5 or Space)

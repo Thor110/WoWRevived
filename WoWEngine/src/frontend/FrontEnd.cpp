@@ -1665,6 +1665,13 @@ namespace wow
         map->SetEconomy(ini.GetFloat("Tweak", "Distance Crippler VX", 0.5f), ini.GetFloat("Tweak", "Distance Crippler VY", 0.5f),
                         ini.GetFloat("Tweak", "Resource Buffer", 30.0f));
         map->SetQuickCancelTimeout(ini.GetInt("Tweak", "Quick Cancel Timeout", 5));
+        // (round 533, 3.2c) the Martians' map of a made earth painted in relief with weather: the cloud drifts if asked
+        if (!res.Human() && !activeEarthLine.empty() && LayeredLook() == 2 && ini.GetBool("Modern", "Martian map weather moving", false))
+        {
+            const double w = std::clamp(ini.GetInt("Modern", "Martian map weather", 0), 0, 200) / 100.0;
+            const std::optional<skirmish::Settings> parsed = skirmish::Parse(activeEarthLine);
+            map->SetMovingWeather(w, parsed ? uint32_t(parsed->seed ^ (parsed->seed >> 32)) ^ 0x5BD1E995u : 0x5BD1E995u);
+        }
         map->SetResourceStack(ini.GetInt("Tweak", "Res Stack XO", 4), ini.GetInt("Tweak", "Res Stack YO", 16));
         map->SetTextLevels(ini.GetInt("Colours", "Info Page Text", 15), ini.GetInt("Colours", "Messagebox Detail", 21),
                            ini.GetInt("Colours", "Messagebox Command", 22));

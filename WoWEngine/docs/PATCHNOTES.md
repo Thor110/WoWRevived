@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-533 (round 533, v0.3.4 update 533)
+
+- **The Martian map's weather moves** (V034-PLAN.md 3.2c, the second half): `[Modern] "Martian map weather moving"`
+  (0 off, 1 on) has thin cloud drifting over a made earth's sea on the Martians' map as it's shown, with fainter
+  wisps over the land: two layers moving their own ways, made from the seed. It goes with `"Martian map weather"`
+  (whose strength it takes) and Layered war map 2; the painted weather stays under it.
+- Drawn as the map is shown, nothing kept in the game or its saves; the same on every machine.
+- 173 tests.
+
 ## WoWEngine-update-532 (round 532, v0.3.4 update 532)
 
 - **Real earths anywhere** (V034-PLAN.md 3.5): `realat=<longitude>:<latitude>` puts that place at the middle of a
