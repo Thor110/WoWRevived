@@ -231,8 +231,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   Round 496: the drawing's [Editor] "Theme" 1 (T switches it): the menus' backdrop of the side behind it, its panels
   darkened over it, the buttons in the side's colours (brass and wood for the Humans, red and green for the Martians),
   the side's own font. Round 498: Reshape by points (T there too) and the earth editor's preview the same, one
-  setting for all three (the backdrop darkened behind the earth, framed in the side's brass or red). Next: the
-  right-click tool menus with the game's icons, the loose logos
+  setting for all three (the backdrop darkened behind the earth, framed in the side's brass or red). Round 499: the
+  drawing's right-click tool menu, the battle map's own popup plates (Shift + a right click, or the Menu key). Next:
+  the same menu in the other hand-drawn editors (Reshape by points, the battle map editor's tools), the loose logos
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)

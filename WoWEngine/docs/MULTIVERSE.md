@@ -268,6 +268,13 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
   kept as `[Editor] "Theme"` (0 or 1). (Round 498) The same setting themes Reshape by points (T there too) and the
   earth editor's preview: the side's backdrop darkened behind the earth, the earth framed in brass (Humans) or red
   (Martians).
+- (Round 499) **Shift + a right click** in the drawing (or the Menu key) opens a tool menu at the mouse in the battle
+  map's own popup plates, ten of them in two columns: Cancel (the grey X), Undo (the crossed-out arrow), Add sector
+  (the crane), Remove a sector (the black X), Whole map (the magnifier), View (the hills), Reshape by points (the
+  compasses), Editors (the "i"), Make this earth (the tick) and Back (the return arrow). The plate under the mouse is
+  lit, its name beside it; a click takes it, a right click, Escape or a click off it shuts the menu; the arrows and
+  Enter work it from the keyboard. A Martian game shows the Martians' own pod plates. A plain right click still
+  takes a colour.
 - A double click on the preview opens the drawing. `[Editor] "Zoom into the drawing"=300` makes it grow out of the
   preview over 300 milliseconds (0, the default: at once).
 - Restore every setting (Game Options) puts all three back to their defaults.

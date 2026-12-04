@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 499: the drawing's right-click tool menu in the game's popup plates, Shift + right click or the Menu key (2.4).)
 (Round 498: Reshape by points and the earth editor's preview in the side's look ([Editor] Theme, T); 2.18 a
 far-future tidy, the icon passes ordered 2.20, 2.25, 2.21, 2.18.)
 (Round 497: play's placement hologram, [Modern] "Placement hologram" (2.10 finished). To look at: in the Martian base

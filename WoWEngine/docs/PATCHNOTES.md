@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-499 (round 499, v0.3.4 update 499)
+
+- **A right-click tool menu in the war map drawing, in the game's own popup plates** (V034-PLAN.md 2.4): Shift + a
+  right click (or the Menu key) opens the battle map's popup icons at the mouse: Cancel, Undo, Add sector, Remove,
+  Whole map, View, Reshape by points, Editors, Make this earth and Back. The lit plate is named beside the menu, as
+  the game's popup names its items. Martian games show the Martians' pod plates. A plain right click is unchanged.
+
 ## WoWEngine-update-498 (round 498, v0.3.4 update 498)
 
 - **The side's look for Reshape by points and the earth editor's preview** (V034-PLAN.md 2.4): with [Editor] "Theme"

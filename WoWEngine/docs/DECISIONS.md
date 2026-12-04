@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 499
+
+- 2.4's "right-click tool menus with the game's own right-click icons", begun in the drawing. **Shift + a right click
+  (or the Menu key), not a plain right click**: a plain right click already takes a colour and a right drag moves the
+  view, so nothing anyone uses changes; the menu is only added.
+- **The game's own plates, chosen by what they show**, not by what they did in the game: the grey X is Cancel (as in
+  every popup), the crossed-out arrow (Cancel move) is Undo, the crane (Build) is Add sector, the black X (Stop) is
+  Remove, the magnifier is Whole map, the hills (View map) are View, the compasses (Research) are Reshape by points,
+  the "i" (Information) is Editors, the tick (Resume) is Make this earth and the return arrow (Return to Warmap) is
+  Back. They are the same GTypes the battle map's popup draws (0x1C on, 0x349 on), so a Martian game shows its own
+  RBM pods, and a mod's or texture pack's plates show here too. The blank plates in this install (RBHmove, RBHhalt,
+  ...) are left out.
+- The plate's name shows in a small box beside the menu, the way the game's popup shows its item's tool tip, in the
+  frame colour of the editor's look (brass or red themed, the plain grey-blue otherwise).
+- The drawing's help line was not lengthened (it already fills its three lines at 640 x 480 in the Martian font);
+  the menu is written up in MULTIVERSE.md and TESTING.md.
+
 ## Round 498
 
 - 2.4 goes on with the two other screens that draw the earth by hand: Reshape by points and the earth editor's

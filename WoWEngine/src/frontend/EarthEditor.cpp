@@ -810,6 +810,45 @@ namespace wow
             std::vector<std::pair<uint32_t, uint8_t>> stroke;
             std::string note;                       // the last thing said (made, too few, unsaved)
             std::array<std::string, BCount> names;
+            // (round 499, V034-PLAN.md 2.4) the right-click tool menu: Shift + a right click (or the Menu key) opens the
+            // battle map's popup plates (RBH*/RBM*, GTypes 0x1C on) at the mouse, each a button of the bar; the plate
+            // under the mouse lit and its name beside it, as the game's popup shows its tool tip. -1 is Cancel.
+            struct ToolPlate { int button, icon; };
+            static constexpr ToolPlate ToolPlates[] = {
+                { -1, 0x1C }, { BUndo, 0x350 }, { BAdd, 0x20 }, { BRemove, 0x22 }, { BWhole, 0x352 },
+                { BView, 0x2E }, { BReshape, 0x29 }, { BEditors, 0x2A }, { BMake, 0x23 }, { BBack, 0x2C } };
+            static constexpr int PlateW = 50, PlateH = 34;
+            bool toolOpen = false;
+            int toolX = 0, toolY = 0, toolHover = -1;
+            std::string cancelText;
+            Rect PlateRect(int i) const { return Rect{ toolX + (i % 2) * PlateW, toolY + (i / 2) * PlateH, PlateW, PlateH }; }
+            int PlateAt(int x, int y) const
+            {
+                for (int i = 0; i < int(std::size(ToolPlates)); i++)
+                {
+                    const Rect r = PlateRect(i);
+                    if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return i;
+                }
+                return -1;
+            }
+            void OpenTools(int x, int y)
+            {
+                // kept on the screen: two columns of five plates
+                const int w = 2 * PlateW, h = int((std::size(ToolPlates) + 1) / 2) * PlateH;
+                toolX = std::clamp(x, -ox, -ox + cw - w);
+                toolY = std::clamp(y, -oy, -oy + ch - h);
+                toolOpen = true;
+                toolHover = PlateAt(x, y);
+            }
+            std::optional<Command> PickTool(int i)
+            {
+                toolOpen = false;
+                toolHover = -1;
+                if (i < 0 || ToolPlates[i].button < 0) return std::nullopt;
+                const int b = ToolPlates[i].button;
+                if (!Shown(b)) page = 1 - page;     // (a tool on the other page: that page shown, so it's seen lit)
+                return Press(b);
+            }
             std::string help, statusText, seaText, sectorText;
             mutable int cw = 640, ch = 480, ox = 0, oy = 0;     // the window, and where the 640 x 480 origin sits in it
             mutable std::array<Rect, BCount> buttons{};
@@ -1132,6 +1171,29 @@ namespace wow
                 if (!note.empty()) line = note;
                 canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + FootTop() + 3, cw - 16, 18 }, 0);
                 canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + FootTop() + 22, cw - 16, Foot - 22 }, 0);
+                // (round 499) the right-click tool menu over everything: the plates, the one under the mouse lit
+                // (its frame 1), its name in a box beside the menu
+                if (toolOpen)
+                {
+                    for (int i = 0; i < int(std::size(ToolPlates)); i++)
+                    {
+                        const Rect r = PlateRect(i);
+                        const bool lit = i == toolHover && res.GetFrame(ToolPlates[i].icon, 1);
+                        canvas.DrawSprite(ToolPlates[i].icon, lit ? 1 : 0, r.x, r.y);
+                    }
+                    if (toolHover >= 0)
+                    {
+                        const int b = ToolPlates[toolHover].button;
+                        const std::string& label = b < 0 ? cancelText : names[size_t(b)];
+                        const int tw = (font ? font->Measure(label) : int(label.size()) * 7) + 12;
+                        const Rect pr = PlateRect(toolHover);
+                        const int right = toolX + 2 * PlateW;
+                        const Rect tip{ right + tw + 2 <= -ox + cw ? right + 2 : toolX - tw - 2, pr.y + 8, tw, 18 };
+                        box(tip, 0xF0202329u);
+                        frame(tip, theme ? SideEdge(humanLook) : 0xFF8090B0u, 1);
+                        canvas.DrawString(0x73, label, tip, TextCentreX | TextCentreY);
+                    }
+                }
                 // (round 457) grown from the menu's preview: the whole frame drawn small at the preview's place and
                 // growing to the window over zoomMs
                 if (zoomMs > 0 && zoomFrom.w > 0)
@@ -1171,6 +1233,7 @@ namespace wow
 
             void OnMouseMove(int x, int y) override
             {
+                if (toolOpen) { toolHover = PlateAt(x, y); mouseX = x; mouseY = y; return; }
                 if (rightDown)
                 {
                     if (std::abs(x - rightX) + std::abs(y - rightY) > 3) rightMoved = true;
@@ -1190,6 +1253,7 @@ namespace wow
             std::optional<Command> OnMouseButton(int x, int y, bool down) override
             {
                 mouseX = x; mouseY = y;
+                if (toolOpen) { if (down) return PickTool(PlateAt(x, y)); return std::nullopt; }     // (round 499)
                 if (jelly.Running()) return std::nullopt;      // (round 454: the sectors still settling)
                 if (!down && sizeDragging) { sizeDragging = false; return std::nullopt; }
                 if (!down)
@@ -1290,8 +1354,11 @@ namespace wow
 
             std::optional<Command> OnRightButton(int x, int y, bool down) override
             {
+                if (toolOpen) { if (down) { toolOpen = false; toolHover = -1; } return std::nullopt; }     // (round 499: shut)
                 if (down) { rightDown = true; rightMoved = false; rightX = x; rightY = y; mouseX = x; mouseY = y; return std::nullopt; }
                 rightDown = false;
+                // (round 499) Shift + a right click: the tool menu at the mouse
+                if (!rightMoved && (SDL_GetModState() & SDL_KMOD_SHIFT)) { OpenTools(x, y); return std::nullopt; }
                 int ex, ey;
                 if (!rightMoved && x >= 0 && ToEarth(x, y, ex, ey)) { colour = At(ex, ey); autoNew = false; note.clear(); }
                 return std::nullopt;
@@ -1396,6 +1463,21 @@ namespace wow
             std::optional<Command> OnKey(int key) override
             {
                 const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+                // (round 499) the tool menu: Escape shuts it, Enter takes the lit plate; the Menu key opens it at the mouse
+                if (toolOpen)
+                {
+                    if (key == SDLK_ESCAPE || key == SDLK_APPLICATION) { toolOpen = false; toolHover = -1; return std::nullopt; }
+                    if (key == SDLK_RETURN || key == SDLK_KP_ENTER) return PickTool(toolHover);
+                    if (key == SDLK_DOWN || key == SDLK_UP || key == SDLK_LEFT || key == SDLK_RIGHT)
+                    {
+                        const int n = int(std::size(ToolPlates));
+                        const int step = key == SDLK_DOWN ? 2 : key == SDLK_UP ? -2 : key == SDLK_RIGHT ? 1 : -1;
+                        toolHover = toolHover < 0 ? 0 : ((toolHover + step) % n + n) % n;
+                        return std::nullopt;
+                    }
+                    return std::nullopt;
+                }
+                if (key == SDLK_APPLICATION) { OpenTools(mouseX >= 0 ? mouseX : -ox + cw / 2, mouseY >= 0 ? mouseY : -oy + ch / 2); return std::nullopt; }
                 if (ctrl && key == SDLK_Z) return Press(BUndo);
                 if (ctrl && key == SDLK_Y) return Press(BRedo);
                 if (key == SDLK_B) return Press(BBrush);
@@ -1886,6 +1968,7 @@ namespace wow
         d->theme = std::clamp(ini.GetInt("Editor", "Theme", 0), 0, 1);     // (round 496)
         d->humanLook = res.Human();
         d->themeChosen = [this](int t) { ini.SetInt("Editor", "Theme", t); };
+        d->cancelText = res.String(0x476);     // (round 499: the popup menus' own Cancel)
         // (round 495) the war map's own look, for a made earth (painted when it's first asked for)
         if (g->generated)
         {
