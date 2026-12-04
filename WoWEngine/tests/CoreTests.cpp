@@ -767,3 +767,20 @@ TEST("made icons: a cut-out cropped, made to fit and centred on the backing (rou
     CHECK_EQ(drawn, 40 * 20);
     CHECK(icons::FileName("HU-CNT48", 457) == "hu-cnt48_type_0457.png");
 }
+
+TEST("icon frames: each Build List sprite's frames by what they're for (round 515, V034-PLAN.md 2.18)")
+{
+    using namespace wow::icons;
+    // the rifleman (Human, frame 0), a Martian type (frame 37), a Human type (frame 5), scenery (frame 0: none)
+    const std::vector<TypeFrame> types = { { 1, 0, 0 }, { 62, 1, 37 }, { 7, 0, 5 }, { 500, 2, 0 }, { 13, 2, 0 } };
+    const std::vector<FrameUse> hu = FrameUses(types, 0), ma = FrameUses(types, 1);
+    CHECK_EQ(int(hu.size()), Frames);
+    CHECK(hu[0] == FrameUse::Picture && hu[150] == FrameUse::Grey);
+    CHECK(hu[5] == FrameUse::Picture && hu[155] == FrameUse::Grey);
+    CHECK(hu[37] == FrameUse::OtherRender && hu[187] == FrameUse::OtherGrey);
+    CHECK(ma[37] == FrameUse::Picture && ma[187] == FrameUse::Grey);
+    CHECK(ma[0] == FrameUse::Leftover && ma[150] == FrameUse::OtherGrey);
+    CHECK(ma[5] == FrameUse::Leftover);
+    CHECK(hu[134] == FrameUse::Backing && hu[135] == FrameUse::Empty && hu[299] == FrameUse::Empty && hu[284] == FrameUse::Empty);
+    CHECK(hu[1] == FrameUse::Unused && hu[133] == FrameUse::Unused);
+}

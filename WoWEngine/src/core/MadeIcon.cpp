@@ -54,6 +54,39 @@ namespace wow::icons
         return out;
     }
 
+    std::vector<FrameUse> FrameUses(const std::vector<TypeFrame>& types, int side)
+    {
+        std::vector<FrameUse> use(Frames, FrameUse::Unused);
+        for (int f = EmptyFrame; f < GreyOffset; f++) use[size_t(f)] = f == EmptyFrame ? FrameUse::Backing : FrameUse::Empty;
+        for (int f = EmptyFrame + GreyOffset; f < Frames; f++) use[size_t(f)] = FrameUse::Empty;
+        for (const TypeFrame& t : types)
+        {
+            if (t.faction > 1 || t.frame < 0 || t.frame >= GreyOffset || (t.frame == 0 && t.type != 1)) continue;
+            const bool own = t.faction == side;
+            FrameUse& picture = use[size_t(t.frame)];
+            FrameUse& grey = use[size_t(t.frame + GreyOffset)];
+            if (own) { picture = FrameUse::Picture; grey = FrameUse::Grey; continue; }
+            if (picture != FrameUse::Picture) picture = side == 1 ? FrameUse::Leftover : FrameUse::OtherRender;
+            if (grey != FrameUse::Grey) grey = FrameUse::OtherGrey;
+        }
+        return use;
+    }
+
+    const char* FrameUseName(FrameUse u)
+    {
+        switch (u)
+        {
+        case FrameUse::Picture: return "picture";
+        case FrameUse::Grey: return "grey";
+        case FrameUse::OtherRender: return "other side's render";
+        case FrameUse::Leftover: return "leftover";
+        case FrameUse::OtherGrey: return "other side's grey";
+        case FrameUse::Backing: return "backing";
+        case FrameUse::Empty: return "empty";
+        default: return "unused";
+        }
+    }
+
     std::string FileName(const std::string& spriteStem, int type)
     {
         std::string stem = spriteStem;

@@ -5,6 +5,27 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 515
+
+- **2.18 as settled in round 497**: not a recolouring system (every unit already has its picture in each side's
+  colours) but the far-future tidy: the unused frames listed, for a mod or pack that wants to leave them out, nothing
+  in the original's files removed. Done as a report (wowdump --icon-frames) from one tested function
+  (icons::FrameUses), so the list follows OBJ.ojd rather than being kept by hand.
+- **What each frame is for** (the same numbering in both files): a type of the file's own side points at its picture
+  (counter frame, record 23) and its grey copy 150 on; the other side's types point at theirs. In the Human file
+  those are proper Martian renders (round 472), drawn by the editor's and both sides' lists; in the Martian file they
+  are the leftover Human renders, never drawn (round 472's filter draws the grey copies). Frame 134 is the made
+  icons' backing (round 512); 135-149 and 284-299 the backing alone.
+- **Counts, the English OBJ.ojd**: each file 65 + 65 of its own side (the Humans' include the rifleman's frame 0) or
+  64 + 64 (the Martians'), as many of the other side's, 1 backing, 31 empty, and 10 that nothing points at (12, 24-26,
+  95 and 162, 174-176, 245): dumped, they too are the backing alone, so 41 empty frames a file are room for new
+  pictures (a mod's units) beside the made icons.
+- **What a pack can leave out**: the Martian file's leftovers (65) can go with no change to anything drawn; the rest
+  are drawn by one setting or another ([Editor] "Other side's icons", [Modern] "Both sides' Build Lists"). The engine
+  never needs a frame a pack leaves out to exist: a missing frame draws nothing.
+- The icon passes in the owner's order are done: 2.20 (made icons), 2.25 (both sides' lists), 2.21 (everything
+  placeable), 2.18 (this listing).
+
 ## Round 514
 
 - **2.21, where everything is offered**: in the battle map editor's Build Lists (a constructor's: a machine whose

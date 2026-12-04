@@ -322,7 +322,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   Done round 511: More choices' Humans' home / Martians' home rows (homes=H:M on the original's earth), the capital's
   HQ and the home's pieces fitted to the new ground (a loose second search for the Martians' 830), the old home a
   command post, pods nearest the Martians' home, kept with the save (.homes); DECISIONS.md round 511.
-- [ ] 2.18 One icon a unit, recoloured for each side (round 461, the owner: "there are duplicate icons per both factions
+- [x] 2.18 One icon a unit, recoloured for each side (done round 515 as settled: wowdump --icon-frames, each frame's use
+  from icons::FrameUses; the 65 leftovers a pack can drop; 41 empty frames a file; DECISIONS.md round 515) (round 461, the owner: "there are duplicate icons per both factions
   ... icons could be given recolours in the long run, they are just renders mostly"): the sprite files hold each icon
   twice, a copy per faction in its colours; one render, recoloured by the side's colours as the models are
   Round 497, the owner, on what the duplicates are: "there are icons for each unit and each colour ... the build icons

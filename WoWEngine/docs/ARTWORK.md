@@ -287,6 +287,14 @@ Uses, each noted or built: the grey set for "can't build" (the game's) and for t
 (`"Other side's icons"=1`, built round 470); the placeholders as room for new icons a mod brings (scenery, the pod,
 natural features: V034-PLAN.md 2.20, noted), through the PNG override (OVERRIDE.md) frame by frame.
 
+## Each frame's use (round 515)
+
+`wowdump --icon-frames OBJ.ojd` lists both files' frames by use (core/MadeIcon.h FrameUses): picture, grey, the
+other side's render (the Human file's Martian types, drawn by the editor's and both sides' lists), leftover (the
+Martian file's Human types, never drawn), the other side's grey, backing (134) and empty. With the English OBJ.ojd
+the frames nothing points at, 12, 24-26, 95 and their grey copies, are the backing alone as well: 41 empty frames in
+each file. A pack can leave the 65 leftovers out without changing anything the game draws.
+
 ## Made icons (round 512)
 
 The types with no picture of their own (frame 0, the first rifleman's: 390 of them, the scenery, houses, lamps, trees,

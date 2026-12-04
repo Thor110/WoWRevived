@@ -13,6 +13,7 @@
 //   wowdump --resave <save file> [out]     read a save exactly and write it again (checks the reader and writer)
 //   wowdump --models <archive>             read every WOF, IOB and CLS/ATM in an archive and summarise them
 //   wowdump --iob <archive> <name> <palette> <out.bmp>  save a building's pre-rendered picture
+#include "core/MadeIcon.h"
 #include "core/AiTable.h"
 #include "core/AiOjd.h"
 #include "core/OjdFile.h"
@@ -84,7 +85,7 @@ static int Usage()
         "       wowdump --obj <obj.ojd> [martian]   print the graphics table\n"
         "       wowdump --sfx <SFX.ojd> [martian]   print the sound table\n"
         "       wowdump --ai <AI.ojd>              print the AI table\n"
-        "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n"
+        "       wowdump --units <OBJ.ojd>          print each unit type's counter frame, class and war map speed\n       wowdump --icon-frames <OBJ.ojd>    each Build List sprite's frames by what they're for (picture, grey, leftover, empty)\n"
                      "       wowdump --earth <seed> <sectors> <out.bmp>  a Multiverse earth (docs/MULTIVERSE.md): its sector map and tables\n"
                      "       wowdump --earth \"<settings line>\" <out.bmp>  the same from a whole line (width=, height=, land=, islands=, rough=)\n"
         "       wowdump --default-ini <out.ini>     write the documented WoWRevived.ini (every setting, nothing set)\n"
@@ -645,6 +646,35 @@ int main(int argc, char** argv)
             return 0;
         }
 
+        // (round 515, V034-PLAN.md 2.18) each Build List sprite's frames by what they're for (core/MadeIcon.h)
+        if (first == "--icon-frames" && argc == 3)
+        {
+            std::vector<wow::icons::TypeFrame> types;
+            for (const auto& [id, u] : wow::ObjOjd::LoadUnits(ReadFile(argv[2]))) types.push_back({ id, u.faction, u.counterFrame });
+            for (int side = 0; side < 2; side++)
+            {
+                const std::vector<wow::icons::FrameUse> use = wow::icons::FrameUses(types, side);
+                std::printf("%s:\n", side ? "MA-CNT48.SPR (the Martians')" : "HU-CNT48.SPR (the Humans')");
+                std::map<int, int> count;
+                for (auto u : use) count[int(u)]++;
+                for (const auto& [u, n] : count) std::printf("  %-20s %3d\n", wow::icons::FrameUseName(wow::icons::FrameUse(u)), n);
+                // each kind's frames, in runs
+                for (const auto& [u, n] : count)
+                {
+                    std::printf("  %s:", wow::icons::FrameUseName(wow::icons::FrameUse(u)));
+                    for (int f = 0; f < wow::icons::Frames; f++)
+                    {
+                        if (int(use[size_t(f)]) != u) continue;
+                        int e = f;
+                        while (e + 1 < wow::icons::Frames && int(use[size_t(e + 1)]) == u) e++;
+                        if (e == f) std::printf(" %d", f); else std::printf(" %d-%d", f, e);
+                        f = e;
+                    }
+                    std::printf("\n");
+                }
+            }
+            return 0;
+        }
         if (first == "--ai" && argc == 3)
         {
             auto table = wow::AiTable::Load(ReadFile(argv[2]));

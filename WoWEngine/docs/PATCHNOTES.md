@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-515 (round 515, v0.3.4 update 515)
+
+- **The icon frames listed** (V034-PLAN.md 2.18, the last of the icon passes): `wowdump --icon-frames OBJ.ojd` says
+  what each of the two Build List sprites' 300 frames is for: each side's own pictures and their grey copies, the
+  other side's renders and greys, the Martian file's leftover Human renders (never drawn), the empty backings. A pack
+  or mod can leave out the frames the game never draws; nothing in the original's files is removed or changed.
+- Found on the way: frames 12, 24-26 and 95 (and their grey copies) are empty backings too, in the middle of the
+  pictures, so each file has 41 empty frames, not 31.
+- 161 tests now.
+
 ## WoWEngine-update-514 (round 514, v0.3.4 update 514)
 
 - **Everything placeable from the Build Lists** (V034-PLAN.md 2.21, an option: [Editor] "Scenery in the Build

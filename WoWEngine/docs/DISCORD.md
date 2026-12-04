@@ -209,3 +209,4 @@ new lines go at the end.
 - Made icons: run WoWEngine with --make-icons and every house, lamp, tree, rock and the pod gets a Build List icon drawn from its own model (349 a side), for the coming everything-placeable lists.
 - Both sides' Build Lists (an option): your factories can show, and if you like build, what the other side's factories make, each in its own side's icon.
 - Editor: with Scenery in the Build Lists, a constructor's Build List ends with every house, tree, lamp and rock in the game, each with its icon; pick one and click it down on the map as often as you like.
+- For pack makers: wowdump --icon-frames lists what every Build List icon frame is for, so the never-drawn leftovers can be left out of a pack.
