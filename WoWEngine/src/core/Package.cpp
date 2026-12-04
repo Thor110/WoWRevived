@@ -51,8 +51,12 @@ namespace wow::package
             // (round 536) its towns, streets and bridges on the ground they were built on
             std::vector<uint8_t> fixed;
             if (builtList) landmaker::RestoreBuiltGround(m.land, builtOn, *builtList, 3, 12, &fixed);
+            // (round 540) and its high ground (the crags it painted there kept on a ridge); with the towns moved, the
+            // ground as moved (a town's square brings its own heights)
+            if (fixed.empty()) fixed.assign(m.land.heights.size(), 0);
+            landmaker::KeepHighlands(m.land, builtOn, 12, 2, 10, &fixed);
             // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
-            landmaker::LimitSlopes(m.land, scenery ? &fixed : nullptr);
+            landmaker::LimitSlopes(m.land, &fixed);
             landmaker::JoinLand(m.land);
             // (round 537) a cell the original has as land, all four corners on its water's edge (a narrow bank in a river's
             // bend), stays land as the original's: its corners at the water's level made it water, drawn as a dark block

@@ -98,6 +98,12 @@ namespace wow::landmaker
     // climb; round 537, before a fixed 4). Exact: the lower envelope of the heights and the upper one of the
     // fixed vertices, each a pass forward and back. The vertices changed.
     int LimitSlopes(Land& land, const std::vector<uint8_t>* fixed = nullptr, int rise = 0);
+    // (round 540, the owner: "should the white not be mountains in the top left") the original's high ground kept: the
+    // vertices among its highest `percent` of dry ground (and `inner` round them) take the original's heights, blending
+    // back into the made hills by `outer`, so the crags and pale rock the original painted on its ridges stand on a
+    // ridge again (the painting is draped where the original drew it). `fixed` (sized to the vertices) marks those
+    // kept as they are, as RestoreBuiltGround's. The vertices changed.
+    int KeepHighlands(Land& land, const Terrain& original, int percent = 12, int inner = 2, int outer = 10, std::vector<uint8_t>* fixed = nullptr);
     // (round 536) the made land's heights given the original's spread: each dry vertex's height by its rank among the
     // made land's dry vertices becomes the original's dry height at the same rank, so the made map has the original's
     // lowlands and hills (as many, as high) in new places; the water untouched

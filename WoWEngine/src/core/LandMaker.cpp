@@ -133,6 +133,43 @@ namespace wow::landmaker
         return changed;
     }
 
+    int KeepHighlands(Land& l, const Terrain& original, int percent, int inner, int outer, std::vector<uint8_t>* fixed)
+    {
+        const int w = l.width, h = l.height;
+        if (original.width != w || original.height != h || original.heights.size() < size_t(w) * size_t(h) || outer <= inner) return 0;
+        const uint32_t mask = original.header[13] ? original.header[13] : 0xFF;
+        std::vector<int> dry;
+        for (size_t i = 0; i < size_t(w) * size_t(h); i++) if (original.heights[i] & mask) dry.push_back(int(original.heights[i] & mask));
+        if (dry.size() < 16) return 0;
+        std::sort(dry.begin(), dry.end());
+        const int high = dry[std::min(dry.size() - 1, dry.size() * size_t(100 - std::clamp(percent, 1, 99)) / 100)];
+        // each vertex's distance (Chebyshev, in vertices, up to `outer`) to the original's high ground
+        std::vector<int> d(size_t(w) * size_t(h), outer);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (int(original.heights[size_t(y) * size_t(w) + size_t(x)] & mask) < high) continue;
+                for (int yy = std::max(0, y - outer); yy <= std::min(h - 1, y + outer); yy++)
+                    for (int xx = std::max(0, x - outer); xx <= std::min(w - 1, x + outer); xx++)
+                    {
+                        int& here = d[size_t(yy) * size_t(w) + size_t(xx)];
+                        here = std::min(here, std::max(std::abs(xx - x), std::abs(yy - y)));
+                    }
+            }
+        int changed = 0;
+        for (size_t i = 0; i < d.size(); i++)
+        {
+            if (d[i] >= outer) continue;
+            const int made = l.heights[i], was = int(original.heights[i] & mask);
+            if (made == 0 || was == 0) continue;
+            if (fixed && fixed->size() == d.size() && d[i] <= inner) (*fixed)[i] = 1;
+            const double t = d[i] <= inner ? 1.0 : double(outer - d[i]) / double(outer - inner);
+            const int v = std::clamp(int(std::lround(made + (was - made) * t)), 1, 255);
+            if (v != made) { l.heights[i] = uint8_t(v); changed++; }
+        }
+        return changed;
+    }
+
     int LimitSlopes(Land& l, const std::vector<uint8_t>* fixed, int rise)
     {
         const int w = l.width, h = l.height;

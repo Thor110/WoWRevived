@@ -477,7 +477,7 @@ The order (round 524):
   the original's: its towns, lamps, fences and bridges kept on their own ground (RestoreBuiltGround), the hills shaped
   like its own (MatchHeights) and no steeper than vehicles climb (LimitSlopes). Round 537: slopes
   measured as the original's (in world units, at each map's height scale), so no walled pockets; every building kept;
-  the standoff seed decided. Round 538: the original's maps catalogued (docs/CATALOGUE.md), the pattern for the made towns. Round 539: lands=3, the original's towns moved by the seed (whole: scenery, ground and painting). Left: new streets of the original's kinds,, houses along them and street lamps from the seed
+  the standoff seed decided. Round 538: the original's maps catalogued (docs/CATALOGUE.md), the pattern for the made towns. Round 539: lands=3, the original's towns moved by the seed (whole: scenery, ground and painting). Round 540: the original's high ground kept, its crags on ridges. Left: new streets of the original's kinds,, houses along them and street lamps from the seed
 - [ ] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
   heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on

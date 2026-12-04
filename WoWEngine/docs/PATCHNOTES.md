@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-540 (round 540, v0.3.4 update 540)
+
+- **The crags stand on ridges again** (made battle maps, lands=1, 2 and 3): the owner saw the pale crags in sector
+  4's top left lying on low ground. The made maps lay the original's painting over new hills, so the rock the
+  original painted on its ridges ended up on whatever the seed made there. Now the original's highest ground (its top
+  eighth) keeps its own height, blending into the made hills around it, so the painted rock and crags stand on a
+  ridge as in the original; the rest of the land is the seed's as before.
+- The arena's six seeds on lands=2: every decided battle won by the same side as on the original's land, and seed 5
+  (one idle vehicle left since round 537) now decided as on the original's.
+- Biomes noted for later (TASKLIST M1): grass, marsh, desert and now ice and snow, for a whole sector or parts of
+  one.
+- 178 tests.
+
 ## WoWEngine-update-539 (round 539, v0.3.4 update 539)
 
 - **Towns moved by the seed: `lands=3`** (V034-PLAN.md 3.4, experimental, off by default): made battle maps as

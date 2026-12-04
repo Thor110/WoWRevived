@@ -153,7 +153,14 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   and its land's rules (no water, low gravity's longer shots, a mod's to turn). (Round 440, the owner:) swamp: shallow water of a depth the tripods walk through and the Humans' vehicles
   don't, a new ground class (its own row in the ATM's types and in OBJ.ojd's move costs, record 10), drawn in a green
   or blue a mod can turn; and fuller forests on larger maps from the game's own tree models and sprites. Each look
-  and scene type a pattern the generator makes and a row of the state space.
+  and scene type a pattern the generator makes and a row of the state space. (Round 540, the owner: "make sure there
+  is more mountains with snow and ice or it is a biome as we discussed marsh, grass and desert, now plus ice biomes
+  for sectors or parts of sectors") biomes: grass (the original's), marsh, desert and ice (snow on the peaks, frozen
+  lakes and ground, pale rock), each a ground palette, a shading and its scenery, chosen for a whole sector or laid
+  over parts of one (by height: snow above a line; by a noise or a painted mask: a marsh in a valley, a desert's
+  edge), every one a toggle and a key of the seed line. Round 540 first made the made land high where the original
+  painted its pale crags (KeepHighlands), so the ground's own rock stands on ridges; snow and ice as a look come with
+  the biomes.
 - [ ] M2. The new looks in the original game too (round 444, the owner: "some of the new terrain and colour styles
   might be possible with the original engine ... override them accordingly alongside the original executable"): as
   the pack for the original game already carries made battle maps (MULTIVERSE.md "For the original game": their
@@ -315,7 +322,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 539: towns moved by the seed, lands=3 (3.4).) (Round 538: the battle maps catalogued (G1, docs/CATALOGUE.md); G2-G5 noted as toggles.) (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 540: made maps' crags on ridges; biomes noted (M1).) (Round 539: towns moved by the seed, lands=3 (3.4).) (Round 538: the battle maps catalogued (G1, docs/CATALOGUE.md); G2-G5 noted as toggles.) (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
 (Round 531: the Martian weather on made earths, still (3.2c, first half; O4).)
 (Round 530: real earths from a heights file, real=, at the original's scale (3.5, first step; O6).)
 (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)

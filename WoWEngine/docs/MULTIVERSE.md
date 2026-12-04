@@ -464,6 +464,8 @@ towns, the bases' sites and the entry points.
 Round 538: the original's battle maps catalogued (docs/CATALOGUE.md, `wowdump --catalogue`), the pattern made towns
 will follow; a larger British Isles noted (TASKLIST G5): today `real=` with `realscale=`, later `shape=original` scaled
 with more sectors fitted to the original's, and battle maps larger than the borrowed one.
+Round 540: made battle maps keep the original's highest ground (landmaker::KeepHighlands), so the crags it painted
+on its ridges stand on ridges.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

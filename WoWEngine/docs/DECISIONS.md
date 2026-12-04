@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 540
+
+- **The owner: "should the white not be mountains in the top left of that map or was it not an original map?"**: it
+  was sector 4 made (lands=2 and 3). The original draws pale rock and crags on a ridge in that corner; the made maps
+  drape the original's painting where it drew it (round 535) over the seed's hills, so the rock lay on lower, gentler
+  ground and looked off. Answered first, then fixed: landmaker::KeepHighlands, the original's highest 12% of dry
+  vertices (and 2 round them) take its heights, blending into the made hills over 10, kept fixed through
+  LimitSlopes (like the towns' ground, round 536). The painting and the relief agree where the original's relief
+  matters most to the eye; the lowlands stay the seed's.
+- **"make sure there is more mountains with snow and ice or it is a biome ... marsh, grass and desert, now plus ice
+  biomes for sectors or parts of sectors"**: noted with M1 (made land's looks): ice and snow beside marsh, grass and
+  desert, for a sector or parts of one (by height, noise or a mask), each a toggle. The original has no snow ground;
+  its pale rock is what reads as white.
+- **Checked**: all 30 sectors' scenery kept as before (1,787 buildings); steep ground on the made maps still below
+  the original's except sector 5 (1.9% to its 0.8%) and 22, 12 (0.1-0.2%); reach as before but for one-cell strips
+  on sector 3's top edge behind the original's ridge (35 cells); the arena's six seeds on lands=2 decided as on the
+  original's land, seed 5 now decided too.
+
 ## Round 539
 
 - **The owner: "excellent note those ideas for along the way and continue, remind me where we are I believe finishing
