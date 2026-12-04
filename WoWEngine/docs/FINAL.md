@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+140. **Round 503**: The drawing's Mirror and Flip layout in the earth editor and Reshape by points too (2.9).
 139. **Round 502**: [Modern] "HUD layout": the war map's and the battle map's panels mirrored and / or flipped (2.9).
 138. **Round 501**: The themed Editors list on the game's sepia title picture with the Rage logo (2.4 finished); screens can borrow another group's colour tables.
 137. **Round 500**: The tool menu in Reshape by points too, one shared piece with the drawing's (2.4).

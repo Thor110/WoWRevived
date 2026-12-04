@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Editors mirrored and flipped**: the drawing's `[Editor]` Mirror layout and Flip layout now also lay out the earth editor and Reshape by points.
 - **HUD layout**: a Modern Options slider (`[Modern]` "HUD layout") mirrors and / or flips where the war map's panel and calendar and the battle's minimap and group icons sit; the pictures and text stay as they are.
 - **The game's unused pictures in the themed editors**: with [Editor] Theme=1 the Editors list sits on the game's sepia title picture of the tripod (never shown by the original), with the Rage logo in its corner.
 - **A tool menu in the game's own icons**: Shift + right click in the war map drawing or Reshape by points (or the Menu key) opens the battle map's popup plates (Cancel, Undo, Add sector, Remove, Whole map, View, Reshape, Editors, Make, Back).

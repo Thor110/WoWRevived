@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 503
+
+- **The editors share one pair of switches**: the drawing's `[Editor]` "Mirror layout" and "Flip layout" (round 456)
+  now also lay out the earth editor (menu and earth swap sides; the earth's line of text above it when flipped) and
+  Reshape by points (its help line at the top when flipped; mirrored changes nothing there, the earth fills the
+  width). No new settings: one choice for every hand-drawn editor, as the theme is one choice (round 498).
+- The war map editor and the battle map editor are the game's own maps with the editor's items, so they follow the
+  maps' HUD layout (round 502), not the editors' switches.
+- The menu-built editors (save editor, AI, text, object and sound editors) are menus: they come with the menus'
+  mirror and flip, next.
+
 ## Round 502
 
 - **One HUD layout setting for both maps**, `[Modern]` "HUD layout" 0-3 (original, mirrored, flipped, both), a

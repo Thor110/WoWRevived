@@ -229,8 +229,15 @@ namespace wow
         {
         public:
             using Menu::Menu;
-            static constexpr int Shift = 145;                   // the menu moved this far right; the earth on the left
-            static constexpr Rect Area{ 6, 36, 280, 380 };      // the earth's place (at 640 x 480)
+            static constexpr int ShiftBy = 145;                 // the menu moved this far right; the earth on the left
+            static constexpr Rect Place{ 6, 36, 280, 380 };     // the earth's place (at 640 x 480)
+            // (round 503, V034-PLAN.md 2.9: the drawing's [Editor] "Mirror layout" and "Flip layout" here too) mirrored,
+            // the menu on the left and the earth on the right; flipped, the earth's line of text above it
+            bool mirrorLayout = false, flipLayout = false;
+            int Shift() const { return mirrorLayout ? -ShiftBy : ShiftBy; }
+            Rect Area() const { return Rect{ mirrorLayout ? 640 - Place.x - Place.w : Place.x, flipLayout ? Place.y + 60 : Place.y, Place.w, Place.h }; }
+            int TextTop(const Rect& r) const { return flipLayout ? r.y - 60 : r.y + r.h + 6; }
+            int GroundTop(const Rect& r) const { return flipLayout ? r.y - 64 : r.y - 4; }
             std::string status;
             const std::shared_ptr<const warmap::Geography>* shown = nullptr;
             const bool* busy = nullptr;
@@ -253,30 +260,30 @@ namespace wow
                 return view == 2 && g && painted && paintedOf && *paintedOf == g && painted->size() == size_t(g->width) * size_t(g->height);
             }
             // the earth's picture on screen (the menu's 640 x 480), for the zoom into the drawing
-            Rect PictureRect() const { return Rect{ Area.x + (Area.w - pw) / 2, Area.y + (Area.h - ph) / 2, pw, ph }; }
+            Rect PictureRect() const { const Rect a = Area(); return Rect{ a.x + (a.w - pw) / 2, a.y + (a.h - ph) / 2, pw, ph }; }
 
             void Draw(Canvas& canvas) const override
             {
                 const int ox = canvas.OriginX(), oy = canvas.OriginY();
-                canvas.SetOrigin(ox + Shift, oy);
+                canvas.SetOrigin(ox + Shift(), oy);
                 Menu::Draw(canvas);
                 canvas.SetOrigin(ox, oy);
                 if (!shown) return;
-                const Rect r = Area;
+                const Rect r = Area();
                 // (round 498) themed: the side's backdrop darkened under the earth, in the side's frame; the text's
                 // ground kept before the text so the warning's red finds the text by what changed
                 std::vector<uint32_t> ground;
                 if (theme)
                 {
-                    DarkenRect(canvas, Rect{ r.x - 4, r.y - 4, r.w + 8, r.h + 68 }, 40);
-                    SideFrame(canvas, Rect{ r.x - 6, r.y - 6, r.w + 12, r.h + 72 }, humanLook);
+                    DarkenRect(canvas, Rect{ r.x - 4, GroundTop(r), r.w + 8, r.h + 68 }, 40);
+                    SideFrame(canvas, Rect{ r.x - 6, GroundTop(r) - 2, r.w + 12, r.h + 72 }, humanLook);
                 }
                 else
                 {
                     // a dark ground for the earth and its line of text
                     uint32_t* px = canvas.Pixels();
                     const int W = canvas.Width(), H = canvas.Height();
-                    for (int y = canvas.OriginY() + r.y - 4; y < canvas.OriginY() + r.y + r.h + 64; y++)
+                    for (int y = canvas.OriginY() + GroundTop(r); y < canvas.OriginY() + GroundTop(r) + r.h + 68; y++)
                         for (int x = canvas.OriginX() + r.x - 4; x < canvas.OriginX() + r.x + r.w + 4; x++)
                             if (x >= 0 && y >= 0 && x < W && y < H) px[size_t(y) * size_t(W) + size_t(x)] = 0xFF06080Cu;
                 }
@@ -286,20 +293,20 @@ namespace wow
                         {
                             const uint32_t* px = canvas.Pixels();
                             const int W = canvas.Width(), H = canvas.Height();
-                            for (int y = canvas.OriginY() + r.y + r.h + 6; y < canvas.OriginY() + r.y + r.h + 60; y++)
+                            for (int y = canvas.OriginY() + TextTop(r); y < canvas.OriginY() + TextTop(r) + 54; y++)
                                 for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++)
                                     ground.push_back(x < 0 || y < 0 || x >= W || y >= H ? 0 : px[size_t(y) * size_t(W) + size_t(x)]);
                         }
                         const std::string line = busy && *busy ? making : status;
                         const Font* font = res.GetFont(0x73);
-                        canvas.DrawString(0x73, font ? WrapText(*font, line, r.w) : line, Rect{ r.x, r.y + r.h + 6, r.w, 54 }, TextCentreX, 15);
+                        canvas.DrawString(0x73, font ? WrapText(*font, line, r.w) : line, Rect{ r.x, TextTop(r), r.w, 54 }, TextCentreX, 15);
                         if (warn && !(busy && *busy))
                         {
                             // red: the text's pixels (anything but the dark ground) kept to their brightness in red
                             uint32_t* px = canvas.Pixels();
                             const int W = canvas.Width(), H = canvas.Height();
                             size_t at = 0;
-                            for (int y = canvas.OriginY() + r.y + r.h + 6; y < canvas.OriginY() + r.y + r.h + 60; y++)
+                            for (int y = canvas.OriginY() + TextTop(r); y < canvas.OriginY() + TextTop(r) + 54; y++)
                                 for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++, at++)
                                 {
                                     if (x < 0 || y < 0 || x >= W || y >= H) continue;
@@ -380,7 +387,7 @@ namespace wow
             std::optional<Command> OnMouseButton(int x, int y, bool down) override
             {
                 // (round 374) a click on the earth: a sector picked, or where the picked one's middle goes
-                const Rect r = Area;
+                const Rect r = Area();
                 const int left = r.x + (r.w - pw) / 2, top = r.y + (r.h - ph) / 2;
                 if (down && drawn && x >= left && y >= top && x < left + pw && y < top + ph)
                 {
@@ -396,11 +403,11 @@ namespace wow
                     const int mx = std::clamp(int((x - left + 0.5) * pscale), 0, 4095), my = std::clamp(int((y - top + 0.5) * pscale), 0, 4095);
                     return Command{ CmdEarthPick, mx * 8192 + my };
                 }
-                return Menu::OnMouseButton(x - Shift, y, down);
+                return Menu::OnMouseButton(x - Shift(), y, down);
             }
-            void OnMouseMove(int x, int y) override { Menu::OnMouseMove(x - Shift, y); }
-            int CursorAt(int x, int y) const override { return Menu::CursorAt(x - Shift, y); }
-            int TipOwner(int x, int y) const override { return Menu::TipOwner(x - Shift, y); }
+            void OnMouseMove(int x, int y) override { Menu::OnMouseMove(x - Shift(), y); }
+            int CursorAt(int x, int y) const override { return Menu::CursorAt(x - Shift(), y); }
+            int TipOwner(int x, int y) const override { return Menu::TipOwner(x - Shift(), y); }
 
             std::optional<Command> OnKey(int key) override
             {
@@ -424,7 +431,11 @@ namespace wow
         class EarthMapScreen : public Screen
         {
         public:
-            static constexpr Rect Area{ 0, 0, 640, 440 };
+            // (round 503, the drawing's [Editor] "Flip layout" here too) flipped: the line of help at the top, the earth
+            // under it (mirrored changes nothing: the earth fills the width)
+            Rect Area{ 0, 0, 640, 440 };
+            bool flipLayout = false;
+            void SetFlip(bool on) { flipLayout = on; Area = on ? Rect{ 0, 42, 640, 435 } : Rect{ 0, 0, 640, 440 }; }
             const std::shared_ptr<const warmap::Geography>* shown = nullptr;
             const std::vector<uint32_t>* painted = nullptr;
             const warmap::Geography* const* paintedOf = nullptr;
@@ -510,8 +521,8 @@ namespace wow
                 uint32_t* px = canvas.Pixels();
                 if (theme)      // (round 498) the side's backdrop darkened, the foot line's band darker still
                 {
-                    DarkenRect(canvas, Rect{ 0, 0, 640, 440 }, 60);
-                    DarkenRect(canvas, Rect{ 0, 440, 640, 40 }, 30);
+                    DarkenRect(canvas, Area, 60);
+                    DarkenRect(canvas, Rect{ 0, flipLayout ? 0 : 440, 640, 40 }, 30);
                 }
                 else
                     for (int y = oy; y < oy + 480; y++)
@@ -566,7 +577,7 @@ namespace wow
                 }
                 const std::string line = busy && *busy ? making : status && !status->empty() ? *status : help;
                 const Font* font = res.GetFont(0x73);
-                canvas.DrawString(0x73, font ? WrapText(*font, line, 620) : line, Rect{ 10, 442, 620, 38 }, TextCentreX, 15);
+                canvas.DrawString(0x73, font ? WrapText(*font, line, 620) : line, Rect{ 10, flipLayout ? 2 : 442, 620, 38 }, TextCentreX, 15);
                 tools.Draw(canvas, res, Rect{ 0, 0, 640, 480 }, theme ? SideEdge(humanLook) : 0xFF8090B0u);     // (round 500)
             }
 
@@ -1813,6 +1824,8 @@ namespace wow
         auto text = [&](int id) { return res.String(id); };
         auto fill = [&](int id, const std::string& v) { return enginetext::FillText(text(id), v); };
         auto m = std::make_unique<EarthMenu>(CmdEarthEditor, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 0);
+        m->mirrorLayout = ini.GetInt("Editor", "Mirror layout", 0) != 0;     // (round 503, the drawing's two)
+        m->flipLayout = ini.GetInt("Editor", "Flip layout", 0) != 0;
         m->AddHeadingText(text(enginetext::EeMenu));
         m->shown = &earthShown;
         m->busy = &earthBusy;
@@ -1935,6 +1948,7 @@ namespace wow
         earthWanted = skirmish::Describe(EarthChoices());
         PumpEarthPreview();
         auto m = std::make_unique<EarthMapScreen>(res, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
+        m->SetFlip(ini.GetInt("Editor", "Flip layout", 0) != 0);      // (round 503, the drawing's Flip layout)
         m->shown = &earthShown;
         m->painted = &earthPainted;
         m->paintedOf = &earthPaintedOf;

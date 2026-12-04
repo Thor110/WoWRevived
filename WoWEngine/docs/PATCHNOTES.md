@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-503 (round 503, v0.3.4 update 503)
+
+- **Mirror and flip in the earth editor and Reshape by points** (V034-PLAN.md 2.9): the drawing's `[Editor]` "Mirror
+  layout" and "Flip layout" now apply to both. The earth editor mirrored has its menu on the left and the earth on the
+  right; flipped, the earth's line of text sits above it. Reshape by points flipped has its line of help at the top.
+  The war map and battle map editors follow round 502's HUD layout, as they are the game's own maps.
+
 ## WoWEngine-update-502 (round 502, v0.3.4 update 502)
 
 - **HUD layout: the maps' panels mirrored and flipped** (V034-PLAN.md 2.9): a new slider in Modern Options under

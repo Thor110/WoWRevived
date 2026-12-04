@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 503) With [Editor] Mirror layout=1 the earth editor's menu is on the left and the earth on the right
+  (clicks on the earth and the rows still land); Flip layout=1 puts its text above the earth and Reshape by points'
+  help at the top (drag, add and cut still land where shown).
 - [ ] (round 502) Modern Options' HUD layout slider: on the war map (Humans and Martians) and in battle, mirrored,
   flipped and both move the panel, calendar, minimap and icons; their buttons, the minimap's clicks and the speed
   slider still work where they now are; original is unchanged.

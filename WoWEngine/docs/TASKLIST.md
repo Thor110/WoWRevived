@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 503: the drawing's Mirror / Flip layout in the earth editor and Reshape by points (2.9).)
 (Round 502: [Modern] "HUD layout", the maps' panels mirrored and flipped (2.9).)
 (Round 501: the themed Editors list on the sepia title picture with the Rage logo (2.4 done).)
 (Round 500: the tool menu in Reshape by points too, one shared piece (2.4's tool menus done).)
