@@ -607,7 +607,9 @@ int main(int argc, char** argv)
                 wow::WriteBmp(std::getenv("WOWENGINE_ORIGINAL_BMP"), o.data(), map.width, map.height);
             }
             auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(*line));
-            const auto picture = wow::warmap::PaintRelief(*g, colours);
+            wow::warmap::ReliefLook look;
+            if (const char* r = std::getenv("WOWENGINE_RIVERS")) look.riverArea = std::atoi(r);
+            const auto picture = wow::warmap::PaintRelief(*g, colours, look);
             std::vector<uint32_t> px(picture.size());
             for (size_t i = 0; i < px.size(); i++) px[i] = 0xFF000000u | colours.rgb[picture[i]];
             wow::WriteBmp(argv[5], px.data(), g->width, g->height);

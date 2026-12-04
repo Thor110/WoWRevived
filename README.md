@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Rivers on made earths**: `[Modern] "Rivers on made earths"` (with Layered war map 2) draws rivers worked out from the earth's hills, running downhill to the sea; 3000 is a good start.
 - **Made earths painted from their hills**: `[Modern] "Layered war map, Humans"` / `"... Martians"` = 2 paints a made earth's war map from its own relief in one piece, shaded hills and shallows by the coast, in the side's own colours; `wowdump --earth-picture` writes one.
 - **Game state in the editor**: with `[Editor] "State browser"=1`, the war map editor's sector menu has Game state: every value of the game and the sector by section, the sector's economy as the war map works it out, and steps for any value that can be set.
 - **State browser**: `WoWEngine --state <save> [filter]` lists every value in a saved game (dates, view, pods, messages, routes, owners, every object's type, place, work and each unit's health and place) with where the save keeps it; `--set path=value --out <file>` edits them into a new save.

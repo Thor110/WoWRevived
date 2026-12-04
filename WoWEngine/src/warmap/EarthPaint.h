@@ -42,7 +42,15 @@ namespace wow::warmap
         double heightTint = 1.0;    // how far high ground moves from the land's commonest colour to its darker ones
         double dither = 1.0;        // the ordered dither between two indices (0 none)
         bool borders = true;        // the sector map's border lines painted darkest (as the layered look paints them)
+        // (round 525, 3.1b) rivers: where more than this many pixels of land drain through a pixel, it's a river
+        // (0 none); four times as many, two pixels wide, sixteen times, three
+        int riverArea = 0;
     };
+
+    // (round 525) where each pixel of land drains: every pixel's count of the land that flows through it (itself
+    // included) down to the sea, over a height field (w x h; 0 for the sea in `land`). The hollows are filled first
+    // (a priority flood from the coast), so every pixel of land reaches the sea and a river never stops in a pit
+    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h);
 
     // the earth's war map picture, g.width x g.height, of the side's indices
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& colours, const ReliefLook& look = {});

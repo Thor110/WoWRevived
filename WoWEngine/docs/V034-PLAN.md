@@ -439,9 +439,13 @@ The order (round 524):
   broad relief with a little of its grain, the sea from the shallows to the deeps, then the nearest of the side's
   indices with an ordered dither). `[Modern] "Layered war map, Humans" / "... Martians"` = 2;
   `wowdump --earth-picture <Dat.wow> <line> <H|M> <out.bmp>`; a test
-- [ ] 3.1b **Everything made from that picture, and the editors' views**: the mini-map already comes from it; the
-  coast's own line (a thin shore, the original's look), rivers and lakes from the relief's valleys, and the drawing's
-  View cycle and the earth editor's preview showing it (round 495's war map look), with the paint's settings
+- [x] 3.1b **Everything made from that picture, and the editors' views** (done round 525): the mini-map comes from
+  it; the drawing's war map view and the earth editor's preview show it (both paint through PaintedEarth, which
+  follows Layered war map); the coastlines are the sector map's own (tinted as the original's); rivers from the
+  relief: `warmap::Drainage` (a priority flood from the coast fills the hollows, a little of each pixel's own hash on
+  their floors so a river wanders across, then every pixel's count of the land draining through it), a river where
+  more than `[Modern] "Rivers on made earths"` pixels drain (0 none, 3000 a good start), wider downstream; a test.
+  Lakes (a hollow kept as water rather than filled) are left for 3.3b's painting
 - [ ] 3.3a **Each side's colours a setting**: the measured indices and PaintRelief's look (light, height tint, dither,
   the shallows' width) as settings and a data file a mod ships, shown on the Colours page with presets
 - [ ] 3.3b **Painting the land's and water's colours** (O8b): the drawing's and earth editor's brushes given a colour,

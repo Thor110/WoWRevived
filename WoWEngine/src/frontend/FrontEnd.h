@@ -17,6 +17,7 @@
 #include <array>
 #include "core/SaveFile.h"
 #include "core/StateBrowser.h"
+#include "warmap/EarthPaint.h"
 #include "core/Random.h"
 #include "core/Seasons.h"
 #include "battlemap/BattleMap.h"
@@ -574,6 +575,7 @@ namespace wow
         void ColourVisionPass(Canvas& canvas) const;           // (round 403) [Modern] "Colour vision"     // (round 402) the state space drawn (StateSpaceView.cpp)
         bool StateSpaceCommand(const Command& command);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
         std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
+        warmap::ReliefLook ReliefLookOf() const;     // (round 525)
         int LayeredLook() const;     // (0 blocks, 1 layers, 2 relief: round 524)
         std::vector<uint32_t> earthPainted;
         const warmap::Geography* earthPaintedOf = nullptr;

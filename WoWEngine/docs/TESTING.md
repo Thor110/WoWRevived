@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 525) As round 524, Rivers on made earths=3000: rivers from the high ground to the coasts, wider
+  downstream, none stopping inland; 1000 more of them, 0 none.
 - [ ] (round 524) [Modern] Layered war map, Humans=2 and Martians=2, a Multiverse game: the war map's land shaded by
   its hills, light shallows by the coasts, no seams; the sector tints, the selected sector's light and the frontier
   drawn over it as ever; the mini-map the same picture small.

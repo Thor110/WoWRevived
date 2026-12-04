@@ -406,6 +406,10 @@ darker ones by its height, lit from the north west by the slope of the relief bl
 of its grain kept), the sea from the shallows' colours by the coast to the deeps'; the nearest of the side's colours
 is taken with a 4 x 4 ordered dither. One piece, no seams, and the sectors' tints work over it as on the original.
 `wowdump --earth-picture <Dat.wow> <line> <H|M> <out.bmp>` paints one outside the game.
+Round 525: its rivers (`[Modern] "Rivers on made earths"`, the area of land a river needs, 0 none): `warmap::Drainage`
+fills the relief's hollows by a priority flood from the coast (with a little hash on their floors, so a river wanders
+across), counts the land draining through each pixel, and paints a river where the count passes the setting, a
+pixel wide, two past four times it, three past sixteen; in the sea's colours, still land in the sector map.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

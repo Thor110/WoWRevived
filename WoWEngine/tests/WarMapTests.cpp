@@ -1357,3 +1357,27 @@ TEST("earth pictures: painted from the relief, the side's own colours only, the 
     CHECK(kept);
     CHECK(usedLand.size() == 3);
 }
+
+// (round 525, 3.1b) rivers: every pixel of land drains to the sea, a hollow doesn't stop the flow: a valley walled by
+// high ridges on three sides drains out through its mouth on the left, all of it, the hollow included
+TEST("earth pictures: drainage reaches the sea from every pixel of land, through hollows too")
+{
+    const int w = 22, h = 7;
+    std::vector<float> height(size_t(w * h), 0);
+    std::vector<uint8_t> land(size_t(w * h), 0);
+    for (int y = 1; y < 6; y++)
+        for (int x = 1; x < 21; x++)
+        {
+            const size_t i = size_t(y * w + x);
+            land[i] = 1;
+            const bool ridge = y == 1 || y == 5 || x == 20;
+            height[i] = ridge ? 1000.0f : float(x) * 2.0f - ((x >= 9 && x <= 11) ? 15.0f : 0.0f);
+        }
+    const auto acc = wow::warmap::Drainage(height, land, w, h);
+    uint64_t mouth = 0;
+    for (int y = 2; y <= 4; y++) mouth += acc[size_t(y * w + 1)];
+    CHECK(mouth >= 3 * 19);                     // (the valley's 57 pixels leave through its mouth)
+    for (int y = 2; y <= 4; y++)
+        for (int x = 1; x < 20; x++) CHECK(acc[size_t(y * w + x)] >= 1);
+    CHECK(acc[size_t(3 * w + 10)] >= 2);        // (the hollow takes what flows into it, and passes it on)
+}

@@ -78,7 +78,7 @@ namespace wow
             return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
         }
 
-        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, int look)
+        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, int look, const warmap::ReliefLook& reliefLook = {})
         {
             std::map<std::pair<int, int>, IndexedImage> out;
             const int W = g.width, H = g.height;     // (round 371: an earth's own canvas)
@@ -223,7 +223,7 @@ namespace wow
             // (round 524, V034-PLAN.md 3.1a) look 2: the picture painted from the earth's relief in one piece
             // (warmap/EarthPaint), the side's own measured colours shaded by the hills, the sea by its depth
             if (look == 2 && om && os && shade)
-                map.pixels = warmap::PaintRelief(g, warmap::MeasureColours(*om, *os, shade->Level(warmap::NormalLevel)));
+                map.pixels = warmap::PaintRelief(g, warmap::MeasureColours(*om, *os, shade->Level(warmap::NormalLevel)), reliefLook);
             out[{ MapGType, 0 }] = std::move(map);
             out[{ SectorMapGType, 0 }] = IndexedImage{ W, H, g.sectorMap };
 
@@ -314,6 +314,14 @@ namespace wow
 
     // (round 379) whether a Multiverse earth is painted in layers by height for this side ([Modern] "Layered war map,
     // Humans" / "... Martians"; the Martians' on by default, as their blocks of red rock came out muddy)
+    // (round 525, 3.1b) how the relief look is painted: [Modern] "Rivers on made earths" (0 none)
+    warmap::ReliefLook FrontEnd::ReliefLookOf() const
+    {
+        warmap::ReliefLook look;
+        look.riverArea = std::clamp(ini.GetInt("Modern", "Rivers on made earths", 0), 0, 1000000);
+        return look;
+    }
+
     // (round 524) 2: painted from the relief in one piece (warmap/EarthPaint, V034-PLAN.md 3.1a)
     int FrontEnd::LayeredLook() const
     {
@@ -328,7 +336,7 @@ namespace wow
         res.LoadShadeGroup(warmap::PaletteGroup);
         if (const ShadeTable* shade = res.ShadeFor(MapGType))
         {
-            auto pictures = Paint(res, g, LayeredLook());
+            auto pictures = Paint(res, g, LayeredLook(), ReliefLookOf());
             const IndexedImage& m = pictures[{ MapGType, 0 }];
             const uint32_t* pal = shade->Level(warmap::NormalLevel);
             out.resize(m.pixels.size());
@@ -370,7 +378,7 @@ namespace wow
         std::shared_ptr<warmap::Geography> g = warmap::GenerateEarth(warmap::EarthOf(*s));
         g->line = line;
         res.LoadShadeGroup(warmap::PaletteGroup);
-        auto pictures = Paint(res, *g, LayeredLook());
+        auto pictures = Paint(res, *g, LayeredLook(), ReliefLookOf());
         loadedGroup = -1;           // (the screen's own group loaded again as it's next drawn)
         std::map<int, std::string> names;
         for (int sector = 1; sector <= g->count; sector++) names[warmap::NameText(sector)] = g->names[size_t(sector)];
@@ -449,7 +457,7 @@ namespace wow
         res.LoadShadeGroup(warmap::PaletteGroup);
         if (const ShadeTable* shade = res.ShadeFor(MapGType))
         {
-            auto pictures = Paint(res, *g, LayeredLook());
+            auto pictures = Paint(res, *g, LayeredLook(), ReliefLookOf());
             const IndexedImage& m = pictures[{ MapGType, 0 }];
             WriteIndexedPng(mod / "Multiverse" / (res.Human() ? "earth-humans.png" : "earth-martians.png"), m.pixels.data(), m.width, m.height,
                             shade->Level(warmap::NormalLevel), false);

@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 525
+
+- **Rivers that always reach the sea**: the made relief has hollows everywhere, so plain downhill flow would end
+  rivers in pits. The hollows are filled first (a priority flood from the coast), so every pixel drains out, the way
+  a real lake fills and spills. A filled floor is flat, which drew ruled lines; a little of each pixel's own hash on
+  it lets the rivers wander instead. The flow runs over the broad relief with a little grain, the same the light uses.
+- **Rivers are picture only**: they're painted in the sea's own colours but stay land in the sector map, so
+  movement, sectors and battles are unchanged; they're a look, as the original's rivers are.
+- **Lakes left for later**: a hollow kept as water is a choice of the land's, so it goes with the painting brushes
+  (3.3b) rather than being guessed here.
+- **One count, the player's**: "Rivers on made earths" is the area a river needs (0 none), one number that says both
+  whether and how many.
+
 ## Round 524
 
 - **3.2a dropped** (the owner asked whether it was right): the war map's picture is palette indices and the sectors'

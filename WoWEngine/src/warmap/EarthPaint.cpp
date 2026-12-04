@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <queue>
 
 #include "warmap/WarMapData.h"
 
@@ -85,6 +86,61 @@ namespace wow::warmap
         return out;
     }
 
+    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h)
+    {
+        const size_t n = size_t(w) * size_t(h);
+        std::vector<uint32_t> acc(n, 0);
+        if (height.size() < n || land.size() < n) return acc;
+        // the flood: from every sea pixel next to land, outwards to the highest, each pixel of land taking as where
+        // it drains the pixel it was reached from; a hollow is raised to its rim (a hair above, so the order holds)
+        std::vector<int32_t> to(n, -1);
+        std::vector<uint8_t> seen(n, 0);
+        std::vector<float> level(height.begin(), height.begin() + std::ptrdiff_t(n));
+        using Item = std::pair<float, uint32_t>;
+        std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                const size_t i = size_t(y) * size_t(w) + size_t(x);
+                if (land[i] && x > 0 && y > 0 && x < w - 1 && y < h - 1) continue;
+                seen[i] = 1;
+                if (!land[i]) level[i] = -1.0f;
+                open.push({ level[i], uint32_t(i) });
+            }
+        std::vector<uint32_t> order;
+        order.reserve(n);
+        constexpr int dx[8] = { 1, -1, 0, 0, 1, 1, -1, -1 }, dy[8] = { 0, 0, 1, -1, 1, -1, 1, -1 };
+        while (!open.empty())
+        {
+            const auto [lv, i] = open.top();
+            open.pop();
+            if (land[i]) order.push_back(i);
+            const int x = int(i % uint32_t(w)), y = int(i / uint32_t(w));
+            for (int k = 0; k < 8; k++)
+            {
+                const int nx = x + dx[k], ny = y + dy[k];
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                const size_t j = size_t(ny) * size_t(w) + size_t(nx);
+                if (seen[j]) continue;
+                seen[j] = 1;
+                if (!land[j]) continue;
+                // (a hollow's floor isn't flat: a little of each pixel's own hash, so a river wanders across it
+                // rather than running in a ruled line)
+                uint32_t hsh = uint32_t(j) * 2654435761u; hsh ^= hsh >> 15; hsh *= 2246822519u; hsh ^= hsh >> 13;
+                level[j] = std::max(level[j], lv + 1e-3f + float(hsh & 0xFFFF) / 65535.0f * 0.6f);
+                to[j] = int32_t(i);
+                open.push({ level[j], uint32_t(j) });
+            }
+        }
+        // the counts: the last reached (the highest) first, each adding itself and what came to it to where it drains
+        for (auto it = order.rbegin(); it != order.rend(); ++it)
+        {
+            acc[*it] += 1;
+            if (to[*it] >= 0 && land[size_t(to[*it])]) acc[size_t(to[*it])] += acc[*it];
+        }
+        return acc;
+    }
+
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
     {
         const int W = g.width, H = g.height;
@@ -133,6 +189,28 @@ namespace wow::warmap
             x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
             return double(broad[size_t(y) * size_t(W) + size_t(x)]);
         };
+        // (round 525) the rivers: the land's drainage over the broad relief
+        std::vector<uint8_t> river;
+        if (look.riverArea > 0)
+        {
+            std::vector<uint8_t> isLand(out.size());
+            for (size_t i = 0; i < out.size(); i++) isLand[i] = g.labels[i] != 0 ? 1 : 0;
+            std::vector<float> field(out.size());
+            for (size_t i = 0; i < out.size(); i++) field[i] = broad[i] * 0.85f + float(g.relief[i]) * 0.15f;
+            const auto acc = Drainage(field, isLand, W, H);
+            river.assign(out.size(), 0);
+            const uint32_t a = uint32_t(look.riverArea);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    const size_t i = size_t(y) * size_t(W) + size_t(x);
+                    if (acc[i] < a) continue;
+                    const int r = acc[i] >= a * 16 ? 1 : 0;     // (wider downstream)
+                    for (int yy = y - r; yy <= y + r + (acc[i] >= a * 4 ? 1 : 0); yy++)
+                        for (int xx = x - r; xx <= x + r + (acc[i] >= a * 4 ? 1 : 0); xx++)
+                            if (xx >= 0 && yy >= 0 && xx < W && yy < H) river[size_t(yy) * size_t(W) + size_t(xx)] = 1;
+                }
+        }
         // the land's key colours: the commonest (the plains), and the darker third (hill country); the sea's
         // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
         size_t commonest = 0;
@@ -164,6 +242,13 @@ namespace wow::warmap
                     continue;
                 }
                 if (look.borders && g.sectorMap.size() == out.size() && g.sectorMap[i] > g.borderBase) { out[i] = c.land.front(); continue; }
+                if (!river.empty() && river[i])
+                {
+                    Rgb want = Mix(shallow, deep, 0.35);
+                    want.r += d; want.g += d; want.b += d;
+                    out[i] = Nearest(want, c.sea, c.rgb);
+                    continue;
+                }
                 // the slope (a Sobel over the neighbours two pixels off), its light against the sun's
                 auto at = [&](int xx, int yy) { return smooth(xx, yy) * 0.8 + relief(xx, yy) * 0.2; };
                 const double gx = (at(x + 2, y - 2) + 2 * at(x + 2, y) + at(x + 2, y + 2)) -

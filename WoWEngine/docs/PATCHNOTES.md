@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-525 (round 525, v0.3.4 update 525)
+
+- **Rivers on made earths** (V034-PLAN.md 3.1b): with a made earth painted from its relief (Layered war map = 2),
+  `[Modern] "Rivers on made earths"` draws its rivers, worked out from its hills: every hollow is filled so each river
+  runs downhill to the sea, wandering across the flats; a pixel becomes river where more than that many pixels of
+  land drain through it (3000 is a good start, less for more rivers), wider downstream. On the Humans' map they're
+  their sea's blue, on the Martians' dark channels. 0 (none) by default. Painting a game's earth with rivers takes a
+  few seconds more when the game opens.
+- The editors' views (the drawing's war map look, the earth editor's preview) paint with the same look and rivers.
+- `wowdump --earth-picture` takes `WOWENGINE_RIVERS=<pixels>`.
+- Underneath: `warmap::Drainage` (core), a test of a walled valley with a hollow draining out of its mouth. 168 tests.
+
 ## WoWEngine-update-524 (round 524, v0.3.4 update 524)
 
 - **Made earths' war maps painted from their own hills** (V034-PLAN.md 3.1a): `[Modern] "Layered war map, Humans"`
