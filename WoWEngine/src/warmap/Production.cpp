@@ -59,18 +59,11 @@ namespace wow
         if (EditorBuildLists())
         {
             const auto me = unitData.find(self);
-            const bool mobile = me != unitData.end() && me->second.category == 1;
             const int side = me != unitData.end() ? me->second.faction : 2;
             auto builds = [&](const ObjOjd::UnitData& u, int b) { return u.builders[0] == b || u.builders[1] == b || u.builders[2] == b; };
-            std::vector<int> others;
             for (const auto& [type, u] : unitData)
                 if (type >= 1 && type <= 1008 && builds(u, self)) out.push_back(type);
-            for (const auto& [b, bu] : unitData)
-                if (b != self && b >= 1 && b <= 1008 && (bu.category == 1) == mobile && bu.faction != side && bu.faction < 2)
-                    for (const auto& [type, u] : unitData)
-                        if (type >= 1 && type <= 1008 && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
-                            && std::find(others.begin(), others.end(), type) == others.end()) others.push_back(type);
-            out.insert(out.end(), others.begin(), others.end());
+            AddOtherSidesTypes(self, out);
             // (round 473, V034-PLAN.md 1.7k; the owner: "for the pod I mostly meant that we can find it in a menu
             // somewhere, like the build menu") a Martian builder's list ends with the pod, as U's place menu has it
             if (side == 1 && unitData.count(warmap::PodType) && std::find(out.begin(), out.end(), warmap::PodType) == out.end())
@@ -104,7 +97,26 @@ namespace wow
         // (round 476) [Modern] "Pod requests": the player's Martian vehicle factories (the tripods', 96-98) end their
         // list with the pod
         if (PodsOffered(ref)) out.push_back(warmap::PodType);
+        // (round 513, V034-PLAN.md 2.25) the player's builders: the other side's types of their kind after their own
+        if (BothSidesLists() && RefPlayers(ref)) AddOtherSidesTypes(self, out);
         return out;
+    }
+
+    // (round 469) what the other side's builders of this one's kind make (a constructor's the other side's
+    // constructors', a factory's the other side's factories'), each once, after what's in the list already
+    void WarMap::AddOtherSidesTypes(int self, std::vector<int>& out) const
+    {
+        const auto me = unitData.find(self);
+        const bool mobile = me != unitData.end() && me->second.category == 1;
+        const int side = me != unitData.end() ? me->second.faction : 2;
+        auto builds = [&](const ObjOjd::UnitData& u, int b) { return u.builders[0] == b || u.builders[1] == b || u.builders[2] == b; };
+        std::vector<int> others;
+        for (const auto& [b, bu] : unitData)
+            if (b != self && b >= 1 && b <= 1008 && (bu.category == 1) == mobile && bu.faction != side && bu.faction < 2)
+                for (const auto& [type, u] : unitData)
+                    if (type >= 1 && type <= 1008 && builds(u, b) && std::find(out.begin(), out.end(), type) == out.end()
+                        && std::find(others.begin(), others.end(), type) == others.end()) others.push_back(type);
+        out.insert(out.end(), others.begin(), others.end());
     }
 
     int WarMap::RefOfId(uint32_t id) const
@@ -827,7 +839,14 @@ namespace wow
         // network match the factory's own side's
         const bool own = !match || at < 0 || counters[size_t(at)].players;
         const int side = (who == 0 ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;   // the holder's faction (MODERN)
-        if (u->second.faction != side) return false;
+        // (round 513, V034-PLAN.md 2.25) the other side's types in a player's list: seen only (1), or ordered (2) with
+        // the limits per sector as any, but no prerequisite of their own side's (no such building stands here)
+        bool otherSides = false;
+        if (u->second.faction != side)
+        {
+            if (BothSidesLists() != 2 || u->second.faction > 1 || !RefPlayers(ref)) return false;
+            otherSides = true;
+        }
         const int kind = u->second.category - 1;
         int n = 0;
         if (kind >= 0 && kind <= 2)
@@ -843,7 +862,7 @@ namespace wow
         // (MODERN, "Unlimited building": no limit but the command buildings' one, 58 and 120, whose OBJ.ojd limit
         // is 1: the war map takes a sector's command building as its only one, 0x80AC)
         if (n >= u->second.maxPerSector && !(unlimitedBuilding && u->second.maxPerSector > 1)) return false;
-        if (u->second.prerequisite)
+        if (u->second.prerequisite && !otherSides)
         {
             const std::vector<int> here = Finished(sector);
             if (std::find(here.begin(), here.end(), u->second.prerequisite) == here.end()) return false;

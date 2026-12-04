@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 513) [Modern] Both sides' Build Lists=1: a Martian factory's Build List, scrolled down, ends with the
+  Human vehicles, grey and greyed (no time under them, a click does nothing). =2: they have their days and can be
+  ordered; one finished is your counter in that sector. The computer's lists are unchanged; =0 as the original.
 - [ ] (round 512) Run `WoWEngine --make-icons`: Icons/Made holds hu-cnt48_type_NNNN.png and ma-cnt48_type_NNNN.png
   (349 each) and the two _sheet.png; each a recognisable house, lamp, tree or rock on its side's backing.
 - [ ] (round 511) Skirmish, war map, More choices: Humans' home and Martians' home step through the sectors, never

@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-513 (round 513, v0.3.4 update 513)
+
+- **Both sides in every Build List** (V034-PLAN.md 2.25, an option: [Modern] "Both sides' Build Lists", off by
+  default): your factories and constructors also list what the other side's factories or constructors make, after
+  your own. Each in its own side's picture, as the owner described: in the Martians' lists the Human types are drawn
+  grey, the Martian ones green; the Humans' lists show the Martians' own renders.
+  - 1: the other side's types are there to be seen, greyed, never ordered.
+  - 2: they can be ordered too, with the limits per sector as any type, but without the research or the
+    prerequisite building their own side would need (none of those stands in your sector).
+- Only your own builders, never the computer's, and never in a network match (both players would need it).
+
 ## WoWEngine-update-512 (round 512, v0.3.4 update 512)
 
 - **Icons made for everything without one** (V034-PLAN.md 2.20): the game's Build List pictures cover the units and

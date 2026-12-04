@@ -337,7 +337,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds
-- [ ] 2.25 (Noted round 473, the owner: "my thinking is eventually the human and martian build lists can show both
+- [x] 2.25 (Done round 513: [Modern] "Both sides' Build Lists", 1 seen, 2 ordered, each type in its own side's
+  picture by round 472's filter; the player's builders only, not in a match; DECISIONS.md round 513. Noted round 473, the owner: "my thinking is eventually the human and martian build lists can show both
   factions, but only when we have made it so that it shows the grey ones for the human units and the green ones for
   the martian units, this should be easy to figure out as it will be one half of them as per the ones used or not used
   in the build list for each faction currently") Both factions in every Build List, in play as well as the editor (an

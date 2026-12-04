@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+150. **Round 513**: Both sides' Build Lists in play ([Modern] "Both sides' Build Lists" 1 seen, 2 ordered), each type in its own side's picture; 2.25 done.
 149. **Round 512**: Made icons for every type without a Build List picture (--make-icons, Icons/Made, [Modern] "Made icons"); 2.20 done.
 148. **Round 511**: The original earth with its homes moved (homes=H:M on the original map): capital HQs fitted to the new homes' ground, pods nearest the Martians' home, kept with the save; 2.17 done.
 147. **Round 510**: Map preview on the Skirmish menus ([Modern] "Map preview"): the start in side colours with a shares bar, from the same code that makes it; 2.12 done.

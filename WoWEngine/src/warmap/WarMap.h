@@ -430,6 +430,11 @@ namespace wow
         // construction ordered from one stands finished at once, as the editor's vehicles are made at once
         void SetEditorBuildLists(bool on) { editorBuildLists = on; }
         void SetBuildListTips(int set) { buildListTips = set; }       // (round 474) 0 the name, 1 name and description, 2 description
+        // (round 513, V034-PLAN.md 2.25) [Modern] "Both sides' Build Lists": the player's builders list the other side's
+        // types of their kind too, 1 to be seen (greyed, never ordered), 2 to be ordered (no research or prerequisite of
+        // their own side asked); 0 off, as the original. Never the computer's builders, never in a network match
+        void SetBothSidesLists(int mode) { bothSidesLists = mode; }
+        int BothSidesLists() const { return match ? 0 : bothSidesLists; }
         void SetOtherSideIcons(int set) { otherSideIcons = set; }     // (round 470) 0 grey, 1 coloured (leftovers filtered, round 472), 2 unfiltered
         bool EditorBuildLists() const { return editing && editorBuildLists; }
         bool BridgesStayBroken() const { return bridgesStayBroken; }
@@ -744,6 +749,7 @@ namespace wow
         int SlotClicked(int ref, int index, bool battle); // 0x4625B0: the construction cancelled (battle: for the battle to kill; else taken out here)
         // fromBattle: as the battle's Build List has it, whichever window is open (update 280: a placement's command)
         bool ItemEnabled(int ref, int type, bool* battleMapOnly = nullptr, bool fromBattle = false) const; // 0x462DC0
+        void AddOtherSidesTypes(int self, std::vector<int>& out) const;
         void SaveFactory(int ref);
         void RemoveObject(int counter, int ref);        // one object taken off the map
         // The Build List window (warmap/BuildWindow.cpp): the object it's for, the list's and queue's scroll
@@ -1035,6 +1041,7 @@ namespace wow
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
         bool editorBuildLists = false;                   // [Editor] "Build lists in the editor" (round 462)
         int otherSideIcons = 0;
+        int bothSidesLists = 0;
         int buildListTips = 1;
         int applyingPlayer = 0;                          // the player whose command Apply is carrying out
         std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector

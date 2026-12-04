@@ -124,9 +124,13 @@ namespace wow
             // 2 the coloured set unfiltered. (Round 472, V034-PLAN.md 2.22) at 1 the leftovers are filtered out: the
             // Human types' coloured frames in the Martian file (other colour renders from the game's making) are drawn
             // grey; the Human file's Martian types are proper renders and stay coloured
-            const bool other = EditorBuildLists() && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
+            // (round 513, V034-PLAN.md 2.25, the owner: "shows the grey ones for the human units and the green ones for the
+            // martian units") in play, with Both sides' Build Lists, each type's picture from the half its own side
+            // uses: the leftovers filtered as "Other side's icons"=1 (the Martian file's Human types grey)
+            const bool other = (EditorBuildLists() || BothSidesLists()) && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
             const bool leftover = !human && u != unitData.end() && u->second.faction == 0;
-            const bool otherSide = other && (otherSideIcons == 0 || (otherSideIcons == 1 && leftover));
+            const int iconSet = EditorBuildLists() ? otherSideIcons : 1;
+            const bool otherSide = other && (iconSet == 0 || (iconSet == 1 && leftover));
             if (made) canvas.DrawColour(*made, r.x, r.y, 0, made->height, Canvas::Blend::Opaque);
             else canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
             if (u == unitData.end()) continue;

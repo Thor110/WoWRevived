@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 513
+
+- **2.25, the pictures**: the owner's rule ("the grey ones for the human units and the green ones for the martian
+  units") is round 472's filter: in the Martian file a Human type's coloured frame is a development leftover, so it
+  is drawn from the grey set; the Martian types keep their green frames. The Human file's Martian types are proper
+  renders (round 472's dump), so a Human list draws them coloured. In play this is fixed to that filter;
+  the editor's lists keep [Editor] "Other side's icons" (0, 1 or 2).
+- **The rules for building the other side's types outside the editor**: two levels, as an option. 1 shows them
+  greyed (a look at what the other side makes; a greyed item draws its grey frame, as the game draws any item it can't
+  build). 2 lets them be ordered: the sector's limits per type and the queue's 32 apply as to any type, but the other
+  side's research and prerequisite buildings are not asked for, since neither can exist on the player's side.
+  The made unit is the player's (the editor's lists have made the other side's types the player's since round 469).
+- **Not the computer's builders, not a network match**: the AI's choices come from the same lists
+  (WarMapAi), so they stay the original's; a match needs both players to agree on the lists, so it's off there
+  until a match setting carries it.
+- Tested in play: a Martian Constructor Level 1's list ends with the Human vehicles in grey, the Mark I Self
+  Propelled Gun ordered and queued (273 days at that sector's supply). The order finishes through the same AddUnit as
+  any; not played through to the end.
+
 ## Round 512
 
 - **2.20, how the icons are made**: no new rendering. Each type is set down in a hidden battle (the one the Colours
