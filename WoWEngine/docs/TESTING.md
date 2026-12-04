@@ -69,7 +69,8 @@ fixed. "Mouse only" marks what has no key yet.
   (Shift+click top onto bottom); Reshape by points; Seed's earth; New seed (unsaved: warns first); Editors.
 - [ ] Make this earth: under two sectors "Draw at least two sectors first."; homes only: written; else the picture
   written and back to the earth editor ("Made from your drawing: n sectors ...").
-- [ ] [Editor] Mirror layout and Flip layout move the bar and the colours.
+- [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
+  side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
 
 ### 3. War map editor (Ctrl+F3)
 

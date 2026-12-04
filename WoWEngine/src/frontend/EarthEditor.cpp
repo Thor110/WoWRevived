@@ -538,6 +538,18 @@ namespace wow
             std::vector<uint8_t> warLabels;
             std::function<std::vector<uint32_t>()> paintWar;
             std::string viewWarText;
+            // (round 496, V034-PLAN.md 2.4, [Editor] "Theme") 0 plain (the default): flat greys; 1 the side's own look: the
+            // menus' backdrop (the side's picture) showing through darkened panels, the buttons in the side's colours
+            int theme = 0;
+            bool humanLook = true;
+            std::function<void(int)> themeChosen;
+            struct Look { uint32_t button, on, make, panel; };
+            Look Colours() const
+            {
+                if (theme == 0) return { 0xFF33373Fu, 0xFF4A5A78u, 0xFF2F5A2Fu, 0xFF1B1D22u };
+                return humanLook ? Look{ 0xFF4E3A22u, 0xFF8A6A32u, 0xFF3E5A26u, 0 }      // brass and wood
+                                 : Look{ 0xFF4A1E1Au, 0xFF7E3A26u, 0xFF285A3Au, 0 };     // the Martians' red and green
+            }
             bool WarView()
             {
                 if (warPicture.empty() && paintWar) { warPicture = paintWar(); paintWar = nullptr; }
@@ -897,7 +909,18 @@ namespace wow
                     box(Rect{ r.x, r.y, r.w, t }, c); box(Rect{ r.x, r.y + r.h - t, r.w, t }, c);
                     box(Rect{ r.x, r.y, t, r.h }, c); box(Rect{ r.x + r.w - t, r.y, t, r.h }, c);
                 };
-                box(Rect{ -ox, -oy, cw, ch }, 0xFF14161Au);
+                // (round 496) themed: the backdrop the front end drew stays, darkened (the earth is drawn over it)
+                auto darken = [&](const Rect& r, int keep) {
+                    for (int y = std::max(0, oy + r.y); y < std::min(ch, oy + r.y + r.h); y++)
+                        for (int x = std::max(0, ox + r.x); x < std::min(cw, ox + r.x + r.w); x++)
+                        {
+                            uint32_t& c = px[size_t(y) * size_t(cw) + size_t(x)];
+                            c = 0xFF000000u | ((((c >> 16) & 0xFF) * keep / 100) << 16) | ((((c >> 8) & 0xFF) * keep / 100) << 8) | ((c & 0xFF) * keep / 100);
+                        }
+                };
+                const Look look = Colours();
+                if (theme) darken(Rect{ -ox, -oy, cw, ch }, 55);
+                else box(Rect{ -ox, -oy, cw, ch }, 0xFF14161Au);
                 const Rect a = Area();
                 // the map: each screen pixel its earth pixel's colour; a border or coast where the colour changes
                 // within a pixel or two on screen, so the lines are thick at any zoom
@@ -916,7 +939,7 @@ namespace wow
                         }
                     std::array<uint32_t, 256> colours{};
                     for (int s = 0; s <= warmap::SectorCapacity; s++) colours[size_t(s)] = warmap::DrawnColour(s);
-                    cache.assign(lab.size(), 0xFF14161Au);
+                    cache.assign(lab.size(), theme ? 0u : 0xFF14161Au);     // (round 496: 0 leaves the backdrop)
                     for (int y = 0; y < a.h; y++)
                         for (int x = 0; x < a.w; x++)
                         {
@@ -948,7 +971,8 @@ namespace wow
                         }
                 }
                 for (int y = 0; y < a.h; y++)
-                    for (int x = 0; x < a.w; x++) put(a.x + x, a.y + y, cache[size_t(y) * size_t(a.w) + size_t(x)]);
+                    for (int x = 0; x < a.w; x++)
+                        if (const uint32_t c = cache[size_t(y) * size_t(a.w) + size_t(x)]) put(a.x + x, a.y + y, c);
                 // each sector's number at its middle
                 Middles();
                 for (int s = 1; s <= warmap::SectorCapacity; s++)
@@ -993,7 +1017,8 @@ namespace wow
                                  || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen)
                                  || (b == BSmooth && tool == SmoothTool) || (b == BRoughen && tool == RoughenTool) || (b == BCoast && tool == CoastTool)
                                  || (b == BSizeIn && screenSize) || (b == BView && viewMode) || (b == BMove && tool == MoveTool);
-                    box(buttons[size_t(b)], b == BMake ? 0xFF2F5A2Fu : on ? 0xFF4A5A78u : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : 0xFF33373Fu);
+                    box(buttons[size_t(b)], b == BMake ? look.make : on ? look.on : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : look.button);
+                    if (theme) frame(buttons[size_t(b)], humanLook ? 0xFFB08A48u : 0xFFA04A30u, 1);     // (round 496: an edge)
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
                     if (b == BSize)
                     {
@@ -1004,7 +1029,8 @@ namespace wow
                     canvas.DrawString(0x73, names[size_t(b)], buttons[size_t(b)], TextCentreX | TextCentreY);
                 }
                 // the colours: the sea, then the sectors
-                box(Rect{ -ox + SideLeft(), -oy + MiddleTop(), Side, ch - Bar - Foot }, 0xFF1B1D22u);
+                if (theme) darken(Rect{ -ox + SideLeft(), -oy + MiddleTop(), Side, ch - Bar - Foot }, 50);
+                else box(Rect{ -ox + SideLeft(), -oy + MiddleTop(), Side, ch - Bar - Foot }, look.panel);
                 const int cell = Cell();
                 for (int v = 0; v <= Swatches(); v++)
                 {
@@ -1028,7 +1054,7 @@ namespace wow
                     for (int k = 0; k < rows; k++)
                     {
                         const Rect r{ panel.x + 8, panel.y + 26 + k * 24, panel.w - 16, 22 };
-                        box(r, 0xFF33373Fu);
+                        box(r, Colours().button);
                         canvas.DrawString(0x73, scripts[size_t(k)].name, Rect{ r.x + 6, r.y, r.w - 12, r.h }, TextCentreY);
                         scriptRows.push_back(r);
                     }
@@ -1312,6 +1338,8 @@ namespace wow
                 if (key == SDLK_LEFTBRACKET) { radius = std::max(1, radius * 4 / 5); NameToggles(); return std::nullopt; }
                 if (key == SDLK_RIGHTBRACKET) { radius = std::min(300, radius * 5 / 4 + 1); NameToggles(); return std::nullopt; }
                 if (key == SDLK_V) return Press(BView);
+                // (round 496) T: plain or the side's own look, kept ([Editor] "Theme")
+                if (key == SDLK_T) { theme = 1 - theme; version++; if (themeChosen) themeChosen(theme); return std::nullopt; }
                 if (key == SDLK_HOME || key == SDLK_W) return Press(BWhole);
                 if (key == SDLK_N) return Press(BNew);
                 if (key == SDLK_EQUALS || key == SDLK_KP_PLUS) { Zoom(1, mouseX, mouseY); return std::nullopt; }
@@ -1785,6 +1813,9 @@ namespace wow
         if (g->relief.size() == d->labels.size()) d->relief = g->relief;     // (round 456: the View's relief)
         // (round 457, the owner: "your general setting for the preview type stays recorded") the View as last chosen
         d->viewWarText = text(enginetext::DrViewWar);
+        d->theme = std::clamp(ini.GetInt("Editor", "Theme", 0), 0, 1);     // (round 496)
+        d->humanLook = res.Human();
+        d->themeChosen = [this](int t) { ini.SetInt("Editor", "Theme", t); };
         // (round 495) the war map's own look, for a made earth (painted when it's first asked for)
         if (g->generated)
         {

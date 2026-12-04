@@ -224,8 +224,12 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   shaded relief once Phase 3 makes it (round 495: the drawing's View and the earth editor's V go flat, relief, war map,
   [Editor] "Earth view" / "Preview view" 0-2; the war map, battle map and Reshape by points editors are the game's own
   look already; Phase 3's relief joins the same cycle)
-- [ ] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
-  with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes)
+- [~] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
+  with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes).
+  Round 496: the drawing's [Editor] "Theme" 1 (T switches it): the menus' backdrop of the side behind it, its panels
+  darkened over it, the buttons in the side's colours (brass and wood for the Humans, red and green for the Martians),
+  the side's own font. Next: the same look for Reshape by points and the earth editor's preview, the right-click tool
+  menus with the game's icons, the loose logos
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)

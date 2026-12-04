@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-496 (round 496, v0.3.4 update 496)
+
+- **The drawing in the side's own look** (V034-PLAN.md 2.4, an option): T in the war map drawing switches between plain
+  greys (the default) and the side's own look: the side's menu backdrop behind the earth with the panels darkened over
+  it, the buttons brass and wood for the Humans or red and green for the Martians, in the side's own font. Kept as
+  [Editor] "Theme" (0 or 1). The help line names V and T.
+
 ## WoWEngine-update-495 (round 495, v0.3.4 update 495)
 
 - **The war map's own look in the earth editors** (V034-PLAN.md 2.3, 2.8): the drawing's View (V) and the earth editor

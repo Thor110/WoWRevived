@@ -190,3 +190,4 @@ new lines go at the end.
 - Saving or packing anything for the original game now tells you first, in one line, what it will change by itself (sectors left out, groups split, a game file replaced...) - choose it again to go ahead.
 - War map editor: press E to edit the selected sector (no more hunting for the right-click). Walking about in the battle map editor no longer digs up the ground when you press W.
 - Earth editor and drawing: V now also shows your earth exactly as the war map will paint it. Ctrl+Tab hops to the next editor (Ctrl+Shift+Tab back).
+- The war map drawing can now wear your side's colours: press T for the Humans' brass or the Martians' red, over the side's own backdrop.

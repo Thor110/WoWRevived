@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 496
+
+- 2.4, the editors themed, begun with the drawing, the editor drawn most by hand (the menu-built editors already wear the
+  game's menus). **An option, off by default**: plain greys stay the default, as everything new is an option; T switches
+  it in the drawing and it's kept.
+- **The side's look is the game's own**: the menus' backdrop the front end already draws for the side, darkened behind
+  the panels so the earth stays the brightest thing; button colours taken from each side's menus (the Humans' brass and
+  wood, the Martians' red with green for Make); the side's font comes with the side.
+
 ## Round 495
 
 - Phase 2 on (the owner, round 494's words). 2.3 and 2.8 together, as round 493's order put them.
