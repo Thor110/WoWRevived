@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-498 (round 498, v0.3.4 update 498)
+
+- **The side's look for Reshape by points and the earth editor's preview** (V034-PLAN.md 2.4): with [Editor] "Theme"
+  = 1 (T in the drawing, and now T in Reshape by points too) both show the earth on the side's darkened backdrop in a
+  brass (Humans) or red (Martians) frame. One setting for all three. The earth editor's red warning line stays red.
+- **2.18 clarified** (the owner): every unit already has its icon in each side's colours; the duplicates are only the
+  leftover renders of the other side's units in each pack, never seen in the game. 2.18 becomes the last icon step,
+  a far-future tidy of unused frames, and the icon passes are ordered 2.20, 2.25, 2.21, then 2.18.
+
 ## WoWEngine-update-497 (round 497, v0.3.4 update 497)
 
 - **Play's placement hologram** (V034-PLAN.md 2.10, an option): with [Modern] "Placement hologram" = 1, a building

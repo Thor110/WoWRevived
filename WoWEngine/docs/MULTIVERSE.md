@@ -265,7 +265,9 @@ The owner: "the HQ or home base can be anywhere, you should be able to place it 
 - The earth editor's preview shows the earth the same way. **V** on the earth editor switches it. `[Editor] "Preview
   view"` gives the preview its own: -1 (the default) follows Earth view, 0 flat, 1 the relief, 2 the war map's own look (V goes round all three).
 - (Round 496) **T** in the drawing: plain greys, or the side's own look (its menu backdrop behind, brass or red buttons),
-  kept as `[Editor] "Theme"` (0 or 1).
+  kept as `[Editor] "Theme"` (0 or 1). (Round 498) The same setting themes Reshape by points (T there too) and the
+  earth editor's preview: the side's backdrop darkened behind the earth, the earth framed in brass (Humans) or red
+  (Martians).
 - A double click on the preview opens the drawing. `[Editor] "Zoom into the drawing"=300` makes it grow out of the
   preview over 300 milliseconds (0, the default: at once).
 - Restore every setting (Game Options) puts all three back to their defaults.

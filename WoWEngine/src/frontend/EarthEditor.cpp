@@ -95,6 +95,35 @@ namespace wow
 
         enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow };
 
+        // (round 496 / 498, V034-PLAN.md 2.4) the editors' side's look, [Editor] "Theme" 1: the menus' backdrop the
+        // front end drew kept, darkened to keep% (a rectangle in the canvas's origin), and a frame in the side's edge
+        // colour (the Humans' brass, the Martians' red)
+        void DarkenRect(Canvas& canvas, const Rect& r, int keep)
+        {
+            uint32_t* px = canvas.Pixels();
+            const int cw = canvas.Width(), ch = canvas.Height(), ox = canvas.OriginX(), oy = canvas.OriginY();
+            for (int y = std::max(0, oy + r.y); y < std::min(ch, oy + r.y + r.h); y++)
+                for (int x = std::max(0, ox + r.x); x < std::min(cw, ox + r.x + r.w); x++)
+                {
+                    uint32_t& c = px[size_t(y) * size_t(cw) + size_t(x)];
+                    c = 0xFF000000u | ((((c >> 16) & 0xFF) * keep / 100) << 16) | ((((c >> 8) & 0xFF) * keep / 100) << 8) | ((c & 0xFF) * keep / 100);
+                }
+        }
+        uint32_t SideEdge(bool human) { return human ? 0xFFB08A48u : 0xFFA04A30u; }
+        void SideFrame(Canvas& canvas, const Rect& r, bool human, int t = 2)
+        {
+            uint32_t* px = canvas.Pixels();
+            const int cw = canvas.Width(), ch = canvas.Height(), ox = canvas.OriginX(), oy = canvas.OriginY();
+            const uint32_t c = SideEdge(human);
+            for (int y = r.y; y < r.y + r.h; y++)
+                for (int x = r.x; x < r.x + r.w; x++)
+                {
+                    if (x >= r.x + t && x < r.x + r.w - t && y >= r.y + t && y < r.y + r.h - t) continue;
+                    const int sx = ox + x, sy = oy + y;
+                    if (sx >= 0 && sy >= 0 && sx < cw && sy < ch) px[size_t(sy) * size_t(cw) + size_t(sx)] = c;
+                }
+        }
+
         // the earth drawn: each sector its own colour (the seed's), borders dark, the sea deep blue, homes marked
         class EarthMenu : public Menu
         {
@@ -106,6 +135,8 @@ namespace wow
             const std::shared_ptr<const warmap::Geography>* shown = nullptr;
             const bool* busy = nullptr;
             bool warn = false;          // (round 376) the status a note past the original's limits: drawn red
+            int theme = 0;              // (round 498) [Editor] "Theme": 1 the side's look (the backdrop darkened, a frame)
+            bool humanLook = true;
             std::string making;
             mutable const warmap::Geography* drawn = nullptr;
             mutable std::vector<uint32_t> picture;
@@ -132,6 +163,15 @@ namespace wow
                 canvas.SetOrigin(ox, oy);
                 if (!shown) return;
                 const Rect r = Area;
+                // (round 498) themed: the side's backdrop darkened under the earth, in the side's frame; the text's
+                // ground kept before the text so the warning's red finds the text by what changed
+                std::vector<uint32_t> ground;
+                if (theme)
+                {
+                    DarkenRect(canvas, Rect{ r.x - 4, r.y - 4, r.w + 8, r.h + 68 }, 40);
+                    SideFrame(canvas, Rect{ r.x - 6, r.y - 6, r.w + 12, r.h + 72 }, humanLook);
+                }
+                else
                 {
                     // a dark ground for the earth and its line of text
                     uint32_t* px = canvas.Pixels();
@@ -142,6 +182,14 @@ namespace wow
                 }
                 if (!status.empty() || (busy && *busy))
                     {
+                        if (theme && warn)
+                        {
+                            const uint32_t* px = canvas.Pixels();
+                            const int W = canvas.Width(), H = canvas.Height();
+                            for (int y = canvas.OriginY() + r.y + r.h + 6; y < canvas.OriginY() + r.y + r.h + 60; y++)
+                                for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++)
+                                    ground.push_back(x < 0 || y < 0 || x >= W || y >= H ? 0 : px[size_t(y) * size_t(W) + size_t(x)]);
+                        }
                         const std::string line = busy && *busy ? making : status;
                         const Font* font = res.GetFont(0x73);
                         canvas.DrawString(0x73, font ? WrapText(*font, line, r.w) : line, Rect{ r.x, r.y + r.h + 6, r.w, 54 }, TextCentreX, 15);
@@ -150,12 +198,13 @@ namespace wow
                             // red: the text's pixels (anything but the dark ground) kept to their brightness in red
                             uint32_t* px = canvas.Pixels();
                             const int W = canvas.Width(), H = canvas.Height();
+                            size_t at = 0;
                             for (int y = canvas.OriginY() + r.y + r.h + 6; y < canvas.OriginY() + r.y + r.h + 60; y++)
-                                for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++)
+                                for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++, at++)
                                 {
                                     if (x < 0 || y < 0 || x >= W || y >= H) continue;
                                     uint32_t& c = px[size_t(y) * size_t(W) + size_t(x)];
-                                    if (c == 0xFF06080Cu) continue;
+                                    if (theme ? (at < ground.size() && c == ground[at]) : c == 0xFF06080Cu) continue;
                                     const uint32_t v = std::max({ (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF });
                                     c = 0xFF000000u | (v << 16) | ((v / 5) << 8) | (v / 5);
                                 }
@@ -285,6 +334,9 @@ namespace wow
             int dragPoint = -1, dragFromX = 0, dragFromY = 0;
             int borderA = -1, borderB = -1, borderX = 0, borderY = 0;     // (round 388) a border pressed: its two sectors' points
             int mouseX = -1, mouseY = -1;
+            int theme = 0;              // (round 498) [Editor] "Theme", T: the side's look
+            bool humanLook = true;
+            std::function<void(int)> themeChosen;
 
             EarthMapScreen(Resources& res, int background, int group) : Screen(CmdEarthMap, res, background, group) {}
 
@@ -321,9 +373,15 @@ namespace wow
             {
                 const int ox = canvas.OriginX(), oy = canvas.OriginY(), W = canvas.Width(), H = canvas.Height();
                 uint32_t* px = canvas.Pixels();
-                for (int y = oy; y < oy + 480; y++)
-                    for (int x = ox; x < ox + 640; x++)
-                        if (x >= 0 && y >= 0 && x < W && y < H) px[size_t(y) * size_t(W) + size_t(x)] = 0xFF06080Cu;
+                if (theme)      // (round 498) the side's backdrop darkened, the foot line's band darker still
+                {
+                    DarkenRect(canvas, Rect{ 0, 0, 640, 440 }, 60);
+                    DarkenRect(canvas, Rect{ 0, 440, 640, 40 }, 30);
+                }
+                else
+                    for (int y = oy; y < oy + 480; y++)
+                        for (int x = ox; x < ox + 640; x++)
+                            if (x >= 0 && y >= 0 && x < W && y < H) px[size_t(y) * size_t(W) + size_t(x)] = 0xFF06080Cu;
                 const warmap::Geography* g = shown ? shown->get() : nullptr;
                 if (g)
                 {
@@ -364,6 +422,12 @@ namespace wow
                     }
                     if (dragPoint >= 0 && mouseX >= 0)
                         for (int k = -5; k <= 5; k++) { dot(mouseX + k, mouseY, 0xFFFFFFFFu, 0); dot(mouseX, mouseY + k, 0xFFFFFFFFu, 0); }
+                    if (theme)  // the earth in the side's frame
+                    {
+                        const double scale = std::max(double(g->width) / Area.w, double(g->height) / Area.h);
+                        const int pw = int(g->width / scale), ph = int(g->height / scale);
+                        SideFrame(canvas, Rect{ Area.x + (Area.w - pw) / 2 - 2, Area.y + (Area.h - ph) / 2 - 2, pw + 4, ph + 4 }, humanLook);
+                    }
                 }
                 const std::string line = busy && *busy ? making : status && !status->empty() ? *status : help;
                 const Font* font = res.GetFont(0x73);
@@ -478,6 +542,7 @@ namespace wow
                 if (key == SDLK_RIGHTBRACKET) return Command{ CmdEarthSize, 2 };
                 if (key == SDLK_LEFTBRACKET) return Command{ CmdEarthSize, 3 };
                 if (key == SDLK_H) return Command{ CmdEarthSide, 0 };
+                if (key == SDLK_T) { theme = 1 - theme; if (themeChosen) themeChosen(theme); return std::nullopt; }     // (round 498)
                 if (key == SDLK_R) return Command{ CmdEarthReset, 0 };
                 if (key == SDLK_J) return Command{ CmdEarthReset, 2 };     // (round 383: the jelly drag on and off)
                 if (key == SDLK_L) return Command{ CmdEarthReset, 3 };     // (round 383: the pull from the land, a step)
@@ -1572,6 +1637,8 @@ namespace wow
         m->AddHeadingText(text(enginetext::EeMenu));
         m->shown = &earthShown;
         m->busy = &earthBusy;
+        m->theme = std::clamp(ini.GetInt("Editor", "Theme", 0), 0, 1);     // (round 498, the drawing's T)
+        m->humanLook = res.Human();
         // (round 457) the preview's view: its own ([Editor] "Preview view", 0 or 1), else the drawing's (Earth view)
         {
             const int own = ini.GetInt("Editor", "Preview view", -1);
@@ -1696,6 +1763,9 @@ namespace wow
         m->status = &earthStatus;
         m->help = res.String(enginetext::EeMapHelp);
         m->making = res.String(enginetext::EeMaking);
+        m->theme = std::clamp(ini.GetInt("Editor", "Theme", 0), 0, 1);     // (round 498, the drawing's own setting)
+        m->humanLook = res.Human();
+        m->themeChosen = [this](int t) { ini.SetInt("Editor", "Theme", t); };
         m->SetPrevious(CmdEarthEditor);
         return m;
     }

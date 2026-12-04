@@ -192,3 +192,4 @@ new lines go at the end.
 - Earth editor and drawing: V now also shows your earth exactly as the war map will paint it. Ctrl+Tab hops to the next editor (Ctrl+Shift+Tab back).
 - The war map drawing can now wear your side's colours: press T for the Humans' brass or the Martians' red, over the side's own backdrop.
 - New option: Placement hologram. Buildings you place from the Build List show as a see-through green (or red) model of themselves.
+- The side's look (T) now also dresses Reshape by points and the earth editor's preview.

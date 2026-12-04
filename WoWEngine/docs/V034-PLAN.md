@@ -210,8 +210,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 6. 2.13 neutral sectors in the generator, then 2.12 the war map previews on the skirmish menus (both need the
    start's owners known before the game is made)
 7. 2.17 the original earth itself with its homes moved
-8. the icons, one building on the next: 2.18 one icon a unit recoloured, 2.20 icons made for the empty slots, 2.25
-   both sides in every Build List, 2.21 everything with an icon and placeable
+8. the icons, one building on the next, done carefully and in this order (round 497, the owner: "just make sure its
+   very carefully done and ordered for the icon passes"): 2.20 icons made for the empty slots, 2.25 both sides in
+   every Build List (each type's own side's frame), 2.21 everything with an icon and placeable; 2.18 last, and only as
+   the far-future tidy of unused frames (below)
 9. 2.19 the original's limits measured (the editors' baseline level comes from them)
 10. 2.16 each save block its own version and width, then 2.15 every save fixed, updated and sorted
 11. 2.11 every value of a game's state viewable and editable, last, as it gathers all of the above
@@ -228,8 +230,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes).
   Round 496: the drawing's [Editor] "Theme" 1 (T switches it): the menus' backdrop of the side behind it, its panels
   darkened over it, the buttons in the side's colours (brass and wood for the Humans, red and green for the Martians),
-  the side's own font. Next: the same look for Reshape by points and the earth editor's preview, the right-click tool
-  menus with the game's icons, the loose logos
+  the side's own font. Round 498: Reshape by points (T there too) and the earth editor's preview the same, one
+  setting for all three (the backdrop darkened behind the earth, framed in the side's brass or red). Next: the
+  right-click tool menus with the game's icons, the loose logos
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)
@@ -297,6 +300,15 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 - [ ] 2.18 One icon a unit, recoloured for each side (round 461, the owner: "there are duplicate icons per both factions
   ... icons could be given recolours in the long run, they are just renders mostly"): the sprite files hold each icon
   twice, a copy per faction in its colours; one render, recoloured by the side's colours as the models are
+  Round 497, the owner, on what the duplicates are: "there are icons for each unit and each colour ... the build icons
+  for human units have a grey background, the martian ones a green background, not a problem until the fact that both
+  icon packs have both factions units, but with a slightly different recolour to the units which isnt seen in game ...
+  so my thinking was to put that as a far future thing for removing unused files"; then "I think it is all okay, just
+  make sure its very carefully done and ordered for the icon passes". So 2.18 is **not** a recolouring system needed
+  now: every unit already has its icon in each side's colours (ARTWORK.md "The Build List's icon sets"). The only
+  extra is the leftover frames (each pack's other-side units in a slightly different render, never seen in the game),
+  already kept out of the pickers by 2.22's filter. 2.18 stays as the last icon step, a far-future tidy: those unused
+  frames listed and, for a mod or pack that wants it, left out, nothing in the original's files removed.
 - [ ] 2.19 The original's limits measured (round 461, the owner: "learning the limits of the original ojd format and
   executable, such as in how many units and types and ai things it can handle"): begun in ENGINE_LIMITS.md "The .ojd
   files and the executable's counts" (538 unit records up to 1008, 130 AI entries); next, the executable's own bounds

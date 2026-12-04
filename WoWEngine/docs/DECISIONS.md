@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 498
+
+- 2.4 goes on with the two other screens that draw the earth by hand: Reshape by points and the earth editor's
+  preview. **One setting, [Editor] "Theme"**, for all three, so the editors match each other; T switches it in the
+  drawing and in Reshape by points (both drawn by hand, so T is free there); the earth editor itself is a menu and
+  already wears the game's menus, so only its preview's ground and frame change.
+- **The look is the game's backdrop, darkened, and a frame in the side's colour**, the same pieces as round 496's
+  drawing (now shared helpers, DarkenRect and SideFrame). The backdrop is dark in most of the places the earth sits,
+  so the frame carries most of the look there; nothing new is painted.
+- The earth editor's red warning text found its pixels by the old flat ground's colour; on the themed ground the text
+  is found by what drawing it changed (the ground kept first).
+- **2.18 re-read with the owner** (round 497's message): "there are icons for each unit and each colour ... the build
+  icons for human units have a grey background, the martian ones a green background ... both icon packs have both
+  factions units, but with a slightly different recolour to the units which isnt seen in game ... so my thinking was
+  to put that as a far future thing for removing unused files"; "I think it is all okay, just make sure its very
+  carefully done and ordered for the icon passes". So 2.18 is no recolouring system: it is the far-future tidy of the
+  unused frames, done last, and only by leaving them out (a list, and for a mod or pack that wants it), never by
+  removing anything from the original's files. The icon passes go 2.20 (empty slots filled), 2.25 (each type's own
+  side's frame in every list), 2.21 (everything placeable), then 2.18.
+
 ## Round 497
 
 - 2.10 finished: play's placement gets the editor's hologram, **as an option, off by default**; the original's green or
