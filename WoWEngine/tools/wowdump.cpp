@@ -47,6 +47,7 @@
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
 #include "warmap/EarthPaint.h"
+#include "warmap/RealEarth.h"
 #include "warmap/WarMapData.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
@@ -587,6 +588,20 @@ int main(int argc, char** argv)
         if (first == "--earth-picture" && argc == 6)
         {
             if (const char* folder = std::getenv("WOWENGINE_FRACTALS")) wow::fractal::SetTemplates(wow::fractal::LoadFolder(folder));
+            // (round 530) a real earth's heights: WOWENGINE_REAL=<folder> holding <name>.asc
+            if (const char* folder = std::getenv("WOWENGINE_REAL"))
+            {
+                const std::string dir = folder;
+                wow::warmap::SetRealLoader([dir](const std::string& name, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+                    std::ifstream in(dir + "/" + name + ".asc", std::ios::binary);
+                    if (!in) return std::nullopt;
+                    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    std::string why;
+                    auto grid = wow::warmap::ParseAsciiGrid(text, &why);
+                    if (!grid) { std::fprintf(stderr, "real earth %s: %s\n", name.c_str(), why.c_str()); return std::nullopt; }
+                    return wow::warmap::ProjectGrid(*grid, wow::warmap::ProjectionFor(w, h), w, h);
+                });
+            }
             auto line = wow::skirmish::Parse(argv[3]);
             if (!line || !line->Multiverse()) { std::fprintf(stderr, "not a Multiverse settings line: %s\n", argv[3]); return 1; }
             const char side = char(std::toupper(uint8_t(argv[4][0])));

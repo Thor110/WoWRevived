@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 530
+
+- **ESRI ASCII grids**: the simplest format every elevation source can export (GDAL's gdal_translate -of AAIGrid,
+  QGIS, the public sets' own download pages), plain text, read with no library; a mod can ship one. Nothing is
+  fetched: the game never goes online for an earth.
+- **Through the measured projection**: a real place goes to the pixel the original's own map puts it at, so a real
+  British Isles lies over the original's picture (checked against a public 1 km land mask: the coasts meet the
+  original's all round, the far north a little short on the original as round 529 found). Another region is the
+  same projection with its own middle, to come.
+- **The heights as a square root**: the lowlands keep some relief beside the mountains (Ben Nevis would otherwise
+  flatten England); the sea's depth in metres halved is the relief the painter's shallows read (Relief shallows 90
+  is the continental shelf's 180 metres).
+- **The seed still lays the sectors**: the land is the world's, the sectors over it the generator's, so every seed
+  is another war on the same earth; the editors' moves, paints and cuts work on it as on any made earth.
+- **The sea is anything at or below 0 metres**, so a real lake above the sea's level (Loch Ness, Lough Neagh) is land
+  for now: lakes as water are with 3.3b's painting.
+- **The projection uses sin and cos**, unlike the generator's own arithmetic, so a real earth is the same on two
+  machines only as far as their maths libraries agree to the last bit (a pixel at a coast at most); a network game
+  on one needs the same file on both machines anyway.
+
 ## Round 529
 
 - **The angle and folds are a map projection**: the Human map's faint lines turned out to be a real graticule, so

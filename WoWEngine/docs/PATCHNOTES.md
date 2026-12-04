@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-530 (round 530, v0.3.4 update 530)
+
+- **Real earths** (V034-PLAN.md 3.5, the first step): `real=<name>` in a Multiverse seed line makes the earth from a
+  file of real heights, `Multiverse\Real\<name>.asc` (an ESRI ASCII grid of metres by longitude and latitude, the
+  plain text grid GDAL, QGIS and the public elevation sets export; the player's or a mod's, nothing is fetched). It is
+  laid through the original Human map's own projection (round 529), so the British Isles come out where, and as
+  large as, they are on the original's war map: its land is where the heights are above the sea, its hills and the
+  sea's depths drawn from the real ones, and the seed lays the sectors over it as on any made earth.
+- `wowdump --earth-picture` reads real earths from the folder `WOWENGINE_REAL` names.
+- 172 tests.
+
 ## WoWEngine-update-529 (round 529, v0.3.4 update 529)
 
 - **The Human map's grid, measured** (V034-PLAN.md 3.2b): the faint lines on the original Human war map are lines of

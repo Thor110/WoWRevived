@@ -1,0 +1,42 @@
+#pragma once
+// (round 530, V034-PLAN.md 3.5, TASKLIST O6) The real world as an earth, at the original war map's scale. A file of
+// real heights and depths, the player's or a mod's (nothing fetched: Multiverse\Real\<name>.asc), is read and laid
+// through the original Human map's own projection (warmap/Graticule, measured from HWM in round 529) onto the earth's
+// canvas: a degree of latitude 274 pixels, so the British Isles come out as large, and where, as on the original's
+// picture. Its land (above 0 metres) and its relief (the heights) are the earth's; the sea's depth its shallows and
+// deeps; the generator lays its sectors over it from the seed as on any made earth (real=<name> in the seed line).
+//
+// The file is an ESRI ASCII grid (.asc, the plain text grid GDAL, QGIS and the public elevation sets' own sites
+// export): a header (ncols, nrows, xllcorner or xllcenter, yllcorner or yllcenter, cellsize, NODATA_value) and then
+// the rows of heights in metres from the north down, longitudes and latitudes in degrees. No SDL.
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "warmap/Graticule.h"
+
+namespace wow::warmap
+{
+    struct RealGrid
+    {
+        int cols = 0, rows = 0;
+        double west = 0, south = 0, cell = 0;      // the grid's south-west corner (of its corner cell) and cell size, degrees
+        double nodata = -9999;
+        std::vector<float> z;                       // rows * cols metres, row 0 the northernmost
+        // the height at a longitude and latitude, bilinear between the cells' middles; false outside or on no data
+        bool Sample(double lon, double lat, float& metres) const;
+    };
+    // the grid from an .asc file's text; nothing (and why) if it can't be read
+    std::optional<RealGrid> ParseAsciiGrid(const std::string& text, std::string* why = nullptr);
+
+    // a canvas's heights in metres (land above 0), each pixel the grid's at its longitude and latitude through the
+    // projection; outside the grid (or on no data) the sea, 100 metres down
+    struct RealHeights { int width = 0, height = 0; std::vector<float> metres; };
+    RealHeights ProjectGrid(const RealGrid& grid, const Projection& p, int width, int height);
+
+    // the front end says how a real earth's file is found and laid on a canvas of w x h (by its name; nothing if
+    // there's none), as for drawn earths; without one, a real earth is made as any other
+    void SetRealLoader(std::function<std::optional<RealHeights>(const std::string& name, int w, int h)> loader);
+    std::optional<RealHeights> LoadReal(const std::string& name, int w, int h);
+}

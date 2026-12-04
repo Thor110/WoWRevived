@@ -4,6 +4,7 @@
 // that they agree with each other, and the calendar and route search the war map uses.
 #include "warmap/Generate.h"
 #include "warmap/EarthPaint.h"
+#include "warmap/RealEarth.h"
 #include <iterator>
 #include <set>
 #include "Test.h"
@@ -1486,4 +1487,65 @@ TEST("earth pictures: the Human map's grid, measured, and painted on the sea onl
         if (a[i] != b[i]) (g->labels[i] == 0 ? sea : land)++;
     CHECK(sea > 5000);
     CHECK(land == 0);
+}
+
+// (round 530, 3.5) a real earth: an .asc grid read (corner or centre header), laid through the original's projection,
+// its land where the heights are above 0 and its highest ground highest in the relief; the generator's sectors on it
+TEST("real earths: heights read, laid at the original's scale, made into an earth")
+{
+    // a degree square of land (54-55 N, 3-2 W) rising to a peak, the sea round it; cells of a tenth of a degree
+    std::string text = "ncols 40\nnrows 40\nxllcorner -4.5\nyllcorner 53.0\ncellsize 0.1\nNODATA_value -9999\n";
+    for (int r = 0; r < 40; r++)
+    {
+        for (int c = 0; c < 40; c++)
+        {
+            const double lon = -4.5 + (c + 0.5) * 0.1, lat = 57.0 - (r + 0.5) * 0.1;
+            const bool land = lon > -3.0 && lon < -2.0 && lat > 54.0 && lat < 55.0;
+            const double peak = 900.0 - 1500.0 * std::hypot(lon + 2.5, lat - 54.5);
+            text += std::to_string(land ? std::max(20, int(peak)) : -50) + (c < 39 ? " " : "\n");
+        }
+    }
+    std::string why;
+    auto grid = wow::warmap::ParseAsciiGrid(text, &why);
+    REQUIRE(grid.has_value());
+    CHECK(grid->cols == 40 && grid->rows == 40);
+    float m = 0;
+    CHECK(grid->Sample(-2.5, 54.5, m) && m > 700);
+    CHECK(grid->Sample(-4.0, 56.0, m) && m < 0);
+    CHECK(!grid->Sample(5.0, 54.5, m));
+    CHECK(!wow::warmap::ParseAsciiGrid("ncols 4\nnrows 4\ncellsize 1\n1 2 3", &why).has_value());
+    auto centred = wow::warmap::ParseAsciiGrid("ncols 2\nnrows 2\nxllcenter 0.5\nyllcenter 10.5\ncellsize 1\n1 2\n3 4\n");
+    REQUIRE(centred.has_value());
+    CHECK(centred->west == 0.0 && centred->south == 10.0);
+
+    const int W = wow::warmap::OriginalWidth, H = wow::warmap::OriginalHeight;
+    wow::warmap::SetRealLoader([&](const std::string& name, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+        if (name != "square") return std::nullopt;
+        return wow::warmap::ProjectGrid(*grid, wow::warmap::ProjectionFor(w, h), w, h);
+    });
+    wow::warmap::EarthSettings e;
+    e.seed = 0x4F2A91C300002ull;
+    e.sectors = 4;
+    e.real = "square";
+    auto g = wow::warmap::GenerateEarth(e);
+    wow::warmap::SetRealLoader(nullptr);
+    REQUIRE(g != nullptr);
+    REQUIRE(g->width == W && g->height == H);
+    const auto p = wow::warmap::OriginalProjection();
+    double x, y;
+    auto at = [&](double lon, double lat) { wow::warmap::ToMap(p, lon, lat, x, y); return size_t(int(y)) * size_t(W) + size_t(int(x)); };
+    CHECK(g->labels[at(-2.5, 54.5)] != 0);          // the middle: land, a sector's
+    CHECK(g->labels[at(-2.1, 54.9)] != 0);          // near its corner: land
+    CHECK(g->labels[at(-3.5, 54.5)] == 0);          // west of it: sea
+    CHECK(g->labels[at(-2.5, 55.5)] == 0);          // north of it: sea
+    CHECK(g->relief[at(-2.5, 54.5)] > g->relief[at(-2.1, 54.9)]);
+    std::set<int> sectors;
+    for (uint8_t v : g->labels) if (v >= 1 && v <= 30) sectors.insert(v);
+    CHECK(sectors.size() == 4);
+    // a line keeps it
+    auto s = wow::skirmish::Parse("v3 seed=4F2A-91C3-0000-2 kind=multiverse sectors=4 real=british-isles");
+    REQUIRE(s.has_value());
+    CHECK(s->real == "british-isles");
+    CHECK(wow::warmap::EarthOf(*s).real == "british-isles");
+    CHECK(wow::skirmish::Describe(*s).find(" real=british-isles") != std::string::npos);
 }

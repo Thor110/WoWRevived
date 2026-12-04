@@ -424,6 +424,11 @@ back).
 Round 529: `[Modern] "Human map grid"` (degrees between lines, 0 none), `"Human map grid folds"` (hundredths of the
 original's), `"Human map paper rows"`: the original Human map's graticule (WARMAP.md) over a made earth's sea, at the
 original's scale, its upright meridian as far across the canvas and 50 north as far from the bottom as on HWM.
+Round 530: `real=<name>`, a real earth: `Multiverse\Real\<name>.asc`, an ESRI ASCII grid (header ncols, nrows,
+xllcorner / xllcenter, yllcorner / yllcenter, cellsize, NODATA_value; rows of metres from the north), laid on the
+canvas through the original's projection (WARMAP.md "The Human map's grid"): land above 0 metres, relief the square
+root of the height, the sea's depth its shallows and deeps, islands of 300 pixels and more kept; the seed lays the
+sectors. A file not found is logged and the earth is made as without it.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

@@ -1,5 +1,6 @@
 // (round 369) A Multiverse earth from a seed: warmap/Generate.h, docs/MULTIVERSE.md "What the generator makes".
 #include "warmap/Generate.h"
+#include "warmap/RealEarth.h"
 
 #include "core/Deployment.h"
 #include "core/Fractal.h"
@@ -395,6 +396,8 @@ namespace wow::warmap
             for (uint8_t v : shape->labels) if (v <= SectorCapacity) most = std::max(most, int(v));
             sectors = std::max(2, most);
         }
+        // (round 530, 3.5) a real earth's heights, laid on this canvas through the original's projection
+        const std::optional<RealHeights> real = shape ? std::nullopt : LoadReal(settings.real, W, H);
         auto shapeAt = [&](int x, int y) -> int {
             if (!shape) return 0;
             const int sx = x * shape->width / W, sy = y * shape->height / H;
@@ -454,6 +457,14 @@ namespace wow::warmap
                     elevation[idx(x, y)] = float(e);
                 }
         }
+        // (round 530) a real earth: the land its heights (a square root, so the lowlands keep some relief beside the
+        // mountains), the sea its depths; the sea's level 0
+        if (real)
+            for (size_t i = 0; i < N; i++)
+            {
+                const double m = real->metres[i];
+                elevation[i] = m > 0 ? float(0.02 + std::sqrt(m) / 40.0) : float(std::max(-1.0, m / 1000.0));
+            }
         float threshold;
         {
             std::vector<float> sample;
@@ -462,6 +473,7 @@ namespace wow::warmap
             std::nth_element(sample.begin(), sample.begin() + std::ptrdiff_t(k), sample.end());
             threshold = sample[k];
         }
+        if (real) threshold = 0.0f;
         // (round 383, the owner: "drag one off so that it is an island on its own") a sector's point moved out to sea
         // raises an island under it, about a sector's size
         std::vector<size_t> keepPieces;
@@ -548,7 +560,8 @@ namespace wow::warmap
             const int biggest = int(std::max_element(sizes.begin(), sizes.end()) - sizes.begin());
             int total = 0;
             for (int n : sizes) total += n;
-            const int least = islands > 0 ? std::max(400, total / (sectors * 50)) : 1 << 30;
+            // (round 530: a real earth keeps every island of 300 pixels and more, its specks of rock dropped)
+            const int least = real ? 300 : islands > 0 ? std::max(400, total / (sectors * 50)) : 1 << 30;
             // (round 383) and the pieces a moved point stands on, kept whatever their size
             std::vector<bool> kept(sizes.size(), false);
             for (size_t k : keepPieces) if (land[k] && comp[k] >= 0) kept[size_t(comp[k])] = true;
@@ -1210,6 +1223,7 @@ namespace wow::warmap
         for (int p : landPixels) top = std::max(top, elevation[size_t(p)]);
         for (size_t i = 0; i < N; i++)
             g->relief[i] = land[i] ? uint8_t(std::clamp((elevation[i] - threshold) / std::max(1e-6f, top - threshold) * 255.0f, 0.0f, 255.0f))
+                                   : real ? uint8_t(std::clamp(-real->metres[i] / 2.0f, 0.0f, 255.0f))     // (round 530: its depth)
                                    : uint8_t(std::min<int>(offshore[i] / 3, 255));
         g->width = W;
         g->height = H;

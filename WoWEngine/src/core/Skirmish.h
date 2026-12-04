@@ -79,6 +79,7 @@ namespace wow::skirmish
         std::string paint;      // (round 404) the sea and land brush's circles ("x:y:r:land,..."; warmap::ParsePaints)
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)
         std::string edges;      // (round 390) borders' own roughness ("3:7:90,2:5:0"; warmap::ParseEdges)
+        std::string real;       // (round 530, V034-PLAN 3.5) a real earth: its heights file's name (Multiverse\Real\<name>.asc)
         std::string drawn;      // (round 451) an earth drawn by hand: its picture's name (Multiverse\Drawn\<name>.png)
         // (round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per sector")
         // each side's home sector put by hand (homes=H:M, the Humans' first); 0: the generator's choice

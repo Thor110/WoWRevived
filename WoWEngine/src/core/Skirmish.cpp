@@ -125,6 +125,7 @@ namespace wow::skirmish
             if (!s.paint.empty()) out += " paint=" + s.paint;
             if (!s.tint.empty()) out += " tint=" + s.tint;
             if (!s.drawn.empty()) out += " drawn=" + s.drawn;
+            if (!s.real.empty()) out += " real=" + s.real;
             if (s.humanHome || s.martianHome) out += " homes=" + std::to_string(s.humanHome) + ":" + std::to_string(s.martianHome);
             if (!s.edges.empty()) out += " edges=" + s.edges;
             if (!s.fractal.empty())
@@ -223,6 +224,7 @@ namespace wow::skirmish
                 s.humanHome = h >= 1 && h <= MaxSectors ? h : 0;
                 s.martianHome = m >= 1 && m <= MaxSectors && m != s.humanHome ? m : 0;
             }
+            else if (key == "real") { s.real.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.real.size() < 64) s.real += c; }
             else if (key == "drawn") { s.drawn.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.drawn.size() < 64) s.drawn += c; }
             else if (key == "tint") { s.tint.clear(); for (char c : value) if (std::isxdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.tint += c; }
             else if (key == "paint") { s.paint.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.paint += c; }

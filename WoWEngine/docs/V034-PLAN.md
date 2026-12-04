@@ -474,7 +474,11 @@ The order (round 524):
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on
   HWM, the generator laying its sectors over it, 3.1's painter drawing it; its own seed key (the region, the sectors'
   count, the scale). (Round 529: the scale and projection are now known, warmap::OriginalProjection: a real place's
-  latitude and longitude go straight to the original's pixels.) First the British Isles themselves from real heights (so it can be laid beside the original's
+  latitude and longitude go straight to the original's pixels.) Round 530, the first step: real=<name>,
+  Multiverse\Real\<name>.asc (ESRI ASCII grid) laid through the projection (warmap/RealEarth), its land, relief and
+  depths the earth's, the seed's sectors over it; checked against a public 1 km land mask (the coasts meet the
+  original's). Next: another region's middle (keys for its centre), real lakes, the sectors following real borders
+  or counties if a file gives them. First the British Isles themselves from real heights (so it can be laid beside the original's
   picture and compared), then a region, then the world in pieces
 
 Phase 3 ends as each phase does: `full.sh`, screenshots in all five languages at 640 x 480 (a made earth's picture

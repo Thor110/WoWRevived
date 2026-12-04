@@ -34,6 +34,7 @@
 #include "core/Package.h"
 #include "core/StateSpace.h"
 #include "warmap/Generate.h"
+#include "warmap/RealEarth.h"
 #include "warmap/WarMap.h"
 #include "warmap/Drawing.h"
 #include "warmap/DrawScript.h"
@@ -1812,6 +1813,28 @@ namespace wow
                     return warmap::DrawnFromPicture(img.rgba.data(), img.width, img.height);
                 }
                 catch (const std::exception& e) { SDL_Log("Multiverse: the drawing %s can't be read (%s)", name.c_str(), e.what()); return std::nullopt; }
+            });
+        }
+        // (round 530, V034-PLAN 3.5) a real earth's heights: Multiverse\Real\<name>.asc, laid on the canvas through
+        // the original's projection (warmap/RealEarth), the last one read kept for the next earth of the same size
+        static bool realLoader = false;
+        if (!realLoader)
+        {
+            realLoader = true;
+            warmap::SetRealLoader([this](const std::string& name, int w, int h) -> std::optional<warmap::RealHeights> {
+                static std::mutex lock;
+                static std::string keptName;
+                static std::optional<warmap::RealHeights> kept;
+                std::lock_guard<std::mutex> hold(lock);
+                if (kept && keptName == name && kept->width == w && kept->height == h) return kept;
+                auto path = files.Resolve("Multiverse\\Real\\" + name + ".asc");
+                if (!path) { SDL_Log("Multiverse: no real earth %s.asc", name.c_str()); return std::nullopt; }
+                std::string why;
+                auto grid = warmap::ParseAsciiGrid(ReadFileText(*path), &why);
+                if (!grid) { SDL_Log("Multiverse: the real earth %s can't be read (%s)", name.c_str(), why.c_str()); return std::nullopt; }
+                kept = warmap::ProjectGrid(*grid, warmap::ProjectionFor(w, h), w, h);
+                keptName = name;
+                return kept;
             });
         }
         if (warmap::HasOriginalShape() || !activeEarthLine.empty()) return;

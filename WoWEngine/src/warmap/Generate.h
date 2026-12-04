@@ -63,6 +63,10 @@ namespace wow::warmap
         // makes what a picture can't say (the relief, the names, the battle maps borrowed). The moves, cuts, grows,
         // edges and paints are for made earths and are left out of a drawn one.
         std::string drawn;
+        // (round 530, V034-PLAN 3.5) a real earth: the name of a file of real heights (Multiverse\Real\<name>.asc,
+        // warmap/RealEarth) laid on the canvas through the original's projection; its land and relief are the earth's,
+        // the seed only lays the sectors over it
+        std::string real;
         // (round 453, the owner: "the HQ or home base can be anywhere") each side's home sector put by hand, as
         // numbered on the earth made; 0 (or a number the earth hasn't): the generator's own choice
         int humanHome = 0, martianHome = 0;
@@ -116,6 +120,7 @@ namespace wow::warmap
         e.originalShape = s.shape == 1;
         e.paints = ParsePaints(s.paint);
         e.drawn = s.drawn;
+        e.real = s.real;
         e.humanHome = s.humanHome;
         e.martianHome = s.martianHome;
         for (const char* p = s.cut.c_str(); *p;)
