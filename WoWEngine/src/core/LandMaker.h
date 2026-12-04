@@ -50,6 +50,12 @@ namespace wow::landmaker
     // (round 409, TASKLIST A6, the clone brush) a disc of the picture (its texels and water) copied from one place to another, the undrawn left as they were;
     // the ground the original painted (its roads, fields, towns) carried to where it's wanted
     void CloneGround(Ground& ground, int fromX, int fromY, int toX, int toY, int radius);
+    // (round 535, V034-PLAN.md 3.4, the ground painted to follow the hills) the same, `original`'s painting draped over
+    // the new heights: each pixel the texel the original drew at the same place on the ground (its column and row,
+    // through the original's own heights to its picture), wherever the made cell is water or land as the original's
+    // there; elsewhere (new lakes, causeways) as WriteCls. So the original's fields, roads and river banks lie where
+    // they were, over the new hills, with no blocks.
+    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed);
     // the projected top of a map's ground (GroundImage's y = 0)
     int GroundTop(const Terrain& cls);
     // the ATM bytes: the land's own
@@ -64,6 +70,11 @@ namespace wow::landmaker
     // larger ones joined to the largest by a causeway three cells wide across the shortest water (MakeLand does it);
     // the number joined
     int JoinLand(Land& land);
+    // (round 535, V034-PLAN.md 3.4, "the cliffs smoothed") the land lowered near the water so its banks slope down to
+    // it: no vertex higher than `base` + `rise` for each vertex's distance from the nearest water vertex (height 0;
+    // 8-way, diagonals 1.4), so a bank climbs at most about `rise` a cell. The water and the land's shape farther off
+    // are untouched; the cells' slopes aren't redone (JoinLand does). The number of vertices lowered.
+    int EaseShores(Land& land, int base = 3, int rise = 5);
     // (round 408, the owner: "ironclad or boat vessels spawning on land ... be strict about checking against that")
     // the side of the largest square of water cells, the room a boat is deployed into
     int LargestSeaSquare(const Land& land);

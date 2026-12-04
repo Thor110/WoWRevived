@@ -15,8 +15,12 @@ namespace wow::package
         Made m;
         const landmaker::Ground ground = landmaker::GroundImage(src);
         // (round 408) a coastal sector's with room for its boats (landmaker::MakeSeaLand)
-        m.land = water >= WaterFor(false) ? landmaker::MakeSeaLand(seed, src.width, src.height, water)
-                                          : landmaker::MakeLand(seed, src.width, src.height, water);
+        // (round 535, 3.4) the borrowed map's sea, rivers and lakes are kept (round 439), so a sector has its coast and
+        // its room for boats already: the made land is new hills and no water of its own (before, a fifth of it more
+        // sea on a coast and lakes inland, laid over the original's land, its towns and the bases' sites, and drawn
+        // flat, as the original painted no water there)
+        (void)water;
+        m.land = landmaker::MakeLand(seed, src.width, src.height, 0);
         // (round 438, the owner: the AI "can traverse the new terrain easily and properly"; an arena on made land found
         // Human vehicles deployed where the borrowed map has its sea, which the computer player's routes, sites and
         // entry points (the original sector's) know nothing of: they were never reached) the borrowed map's sea kept
@@ -32,12 +36,14 @@ namespace wow::package
                     for (int vy = y; vy <= y + 1; vy++)
                         for (int vx = x; vx <= x + 1; vx++) m.land.heights[size_t(vy) * size_t(m.land.width) + size_t(vx)] = 0;
                 }
+            // (round 535, 3.4) the banks of the kept water eased down to it, not a cliff of the made land's height
+            landmaker::EaseShores(m.land);
             landmaker::JoinLand(m.land);
         }
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);
         m.land.heightScale = int32_t(src.header[11]);
-        m.cls = landmaker::WriteCls(m.land, ground, seed);
+        m.cls = landmaker::WriteClsDraped(m.land, ground, src, seed);     // (round 535: draped, not at an offset)
         m.atm = landmaker::WriteAtm(m.land);
         return m;
     }

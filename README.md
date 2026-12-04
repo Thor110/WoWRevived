@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Made battle maps draped**: made battle maps (lands=1, 2) show the original's own painting draped over the new hills, the banks sloping to the water, no squares.
 - **Scenery on made battle maps** (experimental): `lands=2` makes each sector's battle map from the seed and keeps the original's trees, houses, lamps and fences wherever the new ground lets them stand.
 - **Martian map weather moving**: `[Modern] "Martian map weather moving"` (0 off, 1 on): with Martian map weather, its cloud drifts over the sea (wisps over the land) as the map is shown.
 - **Real earths anywhere**: `realat=<lon>:<lat>` (the map's middle) and `realscale=<percent>` (100: the original's 274 pixels a degree) with `real=`; the Human map grid follows the region's own meridians.

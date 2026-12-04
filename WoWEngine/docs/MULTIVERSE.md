@@ -441,6 +441,11 @@ slope 5 or less, else moved to the nearest such cell within 4, else left out; an
 or less and no water lies within 2 cells; bridges only still over water. Written as dat\mvNN.nsb (skNN in a battle
 skirmish) each battle and loaded in place of the original's. The arena, six seeds, lands=1 against lands=2: the same
 side won each, the undecided stayed undecided.
+Round 535: made battle maps look made: the ground the original's painting draped over the new heights
+(landmaker::WriteClsDraped: each pixel the texel the original drew at the same place on the ground), the kept water's
+banks eased (landmaker::EaseShores: no land above 3 + 5 a vertex from the water) and no water of its own (MakeLand with
+water 0: the original's rivers, lakes and sea are the map's). Six seeds in the arena against the original's land: the
+same winners.
 Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
 sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
 orange haze strongest within about 500 pixels of the map's edges.

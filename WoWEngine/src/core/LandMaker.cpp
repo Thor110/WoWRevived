@@ -57,7 +57,8 @@ namespace wow::landmaker
             for (int x = 0; x < width; x++) e[size_t(y) * size_t(width) + size_t(x)] = Fbm(Mix(seed ^ 0x1A2Dull), x / 48.0, y / 48.0, 5);
         std::vector<double> sorted = e;
         std::sort(sorted.begin(), sorted.end());
-        const double sea = sorted[std::min(sorted.size() - 1, sorted.size() * size_t(std::clamp(water, 0, 95)) / 100)];
+        // (round 535) water 0: no sea of its own at all (made battle maps: the original's water is kept instead)
+        const double sea = water <= 0 ? sorted.front() - 1.0 : sorted[std::min(sorted.size() - 1, sorted.size() * size_t(std::clamp(water, 0, 95)) / 100)];
         const double top = sorted.back();
         l.heights.resize(e.size());
         for (size_t i = 0; i < e.size(); i++)
@@ -79,6 +80,34 @@ namespace wow::landmaker
     // (round 438, the owner: "make sure they can traverse the new terrain easily and properly": an arena on made land
     // found Human vehicles deployed on a pocket of land the made water had cut off, never reached and never moving)
     int JoinLandOnce(Land& l);
+    int EaseShores(Land& l, int base, int rise)
+    {
+        const int w = l.width, h = l.height;
+        if (w < 2 || h < 2 || l.heights.size() < size_t(w) * size_t(h)) return 0;
+        // a chamfer distance from the water, in tenths of a vertex (10 straight, 14 diagonal), two passes
+        constexpr int Far = 1 << 20;
+        std::vector<int> d(size_t(w) * size_t(h), Far);
+        for (size_t i = 0; i < d.size(); i++) if (l.heights[i] == 0) d[i] = 0;
+        auto relax = [&](int x, int y, int dx, int dy, int cost) {
+            const int nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) return;
+            int& here = d[size_t(y) * size_t(w) + size_t(x)];
+            here = std::min(here, d[size_t(ny) * size_t(w) + size_t(nx)] + cost);
+        };
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) { relax(x, y, -1, 0, 10); relax(x, y, 0, -1, 10); relax(x, y, -1, -1, 14); relax(x, y, 1, -1, 14); }
+        for (int y = h - 1; y >= 0; y--)
+            for (int x = w - 1; x >= 0; x--) { relax(x, y, 1, 0, 10); relax(x, y, 0, 1, 10); relax(x, y, 1, 1, 14); relax(x, y, -1, 1, 14); }
+        int lowered = 0;
+        for (size_t i = 0; i < d.size(); i++)
+        {
+            if (l.heights[i] == 0 || d[i] >= Far) continue;
+            const int cap = std::clamp(base + rise * d[i] / 10, 1, 255);
+            if (l.heights[i] > cap) { l.heights[i] = uint8_t(cap); lowered++; }
+        }
+        return lowered;
+    }
+
     int JoinLand(Land& l)
     {
         int all = 0;
@@ -379,7 +408,19 @@ namespace wow::landmaker
         return top;
     }
 
-    namespace { thread_local int alignedTop = 1 << 30; }
+    namespace
+    {
+        thread_local int alignedTop = 1 << 30;
+        thread_local const Terrain* drapeFrom = nullptr;     // (round 535) WriteClsDraped's original
+    }
+
+    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed)
+    {
+        drapeFrom = &original;
+        std::vector<uint8_t> out = WriteCls(land, ground, seed);
+        drapeFrom = nullptr;
+        return out;
+    }
 
     void CloneGround(Ground& g, int fromX, int fromY, int toX, int toY, int radius)
     {
@@ -466,6 +507,31 @@ namespace wow::landmaker
             return t ? t : uint8_t(1);
         };
 
+        // (round 535) draped: each pixel's texel the original's at the same place on the ground (its column and row
+        // through the original's own heights to its picture), where the made cell is water or land as the original's
+        const Terrain* drape = drapeFrom && drapeFrom->width == w && drapeFrom->height == h ? drapeFrom : nullptr;
+        int drapeTop = 0, drapeOff = 0;
+        uint32_t drapeMask = 0xFF;
+        double drapeCell = 0, drapeRow = 0, drapeHs = 0;
+        if (drape)
+        {
+            drapeTop = GroundTop(*drape);
+            drapeOff = int32_t(drape->header[12]);
+            drapeMask = drape->header[13] ? drape->header[13] : 0xFF;
+            drapeCell = int32_t(drape->header[9]) / 65536.0;
+            drapeRow = int32_t(drape->header[10]) / 65536.0;
+            drapeHs = int32_t(drape->header[11]) / 65536.0;
+        }
+        auto drapedTexel = [&](double u, double v) -> uint8_t {
+            const int c0 = std::clamp(int(u), 0, w - 2), r0 = std::clamp(int(v), 0, h - 2);
+            const double fu = std::clamp(u - c0, 0.0, 1.0), fv = std::clamp(v - r0, 0.0, 1.0);
+            auto H = [&](int r, int c) { return double(drape->heights[size_t(r) * size_t(w) + size_t(c)] & drapeMask); };
+            const double hh = (H(r0, c0) * (1 - fu) + H(r0, c0 + 1) * fu) * (1 - fv) + (H(r0 + 1, c0) * (1 - fu) + H(r0 + 1, c0 + 1) * fu) * fv;
+            const int gx = int(std::floor(u * drapeCell)), gy = int(std::floor(v * drapeRow - hh * drapeHs)) - drapeOff - drapeTop;
+            if (gx < 0 || gy < 0 || gx >= ground.width || gy >= ground.height) return 0;
+            return ground.texels[size_t(gy) * size_t(ground.width) + size_t(gx)];
+        };
+
         // every half cell's patch, the same bytes kept once
         std::map<std::string, uint16_t> known, shapes;
         std::vector<std::string> patches;
@@ -481,6 +547,13 @@ namespace wow::landmaker
                 const bool shore = std::min({ tl.h, tr.h, bl.h, br.h }) < 1.0 && std::max({ tl.h, tr.h, bl.h, br.h }) >= 1.0;
                 const int type = land.atm[size_t(row) * size_t(w - 1) + size_t(col)] & 15;
                 const bool wet = type >= 1 && type <= 3;
+                bool sameKind = false;
+                if (drape)
+                {
+                    const size_t ci = size_t(row) * size_t(w - 1) + size_t(col);
+                    const int was = ci < drape->tiles.size() ? drape->tiles[ci] & 15 : 4;
+                    sameKind = (was >= 1 && was <= 3) == wet;
+                }
                 for (int half = 0; half < 2; half++)
                 {
                     // even: the lower-left triangle (top left, bottom left, bottom right); odd: the upper-right
@@ -542,6 +615,21 @@ namespace wow::landmaker
                         bytes.push_back(char(uint8_t(count)));
                         for (int i = 0; i < count; i++)
                         {
+                            if (sameKind)
+                            {
+                                // the pixel's place on the ground from its triangle's corners (barycentric)
+                                const double px = xs + i + 0.5, py = yc;
+                                const double d = double(t[1].y - t[2].y) * (t[0].x - t[2].x) + double(t[2].x - t[1].x) * (t[0].y - t[2].y);
+                                if (d != 0)
+                                {
+                                    const double l0 = (double(t[1].y - t[2].y) * (px - t[2].x) + double(t[2].x - t[1].x) * (py - t[2].y)) / d;
+                                    const double l1 = (double(t[2].y - t[0].y) * (px - t[2].x) + double(t[0].x - t[2].x) * (py - t[2].y)) / d;
+                                    const double l2 = 1 - l0 - l1;
+                                    const double u = col + l0 * (t[0].corner & 1) + l1 * (t[1].corner & 1) + l2 * (t[2].corner & 1);
+                                    const double v = row + l0 * (t[0].corner >> 1) + l1 * (t[1].corner >> 1) + l2 * (t[2].corner >> 1);
+                                    if (const uint8_t tx = drapedTexel(u, v)) { bytes.push_back(char(tx)); continue; }
+                                }
+                            }
                             bool here = wet;
                             if (shore)
                             {

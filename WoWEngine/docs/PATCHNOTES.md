@@ -8,6 +8,25 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-535 (round 535, v0.3.4 update 535)
+
+- **Made battle maps look like the game's own** (V034-PLAN.md 3.4, experimental, lands=1 and 2): the patchy squares
+  and stepped cliffs are gone.
+  - The ground is the original map's own painting draped over the new hills: each spot shows what the original drew
+    at the same place on the ground, so its fields, roads, towns and river banks lie where they were, shaded by the
+    new hills. Before, it was the original's painting shifted to a place the seed picked, with tiled squares wherever
+    the water didn't match.
+  - The banks of the original's rivers, lakes and sea slope down to the water, a few cells wide, instead of dropping
+    straight from the made land's height (the stepped cliffs).
+  - The made land has no water of its own any more: the original's rivers, lakes and sea are kept as they are
+    (since round 439), and the made lakes and extra coastal sea covered the original's towns and the bases' sites,
+    drawn flat.
+- A Multiverse game with made battle maps saved earlier fights on the new land in its next battle.
+- Checked with the computer on both sides, six seeds, the original's land against lands=2: the same side won each
+  (two of them later, by tick 9,440).
+- The pack for the original game (made maps as a mod) makes them the same way.
+- 174 tests.
+
 ## WoWEngine-update-534 (round 534, v0.3.4 update 534)
 
 - **Scenery on made battle maps** (V034-PLAN.md 3.4, experimental, off by default): `lands=2` in a seed line (or the

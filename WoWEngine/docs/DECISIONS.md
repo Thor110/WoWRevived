@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 535
+
+- **The owner asked why made battle maps looked patchy** ("the others look patchy with squares on the terrain"): the
+  ground was the original's painting at an offset the seed picked, tiled where water and land didn't match, and the
+  kept water's banks were one-cell cliffs. Not something added for testing; the state since round 372.
+- **Drape, don't shift**: a made map's ground is the original's painting at the same place on the ground (through the
+  original's heights to its picture, the new heights drawing it), so what the original placed (roads, towns, banks,
+  the bases' ground) stays under what the game places there.
+- **Banks eased**: no land higher than 3 + 5 a vertex of distance from the water (a cell's climb stays within what
+  vehicles cross).
+- **No made water**: with the original's water kept (round 439), the made lakes and coastal sea only covered the
+  original's land, its towns and the bases' sites, and had no painting to drape; the made part of a battle map is now
+  its hills (and, with lands=2, the scenery kept on them). Made water can come back later where it is painted for.
+
 ## Round 534
 
 - **The borrowed map's own scenery, not new scenery**: a made battle map keeps the borrowed map's sea, sites and entry

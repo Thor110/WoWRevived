@@ -229,3 +229,4 @@ new lines go at the end.
 - Real earths can be anywhere: realat=lon:lat for the map's middle and realscale= for its size against the original's (Iceland, Japan, the Alps... from a heights file).
 - The Martian map's weather can move now: thin cloud drifting over the sea as you watch (Martian map weather moving).
 - Made battle maps can keep the original's trees, houses and lamps now (lands=2): wherever the new hills and rivers leave room for them.
+- Made battle maps look like the game's own now: the original's painting draped over the new hills, river banks sloping down to the water, no more squares.
