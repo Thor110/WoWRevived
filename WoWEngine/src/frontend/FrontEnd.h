@@ -289,7 +289,7 @@ namespace wow
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
         std::string HdMoviesLink(std::string& language) const;   // (round 431, Mods.cpp)
-        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100; };
+        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0; };
         mutable FrameSettings frameSettings;
         const FrameSettings& DrawSettings() const;          // (round 424) "christmas" on its day, else ""
         void DrawSeason(Canvas& canvas) const;

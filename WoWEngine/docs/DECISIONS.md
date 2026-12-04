@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 502
+
+- **One HUD layout setting for both maps**, `[Modern]` "HUD layout" 0-3 (original, mirrored, flipped, both), a
+  slider under HUD scale, taken at once, off by default, rather than two checkboxes per map: the war map and the
+  battle map are laid out together so the player's habit carries over.
+- **The panel moves as one piece**: its frame picture isn't turned round (the owner, round 456: "not the render /
+  text but where everything is on the screen"), so the view buttons, Research and the minimap keep their places
+  on the frame and the whole block goes to the other side / edge.
+- The free corners are shared out: mirrored, the messages start beside the calendar (now on the left) and the
+  status strip and the editor's line go to the bottom right; flipped, the messages come up from the foot and the
+  strips go to the top. The Martian calendar's twirl, drawn to the calendar's left, is kept on the screen.
+- In battle the group icons keep their order, laid from the right edge when mirrored and up from the foot when
+  flipped; the minimap goes to the matching corner. The big map (M) stays centred.
+- The scale part of 2.9 for the HUDs and the menus is already there (HUD scale, update 205; Menu scale, update
+  231). Left in 2.9: mirror and flip for the menus and the other editors, then each piece movable (a layout file).
+
 ## Round 501
 
 - **The loose pictures go on the Editors list**, themed only ([Editor] "Theme" 1): the sepia title picture SEPIATIT

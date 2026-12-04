@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-502 (round 502, v0.3.4 update 502)
+
+- **HUD layout: the maps' panels mirrored and flipped** (V034-PLAN.md 2.9): a new slider in Modern Options under
+  HUD scale, `[Modern]` "HUD layout": original, mirrored, flipped, or mirrored and flipped. On the war map the panel
+  (frame, view buttons, Research, minimap) and the calendar move to the other side and / or the other edge, the
+  messages follow the calendar, the status strip and the editor's line take the free corner. In battle the minimap
+  moves corner and the group icons are laid from the other side and / or the foot. Pictures and text are drawn as
+  they are; only where they sit changes. Taken at once; off by default.
+
 ## WoWEngine-update-501 (round 501, v0.3.4 update 501)
 
 - **The game's loose pictures in the Editors list** (V034-PLAN.md 2.4, finished): with [Editor] "Theme" = 1 the

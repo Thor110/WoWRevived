@@ -275,8 +275,8 @@ namespace wow
             const int border = 4;
             miniW = pw;
             miniH = ph;
-            miniX = hudW - miniW - border;
-            miniY = hudH - miniH - border;
+            miniX = hudLayout & 1 ? border : hudW - miniW - border;     // (round 502, [Modern] "HUD layout")
+            miniY = hudLayout & 2 ? border : hudH - miniH - border;
         }
         rectW = std::min(miniW, miniW * viewW / std::max(1, land.WorldWidth()));
         rectH = std::min(miniH, miniH * viewH / std::max(1, land.WorldHeight()));
@@ -1968,8 +1968,9 @@ namespace wow
         for (GroupIcon& icon : icons)
         {
             if (x + icon.w + 2 > hudW - start) { x = start; y += icon.h + 2; }
-            icon.x = x;
-            icon.y = y;
+            // (round 502, [Modern] "HUD layout") the rows from the right and / or up from the foot, the same order
+            icon.x = hudLayout & 1 ? hudW - x - icon.w : x;
+            icon.y = hudLayout & 2 ? hudH - y - icon.h : y;
             x += icon.w + 2;
         }
         groupIcons = std::move(icons);

@@ -256,7 +256,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   be scaleable and customisable as well, perhaps a simple mirror and flip option to the x and y of the painting ui and
   even all other uis at least for the vertical flip on game ones ... It would flip the layout and or arrangement of
   buttons, not the render / text but where everything is on the screen"): options, off by default. In (round 456): the
-  war map drawing's [Editor] "Mirror layout" and "Flip layout". Next: the other editors; the menus; the war map's and
+  war map drawing's [Editor] "Mirror layout" and "Flip layout". Round 502: [Modern] "HUD layout" (0-3), the war map's and
+  the battle map's panels mirrored and / or flipped (the HUD scale and the Menu scale were already in). Next: the other editors; the menus; the war map's and
   the battle map's HUD (the panel, the mini-map, the buttons) flipped top to bottom and mirrored; a scale for each
   (the HUD and the menus drawn larger or smaller at any window size); then each piece movable (a layout file a mod can
   carry)

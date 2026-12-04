@@ -95,6 +95,7 @@ check boxes, and each box is a setting in WoWRevived.ini that can be set there a
 | More save slots | `[Modern]` "More save slots" | on | the next time the Load or Save menu opens |
 | Battle zoom (+, -, wheel, R) | `[Modern]` "Battle zoom" | on | at once |
 | HUD scale (a slider) | `[Modern]` "HUD scale" | 100 | at once |
+| HUD layout (a slider, round 502) | `[Modern]` "HUD layout" | 0 | at once |
 | Menu scale (a slider, 231) | `[Modern]` "Menu scale" | 100 | at once |
 | Fade between menus | `[Modern]` "Menu fade" | off | at once |
 | Discord rich presence | `[Modern]` "Discord rich presence" | on | the next start |
@@ -275,6 +276,14 @@ picture's pixels and is turned into the land's or the panels' as each is hit. Wi
 The limits: the land's view is never less than half the picture nor more than twice it, nor more than the
 land; the panels' space is never less than 640 x 480, which they are made for (so at a 640 x 480 view size the
 HUD can be made smaller but not larger; at 1920 x 1080 it goes up to 225%). A new battle starts unzoomed.
+
+**HUD layout** (round 502, V034-PLAN.md 2.9; `[Modern]` "HUD layout", the slider under HUD scale): 0 the
+original's, 1 mirrored, 2 flipped, 3 both. Mirrored puts the war map's panel (frame, view buttons, Research,
+minimap) and its calendar on the left, the messages beside the calendar, the status strip and the editor's line
+on the right; flipped puts the panel at the top and the calendar, messages and strips at the foot. The battle
+map's minimap goes to the other corner and its group icons are laid from the right and / or up from the foot.
+Only where the pieces sit changes: each picture and all the text are drawn as they are, and the panel's pieces
+keep their places on it. The clicks follow (they use the same rectangles). Off by default.
 
 *Waiting on the testers* (the owner, update 206): the selection's brackets over a unit are drawn with the land,
 so they grow and shrink with the zoom and look a little smudged when scaled. That is probably right (kept

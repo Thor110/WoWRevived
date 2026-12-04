@@ -263,6 +263,15 @@ namespace wow
         // the Research button (0x423420 -> 0x45BD70, GType 0x341 rese-but.spr, control 0x7D)
         Rect rb = SpriteRect(0x341, 0, 0);
         p.research = { p.frame.x + (human ? 0x48 : 0x3A), p.frame.y + (human ? 5 : 0xC), rb.w, rb.h };
+        // (round 502, [Modern] "HUD layout") the whole panel moved to the other side or the other edge, its pieces
+        // kept where they are on it (the frame's picture isn't turned round)
+        if (hudLayout)
+        {
+            const int left = std::min(p.frame.x, p.mini.x), right = std::max(p.frame.x + p.frame.w, p.mini.x + p.mini.w);
+            const int top = std::min(p.frame.y, p.mini.y), bottom = std::max(p.frame.y + p.frame.h, p.mini.y + p.mini.h);
+            const int dx = HudMirrored() ? (hudW - right) - left : 0, dy = HudFlipped() ? (hudH - bottom) - top : 0;
+            for (Rect* r : { &p.frame, &p.mini, &p.buttons[0], &p.buttons[1], &p.buttons[2], &p.research }) { r->x += dx; r->y += dy; }
+        }
         return p;
     }
 
@@ -2134,8 +2143,17 @@ namespace wow
             // 0x420C10: from (0x28, 4) plus the scroll, 16 apart, the live lines and the one scrolling away, at
             // [Colours] "Message Text" (19, 0x4288A3)
             int y = 4 + logScroll;
+            // (round 502, [Modern] "HUD layout") flipped: up from the foot; mirrored: beside the calendar, now on the left
+            int x = 0x28;
+            if (HudMirrored()) { const Rect c = CalendarRect(); x = c.x + c.w + 8; }
+            if (HudFlipped())
+            {
+                int shown = 0;
+                for (const LogLine& line : log) if (line.life > 0 || line.state == 1) shown++;
+                y = hudH - 4 - 16 * shown + logScroll;
+            }
             for (const LogLine& line : log)
-                if (line.life > 0 || line.state == 1) { canvas.DrawString(0x72, line.text, { 0x28, y, hudW - 0x28, 14 }, 0, colours.messageText); y += 16; }
+                if (line.life > 0 || line.state == 1) { canvas.DrawString(0x72, line.text, { x, y, hudW - x, 14 }, 0, colours.messageText); y += 16; }
         }
 
         // the sector under the mouse or the panel button's name, and the engine's own notes: a strip the game doesn't
@@ -2147,33 +2165,36 @@ namespace wow
         if (hotButton >= 0) status = res.String(ButtonText[hotButton]);
         else if (hovered) status = res.String(warmap::NameText(hovered));
         if (!calendarWaiting || !(animation & 2)) DrawCalendar(canvas);
+        // (round 502, [Modern] "HUD layout") the strip at the edge and side the panel isn't
+        const int stripX = HudMirrored() ? hudW - 240 : 4, stripY = HudFlipped() ? 4 : hudH - 20;
         {
             // a darkened strip behind the text so it reads on either map
             uint32_t* out = canvas.Pixels();
             int rows = status.empty() || !statusStrip ? 0 : 16;
-            for (int y = hudH - 20; y < hudH - 20 + rows; y++)
-                for (int x = 4; x < 240; x++)
+            for (int y = stripY; y < stripY + rows; y++)
+                for (int x = stripX; x < stripX + 236; x++)
                 {
                     uint32_t& p = out[size_t(y) * size_t(canvas.Width()) + size_t(x)];
                     p = (p >> 2) & 0x3F3F3F;
                 }
         }
-        if (statusStrip && !status.empty()) canvas.DrawString(0x72, status, { 8, hudH - 18, 300, 14 }, 0, colours.items);
+        if (statusStrip && !status.empty()) canvas.DrawString(0x72, status, { stripX + 4, stripY + 2, 300, 14 }, 0, colours.items);
         // (update 351, the owner: a proper save editor) while the editor is on, a line at the foot of the map saying
         // which side is being ordered and what to press, on a darkened band so it reads over the land and the sea
         if (editing)
         {
             const std::string line = res.String((viewOther ? OtherIsHuman() : PlayersHuman()) ? enginetext::EdStatusHumans : enginetext::EdStatusMartians);
-            const int y = hudH - (statusStrip && !status.empty() ? 38 : 20), w = std::max(200, hudW - 230);
+            const int below = statusStrip && !status.empty() ? 38 : 20, w = std::max(200, hudW - 230);
+            const int y = HudFlipped() ? below - 16 : hudH - below, x0 = HudMirrored() ? hudW - w : 0;    // (round 502)
             uint32_t* px = canvas.Pixels();
             const int W = canvas.Width(), H = canvas.Height();
             for (int yy = std::max(0, canvas.OriginY() + y - 2); yy < std::min(H, canvas.OriginY() + y + 16); yy++)
-                for (int xx = std::max(0, canvas.OriginX()); xx < std::min(W, canvas.OriginX() + w); xx++)
+                for (int xx = std::max(0, canvas.OriginX() + x0); xx < std::min(W, canvas.OriginX() + x0 + w); xx++)
                 {
                     uint32_t& c = px[size_t(yy) * size_t(W) + size_t(xx)];
                     c = (c & 0xFF000000u) | (((c >> 16 & 0xFF) * 3 / 8) << 16) | (((c >> 8 & 0xFF) * 3 / 8) << 8) | ((c & 0xFF) * 3 / 8);
                 }
-            canvas.DrawString(0x72, line, { 8, y, w - 16, 14 }, 0, colours.items);
+            canvas.DrawString(0x72, line, { x0 + 8, y, w - 16, 14 }, 0, colours.items);
         }
         DrawBuildWindow(canvas);
         // (round 476) waiting for a requested pod's sector: the line that says so, across the top
@@ -3913,7 +3934,10 @@ namespace wow
     Rect WarMap::CalendarRect() const
     {
         Rect size = SpriteRect(0x93, 0, 0);
-        return { hudW - size.w - 4, 4, size.w, size.h };
+        // (round 502, [Modern] "HUD layout") at the other side and / or the foot; the Martian twirl, drawn to its
+        // left, kept on the screen
+        const int x = HudMirrored() ? 4 + (res.Human() ? 0 : SpriteRect(0x9A, 0, 0).w) : hudW - size.w - 4;
+        return { x, HudFlipped() ? hudH - size.h - 4 : 4, size.w, size.h };
     }
 
     // The speed slider (0x431E30 with GType 0x97: hu_speed.spr 120 x 58, ma_speed.spr 65 x 26, 22 frames: 11

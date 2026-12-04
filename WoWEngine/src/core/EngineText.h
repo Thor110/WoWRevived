@@ -203,7 +203,8 @@ namespace wow::enginetext
         ExWarn, ExReplace, ExReplaceKept, ExPack, ExPods,                                                     // 2275-2279 (round 493)
         KyWarEditSector,                                                                                      // 2280 (round 494)
         DrViewWar,                                                                                            // 2281 (round 495)
-        Last = 2281,
+        HudLayout, HudOriginal, HudMirrored, HudFlipped, HudBoth, HudLayoutTip,                               // 2282-2287 (round 502)
+        Last = 2287,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -904,6 +905,12 @@ namespace wow::enginetext
         { DrViewFlat, { "flat", "à plat", "flach", "piatta", "plana" } },
         { DrViewRelief, { "relief", "relief", "Relief", "rilievo", "relieve" } },
         { DrViewWar, { "war map", "carte de guerre", "Kriegskarte", "mappa di guerra", "mapa de guerra" } },
+        { HudLayout, { "HUD layout", "Disposition de l'interface", "HUD-Anordnung", "Disposizione interfaccia", "Disposición de la interfaz" } },
+        { HudOriginal, { "original", "d'origine", "original", "originale", "original" } },
+        { HudMirrored, { "mirrored", "en miroir", "gespiegelt", "specchiata", "reflejada" } },
+        { HudFlipped, { "flipped", "retournée", "umgedreht", "capovolta", "volteada" } },
+        { HudBoth, { "mirrored and flipped", "miroir et retournée", "gespiegelt und umgedreht", "specchiata e capovolta", "reflejada y volteada" } },
+        { HudLayoutTip, { "Where the maps' panels sit: mirrored puts the war map's panel and calendar and the battle's minimap on the other side, flipped puts them at the other edge (top for bottom). The pictures and the text are drawn as they are.", "Où sont les panneaux des cartes : en miroir, le panneau et le calendrier de la carte de guerre et la minicarte de la bataille passent de l'autre côté ; retournée, au bord opposé (en haut au lieu d'en bas). Les images et le texte restent tels quels.", "Wo die Kartenanzeigen sitzen: gespiegelt kommen Leiste und Kalender der Kriegskarte und die Minikarte der Schlacht auf die andere Seite, umgedreht an den anderen Rand (oben statt unten). Bilder und Text bleiben, wie sie sind.", "Dove stanno i pannelli delle mappe: specchiata porta il pannello e il calendario della mappa di guerra e la minimappa della battaglia dall'altro lato, capovolta al bordo opposto (in alto invece che in basso). Immagini e testo restano come sono.", "Dónde están los paneles de los mapas: reflejada pone el panel y el calendario del mapa de guerra y el minimapa de la batalla al otro lado, volteada en el borde opuesto (arriba en vez de abajo). Las imágenes y el texto quedan como están." } },
         { DrMirrored, { "Mirrored, left onto right (Shift: top onto bottom): %s sectors now.", "Miroir, gauche sur droite (Maj : haut sur bas) : %s secteurs.", "Gespiegelt, links nach rechts (Umschalt: oben nach unten): jetzt %s Sektoren.", "Specchiato, sinistra su destra (Maiusc: alto su basso): ora %s settori.", "Reflejado, izquierda sobre derecha (Mayús: arriba sobre abajo): ahora %s sectores." } },
         { DrSmoothHelp, { "Smooth: drag over borders to smooth them.", "Lisser : glissez sur les frontières pour les adoucir.", "Glätten: über Grenzen ziehen, um sie zu glätten.", "Smussa: trascina sui confini per smussarli.", "Suavizar: arrastre sobre las fronteras para suavizarlas." } },
         { DrRoughenHelp, { "Roughen: drag over borders to make them ragged, as a made earth's are.", "Rendre rugueux : glissez sur les frontières pour les rendre irrégulières.", "Aufrauen: über Grenzen ziehen, um sie zu zerfransen wie die einer erzeugten Erde.", "Irruvidisci: trascina sui confini per renderli frastagliati.", "Rugoso: arrastre sobre las fronteras para hacerlas irregulares." } },

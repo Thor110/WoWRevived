@@ -840,6 +840,15 @@ namespace wow
             [this](Button& b) { ini.SetInt("Modern", "HUD scale", 50 + b.value * 25); });
         m->WidenLast();
         m->SetLastTip(res.String(enginetext::HudScale + enginetext::TipOffset));
+        // (round 502, V034-PLAN.md 2.9) where the panels sit: the original's, mirrored, flipped, or both
+        {
+            const std::string layout = res.String(enginetext::HudLayout);
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "HUD layout", 0), 0, 3), 3,
+                [this, layout](int v) { return layout + ": " + res.String(enginetext::HudOriginal + v); },
+                [this](Button& b) { ini.SetInt("Modern", "HUD layout", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::HudLayoutTip));
+        }
         // MODERN (update 231): the menus' size, a quarter a step from 100% up to the largest the view size takes
         // (update 233; 225% at 1920 x 1080, the largest size; 100% at 640 x 480, where the slider can't move)
         const std::string scale = res.String(enginetext::MenuScale);
@@ -2625,6 +2634,7 @@ namespace wow
                 int lw = w, lh = h, pw = w, ph = h;
                 BattleView(*battle, battleZoom, w, h, lw, lh, pw, ph);
                 battle->SetView(w, h, lw, lh, pw, ph);
+                battle->SetHudLayout(DrawSettings().hudLayout);     // (round 502, [Modern] "HUD layout")
             }
         // the war map's view is the view size (one of the sizes, else 640 x 480)
         if (WarMap* map = ActiveWarMap())
@@ -2636,6 +2646,7 @@ namespace wow
             int pw = w, ph = h;
             PanelSize(w, h, pw, ph);
             map->SetHudSize(pw, ph);
+            map->SetHudLayout(DrawSettings().hudLayout);            // (round 502, [Modern] "HUD layout")
         }
         // the cursor animates (0x403890 -> 0x40CDC0 -> 0x40EF20(0x80, loop)): the wait cursor's frames go round, a
         // one-frame cursor stays as it is
@@ -3554,6 +3565,7 @@ namespace wow
             frameSettings.colourVision = ini.GetString("Modern", "Colour vision", "Normal");
             frameSettings.menuScale = std::clamp(ini.GetInt("Modern", "Menu scale", 100), 100, 300);
             frameSettings.hudScale = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
+            frameSettings.hudLayout = std::clamp(ini.GetInt("Modern", "HUD layout", 0), 0, 3);     // (round 502)
         }
         return frameSettings;
     }
