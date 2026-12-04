@@ -260,6 +260,7 @@ namespace wow
             res.LoadShadeGroup(screen->PaletteGroup());
             loadedGroup = screen->PaletteGroup();
         }
+        screen->LoadExtraShades();
     }
 
     // The menu a menu's "Previous Menu" goes back to: the one it was opened from, kept when it's opened again on

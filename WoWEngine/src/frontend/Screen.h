@@ -103,6 +103,8 @@ namespace wow
             return found;
         }
         int PaletteGroup() const { return paletteGroup; }
+        // (round 501) tables a screen borrows from another group, loaded after its own (Resources::LoadExtraShade)
+        virtual void LoadExtraShades() {}
         // The screen Escape returns to (0: none).
         int Previous() const { return previous; }
         void SetPrevious(int screen) { previous = screen; }

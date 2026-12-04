@@ -195,3 +195,4 @@ new lines go at the end.
 - The side's look (T) now also dresses Reshape by points and the earth editor's preview.
 - War map drawing: Shift + right click opens a tool menu made of the game's own right-click icons.
 - Reshape by points gets the same Shift + right click tool menu in the game's own icons.
+- Themed editors (Theme 1): the Editors list now sits on the game's unused sepia title picture of the tripod, with the Rage logo in the corner.

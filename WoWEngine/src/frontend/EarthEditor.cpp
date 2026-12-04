@@ -111,6 +111,26 @@ namespace wow
         }
         uint32_t SideEdge(bool human) { return human ? 0xFFB08A48u : 0xFFA04A30u; }
 
+        // (round 501, V034-PLAN.md 2.4, the game's loose pictures) the editors' list, themed ([Editor] "Theme" 1): on the
+        // game's sepia title picture (SEPIATIT, GType 0x13, a still of the tripod the game never shows; its table F2F2 in
+        // slot 13, the title group's) with the developer's logo (RAGELOGO 0x14, 160 x 48, F1F1 in slot 12) in its bottom
+        // left corner. The menus' group (F6 / F7) leaves both slots empty, so the two tables are loaded beside it; the
+        // publisher's gtlogo (0x36C) is a whole 640 x 480 splash, not a corner logo, so it isn't used here.
+        class EditorsListMenu : public Menu
+        {
+        public:
+            using Menu::Menu;
+            bool themed = false;
+            void LoadExtraShades() override { if (themed) { res.LoadExtraShade(13, "F2F2"); res.LoadExtraShade(12, "F1F1"); } }
+            void Draw(Canvas& canvas) const override
+            {
+                const_cast<EditorsListMenu*>(this)->LoadExtraShades();     // (again, should another screen's group have come between)
+                Menu::Draw(canvas);
+                if (!themed) return;
+                if (const IndexedImage* a = res.GetFrame(0x14, 0)) canvas.DrawSprite(0x14, 0, 8, 480 - 8 - a->height);
+            }
+        };
+
         // (round 499 / 500, V034-PLAN.md 2.4) the editors' right-click tool menu: the battle map's popup plates
         // (RBH* / RBM*, 50 x 34, frame 1 lit) in two columns at the mouse, the plate under the mouse lit and its name in
         // a box beside the menu, as the game's popup shows its tool tip. A plate's id is the editor's own; -1 is Cancel.
@@ -2862,7 +2882,10 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::EditorsMenu()
     {
-        auto m = NewMenu(CmdEditors);
+        const bool themed = ini.GetInt("Editor", "Theme", 0) == 1;       // (round 501)
+        auto m = std::make_unique<EditorsListMenu>(CmdEditors, res, settings.colours, themed && res.GetFrame(0x13, 0) ? 0x13 : MenuBackdrop,
+                                                   res.Human() ? 0x2F6 : 0x2F7);
+        m->themed = themed;
         m->AddHeadingText(res.String(enginetext::EdsHeading));
         for (int e = 1; e <= EditorCount; e++)
             m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F" + std::to_string(e) + "  " + res.String(EditorNames[e]), e);

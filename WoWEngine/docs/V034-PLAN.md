@@ -226,7 +226,7 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   shaded relief once Phase 3 makes it (round 495: the drawing's View and the earth editor's V go flat, relief, war map,
   [Editor] "Earth view" / "Preview view" 0-2; the war map, battle map and Reshape by points editors are the game's own
   look already; Phase 3's relief joins the same cycle)
-- [~] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
+- [x] 2.4 The editors themed (A9): each side's look, the main menu's backdrop behind them, right-click tool menus
   with the game's own right-click icons, the loose logos and pictures (F10, J1's unused menus and editor boxes).
   Round 496: the drawing's [Editor] "Theme" 1 (T switches it): the menus' backdrop of the side behind it, its panels
   darkened over it, the buttons in the side's colours (brass and wood for the Humans, red and green for the Martians),
@@ -234,7 +234,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   setting for all three (the backdrop darkened behind the earth, framed in the side's brass or red). Round 499: the
   drawing's right-click tool menu, the battle map's own popup plates (Shift + a right click, or the Menu key). Round
   500: the same menu in Reshape by points (one shared piece, PlateMenu); the battle map editor's right click is already
-  the game's own popup (its orders and the editor's items), so the tool menus are done. Next: the loose logos
+  the game's own popup (its orders and the editor's items), so the tool menus are done. Round 501: the loose pictures, the themed Editors list on the game's sepia title
+  picture (SEPIATIT) with the Rage logo in its corner (gtlogo is a whole-screen splash, kept for later); 2.4 done
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)

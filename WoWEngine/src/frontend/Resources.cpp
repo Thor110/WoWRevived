@@ -368,6 +368,18 @@ namespace wow
         Missing("shade group " + std::to_string(paletteGType));
     }
 
+    void Resources::LoadExtraShade(int slot, const std::string& file)
+    {
+        if (GetShade(slot)) return;
+        const std::string path = "dat\\" + file + ".SHH";
+        try
+        {
+            if (auto data = vfs.Load(path)) shades[slot] = std::make_unique<ShadeTable>(ShadeTable::LoadShh(*data));
+            else Missing(path);
+        }
+        catch (const std::exception& ex) { Missing(path + " (" + ex.what() + ")"); }
+    }
+
     const ShadeTable* Resources::GetShade(int slot) const
     {
         auto it = shades.find(slot);

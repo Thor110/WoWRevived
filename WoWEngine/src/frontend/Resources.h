@@ -110,6 +110,9 @@ namespace wow
         }
         // Loads a palette group's shade tables into their slots, as LoadShadeTables does (see ShadeGroups.h).
         void LoadShadeGroup(int paletteGType);
+        // (round 501) one more table, dat\<file>.SHH, into a slot the loaded group leaves empty (a themed editor's
+        // borrowed picture); dropped with the group at the next LoadShadeGroup
+        void LoadExtraShade(int slot, const std::string& file);
         const ShadeTable* GetShade(int slot) const;
         const ShadeTable* ShadeFor(int gtype) const;
 

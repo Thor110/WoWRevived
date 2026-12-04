@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-501 (round 501, v0.3.4 update 501)
+
+- **The game's loose pictures in the Editors list** (V034-PLAN.md 2.4, finished): with [Editor] "Theme" = 1 the
+  Editors list sits on the game's sepia title picture of the tripod (SEPIATIT, never shown by the original) with the
+  Rage logo in its bottom left corner, for both sides. Theme 0 keeps the menus' own backdrop. The publisher's logo
+  (gtlogo) turned out to be a whole-screen splash, not a corner logo, so it isn't used there.
+- Underneath: a screen can borrow colour tables from another group (Resources::LoadExtraShade, Screen::LoadExtraShades,
+  loaded right after the screen's own group); the sepia picture's table (F2F2, slot 13) and the logo's (F1F1, slot 12)
+  belong to the title screens, which the menus' group leaves empty.
+
 ## WoWEngine-update-500 (round 500, v0.3.4 update 500)
 
 - **The tool menu in Reshape by points too** (V034-PLAN.md 2.4): Shift + a right click (or the Menu key) opens the

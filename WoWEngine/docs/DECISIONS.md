@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 501
+
+- **The loose pictures go on the Editors list**, themed only ([Editor] "Theme" 1): the sepia title picture SEPIATIT
+  (GType 0x13, 640 x 480, the original never shows it) as the backdrop, RAGELOGO (0x14, 160 x 48) in the bottom left
+  corner. Theme 0 keeps the menus' backdrop, so nothing changes for anyone who hasn't chosen the theme.
+- **gtlogo (0x36C) is a whole 640 x 480 splash**, not a small corner logo as first thought, so it stays out of the
+  list; it can be a backdrop of its own later if wanted. RAGELOGO is the only small logo in Dat.wow (ragelogo.spr 0x1B
+  is the same file, GTLOGO 0x15 the same as gtlogo).
+- Why the picture first came out black: each picture is drawn through its slot's colour table, and the menus' group
+  (F6 / F7) doesn't load the title screens' tables (F2F2 in slot 13, F1F1 in slot 12). A screen can now name tables
+  to borrow, loaded straight after its own group (Screen::LoadExtraShades, Resources::LoadExtraShade); loading them
+  from the menu's own drawing was too late, as the backdrop is drawn before it.
+- With this, 2.4 is done: the side's look in the three hand-drawn editors, the tool menus, and the loose pictures.
+
 ## Round 500
 
 - The tool menu made one piece (PlateMenu in EarthEditor.cpp: the plates, the light, the name box, the keys) and used

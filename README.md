@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **The game's unused pictures in the themed editors**: with [Editor] Theme=1 the Editors list sits on the game's sepia title picture of the tripod (never shown by the original), with the Rage logo in its corner.
 - **A tool menu in the game's own icons**: Shift + right click in the war map drawing or Reshape by points (or the Menu key) opens the battle map's popup plates (Cancel, Undo, Add sector, Remove, Whole map, View, Reshape, Editors, Make, Back).
 - **The side's look everywhere the earth is drawn**: `[Editor] "Theme"` (T in the drawing or Reshape by points) also frames the earth editor's preview and Reshape by points in brass or red over the side's backdrop.
 - **Placement hologram** (`[Modern] "Placement hologram"`, off by default): a building chosen from the Build List shows under the mouse as its own see-through model, green where it can go, red where not, inside the original's outline.
