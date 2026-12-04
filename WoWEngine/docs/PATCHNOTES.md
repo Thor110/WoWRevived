@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-528 (round 528, v0.3.4 update 528)
+
+- **Text colours** (V034-PLAN.md 3.3c, TASKLIST AX2): a new page off the Colours page with every text colour the game
+  reads from `[Colours]` as a slider: the menus' (headings, buttons, other text, the glow's two ends), the messages'
+  (the war map's, the info pages', the message boxes' text and buttons), the briefing's and the research screen's.
+  "Showing" steps through the four groups. Each row is drawn in the colour it's set to as you move it; the menus
+  take the new colours at once, other screens the next time they open. "The original's text colours" puts them back.
+- **Made earths' look**: a page off the Colours page with the four relief settings from round 526 (light and shade,
+  height colours, dither, shallows) as sliders, and "As made" to put them back.
+- Nothing changes until a slider is moved.
+
 ## WoWEngine-update-527 (round 527, v0.3.4 update 527)
 
 - **Painting colours onto a made earth** (V034-PLAN.md 3.3b): in the war map editor on a made earth painted from its

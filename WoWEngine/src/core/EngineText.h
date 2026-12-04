@@ -212,7 +212,12 @@ namespace wow::enginetext
         SvOpen, SvHeading, SvEconomyTip, SvEfficiency, SvEfficiencyTip, SvReadOnly, SvNotNumber,              // 2312-2318 (round 522)
         TcForest, TcMeadow, TcSand, TcRock, TcSnow, TcMarsh, TcRedWeed, TcShallows, TcDeep,                  // 2319-2327 (round 527)
         EeTintColour, EeTintPainted, EeTintUnseen, KyMapTint,                                                 // 2328-2331 (round 527)
-        Last = 2331,
+        TxColours, TxAbout, TxGroup, TxGrMenus, TxGrMessages, TxGrBriefing, TxGrResearch, TxOriginal,         // 2332-2339 (round 528)
+        TxMenuHeading, TxMenuItems, TxMenuStatic, TxGlowFirst, TxGlowLast, TxMessageText, TxInfoPage,          // 2340-2346
+        TxBoxDetail, TxBoxCommand, TxBrSector, TxBrHeading, TxBrDetail, TxReCurrent, TxReNormal, TxReNew,      // 2347-2354
+        TxReHeading, TxReProposal, TxReDetail, TxReSpec, TxReEnh,                                             // 2355-2359
+        RlHeading, RlAbout, RlLight, RlHeight, RlDither, RlShallows, RlOriginal,                              // 2360-2366
+        Last = 2366,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -953,6 +958,41 @@ namespace wow::enginetext
         { EeTintPainted, { "Painted %s (Backspace undoes).", "%s peint (Retour arrière annule).", "%s gemalt (Rücktaste macht rückgängig).", "%s dipinto (Backspace annulla).", "%s pintado (Retroceso deshace)." } },
         { EeTintUnseen, { "Seen with Layered war map 2.", "Visible avec Carte de guerre en couches 2.", "Sichtbar mit Kriegskarte in Schichten 2.", "Visibile con Mappa di guerra a strati 2.", "Visible con Mapa de guerra en capas 2." } },
         { KyMapTint, { "Paint a colour (Shift: the next colour)", "Peindre une couleur (Maj : la suivante)", "Eine Farbe malen (Umschalt: die nächste)", "Dipingi un colore (Maiusc: il prossimo)", "Pintar un color (Mayús: el siguiente)" } },
+        { TxColours, { "Text colours", "Couleurs du texte", "Textfarben", "Colori del testo", "Colores del texto" } },
+        { TxAbout, { "Each row is drawn in its own colour as you move it. The menus take the new colours at once, other screens the next time they open.", "Chaque ligne est dessinée dans sa propre couleur quand vous la déplacez. Les menus prennent les nouvelles couleurs aussitôt, les autres écrans à leur prochaine ouverture.", "Jede Zeile wird beim Verschieben in ihrer eigenen Farbe gezeichnet. Die Menüs übernehmen die neuen Farben sofort, andere Bildschirme beim nächsten Öffnen.", "Ogni riga è disegnata nel suo colore mentre la sposti. I menu prendono i nuovi colori subito, le altre schermate alla prossima apertura.", "Cada fila se dibuja en su propio color al moverla. Los menús toman los colores nuevos al momento, las demás pantallas la próxima vez que se abran." } },
+        { TxGroup, { "Showing: %s", "Affichage : %s", "Zeigt: %s", "Mostra: %s", "Mostrando: %s" } },
+        { TxGrMenus, { "menus", "menus", "Menüs", "menu", "menús" } },
+        { TxGrMessages, { "messages", "messages", "Meldungen", "messaggi", "mensajes" } },
+        { TxGrBriefing, { "briefing", "briefing", "Einsatzbesprechung", "briefing", "informe" } },
+        { TxGrResearch, { "research", "recherche", "Forschung", "ricerca", "investigación" } },
+        { TxOriginal, { "The original's text colours", "Les couleurs du texte d'origine", "Die Textfarben des Originals", "I colori del testo originali", "Los colores del texto originales" } },
+        { TxMenuHeading, { "Headings: %s", "Titres : %s", "Überschriften: %s", "Titoli: %s", "Títulos: %s" } },
+        { TxMenuItems, { "Buttons: %s", "Boutons : %s", "Schaltflächen: %s", "Pulsanti: %s", "Botones: %s" } },
+        { TxMenuStatic, { "Other text: %s", "Autre texte : %s", "Anderer Text: %s", "Altro testo: %s", "Otro texto: %s" } },
+        { TxGlowFirst, { "Glow from: %s", "Lueur de : %s", "Leuchten von: %s", "Bagliore da: %s", "Brillo desde: %s" } },
+        { TxGlowLast, { "Glow to: %s", "Lueur à : %s", "Leuchten bis: %s", "Bagliore a: %s", "Brillo hasta: %s" } },
+        { TxMessageText, { "War map messages: %s", "Messages de la carte de guerre : %s", "Meldungen der Kriegskarte: %s", "Messaggi della mappa di guerra: %s", "Mensajes del mapa de guerra: %s" } },
+        { TxInfoPage, { "Info pages: %s", "Pages d'info : %s", "Infoseiten: %s", "Pagine informative: %s", "Páginas de información: %s" } },
+        { TxBoxDetail, { "Message box text: %s", "Texte des boîtes de message : %s", "Text der Meldungsfenster: %s", "Testo dei riquadri: %s", "Texto de los cuadros: %s" } },
+        { TxBoxCommand, { "Message box buttons: %s", "Boutons des boîtes de message : %s", "Schaltflächen der Meldungsfenster: %s", "Pulsanti dei riquadri: %s", "Botones de los cuadros: %s" } },
+        { TxBrSector, { "Sector name: %s", "Nom du secteur : %s", "Sektorname: %s", "Nome del settore: %s", "Nombre del sector: %s" } },
+        { TxBrHeading, { "Headings: %s", "Titres : %s", "Überschriften: %s", "Titoli: %s", "Títulos: %s" } },
+        { TxBrDetail, { "Details: %s", "Détails : %s", "Einzelheiten: %s", "Dettagli: %s", "Detalles: %s" } },
+        { TxReCurrent, { "Current: %s", "En cours : %s", "Laufend: %s", "In corso: %s", "En curso: %s" } },
+        { TxReNormal, { "Others: %s", "Autres : %s", "Andere: %s", "Altri: %s", "Otros: %s" } },
+        { TxReNew, { "New: %s", "Nouveau : %s", "Neu: %s", "Nuovo: %s", "Nuevo: %s" } },
+        { TxReHeading, { "Headings: %s", "Titres : %s", "Überschriften: %s", "Titoli: %s", "Títulos: %s" } },
+        { TxReProposal, { "Proposal: %s", "Proposition : %s", "Vorschlag: %s", "Proposta: %s", "Propuesta: %s" } },
+        { TxReDetail, { "Details: %s", "Détails : %s", "Einzelheiten: %s", "Dettagli: %s", "Detalles: %s" } },
+        { TxReSpec, { "Specification: %s", "Caractéristiques : %s", "Technische Daten: %s", "Specifiche: %s", "Especificaciones: %s" } },
+        { TxReEnh, { "Enhancement: %s", "Amélioration : %s", "Verbesserung: %s", "Miglioramento: %s", "Mejora: %s" } },
+        { RlHeading, { "Made earths' look", "Aspect des terres créées", "Aussehen erschaffener Erden", "Aspetto delle terre create", "Aspecto de las tierras creadas" } },
+        { RlAbout, { "How a made earth's war map is painted from its hills (Layered war map 2). Seen the next time its picture is painted.", "Comment la carte de guerre d'une terre créée est peinte d'après son relief (Carte de guerre en couches 2). Visible la prochaine fois que l'image est peinte.", "Wie die Kriegskarte einer erschaffenen Erde aus ihrem Relief gemalt wird (Kriegskarte in Schichten 2). Sichtbar, wenn das Bild das nächste Mal gemalt wird.", "Come la mappa di guerra di una terra creata è dipinta dal suo rilievo (Mappa di guerra a strati 2). Visibile la prossima volta che l'immagine è dipinta.", "Cómo se pinta el mapa de guerra de una tierra creada a partir de su relieve (Mapa de guerra en capas 2). Visible la próxima vez que se pinte la imagen." } },
+        { RlLight, { "Light and shade: %s%", "Lumière et ombre : %s %", "Licht und Schatten: %s %", "Luce e ombra: %s%", "Luz y sombra: %s %" } },
+        { RlHeight, { "Height colours: %s%", "Couleurs d'altitude : %s %", "Höhenfarben: %s %", "Colori dell'altitudine: %s%", "Colores de altura: %s %" } },
+        { RlDither, { "Dither: %s%", "Tramage : %s %", "Rasterung: %s %", "Retinatura: %s%", "Tramado: %s %" } },
+        { RlShallows, { "Shallows: %s", "Hauts-fonds : %s", "Untiefen: %s", "Bassifondi: %s", "Bajíos: %s" } },
+        { RlOriginal, { "As made", "Comme à l'origine", "Wie gemacht", "Come fatto", "Como se hizo" } },
         { SvOpen, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvHeading, { "Game state", "État de la partie", "Spielstand", "Stato della partita", "Estado de la partida" } },
         { SvEconomyTip, { "The economy as the war map works it out now: demand / spread demand, supply / spread supply, the ratio (1 or more: short of it past 1).", "L'économie telle que la carte de guerre la calcule : demande / demande étendue, offre / offre étendue, le rapport (1 ou plus : manque au-delà de 1).", "Die Wirtschaft, wie die Kriegskarte sie jetzt berechnet: Bedarf / verteilter Bedarf, Angebot / verteiltes Angebot, das Verhältnis (1 oder mehr: über 1 knapp).", "L'economia come la mappa di guerra la calcola ora: domanda / domanda distribuita, offerta / offerta distribuita, il rapporto (1 o più: carenza oltre 1).", "La economía tal como la calcula ahora el mapa de guerra: demanda / demanda repartida, oferta / oferta repartida, la proporción (1 o más: escasez por encima de 1)." } },

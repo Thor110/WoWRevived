@@ -83,6 +83,7 @@ namespace wow
         void SetLastText(std::string text) { if (!buttons.empty()) buttons.back().text = std::move(text); }
         // (round 379) the last row's text red: a passive note (a made earth's, not the original's)
         void WarnLast() { if (!buttons.empty()) buttons.back().warn = true; }
+        void SetLastLevel(int level) { if (!buttons.empty()) buttons.back().level = level; }   // (round 528: a row in its own text colour)
         // (update 342) a row given another plate and glass, its width theirs (a button row among style 1's checks,
         // given the bottom button's plate so it lines up with it)
         void SetLastPlate(int plate, int glass);

@@ -194,6 +194,9 @@ namespace wow
             for (int k = 0; k < 4; k++) if (now == Kinds[k]) at = k;
             m->AddButtonText(CmdColourVision, enginetext::FillText(res.String(enginetext::CoVision), res.String(Names[at])));
         }
+        // (round 528, 3.3c) the text colours, every one; and the made earths' look
+        m->AddButtonText(CmdTextColours, res.String(enginetext::TxColours));
+        m->AddButtonText(CmdReliefLook, res.String(enginetext::RlHeading));
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);

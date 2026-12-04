@@ -455,7 +455,9 @@ The order (round 524):
   kept in the seed line beside paint=. Round 527: the war map editor's T paints a soft circle (Shift+T the colour:
   forest, meadow, sand, rock, snow, marsh, red weed, shallows, deep), `tint=x:y:radius:RRGGBB,...` in the seed line;
   the shading kept; strong strokes may use the whole palette; a test
-- [ ] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting
+- [x] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting. Round 528:
+  Colours, Text colours (every [Colours] text level as a slider, four groups, each row drawn in its own level) and
+  Colours, Made earths' look (the relief settings); presets fitted to each side's palette left for later
 - [ ] 3.2b **The Human map's folds and angle** (O3, second half): measured from HWM, drawn over a made earth's Human
   picture as parameters (0 none); the closeness to the original's pictures written down (O2)
 - [ ] 3.2c **The Martian war map's weather** (O4): found in round 524 to be painted into MWM.SPR itself (the swirling

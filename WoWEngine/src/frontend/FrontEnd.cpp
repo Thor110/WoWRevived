@@ -1912,6 +1912,7 @@ namespace wow
         if (MatchCommand(command)) return;
         if (SkirmishCommand(command)) return;
         if (EditorCommand(command)) return;
+        if (TextColourCommand(command)) return;   // (round 528)
         if (ColourCommand(command)) return;     // (update 332, the colour picker)
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)

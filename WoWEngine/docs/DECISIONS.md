@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 528
+
+- **The row is its own sample**: each slider's caption is drawn in the level it's set to, so the colour is seen
+  where it's picked, with no swatch to explain. The levels are the font shade table's rows (30 in the menus' font),
+  the same table the other screens' fonts use.
+- **Groups, not one long page**: twenty rows don't fit a 640 x 480 menu, so four groups (menus, messages, briefing,
+  research) on one "Showing" row, the way the state browser steps its sections.
+- **The keys are the original's**: the page writes the `[Colours]` keys the engine already read (and the original
+  game's ini had), so an ini edited by hand and the page agree; nothing new is stored.
+- **The menus live, the rest on opening**: the menus' levels are read back into the front end's colours at once;
+  the war map, research and briefing read theirs when they open, as before.
+- **The relief look's rows here**, as round 526 said: the Colours page is where a player looks for how things look.
+- **Presets fitted to each side's palette** (the rest of AX2) are left for later.
+
 ## Round 527
 
 - **A brush of soft circles, not a pixel layer**: each stroke is a centre, a radius and a colour, so it is a few bytes

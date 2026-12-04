@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 528) Colours, Text colours: move Headings; the row changes colour as it moves; Previous Menu: the
+  Colours page's heading in the new colour. Showing steps menus, messages, briefing, research; The original's text
+  colours puts them back. Colours, Made earths' look: Light and shade 0 then a made earth (Layered 2): flat.
 - [ ] (round 527) Earth editor on a made earth, Layered war map Humans=2: T paints a green circle at the mouse with
   the hills still shaded; Shift+T then T: sand; Backspace takes it back; save, reload: the circles are there (tint= in
   the line); with Layered war map=0 T says the colours only show at 2.

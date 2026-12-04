@@ -512,6 +512,15 @@ namespace wow
         static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
         std::unique_ptr<Screen> ColourModelsMenu(int previous);
         void CaptureColourModels();
+        // (round 528, V034-PLAN 3.3c, TASKLIST AX2, frontend/TextColours.cpp) every [Colours] text level as a slider,
+        // a group at a time, each row drawn in its own level; and the made earths' relief look ([Modern] "Relief ...")
+        static constexpr int CmdTextColours = 0x90B0, CmdTextColourGroup = 0x90B1, CmdTextColourOriginal = 0x90B2;
+        static constexpr int CmdReliefLook = 0x90B3, CmdReliefOriginal = 0x90B4;
+        int textColourGroup = 0;
+        std::unique_ptr<Screen> TextColoursMenu();
+        std::unique_ptr<Screen> ReliefLookMenu();
+        bool TextColourCommand(const Command& command);
+        void ReadMenuColours();
     public:
         // (round 512, V034-PLAN.md 2.20) icons made for the types with none (frontend/MadeIcons.cpp): the number written
         int MakeIcons(const std::filesystem::path& folder = {});

@@ -222,3 +222,4 @@ new lines go at the end.
 - Made earths painted from their hills can have rivers too (Rivers on made earths): they run downhill to the sea, wider as they go.
 - Made earths' relief look can be tuned (light, height colours, dither, shallows) and each side's colours set in a text file a mod can ship.
 - Made earths can be painted: T in the war map editor paints forest, sand, snow, marsh and more (Shift+T picks), kept in the seed line, the hills' shading kept over it.
+- Every text colour in the game can be set from the Colours page (Text colours), each row drawn in its colour as you pick it; and the made earths' look has its own page there too.

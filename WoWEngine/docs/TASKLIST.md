@@ -278,7 +278,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 528:
+  the Text colours page has every [Colours] text level; the presets remain.)
 - [ ] AX3. More accessibility as it shows itself (larger text, captions for speech, a high-contrast look, slower
   speeds, held keys as toggles, the cursor's size): each a setting, the original's look the default
 
@@ -1095,6 +1096,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 528: the Text colours page and the Made earths' look page (3.3c, AX2 in part).)
 (Round 527: the colour brush on made earths, tint= in the seed line (3.3b).)
 (Round 526: the relief look's settings and each side's colours file (3.3a).)
 (Round 525: rivers on made earths from the relief (3.1b).)
