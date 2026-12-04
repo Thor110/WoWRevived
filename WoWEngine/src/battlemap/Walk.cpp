@@ -38,11 +38,12 @@ namespace wow
 
     void BattleMap::SetWalkCamera(const std::string& line) { walk.camera = line; }
 
-    void BattleMap::WalkToggle()
+    void BattleMap::WalkToggle(bool orbit)
     {
-        if (walk.on) { walk.on = false; walk.fly = false; SDL_Log("Walk about: back to the battle"); return; }
+        if (walk.on) { walk.on = false; walk.fly = false; walk.orbit = false; SDL_Log("Walk about: back to the battle"); return; }
         WalkCapture();
         walk.on = true;
+        walk.orbit = false;
         // the camera: from the line given (WOWENGINE_WALK or SetWalkCamera), else over the middle of the view,
         // looking the way the original camera does (up the map)
         const int cx = scrollX + viewW / 2;
@@ -61,8 +62,52 @@ namespace wow
             walk.x = v[0]; walk.y = v[1]; walk.eye = v[2]; walk.angle = v[3]; walk.pitch = v[4]; walk.fly = v[5] != 0;
         }
         SDL_Log("Walk about: at %.0f,%.0f, eye %.0f, facing %.0f (arrows or W/S to walk and turn, A/D to step aside, "
-                "Page Up/Down to rise, +/- to look, O to fly, F8 or Escape to go back)", double(walk.x), double(walk.y),
+                "Page Up/Down to rise, +/- to look, O to fly, V to look down from above, F8 or Escape to go back)", double(walk.x), double(walk.y),
                 double(walk.eye), double(walk.angle));
+        if (orbit)
+        {
+            // (round 544) from above: round the middle of the view, the original's way and angle
+            walk.orbit = true;
+            walk.fx = float(cx);
+            walk.fy = float(cy);
+            walk.dist = 700;
+            walk.tilt = 44;
+            walk.angle = 270;
+            if (!line.empty()) { walk.fx = walk.x; walk.fy = walk.y; }
+            OrbitPlace();
+            SDL_Log("Walk about, from above: round %.0f,%.0f (arrows or W/A/S/D to pan, Ctrl+Left/Right or Q/E to turn, "
+                    "Ctrl+Up/Down to tilt, +/- or the wheel to come closer, Home the original's way, V on foot)",
+                    double(walk.fx), double(walk.fy));
+        }
+    }
+
+    void BattleMap::OrbitPan(float forward, float side)
+    {
+        const double a = double(walk.angle) * Pi / 180.0;
+        const float k = walk.dist / 700.0f * 24.0f;     // (farther out, faster)
+        walk.fx += float((std::cos(a) * forward - std::sin(a) * side) * k);
+        walk.fy += float((std::sin(a) * forward + std::cos(a) * side) * k);
+        OrbitPlace();
+    }
+
+    void BattleMap::OrbitPlace()
+    {
+        const float w = float(walk.texW * Walk::Step), h = float(walk.texH * Walk::Step);
+        walk.fx = std::clamp(walk.fx, 0.0f, std::max(0.0f, w - 1));
+        walk.fy = std::clamp(walk.fy, 0.0f, std::max(0.0f, h - 1));
+        walk.dist = std::clamp(walk.dist, 120.0f, 2400.0f);
+        walk.tilt = std::clamp(walk.tilt, 10.0f, 70.0f);
+        const double a = double(walk.angle) * Pi / 180.0;
+        walk.x = walk.fx - float(std::cos(a)) * walk.dist;
+        walk.y = walk.fy - float(std::sin(a)) * walk.dist;
+        // the eye's height over the ground below it: the tilt's rise over the point looked at
+        auto at = [&](float x, float y) {
+            if (walk.texW <= 0 || walk.texH <= 0) return 0.0f;
+            const int i = std::clamp(int(x) / Walk::Step, 0, walk.texW - 1), j = std::clamp(int(y) / Walk::Step, 0, walk.texH - 1);
+            return float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
+        };
+        const float camZ = at(walk.fx, walk.fy) + walk.dist * float(std::tan(double(walk.tilt) * Pi / 180.0));
+        walk.eye = std::max(8.0f, camZ - at(walk.x, walk.y));
     }
 
     void BattleMap::WalkCapture()
@@ -169,8 +214,10 @@ namespace wow
                 const int bottom = sy;
                 while (sy >= 0 && piece[size_t(sy) * size_t(pw) + size_t(sx)] == id) sy--;
                 const int top = sy + 1;
-                // the piece's line: its lowest row; this column's pixels start as far above it as they are on screen
-                const int line = pieceBottom[size_t(id)];
+                // (round 544) each column stands where it meets the ground, its own lowest pixel: a building's two
+                // faces stand along its footprint's front edges, and things that touch (a base and its trees) no
+                // longer stand together on the lowest line of them all (round 326 stood a piece on its lowest row)
+                const int line = bottom;
                 const int wy = land.ScreenYToWorldY(sx, line);
                 const int i = sx / step, j = wy / step;
                 if (i < 0 || j < 0 || i >= walk.texW || j >= walk.texH) continue;
@@ -194,6 +241,15 @@ namespace wow
 
     void BattleMap::WalkStep(int forward, int side, int turn, int rise, int look)
     {
+        if (walk.orbit)
+        {
+            // (round 544) from above: forward and side pan, turn goes round, rise tilts, look comes closer
+            walk.angle = std::fmod(walk.angle + float(turn) * 5.0f + 360.0f, 360.0f);
+            walk.tilt += float(rise) * 3.0f;
+            walk.dist *= look > 0 ? std::pow(0.9f, float(look)) : std::pow(1.0f / 0.9f, float(-look));
+            OrbitPan(float(forward), float(side));
+            return;
+        }
         const double a = double(walk.angle) * Pi / 180.0;
         walk.x += float((std::cos(a) * forward - std::sin(a) * side) * 24.0);
         walk.y += float((std::sin(a) * forward + std::cos(a) * side) * 24.0);
@@ -208,6 +264,33 @@ namespace wow
     void BattleMap::WalkUpdate()
     {
         // held keys move smoothly with a window to read them from (a script's keys come one at a time to OnKey)
+        if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.orbit)
+        {
+            const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+            const bool ctrl = keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
+            const float s = fast ? 0.6f : 0.15f;
+            float f = 0, side = 0, turn = 0, tilt = 0, zoom = 0;
+            if (keys[SDL_SCANCODE_UP]) (ctrl ? tilt : f) += ctrl ? 0.4f : s;
+            if (keys[SDL_SCANCODE_DOWN]) (ctrl ? tilt : f) -= ctrl ? 0.4f : s;
+            if (keys[SDL_SCANCODE_W]) f += s;
+            if (keys[SDL_SCANCODE_S]) f -= s;
+            if (keys[SDL_SCANCODE_LEFT]) (ctrl ? turn : side) -= ctrl ? 0.4f : s;
+            if (keys[SDL_SCANCODE_RIGHT]) (ctrl ? turn : side) += ctrl ? 0.4f : s;
+            if (keys[SDL_SCANCODE_A]) side -= s;
+            if (keys[SDL_SCANCODE_D]) side += s;
+            if (keys[SDL_SCANCODE_Q]) turn -= 0.4f;
+            if (keys[SDL_SCANCODE_E]) turn += 0.4f;
+            if (keys[SDL_SCANCODE_PAGEUP]) zoom += 0.15f;
+            if (keys[SDL_SCANCODE_PAGEDOWN]) zoom -= 0.15f;
+            if (f != 0 || side != 0 || turn != 0 || tilt != 0 || zoom != 0)
+            {
+                walk.angle = std::fmod(walk.angle + turn * 5.0f + 360.0f, 360.0f);
+                walk.tilt += tilt * 3.0f;
+                walk.dist *= std::pow(0.9f, zoom);
+                OrbitPan(f, side);
+            }
+            return;
+        }
         if (const bool* keys = SDL_GetKeyboardState(nullptr))
         {
             const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
@@ -251,10 +334,20 @@ namespace wow
         // the sky: the time of day's ambient light from the landscape's sun, a pale haze at the horizon
         const float light = std::clamp(sun.ambient + sun.strength * 0.5f, 0.15f, 1.0f);
         const uint32_t skyTop = Mix(0xFF0A0F1Eu, 0xFF5A82B4u, light), haze = Mix(0xFF1E1E28u, 0xFFB4C3CDu, light);
-        const float horizon = float(H) * 0.5f + walk.pitch * float(H) / 480.0f;
+        float horizon = float(H) * 0.5f + walk.pitch * float(H) / 480.0f;
+        const float focalH = float(W) * 0.5f / float(std::tan(70.0 * Pi / 180.0 * 0.5));
+        if (walk.orbit)
+        {
+            // (round 544) the point looked at in the middle: the horizon as far above it as the eye is over it
+            const int i = std::clamp(int(walk.fx) / Walk::Step, 0, walk.texW - 1), j = std::clamp(int(walk.fy) / Walk::Step, 0, walk.texH - 1);
+            const int ci = std::clamp(int(walk.x) / Walk::Step, 0, walk.texW - 1), cj = std::clamp(int(walk.y) / Walk::Step, 0, walk.texH - 1);
+            const float camZ = float(walk.height[size_t(cj) * size_t(walk.texW) + size_t(ci)]) + walk.eye;
+            const float fz = float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
+            horizon = float(H) * 0.5f - (camZ - fz) * focalH / std::max(1.0f, walk.dist);
+        }
         for (int y = 0; y < H; y++)
         {
-            const float t = std::clamp(float(y) / std::max(1.0f, horizon), 0.0f, 1.0f);
+            const float t = horizon <= 0 ? 1.0f : std::clamp(float(y) / horizon, 0.0f, 1.0f);
             const uint32_t c = Mix(skyTop, haze, t);
             std::fill_n(px + size_t(y) * size_t(W), W, c);
         }
@@ -266,16 +359,20 @@ namespace wow
         const float camZ = groundHeight(walk.x, walk.y) + walk.eye;
         const double fov = 70.0 * Pi / 180.0;
         const float focal = float(W) * 0.5f / float(std::tan(fov * 0.5));
-        const float maxDist = 3000.0f;
+        const float maxDist = walk.orbit ? walk.dist + 3000.0f : 3000.0f;
         const double a0 = double(walk.angle) * Pi / 180.0;
+        // (round 544) the rows of the column already drawn by something nearer: ground further back never paints
+        // over a standing piece's lower part (from eye height it never got the chance; from above it would)
+        std::vector<uint8_t> drawn(static_cast<size_t>(H));
         for (int c = 0; c < W; c++)
         {
+            std::fill(drawn.begin(), drawn.end(), uint8_t(0));
             const double a = a0 + std::atan((double(c) - W * 0.5) / focal);
             // (the column's ray, its distance measured along the view so the land doesn't bow)
             const float dx = float(std::cos(a)), dy = float(std::sin(a));
             const float along = float(std::cos(a - a0));
             float yb = float(H);
-            for (float d = 2.0f; d < maxDist && yb > 0; d += 1.0f + d * 0.006f)
+            for (float d = 2.0f; d < maxDist && yb > 0; d += walk.orbit ? 1.5f : 1.0f + d * 0.006f)
             {
                 const float x = walk.x + dx * d, y = walk.y + dy * d;
                 if (x < 0 || y < 0 || x >= float(walk.texW * step) || y >= float(walk.texH * step)) continue;
@@ -288,7 +385,8 @@ namespace wow
                 if (yg < yb)
                 {
                     const uint32_t col = fogT > 0 ? Mix(walk.ground[k], haze, fogT) : walk.ground[k];
-                    for (int y2 = std::max(0, int(yg)); y2 < int(yb); y2++) px[size_t(y2) * size_t(W) + size_t(c)] = col;
+                    for (int y2 = std::max(0, int(yg)); y2 < int(yb); y2++)
+                        if (!drawn[size_t(y2)]) { px[size_t(y2) * size_t(W) + size_t(c)] = col; drawn[size_t(y2)] = 1; }
                     yb = std::max(0.0f, yg);
                 }
                 const int32_t s = walk.spanAt[k];
@@ -303,8 +401,9 @@ namespace wow
                     const int idx = int((z - float(span.base)) / HeightPerRow);
                     if (idx < 0 || idx >= int(span.colours.size())) continue;
                     const uint32_t col = span.colours[size_t(idx)];
-                    if (col == 0) continue;     // (see-through: below this column's part of its piece)
+                    if (col == 0 || drawn[size_t(y2)]) continue;     // (see-through: below this column's part of its piece)
                     px[size_t(y2) * size_t(W) + size_t(c)] = fogT > 0 ? Mix(col, haze, fogT) : col;
+                    drawn[size_t(y2)] = 1;
                 }
                 // (the rows under a see-through stretch stay open for what's behind)
                 int firstSolid = int(span.colours.size());
@@ -314,8 +413,8 @@ namespace wow
                 if (ys >= yb - 1) yb = std::max(0.0f, yt);
             }
         }
-        // a small sight in the middle
-        const int mx = W / 2, my = int(horizon);
+        // a small sight in the middle (on foot; from above, the middle of the screen)
+        const int mx = W / 2, my = walk.orbit ? H / 2 : int(horizon);
         for (int k = -4; k <= 4; k++)
         {
             if (my >= 0 && my < H && mx + k >= 0 && mx + k < W) px[size_t(my) * size_t(W) + size_t(mx + k)] = 0xFFE0E0E0u;

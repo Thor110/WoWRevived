@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 544) With [Modern] "Walk about" = 1, Shift+F8 on a battle: the view from above looks like the battle's
+  own; arrows pan, Ctrl+Left / Right and Q / E turn round, Ctrl+Up / Down tilt, the wheel comes closer, Home goes
+  back, V walks and V again rises, F8 returns to the battle unchanged. F8 alone still walks, the HQ standing on its
+  ground.
 - [ ] (round 543) Phase 3 as a whole: a Multiverse earth with Layered war map 2 on both sides and Rivers on made
   earths 3000, played as Humans and as Martians: the map painted from its hills, the tints, highlights and frontiers
   as on the original's; the same in French, German, Italian and Spanish.

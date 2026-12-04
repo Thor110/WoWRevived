@@ -238,3 +238,4 @@ new lines go at the end.
 - Made battle maps can now add new villages and farms of the original's own kinds, wherever the seed finds room (lands=4).
 - Real earths can have their lakes and borders too: a water file keeps the lakes, a regions file lays the sectors along real counties or countries.
 - Phase 3 is done: how the war map looks, from made earths painted from their own hills to real-world earths with their lakes and borders, and made battle maps that look like the game's own.
+- With Walk about on, Shift+F8 looks down on the battle from above and turns it to any side: arrows pan, Ctrl+Left/Right turns.

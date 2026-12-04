@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-544 (round 544, v0.3.4 update 544)
+
+- **The battle from above, turned to any side** (V034-PLAN.md Phase 4, with Walk about on): Shift+F8 on the battle
+  map, or V while walking, pauses the battle and looks down on it from the game's own angle, round the middle of the
+  view. Arrows or W A S D pan, Ctrl+Left / Right or Q / E turn round, Ctrl+Up / Down tilt, + / - or the wheel come
+  closer, Home goes back to the game's own way, V walks, F8 or Escape returns to the battle.
+- **Walk about looks better**: buildings, trees and machines stand where they meet the ground, so a base and its trees
+  no longer float or stand far off, and nothing further back paints over what stands in front.
+- Turned to a side, the buildings and trees are still the game's flat pictures standing up, thin from the side; the
+  buildings as true 3D models come next.
+
 ## WoWEngine-update-543 (round 543, v0.3.4 update 543)
 
 - **Phase 3 done** (V034-PLAN.md): how the war map looks. Made earths painted from their own hills and seas, rivers,

@@ -503,6 +503,20 @@ beside the borrowed one, each side), and the docs.
 
 ## Phase 4: 3D, the camera and the cinema
 
+(After round 543, the owner: "part of the 3D should be done in some respects it was just the BSP rendering to models
+or trying to".) **Already there**: the units are real 3D models (WOF meshes, drawn by the engine's own renderer at
+any zoom, exported to OBJ and replaced from OBJ / glTF, docs/MODELS.md); zoom (+, -, the wheel, R); Walk about (F8,
+docs/WALKABOUT.md), a paused free camera flying through the battle in 3D, the buildings and units in it as flat
+cut-outs; the buildings' IOB points and normals read for their lighting (core/IsoObject). **What's left is mostly
+the buildings**: the IOBs drawn as meshes (their points joined into faces, textured from their own pictures, both
+sides drawn), which 4.1, 4.2 and 4.5 all stand on; then the view turned in a running battle (4.3) and the camera
+work (4.4, 4.6). So Phase 4 starts with the buildings as models.
+Round 544 (the owner: "I think it really just needs pan with a key combo to rotate maybe or something like that"):
+the view from above in Walk about, panned and turned by keys on the pause (Shift+F8; WALKABOUT.md), the first of
+4.1's free camera; turned, the buildings are cut-outs until they're models. (The owner: "due to the way the bsp
+graphics are made they look terrible and jagged pieces all over the place, but I believe you could make it render
+properly still": the models made clean, not drawn raw; DECISIONS.md round 544.)
+
 - [ ] 4.1 The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [ ] 4.2 The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3

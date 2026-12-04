@@ -40,6 +40,18 @@ and lights left out of both). Then:
 
 `src/battlemap/Walk.cpp`; the pictures are made once, when F8 is pressed (a second or so for a large map).
 
+**From above (round 544, the owner: "I think it really just needs pan with a key combo to rotate maybe or something
+like that")**: Shift+F8, or V while walking, puts the same camera round a point of the ground (`Walk::orbit`: the
+point, a distance along the ground, a tilt, 44 degrees the original's own, and a turn, 270 its own way): arrows or
+W A S D pan, Ctrl+Left / Right or Q / E turn round the point, Ctrl+Up / Down tilt, + / -, the wheel or Page Up / Down
+come closer, Home the original's way, V back on foot. The horizon is put so the point is the screen's middle (the
+eye as far over it as the tilt says); the rays step 1.5 units from above (2-unit cells: none stepped over) and keep
+a column's rows drawn by nearer things (from above the ground behind used to paint over a standing thing's foot).
+Round 544 also stands each column of a standing thing where it meets the ground (its own lowest pixel), not on the
+lowest line of all the touching things it belongs to: a base and its trees no longer stand far off or float, and a
+building's two faces stand along its footprint. Seen the original's way it looks as the battle does; turned, the
+cut-outs thin, until the buildings are models (V034-PLAN.md Phase 4).
+
 ## What it isn't yet, and the next steps
 
 Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things

@@ -5,6 +5,37 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 544
+
+- **The owner: "I think it really just needs pan with a key combo to rotate maybe or something like that"**: the
+  view from above in Walk about (Shift+F8, or V while walking): pan with the arrows, turn with Ctrl+Left / Right (or Q
+  / E), tilt with Ctrl+Up / Down, closer with + / - or the wheel. Walk about's own renderer, so it's cheap and needs
+  nothing new to draw; the battle paused, as Walk about is.
+- **Shift+F8, not Ctrl+F8**: Ctrl+F8 is the editors' switch (the TEXT editor) and the battle map editor is one of them.
+- **Fixed on the way, for walking too**: a standing thing's columns each on their own foot (touching things had
+  stood together on their lowest line: a base's trees floating, the HQ far off); nearer things' rows kept from the
+  ground behind; the rays from above stepped finely enough not to miss a 2-unit cell.
+- **Turned, the pictures thin**: the honest limit of cut-outs, and why the buildings as models (the IOBs' points made
+  into faces) stay Phase 4's next step.
+- **The owner, on that next step: "due to the way the bsp graphics are made they look terrible and jagged pieces all
+  over the place, but I believe you could make it render properly still I think"**: so the buildings as models are
+  to be made clean, not drawn raw: their faces joined and both sides drawn, the gaps filled and mirrored where the
+  model is symmetric, each face textured from the building's own picture as the original's angle sees it, so from
+  that angle it's exactly the original and from others as near as can be.
+- **The owner, on round 544's pictures: "just in your screenshots it look very jagged is all"**: agreed: the view
+  from above is Walk about's cut-outs (one-pixel columns of the game's own pictures) cast a screen column at a time
+  over a 2-unit grid, unfiltered; no tuning makes that clean. Shipped as it is (an option: the pan and turn the owner
+  asked for), and the next step is a true 3D renderer for it: triangles with a depth buffer, the ground smooth from
+  its heights and colours, the units their own WOF models, the buildings their IOB models made clean.
+
+## After round 543
+
+- **The owner: "repo updated and should all be in sync now but check it over anyway"**: checked: origin/main's
+  files are this branch's (only seven tool scripts' executable bits and two stray `__pycache__` files differ).
+- **The owner: "part of the 3D should be done in some respects it was just the BSP rendering to models or trying
+  to"**: agreed: the units are 3D models already, and Walk about is a 3D free camera; what's missing is the
+  buildings (IOB) as meshes. Phase 4 begins there (V034-PLAN.md Phase 4's note).
+
 ## Round 543
 
 - **The owner: "ok phase 3 it is finish and wrap up phase 3 if you can"**: Phase 3 ends as each phase does: full.sh,

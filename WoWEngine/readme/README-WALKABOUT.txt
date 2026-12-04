@@ -12,7 +12,18 @@ On the battle map:
   + / - ............ look up and down; Home levels the view
   O ................ fly slowly on and round (for filming)
   Shift ............ faster
+  V ................ look down from above instead (below)
+
+From above (Shift+F8 on the battle map, or V while walking): the battle seen from the game's own angle, round the
+middle of the view, and turned to any side.
+  Arrows, W A S D .. pan
+  Ctrl+Left / Right, or Q / E ... turn round the middle
+  Ctrl+Up / Down ... tilt (steeper or flatter)
+  + / -, the wheel, Page Up / Down ... closer and farther
+  Home ............. back to the game's own way and angle
+  V ................ down onto the ground, walking
 
 Nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
-games of the early 1990s. More is planned (riding and driving a unit): docs/WALKABOUT.md.
+games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,
+turned to a side, thin. The buildings as true 3D models are next (docs/V034-PLAN.md Phase 4). More is planned (riding and driving a unit): docs/WALKABOUT.md.

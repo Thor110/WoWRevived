@@ -1220,6 +1220,8 @@ namespace wow
     // ---- (update 326, docs/WALKABOUT.md) walking about the battle map in first person, paused ----
     public:
         bool Walking() const { return walk.on; }
+        // (round 544) the mouse wheel while walking: from above, closer or farther; on foot, looking up or down
+        void WalkWheel(int steps) { if (walk.on) WalkStep(0, 0, 0, 0, steps > 0 ? 1 : -1); }
         // the view's camera from a line "x,y,eye,angle,pitch[,fly]" (WOWENGINE_WALK, for renders and videos)
         void SetWalkCamera(const std::string& line);
     private:
@@ -1234,14 +1236,21 @@ namespace wow
             std::vector<int32_t> spanAt;                            // the texel's span (an object standing there), -1 none
             std::vector<WalkSpan> spans;
             std::optional<std::string> camera;                      // a camera to start from (SetWalkCamera)
+            // (round 544, V034-PLAN.md Phase 4) the orbit view: the camera round a point of the ground (fx, fy) at a
+            // distance along the ground and a tilt (degrees down; the original's view is 44), turned by yaw (degrees,
+            // 270 the original's way, up the map); x, y, eye, angle and the horizon follow from these each frame
+            bool orbit = false;
+            float fx = 0, fy = 0, dist = 700, tilt = 44;
             static constexpr int Step = 2;
         } walk;
         mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
         mutable int captureUnit = -1;       // (round 364) CutOut: only this unit drawn (with its parts)
         mutable int captureProps = -1;      // (round 512) CutOutScenery: only the props from this one on drawn
         bool CaptureBox(int x, int y, int w, int h, std::vector<uint32_t>& out);  // CutOut's drawing, the view on x, y
-        void WalkToggle();
+        void WalkToggle(bool orbit = false);
         void WalkCapture();
+        void OrbitPan(float forward, float side);       // (round 544) the point looked at moved, the way the view faces
+        void OrbitPlace();                              // the camera put where the orbit says
         void WalkStep(int forward, int side, int turn, int rise, int look);
         void WalkUpdate();
         void DrawWalk(Canvas& canvas) const;

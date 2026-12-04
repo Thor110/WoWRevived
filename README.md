@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **The battle from above, turned**: with Walk about on, Shift+F8 looks down on the paused battle at the game's own angle; arrows pan, Ctrl+Left / Right turns it round, the wheel zooms.
 - **Phase 3 done**: how the war map looks, every part an option, off by default; checked in all five languages at 640 x 480.
 - **Real lakes and borders**: a real earth can have a water file beside its heights (its lakes kept as lakes) and a regions file (its sectors following real counties or countries, joined to fit the count).
 - **New villages from the seed (lands=4)**: made battle maps can add villages and farms of the original's own kinds in open country, whole, wherever the seed finds room; and no square of a made map is ever left undrawn (experimental, off by default).
@@ -1103,6 +1104,8 @@ the war map, for both players in a network match.
 
 With "Walk about" = 1 under [Modern] in WoWRevived.ini, F8 on the battle map pauses the battle and walks
 the battlefield in first person, the buildings and machines standing as cut-outs made from the game's own pictures.
+Shift+F8 ( or V while walking ) looks down on it from above instead: arrows pan, Ctrl+Left / Right or Q / E turn it
+round, Ctrl+Up / Down tilt, + / - or the wheel zoom, Home goes back to the game's own way.
 ( README-WALKABOUT.txt )
 
 ### Saves and the Original Game

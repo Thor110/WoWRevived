@@ -2798,13 +2798,54 @@ namespace wow
             return std::nullopt;
         }
         // (update 326, [Modern] "Walk about") F8 pauses the battle and walks it in first person; never in a network match
-        if (key == SDLK_F8 && setup.walkAbout && !setup.network && !lockstep) { WalkToggle(); return std::nullopt; }
+        // (round 544) Shift+F8 the same, looking down from above round the middle of the view (the orbit view; Ctrl+F8
+        // is the editors' switch to the TEXT editor)
+        if (key == SDLK_F8 && setup.walkAbout && !setup.network && !lockstep)
+        {
+            WalkToggle(!walk.on && (SDL_GetModState() & SDL_KMOD_SHIFT) != 0);
+            return std::nullopt;
+        }
+        if (walk.on && walk.orbit)
+        {
+            const bool fast = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0, ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+            const int step = fast ? 4 : 1;
+            switch (key)
+            {
+            case SDLK_ESCAPE: WalkToggle(); break;
+            case SDLK_UP: if (ctrl) WalkStep(0, 0, 0, step, 0); else WalkStep(step, 0, 0, 0, 0); break;
+            case SDLK_DOWN: if (ctrl) WalkStep(0, 0, 0, -step, 0); else WalkStep(-step, 0, 0, 0, 0); break;
+            case SDLK_LEFT: if (ctrl) WalkStep(0, 0, -step, 0, 0); else WalkStep(0, -step, 0, 0, 0); break;
+            case SDLK_RIGHT: if (ctrl) WalkStep(0, 0, step, 0, 0); else WalkStep(0, step, 0, 0, 0); break;
+            case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
+            case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;
+            case SDLK_A: WalkStep(0, -step, 0, 0, 0); break;
+            case SDLK_D: WalkStep(0, step, 0, 0, 0); break;
+            case SDLK_Q: case SDLK_COMMA: WalkStep(0, 0, -step * 3, 0, 0); break;
+            case SDLK_E: case SDLK_PERIOD: WalkStep(0, 0, step * 3, 0, 0); break;
+            case SDLK_EQUALS: case SDLK_PAGEUP: case SDLK_F24: WalkStep(0, 0, 0, 0, step); break;
+            case SDLK_MINUS: case SDLK_PAGEDOWN: case SDLK_F23: WalkStep(0, 0, 0, 0, -step); break;
+            case SDLK_HOME: walk.angle = 270; walk.tilt = 44; walk.dist = 700; OrbitPlace(); break;
+            case SDLK_V: walk.orbit = false; walk.pitch = 0; break;
+            default: break;
+            }
+            return std::nullopt;
+        }
         if (walk.on)
         {
             const bool fast = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
             const int step = fast ? 4 : 1;
             switch (key)
             {
+            case SDLK_V:
+                // (round 544) up to the view from above, round the point ahead
+                {
+                    const double a = double(walk.angle) * 3.14159265358979323846 / 180.0;
+                    walk.fx = walk.x + float(std::cos(a)) * 300.0f;
+                    walk.fy = walk.y + float(std::sin(a)) * 300.0f;
+                    walk.orbit = true; walk.fly = false; walk.dist = 700; walk.tilt = 44;
+                    OrbitPlace();
+                }
+                break;
             case SDLK_ESCAPE: WalkToggle(); break;
             case SDLK_UP: case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
             case SDLK_DOWN: case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;
