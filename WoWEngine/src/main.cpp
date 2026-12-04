@@ -5,6 +5,8 @@
 #include "core/Hooks.h"
 #include "core/SaveBlocks.h"
 #include "core/SaveSort.h"
+#include "core/StateBrowser.h"
+#include <fstream>
 #include "core/SaveFile.h"
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
@@ -174,6 +176,51 @@ namespace
         // (round 518, V034-PLAN.md 2.15) --scan-saves <folder> [--fix]: every save in a folder, what it is and what's
         // wrong with it, sorted by game, campaign, earth and date; --fix puts right what can be and writes each in the
         // current form, the old kept beside it (<save>.old)
+        // (round 520, V034-PLAN.md 2.11) --state <save> [filter]: every value of the game in the save, where it's kept
+        // and what moves it; --state <save> --set path=value ... --out <file>: values set, written to <file> (never over
+        // the save itself)
+        if (cmd == "--state" && argc >= 3)
+        {
+            const std::vector<uint8_t> b = ReadAllBytes(argv[2]);
+            wow::SaveFile save;
+            try { save = wow::SaveFile::Parse(b); }
+            catch (const std::exception& e) { std::printf("--state: %s: %s\n", argv[2], e.what()); return 3; }
+            std::vector<std::pair<std::string, std::string>> sets;
+            std::string out, filter;
+            for (int i = 3; i < argc; i++)
+            {
+                const std::string a = argv[i];
+                if (a == "--set" && i + 1 < argc)
+                {
+                    const std::string kv = argv[++i];
+                    const size_t eq = kv.find('=');
+                    if (eq == std::string::npos) { std::printf("--state: --set wants path=value\n"); return 3; }
+                    sets.push_back({ kv.substr(0, eq), kv.substr(eq + 1) });
+                }
+                else if (a == "--out" && i + 1 < argc) out = argv[++i];
+                else filter = a;
+            }
+            if (!sets.empty())
+            {
+                if (out.empty()) { std::printf("--state: --set needs --out <file> (the save itself is never written over)\n"); return 3; }
+                if (std::filesystem::exists(out)) { std::printf("--state: %s is there already\n", out.c_str()); return 3; }
+                for (const auto& [path, value] : sets)
+                    if (const std::string why = wow::SetStateValue(save, path, value); !why.empty())
+                    { std::printf("%s: %s\n", path.c_str(), why.c_str()); return 1; }
+                const std::vector<uint8_t> bytes = save.Write();
+                std::ofstream o(out, std::ios::binary);
+                o.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+                std::printf("%zu value(s) set, written to %s\n", sets.size(), out.c_str());
+                return 0;
+            }
+            for (const wow::StateValue& v : wow::StateValues(save))
+            {
+                if (!filter.empty() && v.path.find(filter) == std::string::npos) continue;
+                std::printf("%-40s %-12s %s  [%s]%s\n", v.path.c_str(), v.value.c_str(), v.editable ? "set" : "kept", v.where.c_str(),
+                    v.rule.empty() ? "" : ("  " + v.rule).c_str());
+            }
+            return 0;
+        }
         if (cmd == "--scan-saves" && argc >= 3)
         {
             if (!std::filesystem::is_directory(argv[2])) { std::printf("--scan-saves: %s isn't a folder\n", argv[2]); return 3; }

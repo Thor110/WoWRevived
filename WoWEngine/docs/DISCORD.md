@@ -214,3 +214,4 @@ new lines go at the end.
 - --check-save now lists each block of a save with its version (v1 a byte's worth, v2 two bytes...) and says which are past what the original game plays.
 - WoWEngine --scan-saves <folder>: every save listed by game, campaign, side and earth, with what's wrong; --fix repairs what it safely can and brings old saves up to date, keeping the old file beside it.
 - [Modern] "Sort saves": the Resume Campaign lists by slot (the game's way), newest first, or by campaign and then newest.
+- WoWEngine --state <save>: every value in a saved game listed with where it's kept and what changes it; --set path=value --out <file> edits them into a new save.

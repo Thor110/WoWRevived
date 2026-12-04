@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **State browser**: `WoWEngine --state <save> [filter]` lists every value in a saved game (dates, view, pods, messages, routes, owners, every object's type, place, work and each unit's health and place) with where the save keeps it; `--set path=value --out <file>` edits them into a new save.
 - **Sorted Load lists**: [Modern] "Sort saves" (off by default) lists saved games newest first, or by campaign and then newest.
 - **Saves scanned and fixed**: `WoWEngine --scan-saves <folder> [--fix]` lists every save by the game that loads it, its campaign, side and earth, says what's wrong, and with --fix repairs what it safely can and brings old saves up to date (the old file kept as `<save>.old`).
 - **Save blocks by version**: `WoWEngine --check-save <save>` lists each block (sectors, lists, groups, messages, routes, pods) with the width its largest count needs, v1 a byte up to v4, and which are past what the original plays.

@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+157. **Round 520**: The state browser begun: every value of a save viewable and settable by path (core/StateBrowser, --state); 2.11 continues (research, economy, a screen).
 156. **Round 519**: The Load lists sorted ([Modern] "Sort saves" 0/1/2); 2.15 done.
 155. **Round 518**: Saves scanned, fixed and sorted (core/SaveSort, --scan-saves [--fix]); 2.15's first part, the Load lists next.
 154. **Round 517**: Each save block's own version, the width its largest count needs (core/SaveBlocks, --check-save's blocks line); 2.16 done.

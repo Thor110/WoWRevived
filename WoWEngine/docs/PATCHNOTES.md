@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-520 (round 520, v0.3.4 update 520)
+
+- **The state browser, begun** (V034-PLAN.md 2.11): `WoWEngine --state <save> [filter]` lists every value a save
+  holds, one line each: its path (`sector.3.AUNI.0.unit.0.health`), its value, whether it can be set, where the save
+  keeps it (the block and the field, with the original's address) and what moves it in play. The game's name and
+  date, the war map's view, the pods, every message, every route, every sector's owner, and every object: its type,
+  id, place, sector, a construction's work and a resource's values, and each of its battle units' health and place.
+  The Human start file has 946.
+- `--state <save> --set path=value [--set ...] --out <file>` sets values through the save's own setters and writes the
+  result to a new file (never over the save); a value the game keeps for itself (an id, the hours) is refused, with
+  what moves it.
+- Next for 2.11: the research and each sector's economy (worked out by the war map as it runs) in the same list, and
+  the list as a screen in the game.
+- 165 tests now.
+
 ## WoWEngine-update-519 (round 519, v0.3.4 update 519)
 
 - **The Load lists sorted** (V034-PLAN.md 2.15, its second part, and with it 2.15 done): [Modern] "Sort saves", 0 by

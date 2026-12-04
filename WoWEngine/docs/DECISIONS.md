@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 520
+
+- **2.11 starts from the save**: the save is the one place every value of a game is kept, so the browser lays the
+  save out as values first (core/StateBrowser), each named by a path anyone can type, its place in the save named as
+  SaveFile.h names it, and the rule that moves it in play beside it, as the owner asked ("viewable and stored or
+  editable somehow or somewhere always"). A path is plain text so the same list serves the command line, a screen,
+  a record or a mod's script.
+- **Set through the save's own setters only**: SetOwnType, SetPosition, SetValue, SetBattleHealth, SetBattlePlace,
+  SetOwner, the date's fields; so an edit writes the game's own form. Values the game keeps for itself (object ids,
+  an object's sector, the hours, a route's path) are shown but refused, with what moves them: changing those by hand
+  breaks what else refers to them, and the editors already move objects between sectors properly.
+- **Never over the save**: --set writes to --out, which mustn't exist; the save scan (round 518) then says whether the
+  result is the original's.
+- **Not yet**: the research (kept as its bytes in the save; the war map reads it into each side's Research) and each
+  sector's economy (worked out each turn from the sectors and their buildings, not stored), and the in-game screen.
+
 ## Round 519
 
 - **Sorting the Load lists is an option, off**: the game lists saves by slot and a player who numbers their saves

@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 520) `WoWEngine --state Human.000 sector.3`: sector 3's owner and objects with their units; `--set
+  game.year=1899 --set sector.3.owner=0 --out test.sav`, then load test.sav (renamed Human.001) in WoW Engine and
+  WoW.exe: the date and London's owner changed, nothing else.
 - [ ] (round 519) [Modern] "Sort saves"=1 with saves of different dates: Resume Campaign lists the latest game date
   first; =2 the regular saves, then the civil war's, each newest first; =0 (or unset) by slot as before. The same
   in the Custom Campaigns' and the Multiverse's Load menus.

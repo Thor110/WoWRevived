@@ -744,3 +744,47 @@ TEST("saves fixed, updated and sorted: what a save is, what's wrong, the fix kep
     CHECK(!fs::exists(dir / "Human.004.old2"));
     fs::remove_all(dir);
 }
+
+#include "core/StateBrowser.h"
+
+TEST("state browser: every value of a save with where it's kept, set through the save's own setters (round 520, V034-PLAN.md 2.11)")
+{
+    SaveFile s = MakeSave();
+    std::vector<bool> used = s.UsedIds();
+    SaveObject unit = SaveObject::MakeUnit(62, 0, 3, 2, 100, false);
+    unit.Renumber(used);
+    s.Sector(3).lists[0].push_back(unit);
+    auto find = [](const std::vector<StateValue>& all, const std::string& path) {
+        for (const StateValue& v : all) if (v.path == path) return v;
+        return StateValue{};
+    };
+    std::vector<StateValue> all = StateValues(s);
+    CHECK(find(all, "game.year").editable);
+    CHECK(!find(all, "game.hours").editable);
+    CHECK(!find(all, "sector.3.HUNI.0.id").where.empty());
+    CHECK(!find(all, "sector.3.HUNI.0.id").editable);
+    CHECK_EQ(find(all, "sector.3.HUNI.0.type").value, std::string("62"));
+    CHECK_EQ(find(all, "sector.3.HUNI.0.unit.1.health").value, std::string("100"));
+    CHECK_EQ(find(all, "sector.3.HUNI.0.unit.2.health").path, std::string());       // two units, no third
+    // set, written, read back
+    CHECK(SetStateValue(s, "game.year", "1899").empty());
+    CHECK(SetStateValue(s, "game.month", "12").empty());
+    CHECK(SetStateValue(s, "sector.3.owner", "1").empty());
+    CHECK(SetStateValue(s, "sector.3.HUNI.0.unit.1.health", "42").empty());
+    CHECK(SetStateValue(s, "sector.3.HUNI.0.x", "321").empty());
+    CHECK(SetStateValue(s, "view.sector", "3").empty());
+    const SaveFile back = SaveFile::Parse(s.Write());
+    all = StateValues(back);
+    CHECK_EQ(find(all, "game.year").value, std::string("1899"));
+    CHECK_EQ(find(all, "game.month").value, std::string("12"));
+    CHECK_EQ(back.dateTime[4], uint16_t(11));
+    CHECK_EQ(find(all, "sector.3.owner").value, std::string("1"));
+    CHECK_EQ(find(all, "sector.3.HUNI.0.unit.1.health").value, std::string("42"));
+    CHECK_EQ(find(all, "sector.3.HUNI.0.unit.0.health").value, std::string("100"));
+    CHECK_EQ(find(all, "sector.3.HUNI.0.x").value, std::string("321"));
+    // refused, with the reason
+    CHECK(!SetStateValue(s, "sector.3.owner", "7").empty());
+    CHECK(SetStateValue(s, "sector.3.HUNI.0.id", "5").find("kept") == 0);
+    CHECK_EQ(SetStateValue(s, "sector.3.HUNI.9.type", "1"), std::string("no such object"));
+    CHECK_EQ(SetStateValue(s, "nothing.at.all", "1"), std::string("no such value"));
+}
