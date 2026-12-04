@@ -206,6 +206,7 @@ namespace wow
     {
         if (AiEditorCommand(command)) return true;     // (round 490) the AI editor's pages, AiEditor.cpp
         if (OjdEditorCommand(command)) return true;    // (round 491) the TEXT, OBJ and SFX editors' pages, OjdEditors.cpp
+        if (StateCommand(command)) return true;        // (round 522) the state browser, StateScreen.cpp
         // the menu the row was on, made again with its new value
         auto ShowAgain = [this]() {
             // (round 393: from the editor's question, the menu it was asked from)
@@ -1000,6 +1001,7 @@ namespace wow
                 }
             }
             m->AddButtonText(CmdEditAddKind, res.String(enginetext::EdAdd));
+            if (StateBrowserOn()) m->AddButtonText(CmdStateOpen, res.String(enginetext::SvOpen), sector);
         }
         else m->AddTextBlock(m->WrapBlock(res.String(enginetext::EdNoNewSave)));
         m->AddBottomButton(CmdEditBack, 0x40F);

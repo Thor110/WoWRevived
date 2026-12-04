@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 522) [Editor] State browser=1, the war map editor, E on a sector: Game state lists the sections with
+  counts; the economy shows six kinds and the efficiency; game, day, +10 moves the date by ten days and the game
+  opens again with it; Undo puts it back; Previous Menu goes back a step each time.
 - [ ] (round 521) `--state <save> research.HRSH`: the current item and every item's state and hours; set an
   available item's state to 2 into a new save and load it: the research screen shows it done.
 - [ ] (round 520) `WoWEngine --state Human.000 sector.3`: sector 3's owner and objects with their units; `--set

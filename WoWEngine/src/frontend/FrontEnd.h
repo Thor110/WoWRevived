@@ -16,6 +16,7 @@
 #include "core/OjdFile.h"
 #include <array>
 #include "core/SaveFile.h"
+#include "core/StateBrowser.h"
 #include "core/Random.h"
 #include "core/Seasons.h"
 #include "battlemap/BattleMap.h"
@@ -451,6 +452,21 @@ namespace wow
         static constexpr int CmdModernMaster = 0x906A;
         int editObject = 0;
         std::unique_ptr<Screen> EditSectorMenu(int sector);
+        // (round 522, V034-PLAN.md 2.11) the state browser: the game's values and this sector's, with its live economy;
+        // [Editor] "State browser" (StateScreen.cpp)
+        static constexpr int CmdStateOpen = 0x90A7, CmdStateBrowser = 0x90A8, CmdStateValue = 0x90A9, CmdStateStep = 0x90AA;
+        static constexpr int CmdStateBack = 0x90AB, CmdStateReturn = 0x90AC;   // (to the sector's menu; to the list's page)
+        static constexpr int CmdStateSection = 0x90AD, CmdStateSections = 0x90AE;   // (a section picked; back to the sections)
+        bool StateBrowserOn() const;
+        std::vector<StateValue> StateRows() const;
+        std::unique_ptr<Screen> StateBrowserMenu(int page);
+        std::unique_ptr<Screen> StateValueMenu(const std::string& note = {});
+        bool StateCommand(const Command& command);
+        std::vector<StateValue> stateRows;
+        std::string statePath;
+        std::string stateSection;                   // ("": the list of sections)
+        std::vector<std::string> stateSections;
+        int statePage = 0;
         std::unique_ptr<Screen> EditAddMenu(int faction, int kind, int page);
         std::unique_ptr<Screen> EditBuildingsMenu(int faction, int page);   // (round 481) buildings to drop on the war map
         std::unique_ptr<Screen> EditAddKindMenu();

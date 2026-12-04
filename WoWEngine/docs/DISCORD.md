@@ -216,3 +216,4 @@ new lines go at the end.
 - [Modern] "Sort saves": the Resume Campaign lists by slot (the game's way), newest first, or by campaign and then newest.
 - WoWEngine --state <save>: every value in a saved game listed with where it's kept and what changes it; --set path=value --out <file> edits them into a new save.
 - WoWEngine --state <save> research: both sides' research, every item's state and hours left, settable into a new save.
+- Editor: with State browser on, Game state on a sector's menu lists every value of the game and the sector, the sector's economy live, and steps any settable value up or down.

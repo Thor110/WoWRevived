@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 522
+
+- **The screen hangs off the war map editor's sector menu**: the browser's values are the game's own and the sector's,
+  so it opens where a sector is already chosen (E on a sector), shows the whole game's values and that sector's, and
+  leaves the other sectors to their own menus: 465 rows for one sector instead of thousands for all.
+- **By section first**: the rows (often 1000 and more with the research) are grouped by the first part of the path,
+  each section with its count, so nothing needs paging through a hundred pages to reach.
+- **The economy read live, shown only**: it's worked out by the war map from everything else (WARMAP.md "The
+  economy"), so it's set by changing what it comes from (the buildings, the units, the owners), not by hand.
+- **Steps, not typing**: a value is moved by -100 to +100 steps, each an ordinary save edit (undoable, the game
+  opened again), which works with the mouse alone and in every menu size; text values stay with the save editor's
+  own pages (the name) and the command line's --set.
+- **Off by default** ([Editor] "State browser"=0), as everything new.
+
 ## Round 521
 
 - **The research read without its tree**: the save's research block carries its own counts (plans, pages, items), so

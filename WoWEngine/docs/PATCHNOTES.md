@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-522 (round 522, v0.3.4 update 522)
+
+- **The state browser in the game** (V034-PLAN.md 2.11, now done): with `[Editor] "State browser"=1` the war map
+  editor's sector menu (E on a sector) has **Game state**. It lists the game's values by section (the economy, the
+  game's date, the view, the pods, the research, the messages, the routes, and this sector's holder and objects),
+  each section's count beside it; a value's tool tip says where the save keeps it and what moves it in play.
+- **The economy, live**: the sector's six resource kinds as the war map works them out now (demand / spread demand,
+  supply / spread supply, the ratio) and its efficiency; they aren't in the save, so they're read from the running
+  war map and shown only.
+- A value that can be set opens its own page: its value, where it's kept, and steps of -100, -10, -1, +1, +10 and
+  +100, each made through the save editor (undoable with the editor's undo, the game opened again with it). Text
+  values are shown there and left to the save editor's own pages. 0 (off) as before.
+
 ## WoWEngine-update-521 (round 521, v0.3.4 update 521)
 
 - **The research in the state browser** (V034-PLAN.md 2.11): `--state <save> research` lists both sides' research,
