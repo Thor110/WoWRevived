@@ -564,7 +564,7 @@ TEST("seed keys: every kind's keys explained; every number kept to its range")
         { "land", "multiverse", 10, 80, [](const S& s) { return s.land; } },
         { "islands", "multiverse", 0, 100, [](const S& s) { return s.islands; } },
         { "rough", "multiverse", 1, 100, [](const S& s) { return s.rough; } },
-        { "lands", "multiverse", 0, 3, [](const S& s) { return s.lands; } },   // (round 539: 3 its towns moved)
+        { "lands", "multiverse", 0, 4, [](const S& s) { return s.lands; } },   // (round 539: 3 its towns moved)
         { "landpull", "multiverse", 0, 100, [](const S& s) { return s.landPull; } },
         { "fpower", "multiverse", 1, 100, [](const S& s) { return s.fractalPower; } },
         { "fuse", "multiverse", 0, 2, [](const S& s) { return s.fractalUse; } },
@@ -1573,6 +1573,61 @@ TEST("real earths: heights read, laid at the original's scale, made into an eart
     const auto te = wow::warmap::EarthOf(*t);
     CHECK(te.realAt && te.realLon == -19.0 && te.realLat == 65.0 && te.realScale == 50);
     CHECK(wow::skirmish::Describe(*t).find(" realat=-19:65 realscale=50") != std::string::npos);
+}
+
+// (round 542, 3.5) a real earth's lakes (its water file) kept as water, and its regions (its regions file) as its
+// sectors: four quarters of the square as four sectors, merged to two when two are asked
+TEST("real earth: its lakes kept, its sectors following its regions")
+{
+    auto grid = [](auto value) {
+        std::string text = "ncols 40\nnrows 40\nxllcorner -4.5\nyllcorner 53.0\ncellsize 0.1\nNODATA_value -9999\n";
+        for (int r = 0; r < 40; r++)
+            for (int c = 0; c < 40; c++)
+            {
+                const double lon = -4.5 + (c + 0.5) * 0.1, lat = 57.0 - (r + 0.5) * 0.1;
+                text += std::to_string(value(lon, lat)) + (c < 39 ? " " : "\n");
+            }
+        return *wow::warmap::ParseAsciiGrid(text);
+    };
+    auto inSquare = [](double lon, double lat) { return lon > -3.0 && lon < -2.0 && lat > 54.0 && lat < 55.0; };
+    const auto heights = grid([&](double lon, double lat) { return inSquare(lon, lat) ? 300 : -50; });
+    const auto water = grid([](double lon, double lat) { return lon > -2.4 && lon < -2.1 && lat > 54.6 && lat < 54.9 ? 1 : 0; });
+    const auto regions = grid([&](double lon, double lat) { return inSquare(lon, lat) ? (lon < -2.5 ? 1 : 2) + (lat < 54.5 ? 2 : 0) : 0; });
+    auto make = [&](int sectors, bool layers) {
+        wow::warmap::SetRealLoader([&](const std::string&, const wow::warmap::Projection& pr, int w, int h) -> std::optional<wow::warmap::RealHeights> {
+            auto out = wow::warmap::ProjectGrid(heights, pr, w, h);
+            if (layers) wow::warmap::ProjectLayers(out, pr, &water, &regions);
+            return out;
+        });
+        wow::warmap::EarthSettings e;
+        e.seed = 0x4F2A91C300002ull;
+        e.sectors = sectors;
+        e.real = "quarters";
+        auto g = wow::warmap::GenerateEarth(e);
+        wow::warmap::SetRealLoader(nullptr);
+        return g;
+    };
+    const auto p = wow::warmap::OriginalProjection();
+    const int W = wow::warmap::OriginalWidth;
+    auto at = [&](double lon, double lat) { double x, y; wow::warmap::ToMap(p, lon, lat, x, y); return size_t(int(y)) * size_t(W) + size_t(int(x)); };
+    auto plain = make(4, false), four = make(4, true), two = make(2, true);
+    REQUIRE(plain != nullptr && four != nullptr && two != nullptr);
+    // the lake: land without the file, water with it
+    CHECK(plain->labels[at(-2.25, 54.75)] != 0);
+    CHECK(four->labels[at(-2.25, 54.75)] == 0);
+    CHECK(four->labels[at(-2.25, 54.95)] != 0);        // its shore land still
+    // four quarters, four sectors, each one quarter's
+    const size_t nw = at(-2.8, 54.8), ne = at(-2.2, 54.55), sw = at(-2.8, 54.2), se = at(-2.2, 54.2);
+    const std::set<int> fourLabels = { four->labels[nw], four->labels[ne], four->labels[sw], four->labels[se] };
+    CHECK(fourLabels.size() == 4 && !fourLabels.count(0));
+    CHECK(four->labels[at(-2.9, 54.9)] == four->labels[nw] && four->labels[at(-2.6, 54.6)] == four->labels[nw]);
+    CHECK(four->labels[at(-2.1, 54.1)] == four->labels[se] && four->labels[at(-2.4, 54.4)] == four->labels[se]);
+    // two asked: the quarters merged whole into two
+    std::set<int> twoLabels;
+    for (uint8_t v : two->labels) if (v >= 1 && v <= 30) twoLabels.insert(v);
+    CHECK(twoLabels.size() == 2);
+    CHECK(two->labels[nw] != 0 && two->labels[se] != 0);
+    CHECK(two->labels[at(-2.9, 54.9)] == two->labels[at(-2.6, 54.6)]);
 }
 
 // (round 531, 3.2c) the Martian weather: none unless asked, the same picture from the same seed, another from another,

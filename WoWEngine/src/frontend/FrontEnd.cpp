@@ -2943,7 +2943,7 @@ namespace wow
             // sites and the sector's entry points (the same plan for the land and its scenery, from the same files)
             auto townMoves = [&](const Terrain& src, const std::vector<SceneryObject>& list) {
                 std::vector<landmaker::TownMove> moves;
-                if (landsKind != 3) return moves;
+                if (landsKind < 3) return moves;
                 std::vector<std::pair<int, int>> clear;
                 for (int f = 0; f < 2; f++)
                     for (const WarMap::AiSite& a : map->FactionSitesIn(f, b.sector)) clear.push_back({ a.x, a.y });
@@ -2954,7 +2954,7 @@ namespace wow
                         deploy::EntryPoint(previous, warmap::LandOf(b.sector), moveClass, x, y);
                         if (x || y) clear.push_back({ x, y });
                     }
-                return landmaker::PlanTownMoves(package::SectorSeed(landSeed, b.sector), src, list, clear);
+                return landmaker::PlanTownMoves(package::SectorSeed(landSeed, b.sector), src, list, clear, 4, true, landsKind >= 4 ? 50 : 0);   // (round 541: lands=4, new villages)
             };
             char file[32];
             std::snprintf(file, sizeof file, skirmishLand ? "sk%02d" : "mv%02d", b.sector);

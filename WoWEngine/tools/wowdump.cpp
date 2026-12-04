@@ -524,9 +524,9 @@ int main(int argc, char** argv)
                             wow::deploy::EntryPoint(previous, sector, moveClass, x, y);
                             if (x || y) clear.push_back({ x, y });
                         }
-                    moves = wow::landmaker::PlanTownMoves(wow::package::SectorSeed(seed, sector), src, list, clear);
+                    moves = wow::landmaker::PlanTownMoves(wow::package::SectorSeed(seed, sector), src, list, clear, 4, true, std::atoi(std::getenv("WOWENGINE_SURVEY_TOWNS")) >= 4 ? 50 : 0);
                     for (const auto& mv : moves)
-                        std::printf("  town moved: cells %d,%d to %d,%d (%d x %d) by %+d,%+d\n", mv.x0, mv.y0, mv.x1, mv.y1, mv.x1 - mv.x0, mv.y1 - mv.y0, mv.dx, mv.dy);
+                        std::printf("  town %s: cells %d,%d to %d,%d (%d x %d) by %+d,%+d\n", mv.copy ? "copied" : "moved", mv.x0, mv.y0, mv.x1, mv.y1, mv.x1 - mv.x0, mv.y1 - mv.y0, mv.dx, mv.dy);
                 }
                 const auto movedList = moves.empty() ? list : wow::landmaker::MoveScenery(list, moves, src);
                 const wow::Terrain movedSrc = moves.empty() ? src : wow::landmaker::MovedOriginal(src, moves);
@@ -535,7 +535,8 @@ int main(int argc, char** argv)
                 if (std::getenv("WOWENGINE_SURVEY_ORIGINAL")) wow::landmaker::KeepScenery(src, list, &n);   // the control: the original's own land
                 else wow::landmaker::KeepScenery(made.land, movedList, &n, &movedSrc);
                 int here[Kinds][3] = {};
-                for (size_t i = 0; i < list.size() && i < n.each.size(); i++) { here[kindOf(list[i].type)][n.each[i]]++; total[kindOf(list[i].type)][n.each[i]]++; }
+                const auto& counted = std::getenv("WOWENGINE_SURVEY_ORIGINAL") ? list : movedList;
+                for (size_t i = 0; i < counted.size() && i < n.each.size(); i++) { here[kindOf(counted[i].type)][n.each[i]]++; total[kindOf(counted[i].type)][n.each[i]]++; }
                 {
                     // the original's land heights and the made land's: mean and 95th percentile (dry vertices)
                     auto stats = [](const std::vector<uint8_t>& hs) {
@@ -553,6 +554,26 @@ int main(int argc, char** argv)
                     };
                     std::printf("  heights: original mean %d, 95%% %d, steep %.1f%%; made mean %d, 95%% %d, steep %.1f%%\n", o.first, o.second, steep(src.tiles),
                                 m2.first, m2.second, steep(made.land.atm));
+                }
+                {
+                    // (round 541) cells too steep to draw (a half cell over 127 rows on screen: left undrawn, black)
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                    wow::landmaker::Land orig;
+                    if (pass == 1) { orig.width = src.width; orig.height = src.height; orig.heights = src.heights; for (auto& v : orig.heights) v &= uint8_t(src.header[13] ? src.header[13] : 0xFF); }
+                    const auto& L = pass == 0 ? made.land : orig;
+                    const double hs = (src.header[11] ? int32_t(src.header[11]) : 69070) / 65536.0, row = int32_t(src.header[10]) / 65536.0;
+                    int cliffs = 0;
+                    for (int y = 0; y + 1 < L.height; y++)
+                        for (int x = 0; x + 1 < L.width; x++)
+                        {
+                            auto H = [&](int yy, int xx) { return double(L.heights[size_t(yy) * size_t(L.width) + size_t(xx)]); };
+                            const double top = std::min(0.0 - H(y, x) * hs, 0.0 - H(y, x + 1) * hs), bottom = std::max(row - H(y + 1, x) * hs, row - H(y + 1, x + 1) * hs);
+                            if (bottom - top > 127) { cliffs++; if (std::getenv("WOWENGINE_SURVEY_CLIFFS") && cliffs <= 20) std::printf("    cliff at %d,%d: %g %g / %g %g (original %d %d / %d %d)\n", x, y, H(y, x), H(y, x + 1), H(y + 1, x), H(y + 1, x + 1),
+                                src.heights[size_t(y) * size_t(src.width) + size_t(x)], src.heights[size_t(y) * size_t(src.width) + size_t(x + 1)], src.heights[size_t(y + 1) * size_t(src.width) + size_t(x)], src.heights[size_t(y + 1) * size_t(src.width) + size_t(x + 1)]); }
+                        }
+                    if (cliffs) std::printf("  cliffs too steep to draw (%s): %d cells\n", pass == 0 ? "made" : "the original's", cliffs);
+                    }
                 }
                 std::printf("sector %2d (%s): %d kept, %d moved, %d left out;", sector, base.c_str(), n.kept, n.moved, n.dropped);
                 for (int k = 0; k < Kinds; k++)
@@ -829,13 +850,16 @@ int main(int argc, char** argv)
             {
                 const std::string dir = folder;
                 wow::warmap::SetRealLoader([dir](const std::string& name, const wow::warmap::Projection& p, int w, int h) -> std::optional<wow::warmap::RealHeights> {
-                    std::ifstream in(dir + "/" + name + ".asc", std::ios::binary);
-                    if (!in) return std::nullopt;
-                    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    // (round 542) with <name>.water.asc and <name>.regions.asc if they're there
+                    auto read = [&dir](const std::string& file) -> std::optional<std::string> {
+                        std::ifstream in(dir + "/" + file, std::ios::binary);
+                        if (!in) return std::nullopt;
+                        return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                    };
                     std::string why;
-                    auto grid = wow::warmap::ParseAsciiGrid(text, &why);
-                    if (!grid) { std::fprintf(stderr, "real earth %s: %s\n", name.c_str(), why.c_str()); return std::nullopt; }
-                    return wow::warmap::ProjectGrid(*grid, p, w, h);
+                    auto made = wow::warmap::LoadRealFiles(read, name, p, w, h, &why);
+                    if (!made) std::fprintf(stderr, "real earth %s: %s\n", name.c_str(), why.c_str());
+                    return made;
                 });
             }
             auto line = wow::skirmish::Parse(argv[3]);

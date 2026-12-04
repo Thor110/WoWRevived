@@ -235,3 +235,5 @@ new lines go at the end.
 - A catalogue of every building, lamp, tree and bridge on the original's battle maps, the guide for towns built from the seed next.
 - Made battle maps can now move the original's towns, villages and farms to new places on every seed, streets and all (lands=3).
 - Made battle maps: the rocky crags stand on ridges again, as on the original's maps.
+- Made battle maps can now add new villages and farms of the original's own kinds, wherever the seed finds room (lands=4).
+- Real earths can have their lakes and borders too: a water file keeps the lakes, a regions file lays the sectors along real counties or countries.

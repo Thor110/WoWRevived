@@ -466,6 +466,12 @@ will follow; a larger British Isles noted (TASKLIST G5): today `real=` with `rea
 with more sectors fitted to the original's, and battle maps larger than the borrowed one.
 Round 540: made battle maps keep the original's highest ground (landmaker::KeepHighlands), so the crags it painted
 on its ridges stand on ridges.
+Round 541: `lands=4`, new villages: copies of the sector's own villages put in open country by the seed, as well as
+lands=3's moves; every made cell kept drawable.
+Round 542: a real earth's lakes and borders: `Multiverse\Real\<name>.water.asc` (1 water, 0 not) and
+`<name>.regions.asc` (a whole number a region, 0 none), ESRI ASCII grids as the heights, each optional. The water is
+water whatever its height, lakes of 20 pixels and more kept; the sectors are the regions, filled across the land,
+the smallest merged into the neighbour with the longest shared border until there are no more than `sectors=`.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

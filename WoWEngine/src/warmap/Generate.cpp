@@ -544,6 +544,10 @@ namespace wow::warmap
         }
         std::vector<uint8_t> land(N);
         for (size_t i = 0; i < N; i++) land[i] = elevation[i] > threshold ? 1 : 0;
+        // (round 542, 3.5) a real earth's lakes and rivers (its water file) are water, whatever their height
+        const bool realWater = real && real->water.size() == N;
+        if (realWater)
+            for (size_t i = 0; i < N; i++) if (real->water[i]) land[i] = 0;
         // one land mass (the largest piece), and its lakes filled
         auto components = [&](uint8_t want, std::vector<int>& comp) {
             comp.assign(N, -1);
@@ -598,6 +602,13 @@ namespace wow::warmap
                     const size_t at = idx(std::clamp(p.x, 0, W - 1), std::clamp(p.y, 0, H - 1));
                     if (!land[at] && comp[at] >= 0) painted[size_t(comp[at])] = true;
                 }
+            // (round 542) a real lake (its water file's, 20 pixels and more) stays a lake, as a painted one does
+            if (realWater)
+            {
+                std::vector<int> wet(sizes.size(), 0);
+                for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] >= 0 && real->water[i]) wet[size_t(comp[i])]++;
+                for (size_t c = 0; c < sizes.size(); c++) if (wet[c] >= 20) painted[c] = true;
+            }
             // (round 451: a drawn earth's lakes are its own: the sea where it's drawn)
             if (!drawn)
                 for (size_t i = 0; i < N; i++) if (!land[i] && comp[i] != ocean && !painted[size_t(comp[i])]) land[i] = 1;
@@ -751,6 +762,112 @@ namespace wow::warmap
                 const int l = shapeAt(p % W, p / W);
                 if (l >= 1 && l <= sectors) label[size_t(p)] = uint8_t(l);
             }
+        // (round 542, 3.5) a real earth's regions (its regions file: counties, countries) as its sectors: each land
+        // pixel its region's (one with none takes the nearest region's across the land; land no region reaches keeps
+        // its own sector as made), the smallest merged into the neighbour it shares the most border with until there
+        // are no more than the sectors asked for; each sector's point its land nearest its middle
+        if (real && real->regions.size() == N && !drawn)
+        {
+            std::vector<int32_t> reg(N, 0);
+            std::vector<size_t> queue;
+            for (int p : landPixels) if (real->regions[size_t(p)] > 0) { reg[size_t(p)] = real->regions[size_t(p)]; queue.push_back(size_t(p)); }
+            for (size_t q = 0; q < queue.size(); q++)
+            {
+                const size_t p = queue[q];
+                const int x = int(p % W), y = int(p / W);
+                const int nx[4] = { x - 1, x + 1, x, x }, ny[4] = { y, y, y - 1, y + 1 };
+                for (int k = 0; k < 4; k++)
+                {
+                    if (nx[k] < 0 || ny[k] < 0 || nx[k] >= W || ny[k] >= H) continue;
+                    const size_t n = idx(nx[k], ny[k]);
+                    if (land[n] && reg[n] == 0) { reg[n] = reg[p]; queue.push_back(n); }
+                }
+            }
+            if (!queue.empty())
+            {
+                // the groups: each region, and the made sectors' land no region reached (as -label)
+                std::map<int64_t, int> groupOf;
+                std::vector<int> group(N, -1);
+                for (int p : landPixels)
+                {
+                    const int64_t key = reg[size_t(p)] > 0 ? int64_t(reg[size_t(p)]) : -int64_t(label[size_t(p)]) - 1;
+                    auto [it, fresh] = groupOf.try_emplace(key, int(groupOf.size()));
+                    group[size_t(p)] = it->second;
+                }
+                const int groups = int(groupOf.size());
+                std::vector<int> groupRoot(static_cast<size_t>(groups)), gsize(static_cast<size_t>(groups), 0);
+                for (int i = 0; i < groups; i++) groupRoot[size_t(i)] = i;
+                auto find = [&](int i) { while (groupRoot[size_t(i)] != i) i = groupRoot[size_t(i)] = groupRoot[size_t(groupRoot[size_t(i)])]; return i; };
+                std::vector<double> cx(size_t(groups), 0), cy(size_t(groups), 0);
+                std::map<std::pair<int, int>, int> border;
+                for (int p : landPixels)
+                {
+                    const int gp = group[size_t(p)];
+                    gsize[size_t(gp)]++;
+                    cx[size_t(gp)] += p % W; cy[size_t(gp)] += p / W;
+                    const int x = p % W, y = p / W;
+                    if (x + 1 < W && land[size_t(p + 1)] && group[size_t(p + 1)] != gp) border[{ std::min(gp, group[size_t(p + 1)]), std::max(gp, group[size_t(p + 1)]) }]++;
+                    if (y + 1 < H && land[size_t(p + W)] && group[size_t(p + W)] != gp) border[{ std::min(gp, group[size_t(p + W)]), std::max(gp, group[size_t(p + W)]) }]++;
+                }
+                int count = groups;
+                while (count > sectors)
+                {
+                    int small = -1;
+                    for (int i = 0; i < groups; i++) if (find(i) == i && (small < 0 || gsize[size_t(i)] < gsize[size_t(small)])) small = i;
+                    // the neighbour it shares the most border with; an island none, so the nearest by its middle
+                    int into = -1, most = 0;
+                    for (const auto& [ab, n] : border)
+                    {
+                        const int a = find(ab.first), b = find(ab.second);
+                        if (a == b || (a != small && b != small)) continue;
+                        const int other = a == small ? b : a;
+                        if (n > most) { most = n; into = other; }
+                    }
+                    if (into < 0)
+                    {
+                        double best = 1e300;
+                        const double sx0 = cx[size_t(small)] / std::max(1, gsize[size_t(small)]), sy0 = cy[size_t(small)] / std::max(1, gsize[size_t(small)]);
+                        for (int i = 0; i < groups; i++)
+                        {
+                            if (find(i) != i || i == small) continue;
+                            const double dx = cx[size_t(i)] / std::max(1, gsize[size_t(i)]) - sx0, dy = cy[size_t(i)] / std::max(1, gsize[size_t(i)]) - sy0;
+                            if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; into = i; }
+                        }
+                    }
+                    if (into < 0) break;
+                    groupRoot[size_t(small)] = into;
+                    gsize[size_t(into)] += gsize[size_t(small)];
+                    cx[size_t(into)] += cx[size_t(small)]; cy[size_t(into)] += cy[size_t(small)];
+                    // its borders folded into the group it joined
+                    std::map<std::pair<int, int>, int> folded;
+                    for (const auto& [ab, n] : border)
+                    {
+                        const int a = find(ab.first), b = find(ab.second);
+                        if (a != b) folded[{ std::min(a, b), std::max(a, b) }] += n;
+                    }
+                    border = std::move(folded);
+                    count--;
+                }
+                // the sectors numbered in the order their land first comes (from the top), each its point
+                std::vector<int> number(size_t(groups), 0);
+                int next = 0;
+                for (int p : landPixels)
+                {
+                    const int r = find(group[size_t(p)]);
+                    if (!number[size_t(r)]) number[size_t(r)] = ++next;
+                    label[size_t(p)] = uint8_t(number[size_t(r)]);
+                }
+                std::vector<double> mx(size_t(next) + 1, 0), my(size_t(next) + 1, 0), mn(size_t(next) + 1, 0), bestD(size_t(next) + 1, 1e300);
+                for (int p : landPixels) { const int l = label[size_t(p)]; mx[size_t(l)] += p % W; my[size_t(l)] += p / W; mn[size_t(l)]++; }
+                if (points.size() < size_t(next)) points.resize(size_t(next), { 0, 0 });
+                for (int p : landPixels)
+                {
+                    const int l = label[size_t(p)];
+                    const double dx = p % W - mx[size_t(l)] / mn[size_t(l)], dy = p / W - my[size_t(l)] / mn[size_t(l)];
+                    if (dx * dx + dy * dy < bestD[size_t(l)]) { bestD[size_t(l)] = dx * dx + dy * dy; points[size_t(l - 1)] = { p % W, p / W }; }
+                }
+            }
+        }
         // (round 383) an island a moved point stands on, apart from the main land, is wholly that point's sector
         {
             std::vector<int> comp;

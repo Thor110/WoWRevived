@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <climits>
 #include <cmath>
 #include <cstring>
 #include <map>
@@ -133,6 +134,30 @@ namespace wow::landmaker
         return changed;
     }
 
+    namespace
+    {
+        // (round 541, out of EaseShores) a chamfer distance from the water (height 0), in tenths of a vertex (10
+        // straight, 14 diagonal), two passes; 1 << 20 where there's none
+        constexpr int FarFromWater = 1 << 20;
+        std::vector<int> WaterDistance(const Land& l)
+        {
+            const int w = l.width, h = l.height;
+            std::vector<int> d(size_t(w) * size_t(h), FarFromWater);
+            for (size_t i = 0; i < d.size(); i++) if (l.heights[i] == 0) d[i] = 0;
+            auto relax = [&](int x, int y, int dx, int dy, int cost) {
+                const int nx = x + dx, ny = y + dy;
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) return;
+                int& here = d[size_t(y) * size_t(w) + size_t(x)];
+                here = std::min(here, d[size_t(ny) * size_t(w) + size_t(nx)] + cost);
+            };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++) { relax(x, y, -1, 0, 10); relax(x, y, 0, -1, 10); relax(x, y, -1, -1, 14); relax(x, y, 1, -1, 14); }
+            for (int y = h - 1; y >= 0; y--)
+                for (int x = w - 1; x >= 0; x--) { relax(x, y, 1, 0, 10); relax(x, y, 0, 1, 10); relax(x, y, 1, 1, 14); relax(x, y, -1, 1, 14); }
+            return d;
+        }
+    }
+
     int KeepHighlands(Land& l, const Terrain& original, int percent, int inner, int outer, std::vector<uint8_t>* fixed)
     {
         const int w = l.width, h = l.height;
@@ -142,7 +167,8 @@ namespace wow::landmaker
         for (size_t i = 0; i < size_t(w) * size_t(h); i++) if (original.heights[i] & mask) dry.push_back(int(original.heights[i] & mask));
         if (dry.size() < 16) return 0;
         std::sort(dry.begin(), dry.end());
-        const int high = dry[std::min(dry.size() - 1, dry.size() * size_t(100 - std::clamp(percent, 1, 99)) / 100)];
+        // (round 541: above the lowest dry ground at least, so a flat map isn't all "high")
+        const int high = std::max(dry[std::min(dry.size() - 1, dry.size() * size_t(100 - std::clamp(percent, 1, 99)) / 100)], dry.front() + 1);
         // each vertex's distance (Chebyshev, in vertices, up to `outer`) to the original's high ground
         std::vector<int> d(size_t(w) * size_t(h), outer);
         for (int y = 0; y < h; y++)
@@ -156,18 +182,60 @@ namespace wow::landmaker
                         here = std::min(here, std::max(std::abs(xx - x), std::abs(yy - y)));
                     }
             }
+        // (round 541) no higher by the water than its banks are eased (EaseShores' 3 + 5 a vertex): the original's high
+        // ground by a lake it holds above the sea, the made water at the sea's level, would meet it in a cliff
+        const std::vector<int> wd = WaterDistance(l);
         int changed = 0;
         for (size_t i = 0; i < d.size(); i++)
         {
             if (d[i] >= outer) continue;
             const int made = l.heights[i], was = int(original.heights[i] & mask);
             if (made == 0 || was == 0) continue;
-            if (fixed && fixed->size() == d.size() && d[i] <= inner) (*fixed)[i] = 1;
             const double t = d[i] <= inner ? 1.0 : double(outer - d[i]) / double(outer - inner);
-            const int v = std::clamp(int(std::lround(made + (was - made) * t)), 1, 255);
+            int v = std::clamp(int(std::lround(made + (was - made) * t)), 1, 255);
+            const int cap = wd[i] >= FarFromWater ? 255 : std::clamp(3 + 5 * wd[i] / 10, 1, 255);
+            const bool capped = v > std::max(cap, made);
+            if (capped) v = std::max(cap, made);
+            if (fixed && fixed->size() == d.size() && d[i] <= inner && !capped) (*fixed)[i] = 1;
             if (v != made) { l.heights[i] = uint8_t(v); changed++; }
         }
         return changed;
+    }
+
+    int FitDrawable(Land& l, int32_t heightScale, int32_t rowStep, int maxRows)
+    {
+        const int w = l.width, h = l.height;
+        if (w < 2 || h < 2 || l.heights.size() < size_t(w) * size_t(h) || heightScale <= 0) return 0;
+        auto proj = [&](int r, int c) { return (int64_t(r) * rowStep - int64_t(l.heights[size_t(r) * size_t(w) + size_t(c)]) * heightScale) >> 16; };
+        int lowered = 0;
+        for (int pass = 0; pass < 64; pass++)
+        {
+            bool any = false;
+            for (int r = 0; r + 1 < h; r++)
+                for (int c = 0; c + 1 < w; c++)
+                {
+                    const int corners[4][2] = { { r, c }, { r, c + 1 }, { r + 1, c }, { r + 1, c + 1 } };
+                    int64_t top = INT64_MAX, bottom = INT64_MIN;
+                    int hi = 0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        const int64_t p = proj(corners[k][0], corners[k][1]);
+                        if (p < top) { top = p; hi = k; }
+                        bottom = std::max(bottom, p);
+                    }
+                    if (bottom - top <= maxRows) continue;
+                    // the highest corner lowered so its row on screen is within maxRows of the lowest's
+                    uint8_t& v = l.heights[size_t(corners[hi][0]) * size_t(w) + size_t(corners[hi][1])];
+                    if (v <= 1) continue;
+                    const int64_t want = (int64_t(corners[hi][0]) * rowStep - ((bottom - maxRows) << 16) + heightScale - 1) / heightScale;
+                    const int nv = int(std::clamp<int64_t>(want, 1, int64_t(v) - 1));
+                    v = uint8_t(nv);
+                    lowered++;
+                    any = true;
+                }
+            if (!any) break;
+        }
+        return lowered;
     }
 
     int LimitSlopes(Land& l, const std::vector<uint8_t>* fixed, int rise)
@@ -209,20 +277,8 @@ namespace wow::landmaker
     {
         const int w = l.width, h = l.height;
         if (w < 2 || h < 2 || l.heights.size() < size_t(w) * size_t(h)) return 0;
-        // a chamfer distance from the water, in tenths of a vertex (10 straight, 14 diagonal), two passes
-        constexpr int Far = 1 << 20;
-        std::vector<int> d(size_t(w) * size_t(h), Far);
-        for (size_t i = 0; i < d.size(); i++) if (l.heights[i] == 0) d[i] = 0;
-        auto relax = [&](int x, int y, int dx, int dy, int cost) {
-            const int nx = x + dx, ny = y + dy;
-            if (nx < 0 || ny < 0 || nx >= w || ny >= h) return;
-            int& here = d[size_t(y) * size_t(w) + size_t(x)];
-            here = std::min(here, d[size_t(ny) * size_t(w) + size_t(nx)] + cost);
-        };
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++) { relax(x, y, -1, 0, 10); relax(x, y, 0, -1, 10); relax(x, y, -1, -1, 14); relax(x, y, 1, -1, 14); }
-        for (int y = h - 1; y >= 0; y--)
-            for (int x = w - 1; x >= 0; x--) { relax(x, y, 1, 0, 10); relax(x, y, 0, 1, 10); relax(x, y, 1, 1, 14); relax(x, y, -1, 1, 14); }
+        constexpr int Far = FarFromWater;
+        const std::vector<int> d = WaterDistance(l);
         int lowered = 0;
         for (size_t i = 0; i < d.size(); i++)
         {
@@ -976,7 +1032,7 @@ namespace wow::landmaker
     }
 
     std::vector<TownMove> PlanTownMoves(uint64_t seed, const Terrain& original, const std::vector<SceneryObject>& scenery,
-                                        const std::vector<std::pair<int, int>>& keepClear, int margin)
+                                        const std::vector<std::pair<int, int>>& keepClear, int margin, bool moveTowns, int newTowns)
     {
         std::vector<TownMove> moves;
         const int cw = original.width - 1, ch = original.height - 1;
@@ -1051,12 +1107,29 @@ namespace wow::landmaker
             return false;
         };
         uint64_t r = Mix(seed ^ 0x546F776E4D6F7665ull);     // "TownMove"
-        for (const Box& b : towns)
+        // (round 541) the original's high ground, as KeepHighlands keeps it (its top 12%): no town is put on it or
+        // moved off it (the two kept grounds would meet in a cliff too steep to draw)
+        const uint32_t hmask = original.header[13] ? original.header[13] : 0xFF;
+        int highLine = 256;
+        if (original.heights.size() >= size_t(original.width) * size_t(original.height))
         {
+            std::vector<int> dryH;
+            for (uint8_t v : original.heights) if (v & hmask) dryH.push_back(int(v & hmask));
+            if (dryH.size() >= 16)
+            {
+                std::sort(dryH.begin(), dryH.end());
+                highLine = std::max(dryH[std::min(dryH.size() - 1, dryH.size() * 88 / 100)], dryH.front() + 1);
+            }
+        }
+        auto lowIn = [&](int x0, int y0, int x1, int y1) {
+            for (int y = std::max(0, y0 - 3); y <= std::min(original.height - 1, y1 + 3); y++)
+                for (int x = std::max(0, x0 - 3); x <= std::min(original.width - 1, x1 + 3); x++)
+                    if (int(original.heights[size_t(y) * size_t(original.width) + size_t(x)] & hmask) >= highLine) return false;
+            return true;
+        };
+        // a free square of a box's size: dry, clear of every town (2 cells), the bridges' ends and the kept-clear places
+        auto place = [&](const Box& b, bool copy) {
             const int bw = b.x1 - b.x0, bh = b.y1 - b.y0;
-            // a city (a third of the map or more), a town by the water or a bridge, or round a base's site, stays
-            if (bw * 3 > cw || bh * 3 > ch) continue;
-            if (!dryIn(b.x0, b.y0, b.x1, b.y1) || anyIn(bridgeEnds, b.x0 - 1, b.y0 - 1, b.x1 + 1, b.y1 + 1)) continue;
             for (int attempt = 0; attempt < 400; attempt++)
             {
                 r = Mix(r);
@@ -1064,12 +1137,40 @@ namespace wow::landmaker
                 const int ty = 1 + int((r >> 32) % uint64_t(std::max(1, ch - 1 - bh)));
                 if (tx + bw > cw - 1 || ty + bh > ch - 1) continue;
                 if (overlaps(tx, ty, tx + bw, ty + bh, 2)) continue;
-                if (!dryIn(tx, ty, tx + bw, ty + bh)) continue;
+                if (!dryIn(tx, ty, tx + bw, ty + bh) || !lowIn(tx, ty, tx + bw, ty + bh)) continue;
                 if (anyIn(bridgeEnds, tx - 1, ty - 1, tx + bw + 1, ty + bh + 1)) continue;
                 if (anyIn(clear, tx - 6, ty - 6, tx + bw + 6, ty + bh + 6)) continue;
-                moves.push_back({ b.x0, b.y0, b.x1, b.y1, tx - b.x0, ty - b.y0 });
+                TownMove m{ b.x0, b.y0, b.x1, b.y1, tx - b.x0, ty - b.y0 };
+                m.copy = copy;
+                moves.push_back(m);
                 taken.push_back({ tx, ty, tx + bw, ty + bh });
-                break;
+                return true;
+            }
+            return false;
+        };
+        std::vector<Box> movable;
+        for (const Box& b : towns)
+        {
+            const int bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+            // a city (a third of the map or more), a town by the water or a bridge stays
+            if (bw * 3 > cw || bh * 3 > ch) continue;
+            if (!dryIn(b.x0, b.y0, b.x1, b.y1) || anyIn(bridgeEnds, b.x0 - 1, b.y0 - 1, b.x1 + 1, b.y1 + 1)) continue;
+            if (!lowIn(b.x0, b.y0, b.x1, b.y1)) continue;
+            movable.push_back(b);
+            if (moveTowns) place(b, false);
+        }
+        // (round 541, lands=4) new villages: copies of the original's own (its villages, two built things or more,
+        // before its lone farms), `newTowns` percent as many as could move, each where the seed finds room
+        if (newTowns > 0 && !movable.empty())
+        {
+            std::vector<Box> sources;
+            for (const Box& b : movable) if (b.n >= 2) sources.push_back(b);
+            if (sources.empty()) sources = movable;
+            const int want = std::max(1, int((int64_t(movable.size()) * newTowns + 50) / 100));
+            for (int k = 0; k < want; k++)
+            {
+                r = Mix(r);
+                place(sources[size_t(r % sources.size())], true);
             }
         }
         return moves;
@@ -1085,8 +1186,8 @@ namespace wow::landmaker
                     const int ax = x + m.dx, ay = y + m.dy;
                     if (x < 0 || y < 0 || x >= cellsW || y >= cellsH || ax < 0 || ay < 0 || ax >= cellsW || ay >= cellsH) continue;
                     const size_t here = (size_t(y) * size_t(cellsW) + size_t(x)) * 2, there = (size_t(ay) * size_t(cellsW) + size_t(ax)) * 2;
-                    out[here] = int16_t(m.dx); out[here + 1] = int16_t(m.dy);           // the town's old place: the open ground's painting
-                    out[there] = int16_t(-m.dx); out[there + 1] = int16_t(-m.dy);       // its new place: the town's
+                    if (!m.copy) { out[here] = int16_t(m.dx); out[here + 1] = int16_t(m.dy); }    // the town's old place: the open ground's painting
+                    out[there] = int16_t(-m.dx); out[there + 1] = int16_t(-m.dy);       // its new place (or its copy's): the town's
                 }
         return out;
     }
@@ -1103,9 +1204,16 @@ namespace wow::landmaker
                 {
                     const int ax = x + m.dx, ay = y + m.dy;
                     if (ax < 0 || ay < 0 || ax >= w || ay >= original.height || x >= w || y >= original.height) continue;
+                    const bool cellToo = x < m.x1 && y < m.y1 && ax < cw && ay < original.height - 1 && t.tiles.size() >= size_t(cw) * size_t(original.height - 1);
+                    if (m.copy)
+                    {
+                        // (round 541) a new village: the original's ground copied, the original's own left as it is
+                        t.heights[size_t(ay) * size_t(w) + size_t(ax)] = original.heights[size_t(y) * size_t(w) + size_t(x)];
+                        if (cellToo) t.tiles[size_t(ay) * size_t(cw) + size_t(ax)] = original.tiles[size_t(y) * size_t(cw) + size_t(x)];
+                        continue;
+                    }
                     std::swap(t.heights[size_t(y) * size_t(w) + size_t(x)], t.heights[size_t(ay) * size_t(w) + size_t(ax)]);
-                    if (x < m.x1 && y < m.y1 && ax < cw && ay < original.height - 1 && t.tiles.size() >= size_t(cw) * size_t(original.height - 1))
-                        std::swap(t.tiles[size_t(y) * size_t(cw) + size_t(x)], t.tiles[size_t(ay) * size_t(cw) + size_t(ax)]);
+                    if (cellToo) std::swap(t.tiles[size_t(y) * size_t(cw) + size_t(x)], t.tiles[size_t(ay) * size_t(cw) + size_t(ax)]);
                 }
         }
         return t;
@@ -1113,16 +1221,30 @@ namespace wow::landmaker
 
     std::vector<SceneryObject> MoveScenery(const std::vector<SceneryObject>& scenery, const std::vector<TownMove>& moves, const Terrain& original)
     {
-        std::vector<SceneryObject> out = scenery;
+        std::vector<SceneryObject> out;
         const int64_t cell = CellOf(original);
         const int cw = original.width - 1, ch = original.height - 1;
+        auto cellOf = [&](const SceneryObject& o, int& cx, int& cy) {
+            cx = int((int64_t(o.x) << 16) / cell); cy = int((int64_t(o.y) << 16) / cell);
+            return cx >= 0 && cy >= 0 && cx < cw && cy < ch;
+        };
+        // (round 541) what stood where a new village goes (trees, a lone lamp in the fields) gives it room
+        for (const SceneryObject& o : scenery)
+        {
+            int cx = 0, cy = 0;
+            bool under = false;
+            if (!BridgeType(o.type) && !UnseenScenery(o.type) && cellOf(o, cx, cy))
+                for (const TownMove& m : moves) if (m.copy && InMove(m, cx, cy, 1)) { under = true; break; }
+            if (!under) out.push_back(o);
+        }
         for (SceneryObject& o : out)
         {
             if (BridgeType(o.type)) continue;      // (a bridge stays over its river; no move takes in its ends)
-            const int cx = int((int64_t(o.x) << 16) / cell), cy = int((int64_t(o.y) << 16) / cell);
-            if (cx < 0 || cy < 0 || cx >= cw || cy >= ch) continue;
+            int cx = 0, cy = 0;
+            if (!cellOf(o, cx, cy)) continue;
             for (const TownMove& m : moves)
             {
+                if (m.copy) continue;
                 int sx = 0, sy = 0;
                 if (InMove(m, cx, cy, 0)) { sx = m.dx; sy = m.dy; }
                 else if (InMove(m, cx, cy, 1)) { sx = -m.dx; sy = -m.dy; }
@@ -1130,6 +1252,20 @@ namespace wow::landmaker
                 o.x += int((int64_t(sx) * cell) >> 16);
                 o.y += int((int64_t(sy) * cell) >> 16);
                 break;
+            }
+        }
+        // (round 541) the new villages' things, after the rest (the list's order kept for what was there)
+        for (const TownMove& m : moves)
+        {
+            if (!m.copy) continue;
+            for (const SceneryObject& o : scenery)
+            {
+                int cx = 0, cy = 0;
+                if (BridgeType(o.type) || !cellOf(o, cx, cy) || !InMove(m, cx, cy, 0)) continue;
+                SceneryObject c = o;
+                c.x += int((int64_t(m.dx) * cell) >> 16);
+                c.y += int((int64_t(m.dy) * cell) >> 16);
+                out.push_back(c);
             }
         }
         return out;

@@ -8,6 +8,38 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-542 (round 542, v0.3.4 update 542)
+
+- **Real earths' lakes and borders** (V034-PLAN.md 3.5): beside `Multiverse\Real\<name>.asc` (the heights), two more
+  files of the same kind can be given, each optional:
+  - `<name>.water.asc`: 1 where there's water (lakes, rivers, lochs), 0 elsewhere. That water stays water on the
+    war map whatever its height; a lake of 20 pixels and more is kept as a lake (as a painted one is), not filled in
+    as made earths' small hollows are.
+  - `<name>.regions.asc`: a whole number for each region (county, country, province; 0 for none). The sectors follow
+    them: each region a sector, land no region covers given to the nearest region across the land, and where there
+    are more regions than the sectors asked for, the smallest joined to the neighbour it shares the most border with
+    until the count fits (an island to the nearest). Each sector's point at the land nearest its middle.
+- Without them, a real earth is made as before. Nothing is fetched: the files are the player's or a mod's.
+- 180 tests.
+
+## WoWEngine-update-541 (round 541, v0.3.4 update 541)
+
+- **New villages from the seed: `lands=4`** (V034-PLAN.md 3.4, experimental, off by default): as lands=3 (the towns
+  moved), and the seed adds villages and farms of the original's own kinds in open country: copies of the sector's
+  own villages, whole (houses, lamps, fences, painted lanes and yards, the ground they stand on), half as many again
+  as the towns that could move, each where there's room (dry, clear of the other towns, bridges, the bases' sites
+  and the entry points, and off the high crags). Across the 30 sectors on one seed: 110 new villages, 2,317 buildings
+  and 296 lamps where the original has 1,787 and 242.
+- **No black holes on made maps**: where two kept grounds met in a cliff too steep for the game to draw (a copied
+  village on a crag; the original's high ground beside a lake the made map holds at the sea's level), a square of
+  the ground was left undrawn. Every made cell is now kept drawable (its highest corner lowered as needed), and the
+  kept high ground eases down to the water as the banks do. None on any of the 30 sectors, lands=1 to 4; fewer
+  cells cut off than before (sector 3's edge strips gone).
+- The Earth editor's Battle maps row and the seed keys' help list the new choice.
+- Checked with the computer on both sides, six seeds on lands=4: every decided battle won by the same side as on
+  the original's land.
+- 179 tests.
+
 ## WoWEngine-update-540 (round 540, v0.3.4 update 540)
 
 - **The crags stand on ridges again** (made battle maps, lands=1, 2 and 3): the owner saw the pale crags in sector

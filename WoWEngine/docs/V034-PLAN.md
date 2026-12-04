@@ -468,7 +468,7 @@ The order (round 524):
   the same swirls (the original's cloud pieces laid over the sea, or made), then, as an option, animated. Round 531: the still half, made
   (not borrowed, which would carry the British Isles' coasts): ReliefLook::weather, [Modern] "Martian map weather";
   round 533 the animated half: [Modern] "Martian map weather moving", WarMap::DrawMovingWeather
-- [ ] 3.4 **Made battle maps that look made** (D2): what round 439 left (scenery on made land, the ground painted to
+- [x] 3.4 **Made battle maps that look made** (D2): what round 439 left (scenery on made land, the ground painted to
   follow the new hills, ramps into walled plateaus, the standoff seed BAK6-TB3X-VXT3-Y sector 17), then roads, houses
   along them and street lamps, each in the seed; the cliffs smoothed. Experimental and off by default. Round 534: scenery
   on made land, lands=2 (the borrowed map's own, kept where the new ground lets it stand: landmaker::KeepScenery).
@@ -477,7 +477,7 @@ The order (round 524):
   the original's: its towns, lamps, fences and bridges kept on their own ground (RestoreBuiltGround), the hills shaped
   like its own (MatchHeights) and no steeper than vehicles climb (LimitSlopes). Round 537: slopes
   measured as the original's (in world units, at each map's height scale), so no walled pockets; every building kept;
-  the standoff seed decided. Round 538: the original's maps catalogued (docs/CATALOGUE.md), the pattern for the made towns. Round 539: lands=3, the original's towns moved by the seed (whole: scenery, ground and painting). Round 540: the original's high ground kept, its crags on ridges. Left: new streets of the original's kinds,, houses along them and street lamps from the seed
+  the standoff seed decided. Round 538: the original's maps catalogued (docs/CATALOGUE.md), the pattern for the made towns. Round 539: lands=3, the original's towns moved by the seed (whole: scenery, ground and painting). Round 540: the original's high ground kept, its crags on ridges. Round 541: lands=4, new villages of the original's own kinds; no cell left undrawn. Done (roads joining towns noted with M1's road brush). Was left:, houses along them and street lamps from the seed
 - [ ] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
   heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on
@@ -487,8 +487,8 @@ The order (round 524):
   Multiverse\Real\<name>.asc (ESRI ASCII grid) laid through the projection (warmap/RealEarth), its land, relief and
   depths the earth's, the seed's sectors over it; checked against a public 1 km land mask (the coasts meet the
   original's). Round 532: another region by realat=lon:lat and realscale= (warmap::ProjectionAt; the earth keeps its
-  projection, the grid follows it). Next: real lakes, the sectors following real borders
-  or counties if a file gives them. First the British Isles themselves from real heights (so it can be laid beside the original's
+  projection, the grid follows it). Round 542: real lakes (<name>.water.asc) and
+  the sectors following real borders or counties (<name>.regions.asc). First the British Isles themselves from real heights (so it can be laid beside the original's
   picture and compared), then a region, then the world in pieces
 
 Phase 3 ends as each phase does: `full.sh`, screenshots in all five languages at 640 x 480 (a made earth's picture

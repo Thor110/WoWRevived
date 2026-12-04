@@ -5,6 +5,46 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 542
+
+- **The owner: "ok phase 3 it is finish and wrap up phase 3 if you can"**: 3.5's last named step, "real lakes, the
+  sectors following real borders or counties if a file gives them", is this round.
+- **Lakes and borders as files beside the heights, the same kind (ESRI ASCII grid)**: `<name>.water.asc` and
+  `<name>.regions.asc`, laid through the same projection (warmap::ProjectLayers, each pixel the value of the cell it
+  falls in: no blending of region numbers). The same reader, the same folder, the same rule: nothing fetched, both
+  optional, a file of the wrong size ignored. Why not shapes (shapefiles, GeoJSON): a grid is what the heights
+  already are, any GIS tool exports one, and the engine reads it already.
+- **Water by the file whatever its height**: real lakes sit above the sea (Loch Ness, Windermere), so the height
+  alone can't say they're water. A lake of 20 pixels and more is kept as a painted lake is (round 451); smaller
+  water in the file still marks its pixels, a made hollow's fill doesn't drown it.
+- **Regions merged to the count, never split**: a sector is a whole region or several whole ones; smallest first
+  into the neighbour with the longest shared border (so a county joins the county it lies along, not across a
+  corner), islands to the nearest middle. Sectors asked for beyond the regions' count are not made up: the earth has
+  as many sectors as regions (and any island no region reaches keeps its own). Sector points at the land nearest each sector's middle, so the war map's counters sit
+  inside their county.
+
+## Round 541
+
+- **The owner: "ok phase 3 it is finish and wrap up phase 3 if you can"**: three rounds: 541 the rest of 3.4, 542
+  3.5 (real lakes, real borders), 543 the phase's checks (full.sh, the five languages at 640 x 480, the docs).
+- **Houses along roads and street lamps from the seed, as the original's: new villages copied (lands=4)**: the
+  original's painting is the only road the battle maps have (round 539), so new villages are the original's own,
+  copied whole (TownMove's copy: the square's painting through the drape's shift, its heights through MovedOriginal,
+  its scenery added after the list's own, whatever stood where it goes given room). Half as many as the towns that
+  could move (newTowns 50), villages of two built things or more first. A new choice, not a change to lands=3: its
+  plans come out the same (the copies are planned after the moves, the seed's stream the same).
+- **Not drawn: found and fixed**: sector 8's lands=4 showed a black square, a copied village on the original's crag
+  (round 540's kept high ground), the two fixed grounds meeting in a cliff over 127 rows a half cell, which WriteCls
+  leaves out. Towns now stay off the original's high ground (its top 12%, as KeepHighlands keeps, 3 cells round), and
+  landmaker::FitDrawable lowers the highest corner of any cell spanning over 120 rows (after LimitSlopes, before
+  JoinLand). The survey's new count (cells too steep to draw) found more: sector 29's original high ground by a lake
+  the original holds above the sea (heights 30-80) and the made map at 0 (KeepHighlands now capped by the banks' 3 +
+  5 a vertex from the water, as EaseShores), and a few of the original's own sheer crags (sectors 10, 16). Zero on all
+  30 sectors on lands=1-4 after. The flat-map case (the high line on the commonest height) fixed by its test.
+- **Roads between towns**: the original's country roads are its painting and stay where it drew them; a road made to
+  join moved or new villages needs a road brush of the original's (TASKLIST M1 with the biomes), noted for later.
+- **Checked**: lands=4's six arena seeds as the original's; reach as round 540's or better.
+
 ## Round 540
 
 - **The owner: "should the white not be mountains in the top left of that map or was it not an original map?"**: it
@@ -18,6 +58,14 @@ answers. Each round adds what its conversation settled.
   biomes for sectors or parts of sectors"**: noted with M1 (made land's looks): ice and snow beside marsh, grass and
   desert, for a sector or parts of one (by height, noise or a mask), each a toggle. The original has no snow ground;
   its pale rock is what reads as white.
+- **The owner (after the round): "I didn't think it had textures at all, I thought used colour and height maps? ... It
+  should work out as looking icy, if not we can just add it via the lens and toggles"**: the battle maps' ground is
+  both. The CLS holds the heights and, for every half cell, a small pre-drawn patch of palette pixels (the painting:
+  fields, roads, rock); the game lights those pixels by height and slope through the shade tables (SHH) at draw time.
+  There is no tiling texture set, but there is painted ground, and the made maps reuse that painting. So the icy look
+  is a toggle for M1: above a height line (or by a mask), remap the painted pixels to the palette's palest greys and
+  blue-greys (a table built from the palette by brightness), and water to its pale blues as ice, each a key of the
+  seed line, the original's painting untouched by default.
 - **Checked**: all 30 sectors' scenery kept as before (1,787 buildings); steep ground on the made maps still below
   the original's except sector 5 (1.9% to its 0.8%) and 22, 12 (0.1-0.2%); reach as before but for one-cell strips
   on sector 3's top edge behind the original's ridge (35 cells); the arena's six seeds on lands=2 decided as on the

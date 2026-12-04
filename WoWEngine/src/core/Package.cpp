@@ -57,6 +57,8 @@ namespace wow::package
             landmaker::KeepHighlands(m.land, builtOn, 12, 2, 10, &fixed);
             // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
             landmaker::LimitSlopes(m.land, &fixed);
+            // (round 541) and none too steep to draw
+            landmaker::FitDrawable(m.land, int32_t(src.header[11] ? src.header[11] : 69070), int32_t(src.header[10] ? src.header[10] : 927004));
             landmaker::JoinLand(m.land);
             // (round 537) a cell the original has as land, all four corners on its water's edge (a narrow bank in a river's
             // bend), stays land as the original's: its corners at the water's level made it water, drawn as a dark block

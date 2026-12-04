@@ -693,6 +693,66 @@ TEST("landmaker: towns moved by the seed, clear of water, bridges and the sites"
     CHECK(differ >= 10);
 }
 
+// (round 541, lands=4) new villages: copies of the original's own put in free squares, the original's left where it is;
+// and every made cell drawable
+TEST("landmaker: new villages copied from the original's, every cell drawable")
+{
+    wow::Terrain t;
+    t.width = t.height = 61;
+    t.header[9] = 1310982;
+    t.tiles.assign(60 * 60, 4);
+    t.heights.assign(61 * 61, 20);
+    for (int x = 0; x < 61; x++) t.heights[size_t(30) * 61 + size_t(x)] = 40;      // a ridge row, to tell the ground apart
+    auto at = [](int cx, int cy) { return std::pair<int, int>{ cx * 20 + 10, cy * 20 + 10 }; };
+    std::vector<wow::SceneryObject> list;
+    auto add = [&](int type, int cx, int cy) { wow::SceneryObject o; o.type = type; std::tie(o.x, o.y) = at(cx, cy); list.push_back(o); };
+    add(0x2C0, 10, 10); add(272, 11, 12);       // a village: a house and a lamp
+    add(0xD5, 50, 50);                          // a tree in the fields
+    int copies = 0;
+    for (uint64_t seed = 1; seed <= 10; seed++)
+    {
+        const auto moves = wow::landmaker::PlanTownMoves(seed, t, list, {}, 4, false, 100);
+        for (const auto& m : moves)
+        {
+            CHECK(m.copy);
+            copies++;
+            const auto out = wow::landmaker::MoveScenery(list, moves, t);
+            // the village's own where it was, its copy added after the list's own
+            CHECK_EQ(out[0].x, list[0].x);
+            CHECK(int(out.size()) >= int(list.size()) + 2 - 1);
+            const auto& c = out[out.size() - 2];
+            CHECK_EQ(c.type, 0x2C0);
+            CHECK_EQ(c.x, list[0].x + int((int64_t(m.dx) * 1310982) >> 16));
+            // its ground copied, the original's own as it was
+            const wow::Terrain g = wow::landmaker::MovedOriginal(t, moves);
+            CHECK_EQ(int(g.heights[size_t(m.y0 + 1) * 61 + size_t(m.x0 + 1)]), int(t.heights[size_t(m.y0 + 1) * 61 + size_t(m.x0 + 1)]));
+            const auto shifts = wow::landmaker::TownShifts(moves, 60, 60);
+            CHECK_EQ(int(shifts[(size_t(m.y0) * 60 + size_t(m.x0)) * 2]), 0);
+            CHECK_EQ(int(shifts[(size_t(m.y0 + m.dy) * 60 + size_t(m.x0 + m.dx)) * 2]), -m.dx);
+        }
+    }
+    CHECK(copies >= 8);
+    // a cliff too steep to draw (255 beside 1, at a large height scale) lowered until each cell fits
+    wow::landmaker::Land l;
+    l.width = l.height = 4;
+    l.heights.assign(16, 1);
+    l.heights[5] = 255;
+    const int lowered = wow::landmaker::FitDrawable(l, 121176, 927004, 120);
+    CHECK(lowered > 0);
+    for (int r = 0; r + 1 < 4; r++)
+        for (int c = 0; c + 1 < 4; c++)
+        {
+            int64_t top = INT64_MAX, bottom = INT64_MIN;
+            for (int k = 0; k < 4; k++)
+            {
+                const int rr = r + (k >> 1), cc = c + (k & 1);
+                const int64_t p = (int64_t(rr) * 927004 - int64_t(l.heights[size_t(rr) * 4 + size_t(cc)]) * 121176) >> 16;
+                top = std::min(top, p); bottom = std::max(bottom, p);
+            }
+            CHECK(bottom - top <= 120);
+        }
+}
+
 // (round 538, the catalogue) record 16's whole object name kept beside the four characters the game keeps
 TEST("OBJ.ojd: a type's whole object name and its code")
 {

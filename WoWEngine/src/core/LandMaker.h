@@ -98,6 +98,10 @@ namespace wow::landmaker
     // climb; round 537, before a fixed 4). Exact: the lower envelope of the heights and the upper one of the
     // fixed vertices, each a pass forward and back. The vertices changed.
     int LimitSlopes(Land& land, const std::vector<uint8_t>* fixed = nullptr, int rise = 0);
+    // (round 541) every cell drawable: no cell spanning more than `maxRows` rows on screen (a half cell over 127 is left
+    // undrawn, a black hole), its highest corner lowered as needed (fixed or not: where kept grounds meet, the original's
+    // high ground by a lake the made map has at the sea's level); the vertices lowered
+    int FitDrawable(Land& land, int32_t heightScale, int32_t rowStep, int maxRows = 120);
     // (round 540, the owner: "should the white not be mountains in the top left") the original's high ground kept: the
     // vertices among its highest `percent` of dry ground (and `inner` round them) take the original's heights, blending
     // back into the made hills by `outer`, so the crags and pale rock the original painted on its ridges stand on a
@@ -148,9 +152,15 @@ namespace wow::landmaker
     // clear of every other town (2 cells), of the bridges' ends and of `keepClear` (world places: the bases' build
     // sites, the entry points; 6 cells); a city (a third of the map or more), a town with water or a bridge in it, and
     // one with no room left stay where they are. The largest first; the seed picks among the places that fit.
-    struct TownMove { int x0 = 0, y0 = 0, x1 = 0, y1 = 0, dx = 0, dy = 0; };   // the cells [x0, x1) x [y0, y1), moved by dx, dy
+    // the cells [x0, x1) x [y0, y1), moved by dx, dy; (round 541) `copy`: a new village, the square copied there and
+    // the original's left where it is
+    struct TownMove { int x0 = 0, y0 = 0, x1 = 0, y1 = 0, dx = 0, dy = 0; bool copy = false; };
     std::vector<TownMove> PlanTownMoves(uint64_t seed, const Terrain& original, const std::vector<SceneryObject>& scenery,
-                                        const std::vector<std::pair<int, int>>& keepClear = {}, int margin = 4);
+                                        const std::vector<std::pair<int, int>>& keepClear = {}, int margin = 4,
+                                        bool moveTowns = true, int newTowns = 0);
+    // (round 541, lands=4, "houses along roads and street lamps from the seed") with `newTowns`, new villages too: copies
+    // of the original's own (its villages of two built things or more first), `newTowns` percent as many as could move,
+    // each a free square as a moved town's; its scenery added after the list's own, what stood there given room
     // each cell's shift (dx, dy, for (width - 1) x (height - 1) cells) to the cell whose painting it takes
     std::vector<int16_t> TownShifts(const std::vector<TownMove>& moves, int cellsW, int cellsH);
     // the original with its heights and ground types swapped as the moves say (the towns' own ground where they go)

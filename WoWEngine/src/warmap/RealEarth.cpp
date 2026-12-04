@@ -25,6 +25,17 @@ namespace wow::warmap
         return true;
     }
 
+    bool RealGrid::Nearest(double lon, double lat, float& value) const
+    {
+        if (cols < 1 || rows < 1 || cell <= 0) return false;
+        const int c = int(std::floor((lon - west) / cell)), r = int(std::floor((south + rows * cell - lat) / cell));
+        if (c < 0 || r < 0 || c >= cols || r >= rows) return false;
+        const float v = z[size_t(r) * size_t(cols) + size_t(c)];
+        if (std::abs(double(v) - nodata) < 0.5) return false;
+        value = v;
+        return true;
+    }
+
     std::optional<RealGrid> ParseAsciiGrid(const std::string& text, std::string* why)
     {
         auto fail = [&](const std::string& w) -> std::optional<RealGrid> { if (why) *why = w; return std::nullopt; };
@@ -91,6 +102,39 @@ namespace wow::warmap
         return out;
     }
 
+    void ProjectLayers(RealHeights& out, const Projection& p, const RealGrid* water, const RealGrid* regions)
+    {
+        const size_t n = size_t(out.width) * size_t(out.height);
+        if (water) out.water.assign(n, 0);
+        if (regions) out.regions.assign(n, 0);
+        if (!water && !regions) return;
+        for (int y = 0; y < out.height; y++)
+            for (int x = 0; x < out.width; x++)
+            {
+                double lon, lat;
+                ToEarth(p, x + 0.5, y + 0.5, lon, lat);
+                const size_t i = size_t(y) * size_t(out.width) + size_t(x);
+                float v;
+                if (water && water->Nearest(lon, lat, v) && v > 0.5f) out.water[i] = 1;
+                if (regions && regions->Nearest(lon, lat, v) && v >= 1.0f) out.regions[i] = int32_t(std::lround(v));
+            }
+    }
+
+    std::optional<RealHeights> LoadRealFiles(const std::function<std::optional<std::string>(const std::string& file)>& read,
+                                             const std::string& name, const Projection& p, int w, int h, std::string* why)
+    {
+        const auto text = read(name + ".asc");
+        if (!text) { if (why) *why = name + ".asc not found"; return std::nullopt; }
+        auto grid = ParseAsciiGrid(*text, why);
+        if (!grid) return std::nullopt;
+        RealHeights out = ProjectGrid(*grid, p, w, h);
+        std::optional<RealGrid> water, regions;
+        if (const auto t = read(name + ".water.asc")) water = ParseAsciiGrid(*t);
+        if (const auto t = read(name + ".regions.asc")) regions = ParseAsciiGrid(*t);
+        ProjectLayers(out, p, water ? &*water : nullptr, regions ? &*regions : nullptr);
+        return out;
+    }
+
     namespace
     {
         std::function<std::optional<RealHeights>(const std::string&, const Projection&, int, int)>& Loader()
@@ -107,6 +151,8 @@ namespace wow::warmap
         if (name.empty() || !Loader()) return std::nullopt;
         auto r = Loader()(name, p, w, h);
         if (!r || r->width != w || r->height != h || r->metres.size() != size_t(w) * size_t(h)) return std::nullopt;
+        if (!r->water.empty() && r->water.size() != r->metres.size()) r->water.clear();
+        if (!r->regions.empty() && r->regions.size() != r->metres.size()) r->regions.clear();
         return r;
     }
 }

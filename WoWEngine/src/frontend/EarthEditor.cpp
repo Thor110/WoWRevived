@@ -1829,12 +1829,17 @@ namespace wow
                 std::lock_guard<std::mutex> hold(lock);
                 if (kept && keptName == name && kept->width == w && kept->height == h && keptP.cx == p.cx && keptP.cy == p.cy &&
                     keptP.ppd == p.ppd && keptP.lon0 == p.lon0 && keptP.lat0 == p.lat0) return kept;
-                auto path = files.Resolve("Multiverse\\Real\\" + name + ".asc");
-                if (!path) { SDL_Log("Multiverse: no real earth %s.asc", name.c_str()); return std::nullopt; }
+                // (round 542) with its water and regions beside it, if they're there
                 std::string why;
-                auto grid = warmap::ParseAsciiGrid(ReadFileText(*path), &why);
-                if (!grid) { SDL_Log("Multiverse: the real earth %s can't be read (%s)", name.c_str(), why.c_str()); return std::nullopt; }
-                kept = warmap::ProjectGrid(*grid, p, w, h);
+                auto read = [this](const std::string& file) -> std::optional<std::string> {
+                    auto path = files.Resolve("Multiverse\\Real\\" + file);
+                    if (!path) return std::nullopt;
+                    return ReadFileText(*path);
+                };
+                auto made = warmap::LoadRealFiles(read, name, p, w, h, &why);
+                if (!made) { SDL_Log("Multiverse: the real earth %s can't be read (%s)", name.c_str(), why.c_str()); return std::nullopt; }
+                SDL_Log("Multiverse: the real earth %s%s%s", name.c_str(), made->water.empty() ? "" : ", its lakes", made->regions.empty() ? "" : ", its regions");
+                kept = std::move(made);
                 keptName = name;
                 keptP = p;
                 return kept;
@@ -1918,7 +1923,7 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
-        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 4 ? enginetext::EeLandsVillages : s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
         // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
         if (!s.fractal.empty())
@@ -2428,7 +2433,7 @@ namespace wow
             case Land: s.land = step(e.land, 2, 10, 80); break;
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
-            case Lands: s.lands = (s.lands + 1) % 4; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved)
+            case Lands: s.lands = (s.lands + 1) % 5; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
             case Fractal:
             {
                 // (round 378) none, then each template in turn
