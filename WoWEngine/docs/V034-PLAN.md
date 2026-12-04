@@ -277,8 +277,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   building's own model drawn see-through, green or red as the outline is, inside the original's outline, which stays
   drawn over it. No model where none of its kind stands on the map (the cut-out needs one), nor for the lines of posts
   (fences, walls, the military bridge): the outline alone there, as the original's.
-- [ ] 2.11 (Round 520: the save's values, core/StateBrowser, --state [--set ... --out]; next the research, the
-  economy and a screen) Every value of a game's state viewable, kept and editable (round 456, the owner: "the economy arrangements
+- [ ] 2.11 (Round 520: the save's values, core/StateBrowser, --state [--set ... --out]; round 521 the research;
+  next the economy and a screen) Every value of a game's state viewable, kept and editable (round 456, the owner: "the economy arrangements
   factor in to the games potential states as well as research, unit position, building arrangement and health, all
   things, so it is almost incalculable, but these algorithms and values should all be viewable and stored or editable
   somehow or somewhere always"): the save editor, Edit the game (date, research) and the editors cover part; next a

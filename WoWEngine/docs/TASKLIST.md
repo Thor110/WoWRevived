@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 521: the research in the state browser, items' state and hours settable (2.11 continues).)
 (Round 520: the state browser begun, core/StateBrowser, --state [--set path=value --out file] (2.11 continues).)
 (Round 519: the Load lists sorted, [Modern] "Sort saves" (2.15 done).)
 (Round 518: saves scanned, fixed and sorted, core/SaveSort, --scan-saves [--fix] (2.15 part one; the Load lists next).)

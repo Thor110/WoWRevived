@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 521
+
+- **The research read without its tree**: the save's research block carries its own counts (plans, pages, items), so
+  the browser walks it as Research::Load does (round 438's "read by the save's own counts") and names items by their
+  place (plan, page, item) rather than by name: the names come from OBJ.ojd and a mod's tree can differ, the places are
+  the save's own. A screen with the game's files open can add the names beside them.
+- **Set in place**: a state or hours value is written over its own four bytes, so the block's shape never changes and
+  the game reads it as before. Which states make sense together (a done item's prerequisites) is the research's own
+  rule (TryMakeAvailable on load), left to it; the browser refuses only values outside 0-3.
+- **Nothing hidden**: a block the walk can't finish reports its unread bytes rather than stopping quietly.
+- **The economy next**: it isn't in the save; the war map works it out each turn from the sectors, their buildings and
+  resources (WarMap::Economy). It belongs in the in-game screen, read from the running war map.
+
 ## Round 520
 
 - **2.11 starts from the save**: the save is the one place every value of a game is kept, so the browser lays the

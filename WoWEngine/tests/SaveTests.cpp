@@ -788,3 +788,36 @@ TEST("state browser: every value of a save with where it's kept, set through the
     CHECK_EQ(SetStateValue(s, "sector.3.HUNI.9.type", "1"), std::string("no such object"));
     CHECK_EQ(SetStateValue(s, "nothing.at.all", "1"), std::string("no such value"));
 }
+
+TEST("state browser: the research by its own counts, an item's state and hours set in place (round 521, V034-PLAN.md 2.11)")
+{
+    SaveFile s = MakeSave();
+    std::vector<uint8_t> blob = { 'H', 'R', 'S', 'H' };
+    auto u32 = [&](uint32_t v) { for (int b = 0; b < 4; b++) blob.push_back(uint8_t(v >> (8 * b))); };
+    u32(0xFFFFFFFF); u32(0xFFFFFFFF); u32(0xFFFFFFFF); blob.push_back(0); blob.push_back(0);
+    u32(1);                     // the current item
+    u32(1);                     // one plan
+    u32(2);                     // two pages
+    blob.push_back(1); u32(1); u32(2); u32(0); u32(0);         // page 0: one item, done
+    blob.push_back(0); u32(2); u32(1); u32(1); u32(96); u32(0); u32(2); u32(48);   // page 1: available 96 hours, locked 48
+    s.research = blob;
+    auto find = [](const std::vector<StateValue>& all, const std::string& path) {
+        for (const StateValue& v : all) if (v.path == path) return v;
+        return StateValue{};
+    };
+    std::vector<StateValue> all = StateValues(s);
+    CHECK_EQ(find(all, "research.HRSH.current").value, std::string("1"));
+    CHECK_EQ(find(all, "research.HRSH.selected.plan").value, std::string("-1"));
+    CHECK_EQ(find(all, "research.HRSH.plan.0.page.0.item.0.state").value, std::string("2"));
+    CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.0.hours").value, std::string("96"));
+    CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.1.state").value, std::string("0"));
+    CHECK_EQ(find(all, "research.unread").path, std::string());      // read to the end
+    CHECK(SetStateValue(s, "research.HRSH.plan.0.page.1.item.1.state", "1").empty());
+    CHECK(SetStateValue(s, "research.HRSH.plan.0.page.1.item.0.hours", "5").empty());
+    CHECK(!SetStateValue(s, "research.HRSH.plan.0.page.1.item.0.state", "4").empty());
+    CHECK(SetStateValue(s, "research.HRSH.plan.0.page.1.item.0.looked", "1").find("kept") == 0);
+    CHECK_EQ(s.research.size(), blob.size());                   // set in place: the block's shape the same
+    all = StateValues(SaveFile::Parse(s.Write()));
+    CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.1.state").value, std::string("1"));
+    CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.0.hours").value, std::string("5"));
+}

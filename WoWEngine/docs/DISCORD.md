@@ -215,3 +215,4 @@ new lines go at the end.
 - WoWEngine --scan-saves <folder>: every save listed by game, campaign, side and earth, with what's wrong; --fix repairs what it safely can and brings old saves up to date, keeping the old file beside it.
 - [Modern] "Sort saves": the Resume Campaign lists by slot (the game's way), newest first, or by campaign and then newest.
 - WoWEngine --state <save>: every value in a saved game listed with where it's kept and what changes it; --set path=value --out <file> edits them into a new save.
+- WoWEngine --state <save> research: both sides' research, every item's state and hours left, settable into a new save.

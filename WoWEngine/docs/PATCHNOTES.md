@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-521 (round 521, v0.3.4 update 521)
+
+- **The research in the state browser** (V034-PLAN.md 2.11): `--state <save> research` lists both sides' research,
+  read by the block's own counts as the game reads it: the item being researched, what's selected, and every item of
+  every page of every plan with its state (0 locked, 1 available, 2 done, 3 obsolete), whether it's been looked at and
+  its hours left. The Human start file's are 494 values.
+- An item's state and hours, and the current item, can be set (`--set research.HRSH.plan.0.page.1.item.0.state=2`),
+  written in place so the block keeps its shape. A block that can't be read to its end says how much is left
+  (`research.unread`); every save to hand reads to its last byte.
+- 166 tests now.
+
 ## WoWEngine-update-520 (round 520, v0.3.4 update 520)
 
 - **The state browser, begun** (V034-PLAN.md 2.11): `WoWEngine --state <save> [filter]` lists every value a save
