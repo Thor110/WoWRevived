@@ -80,6 +80,92 @@ namespace wow::landmaker
     // (round 438, the owner: "make sure they can traverse the new terrain easily and properly": an arena on made land
     // found Human vehicles deployed on a pocket of land the made water had cut off, never reached and never moving)
     int JoinLandOnce(Land& l);
+    void MatchHeights(Land& l, const Terrain& original)
+    {
+        std::vector<uint8_t> want;
+        for (uint8_t v : original.heights) if (v) want.push_back(v);
+        std::vector<size_t> dry;
+        for (size_t i = 0; i < l.heights.size(); i++) if (l.heights[i]) dry.push_back(i);
+        if (want.empty() || dry.empty()) return;
+        std::sort(want.begin(), want.end());
+        // (stable: equal heights keep their order, so the same land comes out the same everywhere)
+        std::stable_sort(dry.begin(), dry.end(), [&](size_t a, size_t b) { return l.heights[a] < l.heights[b]; });
+        for (size_t r = 0; r < dry.size(); r++)
+            l.heights[dry[r]] = std::max<uint8_t>(1, want[std::min(want.size() - 1, r * want.size() / dry.size())]);
+    }
+
+    int RestoreBuiltGround(Land& l, const Terrain& original, const std::vector<SceneryObject>& scenery, int inner, int outer, std::vector<uint8_t>* fixed)
+    {
+        const int w = l.width, h = l.height;
+        if (original.width != w || original.height != h || original.heights.size() < size_t(w) * size_t(h) || outer <= inner) return 0;
+        const int64_t cell = original.header[9] ? int64_t(original.header[9]) : 1310982;
+        // each vertex's distance (in vertices, Chebyshev) to the nearest built place, up to `outer`
+        std::vector<int> d(size_t(w) * size_t(h), outer);
+        auto mark = [&](int wx, int wy) {
+            const int vx = int((int64_t(wx) << 16) / cell), vy = int((int64_t(wy) << 16) / cell);
+            for (int y = std::max(0, vy - outer); y <= std::min(h - 1, vy + outer); y++)
+                for (int x = std::max(0, vx - outer); x <= std::min(w - 1, vx + outer); x++)
+                {
+                    int& here = d[size_t(y) * size_t(w) + size_t(x)];
+                    here = std::min(here, std::max(std::abs(x - vx), std::abs(y - vy)));
+                }
+        };
+        for (const SceneryObject& o : scenery)
+        {
+            if (UnseenScenery(o.type) || (o.type >= 0xCF && o.type <= 0xE5)) continue;    // (trees stand on any ground)
+            if (o.type >= 445 && o.type <= 447) { mark(o.extra[0], o.extra[1]); mark(o.extra[2], o.extra[3]); continue; }
+            mark(o.x, o.y);
+        }
+        int changed = 0;
+        if (fixed) fixed->assign(d.size(), 0);
+        for (size_t i = 0; i < d.size(); i++)
+        {
+            if (d[i] >= outer) continue;
+            if (fixed && d[i] <= inner) (*fixed)[i] = 1;
+            const double t = d[i] <= inner ? 1.0 : double(outer - d[i]) / double(outer - inner);
+            const int made = l.heights[i], was = original.heights[i];
+            // the water stays as it is (the made land keeps the original's anyway); land the original's again
+            if (made == 0 || was == 0) continue;
+            const int v = std::clamp(int(std::lround(made + (was - made) * t)), 1, 255);
+            if (v != made) { l.heights[i] = uint8_t(v); changed++; }
+        }
+        return changed;
+    }
+
+    int LimitSlopes(Land& l, const std::vector<uint8_t>* fixed, int rise)
+    {
+        const int w = l.width, h = l.height;
+        if (w < 2 || h < 2 || l.heights.size() < size_t(w) * size_t(h)) return 0;
+        auto isFixed = [&](size_t i) { return fixed && i < fixed->size() && (*fixed)[i]; };
+        auto held = [&](size_t i) { return l.heights[i] == 0 || isFixed(i); };
+        // the lower envelope: each vertex no higher than any other's height plus `rise` a step (8-way), exact in a
+        // forward and a back pass; then the upper one from the fixed vertices alone (none lower than a fixed one's
+        // height less `rise` a step); the larger of the two, both no steeper than `rise` a step
+        constexpr int None = -(1 << 20);
+        std::vector<int> lo(l.heights.begin(), l.heights.end()), up(l.heights.size(), None);
+        for (size_t i = 0; i < up.size(); i++) if (isFixed(i)) up[i] = l.heights[i];
+        auto both = [&](int x, int y, int dx, int dy) {
+            const int nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) return;
+            const size_t i = size_t(y) * size_t(w) + size_t(x), n = size_t(ny) * size_t(w) + size_t(nx);
+            if (held(i)) return;
+            lo[i] = std::min(lo[i], lo[n] + rise);
+            if (up[n] != None) up[i] = std::max(up[i], up[n] - rise);
+        };
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) { both(x, y, -1, 0); both(x, y, 0, -1); both(x, y, -1, -1); both(x, y, 1, -1); }
+        for (int y = h - 1; y >= 0; y--)
+            for (int x = w - 1; x >= 0; x--) { both(x, y, 1, 0); both(x, y, 0, 1); both(x, y, 1, 1); both(x, y, -1, 1); }
+        int changed = 0;
+        for (size_t i = 0; i < lo.size(); i++)
+        {
+            if (held(i)) continue;
+            const uint8_t nv = uint8_t(std::clamp(std::max(lo[i], up[i]), 1, 255));
+            if (nv != l.heights[i]) { l.heights[i] = nv; changed++; }
+        }
+        return changed;
+    }
+
     int EaseShores(Land& l, int base, int rise)
     {
         const int w = l.width, h = l.height;
@@ -745,18 +831,23 @@ namespace wow::landmaker
         {
             const int cx = cellOf(o.x), cy = cellOf(o.y);
             const bool tree = o.type >= 0xCF && o.type <= 0xE5;
+            if (UnseenScenery(o.type)) { out.push_back(o); n.kept++; n.each.push_back(0); continue; }
             if (o.type >= 445 && o.type <= 447)
             {
-                const int mx = cellOf((o.extra[0] + o.extra[2]) / 2), my = cellOf((o.extra[1] + o.extra[3]) / 2);
-                const bool water = mx >= 0 && my >= 0 && mx < cw && my < ch && !dry(mx, my) && (at(mx, my) & 0xF) != 8;
-                if (water && dry(cellOf(o.extra[0]), cellOf(o.extra[1])) && dry(cellOf(o.extra[2]), cellOf(o.extra[3]))) { out.push_back(o); n.kept++; }
-                else n.dropped++;
+                auto endWet = [&](int x, int y) {
+                    const int ex = cellOf(x), ey = cellOf(y);
+                    if (ex < 0 || ey < 0 || ex >= cw || ey >= ch) return false;
+                    const int type = at(ex, ey) & 0xF;
+                    return type >= 1 && type <= 3;
+                };
+                if (!endWet(o.extra[0], o.extra[1]) && !endWet(o.extra[2], o.extra[3])) { out.push_back(o); n.kept++; n.each.push_back(0); }
+                else { n.dropped++; n.each.push_back(2); }
                 continue;
             }
             if (tree)
             {
                 auto fits = [&](int x, int y) { return dry(x, y) && slope(x, y) <= 5; };
-                if (fits(cx, cy)) { out.push_back(o); n.kept++; continue; }
+                if (fits(cx, cy)) { out.push_back(o); n.kept++; n.each.push_back(0); continue; }
                 // the nearest cell that fits, ring by ring (the first found on the nearest ring, read row by row)
                 bool found = false;
                 for (int r = 1; r <= 4 && !found; r++)
@@ -769,17 +860,15 @@ namespace wow::landmaker
                             m.y = middleOf(y);
                             out.push_back(m);
                             n.moved++;
+                            n.each.push_back(1);
                             found = true;
                         }
-                if (!found) n.dropped++;
+                if (!found) { n.dropped++; n.each.push_back(2); }
                 continue;
             }
-            bool fits = dry(cx, cy) && slope(cx, cy) <= 3;
-            for (int y = cy - 2; y <= cy + 2 && fits; y++)
-                for (int x = cx - 2; x <= cx + 2 && fits; x++)
-                    if (x >= 0 && y >= 0 && x < cw && y < ch && !dry(x, y)) fits = false;
-            if (fits) { out.push_back(o); n.kept++; }
-            else n.dropped++;
+            const bool fits = dry(cx, cy);
+            if (fits) { out.push_back(o); n.kept++; n.each.push_back(0); }
+            else { n.dropped++; n.each.push_back(2); }
         }
         if (counts) *counts = n;
         return out;

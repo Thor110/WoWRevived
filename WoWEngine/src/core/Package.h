@@ -29,7 +29,8 @@ namespace wow::package
         std::vector<uint8_t> cls, atm;          // unpacked
     };
     // the sector's battle map from the seed, on `src`'s size, light and ground
-    Made MakeSector(uint64_t seed, const Terrain& src, int water);
+    // (round 536) with `scenery` (the original's dat\<sector>.nsb), the original's ground given back round its built places
+    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery = nullptr);
 
     // the original's limits for a battle map (ENGINE_LIMITS.md "Terrain Format"): a note for each one it's beyond,
     // empty when the original reads it as it reads its own

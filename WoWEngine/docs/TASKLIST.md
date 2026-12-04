@@ -100,6 +100,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   and ground painting, one standoff seed and walled plateaus (D2). After it: R6 (v0.3.4, the updater), the trailer
   from the release build, then the notes above in their order (S5's second half, SCRIPTING.md's stages, the looks
   and worlds of M1, O7b-O7f, O8-O8c, the eras of E3b-E3c).
+- [ ] (Round 536, found in the arena) A possible Modern option, off by default: the "scatter when hit" point (a group on
+  stance 0 sent 400 away in a random direction, 0x483880) kept on the map. The game's own rule can pick a point past
+  the edge; the route ends on the map but the last leg drives to the point, so the vehicle parks off the map and the
+  battle can't be finished by force (seed 4F2A-91C3-0006-1, lands=2, a type 29 at 559,-13).
 - [ ] C9. The battle maps' colours checked against the original executable (round 439, the owner: "that looks too
   red far too red or orange"): a sector's shading follows its Martian infestation, the original's rule (the red weed
   where the Martians have built); WoW Engine's whole-battlefield picture (WOWENGINE_WALK_DUMP) draws it unlit, so it
@@ -278,7 +282,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
 (Round 531: the Martian weather on made earths, still (3.2c, first half; O4).)
 (Round 530: real earths from a heights file, real=, at the original's scale (3.5, first step; O6).)
 (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)

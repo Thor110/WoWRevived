@@ -453,6 +453,96 @@ int main(int argc, char** argv)
         // (round 371: or a whole settings line, "v3 seed=... kind=multiverse sectors=20 islands=60 width=3000")
         // (round 376) a Multiverse earth's battle maps packed for the original game: MAPS.WoW rebuilt with each of
         // the 30 sectors' battle maps made from the seed (and their mini-maps), the rest as it was
+        // (round 536, V034-PLAN.md 3.4) how much of each sector's scenery a made battle map keeps: every sector made
+        // from the seed (package::MakeSector), its dat\<sector>.nsb laid on it (landmaker::KeepScenery), counted by
+        // kind (tree circles, lone trees, buildings and other models, lamps, bridges, the unseen sound markers)
+        if (first == "--scenery-survey" && argc == 4)
+        {
+            uint64_t seed = 0;
+            if (auto code = wow::skirmish::ParseCode(argv[3])) seed = *code;
+            else seed = std::strtoull(argv[3], nullptr, 0);
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            auto obj = findCi(game, "OBJ.ojd");
+            auto datDir = findCi(game, "DAT");
+            if (!mapsFile || !obj || !datDir) { std::fprintf(stderr, "MAPS\\MAPS.WoW, DAT or OBJ.ojd not found in %s\n", argv[2]); return 1; }
+            const std::vector<uint8_t> objBytes = ReadFile(obj->string());
+            const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            const auto units = wow::ObjOjd::LoadUnits(objBytes);
+            const auto gtypes = wow::ObjOjd::LoadGTypes(objBytes, true);
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            enum Kind { Circle, Tree, Model, Lamp, Bridge, Unseen, Kinds };
+            const char* names[Kinds] = { "tree circles", "lone trees", "buildings/models", "lamps", "bridges", "unseen (sounds)" };
+            auto kindOf = [&](int type) {
+                if (type >= 0xCF && type <= 0xD4) return Circle;
+                if (type >= 0xD5 && type <= 0xE5) return Tree;
+                if (type >= 445 && type <= 447) return Bridge;
+                auto u = units.find(type);
+                if (u == units.end()) return Unseen;
+                for (const auto& part : u->second.parts) if (part.a >= 334 && part.a <= 346) return Lamp;
+                auto g = gtypes.find(u->second.field28);
+                return g != gtypes.end() && g->second.gclass == 1 ? Model : Unseen;
+            };
+            int total[Kinds][3] = {};
+            for (int sector = 1; sector <= 30; sector++)
+            {
+                auto m = sectorMaps.find(sector);
+                auto nsbPath = findCi(*datDir, std::to_string(sector) + ".nsb");
+                if (m == sectorMaps.end() || !nsbPath) continue;
+                std::string file = m->second;
+                const size_t slash = file.find_last_of("\\/");
+                if (slash != std::string::npos) file = file.substr(slash + 1);
+                const std::string base = file.substr(0, file.rfind('.'));
+                auto cls = entry(base + ".cls"), atm = entry(base + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain src = wow::Terrain::Load(*cls, *atm);
+                const auto list = wow::LoadScenery(ReadFile(nsbPath->string()));
+                const auto made = wow::package::MakeSector(wow::package::SectorSeed(seed, sector), src, wow::package::WaterFor(wow::warmap::OriginalGeography().landlocked[size_t(sector)]), &list);
+                wow::landmaker::SceneryKept n;
+                if (std::getenv("WOWENGINE_SURVEY_ORIGINAL")) wow::landmaker::KeepScenery(src, list, &n);   // the control: the original's own land
+                else wow::landmaker::KeepScenery(made.land, list, &n);
+                int here[Kinds][3] = {};
+                for (size_t i = 0; i < list.size() && i < n.each.size(); i++) { here[kindOf(list[i].type)][n.each[i]]++; total[kindOf(list[i].type)][n.each[i]]++; }
+                {
+                    // the original's land heights and the made land's: mean and 95th percentile (dry vertices)
+                    auto stats = [](const std::vector<uint8_t>& hs) {
+                        std::vector<int> v; for (uint8_t x : hs) if (x) v.push_back(x);
+                        if (v.empty()) return std::pair<int, int>{ 0, 0 };
+                        std::sort(v.begin(), v.end()); long sum = 0; for (int x : v) sum += x;
+                        return std::pair<int, int>{ int(sum / long(v.size())), v[v.size() * 95 / 100] };
+                    };
+                    const auto o = stats(src.heights), m2 = stats(made.land.heights);
+                    // the share of dry cells steeper than vehicles climb (the ATM's slope above 5)
+                    auto steep = [](const std::vector<uint8_t>& atm) {
+                        int dryCells = 0, over = 0;
+                        for (uint8_t a : atm) { const int t = a & 15; if (t >= 1 && t <= 3) continue; dryCells++; if ((a >> 4) > 5) over++; }
+                        return dryCells ? 100.0 * over / dryCells : 0.0;
+                    };
+                    std::printf("  heights: original mean %d, 95%% %d, steep %.1f%%; made mean %d, 95%% %d, steep %.1f%%\n", o.first, o.second, steep(src.tiles),
+                                m2.first, m2.second, steep(made.land.atm));
+                }
+                std::printf("sector %2d (%s): %d kept, %d moved, %d left out;", sector, base.c_str(), n.kept, n.moved, n.dropped);
+                for (int k = 0; k < Kinds; k++)
+                    if (here[k][0] + here[k][1] + here[k][2]) std::printf(" %s %d/%d/%d", names[k], here[k][0], here[k][1], here[k][2]);
+                std::printf("\n");
+            }
+            std::printf("all sectors (kept/moved/left out):\n");
+            for (int k = 0; k < Kinds; k++) std::printf("  %-18s %5d %5d %5d\n", names[k], total[k][0], total[k][1], total[k][2]);
+            return 0;
+        }
         if (first == "--package" && argc == 5)
         {
             uint64_t seed = 0;

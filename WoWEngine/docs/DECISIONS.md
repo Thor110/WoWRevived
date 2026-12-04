@@ -5,6 +5,29 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 536
+
+- **The owner: "make everything spawn semi-similar to the original game and how it was laid out even across the
+  generated maps, ie street lamps and all the map types"**. Taken as: on every sector (all the map types: towns,
+  London, countryside, coast, the Martians' ground) the original's built places stand as it laid them, and only the
+  ground between them is new. New layouts of roads, houses and lamps from the seed come later, built on this.
+- **Keep the ground under what was built, not the buildings off the new ground**: round 534 left out anything solid
+  whose ground had changed, which lost a quarter of the houses and nearly a third of the lamps. Now the made heights
+  give way to the original's round each solid thing (all of it within 3 cells, blended to the made heights by 12), so
+  a solid thing is kept wherever its cell is dry. Trees aren't anchors: they still move or go.
+- **The made hills shaped like the original's**: the made heights ranked and given the original's own heights in the
+  same order (its lowlands and peaks), then no vertex more than 4 above or below its neighbour (a cell's climb within
+  slope 5, what vehicles climb), the water and the ground kept round built places held. Before, the made land stood
+  as a plateau (mean 88 against the original's 50) and its blend rings round towns were cliffs.
+- **Unseen markers always kept** (types 686-693, 940, 994-996: sounds and weeds): they block nothing and carry the
+  sector's sound.
+- **Bridges kept while both ends stand on dry land**: the original's water is kept, so its bridges still span it.
+- **The arena's two undecided seeds aren't the made land's**: one was a vehicle sent 400 away in a random direction by
+  the "scatter when hit" rule (0x483880, stance 0, Weapons.cpp), its point past the top edge; the route finder keeps
+  the route's ends on the map, but the last leg drives to the point itself, so it parks off the map where nothing
+  reaches it. The original game does the same; on the original's land the dice fell elsewhere. Noted in TASKLIST.md
+  as a possible Modern option (scatter kept on the map), not changed.
+
 ## Round 535
 
 - **The owner asked why made battle maps looked patchy** ("the others look patchy with squares on the terrain"): the

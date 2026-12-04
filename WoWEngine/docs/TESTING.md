@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 536) Skirmish battles with "lands=2" on a town sector (6, 8, 19, 30): streets, houses, lamps and fences
+  where the original has them, on flat ground, the new hills round them; the log line's "left out" near 0; vehicles
+  drive up and down every slope.
 - [ ] (round 535) Skirmish battles with "lands=2" on a few sectors: the ground as the original's (its roads, fields,
   river banks where they were) shaded by different hills; no squares; banks sloping to the water; no new lakes over
   the base.

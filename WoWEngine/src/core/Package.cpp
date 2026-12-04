@@ -10,7 +10,7 @@
 
 namespace wow::package
 {
-    Made MakeSector(uint64_t seed, const Terrain& src, int water)
+    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery)
     {
         Made m;
         const landmaker::Ground ground = landmaker::GroundImage(src);
@@ -21,6 +21,8 @@ namespace wow::package
         // flat, as the original painted no water there)
         (void)water;
         m.land = landmaker::MakeLand(seed, src.width, src.height, 0);
+        // (round 536) its hills as many and as high as the original's (the original's lowlands and peaks, elsewhere)
+        landmaker::MatchHeights(m.land, src);
         // (round 438, the owner: the AI "can traverse the new terrain easily and properly"; an arena on made land found
         // Human vehicles deployed where the borrowed map has its sea, which the computer player's routes, sites and
         // entry points (the original sector's) know nothing of: they were never reached) the borrowed map's sea kept
@@ -38,6 +40,11 @@ namespace wow::package
                 }
             // (round 535, 3.4) the banks of the kept water eased down to it, not a cliff of the made land's height
             landmaker::EaseShores(m.land);
+            // (round 536) its towns, streets and bridges on the ground they were built on
+            std::vector<uint8_t> fixed;
+            if (scenery) landmaker::RestoreBuiltGround(m.land, src, *scenery, 3, 12, &fixed);
+            // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
+            landmaker::LimitSlopes(m.land, scenery ? &fixed : nullptr);
             landmaker::JoinLand(m.land);
         }
         m.land.cell = int32_t(src.header[9]);
@@ -116,7 +123,11 @@ namespace wow::package
             try
             {
                 const Terrain src = Terrain::Load(ffuh::Decompress(*cls), ffuh::Decompress(*atm));
-                Made m = MakeSector(SectorSeed(earthSeed, sector), src, WaterFor(landlocked(sector)));
+                // (round 536) the scenery first, so the made land keeps the original's ground round its built places
+                std::optional<std::vector<uint8_t>> nsb = scenery ? scenery(sector) : std::nullopt;
+                std::vector<SceneryObject> list;
+                if (nsb) { try { list = LoadScenery(*nsb); } catch (const std::exception&) { nsb.reset(); } }
+                Made m = MakeSector(SectorSeed(earthSeed, sector), src, WaterFor(landlocked(sector)), nsb ? &list : nullptr);
                 const Terrain made = Terrain::Load(m.cls, m.atm);
                 for (const std::string& b : BeyondTheOriginal(made, src))
                 {
@@ -134,12 +145,7 @@ namespace wow::package
                         replaced[mini] = EncodeSprite(landmaker::MakeMiniMap(m.land, src, original));
                     }
                 }
-                if (scenery)
-                    if (auto nsb = scenery(sector))
-                    {
-                        try { r.scenery[sector] = KeepScenery(*nsb, m.land); }
-                        catch (const std::exception&) {}
-                    }
+                if (nsb) r.scenery[sector] = WriteScenery(landmaker::KeepScenery(m.land, list));
                 replaced[base + ".CLS"] = std::move(m.cls);
                 replaced[base + ".ATM"] = std::move(m.atm);
                 r.sectors++;

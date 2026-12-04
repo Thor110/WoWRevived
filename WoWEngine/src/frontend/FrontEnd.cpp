@@ -2952,8 +2952,14 @@ namespace wow
                     {
                         const Terrain src = Terrain::Load(*cls, *atm);
                         // (round 376: core/Package's, which the pack for the original game makes them with too)
+                        // (round 536) with lands=2, the original's ground kept round its built places (its scenery)
+                        std::vector<SceneryObject> built;
+                        const bool withScenery = (skirmishLand ? skirmishActive->lands : playingEarth->lands) == 2;
+                        if (withScenery)
+                            if (auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb"))
+                                try { built = wow::LoadScenery(*nsb); } catch (const std::exception&) {}
                         package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
-                                                              package::WaterFor(warmap::Landlocked(b.sector)));
+                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr);
                         const landmaker::Land& made = m.land;
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
                         res.SetGeneratedFile(base + ".atm", std::move(m.atm));

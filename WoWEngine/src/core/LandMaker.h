@@ -75,6 +75,28 @@ namespace wow::landmaker
     // 8-way, diagonals 1.4), so a bank climbs at most about `rise` a cell. The water and the land's shape farther off
     // are untouched; the cells' slopes aren't redone (JoinLand does). The number of vertices lowered.
     int EaseShores(Land& land, int base = 3, int rise = 5);
+    // (round 536, V034-PLAN.md 3.4, "everything laid out as the original's") the original's own ground given back
+    // round its built places: within `inner` cells of every building, lamp, wall or fence and each bridge's ends the
+    // made heights become the original's, blending back into the made hills by `outer` cells; so its towns, streets
+    // and bridges stand on the ground they were built on. `original` the borrowed map (its heights); the vertices
+    // changed.
+    // `fixed` (if given, a vertex each) marks the vertices within `inner`, the original's ground kept as it is.
+    int RestoreBuiltGround(Land& land, const Terrain& original, const std::vector<SceneryObject>& scenery, int inner = 3, int outer = 8,
+                           std::vector<uint8_t>* fixed = nullptr);
+    // (round 536) the made land no steeper than the original's gentle ground: no vertex more than `rise` above or
+    // below a neighbour (8-way), peaks lowered and the ground round fixed high places raised as needed, the water and
+    // the `fixed` vertices (if given) left as they are; so a cell climbs at most 2 x `rise` corner to corner (4: the
+    // ATM's slope 5, as far as vehicles climb). Exact: the lower envelope of the heights and the upper one of the
+    // fixed vertices, each a pass forward and back. The vertices changed.
+    int LimitSlopes(Land& land, const std::vector<uint8_t>* fixed = nullptr, int rise = 4);
+    // (round 536) the made land's heights given the original's spread: each dry vertex's height by its rank among the
+    // made land's dry vertices becomes the original's dry height at the same rank, so the made map has the original's
+    // lowlands and hills (as many, as high) in new places; the water untouched
+    void MatchHeights(Land& land, const Terrain& original);
+    // (round 536) the scenery types that draw nothing and stand in no one's way: the ambient sound markers (the sea,
+    // the mountains, fields, factories, the city, docks, wind, forest, a river, a brook: 686-693, 994-996) and the
+    // weed's (940)
+    inline bool UnseenScenery(int type) { return (type >= 686 && type <= 693) || type == 940 || (type >= 994 && type <= 996); }
     // (round 408, the owner: "ironclad or boat vessels spawning on land ... be strict about checking against that")
     // the side of the largest square of water cells, the room a boat is deployed into
     int LargestSeaSquare(const Land& land);
@@ -91,11 +113,11 @@ namespace wow::landmaker
     // (round 534, V034-PLAN.md 3.4, lands=2) the borrowed map's own scenery on a made land, wherever the new ground
     // lets it stand: a tree (a lone one or a circle's centre) where its cell is dry and gentle (ATM not water or
     // impassable, slope no steeper than 5), else moved to the nearest such cell within 4 cells, else left out;
-    // anything else (houses, lamps, fences, walls, the ambient sounds) only where every cell within 2 of it is dry
-    // and its own no steeper than 3, never moved (a town stays together, and nothing narrows a causeway); a bridge
-    // where its middle is water and both ends dry. The list's order is kept (the game's rand() goes by it).
+    // (round 536) the unseen markers (UnseenScenery) always; anything else (houses, lamps, fences, walls) where its own
+    // cell is dry, never moved (RestoreBuiltGround has given it the original's ground); a bridge unless an end is in
+    // the water. The list's order is kept (the game's rand() goes by it).
     // `made` the made map (its ATM and cell size); how many were kept, moved and left out given back.
-    struct SceneryKept { int kept = 0, moved = 0, dropped = 0; };
+    struct SceneryKept { int kept = 0, moved = 0, dropped = 0; std::vector<uint8_t> each; };   // each: 0 kept, 1 moved, 2 left out, in the list's order
     std::vector<SceneryObject> KeepScenery(const Terrain& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);
     // the same from a made Land (the pack for the original game, core/Package, keeps its scenery this way too)
     std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr);

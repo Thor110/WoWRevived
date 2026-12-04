@@ -592,20 +592,53 @@ TEST("landmaker: scenery kept, moved and left out by the made land")
     add(0xD5, 15, 15);      // a tree on dry land: kept
     add(0xD5, 9, 9);        // a tree in the lake: moved to the shore
     add(0x2C0, 16, 4);      // a house far from water: kept
-    add(0x2C0, 7, 10);      // a house by the lake: left out
-    add(0x2C0, 2, 2);       // a house on the steep cell: left out
+    add(0x2C0, 7, 10);      // a house by the lake (round 536: its own cell dry): kept
+    add(0x2C0, 10, 10);     // a house in the lake: left out
+    add(995, 10, 10);       // a river's sound marker in the lake (draws nothing): kept
+    wow::SceneryObject bridge; bridge.type = 445;       // a bridge with an end in the lake: left out
+    std::tie(bridge.extra[0], bridge.extra[1]) = at(9, 9);
+    std::tie(bridge.extra[2], bridge.extra[3]) = at(14, 9);
+    bridge.x = bridge.extra[0]; bridge.y = bridge.extra[1];
+    list.push_back(bridge);
     wow::landmaker::SceneryKept n;
     const auto kept = wow::landmaker::KeepScenery(t, list, &n);
-    CHECK_EQ(n.kept, 2);
+    CHECK_EQ(n.kept, 4);
     CHECK_EQ(n.moved, 1);
     CHECK_EQ(n.dropped, 2);
-    CHECK_EQ(int(kept.size()), 3);
+    CHECK_EQ(int(kept.size()), 5);
     CHECK_EQ(kept[0].x, list[0].x);
     CHECK_EQ(kept[1].type, 0xD5);
     const int mx = kept[1].x * 65536 / 1310982, my = kept[1].y * 65536 / 1310982;
     CHECK(mx == 7 || my == 7);           // the nearest ring: the cell just outside the lake
-    CHECK_EQ(kept[2].type, 0x2C0);
     CHECK_EQ(kept[2].x, list[2].x);
+    CHECK_EQ(kept[3].x, list[3].x);
+    CHECK_EQ(kept[4].type, 995);
+    CHECK(n.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
+}
+
+// (round 536) the made land's heights take the original's spread, and no slope steeper than the limit
+TEST("landmaker: heights matched to the original's and slopes limited")
+{
+    wow::Terrain t;
+    t.width = t.height = 41;
+    t.heights.assign(41 * 41, 0);
+    for (size_t i = 0; i < t.heights.size(); i++) t.heights[i] = uint8_t(1 + (i * 7) % 200);
+    auto land = wow::landmaker::MakeLand(77, 41, 41, 0);
+    for (uint8_t h : land.heights) CHECK(h > 0);           // water 0: no sea of its own
+    wow::landmaker::MatchHeights(land, t);
+    std::vector<uint8_t> a = land.heights, b = t.heights;
+    std::sort(a.begin(), a.end());
+    std::sort(b.begin(), b.end());
+    CHECK(a == b);                                          // the same heights, as many of each
+    land.heights[20 * 41 + 20] = 0;                         // a pond in the middle, held at 0
+    wow::landmaker::LimitSlopes(land, nullptr, 4);
+    CHECK_EQ(int(land.heights[20 * 41 + 20]), 0);
+    for (int y = 0; y < 41; y++)
+        for (int x = 0; x + 1 < 41; x++)
+        {
+            CHECK(std::abs(int(land.heights[size_t(y) * 41 + size_t(x)]) - int(land.heights[size_t(y) * 41 + size_t(x + 1)])) <= 4 ||
+                  land.heights[size_t(y) * 41 + size_t(x)] == 0 || land.heights[size_t(y) * 41 + size_t(x + 1)] == 0);
+        }
 }
 
 // (round 414) the player icons: an icon written and read back the same; a 4-bit one with its AND mask; the shipped ones

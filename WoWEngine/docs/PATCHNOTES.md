@@ -8,6 +8,29 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-536 (round 536, v0.3.4 update 536)
+
+- **Made battle maps laid out like the original's** (V034-PLAN.md 3.4, experimental, lands=2; the owner: "make
+  everything spawn semi-similar to the original game and how it was laid out even across the generated maps, ie
+  street lamps and all the map types"):
+  - Towns, streets, houses, lamps, fences, walls and bridges stand where the original put them, on the ground they
+    were built on: round each one the made hills give way to the original's own ground (fully within 3 cells, blended
+    out to 12), so a town keeps its flat streets and the hills rise round it. Before, a quarter of the houses, nearly
+    a third of the street lamps and most of the hidden sound markers (birdsong, water, the town's noises) were left
+    out.
+  - The made hills are as many and as high as the original's (its lowlands and peaks, elsewhere), and no steeper than
+    vehicles can climb: before, made land stood as a plateau nearly twice the original's height, and over 1,500 tree
+    circles had to be moved off its slopes.
+  - Hidden markers (sounds and weeds) are always kept; a bridge is kept while both its ends are on dry land.
+  - Across all 30 sectors: every house but 2 (the same 2 the original's own land can't keep by this rule), every lamp,
+    bridge and sound marker kept; 126 of 15,312 tree circles moved a few cells, none left out.
+- Checked with the computer on both sides, six seeds, the original's land against lands=2: four the same winner; two
+  left undecided by one last vehicle of the side that lost on the original's land (one sent off the map's edge by the
+  game's own "scatter when hit" rule, one parked unhurt where the other side never went).
+- wowdump --scenery-survey <game> <seed>: every sector's scenery kept, moved and left out by kind, and its heights
+  against the original's.
+- 175 tests.
+
 ## WoWEngine-update-535 (round 535, v0.3.4 update 535)
 
 - **Made battle maps look like the game's own** (V034-PLAN.md 3.4, experimental, lands=1 and 2): the patchy squares
