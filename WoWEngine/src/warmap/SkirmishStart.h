@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 
 #include "core/Skirmish.h"
 #include "warmap/WarMapData.h"
@@ -23,5 +24,12 @@ namespace wow
             int apart = 0;          // the homes' distance in steps
         };
         SkirmishStart SkirmishOwners(const Geography& g, const skirmish::Settings& s, int home, int away);
+
+        // (round 511, V034-PLAN.md 2.17, the owner: "generate the original maps in different ways such as the human
+        // main base being the grampian mountains, but not altering the general topology or artwork") the original's
+        // earth as it is, its homes moved (the Humans' to human, the Martians' to martian, 1-30): its map, borders and
+        // pictures untouched; the pods land on the 8 sectors nearest the Martians' home, as round 437's made earths'.
+        // Nothing (nullptr) for homes out of range, the same sector twice, or the original's own 30 and 3
+        std::shared_ptr<Geography> OriginalWithHomes(int human, int martian);
     }
 }

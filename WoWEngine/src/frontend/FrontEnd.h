@@ -701,6 +701,8 @@ namespace wow
         static constexpr int MultiverseSlot = 3000;
         bool MultiverseGame() const { return playingEarth.has_value() || (skirmishCampaign && skirmishCampaign->Multiverse()); }
         void ActivateEarth(const std::optional<skirmish::Settings>& s);
+        // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (0: that side's own); false: as it was
+        bool MoveOriginalHomes(int human, int martian);
         std::vector<int> MultiverseSlots(bool mine) const;
         void WriteSaveFolderReadmes() const;
         std::vector<CustomCampaign> FindCustomCampaigns(bool anyFaction = false) const;  // (this faction's, or every one)

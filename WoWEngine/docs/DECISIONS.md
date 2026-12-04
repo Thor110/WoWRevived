@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 511
+
+- **2.17, how the original's maps are converted for a moved home** (the owner's note of round 510, "see what you can
+  do to convert each map and make the pieces used fit the terrain"): the maps, borders and pictures stay the
+  original's. The home's sector gets the capital's HQ (278 or 830) on its command post's site (or, with no such site,
+  beside its plan's first piece); the old home's sector a command post (58 or 120) like any other; London's plan has
+  two HQ sites, and as anyone's home only the first is the capital. Each of the home's pieces is checked against its
+  new sector's ground (Landscape::CanBuildAt and what already stands, as the borrowed sites of round 295) and, where
+  it doesn't fit, moved out in rings of 16 world units to the nearest place that does; a piece with no place is left
+  out.
+- **The Martians' capital (830)**: its footprint is about 512 world units across, drawn for the Grampians; tried on
+  homes 30, 24, 28 and 9 it fit nowhere level. So a second, loose search ignores the ground's slope and no-build
+  marks (still refusing water, impassable ground, the map's edge and what stands there), and with that it fit every
+  pair tried (3:30, 7:24, 1:28, 16:9, 30:15, 12:20). If even that fails the sector's command post stands for the
+  capital: the home is the sector (the war's end is its battle), whichever building stands. Reshaping the ground
+  itself under a capital (flattening a site) is left for later, with the battle map editor's terrain brush.
+- **Pods**: the eight sectors nearest the Martians' home by steps (then by number), never a home.
+- **Kept with the save**: the save's homes in a `.homes` file beside it ("H:M"), read back when it loads; a campaign
+  started with the original's homes writes none. Battles in a home take the other home from the war map, so a made
+  earth's other home is right too (it was the original's before).
+- Off by default as everything new: without `homes=` the original's earth and campaign are as they were.
+
 ## Round 510
 
 - **One start, two users**: the leans and owners moved out of WarMap::MakeSkirmishCampaign into

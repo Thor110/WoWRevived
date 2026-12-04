@@ -205,3 +205,4 @@ new lines go at the end.
 - Seed chains: a list of skirmish seeds played one after another, with Next in the chain on each result and Add to my chain to build your own.
 - Random campaigns can start with neutral sectors, from none to every sector but the two homes (More choices, Neutral sectors; neutral= in the seed line).
 - Map preview (an option): the Skirmish menus show the war map you're about to play, green against red with the neutral sectors grey and a bar of who holds what.
+- Random campaigns on the original map can move either side's home to any sector (More choices, Humans' home / Martians' home); the capital HQ and its base are fitted to the new sector's ground.

@@ -155,6 +155,40 @@ TEST("skirmish: a random campaign's start from its earth alone (round 510): the 
     CHECK_EQ(start.held[0], 1); CHECK_EQ(start.held[1], 1); CHECK_EQ(start.held[2], 28);
 }
 
+TEST("skirmish: the original's earth with its homes moved (round 511): homes, pods and the line")
+{
+    CHECK(!wow::warmap::OriginalWithHomes(30, 3));      // (the original's own: nothing moved)
+    CHECK(!wow::warmap::OriginalWithHomes(12, 12));
+    CHECK(!wow::warmap::OriginalWithHomes(0, 3));
+    CHECK(!wow::warmap::OriginalWithHomes(12, 99));
+    const auto g = wow::warmap::OriginalWithHomes(12, 20);
+    CHECK(g != nullptr);
+    CHECK_EQ(g->humanHome, 12); CHECK_EQ(g->martianHome, 20);
+    CHECK(g->line == "homes=12:20");
+    CHECK(!g->generated);
+    const auto& o = wow::warmap::OriginalGeography();
+    CHECK_EQ(g->count, o.count);
+    for (int p : g->podSectors)
+    {
+        CHECK(p != 12 && p != 20);
+        CHECK(p >= 1 && p <= g->count);
+    }
+    // the first pod a neighbour of the Martians' home
+    bool near = false;
+    for (const int* n = g->neighbours[20].data(); *n >= 0; n++) near |= *n == g->podSectors[0];
+    CHECK(near);
+    // the line keeps the homes for a war map of the original's earth, not for a battle's
+    skirmish::Settings s;
+    s.seed = *skirmish::ParseCode("4F2A-91C3-0000-2");
+    s.kind = skirmish::Kind::WarMap;
+    s.humanHome = 12; s.martianHome = 20;
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(back->humanHome, 12); CHECK_EQ(back->martianHome, 20);
+    s.kind = skirmish::Kind::Battle;
+    CHECK(skirmish::Describe(s).find("homes=") == std::string::npos);
+}
+
 TEST("skirmish: a known seed draws what it always has (the format is fixed)")
 {
     // (update 310: a review's suggestion to hash the names with core/Hash.h would have changed every seed; see Fnv)

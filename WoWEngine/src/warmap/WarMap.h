@@ -687,10 +687,12 @@ namespace wow
         int OtherHome() const { const int h = warmap::Geo().humanHome, m = warmap::Geo().martianHome; return PlayerHome() == h ? m : h; }
         // a battle won by owner code winner (0 or 1) at sector s ends the campaign: a side taking the other's home.
         // Owner code 0's home is London in the game and the Grampians in a civil war.
+        // (round 511, V034-PLAN.md 2.17) the homes are the earth's (warmap::Geo: 30 and 3 on the original's, or where a
+        // skirmish's homes= moved them; a made earth's own)
         bool EndsCampaign(int s, int winner) const
         {
-            const int home0 = IsCivilWar(campaign) ? 3 : 30;
-            return (winner == 0 && s == (home0 == 30 ? 3 : 30)) || (winner == 1 && s == home0);
+            const int home0 = IsCivilWar(campaign) ? 3 : warmap::Geo().humanHome, home1 = IsCivilWar(campaign) ? 30 : warmap::Geo().martianHome;
+            return (winner == 0 && s == home1) || (winner == 1 && s == home0);
         }
         // The research and build times' modifiers (ObjOjd::ResearchHours / BuildHours) are a type's faction's
         // "Friend" or "Enemy" by the side played. In a civil war the other side's types are the player's faction, so
@@ -1038,7 +1040,12 @@ namespace wow
         std::map<int, std::vector<AiSite>> factionSites[2]; // (294) AI.ojd's preset sites by faction (0 Human), by sector
         const AiSite* FreeSite(int sector, int type) const;
         bool SiteTaken(int sector, const AiSite& site) const;
-        bool SiteRoom(int sector, const AiSite& site, int type) const;   // (295) a borrowed site fits the type
+        // (295) a borrowed site fits the type; (round 511) loose: the ground's slope and no-build marks not held to (water,
+        // impassable ground, the map's edge and what stands there still are)
+        bool SiteRoom(int sector, const AiSite& site, int type, bool loose = false) const;
+        // (round 511, V034-PLAN.md 2.17) the site, or the nearest place round it the type fits (SiteRoom: the sector's
+        // ground and what already stands); false when nowhere within reach does
+        bool FitSite(int sector, AiSite& site, int type, bool loose = false) const;
         std::function<const Landscape*(int sector)> sectorLand;
         void OrderFromMap(int ref, int type);
         std::map<int, std::vector<BrokenBridge>> brokenBridges;

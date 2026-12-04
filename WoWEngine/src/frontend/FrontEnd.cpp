@@ -1299,6 +1299,7 @@ namespace wow
             std::error_code ec;
             std::filesystem::remove(path.string() + ".bridges", ec);
             std::filesystem::remove(path.string() + ".colours", ec);   // (update 336: and its colours)
+            std::filesystem::remove(path.string() + ".homes", ec);     // (round 511: and its moved homes)
         }
         if (!WriteSaveFile(path, data)) { SDL_Log("New campaign: can't write %s", path.string().c_str()); return false; }
         {
@@ -1460,6 +1461,14 @@ namespace wow
                 else SDL_Log("Multiverse save %s without its settings line (.multiverse): played on the original's earth", gamePath.c_str());
             }
             ActivateEarth(playingEarth);
+            // (round 511, V034-PLAN.md 2.17) a game on the original's earth with its homes moved: "H:M" beside its save
+            if (!playingEarth)
+                if (auto side = files.Resolve(gamePath + ".homes"))
+                {
+                    const std::string text = ReadFileText(*side);
+                    const size_t colon = text.find(':');
+                    if (colon != std::string::npos) MoveOriginalHomes(std::atoi(text.c_str()), std::atoi(text.c_str() + colon + 1));
+                }
         }
         // (update 264) the custom campaign it's of, for its own files: Custom.nnn.campaign beside it names its file
         activeCustom.reset();
@@ -2172,8 +2181,15 @@ namespace wow
             // game's random numbers from the seed, and saved in its slot at once: from here it's a campaign like any
             if (skirmishCampaign)
             {
+                // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (homes=), kept beside the save
+                const bool moved = !skirmishCampaign->Multiverse() && MoveOriginalHomes(skirmishCampaign->humanHome, skirmishCampaign->martianHome);
                 if (WarMap* map = ActiveWarMap(); map && map->MakeSkirmishCampaign(*skirmishCampaign))
                 {
+                    if (moved && campaignSlot >= SaveSlot::First)
+                    {
+                        const std::string homes = std::to_string(warmap::Geo().humanHome) + ":" + std::to_string(warmap::Geo().martianHome) + "\r\n";
+                        WriteSaveFile(SlotFile(campaignSlot).string() + ".homes", std::vector<uint8_t>(homes.begin(), homes.end()));
+                    }
                     random::StartMatch(skirmish::GameSeed(skirmishCampaign->seed));
                     map->Message(res.String(skirmishCampaign->Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + ": " + skirmish::Code(skirmishCampaign->seed));
                     SaveCampaign();
@@ -3128,6 +3144,8 @@ namespace wow
         // MODERN (the civil wars): research by side, as both sides are one faction
         s.civilWar = IsCivilWar(map->CampaignKind());
         if (s.civilWar) s.otherHome = map->OtherHome();     // (update 261: the side the player chose)
+        // (round 511) the homes moved (a skirmish's homes=, a made earth's own): the battle that ends the war is there
+        else if (map->OtherHome() != (map->PlayersHuman() ? 3 : 30)) s.otherHome = map->OtherHome();
         s.researchDoneBySide = [this](bool players, int index) {
             WarMap* wm = ActiveWarMap();
             Research* r = wm ? wm->SideResearch(players) : nullptr;

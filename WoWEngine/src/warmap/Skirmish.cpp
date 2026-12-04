@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <deque>
 #include <vector>
 #include <array>
@@ -109,6 +110,31 @@ namespace wow
             }
     }
 
+    // (round 511, V034-PLAN.md 2.17) the nearest place to a site where the type fits: the site itself, else rings round it
+    // a building's width apart, the closest first (SiteRoom: the sector's landscape under the type's footprint, and
+    // nothing standing too near). The original's sites were drawn for the buildings the sector had; a larger one put on
+    // a site (a capital's HQ where a command post stood) moves only as far as its ground needs
+    bool WarMap::FitSite(int sector, AiSite& site, int type, bool loose) const
+    {
+        if (SiteRoom(sector, site, type, loose)) return true;
+        const Landscape* land = sectorLand ? sectorLand(sector) : nullptr;
+        const int wide = land ? int(land->WorldWidth() >> 16) : 0, high = land ? int((land->WorldHeight() + land->TopY()) >> 16) : 0;
+        for (int r = 16; r <= 1024; r += 16)
+        {
+            const int steps = std::max(8, r / 8);
+            for (int k = 0; k < steps; k++)
+            {
+                const double a = 6.283185307179586 * k / steps;
+                AiSite t = site;
+                t.x = site.x + int(std::lround(r * std::cos(a)));
+                t.y = site.y + int(std::lround(r * std::sin(a)));
+                if (t.x <= 0 || t.y <= 0 || (land && (t.x >= wide || t.y >= high))) continue;
+                if (SiteRoom(sector, t, type, loose)) { site = t; return true; }
+            }
+        }
+        return false;
+    }
+
     int WarMap::SkirmishBase(int sector, bool players, int level, int generation)
     {
         const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
@@ -118,6 +144,29 @@ namespace wow
         const int hq = f == 0 ? deploy::HumanHq(sector) : deploy::MartianHq(sector);
         for (const AiSite& site : it->second) if (site.type == hq && site.x && site.y) plan.push_back(site);
         for (const AiSite& site : it->second) if (site.type != hq && site.x && site.y) plan.push_back(site);
+        // (round 511, V034-PLAN.md 2.17, the owner: "convert each map and make the pieces used fit the terrain") the
+        // original's earth with its homes moved (homes=): the side's home has the capital's HQ (278 London's, 830 the
+        // Grampians') on its command post's site, the sector it was in a command post (58, 120) like any other; each
+        // piece of a moved home's plan fitted to its ground, the capital's larger footprint first
+        const warmap::Geography& G = warmap::Geo();
+        const bool moved = !G.generated && (G.humanHome != 30 || G.martianHome != 3);
+        const int capital = f == 0 ? 278 : 830, post = f == 0 ? 58 : 120, ownHome = f == 0 ? G.humanHome : G.martianHome;
+        if (moved)
+        {
+            const bool hasPost = !plan.empty() && plan.front().type == hq;
+            // one capital a home (London's plan has two HQ sites): the first, any other a command post
+            bool first = true;
+            for (AiSite& site : plan)
+                if (site.type == capital || site.type == post) { site.type = sector == ownHome && first ? capital : post; first = false; }
+            // a home whose plan has no command post's site: the capital put where it fits nearest the plan's first site
+            if (sector == ownHome && !hasPost && !plan.empty())
+            {
+                AiSite c = plan.front();
+                c.type = capital;
+                plan.insert(plan.begin(), c);
+            }
+        }
+        const bool fitting = moved && sector == ownHome;
         const size_t take = level >= 2 ? plan.size() : (plan.size() * size_t(std::max(0, level) + 1) + 2) / 3;
         int made = 0;
         for (size_t i = 0; i < plan.size() && i < take; i++)
@@ -125,14 +174,49 @@ namespace wow
             const int type = SkirmishType(plan[i].type, generation);
             auto u = unitData.find(type);
             if (u == unitData.end() || u->second.category < 2) continue;
+            AiSite at = plan[i];
+            if (fitting && !(at.type >= 451 && at.type <= 456) && !FitSite(sector, at, type))
+            {
+                // the capital's HQ (the Martians' 830 is 512 world units across, drawn for the Grampians alone): on
+                // ground too steep or marked no-build, the nearest place clear of water and impassable ground; then,
+                // with none, the sector's own command post in its place (the home is the sector, the war's end its
+                // battle, whichever building stands)
+                if (at.type != capital) continue;
+                at = plan[i];
+                if (!FitSite(sector, at, type, true))
+                {
+                    at = plan[i];
+                    const int own = SkirmishType(post, generation);
+                    auto pu = unitData.find(own);
+                    if (pu == unitData.end() || !FitSite(sector, at, own))
+                    {
+                        SDL_Log("Skirmish: sector %d has no room for the home's HQ", sector);
+                        continue;
+                    }
+                    SDL_Log("Skirmish: sector %d has no room for the capital's HQ: its command post (%d) stands for it", sector, own);
+                    plan[i].type = post;
+                    const size_t before = table.size();
+                    if (AddObject(own, sector, players, 2) >= 0 && table.size() != before)
+                    {
+                        FinishConstruction(int(table.size()) - 1);
+                        table.back().SetBattlePosition(float(at.x), float(at.y));
+                        made++;
+                    }
+                    continue;
+                }
+            }
+            if (fitting && at.type == capital)
+                SDL_Log("Skirmish: sector %d is the %s' home, its capital's HQ (%d) at %d,%d", sector, f == 0 ? "Humans" : "Martians", type, at.x, at.y);
+            if (fitting && (at.x != plan[i].x || at.y != plan[i].y))
+                SDL_Log("Skirmish: sector %d, type %d moved from %d,%d to %d,%d to fit the ground", sector, type, plan[i].x, plan[i].y, at.x, at.y);
             const size_t before = table.size();
             if (AddObject(type, sector, players, u->second.category == 3 ? 4 : 2) < 0 || table.size() == before) continue;
             const int ref = int(table.size()) - 1;
             FinishConstruction(ref);
-            table[size_t(ref)].SetBattlePosition(float(plan[i].x), float(plan[i].y));
-            if (plan[i].type >= 451 && plan[i].type <= 456)
+            table[size_t(ref)].SetBattlePosition(float(at.x), float(at.y));
+            if (at.type >= 451 && at.type <= 456)
             {
-                const int line[4] = { plan[i].x, plan[i].y, plan[i].x2, plan[i].y2 };
+                const int line[4] = { at.x, at.y, at.x2, at.y2 };
                 table[size_t(ref)].SetLinePoints(line);
             }
             made++;
@@ -319,7 +403,13 @@ namespace wow
         SetHour(s.hour);
         pathsBuilt = false;
         ShadeSectors();
-        if (warmap::Geo().generated) CentreOnSector(home);
+        // (round 511) the view on the player's home wherever it is: a made earth's, or the original's moved (homes=)
+        if (warmap::Geo().generated || home != (PlayersHuman() ? 30 : 3))
+        {
+            // (the start file's selected sector, London or the Grampians, would take a loaded game's view back there)
+            SelectSector(home);
+            CentreOnSector(home);
+        }
         SDL_Log("Skirmish campaign: %d sectors the player's, %d the other side's, %d no one's", held[0], held[1], held[2]);
         return held[0] > 0 && held[1] > 0;
     }

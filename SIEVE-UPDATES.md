@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 511 | 511 (the engine at 383) | - | - | WoWEngine only: the original earth with its homes moved |
 | 510 | 510 (the engine at 383) | - | - | WoWEngine only: map preview on the skirmish menus |
 | 509 | 509 (the engine at 383) | - | - | WoWEngine only: neutral sectors in random campaigns (neutral=) |
 | 508 | 508 (the engine at 383) | - | - | WoWEngine only: seed chains (SaveGame\Chains), Next in the chain |

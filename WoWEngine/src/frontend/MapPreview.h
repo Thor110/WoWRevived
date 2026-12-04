@@ -31,6 +31,9 @@ namespace wow
         uint32_t human = 0xFF2E9A3Cu, martian = 0xFFC83030u, none = 0xFF7C7C7Cu;
         bool on = false;
 
+        // (round 511) the homes: the original's earth's moved by the settings (homes=), a made earth's its own
+        int HumanHome(const warmap::Geography& g) const { return !settings.Multiverse() && settings.humanHome ? settings.humanHome : g.humanHome; }
+        int MartianHome(const warmap::Geography& g) const { return !settings.Multiverse() && settings.martianHome ? settings.martianHome : g.martianHome; }
         // each sector's side at the start: 0 the Humans, 1 the Martians, 2 no one (index 0 unused)
         std::vector<int> Sides(const warmap::Geography& g) const
         {
@@ -44,7 +47,8 @@ namespace wow
                 if (settings.sector >= 1 && settings.sector <= g.count) side[size_t(settings.sector)] = defenders;
                 return side;
             }
-            const int home = playerFaction == 0 ? g.humanHome : g.martianHome, away = playerFaction == 0 ? g.martianHome : g.humanHome;
+            const int hh = HumanHome(g), mh = MartianHome(g);
+            const int home = playerFaction == 0 ? hh : mh, away = playerFaction == 0 ? mh : hh;
             const warmap::SkirmishStart start = warmap::SkirmishOwners(g, settings, home, away);
             for (int s = 1; s <= g.count; s++)
             {
@@ -90,7 +94,7 @@ namespace wow
                         uint32_t c = l == 0 ? 0xFF1E3248u : colour[side[size_t(l)]];
                         if (edge && l) c = 0xFF101010u;
                         // the homes marked (a war map's): dots of white
-                        if (l && settings.kind != skirmish::Kind::Battle && (l == g->humanHome || l == g->martianHome) && ((x + y) & 3) == 0) c = 0xFFF0F0F0u;
+                        if (l && settings.kind != skirmish::Kind::Battle && (l == HumanHome(*g) || l == MartianHome(*g)) && ((x + y) & 3) == 0) c = 0xFFF0F0F0u;
                         picture[size_t(y) * size_t(pw) + size_t(x)] = c;
                     }
                 drawn = g;

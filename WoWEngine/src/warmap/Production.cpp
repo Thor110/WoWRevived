@@ -521,7 +521,7 @@ namespace wow
     // +0x46) + 14) & ~15 square), and none of the vertices it covers within an object's +0x46 of a building or
     // defence already in the sector, either side's (what the battle map marks blocked, 0x48A950). The game's own
     // sites aren't held to it: its plans put defences closer together than this allows.
-    bool WarMap::SiteRoom(int sector, const AiSite& site, int type) const
+    bool WarMap::SiteRoom(int sector, const AiSite& site, int type, bool loose) const
     {
         auto u = unitData.find(type);
         const int half46 = u == unitData.end() ? 8 : u->second.currentHitPoints;
@@ -548,7 +548,19 @@ namespace wow
                 const int cell = std::max(1, int(land->Cell()));
                 const int tx = int((int64_t(site.x) << 16) / cell), ty = int((int64_t(site.y) << 16) / cell);
                 const int hv = int(((int64_t(size) << 16) / cell + 1) / 2);
-                if (!land->CanBuildAt(tx - hv, ty - hv, tx + hv, ty + hv, type >= 0x27 && type <= 0x29)) return false;
+                if (!loose && !land->CanBuildAt(tx - hv, ty - hv, tx + hv, ty + hv, type >= 0x27 && type <= 0x29)) return false;
+                if (loose)
+                {
+                    const int x0 = tx - hv, y0 = ty - hv, x1 = std::max(tx + hv, x0 + 1), y1 = std::max(ty + hv, y0 + 1);
+                    if (x0 < 1 || y0 < 1 || x1 >= land->Width() - 1 || y1 >= land->Height() - 1) return false;
+                    for (int yy = y0; yy < y1; yy++)
+                        for (int xx = x0; xx < x1; xx++)
+                        {
+                            const Landscape::Vertex& v = land->At(xx, yy);
+                            const int kind = v.atm & 15;
+                            if (kind == Landscape::Impassable || Landscape::IsWater(kind) || (v.flags & 6)) return false;
+                        }
+                }
             }
         return true;
     }

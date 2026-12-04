@@ -104,6 +104,9 @@ namespace wow::skirmish
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
         if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
         if (s.kind == Kind::WarMap && s.neutral >= 0) out += " neutral=" + std::to_string(s.neutral);   // (round 509)
+        // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (a made earth's are written below)
+        if (s.kind == Kind::WarMap && !s.Multiverse() && (s.humanHome || s.martianHome))
+            out += " homes=" + std::to_string(s.humanHome) + ":" + std::to_string(s.martianHome);
         if (s.Multiverse())
         {
             out += " sectors=" + std::to_string(s.sectors);

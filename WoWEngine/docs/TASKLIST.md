@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 511: the original earth with its homes moved, homes=H:M, the capitals fitted to the ground (2.17 done).)
 (Round 510: Map preview on the Skirmish menus, [Modern] "Map preview" (2.12 done).)
 (Round 509: neutral sectors in random campaigns, neutral= and More choices' row (2.13 done).)
 (Round 508: seed chains, Next in the chain, Add to my chain (2.6 done).)

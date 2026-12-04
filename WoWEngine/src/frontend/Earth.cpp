@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include "core/FileBytes.h"
 #include "core/SaveGame.h"
+#include "warmap/SkirmishStart.h"
 #include "warmap/Generate.h"
 #include "warmap/WarMapData.h"
 
@@ -328,6 +329,16 @@ namespace wow
         }
         loadedGroup = -1;
         return out;
+    }
+
+    bool FrontEnd::MoveOriginalHomes(int human, int martian)
+    {
+        auto g = warmap::OriginalWithHomes(human ? human : 30, martian ? martian : 3);
+        if (!g) return false;
+        warmap::SetGeography(g);
+        activeEarthLine = g->line;      // (so the next game on the original's earth puts it back: ActivateEarth)
+        SDL_Log("The original's earth with its homes moved: the Humans' %d, the Martians' %d", g->humanHome, g->martianHome);
+        return true;
     }
 
     void FrontEnd::ActivateEarth(const std::optional<skirmish::Settings>& s)

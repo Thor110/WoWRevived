@@ -299,6 +299,16 @@ namespace wow
                                 : s.neutral >= 100 ? text(enginetext::NeAll) : std::to_string(s.neutral) + "%";
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::NeNeutral, n), 34);
             m->SetLastTip(text(enginetext::NeTip));
+            // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (a made earth's are the earth
+            // editor's): each side's home, any sector, the original's own named so
+            if (!s.Multiverse())
+                for (int side = 0; side < 2; side++)
+                {
+                    const int own = side ? s.martianHome : s.humanHome, original = side ? 3 : 30;
+                    const std::string name = res.String(warmap::NameText(own ? own : original));
+                    m->AddButtonText(CmdSkirmishOption, fill(side ? enginetext::HmMartians : enginetext::HmHumans, own && own != original ? name : fill(enginetext::HmOriginal, name)), 35 + side);
+                    m->SetLastTip(text(enginetext::HmTip));
+                }
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
         m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
@@ -454,6 +464,19 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
+            if (command.param == 35 || command.param == 36)
+            {
+                // (round 511) a home stepped to the next sector, past the other side's (0 again after the last: the original's)
+                const bool martian = command.param == 36;
+                int& own = martian ? s.martianHome : s.humanHome;
+                const int other = martian ? (s.humanHome ? s.humanHome : 30) : (s.martianHome ? s.martianHome : 3), original = martian ? 3 : 30;
+                int next = own ? own : original;
+                do next = next % warmap::SectorCount + 1; while (next == other);
+                own = next == original ? 0 : next;
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
             if (command.param >= 30 && command.param <= 34)
             {
                 // (update 355) the More choices page's rows

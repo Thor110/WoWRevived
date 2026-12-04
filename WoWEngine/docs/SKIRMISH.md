@@ -179,6 +179,13 @@ the same war map it always did; the seed never draws it. A held sector that lean
 garrison a lean of 0.15 gives. More choices on the Skirmish menu (a war map's or a Multiverse earth's) steps it: as
 the balance gives, none, 10, 25, 50, 75 percent, all but the homes.
 
+**Moved homes** (round 511, `homes=H:M` on the original's earth): either side's home in any sector of the original's
+own map (More choices: Humans' home, Martians' home). warmap::OriginalWithHomes makes the earth (the original's,
+homes and pods changed: the pods the eight sectors nearest the Martians' home); the war map's start, the preview and
+the end of the war follow it. The home gets the capital's HQ and its base, each piece fitted to the sector's ground
+(WarMap::FitSite: the plan's place, else the nearest that fits, rings of 16; for the capital a loose second search,
+then the sector's command post); the old home a command post. A save keeps the homes in `<save>.homes`.
+
 **Units per object.** An object's battle units are its BMOL list, whatever its length (BATTLEMAP.md "What the
 battle takes from the war map"): the owner's early saves, edited to hold more vehicles to a handling machine or six
 or more tripods to a counter, play as they are. The setting makes 2 to 256 to every unit object. Tried: four objects

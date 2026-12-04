@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-511 (round 511, v0.3.4 update 511)
+
+- **Move the homes on the original's earth** (V034-PLAN.md 2.17): a random campaign on the original's own map (its
+  borders and pictures untouched) can put either side's home in any sector. More choices on the Skirmish menu has
+  Humans' home and Martians' home rows (London and the Grampians at first, "(the original's)"); each click steps to
+  the next sector, never the other side's home; `homes=H:M` in the seed line keeps them. The map preview shows them.
+- The home's HQ is the capital's (London's 278, the Grampians' 830) wherever the home is, and the sector that was the
+  home has the side's ordinary command post. Each piece of the moved home's base is fitted to its new ground: put
+  where its plan had it if it fits, else the nearest place that does. The Martians' capital is very large (drawn for
+  the Grampians alone): where no level open ground holds it, the nearest place clear of water and impassable ground;
+  failing that, the sector's command post stands for it (the home is still the home: the war is won and lost by its
+  battle). The Martians' pods land in the eight sectors nearest their home.
+- A saved game keeps its moved homes (beside the save, as `.homes`) and opens on the player's home; the home's
+  battles are set up with the right home on each side, which also fixes a made earth's other home.
+- 159 tests now.
+
 ## WoWEngine-update-510 (round 510, v0.3.4 update 510)
 
 - **Map preview on the skirmish menus** (V034-PLAN.md 2.12, an option: Modern Gameplay's [Modern] "Map preview", off

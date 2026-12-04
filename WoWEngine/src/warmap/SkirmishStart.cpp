@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <string>
 #include <vector>
 
 namespace wow
@@ -66,4 +67,30 @@ namespace wow
         return out;
     }
 
+
+    std::shared_ptr<warmap::Geography> warmap::OriginalWithHomes(int human, int martian)
+    {
+        if (human < 1 || human > SectorCount || martian < 1 || martian > SectorCount || human == martian) return nullptr;
+        if (human == 30 && martian == 3) return nullptr;
+        auto g = std::make_shared<Geography>(OriginalGeography());
+        g->humanHome = human;
+        g->martianHome = martian;
+        g->line = "homes=" + std::to_string(human) + ":" + std::to_string(martian);
+        // the pods' sectors: nearest the Martians' home first (by steps, then the sector's number), never a home
+        std::array<int, SectorCapacity + 1> d;
+        d.fill(99);
+        d[size_t(martian)] = 0;
+        std::deque<int> q{ martian };
+        while (!q.empty())
+        {
+            const int a = q.front(); q.pop_front();
+            for (const int* n = g->neighbours[size_t(a)].data(); *n >= 0; n++)
+                if (*n >= 1 && *n <= g->count && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
+        }
+        std::vector<int> near;
+        for (int s = 1; s <= g->count; s++) if (s != martian && s != human) near.push_back(s);
+        std::stable_sort(near.begin(), near.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
+        for (size_t i = 0; i < 8 && !near.empty(); i++) g->podSectors[i] = near[i % std::min<size_t>(near.size(), 8)];
+        return g;
+    }
 }

@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+148. **Round 511**: The original earth with its homes moved (homes=H:M on the original map): capital HQs fitted to the new homes' ground, pods nearest the Martians' home, kept with the save; 2.17 done.
 147. **Round 510**: Map preview on the Skirmish menus ([Modern] "Map preview"): the start in side colours with a shares bar, from the same code that makes it; 2.12 done.
 146. **Round 509**: Neutral sectors in random campaigns: neutral= 0-100 in the seed line, the front first; More choices' Neutral sectors row; 2.13 done.
 145. **Round 508**: Seed chains: SaveGame\Chains and Multiverse\Chains, Next in the chain on each result, Add to my chain; 2.6 done.

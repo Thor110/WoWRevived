@@ -310,7 +310,7 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   recorded, so that if you set it to preview with the terrain rather than as just colours, it does in the menu preview
   as well"): [Editor] "Earth view", "Preview view", V on the earth editor; a double click on the preview opens the
   drawing (since round 380/451), growing out of it with [Editor] "Zoom into the drawing"
-- [ ] 2.17 The original earth as it is with its homes moved (round 461, the owner: "generate the original maps in
+- [x] 2.17 The original earth as it is with its homes moved (round 461, the owner: "generate the original maps in
   different ways such as the human main base being the grampian mountains, but not altering the general topology or
   artwork, such that the original is always acting like a lens on all implementations and generations between all
   scales and faction combinations"): already, shape=original with homes=3:30 puts the Humans at the Grampians on the
@@ -319,6 +319,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   (Round 510, the owner: "the homes moved thing is also the ability to move the home base in general dont forget unless picking the home hq in generated maps is already a thing, but for the original maps I dont know exactly how it would work or look but see what you can do to convert each map and make the pieces used fit the terrain". So 2.17 is also moving a home base in general. Picking the homes on a made earth
   is already a thing (homes=H:M, round 453, placeable per sector in the earth editor); for the original's own maps
   each home's battle map has to be converted: the HQ and its base pieces laid to fit the new sector's terrain.)
+  Done round 511: More choices' Humans' home / Martians' home rows (homes=H:M on the original's earth), the capital's
+  HQ and the home's pieces fitted to the new ground (a loose second search for the Martians' 830), the old home a
+  command post, pods nearest the Martians' home, kept with the save (.homes); DECISIONS.md round 511.
 - [ ] 2.18 One icon a unit, recoloured for each side (round 461, the owner: "there are duplicate icons per both factions
   ... icons could be given recolours in the long run, they are just renders mostly"): the sprite files hold each icon
   twice, a copy per faction in its colours; one render, recoloured by the side's colours as the models are
