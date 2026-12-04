@@ -46,6 +46,8 @@
 #include "core/WofMesh.h"
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
+#include "warmap/EarthPaint.h"
+#include "warmap/WarMapData.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
@@ -580,6 +582,38 @@ int main(int argc, char** argv)
             return 0;
         }
 
+        // (round 524, V034-PLAN.md 3.1a) a made earth's war map picture painted from its own relief, as a side sees it:
+        // --earth-picture <Dat.wow> <Multiverse settings line> <H|M> <out.bmp>; prints the side's colours it paints with
+        if (first == "--earth-picture" && argc == 6)
+        {
+            if (const char* folder = std::getenv("WOWENGINE_FRACTALS")) wow::fractal::SetTemplates(wow::fractal::LoadFolder(folder));
+            auto line = wow::skirmish::Parse(argv[3]);
+            if (!line || !line->Multiverse()) { std::fprintf(stderr, "not a Multiverse settings line: %s\n", argv[3]); return 1; }
+            const char side = char(std::toupper(uint8_t(argv[4][0])));
+            if (side != 'H' && side != 'M') return Usage();
+            wow::Archive archive(argv[2]);
+            const std::string s(1, side);
+            const auto shade = wow::ShadeTable::LoadShh(archive.Read(s + "W" + s + "W.SHH"));
+            const auto map = wow::Sprite(archive.Read(s + "WM.SPR")).Decode(0);
+            const auto sectors = wow::Sprite(archive.Read(s + "WMHI.SPR")).Decode(0);
+            const auto colours = wow::warmap::MeasureColours(map, sectors, shade.Level(wow::warmap::NormalLevel));
+            std::printf("land %zu colours, sea %zu\n", colours.land.size(), colours.sea.size());
+            for (size_t i = 0; i < colours.land.size(); i++) std::printf("  land %3d #%06X %llu\n", colours.land[i], colours.rgb[colours.land[i]], (unsigned long long)colours.landCount[i]);
+            for (size_t i = 0; i < colours.sea.size(); i++) std::printf("  sea  %3d #%06X %llu\n", colours.sea[i], colours.rgb[colours.sea[i]], (unsigned long long)colours.seaCount[i]);
+            if (std::getenv("WOWENGINE_ORIGINAL_BMP"))
+            {
+                std::vector<uint32_t> o(map.pixels.size());
+                for (size_t i = 0; i < o.size(); i++) o[i] = 0xFF000000u | colours.rgb[map.pixels[i]];
+                wow::WriteBmp(std::getenv("WOWENGINE_ORIGINAL_BMP"), o.data(), map.width, map.height);
+            }
+            auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(*line));
+            const auto picture = wow::warmap::PaintRelief(*g, colours);
+            std::vector<uint32_t> px(picture.size());
+            for (size_t i = 0; i < px.size(); i++) px[i] = 0xFF000000u | colours.rgb[picture[i]];
+            wow::WriteBmp(argv[5], px.data(), g->width, g->height);
+            std::printf("%d x %d, %d sectors\n", g->width, g->height, g->count);
+            return 0;
+        }
         if (first == "--earth" && (argc == 5 || argc == 4))
         {
             // (round 378) a line's fractal= from the templates in WOWENGINE_FRACTALS (the Fractals folder)

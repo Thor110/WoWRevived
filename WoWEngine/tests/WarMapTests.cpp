@@ -3,6 +3,7 @@
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
 #include "warmap/Generate.h"
+#include "warmap/EarthPaint.h"
 #include <iterator>
 #include <set>
 #include "Test.h"
@@ -1314,4 +1315,45 @@ TEST("drawing: 30 sectors the original's most, then on to 50 once told")
     for (int s = 31; s <= 50; s++) p.labels[size_t(s)] = uint8_t(s);
     CHECK_EQ(p.Unused(), 0);
     CHECK_EQ(p.Count(), 50);
+}
+
+// (round 524, V034-PLAN.md 3.1a) a made earth's picture painted from its relief: the side's measured colours kept to
+// (land on land, sea on sea, an outlier left out), the same earth the same picture, and the hills shaded (more than a
+// handful of the land's colours used)
+TEST("earth pictures: painted from the relief, the side's own colours only, the same each time")
+{
+    // a little "original": land of three greens and an odd red the sector map calls land once; sea of two blues
+    wow::IndexedImage map{ 64, 64, std::vector<uint8_t>(64 * 64) }, sectors{ 64, 64, std::vector<uint8_t>(64 * 64) };
+    std::array<uint32_t, 256> normal{};
+    normal[10] = 0x305020; normal[11] = 0x407030; normal[12] = 0x50A040; normal[13] = 0xFF2020;
+    normal[20] = 0x102040; normal[21] = 0x203060; normal[22] = 0xE08020;
+    for (int i = 0; i < 64 * 64; i++)
+    {
+        const bool land = (i % 64) < 32;
+        sectors.pixels[size_t(i)] = land ? 1 : 0;
+        map.pixels[size_t(i)] = land ? uint8_t(10 + i % 3) : uint8_t(20 + i % 2);
+    }
+    for (int i = 0; i < 40; i++) { map.pixels[size_t(i * 64)] = 13; map.pixels[size_t(i * 64 + 40)] = 22; }
+    const auto c = wow::warmap::MeasureColours(map, sectors, normal.data(), 32, 12, 200);
+    CHECK(c.land.size() == 3);
+    CHECK(c.sea.size() == 2);
+    CHECK(std::find(c.land.begin(), c.land.end(), uint8_t(13)) == c.land.end());
+    CHECK(std::find(c.sea.begin(), c.sea.end(), uint8_t(22)) == c.sea.end());
+    CHECK(c.land.front() == 10);       // darkest first
+
+    auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    const auto a = wow::warmap::PaintRelief(*g, c), b = wow::warmap::PaintRelief(*g, c);
+    REQUIRE(a.size() == size_t(g->width) * size_t(g->height));
+    CHECK(a == b);
+    std::set<int> usedLand;
+    bool kept = true;
+    for (size_t i = 0; i < a.size(); i++)
+    {
+        const bool land = g->labels[i] != 0;
+        const auto& set = land ? c.land : c.sea;
+        if (std::find(set.begin(), set.end(), a[i]) == set.end()) kept = false;
+        if (land) usedLand.insert(a[i]);
+    }
+    CHECK(kept);
+    CHECK(usedLand.size() == 3);
 }

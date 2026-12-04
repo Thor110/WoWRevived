@@ -399,6 +399,14 @@ bands along the side's own land colours, lit from the north west, a darker line 
 bands by depth, and the earth's own borders drawn dark. `[Modern] "Layered war map, Martians"` (on) and
 `"Layered war map, Humans"` (off) choose; the blocks stay as the other choice.
 
+**Painted from the relief** (round 524, V034-PLAN.md 3.1a): the third look, 2 in either setting. `warmap/EarthPaint`
+measures the side's own land and sea colours from its map over its sector map (the commonest 32 and 12, outliers
+left out), then paints each pixel as a colour first: the land from the plains' commonest colour towards the hills'
+darker ones by its height, lit from the north west by the slope of the relief blurred over about 10 pixels (a fifth
+of its grain kept), the sea from the shallows' colours by the coast to the deeps'; the nearest of the side's colours
+is taken with a 4 x 4 ordered dither. One piece, no seams, and the sectors' tints work over it as on the original.
+`wowdump --earth-picture <Dat.wow> <line> <H|M> <out.bmp>` paints one outside the game.
+
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"
 and made earths of 2 to 30.

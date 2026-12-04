@@ -1,0 +1,49 @@
+#pragma once
+// (round 524, V034-PLAN.md Phase 3, 3.1a) A made earth's war map picture painted from its own relief: one continuous
+// picture, no blocks of the British Isles and no bands. The owner (round 453): "use the map topology to generate the
+// warmap sector shading and topology colours ... make sure it flows better, much better"; (round 524) "the overall
+// goal is to make map drawing more realistic looking, functional and lead to a real world map level being made to the
+// same scale as the original games warmap".
+//
+// The war map's picture is a picture of palette indices: the game lights each sector afterwards through the map's
+// 89-level table (WARMAP.md "Pictures and colours"), so the painting keeps to the indices the side's own map uses for
+// its land and its sea (MeasureColours, from HWM / MWM over HWMHI / MWMHI), and every tint, highlight and frontier
+// works on it as on the original. Within those, each pixel's colour is worked out as a colour first (by its height,
+// lit from the north west by the slope of the relief, the sea by its depth) and then the nearest of the side's
+// indices taken, an ordered dither between them so the shading runs smooth. No screen, no SDL: the earth editor, the
+// drawing, the war map and wowdump --earth-picture call it alike.
+#include <array>
+#include <cstdint>
+#include <vector>
+
+#include "core/Sprite.h"
+
+namespace wow::warmap
+{
+    struct Geography;
+
+    // a side's map's own colours: the indices its land and its sea are painted with (the commonest, darkest first),
+    // and the 256 colours of the normal level (the map's table at 11) that say what each index looks like
+    struct EarthColours
+    {
+        std::vector<uint8_t> land, sea;
+        std::array<uint32_t, 256> rgb{};
+        std::vector<uint64_t> landCount, seaCount;      // how often each of land / sea is used on the original
+    };
+    // measured from the side's map (HWM / MWM) over its sector map (HWMHI / MWMHI): land the sectors 1-30, sea 0;
+    // an index is kept when it covers at least 1 / `rare` of its part, the `most` commonest of those
+    EarthColours MeasureColours(const IndexedImage& map, const IndexedImage& sectors, const uint32_t* normal,
+                                size_t mostLand = 32, size_t mostSea = 12, uint64_t rare = 2000);
+
+    // how the relief is drawn (each a setting of its own later, 3.3a)
+    struct ReliefLook
+    {
+        double light = 1.0;         // the strength of the hills' light and shadow (0 flat)
+        double heightTint = 1.0;    // how far high ground moves from the land's commonest colour to its darker ones
+        double dither = 1.0;        // the ordered dither between two indices (0 none)
+        bool borders = true;        // the sector map's border lines painted darkest (as the layered look paints them)
+    };
+
+    // the earth's war map picture, g.width x g.height, of the side's indices
+    std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& colours, const ReliefLook& look = {});
+}

@@ -412,61 +412,58 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 
 ## Phase 3: how the war map looks
 
-(Round 523, the owner: "line up the phase 3 items next".) Phase 2 is done (every item ticked, 2.11 last in round
-522). Phase 3 is how a made earth's war map (and, last, its battle maps) looks. Every step stays an option, off by
-default: the original's earth keeps the original's own HWM / MWM pictures untouched, and a made earth keeps today's
-borrowed blocks (frontend/Earth.cpp, MULTIVERSE.md "The pictures") until its new look is chosen. As the round 455 rule
-says, each step is first a function in the core (no screen, no SDL: a picture from the earth's data), then a seed key
-or setting, a command line (`wowdump`) and a test; the screens (the war map, the drawing's View cycle, the earth
-editor's preview, round 495's third view) only call it. The order, each building on the one before:
+(Round 523, the owner: "line up the phase 3 items next"; round 524, the owner, on 3.2a: "Remind me the justification
+of 3.2a? The colour ramping is applied afterwards to sectors, no? ... I just want to make sure that it is right", then
+"make a start on everything you can through phase 3 next then, I believe the overall goal is to make map drawing more
+realistic looking, functional and lead to a real world map level being made to the same scale as the original games
+warmap".)
 
-1. 3.2a **The original's looks measured** (O3, the older item, first half): the two maps' colours read from HWM.SPR
-   and MWM.SPR over their own sector maps (HWMHI / MWMHI): for land and sea, by the shading of the ground, what
-   colours each side uses and how often, written down (WARMAP.md "Pictures and colours") and kept as each side's
-   default colour ramps (data, not code: a file a mod can change). The Human map's slight angle and its folds
-   measured too, as parameters (angle, folds), noted as the free, semi-random fold they are. Nothing drawn yet: the
-   numbers that 3.1 paints with, so a made earth's picture starts from the original's own colours
-2. 3.1a **A made earth's picture from its own relief** (O3, round 453): one continuous picture for each side, made from
-   the earth's land, relief (WarMapData's generated heights) and sector map: colours by height and land from 3.2a's
-   ramps, shading from the heights (the drawing's Shade, lit from the top left), the coast and the sea's depth; no
-   blocks, so no seams of borrowed British Isles. A setting to choose it for made earths (0 the borrowed blocks, as
-   now), `wowdump --earth-picture <seed> <side> <out>`, a test that the same seed makes the same picture
-3. 3.1b **Everything made from that picture**: the mini-map and its sector map, each sector's mini-map light, CHI.SPR,
-   all from the same continuous picture (as Earth.cpp makes them from the blocks now); the sectors' tints laid over it
-   by the game's own 89-level table, so ownership, borders and highlights work as ever. The drawing's View cycle and
-   the earth editor's preview gain it as round 495's war map look (the "relief once Phase 3 makes it" left in 2.8)
-4. 3.3a **Each side's colours a setting** (O3's "a simple, tweakable colour system for either side, any earth, or an
-   orbital view", AX2's war map half): 3.2a's ramps shown and changed on the Colours page beside the menus' and
-   messages' colours, presets fitted to each side's palette (the original's, an orbital view), a mod's to ship
-5. 3.3b **Painting the land's and water's colours** (O8b, round 442): the drawing's and the earth editor's brushes
-   given a colour, the land's hue and the water's shade painted where wanted and kept in the seed line (beside
-   paint=, which holds land and sea), so a painted earth is still a seed; a row of the state space
-6. 3.3c **The rest of the UI's colours** (AX2, round 411): the text colour anywhere, every UI colour a setting (the
-   editors' site markers, outlines, holograms), presets fitted to the game's palettes, kept with the Colours page's
-   Colour vision row
-7. 3.2b **The Human map's folds and angle drawn** (O3, second half): the measured angle and folds of 3.2a laid over a
-   made earth's Human picture as the original's paper map has them, each a parameter (0 none); then "1:1 where it can
-   be", 3.2a's numbers compared against the original's pictures as O2 asks, the closeness written down
-8. 3.2c **The Martian war map's weather** (O4): first found in the original (what it draws behind the sectors as the
-   Martians' view, which file and where in the code: not traced yet, the first step), drawn still as the original
-   draws it, then animated; an easy toggle. O8's real weather and the Humans' grey shimmer stay later (far future)
-9. 3.4 **Made battle maps that look made** (D2, round 398 and 439): last, as it's the battle map rather than the war map,
-   and the largest: what round 439 left (scenery on made land: trees, houses and lamps from the scenery list the
-   editor already places, round 514; its ground painted to follow the new hills instead of at the borrowed map's
-   offset; ramps long enough into walled plateaus; the standoff seed BAK6-TB3X-VXT3-Y, sector 17, decided), then
-   roads as the generator's guide with houses along them and street lamps beside them, each a setting kept in the
-   seed and drawn on by the battle map editor's brushes, the original maps' catalogue (D1) their guide; the cliffs
-   smoothed. Made battle maps stay experimental and off by default
+**The goal**: a made earth's war map drawn realistically (its own hills, coasts and seas, no seams), working in play
+as the original's does (every tint, highlight and frontier), and leading to the real world as an earth (O6) at the
+original war map's own scale, the British Isles' size per pixel. Every step an option, off by default: the original's
+earth keeps HWM / MWM untouched.
+
+**How the colours work** (round 524, checked in the code): the war map's picture is palette indices; the game lights
+each sector afterwards through the map's 89-level table (WARMAP.md "Pictures and colours"). So a made picture keeps to
+the indices the side's own map uses for its land and sea, and the tints follow by themselves. Those indices were
+already measured from HWM / MWM every time a made earth is painted (Earth.cpp's Ramp), so the old 3.2a ("measure the
+original's colours") was dropped; the original's pictures have no heights, so no height-to-colour rule can be measured
+from them either. The Human map's angle and folds go with 3.2b; the colours as data with 3.3a.
+
+The order (round 524):
+
+- [x] 3.1a **A made earth's picture from its own relief** (O3; done round 524): warmap/EarthPaint (core, no SDL):
+  MeasureColours (the side's land and sea indices from its map over its sector map, outliers left out: Ireland's
+  orange, which the Martian sector map calls sea) and PaintRelief (each pixel worked out as a colour, the land by its
+  height from the plains' commonest colour to the hills' darker ones and lit from the north west by the slope of the
+  broad relief with a little of its grain, the sea from the shallows to the deeps, then the nearest of the side's
+  indices with an ordered dither). `[Modern] "Layered war map, Humans" / "... Martians"` = 2;
+  `wowdump --earth-picture <Dat.wow> <line> <H|M> <out.bmp>`; a test
+- [ ] 3.1b **Everything made from that picture, and the editors' views**: the mini-map already comes from it; the
+  coast's own line (a thin shore, the original's look), rivers and lakes from the relief's valleys, and the drawing's
+  View cycle and the earth editor's preview showing it (round 495's war map look), with the paint's settings
+- [ ] 3.3a **Each side's colours a setting**: the measured indices and PaintRelief's look (light, height tint, dither,
+  the shallows' width) as settings and a data file a mod ships, shown on the Colours page with presets
+- [ ] 3.3b **Painting the land's and water's colours** (O8b): the drawing's and earth editor's brushes given a colour,
+  kept in the seed line beside paint=
+- [ ] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting
+- [ ] 3.2b **The Human map's folds and angle** (O3, second half): measured from HWM, drawn over a made earth's Human
+  picture as parameters (0 none); the closeness to the original's pictures written down (O2)
+- [ ] 3.2c **The Martian war map's weather** (O4): found in round 524 to be painted into MWM.SPR itself (the swirling
+  clouds over its sea, and the orange over Ireland), not a layer of its own: first a made earth's Martian sea given
+  the same swirls (the original's cloud pieces laid over the sea, or made), then, as an option, animated
+- [ ] 3.4 **Made battle maps that look made** (D2): what round 439 left (scenery on made land, the ground painted to
+  follow the new hills, ramps into walled plateaus, the standoff seed BAK6-TB3X-VXT3-Y sector 17), then roads, houses
+  along them and street lamps, each in the seed; the cliffs smoothed. Experimental and off by default
+- [ ] 3.5 **The real world as an earth at the original's scale** (O6, the goal's end, round 524): a real map's land,
+  heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
+  play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on
+  HWM, the generator laying its sectors over it, 3.1's painter drawing it; its own seed key (the region, the sectors'
+  count, the scale). First the British Isles themselves from real heights (so it can be laid beside the original's
+  picture and compared), then a region, then the world in pieces
 
 Phase 3 ends as each phase does: `full.sh`, screenshots in all five languages at 640 x 480 (a made earth's picture
 beside the borrowed one, each side), and the docs.
-
-
-- [ ] 3.1 Made earths' war map pictures from their own relief (O3, round 453): shading from the heights, colours by
-  height and land, the sectors' tints over one continuous picture, no seams of borrowed British Isles pieces
-- [ ] 3.2 Both sides' looks matched where they can be described (O3, the older item), the Martian weather (O4)
-- [ ] 3.3 Painting the land's and water's colours (O8b), the editors' colours (AX2)
-- [ ] 3.4 Made battle maps with roads, towns and scenery (D2), their cliffs smoothed
 
 ## Phase 4: 3D, the camera and the cinema
 

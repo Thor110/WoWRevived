@@ -1,0 +1,185 @@
+#include "warmap/EarthPaint.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "warmap/WarMapData.h"
+
+namespace wow::warmap
+{
+    namespace
+    {
+        struct Rgb { double r = 0, g = 0, b = 0; };
+        Rgb Of(uint32_t c) { return { double((c >> 16) & 0xFF), double((c >> 8) & 0xFF), double(c & 0xFF) }; }
+        double Luminance(const Rgb& c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
+        Rgb Mix(const Rgb& a, const Rgb& b, double t) { return { a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t }; }
+        Rgb Scale(const Rgb& a, double f) { return { a.r * f, a.g * f, a.b * f }; }
+
+        // the count-weighted mean of a run of indices
+        Rgb Mean(const std::vector<uint8_t>& idx, const std::vector<uint64_t>& count, const std::array<uint32_t, 256>& rgb, size_t from, size_t to)
+        {
+            Rgb sum; double n = 0;
+            for (size_t i = from; i < to && i < idx.size(); i++)
+            {
+                const double w = double(std::max<uint64_t>(1, count[i]));
+                const Rgb c = Of(rgb[idx[i]]);
+                sum.r += c.r * w; sum.g += c.g * w; sum.b += c.b * w; n += w;
+            }
+            return n > 0 ? Scale(sum, 1.0 / n) : Rgb{};
+        }
+
+        // the nearest of a set of indices to a colour (weighted as the eye weighs them)
+        uint8_t Nearest(const Rgb& want, const std::vector<uint8_t>& idx, const std::array<uint32_t, 256>& rgb)
+        {
+            uint8_t best = idx.empty() ? 0 : idx[0];
+            double bestD = 1e30;
+            for (uint8_t i : idx)
+            {
+                const Rgb c = Of(rgb[i]);
+                const double dr = c.r - want.r, dg = c.g - want.g, db = c.b - want.b;
+                const double d = 0.30 * dr * dr + 0.59 * dg * dg + 0.11 * db * db;
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        constexpr int Bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+    }
+
+    EarthColours MeasureColours(const IndexedImage& map, const IndexedImage& sectors, const uint32_t* normal,
+                                size_t mostLand, size_t mostSea, uint64_t rare)
+    {
+        EarthColours out;
+        for (int i = 0; i < 256; i++) out.rgb[size_t(i)] = normal ? (normal[i] & 0xFFFFFFu) : uint32_t(i * 0x010101);
+        std::array<uint64_t, 256> land{}, sea{};
+        uint64_t landTotal = 0, seaTotal = 0;
+        const size_t n = std::min(map.pixels.size(), sectors.pixels.size());
+        for (size_t i = 0; i < n; i++)
+        {
+            const int v = sectors.pixels[i];
+            if (v >= 1 && v <= 30) { land[map.pixels[i]]++; landTotal++; }
+            else if (v == 0) { sea[map.pixels[i]]++; seaTotal++; }
+        }
+        auto pick = [&](const std::array<uint64_t, 256>& count, uint64_t total, size_t most, std::vector<uint8_t>& idx, std::vector<uint64_t>& counts) {
+            for (int i = 1; i < 256; i++) if (total && count[size_t(i)] * rare >= total) idx.push_back(uint8_t(i));
+            std::stable_sort(idx.begin(), idx.end(), [&](uint8_t a, uint8_t b) { return count[a] > count[b]; });
+            if (idx.size() > most) idx.resize(most);
+            if (idx.empty()) for (int i = 1; i < 256; i++) idx.push_back(uint8_t(i));
+            // a colour far from the rest isn't the part's own (Ireland's orange, which the sector map leaves as sea on
+            // the Martian map; a town's): one further from the weighted mean than three times the mean distance goes
+            {
+                Rgb mean; double w = 0;
+                for (uint8_t i : idx) { const Rgb c = Of(out.rgb[i]); const double k = double(count[i]); mean.r += c.r * k; mean.g += c.g * k; mean.b += c.b * k; w += k; }
+                if (w > 0) mean = Scale(mean, 1.0 / w);
+                auto dist = [&](uint8_t i) { const Rgb c = Of(out.rgb[i]); return std::sqrt((c.r - mean.r) * (c.r - mean.r) + (c.g - mean.g) * (c.g - mean.g) + (c.b - mean.b) * (c.b - mean.b)); };
+                double avg = 0;
+                for (uint8_t i : idx) avg += dist(i) * double(count[i]);
+                if (w > 0) avg /= w;
+                if (idx.size() > 2) std::erase_if(idx, [&](uint8_t i) { return dist(i) > 3.0 * avg + 8.0; });
+            }
+            std::stable_sort(idx.begin(), idx.end(), [&](uint8_t a, uint8_t b) { return Luminance(Of(out.rgb[a])) < Luminance(Of(out.rgb[b])); });
+            for (uint8_t i : idx) counts.push_back(count[i]);
+        };
+        pick(land, landTotal, mostLand, out.land, out.landCount);
+        pick(sea, seaTotal, mostSea, out.sea, out.seaCount);
+        return out;
+    }
+
+    std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
+    {
+        const int W = g.width, H = g.height;
+        std::vector<uint8_t> out(size_t(W) * size_t(H));
+        if (g.relief.size() < out.size() || g.labels.size() < out.size() || c.land.empty() || c.sea.empty()) return out;
+        auto relief = [&](int x, int y) {
+            x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
+            return double(g.relief[size_t(y) * size_t(W) + size_t(x)]);
+        };
+        // the relief blurred (two box passes of 5 pixels each way): its broad hills light the land, the relief's own
+        // grain only a little over them, so the shading reads as hills rather than as a crinkled sheet
+        std::vector<float> broad(out.size());
+        {
+            std::vector<float> tmp(out.size());
+            for (size_t i = 0; i < out.size(); i++) broad[i] = float(g.relief[i]);
+            const int r = 5;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int y = 0; y < H; y++)
+                {
+                    double sum = 0; int n = 0;
+                    for (int x = -r; x <= r; x++) if (x >= 0 && x < W) { sum += broad[size_t(y) * W + size_t(x)]; n++; }
+                    for (int x = 0; x < W; x++)
+                    {
+                        tmp[size_t(y) * W + size_t(x)] = float(sum / n);
+                        const int out_ = x - r, in_ = x + r + 1;
+                        if (out_ >= 0) { sum -= broad[size_t(y) * W + size_t(out_)]; n--; }
+                        if (in_ < W) { sum += broad[size_t(y) * W + size_t(in_)]; n++; }
+                    }
+                }
+                for (int x = 0; x < W; x++)
+                {
+                    double sum = 0; int n = 0;
+                    for (int y = -r; y <= r; y++) if (y >= 0 && y < H) { sum += tmp[size_t(y) * W + size_t(x)]; n++; }
+                    for (int y = 0; y < H; y++)
+                    {
+                        broad[size_t(y) * W + size_t(x)] = float(sum / n);
+                        const int out_ = y - r, in_ = y + r + 1;
+                        if (out_ >= 0) { sum -= tmp[size_t(out_) * W + size_t(x)]; n--; }
+                        if (in_ < H) { sum += tmp[size_t(in_) * W + size_t(x)]; n++; }
+                    }
+                }
+            }
+        }
+        auto smooth = [&](int x, int y) {
+            x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
+            return double(broad[size_t(y) * size_t(W) + size_t(x)]);
+        };
+        // the land's key colours: the commonest (the plains), and the darker third (hill country); the sea's
+        // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
+        size_t commonest = 0;
+        for (size_t i = 1; i < c.land.size(); i++) if (c.landCount[i] > c.landCount[commonest]) commonest = i;
+        const Rgb plains = Mean(c.land, c.landCount, c.rgb, commonest > 0 ? commonest - 1 : 0, commonest + 2);
+        const Rgb hills = Mean(c.land, c.landCount, c.rgb, 0, std::max<size_t>(1, c.land.size() / 3));
+        const Rgb shallow = Mean(c.sea, c.seaCount, c.rgb, c.sea.size() - std::max<size_t>(1, c.sea.size() / 3), c.sea.size());
+        const Rgb deep = Mean(c.sea, c.seaCount, c.rgb, 0, std::max<size_t>(1, c.sea.size() / 3));
+        // the land's height range, so a low earth and a high one both use the whole ramp
+        double lo = 255, hi = 0;
+        for (size_t i = 0; i < out.size(); i++)
+            if (g.labels[i] != 0) { lo = std::min(lo, double(g.relief[i])); hi = std::max(hi, double(g.relief[i])); }
+        const double span = std::max(1.0, hi - lo);
+        // the light from the north west, 45 degrees up
+        const double lx = -0.5, ly = -0.5, lz = 0.7071;
+        const double z = 2.5 * 255.0 / span;      // the relief's heights against the map's pixels
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                const size_t i = size_t(y) * size_t(W) + size_t(x);
+                const double d = (double(Bayer[y & 3][x & 3]) / 16.0 - 0.47) * 18.0 * look.dither;
+                if (g.labels[i] == 0)
+                {
+                    // the sea: shallow by the coast, deeper away from it
+                    const double depth = std::clamp(relief(x, y) / 90.0, 0.0, 1.0);
+                    Rgb want = Mix(shallow, deep, depth);
+                    want.r += d; want.g += d; want.b += d;
+                    out[i] = Nearest(want, c.sea, c.rgb);
+                    continue;
+                }
+                if (look.borders && g.sectorMap.size() == out.size() && g.sectorMap[i] > g.borderBase) { out[i] = c.land.front(); continue; }
+                // the slope (a Sobel over the neighbours two pixels off), its light against the sun's
+                auto at = [&](int xx, int yy) { return smooth(xx, yy) * 0.8 + relief(xx, yy) * 0.2; };
+                const double gx = (at(x + 2, y - 2) + 2 * at(x + 2, y) + at(x + 2, y + 2)) -
+                                  (at(x - 2, y - 2) + 2 * at(x - 2, y) + at(x - 2, y + 2));
+                const double gy = (at(x - 2, y + 2) + 2 * at(x, y + 2) + at(x + 2, y + 2)) -
+                                  (at(x - 2, y - 2) + 2 * at(x, y - 2) + at(x + 2, y - 2));
+                double nx = -gx * z / (16.0 * 255.0) * 40.0, ny = -gy * z / (16.0 * 255.0) * 40.0, nz = 1.0;
+                const double len = std::sqrt(nx * nx + ny * ny + nz * nz);
+                nx /= len; ny /= len; nz /= len;
+                const double lit = std::clamp(nx * lx + ny * ly + nz * lz, 0.0, 1.0) / lz;      // 1 on the flat
+                const double h = (smooth(x, y) - lo) / span;
+                Rgb want = Mix(plains, hills, std::clamp(h * h * 1.6 * look.heightTint, 0.0, 1.0));
+                want = Scale(want, 1.0 + (lit - 1.0) * 0.9 * look.light);
+                want.r += d; want.g += d; want.b += d;
+                out[i] = Nearest(want, c.land, c.rgb);
+            }
+        return out;
+    }
+}

@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-524 (round 524, v0.3.4 update 524)
+
+- **Made earths' war maps painted from their own hills** (V034-PLAN.md 3.1a): `[Modern] "Layered war map, Humans"`
+  and `"... Martians"` take a new value, **2**: the picture painted in one piece from the earth's relief. The land runs
+  from the side's plains colour to its hill country by height and is lit from the north west by its hills, the sea
+  runs from light shallows by the coast to dark deeps; no blocks of the British Isles, no seams, no bands. It keeps to
+  the colours the side's own map uses, so every sector tint, highlight and frontier works on it as on the original.
+  0 (blocks) and 1 (layers) as before; the Humans' default stays 0, the Martians' 1.
+- `wowdump --earth-picture <Dat.wow> <Multiverse line> <H|M> <out.bmp>` paints one and lists the side's colours
+  (`WOWENGINE_ORIGINAL_BMP=<file>` writes the original's map in the same colours beside it).
+- Phase 3's plan amended: the old 3.2a (measuring the original's colours) was already done by the painter, so dropped;
+  the goal set down (realistic, working, and on to the real world at the original's scale, a new 3.5); the Martian
+  map's weather found to be painted into its picture.
+- Underneath: warmap/EarthPaint (MeasureColours, PaintRelief), no SDL. 167 tests now.
+
 ## WoWEngine-update-523 (round 523, v0.3.4 update 523)
 
 - **Phase 3 laid out** (V034-PLAN.md): how a made earth's war map looks, in nine steps: the original's two maps'

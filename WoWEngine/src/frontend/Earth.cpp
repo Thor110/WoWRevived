@@ -20,6 +20,7 @@
 #include "core/SaveGame.h"
 #include "warmap/SkirmishStart.h"
 #include "warmap/Generate.h"
+#include "warmap/EarthPaint.h"
 #include "warmap/WarMapData.h"
 
 namespace wow
@@ -77,7 +78,7 @@ namespace wow
             return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
         }
 
-        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, bool layered)
+        std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, int look)
         {
             std::map<std::pair<int, int>, IndexedImage> out;
             const int W = g.width, H = g.height;     // (round 371: an earth's own canvas)
@@ -91,6 +92,7 @@ namespace wow
                 seaRamp = Ramp(*om, *os, false, shade->Level(warmap::NormalLevel), 4);
             }
             if (landRamp.empty()) for (int i = 1; i < 256; i++) landRamp.push_back(uint8_t(i));
+            const bool layered = look == 1;
             if (seaRamp.empty()) seaRamp = landRamp;
             uint8_t highlight = 255;
             if (const IndexedImage* f = res.GetFrame(MiniSectorGType, 1))
@@ -218,6 +220,10 @@ namespace wow
                         map.pixels[i] = Pick(landRamp, 0.5 - slope * 0.006 + (r / 255.0 - 0.4) * 0.3 + grain * 0.07);
                     }
                 }
+            // (round 524, V034-PLAN.md 3.1a) look 2: the picture painted from the earth's relief in one piece
+            // (warmap/EarthPaint), the side's own measured colours shaded by the hills, the sea by its depth
+            if (look == 2 && om && os && shade)
+                map.pixels = warmap::PaintRelief(g, warmap::MeasureColours(*om, *os, shade->Level(warmap::NormalLevel)));
             out[{ MapGType, 0 }] = std::move(map);
             out[{ SectorMapGType, 0 }] = IndexedImage{ W, H, g.sectorMap };
 
@@ -308,9 +314,10 @@ namespace wow
 
     // (round 379) whether a Multiverse earth is painted in layers by height for this side ([Modern] "Layered war map,
     // Humans" / "... Martians"; the Martians' on by default, as their blocks of red rock came out muddy)
-    bool FrontEnd::LayeredLook() const
+    // (round 524) 2: painted from the relief in one piece (warmap/EarthPaint, V034-PLAN.md 3.1a)
+    int FrontEnd::LayeredLook() const
     {
-        return res.Human() ? ini.GetBool("Modern", "Layered war map, Humans", false) : ini.GetBool("Modern", "Layered war map, Martians", true);
+        return std::clamp(res.Human() ? ini.GetInt("Modern", "Layered war map, Humans", 0) : ini.GetInt("Modern", "Layered war map, Martians", 1), 0, 2);
     }
 
     // (round 379, the war map editor) the earth painted as the war map shows it, the side's own way, as colours

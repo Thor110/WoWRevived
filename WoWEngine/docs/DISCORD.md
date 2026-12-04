@@ -218,3 +218,4 @@ new lines go at the end.
 - WoWEngine --state <save> research: both sides' research, every item's state and hours left, settable into a new save.
 - Editor: with State browser on, Game state on a sector's menu lists every value of the game and the sector, the sector's economy live, and steps any settable value up or down.
 - Next: Phase 3, how a made earth's war map looks: its picture painted from its own hills and seas, colours you can set and paint, the Martian map's weather, and battle maps with roads and towns.
+- Made earths' war maps can now be painted from their own hills and seas (Layered war map = 2): smooth shading, shallows by the coast, no seams, and the sector colours work over it as ever.

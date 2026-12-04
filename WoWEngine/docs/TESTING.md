@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 524) [Modern] Layered war map, Humans=2 and Martians=2, a Multiverse game: the war map's land shaded by
+  its hills, light shallows by the coasts, no seams; the sector tints, the selected sector's light and the frontier
+  drawn over it as ever; the mini-map the same picture small.
 - [ ] (round 522) [Editor] State browser=1, the war map editor, E on a sector: Game state lists the sections with
   counts; the economy shows six kinds and the efficiency; game, day, +10 moves the date by ten days and the game
   opens again with it; Undo puts it back; Previous Menu goes back a step each time.

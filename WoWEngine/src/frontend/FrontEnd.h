@@ -574,7 +574,7 @@ namespace wow
         void ColourVisionPass(Canvas& canvas) const;           // (round 403) [Modern] "Colour vision"     // (round 402) the state space drawn (StateSpaceView.cpp)
         bool StateSpaceCommand(const Command& command);     // (round 394) the earth's line explained       // (round 393) the original's sector map handed to the generator (shape=original)
         std::vector<uint32_t> PaintedEarth(const warmap::Geography& g);
-        bool LayeredLook() const;
+        int LayeredLook() const;     // (0 blocks, 1 layers, 2 relief: round 524)
         std::vector<uint32_t> earthPainted;
         const warmap::Geography* earthPaintedOf = nullptr;
         Rect earthZoomFrom{};                   // (round 457) the earth preview's place, the drawing grown from it

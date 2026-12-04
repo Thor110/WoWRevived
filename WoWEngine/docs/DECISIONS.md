@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 524
+
+- **3.2a dropped** (the owner asked whether it was right): the war map's picture is palette indices and the sectors'
+  tints come afterwards from the 89-level table, so what a made picture needs from the original is only which indices
+  its land and sea use, and the painter already measured that (Earth.cpp's Ramp, since round 379). The original's
+  pictures have no heights to fit a height-to-colour rule to. The angle and folds go to 3.2b, the colours as data to
+  3.3a.
+- **The goal** (the owner): "make map drawing more realistic looking, functional and lead to a real world map level
+  being made to the same scale as the original games warmap". Phase 3 now ends with 3.5, the real world as an earth
+  at HWM's own scale, first the British Isles from real heights so it can be laid beside the original and compared.
+  Elevation data comes from a file the player supplies or a mod ships; the game never needs to fetch anything to play.
+- **Colours first, indices last**: the painter works each pixel out as a colour (height, light, depth) and only then
+  takes the nearest of the side's own indices, with an ordered dither, so the shading is smooth while the tints still
+  work. Outlier colours (Ireland's orange under the Martian sector map's sea) are left out of the measuring.
+- **Broad light**: the hills are lit from the relief blurred over about 10 pixels, with a fifth of its own grain, so
+  they read as hills rather than a crinkled sheet.
+- **A value of the existing setting**, not a new one: "Layered war map" already says how a made earth is painted for
+  each side, so 2 is its third way; the defaults are unchanged (the Martians' 1 predates the off-by-default rule and
+  only touches made earths).
+- **The Martian weather is in the picture**: MWM.SPR has its swirling clouds and Ireland's orange painted into the sea,
+  so 3.2c gives a made earth's Martian sea the same, rather than drawing a separate layer.
+
 ## Round 523
 
 - **Phase 3's order** (the owner: "line up the phase 3 items next"): measure before painting. The original's two maps'
