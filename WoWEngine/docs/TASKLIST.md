@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 518: saves scanned, fixed and sorted, core/SaveSort, --scan-saves [--fix] (2.15 part one; the Load lists next).)
 (Round 517: each save block's own version, core/SaveBlocks, --check-save (2.16 done).)
 (Round 516: the original's limits measured, ENGINE_LIMITS.md, core/OriginalLimits.h, wowdump --limits (2.19 done).)
 (Round 515: the Build List sprites' frames listed by use, wowdump --icon-frames (2.18 done; the icon passes finished).)

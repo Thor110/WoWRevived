@@ -4,6 +4,7 @@
 #include "core/EngineText.h"
 #include "core/Hooks.h"
 #include "core/SaveBlocks.h"
+#include "core/SaveSort.h"
 #include "core/SaveFile.h"
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
@@ -169,6 +170,29 @@ namespace
                 ReadAllBytes(argv[i], &ok);
                 if (!ok) { std::printf("%s: can't read %s\n", name, argv[i]); return 3; }
             }
+        }
+        // (round 518, V034-PLAN.md 2.15) --scan-saves <folder> [--fix]: every save in a folder, what it is and what's
+        // wrong with it, sorted by game, campaign, earth and date; --fix puts right what can be and writes each in the
+        // current form, the old kept beside it (<save>.old)
+        if (cmd == "--scan-saves" && argc >= 3)
+        {
+            if (!std::filesystem::is_directory(argv[2])) { std::printf("--scan-saves: %s isn't a folder\n", argv[2]); return 3; }
+            const bool fix = argc >= 4 && std::string(argv[3]) == "--fix";
+            std::vector<std::string> log;
+            const auto saves = wow::ScanSaves(argv[2], fix, log);
+            std::string group;
+            for (const wow::SaveIdentity& s : saves)
+            {
+                const std::string g = s.game + " / " + s.campaign + " / " + s.earth;
+                if (g != group) { std::printf("%s\n", g.c_str()); group = g; }
+                std::printf("  %-18s %02d/%02d/%04d  %-8s %s%s\n", s.file.c_str(), s.day, s.month, s.year, s.side.c_str(), s.name.c_str(),
+                    s.upToDate ? "" : "  (an older form)");
+                for (const std::string& f : s.fixable) std::printf("    fixable: %s\n", f.c_str());
+                for (const std::string& n : s.notes) std::printf("    note: %s\n", n.c_str());
+            }
+            for (const std::string& l : log) std::printf("%s\n", l.c_str());
+            std::printf("%zu saves\n", saves.size());
+            return 0;
         }
         if (cmd == "--check-save" && argc >= 3)
         {

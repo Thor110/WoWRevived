@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 518
+
+- **2.15 in two parts**: the scan and the fix first (core/SaveSort, `--scan-saves`), as one function the launchers,
+  the Load lists and the save editor can all call; the Load lists sorted by it next round.
+- **What a save is, from what's in it**: the engine's tag (its campaign and flags) first, then the file's name
+  (Human/Martian/CW/Custom/Network/Multiverse), then its objects (PlayerHumanIn) for the side; the files beside it
+  for the rest (.campaign names a custom campaign, .multiverse a made earth, .homes moved homes). The game that loads
+  it is hooks::CheckSave's verdict, so the scan and --check-save never disagree.
+- **Repairs only where the right answer is certain**: two objects sharing an id (the later one given new ids, as the
+  civil wars' objects are renumbered) and a sector held by an unknown side (made no one's). An object filed under one
+  sector that says another, or a group past 5, is noted, not changed: which is right is the player's call (the
+  latter has --convert-save's split). Id 0 is a real id (the game hands out the lowest first), not a missing one.
+- **Nothing lost**: a fix always keeps the old file beside it (.old, .old2 ...) and never touches the game's own
+  Human.000 / Martian.000. "Updated" is the save written again by the current SaveFile: an old form (a route written
+  before update 137 ...) comes out in today's, and a second fix finds nothing to do.
+
 ## Round 517
 
 - **2.16, each block its own version**: the original's save keeps every count as a u32 (WMOB lists, BMOL, MPAD,

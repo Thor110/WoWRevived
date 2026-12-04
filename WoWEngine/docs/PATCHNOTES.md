@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-518 (round 518, v0.3.4 update 518)
+
+- **Saves scanned, fixed and sorted** (V034-PLAN.md 2.15, its first part): `WoWEngine --scan-saves <folder>` says of
+  every save in a folder which game loads it (WoW.exe and WoW Engine, or WoW Engine only), its campaign (a side's
+  campaign, a civil war, a custom campaign by the name beside it, a Multiverse game, a network match, a start file),
+  its side and its earth (the original's, the original's with the homes moved, or a made one and its sectors), then
+  lists them grouped by those and sorted by date.
+- It says what's wrong that can be put right (two objects sharing an id, a sector held by a side the game doesn't
+  know) and what can't (an object filed under the wrong sector, a group bigger than the original makes), and whether
+  the save is in an older form. `--scan-saves <folder> --fix` puts right what it can and writes each in the current
+  form, the old one always kept beside it (`<save>.old`, then `.old2`); the game's own start files are never
+  rewritten.
+- 164 tests now.
+
 ## WoWEngine-update-517 (round 517, v0.3.4 update 517)
 
 - **Each block of a save with its own version** (V034-PLAN.md 2.16, SAVES.md "Each block's own width"): a save's

@@ -97,6 +97,11 @@ the tip of the original game complexity save lens".
   `--check-save` prints them. Nothing is written for it: the original's counts are u32s already, so the shape alone
   says each block's version, and SCTN keeps its own.
 
+- **(Round 518) Saves scanned, fixed and sorted** (2.15, first part): `--scan-saves <folder> [--fix]`
+  (core/SaveSort.h): each save's game, campaign, side and earth from its bytes, its name and the files beside it; the
+  repairs that are certain (a shared id, an unknown owner) made with the old file kept as `<save>.old`; the rest
+  noted. The Load lists and the launchers sorting by the same come next.
+
 The owner took this further for Sieve (round 459): addresses written as scales (`symbol^n`), counts by their byte-sized
 factors (128 = 64 x 2 = 32 x 4 = 16 x 8, each layer up to 256 by 256), aimed at real files' patterns; his words are in
 SIEVE-PROJECTS.md "Sieve ideas to take up when Sieve is booted".

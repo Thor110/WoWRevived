@@ -679,3 +679,68 @@ TEST("save blocks: each its own version, the width its largest count needs (roun
     CHECK(line.find("sectors 45 (v1, past the original's 30)") != std::string::npos);
     CHECK(line.find("a group's battle units 12 (v1, past the original's 5)") != std::string::npos);
 }
+
+#include "core/SaveSort.h"
+#include <filesystem>
+#include <fstream>
+
+TEST("saves fixed, updated and sorted: what a save is, what's wrong, the fix kept beside the old (round 518, V034-PLAN.md 2.15)")
+{
+    CHECK(LooksLikeSave("Human.001") && LooksLikeSave("martiancw.002") && LooksLikeSave("Custom.010") && LooksLikeSave("Multiverse.003"));
+    CHECK(!LooksLikeSave("Human.001.old") && !LooksLikeSave("Human.001.rules") && !LooksLikeSave("README.txt") && !LooksLikeSave("Human.01"));
+    SaveFile s = MakeSave();
+    // two units with one id, and a sector held by a side no one knows
+    std::vector<bool> used = s.UsedIds();
+    SaveObject a = SaveObject::MakeUnit(62, 0, 3, 2, 100, false);
+    a.Renumber(used);
+    s.Sector(3).lists[0].push_back(a);
+    s.Sector(3).lists[0].push_back(a);
+    s.Sector(7).SetOwner(5);
+    const std::vector<uint8_t> broken = s.Write();
+    auto none = [](const std::string&) -> std::optional<std::string> { return std::nullopt; };
+    const SaveIdentity id = IdentifySave("Human.004", broken, none);
+    CHECK(id.readable);
+    CHECK_EQ(id.side, std::string("Human"));
+    CHECK_EQ(id.campaign, std::string("Human campaign"));
+    CHECK_EQ(id.earth, std::string("the original's"));
+    CHECK_EQ(int(id.fixable.size()), 2);
+    CHECK(!id.upToDate);
+    // repaired: every id once, sector 7 no one's; repaired again, nothing left
+    SaveFile fixed = SaveFile::Parse(broken);
+    CHECK_EQ(int(RepairSave(fixed).size()), 2);
+    CHECK_EQ(fixed.Sector(7).Owner(), 2);
+    CHECK(fixed.Sector(3).lists[0].back().Id() != fixed.Sector(3).lists[0][fixed.Sector(3).lists[0].size() - 2].Id());
+    CHECK(RepairSave(fixed).empty());
+    // the files beside it say the rest: a custom campaign's name, a moved home
+    auto beside = [](const std::string& suffix) -> std::optional<std::string> {
+        if (suffix == ".campaign") return std::string("Mars Attacks.txt\n");
+        if (suffix == ".homes") return std::string("3:12");
+        return std::nullopt;
+    };
+    const SaveIdentity custom = IdentifySave("Custom.010", broken, beside);
+    CHECK_EQ(custom.campaign, std::string("custom: Mars Attacks.txt"));
+    CHECK_EQ(custom.earth, std::string("the original's, homes moved"));
+    // a folder fixed: the save written again, the old kept, a second fix keeps the first old one
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "wowtests-savesort";
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    { std::ofstream o(dir / "Human.004", std::ios::binary); o.write(reinterpret_cast<const char*>(broken.data()), std::streamsize(broken.size())); }
+    { std::ofstream o(dir / "notes.txt"); o << "not a save"; }
+    std::vector<std::string> log;
+    auto saves = ScanSaves(dir.string(), false, log);
+    REQUIRE(saves.size() == 1);
+    CHECK(log.empty());
+    CHECK(!saves[0].fixable.empty());
+    saves = ScanSaves(dir.string(), true, log);
+    CHECK(fs::exists(dir / "Human.004.old"));
+    CHECK(!log.empty());
+    std::ifstream back(dir / "Human.004", std::ios::binary);
+    const std::vector<uint8_t> now((std::istreambuf_iterator<char>(back)), {});
+    CHECK(RepairSave(*std::make_unique<SaveFile>(SaveFile::Parse(now))).empty());
+    log.clear();
+    saves = ScanSaves(dir.string(), true, log);
+    CHECK(log.empty());                 // nothing left to do: written once
+    CHECK(!fs::exists(dir / "Human.004.old2"));
+    fs::remove_all(dir);
+}
