@@ -1,5 +1,6 @@
 // The file formats and the game's numbers (src/core), on data made here: no game files are needed.
 #include "Test.h"
+#include "core/MadeIcon.h"
 #include "core/DetMath.h"
 #include "core/LandMaker.h"
 #include "core/Ico.h"
@@ -736,4 +737,33 @@ TEST("seed book: a chain's lines, a line each or joined by bars")
     const auto b = wow::seedbook::ChainLines("v3 seed=AAAA-BBBB-CCCC-1 kind=battle | v3 seed=DDDD-EEEE-FFFF-2 kind=battle | junk");
     CHECK_EQ(b.size(), size_t(2));
     CHECK(b[0] == "v3 seed=AAAA-BBBB-CCCC-1 kind=battle");
+}
+
+TEST("made icons: a cut-out cropped, made to fit and centred on the backing (round 512, V034-PLAN.md 2.20)")
+{
+    using namespace wow;
+    const std::vector<uint32_t> backing(size_t(icons::Size) * icons::Size, 0xFF336699u);
+    // nothing drawn: the backing as it is
+    CHECK(icons::Compose(std::vector<uint32_t>(100 * 100, 0), 100, 100, backing) == backing);
+    // a 10 x 20 block (smaller than the inner 40): kept its size, centred
+    std::vector<uint32_t> cut(100 * 100, 0);
+    for (int y = 30; y < 50; y++)
+        for (int x = 60; x < 70; x++) cut[size_t(y) * 100 + size_t(x)] = 0xFFFF0000u;
+    int x0, y0, x1, y1;
+    CHECK(icons::Bounds(cut, 100, 100, x0, y0, x1, y1));
+    CHECK_EQ(x0, 60); CHECK_EQ(y0, 30); CHECK_EQ(x1, 69); CHECK_EQ(y1, 49);
+    std::vector<uint32_t> out = icons::Compose(cut, 100, 100, backing);
+    CHECK_EQ(out[size_t(24) * icons::Size + 24], 0xFFFF0000u);     // (the middle)
+    CHECK_EQ(out[size_t(14) * icons::Size + 19], 0xFFFF0000u);     // (its top left: (48 - 10) / 2, (48 - 20) / 2)
+    CHECK_EQ(out[size_t(13) * icons::Size + 19], 0xFF336699u);
+    CHECK_EQ(out[size_t(14) * icons::Size + 18], 0xFF336699u);
+    // an 80 x 40 block: halved to 40 x 20
+    std::fill(cut.begin(), cut.end(), 0u);
+    for (int y = 0; y < 40; y++)
+        for (int x = 0; x < 80; x++) cut[size_t(y) * 100 + size_t(x)] = 0xFF00FF00u;
+    out = icons::Compose(cut, 100, 100, backing);
+    int drawn = 0;
+    for (uint32_t p : out) drawn += p == 0xFF00FF00u;
+    CHECK_EQ(drawn, 40 * 20);
+    CHECK(icons::FileName("HU-CNT48", 457) == "hu-cnt48_type_0457.png");
 }

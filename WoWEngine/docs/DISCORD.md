@@ -206,3 +206,4 @@ new lines go at the end.
 - Random campaigns can start with neutral sectors, from none to every sector but the two homes (More choices, Neutral sectors; neutral= in the seed line).
 - Map preview (an option): the Skirmish menus show the war map you're about to play, green against red with the neutral sectors grey and a bar of who holds what.
 - Random campaigns on the original map can move either side's home to any sector (More choices, Humans' home / Martians' home); the capital HQ and its base are fitted to the new sector's ground.
+- Made icons: run WoWEngine with --make-icons and every house, lamp, tree, rock and the pod gets a Build List icon drawn from its own model (349 a side), for the coming everything-placeable lists.

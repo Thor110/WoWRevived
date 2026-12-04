@@ -495,6 +495,10 @@ namespace wow
         static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
         std::unique_ptr<Screen> ColourModelsMenu(int previous);
         void CaptureColourModels();
+    public:
+        // (round 512, V034-PLAN.md 2.20) icons made for the types with none (frontend/MadeIcons.cpp): the number written
+        int MakeIcons(const std::filesystem::path& folder = {});
+    private:
         int DumpForReskin(std::string& where);
     public:
         // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):

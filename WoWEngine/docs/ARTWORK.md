@@ -262,7 +262,8 @@ table counter frame (record 23). Dumped from the Martian file (the owner: "there
 - **Frames 150-299 (0x96 on), the grey set**: the same pictures greyed, every type (the owner: the Human side's own
   icons, below). The game draws an item it can't
   build with these (0x4619A0); the editor draws the other side's types with them (`[Editor] "Other side's icons"=0`).
-- **Frames 300 on**: empty placeholders (the backing only), a slot for every type number past the two sets.
+- **Frames 134-149**: empty placeholders (the backing only). (Round 512: each file has 300 frames, so there are no
+  frames 300 on as first written; 131-133 are the Human mines, types 627, 628 and 630.)
 
 The owner's reading (round 471): "the grey ones I believe are the human side ones ... as the martian green ones have
 human units on some of them with slightly different colour renders, as mentioned they look to be development left
@@ -285,6 +286,16 @@ Uses, each noted or built: the grey set for "can't build" (the game's) and for t
 (round 469, built); the coloured set's other-side pictures as the other side's icons where colour matters
 (`"Other side's icons"=1`, built round 470); the placeholders as room for new icons a mod brings (scenery, the pod,
 natural features: V034-PLAN.md 2.20, noted), through the PNG override (OVERRIDE.md) frame by frame.
+
+## Made icons (round 512)
+
+The types with no picture of their own (frame 0, the first rifleman's: 390 of them, the scenery, houses, lamps, trees,
+rocks and the pod) get one made by `WoWEngine --make-icons [folder]`: each set down in a hidden battle, drawn as the
+battle draws it and cut out (BattleMap::CutOutScenery), cropped, made to fit 40 pixels (never larger), centred on the
+side's empty frame 134 in the war map's colours, and written as Icons/Made/hu-cnt48_type_NNNN.png and ma-cnt48_...
+(349 a side; 41 draw nothing), with hu-cnt48_sheet.png and ma-cnt48_sheet.png of them all. Read through the loose
+folders, so a mod's Icons/Made takes the place of the made ones. Drawn in full colour where the game would draw the
+type's frame, with [Modern] "Made icons" on (core/MadeIcon.h, Resources::MadeIcon).
 
 ## Everything WoW Engine adds is an option
 

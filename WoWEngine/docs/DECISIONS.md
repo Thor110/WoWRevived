@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 512
+
+- **2.20, how the icons are made**: no new rendering. Each type is set down in a hidden battle (the one the Colours
+  page's models come from: sector 12 at noon) and drawn as the battle draws it (BattleMap::CutOutScenery, beside
+  round 364's CutOut), cut out from the ground, then taken away. The picture is cropped to what stands, made smaller
+  to fit 40 of the frame's 48 pixels (never larger, so a lamp stays thin), centred and laid on the side's first empty
+  frame. So an icon is the game's own model in the game's own light, and any texture pack or model a mod brings shows
+  in the icons made with it.
+- **Which types**: every type with no Build List picture of its own (its frame 0, which is the first rifleman's)
+  that has something to draw (its graphics a WOF or IOB), but not the bridges (a pair of ends): 390 types, of which 349
+  draw something; the other 41 (lights, markers and other pieces with no body of their own) are left without.
+- **The empty frames**: each side's file has 300 frames (not more, as ARTWORK.md had it): 0-133 the coloured set's
+  pictures (131-133 the Human mines), 134-149 the backing alone, 150-299 the grey set. Frame 134 is the backing used.
+  The pod, which the owner remembered as having an icon in the packs, has none of its own in the English files: its
+  made icon is the landed pod in its crater. If a pack holds one, a PNG at its file name takes its place.
+- **Where they live**: files (Icons/Made/<the sprite's file>_type_NNNN.png), not frames added to the game's sprites,
+  so a mod can bring or replace them and the game's files stay as they are; made once, by --make-icons, rather than at
+  every start. Drawn in full colour with [Modern] "Made icons" (off by default).
+
 ## Round 511
 
 - **2.17, how the original's maps are converted for a moved home** (the owner's note of round 510, "see what you can

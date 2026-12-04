@@ -108,6 +108,7 @@ namespace
         bool noLoose = false;                   // --no-loose: the engine's own DAT and MAPS files aren't used (the game's files only)
         fs::path frames;                        // --frames <folder>: with --screenshot, every update's picture saved there
         fs::path checksums;                     // --checksums <file>: each update's map state checksum (docs/NETWORK.md N0.7)
+        std::optional<fs::path> makeIcons;       // (round 512) --make-icons [folder]: icons for the types with none
         fs::path sidesPreview;                  // (round 361) --sides-preview <folder>: the war map with many sides' colours
         std::vector<std::string> mods;          // (round 367) --mod <folder>, any number: these mods for this run, in place of the menu's
         // (update 282, docs/NETWORK.md N7.2) a network match from the command line: hosted on a port (direct), or
@@ -388,6 +389,7 @@ namespace
             else if (arg == "--frames" && i + 1 < argc) o.frames = argv[++i];
             else if (arg == "--checksums" && i + 1 < argc) o.checksums = argv[++i];
             else if (arg == "--sides-preview" && i + 1 < argc) o.sidesPreview = argv[++i];
+            else if (arg == "--make-icons") o.makeIcons = i + 1 < argc && argv[i + 1][0] != '-' ? fs::path(argv[++i]) : fs::path();
             else if (arg == "--mod" && i + 1 < argc) o.mods.push_back(argv[++i]);
             // (--host-match relay: through the relay [Multiplayer] "Relay server" names)
             else if (arg == "--host-match") o.hostMatch = i + 1 < argc && argv[i + 1][0] != '-' ? (std::string(argv[++i]) == "relay" ? -1 : std::atoi(argv[i])) : 29898;
@@ -888,6 +890,7 @@ int main(int argc, char** argv)
         wow::FrontEnd frontEnd(resources, settings, ini, vfs.Files());
         frontEnd.SetMods(mods);
         if (!options.checksums.empty()) frontEnd.SetChecksumLog(options.checksums.string());
+        if (options.makeIcons) { const int n = frontEnd.MakeIcons(*options.makeIcons); std::printf("Made icons: %d written\n", n); return n > 0 ? 0 : 1; }
 
         // MODERN FIX: the first start takes the desktop's resolution (docs/MODERN.md "Resolution"). With no [Screen]
         // "Size" yet, the view size is worked out from the desktop's and kept; after that the setting is the

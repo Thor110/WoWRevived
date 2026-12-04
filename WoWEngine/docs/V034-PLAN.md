@@ -372,7 +372,7 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   icons filtered out: the Human types' frames in the Martian Build List sprite's coloured set (ARTWORK.md "The Build
   List's icon sets"), listed from the unit table and skipped wherever icons are offered, the grey frame in their place;
   the Human file dumped to check for the same the other way round
-- [ ] 2.20 (Round 470: the Build List sprite mapped, ARTWORK.md "The Build List's icon sets": frames 300 on are the
+- [x] 2.20 (Round 470: the Build List sprite mapped, ARTWORK.md "The Build List's icon sets": frames 300 on are the
   empty placeholders to fill; the coloured and grey sets each kept for a use.) Icons made where the files have none (round 462, the owner: "there are luckily some empty icons throughout
   the games files that have no unit or building on them, so we could render or construct any of them possible through
   an automated layer or system"; "for units that dont exist or have a proper icon which even the matter transfer
@@ -380,6 +380,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   martian pod already has one of those icons for the build menu for some reason, so that will also be worth looking at
   in the hd, non hd and general icon packs"): an automated pass that renders a type's model into an empty icon slot,
   or lays its render over a stock icon frame; the pod's existing build-menu icon found in each pack and used
+  Done round 512: --make-icons draws every type without a picture (349 a side) from its model on the side's empty
+  frame (134) into Icons/Made; [Modern] "Made icons" draws them; the pod has no icon of its own in the English files,
+  so it has a made one (DECISIONS.md round 512).
 - [ ] 2.21 Everything with an icon and placeable (round 463, the owner: "make sure icons and building placement and all
   things flow naturally, such so that even units or building or natural world elements have icons and can be placed,
   because why not, it can also in the long run hook up and flow through the ojd systems constraints in a way that just

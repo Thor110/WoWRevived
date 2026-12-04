@@ -78,6 +78,12 @@ namespace wow
         // to the sprite's colour table (level 0), for the drawing that goes through the tables.
         struct ColourImage { int width = 0, height = 0; std::vector<uint32_t> rgba; };
         const ColourImage* GetColourFrame(int gtype, int frame);
+        // (round 512, V034-PLAN.md 2.20) a type's made icon (core/MadeIcon.h): Icons/Made/<the Build List sprite's
+        // file>_type_NNNN.png, 48 x 48, read once; nothing with [Modern] "Made icons" off or none made for it
+        const ColourImage* MadeIcon(int type);
+        void SetMadeIcons(bool on) { if (madeIconsOn != on) madeIcons.clear(); madeIconsOn = on; }
+        bool MadeIconsOn() const { return madeIconsOn; }
+        std::string BuildListStem();          // "hu-cnt48" or "ma-cnt48": the side's Build List sprite's file name
         // A graphics entry's file as it is (class 6 entries are raw 8-bit images, like the route arrows' 256 x 64)
         const std::vector<uint8_t>* GetRaw(int gtype);
         // The first frame of a sprite file named outright rather than through the graphics table (the mini battle
@@ -126,6 +132,8 @@ namespace wow
         std::map<int, std::unique_ptr<Sprite>> sprites;
         std::map<std::string, std::string> overrides;
         std::map<int, std::string> readFrom;   // each graphics entry's file as it was read
+        bool madeIconsOn = false;
+        std::map<std::pair<std::string, int>, ColourImage> madeIcons;    // (an empty one: looked for, none)
         std::string FileFor(const GType& g);
         void Refresh();                        // lets go of every entry whose file would now be another
         std::string sizeFolder;              // "dat\\extra\\800x600\\", empty until a size is set

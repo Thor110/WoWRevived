@@ -3729,7 +3729,7 @@ namespace wow
         // (round 424) the margin round the window an object is still drawn within: the largest model's reach from its
         // point (the tallest buildings and the walkers' legs) is well inside it
         constexpr int CullMargin = 640;
-        const bool cull = !capturing && captureUnit < 0 && !captureGroundOnly;
+        const bool cull = !capturing && captureUnit < 0 && captureProps < 0 && !captureGroundOnly;
         const int viewW = canvas.Width(), viewH = canvas.Height();
         auto between = [&](int limit) {
             for (; next < objects.size() && objects[next].key < limit; next++)
@@ -3737,6 +3737,7 @@ namespace wow
                 const ViewObject& o = objects[next];
                 if (captureGroundOnly) continue;                   // (update 326: the walk's ground picture)
                 if (captureUnit >= 0 && o.unit != captureUnit) continue;   // (round 364: CutOut's one unit)
+                if (captureProps >= 0 && o.prop < captureProps) continue;  // (round 512: CutOutScenery's props)
                 beamsTo(o.key);
                 if (o.unit >= 0 && size_t(o.unit) < units.size() && units[size_t(o.unit)].fogged) continue;   // 0x48B2D0
                 if (capturing && o.light >= 0) continue;           // (the walk's pictures: lights left out of both)

@@ -6,6 +6,7 @@
 #include "core/ShadeGroups.h"
 #include "core/Png.h"
 #include "core/TexturePack.h"
+#include "core/MadeIcon.h"
 
 #include <SDL3/SDL_log.h>
 
@@ -196,6 +197,41 @@ namespace wow
         IndexedImage image = sprite->Decode(frame);
         ApplyPngOverride(id, frame, image);
         return &(frames[key] = std::move(image));
+    }
+
+    std::string Resources::BuildListStem()
+    {
+        const GType* g = FindGType(0x78);
+        if (!g) return {};
+        std::string file = FileFor(*g);
+        if (const size_t slash = file.find_last_of("\\/"); slash != std::string::npos) file.erase(0, slash + 1);
+        if (const size_t dot = file.find_last_of('.'); dot != std::string::npos) file.erase(dot);
+        for (char& c : file) c = char(std::tolower(static_cast<unsigned char>(c)));
+        return file;
+    }
+
+    const Resources::ColourImage* Resources::MadeIcon(int type)
+    {
+        if (!madeIconsOn) return nullptr;
+        const std::string stem = BuildListStem();
+        if (stem.empty()) return nullptr;
+        const auto key = std::make_pair(stem, type);
+        auto it = madeIcons.find(key);
+        if (it == madeIcons.end())
+        {
+            ColourImage c;
+            if (auto data = vfs.Load("Icons/Made/" + icons::FileName(stem, type)))
+            {
+                try
+                {
+                    PngImage png = DecodePng(*data);
+                    if (png.width == icons::Size && png.height == icons::Size) c = { png.width, png.height, png.rgba };
+                }
+                catch (const std::exception& ex) { SDL_Log("Made icon for type %d: %s", type, ex.what()); }
+            }
+            it = madeIcons.emplace(key, std::move(c)).first;
+        }
+        return it->second.rgba.empty() ? nullptr : &it->second;
     }
 
     const Resources::ColourImage* Resources::GetColourFrame(int id, int frame)

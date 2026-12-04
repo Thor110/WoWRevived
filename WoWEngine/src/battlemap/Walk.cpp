@@ -334,15 +334,21 @@ namespace wow
         const Unit* found = nullptr;
         for (const Unit& u : units)
             if (u.type == type && u.started) { found = &u; break; }
-        if (found) captureUnit = int(found - units.data());
         if (!found) return false;
+        captureUnit = int(found - units.data());
+        const bool ok = CaptureBox(int(found->x), int(found->y), w, h, out);
+        captureUnit = -1;
+        return ok;
+    }
+
+    bool BattleMap::CaptureBox(int ux, int uy, int w, int h, std::vector<uint32_t>& out)
+    {
         const int keepX = scrollX, keepY = scrollY;
         const bool keepFog = fog.enabled;
         fog.enabled = false;
         capturing = true;
-        const int ux = int(found->x), uy = int(found->y);
         const int sy = land.ProjectY(uy, land.HeightAt(ux, uy));
-        const int tw = std::max(64, viewW), th = std::max(64, viewH);
+        const int tw = std::max({ 64, viewW, w + 32 }), th = std::max({ 64, viewH, h * 2 });
         scrollX = ux - tw / 2;
         scrollY = sy - th / 2;
         std::vector<uint32_t> bare(size_t(tw) * size_t(th)), full(bare.size());
@@ -353,7 +359,6 @@ namespace wow
             DrawLand(c);
         }
         capturing = captureGroundOnly = false;
-        captureUnit = -1;
         fog.enabled = keepFog;
         scrollX = keepX; scrollY = keepY;
         // the box: the object's point a little below the middle (buildings and machines rise above their point)
@@ -368,5 +373,32 @@ namespace wow
                 if (((full[at] ^ bare[at]) & 0xFFFFFF) != 0) out[size_t(y) * size_t(w) + size_t(x)] = full[at] | 0xFF000000u;
             }
         return true;
+    }
+
+    // (round 512, V034-PLAN.md 2.20, the owner: "for units that dont exist or have a proper icon ... say for example a
+    // street lamp, could just render as icon + the street lamp") the scenery's picture for a made icon: set down where
+    // the first started unit stands (its ground the battle's own, open), drawn alone, then taken away
+    bool BattleMap::CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out)
+    {
+        if (!setup.units || setup.units->find(type) == setup.units->end()) return false;
+        const Unit* at = nullptr;
+        for (const Unit& u : units)
+            if (u.started) { at = &u; break; }
+        PlacedObject o;
+        o.type = type;
+        o.x = at ? at->x : float(land.WorldWidth() / 2);
+        o.y = at ? at->y : float((land.Height() * land.Cell() >> 16) / 2);
+        o.roll = 100;                   // (no lamp's light: lights aren't drawn in a capture anyway)
+        const size_t before = props.size();
+        PlaceSceneryObject(o);
+        if (props.size() == before) return false;
+        RekeyViews();
+        captureProps = int(before);
+        const bool ok = CaptureBox(int(o.x), int(o.y), w, h, out);
+        captureProps = -1;
+        for (size_t i = before; i < props.size(); i++) if (props[i].alive) RemoveProp(i);
+        bool any = false;
+        for (uint32_t px : out) any |= px != 0;
+        return ok && any;
     }
 }

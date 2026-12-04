@@ -1,0 +1,29 @@
+// (round 512, V034-PLAN.md 2.20) Icons made where the game's files have none. The owner (round 462): "there are luckily
+// some empty icons throughout the games files that have no unit or building on them, so we could render or construct
+// any of them possible through an automated layer or system"; "for units that dont exist or have a proper icon ...
+// say for example a street lamp, could just render as icon + the street lamp". A type's model, cut out of a battle
+// (BattleMap::CutOutScenery), laid over one of the Build List sprite's empty frames (its side's backing alone): the
+// picture cropped to what stands, made smaller to fit the backing's middle (never larger), centred, kept in full colour.
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace wow::icons
+{
+    // the Build List sprite's (GType 0x78, HU-CNT48 / MA-CNT48) first empty frame in each side's file: 0-133 hold the
+    // coloured set's pictures (the last, 131-133, the Human mines), 134-149 the backing alone (ARTWORK.md)
+    constexpr int EmptyFrame = 134;
+    constexpr int Size = 48;            // the frame's width and height
+    constexpr int Inner = 40;           // the picture's largest side within it
+
+    // the box round what's drawn (alpha not 0) in a w x h picture; false when nothing is
+    bool Bounds(const std::vector<uint32_t>& px, int w, int h, int& x0, int& y0, int& x1, int& y1);
+
+    // the cut-out (w x h, 0 where nothing stands) over the backing (Size x Size, ARGB): out is the made icon
+    std::vector<uint32_t> Compose(const std::vector<uint32_t>& cut, int w, int h, const std::vector<uint32_t>& backing);
+
+    // a made icon's file name, beside the others in the Icons/Made folder: "hu-cnt48_type_0457.png"
+    std::string FileName(const std::string& spriteStem, int type);
+}

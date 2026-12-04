@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-512 (round 512, v0.3.4 update 512)
+
+- **Icons made for everything without one** (V034-PLAN.md 2.20): the game's Build List pictures cover the units and
+  buildings each side makes; the rest (houses, halls, lamps, trees, rocks, the pod, the original's unnamed objects)
+  have none. Run WoW Engine with `--make-icons` and it draws each of them as the battle draws it, lays the picture on
+  the side's own empty icon frame (green for the Martians, the Humans' stone) and writes them to Icons/Made, 349 for
+  each side's Build List, with a sheet of them all, in a few seconds. `--make-icons <folder>` writes them elsewhere.
+- With [Modern] "Made icons" on (off by default), a type without a picture of its own is drawn with its made icon in
+  the Build Lists; the next icon passes (2.25, 2.21) put them in front of you, every type placeable from its icon.
+- A mod can bring its own: a PNG of 48 x 48 at Icons/Made/hu-cnt48_type_NNNN.png (or ma-cnt48) in the mod's folder.
+- 160 tests now.
+
 ## WoWEngine-update-511 (round 511, v0.3.4 update 511)
 
 - **Move the homes on the original's earth** (V034-PLAN.md 2.17): a random campaign on the original's own map (its

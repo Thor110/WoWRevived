@@ -1186,6 +1186,9 @@ namespace wow
         // (update 332, the colour picker) the sides' colours changed while the battle is on: its turned tables made again
         // (round 364) the first started unit of the type, drawn and cut out of the ground into a w x h picture (Walk.cpp)
         bool CutOut(int type, int w, int h, std::vector<uint32_t>& out);
+        // (round 512, V034-PLAN.md 2.20) a type of the scenery (a house, a lamp, a tree circle's trees) set down by the
+        // first started unit, drawn alone as CutOut draws, and taken away again: false when it has nothing to show
+        bool CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out);
         void SetHues(int humans, int martians, int civilOther)
         {
             setup.hueHumans = humans; setup.hueMartians = martians; setup.hueCivilOther = civilOther;
@@ -1233,6 +1236,8 @@ namespace wow
         } walk;
         mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
         mutable int captureUnit = -1;       // (round 364) CutOut: only this unit drawn (with its parts)
+        mutable int captureProps = -1;      // (round 512) CutOutScenery: only the props from this one on drawn
+        bool CaptureBox(int x, int y, int w, int h, std::vector<uint32_t>& out);  // CutOut's drawing, the view on x, y
         void WalkToggle();
         void WalkCapture();
         void WalkStep(int forward, int side, int turn, int rise, int look);

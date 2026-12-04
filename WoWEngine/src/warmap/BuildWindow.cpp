@@ -107,9 +107,13 @@ namespace wow
             const auto& [type, r] = l.items[i];
             auto u = unitData.find(type);
             const int frame = u == unitData.end() ? 0 : u->second.counterFrame;
+            // (round 512, V034-PLAN.md 2.20) a type with no picture of its own (its frame 0, the first rifleman's) has
+            // its made icon, with [Modern] "Made icons" on and one made (core/MadeIcon.h)
+            const Resources::ColourImage* made = frame == 0 && type != 1 ? res.MadeIcon(type) : nullptr;
             if (!ItemEnabled(buildWindow->ref, type))
             {
-                canvas.DrawSprite(ItemSprite, frame + 0x96, r.x, r.y);
+                if (made) canvas.DrawColour(*made, r.x, r.y, 0, made->height, Canvas::Blend::Translucent);
+                else canvas.DrawSprite(ItemSprite, frame + 0x96, r.x, r.y);
                 continue;
             }
             // (round 469) the other side's types in the editor's lists: their grey frames, as the list's own set holds
@@ -123,7 +127,8 @@ namespace wow
             const bool other = EditorBuildLists() && u != unitData.end() && u->second.faction < 2 && u->second.faction != builderFaction;
             const bool leftover = !human && u != unitData.end() && u->second.faction == 0;
             const bool otherSide = other && (otherSideIcons == 0 || (otherSideIcons == 1 && leftover));
-            canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
+            if (made) canvas.DrawColour(*made, r.x, r.y, 0, made->height, Canvas::Blend::Opaque);
+            else canvas.DrawSprite(ItemSprite, otherSide ? frame + 0x96 : frame, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
             if (u == unitData.end()) continue;
             const float days = float(u->second.battleUnits) * ObjOjd::BuildTable(u->second, human, manufacture) / (1.0f / m);
             char text[32];

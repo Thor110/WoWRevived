@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 512) Run `WoWEngine --make-icons`: Icons/Made holds hu-cnt48_type_NNNN.png and ma-cnt48_type_NNNN.png
+  (349 each) and the two _sheet.png; each a recognisable house, lamp, tree or rock on its side's backing.
 - [ ] (round 511) Skirmish, war map, More choices: Humans' home and Martians' home step through the sectors, never
   the same one; the preview's white dots follow. Start: the war map opens on your home, the capital's HQ there (the
   log: "sector N is the ...' home, its capital's HQ"), London or the Grampians an ordinary command post. Save, quit,
