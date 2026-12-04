@@ -264,6 +264,15 @@ namespace wow
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
             m->SetLastTip(text(enginetext::SuBuildersTip));
         }
+        else
+        {
+            // (round 509, V034-PLAN.md 2.13) the sectors no one holds at the start: as the balance gives (as before),
+            // none, a share, or all but the two homes
+            const std::string n = s.neutral < 0 ? text(enginetext::NeAsBalance) : s.neutral == 0 ? text(enginetext::NeNone)
+                                : s.neutral >= 100 ? text(enginetext::NeAll) : std::to_string(s.neutral) + "%";
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::NeNeutral, n), 34);
+            m->SetLastTip(text(enginetext::NeTip));
+        }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
         m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
         // (round 507, V034-PLAN.md 2.6) any seed the game has kept, loaded with all its choices: a row here where the
@@ -418,11 +427,13 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
-            if (command.param >= 30 && command.param <= 33)
+            if (command.param >= 30 && command.param <= 34)
             {
                 // (update 355) the More choices page's rows
                 static const int Builders[] = { 0, 5, 10, 25, 50, 100 };     // (round 478)
-                if (command.param == 33) cycle(Builders, int(std::size(Builders)), s.builders);
+                static const int Neutrals[] = { -1, 0, 10, 25, 50, 75, 100 };  // (round 509)
+                if (command.param == 34) cycle(Neutrals, int(std::size(Neutrals)), s.neutral);
+                else if (command.param == 33) cycle(Builders, int(std::size(Builders)), s.builders);
                 else if (command.param == 30) cycle(Attacks, 5, s.attack);
                 else if (command.param == 31) cycle(Garrisons, 5, s.garrison);
                 else

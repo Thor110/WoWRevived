@@ -161,6 +161,15 @@ budget times how firmly it's held) grow with it; each home is a fortress with a 
 in its slot at once, and from there it's a campaign like any other: the war map AI, research, pods and the rest run
 as they always do. A random campaign has no intro movie (it has no story to introduce).
 
+**Neutral sectors** (round 509, `neutral=`): the original's own campaign starts with sectors no one holds, and a
+random campaign's come from the balance as above (a sector held under 0.15 either way). `neutral=N` sets them
+instead: N percent of the sectors that aren't a home, those leaning least either way (the front) first, from 0 (every
+sector held by the side it leans to; one leaning neither way by the side whose home is nearer) to 100 (every sector
+but the two homes, the players' minimum). Each sector's lean is drawn as before, so a line without `neutral=` makes
+the same war map it always did; the seed never draws it. A held sector that leans little still has the smallest
+garrison a lean of 0.15 gives. More choices on the Skirmish menu (a war map's or a Multiverse earth's) steps it: as
+the balance gives, none, 10, 25, 50, 75 percent, all but the homes.
+
 **Units per object.** An object's battle units are its BMOL list, whatever its length (BATTLEMAP.md "What the
 battle takes from the war map"): the owner's early saves, edited to hold more vehicles to a handling machine or six
 or more tripods to a counter, play as they are. The setting makes 2 to 256 to every unit object. Tried: four objects

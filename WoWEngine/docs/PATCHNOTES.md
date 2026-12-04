@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-509 (round 509, v0.3.4 update 509)
+
+- **Neutral sectors in random campaigns** (V034-PLAN.md 2.13): the original's campaign starts with sectors no one
+  holds; a random campaign's now can too, by choice. The seed line's new `neutral=` (0-100) is the share of the
+  sectors that aren't a home left to no one, the ones nearest the front first: 0 every sector held, 100 every one but
+  the two homes. On the Skirmish menu, a war map's or Multiverse earth's More choices has **Neutral sectors**: *as the
+  balance gives* (the default, exactly as before), *none*, 10%, 25%, 50%, 75%, *all but the homes*.
+- Lines without `neutral=` make the same war maps they always did; the seed never draws it.
+- Seed lines loaded into the earth editor keep your Neutral sectors choice, as they keep the balance.
+- Underneath: a unit test for the new key (157 tests now); SeedKeys explains it in the five languages.
+
 ## WoWEngine-update-508 (round 508, v0.3.4 update 508)
 
 - **Seed chains** (V034-PLAN.md 2.6, finished): a chain is a text file of seed lines, played one game after another.

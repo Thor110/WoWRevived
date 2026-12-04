@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 509) A war map skirmish's More choices shows Neutral sectors: as the balance gives; each click steps none,
+  10%, 25%, 50%, 75%, all but the homes, and back. With none every sector is held; with all but the homes only the
+  two homes are; the log's "Skirmish campaign: ... no one's" count matches. The same seed with the row on as the
+  balance gives makes the same war map as before.
 - [ ] (round 508) A text file of two battle seed lines in SaveGame\Chains shows under Ctrl+L, Seed chains; choosing it
   starts the first; the result offers Next in the chain (2/2), focused; after the second, The chain is done with the
   tally; Again stays in the chain, A new seed leaves it; Add to my chain writes My chain.txt (each line once).

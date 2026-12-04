@@ -203,3 +203,4 @@ new lines go at the end.
 - New [Editor] "Full window" option: the earth editor, save editor, AI and OJD editors fill the window, the earth bigger and the lists longer.
 - Ctrl+L in any seed box (Skirmish, earth editor, campaign maker) lists every seed the game has kept and loads the one you pick.
 - Seed chains: a list of skirmish seeds played one after another, with Next in the chain on each result and Add to my chain to build your own.
+- Random campaigns can start with neutral sectors, from none to every sector but the two homes (More choices, Neutral sectors; neutral= in the seed line).

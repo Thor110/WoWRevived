@@ -207,7 +207,8 @@ namespace wow::enginetext
         MenuLayout, MenuLayoutTip,                                                                            // 2288-2289 (round 504)
         SbSaved, SbHeading, SbNone, SbLoaded, SbTip,                                                          // 2290-2294 (round 507)
         ScChains, ScHeading, ScRow, ScNone, ScNext, ScAdd, ScAdded, ScDone,                                   // 2295-2302 (round 508)
-        Last = 2302,
+        NeNeutral, NeAsBalance, NeNone, NeAll, NeTip,                                                         // 2303-2307 (round 509)
+        Last = 2307,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -926,6 +927,11 @@ namespace wow::enginetext
         { ScNext, { "Next in the chain (%s)", "Suivante de la chaîne (%s)", "Nächstes der Kette (%s)", "Prossima della catena (%s)", "Siguiente de la cadena (%s)" } },
         { ScAdd, { "Add to my chain", "Ajouter à ma chaîne", "Zu meiner Kette", "Aggiungi alla mia catena", "Añadir a mi cadena" } },
         { ScAdded, { "Added to %s", "Ajoutée à %s", "Zu %s hinzugefügt", "Aggiunta a %s", "Añadida a %s" } },
+        { NeNeutral, { "Neutral sectors: %s", "Secteurs neutres : %s", "Neutrale Sektoren: %s", "Settori neutrali: %s", "Sectores neutrales: %s" } },
+        { NeAsBalance, { "as the balance gives", "selon l'équilibre", "nach dem Gleichgewicht", "secondo l'equilibrio", "según el equilibrio" } },
+        { NeNone, { "none", "aucun", "keine", "nessuno", "ninguno" } },
+        { NeAll, { "all but the homes", "tous sauf les bases", "alle außer den Heimaten", "tutti tranne le basi", "todos menos las bases" } },
+        { NeTip, { "The sectors no one holds at the start, as the original's campaign has. The ones nearest the front go first; the two homes are always held.", "Les secteurs que personne ne tient au départ, comme dans la campagne d'origine. Ceux près du front d'abord ; les deux bases sont toujours tenues.", "Die Sektoren, die zu Beginn niemand hält, wie im Feldzug des Originals. Die der Front am nächsten zuerst; die beiden Heimaten sind immer besetzt.", "I settori che nessuno tiene all'inizio, come nella campagna originale. Prima quelli vicini al fronte; le due basi sono sempre tenute.", "Los sectores que nadie tiene al empezar, como en la campaña original. Primero los más cercanos al frente; las dos bases siempre están ocupadas." } },
         { ScDone, { "The chain is done: %s won.", "La chaîne est finie : %s gagnées.", "Die Kette ist durch: %s gewonnen.", "La catena è finita: %s vinte.", "La cadena ha terminado: %s ganadas." } },
         { SbLoaded, { "Loaded: %s", "Chargée : %s", "Geladen: %s", "Caricato: %s", "Cargada: %s" } },
         { HudLayoutTip, { "Where the maps' panels sit: mirrored puts the war map's panel and calendar and the battle's minimap on the other side, flipped puts them at the other edge (top for bottom). The pictures and the text are drawn as they are.", "Où sont les panneaux des cartes : en miroir, le panneau et le calendrier de la carte de guerre et la minicarte de la bataille passent de l'autre côté ; retournée, au bord opposé (en haut au lieu d'en bas). Les images et le texte restent tels quels.", "Wo die Kartenanzeigen sitzen: gespiegelt kommen Leiste und Kalender der Kriegskarte und die Minikarte der Schlacht auf die andere Seite, umgedreht an den anderen Rand (oben statt unten). Bilder und Text bleiben, wie sie sind.", "Dove stanno i pannelli delle mappe: specchiata porta il pannello e il calendario della mappa di guerra e la minimappa della battaglia dall'altro lato, capovolta al bordo opposto (in alto invece che in basso). Immagini e testo restano come sono.", "Dónde están los paneles de los mapas: reflejada pone el panel y el calendario del mapa de guerra y el minimapa de la batalla al otro lado, volteada en el borde opuesto (arriba en vez de abajo). Las imágenes y el texto quedan como están." } },

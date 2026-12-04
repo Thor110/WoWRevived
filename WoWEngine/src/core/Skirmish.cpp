@@ -103,6 +103,7 @@ namespace wow::skirmish
         if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
         if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
+        if (s.kind == Kind::WarMap && s.neutral >= 0) out += " neutral=" + std::to_string(s.neutral);   // (round 509)
         if (s.Multiverse())
         {
             out += " sectors=" + std::to_string(s.sectors);
@@ -192,6 +193,7 @@ namespace wow::skirmish
             else if (key == "gen") { s.generation[0] = n; if (auto c = value.find(','); c != std::string::npos) s.generation[1] = std::atoi(value.c_str() + c + 1); }
             else if (key == "per") s.perObject = n;
             else if (key == "balance") s.balance = n;
+            else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
             else if (key == "builders") s.builders = std::clamp(n, 0, 100);

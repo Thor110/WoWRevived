@@ -2329,7 +2329,7 @@ namespace wow
         {
             // the earth's keys from the line, the player's own (side, hour, size, balance, weapons) kept, as a seed file
             skirmish::Settings keep = SkirmishChoices(), s = *parsed;
-            s.faction = keep.faction; s.hour = keep.hour; s.size = keep.size; s.balance = keep.balance;
+            s.faction = keep.faction; s.hour = keep.hour; s.size = keep.size; s.balance = keep.balance; s.neutral = keep.neutral;
             s.generation[0] = keep.generation[0]; s.generation[1] = keep.generation[1];
             EarthEdited(EarthChoices(), s);
             earthStatus = enginetext::FillText(res.String(enginetext::SbLoaded), skirmish::Code(s.seed));
@@ -2437,7 +2437,7 @@ namespace wow
                 {
                     skirmish::Settings keep = SkirmishChoices();
                     skirmish::Settings s = *parsed;
-                    s.faction = keep.faction; s.hour = keep.hour; s.size = keep.size; s.balance = keep.balance;
+                    s.faction = keep.faction; s.hour = keep.hour; s.size = keep.size; s.balance = keep.balance; s.neutral = keep.neutral;
                     s.generation[0] = keep.generation[0]; s.generation[1] = keep.generation[1];
                     KeepSkirmishChoices(s);
                     earthStatus = enginetext::FillText(res.String(enginetext::EeFile), f.filename().string());

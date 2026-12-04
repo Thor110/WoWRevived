@@ -113,6 +113,24 @@ TEST("skirmish: builders=, attackunits= and defendunits= (round 478): written on
     CHECK(list.size() == 2 && list.at(1) == 4 && list.at(10) == 0);
 }
 
+TEST("skirmish: neutral= (round 509): a war map's only, written only when set, 0-100")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234;
+    s.kind = skirmish::Kind::WarMap;
+    CHECK(skirmish::Describe(s).find("neutral=") == std::string::npos);    // (as before: the balance's own)
+    CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->neutral, -1);
+    for (int n : { 0, 25, 100 })
+    {
+        s.neutral = n;
+        CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->neutral, n);
+    }
+    CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap neutral=400")->neutral, 100);
+    CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap neutral=-5")->neutral, -1);
+    s.kind = skirmish::Kind::Battle;                                          // (a battle has no sectors to leave)
+    CHECK(skirmish::Describe(s).find("neutral=") == std::string::npos);
+}
+
 TEST("skirmish: a known seed draws what it always has (the format is fixed)")
 {
     // (update 310: a review's suggestion to hash the names with core/Hash.h would have changed every seed; see Fnv)

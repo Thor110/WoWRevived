@@ -294,12 +294,15 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   the colours in [Colours]); shown only where the window is past 640 x 480 or the menu has room; a bar of the two
   sides' shares under it. Needs the start's owners known before the game is made (the generator's homes and the
   start file's owners)
-- [ ] 2.13 Neutral sectors as a factor for generating earths and sectors (round 457, the owner: "neutral can be a factor
+- [x] 2.13 Neutral sectors as a factor for generating earths and sectors (round 457, the owner: "neutral can be a factor
   for map and sector generation too by the way if it isnt already"): it isn't yet. A seed line word for how many start
   held by no one (owner 2), where (between the homes, the edges, islands), and their battle maps' look. (Round 507, the
   owner: "I believe the original game has some sectors start neutral so technically the option exists, it just isn't a
   part of the generation or seed system and should be, allowing for full neutral sectors vs minimum players etc": the
-  seed line's word ranges from no neutral sectors to all of them but the players' least.)
+  seed line's word ranges from no neutral sectors to all of them but the players' least.) Done in round 509:
+  `neutral=` 0-100, the share of the sectors that aren't a home left to no one, the front first; More choices'
+  *Neutral sectors* row (SKIRMISH.md "Neutral sectors"). Where else (the edges, islands) and the battle maps' look
+  stay for later.
 - [x] 2.14 The preview's view kept and shared (round 457, the owner: "your general setting for the preview type stays
   recorded, so that if you set it to preview with the terrain rather than as just colours, it does in the menu preview
   as well"): [Editor] "Earth view", "Preview view", V on the earth editor; a double click on the preview opens the

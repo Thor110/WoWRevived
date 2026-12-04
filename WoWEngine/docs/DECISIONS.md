@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 509
+
+- **A share, not a count**: `neutral=` is a percent of the sectors that aren't a home, so one line means the same on
+  the original's 30 sectors and a made earth's 8 or 50. The two homes are never neutral (the players' minimum, as
+  the owner put it).
+- **Which go first**: those leaning least either way, the front between the two homes, so a neutral band forms where
+  the sides meet, as in the original's campaign; at 100 only the homes are held. Ties keep the sectors' order.
+- **As before by default**: absent (or -1) keeps the balance's own neutral sectors (under 0.15 either way). The leans
+  are drawn in the same order as before, in a pass of their own, so every older line makes the same war map. Not
+  drawn from the seed, like attack= and builders=.
+- **0 means none**: every sector goes to the side it leans to; one leaning exactly neither way to the side whose home
+  is nearer. Such a weakly held sector keeps the smallest garrison a 0.15 lean gives, not an empty one.
+- **Later** (kept in 2.13): where the neutral sectors lie besides the front (the edges, islands), and their battle
+  maps' look.
+
 ## Round 508
 
 - **What a chain is**: games played one after another, each a seed line, kept as a plain text file (a line a game, or
