@@ -83,6 +83,10 @@ namespace wow
         // (4) full screen (0x484E2C). Kept by main as the window changes.
         static inline bool windowed = true;
         static inline int scrollBorder = 4;     // [Screen] "Scroll Border" (dword_4BA05C, 4): the maps' edge scroll, full screen (update 304)
+        // (round 506, V034-PLAN.md 2.8, [Editor] "Full window") the part of the window a menu-built editor has, in its
+        // own pixels from its 640 x 480's 0, 0 (larger than 640 x 480, and left and above it, when the editor fills the
+        // window); 640 x 480 otherwise. Set by the front end as the showing screen is updated and drawn.
+        static inline Rect room{ 0, 0, 640, 480 };
 
         int Id() const { return id; }
         int Background() const { return background; }

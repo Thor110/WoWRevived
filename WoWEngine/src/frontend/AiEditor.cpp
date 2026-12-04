@@ -1,4 +1,3 @@
-// (round 490, V034-PLAN.md 1.7j, docs/MODERN.md "AI editor") The AI editor, Ctrl+F7 from any editor (from the battle
 // map editor, over the held battle): AI.ojd, the computer player's table, explained and edited record by record.
 // The owner (round 489): "the AI and general ojd editor should be intuitive and easy to use, if possible where we can
 // we should explain what sections of the AI.ojd means, how its bytes convert to rules for the AI to state machine
@@ -100,6 +99,8 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::AiEditorMenu(int view)
     {
+        // (round 506) 10 a page, more in an editor filling the window ([Editor] "Full window"; [Menu pages] "AI editor rows" caps it)
+        const int PerPage = PageRows(10, "AI editor");
         // (round 491: opened from the TEXT, OBJ or SFX editor over the battle, over it too)
         const bool overBattle = (aiOjdBack == BattleMap::MenuCommand || (aiOjdBack == 0x909D && ojdLeave == BattleMap::MenuCommand)) &&
                                 dynamic_cast<const BattleMap*>(battleMap.get());

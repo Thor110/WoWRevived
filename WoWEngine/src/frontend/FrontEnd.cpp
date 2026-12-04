@@ -3480,10 +3480,12 @@ namespace wow
             menuPart.resize(size_t(mw) * size_t(mh));
             for (int y = 0; y < mh; y++)
                 std::copy_n(canvas.Pixels() + size_t(my + y) * size_t(pw) + size_t(mx), mw, menuPart.data() + size_t(y) * size_t(mw));
-            const int room = std::max(480, mh * 480 / std::max(1, 480 * mw / 640));    // (round 465) the layer's height
-            LayPanels(menuPart.data(), mw, mh, 640, room, menuUnder, menuOver, [&](uint32_t* pixels, int w, int h) {
+            int lw = 640, room = 480;
+            MenuLayer(mw, mh, lw, room);     // (round 465: taller with Longer menu pages; 506: the window for an editor)
+            Screen::room = EditorWhole(screen.get()) ? Rect{ -(lw - 640) / 2, -(room - 480) / 2, lw, room } : Rect{ 0, 0, 640, 480 };
+            LayPanels(menuPart.data(), mw, mh, lw, room, menuUnder, menuOver, [&](uint32_t* pixels, int w, int h) {
                 Canvas layer(pixels, w, h, res);
-                layer.SetOrigin(0, (room - 480) / 2);
+                layer.SetOrigin((lw - 640) / 2, (room - 480) / 2);
                 screen->Draw(layer);
                 DrawSeason(layer);
                 DrawTooltip(layer);
@@ -3493,6 +3495,7 @@ namespace wow
         }
         else
         {
+            Screen::room = Rect{ 0, 0, 640, 480 };
             canvas.SetOrigin(ox, oy);
             screen->Draw(canvas);
             DrawSeason(canvas);
@@ -3579,6 +3582,7 @@ namespace wow
             frameSettings.hudScale = std::clamp(ini.GetInt("Modern", "HUD scale", 100), 50, 300);
             frameSettings.hudLayout = std::clamp(ini.GetInt("Modern", "HUD layout", 0), 0, 3);     // (round 502)
             frameSettings.menuLayout = std::clamp(ini.GetInt("Modern", "Menu layout", 0), 0, 3);   // (round 504)
+            frameSettings.editorWhole = ini.GetBool("Editor", "Full window", false);              // (round 506)
             // (round 505, core/HudPieces.h) each HUD piece moved by hand: the mods' layout.txt (the first mod's last,
             // so it's the one that stays), then the player's [Layout], which wins
             frameSettings.hudOffsets = {};
@@ -3603,7 +3607,11 @@ namespace wow
 
     int FrontEnd::MenuRoom(const char* list) const
     {
-        if (!ini.GetBool("Modern", "Longer menu pages", false)) return 480;
+        // (round 506) an editor's list in an editor filling the window: as tall as the window; the AI and OJD editors'
+        // lists, new to the rows a page, grow only then (Longer menu pages leaves them as they were)
+        const bool whole = list && EditorList(list) && DrawSettings().editorWhole;
+        const bool newList = list && (std::string_view(list) == "AI editor" || std::string_view(list) == "OJD editor");
+        if (!whole && (newList || !ini.GetBool("Modern", "Longer menu pages", false))) return 480;
         int w = 0, h = 0;
         ViewSize(w, h);         // (the size the picture is made at: menus are laid out before it's drawn)
         const int fit = std::min(w * 100 / 640, h * 100 / 480);
@@ -3677,12 +3685,57 @@ namespace wow
         return it->second;
     }
 
+    bool FrontEnd::EditorScreen(int id)
+    {
+        // the save editor's menus (0x9026-0x902D), the war map editor's (0x9040-0x9049), the earth editor's (0x9054-
+        // 0x9065, 0x906B-0x906F), an object's (0x9068-0x9069), the battle editor's place menu (0x9071-0x9072), the
+        // Editors list (0x907F), Unit records, AI tables and Texts (0x908D-0x9098), the AI and OJD editors
+        // (0x9099-0x90A0)
+        return (id >= 0x9026 && id <= 0x902D) || (id >= 0x9040 && id <= 0x9049) || (id >= 0x9054 && id <= 0x9065) || id == 0x9068 || id == 0x9069
+            || (id >= 0x906B && id <= 0x906F) || id == 0x9071 || id == 0x9072 || id == 0x907F || (id >= 0x908D && id <= 0x90A0);
+    }
+
+    bool FrontEnd::EditorList(const char* list)
+    {
+        for (const char* name : { "Save editor", "Units", "Research", "Seed keys", "AI editor", "OJD editor" })
+            if (std::string_view(list) == name) return true;
+        return false;
+    }
+
+    bool FrontEnd::EditorWhole(const Screen* s) const
+    {
+        return s && DrawSettings().editorWhole && EditorScreen(s->Id()) && dynamic_cast<const Menu*>(s);
+    }
+
+    void FrontEnd::MenuLayer(int mw, int mh, int& lw, int& lh) const
+    {
+        if (EditorWhole(screen.get()))
+        {
+            // the window in the menu's pixels at the scale the menu is drawn (mw: the window's width)
+            const int fit = std::min(pictureW * 100 / 640, pictureH * 100 / 480);
+            const int p = std::max(100, std::min(DrawSettings().menuScale, fit));
+            lw = std::max(640, mw * 100 / p);
+            lh = std::max(480, mh * 100 / p);
+            return;
+        }
+        lw = 640;
+        lh = std::max(480, mh * 480 / std::max(1, 480 * mw / 640));    // (round 465) the room's height
+    }
+
     bool FrontEnd::MenuArea(int& x, int& y, int& w, int& h) const
     {
         if (!dynamic_cast<const Menu*>(screen.get())) return false;
         const int percent = DrawSettings().menuScale;
         // no larger than the picture
         const int fit = std::min(pictureW * 100 / 640, pictureH * 100 / 480);
+        // (round 506) an editor filling the window: the whole picture, at any Menu scale (100: drawn as it is)
+        if (EditorWhole(screen.get()) && pictureW >= 640 && pictureH >= 480)
+        {
+            x = y = 0;
+            w = pictureW;
+            h = pictureH;
+            return true;
+        }
         const int p = std::min(percent, fit);
         if (p <= 100) return false;
         w = 640 * p / 100;
@@ -3698,8 +3751,9 @@ namespace wow
         if (MenuArea(mx, my, mw, mh))
         {
             // the picture's pixel to the menu's, the middle of the one it was scaled from
-            const int room = std::max(480, mh * 480 / std::max(1, 480 * mw / 640));
-            x = int((int64_t(x - mx) * 640) / mw - (x < mx ? 1 : 0));
+            int lw = 640, room = 480;
+            MenuLayer(mw, mh, lw, room);
+            x = int((int64_t(x - mx) * lw) / mw - (x < mx ? 1 : 0)) - (lw - 640) / 2;
             y = int((int64_t(y - my) * room) / mh - (y < my ? 1 : 0)) - (room - 480) / 2;
             return;
         }

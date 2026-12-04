@@ -1,4 +1,3 @@
-// (round 491, V034-PLAN.md 1.7j, docs/MODERN.md "TEXT, OBJ and SFX editors") Ctrl+F8 TEXT.ojd, Ctrl+F9 OBJ.ojd,
 // Ctrl+F10 SFX.ojd: three editors, each with its own pages for what its file is (a text by its number, spoken with a
 // sound; a unit type by its name, with its AI.ojd entry; a sound with its samples, played), over one record core
 // (core/OjdFile.h) and one way back through all of them (a link from one editor to another is a page like any
@@ -110,6 +109,8 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::OjdEditorMenu(int view)
     {
+        // (round 506) 7 a page, more in an editor filling the window ([Editor] "Full window"; [Menu pages] "OJD editor rows" caps it)
+        const int PerPage = PageRows(7, "OJD editor");
         const int kind = KindOf(view), type = TypeOf(view), value = ValueOf(view);
         OjdEditor& ed = ojdEd[size_t(kind)];
         const bool overBattle = ojdLeave == BattleMap::MenuCommand && dynamic_cast<const BattleMap*>(battleMap.get());

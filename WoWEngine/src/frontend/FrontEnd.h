@@ -290,7 +290,7 @@ namespace wow
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
         std::string HdMoviesLink(std::string& language) const;   // (round 431, Mods.cpp)
-        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0, menuLayout = 0; hud::Offsets hudOffsets; };
+        struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0, menuLayout = 0; bool editorWhole = false; hud::Offsets hudOffsets; };
         mutable FrameSettings frameSettings;
         const FrameSettings& DrawSettings() const;          // (round 424) "christmas" on its day, else ""
         void DrawSeason(Canvas& canvas) const;
@@ -633,6 +633,16 @@ namespace wow
         // "Keys", "Save editor", "Units", "Research", "Seed keys"), whether or not the pages are longer; at least 1
         int PageRows(int base, const char* list = nullptr) const;
         void ToScreen(int& x, int& y) const;     // a picture point to the showing screen's
+        // (round 506, V034-PLAN.md 2.8) [Editor] "Full window": a menu-built editor (the earth editor, the save editor
+        // and its menus, the AI and OJD editors, the record editors) laid on the whole window rather than a 640 x 480
+        // scaled, its rows in the middle at the Menu scale and the room around them its own (the earth editor's earth
+        // larger, the lists longer). Off: as they were.
+        bool EditorWhole(const Screen* s) const;
+        static bool EditorScreen(int id);
+        static bool EditorList(const char* list);
+        // the layer a menu is drawn on before it's scaled to the picture's mw x mh: 640 wide and as tall as the room,
+        // or the whole window in the menu's pixels for an editor (EditorWhole)
+        void MenuLayer(int mw, int mh, int& lw, int& lh) const;
         mutable std::vector<uint32_t> menuUnder, menuOver, menuPart;
         int pointerX = -1, pointerY = -1;        // the mouse on the picture, for the pointer of a scaled menu
         bool CorrectCdInserted() const;

@@ -293,6 +293,14 @@ plate and its text as drawn; the menu stays where it was on the screen (the rows
 bounding box). It is taken as each menu first shows (`Menu::Arrange`), so a change shows from the next menu opened.
 Every menu, the menu-built editors included (the save, AI, text, object and sound editors, the earth editor's rows).
 
+**The editors filling the window** (round 506, V034-PLAN.md 2.8; `[Editor]` "Full window", off): the menu-built
+editors (the earth editor, the save editor and its menus, the AI and OJD editors, Unit records, AI tables, Texts, the
+Editors list) are laid on a layer the size of the whole window in the menu's own pixels (`FrontEnd::MenuLayer`; the
+Menu scale still sets their size) instead of a 640 x 480 one scaled up, the 640 x 480 rows in its middle.
+`Screen::room` tells the screen the part of the window it has: the earth editor puts its menu at the window's side and
+its earth in the rest; the editors' lists ("Save editor", "Units", "Research", "Seed keys", "AI editor", "OJD editor")
+take as many rows a page as the window holds, `[Menu pages]` caps still applying. The game's own menus are untouched.
+
 **Moving the HUD's pieces** (round 505, V034-PLAN.md 2.9, `core/HudPieces.h`): each piece of the maps' HUD can be
 moved by a number of pixels (in the panels' space, after the HUD layout has mirrored and flipped it), and is always
 kept on the screen. A mod carries them in a `layout.txt` beside its other files, a line a piece (its name, then how

@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Editors filling the window**: with `[Editor]` "Full window" set to 1 in WoWRevived.ini, the earth editor, the save editor, the AI and OJD editors and the record editors use the whole window: the earth editor's earth grows into the room beside its menu and the lists show more rows a page.
 - **A movable HUD**: a mod's `layout.txt`, or your own `[Layout]` section in WoWRevived.ini, moves the war map's panel, calendar, messages and status strip and the battle's minimap and group icons (pieces stay on the screen).
 - **Menu layout**: a Modern Options slider (`[Modern]` "Menu layout") mirrors and / or flips every menu's rows (the heading at the foot when flipped, Up and Down following).
 - **Editors mirrored and flipped**: the drawing's `[Editor]` Mirror layout and Flip layout now also lay out the earth editor and Reshape by points.

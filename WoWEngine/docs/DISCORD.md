@@ -200,3 +200,4 @@ new lines go at the end.
 - The editors' Mirror and Flip layout now also apply to the earth editor and Reshape by points.
 - New Menu layout slider in Modern Options: mirror and/or flip where every menu's rows sit (the heading at the foot when flipped).
 - Mods (and players, in [Layout]) can now move each HUD piece: the war map's panel, calendar, messages and strip, the battle's minimap and icons.
+- New [Editor] "Full window" option: the earth editor, save editor, AI and OJD editors fill the window, the earth bigger and the lists longer.

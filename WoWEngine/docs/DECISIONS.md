@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 506
+
+- **The editors on the window, not a scaled 640 x 480** (V034-PLAN.md 2.8's last part, an option as everything new
+  is: `[Editor]` "Full window", off). The rows keep their size from the Menu scale and stay in the middle; what grows
+  is the room around them: the earth editor's earth takes everything beside its menu (the menu at the window's side,
+  the other side when mirrored), and the editors' lists take as many rows a page as fit. Scaling the rows themselves
+  is the Menu scale's job already.
+- Only the editors: the game's own menus stay the original's 640 x 480 (Longer menu pages and the Menu scale are
+  theirs). The AI and OJD editors' fixed rows a page became `PageRows` lists so the window's room reaches them, kept
+  at 10 and 7 unless Full window is on (Longer menu pages doesn't change them, so nothing moves for anyone with the
+  option off). `[Menu pages]` "AI editor rows" / "OJD editor rows" cap them as the other lists.
+- With this 2.8 is done: the drawing and every editor full screen, one key for the views, one for the editors, from a
+  made earth to a sector's battle map editor and back without the main menu.
+
 ## Round 505
 
 - **Moved by offsets, not placed absolutely**: each piece is moved from where the game (and the HUD layout) puts it,

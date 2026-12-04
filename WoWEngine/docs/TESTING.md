@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 506) [Editor] Full window=1 at a large window: the earth editor's earth fills the room beside the menu
+  (mirrored: the menu on the left), clicks on the earth pick the right sector; the AI editor's type list and the save
+  editor's list show more rows a page; clicks land on the rows; off, every editor is as before.
 - [ ] (round 505) A mod's layout.txt (e.g. `war map panel -40 0`) and [Layout] in the ini move the pieces; the
   ini wins; pieces stay on the screen at any window size; clicks on moved buttons and minimaps land.
 - [ ] (round 504) Modern Options' Menu layout slider: from the next menu opened, mirrored swaps the columns, flipped

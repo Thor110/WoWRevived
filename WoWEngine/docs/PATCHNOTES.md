@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-506 (round 506, v0.3.4 update 506)
+
+- **The editors filling the window** (V034-PLAN.md 2.8, its last part): `[Editor]` "Full window" (off by default).
+  On, the menu-built editors (the earth editor, the save editor and its menus, the AI and OJD editors, Unit records,
+  AI tables, Texts, the Editors list) are laid on the whole window instead of a 640 x 480 picture scaled up: their
+  rows stay in the middle at the Menu scale, the earth editor's menu goes to the window's side with the earth taking
+  all the room beside it, and the editors' lists show as many rows a page as the window holds (the AI editor's type
+  list at 1920 x 1080 and Menu scale 150: 17 a page instead of 10). Clicks follow. Off, nothing changes. With this
+  2.8 is done.
+- Underneath: FrontEnd::MenuLayer gives a menu's layer its size (640 x the room, or the window in the menu's pixels
+  for an editor), Screen::room tells a screen the part of the window it has; the AI and OJD editors' rows a page now
+  come from PageRows ("AI editor", "OJD editor"), unchanged unless Full window is on.
+
 ## WoWEngine-update-505 (round 505, v0.3.4 update 505)
 
 - **The HUD's pieces movable** (V034-PLAN.md 2.9, finished): a mod can carry a `layout.txt` moving the war map's

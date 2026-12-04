@@ -234,8 +234,15 @@ namespace wow
             // (round 503, V034-PLAN.md 2.9: the drawing's [Editor] "Mirror layout" and "Flip layout" here too) mirrored,
             // the menu on the left and the earth on the right; flipped, the earth's line of text above it
             bool mirrorLayout = false, flipLayout = false;
-            int Shift() const { return mirrorLayout ? -ShiftBy : ShiftBy; }
-            Rect Area() const { return Rect{ mirrorLayout ? 640 - Place.x - Place.w : Place.x, flipLayout ? Place.y + 60 : Place.y, Place.w, Place.h }; }
+            // (round 506, [Editor] "Full window") Screen::room larger than 640 x 480: the menu at the room's side and the
+            // earth taking the rest, as tall as the room leaves (640 x 480: as before)
+            int Shift() const { const Rect& R = room; return mirrorLayout ? R.x + ShiftBy - 290 : R.x + R.w - 640 + ShiftBy; }
+            Rect Area() const
+            {
+                const Rect& R = room;
+                const int w = R.w - (640 - Place.w), h = R.h - (480 - Place.h);
+                return Rect{ mirrorLayout ? R.x + R.w - Place.x - w : R.x + Place.x, R.y + (flipLayout ? Place.y + 60 : Place.y), w, h };
+            }
             int TextTop(const Rect& r) const { return flipLayout ? r.y - 60 : r.y + r.h + 6; }
             int GroundTop(const Rect& r) const { return flipLayout ? r.y - 64 : r.y - 4; }
             std::string status;
@@ -247,7 +254,7 @@ namespace wow
             std::string making;
             mutable const warmap::Geography* drawn = nullptr;
             mutable std::vector<uint32_t> picture;
-            mutable int pw = 0, ph = 0;
+            mutable int pw = 0, ph = 0, drawnW = 0, drawnH = 0;
             mutable double pscale = 1;
             int view = 0;               // (round 457) 0 flat colours, 1 shaded by the relief (as the drawing's View), 2 (round 495) the war map's own look
             // (round 495, V034-PLAN.md 2.3 / 2.8) the war map's own picture of the earth shown, painted on the main thread
@@ -318,8 +325,10 @@ namespace wow
                         }
                     }
                 const warmap::Geography* g = shown->get();
-                if (g && (g != drawn || (WarReady(g) && !drawnWar)))
+                if (g && (g != drawn || (WarReady(g) && !drawnWar) || r.w != drawnW || r.h != drawnH))
                 {
+                    drawnW = r.w;
+                    drawnH = r.h;       // (round 506: made again when the room changes)
                     drawnWar = WarReady(g);
                     // fitted to the space, its shape kept
                     const double scale = std::max(double(g->width) / (r.w - 8), double(g->height) / (r.h - 8));
