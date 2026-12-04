@@ -161,6 +161,15 @@ budget times how firmly it's held) grow with it; each home is a fortress with a 
 in its slot at once, and from there it's a campaign like any other: the war map AI, research, pods and the rest run
 as they always do. A random campaign has no intro movie (it has no story to introduce).
 
+**Map preview** (round 510, [Modern] "Map preview", off by default): the Skirmish menu and its More choices show the
+earth the game will play on in the menu's left margin. A war map's or made earth's start comes from
+`warmap::SkirmishOwners` (src/warmap/SkirmishStart.cpp), the very function WarMap::MakeSkirmishCampaign makes its
+sectors from, with every random choice resolved from the seed as Start will: each sector in its side's colour (the
+Humans green, the Martians red, no one grey; [Colours] "Map Humans", "Map Martians", "Map no one" as RRGGBB), the
+homes dotted white, and a bar of the three shares under it (the Humans' from the left, the Martians' from the right),
+the two sides' health bar. A battle shows its sector in the defenders' colour and the sector the attack comes from
+in the attackers'. A made earth is made on its own thread, as the earth editor's, and appears when it is ready.
+
 **Neutral sectors** (round 509, `neutral=`): the original's own campaign starts with sectors no one holds, and a
 random campaign's come from the balance as above (a sector held under 0.15 either way). `neutral=N` sets them
 instead: N percent of the sectors that aren't a home, those leaning least either way (the front) first, from 0 (every

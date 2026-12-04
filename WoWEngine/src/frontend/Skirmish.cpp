@@ -27,6 +27,7 @@
 #include "frontend/Briefing.h"
 #include "battlemap/BattleMap.h"
 #include "frontend/Menu.h"
+#include "frontend/MapPreview.h"
 #include "warmap/WarMap.h"
 #include "warmap/WarMapData.h"
 #include "Version.h"
@@ -148,13 +149,39 @@ namespace wow
         return s;
     }
 
+    std::unique_ptr<MapPreviewMenu> FrontEnd::SkirmishPreviewMenu(int id, const skirmish::Settings& choices)
+    {
+        auto m = std::make_unique<MapPreviewMenu>(id, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
+        m->on = ini.GetBool("Modern", "Map preview", false);
+        if (!m->on) return m;
+        // the colours, as hex (RRGGBB) in [Colours]: the classic green for the Humans and red for the Martians
+        auto colour = [&](const char* key, uint32_t fallback) {
+            const std::string v = ini.GetString("Colours", key, "");
+            char* end = nullptr;
+            const unsigned long c = std::strtoul(v.c_str(), &end, 16);
+            return v.empty() || !end || *end ? fallback : 0xFF000000u | uint32_t(c & 0xFFFFFFu);
+        };
+        m->human = colour("Map Humans", m->human);
+        m->martian = colour("Map Martians", m->martian);
+        m->none = colour("Map no one", m->none);
+        // every choice as the game will play it (the seed's draws for those left random), and its earth: a battle's
+        // and a war map's the original's, a Multiverse earth made on its own thread as the earth editor's is
+        m->settings = skirmish::Resolve(choices, NeighboursOf);
+        skirmish::Settings earth = m->settings;
+        if (earth.kind == skirmish::Kind::Battle) { earth.kind = skirmish::Kind::WarMap; earth.sectors = 0; }
+        earthWanted = skirmish::Describe(earth);
+        PumpEarthPreview();
+        m->shown = &earthShown;
+        return m;
+    }
+
     void FrontEnd::KeepSkirmishChoices(const skirmish::Settings& s) { ini.SetString(Section, "Choices", skirmish::Describe(s, true)); }
 
     std::unique_ptr<Screen> FrontEnd::SkirmishMenu()
     {
         const skirmish::Settings s = SkirmishChoices();
         KeepSkirmishChoices(s);
-        auto m = NewMenu(CmdSkirmish);
+        auto m = SkirmishPreviewMenu(CmdSkirmish, s);
         auto text = [&](int id) { return res.String(id); };
         auto fill = [&](int id, const std::string& value) { return enginetext::FillText(text(id), value); };
         const std::string random = text(enginetext::SkRandom);
@@ -235,7 +262,7 @@ namespace wow
     std::unique_ptr<Screen> FrontEnd::SkirmishMoreMenu()
     {
         const skirmish::Settings s = SkirmishChoices();
-        auto m = NewMenu(CmdSkirmishMore);
+        auto m = SkirmishPreviewMenu(CmdSkirmishMore, s);
         auto text = [&](int id) { return res.String(id); };
         auto fill = [&](int id, const std::string& value) { return enginetext::FillText(text(id), value); };
         m->AddHeadingText(text(enginetext::SkMoreHeading));

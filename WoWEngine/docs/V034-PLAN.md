@@ -283,7 +283,7 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   somehow or somewhere always"): the save editor, Edit the game (date, research) and the editors cover part; next a
   state browser listing every value (each side's economy, research, every unit's place and health, every building's
   arrangement) with where it's kept, each editable, and the rules that move them (HOOKS.md) shown beside them
-- [ ] 2.12 A war map preview on the skirmish menus and others (round 457, the owner: "we can give warmap previews on the
+- [x] 2.12 A war map preview on the skirmish menus and others (round 457, the owner: "we can give warmap previews on the
   skirmishes and things like that, but with a red/green combo for the colours instead so that it shows the strength or
   whatever else if there is only 2 players or 2 factions, but this might or I think would only work on larger
   resolutions so that has to be accounted for, this way most menus other than the main campaign menu which doesnt need
@@ -293,7 +293,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   a piece any menu can hold; a Sides view (each sector green for the Humans, red for the Martians, grey for no one,
   the colours in [Colours]); shown only where the window is past 640 x 480 or the menu has room; a bar of the two
   sides' shares under it. Needs the start's owners known before the game is made (the generator's homes and the
-  start file's owners)
+  start file's owners). Done in round 510: [Modern] "Map preview" (off by default) on the Skirmish menu and its More
+  choices, the start from warmap::SkirmishOwners (the same the game makes it from), [Colours] "Map Humans", "Map
+  Martians", "Map no one"; a battle shows its sector and where the attack comes from (SKIRMISH.md "Map preview").
+  Still to come: the campaign maker's and the Load menu's (a save's owners as they are).
 - [x] 2.13 Neutral sectors as a factor for generating earths and sectors (round 457, the owner: "neutral can be a factor
   for map and sector generation too by the way if it isnt already"): it isn't yet. A seed line word for how many start
   held by no one (owner 2), where (between the homes, the edges, islands), and their battle maps' look. (Round 507, the
@@ -313,6 +316,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   scales and faction combinations"): already, shape=original with homes=3:30 puts the Humans at the Grampians on the
   made copy of the original's shape (its borders made); next, the original's own map, borders and pictures untouched,
   with the homes (and the start's HQs, pods and garrisons) put by the line, every faction pairing
+  (Round 510, the owner: "the homes moved thing is also the ability to move the home base in general dont forget unless picking the home hq in generated maps is already a thing, but for the original maps I dont know exactly how it would work or look but see what you can do to convert each map and make the pieces used fit the terrain". So 2.17 is also moving a home base in general. Picking the homes on a made earth
+  is already a thing (homes=H:M, round 453, placeable per sector in the earth editor); for the original's own maps
+  each home's battle map has to be converted: the HQ and its base pieces laid to fit the new sector's terrain.)
 - [ ] 2.18 One icon a unit, recoloured for each side (round 461, the owner: "there are duplicate icons per both factions
   ... icons could be given recolours in the long run, they are just renders mostly"): the sprite files hold each icon
   twice, a copy per faction in its colours; one render, recoloured by the side's colours as the models are

@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Map preview**: with [Modern] "Map preview" on, the Skirmish menus show the war map you're about to play, each sector in its side's colour (the Humans green, the Martians red, no one grey) and a bar of the shares under it, worked out by the same code that makes the game.
 - **Neutral sectors**: a random campaign can start with sectors no one holds, from none to every sector but the two homes. More choices on the Skirmish menu, *Neutral sectors*, or `neutral=` (0-100) in the seed line.
 - **Seed chains**: skirmish seeds played one after another. Ctrl+L on the Skirmish menu, then Seed chains; each result offers Next in the chain, and Add to my chain keeps a game you liked in `SaveGame\Chains\My chain.txt`. Any text file of seed lines there (or in a mod's `Multiverse\Chains`) is a chain.
 - **Saved seeds**: Ctrl+L in any seed box (the Skirmish menu, the earth editor, the campaign maker) lists every seed the game has kept (past skirmishes, Multiverse saves, seed files, mods' seeds); pick one to load it.

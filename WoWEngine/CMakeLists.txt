@@ -54,6 +54,7 @@ add_library(wowcore STATIC
     src/core/Research.cpp
     src/core/Skirmish.cpp
     src/warmap/Generate.cpp
+    src/warmap/SkirmishStart.cpp
     src/warmap/Drawing.cpp
     src/warmap/DrawScript.cpp
     src/core/LandMaker.cpp
@@ -112,7 +113,7 @@ set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_p
 # in its version manifest so saves, records and builds name it. (Round 418, the owner: the version chain kept in order:
 # it's the round's number, raised with each zip, and tests/CoreTests.cpp checks it against docs/PATCHNOTES.md's newest
 # entry and SIEVE-UPDATES.md's newest row, so the three can't drift apart again; it had stood at 370 since round 370.)
-set(WOWENGINE_UPDATE 509)
+set(WOWENGINE_UPDATE 510)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---

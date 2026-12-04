@@ -274,68 +274,26 @@ namespace wow
     // -0.35; a foothold leaves the other side its home and its neighbours only), and each sector's own draw stirs it
     // by up to 0.3. Over 0.15 the player's, under -0.15 the other side's, between them no one's. A held sector's
     // base level and garrison grow with how firmly it's held; each home is a fortress with a full garrison.
+    // (round 510) the leans and owners from warmap::SkirmishOwners, which the menus' previews show too
     bool WarMap::MakeSkirmishCampaign(const skirmish::Settings& s)
     {
         const int home = PlayerHome(), away = OtherHome();
-        auto distances = [](int from) {
-            std::array<int, warmap::SectorCapacity + 1> d;
-            d.fill(99);
-            std::deque<int> q{ from };
-            d[size_t(from)] = 0;
-            while (!q.empty())
-            {
-                const int a = q.front(); q.pop_front();
-                for (const int* n = warmap::Neighbours(a); *n >= 0; n++)
-                    if (*n >= 1 && *n <= warmap::Count() && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
-            }
-            return d;
-        };
-        const auto dHome = distances(home), dAway = distances(away);
+        const warmap::SkirmishStart start = warmap::SkirmishOwners(warmap::Geo(), s, home, away);
         {
             // (round 441) the homes' neighbours in the log: a home none reaches can't start a war
             auto count = [](int from) { int n = 0; for (const int* p = warmap::Neighbours(from); *p >= 0; p++) n++; return n; };
-            SDL_Log("Skirmish campaign: homes %d (%d neighbours) and %d (%d neighbours), %d apart", home, count(home), away, count(away), dHome[size_t(away)]);
+            SDL_Log("Skirmish campaign: homes %d (%d neighbours) and %d (%d neighbours), %d apart", home, count(home), away, count(away), start.apart);
         }
-        skirmish::Stream stir(s.seed, "balance-sectors");
         const double budget = Budgets[std::clamp(s.size, 0, 2)];
         SkirmishResearch(s);
         makingSkirmish = true;
         int held[3] = { 0, 0, 0 };
-        // (round 509, V034-PLAN.md 2.13) each sector's lean first, drawn in the same order as before (so a line
-        // without neutral= makes the same war map), then which are no one's: under 0.15 either way as before, or with
-        // neutral= that share of the sectors that aren't a home, those leaning least (the front) first
-        std::array<double, warmap::SectorCapacity + 1> lean{};
-        std::array<bool, warmap::SectorCapacity + 1> noOne{};
-        for (int sector = 1; sector <= warmap::Count(); sector++)
-        {
-            const double a = dHome[size_t(sector)], b = dAway[size_t(sector)];
-            double v = a + b > 0 ? (b - a) / (a + b) : 0.0;
-            if (s.balance == 1) v += 0.35;
-            else if (s.balance == 2) v -= 0.35;
-            v += (double(stir.Below(1001)) / 1000.0 - 0.5) * 0.6;
-            if (s.balance == 3) v = b <= 1 ? -1.0 : std::max(v, 0.2);
-            if (sector == home) v = 1.0;
-            if (sector == away) v = -1.0;
-            v = std::clamp(v, -1.0, 1.0);
-            // (round 509) with every sector held, one leaning neither way goes to the side whose home is nearer
-            if (s.neutral >= 0 && v == 0.0) v = a <= b ? 0.01 : -0.01;
-            lean[size_t(sector)] = v;
-            noOne[size_t(sector)] = s.neutral < 0 && std::fabs(v) <= 0.15;
-        }
-        if (s.neutral >= 0)
-        {
-            std::vector<int> others;
-            for (int sector = 1; sector <= warmap::Count(); sector++) if (sector != home && sector != away) others.push_back(sector);
-            std::stable_sort(others.begin(), others.end(), [&](int x, int y) { return std::fabs(lean[size_t(x)]) < std::fabs(lean[size_t(y)]); });
-            const size_t count = std::min(others.size(), (others.size() * size_t(s.neutral) + 50) / 100);
-            for (size_t i = 0; i < count; i++) noOne[size_t(others[i])] = true;
-        }
         for (int sector = 1; sector <= warmap::Count(); sector++)
         {
             ClearSide(sector, true);
             ClearSide(sector, false);
-            const double v = lean[size_t(sector)];
-            if (noOne[size_t(sector)]) { held[2]++; RecomputeOwner(sector); continue; }
+            const double v = start.lean[size_t(sector)];
+            if (start.owner[size_t(sector)] == 2) { held[2]++; RecomputeOwner(sector); continue; }
             // (round 509) a sector held though it leans little (neutral=0) still has the smallest garrison a lean of 0.15 would
             const double firm = std::max(std::fabs(v), s.neutral >= 0 ? 0.16 : 0.0);
             const bool players = v > 0;

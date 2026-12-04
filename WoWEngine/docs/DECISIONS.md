@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 510
+
+- **One start, two users**: the leans and owners moved out of WarMap::MakeSkirmishCampaign into
+  warmap::SkirmishOwners, which needs only the earth (its neighbours and homes) and the settings. The game and the
+  preview both call it, so the preview can't drift from what Start makes; a test pins the game's own counts.
+- **Where it goes**: in the menu's left margin (130 x 400 of the menu's own pixels), so it fits at 640 x 480 and grows
+  with Menu scale, rather than needing a wider window. Off by default: the original's menus show no map.
+- **Colours**: the classic green and red (the owner: "the classic red/green as that is the way the colours are for
+  martian/human"), grey for no one, each changeable as RRGGBB, since "all things can, are and should be customisable".
+- **A battle** has no start to show before the war map is made, so it shows what is known: its sector in the
+  defenders' colour and the attackers' sector.
+- **Made earths** are made on their own thread as in the earth editor; the preview appears when done (headless
+  pictures use WOWENGINE_EARTH_SYNC=1).
+- **2.17, the owner's note this round**: "the homes moved thing is also the ability to move the home base in general dont forget unless picking the home hq in generated maps is already a thing, but for the original maps I dont know exactly how it would work or look but see what you can do to convert each map and make the pieces used fit the terrain". Picking the homes on a made earth is already done (homes=H:M,
+  round 453); for the original's own maps the homes' battle maps are to be converted, the HQ and its pieces fitted
+  to the new sector's terrain.
+
 ## Round 509
 
 - **A share, not a count**: `neutral=` is a percent of the sectors that aren't a home, so one line means the same on

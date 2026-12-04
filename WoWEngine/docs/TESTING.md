@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 510) With [Modern] Map preview=1, the Skirmish menu shows the earth at its left: a random campaign in green,
+  red and grey with the homes dotted and the shares bar; Start makes the same owners (count them on the war map's
+  mini-map); changing Britain's balance, Neutral sectors or New seed changes the preview. A battle shows its sector
+  and the attackers' one. A Multiverse earth appears after a moment. Off (the default), no preview.
 - [ ] (round 509) A war map skirmish's More choices shows Neutral sectors: as the balance gives; each click steps none,
   10%, 25%, 50%, 75%, all but the homes, and back. With none every sector is held; with all but the homes only the
   two homes are; the log's "Skirmish campaign: ... no one's" count matches. The same seed with the row on as the

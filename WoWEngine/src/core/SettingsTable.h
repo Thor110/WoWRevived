@@ -75,6 +75,7 @@ namespace wow::settingstable
         { "Modern", "Placement hologram", "0", "1: a building placed from the battle map's Build List is shown as its own model in light green (red\nwhere it can't go) inside the original's outline (round 497); the model when one of its kind is on the map, else\nthe outline alone, as the original's." },
         { "Modern", "Walk about", "0", "On the battle map, F8 pauses the battle and walks about it in first person (single player only;\nREADME-WALKABOUT.txt): arrows or W/S to walk and turn, A/D aside, Page Up/Down to rise, +/- to look, O to fly." },
         { "Modern", "HUD scale", "100", "The size of the maps' panels, in percent: 50 to 300." },
+        { "Modern", "Map preview", "0", "1: the Skirmish menu and its More choices show the earth the game will play on in the menu's left margin\n(round 510, V034-PLAN.md 2.12): each sector in its side's colour at the start, a bar of the shares under it; a\nbattle its sector and where the attack comes from. Made earths appear once made. 0 none, as the original." },
         { "Modern", "Menu layout", "0", "Where the menus' rows sit (round 504, V034-PLAN.md 2.9): 0 the original's, 1 mirrored (the columns\nswapped), 2 flipped (the heading at the foot, the last row at the top; Up and Down follow), 3 both. The plates and\ntext as they are; taken as each menu opens." },
         { "Modern", "HUD layout", "0", "Where the maps' panels sit (round 502, V034-PLAN.md 2.9): 0 the original's, 1 mirrored (the war map's\npanel and calendar and the battle map's minimap and group icons on the other side), 2 flipped (top for bottom),\n3 both. Only where things are: the pictures and the text are drawn as they are." },
         { "Layout", "war map panel", "0 0", "(round 505) The war map's panel (frame, view buttons, Research, minimap) moved this many pixels right and\ndown (negative: left, up), after HUD layout; kept on the screen. Wins over a mod's layout.txt." },
@@ -240,6 +241,9 @@ namespace wow::settingstable
         // [Colours]
         { "Colours", "Hue Humans", "0", "The battle map's Human units' colours turned round the colour wheel, in degrees (0 as the original;\nGame Options, Colours sets it)." },
         { "Colours", "Hue Martians", "0", "The same for the Martians' units." },
+        { "Colours", "Map Humans", "2E9A3C", "With Map preview: the Humans' sectors' colour, RRGGBB in hex (round 510; the classic green)." },
+        { "Colours", "Map Martians", "C83030", "With Map preview: the Martians' sectors' colour, RRGGBB in hex (round 510; the classic red)." },
+        { "Colours", "Map no one", "7C7C7C", "With Map preview: the colour of sectors no one holds, RRGGBB in hex (round 510)." },
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
         { "Mods", "Enabled", "", "The mods turned on: their folders in Mods (the main folder's), a \"|\" apart, the first winning where two change\none file (Game Options, Mods sets it; used from the next start; README-MODS.txt)." },
         { "Editor", "Most to a group", "8", "The save editor's most units to a group for the original game (round 387): a group past it shows in red,\nwith the warning that the original would crash on it; still saved as asked, up to the save's own 256." },

@@ -198,6 +198,8 @@ namespace wow
         bool SkirmishCommand(const Command& command);
         std::unique_ptr<Screen> SkirmishMenu();
         std::unique_ptr<Screen> SkirmishMoreMenu();    // (update 355)
+        // (round 510, V034-PLAN.md 2.12) a skirmish menu with its earth's preview beside it ([Modern] "Map preview")
+        std::unique_ptr<class MapPreviewMenu> SkirmishPreviewMenu(int id, const skirmish::Settings& choices);
         // (round 507, V034-PLAN.md 2.6) every seed line the game has kept (core/SeedBook.h), and the list a seed box
         // loads one from: target 0 the Skirmish menu, 1 the earth editor, 2 the campaign maker
         std::vector<seedbook::Saved> SavedSeeds() const;

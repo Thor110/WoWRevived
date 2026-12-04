@@ -1,4 +1,5 @@
 // Skirmish seeds and settings (src/core/Skirmish, docs/SKIRMISH.md): no game files are needed.
+#include "warmap/SkirmishStart.h"
 #include "Test.h"
 #include "core/Skirmish.h"
 
@@ -129,6 +130,29 @@ TEST("skirmish: neutral= (round 509): a war map's only, written only when set, 0
     CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap neutral=-5")->neutral, -1);
     s.kind = skirmish::Kind::Battle;                                          // (a battle has no sectors to leave)
     CHECK(skirmish::Describe(s).find("neutral=") == std::string::npos);
+}
+
+TEST("skirmish: a random campaign's start from its earth alone (round 510): the preview's, as the game makes it")
+{
+    const auto& g = wow::warmap::OriginalGeography();
+    skirmish::Settings s;
+    s.seed = *skirmish::ParseCode("4F2A-91C3-0000-2");
+    s.kind = skirmish::Kind::WarMap;
+    s.balance = 0;
+    // (the game's own log for this line: 13 the player's, 12 the other side's, 5 no one's; homes 30 and 3, 6 apart)
+    auto start = wow::warmap::SkirmishOwners(g, s, 30, 3);
+    CHECK_EQ(start.held[0], 13); CHECK_EQ(start.held[1], 12); CHECK_EQ(start.held[2], 5);
+    CHECK_EQ(start.apart, 6);
+    CHECK_EQ(int(start.owner[30]), 0); CHECK_EQ(int(start.owner[3]), 1);
+    s.neutral = 0;
+    start = wow::warmap::SkirmishOwners(g, s, 30, 3);
+    CHECK_EQ(start.held[2], 0);
+    s.neutral = 50;
+    start = wow::warmap::SkirmishOwners(g, s, 30, 3);
+    CHECK_EQ(start.held[2], 14);                      // (half the 28 that aren't a home)
+    s.neutral = 100;
+    start = wow::warmap::SkirmishOwners(g, s, 30, 3);
+    CHECK_EQ(start.held[0], 1); CHECK_EQ(start.held[1], 1); CHECK_EQ(start.held[2], 28);
 }
 
 TEST("skirmish: a known seed draws what it always has (the format is fixed)")

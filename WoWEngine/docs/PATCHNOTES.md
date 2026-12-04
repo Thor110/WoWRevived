@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-510 (round 510, v0.3.4 update 510)
+
+- **Map preview on the skirmish menus** (V034-PLAN.md 2.12, an option: Modern Gameplay's [Modern] "Map preview", off
+  by default): the Skirmish menu and its More choices show the earth you're about to play, beside the menu. A random
+  campaign's every sector is in its side's colour at the start (the Humans green, the Martians red, no one grey), the
+  homes dotted, and under it a bar of the shares, the two sides' health bar. It is worked out by the same code that
+  makes the war map, so what the preview shows is what Start gives; change the balance, neutral sectors or the seed
+  and it changes with them. A battle shows its sector and where the attack comes from. A made (Multiverse) earth
+  appears once it's made. The colours are [Colours] "Map Humans", "Map Martians" and "Map no one".
+- Underneath: the random campaign's start (each sector's lean and owner) is its own piece (warmap/SkirmishStart),
+  tested against the game's own counts (158 tests now).
+
 ## WoWEngine-update-509 (round 509, v0.3.4 update 509)
 
 - **Neutral sectors in random campaigns** (V034-PLAN.md 2.13): the original's campaign starts with sectors no one

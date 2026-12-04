@@ -20,6 +20,7 @@
 #include "frontend/Briefing.h"
 #include "frontend/Menu.h"
 #include "warmap/WarMapData.h"
+#include "warmap/SkirmishStart.h"
 
 #include <algorithm>
 #include <array>
@@ -36,6 +37,7 @@ namespace wow
 {
     // (round 478) a skirmish battle's choices for one side's force (core/Skirmish.h attackunits= / defendunits=, builders=)
     struct SkirmishForceChoices { std::map<int, int> units; int builders = skirmish::OldBuilders; };
+
 
     class WarMap : public Screen, public BuildHost
     {
