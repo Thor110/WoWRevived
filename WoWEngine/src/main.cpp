@@ -3,6 +3,8 @@
 #include "Version.h"
 #include "core/EngineText.h"
 #include "core/Hooks.h"
+#include "core/SaveBlocks.h"
+#include "core/SaveFile.h"
 #include "core/Skirmish.h"
 #include "warmap/Generate.h"
 #include "warmap/DrawScript.h"
@@ -175,6 +177,13 @@ namespace
             std::printf("%s: %s\n  %s\n", argv[2], wow::hooks::VerdictName(c.verdict), c.reason.c_str());
             if (!c.renameTo.empty()) std::printf("  rename to: %s\n", c.renameTo.c_str());
             for (const std::string& w : c.cautions) std::printf("  caution: %s\n", w.c_str());
+            // (round 517, V034-PLAN.md 2.16) each block's version: the width its largest count needs
+            try
+            {
+                const wow::SaveFile save = wow::SaveFile::Parse(b);
+                std::printf("  blocks: %s\n", wow::SaveBlocksLine(wow::SaveBlocks(save)).c_str());
+            }
+            catch (...) {}
             // (update 327, docs/SAVES.md) each target game, as the launchers would ask it
             if (c.verdict != wow::hooks::Verdict::NotASave)
             {

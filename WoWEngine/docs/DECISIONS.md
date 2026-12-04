@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 517
+
+- **2.16, each block its own version**: the original's save keeps every count as a u32 (WMOB lists, BMOL, MPAD,
+  routes), so there's no narrow field to widen: the owner's "v1 a byte, v2 two bytes" is the width each block's
+  counts need, and the save's shape is what says it. So the versions are computed from the save (core/SaveBlocks), not
+  stored: a stored copy could disagree with the counts it describes, a computed one can't. The one block the engine
+  adds itself ("SCTN") carries its own version as it already did.
+- **v1 holds 256**: a count of 1-256 fits a byte stored less one, as the original's files store their counts (OBJ.ojd's
+  record 61) and as the owner put it ("unit groups can only be 256 large, or if larger it uses v2"). v2 to 65,536, v3
+  to 2^24, v4 past it.
+- **Two questions a block answers**: its width (which form can hold it) and whether WoW.exe plays it (from
+  core/OriginalLimits.h: 30 sectors, 5 battle units a group, 8 pods; the lists, messages and routes are the original's
+  heap lists, no limit but memory). A save is the original's wherever every block is both v1 and the original's.
+- Shown by --check-save now; the save editor and the launchers' scan (2.15, next) will read the same function.
+
 ## Round 516
 
 - **2.19, the original's limits**: measured in WoW.exe itself (objdump of resources/original/WoW_patched.exe), with

@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Save blocks by version**: `WoWEngine --check-save <save>` lists each block (sectors, lists, groups, messages, routes, pods) with the width its largest count needs, v1 a byte up to v4, and which are past what the original plays.
 - **The original's limits**: ENGINE_LIMITS.md lists what WoW.exe holds (unit types, AI types, texts, sounds, sectors, objects, the AI's slots), each with where it was found; `wowdump --limits <game folder>` checks a mod's .ojd files against them.
 - **Icon frames by use**: `wowdump --icon-frames OBJ.ojd` lists what each Build List icon frame is for (own pictures, greys, the other side's, the never-drawn leftovers, the empty ones), for packs that want to leave the unused ones out.
 - **Scenery in the Build Lists** (editor): with [Editor] "Scenery in the Build Lists", a constructor's Build List in the battle map editor ends with every piece of scenery (349 types), each with its made icon; pick one and click it down on the map, its own model as the placement hologram.

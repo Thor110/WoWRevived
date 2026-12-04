@@ -394,7 +394,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   help organise everything"): every OBJ.ojd record, scenery and trees included, given an icon (2.20) and offered by the
   Build Lists and U alike, sorted and limited by the records' own fields (category, faction, builders, max per
   sector), so the menus are the .ojd's organisation rather than lists kept by hand
-- [ ] 2.16 Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
+- [x] 2.16 (Done round 517: core/SaveBlocks, each block's version from its largest count, --check-save; DECISIONS.md
+  round 517) Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
   width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
 - [ ] 2.15 Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
   stuff for the launcher, it should always work and be able to fix or update saves, even old game ones etc ... plus the

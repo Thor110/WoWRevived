@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-517 (round 517, v0.3.4 update 517)
+
+- **Each block of a save with its own version** (V034-PLAN.md 2.16, SAVES.md "Each block's own width"): a save's
+  blocks (the sectors, a sector's lists, a group's battle units, the messages, the routes, a route's units, the pods)
+  each have a version, the width their largest count needs: v1 up to 256 (a byte, the owner's "unit groups can only be
+  256 large"), v2 two bytes, v3 three, v4 past that. `WoWEngine --check-save` prints a line of them, and which are past
+  what WoW.exe plays (a group of 12 is v1 but past the original's 5; 45 sectors v1 but past its 30).
+- Worked out from the save itself, nothing new written: the original's layout keeps its counts in u32s, so every
+  block still reads as it is, and the shape alone says what it needs. The one block the engine writes on its own,
+  "SCTN" (round 492, sectors past 30), already carries its version.
+- 163 tests now.
+
 ## WoWEngine-update-516 (round 516, v0.3.4 update 516)
 
 - **The original's limits measured** (V034-PLAN.md 2.19): ENGINE_LIMITS.md "The .ojd files and the executable's

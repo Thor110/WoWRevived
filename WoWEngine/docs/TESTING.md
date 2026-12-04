@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 517) `WoWEngine --check-save Human.000`: a "blocks:" line, every block v1, nothing past the original's;
+  a save with a group made 12 in the war map editor (+): "a group's battle units 12 (v1, past the original's 5)".
 - [ ] (round 516) `wowdump --limits <game folder>`: four lines, unit types, text lines and sounds "full to its last
   id", AI types up to 630; a mod's OBJ.ojd with a type past 1008 says PAST and the command fails.
 - [ ] (round 515) `wowdump --icon-frames OBJ.ojd` (the developer tools build): both files listed, 300 frames each, the

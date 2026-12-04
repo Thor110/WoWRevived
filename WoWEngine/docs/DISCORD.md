@@ -211,3 +211,4 @@ new lines go at the end.
 - Editor: with Scenery in the Build Lists, a constructor's Build List ends with every house, tree, lamp and rock in the game, each with its icon; pick one and click it down on the map as often as you like.
 - For pack makers: wowdump --icon-frames lists what every Build List icon frame is for, so the never-drawn leftovers can be left out of a pack.
 - The original game's limits, measured in its executable: 1009 unit types, 696 AI types, 1333 text lines and 450 sounds (all but AI full on the disc), 4096 objects in a battle's view, and more, in ENGINE_LIMITS.md; wowdump --limits checks a mod's files against them.
+- --check-save now lists each block of a save with its version (v1 a byte's worth, v2 two bytes...) and says which are past what the original game plays.

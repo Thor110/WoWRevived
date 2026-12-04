@@ -642,3 +642,40 @@ TEST("save bridge: what a conversion for the original changes by itself is liste
     CHECK(sectors);
     CHECK(split);
 }
+
+#include "core/SaveBlocks.h"
+
+TEST("save blocks: each its own version, the width its largest count needs (round 517, V034-PLAN.md 2.16)")
+{
+    CHECK_EQ(BlockVersion(0), 1);
+    CHECK_EQ(BlockVersion(256), 1);         // one lead and 255 more: a byte, stored less one
+    CHECK_EQ(BlockVersion(257), 2);
+    CHECK_EQ(BlockVersion(65536), 2);
+    CHECK_EQ(BlockVersion(65537), 3);
+    CHECK_EQ(BlockVersion(uint64_t(1) << 24), 3);
+    CHECK_EQ(BlockVersion((uint64_t(1) << 24) + 1), 4);
+    SaveFile s = MakeSave();
+    auto find = [](const std::vector<SaveBlock>& all, const std::string& name) {
+        for (const SaveBlock& b : all) if (b.name == name) return b;
+        return SaveBlock{};
+    };
+    std::vector<SaveBlock> blocks = SaveBlocks(s);
+    CHECK_EQ(int(find(blocks, "sectors").most), 30);
+    CHECK(find(blocks, "sectors").Original() && find(blocks, "sectors").Version() == 1);
+    // a group of 12: still v1, but past what the original makes
+    s.Sector(3).lists[0].push_back(SaveObject::MakeUnit(62, 0, 3, 12, 100, false));
+    blocks = SaveBlocks(s);
+    const SaveBlock group = find(blocks, "a group's battle units");
+    CHECK_EQ(int(group.most), 12);
+    CHECK_EQ(group.Version(), 1);
+    CHECK(!group.Original());
+    CHECK(find(blocks, "a sector's list").most >= 1);
+    // 45 sectors: v1 (a byte holds them), past the original's 30
+    s.Sector(45).SetOwner(1);
+    blocks = SaveBlocks(s);
+    CHECK_EQ(int(find(blocks, "sectors").most), 45);
+    CHECK(!find(blocks, "sectors").Original());
+    const std::string line = SaveBlocksLine(blocks);
+    CHECK(line.find("sectors 45 (v1, past the original's 30)") != std::string::npos);
+    CHECK(line.find("a group's battle units 12 (v1, past the original's 5)") != std::string::npos);
+}

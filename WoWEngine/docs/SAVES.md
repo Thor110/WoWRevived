@@ -92,6 +92,11 @@ the tip of the original game complexity save lens".
   so a reader finds it from the end. The tag's campaign word has WideSectors (0x4000); an engine from before refuses
   it. A save of 30 or fewer is byte for byte as before. (core/SaveFile.h; SaveTests "sectors past 30".)
 
+- **(Round 517) Every block's version, done**: worked out from the save (core/SaveBlocks.h), the width each block's
+  largest count needs: v1 up to 256, v2 up to 65,536, v3 up to 2^24, v4 past; beside it whether WoW.exe plays it.
+  `--check-save` prints them. Nothing is written for it: the original's counts are u32s already, so the shape alone
+  says each block's version, and SCTN keeps its own.
+
 The owner took this further for Sieve (round 459): addresses written as scales (`symbol^n`), counts by their byte-sized
 factors (128 = 64 x 2 = 32 x 4 = 16 x 8, each layer up to 256 by 256), aimed at real files' patterns; his words are in
 SIEVE-PROJECTS.md "Sieve ideas to take up when Sieve is booted".
