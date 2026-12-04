@@ -93,6 +93,7 @@ check boxes, and each box is a setting in WoWRevived.ini that can be set there a
 | War map status strip | `[Modern]` "War map status strip" | off | at once |
 | Group keys and Shift select | `[Modern]` "Selection keys" | on | the next battle |
 | More save slots | `[Modern]` "More save slots" | on | the next time the Load or Save menu opens |
+| Sort saves | `[Modern]` "Sort saves" (0 by slot, 1 newest first, 2 by campaign then newest) | 0 | the next time a Load menu opens (round 519) |
 | Battle zoom (+, -, wheel, R) | `[Modern]` "Battle zoom" | on | at once |
 | HUD scale (a slider) | `[Modern]` "HUD scale" | 100 | at once |
 | HUD layout (a slider, round 502) | `[Modern]` "HUD layout" | 0 | at once |

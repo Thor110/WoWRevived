@@ -336,13 +336,13 @@ namespace wow
         {
             std::vector<int> all;
             for (int slot : CustomSlots(true)) all.push_back(slot + CustomSlot);
-            return all;
+            return SortLoadSlots(std::move(all));
         }
         if (load && multiverseLoad)
         {
             std::vector<int> all;
             for (int slot : MultiverseSlots(true)) all.push_back(slot + MultiverseSlot);
-            return all;
+            return SortLoadSlots(std::move(all));
         }
         // (round 369) a Multiverse game's: this faction's saves in GameSave, then the lowest number free
         if (!load && MultiverseGame())
@@ -358,7 +358,7 @@ namespace wow
         {
             std::vector<int> all = SavedSlots();
             for (int slot : SavedSlots(true)) all.push_back(slot + CivilSlot);
-            return all;
+            return SortLoadSlots(std::move(all));
         }
         // MODERN (update 246): a custom campaign's: this faction's saves, then the lowest number no custom save of
         // either faction has (the other faction's are never offered to be replaced)
@@ -378,6 +378,51 @@ namespace wow
         for (int slot = SaveSlot::Last + 1; slot <= LastSlot(); slot++)
             if (!std::binary_search(saved.begin(), saved.end(), slot)) { slots.push_back(slot); break; }
         std::sort(slots.begin(), slots.end());
+        return slots;
+    }
+
+    // (round 518, V034-PLAN.md 2.15) [Modern] "Sort saves": 0 by slot (the game's order), 1 the newest game date first,
+    // 2 by campaign (the regular campaign, the civil war, each custom campaign by its file, each made earth) and the
+    // newest first within each. A save that can't be read keeps its place at the end.
+    std::vector<int> FrontEnd::SortLoadSlots(std::vector<int> slots) const
+    {
+        const int mode = ini.GetInt("Modern", "Sort saves", 0);
+        if (mode != 1 && mode != 2) return slots;
+        struct Key { std::string campaign; uint64_t date = 0; bool read = false; };
+        std::map<int, Key> keys;
+        for (int slot : slots)
+        {
+            std::string path;
+            Key k;
+            if (slot >= MultiverseSlot) { path = SaveSlot::MultiversePath(slot - MultiverseSlot); k.campaign = "3"; }
+            else if (slot >= CustomSlot)
+            {
+                path = SaveSlot::CustomPath(slot - CustomSlot);
+                k.campaign = "2";
+                if (auto link = files.Resolve(path + ".campaign")) k.campaign += ReadFileText(*link);
+            }
+            else { path = SaveSlot::GamePath(res.Human(), slot % CivilSlot, slot >= CivilSlot); k.campaign = slot >= CivilSlot ? "1" : "0"; }
+            if (auto file = files.Resolve(path))
+            {
+                std::vector<uint8_t> data = ReadFileBytes(*file);
+                const bool tagged = data.size() >= EngineSaveHeader && std::memcmp(data.data(), EngineSaveTag, 4) == 0;
+                try
+                {
+                    const SaveInfo info = SaveInfo::Read(std::span<const uint8_t>(data).subspan(tagged ? EngineSaveHeader : 0));
+                    k.date = uint64_t(info.Year()) << 32 | uint64_t(info.Month()) << 24 | uint64_t(info.Day()) << 16 |
+                             uint64_t(info.Hour()) << 8 | uint64_t(info.Minute());
+                    k.read = true;
+                }
+                catch (...) {}
+            }
+            keys[slot] = k;
+        }
+        std::stable_sort(slots.begin(), slots.end(), [&](int a, int b) {
+            const Key &x = keys[a], &y = keys[b];
+            if (x.read != y.read) return x.read;
+            if (mode == 2 && x.campaign != y.campaign) return x.campaign < y.campaign;
+            return x.date > y.date;
+        });
         return slots;
     }
 

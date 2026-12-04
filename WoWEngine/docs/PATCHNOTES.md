@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-519 (round 519, v0.3.4 update 519)
+
+- **The Load lists sorted** (V034-PLAN.md 2.15, its second part, and with it 2.15 done): [Modern] "Sort saves", 0 by
+  slot as the game lists them (the default), 1 the newest game date first, 2 by campaign (the regular campaign, the
+  civil war, each custom campaign by its file, each made earth) and the newest first in each. A save that can't be
+  read keeps to the end. The regular, custom and Multiverse Load menus all follow it.
+- The launchers sort by the same through `WoWEngine --scan-saves <folder>` (round 518), which groups every save by
+  game, campaign and earth, newest last within each.
+
 ## WoWEngine-update-518 (round 518, v0.3.4 update 518)
 
 - **Saves scanned, fixed and sorted** (V034-PLAN.md 2.15, its first part): `WoWEngine --scan-saves <folder>` says of

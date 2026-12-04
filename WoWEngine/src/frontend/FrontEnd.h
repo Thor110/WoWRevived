@@ -737,6 +737,7 @@ namespace wow
         int HighestSave() const;
         std::vector<int> SavedSlots(bool civilWar = false) const;
         std::vector<int> MenuSlots(bool load) const;
+        std::vector<int> SortLoadSlots(std::vector<int> slots) const;   // (round 518) [Modern] "Sort saves"
         void AddSlotPageButtons(Menu& m, size_t listed);
         std::string campaignName;  // byte_4D1448: its name, up to 36 characters
         int insertCdNext = 0;      // the command the Insert CD menu sends once the disc is there

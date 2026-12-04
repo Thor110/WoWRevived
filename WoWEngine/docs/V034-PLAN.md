@@ -397,8 +397,8 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 - [x] 2.16 (Done round 517: core/SaveBlocks, each block's version from its largest count, --check-save; DECISIONS.md
   round 517) Each block of a save with its own version and width (round 459, the owner: SAVES.md "Each block's own
   width"): the extended form a block at a time, v1 the original's widths, v2 two bytes, only where needed
-- [ ] 2.15 (Round 518: the scan and fix, core/SaveSort, --scan-saves [--fix]; next the Load lists and the launcher
-  sorted by it) Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
+- [x] 2.15 (Done round 519: round 518's scan and fix, core/SaveSort, --scan-saves [--fix]; round 519 the Load
+  lists, [Modern] "Sort saves"; DECISIONS.md rounds 518-519) Saves always fixed, updated and sorted (round 457, the owner: "with all the save fixing stuff and save scaling
   stuff for the launcher, it should always work and be able to fix or update saves, even old game ones etc ... plus the
   detection system can try to make sure it always knows what game or campaign it is for and keep things organised"):
   every save, the original game's and every engine version's, read, repaired where it can be and brought up to the

@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 519
+
+- **Sorting the Load lists is an option, off**: the game lists saves by slot and a player who numbers their saves
+  keeps that; "Sort saves" 1 puts the newest game date first, 2 groups by campaign first (as the scan does) and then
+  newest first. The date is the game's own calendar (SaveInfo), not the file's time, so a copied save keeps its place.
+- **One reading of a save for every list**: the Load menus read just the start of each save (SaveInfo) to stay quick
+  with 999 slots; the scan (round 518) reads it all. Both order by the same thing, the campaign and then the date.
+- **The launcher**: WoW Engine's own launcher doesn't list saves; WoWRevived's C# launcher already calls the engine's
+  --check-save, and --scan-saves gives it the grouped, sorted list with one call (SAVES.md "Next" item 1).
+- Tested in the game (agent mode): four saves, the 2/9/1898 one listed first and loaded from the top entry.
+
 ## Round 518
 
 - **2.15 in two parts**: the scan and the fix first (core/SaveSort, `--scan-saves`), as one function the launchers,
