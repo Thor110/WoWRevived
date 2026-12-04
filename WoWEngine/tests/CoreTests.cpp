@@ -728,3 +728,12 @@ TEST("seed book: a row's summary")
     const wow::seedbook::Saved s{ "v3 seed=0Z5P-3GHC-7MM0-4 kind=multiverse faction=1 sectors=12 hour=1", "Multiverse.001" };
     CHECK(wow::seedbook::Summary(s) == "0Z5P-3GHC-7MM0-4  multiverse 12  (Multiverse.001)");
 }
+TEST("seed book: a chain's lines, a line each or joined by bars")
+{
+    const auto a = wow::seedbook::ChainLines("# my chain\r\nv3 seed=AAAA-BBBB-CCCC-1 kind=battle\r\n\r\nv3 seed=DDDD-EEEE-FFFF-2 kind=battle sector=3\r\nnot one\r\n");
+    CHECK_EQ(a.size(), size_t(2));
+    CHECK(a[1] == "v3 seed=DDDD-EEEE-FFFF-2 kind=battle sector=3");
+    const auto b = wow::seedbook::ChainLines("v3 seed=AAAA-BBBB-CCCC-1 kind=battle | v3 seed=DDDD-EEEE-FFFF-2 kind=battle | junk");
+    CHECK_EQ(b.size(), size_t(2));
+    CHECK(b[0] == "v3 seed=AAAA-BBBB-CCCC-1 kind=battle");
+}

@@ -239,9 +239,10 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
 - [x] 2.5 The AI editor and the OJD editor in the engine (F2, F1; WoW Viewer's now), a TEXT.ojd editor that adds
   strings (FORMATS.md gap 1) (done with 1.7j: the AI editor round 490, Ctrl+F7; the TEXT, OBJ and SFX editors round
   491, Ctrl+F8-F10, the TEXT editor's *Add a record* adding strings within the original's ids 0-1332)
-- [~] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (round 507:
+- [x] 2.6 Seeds everywhere finished (A5): every seed box loads any saved seed, Ctrl+C / Ctrl+V, chains (round 507:
   every kept seed in one list, core/SeedBook.h, Ctrl+L or a Saved seeds row in every seed box; Ctrl+C / Ctrl+V since
-  round 373. Left: the chains)
+  round 373. Round 508: seed chains, SaveGame\Chains and Multiverse\Chains, Next in the chain on each result, Add to my
+  chain; 2.6 done)
 - [x] 2.8 One full-screen flow through everything (round 455, the owner: "for the editor flow I meant for essentially
   the thing to be full screen and for you to be able to cycle through all view modes and all editor modes would flow
   such that you could generate, click a sector, go into battle map, go into battlemap editor etc"): the drawing and

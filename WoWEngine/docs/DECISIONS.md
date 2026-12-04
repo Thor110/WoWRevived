@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 508
+
+- **What a chain is**: games played one after another, each a seed line, kept as a plain text file (a line a game, or
+  one line split by ` | ` to pass on in a message). Plain files, so a chain is made by hand, by a mod, or in the game
+  (Add to my chain), and nothing about it is hidden in the ini.
+- **Battles chain; campaigns start**: a skirmish battle has a result screen, so that is where a chain goes on. A line
+  of a war map or Multiverse kind in a chain starts that game as the Skirmish menu would; it is a campaign of its own,
+  so the chain doesn't go on past it.
+- **Leaving and staying**: Again keeps the chain (a game retried counts once, its last result kept); Start and A new
+  seed are the player's own games, so they end it. The tally is shown once the last game is played.
+- 2.6 done: seeds load anywhere, copy and paste, and chain.
+
 ## Round 507
 
 - **Neutral sectors (the owner, for 2.13)**: "I believe the original game has some sectors start neutral so

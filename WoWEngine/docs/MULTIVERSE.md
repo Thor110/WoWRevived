@@ -116,7 +116,7 @@ battle map editor (terrain brush: raise, lower, flatten, water; a pod placer; ke
 border tools (roughen between two points, roughen all, drag a sector's points; kept with the earth), X5 the editors
 linked (save editor, campaign maker, earth editor, battle map editor reaching each other), X6 seeds everywhere
 (Ctrl+C / Ctrl+V done; loading seeds back from every place the game saves one done in round 507, Ctrl+L or Saved
-seeds in every seed box, core/SeedBook.h; seed chains).
+seeds in every seed box, core/SeedBook.h; seed chains done in round 508, SaveGame\Chains).
 
 **Round 374, the battle map editor (X3)**: in the editor on a battle map, Page Up / Page Down raise and lower the
 ground under the mouse (a radius of 5 vertices, falling off), End flattens it to the middle's height, (round 410) Shift+C

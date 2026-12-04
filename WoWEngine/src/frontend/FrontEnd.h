@@ -202,6 +202,15 @@ namespace wow
         // loads one from: target 0 the Skirmish menu, 1 the earth editor, 2 the campaign maker
         std::vector<seedbook::Saved> SavedSeeds() const;
         std::unique_ptr<Screen> SeedBookMenu(int target, int page);
+        // (round 508) seed chains: a chain's games played one after another, each result kept (-1 not played yet, 0
+        // lost, 1 won); chainAt the game being played, -1 with no chain going
+        std::vector<std::filesystem::path> SeedChainFiles() const;
+        std::unique_ptr<Screen> SeedChainsMenu(int page, const std::string& note = {});
+        void PlayChainGame(int at);
+        std::vector<std::string> chainLines;
+        std::vector<int> chainResults;
+        int chainAt = -1;
+        std::string chainName;
         bool SeedBookCommand(const Command& command);
         // (round 478) a skirmish battle's force by unit type: param side x 10 + faction (side 0 the attackers, 1 the
         // defenders); each type a tick (in the force at all) and beside it its number (from the seed, or exactly N)

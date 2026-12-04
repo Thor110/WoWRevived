@@ -78,6 +78,10 @@ namespace wow
         constexpr int CmdEarthDrawNewSeed = 0x907E; // (round 453) a new seed's earth drawn (param 1: the one before, back)
         constexpr int CmdSeedBook = 0x90A1;         // (round 507) the saved seeds: param target x 10000 + page
         constexpr int CmdSeedPick = 0x90A2;         //  one loaded: param target x 100000 + its place in the list
+        constexpr int CmdSeedChains = 0x90A3;       // (round 508) the seed chains: param the page
+        constexpr int CmdChainPlay = 0x90A4;        //  one played from its first game: param its place in the list
+        constexpr int CmdChainNext = 0x90A5;        //  the chain's next game (a skirmish's result)
+        constexpr int CmdChainAdd = 0x90A6;         //  the game just played added to My chain.txt
         constexpr int CmdCampaignMakerMenu = 0x9045;
         constexpr int CmdMainMenu = 0x90;
         constexpr int CmdEditors = 0x907F;          // (round 453) the editors' list; param 1-10 one of them (Ctrl+F1-F10)
@@ -2191,6 +2195,8 @@ namespace wow
         const int pages = std::max(1, int((book.size() + size_t(per) - 1) / size_t(per)));
         page = std::clamp(page, 0, pages - 1);
         m->AddHeadingText(res.String(enginetext::SbHeading) + (pages > 1 ? " " + std::to_string(page + 1) + "/" + std::to_string(pages) : std::string()));
+        // (round 508) the chains first, for the Skirmish menu (a chain is games played, not a seed for a box)
+        if (target == 0) m->AddButtonText(CmdSeedChains, enginetext::FillText(res.String(enginetext::ScChains), std::to_string(SeedChainFiles().size())), 0);
         if (book.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::SbNone)));
         for (size_t i = size_t(page) * size_t(per); i < book.size() && i < size_t(page + 1) * size_t(per); i++)
         {
@@ -2206,8 +2212,102 @@ namespace wow
         return m;
     }
 
+    // (round 508, V034-PLAN.md 2.6) the chains: the player's own (SaveGame\Chains) first, then the game's and each mod's
+    // (Multiverse\Chains), each a text file of seed lines
+    std::vector<std::filesystem::path> FrontEnd::SeedChainFiles() const
+    {
+        namespace fs = std::filesystem;
+        std::vector<fs::path> out;
+        std::error_code ec;
+        const fs::path mine = SaveFolder() / "Chains";
+        if (fs::is_directory(mine, ec))
+        {
+            for (const auto& e : fs::directory_iterator(mine, ec))
+                if (e.is_regular_file(ec) && e.path().extension() == ".txt") out.push_back(e.path());
+            std::sort(out.begin(), out.end());
+        }
+        for (const fs::path& f : TextFilesIn(files, "Multiverse\\Chains")) out.push_back(f);
+        // (a file without a seed line isn't a chain)
+        std::erase_if(out, [](const fs::path& f) { return seedbook::ChainLines(ReadFileText(f)).empty(); });
+        return out;
+    }
+
+    std::unique_ptr<Screen> FrontEnd::SeedChainsMenu(int page, const std::string& note)
+    {
+        const auto chains = SeedChainFiles();
+        auto m = NewMenu(CmdSeedChains);
+        const int per = PageRows(6, "Seeds");
+        const int pages = std::max(1, int((chains.size() + size_t(per) - 1) / size_t(per)));
+        page = std::clamp(page, 0, pages - 1);
+        m->AddHeadingText(res.String(enginetext::ScHeading) + (pages > 1 ? " " + std::to_string(page + 1) + "/" + std::to_string(pages) : std::string()));
+        if (!note.empty()) m->AddTextBlock(m->WrapBlock(note));
+        if (chains.empty()) m->AddTextBlock(m->WrapBlock(res.String(enginetext::ScNone)));
+        for (size_t i = size_t(page) * size_t(per); i < chains.size() && i < size_t(page + 1) * size_t(per); i++)
+        {
+            const auto lines = seedbook::ChainLines(ReadFileText(chains[i]));
+            m->AddButtonText(CmdChainPlay, enginetext::FillText(enginetext::FillText(res.String(enginetext::ScRow), chains[i].stem().string()), std::to_string(lines.size())), int(i));
+            m->SetLastTip(chains[i].string());
+        }
+        if (pages > 1) m->AddButtonText(CmdSeedChains, res.String(enginetext::EdMoreTypes), (page + 1) % pages);
+        m->AddBottomButton(CmdSeedBook, 0x40F);
+        m->SetPrevious(CmdSeedBook);
+        return m;
+    }
+
+    // a chain's game started as the Skirmish menu would start it, its line kept as the menu's choices
+    void FrontEnd::PlayChainGame(int at)
+    {
+        if (at < 0 || size_t(at) >= chainLines.size()) { chainAt = -1; return; }
+        const auto parsed = skirmish::Parse(chainLines[size_t(at)]);
+        if (!parsed) { chainAt = -1; return; }
+        chainAt = at;
+        SDL_Log("Seeds: the chain %s, game %d of %zu: %s", chainName.c_str(), at + 1, chainLines.size(), chainLines[size_t(at)].c_str());
+        KeepSkirmishChoices(*parsed);
+        StartSkirmish(*parsed);
+    }
+
     bool FrontEnd::SeedBookCommand(const Command& command)
     {
+        switch (command.id)
+        {
+        case CmdSeedChains:
+            ShowMenu(SeedChainsMenu(command.param), CmdSeedBook);
+            return true;
+        case CmdChainPlay:
+        {
+            const auto chains = SeedChainFiles();
+            if (command.param < 0 || size_t(command.param) >= chains.size()) return true;
+            chainLines = seedbook::ChainLines(ReadFileText(chains[size_t(command.param)]));
+            chainResults.assign(chainLines.size(), -1);
+            chainName = chains[size_t(command.param)].stem().string();
+            PlayChainGame(0);
+            return true;
+        }
+        case CmdChainNext:
+            PlayChainGame(chainAt + 1);
+            return true;
+        case CmdChainAdd:
+        {
+            // the game just played, as the result screen shows it, added to the end of My chain.txt
+            if (!skirmishLast) return true;
+            std::error_code ec;
+            const std::filesystem::path folder = SaveFolder() / "Chains";
+            std::filesystem::create_directories(folder, ec);
+            const std::filesystem::path file = folder / "My chain.txt";
+            const std::string line = skirmish::Describe(*skirmishLast);
+            const auto had = seedbook::ChainLines(ReadFileText(file));
+            if (std::find(had.begin(), had.end(), line) == had.end())
+            {
+                std::ofstream out(file, std::ios::binary | std::ios::app);
+                if (had.empty()) out << "# A seed chain (round 508): a seed line a line, played one after another (Skirmish, More choices, Saved seeds, Seed chains)\r\n";
+                out << line << "\r\n";
+            }
+            SDL_Log("Seeds: %s added to %s", line.c_str(), file.string().c_str());
+            ShowMenu(SeedChainsMenu(0, enginetext::FillText(res.String(enginetext::ScAdded), file.filename().string())), CmdSeedBook);
+            return true;
+        }
+        default: break;
+        }
         if (command.id == CmdSeedBook)
         {
             ShowMenu(SeedBookMenu(command.param / 10000, command.param % 10000), 0);

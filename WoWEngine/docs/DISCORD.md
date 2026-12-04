@@ -202,3 +202,4 @@ new lines go at the end.
 - Mods (and players, in [Layout]) can now move each HUD piece: the war map's panel, calendar, messages and strip, the battle's minimap and icons.
 - New [Editor] "Full window" option: the earth editor, save editor, AI and OJD editors fill the window, the earth bigger and the lists longer.
 - Ctrl+L in any seed box (Skirmish, earth editor, campaign maker) lists every seed the game has kept and loads the one you pick.
+- Seed chains: a list of skirmish seeds played one after another, with Next in the chain on each result and Add to my chain to build your own.

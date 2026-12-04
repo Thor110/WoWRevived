@@ -94,6 +94,25 @@ namespace wow::seedbook
         return 0;
     }
 
+    // (round 508) a seed chain: the games played one after another, a seed line a line (notes '#' and blank lines
+    // skipped), or all on one line split by " | " (a chain passed on as one line)
+    inline std::vector<std::string> ChainLines(std::string_view text)
+    {
+        std::vector<std::string> out;
+        for (std::string_view l : detail::Lines(text))
+        {
+            if (l.empty() || l.front() == '#') continue;
+            while (!l.empty())
+            {
+                const size_t bar = l.find(" | ");
+                const std::string_view one = detail::Trim(l.substr(0, bar));
+                if (detail::IsLine(one)) out.emplace_back(one);
+                l = bar == std::string_view::npos ? std::string_view{} : l.substr(bar + 3);
+            }
+        }
+        return out;
+    }
+
     // a seed file or a save's .multiverse: its first line that isn't a note ('#') or blank
     inline int AddLineFile(std::vector<Saved>& book, std::string_view text, const std::string& from)
     {

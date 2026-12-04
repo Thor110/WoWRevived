@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-508 (round 508, v0.3.4 update 508)
+
+- **Seed chains** (V034-PLAN.md 2.6, finished): a chain is a text file of seed lines, played one game after another.
+  Yours are in `SaveGame\Chains` (a mod's or the game's in `Multiverse\Chains`); the Saved seeds list (Ctrl+L on the
+  Skirmish menu) has *Seed chains* at its top, a chain a row with how many games it holds. Choosing one starts its
+  first game; each skirmish's result then offers **Next in the chain (2/5)**, focused so Enter goes on, and after the
+  last game the tally (*The chain is done: 3/5 won*). Again replays a game without leaving the chain; a game of your
+  own (Start, A new seed) ends it. **Add to my chain** on any result keeps that game's line in `My chain.txt`, so a
+  run of games you liked becomes a chain to replay or pass on. A chain can also be one line, its games split by ` | `.
+- With chains, 2.6 is done: Ctrl+C / Ctrl+V (round 373), any kept seed in any seed box (round 507), chains.
+- Underneath: core/SeedBook.h reads chains, with a unit test (156 tests now).
+
 ## WoWEngine-update-507 (round 507, v0.3.4 update 507)
 
 - **Saved seeds in every seed box** (V034-PLAN.md 2.6, its first half): every seed the game has kept is gathered into

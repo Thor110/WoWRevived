@@ -482,6 +482,7 @@ namespace wow
         }
         case CmdSkirmishNew:
         {
+            chainAt = -1;       // (round 508: a game of the player's own ends a chain; Again keeps it)
             skirmish::Settings s = SkirmishChoices();
             s.seed = skirmish::FreshSeed();
             KeepSkirmishChoices(s);
@@ -489,6 +490,7 @@ namespace wow
             return true;
         }
         case CmdSkirmishStart:
+            chainAt = -1;
             // (update 330, the owner) past the original's numbers only through a warning, the original's the advised
             if (SkirmishChoices().perObject > MostAdvisedPerObject)
             {
@@ -643,11 +645,33 @@ namespace wow
         m->AddHeadingText(res.String(won ? enginetext::SkVictory : enginetext::SkDefeat));
         m->AddTextBlock(m->WrapBlock(text + "\n" + res.String(enginetext::SkSeed) + " " + skirmish::Code(s.seed)));
         AddEarthLine(*m);       // (round 409, TASKLIST Q9) Original or Custom, with its counts
+        // (round 508, V034-PLAN.md 2.6) a seed chain going: this game's result kept, then its next game, or the tally
+        // once it's done; any game played (not a replay) can be added to My chain.txt
+        bool chainNext = false;
+        size_t nextRow = 0;
+        if (chainAt >= 0 && size_t(chainAt) < chainResults.size() && !replayed)
+        {
+            chainResults[size_t(chainAt)] = won ? 1 : 0;
+            if (size_t(chainAt) + 1 < chainLines.size())
+            {
+                nextRow = m->ButtonCount();
+                m->AddButtonText(0x90A5, enginetext::FillText(res.String(enginetext::ScNext), std::to_string(chainAt + 2) + "/" + std::to_string(chainLines.size())));
+                chainNext = true;
+            }
+            else
+            {
+                const auto wins = std::count(chainResults.begin(), chainResults.end(), 1);
+                m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::ScDone), std::to_string(wins) + "/" + std::to_string(chainResults.size()))));
+                chainAt = -1;
+            }
+        }
         m->AddButtonText(CmdSkirmishAgain, res.String(enginetext::SkAgain));
         m->AddButtonText(CmdSkirmishNew, res.String(enginetext::SkNewBattle));
         m->AddButtonText(CmdSkirmishReplay, res.String(enginetext::SkReplay));
+        if (!replayed) m->AddButtonText(0x90A6, res.String(enginetext::ScAdd));
         m->AddBottomButton(CmdSkirmish, 0x40F);
         m->FocusLast();
+        if (chainNext) m->FocusAt(nextRow);     // (Enter goes on with the chain)
         skirmishActive.reset();
         warMap.reset();
         Show(std::move(m));
