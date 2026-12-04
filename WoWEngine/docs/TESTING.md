@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 529) Layered war map, Humans=2, Human map grid=1: a made earth's sea has faint lines a degree apart
+  (about 145 pixels across, 274 down at 1:1), none on land; Human map grid folds=0: straight; Human map paper rows=1:
+  the sea's rows alternate.
 - [ ] (round 528) Colours, Text colours: move Headings; the row changes colour as it moves; Previous Menu: the
   Colours page's heading in the new colour. Showing steps menus, messages, briefing, research; The original's text
   colours puts them back. Colours, Made earths' look: Light and shade 0 then a made earth (Layered 2): flat.

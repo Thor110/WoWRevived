@@ -223,3 +223,4 @@ new lines go at the end.
 - Made earths' relief look can be tuned (light, height colours, dither, shallows) and each side's colours set in a text file a mod can ship.
 - Made earths can be painted: T in the war map editor paints forest, sand, snow, marsh and more (Shift+T picks), kept in the seed line, the hills' shading kept over it.
 - Every text colour in the game can be set from the Colours page (Text colours), each row drawn in its colour as you pick it; and the made earths' look has its own page there too.
+- The original Human war map turns out to be a real map: its faint grid is latitude and longitude, 274 pixels a degree. Made earths can have the same grid now (Human map grid), and it sets the scale for a real-world earth.

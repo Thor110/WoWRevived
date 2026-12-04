@@ -421,6 +421,9 @@ nearest of all 255 palette indices is used. In the war map editor T paints one a
 map, at least 16), Shift+T steps the colour.
 Round 528: the four relief settings are also on the Colours page, Made earths' look, as sliders ("As made" puts them
 back).
+Round 529: `[Modern] "Human map grid"` (degrees between lines, 0 none), `"Human map grid folds"` (hundredths of the
+original's), `"Human map paper rows"`: the original Human map's graticule (WARMAP.md) over a made earth's sea, at the
+original's scale, its upright meridian as far across the canvas and 50 north as far from the bottom as on HWM.
 
 **The original's earth** (round 384): a war map skirmish on the British Isles has the earth editor too, showing its 30
 sectors each in a colour (read from the game's own sector map); its Sectors row steps between "the original's (30)"

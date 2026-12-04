@@ -60,6 +60,24 @@ sector, read by 0x43CA30): 0 Human, 1 Martian, 2 no one. The save has it straigh
 the sector's damage map (the sector object's writer, 0x43C5E0). Human.000 starts with sector 3 Martian and 18 sectors
 Human, some with nothing in them.
 
+### The Human map's grid: the original's projection (round 529)
+
+The faint lines over the Human map's sea (HWM, 1498 x 2544) are meridians and parallels a degree apart. Fitted by
+least squares over about 600 points of the lines (3.8 pixels root mean square), they give the picture's projection
+(`warmap/Graticule`):
+
+    X = 274.02 (lon + 1.0238) cos(lat),   Y = 274.02 (50 - lat)
+    x = 924.31 + X cos(t) - Y sin(t),      y = 2457.18 + X sin(t) + Y cos(t) + 0.0265 (x - 924.31),   t = 0.0039
+
+A degree of latitude is 274 pixels everywhere (about 2.47 pixels a kilometre); a degree of longitude is 274 cos(lat),
+so the meridians spread going south as they do between 59 and 50 degrees north; the meridian of 1.02 degrees west is
+upright; the parallels fall 1 in 38 to the east (the map's slight angle). Land's End, Lowestoft, Dover, Flamborough
+Head, St David's Head, the Mull of Galloway, the Forth and Belfast all fall on the picture's own coasts; only the far
+north is drawn a little short (Dunnet Head 50 pixels north of the drawn coast). Each parallel is straight but has a
+tilt and shift of its own about the fit, up to about 20 pixels across the map (the southern ones tilted more): the
+"folds" of a map drawn by hand. No crease was found. The parallels are 1 pixel wide, the meridians 2 soft pixels,
+about 25 levels darker than the sea; the sea's rows alternate (140,150,140) and a lighter (156,174,156).
+
 ## Sectors
 
 Sector n's name is TEXT.ojd string 0x002 + n (0x002 is "The Sea", 0x003 "North Western Highlands"... 0x020

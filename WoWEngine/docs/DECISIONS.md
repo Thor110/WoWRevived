@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 529
+
+- **The angle and folds are a map projection**: the Human map's faint lines turned out to be a real graticule, so
+  the "angle" was fitted as one (equal degrees of latitude, longitude by cos(latitude), a shear and a small turn)
+  rather than as a picture tilt; it fits to 3.8 pixels and puts real places on the picture's coasts. That makes it
+  the bridge to 3.5: a real map's coordinates go through the same projection and land at the original's scale.
+- **No crease found, so the folds are per-line**: each parallel has its own small tilt and shift about the fit, as
+  measured; a made earth's lines get the same from a hash of the seed (shifts up to 12 pixels, tilts up to 1 in 80;
+  the meridians much less, as the original's are all but true). `"Human map grid folds"` scales them, 0 straight.
+- **The sea only**, as the original: the lines stop at the coast.
+- **A made earth uses the original's scale**: its upright meridian as far across its canvas, 50 north as far from the
+  bottom, so a made earth of the original's size has the original's grid line for line.
+- **Off by default**, as everything new; the Martian map has no grid (its weather is 3.2c).
+
 ## Round 528
 
 - **The row is its own sample**: each slider's caption is drawn in the level it's set to, so the colour is seen

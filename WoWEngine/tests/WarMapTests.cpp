@@ -1440,3 +1440,50 @@ TEST("earth pictures: painted colours kept in the line and only inside their cir
     CHECK(inside > 500);
     CHECK(outside == 0);
 }
+
+// (round 529, 3.2b) the Human map's grid: the original's projection (measured from HWM) puts real places on its
+// picture's coasts, goes there and back exactly, and a made earth's grid lines only change its sea
+TEST("earth pictures: the Human map's grid, measured, and painted on the sea only")
+{
+    const auto p = wow::warmap::OriginalProjection();
+    double x, y, lon, lat;
+    wow::warmap::ToMap(p, -5.715, 50.066, x, y);       // Land's End, the picture's south-west tip
+    CHECK(std::abs(x - 99) < 3 && std::abs(y - 2414) < 3);
+    wow::warmap::ToMap(p, 1.762, 52.481, x, y);        // Lowestoft, its east
+    CHECK(std::abs(x - 1392) < 3 && std::abs(y - 1792) < 3);
+    for (double lo : { -8.0, -1.0, 2.5 })
+        for (double la : { 49.5, 54.2, 59.0 })
+        {
+            wow::warmap::ToMap(p, lo, la, x, y);
+            wow::warmap::ToEarth(p, x, y, lon, lat);
+            CHECK(std::abs(lon - lo) < 1e-9 && std::abs(lat - la) < 1e-9);
+        }
+    // a degree of latitude 274 pixels; the meridians closer in the north, as cos(latitude)
+    double x1, y1, x2, y2;
+    wow::warmap::ToMap(p, 0, 58, x1, y1);
+    wow::warmap::ToMap(p, 1, 58, x2, y2);
+    CHECK(std::abs((x2 - x1) - 274.02 * std::cos(58 * 3.14159265358979 / 180)) < 2);
+    // a line where the projection puts it (no folds), nothing half a degree away
+    wow::warmap::GridLook straight;
+    straight.folds = 0;
+    wow::warmap::ToMap(p, -3.5, 55.0, x, y);
+    CHECK(wow::warmap::GridWeight(p, straight, x, y) > 0.9);
+    wow::warmap::ToMap(p, -3.5, 55.5, x, y);
+    CHECK(wow::warmap::GridWeight(p, straight, x, y) == 0.0);
+
+    wow::warmap::EarthColours c;
+    for (int i = 0; i < 256; i++) c.rgb[size_t(i)] = uint32_t(i) * 0x010101u;
+    for (int i = 1; i < 255; i += 2) c.land.push_back(uint8_t(i));
+    for (int i = 2; i < 255; i += 2) c.sea.push_back(uint8_t(i));
+    c.landCount.assign(c.land.size(), 1); c.seaCount.assign(c.sea.size(), 1);
+    auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    wow::warmap::ReliefLook plain, grid;
+    plain.dither = grid.dither = 0;
+    grid.grid = true;
+    const auto a = wow::warmap::PaintRelief(*g, c, plain), b = wow::warmap::PaintRelief(*g, c, grid);
+    size_t sea = 0, land = 0;
+    for (size_t i = 0; i < a.size(); i++)
+        if (a[i] != b[i]) (g->labels[i] == 0 ? sea : land)++;
+    CHECK(sea > 5000);
+    CHECK(land == 0);
+}

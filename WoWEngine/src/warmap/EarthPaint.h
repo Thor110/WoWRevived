@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "core/Sprite.h"
+#include "warmap/Graticule.h"
 
 namespace wow::warmap
 {
@@ -66,6 +67,12 @@ namespace wow::warmap
         // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
         struct Tint { int x = 0, y = 0, r = 0; uint32_t rgb = 0; };
         std::vector<Tint> tints;
+        // (round 529, 3.2b) the Human map's grid of latitude and longitude over the sea, at the original's scale and
+        // angle (warmap/Graticule), each line with a fold of its own; and the original's paper rows (every other row
+        // of the sea a little lighter)
+        bool grid = false;
+        GridLook gridLook;
+        bool paperRows = false;
         std::string coloursText;    // (round 526) a colours file's text, applied over the measured (ApplyColoursText)
     };
 

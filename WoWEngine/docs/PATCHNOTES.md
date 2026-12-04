@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-529 (round 529, v0.3.4 update 529)
+
+- **The Human map's grid, measured** (V034-PLAN.md 3.2b): the faint lines on the original Human war map are lines of
+  latitude and longitude a degree apart, and fitting them gives the picture's own projection: 274 pixels a degree of
+  latitude, the meridians closing in to the north as on a real map, a slight fall to the east, every real coast in
+  its place (written down in WARMAP.md). This is the scale a real-world earth will be made at (3.5).
+- **The same grid on made earths**: `[Modern] "Human map grid"` (0; 1 a line every degree, as the original) draws it
+  over a made earth's sea on the Humans' map painted from its hills (Layered war map 2), at the original's scale and
+  angle, each line with a slight tilt and shift of its own like the original's (`"Human map grid folds"`, 100);
+  `"Human map paper rows"` (0) lightens every other row of the sea as the original's picture does.
+- `wowdump --earth-picture` takes `WOWENGINE_GRID`, `WOWENGINE_FOLDS` and `WOWENGINE_PAPER`.
+- 171 tests.
+
 ## WoWEngine-update-528 (round 528, v0.3.4 update 528)
 
 - **Text colours** (V034-PLAN.md 3.3c, TASKLIST AX2): a new page off the Colours page with every text colour the game

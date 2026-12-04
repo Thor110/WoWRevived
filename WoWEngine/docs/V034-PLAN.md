@@ -458,8 +458,11 @@ The order (round 524):
 - [x] 3.3c **The rest of the UI's colours** (AX2): the text colour anywhere, every UI colour a setting. Round 528:
   Colours, Text colours (every [Colours] text level as a slider, four groups, each row drawn in its own level) and
   Colours, Made earths' look (the relief settings); presets fitted to each side's palette left for later
-- [ ] 3.2b **The Human map's folds and angle** (O3, second half): measured from HWM, drawn over a made earth's Human
-  picture as parameters (0 none); the closeness to the original's pictures written down (O2)
+- [x] 3.2b **The Human map's folds and angle** (O3, second half): measured from HWM, drawn over a made earth's Human
+  picture as parameters (0 none); the closeness to the original's pictures written down (O2). Round 529: the faint
+  lines are a real graticule; fitted (warmap/Graticule, WARMAP.md "The Human map's grid") as 274 pixels a degree of
+  latitude, longitude by cos(latitude), the meridian of 1.02 W upright, a 1 in 38 shear, to 3.8 pixels; the folds
+  are each line's own tilt and shift (no crease). [Modern] "Human map grid", "... folds", "Human map paper rows"
 - [ ] 3.2c **The Martian war map's weather** (O4): found in round 524 to be painted into MWM.SPR itself (the swirling
   clouds over its sea, and the orange over Ireland), not a layer of its own: first a made earth's Martian sea given
   the same swirls (the original's cloud pieces laid over the sea, or made), then, as an option, animated
@@ -470,7 +473,8 @@ The order (round 524):
   heights and depths (public elevation data, read from a file the player supplies or a mod ships; nothing fetched to
   play) taken as an earth's relief and land at the original war map's scale, the British Isles as many pixels as on
   HWM, the generator laying its sectors over it, 3.1's painter drawing it; its own seed key (the region, the sectors'
-  count, the scale). First the British Isles themselves from real heights (so it can be laid beside the original's
+  count, the scale). (Round 529: the scale and projection are now known, warmap::OriginalProjection: a real place's
+  latitude and longitude go straight to the original's pixels.) First the British Isles themselves from real heights (so it can be laid beside the original's
   picture and compared), then a region, then the world in pieces
 
 Phase 3 ends as each phase does: `full.sh`, screenshots in all five languages at 640 x 480 (a made earth's picture

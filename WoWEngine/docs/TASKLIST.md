@@ -278,7 +278,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 528:
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)
+(Round 528:
   the Text colours page has every [Colours] text level; the presets remain.)
 - [ ] AX3. More accessibility as it shows itself (larger text, captions for speech, a high-contrast look, slower
   speeds, held keys as toggles, the cursor's size): each a setting, the original's look the default

@@ -610,6 +610,11 @@ int main(int argc, char** argv)
             wow::warmap::ReliefLook look;
             if (const char* r = std::getenv("WOWENGINE_RIVERS")) look.riverArea = std::atoi(r);
             look.tints = wow::warmap::ParseTints(line->tint);
+            // (round 529) the Human map's grid (WOWENGINE_GRID=<degrees>, WOWENGINE_FOLDS=<hundredths>) and paper rows
+            if (const char* gr = std::getenv("WOWENGINE_GRID")) { look.grid = std::atoi(gr) > 0; look.gridLook.step = std::atoi(gr); }
+            if (const char* fo = std::getenv("WOWENGINE_FOLDS")) look.gridLook.folds = std::atoi(fo) / 100.0;
+            look.gridLook.seed = uint32_t(line->seed ^ (line->seed >> 32));
+            if (std::getenv("WOWENGINE_PAPER")) look.paperRows = true;
             // (round 526, 3.3a) a colours file over the measured, and the measured written out to start one from
             if (const char* f = std::getenv("WOWENGINE_COLOURS"))
             {

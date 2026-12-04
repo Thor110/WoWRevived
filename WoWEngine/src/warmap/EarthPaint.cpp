@@ -391,6 +391,7 @@ namespace wow::warmap
         // the light from the north west, 45 degrees up
         const double lx = -0.5, ly = -0.5, lz = 0.7071;
         const double z = 2.5 * 255.0 / span;      // the relief's heights against the map's pixels
+        const Projection projection = ProjectionFor(W, H);     // (round 529) the grid's
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
@@ -401,6 +402,10 @@ namespace wow::warmap
                     // the sea: shallow by the coast, deeper away from it
                     const double depth = std::clamp(relief(x, y) / std::max(1.0, look.shallows), 0.0, 1.0);
                     Rgb want = tinted(i, Mix(shallow, deep, depth));
+                    // (round 529, 3.2b) the original's paper rows and its grid, as the Human map has them
+                    if (look.paperRows) want = Scale(want, (y & 1) ? 1.08 : 0.97);
+                    if (look.grid)
+                        if (const double w = GridWeight(projection, look.gridLook, x, y); w > 0) want = Scale(want, 1.0 - 0.2 * w);
                     want.r += d; want.g += d; want.b += d;
                     out[i] = choose(i, want, c.sea);
                     continue;

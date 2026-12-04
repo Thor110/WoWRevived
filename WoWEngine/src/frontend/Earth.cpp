@@ -325,7 +325,18 @@ namespace wow
     warmap::ReliefLook FrontEnd::ReliefLookOf(const std::string& line) const
     {
         warmap::ReliefLook look;
-        if (auto s = skirmish::Parse(line)) look.tints = warmap::ParseTints(s->tint);     // (round 527)
+        std::optional<skirmish::Settings> parsed = skirmish::Parse(line);
+        if (parsed) look.tints = warmap::ParseTints(parsed->tint);     // (round 527)
+        // (round 529, 3.2b) the Human map's grid (a line every so many degrees, 0 none), its folds and paper rows
+        if (res.Human())
+        {
+            const int step = std::clamp(ini.GetInt("Modern", "Human map grid", 0), 0, 10);
+            look.grid = step > 0;
+            look.gridLook.step = step;
+            look.gridLook.folds = std::clamp(ini.GetInt("Modern", "Human map grid folds", 100), 0, 400) / 100.0;
+            look.gridLook.seed = parsed ? uint32_t(parsed->seed ^ (parsed->seed >> 32)) : 0;
+            look.paperRows = ini.GetBool("Modern", "Human map paper rows", false);
+        }
         look.riverArea = std::clamp(ini.GetInt("Modern", "Rivers on made earths", 0), 0, 1000000);
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;
