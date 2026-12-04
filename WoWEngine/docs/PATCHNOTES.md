@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-497 (round 497, v0.3.4 update 497)
+
+- **Play's placement hologram** (V034-PLAN.md 2.10, an option): with [Modern] "Placement hologram" = 1, a building
+  chosen from the battle map's Build List shows under the mouse as its own model, see-through, light green where it
+  can go and red where it can't, inside the original's outline (still drawn). The editor's hologram's look, shared.
+  Where none of its kind stands on the map, and for fences, walls and the military bridge, the outline alone, as the
+  original's. Off by default. For headless checks, WOWENGINE_PLACE=<tick>,<type> starts a placement.
+
 ## WoWEngine-update-496 (round 496, v0.3.4 update 496)
 
 - **The drawing in the side's own look** (V034-PLAN.md 2.4, an option): T in the war map drawing switches between plain

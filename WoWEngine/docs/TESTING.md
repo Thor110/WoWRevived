@@ -114,6 +114,10 @@ fixed. "Mouse only" marks what has no key yet.
   its group or into another; a right press while dragging puts everything back; Ctrl+Z undoes a drag.
 - [ ] [Editor] Place by hologram = 1: the picked unit follows the mouse, a click sets it down, a right click cancels it,
   Escape sets it where U was pressed.
+- [ ] (round 497) [Modern] Placement hologram = 1, in play: a building chosen from a Build List shows as its own model,
+  light green inside the green outline where it can go, red where it can't; a building type none of whose kind is on
+  the map, and the fences, walls and military bridge, show the outline alone. Off (the default): the outline alone, as
+  the original's. Headless: `WOWENGINE_PLACE=<tick>,<type>` starts the placement at that tick.
 - [ ] Place menu: the side's units (Martians: a pod first), More of them, the other side, constructions, Everything else
   (scenery on this map / every scenery type, Ten pages on).
 - [ ] Unit records: a type, its six sliders (10-300%) changing the battle at once; Put back as the game's; Save as a mod.

@@ -786,6 +786,7 @@ artifact of WoWEngine, at most a data anchor Sieve could point at one day.
 120. **Round 483**: a home moved in the editor (Multiverse games: Edit sector's "Make it the ... home", CmdEditHome; the line's homes= written beside the save, the base moved, undone with the line through editUndoLine).
 
 121. **Round 484**: the drawing's Move (draw::MoveSector, the script's move; V034-PLAN.md 1.5 finished).
+134. **Round 497**: Play's own placement hologram, [Modern] "Placement hologram", off by default (2.10 finished).
 133. **Round 496**: The drawing in the side's own look ([Editor] Theme, T), the first of 2.4.
 132. **Round 495**: The war map's own look as the earth editors' third view (2.3); Ctrl+Tab cycles the editors (2.8).
 131. **Round 494**: Phase 2 begun: the editors' hand checks in TESTING.md (2.7); E opens Edit sector; walk-about's keys no longer edit the battle map.

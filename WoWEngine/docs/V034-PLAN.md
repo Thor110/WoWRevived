@@ -254,13 +254,16 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   the battle map's HUD (the panel, the mini-map, the buttons) flipped top to bottom and mirrored; a scale for each
   (the HUD and the menus drawn larger or smaller at any window size); then each piece movable (a layout file a mod can
   carry)
-- [~] 2.10 (round 458: the editor's, [Editor] "Place by hologram"; play's own still to come) A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
+- [x] 2.10 (round 458: the editor's, [Editor] "Place by hologram"; round 497: play's own, [Modern] "Placement hologram", off by default) A light green hologram of what's being placed (round 456, the owner: "we can and or should if we dont
   already use a holographic light green theoretical model of units and buildings when we drag them off the build menu in
   the build map editing mode for unit placement"): we don't yet. The battle map editor places at the point U was pressed
   (the war map's add menu, round 395), and play's placement draws the original's green or red footprint outline
   (battlemap/Building.cpp). Next: in the editor, the chosen unit's or building's own sprite drawn see-through and tinted
   light green under the mouse, following it until a click sets it down (red-tinted where play wouldn't take it); the
-  same hologram an option for play's placement, off by default (the outline as the original's)
+  same hologram an option for play's placement, off by default (the outline as the original's). Round 497: done; the
+  building's own model drawn see-through, green or red as the outline is, inside the original's outline, which stays
+  drawn over it. No model where none of its kind stands on the map (the cut-out needs one), nor for the lines of posts
+  (fences, walls, the military bridge): the outline alone there, as the original's.
 - [ ] 2.11 Every value of a game's state viewable, kept and editable (round 456, the owner: "the economy arrangements
   factor in to the games potential states as well as research, unit position, building arrangement and health, all
   things, so it is almost incalculable, but these algorithms and values should all be viewable and stored or editable

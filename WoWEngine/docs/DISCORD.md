@@ -191,3 +191,4 @@ new lines go at the end.
 - War map editor: press E to edit the selected sector (no more hunting for the right-click). Walking about in the battle map editor no longer digs up the ground when you press W.
 - Earth editor and drawing: V now also shows your earth exactly as the war map will paint it. Ctrl+Tab hops to the next editor (Ctrl+Shift+Tab back).
 - The war map drawing can now wear your side's colours: press T for the Humans' brass or the Martians' red, over the side's own backdrop.
+- New option: Placement hologram. Buildings you place from the Build List show as a see-through green (or red) model of themselves.

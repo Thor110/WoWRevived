@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 497 | 497 (the engine at 383) | - | - | WoWEngine only: play's placement hologram ([Modern] Placement hologram) |
 | 496 | 496 (the engine at 383) | - | - | WoWEngine only: the drawing in the side's own look ([Editor] Theme, T) |
 | 495 | 495 (the engine at 383) | - | - | WoWEngine only: the war map's own look as the earth editors' third view; Ctrl+Tab cycles the editors |
 | 494 | 494 (the engine at 383) | - | - | WoWEngine only: the editors' hand checks (2.7); E edits a sector; walk-about keys fixed in the battle map editor |

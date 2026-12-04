@@ -17,6 +17,33 @@ namespace wow
         constexpr uint32_t PlaceGreen = 0x00C000, PlaceRed = 0xC00000;
     }
 
+    // (round 458 / 497) a hologram's look: light green (or red), half seen through, every third line brighter
+    static void HoloTint(Canvas& canvas, int x, int y, int lum, bool ok)
+    {
+        const int cw = canvas.Width(), ch = canvas.Height();
+        if (x < 0 || y < 0 || x >= cw || y >= ch) return;
+        uint32_t& d = canvas.Pixels()[size_t(y) * size_t(cw) + size_t(x)];
+        const int glow = (y % 3 == 0) ? 40 : 0;
+        const int hi = std::min(255, 150 + lum * 105 / 255 + glow), lo = std::min(255, lum * 2 / 3 + glow);
+        const int r = ok ? lo : hi, gg = ok ? hi : lo, b = ok ? std::min(255, lo + 30) : lo;
+        const int dr = (d >> 16) & 0xFF, dg = (d >> 8) & 0xFF, db = d & 0xFF;
+        d = 0xFF000000u | uint32_t((r * 3 + dr * 2) / 5) << 16 | uint32_t((gg * 3 + dg * 2) / 5) << 8 | uint32_t((b * 3 + db * 2) / 5);
+    }
+
+    // a cut-out model as a hologram, its foot at the screen point (ux, uy)
+    static void HoloModel(Canvas& canvas, const std::vector<uint32_t>& pic, int w, int h, int ux, int uy, bool ok)
+    {
+        const int x0 = ux - w / 2, y0 = uy - h * 2 / 3;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                const uint32_t c = pic[size_t(y) * size_t(w) + size_t(x)];
+                if (!c) continue;
+                const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
+                HoloTint(canvas, x0 + x, y0 + y, lum, ok);
+            }
+    }
+
     void BattleMap::StartPlacing(int type)
     {
         PlaceTool t;
@@ -29,6 +56,10 @@ namespace wow
         t.water = type >= 0x27 && type <= 0x29;     // the shipyards (+0x41)
         tool = t;
         dragging = boxActive = false;
+        // (round 497, [Modern] "Placement hologram") a building's own model, cut out once from one of its kind on
+        // the map; none there (or a line of posts), the original's outline alone
+        placePic.clear();
+        if (setup.placeHologram && t.mode == 4 && !CutOut(type, HoloW, HoloH, placePic)) placePic.clear();
     }
 
     // 0x4A14C0's test: the world point in vertices ((v << 16) / the cell), half the footprint ((size << 16) / the
@@ -73,6 +104,11 @@ namespace wow
     {
         if (!tool || tool->fresh) return;
         const PlaceTool& t = *tool;
+        if (!placePic.empty())      // (round 497) the hologram first, the original's outline over it
+        {
+            const int gx = std::clamp(t.cx, 0, std::max(0, land.WorldWidth() - 1)), gy = std::max(0, t.cy);
+            HoloModel(canvas, placePic, HoloW, HoloH, t.cx - scrollX, land.ProjectY(gy, land.HeightAt(gx, gy)) - scrollY, t.ok);
+        }
         const uint32_t colour = t.ok ? PlaceGreen : PlaceRed;
         uint32_t* px = canvas.Pixels();
         const int cw = canvas.Width(), ch = canvas.Height();
@@ -241,18 +277,7 @@ namespace wow
         int wx, wy;
         if ((!holo && !Dragging()) || !HoloPoint(wx, wy)) return;
         const bool ok = HoloOk(wx, wy);
-        uint32_t* px = canvas.Pixels();
-        const int cw = canvas.Width(), ch = canvas.Height();
-        // light green (or red), half seen through, every third line brighter: a hologram's look
-        auto tint = [&](int x, int y, int lum) {
-            if (x < 0 || y < 0 || x >= cw || y >= ch) return;
-            uint32_t& d = px[size_t(y) * size_t(cw) + size_t(x)];
-            const int glow = (y % 3 == 0) ? 40 : 0;
-            const int hi = std::min(255, 150 + lum * 105 / 255 + glow), lo = std::min(255, lum * 2 / 3 + glow);
-            const int r = ok ? lo : hi, gg = ok ? hi : lo, b = ok ? std::min(255, lo + 30) : lo;
-            const int dr = (d >> 16) & 0xFF, dg = (d >> 8) & 0xFF, db = d & 0xFF;
-            d = 0xFF000000u | uint32_t((r * 3 + dr * 2) / 5) << 16 | uint32_t((gg * 3 + dg * 2) / 5) << 8 | uint32_t((b * 3 + db * 2) / 5);
-        };
+        auto tint = [&](int x, int y, int lum) { HoloTint(canvas, x, y, lum, ok); };
         if (!holoPic.empty())
         {
             // one for each unit, at its place in the formation (the back ones first)
@@ -263,15 +288,7 @@ namespace wow
                 const int px0 = wx + int(ox), py0 = std::max(0, wy + int(oy));
                 const int gx = std::clamp(px0, 0, std::max(0, land.WorldWidth() - 1));
                 const int ux = px0 - scrollX, uy = land.ProjectY(py0, land.HeightAt(gx, py0)) - scrollY;
-                const int x0 = ux - HoloW / 2, y0 = uy - HoloH * 2 / 3;
-                for (int y = 0; y < HoloH; y++)
-                    for (int x = 0; x < HoloW; x++)
-                    {
-                        const uint32_t c = holoPic[size_t(y) * size_t(HoloW) + size_t(x)];
-                        if (!c) continue;
-                        const int lum = int(((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
-                        tint(x0 + x, y0 + y, lum);
-                    }
+                HoloModel(canvas, holoPic, HoloW, HoloH, ux, uy, ok);
             }
             return;
         }

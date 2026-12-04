@@ -96,6 +96,9 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
+            // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
+            // is shown as its own model in light green (red where it can't go) inside the original's outline
+            bool placeHologram = false;
             // (update 331, PLAN I10: the colours' first step) the turn of each side's colours, in degrees, from
             // [Colours]: the Humans', the Martians' (0, as the original), and a civil war's other side (150, as since
             // update 236); the picker to come sets the same values. Only the look: not in the rules fingerprint
@@ -1062,6 +1065,7 @@ namespace wow
             bool anchorOk = false, lineOk = false, endOk = false;
         };
         std::optional<PlaceTool> tool;
+        std::vector<uint32_t> placePic;     // (round 497) the hologram of what's placed (empty: the outline alone)
         void StartPlacing(int type);                            // 0x42E790 -> the view's 0x20 (0x485F60)
         void UpdatePlacing();                                   // the tool's draw (0x4A14C0 / 0x4A0630): where and whether
         bool PostOk(int x, int y, int size, bool water) const;  // 0x47B610 over a footprint at a world point

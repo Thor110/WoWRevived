@@ -359,6 +359,15 @@ map's own track plays on and its step comes back as it ends, and a battle moves 
 `[Modern] "Music holds as the original" = 1` keeps the original's way. The music can always be turned off: Sound, the
 music box. (docs/FINAL.md M1.)
 
+### Placement hologram (round 497)
+
+`[Modern] "Placement hologram"` (off by default): a building chosen from the battle map's Build List is shown under
+the mouse as its own model, see-through, light green where it can go and red where it can't, with the original's
+outline still drawn round it. The model is cut out of one of its kind standing on the map (the battle map editor's
+hologram, [Editor] "Place by hologram", round 458, is the same); where none stands there, and for the lines of posts
+(fences, walls, the military bridge), the outline alone is drawn, as the original's. Only the look: where a building
+may go is the original's test either way. (V034-PLAN.md 2.10.)
+
 ### Walk about (update 326)
 
 `[Modern] "Walk about"` (off by default): on the battle map F8 pauses the battle and walks it in first person, the

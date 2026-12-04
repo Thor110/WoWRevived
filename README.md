@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Placement hologram** (`[Modern] "Placement hologram"`, off by default): a building chosen from the Build List shows under the mouse as its own see-through model, green where it can go, red where not, inside the original's outline.
 - **T in the drawing** switches it to your side's own look ( the side's backdrop, brass or red buttons ) and back.
 - **V shows the war map's own look**: in the earth editor and the drawing, V goes flat, relief, then the earth as the
   war map paints it. **Ctrl+Tab** goes to the next editor, **Ctrl+Shift+Tab** the one before.

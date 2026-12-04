@@ -1095,6 +1095,9 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 497: play's placement hologram, [Modern] "Placement hologram" (2.10 finished). To look at: in the Martian base
+of skirmish seed 4F2A-91C3-0000-1 (sector 19), every open spot tried came out red for placement; check against the
+original.)
 (Round 496: the drawing in the side's own look, [Editor] Theme / T (2.4 begun).)
 (Round 495: the war map's own look as the earth editors' third view (2.3); Ctrl+Tab cycles the editors (2.8).)
 (Round 494: Phase 2 begun: the editors' hand checks in TESTING.md (2.7); E opens Edit sector; walk-about keys fixed in the battle map editor.)

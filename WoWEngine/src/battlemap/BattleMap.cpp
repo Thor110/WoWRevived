@@ -2969,6 +2969,10 @@ namespace wow
         if (dumpTick >= 0 && ticks == dumpTick) WalkCapture();
         viewTicks++;
         ticks++;
+        // (round 497, a developer's) WOWENGINE_PLACE=<tick>,<type>: the Build List's placement of that type started at
+        // that tick, as if chosen from a Build List, so the placement's look can be seen in a headless run
+        static const std::pair<int, int> placeAt = [] { int t = -1, ty = 0; if (const char* e = std::getenv("WOWENGINE_PLACE")) std::sscanf(e, "%d,%d", &t, &ty); return std::pair<int, int>{ t, ty }; }();
+        if (placeAt.first >= 0 && ticks == placeAt.first && !setup.network) StartPlacing(placeAt.second);
         // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every
         // 30 ticks in the log, so two runs of one seed can be compared line by line
         static const bool checksums = std::getenv("WOWENGINE_BATTLE_CHECKSUMS") != nullptr;

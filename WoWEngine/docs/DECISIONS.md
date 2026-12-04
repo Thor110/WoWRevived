@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 497
+
+- 2.10 finished: play's placement gets the editor's hologram, **as an option, off by default**; the original's green or
+  red footprint outline is still drawn, over the model, so the original's own cue is never lost and the test of where a
+  building may go is unchanged (only the look).
+- **The model comes from the map**, as the editor's does (CutOut: one of its kind standing on the map, cut out of the
+  ground once as the placement starts). A building none of whose kind is there yet shows the outline alone rather than
+  a guessed shape; drawing a type's sprite from its files alone is for later (the icon chain, 2.18 on, may give it).
+- **Lines of posts** (fences, walls, the military bridge) keep the outline alone: their run is many posts, and one
+  model under the mouse would say less than the run the outline already draws.
+- The hologram's tint and model drawing are now one pair of helpers (HoloTint, HoloModel) used by both editor and play.
+- A developer's hook, `WOWENGINE_PLACE=<tick>,<type>`, starts a placement in a headless run (not in a network game), as
+  the screenshots for this round needed one without steering a builder by clicks.
+- Seen in passing, not changed: in the Martian base looked at, every open spot came out red for the buildings tried;
+  the Human base's open ground came out green for the smaller building. Worth a look later against the original's
+  rule for the Martians' ground (noted in TASKLIST).
+
 ## Round 496
 
 - 2.4, the editors themed, begun with the drawing, the editor drawn most by hand (the menu-built editors already wear the
