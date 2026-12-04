@@ -101,8 +101,7 @@ namespace wow
         warMap.reset();
         skirmishActive.reset();
         SwitchSide(human);
-        res.SetMadeIcons(!res.MadeIconsOn());
-        res.SetMadeIcons(!res.MadeIconsOn());      // (forgets what was looked for)
+        res.ForgetMadeIcons();      // (what was looked for before)
         return written;
     }
 }

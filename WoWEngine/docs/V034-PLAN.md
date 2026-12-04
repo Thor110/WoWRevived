@@ -384,7 +384,9 @@ Phase 1 is done (every item ticked, 1.10 last in round 492). What's left of Phas
   Done round 512: --make-icons draws every type without a picture (349 a side) from its model on the side's empty
   frame (134) into Icons/Made; [Modern] "Made icons" draws them; the pod has no icon of its own in the English files,
   so it has a made one (DECISIONS.md round 512).
-- [ ] 2.21 Everything with an icon and placeable (round 463, the owner: "make sure icons and building placement and all
+- [x] 2.21 Everything with an icon and placeable (done round 514: [Editor] "Scenery in the Build Lists", the editor's
+  constructors' lists and U both from WarMap::SceneryTypes, by category and number, the placement tool with the type's
+  own hologram; DECISIONS.md round 514) (round 463, the owner: "make sure icons and building placement and all
   things flow naturally, such so that even units or building or natural world elements have icons and can be placed,
   because why not, it can also in the long run hook up and flow through the ojd systems constraints in a way that just
   help organise everything"): every OBJ.ojd record, scenery and trees included, given an icon (2.20) and offered by the

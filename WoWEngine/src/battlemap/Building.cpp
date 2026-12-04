@@ -44,10 +44,11 @@ namespace wow
             }
     }
 
-    void BattleMap::StartPlacing(int type)
+    void BattleMap::StartPlacing(int type, bool scenery)
     {
         PlaceTool t;
         t.type = type;
+        t.scenery = scenery;
         // 0x460D70: the military bridge (0x1BC) mode 5, the fences and walls (0x1C3-0x1C8) mode 6, the rest 4
         t.mode = type == 0x1BC ? 5 : (type >= 0x1C3 && type <= 0x1C8) ? 6 : 4;
         auto u = setup.units->find(type);
@@ -60,6 +61,8 @@ namespace wow
         // the map; none there (or a line of posts), the original's outline alone
         placePic.clear();
         if (setup.placeHologram && t.mode == 4 && !CutOut(type, HoloW, HoloH, placePic)) placePic.clear();
+        // (round 514) the scenery's own picture, made as its made icon is (CutOutScenery), always: none stands to copy
+        if (scenery && !CutOutScenery(type, HoloW, HoloH, placePic)) placePic.clear();
     }
 
     // 0x4A14C0's test: the world point in vertices ((v << 16) / the cell), half the footprint ((size << 16) / the
@@ -84,6 +87,20 @@ namespace wow
         const int wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
         if (t.fresh) { t.cx = wx; t.cy = wy; t.fresh = false; }
         else { t.cx = (wx + t.cx) / 2; t.cy = (wy + t.cy) / 2; }
+        // (round 514) the editor's scenery: anywhere on the map's ground but water and impassable ground, its point
+        // alone (a house in a street, a tree by a wall: the original's own maps have them so)
+        if (t.scenery)
+        {
+            const int cell = std::max(1, int(land.Cell()));
+            const int tx = int((int64_t(t.cx) << 16) / cell), ty = int((int64_t(t.cy) << 16) / cell);
+            t.ok = tx >= 1 && ty >= 1 && tx < land.Width() - 1 && ty < land.Height() - 1;
+            if (t.ok)
+            {
+                const int kind = land.At(tx, ty).atm & 15;
+                t.ok = kind != Landscape::Impassable && !Landscape::IsWater(kind);
+            }
+            return;
+        }
         if (t.mode == 4) { t.ok = PostOk(t.cx, t.cy, t.size, t.water); return; }
         t.endOk = PostOk(t.cx, t.cy, t.size, false);
         if (t.presses % 2 == 1)

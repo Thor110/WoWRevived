@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-514 (round 514, v0.3.4 update 514)
+
+- **Everything placeable from the Build Lists** (V034-PLAN.md 2.21, an option: [Editor] "Scenery in the Build
+  Lists", off by default, with Build lists in the editor): in the battle map editor, a constructor's Build List ends
+  with every piece of scenery the game has (349 types: houses, halls, lamps, trees, rocks, the pod, the original's
+  unnamed objects), in the records' own order (category, then number), each in its made icon (round 512's
+  --make-icons; without them, the empty frame and the type's number). Pick one and the placement tool takes it, its
+  own model as the hologram, green where it can stand (anywhere on the ground but water and impassable land) and red
+  where not; each click sets one down, as many as you like; the right button puts it away. They're kept with the
+  sector as U's scenery is.
+- U's "every type" list is the same list in the same order.
+
 ## WoWEngine-update-513 (round 513, v0.3.4 update 513)
 
 - **Both sides in every Build List** (V034-PLAN.md 2.25, an option: [Modern] "Both sides' Build Lists", off by

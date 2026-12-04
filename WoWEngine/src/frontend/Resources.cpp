@@ -210,9 +210,9 @@ namespace wow
         return file;
     }
 
-    const Resources::ColourImage* Resources::MadeIcon(int type)
+    const Resources::ColourImage* Resources::MadeIcon(int type, bool always)
     {
-        if (!madeIconsOn) return nullptr;
+        if (!madeIconsOn && !always) return nullptr;
         const std::string stem = BuildListStem();
         if (stem.empty()) return nullptr;
         const auto key = std::make_pair(stem, type);

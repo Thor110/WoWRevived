@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 514
+
+- **2.21, where everything is offered**: in the battle map editor's Build Lists (a constructor's: a machine whose
+  list holds buildings), after both sides' buildings, and in U's "every type" list, both from one list
+  (WarMap::SceneryTypes) built from the records: every type no side owns (faction 2) with something to draw, not the
+  bridges' ends, ordered by the record's category, then its number. So the menus follow OBJ.ojd's own organisation,
+  not a list kept by hand (the owner's "flow through the ojd systems constraints"). Not in play: scenery isn't
+  something a side builds; the editor is where a map is dressed.
+- **The limits**: the editor's lists have none (round 462), so the records' max per sector isn't applied here; the
+  category and faction fields decide what is listed and where.
+- **Setting it down**: the placement tool, as a building's, with the type's own model as the hologram (made as its
+  made icon is, BattleMap::CutOutScenery) and a looser test than a building's: its point on the map's ground, not
+  water or impassable (London's ground is nearly all marked no-build, and the original's own maps have houses in
+  its streets). The tool stays for the next until the right button puts it away. Each is the editor's U scenery
+  (EditorPlaceScenery), kept with the sector.
+- **Icons**: the made icon whatever [Modern] "Made icons" says (the editor's list is useless without pictures);
+  where none was made, the empty frame and the type's number.
+- Tested in the editor on London: a Construction Vehicle's list scrolled to the scenery, a house's hologram red on
+  the strict test before the looser one, then the Martian dome (type 180) green and placed twice.
+
 ## Round 513
 
 - **2.25, the pictures**: the owner's rule ("the grey ones for the human units and the green ones for the martian

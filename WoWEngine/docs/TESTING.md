@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 514) [Editor] Build lists in the editor=1, Scenery in the Build Lists=1, icons made (--make-icons): in the
+  battle map editor a Construction Vehicle's Build List, scrolled to its end, shows the scenery with icons; one picked
+  follows the mouse as its own model, green on ground, red on water; each click sets one down; the right button stops.
+  Saved with the sector; U's every-type list in the same order.
 - [ ] (round 513) [Modern] Both sides' Build Lists=1: a Martian factory's Build List, scrolled down, ends with the
   Human vehicles, grey and greyed (no time under them, a click does nothing). =2: they have their days and can be
   ordered; one finished is your counter in that sector. The computer's lists are unchanged; =0 as the original.

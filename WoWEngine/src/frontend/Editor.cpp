@@ -1091,13 +1091,8 @@ namespace wow
             const BattleMap* bm = dynamic_cast<const BattleMap*>(battleMap.get());
             if (map && kind == 2 && bm)
                 for (int t : bm->EditorSceneryHere()) types.push_back(t);
-            if (map && kind == 3)
-                for (const auto& [type, u] : map->Units())
-                {
-                    if (u.faction != 2 || type == 59 || (type >= 445 && type <= 447)) continue;     // (not the bridges: a pair of ends)
-                    const GType* g = res.FindGType(u.field28);
-                    if (g && (g->gclass == 0 || g->gclass == 1)) types.push_back(type);
-                }
+            // (round 514, V034-PLAN.md 2.21) the same list as the editor's Build Lists' scenery: by category, then number
+            if (map && kind == 3) types = map->SceneryTypes();
             const size_t per = size_t(std::max(1, PageRows(TypesPerPageBase, "Units") - 1));
             const int pages = std::max(1, int((types.size() + per - 1) / per));
             page = std::clamp(page, 0, pages - 1);

@@ -1065,6 +1065,7 @@ namespace wow
             int type = 0, mode = 4;
             int size = 16;          // the footprint (a post's, for a line): ((2 x the type's +0x46) + 14) & ~15
             bool water = false;     // +0x41: the shipyards (0x27-0x29) stand at the water's edge
+            bool scenery = false;   // (round 514, V034-PLAN.md 2.21) the editor's: a scenery type set down where it's let go
             bool fresh = true;      // the first frame puts the centre at the mouse; after it, it's eased there
             int cx = 0, cy = 0;     // the centre (a line's far end), world x and ground y
             bool ok = false;        // +0x40 / +0x50: it can go there (green; red not)
@@ -1074,7 +1075,7 @@ namespace wow
         };
         std::optional<PlaceTool> tool;
         std::vector<uint32_t> placePic;     // (round 497) the hologram of what's placed (empty: the outline alone)
-        void StartPlacing(int type);                            // 0x42E790 -> the view's 0x20 (0x485F60)
+        void StartPlacing(int type, bool scenery = false);      // 0x42E790 -> the view's 0x20 (0x485F60); (round 514) the editor's scenery
         void UpdatePlacing();                                   // the tool's draw (0x4A14C0 / 0x4A0630): where and whether
         bool PostOk(int x, int y, int size, bool water) const;  // 0x47B610 over a footprint at a world point
         void DrawPlacing(Canvas& canvas) const;

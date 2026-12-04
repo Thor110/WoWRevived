@@ -1095,6 +1095,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 ## Phase 1: the editors finished and checked (the map editor suite)
 
 (Round 485, a player's report, done: WoWRevived.ini written as live lines; DECISIONS.md round 485.)
+(Round 514: scenery in the editor's Build Lists, every type placeable with its icon (2.21 done).)
 (Round 513: both sides' Build Lists in play, [Modern] "Both sides' Build Lists" (2.25 done).)
 (Round 512: made icons for every type without one, --make-icons and [Modern] "Made icons" (2.20 done).)
 (Round 511: the original earth with its homes moved, homes=H:M, the capitals fitted to the ground (2.17 done).)

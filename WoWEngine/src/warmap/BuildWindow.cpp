@@ -110,6 +110,18 @@ namespace wow
             // (round 512, V034-PLAN.md 2.20) a type with no picture of its own (its frame 0, the first rifleman's) has
             // its made icon, with [Modern] "Made icons" on and one made (core/MadeIcon.h)
             const Resources::ColourImage* made = frame == 0 && type != 1 ? res.MadeIcon(type) : nullptr;
+            // (round 514) the editor's scenery: its made icon, or with none made the empty frame and its number
+            if (sceneryInLists && EditorBuildLists() && u != unitData.end() && u->second.faction == 2 && IsSceneryType(type))
+            {
+                const Resources::ColourImage* pic = res.MadeIcon(type, true);   // (whatever "Made icons" says)
+                if (pic) canvas.DrawColour(*pic, r.x, r.y, 0, pic->height, Canvas::Blend::Opaque);
+                else
+                {
+                    canvas.DrawSprite(ItemSprite, 134, r.x, r.y, buildWindow->hover == 200 + int(i) ? 1 : 0);
+                    canvas.DrawString(ItemFont, std::to_string(type), { r.x, r.y + r.h / 2 - 4, r.w, 10 }, TextCentreX);
+                }
+                continue;
+            }
             if (!ItemEnabled(buildWindow->ref, type))
             {
                 if (made) canvas.DrawColour(*made, r.x, r.y, 0, made->height, Canvas::Blend::Translucent);
@@ -245,6 +257,8 @@ namespace wow
                 if (PodsOffered(ref) && !battle) { podPickRef = ref; buildWindow.reset(); }
                 return result;
             }
+            // (round 514) the editor's scenery: the battle map's placement tool takes it, a click on the ground sets it down
+            if (sceneryInLists && battle && EditorBuildLists() && IsSceneryType(type)) { result.sceneryType = type; return result; }
             if (!ItemEnabled(ref, type)) return result;
             auto u = unitData.find(type);
             // (update 280) the click's action is the caller's to issue as a command (BuildAction carries it out)

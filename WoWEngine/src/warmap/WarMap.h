@@ -429,6 +429,13 @@ namespace wow
         // offer every type their builder makes (research, command posts and the sector's limits aside), and a
         // construction ordered from one stands finished at once, as the editor's vehicles are made at once
         void SetEditorBuildLists(bool on) { editorBuildLists = on; }
+        // (round 514, V034-PLAN.md 2.21) [Editor] "Scenery in the Build Lists": a constructor's list in the battle map
+        // editor ends with every type of the scenery (SceneryTypes), set down by the placement tool
+        void SetSceneryInLists(bool on) { sceneryInLists = on; }
+        // every type no side owns with something to draw (houses, lamps, trees, rocks, the pod, the original's unnamed
+        // objects; not the bridges' ends), by the records' own order: category, then number
+        const std::vector<int>& SceneryTypes() const;
+        bool IsSceneryType(int type) const;
         void SetBuildListTips(int set) { buildListTips = set; }       // (round 474) 0 the name, 1 name and description, 2 description
         // (round 513, V034-PLAN.md 2.25) [Modern] "Both sides' Build Lists": the player's builders list the other side's
         // types of their kind too, 1 to be seen (greyed, never ordered), 2 to be ordered (no research or prerequisite of
@@ -1040,6 +1047,8 @@ namespace wow
         bool bridgesStayBroken = false;
         bool warMapBuilding = false;                     // [Modern] "Building from the war map" (update 294)
         bool editorBuildLists = false;                   // [Editor] "Build lists in the editor" (round 462)
+        bool sceneryInLists = false;
+        mutable std::vector<int> sceneryTypes;           // (round 514) SceneryTypes, made at its first use
         int otherSideIcons = 0;
         int bothSidesLists = 0;
         int buildListTips = 1;

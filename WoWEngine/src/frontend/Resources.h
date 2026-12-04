@@ -80,8 +80,9 @@ namespace wow
         const ColourImage* GetColourFrame(int gtype, int frame);
         // (round 512, V034-PLAN.md 2.20) a type's made icon (core/MadeIcon.h): Icons/Made/<the Build List sprite's
         // file>_type_NNNN.png, 48 x 48, read once; nothing with [Modern] "Made icons" off or none made for it
-        const ColourImage* MadeIcon(int type);
-        void SetMadeIcons(bool on) { if (madeIconsOn != on) madeIcons.clear(); madeIconsOn = on; }
+        const ColourImage* MadeIcon(int type, bool always = false);     // always: whatever the setting
+        void SetMadeIcons(bool on) { madeIconsOn = on; }
+        void ForgetMadeIcons() { madeIcons.clear(); }
         bool MadeIconsOn() const { return madeIconsOn; }
         std::string BuildListStem();          // "hu-cnt48" or "ma-cnt48": the side's Build List sprite's file name
         // A graphics entry's file as it is (class 6 entries are raw 8-bit images, like the route arrows' 256 x 64)

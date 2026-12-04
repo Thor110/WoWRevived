@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Scenery in the Build Lists** (editor): with [Editor] "Scenery in the Build Lists", a constructor's Build List in the battle map editor ends with every piece of scenery (349 types), each with its made icon; pick one and click it down on the map, its own model as the placement hologram.
 - **Both sides' Build Lists**: with [Modern] "Both sides' Build Lists" your factories and constructors also list the other side's types of their kind, each in its own side's picture: 1 to look at, 2 to build (no research or prerequisite of the other side's needed). Not the computer's lists, not network matches.
 - **Made icons**: `WoWEngine --make-icons` draws a Build List icon for every type the game has none for (houses, lamps, trees, rocks, the pod: 349 a side) from its own model on the side's icon frame, into Icons/Made; [Modern] "Made icons" draws them.
 - **Moved homes**: a random campaign on the original map can put either side's home in any sector (Skirmish, More choices, Humans' home and Martians' home; `homes=H:M` in the seed line). The capital's HQ and the home's base are fitted to the new sector's ground, and the old home gets an ordinary command post.

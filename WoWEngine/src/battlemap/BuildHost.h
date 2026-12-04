@@ -44,7 +44,8 @@ namespace wow
         // type to place (0x460D70 -> 0x42E790); a vehicle's is ordered at once (packet 0x17). A slot's cancel of a
         // construction under way gives its object, which the battle map kills (0x462120 in battle mode: 0x80A0).
         // (round 473) pod: the editor's Build List's pod picked, to be landed beside the builder
-        struct Click { bool taken = false; int placeType = 0; int killRef = -1; int action = 0, actionRef = -1, actionValue = 0; bool pod = false; };
+        struct Click { bool taken = false; int placeType = 0; int killRef = -1; int action = 0, actionRef = -1, actionValue = 0; bool pod = false;
+                       int sceneryType = 0; };    // (round 514: the editor's scenery, set down by the placement tool)
         virtual Click WindowClick(int x, int y, bool down) = 0;
 
         // The placement's order (packet 0x16, 0x4601C0 -> 0x460240 -> 0x461C80 / 0x4620B0 -> 0x43CD10): the

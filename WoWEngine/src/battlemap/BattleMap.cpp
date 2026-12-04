@@ -3483,6 +3483,7 @@ namespace wow
             {
                 if (c.placeType) StartPlacing(c.placeType);
                 if (c.pod && setup.editor) EditorLandPodBy(setup.build->WindowRef());     // (round 473)
+                if (c.sceneryType && setup.editor) StartPlacing(c.sceneryType, true);       // (round 514)
                 if (c.action) Issue({ game::BattleBuild, 0, {}, { c.action, c.actionRef, c.actionValue } });
                 return std::nullopt;
             }
@@ -3495,6 +3496,12 @@ namespace wow
             PlaceTool& t = *tool;
             if (t.mode == 4)
             {
+                // (round 514, V034-PLAN.md 2.21) the editor's scenery: set down there, the tool kept for the next
+                if (t.scenery)
+                {
+                    if (!down && t.ok && !t.fresh) { placeX = t.cx; placeY = t.cy; EditorPlaceScenery(t.type); }
+                    return std::nullopt;
+                }
                 if (!down && t.ok && !t.fresh) PlaceNow(t.cx, t.cy, 0, 0);
                 return std::nullopt;
             }

@@ -68,6 +68,18 @@ namespace wow
             // somewhere, like the build menu") a Martian builder's list ends with the pod, as U's place menu has it
             if (side == 1 && unitData.count(warmap::PodType) && std::find(out.begin(), out.end(), warmap::PodType) == out.end())
                 out.push_back(warmap::PodType);
+            // (round 514, V034-PLAN.md 2.21, the owner: "even units or building or natural world elements have icons
+            // and can be placed") in the battle map editor, a constructor (a machine whose list holds buildings) ends
+            // with the scenery, every type of it in the records' order
+            if (sceneryInLists && buildWindow && buildWindow->battle && buildWindow->ref == ref && me != unitData.end() && me->second.category == 1)
+            {
+                bool buildings = false;
+                for (int type : out)
+                    if (auto u = unitData.find(type); u != unitData.end() && u->second.category >= 2) buildings = true;
+                if (buildings)
+                    for (int type : SceneryTypes())
+                        if (std::find(out.begin(), out.end(), type) == out.end()) out.push_back(type);
+            }
             return out;
         }
         for (const auto& [type, u] : unitData)
@@ -100,6 +112,26 @@ namespace wow
         // (round 513, V034-PLAN.md 2.25) the player's builders: the other side's types of their kind after their own
         if (BothSidesLists() && RefPlayers(ref)) AddOtherSidesTypes(self, out);
         return out;
+    }
+
+    const std::vector<int>& WarMap::SceneryTypes() const
+    {
+        if (!sceneryTypes.empty()) return sceneryTypes;
+        for (const auto& [type, u] : unitData)
+        {
+            if (u.faction != 2 || type == 59 || (type >= 445 && type <= 447)) continue;     // (the bridges: a pair of ends)
+            const GType* g = res.FindGType(u.field28);
+            if (g && (g->gclass == 0 || g->gclass == 1)) sceneryTypes.push_back(type);
+        }
+        std::stable_sort(sceneryTypes.begin(), sceneryTypes.end(), [&](int a, int b) {
+            return unitData.at(a).category < unitData.at(b).category; });
+        return sceneryTypes;
+    }
+
+    bool WarMap::IsSceneryType(int type) const
+    {
+        const std::vector<int>& all = SceneryTypes();
+        return std::find(all.begin(), all.end(), type) != all.end();
     }
 
     // (round 469) what the other side's builders of this one's kind make (a constructor's the other side's
