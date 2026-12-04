@@ -12,6 +12,7 @@
 #pragma once
 #include <cstdint>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "core/Models.h"
@@ -55,7 +56,9 @@ namespace wow::landmaker
     // through the original's own heights to its picture), wherever the made cell is water or land as the original's
     // there; elsewhere (new lakes, causeways) as WriteCls. So the original's fields, roads and river banks lie where
     // they were, over the new hills, with no blocks.
-    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed);
+    // (round 539) `shifts` (TownShifts) each cell's painting taken from another cell's place: the towns moved
+    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed,
+                                        const std::vector<int16_t>* shifts = nullptr);
     // the projected top of a map's ground (GroundImage's y = 0)
     int GroundTop(const Terrain& cls);
     // the ATM bytes: the land's own
@@ -131,4 +134,22 @@ namespace wow::landmaker
     // the same from a made Land (the pack for the original game, core/Package, keeps its scenery this way too)
     std::vector<SceneryObject> KeepScenery(const Land& made, const std::vector<SceneryObject>& original, SceneryKept* counts = nullptr,
                                            const Terrain* borrowed = nullptr);
+
+    // (round 539, V034-PLAN.md 3.4, lands=3, "roads, houses and lamps from the seed", first step) the original's towns
+    // moved by the seed: each group of built things (houses, lamps, fences, walls within 6 cells of each other) and
+    // `margin` cells round it, its painted streets and its own ground with it, swapped with an empty stretch of the same
+    // size elsewhere (its fields and trees go to the town's old place). Each place dry (no water or impassable cell),
+    // clear of every other town (2 cells), of the bridges' ends and of `keepClear` (world places: the bases' build
+    // sites, the entry points; 6 cells); a city (a third of the map or more), a town with water or a bridge in it, and
+    // one with no room left stay where they are. The largest first; the seed picks among the places that fit.
+    struct TownMove { int x0 = 0, y0 = 0, x1 = 0, y1 = 0, dx = 0, dy = 0; };   // the cells [x0, x1) x [y0, y1), moved by dx, dy
+    std::vector<TownMove> PlanTownMoves(uint64_t seed, const Terrain& original, const std::vector<SceneryObject>& scenery,
+                                        const std::vector<std::pair<int, int>>& keepClear = {}, int margin = 4);
+    // each cell's shift (dx, dy, for (width - 1) x (height - 1) cells) to the cell whose painting it takes
+    std::vector<int16_t> TownShifts(const std::vector<TownMove>& moves, int cellsW, int cellsH);
+    // the original with its heights and ground types swapped as the moves say (the towns' own ground where they go)
+    Terrain MovedOriginal(const Terrain& original, const std::vector<TownMove>& moves);
+    // the scenery moved with them (a town's things to its new place, the open ground's to the town's old one; bridges
+    // stay); the list's order kept
+    std::vector<SceneryObject> MoveScenery(const std::vector<SceneryObject>& scenery, const std::vector<TownMove>& moves, const Terrain& original);
 }

@@ -30,7 +30,10 @@ namespace wow::package
     };
     // the sector's battle map from the seed, on `src`'s size, light and ground
     // (round 536) with `scenery` (the original's dat\<sector>.nsb), the original's ground given back round its built places
-    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery = nullptr);
+    // (round 539, lands=3) with `towns` (landmaker::PlanTownMoves), the towns moved: their own ground restored where they go
+    // and their painting with them
+    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery = nullptr,
+                    const std::vector<landmaker::TownMove>* towns = nullptr);
 
     // the original's limits for a battle map (ENGINE_LIMITS.md "Terrain Format"): a note for each one it's beyond,
     // empty when the original reads it as it reads its own

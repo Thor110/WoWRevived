@@ -50,6 +50,7 @@
 #include "warmap/RealEarth.h"
 #include "warmap/WarMapData.h"
 #include "core/LandMaker.h"
+#include "core/Deployment.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
 #include "core/StateSpace.h"
@@ -510,10 +511,29 @@ int main(int argc, char** argv)
                 if (!cls || !atm) continue;
                 const wow::Terrain src = wow::Terrain::Load(*cls, *atm);
                 const auto list = wow::LoadScenery(ReadFile(nsbPath->string()));
-                const auto made = wow::package::MakeSector(wow::package::SectorSeed(seed, sector), src, wow::package::WaterFor(wow::warmap::OriginalGeography().landlocked[size_t(sector)]), &list);
+                // (round 539) WOWENGINE_SURVEY_TOWNS: lands=3, the towns moved (clear of the entry points; the build
+                // sites are AI.ojd's, not read here)
+                std::vector<wow::landmaker::TownMove> moves;
+                if (std::getenv("WOWENGINE_SURVEY_TOWNS"))
+                {
+                    std::vector<std::pair<int, int>> clear;
+                    for (int previous = 1; previous <= 99; previous++)
+                        for (int moveClass : { 0, 5 })
+                        {
+                            int x = 0, y = 0;
+                            wow::deploy::EntryPoint(previous, sector, moveClass, x, y);
+                            if (x || y) clear.push_back({ x, y });
+                        }
+                    moves = wow::landmaker::PlanTownMoves(wow::package::SectorSeed(seed, sector), src, list, clear);
+                    for (const auto& mv : moves)
+                        std::printf("  town moved: cells %d,%d to %d,%d (%d x %d) by %+d,%+d\n", mv.x0, mv.y0, mv.x1, mv.y1, mv.x1 - mv.x0, mv.y1 - mv.y0, mv.dx, mv.dy);
+                }
+                const auto movedList = moves.empty() ? list : wow::landmaker::MoveScenery(list, moves, src);
+                const wow::Terrain movedSrc = moves.empty() ? src : wow::landmaker::MovedOriginal(src, moves);
+                const auto made = wow::package::MakeSector(wow::package::SectorSeed(seed, sector), src, wow::package::WaterFor(wow::warmap::OriginalGeography().landlocked[size_t(sector)]), &list, &moves);
                 wow::landmaker::SceneryKept n;
                 if (std::getenv("WOWENGINE_SURVEY_ORIGINAL")) wow::landmaker::KeepScenery(src, list, &n);   // the control: the original's own land
-                else wow::landmaker::KeepScenery(made.land, list, &n, &src);
+                else wow::landmaker::KeepScenery(made.land, movedList, &n, &movedSrc);
                 int here[Kinds][3] = {};
                 for (size_t i = 0; i < list.size() && i < n.each.size(); i++) { here[kindOf(list[i].type)][n.each[i]]++; total[kindOf(list[i].type)][n.each[i]]++; }
                 {

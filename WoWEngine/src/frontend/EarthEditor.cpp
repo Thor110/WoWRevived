@@ -1918,7 +1918,7 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
-        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
         // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
         if (!s.fractal.empty())
@@ -2428,7 +2428,7 @@ namespace wow
             case Land: s.land = step(e.land, 2, 10, 80); break;
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
-            case Lands: s.lands = (s.lands + 1) % 3; break;     // (round 534: 2 made with scenery)
+            case Lands: s.lands = (s.lands + 1) % 4; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved)
             case Fractal:
             {
                 // (round 378) none, then each template in turn

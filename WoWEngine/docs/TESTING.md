@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 539) Skirmish, "lands=3" on a town sector (4, 6, 8, 11, 15): the towns elsewhere than on lands=2, whole
+  (houses, lamps, streets), their edges blending into the fields; nothing in the water; both sides' bases where
+  they were; another seed, other places.
 - [ ] (round 538) `wowdump --catalogue <game folder>` on the owner's copy: docs/CATALOGUE.md's counts match (959
   buildings in sector 30, street lamps in sectors 4, 6, 8, 11, 15 and 30). The seed keys' help for `sectors` reads 2-50.
 - [ ] (round 537) Skirmish, "lands=2" on sector 26: the watermill by the river; no dark squares on the banks; vehicles

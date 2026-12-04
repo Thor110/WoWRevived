@@ -10,9 +10,16 @@
 
 namespace wow::package
 {
-    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery)
+    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery,
+                     const std::vector<landmaker::TownMove>* towns)
     {
         Made m;
+        // (round 539, lands=3) the towns moved: their own ground and scenery where they go
+        const bool moving = towns && !towns->empty() && scenery;
+        const Terrain movedSrc = moving ? landmaker::MovedOriginal(src, *towns) : Terrain{};
+        const std::vector<SceneryObject> movedScenery = moving ? landmaker::MoveScenery(*scenery, *towns, src) : std::vector<SceneryObject>{};
+        const Terrain& builtOn = moving ? movedSrc : src;
+        const std::vector<SceneryObject>* builtList = moving ? &movedScenery : scenery;
         const landmaker::Ground ground = landmaker::GroundImage(src);
         // (round 408) a coastal sector's with room for its boats (landmaker::MakeSeaLand)
         // (round 535, 3.4) the borrowed map's sea, rivers and lakes are kept (round 439), so a sector has its coast and
@@ -43,7 +50,7 @@ namespace wow::package
             landmaker::EaseShores(m.land);
             // (round 536) its towns, streets and bridges on the ground they were built on
             std::vector<uint8_t> fixed;
-            if (scenery) landmaker::RestoreBuiltGround(m.land, src, *scenery, 3, 12, &fixed);
+            if (builtList) landmaker::RestoreBuiltGround(m.land, builtOn, *builtList, 3, 12, &fixed);
             // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
             landmaker::LimitSlopes(m.land, scenery ? &fixed : nullptr);
             landmaker::JoinLand(m.land);
@@ -54,13 +61,15 @@ namespace wow::package
                 for (int x = 0; x < cw; x++)
                 {
                     const size_t ci = size_t(y) * size_t(cw) + size_t(x);
-                    const int was = src.tiles[ci] & 15, now = m.land.atm[ci] & 15;
+                    const int was = builtOn.tiles[ci] & 15, now = m.land.atm[ci] & 15;
                     if ((was < 1 || was > 3) && now >= 1 && now <= 3) m.land.atm[ci] = uint8_t(was);
                 }
         }
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);
-        m.cls = landmaker::WriteClsDraped(m.land, ground, src, seed);     // (round 535: draped, not at an offset)
+        std::vector<int16_t> shifts;
+        if (moving) shifts = landmaker::TownShifts(*towns, src.width - 1, src.height - 1);
+        m.cls = landmaker::WriteClsDraped(m.land, ground, src, seed, moving ? &shifts : nullptr);     // (round 535: draped, not at an offset)
         m.atm = landmaker::WriteAtm(m.land);
         return m;
     }

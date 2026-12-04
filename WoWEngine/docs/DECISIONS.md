@@ -5,6 +5,31 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 539
+
+- **The owner: "excellent note those ideas for along the way and continue, remind me where we are I believe finishing
+  up phase 3 still?"**: yes, phase 3: 3.4 (made battle maps: roads, houses and lamps from the seed) then 3.5 (real
+  lakes and borders), then the phase's checks. G2-G5 stay noted for along the way.
+- **Roads, houses and lamps from the seed, first step: the original's own towns moved (lands=3)**: a made street
+  needs its road painted, and the battle maps' ground is the original's painting (round 535); the original has no
+  road brush to draw new streets with. So the first step moves what the original drew: each group of built things
+  (within 6 cells of each other, 4 cells round it) is swapped with an empty dry square of the same size elsewhere,
+  its scenery, its heights (MovedOriginal, for RestoreBuiltGround) and its painting (each cell's drape taken from the
+  other square, TownShifts) together, so the town, its streets and the ground it stands on arrive as one, and the
+  fields come back the other way. The squares' edges dithered (each pixel takes the shift of a cell up to 1.25
+  cells away) so they don't meet the ground round them at a straight seam. A new option, not a change to lands=2,
+  which is as it was.
+- **What stays put**: a city (a third of the map or more: London), a town with water or impassable ground in its
+  square (by a river: the watermills), a bridge's end in or by it, and a town with no free square left (400 tries).
+  The new square keeps 6 cells from both sides' AI.ojd build sites and every entry point (deploy::EntryPoint, all
+  neighbours, land and boats), 2 from every other town, and stays dry. Bridges never move. The largest first, so the
+  big towns find room. The list's order is kept (the game's rand() goes by it).
+- **Checked**: the survey (WOWENGINE_SURVEY_TOWNS=1 wowdump --scenery-survey) moves 291 groups across the 30
+  sectors on seed 4F2A-91C3-0001-1, all 1,787 buildings kept; the arena's six seeds on lands=3 decide as on the
+  original's land (seed 5 keeps lands=2's one idle survivor, seed 2 is undecided on the original's too).
+- **Next**: new streets of the town's own kinds (lamps 4-7 cells apart, houses along them, CATALOGUE.md), painted
+  with road taken from the original's own streets; then 3.5.
+
 ## Round 538
 
 - **The owner: "if we properly catalogue the buildings, objects, units and more we could make things better"**:

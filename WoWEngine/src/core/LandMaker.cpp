@@ -510,13 +510,17 @@ namespace wow::landmaker
     {
         thread_local int alignedTop = 1 << 30;
         thread_local const Terrain* drapeFrom = nullptr;     // (round 535) WriteClsDraped's original
+        thread_local const std::vector<int16_t>* drapeShift = nullptr;    // (round 539) each cell's shift to its painting
     }
 
-    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed)
+    std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed,
+                                        const std::vector<int16_t>* shifts)
     {
         drapeFrom = &original;
+        drapeShift = shifts;
         std::vector<uint8_t> out = WriteCls(land, ground, seed);
         drapeFrom = nullptr;
+        drapeShift = nullptr;
         return out;
     }
 
@@ -646,9 +650,18 @@ namespace wow::landmaker
                 const int type = land.atm[size_t(row) * size_t(w - 1) + size_t(col)] & 15;
                 const bool wet = type >= 1 && type <= 3;
                 bool sameKind = false;
+                int sdx = 0, sdy = 0;     // (round 539) the cell it takes its painting from (a town moved)
                 if (drape)
                 {
-                    const size_t ci = size_t(row) * size_t(w - 1) + size_t(col);
+                    size_t ci = size_t(row) * size_t(w - 1) + size_t(col);
+                    if (drapeShift && drapeShift->size() == size_t(w - 1) * size_t(h - 1) * 2)
+                    {
+                        sdx = (*drapeShift)[ci * 2];
+                        sdy = (*drapeShift)[ci * 2 + 1];
+                        const int sc = col + sdx, sr = row + sdy;
+                        if (sc < 0 || sr < 0 || sc >= w - 1 || sr >= h - 1) sdx = sdy = 0;
+                        else ci = size_t(sr) * size_t(w - 1) + size_t(sc);
+                    }
                     const int was = ci < drape->tiles.size() ? drape->tiles[ci] & 15 : 4;
                     sameKind = (was >= 1 && was <= 3) == wet;
                 }
@@ -725,7 +738,22 @@ namespace wow::landmaker
                                     const double l2 = 1 - l0 - l1;
                                     const double u = col + l0 * (t[0].corner & 1) + l1 * (t[1].corner & 1) + l2 * (t[2].corner & 1);
                                     const double v = row + l0 * (t[0].corner >> 1) + l1 * (t[1].corner >> 1) + l2 * (t[2].corner >> 1);
-                                    if (const uint8_t tx = drapedTexel(u, v)) { bytes.push_back(char(tx)); continue; }
+                                    int pdx = sdx, pdy = sdy;
+                                    if (drapeShift && drapeShift->size() == size_t(w - 1) * size_t(h - 1) * 2)
+                                    {
+                                        // (round 539) the moved places' edges dithered: each pixel takes the shift of a
+                                        // cell up to a cell and a quarter off, so a moved town's square fades into the
+                                        // ground round it rather than meeting it at a straight seam
+                                        const uint64_t z = Mix((uint64_t(row) << 40) ^ (uint64_t(col) << 24) ^ (uint64_t(half) << 22) ^ (uint64_t(line) << 10) ^ uint64_t(i) ^ seed);
+                                        const double ju = (double(z & 0xFFFF) / 65535.0 - 0.5) * 2.5, jv = (double((z >> 16) & 0xFFFF) / 65535.0 - 0.5) * 2.5;
+                                        const int jc = std::clamp(int(std::floor(u + ju)), 0, w - 2), jr = std::clamp(int(std::floor(v + jv)), 0, h - 2);
+                                        const size_t ji = (size_t(jr) * size_t(w - 1) + size_t(jc)) * 2;
+                                        pdx = (*drapeShift)[ji];
+                                        pdy = (*drapeShift)[ji + 1];
+                                        const int sc = int(u) + pdx, sr = int(v) + pdy;
+                                        if (sc < 0 || sr < 0 || sc >= w - 1 || sr >= h - 1) { pdx = sdx; pdy = sdy; }
+                                    }
+                                    if (const uint8_t tx = drapedTexel(u + pdx, v + pdy)) { bytes.push_back(char(tx)); continue; }
                                 }
                             }
                             bool here = wet;
@@ -895,5 +923,178 @@ namespace wow::landmaker
         if (counts) *counts = n;
         return out;
     }
+    }
+
+    // (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed
+    namespace
+    {
+        bool BridgeType(int t) { return t >= 445 && t <= 447; }
+        bool TreeType(int t) { return t >= 0xCF && t <= 0xE5; }
+        int64_t CellOf(const Terrain& t) { return t.header[9] ? int64_t(int32_t(t.header[9])) : 1310982; }
+        bool InMove(const TownMove& m, int cx, int cy, int side)    // side 0 the town's place, 1 the place it goes to
+        {
+            const int ox = side ? m.dx : 0, oy = side ? m.dy : 0;
+            return cx >= m.x0 + ox && cx < m.x1 + ox && cy >= m.y0 + oy && cy < m.y1 + oy;
+        }
+    }
+
+    std::vector<TownMove> PlanTownMoves(uint64_t seed, const Terrain& original, const std::vector<SceneryObject>& scenery,
+                                        const std::vector<std::pair<int, int>>& keepClear, int margin)
+    {
+        std::vector<TownMove> moves;
+        const int cw = original.width - 1, ch = original.height - 1;
+        if (cw < 8 || ch < 8 || original.tiles.size() < size_t(cw) * size_t(ch)) return moves;
+        const int64_t cell = CellOf(original);
+        auto toCell = [&](int w, int lim) { return std::clamp(int((int64_t(w) << 16) / cell), 0, lim - 1); };
+        // the built things (houses, lamps, fences, walls: not trees, bridges or the unseen markers), grouped where
+        // they stand within 6 cells of each other
+        struct P { int x, y; };
+        std::vector<P> built, bridgeEnds, clear;
+        for (const SceneryObject& o : scenery)
+        {
+            if (BridgeType(o.type))
+            {
+                for (int e = 0; e < 3; e++)
+                {
+                    const int wx = e == 0 ? o.x : o.extra[e == 1 ? 0 : 2], wy = e == 0 ? o.y : o.extra[e == 1 ? 1 : 3];
+                    bridgeEnds.push_back({ toCell(wx, cw), toCell(wy, ch) });
+                }
+                continue;
+            }
+            if (UnseenScenery(o.type) || TreeType(o.type)) continue;
+            built.push_back({ toCell(o.x, cw), toCell(o.y, ch) });
+        }
+        for (const auto& [wx, wy] : keepClear) clear.push_back({ toCell(wx, cw), toCell(wy, ch) });
+        std::vector<int> group(built.size());
+        for (size_t i = 0; i < built.size(); i++) group[i] = int(i);
+        auto find = [&](int i) { while (group[size_t(i)] != i) i = group[size_t(i)] = group[size_t(group[size_t(i)])]; return i; };
+        for (size_t i = 0; i < built.size(); i++)
+            for (size_t j = i + 1; j < built.size(); j++)
+                if (std::max(std::abs(built[i].x - built[j].x), std::abs(built[i].y - built[j].y)) <= 6) group[size_t(find(int(i)))] = find(int(j));
+        struct Box { int x0, y0, x1, y1, n = 0; };
+        std::map<int, Box> boxes;
+        for (size_t i = 0; i < built.size(); i++)
+        {
+            auto [it, fresh] = boxes.try_emplace(find(int(i)), Box{ built[i].x, built[i].y, built[i].x + 1, built[i].y + 1 });
+            Box& b = it->second;
+            b.x0 = std::min(b.x0, built[i].x); b.y0 = std::min(b.y0, built[i].y);
+            b.x1 = std::max(b.x1, built[i].x + 1); b.y1 = std::max(b.y1, built[i].y + 1);
+            b.n++;
+        }
+        std::vector<Box> towns;
+        for (auto& [k, b] : boxes)
+        {
+            b.x0 = std::max(1, b.x0 - margin); b.y0 = std::max(1, b.y0 - margin);
+            b.x1 = std::min(cw - 1, b.x1 + margin); b.y1 = std::min(ch - 1, b.y1 + margin);
+            towns.push_back(b);
+        }
+        // the largest first (the most room left for it); ties by place, so the order is the same everywhere
+        std::sort(towns.begin(), towns.end(), [](const Box& a, const Box& b) {
+            const int sa = (a.x1 - a.x0) * (a.y1 - a.y0), sb = (b.x1 - b.x0) * (b.y1 - b.y0);
+            return sa != sb ? sa > sb : (a.y0 != b.y0 ? a.y0 < b.y0 : a.x0 < b.x0);
+        });
+        auto dryIn = [&](int x0, int y0, int x1, int y1) {
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    const int t = original.tiles[size_t(y) * size_t(cw) + size_t(x)] & 15;
+                    if ((t >= 1 && t <= 3) || t == 8) return false;
+                }
+            return true;
+        };
+        auto anyIn = [](const std::vector<P>& ps, int x0, int y0, int x1, int y1) {
+            for (const P& p : ps) if (p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1) return true;
+            return false;
+        };
+        // every town's place taken (those that stay as well): nothing is moved onto another town
+        std::vector<Box> taken = towns;
+        auto overlaps = [&](int x0, int y0, int x1, int y1, int gap) {
+            for (const Box& b : taken)
+                if (x0 < b.x1 + gap && b.x0 < x1 + gap && y0 < b.y1 + gap && b.y0 < y1 + gap) return true;
+            return false;
+        };
+        uint64_t r = Mix(seed ^ 0x546F776E4D6F7665ull);     // "TownMove"
+        for (const Box& b : towns)
+        {
+            const int bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+            // a city (a third of the map or more), a town by the water or a bridge, or round a base's site, stays
+            if (bw * 3 > cw || bh * 3 > ch) continue;
+            if (!dryIn(b.x0, b.y0, b.x1, b.y1) || anyIn(bridgeEnds, b.x0 - 1, b.y0 - 1, b.x1 + 1, b.y1 + 1)) continue;
+            for (int attempt = 0; attempt < 400; attempt++)
+            {
+                r = Mix(r);
+                const int tx = 1 + int(r % uint64_t(std::max(1, cw - 1 - bw)));
+                const int ty = 1 + int((r >> 32) % uint64_t(std::max(1, ch - 1 - bh)));
+                if (tx + bw > cw - 1 || ty + bh > ch - 1) continue;
+                if (overlaps(tx, ty, tx + bw, ty + bh, 2)) continue;
+                if (!dryIn(tx, ty, tx + bw, ty + bh)) continue;
+                if (anyIn(bridgeEnds, tx - 1, ty - 1, tx + bw + 1, ty + bh + 1)) continue;
+                if (anyIn(clear, tx - 6, ty - 6, tx + bw + 6, ty + bh + 6)) continue;
+                moves.push_back({ b.x0, b.y0, b.x1, b.y1, tx - b.x0, ty - b.y0 });
+                taken.push_back({ tx, ty, tx + bw, ty + bh });
+                break;
+            }
+        }
+        return moves;
+    }
+
+    std::vector<int16_t> TownShifts(const std::vector<TownMove>& moves, int cellsW, int cellsH)
+    {
+        std::vector<int16_t> out(size_t(cellsW) * size_t(cellsH) * 2, 0);
+        for (const TownMove& m : moves)
+            for (int y = m.y0; y < m.y1; y++)
+                for (int x = m.x0; x < m.x1; x++)
+                {
+                    const int ax = x + m.dx, ay = y + m.dy;
+                    if (x < 0 || y < 0 || x >= cellsW || y >= cellsH || ax < 0 || ay < 0 || ax >= cellsW || ay >= cellsH) continue;
+                    const size_t here = (size_t(y) * size_t(cellsW) + size_t(x)) * 2, there = (size_t(ay) * size_t(cellsW) + size_t(ax)) * 2;
+                    out[here] = int16_t(m.dx); out[here + 1] = int16_t(m.dy);           // the town's old place: the open ground's painting
+                    out[there] = int16_t(-m.dx); out[there + 1] = int16_t(-m.dy);       // its new place: the town's
+                }
+        return out;
+    }
+
+    Terrain MovedOriginal(const Terrain& original, const std::vector<TownMove>& moves)
+    {
+        Terrain t = original;
+        const int w = original.width, cw = w - 1;
+        for (const TownMove& m : moves)
+        {
+            // the vertices round the cells and the cells, each swapped with its place moved
+            for (int y = m.y0; y <= m.y1; y++)
+                for (int x = m.x0; x <= m.x1; x++)
+                {
+                    const int ax = x + m.dx, ay = y + m.dy;
+                    if (ax < 0 || ay < 0 || ax >= w || ay >= original.height || x >= w || y >= original.height) continue;
+                    std::swap(t.heights[size_t(y) * size_t(w) + size_t(x)], t.heights[size_t(ay) * size_t(w) + size_t(ax)]);
+                    if (x < m.x1 && y < m.y1 && ax < cw && ay < original.height - 1 && t.tiles.size() >= size_t(cw) * size_t(original.height - 1))
+                        std::swap(t.tiles[size_t(y) * size_t(cw) + size_t(x)], t.tiles[size_t(ay) * size_t(cw) + size_t(ax)]);
+                }
+        }
+        return t;
+    }
+
+    std::vector<SceneryObject> MoveScenery(const std::vector<SceneryObject>& scenery, const std::vector<TownMove>& moves, const Terrain& original)
+    {
+        std::vector<SceneryObject> out = scenery;
+        const int64_t cell = CellOf(original);
+        const int cw = original.width - 1, ch = original.height - 1;
+        for (SceneryObject& o : out)
+        {
+            if (BridgeType(o.type)) continue;      // (a bridge stays over its river; no move takes in its ends)
+            const int cx = int((int64_t(o.x) << 16) / cell), cy = int((int64_t(o.y) << 16) / cell);
+            if (cx < 0 || cy < 0 || cx >= cw || cy >= ch) continue;
+            for (const TownMove& m : moves)
+            {
+                int sx = 0, sy = 0;
+                if (InMove(m, cx, cy, 0)) { sx = m.dx; sy = m.dy; }
+                else if (InMove(m, cx, cy, 1)) { sx = -m.dx; sy = -m.dy; }
+                else continue;
+                o.x += int((int64_t(sx) * cell) >> 16);
+                o.y += int((int64_t(sy) * cell) >> 16);
+                break;
+            }
+        }
+        return out;
     }
 }

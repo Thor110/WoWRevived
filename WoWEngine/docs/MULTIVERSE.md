@@ -458,6 +458,9 @@ all sit at the water stays land as the original's.
 Round 531: `[Modern] "Martian map weather"` (percent, 0 none): the Martians' picture of a made earth with cloud over the
 sea (noise warped by noise round seven vortices from the seed, a veil under it), thinner over the land, and an
 orange haze strongest within about 500 pixels of the map's edges.
+Round 539: `lands=3`, the original's towns moved by the seed: each town, village and farm swapped whole (scenery,
+ground, painting) with an empty square of open country elsewhere on its sector, clear of the water, bridges, other
+towns, the bases' sites and the entry points.
 Round 538: the original's battle maps catalogued (docs/CATALOGUE.md, `wowdump --catalogue`), the pattern made towns
 will follow; a larger British Isles noted (TASKLIST G5): today `real=` with `realscale=`, later `shape=original` scaled
 with more sectors fitted to the original's, and battle maps larger than the borrowed one.

@@ -2938,6 +2938,24 @@ namespace wow
         if ((playingEarth && playingEarth->lands) || skirmishLand)
         {
             const uint64_t landSeed = skirmishLand ? skirmishActive->seed : playingEarth->seed;
+            const int landsKind = skirmishLand ? skirmishActive->lands : playingEarth->lands;
+            // (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed, clear of both sides' build
+            // sites and the sector's entry points (the same plan for the land and its scenery, from the same files)
+            auto townMoves = [&](const Terrain& src, const std::vector<SceneryObject>& list) {
+                std::vector<landmaker::TownMove> moves;
+                if (landsKind != 3) return moves;
+                std::vector<std::pair<int, int>> clear;
+                for (int f = 0; f < 2; f++)
+                    for (const WarMap::AiSite& a : map->FactionSitesIn(f, b.sector)) clear.push_back({ a.x, a.y });
+                for (int previous = 1; previous <= 99; previous++)
+                    for (int moveClass : { 0, 5 })
+                    {
+                        int x = 0, y = 0;
+                        deploy::EntryPoint(previous, warmap::LandOf(b.sector), moveClass, x, y);
+                        if (x || y) clear.push_back({ x, y });
+                    }
+                return landmaker::PlanTownMoves(package::SectorSeed(landSeed, b.sector), src, list, clear);
+            };
             char file[32];
             std::snprintf(file, sizeof file, skirmishLand ? "sk%02d" : "mv%02d", b.sector);
             const std::string base = std::string("maps\\") + file;
@@ -2954,12 +2972,14 @@ namespace wow
                         // (round 376: core/Package's, which the pack for the original game makes them with too)
                         // (round 536) with lands=2, the original's ground kept round its built places (its scenery)
                         std::vector<SceneryObject> built;
-                        const bool withScenery = (skirmishLand ? skirmishActive->lands : playingEarth->lands) == 2;
+                        const bool withScenery = landsKind >= 2;
                         if (withScenery)
                             if (auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb"))
                                 try { built = wow::LoadScenery(*nsb); } catch (const std::exception&) {}
+                        const std::vector<landmaker::TownMove> moves = townMoves(src, built);
                         package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
-                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr);
+                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves);
+                        if (!moves.empty()) SDL_Log("Multiverse: sector %d's towns moved: %d", b.sector, int(moves.size()));
                         const landmaker::Land& made = m.land;
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
                         res.SetGeneratedFile(base + ".atm", std::move(m.atm));
@@ -2980,11 +3000,11 @@ namespace wow
                 s.loadScenery = false;
                 // (round 534, V034-PLAN.md 3.4, lands=2) the borrowed map's scenery kept where the made land lets it
                 // stand (made again each battle from the two files, so it always matches the land)
-                const int lands = skirmishLand ? skirmishActive->lands : playingEarth->lands;
+                const int lands = landsKind;
                 auto madeCls = res.LoadFile(base + ".cls");
                 auto madeAtm = res.LoadFile(base + ".atm");
                 auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb");
-                if (lands == 2 && madeCls && madeAtm && nsb)
+                if (lands >= 2 && madeCls && madeAtm && nsb)
                 {
                     try
                     {
@@ -2994,7 +3014,14 @@ namespace wow
                         const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
                         if (auto bc = res.LoadFile("maps\\" + borrowed + ".cls"))
                             if (auto ba = res.LoadFile("maps\\" + borrowed + ".atm")) borrowedMap = Terrain::Load(*bc, *ba);
-                        const std::vector<SceneryObject> kept = landmaker::KeepScenery(Terrain::Load(*madeCls, *madeAtm), wow::LoadScenery(*nsb), &n,
+                        std::vector<SceneryObject> list = wow::LoadScenery(*nsb);
+                        // (round 539, lands=3) the towns where the land was made with them
+                        if (borrowedMap)
+                        {
+                            const std::vector<landmaker::TownMove> moves = townMoves(*borrowedMap, list);
+                            if (!moves.empty()) { list = landmaker::MoveScenery(list, moves, *borrowedMap); borrowedMap = landmaker::MovedOriginal(*borrowedMap, moves); }
+                        }
+                        const std::vector<SceneryObject> kept = landmaker::KeepScenery(Terrain::Load(*madeCls, *madeAtm), list, &n,
                                                                                        borrowedMap ? &*borrowedMap : nullptr);
                         const std::string sceneryFile = std::string("dat\\") + file + ".nsb";
                         res.SetGeneratedFile(sceneryFile, WriteScenery(kept));

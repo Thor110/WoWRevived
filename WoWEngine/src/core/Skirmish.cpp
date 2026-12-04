@@ -214,7 +214,7 @@ namespace wow::skirmish
             else if (key == "land") s.land = n ? std::clamp(n, 10, 80) : 0;
             else if (key == "islands") s.islands = std::clamp(n, 0, 100);
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
-            else if (key == "lands") s.lands = std::clamp(n, 0, 2);   // (round 534: 2 with scenery)
+            else if (key == "lands") s.lands = std::clamp(n, 0, 3);   // (round 534: 2 with scenery; round 539: 3 its towns moved)
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
             else if (key == "shape") s.shape = value == "original" ? 1 : 0;

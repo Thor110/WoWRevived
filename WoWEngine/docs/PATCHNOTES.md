@@ -8,6 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-539 (round 539, v0.3.4 update 539)
+
+- **Towns moved by the seed: `lands=3`** (V034-PLAN.md 3.4, experimental, off by default): made battle maps as
+  lands=2, but each of the original's towns, villages and farms is lifted whole, its houses, street lamps, fences, its
+  painted streets and yards and the ground it was built on, and set down somewhere else on the map, picked by the
+  seed; the open fields and trees that were there take the town's old place. So the same sector is laid out
+  differently on every seed while every town looks as the original's designers drew it. A town is never put in the
+  water, on a bridge, onto another town, or near either side's base sites or where units enter the map; London, a
+  town with a river or bridge in it, and a town with no room left stay where they are. The edges of each moved piece
+  are blended into the ground round it.
+- Across the 30 sectors on one seed: 291 towns and farms moved; every building (1,787), lamp (242) and bridge (41)
+  kept.
+- Checked with the computer on both sides, six seeds: every decided battle won by the same side as on the original's
+  land.
+- The Earth editor's Battle maps row and the seed keys' help list the new choice. The pack for the original game
+  (`wowdump --package`) still makes lands=1's maps.
+- 178 tests.
+
 ## WoWEngine-update-538 (round 538, v0.3.4 update 538)
 
 - **A catalogue of the original's battle maps** (docs/CATALOGUE.md, made by `wowdump --catalogue <game folder>`):

@@ -626,6 +626,73 @@ TEST("landmaker: scenery kept, moved and left out by the made land")
     CHECK(b.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
 }
 
+// (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed: a town and its ground swapped with
+// open country, nothing put in the water, on a bridge, on another town or by a place kept clear
+TEST("landmaker: towns moved by the seed, clear of water, bridges and the sites")
+{
+    // 60 x 60 cells, dry and flat but a lake (cells 0-59 x 40-59: the bottom third); heights rising to the right
+    wow::Terrain t;
+    t.width = t.height = 61;
+    t.header[9] = 1310982;
+    t.tiles.assign(60 * 60, 4);
+    t.heights.assign(61 * 61, 0);
+    for (int y = 0; y < 61; y++) for (int x = 0; x < 61; x++) t.heights[size_t(y) * 61 + size_t(x)] = uint8_t(10 + x);
+    for (int y = 40; y < 60; y++) for (int x = 0; x < 60; x++) t.tiles[size_t(y) * 60 + size_t(x)] = 1;
+    auto at = [](int cx, int cy) { return std::pair<int, int>{ cx * 20 + 10, cy * 20 + 10 }; };
+    std::vector<wow::SceneryObject> list;
+    auto add = [&](int type, int cx, int cy) { wow::SceneryObject o; o.type = type; std::tie(o.x, o.y) = at(cx, cy); list.push_back(o); };
+    add(0x2C0, 10, 10); add(0x2C0, 12, 11); add(272, 11, 13);     // a town of two houses and a lamp
+    add(0x2C0, 30, 37);                                             // a farm by the lake: stays (water in its square)
+    add(0xD5, 45, 10);                                              // a tree in open country
+    add(995, 11, 11);                                               // the town's sound marker
+    wow::SceneryObject bridge; bridge.type = 445;
+    std::tie(bridge.extra[0], bridge.extra[1]) = at(50, 30);
+    std::tie(bridge.extra[2], bridge.extra[3]) = at(50, 33);
+    bridge.x = bridge.extra[0]; bridge.y = bridge.extra[1];
+    list.push_back(bridge);
+    const std::vector<std::pair<int, int>> clear = { at(5, 30) };
+    for (uint64_t seed = 1; seed <= 20; seed++)
+    {
+        const auto moves = wow::landmaker::PlanTownMoves(seed, t, list, clear);
+        CHECK_EQ(int(moves.size()), 1);
+        if (moves.size() != 1) continue;
+        const auto& m = moves[0];
+        CHECK(m.x0 == 6 && m.y0 == 6 && m.x1 == 17 && m.y1 == 18);  // the town and 4 cells round it
+        const int tx = m.x0 + m.dx, ty = m.y0 + m.dy, bw = m.x1 - m.x0, bh = m.y1 - m.y0;
+        CHECK(ty + bh <= 40);                                       // not in the lake
+        CHECK(!(50 >= tx - 1 && 50 < tx + bw + 1 && 30 >= ty - 1 && 33 < ty + bh + 1));   // not on the bridge
+        CHECK(!(5 >= tx - 6 && 5 < tx + bw + 6 && 30 >= ty - 6 && 30 < ty + bh + 6));     // clear of the site
+        CHECK(tx >= m.x1 + 2 || tx + bw + 2 <= m.x0 || ty >= m.y1 + 2 || ty + bh + 2 <= m.y0);   // not onto itself
+        // the scenery: the town's to its new place, the order kept, the bridge where it was
+        const auto moved = wow::landmaker::MoveScenery(list, moves, t);
+        CHECK_EQ(int(moved.size()), int(list.size()));
+        CHECK_EQ(moved[0].x, list[0].x + int((int64_t(m.dx) * 1310982) >> 16));
+        CHECK_EQ(moved[2].y, list[2].y + int((int64_t(m.dy) * 1310982) >> 16));
+        CHECK_EQ(moved[3].x, list[3].x);
+        CHECK_EQ(moved[5].x, moved[0].x - list[0].x + list[5].x);   // its sound marker with it
+        CHECK_EQ(moved[6].x, list[6].x);
+        // its ground: the town's heights where it goes, the open country's where it was
+        const wow::Terrain swapped = wow::landmaker::MovedOriginal(t, moves);
+        CHECK_EQ(int(swapped.heights[size_t(ty + 2) * 61 + size_t(tx + 2)]), int(t.heights[size_t(m.y0 + 2) * 61 + size_t(m.x0 + 2)]));
+        CHECK_EQ(int(swapped.heights[size_t(m.y0 + 2) * 61 + size_t(m.x0 + 2)]), int(t.heights[size_t(ty + 2) * 61 + size_t(tx + 2)]));
+        // its painting: each cell of the two squares takes the other's
+        const auto shifts = wow::landmaker::TownShifts(moves, 60, 60);
+        CHECK_EQ(int(shifts[(size_t(ty) * 60 + size_t(tx)) * 2]), -m.dx);
+        CHECK_EQ(int(shifts[(size_t(m.y0) * 60 + size_t(m.x0)) * 2 + 1]), m.dy);
+        CHECK_EQ(int(shifts[(size_t(0) * 60 + size_t(59)) * 2]), 0);
+    }
+    // the same seed, the same plan; another seed, another place
+    const auto a = wow::landmaker::PlanTownMoves(7, t, list, clear), b = wow::landmaker::PlanTownMoves(7, t, list, clear);
+    CHECK(a.size() == 1 && b.size() == 1 && a[0].dx == b[0].dx && a[0].dy == b[0].dy);
+    int differ = 0;
+    for (uint64_t seed = 1; seed <= 20; seed++)
+    {
+        const auto c = wow::landmaker::PlanTownMoves(seed, t, list, clear);
+        if (c.size() == 1 && (c[0].dx != a[0].dx || c[0].dy != a[0].dy)) differ++;
+    }
+    CHECK(differ >= 10);
+}
+
 // (round 538, the catalogue) record 16's whole object name kept beside the four characters the game keeps
 TEST("OBJ.ojd: a type's whole object name and its code")
 {

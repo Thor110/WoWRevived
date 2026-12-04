@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Towns moved by the seed (lands=3)**: made battle maps can lift each of the original's towns, villages and farms whole, houses, lamps, streets and all, and set it down somewhere new on every seed, the fields taking its old place (experimental, off by default).
 - **The battle maps catalogued**: every building, street lamp, tree and bridge on the original's 30 battle maps listed with its own name and spacing (WoWEngine/docs/CATALOGUE.md), the guide for towns made from the seed.
 - **Made battle maps' slopes as the original's**: made battle maps measure their hills as the original's do, so no land is walled in, the banks by the rivers stay land, and the watermills stay by their rivers.
 - **Made battle maps laid out as the original's**: with lands=2, every town, street lamp, fence and bridge stands where the original put it, on its own ground, the new hills rising round it, no steeper than vehicles climb.
