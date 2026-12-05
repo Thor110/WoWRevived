@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace wow::hud
 {
@@ -119,5 +120,20 @@ namespace wow::hud
         y += dy;
         x = std::max(0, std::min(x, w - pw));
         y = std::max(0, std::min(y, h - ph));
+    }
+
+    // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons", groups for large multiplayer games) a battle's group icons
+    // gathered by unit type: for each type, in the order its first appears, the indices of its icons
+    inline std::vector<std::vector<size_t>> IconsByType(const std::vector<int>& types)
+    {
+        std::vector<std::vector<size_t>> out;
+        std::vector<int> seen;
+        for (size_t i = 0; i < types.size(); i++)
+        {
+            auto at = std::find(seen.begin(), seen.end(), types[i]);
+            if (at == seen.end()) { seen.push_back(types[i]); out.push_back({ i }); }
+            else out[size_t(at - seen.begin())].push_back(i);
+        }
+        return out;
     }
 }

@@ -849,6 +849,14 @@ namespace wow
                 [this](Button& b) { ini.SetInt("Modern", "Hide the HUD", b.value); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::DsHideTip));
+            // (round 571, V034-PLAN.md 5.5) [Modern] "Group icons": each group's own (0), by type when crowded (1) or always (2)
+            const std::string icons = res.String(enginetext::GiRow);
+            static const int IconNames[3] = { enginetext::DsOff, enginetext::GiCrowded, enginetext::GiAlways };
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Group icons", 0), 0, 2), 2,
+                [this, icons](int v) { return enginetext::FillText(icons, res.String(IconNames[std::clamp(v, 0, 2)])); },
+                [this](Button& b) { ini.SetInt("Modern", "Group icons", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::GiTip));
             // (round 560, TASKLIST U3) [Modern] "Map preview": the Skirmish menus' earth beside the menu, in its margin, or none
             const std::string preview = res.String(enginetext::MpRow);
             const std::string previews[3] = { res.String(enginetext::DsOff), res.String(enginetext::MpBeside), res.String(enginetext::MpMargin) };
@@ -3412,6 +3420,7 @@ namespace wow
             const int hide = std::clamp(ini.GetInt("Modern", "Hide the HUD", 0), 0, 2);
             s.hideHud = hide == 2 || (hide == 1 && (demo || !replayFile.empty()));
         }
+        s.groupIcons = std::clamp(ini.GetInt("Modern", "Group icons", 0), 0, 2);              // (round 571)
         s.rideView = std::clamp(ini.GetInt("Modern", "Ride view", 0), 0, 1);                  // (round 549)
         s.hudLayout = std::clamp(ini.GetInt("Modern", "Martian HUD layout", 0), 0, 8);
         s.hudSight = std::clamp(ini.GetInt("Modern", "Martian HUD sight", 1), 0, 2);

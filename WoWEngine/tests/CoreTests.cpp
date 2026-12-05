@@ -1234,3 +1234,16 @@ TEST("road brush: a stretch laid along a turned path keeps its pattern; roads= i
     CHECK_EQ(s->roads, std::string("1:1:14:20:20:60:20:120:100:120:180:150:200"));
     CHECK(wow::skirmish::Describe(*s).find(" roads=1:1:14:20:20:60:20:120:100:120:180:150:200") != std::string::npos);
 }
+
+// (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") a battle's group icons gathered by unit type, each type where
+// its first icon was, its icons in their order: the groups for large multiplayer games
+TEST("hud: group icons gathered by type (round 571)")
+{
+    const auto by = wow::hud::IconsByType({ 0x10, 0x20, 0x10, 0x30, 0x20, 0x10 });
+    CHECK_EQ(int(by.size()), 3);
+    CHECK(by[0] == (std::vector<size_t>{ 0, 2, 5 }));
+    CHECK(by[1] == (std::vector<size_t>{ 1, 4 }));
+    CHECK(by[2] == (std::vector<size_t>{ 3 }));
+    CHECK(wow::hud::IconsByType({}).empty());
+    CHECK_EQ(int(wow::hud::IconsByType({ 7, 8, 9 }).size()), 3);       // all different: one icon each, as before
+}

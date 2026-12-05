@@ -2019,6 +2019,7 @@ namespace wow
             const IndexedImage* image = res.GetFrame(0x76, icon.frame);
             icon.w = image ? image->width : 32;
             icon.h = image ? image->height : 32;
+            icon.refs = { icon.ref };
             for (const GroupIcon& old : groupIcons)
                 if (old.ref == icon.ref) icon.clicked = old.clicked;
             icons.push_back(icon);
@@ -2041,6 +2042,27 @@ namespace wow
             if (t != setup.units->end() && t->second.category == 1) add(gi);
         }
         const int start = 32;
+        // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") each unit type's groups under one icon, its first's
+        // place in the list: always (2), or (1) when the icons one a group would take more than a row
+        if (setup.groupIcons > 0 && icons.size() > 1)
+        {
+            int width = 0;
+            for (const GroupIcon& icon : icons) width += icon.w + 2;
+            if (setup.groupIcons == 2 || start + width > hudW - start)
+            {
+                std::vector<int> types;
+                for (const GroupIcon& icon : icons) types.push_back(setup.groups[size_t(icon.ref)].type);
+                std::vector<GroupIcon> merged;
+                for (const std::vector<size_t>& same : hud::IconsByType(types))
+                {
+                    GroupIcon icon = icons[same[0]];
+                    icon.refs.clear();
+                    for (size_t i : same) icon.refs.push_back(icons[i].ref);
+                    merged.push_back(icon);
+                }
+                icons = std::move(merged);
+            }
+        }
         int x = start, y = start;
         for (GroupIcon& icon : icons)
         {
@@ -2074,15 +2096,17 @@ namespace wow
         GroupIcon& icon = groupIcons[index];
         const int since = Frame() - icon.clicked;
         icon.clicked = Frame();
-        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == icon.ref && Mine(u) && selected[size_t(u.group)]; });
+        const std::vector<int> refs = icon.refs.empty() ? std::vector<int>{ icon.ref } : icon.refs;     // (round 571: a type's groups)
+        auto in = [&](int ref) { return std::find(refs.begin(), refs.end(), ref) != refs.end(); };
+        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return in(u.ref) && Mine(u) && selected[size_t(u.group)]; });
         if (Mode() == 1 && isSelected)
         {
             if (since > 0 && since < 10) CentreOnSelection();
             return;
         }
         if (Mode() != 0 && Mode() != 1) return;
-        if (AddingToSelection()) SelectMore({ icon.ref });      // MODERN: Shift adds its group
-        else SelectRefs({ icon.ref });
+        if (AddingToSelection()) SelectMore(refs);      // MODERN: Shift adds its group (or its groups)
+        else SelectRefs(refs);
         for (size_t g = 0; g < selected.size(); g++) if (selected[g]) { SelectionSpeech(int(g)); break; }
     }
 
@@ -2102,7 +2126,7 @@ namespace wow
             std::vector<int> frames;
             for (const Unit& u : units)
             {
-                if (u.ref != icon.ref || !Mine(u)) continue;
+                if ((icon.refs.size() > 1 ? std::find(icon.refs.begin(), icon.refs.end(), u.ref) == icon.refs.end() : u.ref != icon.ref) || !Mine(u)) continue;
                 if (selected[size_t(u.group)]) isSelected = true;
                 const int max = MaxHealth(u.type, u.players);
                 frames.push_back(max > 0 ? int(0.5 - double(float(u.health) / float(max)) * -9.0) : 0);
@@ -2113,6 +2137,14 @@ namespace wow
                 canvas.DrawSprite(5, 1, icon.x + icon.w - 8, icon.y + 8);
                 canvas.DrawSprite(5, 2, icon.x + 8, icon.y + icon.h - 8);
                 canvas.DrawSprite(5, 3, icon.x + icon.w - 8, icon.y + icon.h - 8);
+            }
+            // (round 571, [Modern] "Group icons") a type's icon: how many groups it holds, under its pips, bright
+            if (icon.refs.size() > 1)
+            {
+                int alive = 0;
+                for (int r : icon.refs)
+                    if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == r && Mine(u); })) alive++;
+                canvas.DrawString(0x72, "x" + std::to_string(alive), { icon.x - 6, icon.y + icon.h + 3, icon.w + 12, 14 }, TextCentreX);
             }
             const IndexedImage* pip = res.GetFrame(8, 0);
             if (!pip || frames.empty()) continue;

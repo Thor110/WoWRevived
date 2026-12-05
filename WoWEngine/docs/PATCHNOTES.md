@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-571 (round 571, v0.3.4 update 571)
+
+- **Group icons by type** (V034-PLAN.md 5.5, groups for large multiplayer games): Display Settings' **Group icons**
+  row ([Modern] "Group icons": off, the original's, one icon per group; by type when crowded, once the icons would
+  take more than a row; or always by type). Each unit type's groups share one icon showing how many it holds; a click
+  selects them all, Shift adds them to the selection, a second click looks at them. Phase 5 done but its extras.
+- Planned (V034-PLAN.md 7.9): the install re-encoding the game's files smaller (WoWViewer's RLE, FFUH's Huffman),
+  loose or packed again.
+
 ## WoWEngine-update-570 (round 570, v0.3.4 update 570)
 
 - **Larger battle maps** (V034-PLAN.md 5.5 and 5.9): with Battle maps: made, the earth editor's **Made battle maps'

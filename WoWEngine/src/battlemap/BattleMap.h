@@ -126,6 +126,9 @@ namespace wow
             // digits), a press of either button back to the battle's own; [Modern] "Hide the HUD" decided by the
             // front end (never, in the replays and demo battles, or always): the battle starts with it hidden (F9)
             bool replayClock = true, hideHud = false;
+            // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") 0 one icon a group (the original's), 1 each unit
+            // type's groups under one icon when they'd take more than a row, 2 always
+            int groupIcons = 0;
             uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
@@ -927,7 +930,8 @@ namespace wow
         void SelectMore(std::vector<int> refs);
         // The group icons top left (WCmdTarget 0x483DF0 holding the icon windows 0x484120, made by 0x422910 as the
         // battle is set up): one for each of the player's war map objects with vehicles, in the list's order
-        struct GroupIcon { int ref = 0, x = 0, y = 0, w = 0, h = 0, frame = 0; int clicked = -1000; };
+        // (round 571) `refs` every group the icon stands for: its own alone, or with [Modern] "Group icons" a type's
+        struct GroupIcon { int ref = 0, x = 0, y = 0, w = 0, h = 0, frame = 0; int clicked = -1000; std::vector<int> refs; };
         mutable std::vector<GroupIcon> groupIcons;
         int iconDown = -1;                                      // the icon the left button went down on
         void LayOutGroupIcons() const;                          // 0x484070

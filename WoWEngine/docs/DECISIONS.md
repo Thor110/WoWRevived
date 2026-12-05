@@ -2303,3 +2303,25 @@ answers. Each round adds what its conversation settled.
   borrowed size); its scenery is moved out with it, every object and each bridge's two ends.
 - **Left of Phase 5**: 5.5's groups for large multiplayer games (5.5's last piece), and 5.1's note (the computer's sides
   as one AI) is covered by 5.3's bots=own, so 5.1 is done.
+
+## Round 571
+
+- **The owner: "continue and try to finish up phase 5"**: 5.5's last piece, groups for large multiplayer games. The
+  battle's grouping already has the group keys (round 198), groups up to 256 units (round 459) and teams (round 553);
+  what grows unmanageable with many players' groups is the group icons, one per group, filling rows of the screen.
+  [Modern] "Group icons" (0 off, the original's; 1 by type when they'd take more than a row; 2 always) puts each unit
+  type's groups under one icon with their count; a click selects all of them, Shift adds them, a second click looks at
+  them. On Display Settings beside the HUD's other rows. Phase 5 is done but 5.10's carrying on the battle map, 5.11 and
+  5.13, the extra step after it, and 5.12.
+- **The owner: "towards the end automate the process during installtion to extract and re-encode everything with
+  better RLE plus huffman encoding to ensure that the filesize of the overall installation is smaller than the original
+  files"**, "because early tests of the C# WoWViewer RLE encoder ... encoded more efficiently than whatever they used to
+  use"; "we might also want to end up leaving the files loose rather than repacking them into the .wow archives, plus
+  stripping the .wow archives down to just containing the names and header data"; "or we could repack the .wow archive
+  in the case of the original executable, but if I recall the original executable definitely accepts loose dat files,
+  but for the sfx or vox folder it needs an audio or music folder instead of sfx or vox ... it should be noted or we can
+  check"; "repacking after re encoding might be the best choice there by the way". Planned as V034-PLAN 7.9 (Phase 7,
+  towards the end): an installer option, every file checked to decode the same and the total checked smaller before
+  anything is replaced; loose files or the archives packed again, the original WoW.exe's folder names checked in its
+  listing first. Only the player's own files.
+

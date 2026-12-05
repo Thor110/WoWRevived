@@ -628,7 +628,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
 - [x] 5.4 (round 560: [Modern] "Side swap" = 2; Display Settings' Demo battles) Side swap's full swap (Q2); the demo's own menu (V5)
-- [~] 5.5 A battle map as a game's starting level (round 460, the owner: "in theory you could craft a battle map for
+- [x] 5.5 A battle map as a game's starting level (round 460, the owner: "in theory you could craft a battle map for
   specific conditions and use scripts to craft it as well, then use that as the starting level for specially crafted
   custom campaigns, note that somewhere the ability to use a battle map as the starting level or entry point to a game
   rather than the warmap, then return to the warmap, along with super larger battlemaps and all the other before
@@ -640,7 +640,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   campaign's "opening battle =", fought with its start file's own forces, the war map after. Left: the larger battle
   maps, and groups for large multiplayer games.) (Round 570: the larger battle maps, mapgrow=100-200, a made map enlarged
   from the one it borrows, the war map kept on the borrowed map's scale and the battle map scaling in and out at its
-  edges (5.9). Left: groups for large multiplayer games.)
+  edges (5.9). Left: groups for large multiplayer games.) (Round 571: done. The groups for large multiplayer games:
+  [Modern] "Group icons", each unit type's groups under one icon with their count (by type when crowded, or always),
+  beside the group keys, 256-unit groups and teams already there.)
 - [x] 5.7 (round 563, the owner: "a mini window of the real warmap editor and can double click through to a full screen
   battlemap editor really easy from double clicking onto sectors"; "this way it goes back to and or comes from the main
   menu warmap mini preview") The Skirmish menus' earth as a small war map editor. Round 563: the homes dragged (homes=),
@@ -854,6 +856,21 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   the railway station (TASKLIST A6c) as a model of its own, then each building's missing BSP faces made up as OBJs
   with the game's own textures, shipped as an OBJ pack that overrides the originals (round 547's IOB OBJ
   replacement), one building at a time with the owner
+- [ ] 7.9 (round 571, the owner: "towards the end automate the process during installtion to extract and re-encode
+  everything with better RLE plus huffman encoding to ensure that the filesize of the overall installation is smaller
+  than the original files"; "we might also want to end up leaving the files loose rather than repacking them into the
+  .wow archives, plus stripping the .wow archives down to just containing the names and header data"; "or we could
+  repack the .wow archive in the case of the original executable"; "repacking after re encoding might be the best choice
+  there") The install's re-encoding, an option of the installer: every .spr and packed file taken out of Dat.wow and
+  MAPS.WoW, re-encoded with WoWViewer's tighter RLE (the same pictures, smaller, as its early tests showed) and FFUH's
+  Huffman, the total checked smaller than the original's before anything is replaced, each file checked to decode to
+  the same bytes. Then either loose files with the archives cut to their names and headers (WoW Engine reads loose
+  files in DAT and MAPS already, core/Vfs; modding easier, loading quicker) or the archives packed again with the
+  re-encoded files (for the original WoW.exe, and smaller per sector). To check first, against WoW.exe: it takes loose
+  files from DAT only (FRONTEND.md; MODERN.md "Loose map files": maps look in a Map\ folder it doesn't have); the
+  owner recalls the SFX and VOX folders need to be named AUDIO or MUSIC for their loose files to be read, which is to be
+  found in the listing and, if so, the install's folders named to suit (a hook for it). Nothing is fetched: only the
+  player's own files are re-encoded.
 
 ## Phase 8: testing and the release
 

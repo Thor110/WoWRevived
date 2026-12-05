@@ -875,7 +875,10 @@ other; `sides=4 bases=4 teams=0101 bots=own` is you and a bot against two bots.
 the 3D view, the camera following the fighting ( `[Modern] "Watch in 3D"` 0-3 ); **Replay clock** gives a replay the
 war map clock's speeds, its slider and the digits 1-9 and 0 ( `"Replay clock"`, on by default ); **Hide the HUD** hides
 the group icons and minimap in replays and demos or in every battle ( `"Hide the HUD"` 0-2 ), and F9 hides or shows it
-in any battle.
+in any battle. **Group icons** ( `[Modern] "Group icons"` 0-2 ) is for battles with many groups, as large multiplayer games
+have: off, one icon per group as in the original; by type when crowded, once the icons would take more than a row; or
+always by type. Each unit type's groups then share one icon with their count ( x3 ): a click selects them all, Shift
+adds them to the selection, a second click looks at them.
 
 **Network skirmishes**: Multiplayer, Host Game, **Campaign: Skirmish** ( the row steps through new campaign, civil war,
 custom campaigns and Skirmish ). **Set up the skirmish** opens the Skirmish menu itself, every choice and More choices
