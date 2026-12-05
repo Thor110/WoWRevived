@@ -6,6 +6,7 @@
 // with a shade level for every sector map value. Not yet: the exact scroll rules, the HUD's own controls, the
 // units, the clock running, and everything the war map does.
 #pragma once
+#include "warmap/Carrying.h"
 #include "core/HudPieces.h"
 #include "core/Skirmish.h"
 #include "game/Command.h"
@@ -268,6 +269,11 @@ namespace wow
         int TakeInfoSpeechStart() { const int id = infoSpeechStart; infoSpeechStart = 0; return id; }
         bool TakeInfoSpeechFade() { const bool f = infoSpeechFade; infoSpeechFade = false; return f; }
         void SetSectorLimits(int units, int boats) { maxUnits = units; maxBoats = boats; }
+        // (round 564, V034-PLAN.md 5.10, warmap/Carrying.h) carriers: land units sent with them go their way
+        void SetCarrying(const warmap::CarryRules& c) { carrying = c; }
+        const warmap::CarryRules& CarryingRules() const { return carrying; }
+        // the land units a group sent together can have carried: its carriers' room covers them all (round 564)
+        bool GroupCarried(const std::vector<int>& group) const;
         // [Tweak] "HumanFriend / HumanEnemy / MartianFriend / MartianEnemy Manufacture Modifier" (0x437664-0x437724)
         void SetManufacture(const ObjOjd::ManufactureModifiers& m) { manufacture = m; }
         void SetBuildListPlace(int left, int top) { buildLeft = left; buildTop = top; }
@@ -1024,6 +1030,7 @@ namespace wow
         bool HasCommandPost(int sector) const;
         // [Tweak] "Max units in sector" (0x42AAF0, default 15) and "Max boats in sector" (0x42AB30, default 5)
         int maxUnits = 15, maxBoats = 5;
+        warmap::CarryRules carrying;
         std::map<int, ObjOjd::ArrowType> arrowTypes; // OBJ.ojd record 14
         std::map<int, std::array<int, 6>> deposits;  // each sector's deposit of each resource kind (OBJ.ojd record 8)
         float resourceDropOff = 3.0f;                 // [Tweak] "Resource Drop Off Rate" (0x423F40)
@@ -1186,6 +1193,7 @@ namespace wow
             bool interrupted = false;    // route +0x60
             bool retreat = false;        // the object's +0x44: Retreat, it stops at the next sector it reaches
             bool naval = false;          // route +0x50: its first unit's +0x52 is 5 or 6
+            bool carried = false;        // (round 564) a land unit riding a carrier on this route (not saved)
             int trim = 0;                // the arrow's +0x5C: drawn from this curve point on (behind the units)
             float labelHours = 0;        // route +0x6C: the hours to arrival the attack label shows
             uint16_t labelFrom[6] = {};  // the date the label counts from

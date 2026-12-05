@@ -1029,6 +1029,12 @@ network match.
   unless `[Modern] "Homes on islands"` is 1 ( More choices' *Homes on islands* ), and a made earth always puts both homes
   on its largest land.
   `[Modern] "Drag homes on the map"` ( 1, More choices' *Drag the homes on the map* ) turns the dragging and the wheel off.
+- **Carrying** ( Modern Gameplay, *Carrying* ): Martian **Flying Machines** and Human **Ironclads** can carry land units
+  over the sea. Select the carriers and the land units together and Move: if the carriers have room for all of them,
+  they go the carriers' way. A Flying Machine carries 1 battle unit ( a group of 3 machines takes a Martian group of
+  3 ), an Ironclad 2 ( a group of 5 lorries needs 3 ). Only land units ride: never a boat, a flier or another carrier.
+  `[Modern] "Flying machines carry"` and `"Boats carry"` ( 0 ), `"Flying machine load"` ( 1 ) and `"Boat load"` ( 2 ),
+  1-5. Not in network matches yet.
 - **Opening battle**: a game can open on a battle map rather than the war map, and go on to the war map when the battle's
   over. A random campaign's More choices, *Opening battle*: your home attacked, or the front ( one of the enemy's sectors
   beside yours, for you to take ); `opening=home`, `opening=front` or a sector's number in the seed line. A custom

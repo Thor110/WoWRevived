@@ -667,7 +667,59 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   Martian flying machine lifting one unit (a handling machine, a digger first) across the sea or anywhere, holding its
   fire while it carries, the unit drawn hung under it (the blimp's scaffolding as the frame); on the war map a counter
   with one goes over the sea. With it on, a sector only the sea reaches can be reached by both sides, so Homes on
-  islands is offered on with it; off, the island rule stays. Later: picking up a Human unit as an attack
+  islands is offered on with it; off, the island rule stays. Later: picking up a Human unit as an attack.
+  Round 564, the owner: "an option for human battleships without turrets that function as landers that carry a unit or
+  two, or customisable amount as per all variables"; "the default would be one individual unit from within a group per
+  one vehicle"; "the human boat can carry 2 by default"; "it should be simple and look good, plus make it really easy to
+  land units in the expected manner". The game's groups (OBJ.ojd record 55, checked): a Flying Machine counter is 3
+  machines (not 5), Martian fighting groups 3 (Scout, Fighting, Bombarding, Electric, Constrictor), the Handling
+  Machine, Digging Mechanism, Tempest, Scanning Machine, Xeno Telepath and Drone 1; Human lorries, track layers, guns and
+  anti-aircraft 5, the Ironclad, Submersible, Balloon, Sappers Lorry, Construction Vehicle, Repair Vehicle and Mortar
+  Bike 1. So the defaults: each Flying Machine carries 1 (a counter of 3 lifts a Martian group of 3, or a Handling
+  Machine and a Digging Mechanism with one to spare); a Human Lander (the Ironclad's hull, no turrets) carries 2 (a group
+  of 5 lorries needs 3). Settings: [Modern] "Flying machines carry" (0/1), "Flying machine load" (1), "Human landers"
+  (0/1), "Lander load" (2), on a Carrying menu under Modern Gameplay. The look and the handling: a carried unit hangs
+  under the flying machine (the blimp's scaffold as its frame) or rides on the lander's deck; on the war map a carrier
+  counter takes ground counters with it over sea links (drop one on the other, or the Move order's sea route offers
+  it), and lands them on arrival; on the battle map a carrier set down at a coast or clear ground unloads with one
+  order (U), the units stepping off beside it.
+  Then, the owner: "a flying machine can carry 2 handlers or individual units, but it would look like one, the latest
+  one"; "use existing controls like the right click menu to unload on land for boats that have to get close to land or
+  for the martians that also equally have to be flying over land"; "room for a land type lander that neither faction has
+  or needs but it is a type that could theoretically exist for all factions in the future, for example a pod is sort of
+  this already". So: the load is a count per carrier of any loadable type, the carrier drawn with only the last unit
+  taken on hanging under it (or on its deck), a small number beside it when it holds more. Unload is a row on the right
+  button's menu (with U as its key), offered only where the carrier can set its load down: a lander within reach of the
+  shore, a flying machine over land. Carrying is a property of a unit type (carrier, load, where it may unload: shore,
+  land, anywhere), not of the two units, so a land lander for any faction later is a table entry; the pod stays its own
+  thing but is noted as the nearest one already there. The owner: "the default would be martian flying machines carry 1
+  unit each and human boats carry 2 units, land units, not sea units like boats or flying machines or loaders in general
+  carrying themselves ... that cant be allowed": only land units are loaded (move class 0-2); never a boat, a flying or
+  air unit, or a carrier, so nothing carries a carrier.
+  Round 564 done: the war map's half. warmap/Carrying.h (the rules, tested), WarMap::GroupCarried: land units selected
+  with carriers with room for them all join the carriers' group and route (the carriers' links, a boat's sea curve);
+  Modern Gameplay's Carrying menu ([Modern] "Flying machines carry", "Flying machine load", "Boats carry", "Boat
+  load"); off in network matches until the host's rules carry them. Left:
+  - the battle map's half: the last unit loaded drawn on its carrier with a count, Unload on the right button's menu
+    (U) where the carrier can set down, the carrier holding its fire while loaded
+  - (the owner: "make sure there are naturally three versions of the boat and its strength that has no turrets, the
+    research equivalents as well"; "the requirement to research or improve handling strength so that flying machines
+    dont drop machines when shot at, anything dropped might make it if land is below it"; "as one faction gets a new
+    unit the other gets an ability, or it could be a custom unit ... maybe that can all be flexible as per the
+    moddability"; "they would just be simple cheap research options for both factions, extra research options outside
+    the original save format unless it has room for it ... make sure that all conforms if specified to original vs new
+    engine rules and limits") the Human Lander in three generations (the Ironclad's hull without turrets, its strength
+    rising with each, carrying in place of firing) and their research; the Martians' Handling research in three steps,
+    each lowering the chance a hit Flying Machine drops what it carries (a dropped unit lives if land is below it,
+    hurt by the fall). Cheap research for both sides. Kept in the original's save where it has room (an unused
+    research slot or unit type the original reads as nothing; checked against core/OriginalLimits.h and the save
+    check), else in the engine's own block, so an original-rules game is never given them. As a unit table entry and
+    research pages a mod can change or add to (6.2's factions). (The owner: "there should be research options that
+    look right ... images to reuse from the games existing research options ... the martian see through transparent
+    image which would be the same as the flying machine, but this would be an enhancement, as would the others for
+    the human and an image of a boat that likely already exists") Their pages drawn with the game's own research
+    pictures: the Martians' Handling steps with the Flying Machine's see-through picture, as an enhancement; the
+    Lander's three with the Ironclad's; titled and placed as the game's own enhancements are
 - [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
@@ -698,6 +750,26 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 - [ ] 7.3 Logs that are always useful (R10), clean-up routines (F8)
 - [ ] 7.4 Every menu in five languages at 640 x 480 (screenshots), the manuals (R8)
 - [ ] 7.5 The docs read through (R7): README section 15, each guide, the readmes shipped
+- [ ] 7.6 (round 564, the owner: "we could also restore old and cut abilities like human gas grenades could use the black
+  smoke but make it green ... or whatever abilities or units make most sense to make from the cut units which I think
+  we have listed somewhere from the original text.ojd entries which we should go over at some point and make options to
+  have on or off, not all by default, but some will be easy to recreate abilities for") The cut units and abilities:
+  every cut entry TEXT.ojd and the data keep (MULTIVERSE.md's list) gone through, each judged easy, hard or not worth
+  it; the easy ones made, each its own option (gas grenades with the black smoke tinted green, or a better smoke and
+  mist), not all on by default
+- [ ] 7.7 (round 564, the owner: "these would all as always be extra options toggleable as all defaults or ojd additions
+  would be ... we can have handlers and loading units like this as the default for the modern options on as always to
+  try and aim for a base absolute improvement to the main game with the most things possible") A Modern preset: one
+  choice that turns on the improvements meant as the modern game (carrying, the Lander, the Handling research and the
+  like) beside Default settings' original; every addition still its own setting and OBJ.ojd entry, off or on by
+  itself
+- [ ] 7.8 (round 564, the owner: "towards the end of all this you can make the railway station as a full 3D and maybe we
+  can look at figuring out fixing and remapping the missing BSP data to full 3D models and reusing the existing
+  textures ... there is BSP data and there is missing data ... it might have to be manually crafted OBJs ... a custom obj
+  pack that overrides the originals and ships, we will go through buildings and stuff one at a time") Full 3D buildings:
+  the railway station (TASKLIST A6c) as a model of its own, then each building's missing BSP faces made up as OBJs
+  with the game's own textures, shipped as an OBJ pack that overrides the originals (round 547's IOB OBJ
+  replacement), one building at a time with the owner
 
 ## Phase 8: testing and the release
 

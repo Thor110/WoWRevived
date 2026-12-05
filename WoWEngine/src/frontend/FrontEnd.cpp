@@ -79,6 +79,7 @@ namespace wow
         constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
+        constexpr int CmdCarrying = 0x90BD;                            // (round 564, V034-PLAN.md 5.10) the Carrying menu
         constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
@@ -1013,6 +1014,10 @@ namespace wow
         m->SetLastPlate(0x38, 0x39);
         m->AddButtonText(CmdComputerPlayer, res.String(enginetext::AiMenu));
         m->SetLastPlate(0x38, 0x39);
+        // (round 564, V034-PLAN.md 5.10) the carriers' own menu
+        m->AddButtonText(CmdCarrying, res.String(enginetext::CaMenu));
+        m->SetLastPlate(0x38, 0x39);
+        m->SetLastTip(res.String(enginetext::CaTip));
         // (round 437) the Martians' pods, [Tweak] "Pods" and "Pod Interval (hours)", each row a step to the next value;
         // before a game only (a war map takes them as it starts) and not in a match (the host's rules carry them)
         if (!InGame() && !netMatch)
@@ -1044,6 +1049,44 @@ namespace wow
         m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
         m->SetLastPlate(0x38, 0x39);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 564, V034-PLAN.md 5.10, warmap/Carrying.h) the carriers' rules from the settings; off in a network match
+    // (both machines' routes have to agree, and the host's rules don't carry these yet)
+    warmap::CarryRules FrontEnd::Carriers() const
+    {
+        warmap::CarryRules r;
+        if (networkGame || netMatch) return r;
+        r.fliers = ini.GetBool("Modern", "Flying machines carry", false);
+        r.flierLoad = std::clamp(ini.GetInt("Modern", "Flying machine load", 1), 1, 5);
+        r.boats = ini.GetBool("Modern", "Boats carry", false);
+        r.boatLoad = std::clamp(ini.GetInt("Modern", "Boat load", 2), 1, 5);
+        return r;
+    }
+
+    // (round 564, the owner: "the default would be martian flying machines carry 1 unit each and human boats carry 2
+    // units, land units") the Carrying menu: each kind of carrier on or off and how many battle units each carries
+    std::unique_ptr<Screen> FrontEnd::CarryingMenu(int previous)
+    {
+        auto m = MenuOver(CmdCarrying, previous, 1);
+        m->AddHeadingText(res.String(enginetext::CaMenu));
+        auto apply = [this] { if (WarMap* map = ActiveWarMap()) map->SetCarrying(Carriers()); };
+        auto load = [&](int textId, const char* key, int def) {
+            const std::string text = res.String(textId);
+            m->AddSlider(std::clamp(ini.GetInt("Modern", key, def), 1, 5) - 1, 4,
+                         [text](int x) { return enginetext::FillText(text, std::to_string(x + 1)); },
+                         [this, key, apply](Button& b) { ini.SetInt("Modern", key, b.value + 1); apply(); });
+        };
+        m->AddCheck(enginetext::CaFliers, ini.GetBool("Modern", "Flying machines carry", false),
+                    [this, apply](Button& b) { ini.SetBool("Modern", "Flying machines carry", b.value != 0); apply(); });
+        load(enginetext::CaFlierLoad, "Flying machine load", 1);
+        m->AddCheck(enginetext::CaBoats, ini.GetBool("Modern", "Boats carry", false),
+                    [this, apply](Button& b) { ini.SetBool("Modern", "Boats carry", b.value != 0); apply(); });
+        load(enginetext::CaBoatLoad, "Boat load", 2);
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::CaHelp)));
+        m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -1153,6 +1196,7 @@ namespace wow
             map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false));
             map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false));
             map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
+            map->SetCarrying(Carriers());     // (round 564)
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
             map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
@@ -1724,6 +1768,7 @@ namespace wow
         map->SetTextLevels(ini.GetInt("Colours", "Info Page Text", 15), ini.GetInt("Colours", "Messagebox Detail", 21),
                            ini.GetInt("Colours", "Messagebox Command", 22));
         map->SetSectorLimits(ini.GetInt("Tweak", "Max units in sector", 15), ini.GetInt("Tweak", "Max boats in sector", 5));
+        map->SetCarrying(Carriers());         // (round 564, V034-PLAN.md 5.10)
         ObjOjd::ManufactureModifiers manufacture;
         manufacture.humanFriend = ini.GetFloat("Tweak", "HumanFriend Manufacture Modifier", 1.0f);
         manufacture.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
@@ -2018,6 +2063,7 @@ namespace wow
         case CmdModernGameplay: { int back = BackTo(command.id, current); ShowMenu(ModernGameplay(back), back); } break;
         case CmdComputerPlayer: { int back = BackTo(command.id, current); ShowMenu(ComputerPlayer(back), back); } break;
         case CmdDifficulty: { int back = BackTo(command.id, current); ShowMenu(DifficultyMenu(back), back); } break;
+        case CmdCarrying: { const int back = CmdModernGameplay; ShowMenu(CarryingMenu(back), back); } break;
         case CmdPodCount:
         case CmdPodInterval:
         {

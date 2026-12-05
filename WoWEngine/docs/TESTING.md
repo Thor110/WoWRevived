@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 564) Modern Gameplay, Carrying: Flying Machines carry on. Martians: select a Flying Machine group and a
+  Handling Machine in one sector, Move to a sector only the sea reaches (the Isle of Man): they go together and
+  arrive together. With the Handling Machine alone it's refused (Land units can't cross there). An Ironclad group of
+  1 with a lorry group of 5: refused (room for 2), with 3 Ironclads it sails. Never a boat or flier carried.
 - [ ] (round 563) Skirmish, War map, the earth beside the menu: drag London's dotted home to Southampton (the Humans' home
   row says Southampton); the wheel over a sector steps it green / grey / red, darker when weaker; the wheel over the bar
   moves them all; Start: the war map as shown. More choices, Drag the homes on the map: off, and neither works. Swap

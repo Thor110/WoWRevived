@@ -1,6 +1,7 @@
 // The front end: the screens and the command handling that moves between them (WGame's command handler, vanilla
 // 0x402B80). Commands are the ids the game's buttons send.
 #pragma once
+#include "warmap/Carrying.h"
 #include "core/SeedBook.h"
 #include "core/HudPieces.h"
 #include <functional>
@@ -452,6 +453,8 @@ namespace wow
         std::unique_ptr<Screen> CriticalEvents(int previous);
         std::unique_ptr<Screen> ModernOptions(int previous);
         std::unique_ptr<Screen> ModernGameplay(int previous);
+        std::unique_ptr<Screen> CarryingMenu(int previous);     // (round 564)
+        warmap::CarryRules Carriers() const;   // (round 564) the carriers' rules from the settings
         // (update 342) the computer player: the original's, the bottom of the scale, as a toggle, and WoWEngine's own
         // depths after it on a slider ([Modern] "Computer player depth", 0 the original's)
         std::unique_ptr<Screen> ComputerPlayer(int previous);

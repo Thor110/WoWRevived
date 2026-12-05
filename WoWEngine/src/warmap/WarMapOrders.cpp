@@ -88,6 +88,20 @@ namespace wow
                 const int route = ++nextRoute;
                 for (size_t k = 0; k < group.size(); k++)
                     if (counterOf(group[k])) { StartRoute(group[k], path, int(k), route); sent = true; }
+                // (round 564, V034-PLAN.md 5.10) carried land units ride their carriers' way: a boat's sea curve
+                if (GroupCarried(group))
+                {
+                    bool naval = false;
+                    for (int g : group) if (g >= 0 && size_t(g) < counters.size()) naval = naval || counters[size_t(g)].naval;
+                    for (int g : group)
+                        if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].moveClass <= 2 && counters[size_t(g)].Travelling())
+                        {
+                            Counter& k = counters[size_t(g)];
+                            k.carried = true;
+                            if (k.naval != naval) { k.naval = naval; k.arrow = RouteCurve(path, naval); }
+                        }
+                    SDL_Log("War map: %d counter(s) carried to sector %d", int(group.size()), path.back());
+                }
             }
             if (sent) ArriveTogether();
             break;

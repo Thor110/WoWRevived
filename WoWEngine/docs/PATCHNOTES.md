@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-564 (round 564, v0.3.4 update 564)
+
+- **Carriers on the war map** (V034-PLAN.md 5.10): with Modern Gameplay, Carrying, Martian Flying Machines (1 battle
+  unit each, a group of 3 carrying a Martian group of 3) and Human Ironclads (2 each) take land units sent with them:
+  select both and Move, and if the carriers have room for all of them they go the carriers' way, over the sea or
+  anywhere. Only land units are carried, never a boat, a flier or another carrier. Each load a setting (1-5); off by
+  default and not in network matches yet. The battle map's half (the load shown, Unload on the right button's menu),
+  the Human Lander and the research for both sides come next.
+
 ## WoWEngine-update-563 (round 563, v0.3.4 update 563)
 
 - **The Skirmish menu's earth as a small editor**: drag the dotted homes to any sector; the mouse wheel over a sector

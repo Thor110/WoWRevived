@@ -1654,6 +1654,7 @@ namespace wow
         k.retreat = false;
         const bool attack = k.attack || !announce;
         k.path.clear();
+        k.carried = false;      // (round 564) set down
         k.arrow.clear();
         // (update 302) a vehicle's place on the battle map it left isn't one on this sector's: cleared, so the
         // deployment puts it at the way in (or the command building), as a new one
@@ -3743,6 +3744,24 @@ namespace wow
                 int how = f52 == 5 || f52 == 6 ? 2 : f52 == 7 ? 1 : 0;
                 groups[k.sector * 3 + how].push_back(i);
             }
+            // (round 564, V034-PLAN.md 5.10) land units selected with carriers that have room for them all go with the
+            // carriers, as one group: with the boats first, else with the fliers
+            for (int s = 1; s <= warmap::Count(); s++)
+            {
+                auto land = groups.find(s * 3);
+                if (land == groups.end()) continue;
+                for (int how : { 2, 1 })
+                {
+                    auto carriers = groups.find(s * 3 + how);
+                    if (carriers == groups.end()) continue;
+                    std::vector<int> both = carriers->second;
+                    both.insert(both.end(), land->second.begin(), land->second.end());
+                    if (!GroupCarried(both)) continue;
+                    carriers->second = std::move(both);
+                    groups.erase(land);
+                    break;
+                }
+            }
             for (auto& [key, group] : groups)
             {
                 Preview p;
@@ -4460,6 +4479,17 @@ namespace wow
         return out;
     }
 
+    // (round 564, V034-PLAN.md 5.10) a group sent together: its land units carried when its carriers hold them all
+    bool WarMap::GroupCarried(const std::vector<int>& group) const
+    {
+        if (group.empty() || size_t(group.front()) >= counters.size() || group.front() < 0) return false;
+        std::vector<warmap::CarryItem> items;
+        for (int g : group)
+            if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].kind == 0)
+                items.push_back({ counters[size_t(g)].type, counters[size_t(g)].count });
+        return warmap::GroupCarried(Units(counters[size_t(group.front())].players), items, carrying);
+    }
+
     std::vector<int> WarMap::FindRoute(int from, int to, const std::vector<int>& group, std::string* why) const
     {
         // The game's route finder: the A* (warmap::AStar; set up by 0x424160) with 0x42ABD0 giving each step's
@@ -4482,6 +4512,8 @@ namespace wow
         // (update 289) the group's side: its own sectors and its own units in the goal (the players' in single player)
         const bool side = group.empty() ? true : counters[size_t(group.front())].players;
         const int own = SideOwner(side);
+        // (round 564) land units sent with carriers that hold them all go the carriers' way
+        const bool carried = GroupCarried(group);
         auto cost = [&](int a, int b) -> int {
             if (a == b) return 0;
             if (atWork) { reason = 0; return -1; }
@@ -4492,7 +4524,7 @@ namespace wow
             {
                 const int mc = counters[size_t(g)].moveClass;
                 if (mc <= 2 || mc == 4) anyLand = true;
-                if (mc <= 2 && !(kind & warmap::RouteKind::Land)) { reason = 1; return -1; }
+                if (mc <= 2 && !carried && !(kind & warmap::RouteKind::Land)) { reason = 1; return -1; }
                 if (mc == 3 && !(kind & warmap::RouteKind::Sea)) { reason = 2; return -1; }
             }
             if (!HasCommandPost(a) && !HasCommandPost(b)) { reason = 3; return -1; }

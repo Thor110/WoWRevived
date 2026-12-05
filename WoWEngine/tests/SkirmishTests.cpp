@@ -1,6 +1,7 @@
 // Skirmish seeds and settings (src/core/Skirmish, docs/SKIRMISH.md): no game files are needed.
 #include "warmap/SkirmishStart.h"
 #include "warmap/Generate.h"
+#include "warmap/Carrying.h"
 #include "Test.h"
 #include "core/Skirmish.h"
 #include "core/Deployment.h"
@@ -416,4 +417,35 @@ TEST("homes: never on a lone island (round 563): the original's Isle of Man off 
         CHECK(m[size_t(g->humanHome)] && m[size_t(g->martianHome)]);
     }
     CHECK(islandEarths > 0);    // (some of them with sectors the sea cuts off, so the rule was tried)
+}
+
+TEST("carrying (round 564, 5.10): land units only, a Flying Machine 1 each, an Ironclad 2, never a carrier carried")
+{
+    using wow::ObjOjd;
+    std::map<int, ObjOjd::UnitData> u;
+    auto unit = [&](int type, int base, int moveClass, int battleUnits) {
+        ObjOjd::UnitData d; d.category = 1; d.baseType = base; d.moveClass = moveClass; d.battleUnits = battleUnits; u[type] = d; };
+    unit(77, 77, 4, 3);     // Flying Machine, 3 to a counter
+    unit(71, 71, 0, 3);     // Fighting Machine (a Martian group of 3)
+    unit(89, 89, 0, 1);     // Handling Machine
+    unit(19, 19, 3, 1);     // Ironclad
+    unit(22, 22, 3, 1);     // Submersible
+    unit(25, 25, 4, 1);     // Observation Balloon
+    unit(1, 1, 0, 5);       // Armoured Lorry, 5 to a counter
+    wow::warmap::CarryRules off, on;
+    on.fliers = on.boats = true;
+    using G = std::vector<wow::warmap::CarryItem>;
+    CHECK(!wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 1 } }, off));          // off by default
+    CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 1 } }, on));            // 3 machines carry a group of 3
+    CHECK(!wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 2 } }, on));           // not two
+    CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 89, 2 } }, on));            // a handler and a digger's room
+    CHECK(!wow::warmap::GroupCarried(u, G{ { 19, 2 }, { 1, 1 } }, on));            // 2 Ironclads hold 4 of 5 lorries
+    CHECK(wow::warmap::GroupCarried(u, G{ { 19, 3 }, { 1, 1 } }, on));             // 3 hold them
+    // never a boat, a flier or a carrier, whatever the room
+    CHECK(!wow::warmap::Loadable(u, { 77, 1 }) && !wow::warmap::Loadable(u, { 19, 1 }) && !wow::warmap::Loadable(u, { 22, 1 }) && !wow::warmap::Loadable(u, { 25, 1 }));
+    CHECK(!wow::warmap::GroupCarried(u, G{ { 77, 3 }, { 77, 1 } }, on));           // a carrier with only carriers carries nothing
+    CHECK(!wow::warmap::GroupCarried(u, G{ { 19, 3 }, { 22, 1 } }, on));
+    // the load a setting: 2 each, a Flying Machine counter carries 6
+    on.flierLoad = 2;
+    CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 2 } }, on));
 }

@@ -5,6 +5,62 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 564
+
+- **The owner: "there could also be an option for human battleships without turrets that function as landers that
+  carry a unit or two, or customisable amount as per all variables such that human or martian carrying units could do
+  multiple, but the default would be one individual unit from within a group per one vehicle such as handler for the
+  martians, I think that is 5:1 so 4 space left for flying machines as they come in packs of 5 I think, do check that,
+  then the human boat can carry 2 by default"; "it should be simple and look good, plus make it really easy to land units
+  in the expected manner and even make it look good"**: checked against OBJ.ojd's record 55: Flying Machines come 3 to a
+  counter, not 5, and a Handling Machine 1, so a Flying Machine counter carries up to 3 by default (a Martian group of 3,
+  or a Handling Machine and a Digging Mechanism with room for one more). The Human Lander (the Ironclad without turrets)
+  carries 2. Each load a setting; all in V034-PLAN.md 5.10.
+- **The owner: "in theory you could make it so that a flying machine can carry 2 handlers or individual units, but it
+  would look like one, the latest one I guess, that way it would look good and feel good by letting any loadable type
+  look good, flow good and use existing controls like the right click menu to unload on land for boats that have to get
+  close to land or for the martians that also equally have to be flying over land, this allows room for a land type
+  lander that neither faction has or needs but it is a type that could theoretically exist for all factions in the
+  future, for example a pod is sort of this already"**: the carrier shows only the last unit loaded, with a count when
+  it holds more; Unload is a right button menu row (U its key), offered at a shore for a lander and over land for a
+  flying machine; carrying is a unit type's property (load, where it may unload), so a land lander for any faction is a
+  later table entry, the pod the nearest thing to one now.
+- **The owner: "and again the default would be martian flying machines carry 1 unit each and human boats carry 2 units,
+  land units, not sea units like boats or flying machines or loaders in general carrying themselves for example, that
+  cant be allowed, so make sure of that and work through all of that as well as the remainder of the current phase
+  next"**: only land units (move class 0-2) can be loaded; boats, submersibles, balloons, flying machines and carriers
+  can't, so no carrier carries another. 5.10 next, then the rest of Phase 5.
+
+- **The owner: "also make sure there are naturally three versions of the boat and its strength that has no turrets, the
+  research equivalents as well for it all to fit and maybe even the requirement to research or improve handling strength
+  so that flying machines dont drop machines when shot at, anything dropped might make it if land is below it"; "boats
+  have strength and flying machines have a chance to drop or handling strength and general strength as all their equal
+  three research options, as one faction gets a new unit the other gets an ability, or it could be a custom unit but it
+  doesnt make sense or does it I dunno, maybe that can all be flexible as per the moddability"; "they would just be
+  simple cheap research options for both factions, extra research options outside the original save format unless it
+  has room for it that is which it might so make sure that all conforms if specified to original vs new engine rules
+  and limits as always"**: V034-PLAN.md 5.10: the Lander in three generations with its research, the Martians' Handling
+  research in three steps against dropping, both cheap; in the original's save only where it has room, else the
+  engine's own block, never in an original-rules game; table entries a mod can change.
+- **The owner: "there should be research options that look right as well as in the title image should have flying
+  machines and boats as research options / images to reuse from the games existing research options, that is to say
+  when you view the research option there is the martian see through transparent image which would be the same as the
+  flying machine, but this would be an enhancement, as would the others for the human and an image of a boat that
+  likely already exists"**: the new research pages use the game's own pictures: the Flying Machine's see-through one
+  for the Martians' Handling steps (an enhancement), the Ironclad's for the Lander's.
+- **The owner: "these would all as always be extra options toggleable ... we can have handlers and loading units like
+  this as the default for the modern options on as always to try and aim for a base absolute improvement to the main
+  game with the most things possible, we could also restore old and cut abilities like human gas grenades could use
+  the black smoke but make it green ... make options to have on or off, not all by default"; "towards the end of all
+  this you can make the railway station as a full 3D and maybe we can look at figuring out fixing and remapping the
+  missing BSP data to full 3D models and reusing the existing textures ... a custom obj pack that overrides the
+  originals and ships, we will go through buildings and stuff one at a time"**: every addition its own setting (and
+  OBJ.ojd entry); a Modern preset turning the modern improvements on together (V034-PLAN.md 7.7); the cut units and
+  abilities gone through, the easy ones made as options (7.6); full 3D buildings as an OBJ pack, the station first
+  (7.8). The carrying settings stay off by default until that preset (the original's game unchanged unless chosen).
+- Round 564's work: the war map's half of carrying (warmap/Carrying.h, the Carrying menu); the battle map's half and
+  the Lander next.
+
 ## Round 563
 
 - **The owner: "the user could toggle a setting and move either factions hq with a drag around in the sectors of the
