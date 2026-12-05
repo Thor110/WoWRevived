@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 546
+
+- **The owner: "excellent work, repo updated, continue"** (after round 545's 3D drawing): so the next step as planned,
+  the units as their own WOF models in it. Each unit's model parts (shadows left out) give their faces as the battle
+  poses them (WofInstance::Faces: the same pieces, depth order, variants and lighting as Draw, the faces not culled so
+  both sides are drawn), and the 3D renderer reads each face's 8-bit atlas through the very shade table the battle
+  draws it with (ShadeFor, shared with DrawLand, so a side's hue turn carries over). So the models' colours and light
+  are the original's, only smoothed: the texels sampled bilinearly inside the face's own texels (no neighbour's
+  bleeding in), the light blended between the table's levels rather than stepped.
+- **Its own value of the setting, 2 by default**: [Modern] "Walk about drawing" 2 the models, 1 the pictures (round
+  545), 0 the cut-outs. Walk about itself stays off by default, so the original is untouched.
+- **The cost**: about 0.13 s a new picture (0.10 s with pictures alone), drawn only when the camera moves.
+- **Next**: the buildings and scenery (IOB) as models made clean, as round 544 decided.
+
 ## Round 545
 
 - **The owner: "excellent work, repo updated, continue"**, after round 544's view from above and the owner's "just in

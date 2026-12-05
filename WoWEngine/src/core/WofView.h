@@ -38,6 +38,24 @@ namespace wow
         void Draw(const Landscape::Sun& sun, const ShadeTable& table, const TerrainView::Target& target, int ox, int oy,
                   std::span<const PointSource> lights = {}, float wofBrightness = 2.5f, float level = 1.0f) const;
 
+        // MODERN (round 546, V034-PLAN.md Phase 4): the posed model's faces for a 3D renderer (Walk about): each face's
+        // three world points (x, y, height), its texture places in the 256-wide atlas from `tex`, its corners' light
+        // (0-255, as Draw lights them: >> 2 the shade table's level), flat when Draw would fill it flat, masked when its
+        // material's colour 0 is see-through. In Draw's order, hidden pieces left out, no face culled (both sides).
+        struct Face
+        {
+            int32_t p[3][3] = {};
+            uint8_t uv[3][2] = {};
+            uint8_t light[3] = {};
+            bool flat = false, masked = false;
+            const uint8_t* tex = nullptr;
+            size_t texSize = 0;
+        };
+        void Faces(const Landscape::Sun& sun, std::vector<Face>& out, std::span<const PointSource> lights = {},
+                   float wofBrightness = 2.5f, float level = 1.0f) const;
+        // drawn as a shadow (SetShadow): a 3D view leaves it out
+        bool Shadow() const { return shadowTable != nullptr; }
+
         // Damage variants: a piece whose flags' low two bits are neither 0 nor this is hidden (+0x5E, 1 at first)
         void SetVariant(int v);
 
@@ -116,6 +134,9 @@ namespace wow
 
         void Walk(int piece, int ox, int oy, int oz);
         size_t Key(int piece) const;         // the piece's key for this frame
+        // the pieces in Draw's depth order; one piece's corners lit into vertexLight (true: flat-filled)
+        std::vector<int> DepthOrder() const;
+        bool LightPiece(int p, const Landscape::Sun& sun, std::span<const PointSource> lights, float wofBrightness, float level) const;
         int FaceLight(const std::array<int32_t, 3>& a, const std::array<int32_t, 3>& b, const std::array<int32_t, 3>& c,
                       const Landscape::Sun& sun, std::span<const PointSource> lights, float wofBrightness, float level) const;
         int anchorZ = 0;                     // +0x58, with anchorX (+0x50) / the world y (+0x54) below

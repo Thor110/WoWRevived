@@ -240,3 +240,4 @@ new lines go at the end.
 - Phase 3 is done: how the war map looks, from made earths painted from their own hills to real-world earths with their lakes and borders, and made battle maps that look like the game's own.
 - With Walk about on, Shift+F8 looks down on the battle from above and turns it to any side: arrows pan, Ctrl+Left/Right turns.
 - Walk about is drawn in true 3D now: smooth ground and clean pictures of every building, tree and machine turning to face you, on foot and from above.
+- Walk about's machines and tripods are their own 3D models now: walk round a tank or turn the view and it's solid from every side, coloured as in the battle.

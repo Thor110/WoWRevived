@@ -16,6 +16,7 @@
 #include "core/IsoObject.h"
 #include "core/Scenery.h"
 #include "core/WofView.h"
+#include "core/Raster3D.h"
 #include "core/Deployment.h"
 #include "battlemap/BuildHost.h"
 #include "core/TexturePack.h"
@@ -98,7 +99,7 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
-            int walkDrawing = 1;    // (round 545) [Modern] "Walk about drawing": 0 the cut-outs (round 326), 1 in 3D
+            int walkDrawing = 2;    // [Modern] "Walk about drawing": 0 the cut-outs (round 326), 1 in 3D (545), 2 with models (546)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
             bool placeHologram = false;
@@ -1246,6 +1247,11 @@ namespace wow
             // ground at (ax, ay) in it; and the last picture made, kept while the camera stays put
             struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; };
             std::vector<Sprite> sprites;
+            // (round 546) the machines and tripods as their models: each face posed in the world, its texture in its
+            // WOF's atlas through its shade table (levels: each table's level pointers, kept while walking)
+            struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; };
+            std::vector<ModelFace> faces;
+            std::map<const ShadeTable*, std::vector<const uint32_t*>> levels;
             mutable std::vector<uint32_t> frame;
             mutable float frameKey[7] = {};
             static constexpr int Step = 2;
@@ -1259,6 +1265,8 @@ namespace wow
         void CaptureAlone(int x, int y, int w, int h, std::vector<uint32_t>& full, std::vector<uint32_t>& bare);
         void WalkSprites();                 // the 3D drawing's pictures, one a standing thing
         void DrawWalk3D(Canvas& canvas) const;
+        void WalkModels(int unit);          // (round 546) a unit's WOF parts as faces for the 3D drawing
+        const ShadeTable* ShadeFor(const ViewObject& o) const;     // the table an object is drawn through
         void WalkToggle(bool orbit = false);
         void WalkCapture();
         void OrbitPan(float forward, float side);       // (round 544) the point looked at moved, the way the view faces

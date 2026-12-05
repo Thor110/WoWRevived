@@ -3750,6 +3750,39 @@ namespace wow
         });
     }
 
+    // the table an object is drawn through: its slot's (the battle's own or the resources'), turned to its side's hue
+    // (DrawLand; round 546 the 3D walk's models too)
+    const ShadeTable* BattleMap::ShadeFor(const ViewObject& o) const
+    {
+        const int slot = o.model ? o.model->slot : o.slot;
+        auto st = slotTables.find(slot);
+        const ShadeTable* shade = st != slotTables.end() ? &st->second : res.GetShade(slot);
+        if (!shade) return nullptr;
+        // MODERN (the civil wars): the other side's units in their faction's colours turned, so the two sides
+        // can be told apart (a copy of each slot's table, made once)
+        // (update 331: each side's turn a setting, [Colours] "Hue ..."; by default the civil war's other side
+        // alone, 150 degrees, as before)
+        if (!o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size())
+        {
+            const Unit& un = units[size_t(o.unit)];
+            int hue = 0;
+            if (setup.civilWar && !Own(un.players)) hue = setup.hueCivilOther;
+            else
+            {
+                const bool unitHuman = un.players ? setup.human : !setup.human;
+                hue = unitHuman ? setup.hueHumans : setup.hueMartians;
+            }
+            hue = ShadeTable::NormalDegrees(hue);
+            if (hue != 0)
+            {
+                auto ot = otherSideTables.find({ slot, hue });
+                if (ot == otherSideTables.end()) ot = otherSideTables.emplace(std::make_pair(slot, hue), shade->HueRotated(float(hue))).first;
+                shade = &ot->second;
+            }
+        }
+        return shade;
+    }
+
     void BattleMap::DrawLand(Canvas& canvas) const
     {
         canvas.Clear(0);
@@ -3816,32 +3849,8 @@ namespace wow
                     if (sx != INT32_MIN && (sx < scrollX - CullMargin || sx > scrollX + viewW + CullMargin ||
                                             sy < scrollY - CullMargin || sy > scrollY + viewH + CullMargin)) continue;
                 }
-                const int slot = o.model ? o.model->slot : o.slot;
-                auto st = slotTables.find(slot);
-                const ShadeTable* shade = st != slotTables.end() ? &st->second : res.GetShade(slot);
+                const ShadeTable* shade = ShadeFor(o);
                 if (!shade) continue;
-                // MODERN (the civil wars): the other side's units in their faction's colours turned, so the two sides
-                // can be told apart (a copy of each slot's table, made once)
-                // (update 331: each side's turn a setting, [Colours] "Hue ..."; by default the civil war's other side
-                // alone, 150 degrees, as before)
-                if (!o.ownLook && o.unit >= 0 && size_t(o.unit) < units.size())
-                {
-                    const Unit& un = units[size_t(o.unit)];
-                    int hue = 0;
-                    if (setup.civilWar && !Own(un.players)) hue = setup.hueCivilOther;
-                    else
-                    {
-                        const bool unitHuman = un.players ? setup.human : !setup.human;
-                        hue = unitHuman ? setup.hueHumans : setup.hueMartians;
-                    }
-                    hue = ShadeTable::NormalDegrees(hue);
-                    if (hue != 0)
-                    {
-                        auto ot = otherSideTables.find({ slot, hue });
-                        if (ot == otherSideTables.end()) ot = otherSideTables.emplace(std::make_pair(slot, hue), shade->HueRotated(float(hue))).first;
-                        shade = &ot->second;
-                    }
-                }
                 if (o.wof)
                 {
                     o.wof->Draw(sun, *shade, t, -scrollX, -scrollY, faceLights, setup.wofBrightness, float(o.bright) * (1.0f / 255.0f));

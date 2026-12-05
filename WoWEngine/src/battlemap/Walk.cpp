@@ -240,8 +240,10 @@ namespace wow
         }
         SDL_Log("Walk about: the field drawn (%d x %d), %d x %d texels, %zu standing columns", pw, ph, walk.texW, walk.texH, walk.spans.size());
         walk.sprites.clear();
+        walk.faces.clear();
+        walk.levels.clear();
         walk.frame.clear();
-        if (setup.walkDrawing == 1) WalkSprites();
+        if (setup.walkDrawing >= 1) WalkSprites();
     }
 
     void BattleMap::CaptureAlone(int ux, int uy, int w, int h, std::vector<uint32_t>& full, std::vector<uint32_t>& bare)
@@ -309,6 +311,7 @@ namespace wow
         {
             const Unit& u = units[i];
             if (!u.started || u.hidden || u.under) continue;
+            if (setup.walkDrawing == 2 && u.wof) { WalkModels(int(i)); continue; }
             captureUnit = int(i);
             CaptureAlone(int(u.x), int(u.y), BoxW, BoxH, full, bare);
             captureUnit = -1;
@@ -323,7 +326,51 @@ namespace wow
             captureOneProp = -1;
             keep(p.x, p.y);
         }
-        SDL_Log("Walk about: %zu standing things drawn for the 3D view", walk.sprites.size());
+        SDL_Log("Walk about: %zu standing things drawn for the 3D view, %zu model faces", walk.sprites.size(), walk.faces.size());
+    }
+
+    // (round 546) each of the unit's WOF parts as it stands posed (the battle paused), shadows left out, through the
+    // table the battle draws it with; fog and point lights as the walk's pictures have them (none)
+    void BattleMap::WalkModels(int unit)
+    {
+        std::vector<WofInstance::Face> faces;
+        for (const ViewObject& o : objects)
+        {
+            if (o.unit != unit || !o.wof || o.wof->Shadow()) continue;
+            const ShadeTable* shade = ShadeFor(o);
+            if (!shade || shade->Levels() <= 0) continue;
+            auto lv = walk.levels.find(shade);
+            if (lv == walk.levels.end())
+            {
+                std::vector<const uint32_t*> l;
+                for (int k = 0; k < shade->Levels(); k++) l.push_back(shade->Level(k));
+                lv = walk.levels.emplace(shade, std::move(l)).first;
+            }
+            faces.clear();
+            o.wof->Faces(sun, faces, {}, setup.wofBrightness, 1.0f);
+            for (const WofInstance::Face& f : faces)
+            {
+                Walk::ModelFace m;
+                m.tex.px = f.tex;
+                m.tex.size = f.texSize;
+                m.tex.levels = lv->second.data();
+                m.tex.levelCount = int(lv->second.size());
+                m.tex.masked = f.masked;
+                int u0 = 255, v0 = 255, u1 = 0, v1 = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    m.v[k].x = f.p[k][0]; m.v[k].y = f.p[k][1]; m.v[k].z = f.p[k][2];
+                    m.v[k].u = f.uv[k][0]; m.v[k].v = f.uv[k][1];
+                    m.v[k].light = f.light[k];
+                    u0 = std::min<int>(u0, f.uv[k][0]); u1 = std::max<int>(u1, f.uv[k][0]);
+                    v0 = std::min<int>(v0, f.uv[k][1]); v1 = std::max<int>(v1, f.uv[k][1]);
+                }
+                // the texels the game's filler reaches: its far edges not drawn
+                m.tex.u0 = u0; m.tex.u1 = std::max(u0, u1 - 1);
+                m.tex.v0 = v0; m.tex.v1 = std::max(v0, v1 - 1);
+                walk.faces.push_back(m);
+            }
+        }
     }
 
     void BattleMap::WalkStep(int forward, int side, int turn, int rise, int look)
@@ -415,7 +462,7 @@ namespace wow
 
     void BattleMap::DrawWalk(Canvas& canvas) const
     {
-        if (setup.walkDrawing == 1) { DrawWalk3D(canvas); return; }
+        if (setup.walkDrawing >= 1) { DrawWalk3D(canvas); return; }
         uint32_t* px = canvas.Pixels();
         const int W = canvas.Width(), H = canvas.Height();
         if (walk.texW <= 0 || walk.texH <= 0) { canvas.Clear(0); return; }
@@ -597,6 +644,12 @@ namespace wow
             const double bias = 24.0 + double(sp.h - sp.ay);
             target.Triangle(cam, t1, &tex, 0, bias);
             target.Triangle(cam, t2, &tex, 0, bias);
+        }
+        // (round 546) the machines and tripods: their models' faces, both sides
+        for (const Walk::ModelFace& m : walk.faces)
+        {
+            if (std::hypot(m.v[0].x - cam.x, m.v[0].y - cam.y) > reach) continue;
+            target.Triangle(cam, m.v, m.tex);
         }
         target.Resolve(out);
         walk.frame.assign(out, out + size_t(W) * size_t(H));

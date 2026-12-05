@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 546) With [Modern] "Walk about" = 1, F8 and Shift+F8 on a battle with tanks, guns and tripods: each is
+  its own 3D model, solid from every side as you walk round it, coloured as in the battle (each side's tint too);
+  "Walk about drawing" = 1 brings back round 545's pictures.
 - [ ] (round 545) With [Modern] "Walk about" = 1, F8 and Shift+F8 on a battle: the ground smooth, buildings, trees
   and machines clean upright pictures facing you as you turn, no jagged edges, no black wire streaks; "Walk about
   drawing" = 0 brings back the old cut-outs.

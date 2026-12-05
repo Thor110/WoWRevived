@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-546 (round 546, v0.3.4 update 546)
+
+- **Walk about's machines and tripods as their own 3D models** (V034-PLAN.md Phase 4, with Walk about on): every
+  vehicle, gun, tripod and the HQ's model parts are drawn as the game's own 3D models in the 3D view, posed as they
+  stand, lit by the battle's sun and coloured through the battle's own colour tables (each side's tint too), solid
+  from every side as you walk round them or turn the view from above. The textures are smoothed and the light blended
+  between the game's shades, so nothing is jagged.
+- [Modern] "Walk about drawing" is 2 by default now (the models); 1 keeps round 545's upright pictures, 0 the old
+  cut-outs.
+- Still to come: the buildings, trees and other scenery as models (the buildings' IOB models made clean).
+
 ## WoWEngine-update-545 (round 545, v0.3.4 update 545)
 
 - **Walk about drawn in true 3D, clean and smooth** (V034-PLAN.md Phase 4, with Walk about on): the ground is smooth

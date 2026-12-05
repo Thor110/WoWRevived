@@ -26,7 +26,22 @@ namespace wow::r3d
     // a picture as a texture: 0xAARRGGBB, alpha 0 see-through
     struct Texture { const uint32_t* px = nullptr; int w = 0, h = 0; bool clampEdges = true; };
 
-    struct Vertex { double x = 0, y = 0, z = 0; double u = 0, v = 0; };    // world point; its texture place in texels
+    // world point; its texture place in texels; (round 546) its light, for an Indexed texture (0-255, 4 a level)
+    struct Vertex { double x = 0, y = 0, z = 0; double u = 0, v = 0; double light = 0; };
+
+    // (round 546) an 8-bit texture in rows of 256 (a WOF's atlas from a material's place: texel (u, v) at
+    // px[v * 256 + u], u and v each kept to 0-255 as the game keeps them), coloured through a shade table's levels
+    // (levels[n]: 256 colours, 0xRRGGBB), the light between two levels blended; colour 0 see-through when masked.
+    // Sampling stays inside the texels box (u0..u1, v0..v1), so a face never takes its neighbours' texels.
+    struct Indexed
+    {
+        const uint8_t* px = nullptr;
+        size_t size = 0;
+        const uint32_t* const* levels = nullptr;
+        int levelCount = 0;
+        bool masked = false;
+        int u0 = 0, v0 = 0, u1 = 255, v1 = 255;
+    };
 
     class Target
     {
@@ -39,6 +54,8 @@ namespace wow::r3d
         // one triangle: textured (tex) or flat (colour); depthBias pulls it toward the camera (world units: a
         // picture standing on the ground drawn over the ground it stands in)
         void Triangle(const Camera& cam, const Vertex v[3], const Texture* tex, uint32_t colour = 0xFF808080u, double depthBias = 0);
+        // (round 546) the same through an 8-bit texture and a shade table, lit by the corners' light
+        void Triangle(const Camera& cam, const Vertex v[3], const Indexed& tex, double depthBias = 0);
         // averaged down into a w x h picture
         void Resolve(uint32_t* out) const;
         int Width() const { return w; }
@@ -51,6 +68,9 @@ namespace wow::r3d
         int SampleHeight() const { return sh; }
 
     private:
+        // the rasteriser: each covered sample's texture place and light to a colour (false: see-through)
+        using Shader = bool (*)(const void* ctx, double u, double v, double light, uint32_t& out);
+        void Raster(const Camera& cam, const Vertex v[3], double depthBias, Shader shader, const void* ctx);
         int w, h, super, sw, sh;
         std::vector<uint32_t> colour;
         std::vector<float> depth;       // 1 / distance ahead: larger is nearer, 0 empty
@@ -58,4 +78,6 @@ namespace wow::r3d
 
     // the texel at (u, v), bilinear: false where the texels round it are mostly see-through
     bool Sample(const Texture& t, double u, double v, uint32_t& out);
+    // (round 546) an Indexed texel at (u, v) lit by `light`, bilinear: false where it's mostly see-through
+    bool Sample(const Indexed& t, double u, double v, double light, uint32_t& out);
 }

@@ -1098,3 +1098,38 @@ TEST("the 3D rasteriser: projection, depth, textures and see-through texels (rou
     u.Resolve(pic.data());
     CHECK_EQ(pic[0], 0xFF204060u);
 }
+
+TEST("the 3D rasteriser's 8-bit textures: a shade table's levels, see-through colour 0, kept to the face's texels (round 546)")
+{
+    using namespace wow::r3d;
+    // two levels: level 0 dark, level 1 bright, colour n = n at level 0 and n x 2 at level 1 (in blue)
+    std::vector<uint32_t> l0(256), l1(256);
+    for (int n = 0; n < 256; n++) { l0[size_t(n)] = uint32_t(n / 2); l1[size_t(n)] = uint32_t(n); }
+    const uint32_t* levels[2] = { l0.data(), l1.data() };
+    // a 256 x 2 texture: texel (u, v) = 100 + u (v 0) or 0 (v 1, see-through when masked)
+    std::vector<uint8_t> px(512, 0);
+    for (int u = 0; u < 256; u++) px[size_t(u)] = uint8_t(100 + (u & 15));
+    Indexed t{ px.data(), px.size(), levels, 2, true, 0, 0, 255, 0 };
+    uint32_t out = 0;
+    CHECK(Sample(t, 0.5, 0.5, 4.0, out));          // texel 0, level 1
+    CHECK_EQ(out & 255u, 100u);
+    CHECK(Sample(t, 0.5, 0.5, 0.0, out));          // level 0
+    CHECK_EQ(out & 255u, 50u);
+    CHECK(Sample(t, 0.5, 0.5, 2.0, out));          // halfway between the levels
+    CHECK_EQ(out & 255u, 75u);
+    CHECK(Sample(t, 1.0, 0.5, 4.0, out));          // between texels 0 and 1
+    CHECK(((out & 255u) == 100u || (out & 255u) == 101u));
+    // kept to row 0 (v1 = 0): row 1's see-through texels never reached
+    CHECK(Sample(t, 0.5, 1.9, 4.0, out));
+    t.v1 = 1;
+    CHECK(!Sample(t, 0.5, 1.9, 4.0, out));
+    // a triangle through it
+    Camera cam;
+    cam.z = 100; cam.pitch = 90; cam.fov = 90;
+    Target tg(32, 32, 1);
+    tg.Clear(0xFF000000u);
+    t.v1 = 0;
+    Vertex v[3] = { { -80, -80, 0, 0, 0, 4 }, { 80, -80, 0, 16, 0, 4 }, { 0, 80, 0, 8, 1, 4 } };
+    tg.Triangle(cam, v, t);
+    CHECK((tg.At(16, 16) & 255u) >= 100u && (tg.At(16, 16) & 255u) <= 115u);
+}

@@ -15,7 +15,7 @@ namespace wow::r3d
             auto ch = [&](int s) { return uint32_t(std::lround(double((a >> s) & 255) * (1 - t) + double((b >> s) & 255) * t)) & 255; };
             return 0xFF000000u | ch(16) << 16 | ch(8) << 8 | ch(0);
         }
-        struct Cam { double x, y, z, u, v; };    // camera space: right, up, ahead; texture
+        struct Cam { double x, y, z, u, v, l; };    // camera space: right, up, ahead; texture; light
     }
 
     void Camera::Axes(double r[3], double u[3], double f[3]) const
@@ -90,7 +90,66 @@ namespace wow::r3d
         return true;
     }
 
+    bool Sample(const Indexed& t, double u, double v, double light, uint32_t& out)
+    {
+        if (!t.px || !t.levels || t.levelCount <= 0) return false;
+        // the light's two levels and the blend between them
+        const double lv = std::clamp(light / 4.0, 0.0, double(t.levelCount - 1));
+        const int la = int(lv), lb = std::min(la + 1, t.levelCount - 1);
+        const double lf = lv - la;
+        const double fu = std::clamp(u - 0.5, double(t.u0), double(t.u1)), fv = std::clamp(v - 0.5, double(t.v0), double(t.v1));
+        const int x0 = int(std::floor(fu)), y0 = int(std::floor(fv));
+        const double ax = fu - x0, ay = fv - y0;
+        double acc[3] = { 0, 0, 0 }, cover = 0;
+        for (int k = 0; k < 4; k++)
+        {
+            const int x = std::min(x0 + (k & 1), t.u1) & 255, y = std::min(y0 + (k >> 1), t.v1) & 255;
+            const double wgt = ((k & 1) ? ax : 1 - ax) * ((k >> 1) ? ay : 1 - ay);
+            if (wgt <= 0) continue;
+            const size_t at = size_t(y) * 256 + size_t(x);
+            if (at >= t.size) continue;
+            const uint8_t texel = t.px[at];
+            if (t.masked && texel == 0) continue;
+            const uint32_t a = t.levels[la][texel], b = t.levels[lb][texel];
+            for (int c = 0; c < 3; c++)
+            {
+                const int s = 16 - c * 8;
+                acc[c] += wgt * (double((a >> s) & 255) * (1 - lf) + double((b >> s) & 255) * lf);
+            }
+            cover += wgt;
+        }
+        if (cover < 0.5) return false;
+        out = 0xFF000000u | uint32_t(std::lround(acc[0] / cover)) << 16 | uint32_t(std::lround(acc[1] / cover)) << 8 | uint32_t(std::lround(acc[2] / cover));
+        return true;
+    }
+
+    namespace
+    {
+        struct FlatCtx { const Texture* tex; uint32_t colour; };
+        bool ShadeFlat(const void* c, double u, double v, double, uint32_t& out)
+        {
+            const FlatCtx& f = *static_cast<const FlatCtx*>(c);
+            if (!f.tex) { out = f.colour; return true; }
+            return Sample(*f.tex, u, v, out);
+        }
+        bool ShadeIndexed(const void* c, double u, double v, double light, uint32_t& out)
+        {
+            return Sample(*static_cast<const Indexed*>(c), u, v, light, out);
+        }
+    }
+
     void Target::Triangle(const Camera& cam, const Vertex v[3], const Texture* tex, uint32_t flat, double depthBias)
+    {
+        const FlatCtx ctx{ tex, flat };
+        Raster(cam, v, depthBias, ShadeFlat, &ctx);
+    }
+
+    void Target::Triangle(const Camera& cam, const Vertex v[3], const Indexed& tex, double depthBias)
+    {
+        Raster(cam, v, depthBias, ShadeIndexed, &tex);
+    }
+
+    void Target::Raster(const Camera& cam, const Vertex v[3], double depthBias, Shader shader, const void* ctx)
     {
         constexpr double Near = 4;
         double r[3], u[3], f[3];
@@ -100,7 +159,7 @@ namespace wow::r3d
         {
             const double d[3] = { v[k].x - cam.x, v[k].y - cam.y, v[k].z - cam.z };
             c[k] = { d[0] * r[0] + d[1] * r[1] + d[2] * r[2], d[0] * u[0] + d[1] * u[1] + d[2] * u[2],
-                     d[0] * f[0] + d[1] * f[1] + d[2] * f[2], v[k].u, v[k].v };
+                     d[0] * f[0] + d[1] * f[1] + d[2] * f[2], v[k].u, v[k].v, v[k].light };
         }
         // clipped to the near plane: up to four corners
         Cam poly[4];
@@ -114,17 +173,17 @@ namespace wow::r3d
             if (ina != inb && n < 4)
             {
                 const double t = (Near - a.z) / (b.z - a.z);
-                poly[n++] = { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, Near, a.u + (b.u - a.u) * t, a.v + (b.v - a.v) * t };
+                poly[n++] = { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, Near, a.u + (b.u - a.u) * t, a.v + (b.v - a.v) * t, a.l + (b.l - a.l) * t };
             }
         }
         if (n < 3) return;
         const double focal = Focal(cam.fov, sw);
-        struct Scr { double x, y, iz, uz, vz; };
+        struct Scr { double x, y, iz, uz, vz, lz; };
         Scr s[4];
         for (int k = 0; k < n; k++)
         {
             const double iz = 1.0 / poly[k].z;
-            s[k] = { sw * 0.5 + focal * poly[k].x * iz, sh * 0.5 - focal * poly[k].y * iz, iz, poly[k].u * iz, poly[k].v * iz };
+            s[k] = { sw * 0.5 + focal * poly[k].x * iz, sh * 0.5 - focal * poly[k].y * iz, iz, poly[k].u * iz, poly[k].v * iz, poly[k].l * iz };
         }
         for (int t = 1; t + 1 < n; t++)
         {
@@ -156,12 +215,10 @@ namespace wow::r3d
                     const float d = float(1.0 / std::max(1.0, z - depthBias));
                     const size_t at = size_t(py) * size_t(sw) + size_t(px);
                     if (d <= depth[at]) continue;
-                    uint32_t out = flat;
-                    if (tex)
-                    {
-                        const double tu = (wa * a.uz + wb * b.uz + wc * cc.uz) * z, tv = (wa * a.vz + wb * b.vz + wc * cc.vz) * z;
-                        if (!Sample(*tex, tu, tv, out)) continue;
-                    }
+                    uint32_t out = 0;
+                    const double tu = (wa * a.uz + wb * b.uz + wc * cc.uz) * z, tv = (wa * a.vz + wb * b.vz + wc * cc.vz) * z;
+                    const double tl = (wa * a.lz + wb * b.lz + wc * cc.lz) * z;
+                    if (!shader(ctx, tu, tv, tl, out)) continue;
                     colour[at] = out;
                     depth[at] = d;
                 }

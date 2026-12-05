@@ -386,9 +386,8 @@ namespace wow
         FillTriangle(b, tex, texSize, true, true, table, target);
     }
 
-    // 0x49EC00: the pieces by depth (flag 8 first, 0x10 last, the rest by their nearest point), then 0x49EEF0
-    void WofInstance::Draw(const Landscape::Sun& sun, const ShadeTable& table, const TerrainView::Target& target, int ox, int oy,
-                           std::span<const PointSource> lights, float wofBrightness, float level) const
+    // 0x49EC00: the pieces by depth (flag 8 first, 0x10 last, the rest by their nearest point)
+    std::vector<int> WofInstance::DepthOrder() const
     {
         std::vector<std::pair<int, int>> order; // {piece, key}
         for (size_t p = 0; p < pieces.size(); p++)
@@ -397,46 +396,60 @@ namespace wow
             order.push_back({ int(p), key });
         }
         std::stable_sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.second < b.second; });
+        std::vector<int> out;
+        for (const auto& o : order) out.push_back(o.first);
+        return out;
+    }
+
+    // 0x49EEF0's lighting: each face lit, then its corners' lights (a smooth piece's groups averaged into its
+    // points; otherwise each face's first point holds its light and the face is filled flat)
+    bool WofInstance::LightPiece(int p, const Landscape::Sun& sun, std::span<const PointSource> lights, float wofBrightness, float level) const
+    {
+        const Piece& piece = pieces[size_t(p)];
+        const auto& w = world[size_t(p)];
+        auto face = [&](int f) { return &file[size_t(piece.faceOffset) + size_t(f) * 10]; };
         uint8_t faceLight[256];
-        for (const auto& [p, key] : order)
+        for (int f = 0; f < piece.faceCount; f++)
+        {
+            const uint8_t* fd = face(f);
+            if (fd[0] >= w.size() || fd[1] >= w.size() || fd[2] >= w.size()) { faceLight[f] = 0; continue; }
+            faceLight[f] = uint8_t(FaceLight(w[fd[0]], w[fd[1]], w[fd[2]], sun, lights, wofBrightness, level));
+        }
+        if (piece.flags & 0x20)
+        {
+            uint32_t off = U32At(file, size_t(smooth) + size_t(p) * 4);
+            if (int32_t(off) > 0 && off < file.size())
+            {
+                const uint8_t* q = &file[off];
+                const uint8_t* end = file.data() + file.size();
+                int groups = *q++;
+                for (int g = 0; g < groups && q < end; g++)
+                {
+                    int n = *q++;
+                    int sum = 0;
+                    for (int i = 0; i < n && q < end; i++) sum += faceLight[*q++];
+                    int avg = n > 0 ? sum / n : 0;
+                    for (int i = 0; i < n && q < end; i++) vertexLight[*q++] = uint8_t(avg);
+                }
+            }
+            return false;
+        }
+        for (int f = 0; f < piece.faceCount; f++) vertexLight[face(f)[0]] = faceLight[f];
+        return true;
+    }
+
+    // then 0x49EEF0 for each
+    void WofInstance::Draw(const Landscape::Sun& sun, const ShadeTable& table, const TerrainView::Target& target, int ox, int oy,
+                           std::span<const PointSource> lights, float wofBrightness, float level) const
+    {
+        for (int p : DepthOrder())
         {
             const Piece& piece = pieces[size_t(p)];
             if (hidden[size_t(p)]) continue;
-            const auto& w = world[size_t(p)];
             const auto& s = screen[size_t(p)];
             auto face = [&](int f) { return &file[size_t(piece.faceOffset) + size_t(f) * 10]; };
             if (size_t(piece.faceOffset) + size_t(piece.faceCount) * 10 > file.size()) continue;
-            for (int f = 0; f < piece.faceCount; f++)
-            {
-                const uint8_t* fd = face(f);
-                if (fd[0] >= w.size() || fd[1] >= w.size() || fd[2] >= w.size()) { faceLight[f] = 0; continue; }
-                faceLight[f] = uint8_t(FaceLight(w[fd[0]], w[fd[1]], w[fd[2]], sun, lights, wofBrightness, level));
-            }
-            int flatFlag = 0;
-            if (piece.flags & 0x20)
-            {
-                // smooth: each group averages its faces' lights into its points
-                uint32_t off = U32At(file, size_t(smooth) + size_t(p) * 4);
-                if (int32_t(off) > 0 && off < file.size())
-                {
-                    const uint8_t* q = &file[off];
-                    const uint8_t* end = file.data() + file.size();
-                    int groups = *q++;
-                    for (int g = 0; g < groups && q < end; g++)
-                    {
-                        int n = *q++;
-                        int sum = 0;
-                        for (int i = 0; i < n && q < end; i++) sum += faceLight[*q++];
-                        int avg = n > 0 ? sum / n : 0;
-                        for (int i = 0; i < n && q < end; i++) vertexLight[*q++] = uint8_t(avg);
-                    }
-                }
-            }
-            else
-            {
-                for (int f = 0; f < piece.faceCount; f++) vertexLight[face(f)[0]] = faceLight[f];
-                flatFlag = 4;
-            }
+            const int flatFlag = LightPiece(p, sun, lights, wofBrightness, level) ? 4 : 0;
             for (int f = 0; f < piece.faceCount; f++)
             {
                 const uint8_t* fd = face(f);
@@ -456,6 +469,42 @@ namespace wow
                     { c[0] + ox, c[1] + oy, fd[8], fd[9], l2 },
                     { b[0] + ox, b[1] + oy, fd[6], fd[7], l1 } };
                 FillTriangle(pts, &file[texAt], file.size() - texAt, flat, (entry & 0x80000000u) != 0, table, target, shadowTable);
+            }
+        }
+    }
+
+    void WofInstance::Faces(const Landscape::Sun& sun, std::vector<Face>& out, std::span<const PointSource> lights,
+                            float wofBrightness, float level) const
+    {
+        for (int p : DepthOrder())
+        {
+            const Piece& piece = pieces[size_t(p)];
+            if (hidden[size_t(p)]) continue;
+            const auto& w = world[size_t(p)];
+            if (size_t(piece.faceOffset) + size_t(piece.faceCount) * 10 > file.size()) continue;
+            const bool flatPiece = LightPiece(p, sun, lights, wofBrightness, level);
+            for (int f = 0; f < piece.faceCount; f++)
+            {
+                const uint8_t* fd = &file[size_t(piece.faceOffset) + size_t(f) * 10];
+                if (fd[0] >= w.size() || fd[1] >= w.size() || fd[2] >= w.size()) continue;
+                if (fd[3] >= 0xFF) continue;
+                const uint32_t entry = U32At(file, size_t(materials) + size_t(fd[3]) * 4);
+                const size_t texAt = size_t(texture) + (entry & 0x7FFFFFFF);
+                if (texAt >= file.size()) continue;
+                Face o;
+                for (int k = 0; k < 3; k++)
+                {
+                    for (int j = 0; j < 3; j++) o.p[k][j] = w[fd[k]][size_t(j)];
+                    o.uv[k][0] = fd[4 + k * 2];
+                    o.uv[k][1] = fd[5 + k * 2];
+                    o.light[k] = vertexLight[fd[k]];
+                }
+                o.flat = flatPiece || (o.light[0] == o.light[1] && o.light[0] == o.light[2]);
+                if (o.flat) o.light[1] = o.light[2] = o.light[0];
+                o.masked = (entry & 0x80000000u) != 0;
+                o.tex = &file[texAt];
+                o.texSize = file.size() - texAt;
+                out.push_back(o);
             }
         }
     }

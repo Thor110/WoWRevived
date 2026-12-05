@@ -53,7 +53,7 @@ building's two faces stand along its footprint. Seen the original's way it looks
 cut-outs thin, until the buildings are models (V034-PLAN.md Phase 4).
 
 **Drawn in 3D (round 545, after the owner's "just in your screenshots it look very jagged is all")**: [Modern]
-"Walk about drawing" (1, the default; 0 the cut-outs above) draws the same scene with a real 3D renderer
+"Walk about drawing" (1; 2, the default since round 546, the same with the units as models below; 0 the cut-outs above) draws the same scene with a real 3D renderer
 (src/core/Raster3D: triangles with a depth buffer, textures sampled smoothly, the picture drawn at twice its size
 and averaged down). The ground is a mesh with a corner every 16 world units at the land's own height, painted with
 the captured ground picture; each unit and prop is captured alone as F8 is pressed (its shadow left out), cropped,
@@ -62,6 +62,13 @@ further ones by depth, so nothing paints over what's in front, and nothing is ja
 the camera moves (about 0.1 s in software); the battle is paused while you look. The pictures face you, so from any
 side they show the game's own face: the vehicles and tripods as their WOF models come next, then the buildings as
 their IOB models made clean.
+
+**The units as models (round 546)**: with "Walk about drawing" 2 (the default) every unit with a 3D model (the
+machines, guns, tripods, the HQ's model parts) is drawn as that model instead of a picture: its pieces as the battle
+last posed them, each face lit as the battle lights it (WofInstance::Faces) and its 8-bit texture read through the
+battle's own shade table for it (each side's tint included), sampled smoothly inside the face's own texels and its
+light blended between the table's levels. Faces aren't culled, so a model is solid from any side. Buildings, trees
+and the rest of the scenery are still upright pictures; they're next, as their IOB models made clean.
 
 ## What it isn't yet, and the next steps
 

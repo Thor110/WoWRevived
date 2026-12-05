@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Walk about's units in 3D**: the machines, guns and tripods are their own 3D models in Walk about, solid from every side; [Modern] "Walk about drawing" = 1 for upright pictures instead.
 - **Walk about in true 3D**: with Walk about on, the battle paused is drawn as smooth 3D ground with every building, tree and machine standing as a clean picture facing you; [Modern] "Walk about drawing" = 0 for the older look.
 - **The battle from above, turned**: with Walk about on, Shift+F8 looks down on the paused battle at the game's own angle; arrows pan, Ctrl+Left / Right turns it round, the wheel zooms.
 - **Phase 3 done**: how the war map looks, every part an option, off by default; checked in all five languages at 640 x 480.
