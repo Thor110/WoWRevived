@@ -137,6 +137,8 @@ namespace wow::skirmish
         if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
         if (s.kind == Kind::WarMap && s.neutral >= 0) out += " neutral=" + std::to_string(s.neutral);   // (round 509)
         if (s.kind == Kind::WarMap && !s.leans.empty()) out += " leans=" + s.leans;      // (round 563)
+        if (s.kind == Kind::WarMap && (s.homeStrength[0] != 100 || s.homeStrength[1] != 100))      // (round 569)
+            out += " homestrength=" + std::to_string(s.homeStrength[0]) + ":" + std::to_string(s.homeStrength[1]);
         if (s.kind == Kind::WarMap && s.opening)        // (round 562)
             out += " opening=" + (s.opening == -1 ? std::string("home") : s.opening == -2 ? std::string("front") : std::to_string(s.opening));
         // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (a made earth's are written below)
@@ -245,6 +247,13 @@ namespace wow::skirmish
                 for (char c : value) if (c >= '0' && c <= '3' && s.teams.size() < 4) s.teams += c;
             }
             else if (key == "leans") s.leans = LeansText(ParseLeans(value));      // (round 563)
+            else if (key == "homestrength")         // (round 569) "H:M", each 25-300 percent
+            {
+                const size_t colon = value.find(':');
+                const int h = std::atoi(value.substr(0, colon).c_str()), m = colon == std::string::npos ? h : std::atoi(value.substr(colon + 1).c_str());
+                s.homeStrength[0] = h ? std::clamp(h, 25, 300) : 100;
+                s.homeStrength[1] = m ? std::clamp(m, 25, 300) : 100;
+            }
             else if (key == "opening") s.opening = value == "home" ? -1 : value == "front" ? -2 : n >= 1 && n <= MaxSectors ? n : 0;   // (round 562)
             else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
             else if (key == "attack") s.attack = n;

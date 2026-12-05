@@ -449,3 +449,20 @@ TEST("carrying (round 564, 5.10): land units only, a Flying Machine 1 each, an I
     on.flierLoad = 2;
     CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 2 } }, on));
 }
+
+// (round 569, V034-PLAN.md 5.7, "the homes' own strength") homestrength=H:M: each home's garrison in percent, 25-300,
+// kept in the seed line only when not both 100 (so every line before reads the same)
+TEST("homestrength: each home's own strength in the seed line (round 569)")
+{
+    auto s = wow::skirmish::Parse("v1 seed=ABCDEF kind=warmap faction=0 homestrength=150:50");
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK_EQ(s->homeStrength[0], 150);
+    CHECK_EQ(s->homeStrength[1], 50);
+    CHECK(wow::skirmish::Describe(*s).find(" homestrength=150:50") != std::string::npos);
+    auto clamped = wow::skirmish::Parse("v1 seed=ABCDEF kind=warmap homestrength=1000:5");
+    CHECK(clamped && clamped->homeStrength[0] == 300 && clamped->homeStrength[1] == 25);
+    auto plain = wow::skirmish::Parse("v1 seed=ABCDEF kind=warmap faction=0");
+    CHECK(plain && plain->homeStrength[0] == 100 && plain->homeStrength[1] == 100);
+    CHECK(wow::skirmish::Describe(*plain).find("homestrength") == std::string::npos);
+}

@@ -71,6 +71,8 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 569) Skirmish, random campaign: the wheel over London (or your home) makes its dots thicker (stronger)
+  or thinner (weaker); Begin: a home at 300% has more units, at 25% only an outpost (homestrength= in the seed line).
 - [ ] (round 568) Game Options, Data Analysis: the heading reads Data Analysis; G to the table, every row's name and
   both counts readable; Counting steps base, with every option (Options row added), every playthrough (Playthroughs
   row), and back, the numbers in the caption growing. Skirmish, random campaign: the wheel with Shift over the bar

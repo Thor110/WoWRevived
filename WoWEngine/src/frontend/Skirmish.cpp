@@ -526,6 +526,7 @@ namespace wow
             case 4: s.generation[faction == 1 ? 0 : 1] = std::clamp(v, 1, 3); break;
             case 5: s.hour = std::clamp(v, 0, 23); break;
             case 6: ini.SetBool("Modern", "Pods on made earths", v != 0); break;
+            case 7: case 8: s.homeStrength[field - 7] = std::clamp(v, 25, 300); break;     // (round 569) a home's strength
             default: return true;
             }
             SDL_Log("Skirmish: the earth's wheel set %d to %d", field, v);

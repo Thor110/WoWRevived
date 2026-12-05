@@ -1022,7 +1022,11 @@ network match.
   either side's dotted home to another sector ( the Humans' home to Southampton, the Martians' to London; dropped on the
   other home, the two swap ), turn the **mouse wheel over a sector** to step who holds it by 25% ( up toward the Humans'
   green, down toward the Martians' red, 0 no one's ), or over the **bar of shares** under the earth to move every sector
-  at once. Each sector is shaded by how firmly it's held. All of it goes into the seed line ( `homes=`, `leans=` ), so the
+  at once; over a **home** the wheel sets its own strength, 25% to 300% ( its dots thicker or thinner: a strong home's
+  garrison larger, a weak one's only a base under 60% or an outpost under 35% ). With **Shift** the wheel over the bar
+  sets the neutral share and over the earth the hour, with **Ctrl** over the bar the balance and over a made earth pods,
+  and over the bar's two ends each side's weapons. Each sector is shaded by how firmly it's held. All of it goes into the
+  seed line ( `homes=`, `leans=`, `homestrength=` ), so the
   game starts exactly as shown. A **Swap HQs** button under the bar trades the two homes, wherever the earth is shown
   ( the Skirmish menu and More choices ). The earth sits level with the middle of the menu's rows beside it. A home
   can't be dropped on a sector the sea cuts off ( a lone island like the Isle of Man, where neither side could build up )

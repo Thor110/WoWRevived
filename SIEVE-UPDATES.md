@@ -208,6 +208,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
 | 563 | 563 (the engine at 383) | - | - | WoWEngine only: the Skirmish menu's earth as a small editor (homes dragged, leans=) |
 | 564 | 564 (the engine at 383) | - | - | WoWEngine only: carriers on the war map, Flying Machines and Ironclads taking land units (5.10) |
+| 569 | 569 (the engine at 383) | - | - | WoWEngine only: each home's own strength, homestrength= (5.7 done) |
 | 568 | 568 (the engine at 383) | - | - | WoWEngine only: Data Analysis (the table, counting options and playthroughs); the Skirmish earth's wheel controls (5.7) |
 | 567 | 567 (the engine at 383) | - | - | WoWEngine only: battle maps dealt by sector size, mapscale=1 (5.9) |
 | 566 | 566 (the engine at 383) | - | - | WoWEngine only: the British Isles past 30 sectors, broken up inside the original's borders; the drawing's Break up (5.8) |

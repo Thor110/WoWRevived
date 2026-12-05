@@ -102,6 +102,10 @@ namespace wow::skirmish
         // sectors' leans set by hand, "sector:percent,..." (100 the Humans' firmly, -100 the Martians', 0 no one's; under
         // 16 either way no one's), over the balance's draw; the homes keep theirs. Empty: as before
         std::string leans;
+        // (round 569, V034-PLAN.md 5.7, "the homes' own strength") each home's garrison in percent of the usual, the
+        // Humans' then the Martians' (homestrength=H:M, 25-300; 100 as before): its forces scaled, under 60 a base, not a
+        // fortress, under 35 an outpost
+        int homeStrength[2] = { 100, 100 };
         std::string tint;       // (round 527, V034-PLAN.md 3.3b) the colour brush's circles ("x:y:r:RRGGBB,..."; warmap::ParseTints)
         std::string paint;      // (round 404) the sea and land brush's circles ("x:y:r:land,..."; warmap::ParsePaints)
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)

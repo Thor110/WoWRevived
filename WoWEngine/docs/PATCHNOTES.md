@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-569 (round 569, v0.3.4 update 569)
+
+- **Each home's own strength** (V034-PLAN.md 5.7): on the Skirmish menus' earth the mouse wheel over a home makes it
+  stronger or weaker, 25% a step from 25% to 300% (its white dots thicker or thinner); the home's garrison grows or
+  shrinks with it, and under 60% its fortress is a base, under 35% an outpost. In the seed line as
+  `homestrength=H:M` (the Humans' first; 100:100, the default, as before).
+- Fixed: the check for maps past what the original can hold read a battle map's vertex count as its count of ground
+  patches, so the largest original-sized maps were reported as too many.
+
 ## WoWEngine-update-568 (round 568, v0.3.4 update 568)
 
 - **Data Analysis** (the owner: "the name of the button ... should be words not numbers for the graphs button, data

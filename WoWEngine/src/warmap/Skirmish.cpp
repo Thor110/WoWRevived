@@ -562,10 +562,14 @@ namespace wow
             const bool players = v > 0;
             const int g = std::clamp(s.generation[players ? 0 : 1], 1, 3);
             const bool capital = sector == home || sector == away;
-            const int level = capital ? 2 : firm > 0.75 ? 2 : firm > 0.45 ? 1 : 0;
+            // (round 569, V034-PLAN.md 5.7) a home's own strength (homestrength=, the Humans' first): its forces scaled,
+            // its base smaller under 60% and 35%
+            const bool humans = players == PlayersHuman();
+            const double strength = capital ? std::clamp(s.homeStrength[humans ? 0 : 1], 25, 300) / 100.0 : 1.0;
+            const int level = capital ? (strength >= 0.6 ? 2 : strength >= 0.35 ? 1 : 0) : firm > 0.75 ? 2 : firm > 0.45 ? 1 : 0;
             SkirmishBase(sector, players, level, g);
             const std::string name = "garrison-" + std::to_string(sector);
-            SkirmishForces(s.seed, name.c_str(), sector, players, budget * (capital ? 1.0 : firm), 0, g, s.perObject);
+            SkirmishForces(s.seed, name.c_str(), sector, players, budget * (capital ? strength : firm), 0, g, s.perObject);
             RecomputeOwner(sector);
             RefreshSector(sector);
             held[players ? 0 : 1]++;

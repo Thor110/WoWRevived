@@ -92,10 +92,13 @@ namespace wow::package
                           made.width, made.height, original.width, original.height);
             notes.push_back(line);
         }
-        // the patch numbers are 16 bits (the per-half-cell map is u16)
-        if (made.header[2] > 65535u)
+        // the patch numbers are 16 bits (the per-half-cell map is u16, 0xFFFF none). (Round 569: counted from the
+        // offset table, header 0x3C to the patch data at 0x40, 4 bytes each; before, header 0x08 was read, which is the
+        // vertex count, so a 301 x 301 map was flagged though it numbers far fewer patches)
+        const uint32_t patches = made.header[16] > made.header[15] ? (made.header[16] - made.header[15]) / 4u : 0u;
+        if (patches > 65535u)
         {
-            std::snprintf(line, sizeof line, "%u ground patches, past the 65,535 a map can number", made.header[2]);
+            std::snprintf(line, sizeof line, "%u ground patches, past the 65,535 a map can number", patches);
             notes.push_back(line);
         }
         return notes;

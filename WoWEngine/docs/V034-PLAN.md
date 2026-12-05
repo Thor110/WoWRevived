@@ -639,7 +639,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   larger battle maps (the scales noted before) (Round 562: the opening battle: a random campaign's opening=home/front/N, More choices' Opening battle; a custom
   campaign's "opening battle =", fought with its start file's own forces, the war map after. Left: the larger battle
   maps, and groups for large multiplayer games.)
-- [~] 5.7 (round 563, the owner: "a mini window of the real warmap editor and can double click through to a full screen
+- [x] 5.7 (round 563, the owner: "a mini window of the real warmap editor and can double click through to a full screen
   battlemap editor really easy from double clicking onto sectors"; "this way it goes back to and or comes from the main
   menu warmap mini preview") The Skirmish menus' earth as a small war map editor. Round 563: the homes dragged (homes=),
   each sector's hold by the wheel and every sector's by the bar (leans=), shaded by their hold. Left: more of the war map
@@ -652,7 +652,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   Round 568: the controls by key, done by the wheel with Shift and Ctrl (Shift over the bar the neutral share, Ctrl
   the balance, the bar's ends each side's weapons, Shift over the earth the hour, Ctrl pods). Round 563
   also: Swap HQs under the bar wherever the earth shows, the earth centred on the menu's rows, and no home on a sector
-  only the sea reaches ([Modern] "Homes on islands", warmap::Mainland)
+  only the sea reaches ([Modern] "Homes on islands", warmap::Mainland). Round 569: the homes' own strength, the wheel
+  over a home (homestrength=H:M, 25-300%: the garrison scaled, a base under 60%, an outpost under 35%). Done.
 - [x] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
   it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall original shape"; "should
   be a new brush or button for breaking sectors down") The original's shape with more than 30 sectors: today an
@@ -775,6 +776,20 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     Walk about, F9); a new war map view or two on them (each side's holdings, the Data Analysis numbers of the earth
     in play), every one in [Keys] so it can be moved; and keys a mod or a drawing script can bind (a [Keys] line to a
     script in Multiverse\Scripts, as a macro), so new function keys come from the modding and scripting systems
+- [ ] 5.13 (round 569, the owner: "can regular buildings and things like pods be destroyed if you attack them long
+  enough, if not this should also become possible through a toggle ... destroyable and stored in the saves"; "people
+  could turn off and on through boolean extra layer settings for mods to see what obj,ojd or buildings can be built,
+  even the ones you couldnt normally"; "a toggle and or system that uses the economy to restore local building
+  infrastructure so that instead of rebuilding it yourself, it rebuilds what was originally there or was generated")
+  The map's own buildings. Today a battle map's scenery (houses, farms, the key buildings) takes damage and falls as
+  the original's does (BattleMap::DamageProp, PropDies), but comes back whole at the next battle. In the extra step:
+  - [Modern] "Scenery stays destroyed" (0): what falls is kept fallen with the save, per sector (its place in the
+    sector's .nsb), and the pods' craters with it
+  - [Modern] "Build the map's own buildings" (0): the scenery types listed in the Build List beside the side's own
+    (the editors' lists, in play), each a [Mods] switch so a mod says which can be built
+  - [Modern] "Rebuild the sector's buildings" (0): a sector's own fallen scenery rebuilt over the hours from the
+    holder's economy, what was there (or what the seed made) coming back, as Bridges stay broken's are rebuilt
+  - every one hookable (the hooks' scenery events) and in the seed line where it changes the game
 - [ ] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
   the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed
 - (round 568, noted for later, the owner: "we also have room to prepare an android and iphone port ... a way to package

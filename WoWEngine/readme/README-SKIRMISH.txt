@@ -64,7 +64,8 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                    Swap HQs under the bar trades the two homes; a double click on a sector opens its
                    battle map in the editor, Leave area comes back here; with Shift the wheel over the
                    bar sets the neutral share, with Ctrl the balance, over the bar's ends each side's
-                   weapons; Shift over the earth the hour, Ctrl pods (a made earth); a home can't go on a lone island
+                   weapons; Shift over the earth the hour, Ctrl pods (a made earth); over a home the wheel
+                   sets its own strength, 25% to 300% (homestrength=); a home can't go on a lone island
                    unless More choices, Homes on islands: on
   Opening battle   (random campaign, More choices) none, your home attacked, or the front (one of the
                    enemy's sectors beside yours, for you to take): the game opens on that battle, then the

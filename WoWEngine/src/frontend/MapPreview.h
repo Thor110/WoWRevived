@@ -140,7 +140,13 @@ namespace wow
                 return Command{ CmdLean, -1 };
             }
             const int sector = SectorAt(mouseX, mouseY);
-            if (sector < 1 || sector == hh || sector == mh) return std::nullopt;
+            // (round 569, V034-PLAN.md 5.7) the wheel over a home: its own strength, 25% a step (homestrength=)
+            if (sector >= 1 && (sector == hh || sector == mh))
+            {
+                const int side = sector == hh ? 0 : 1;
+                return Command{ CmdPreviewSet, (7 + side) * 1000 + std::clamp(settings.homeStrength[side] + (steps > 0 ? 25 : -25), 25, 300) + 100 };
+            }
+            if (sector < 1) return std::nullopt;
             const int next = std::clamp(LeanOf(g, sector, start, set) + step, -100, 100);
             return Command{ CmdLean, sector * 1000 + next + 100 };
         }
@@ -234,7 +240,13 @@ namespace wow
                         }
                         if (edge && l) c = 0xFF101010u;
                         // the homes marked (a war map's): dots of white
-                        if (l && settings.kind != skirmish::Kind::Battle && (l == HumanHome(*g) || l == MartianHome(*g)) && ((x + y) & 3) == 0) c = 0xFFF0F0F0u;
+                        // (round 569) thicker for a home made stronger (homestrength=), thinner for one made weaker
+                        if (l && settings.kind != skirmish::Kind::Battle && (l == HumanHome(*g) || l == MartianHome(*g)))
+                        {
+                            const int strength = settings.homeStrength[l == HumanHome(*g) ? 0 : 1];
+                            const int mask = strength > 100 ? 1 : strength < 100 ? 7 : 3;
+                            if (((x + y) & mask) == 0 && (mask != 7 || (y & 1) == 0)) c = 0xFFF0F0F0u;
+                        }
                         picture[size_t(y) * size_t(pw) + size_t(x)] = c;
                     }
                 drawn = g;

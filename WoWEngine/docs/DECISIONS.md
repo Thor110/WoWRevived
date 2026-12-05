@@ -2277,3 +2277,14 @@ answers. Each round adds what its conversation settled.
   and human voices if possible through AI voice systems, but that is a far future idea"; "fix that missing vo line
   noted in the main readme"**: noted in V034-PLAN as far future. A cloned voice is the voice actors' own: it waits on
   their or the rights holders' leave, and anything made would run on the player's own files, not ship.
+
+## Round 569
+
+- **The owner: "continue and try to finish up phase 5"**: 5.7's last piece, the homes' own strength (homestrength=,
+  the wheel over a home), then 5.9 and 5.5's battle maps at other sizes.
+- **The owner: "that is also a good point homes strength, can regular buildings and things like pods be destroyed if
+  you attack them long enough"**: they can, as in the original (scenery takes damage and falls), but come back at the
+  next battle; keeping them fallen with the save, building the map's own buildings and rebuilding a sector's from the
+  economy are planned as options, each off by default (V034-PLAN 5.13, in the extra step after Phase 5).
+- **The ground patch check** (Package's BeyondTheOriginal) read the CLS's vertex count as its patch count, so a
+  301 x 301 map was wrongly reported as past the 65,535 patches; it counts the patch offset table now.
