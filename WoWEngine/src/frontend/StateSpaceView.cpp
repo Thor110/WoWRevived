@@ -6,6 +6,7 @@
 #include "frontend/FrontEnd.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cmath>
 #include <optional>
 
@@ -24,7 +25,7 @@ namespace wow
 
         constexpr int CmdStateSpace = 0x9073;   // the viewer: param the chart (0 the shape, 1 the bars)
 
-        constexpr int Charts = 5;   // the shape, the bars, the pie, the lines, the gain
+        constexpr int Charts = 6;   // the shape, the bars, the pie, the lines, the gain, (round 568) the table
         constexpr uint32_t OriginalColour = 0xFFFFA060u, EngineColour = 0xFF7FC4FFu;
 
         class StateSpaceMenu : public Menu
@@ -35,6 +36,7 @@ namespace wow
             static constexpr Rect Area{ 6, 36, 280, 410 };          // (the earth editor's layout)
             static constexpr int CaptionH = 100;                    // (round 404: room for the Martians' larger letters)
             int chart = 0;
+            int counting = 0;       // (round 568) [WoW Engine] "Data analysis counts"
             bool martian = false;      // (the frame and grid in the side's own tint)
 
             void Draw(Canvas& canvas) const override
@@ -65,7 +67,7 @@ namespace wow
                     const int n = std::max(1, int(std::max(std::abs(bx - ax), std::abs(by - ay))));
                     for (int i = 0; i <= n; i++) put(int(ax + (bx - ax) * i / n + 0.5), int(ay + (by - ay) * i / n + 0.5), c);
                 };
-                const auto rows = statespace::Rows();
+                const auto rows = statespace::Rows(30, counting);
                 double top = 1;
                 for (const auto& r : rows) top = std::max(top, r.engine);
                 const double logTop = std::log10(1 + top);
@@ -129,6 +131,34 @@ namespace wow
                                 }
                                 put(px2, py, Hue(which, ring));
                             }
+                    }
+                }
+                else if (chart == 5)
+                {
+                    // (round 568, the owner: "we might have more ways we can display those charts") the table: each
+                    // dimension by name, the original's count and WoW Engine's as powers of ten, a swatch of its colour
+                    const int rowH = std::max(12, (Area.h - CaptionH - 16) / std::max<int>(1, int(rows.size())));
+                    for (size_t i = 0; i < rows.size(); i++)
+                    {
+                        const int y = Area.y + 8 + int(i) * rowH;
+                        for (int yy = 2; yy < 9; yy++)
+                            for (int xx = 0; xx < 7; xx++) put(x0 + 8 + xx, oy + y + yy, Hue(i, 1));
+                        // powers past a thousand shortened (10^1.7M), the name cut to its first line in the menus' font
+                        auto power = [](double v) {
+                            if (v <= 0) return std::string("1");
+                            char b[32];
+                            if (v >= 1e6) std::snprintf(b, sizeof b, "10^%.1fM", v / 1e6);
+                            else if (v >= 1e4) std::snprintf(b, sizeof b, "10^%.0fk", v / 1e3);
+                            else std::snprintf(b, sizeof b, "10^%d", int(v + 0.5));
+                            return std::string(b);
+                        };
+                        if (const Font* f = res.GetFont(0x73))
+                        {
+                            std::string name = WrapText(*f, rows[i].name, Area.w - 160);
+                            if (const size_t nl = name.find('\n'); nl != std::string::npos) name = name.substr(0, nl) + "...";
+                            canvas.DrawString(0x73, name, Rect{ Area.x + 20, y, Area.w - 160, rowH }, TextCentreY, TextColours().staticText);
+                            canvas.DrawString(0x73, power(rows[i].original) + " / " + power(rows[i].engine), Rect{ Area.x + Area.w - 138, y, 134, rowH }, TextCentreY, TextColours().staticText);
+                        }
                     }
                 }
                 else if (chart == 3 || chart == 4)
@@ -197,8 +227,8 @@ namespace wow
             std::optional<Command> OnKey(int key) override
             {
                 const bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
-                if (key == SDLK_G || key == SDLK_RIGHT) return Command{ 0x9073, (chart + (shift && key == SDLK_G ? 4 : 1)) % 5 };
-                if (key == SDLK_LEFT) return Command{ 0x9073, (chart + 4) % 5 };
+                if (key == SDLK_G || key == SDLK_RIGHT) return Command{ 0x9073, (chart + (shift && key == SDLK_G ? Charts - 1 : 1)) % Charts };
+                if (key == SDLK_LEFT) return Command{ 0x9073, (chart + Charts - 1) % Charts };
                 return Menu::OnKey(key);
             }
             // the menu's controls where the menu is drawn
@@ -215,12 +245,16 @@ namespace wow
         m->chart = ((chart % Charts) + Charts) % Charts;
         m->martian = !res.Human();
         double o = 0, e = 0;
-        statespace::Totals(statespace::Rows(), o, e);
-        m->AddHeadingText(res.String(enginetext::SsHeading));
+        m->counting = std::clamp(ini.GetInt("WoW Engine", "Data analysis counts", 0), 0, 2);
+        statespace::Totals(statespace::Rows(30, m->counting), o, e);
+        m->AddHeadingText(res.String(enginetext::SsButton));
         // (round 403, the owner: "toggle the type of graph or chart it displays, pie charts, bar graphs, line graphs,
         // combined graphs") the row steps through the series
-        static constexpr int Names[Charts] = { enginetext::SsShape, enginetext::SsBars, enginetext::SsPie, enginetext::SsLines, enginetext::SsGain };
+        static constexpr int Names[Charts] = { enginetext::SsShape, enginetext::SsBars, enginetext::SsPie, enginetext::SsLines, enginetext::SsGain, enginetext::SsTable };
         m->AddButtonText(CmdStateSpace, enginetext::FillText(res.String(enginetext::SsChart), res.String(Names[m->chart])), (m->chart + 1) % Charts);
+        // (round 568) what's counted, a row stepping round the three
+        static constexpr int Counts[3] = { enginetext::SsCountBase, enginetext::SsCountOptions, enginetext::SsCountPlay };
+        m->AddButtonText(CmdStateSpace, enginetext::FillText(res.String(enginetext::SsCount), res.String(Counts[m->counting])), 1000 + m->chart);
         m->caption = enginetext::FillText(enginetext::FillText(res.String(enginetext::SsAbout), std::to_string(int(o + 0.5))), std::to_string(int(e + 0.5)), "%e") +
                      " " + res.String(enginetext::SsKey);
         m->AddBottomButton(0x8E, 0x40F);
@@ -231,6 +265,13 @@ namespace wow
     bool FrontEnd::StateSpaceCommand(const Command& command)
     {
         if (command.id != CmdStateSpace) return false;
+        if (command.param >= 1000)
+        {
+            // (round 568) the counting row: the next of the three, the same chart
+            ini.SetInt("WoW Engine", "Data analysis counts", (std::clamp(ini.GetInt("WoW Engine", "Data analysis counts", 0), 0, 2) + 1) % 3);
+            ShowMenu(StateSpaceView(command.param - 1000), 0x8E);
+            return true;
+        }
         ShowMenu(StateSpaceView(command.param), 0x8E);
         return true;
     }

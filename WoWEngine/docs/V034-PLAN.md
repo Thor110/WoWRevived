@@ -649,6 +649,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   earth opens that sector's battle map in the editor (the menu's earth started as a campaign for the editor, its slot
   taken without asking: the one this seed's campaign has, else the first empty), and Leave area brings back the menu
   it came from, the earth as it was; a double click on the sea still opens the drawing. Round 563
+  Round 568: the controls by key, done by the wheel with Shift and Ctrl (Shift over the bar the neutral share, Ctrl
+  the balance, the bar's ends each side's weapons, Shift over the earth the hour, Ctrl pods). Round 563
   also: Swap HQs under the bar wherever the earth shows, the earth centred on the menu's rows, and no home on a sector
   only the sea reaches ([Modern] "Homes on islands", warmap::Mainland)
 - [x] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
@@ -760,6 +762,31 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
   bridge tool also leans on Phase 4's models (the bridges are WOFs, seen in the 3D view)
+- [ ] 5.11 (round 568) The editors' circle and the function keys (the owner: "I wonder if we could make a menu editor
+  like the other editors, do we have a function key number spare to use? ... That would complete the circle and give
+  everything an editor"; "f11 and f12 should be free and maybe we should explicitly use them"; "the F1-5 keys can
+  serve purposes in the editors as the viewer as well, ie you can cycle to and adjust the economy in the warmap
+  editor"). In the same extra step as 5.10's rest, after Phase 5:
+  - the menu editor on Ctrl+F11 (the switcher's eleventh; Ctrl+F1-F10 are taken): any menu's rows rearranged, hidden
+    or renamed by drag, kept in WoWEngine.ini's sections (round 559's menus file), Reset per menu
+  - the war map's F1-F5 views in the war map editor too (they switch there already): in the resource view (F3-F5) the
+    wheel over a sector adds or takes that kind of resource, so the editor and the game's views are one
+  - the free function keys: on the war map F6, F7, F10, F11, F12 are unused (F1-F5 the views; the battle map has F8
+    Walk about, F9); a new war map view or two on them (each side's holdings, the Data Analysis numbers of the earth
+    in play), every one in [Keys] so it can be moved; and keys a mod or a drawing script can bind (a [Keys] line to a
+    script in Multiverse\Scripts, as a macro), so new function keys come from the modding and scripting systems
+- [ ] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
+  the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed
+- (round 568, noted for later, the owner: "we also have room to prepare an android and iphone port ... a way to package
+  a mobile phone build would be cool at least, future idea") an Android and iOS build (SDL3 runs on both): the touch
+  controls, the screen sizes the menus already scale to, the game's files copied onto the phone by the player. The
+  launcher fetching the disc images stays out (DECISIONS "Disc images are never downloaded for the player").
+- (round 568, far future, the owner: "using the vox folders ... and the epilogues maybe from both games and all regions
+  to train an AI model ... to reproduce martian and human voices"; "make it hopefully easy or easier to fix that missing
+  vo line ... from the spanish or italian voice over") a voice model from the VOX folders and the epilogues, each line
+  matched to its text in TEXT.ojd, to fill the missing line in the README's known problems and to voice new languages
+  through TEXT.ojd's translations. Only with the voice actors' or rights holders' leave, and never shipped with the
+  game; a tool the player runs on their own files.
 
 ## Phase 6: the community
 

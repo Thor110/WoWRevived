@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 568) Game Options, Data Analysis: the heading reads Data Analysis; G to the table, every row's name and
+  both counts readable; Counting steps base, with every option (Options row added), every playthrough (Playthroughs
+  row), and back, the numbers in the caption growing. Skirmish, random campaign: the wheel with Shift over the bar
+  changes the neutral share, Ctrl the balance, over the bar's ends the weapons; Shift over the earth the hour.
 - [ ] (round 567) Earth editor, a made earth of 24 sectors: the note under the preview says how many sectors' battle
   maps are far from their size; Battle map sizes: by sector size: fewer (the earth itself the same). Play it: a large
   sector's battle is on a large map.

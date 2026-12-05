@@ -2248,3 +2248,32 @@ answers. Each round adds what its conversation settled.
   checked against the original executable on Windows (TASKLIST C9).
 - **Made battle maps stay experimental and off by default** (round 439): they keep the original's sea and are
   joined for vehicles; scenery, ground painting and one standoff seed are still open (TASKLIST D2).
+
+## Round 568
+
+- **The owner: "each and every boolean option, mod or ability crossover, toggle or anything is like another 2 to the
+  multiplication"; "counting every setting vs not counting settings can be an option / toggle, off by default, just
+  keep the base game setups, but another cycle to that toggle would be the amount of game setups, amount of
+  playthrough combinations which would be an absurd absurd number"**: Data Analysis' Counting row, off (the base
+  game's setups) by default, then every option (each [Modern] on/off a factor of 2), then every playthrough. The
+  README's banner keeps the base count.
+- **The owner: "the name of the button ... should be words not numbers for the graphs button, data analysis or
+  something like that, something that applies to both factions and general UI in the text ojd as the type"**: Data
+  Analysis, an engine text (five languages), for both sides; the screen's heading the same.
+- **The owner: "I wonder if we could make a menu editor like the other editors, do we have a function key number
+  spare to use? ... That would complete the circle and give everything an editor"**: Ctrl+F11 is spare (the switcher
+  has Ctrl+F1-F10); the menu editor planned there, on WoWEngine.ini's menus (V034-PLAN 5.11).
+- **The owner: "f11 and f12 should be free and maybe we should explicitly use them ... make sure it is easy to add new
+  function keys as mods or macros"; "We can find a use for F12 eventually"; "the F1-5 keys can serve purposes in the
+  editors as the viewer as well"**: noted as 5.11: on the war map F6, F7, F10, F11 and F12 are free; new views on
+  them, all rebindable, and keys a mod or script can bind; the views' economy adjustable in the war map editor.
+- **The owner: "windows and mac keep failing their build chains ... something you could look at after the rest of
+  this phase"**: 5.12, after Phase 5.
+- **The owner: "we also have room to prepare an android and iphone port"; "we could make the launcher download the
+  different bins/cues if you dont have them, as a maybe at least"**: the mobile build noted for later. The download
+  stays out, as decided before ("Disc images are never downloaded for the player"): the game is still under
+  copyright, whatever its abandonware standing, and the launcher fetching it would be handing it out.
+- **The owner: "at some point need to look at using the vox folders ... to train an AI model ... to reproduce martian
+  and human voices if possible through AI voice systems, but that is a far future idea"; "fix that missing vo line
+  noted in the main readme"**: noted in V034-PLAN as far future. A cloned voice is the voice actors' own: it waits on
+  their or the rights holders' leave, and anything made would run on the player's own files, not ship.

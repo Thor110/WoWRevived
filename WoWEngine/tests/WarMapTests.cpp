@@ -1762,3 +1762,27 @@ TEST("earth pictures: the Martian weather, from the seed, over the sea more than
     CHECK(seaChanged > sea / 4);
     CHECK(double(seaChanged) / double(sea) > double(landChanged) / double(land));
 }
+
+// (round 568, the owner: "counting every setting vs not counting settings can be an option / toggle, off by default")
+// the count's three modes: 0 the base game's setups as before, 1 WoW Engine's options added (each on/off a factor of 2),
+// 2 every playthrough added; the original's total doesn't move for the options (it has none)
+TEST("statespace: counting the options and the playthroughs (round 568)")
+{
+    using namespace wow::statespace;
+    const auto base = Rows(30, 0), options = Rows(30, 1), play = Rows(30, 2);
+    CHECK_EQ(options.size(), base.size() + 1);
+    CHECK_EQ(play.size(), base.size() + 2);
+    double bo = 0, be = 0, oo = 0, oe = 0, po = 0, pe = 0;
+    Totals(base, bo, be);
+    Totals(options, oo, oe);
+    Totals(play, po, pe);
+    CHECK(std::abs(oo - bo) < 1e-9);    // the original has no options of WoW Engine's
+    CHECK(oe > be + 10 * std::log10(2.0));      // at least ten on/off options counted
+    const Row& o = options.back();
+    CHECK(o.name.rfind("Options:", 0) == 0);
+    bool twos = false;
+    for (const auto& [base2, power] : o.engineFactors) if (base2 == 2 && power >= 10) twos = true;
+    CHECK(twos);
+    CHECK(po > oo + 1000000);       // the playthroughs an absurd number, both sides
+    CHECK(pe > po);
+}

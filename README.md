@@ -12,8 +12,8 @@ The definitive preservation patch and revival project for the classic Rage Softw
 
 ![The state space: the original game inside WoW Engine](WoWEngine/docs/statespace/chart.svg)
 
-( In the game, Game Options' row reading only 10^218562 opens the same charts, drawn by the game: the shape, the bars,
-the pie, the lines and WoW Engine's gain, a click apart, or G ( Left and Right too ). Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
+( In the game, Game Options' **Data Analysis** opens the same charts, drawn by the game: the shape, the bars,
+the pie, the lines, WoW Engine's gain and the table ( each dimension by name with both counts ), a click apart, or G ( Left and Right too ); its **Counting** row steps through the base game's setups ( the default, as above ), with every option ( each of WoW Engine's on/off options another factor of 2 ) and every playthrough ( an absurd number ), kept as `[WoW Engine] "Data analysis counts"`. Every update's notes: WoWEngine/docs/PATCHNOTES.md. )
 
 Both numbers are finite because each counts only what fits a set of limits. Anything open-ended counted in, such as new animations, factions, mods or colours past the palette, has no largest value, so the count becomes infinite ( WoWEngine/docs/STATESPACE.md "Where it goes infinite" ).
 
@@ -736,7 +736,7 @@ war map background, a texture ) are the one thing a seed can't carry, and go in 
 side by side, advanced players can install WoWRevived's own release ( its patched WoW.exe ) against the same game
 files: WoW Engine's Pack for the original game and `--convert-save` make maps and saves it loads. A launcher that does
 this for you, with a map and mod manager, is planned. How many earths and maps there are to make, within the
-original's limits and within WoW Engine's, is counted on the earth editor's Files menu and by `wowdump --statespace`
+original's limits and within WoW Engine's, is counted on the earth editor's Files menu, Game Options' Data Analysis and by `wowdump --statespace`
 ( about 10^218,221 the original can play and 10^218,568 for WoW Engine; WoWEngine/docs/STATESPACE.md "The chart and
 the numbers written out" explains how they're counted, every variable, and links both numbers written out in full; both are finite within their limits, and infinite once anything open-ended, such as animations, factions, mods or colours, is counted in ).
 

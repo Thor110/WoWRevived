@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-568 (round 568, v0.3.4 update 568)
+
+- **Data Analysis** (the owner: "the name of the button ... should be words not numbers for the graphs button, data
+  analysis or something like that"): Game Options' row that read 10^N is Data Analysis, an engine text for both sides,
+  and the screen's heading with it. A sixth chart, **the table**: each dimension by name with the original's count and
+  WoW Engine's as powers of ten (10^1.5M for the very large). A **Counting** row steps through the base game's setups
+  (the default, as before), with every option (each of WoW Engine's on/off options another factor of 2, more where an
+  option has more choices) and every playthrough (200 counters' war map orders, hour by hour, for a year: an absurd
+  number); kept as `[WoW Engine] "Data analysis counts"` (0, 1, 2).
+- **The Skirmish menu's earth by the wheel** (V034-PLAN.md 5.7): Shift over the bar the neutral share, Ctrl over the
+  bar the balance, the bar's two ends each side's weapons, Shift over the earth the hour, Ctrl over a made earth pods.
+
 ## WoWEngine-update-567 (round 567, v0.3.4 update 567)
 
 - **Battle maps in proportion to their sectors** (V034-PLAN.md 5.9): the earth editor's new row Battle map sizes: by

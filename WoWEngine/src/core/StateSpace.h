@@ -13,6 +13,8 @@
 #include <utility>
 #include <vector>
 
+#include "core/SettingsTable.h"
+
 namespace wow::statespace
 {
     using Factors = std::vector<std::pair<uint64_t, uint64_t>>;     // each base to its power, multiplied together
@@ -36,7 +38,11 @@ namespace wow::statespace
 
     // sectors: the most WoW Engine holds today (the war map's sector map is a byte, values past 31 its border lines,
     // so 30; 999 when it's widened); the bigger the more each sector's edits add
-    inline std::vector<Row> Rows(int engineSectors = 30)
+    // (round 568, the owner: "counting every setting vs not counting settings can be an option / toggle, off by
+    // default, just keep the base game setups, but another cycle to that toggle would be the amount of game setups,
+    // amount of playthrough combinations which would be an absurd absurd number") counting: 0 the base game's setups
+    // (as before), 1 WoW Engine's options as well, 2 every playthrough as well ([WoW Engine] "Data analysis counts")
+    inline std::vector<Row> Rows(int engineSectors = 30, int counting = 0)
     {
         const uint64_t sectors = uint64_t(std::max(2, engineSectors));
         const Factors seed{ { 2, 64 } };                            // a 64-bit seed
@@ -67,6 +73,36 @@ namespace wow::statespace
         // read (1-720 hours counted). WoW Engine's: [Tweak] "Pods" 0-999 (a custom campaign's or mod's "pod count")
         add("Rules: the Martians' pods", { { 9, 1 }, { 720, 1 } }, { { 1000, 1 }, { 720, 1 } },
             "the original's 8 fixed in its code, a save's count 0-8 come; WoW Engine's 0-999; one every 1-720 hours");
+        // (round 568, the owner: "each and every boolean option, mod or ability crossover, toggle or anything is like
+        // another 2 to the multiplication") WoW Engine's own options, each a dimension of its own: every [Modern] setting
+        // whose default is 0 or 1 (the settings table, core/SettingsTable.h), 2 ways for an on/off, more where its
+        // description names further choices ("2: ...", up to 9); the original has none of them
+        if (counting >= 1)
+        {
+            Factors options;
+            int count = 0;
+            for (const auto& s : settingstable::Settings)
+            {
+                const std::string_view section = s.section, example = s.example;
+                if (section != "Modern" || (example != "0" && example != "1")) continue;
+                const std::string_view d = s.description;
+                uint64_t ways = 2;
+                for (int k = 9; k >= 2; k--)
+                    if (d.find(std::to_string(k) + ":") != std::string_view::npos) { ways = uint64_t(k) + 1; break; }
+                auto it = std::find_if(options.begin(), options.end(), [&](const auto& f) { return f.first == ways; });
+                if (it == options.end()) options.push_back({ ways, 1 }); else it->second++;
+                count++;
+            }
+            std::sort(options.begin(), options.end());
+            add("Options: WoW Engine's own, each on or off (" + std::to_string(count) + ")", none, options,
+                "each [Modern] option doubles the count, more where it has more choices; the original has none");
+        }
+        // (round 568) every playthrough: each counter's war map order hour after hour through a campaign's year (8,760
+        // hours), up to 100 counters a side; each order to stay or go to a neighbour: the original's sectors have up to
+        // 6 neighbours (7 ways), WoW Engine's up to 16 (17 ways). Battles' own orders are left out, so it's a floor
+        if (counting >= 2)
+            add("Playthroughs: every war map order, hour by hour", { { 7, 200ull * 8760ull } }, { { 17, 200ull * 8760ull } },
+                "200 counters each told to stay or move every hour for a year; battles not counted");
         return rows;
     }
 
