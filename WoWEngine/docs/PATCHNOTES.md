@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-553 (round 553, v0.3.4 update 553)
+
+- **Teams and allies on a battle map** (V034-PLAN.md 5.1, the second step): a battle skirmish's `teams=` gives each
+  side its team, a digit per side, the player's first (`sides=3 teams=010`: the third side fights alongside you;
+  `sides=4 teams=0101`: two against two). Sides on one team don't fire on each other. An ally's units are never
+  under the fog, light the fog round them as yours do, and count as yours when the battle ends; what they see isn't
+  passed to the enemy's AI. On the minimap an ally is light blue, a third side magenta and a fourth cyan. A line
+  without `teams=` plays as round 552's (every side against every other); a two-sided battle as it always did.
+
 ## WoWEngine-update-552 (round 552, v0.3.4 update 552)
 
 - **Three or four sides on a battle map** (V034-PLAN.md 5.1, the first step): a battle skirmish's `sides=3` or

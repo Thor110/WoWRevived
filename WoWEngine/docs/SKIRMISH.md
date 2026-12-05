@@ -72,6 +72,11 @@ older line, record and seed reads and plays as it did:
   on top of its faction's ([Colours] "Hue third side" 120, "Hue fourth side" 240). A base of the computer's isn't
   split (with the player attacking, the line plays as two sides; a base per side is 5.2's). All the computer's
   sides are run by its one AI for now.
+- `teams=` (round 553, 5.1; a battle's, with sides=, a digit 0-3 per side, the player's first, written only when
+  given): sides with the same digit are on one team and don't fight each other (`teams=010`: the third side the
+  player's ally; `teams=0101`: two against two). Taken only when the player's side and the first computer side
+  differ. An ally is never fogged, lights the fog, counts with the player at the end, and is light blue on the
+  minimap (a third side magenta, a fourth cyan).
 
 The menu: More choices has "Attacking units" and "Defending units" (each "all from the seed" or "N types chosen")
 and "Builders drawn". Each units page shows one faction (the side's own when the settings fix it, "Show the

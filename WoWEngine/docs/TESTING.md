@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 553) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 defends=1 sides=3 teams=010"`:
+  the log says "Skirmish: the teams (teams=010)"; the third side's units (in their turned colour) are light blue on
+  the minimap, never under the fog, fight alongside you, and the battle ends when the other side's gone.
+  `sides=4 teams=0101` is two against two; `sides=3` alone shows a magenta third side on the minimap.
 - [ ] (round 552) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 defends=1 sides=3"`:
   the log says "Skirmish: 3 sides on the battle map" and each added group "Deploy: side 2's group ... comes in";
   the attackers come in two bodies, one in its faction's colours and one turned (pale magenta Martians), and they

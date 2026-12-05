@@ -335,6 +335,13 @@ namespace wow
             const bool vehicle = d != setup.units->end() && d->second.category == 1;
             const uint32_t colour = !Own(u.players) ? enemyColour : vehicle ? vehicleColour : otherColour;
             const int x = int(int16_t(miniW * int(u.x) / W)), y = int(int16_t(miniH * int(u.y) / H));
+            // (round 553, 5.1) past two sides: an ally's dot light blue, a third and a fourth side's magenta and cyan,
+            // as they are (not through the original's 16-bit word below, which would turn them)
+            if (!Own(u.players) && !setup.network && (Allied(u) || u.side >= 2))
+            {
+                dots.push_back({ x & 0xFF, y & 0xFF, Allied(u) ? 0x60A0FFu : u.side == 2 ? 0xFF40FFu : 0x40FFFFu });
+                continue;
+            }
             // 0x4A1D80 keeps the dot as x, y and a colour word, and builds the word as the 16-bit colour OR its
             // own low byte moved up (mov dh, al; or edx, eax). A colour with nothing in its low byte is unchanged
             // (the Martian game's red and orange); the Human game's green 0x07E0 becomes 0xE7E0, the yellow the
@@ -4359,7 +4366,7 @@ namespace wow
         if (!battleOn || battleDecided) return;
         int ours = 0, theirs = 0;
         // (ours: the screen's side, the joining player's own in a network match; the end box is each player's)
-        for (const Unit& u : units) (Own(u.players) ? ours : theirs)++;
+        for (const Unit& u : units) (Own(u.players) || Allied(u) ? ours : theirs)++;      // (round 553: an ally's with ours)
         // plus the sector's construction lists (0x43AA59 / 0x43AAF6: +0x54 the player's, +0x58 the other side's,
         // 0x4216D0): a construction stands while any of its battle units does, and one with no battle places (never
         // on this map) always counts

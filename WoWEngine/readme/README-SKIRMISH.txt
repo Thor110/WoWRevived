@@ -76,6 +76,9 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                      (in the line only) sides=3 or sides=4: the computer's attackers split into two or
                                           three sides, each coming in its own way and in its own colour,
                                           fighting you and each other (a battle where you defend)
+                     (in the line only) teams=010 or teams=0101 after sides=: a digit per side, yours first;
+                                          sides with the same digit fight together (light blue on the
+                                          minimap when on your side)
   Seed             the seed's code: type one to play it, or New seed for another; then Start
 
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again

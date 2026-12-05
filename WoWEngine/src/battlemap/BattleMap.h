@@ -108,6 +108,9 @@ namespace wow
             // front end decides) opens in the 3D view from above, running and watching (C), the camera following the
             // fighting by itself
             bool watch3D = false;
+            // (round 553, 5.1) each side's team (side 0 the player's, 1-3 the computer's): sides on one team are
+            // allies; by default each side its own (a battle skirmish's teams=)
+            int teams[4] = { 0, 1, 2, 3 };
             // (round 551) [Modern] "Replay clock": a replay's speed set as the war map's clock's (the slider, the
             // digits), a press of either button back to the battle's own; [Modern] "Hide the HUD" decided by the
             // front end (never, in the replays and demo battles, or always): the battle starts with it hidden (F9)
@@ -585,10 +588,16 @@ namespace wow
         std::vector<Cascade> cascades;      // 0x48CDE0's next explosions, made once the effects are walked
         std::vector<Landing> landings;                          // made after the flying objects' updates
         // Damage and death (0x48A5A0, 0x48AB20, 0x80A0 in 0x489FA0) and the explosions (WExplosion 0x488180)
-        // (round 552, 5.1) two units' sides at war: the player's side and the computer's always; among the computer's
-        // sides (more than two on the battle map), each the others' too. With two sides, players != players as before
-        static bool Hostile(const Unit& a, const Unit& b) { return a.players != b.players || a.side != b.side; }
-        static bool Hostile(const Unit& a, const BattleGroup& g) { return a.players != g.Players() || a.side != g.Side(); }
+        // (round 552, 5.1) two units' sides at war: their teams differ (round 553: setup.teams, by default each side its
+        // own, so with two sides it's players != players as before). A unit's side: 0 if it's the player's list's,
+        // else its own (1 at least), so a unit made without a side is never taken for the player's
+        static int SideOf(bool players, int side) { return players ? 0 : std::clamp(side, 1, 3); }
+        int TeamOf(const Unit& u) const { return setup.teams[SideOf(u.players, u.side)]; }
+        bool Hostile(const Unit& a, const Unit& b) const { return TeamOf(a) != TeamOf(b); }
+        bool Hostile(const Unit& a, const BattleGroup& g) const { return TeamOf(a) != setup.teams[SideOf(g.Players(), g.Side())]; }
+        // (round 553) a unit of another side on the player's team (an ally): not the player's to order, but its sight
+        // lights the player's fog, it's never fogged, and it counts with the player's at the battle's end
+        bool Allied(const Unit& u) const { return !u.players && !setup.network && TeamOf(u) == setup.teams[0]; }
         int MaxHealth(int type, bool players = true) const;     // 0x47DA20: +0x4A with the armour modifiers, by side
         void Damage(size_t unit, int amount);                   // vt+0xE0, 0x48AB20
         void Die(size_t unit, bool quietly = false);            // 0x80A0; quietly: vt+0x78 0x495BB0, no explosion

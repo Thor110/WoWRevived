@@ -270,3 +270,17 @@ TEST("skirmish: sides= (round 552, V034-PLAN.md 5.1): a battle's 2-4 sides, writ
     CHECK_EQ(g.Side(), 3);
     CHECK(!deploy::EntriesInto(11).empty());
 }
+
+TEST("skirmish: teams= (round 553, 5.1): a team digit a side, written only when set, read back, kept to 0-3 and four sides")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234;
+    s.kind = skirmish::Kind::Battle;
+    s.sides = 4;
+    CHECK(skirmish::Describe(s).find("teams=") == std::string::npos);
+    s.teams = "0101";
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(back->teams, std::string("0101"));
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle sides=3 teams=0x19102")->teams, std::string("0110"));     // (0, 1, 1, 0: the rest left out)
+}

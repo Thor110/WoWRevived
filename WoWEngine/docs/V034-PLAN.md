@@ -557,6 +557,11 @@ Hostile between two units in place of players != (two-sided battles unchanged); 
 deals the computer's attackers among two or three sides, each by its own entry point and in its own colour. Next in
 5.1: each side's fog, minimap colour and end, the player's allies.
 
+Round 553 (the owner: "continue with phase 5"): 5.1's second step: teams (teams= in a battle skirmish, a digit per
+side; Hostile now a different team) and the player's allies (never fogged, lighting the fog, counted with the
+player at the end, their sightings kept from the enemy AI), the minimap's colours for an ally and the third and
+fourth sides. Next: 5.2, a base per side.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -574,7 +579,7 @@ deals the computer's attackers among two or three sides, each by its own entry p
 
 ## Phase 5: skirmishes and sides
 
-- [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; next each side's fog, minimap colour and end, allies) Up to four sides on a battle map (28, E4)
+- [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots) Up to four sides on a battle map (28, E4)
 - [ ] 5.2 Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [ ] 5.3 Bots by count and hookable (27, 27a, E2)
 - [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)

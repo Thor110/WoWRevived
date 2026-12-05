@@ -3236,6 +3236,23 @@ namespace wow
                 if (g.side >= 2 && !ways.empty()) g.enterFrom = ways[size_t(g.side - 2) % ways.size()];
             }
             SDL_Log("Skirmish: %d sides on the battle map (%d of the computer's unit objects dealt out, %zu other ways in)", sides, k, ways.size());
+            // (round 553) teams=: each side's team, a digit a side; the player's and the first computer side kept apart
+            const std::string& t = skirmishActive->teams;
+            if (t.size() >= 2 && t[0] != t[1])
+            {
+                for (size_t i = 0; i < t.size() && i < 4; i++) s.teams[i] = t[i] - '0';
+                // a side not named its own team, apart from the named ones
+                for (size_t i = t.size(); i < 4; i++) s.teams[i] = 4 + int(i);
+                std::string line;
+                for (int i = 0; i < sides; i++)
+                {
+                    std::vector<int> with;
+                    for (int j = 0; j < sides; j++) if (j != i && s.teams[j] == s.teams[i]) with.push_back(j);
+                    if (i == 0 || !with.empty()) { line += " side " + std::to_string(i) + (with.empty() ? " alone" : " with"); for (int j : with) line += " " + std::to_string(j); line += ";"; }
+                }
+                SDL_Log("Skirmish: the teams (teams=%s):%s", t.c_str(), line.c_str());
+            }
+            else if (!t.empty()) SDL_Log("Skirmish: teams=%s not taken (the player's side and the first computer side must be apart)", t.c_str());
         }
         s.hueSides[0] = ini.GetInt("Colours", "Hue third side", 120);
         s.hueSides[1] = ini.GetInt("Colours", "Hue fourth side", 240);

@@ -5,6 +5,33 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 553
+
+- **The owner: "excellent work, repo updated, continue with phase 5"**: 5.1's second step, teams and the player's
+  allies, the step round 552 named next ("each side's fog, minimap colour and end, the player's allies").
+- **A team per side**: `Setup::teams[4]`, one number per side (0 the player's, 1-3 the computer's), each side its
+  own team unless the line says otherwise. `Hostile` is now "a different team" (`TeamOf`), so with no `teams=` it's
+  exactly round 552's "a different side", and with two sides the old `players !=`. The line's `teams=` is a digit
+  per side, the player's first; it's taken only when the player's side and the first computer side differ (the
+  player can't be on the invaders' main army's team: the battle would have no enemy and no end), otherwise logged
+  as not taken and the sides stay apart. A side with no name of its own after a team change is numbered on (4+).
+- **Allies, everywhere the player's side was asked**: a computer side on the player's team is the player's ally
+  (`Allied`, never in a network game, where the other machine's units aren't the computer's). Its units are never
+  fogged and reveal the fog like the player's own (the player sees what the ally sees, as in most games with
+  allies); the battle ends counting them with the player's (an ally standing keeps the battle going, the player's
+  side wins when no enemy is left); and what an ally's units are shot by isn't reported to the AI as its own
+  threat list (the one computer AI runs every computer side, ally or not, so an ally's sightings would have told
+  the enemy where the player's side is). The ally is still ordered by the computer's AI: the player doesn't
+  command it.
+- **Minimap colours**: an ally light blue (0x60A0FF), a third side magenta (0xFF40FF), a fourth cyan (0x40FFFF), so
+  the sides stay apart on the small map whatever the colour wheel turns them. They're drawn as they are: the
+  original's minimap colours go through its 16-bit packing, which turned cyan white and the ally's blue a green
+  cyan, so the added sides' dots skip it (the player's and enemy's are unchanged, as the original drew them).
+- **Measured** (seed 4F2A-91C3-0004-1, the player defending, the arena to 2400 ticks unless decided): sides=2
+  123 of the player's units to 15; sides=3 155 to 7 (to 3600, still undecided, 141 to 2); sides=3 teams=010 decided
+  at 2245, 179 to 15 (the ally side and the player against one side); sides=4 teams=0101 decided at 3100, 206 to 1.
+  Records, seeds and configuration cases all agree.
+
 ## Round 552
 
 - **The owner: "excellent work, repo updated, continue"**: Phase 5, 5.1, up to four sides on a battle map. Four

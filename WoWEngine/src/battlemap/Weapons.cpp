@@ -569,7 +569,7 @@ namespace wow
                 }
                 continue;
             }
-            if (!u.players) AiThreatSeen(o.ref);
+            if (!u.players && !Allied(u)) AiThreatSeen(o.ref);     // (round 553: an ally's sightings not the enemy's)
             else if (setup.aiSides & 1) AiThreatSeen(o.ref, 0);     // (update 329: the arena's AI on the player's side)
             last = &o;
             if (o.type == (setup.sector == 3 ? 0x33E : 0x78) || o.type == (setup.sector == 30 ? 0x116 : 0x3A)) key = &o;

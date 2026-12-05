@@ -99,7 +99,8 @@ namespace wow::skirmish
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
         if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);
-        if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)    // (round 438) a battle on made land
+        if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)
+        if (s.kind == Kind::Battle && !s.teams.empty()) out += " teams=" + s.teams;                // (round 553)    // (round 438) a battle on made land
         // (round 478) only what isn't as before, so every older line, record and seed reads and plays as it did
         if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
@@ -202,6 +203,11 @@ namespace wow::skirmish
             else if (key == "per") s.perObject = n;
             else if (key == "balance") s.balance = n;
             else if (key == "sides") s.sides = std::clamp(n, 2, 4);     // (round 552, 5.1)
+            else if (key == "teams")    // (round 553) a digit 0-3 a side, at most four
+            {
+                s.teams.clear();
+                for (char c : value) if (c >= '0' && c <= '3' && s.teams.size() < 4) s.teams += c;
+            }
             else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
