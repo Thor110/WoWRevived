@@ -104,6 +104,15 @@ namespace wow
             // "Martian HUD layout" 0-3 (the corner pieces' arrangements, H while riding); "Martian HUD sight" 0 the
             // small cross, 1 the HUD's two middle pieces round the middle, 2 the same at twice the size
             int rideView = 0, hudLayout = 0, hudSight = 1;
+            // (round 551, V034-PLAN.md 4.4) [Modern] "Watch in 3D": this battle (a demo battle or a replay, which the
+            // front end decides) opens in the 3D view from above, running and watching (C), the camera following the
+            // fighting by itself
+            bool watch3D = false;
+            // (round 551) [Modern] "Replay clock": a replay's speed set as the war map's clock's (the slider, the
+            // digits), a press of either button back to the battle's own; [Modern] "Hide the HUD" decided by the
+            // front end (never, in the replays and demo battles, or always): the battle starts with it hidden (F9)
+            bool replayClock = true, hideHud = false;
+            uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
@@ -223,6 +232,7 @@ namespace wow
         ~BattleMap() override;
 
         void Update() override;
+        void UpdateTick();      // (round 551) one tick of the battle (Update runs several in a fast replay)
         void Draw(Canvas& canvas) const override;
         std::optional<Command> OnKey(int sdlKey) override;
         void OnKeyUp(int sdlKey) override;
@@ -821,7 +831,7 @@ namespace wow
         bool bigMap = false;                                // (round 463) M: the minimap made large
         bool swallowLeftUp = false;                         // (round 463) a drag cancelled: the left button's release ignored
         void MakeDots();
-        bool InMinimap(int x, int y) const { return miniShown && miniPicture && x >= miniX && y >= miniY && x < miniX + miniW && y < miniY + miniH; }
+        bool InMinimap(int x, int y) const { return miniShown && miniPicture && !hudHidden && x >= miniX && y >= miniY && x < miniX + miniW && y < miniY + miniH; }
         void MinimapScroll(int x, int y);
         // Selection (docs/BATTLEMAP.md "Selecting"): the selected groups (each war map object's units are one group,
         // WBMGroup), the drag rectangle (0x49C080) and the hotspots (0x496D60)
@@ -894,6 +904,9 @@ namespace wow
         Record playback;
         size_t playbackAt = 0;
         bool playingBack = false;
+        int clockCycle = 0;         // (round 551) the replay clock's pendulum (Human) or goo (Martian)
+        int playSpeed = 1;          // (round 551) a replay's ticks an update, 1-10 (the war map clock's positions)
+        bool hudHidden = false;     // (round 551) F9: the group icons, the minimap and the replay's clock not drawn
         bool lockstep = false;
         bool viewOther = false;
         // the side a command being carried out is for (Apply): its player's units are `players` == orderSide
@@ -923,6 +936,11 @@ namespace wow
         void SetLockstep(bool on) { lockstep = on; }
         // a group made by a selection is a command (BattleGroup), and orders name their units: in a match, and in a
         // skirmish's recorded or replayed battle (update 310), so the record has every group its orders name
+        // (round 551) the replay's clock (the owner: "the time progression clock from the warmap in the battlemap for
+        // the replay system ... left and right click cancel time just like the regular warmap") and the HUD hidden
+        bool ReplayClockOn() const { return playingBack && setup.replayClock && !setup.network && !lockstep; }
+        int PlaySpeed() const { return playSpeed; }
+        bool HudHidden() const { return hudHidden; }
         bool NamesUnits() const { return lockstep || recordTo || playingBack; }
         void SetDue(std::vector<game::Command> c) { due = std::move(c); }
         // (update 309, docs/SKIRMISH.md "Records") a skirmish's record: each order with the tick it was carried out
@@ -1118,6 +1136,11 @@ namespace wow
         bool battleOn = false, battleDecided = false;   // the report's +0x54; dword_4F7450 (a box was put up)
         void CheckBattleEnd();
         Rect EndBoxRect() const;
+        Rect ReplayClockRect() const;               // (round 551)
+        Rect ReplayCalendarRect() const;
+        void DrawReplayClock(Canvas& canvas) const;
+        bool ReplayClockClick(int hx, int hy);
+        void SetPlaySpeed(int speed);
         Rect EndBoxButtonRect() const;
         std::optional<Command> EndBoxCommand();
         // The battle AI: the computer player's part in a battle (its object 0x442890: the battle begun 0x8075 ->
@@ -1278,6 +1301,7 @@ namespace wow
             // the flying effects made again each update, the buildings and scenery kept (made again when one goes);
             // watching (C): the view from above following the fighting by itself, slowly turning
             bool running = false, watching = false;
+            bool watchStarted = false;      // (round 551) setup.watch3D's watching begun (once a battle)
             bool missing = false;           // (round 548, 4.2: L) what's still a picture or made up, tinted
             // (round 549, 4.6) riding a unit: its index and id, the eye's height over the ground (its model's top), the
             // drive held (updates till the order's given again)

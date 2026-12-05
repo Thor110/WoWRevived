@@ -461,6 +461,16 @@ only and on with the rest) against the earths and maps in all. When it's decided
 next starts five seconds later; a key or a click goes back to the menu, the player's own skirmish choices and side as
 they were. Never in a game or a match.
 
+### Watching, the replay clock and the HUD hidden (round 551)
+
+`[Modern] "Watch in 3D"` (0 never, the default; 1 the demo battles; 2 the replays; 3 both) opens those battles in
+Walk about's 3D view from above, running, the camera following the fighting (WALKABOUT.md). `[Modern] "Replay clock"`
+(on): a replay has the war map's whole calendar at the top right (the Human clock or the Martian globe, the date or
+the days gone by), its speed slider and its digits (1-9, 0 being 10), 1 to 10 battle ticks
+an update; a press of either button anywhere else back to the battle's own speed, as a click stops the war map's
+clock. F9 hides or shows the battle's HUD (the group icons, the minimap, the clock) in any battle; `[Modern] "Hide
+the HUD"` 1 starts the replays and demo battles with it hidden, 2 every battle.
+
 ### 12 o'clock (round 398)
 
 `[Modern] "12 o'clock"` (off): the war map's finishing times show noon and midnight as 12pm and 12am, where the

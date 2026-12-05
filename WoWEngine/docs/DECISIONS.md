@@ -5,6 +5,39 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 551
+
+- **The owner: "excellent work, repo updated, continue with phase 4"**: Phase 4's last item, 4.4, the demo battles
+  and replays in watching.
+- **Watch in 3D is an option, off by default**: `[Modern] "Watch in 3D"` 0 never, 1 the demo battles, 2 the replays,
+  3 both (everything new an option). The battle opens in the 3D view from above (Shift+F8's), running, with watching
+  on (C): the same camera that follows the fighting; Escape or F8 back to the battle's own view. The front end decides
+  (a demo battle, or a replay file given), the battle map only starts it once (walk.watchStarted), never in a match.
+- **The owner, mid-round: "can use the time progression clock from the warmap in the battlemap for the replay system
+  I don't see why not, just make sure left and right click cancel time just like the regular warmap when in the video
+  playback system I think"**: a replay has the war map's own speed slider (GType 0x97, hu_speed / ma_speed, its 11
+  positions), drawn at the top right of the battle's panels, set by a press on it (the war map's Scrollbar sum, its
+  margins) or by the digits 1-9 and 0 as the war map's are. Position n is n battle ticks an update (1 the battle's own,
+  10 the fastest); the war map's 0 (stopped) isn't one, since cancelling a replay's time means its own speed, not a
+  stop: a press of either button anywhere else sets it back to 1 (the war map's clicks stop its clock). The ticks are
+  the same ticks the record's checksums are taken at, so a fast replay still agrees with its record (checked at 4 and
+  5). Only in a replay; `[Modern] "Replay clock"` (on) turns it off.
+- **The owner, on the first picture: "the top right graphic doesnt look right without the rest of the top right hud
+  section graphics, it is just a slider without the rest of what it is part of as a graphic, as a heads up, so it
+  needs the full clock and or earth display to look correct"**: the whole war map calendar is drawn (WarMap::
+  DrawCalendar's pieces: GType 0x93 the backing; the Human clock face, am / pm, month, day and year wheels, pendulum
+  and twirl; the Martian globe, the days gone by and the goo), at the war map's place (4 in from the top right) with
+  the slider where the war map has it on it. Its time is the battle's: the war map's date and hour as the battle
+  began (Setup.date, Setup.hours), on by the battle's own minutes; the wheels sit on their places (a replay jumps, so
+  they aren't turned to them), and the pendulum or the goo goes faster with the speed. A press on the rest of the
+  calendar is taken by it (nothing under it clicked) and, being a press off the slider, sets the speed back to 1.
+- **The owner: "and maybe we could have the ability to turn off HUDs during playbacks and or in general/both"**: both.
+  F9 hides or shows the battle's HUD (the group icons, the minimap, the replay clock: what the battle draws as its
+  panels) in any battle, in the battle's own view and in 3D; what's hidden takes no clicks (the group icons and the
+  minimap aren't there to hit). The popup menu, the Build List, the information pages and the end box still come up:
+  they're asked for. `[Modern] "Hide the HUD"`: 0 never (the default), 1 hidden from the start in the replays and demo
+  battles, 2 in every battle. F9 was free in the battle (the editors' Ctrl+F9 is Ctrl's).
+
 ## Round 550
 
 - **The owner: "excellent work, repo updated, continue"**: the last part of 4.3, the right button's menu in the 3D

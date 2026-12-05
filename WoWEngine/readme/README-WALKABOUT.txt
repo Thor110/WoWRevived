@@ -20,6 +20,12 @@ On the battle map:
                      Left / Right turn, Space fire, + / - look, R out, Escape out and back to the battle,
                      V first / third person (Page Up / Down: the camera nearer, farther),
                      H the Martian HUD's layout (9 ways), G its sight (cross, the HUD's pieces, doubled)
+  F9 ............... hide or show the HUD (group icons, minimap), here and in the battle's own view
+
+Watching the demo battles and replays: [Modern] "Watch in 3D" = 1 (the demo battles), 2 (the replays) or 3 (both)
+opens them in the 3D view from above, following the fighting. In a replay the war map's calendar (clock or globe) is at the top
+right: its slider, the digits 1-9 and 0 speed it up, a left or right click elsewhere back to normal ([Modern] "Replay clock").
+[Modern] "Hide the HUD" = 1 starts the replays and demo battles with the HUD hidden, 2 every battle.
 
 From above (Shift+F8 on the battle map, or V while walking): the battle seen from the game's own angle, round the
 middle of the view, and turned to any side.

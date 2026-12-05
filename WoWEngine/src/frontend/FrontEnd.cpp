@@ -3191,6 +3191,20 @@ namespace wow
         if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
         s.walkDrawing = std::clamp(ini.GetInt("Modern", "Walk about drawing", 3), 0, 3);     // (rounds 545-547)
+        // (round 551, V034-PLAN.md 4.4) [Modern] "Watch in 3D": 0 never (the default), 1 the demo battles, 2 the
+        // replays, 3 both, opened in the 3D view from above with the camera following the fighting
+        {
+            const int watch = std::clamp(ini.GetInt("Modern", "Watch in 3D", 0), 0, 3);
+            s.watch3D = ((watch & 1) && demo) || ((watch & 2) && !replayFile.empty());
+        }
+        // (round 551, the owner) [Modern] "Replay clock" (on): a replay's speed set as the war map clock's; [Modern]
+        // "Hide the HUD": 0 never (the default), 1 in the replays and demo battles, 2 in every battle (F9 either way)
+        s.replayClock = ini.GetBool("Modern", "Replay clock", true);
+        if (WarMap* map = ActiveWarMap()) for (int i = 0; i < 6; i++) s.date[i] = map->Game().dateTime[i];
+        {
+            const int hide = std::clamp(ini.GetInt("Modern", "Hide the HUD", 0), 0, 2);
+            s.hideHud = hide == 2 || (hide == 1 && (demo || !replayFile.empty()));
+        }
         s.rideView = std::clamp(ini.GetInt("Modern", "Ride view", 0), 0, 1);                  // (round 549)
         s.hudLayout = std::clamp(ini.GetInt("Modern", "Martian HUD layout", 0), 0, 8);
         s.hudSight = std::clamp(ini.GetInt("Modern", "Martian HUD sight", 1), 0, 2);

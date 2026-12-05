@@ -71,6 +71,11 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 551) Play a battle skirmish, then `WoWEngine --replay <game>/SaveGame/Skirmish.rec`: the war map's calendar
+  (the clock or the globe, whole) is at the top right with its slider; 4 (or a press on the slider) plays it faster, a left or right click elsewhere back to
+  normal; the log's "Replay: every checksum agrees" still comes. F9 hides the group icons, minimap and slider, F9
+  again shows them. With [Modern] "Watch in 3D" = 3 the replay (and a demo battle) opens in 3D from above, following
+  the fighting; Escape back. "Hide the HUD" = 1: the replay starts with the HUD hidden.
 - [ ] (round 550) With [Modern] "Walk about" = 1, Shift+F8 on a battle, P, select a construction vehicle, hold the
   right button on the 3D view: the battle's menu opens at the mouse; Build, pick a building: a green or red footprint
   on the 3D ground follows the mouse, a click places it. Ride the construction vehicle (R), hold the right button: its

@@ -131,6 +131,12 @@ where not (a fence or wall's line from its anchor), following the mouse; a click
 button's menu is about the unit ridden, and the footprint sits where the sight is (a click places it), so a
 construction machine can build from inside. Only machines are ridden (not a building or a gun emplacement).
 
+**Watching the demo battles and replays (round 551)**: `[Modern] "Watch in 3D"` (0 never, the default; 1 the demo
+battles; 2 the replays; 3 both) opens those battles in the 3D view from above, the battle running and watching on
+(C), the camera following the fighting by itself; Escape or F8 back to the battle's own view. A replay's speed is set
+by the war map's calendar (the clock or the globe at the top right, its slider, the digits 1-9 and 0, a click elsewhere back to normal), in 3D
+too, and F9 hides the HUD (`[Modern] "Hide the HUD"`), for a clean picture to film.
+
 ## What it isn't yet, and the next steps
 
 Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things

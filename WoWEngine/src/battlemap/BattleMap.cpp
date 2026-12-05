@@ -43,6 +43,7 @@ namespace wow
         viewOther = s.viewOther;
         lockstep = s.network && !s.visit;
         viewW = picW = hudW = s.viewW;
+        hudHidden = s.hideHud;      // (round 551, [Modern] "Hide the HUD")
         viewH = picH = hudH = s.viewH;
         // WLandscape::CreateTerrain (0x47B900): maps\<name>, its extension swapped for .atm
         std::string base = s.mapName;
@@ -1980,6 +1981,7 @@ namespace wow
 
     int BattleMap::GroupIconAt(int x, int y) const
     {
+        if (hudHidden) return -1;   // (round 551: F9, nothing to hit)
         LayOutGroupIcons();     // (the icons are windows in the game; here they're laid out as they're asked for)
         for (size_t i = 0; i < groupIcons.size(); i++)
         {
@@ -2654,6 +2656,19 @@ namespace wow
             if (key == SDLK_ESCAPE) ClosePopup(true);
             return std::nullopt;
         }
+        // (round 551) F9: the HUD (the group icons, the minimap, the replay's clock) hidden or shown, in any view
+        if (key == SDLK_F9)
+        {
+            hudHidden = !hudHidden;
+            SDL_Log(hudHidden ? "Battle map: the HUD hidden (F9 to show it)" : "Battle map: the HUD shown");
+            return std::nullopt;
+        }
+        // (round 551) a replay's clock: '1'-'9' its speed, '0' being 10, as the war map's digits (0x41F640)
+        if (ReplayClockOn() && key >= int(SDLK_0) && key <= int(SDLK_9))
+        {
+            SetPlaySpeed(key == SDLK_0 ? 10 : int(key - SDLK_0));
+            return std::nullopt;
+        }
         // (round 458) Escape with a hologram: set down where U was pressed (the war map's counter is made already)
         if (holo && key == SDLK_ESCAPE)
         {
@@ -3060,8 +3075,30 @@ namespace wow
     {
         Crumb("battle map: update");
         // (update 326: walking about, the battle paused; round 548: or running on round it, P)
+        // (round 551, V034-PLAN.md 4.4) [Modern] "Watch in 3D": a demo battle or a replay opens in the 3D view from
+        // above, the battle running and the camera following the fighting (C); Escape or F8 back to the battle's own
+        if (setup.watch3D && !walk.watchStarted && !walk.on && !setup.network && !lockstep)
+        {
+            walk.watchStarted = true;
+            WalkToggle(true);
+            WalkWatching(true);
+            SDL_Log("Walk about: watching this battle in 3D ([Modern] \"Watch in 3D\")");
+        }
         if (walk.on) { WalkUpdate(); if (!walk.on || !walk.running || walk.glideLeft > 0) return; }
         if (editorPaused && setup.editor && !setup.network) { PausedUpdate(); return; }   // (round 480: the editor's pause)
+        // (round 551, the owner: "can use the time progression clock from the warmap in the battlemap for the replay
+        // system") a replay played at the war map clock's speeds: 1 the battle's own, up to 10 ticks an update
+        const int n = ReplayClockOn() ? std::clamp(playSpeed, 1, 10) : 1;
+        if (ReplayClockOn()) clockCycle += res.Human() ? std::max(1, n / 2) : 4 * n;    // (the pendulum, the goo)
+        for (int i = 0; i < n; i++)
+        {
+            UpdateTick();
+            if (endBox || !playingBack) break;
+        }
+    }
+
+    void BattleMap::UpdateTick()
+    {
         // (update 338, a developer's) WOWENGINE_DUMP_TICK=<tick> with WOWENGINE_WALK_DUMP=<file.bmp>: the whole
         // battlefield saved at that tick of any battle, a network match's too (only drawn: nothing in play changes)
         static const int dumpTick = std::getenv("WOWENGINE_DUMP_TICK") ? std::atoi(std::getenv("WOWENGINE_DUMP_TICK")) : -1;
@@ -3525,6 +3562,8 @@ namespace wow
     {
         // (round 548, V034-PLAN.md 4.3) the battle running in the 3D view: a click selects and orders as in the
         // battle's own view, at the ground (or the unit) under the mouse; paused, the 3D view takes no clicks
+        // (round 551) a replay's clock: its slider, or any other press back to the battle's own speed
+        if (down && ReplayClockClick(HudX(px), HudY(py))) return std::nullopt;
         if (walk.on && (!walk.running || walk.leaving)) return std::nullopt;
         if (walk.on) { walk.rawHx = HudX(px); walk.rawHy = HudY(py); }
         if (walk.on && WalkRawMouse(px, py)) {}     // (round 550) the popup, the Build List: hit as they are
@@ -3740,6 +3779,7 @@ namespace wow
     {
         // (round 550, V034-PLAN.md 4.3) the battle running in the 3D view: the right button's menu as in the battle,
         // opened where the mouse is, about the unit (or ground) under it; riding, about the unit ridden
+        if (down && ReplayClockClick(HudX(px), HudY(py))) return std::nullopt;     // (round 551)
         if (walk.on)
         {
             if (!walk.running || walk.leaving || walk.glideLeft > 0) return std::nullopt;
@@ -4080,9 +4120,13 @@ namespace wow
     // they go with it, and the icons with the panels)
     void BattleMap::DrawPanels(Canvas& canvas) const
     {
-        DrawGroupIcons(canvas);
+        // (round 551, the owner: "the ability to turn off HUDs during playbacks and or in general") F9 or [Modern]
+        // "Hide the HUD": no group icons, minimap or replay clock (the popup, the pages and the end box still come up)
+        if (!hudHidden) DrawGroupIcons(canvas);
+        // (round 551) the replay's clock: the war map's calendar, its speed slider (GType 0x97) the speed
+        if (!hudHidden && ReplayClockOn()) DrawReplayClock(canvas);
         // the minimap (0x486CB0): the picture, the dots (2 x 2 each, 0x4A1DD0), the view's rectangle (0x49C7C0)
-        if (miniShown && miniPicture)
+        if (miniShown && miniPicture && !hudHidden)
             if (const ShadeTable* shade = res.GetShade(21))
             {
                 uint32_t* px = canvas.Pixels();
@@ -4168,6 +4212,91 @@ namespace wow
             const bool over = bt.Contains(hudMouseX, hudMouseY);
             canvas.DrawSprite(0x6A, over && res.GetFrame(0x6A, 1) ? 1 : 0, bt.x, bt.y);
         }
+    }
+
+    // (round 551, the owner: "it needs the full clock and or earth display to look correct") the replay's clock: the
+    // war map's whole calendar (GType 0x93 and what's drawn on it), top right of the panels' space as the war map's
+    // (WarMap::CalendarRect: 4 in from the right and the top)
+    Rect BattleMap::ReplayCalendarRect() const
+    {
+        const IndexedImage* f = res.GetFrame(0x93, 0);
+        const int w = f ? f->width : 0, h = f ? f->height : 0;
+        return { hudW - w - 4, 4, w, h };
+    }
+
+    // its speed slider where the war map has it (WarMap::SpeedRect): 0, 0x1F in the Human calendar, 0x30, 0x16 in the
+    // Martian one
+    Rect BattleMap::ReplayClockRect() const
+    {
+        const Rect c = ReplayCalendarRect();
+        const IndexedImage* f = res.GetFrame(0x97, 0);
+        const bool human = res.Human();
+        return { c.x + (human ? 0 : 0x30), c.y + (human ? 0x1F : 0x16), f ? f->width : 0, f ? f->height : 0 };
+    }
+
+    // The war map's calendar (WarMap::DrawCalendar) for a replay: its time the battle's (the war map's date and clock
+    // as the battle began, on by the battle's own time), its wheels on their places (the war map turns them to their
+    // targets; a replay's jumps), the pendulum or the goo going as the clock runs, faster with the speed
+    void BattleMap::DrawReplayClock(Canvas& canvas) const
+    {
+        const Rect c = ReplayCalendarRect();
+        canvas.DrawSprite(0x93, 0, c.x, c.y);
+        const int s = std::clamp(playSpeed, 0, 10);
+        const int minutes = ticks / 1800;       // (30 ticks a second)
+        if (res.Human())
+        {
+            const int dayMinutes = int(setup.date[2]) * 60 + int(setup.date[1]) + minutes;
+            const int hour = dayMinutes / 60 % 24;
+            const int face = (hour % 12) * 8 + dayMinutes % 60 * 8 / 60;
+            static constexpr int FaceStep[11] = { 2, 3, 3, 5, 6, 9, 13, 17, 21, 25, 35 };
+            canvas.DrawSprite(0x96, FaceStep[s] >= 21 ? 0x60 + face / 2 : face, c.x + 0x52, c.y + 4);
+            canvas.DrawSprite(0x94, (hour / 12 & 1) * 5, c.x + 0x5A, c.y + 0x2B);
+            canvas.DrawSprite(0x95, int(setup.date[4] % 12) * 5, c.x + 0x15, c.y + 0xC);
+            canvas.DrawSprite(0x9B, 30 + clockCycle % 30 * 11 / 30, c.x + 0x54, c.y + 0x41, 0, Canvas::Blend::Translucent);
+            const IndexedImage* twirl = res.GetFrame(0x9A, 0);
+            canvas.DrawSprite(0x9A, 0, c.x - (twirl ? twirl->width : 0), c.y + 6);
+            const int day = int(setup.date[3]) + 1, year = int(setup.date[5]);
+            const int digit[6] = { day / 10 % 10, day % 10, year / 1000 % 10, year / 100 % 10, year / 10 % 10, year % 10 };
+            static constexpr int X[6] = { 7, 14, 48, 55, 62, 69 };
+            for (int i = 0; i < 6; i++) canvas.DrawSprite(i == 0 ? 0x99 : 0x98, digit[i] * 5, c.x + X[i], c.y + 0xC);
+        }
+        else
+        {
+            // the globe the hour of the day, the six digits the days gone by to two places (the war map's)
+            const float hours = setup.hours + float(minutes) / 60.0f;
+            canvas.DrawSprite(0x96, int(hours) % 24, c.x + 0xB, c.y + 8);
+            static constexpr float Powers[6] = { 24000, 2400, 240, 24, 2.4f, 0.24f };
+            static constexpr int X[6] = { 32, 41, 50, 59, 74, 83 };
+            for (int i = 0; i < 6; i++) canvas.DrawSprite(0x98, (int(hours / Powers[i]) % 10) * 5, c.x + X[i], c.y + 0x35);
+            canvas.DrawSprite(0x9B, clockCycle % 100, c.x + 0x31, c.y + 7);
+        }
+        const Rect r = ReplayClockRect();
+        canvas.DrawSprite(0x97, s + (r.Contains(hudMouseX, hudMouseY) ? 11 : 0), r.x, r.y);
+    }
+
+    // a press on the replay's clock sets its speed as the war map's slider does (0x431EF0: the margins 18 and 31 on
+    // the Human slider, 8 and 11 on the Martian one), any other press of either button back to the battle's own
+    // speed (the war map's clicks stop its clock); true if the press was the slider's
+    bool BattleMap::ReplayClockClick(int hx, int hy)
+    {
+        if (!ReplayClockOn()) return false;
+        const Rect r = ReplayClockRect();
+        if (!hudHidden && r.Contains(hx, hy))
+        {
+            const int left = res.Human() ? 18 : 8, right = res.Human() ? 31 : 11;
+            const int span = std::max(r.w - left - right, 1);
+            SetPlaySpeed(std::clamp(11 * (hx - r.x - left) / span, 1, 10));
+            return true;
+        }
+        if (playSpeed != 1) SetPlaySpeed(1);
+        // (the rest of the calendar takes the press too, as the war map's does: nothing under it is clicked)
+        return !hudHidden && ReplayCalendarRect().Contains(hx, hy);
+    }
+
+    void BattleMap::SetPlaySpeed(int speed)
+    {
+        playSpeed = std::clamp(speed, 1, 10);
+        SDL_Log("Replay: %d tick%s an update", playSpeed, playSpeed == 1 ? "" : "s");
     }
 
     Rect BattleMap::EndBoxRect() const

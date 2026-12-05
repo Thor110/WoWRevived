@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-551 (round 551, v0.3.4 update 551)
+
+- **Watch in 3D** (V034-PLAN.md 4.4, Phase 4 done): `[Modern] "Watch in 3D"` (0 never, the default; 1 the demo
+  battles; 2 the replays; 3 both) opens those battles in Walk about's 3D view from above, the battle running and the
+  camera following the fighting (C), slowly turning. Escape or F8 goes back to the battle's own view.
+- **The replay clock**: a replay (`--replay`) has the war map's whole calendar at the top right of the battle (the
+  Human clock with its date, pendulum and speed slider, or the Martian globe, days and goo), and the slider and the
+  digits 1-9 and 0 (10) set its speed as on the war map: 1 to 10 battle ticks an update. A press of the left or the
+  right button anywhere else goes back to the battle's own speed, as a click stops the war map's clock. Fast or not,
+  the replay is the record's (its checksums agree). `[Modern] "Replay clock"` (on).
+- **The HUD hidden**: F9 hides or shows the battle's HUD (the group icons, the minimap, the replay clock) in any
+  battle and either view, and nothing hidden takes the mouse; the menu, pages and end box still come up.
+  `[Modern] "Hide the HUD"`: 0 never (the default), 1 hidden from the start in the replays and demo battles, 2 in
+  every battle.
+
 ## WoWEngine-update-550 (round 550, v0.3.4 update 550)
 
 - **The right button in the 3D view** (V034-PLAN.md 4.3, with Walk about on and the battle running): holding the
