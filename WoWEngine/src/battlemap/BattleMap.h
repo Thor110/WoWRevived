@@ -120,6 +120,7 @@ namespace wow
             // (update 331, PLAN I10: the colours' first step) the turn of each side's colours, in degrees, from
             // [Colours]: the Humans', the Martians' (0, as the original), and a civil war's other side (150, as since
             // update 236); the picker to come sets the same values. Only the look: not in the rules fingerprint
+            int hueSides[2] = { 120, 240 };   // (round 552) the third and fourth sides' turn on top
             int hueHumans = 0, hueMartians = 0, hueCivilOther = 150;     // [Modern] "Walk about" (update 326): F8 pauses and walks the battle map in first person
             // [Modern] "Bridge control" ("Bridges fire back" in 246): a unit on a bridge link aims and fires (Aim) and a
             // group's move order counts it (OrderGroupMove), as off a bridge
@@ -447,7 +448,10 @@ namespace wow
                           int part = -1; };                                 // which of the type's parts it is
         // group: its battle group (+0x34), which a selection takes it into (0x4480F0); ref: its war map object (+0x48,
         // setup.groups' index), for which side's list it's in, losses and retreats
+        // (round 552, V034-PLAN.md 5.1) side: its side on the battle map, 0-3 (its war map object's, BattleGroup::Side):
+        // 0 the player's, 1 the other's, 2 and 3 more of the computer's, each the others' enemy (Hostile)
         struct Unit { int type; float x, y; int heading; bool players; int group = 0; int ref = -1; bool vehicle = false; Drive drive;
+                      int side = 0;
                       WofInstance* wof = nullptr; int engineSound = 0;
                       int health = 0;       // +0xC4: the type's +0x4A (0x47DA20) to start with
                       std::vector<Gun> guns;         // its weapon children (and its turrets')
@@ -581,6 +585,10 @@ namespace wow
         std::vector<Cascade> cascades;      // 0x48CDE0's next explosions, made once the effects are walked
         std::vector<Landing> landings;                          // made after the flying objects' updates
         // Damage and death (0x48A5A0, 0x48AB20, 0x80A0 in 0x489FA0) and the explosions (WExplosion 0x488180)
+        // (round 552, 5.1) two units' sides at war: the player's side and the computer's always; among the computer's
+        // sides (more than two on the battle map), each the others' too. With two sides, players != players as before
+        static bool Hostile(const Unit& a, const Unit& b) { return a.players != b.players || a.side != b.side; }
+        static bool Hostile(const Unit& a, const BattleGroup& g) { return a.players != g.Players() || a.side != g.Side(); }
         int MaxHealth(int type, bool players = true) const;     // 0x47DA20: +0x4A with the armour modifiers, by side
         void Damage(size_t unit, int amount);                   // vt+0xE0, 0x48AB20
         void Die(size_t unit, bool quietly = false);            // 0x80A0; quietly: vt+0x78 0x495BB0, no explosion

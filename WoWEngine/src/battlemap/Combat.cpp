@@ -598,7 +598,7 @@ namespace wow
         const int sight = ObjOjd::Vision(t->second, setup.armour);
         for (const Unit& o : units)
         {
-            if (o.players != u.players || !o.vehicle) continue;
+            if (Hostile(o, u) || !o.vehicle) continue;
             if (Octagonal(int(u.x), int(u.y), int(o.x), int(o.y)) >= sight) continue;
             if (o.drive.lift < 0.0f || u.drive.lift < 0.0f) continue;
             Approach(u, o);

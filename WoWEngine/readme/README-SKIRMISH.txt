@@ -73,6 +73,9 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                                           unless you change it, so they rarely invade (builders=)
                      Units per counter    the game's own, or 2 to 256 machines to every unit (very large
                                           numbers are slow)
+                     (in the line only) sides=3 or sides=4: the computer's attackers split into two or
+                                          three sides, each coming in its own way and in its own colour,
+                                          fighting you and each other (a battle where you defend)
   Seed             the seed's code: type one to play it, or New seed for another; then Start
 
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again

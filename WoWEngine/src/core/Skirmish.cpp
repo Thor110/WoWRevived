@@ -98,7 +98,8 @@ namespace wow::skirmish
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
-        if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);    // (round 438) a battle on made land
+        if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);
+        if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)    // (round 438) a battle on made land
         // (round 478) only what isn't as before, so every older line, record and seed reads and plays as it did
         if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
@@ -200,6 +201,7 @@ namespace wow::skirmish
             else if (key == "gen") { s.generation[0] = n; if (auto c = value.find(','); c != std::string::npos) s.generation[1] = std::atoi(value.c_str() + c + 1); }
             else if (key == "per") s.perObject = n;
             else if (key == "balance") s.balance = n;
+            else if (key == "sides") s.sides = std::clamp(n, 2, 4);     // (round 552, 5.1)
             else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;

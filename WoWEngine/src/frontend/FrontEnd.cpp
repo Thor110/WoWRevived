@@ -3217,6 +3217,28 @@ namespace wow
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = mat;        // the developers' flag (docs/ODDITIES.md; a replay's from its record)
         s.groups = map->BattleGroups(b.sector);
+        // (round 552, V034-PLAN.md 5.1) a battle skirmish's sides=3 or 4: the computer's attacking unit objects (those
+        // that came from a sector, when the base isn't the computer's) dealt out in turn among sides 1 to sides-1, each
+        // added side coming in by another of the sector's entry points (the original's table) than the first's, when
+        // the sector has one. A base of the computer's isn't split (a base for each side is 5.2's)
+        if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->sides > 2 && !netMatch &&
+            map->SectorOwner(b.sector) != 1)
+        {
+            const int sides = skirmishActive->sides;
+            std::vector<int> ways = deploy::EntriesInto(warmap::Geo().generated ? 0 : b.sector);
+            int k = 0, first = 0;
+            for (const BattleGroup& g : s.groups) if (!g.Players() && g.list / 2 == 0 && g.previous) { first = g.previous; break; }
+            std::erase(ways, first);
+            for (BattleGroup& g : s.groups)
+            {
+                if (g.Players() || g.list / 2 != 0 || !g.previous) continue;
+                g.side = 1 + k++ % (sides - 1);
+                if (g.side >= 2 && !ways.empty()) g.enterFrom = ways[size_t(g.side - 2) % ways.size()];
+            }
+            SDL_Log("Skirmish: %d sides on the battle map (%d of the computer's unit objects dealt out, %zu other ways in)", sides, k, ways.size());
+        }
+        s.hueSides[0] = ini.GetInt("Colours", "Hue third side", 120);
+        s.hueSides[1] = ini.GetInt("Colours", "Hue fourth side", 240);
         for (const WarMap::ReinforcementSource& r : map->ReinforcementSources()) s.sources.push_back({ r.sector, r.players, r.hq });
         s.hasRoom = [this](bool land, int sector, int count, bool players) { WarMap* wm = ActiveWarMap(); return !wm || wm->HasRoom(land, sector, count, players); };
         // the owner as a faction (0x43CA30): the side being played, the other, or no one

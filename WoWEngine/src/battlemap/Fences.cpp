@@ -89,6 +89,7 @@ namespace wow
             p.x = px;
             p.y = py;
             p.players = players;
+            p.side = ref >= 0 && size_t(ref) < setup.groups.size() ? setup.groups[size_t(ref)].Side() : players ? 0 : 1;   // (round 552)
             p.group = group;
             p.ref = ref;
             p.slot = -1;                // (a post isn't saved: the fence lays them again)

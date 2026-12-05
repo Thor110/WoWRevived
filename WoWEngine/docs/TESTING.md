@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 552) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 defends=1 sides=3"`:
+  the log says "Skirmish: 3 sides on the battle map" and each added group "Deploy: side 2's group ... comes in";
+  the attackers come in two bodies, one in its faction's colours and one turned (pale magenta Martians), and they
+  fight each other as well as you. The same line without sides=3 plays as it always did.
 - [ ] (round 551) Play a battle skirmish, then `WoWEngine --replay <game>/SaveGame/Skirmish.rec`: the war map's calendar
   (the clock or the globe, whole) is at the top right with its slider; 4 (or a press on the slider) plays it faster, a left or right click elsewhere back to
   normal; the log's "Replay: every checksum agrees" still comes. F9 hides the group icons, minimap and slider, F9

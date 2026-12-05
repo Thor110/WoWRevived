@@ -700,6 +700,7 @@ namespace wow
                 u.y = y;
                 u.heading = 0;
                 u.players = g.Players();
+                u.side = g.Side();      // (round 552)
                 u.group = int(&g - &setup.groups[0]);
                 u.ref = u.group;
                 u.id = nextId++;
@@ -777,7 +778,12 @@ namespace wow
                 // 0x4220CB: the pod (type 0xB3 in the world's +0x11C) a centre for a Martian list (its first object's
                 // faction 1, 0x4406E0)
                 const bool pod = podX != -1 && podY != -1 && faction == 1;
-                if (setup.ownerFaction != faction)
+                if (g.enterFrom)        // (round 552: an added side's own way in)
+                {
+                    deploy::EntryPoint(g.enterFrom, setup.sector, moveClass, cx, cy);
+                    SDL_Log("Deploy: side %d's group %zu comes in from sector %d's way, at %d,%d", g.Side(), gi, g.enterFrom, cx, cy);
+                }
+                else if (setup.ownerFaction != faction)
                 {
                     if (pod) { cx = podX; cy = podY; }
                     else deploy::EntryPoint(EntryFrom(g.previous), setup.sector, moveClass, cx, cy);
@@ -3920,6 +3926,9 @@ namespace wow
                 const bool unitHuman = un.players ? setup.human : !setup.human;
                 hue = unitHuman ? setup.hueHumans : setup.hueMartians;
             }
+            // (round 552, 5.1) a third or fourth side turned again, its own colour ([Colours] "Hue third side" /
+            // "Hue fourth side")
+            if (un.side >= 2 && un.side <= 3) hue += setup.hueSides[un.side - 2];
             hue = ShadeTable::NormalDegrees(hue);
             if (hue != 0)
             {

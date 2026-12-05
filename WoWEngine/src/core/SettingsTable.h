@@ -265,6 +265,8 @@ namespace wow::settingstable
         { "Colours", "Map Martians", "C83030", "With Map preview: the Martians' sectors' colour, RRGGBB in hex (round 510; the classic red)." },
         { "Colours", "Map no one", "7C7C7C", "With Map preview: the colour of sectors no one holds, RRGGBB in hex (round 510)." },
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
+        { "Colours", "Hue third side", "120", "A battle's third side's units turned round the colour wheel on top of their faction's, in degrees\n(round 552: a battle skirmish's sides=3 or 4)." },
+        { "Colours", "Hue fourth side", "240", "The same for a fourth side." },
         { "Mods", "Enabled", "", "The mods turned on: their folders in Mods (the main folder's), a \"|\" apart, the first winning where two change\none file (Game Options, Mods sets it; used from the next start; README-MODS.txt)." },
         { "Editor", "Most to a group", "8", "The save editor's most units to a group for the original game (round 387): a group past it shows in red,\nwith the warning that the original would crash on it; still saved as asked, up to the save's own 256." },
         { "Editor", "Mirror layout", "0", "1: the war map drawing's layout mirrored left to right: the colours on the right, the buttons laid from the\nright (round 456; the text and the map as they are). Round 503: the earth editor too, its menu on the left and\nthe earth on the right (V034-PLAN.md 2.9)." },

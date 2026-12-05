@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-552 (round 552, v0.3.4 update 552)
+
+- **Three or four sides on a battle map** (V034-PLAN.md 5.1, the first step): a battle skirmish's `sides=3` or
+  `sides=4` deals the computer's attacking forces out in turn among two or three computer sides. Each side comes in
+  by its own way onto the map (another of the sector's entry points, from the original's own table), is drawn in its
+  own colour (`[Colours] "Hue third side"`, 120 degrees, and `"Hue fourth side"`, 240, turned on top of the
+  faction's), and is every other side's enemy: they fight the player and each other. A line without `sides=` (or
+  with 2) plays exactly as before; every record and seed still agrees.
+
 ## WoWEngine-update-551 (round 551, v0.3.4 update 551)
 
 - **Watch in 3D** (V034-PLAN.md 4.4, Phase 4 done): `[Modern] "Watch in 3D"` (0 never, the default; 1 the demo

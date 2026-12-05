@@ -163,7 +163,7 @@ namespace wow
         const Unit* target = nullptr;
         target = FirstUnitOf(units, t.threat);
         if (!target) return;
-        if (target->players == setup.groups[size_t(g)].Players())
+        if (!Hostile(*target, setup.groups[size_t(g)]))
         {
             std::vector<size_t> members;
             for (size_t i = 0; i < units.size(); i++)

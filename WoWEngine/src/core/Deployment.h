@@ -28,6 +28,12 @@ namespace wow
         bool hasLine = false;
         int line[4] = { 0, 0, 0, 0 };
         bool Players() const { return (list & 1) == 0; }
+        // (round 552, V034-PLAN.md 5.1) its side on the battle map, 0-3: -1 the list's (0 the player's, 1 the other)
+        int side = -1;
+        int Side() const { return side >= 0 ? side : Players() ? 0 : 1; }
+        // (round 552) the original's sector whose entry point it comes in by on the battle map, 0 its previous's
+        // (an added side's own way in; the war map's previous kept for its retreat)
+        int enterFrom = 0;
     };
 
     namespace deploy
@@ -43,5 +49,7 @@ namespace wow
         // previous x 100 + sector): boats (move class 5 or 6) at its second point, the rest at its first. (0, 0) when
         // previous isn't one of the sector's neighbours (0x4BD260) or the pair has no point for them.
         void EntryPoint(int previous, int sector, int moveClass, int& x, int& y);
+        // (round 552) the sectors with an entry point into this one, in the table's order
+        std::vector<int> EntriesInto(int sector);
     }
 }

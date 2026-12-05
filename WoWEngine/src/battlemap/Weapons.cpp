@@ -556,7 +556,7 @@ namespace wow
             // +0xC0 bit 0 (0x496616): set as an object is made (0x489E20), cleared by a building's start while its
             // construction isn't done (0x48E9D0), so a building site isn't picked; its health isn't asked
             if (IsBuilding(o) && double(Progress(o)) <= 0.9999) continue;
-            if (o.players == u.players || !Targetable(o)) continue;
+            if (!Hostile(o, u) || !Targetable(o)) continue;
             if (!o.guns.empty())
             {
                 if (!focus) { pick = &o; break; }
@@ -652,7 +652,7 @@ namespace wow
             // health (0x47DA20), hit by an object of another side (0x440110, 0x4406E0): its last 0x111 cut off if it's
             // still playing, then 0x111 at the listener (+0xEC)
             if (random::ViewRand() < 500 || u.health == MaxHealth(u.type, u.players))
-                if (const Unit* a = attacker ? UnitById(attacker) : nullptr; a && a->players != u.players && setup.sound)
+                if (const Unit* a = attacker ? UnitById(attacker) : nullptr; a && Hostile(*a, u) && setup.sound)
                 {
                     if (u.alertSound && setup.sound->Active(u.alertSound)) setup.sound->Stop(u.alertSound);
                     u.alertSound = setup.sound->Play(0x111, 1.0f, 0);
@@ -751,7 +751,7 @@ namespace wow
             }
             if (stance < 1 || stance > 3 || attacker == 0) return;
             const Unit* a = UnitById(attacker);
-            if (!a || a->players == m.players || !Targetable(*a)) return;
+            if (!a || !Hostile(*a, m) || !Targetable(*a)) return;
             gt = GroupTarget{};
             gt.target = attacker;
             groupBusy[size_t(g)] = true;            // (0x480EB0(1), update 306)

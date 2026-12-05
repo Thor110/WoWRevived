@@ -552,6 +552,11 @@ Round 551 (the owner: "continue with phase 4"): the demo battles and replays in 
 done, Phase 4 done); mid-round, the owner: the war map's clock for replays (its slider and digits, a click of either
 button back to the battle's own speed) and the HUD hidden (F9, [Modern] "Hide the HUD"). Next: Phase 5.
 
+Round 552 (the owner: "continue"): Phase 5 begun, 5.1's first step: a side on the battle map as a number, 0-3, and
+Hostile between two units in place of players != (two-sided battles unchanged); a battle skirmish's sides=3 or 4
+deals the computer's attackers among two or three sides, each by its own entry point and in its own colour. Next in
+5.1: each side's fog, minimap colour and end, the player's allies.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -569,7 +574,7 @@ button back to the battle's own speed) and the HUD hidden (F9, [Modern] "Hide th
 
 ## Phase 5: skirmishes and sides
 
-- [ ] 5.1 Up to four sides on a battle map (28, E4)
+- [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; next each side's fog, minimap colour and end, allies) Up to four sides on a battle map (28, E4)
 - [ ] 5.2 Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [ ] 5.3 Bots by count and hookable (27, 27a, E2)
 - [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)

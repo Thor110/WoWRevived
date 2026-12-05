@@ -206,6 +206,7 @@ namespace wow
             u.y = g.places[slot].second;
             u.heading = 0;
             u.players = g.Players();
+            u.side = g.Side();      // (round 552)
             u.group = gi;
             u.ref = gi;
             u.id = nextId++;
@@ -615,7 +616,7 @@ namespace wow
                 if (units[i].id != ids[0]) continue;
                 const int was = units[i].group;
                 int to = -1;
-                if (onto && onto->id != ids[0] && onto->vehicle && onto->players == units[i].players && onto->group != was) to = onto->group;
+                if (onto && onto->id != ids[0] && onto->vehicle && !Hostile(*onto, units[i]) && onto->group != was) to = onto->group;
                 undo.was.push_back({ units[i].id, units[i].x, units[i].y, was, false });
                 const bool joined = to >= 0;
                 if (!joined) to = EditorNewGroup(was);

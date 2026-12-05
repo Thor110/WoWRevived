@@ -5,6 +5,35 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 552
+
+- **The owner: "excellent work, repo updated, continue"**: Phase 5, 5.1, up to four sides on a battle map. Four
+  sides reach into everything (whose units, whose orders, whose fog, whose AI, whose base, the war map's two lists),
+  so it's built in steps, each one playable and each keeping every two-sided battle as it was.
+- **The step this round, a side as a number**: a war map object (BattleGroup) has a side on the battle map, 0-3
+  (`Side()`: its own, or by its list, 0 the player's and 1 the other's as before), and each battle unit carries its
+  group's. Who's at war is `Hostile`: the player's side and the computer's always (`players`, as before), and among
+  more than two sides, any two different ones. With two sides `Hostile` is exactly the old `players !=`, so nothing
+  of a two-sided battle moves (the records, the seed sweep and the configuration cases agree). The places that ask
+  "friend or foe" asked it as `players ==` / `!=` between two units: a unit's look round for a target, a group
+  answering an attacker, the AI's task (move to a friend, attack a foe), the friendly vehicles' spacing, the hit
+  sound, the editor's joining a group; those now ask `Hostile`. Who orders a unit (the player or the computer) is
+  still `players`: every computer side is the one computer player's for now, its AI running all their groups (each
+  side its own AI is 5.3's bots).
+- **Played in a battle skirmish with `sides=3` or `4`** (in the seed line, 2-4, written only past 2): the computer's
+  attacking unit objects (those that came from a sector) are dealt out in turn among sides 1 to sides-1. A base of
+  the computer's isn't split (a side's own base is 5.2, "skirmishes with two to four bases"), so with the player
+  attacking a computer base the line plays as two sides. Each added side comes in by another of the sector's entry
+  points than the first side's (`deploy::EntriesInto`, the original's entry table), kept on the group as `enterFrom`
+  so the war map's `previous` (its retreat) isn't touched.
+- **Their colours**: a third or fourth side's units turned round the colour wheel on top of their faction's (the
+  civil war's way of telling two sides apart): `[Colours] "Hue third side"` 120 and `"Hue fourth side"` 240.
+- **Measured** (seed 4F2A-91C3-0004-1, medium, the player defending, the arena to tick 2400): two sides left the
+  player 123 units and the attackers 15; three sides left the player 155 and the attackers 7, the two computer sides
+  having fought each other on the way in.
+- **Next for 5.1**: each side's own fog and minimap colour, the end of a battle by side (one side gone while the others
+  fight on), the player's allies (a side on the player's team), then 5.2's bases per side.
+
 ## Round 551
 
 - **The owner: "excellent work, repo updated, continue with phase 4"**: Phase 4's last item, 4.4, the demo battles

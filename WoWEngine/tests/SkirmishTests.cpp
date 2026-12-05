@@ -2,6 +2,7 @@
 #include "warmap/SkirmishStart.h"
 #include "Test.h"
 #include "core/Skirmish.h"
+#include "core/Deployment.h"
 
 #include <algorithm>
 #include <set>
@@ -244,4 +245,28 @@ TEST("skirmish: the enemy of the player's own faction (round 450) only when aske
     CHECK(skirmish::Parse(skirmish::Describe(r))->civilWar == 1);   // and its line keeps it
     s.kind = skirmish::Kind::WarMap;
     CHECK(skirmish::Resolve(s, TwoNeighbours).civilWar == 0);        // a random campaign is the regular one
+}
+
+TEST("skirmish: sides= (round 552, V034-PLAN.md 5.1): a battle's 2-4 sides, written only past 2, read back, kept to its range")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234;
+    s.kind = skirmish::Kind::Battle;
+    CHECK(skirmish::Describe(s).find("sides=") == std::string::npos);
+    CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->sides, 2);
+    s.sides = 4;
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(back->sides, 4);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle sides=9")->sides, 4);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle sides=1")->sides, 2);
+    // the battle's sides: a group's own, else its list's
+    BattleGroup g;
+    g.list = 1;
+    CHECK_EQ(g.Side(), 1);
+    g.list = 0;
+    CHECK_EQ(g.Side(), 0);
+    g.side = 3;
+    CHECK_EQ(g.Side(), 3);
+    CHECK(!deploy::EntriesInto(11).empty());
 }

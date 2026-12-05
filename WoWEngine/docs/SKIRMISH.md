@@ -66,6 +66,12 @@ older line, record and seed reads and plays as it did:
   upgrades it, as the draws do). Count 0: never in that side's force. Count N: exactly N counters of it, made first
   (their cost comes off the force's budget; past the sector's room they're cut as any are). A type not named is
   drawn from the seed as before. A list may name both factions' types; each side takes its own faction's.
+- `sides=N` (round 552, V034-PLAN.md 5.1; a battle's, 2-4, written only past 2): the computer's attacking unit
+  objects dealt out in turn among sides 1 to N-1, each the others' enemy as well as the player's. Each added side
+  comes in by another of the sector's entry points (the original's table) and is drawn turned round the colour wheel
+  on top of its faction's ([Colours] "Hue third side" 120, "Hue fourth side" 240). A base of the computer's isn't
+  split (with the player attacking, the line plays as two sides; a base per side is 5.2's). All the computer's
+  sides are run by its one AI for now.
 
 The menu: More choices has "Attacking units" and "Defending units" (each "all from the seed" or "N types chosen")
 and "Builders drawn". Each units page shows one faction (the side's own when the settings fix it, "Show the

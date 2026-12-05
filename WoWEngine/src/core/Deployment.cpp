@@ -1,4 +1,5 @@
 #include "core/Deployment.h"
+#include <algorithm>
 
 namespace wow
 {
@@ -166,6 +167,14 @@ namespace wow
             { 30, 28, 1600, 70, 0, 0 },
             { 30, 29, 2580, 70, 2400, 3430 },
         };
+    }
+
+    std::vector<int> deploy::EntriesInto(int sector)
+    {
+        std::vector<int> out;
+        for (const Entry& e : Entries)
+            if (e.sector == sector && std::find(out.begin(), out.end(), e.previous) == out.end()) out.push_back(e.previous);
+        return out;
     }
 
     void deploy::EntryPoint(int previous, int sector, int moveClass, int& x, int& y)
