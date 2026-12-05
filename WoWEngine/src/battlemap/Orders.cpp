@@ -65,6 +65,20 @@ namespace wow
         case game::BattleForceFire: ForceFire(a, b); break;
         case game::BattleAttack: AttackObject(a); break;
         case game::BattleHalt: Halt(); break;
+        case game::BattleTakeSide:
+            // (round 572, the owner: "press a key and take control of a demo idle game then swap to the side you want")
+            // the computer kept on the side not taken, its plans begun again from what is on the field; the view the
+            // taken side's (as Side swap's H)
+            if (!setup.network && !setup.hotseat)
+            {
+                setup.aiSides = a ? 1 : 2;
+                AiStart();
+                viewOther = a != 0;
+                std::fill(own.begin(), own.end(), false);
+                popup.clear();
+                tool.reset();
+            }
+            break;
         case game::BattleStance:
             if (a >= 0 && a <= 3)
                 for (size_t g = 0; g < selected.size() && g < groupStance.size(); g++)

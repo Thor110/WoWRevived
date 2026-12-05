@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-572 (round 572, v0.3.4 update 572)
+
+- **Jump into a demo battle**: while one plays, **Enter** takes control of it as it stands (Enter again for the other
+  side, until your first order), and it goes on as your own skirmish. **Space** pauses it, **R** plays it again from the
+  start, **F** keeps its seed as a favourite. Demo battles' keys, on the Demo battles menu ([Modern] "Demo battle keys").
+- **Favourite and recently seen seeds**: SaveGame\Favourites.txt and SaveGame\Demos.txt (the last 50 demos), both
+  in the seed book, favourites first.
+- **Pause any battle** with the Pause key (not a network match's); Display Settings' Pause key row ([Modern] "Pause key").
+- A demo taken over is recorded with the take, so its replay plays the same; the group icons and the debriefing follow
+  the side you play after a swap (also Side swap's H: the group icons now show for the other side).
+
 ## WoWEngine-update-571 (round 571, v0.3.4 update 571)
 
 - **Group icons by type** (V034-PLAN.md 5.5, groups for large multiplayer games): Display Settings' **Group icons**

@@ -974,6 +974,7 @@ namespace wow
         int ticks = 0;
         std::vector<game::Command> issued, due, forwarded;
         bool editorPaused = false;          // (round 480) the editor's pause
+        bool watchPaused = false;           // (round 572) a demo battle held while it's watched (Space)
         Record* recordTo = nullptr;
         Sums* sumsTo = nullptr;
         Sums expect;
@@ -1042,6 +1043,9 @@ namespace wow
         // meanwhile wait and are carried out on the first tick it runs again, as orders always are (so a record of it
         // plays back the same)
         bool EditorPaused() const { return editorPaused; }
+        // (round 572, the owner: "one could pause an idle demo") a watched battle held: nothing moves, the view does
+        bool WatchPaused() const { return watchPaused; }
+        void SetWatchPaused(bool held) { watchPaused = held && !setup.network; }
         // (round 560, [Modern] "Side swap" 2) the full swap: the computer to the given sides (bit 1 the computer's
         // side, bit 0 the player's), its plans begun again from what is on the field
         void SetAiSides(int sides) { if (setup.aiSides == sides || setup.network || setup.hotseat) return; setup.aiSides = sides; AiStart(); }

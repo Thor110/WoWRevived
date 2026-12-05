@@ -35,6 +35,8 @@ namespace wow::game
         BattleSuspend = 0x12B,      // (update 283) the popup's Suspend / Resume of a factory in a battle: a its ref      // (a network match) Auto Resolve Battle, agreed: both left, the rest settled
         BattleGroup = 0x12C,        // (update 300, a network match) ids: the units (their ids) made one group, as a
                                     // selection does at once in single player (0x4480F0)
+        BattleTakeSide = 0x12D,     // (round 572) a demo battle taken over: a 0 the player's side taken, 1 the other (the
+                                    // computer left the side not taken; recorded, so a replay takes it at the same tick)
         BattleBuild = 0x128,        // the Build List in a battle: a the action (BuildAction), b the factory's ref, c the type or slot
         // the war map
         MapSend = 0x208,            // 8 / 0x18: a the number of routes; ids each route's counter count, counters, path

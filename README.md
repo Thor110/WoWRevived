@@ -924,6 +924,14 @@ network match.
   or click goes back to the menu. A battle where nothing is hurt for 40 seconds moves on to the next ( "Demo battle
   quiet" ), and each one's battle map is drawn from its seed, the original's or one made ( lands= in "Demo battle
   settings" fixes it ). Every choice is a row of Display Settings' *Demo battles* menu, with *Watch one now*.
+  A demo battle has keys of its own ( `"Demo battle keys"`, on ): **Space** pauses it, **Enter** takes control of it as
+  it stands ( Enter again, until your first order, for the other side ), and it plays on as your own skirmish, its
+  result, history and record yours; **R** plays it again from its start ( the computer plays the same from the same
+  seed line ), and **F** keeps its seed line in SaveGame\Favourites.txt. Every demo's line goes in SaveGame\Demos.txt
+  ( the last 50 seen ), and the **seed book** lists the favourites first, then the games played, then the demos seen,
+  any of them a seed box's line to play. A record of a demo taken over replays exactly, the take where it was. The
+  **Pause** key holds any battle that isn't a network match's ( yours, a replay, a demo ) and lets it go on, orders
+  given meanwhile carried out when it does ( `"Pause key"`, on, Display Settings ).
 - The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
   start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
   into the game's folder when chosen ); both read the same WoWRevived.ini.

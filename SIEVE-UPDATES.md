@@ -208,6 +208,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
 | 563 | 563 (the engine at 383) | - | - | WoWEngine only: the Skirmish menu's earth as a small editor (homes dragged, leans=) |
 | 564 | 564 (the engine at 383) | - | - | WoWEngine only: carriers on the war map, Flying Machines and Ironclads taking land units (5.10) |
+| 572 | 572 (the engine at 383) | - | - | WoWEngine only: demo battles taken over, paused, again, favourites; recent and favourite seeds; the Pause key (5.14) |
 | 571 | 571 (the engine at 383) | - | - | WoWEngine only: group icons by type, [Modern] "Group icons" (5.5, Phase 5 done) |
 | 570 | 570 (the engine at 383) | - | - | WoWEngine only: made battle maps larger than the borrowed ones, mapgrow= (5.5, 5.9) |
 | 569 | 569 (the engine at 383) | - | - | WoWEngine only: each home's own strength, homestrength= (5.7 done) |

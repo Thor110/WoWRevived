@@ -983,6 +983,7 @@ TEST("hud pieces: layout.txt and [Layout] values")
 }
 
 #include "core/SeedBook.h"
+#include "game/Command.h"
 TEST("seed book: saved seeds gathered once each, newest first")
 {
     std::vector<wow::seedbook::Saved> book;
@@ -1246,4 +1247,25 @@ TEST("hud: group icons gathered by type (round 571)")
     CHECK(by[2] == (std::vector<size_t>{ 3 }));
     CHECK(wow::hud::IconsByType({}).empty());
     CHECK_EQ(int(wow::hud::IconsByType({ 7, 8, 9 }).size()), 3);       // all different: one icon each, as before
+}
+
+// (round 572, the owner: "favourite seeds or recent seeds the system has seen") the favourites and the demo battles
+// seen, written as the history is, gathered into the seed book under their own names; a demo taken over is an order
+// (BattleTakeSide) like any other, so its record carries it
+TEST("seed book: favourites and the demo battles seen (round 572)")
+{
+    std::vector<wow::seedbook::Saved> book;
+    CHECK_EQ(wow::seedbook::AddHistory(book, "2026-12-05 18:40  v2 seed=AAAA-BBBB-CCCC-1 kind=battle\r\n", "favourite"), 1);
+    CHECK_EQ(wow::seedbook::AddHistory(book, "2026-12-05 18:00  v2 seed=AAAA-BBBB-CCCC-1 kind=battle\r\n"
+                                             "2026-12-05 18:41  v2 seed=DDDD-EEEE-FFFF-2 kind=battle\r\n", "seen"), 1);
+    CHECK(book[0].from == "favourite 2026-12-05 18:40");
+    CHECK(book[1].from == "seen 2026-12-05 18:41");
+    wow::game::Command c;
+    c.code = wow::game::BattleTakeSide;
+    c.args[0] = 1;
+    std::vector<uint8_t> bytes;
+    c.Write(bytes);
+    size_t pos = 0;
+    const auto back = wow::game::Command::Read(bytes, pos);
+    CHECK(back.has_value() && back->code == wow::game::BattleTakeSide && back->args[0] == 1);
 }

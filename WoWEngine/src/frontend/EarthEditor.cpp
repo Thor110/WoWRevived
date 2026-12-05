@@ -2249,8 +2249,12 @@ namespace wow
         namespace fs = std::filesystem;
         std::vector<seedbook::Saved> book;
         const fs::path saves = SaveFolder();
+        // (round 572, the owner: "favourite seeds or recent seeds the system has seen") the favourites first (F in a
+        // demo battle), then the games played, then the demo battles seen
+        seedbook::AddHistory(book, ReadFileText(saves / "Favourites.txt"), "favourite");
         seedbook::AddHistory(book, ReadFileText(saves / "Skirmish.txt"));
         seedbook::AddRecord(book, ReadFileText(saves / "Skirmish.rec"), "Skirmish.rec");
+        seedbook::AddHistory(book, ReadFileText(saves / "Demos.txt"), "seen");
         std::vector<std::pair<fs::file_time_type, fs::path>> lines;
         for (const fs::path& folder : { files.Root() / "GameSave", saves })
         {

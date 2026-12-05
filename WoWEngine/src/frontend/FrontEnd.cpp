@@ -857,6 +857,13 @@ namespace wow
                 [this](Button& b) { ini.SetInt("Modern", "Group icons", b.value); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::GiTip));
+            // (round 572) [Modern] "Pause key": any battle held and let go on
+            const std::string pauseText = res.String(enginetext::PkRow);
+            m->AddSlider(ini.GetBool("Modern", "Pause key", true) ? 1 : 0, 1,
+                [this, pauseText](int v) { return enginetext::FillText(pauseText, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+                [this](Button& b) { ini.SetBool("Modern", "Pause key", b.value != 0); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::PkTip));
             // (round 560, TASKLIST U3) [Modern] "Map preview": the Skirmish menus' earth beside the menu, in its margin, or none
             const std::string preview = res.String(enginetext::MpRow);
             const std::string previews[3] = { res.String(enginetext::DsOff), res.String(enginetext::MpBeside), res.String(enginetext::MpMargin) };
@@ -2699,6 +2706,9 @@ namespace wow
     // (round 400) the demo battle (FrontEnd.h): a battle skirmish from a fresh seed, both sides the computer's
     void FrontEnd::StartDemo()
     {
+        if (demo && !demoKept) KeepDemoLine("Demos.txt", 50);     // (round 572: the one before, among the recent)
+        demoKept = false;
+        demoTaken = -1;
         if (!demo) { demoSaved = SkirmishChoices(); demoSkipBriefings = forceSkipBriefings; demoHuman = res.Human(); }
         // (the owner: "big invading armies ... small defending forces", "defenses should hold as they are and have
         // some turrets": a fortress) as the defaults of [Modern] "Demo battle settings", a line of any skirmish keys
@@ -2714,6 +2724,8 @@ namespace wow
         // (round 560, the owner: "and random procedural battles") no lands= key: each demo's battle map drawn from its
         // seed, the original's or one made from the seed (with its scenery, its towns moved or new villages)
         if (keys.find("lands=") == std::string::npos) s.lands = int(s.seed % 5);
+        // (round 572) R: the same battle again, as it was (the computer's on both sides plays the same from the same line)
+        if (demoAgain) { s = *demoAgain; demoAgain.reset(); demoCount--; }
         demoHealth = -1; demoQuiet = 0;
         KeepSkirmishChoices(s);
         demo = true;
@@ -2733,6 +2745,7 @@ namespace wow
             auto power = [](double l) { return l > 0 ? "10^" + std::to_string(int(l + 0.5)) : std::string("1"); };
             demoLines[1] = enginetext::FillText(enginetext::FillText(enginetext::FillText(res.String(enginetext::DmFact), r.name), power(r.original), "%o"), power(r.engine), "%e");
         }
+        if (ini.GetBool("Modern", "Demo battle keys", true)) demoLines.push_back(res.String(enginetext::DmKeys));   // (round 572)
         SDL_Log("Demo battle: %s", skirmish::Describe(s).c_str());
         Execute({ 0x902A, 0 });     // (the skirmish started as the command line starts one: its numbers chosen)
     }
@@ -2741,6 +2754,7 @@ namespace wow
     {
         idleTicks = 0;
         if (!demo) return false;
+        if (!demoKept) KeepDemoLine("Demos.txt", 50);       // (round 572)
         demo = false;
         arena = false;
         forceSkipBriefings = demoSkipBriefings;
@@ -2751,6 +2765,101 @@ namespace wow
         Execute({ CmdMainMenu, 0 });
         SDL_Log("Demo battle: back to the main menu");
         return true;
+    }
+
+    // (round 572) the demo's line (the skirmish as it resolved), dated as Skirmish.txt's lines are, at the end of
+    // SaveGame\<file>; Demos.txt keeps its last `most`
+    void FrontEnd::KeepDemoLine(const char* file, size_t most)
+    {
+        if (!skirmishActive) return;
+        if (std::string(file) == "Demos.txt") demoKept = true;
+        namespace fs = std::filesystem;
+        const fs::path folder = SaveFolder(), path = folder / file;
+        std::error_code ec;
+        fs::create_directories(folder, ec);
+        std::vector<std::string> lines;
+        {
+            std::ifstream in(path, std::ios::binary);
+            for (std::string l; std::getline(in, l);)
+            {
+                while (!l.empty() && (l.back() == '\r' || l.back() == '\n')) l.pop_back();
+                if (!l.empty()) lines.push_back(l);
+            }
+        }
+        const std::time_t now = std::time(nullptr);
+        char date[32] = {};
+        std::strftime(date, sizeof date, "%Y-%m-%d %H:%M", std::localtime(&now));
+        lines.push_back(std::string(date) + "  " + skirmish::Describe(*skirmishActive));
+        if (most && lines.size() > most) lines.erase(lines.begin(), lines.end() - std::ptrdiff_t(most));
+        std::ofstream out(path, std::ios::binary | std::ios::trunc);
+        for (const std::string& l : lines) out << l << "\r\n";
+    }
+
+    bool FrontEnd::DemoKey(int key)
+    {
+        if (!screen || screen->Id() != BattleMap::Id || !ini.GetBool("Modern", "Demo battle keys", true)) return false;
+        auto* b = static_cast<BattleMap*>(screen.get());
+        const bool enter = key == int(SDLK_RETURN) || key == int(SDLK_KP_ENTER);
+        auto take = [](int side) { game::Command c; c.code = game::BattleTakeSide; c.args[0] = side; return c; };
+        auto sideName = [&](int side) {
+            const bool humans = (skirmishActive ? skirmishActive->faction == 0 : res.Human()) != (side == 1);
+            return res.String(humans ? enginetext::SkHumans : enginetext::SkMartians);
+        };
+        if (demo)
+        {
+            idleTicks = 0;
+            if (key == int(SDLK_SPACE))
+            {
+                b->SetWatchPaused(!b->WatchPaused());
+                if (demoLines.size() > 2) demoLines[2] = res.String(b->WatchPaused() ? enginetext::DmPaused : enginetext::DmKeys);
+                SDL_Log("Demo battle: %s", b->WatchPaused() ? "paused" : "going on");
+                return true;
+            }
+            if (key == int(SDLK_F) && skirmishActive)
+            {
+                KeepDemoLine("Favourites.txt", 0);
+                if (demoLines.size() > 2) demoLines[2] = enginetext::FillText(res.String(enginetext::DmFavoured), skirmish::Code(skirmishActive->seed));
+                SDL_Log("Demo battle: kept as a favourite");
+                return true;
+            }
+            if (key == int(SDLK_R) && skirmishActive)
+            {
+                demoAgain = *skirmishActive;
+                SDL_Log("Demo battle: again from its start");
+                StartDemo();
+                return true;
+            }
+            if (enter)
+            {
+                // taken over: no longer a demo, the skirmish played on from here (its record goes on, the take in it)
+                if (!demoKept) KeepDemoLine("Demos.txt", 50);
+                demo = false;
+                arena = false;
+                forceSkipBriefings = demoSkipBriefings;
+                b->SetWatchPaused(false);
+                demoTaken = 0;
+                demoTakenAt = skirmishRecord.size();
+                b->Issue(take(0));
+                demoLines = { enginetext::FillText(res.String(enginetext::DmTaken), sideName(0)) };
+                SDL_Log("Demo battle: taken over");
+                return true;
+            }
+            return false;
+        }
+        // Enter again, the other side, until an order of the player's own sets it
+        if (demoTaken >= 0 && enter && !demoLines.empty())
+        {
+            demoTaken ^= 1;
+            demoTakenAt = skirmishRecord.size();
+            b->Issue(take(demoTaken));
+            // the war map's view with it (as Side swap's H, the full swap), so the debriefing and the result are the
+            // side played
+            if (WarMap* m = ActiveWarMap(); m && m->ViewingOther() != (demoTaken == 1)) { m->SetSideSwap(true, true); m->EditorSwitchSide(); }
+            demoLines = { enginetext::FillText(res.String(enginetext::DmTaken), sideName(demoTaken)) };
+            SDL_Log("Demo battle: the other side taken");
+            return true;
+        }
+        return false;
     }
 
     void FrontEnd::Update()
@@ -2794,6 +2903,12 @@ namespace wow
         // the next starts after five seconds
         {
             const int minutes = ModernOn() ? std::clamp(ini.GetInt("Modern", "Demo battle after", 3), 0, 600) : 0;
+            // (round 572) a taken-over demo: the player's first order of their own sets the side (the note goes, and
+            // with the battle left)
+            if (demoTaken >= 0 && !demoLines.empty() && !(screen && screen->Id() == BattleMap::Id)) demoLines.clear();
+            if (demoTaken >= 0 && !demoLines.empty())
+                for (size_t i = demoTakenAt; i < skirmishRecord.size(); i++)
+                    if (skirmishRecord[i].second.code != game::BattleTakeSide) { demoLines.clear(); break; }
             if (demo)
             {
                 const bool inBattle = screen && screen->Id() == BattleMap::Id;
@@ -3399,11 +3514,14 @@ namespace wow
         s.showSmoke = ini.GetBool("Options", "Show Smoke & particles", true);
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
         s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
-        s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
+        // (round 572) a replay of a battle begun with the computer on both sides (a demo battle taken over: its record's
+        // "ai both") begins so too, the take in its orders
+        const bool bothAi = arena || (skirmishReplay && replayBothAi);
+        s.aiSides = bothAi && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
         if (!arena && !netMatch && map && map->FullSwap() && map->ViewingOther()) s.aiSides = 1;   // (round 560: the full swap)
         // (update 341) the computer player's depth: 0 the original's; the arena's own for each side
         s.aiDepth[1] = netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Computer player depth", 0), 0, 10);
-        if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
+        if (bothAi) { s.aiDepth[0] = arena ? arenaDepth[0] : 0; s.aiDepth[1] = arena ? arenaDepth[1] : 0; }
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
         s.walkDrawing = std::clamp(ini.GetInt("Modern", "Walk about drawing", 3), 0, 3);     // (rounds 545-547)
         // (round 551, V034-PLAN.md 4.4) [Modern] "Watch in 3D": 0 never (the default), 1 the demo battles, 2 the
@@ -3600,7 +3718,7 @@ namespace wow
         if (skirmishActive && !netMatch)
         {
             if (skirmishReplay) battle->PlayBack(*skirmishReplay, skirmishReplaySums, skirmishReplayEndTick, skirmishReplayEndCommand);
-            else { skirmishRecord.clear(); skirmishSums.clear(); skirmishEndTick = -1; skirmishEndCommand = 0; battle->RecordTo(&skirmishRecord, &skirmishSums); }
+            else { skirmishRecord.clear(); skirmishSums.clear(); skirmishEndTick = -1; skirmishEndCommand = 0; skirmishBothAi = arena; battle->RecordTo(&skirmishRecord, &skirmishSums); }
         }
         battle->Begin();
         Show(std::move(battle));
@@ -4405,6 +4523,17 @@ namespace wow
 
     void FrontEnd::OnKey(int key)
     {
+        if (DemoKey(key)) return;   // (round 572: a demo's own keys)
+        // (round 572, the owner: "you can even randomly pause an idle screen battle, or any old battle") the Pause key
+        // holds any battle that isn't a network match's (a demo, a replay, single player), and lets it go on
+        if (key == int(SDLK_PAUSE) && screen && screen->Id() == BattleMap::Id && !netMatch && !networkGame && ini.GetBool("Modern", "Pause key", true))
+        {
+            auto* b = static_cast<BattleMap*>(screen.get());
+            b->SetWatchPaused(!b->WatchPaused());
+            if (demo) idleTicks = 0;
+            SDL_Log("Battle: %s (the Pause key)", b->WatchPaused() ? "paused" : "going on");
+            return;
+        }
         if (EndDemo()) return;      // (round 400: any key ends the demo battle)
         if (NetKey(key)) return;    // (MODERN, update 282: a network match's question and chat line)
         if (KeysKey(key)) return;   // (update 350: a Keys row waiting for its key)

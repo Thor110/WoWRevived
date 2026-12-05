@@ -67,8 +67,9 @@ namespace wow::seedbook
         return true;
     }
 
-    // Skirmish.txt: "date time  <line>  result=... seconds=... rules=..."; newest first. The count added.
-    inline int AddHistory(std::vector<Saved>& book, std::string_view text)
+    // Skirmish.txt: "date time  <line>  result=... seconds=... rules=..."; newest first. The count added. (Round 572:
+    // Favourites.txt and Demos.txt, the demo battles' recently seen, are written the same way, named by `label`.)
+    inline int AddHistory(std::vector<Saved>& book, std::string_view text, const std::string& label = "history")
     {
         int added = 0;
         const auto lines = detail::Lines(text);
@@ -81,7 +82,7 @@ namespace wow::seedbook
             std::string_view line = detail::Trim(l.substr(at + 2));
             if (const size_t result = line.find("  result="); result != std::string_view::npos) line = line.substr(0, result);
             else if (const size_t r2 = line.find(" result="); r2 != std::string_view::npos) line = line.substr(0, r2);
-            if (Add(book, line, "history " + std::string(when))) added++;
+            if (Add(book, line, label + " " + std::string(when))) added++;
         }
         return added;
     }

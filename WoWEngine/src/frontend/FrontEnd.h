@@ -335,6 +335,8 @@ namespace wow
         std::filesystem::path SaveFolder() const { return SlotFile(1).parent_path(); }  // SaveGame, as on disk
         std::optional<skirmish::Settings> skirmishCampaign;     // a random campaign waiting for its slot and name
         BattleMap::Record skirmishRecord;                       // the battle's orders as they're carried out
+        bool skirmishBothAi = false;                            // (round 572) it began with the computer on both sides
+        mutable bool replayBothAi = false;                      // (round 572) the record being played back did
         std::optional<BattleMap::Record> skirmishReplay;        // a record being played back
     public:
         // (update 324, docs/SKIRMISH.md "Checking a record") `--replay <file> --verify`: the record read from a file
@@ -381,6 +383,16 @@ namespace wow
         long long demoHealth = -1;  // (round 560) the battle's health last tick, and the ticks it has stayed so
         int demoQuiet = 0;
         bool EndDemo();     // true if a demo was showing (the key or click only ends it)
+        // (round 572, the owner: "take control of a demo idle game then swap to the side you want to control, just once
+        // or twice then it gets set"; "replay it quickly or join it with a favourite seeds system and recent seeds
+        // system") a demo's own keys ([Modern] "Demo battle keys"): Space holds it, Enter takes it over (again for the
+        // other side, until the first order), R plays it again, F keeps it as a favourite
+        bool DemoKey(int key);
+        void KeepDemoLine(const char* file, size_t most);   // the demo's seed line, dated, at the end of SaveGame\<file>
+        int demoTaken = -1;                     // the side a taken-over demo's player has (0 its own, 1 the other)
+        size_t demoTakenAt = 0;                 // the record's length when it was last taken or swapped
+        bool demoKept = false;                  // its line already in Demos.txt
+        std::optional<skirmish::Settings> demoAgain;    // R: the next demo this one again
         bool arena = false;
         int arenaDepth[2] = { 0, 0 };
         mutable std::string replayRules;        // (update 326) the record's rules, compared with this game's

@@ -78,6 +78,11 @@ fixed. "Mouse only" marks what has no key yet.
   where they should; back on the war map the survivors and broken bridges are as they were left (mapgrow= in the line).
 - [ ] (round 571) Display Settings, Group icons: by type; a battle with several groups of one type shows one icon
   for them with x2, x3...; a click selects all of them, Shift adds them, a second click looks at them; off, one each.
+- [ ] (round 572) A demo battle (Display Settings, Demo battles, Watch one now): Space pauses (the note at the foot),
+  F says it's kept (SaveGame\\Favourites.txt), Enter takes over (the note says your side), Enter again the other side
+  with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
+  replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
+  seen. The Pause key pauses your own battle and a replay.
 - [ ] (round 568) Game Options, Data Analysis: the heading reads Data Analysis; G to the table, every row's name and
   both counts readable; Counting steps base, with every option (Options row added), every playthrough (Playthroughs
   row), and back, the numbers in the caption growing. Skirmish, random campaign: the wheel with Shift over the bar

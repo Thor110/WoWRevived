@@ -2325,3 +2325,26 @@ answers. Each round adds what its conversation settled.
   anything is replaced; loose files or the archives packed again, the original WoW.exe's folder names checked in its
   listing first. Only the player's own files.
 
+## Round 572
+
+- **The owner: "we should make it record all states too so that you could replay or join and control and swap
+  factions in a demo state, ie press a key and take control of a demo idle game then swap to th side you want to
+  control, just once or twice then it gets set I reckon, thoughts?"**; "so that if you watch a match you can replay it
+  quickly or join it with a favourite seeds system and recent seeds system similar to sieves"; "plus one could pause an
+  idle demo as why not the control exists already". Then: "you can even randomly pause an idle screen battle, or any
+  old battle, or jump in and play the idle screen battle, plus the seeds for the battles are logged so you could have
+  favourite seeds or recent seeds the system has seen"; "we have all the features already, just need to make sure they
+  are hooked up properly and log the seeds accordingly, ie recently seen seeds and favourites".
+- **Done as**: [Modern] "Demo battle keys" (on; the Demo battles menu): Space pauses a demo, Enter takes it over (Enter
+  again for the other side until the player's first order, then it's set), R plays it again from its start, F keeps it
+  in SaveGame\Favourites.txt. Every demo's line goes in SaveGame\Demos.txt (the last 50), and the seed book reads
+  favourites first, the games played, then the demos seen. [Modern] "Pause key" (on; Display Settings): the Pause key
+  holds any battle that isn't a network match's.
+- **The take is an order** (BattleTakeSide, carried out at the start of a tick as every order is), so it's in the
+  record; the record says the battle began with the computer on both sides ("ai both"), and a replay begins so and takes
+  the side at the same tick: a taken-over demo's record replays with every checksum agreeing (added to tests/records).
+  The war map's view goes with a swap (as Side swap's H), so the debriefing and result are the side played; the group
+  icons follow the side viewed (Side swap's H had none for the other side).
+- **Not yet**: joining a replay part way through (watching a record and taking over from where it is) needs the
+  playback handed over to live orders; noted as V034-PLAN 5.14's next step.
+

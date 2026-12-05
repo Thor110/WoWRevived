@@ -784,6 +784,12 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     Walk about, F9); a new war map view or two on them (each side's holdings, the Data Analysis numbers of the earth
     in play), every one in [Keys] so it can be moved; and keys a mod or a drawing script can bind (a [Keys] line to a
     script in Multiverse\Scripts, as a macro), so new function keys come from the modding and scripting systems
+- [x] 5.14 (round 572, the owner: "press a key and take control of a demo idle game then swap to th side you want to
+  control, just once or twice then it gets set"; "replay it quickly or join it with a favourite seeds system and recent
+  seeds system"; "randomly pause an idle screen battle, or any old battle") Demo battles paused (Space), taken over
+  (Enter, again for the other side until the first order), played again (R), kept as favourites (F); Demos.txt and
+  Favourites.txt in the seed book; the Pause key in any battle but a network match's; the take an order, so the record
+  replays it. Left: joining a replay part way (the playback handed to live orders), a favourite kept from any battle.
 - [ ] 5.13 (round 569, the owner: "can regular buildings and things like pods be destroyed if you attack them long
   enough, if not this should also become possible through a toggle ... destroyable and stored in the saves"; "people
   could turn off and on through boolean extra layer settings for mods to see what obj,ojd or buildings can be built,

@@ -2027,17 +2027,17 @@ namespace wow
         // the list is the player's units' (the world's +0x4C as the battle is set up, 0x439A7E)
         int list = -1;
         for (const BattleGroup& g : setup.groups)
-            if (g.Players()) { auto t = setup.units->find(g.type); if (t != setup.units->end() && t->second.category == 1) { list = g.list; break; } }
+            if ((g.Players() != viewOther)) { auto t = setup.units->find(g.type); if (t != setup.units->end() && t->second.category == 1) { list = g.list; break; } }
         for (size_t gi = 0; gi < setup.groups.size() && list >= 0; gi++)
         {
             const BattleGroup& g = setup.groups[gi];
-            if (g.list != list || !g.Players()) continue;
+            if (g.list != list || !(g.Players() != viewOther)) continue;
             if (g.type == deploy::MartianHq(setup.sector) || g.type == deploy::HumanHq(setup.sector)) { add(gi); break; }
         }
         for (size_t gi = 0; gi < setup.groups.size() && list >= 0; gi++)
         {
             const BattleGroup& g = setup.groups[gi];
-            if (g.list != list || !g.Players()) continue;
+            if (g.list != list || !(g.Players() != viewOther)) continue;
             auto t = setup.units->find(g.type);
             if (t != setup.units->end() && t->second.category == 1) add(gi);
         }
@@ -3211,6 +3211,7 @@ namespace wow
         }
         if (walk.on) { WalkUpdate(); if (!walk.on || !walk.running || walk.glideLeft > 0) return; }
         if (editorPaused && setup.editor && !setup.network) { PausedUpdate(); return; }   // (round 480: the editor's pause)
+        if (watchPaused && !setup.network) { PausedUpdate(); return; }      // (round 572: a demo battle held)
         // (round 551, the owner: "can use the time progression clock from the warmap in the battlemap for the replay
         // system") a replay played at the war map clock's speeds: 1 the battle's own, up to 10 ticks an update
         const int n = ReplayClockOn() ? std::clamp(playSpeed, 1, 10) : 1;
@@ -4296,6 +4297,9 @@ namespace wow
             if (!issued.empty()) note += " " + enginetext::FillText(res.String(enginetext::BeEdWaiting), std::to_string(issued.size()));
             canvas.DrawString(0x72, note, { 8, 4, canvas.Width() - 16, 14 }, TextCentreX);
         }
+        // (round 572) a battle held by the Pause key (or a demo's Space): said at the foot
+        if (watchPaused)
+            canvas.DrawString(0x72, res.String(enginetext::BtPaused), { 8, canvas.Height() - 20, canvas.Width() - 16, 14 }, TextCentreX);
         // the Build List (a child of the view, 0x460B00)
         if (setup.build && setup.build->WindowOpen()) setup.build->DrawWindow(canvas);
         // the popup over everything, each item's next frame under the mouse

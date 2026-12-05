@@ -129,6 +129,13 @@ namespace wow
             [editors, on, off](int v) { return enginetext::FillText(editors, v ? on : off); },
             [this](Button& b) { ini.SetBool("Modern", "Demo battle in editors", b.value != 0); });
         m->WidenLast();
+        // (round 572) [Modern] "Demo battle keys": pause, take control, again, a favourite
+        const std::string keysText = res.String(enginetext::DmTakeRow);
+        m->AddSlider(ini.GetBool("Modern", "Demo battle keys", true) ? 1 : 0, 1,
+            [keysText, on, off](int v) { return enginetext::FillText(keysText, v ? on : off); },
+            [this](Button& b) { ini.SetBool("Modern", "Demo battle keys", b.value != 0); });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::DmTakeTip));
         m->AddButtonText(CmdDemoNow, res.String(enginetext::DmNow));
         m->SetLastTip(res.String(enginetext::DmAbout) + " " + enginetext::FillText(res.String(enginetext::DmLine), ini.GetString("Modern", "Demo battle settings", DefaultKeys)));
         m->AddBottomButton(previous, 0x40F);

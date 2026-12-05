@@ -870,9 +870,15 @@ namespace wow
         }
         const skirmish::Settings s = *skirmishActive;
         WarMap* map = ActiveWarMap();
+        // (round 572) a demo taken over on the other side: the war map's view went with it (so Mine is that side's), the
+        // defending and attacking the other way round
+        const bool other = demoTaken == 1;
+        demoTaken = -1;
+        demoLines.clear();
         const bool mine = map && map->Mine(s.sector);
+        const bool defends = s.defends != other;
         const bool won = mine;      // (defending, the base held; attacking, it taken)
-        const int line = s.defends ? (mine ? enginetext::SkHeld : enginetext::SkFell) : (mine ? enginetext::SkTook : enginetext::SkRepelled);
+        const int line = defends ? (mine ? enginetext::SkHeld : enginetext::SkFell) : (mine ? enginetext::SkTook : enginetext::SkRepelled);
         const std::string text = enginetext::FillText(res.String(line), res.String(warmap::NameText(s.sector)));
         // the history: one line a skirmish (docs/SKIRMISH.md "The history"); a replay isn't one
         if (!skirmishReplay)
@@ -1094,6 +1100,7 @@ namespace wow
         out << "game-record 1\r\ngame wowengine " << WOWENGINE_VERSION << "\r\nupdate " << WOWENGINE_UPDATE << "\r\nhooks 1\r\nrules " << RulesFingerprint()
             << "\r\ndata " << RecordData()     // (round 491) the data it was played with, the editors' saved changes among it
             << "\r\ntick-hz 30\r\nstart seed\r\nsettings " << skirmish::Describe(s) << "\r\n";
+        if (skirmishBothAi) out << "ai both\r\n";     // (round 572: a demo battle taken over, begun with the computer on both sides)
         // (update 335) the typed cheats it was played with, when any: a replay plays with the same
         if (skirmishCheats)
         {
@@ -1156,6 +1163,7 @@ namespace wow
         bool separated = false;
         replayRules.clear();
         replayData.clear();
+        replayBothAi = false;
         skirmishReplayCheats = 0;
         if (line.rfind("game-record", 0) == 0)
         {
@@ -1172,6 +1180,7 @@ namespace wow
                 if (line.rfind("settings ", 0) == 0) parsed = skirmish::Parse(line.substr(9));
                 else if (line.rfind("rules ", 0) == 0) replayRules = line.substr(6);
                 else if (line.rfind("data ", 0) == 0) replayData = line.substr(5);     // (round 491)
+                else if (line == "ai both") replayBothAi = true;                        // (round 572)
                 else if (line.rfind("cheats", 0) == 0)
                 {
                     std::istringstream words(line.substr(6));

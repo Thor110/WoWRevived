@@ -265,6 +265,7 @@ new lines go at the end.
 - The Skirmish menu's map: roll the wheel over a home to make it stronger or weaker (25% to 300%): a strong home has a bigger garrison, a weak one only a base or an outpost.
 - Made battle maps can now be bigger than the originals: the earth editor's Made battle maps' size, up to 200%, the trees, buildings and both armies spread out to match.
 - Display Settings, Group icons: in a big battle each unit type's groups can share one icon with a count, one click selecting them all.
+- Watching a demo battle? Press Enter to take over (Enter again for the other side), Space to pause, R to watch it again, F to keep the seed as a favourite. The Pause key pauses any battle.
 - Game Options' 10^ button is now Data Analysis: a new table chart lists every dimension with both counts, and a Counting row adds every one of WoW Engine's options (each on/off doubles it) or every playthrough (an absurd number). Off by default, so it counts the base game's setups as before.
 - The Skirmish menu's map takes more by the wheel: Shift over the bar for the neutral share, Ctrl for the balance, the bar's ends for each side's weapons, Shift over the map for the hour, Ctrl for pods.
 - Made earths can give each sector a battle map that suits its size: in the earth editor, Battle map sizes: by sector size, so the big sectors are fought on the big maps and the little ones on the little ones. The editor tells you how many sectors have a map far from their size either way.
