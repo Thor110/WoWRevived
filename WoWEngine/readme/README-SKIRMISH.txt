@@ -40,7 +40,9 @@ Three kinds (the first row of the menu):
                    Multiverse\For the original game\<seed>\: keep a copy of the original game's MAPS and DAT folders,
                    then copy its MAPS and DAT over them (about a minute to make; only the battle maps, as the
                    original's war map is part of WoW.exe; anything past its limits is noted in red). With islands, remember the Martians have no
-                   boats: only their fliers cross the sea. Battle maps: made (experimental) gives each sector a
+                   boats: only their fliers cross the sea. The British Isles (Translate) with Sectors past 30
+                   break the original's sectors into smaller ones inside their own borders; the drawing's Break up
+                   (More tools) cuts one sector into 2-4 parts. Battle maps: made (experimental) gives each sector a
                    battle map of its own, made the first time it's fought on: new hills and water, painted with an
                    original map's ground; no trees or buildings of its own yet.
 

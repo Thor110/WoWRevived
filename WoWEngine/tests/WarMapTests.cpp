@@ -1039,6 +1039,71 @@ TEST("drawing: Split halves a sector, Merge joins one with its home, Renumber go
     CHECK(p.homes[0] >= 1 && p.homes[0] <= 12);
 }
 
+// (round 566, V034-PLAN.md 5.8, the owner: "if you choose the original british isles map and try to pump it up with
+// more sectors it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall original
+// shape"; "should be a new brush or button for breaking sectors down")
+TEST("original shape past 30: sectors broken into parts inside the original's borders; Break up on the drawing")
+{
+    // Break up: a sector into 3, every part inside it, undone whole
+    {
+        draw::Picture p = TestIsland();
+        const std::vector<uint8_t> before = p.labels;
+        draw::Stroke s;
+        CHECK_EQ(draw::BreakUp(p, s, 6, 3), 2);
+        const auto mid = draw::Middles(p);
+        CHECK(mid[13].area > 0 && mid[14].area > 0);
+        size_t outside = 0;
+        for (size_t i = 0; i < p.labels.size(); i++)
+        {
+            const bool part = p.labels[i] == 13 || p.labels[i] == 14 || p.labels[i] == 6;
+            if (part ? before[i] != 6 : p.labels[i] != before[i]) outside++;
+        }
+        CHECK_EQ(outside, size_t(0));
+        p.Swap(s);
+        CHECK(p.labels == before);
+        p.locked[6] = true;
+        draw::Stroke t;
+        CHECK_EQ(draw::BreakUp(p, t, 6, 2), 0);
+    }
+    // the stand-in for the original's (as the round 441 test's): 6 columns of 5
+    std::vector<uint8_t> labels(size_t(300) * 300, 0);
+    for (int y = 20; y < 280; y++)
+        for (int x = 20; x < 280; x++)
+        {
+            const int col = (x - 20) / 44, row = (y - 20) / 52;
+            const bool line = (x - 20) % 44 == 0 || (y - 20) % 52 == 0;
+            labels[size_t(y) * 300 + size_t(x)] = line ? uint8_t(255) : uint8_t(1 + col * 5 + row);
+        }
+    wow::warmap::SetOriginalShape(300, 300, labels);
+    wow::warmap::EarthSettings e;
+    e.seed = 0x4F2A91C300002ull;
+    e.sectors = 40;
+    e.originalShape = true;
+    const auto g = wow::warmap::GenerateEarth(e);
+    CHECK_EQ(g->count, 40);
+    CHECK_EQ(g->humanHome, 30);
+    CHECK_EQ(g->martianHome, 3);
+    for (int s = 1; s <= 30; s++) { CHECK_EQ(g->land[size_t(s)], s); CHECK(g->names[size_t(s)].empty()); }
+    // every part's pixels inside the stand-in sector whose battle map it borrows (the border lines aside)
+    std::array<int, 64> wrong{};
+    for (int y = 0; y < g->height; y++)
+        for (int x = 0; x < g->width; x++)
+        {
+            const int l = g->labels[size_t(y) * size_t(g->width) + size_t(x)];
+            if (l < 1 || l > 40) continue;
+            const int was = labels[size_t(y * 300 / g->height) * 300 + size_t(x * 300 / g->width)];
+            if (was >= 1 && was <= 30 && was != g->land[size_t(l)]) wrong[size_t(l)]++;
+        }
+    for (int s = 31; s <= 40; s++)
+    {
+        CHECK(g->land[size_t(s)] >= 1 && g->land[size_t(s)] <= 30);
+        CHECK(!g->names[size_t(s)].empty());
+    }
+    for (int s = 1; s <= 40; s++) CHECK_EQ(wrong[size_t(s)], 0);
+    // the same line, the same earth
+    CHECK(wow::warmap::GenerateEarth(e)->labels == g->labels);
+}
+
 TEST("drawing scripts: the same script and seed make the same earth; bad lines are named; one undo")
 {
     const std::string script =

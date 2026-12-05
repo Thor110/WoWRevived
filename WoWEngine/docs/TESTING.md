@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 566) Earth editor, Translate (the original's shape), then Sectors 40, Play this earth: the British Isles
+  with 40 sectors, London and the Martian landing where they were, the new parts inside the old borders. Draw the
+  earth, More tools, Break up: 2, click it to 3, click a sector: three parts; Ctrl+Z puts it back.
 - [ ] (round 565) Skirmish, War map, More choices: double click London on the earth: London's battle map opens in the
   editor without a slot to choose; Escape, Leave area: More choices again with the same earth. Again: the same slot is
   used. A double click on the sea: the drawing.

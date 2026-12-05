@@ -651,13 +651,17 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   it came from, the earth as it was; a double click on the sea still opens the drawing. Round 563
   also: Swap HQs under the bar wherever the earth shows, the earth centred on the menu's rows, and no home on a sector
   only the sea reaches ([Modern] "Homes on islands", warmap::Mainland)
-- [ ] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
+- [x] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
   it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall original shape"; "should
   be a new brush or button for breaking sectors down") The original's shape with more than 30 sectors: today an
   originalShape earth always has the original's 30 (the sector count asked is set back to 30), and the drawing
   screen's Split cuts one sector by a line. To do: past 30, the original's sectors broken into parts (the biggest first,
   each part inside its sector, so the original's borders all stay), numbered past 30, each part borrowing its sector's
   battle map; and a Break up button on the drawing screen (a sector clicked made into 2-4 parts, the wheel the count)
+  (Round 566: done. shape=original with sectors= past 30 breaks the original's sectors up, the largest cut first with
+  the drawing's Split, each part inside its sector; the original's 30 keep their numbers, names, homes (London 30, the
+  Grampians 3), pods and battle maps, and the parts 31 and on borrow their sector's battle map and get made names. The
+  drawing's More tools has Break up: 2-4 (a click on the button or the wheel the count), draw::BreakUp.)
 - [ ] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
   otherwise specified") Scales: a sector's battle map in proportion to its size on the war map (a split sector's parts
   smaller maps, a big made sector a larger one, 5.5's larger battle maps), a check that lists any sector whose map is
@@ -736,6 +740,15 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     on as described, and the Humans' Observation Balloon carrying 1 an option off by default
   - (round 565) this rest of 5.10 is an extra step after Phase 5, before Phase 6 (the owner: "we will do that after this
     phase as an extra step before the next phase because it should fit simple and make the game much better")
+  - (round 566, the owner: "make sure that the research options and pages all get sub pages so that as many research
+    options as can exist can be displayed properly, similar to the UI scaling for the menu and hud"; "custom factions
+    research menus could be completely custom as per the engines system") In the same extra step, with the three new
+    grades: the research screen in pages, each side's options laid over its own artwork where they fit and look right
+    (as many to a page as the picture holds, the rest on further pages, a way between them), the original's own page
+    unchanged while it has no more than the original's; a faction's research layout read from a file of its own, so a
+    modded faction's research menu can be its own picture and places. And a save made for the purpose, with the
+    research and the units, to try carrying with each side (the owner: "you may have to specially craft a save with
+    the right research and units to properly test carrying or loading units for each faction accordingly")
 - [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the

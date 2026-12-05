@@ -5,6 +5,27 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 566
+
+- **The owner: "make sure that the research options and pages all get sub pages so that as many research options as
+  can exist can be displayed properly, similar to the UI scaling for the menu and hud, this needs to layout the
+  relevant amount of martian or human research options as per the artwork across the background and where the options
+  fit and how many can fit and look correct"; "this would be simple and is important for intuitive user access"**:
+  the research screen goes in pages, laid out over each side's artwork, done in the extra step after Phase 5 with the
+  new research grades that would overflow it (V034-PLAN.md 5.10).
+
+- **The owner: "we can also make sure it is easy for users to make modded factions custom research menus, as the
+  human / martian ones have their own layout and artwork, custom factions research menus could be completely custom
+  as per the engines system"**: a faction's research layout (its picture and the places its options go) is read from
+  a file of its own, so a modded faction's research screen is its own.
+
+- **The owner: "you may have to specially craft a save with the right research and units to properly test carrying or
+  loading units for each faction accordingly"**: carrying is tried in the game from saves made for it, one a side.
+
+- **5.8 as the owner asked in round 563**: the original's shape past 30 sectors keeps the original's 30 as they were
+  (numbers, names, homes, pods, battle maps) and breaks the largest up into parts, so a campaign on it plays as the
+  original's with more fronts; the parts borrow their sector's battle map until 5.9 sizes maps to sectors.
+
 ## Round 565
 
 - **The owner: "the research would essentially amount to saying correctly repurposing turret space for human factions

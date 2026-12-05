@@ -758,7 +758,7 @@ namespace wow
         public:
             static constexpr int Side = 70;                         // the colours' column (pixels)
             mutable int Bar = 30, Foot = 46;                        // the tool bar's and the status's heights, as laid out
-            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool, SmoothTool, RoughenTool, CoastTool, MoveTool };
+            enum Tool { Brush, Fill, HomeH, HomeM, Place, Border, Add, SplitTool, MergeTool, RemoveTool, LockTool, SmoothTool, RoughenTool, CoastTool, MoveTool, BreakTool };
             // the tools dragged like a brush
             bool Brushy() const { return tool == Brush || tool == Border || tool == SmoothTool || tool == RoughenTool || tool == CoastTool; }
             // (round 455) two pages of tools, the earth's own buttons on both: painting (Add sector to Brush +) and the
@@ -766,7 +766,7 @@ namespace wow
             // (round 456) Brush - and Brush + became the size slider (BSize) and what it's measured in (BSizeIn)
             enum Button { BAdd, BShape, BBrush, BFill, BNew, BPlace, BBorder, BHomeH, BHomeM, BSize, BSizeIn,
                           BSplit, BMerge, BRemove, BEven, BShake, BLock, BRenumber, BWheel, BRandom, BPoint, BScripts,
-                          BSmooth, BRoughen, BCoast, BMirror, BView, BMove,
+                          BSmooth, BRoughen, BCoast, BMirror, BView, BMove, BBreak,
                           BMore, BUndo, BRedo, BWhole, BMake, BReshape, BSeed, BNewSeed, BEditors, BBack, BCount };
             int page = 0;
             bool Shown(int b) const { return b >= BMore || (page == 0 ? b <= BSizeIn : b >= BSplit); }
@@ -846,6 +846,9 @@ namespace wow
             // them all from a point, either selected or hovered") the wheel: 0 zooms, 1 adds (up) and takes out (down)
             // sectors, 2 grows and shrinks; Random and Point say where; what's wheeled while the jelly runs waits its turn
             int wheelMode = 0;
+            // (round 566) Break up's count of parts (2-4) and its texts
+            int breakParts = 2;
+            std::string breakName, breakText, breakHelp;
             bool randomPoint = false, selectedPoint = false;
             struct Pending { int what = 0, x = -1, y = -1, sector = 0; bool atMouse = false; };     // what: +1 add, -1 take out, +2 grow, -2 shrink
             std::deque<Pending> pending;
@@ -944,6 +947,8 @@ namespace wow
                 // a sector") Ctrl + the wheel grows (up) or shrinks (down) the sector under the mouse, whatever the
                 // wheel's mode
                 const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+                // (round 566) with Break up chosen, the wheel sets its count (2-4)
+                if (tool == BreakTool && !ctrl && steps != 0) { breakParts = std::clamp(breakParts + (steps > 0 ? 1 : -1), 2, 4); NameToggles(); return; }
                 if ((wheelMode == 0 && !ctrl) || steps == 0) { Zoom(steps > 0 ? 1 : -1, mouseX, mouseY); return; }
                 Pending op;
                 op.what = (wheelMode == 1 && !ctrl ? 1 : 2) * (steps > 0 ? 1 : -1);
@@ -976,7 +981,15 @@ namespace wow
                 }
                 if (!v) { note = landOnlyText; return; }
                 if (pic.locked[size_t(v)]) { note = enginetext::FillText(lockedNoText, std::to_string(v)); return; }
-                if (tool == SplitTool)
+                if (tool == BreakTool)
+                {
+                    // (round 566, V034-PLAN.md 5.8) broken into parts inside its own borders
+                    const int made = draw::BreakUp(pic, stroke, v, breakParts);
+                    if (!made) { SayFull(); return; }
+                    EndStroke();
+                    note = enginetext::FillText(enginetext::FillText(breakText, std::to_string(v)), std::to_string(made + 1));
+                }
+                else if (tool == SplitTool)
                 {
                     const int n = draw::Split(pic, stroke, v);
                     if (!n) { SayFull(); return; }
@@ -1289,7 +1302,7 @@ namespace wow
                                  || (b == BLock && tool == LockTool) || (b == BWheel && wheelMode) || (b == BRandom && randomPoint)
                                  || (b == BPoint && selectedPoint) || (b == BScripts && scriptsOpen)
                                  || (b == BSmooth && tool == SmoothTool) || (b == BRoughen && tool == RoughenTool) || (b == BCoast && tool == CoastTool)
-                                 || (b == BSizeIn && screenSize) || (b == BView && viewMode) || (b == BMove && tool == MoveTool);
+                                 || (b == BSizeIn && screenSize) || (b == BView && viewMode) || (b == BMove && tool == MoveTool) || (b == BBreak && tool == BreakTool);
                     box(buttons[size_t(b)], b == BMake ? look.make : on ? look.on : b == BHomeH ? 0xFF2C3E66u : b == BHomeM ? 0xFF5E2E2Au : look.button);
                     if (theme) frame(buttons[size_t(b)], humanLook ? 0xFFB08A48u : 0xFFA04A30u, 1);     // (round 496: an edge)
                     if (on) frame(buttons[size_t(b)], 0xFFFFFFFFu, 1);
@@ -1477,7 +1490,7 @@ namespace wow
                     colour = v;
                     return std::nullopt;
                 }
-                if (tool == SplitTool || tool == MergeTool || tool == RemoveTool || tool == LockTool || tool == MoveTool) { PressSector(ex, ey); return std::nullopt; }
+                if (tool == SplitTool || tool == BreakTool || tool == MergeTool || tool == RemoveTool || tool == LockTool || tool == MoveTool) { PressSector(ex, ey); return std::nullopt; }
                 if (tool == Border)
                 {
                     borderColour = At(ex, ey);
@@ -1556,6 +1569,10 @@ namespace wow
                     break;
                 case BSmooth: tool = SmoothTool; note = smoothHelp; break;
                 case BMove: tool = MoveTool; note = moveHelp; break;     // (round 484)
+                case BBreak:
+                    // (round 566) chosen, then each click again another count, 2-4
+                    if (tool == BreakTool) breakParts = breakParts >= 4 ? 2 : breakParts + 1;
+                    tool = BreakTool; note = breakHelp; NameToggles(); break;
                 case BRoughen: tool = RoughenTool; note = roughenHelp; roughSeed++; break;
                 case BCoast: tool = CoastTool; note = coastHelp; break;
                 case BMirror:
@@ -1595,6 +1612,7 @@ namespace wow
             void NameToggles()
             {
                 names[BWheel] = enginetext::FillText(wheelText, wheelNames[size_t(wheelMode)]);
+                names[BBreak] = enginetext::FillText(breakName, std::to_string(breakParts));
                 names[BRandom] = enginetext::FillText(randomText, randomPoint ? onText : offText);
                 names[BPoint] = enginetext::FillText(pointText, pointNames[selectedPoint ? 1 : 0]);
                 names[BMore] = page == 0 ? moreText : lessText;
@@ -2079,7 +2097,7 @@ namespace wow
                      "", "",
                      text(enginetext::DrSplit), text(enginetext::DrMerge), text(enginetext::DrRemove), text(enginetext::DrEven), text(enginetext::DrShake),
                      text(enginetext::DrLock), text(enginetext::DrRenumber), "", "", "", text(enginetext::DrScripts),
-                     text(enginetext::DrSmooth), text(enginetext::DrRoughen), text(enginetext::DrCoast), text(enginetext::DrMirror), "", text(enginetext::DrMove), "",
+                     text(enginetext::DrSmooth), text(enginetext::DrRoughen), text(enginetext::DrCoast), text(enginetext::DrMirror), "", text(enginetext::DrMove), "", "",
                      text(enginetext::DrUndo), text(enginetext::DrRedo), text(enginetext::DrWhole),
                      text(enginetext::DrMake), text(enginetext::DrReshape), text(enginetext::DrSeedEarth), text(enginetext::DrNewSeed),
                      text(enginetext::DrEditors), text(enginetext::DrBack) };
@@ -2108,6 +2126,9 @@ namespace wow
         d->moreText = text(enginetext::DrMore);
         d->lessText = text(enginetext::DrLess);
         d->splitText = text(enginetext::DrSplitDone);
+        d->breakName = text(enginetext::DrBreak);
+        d->breakText = text(enginetext::DrBreakDone);
+        d->breakHelp = text(enginetext::DrBreakHelp);
         d->movedText = text(enginetext::DrMoved);
         d->moveHelp = text(enginetext::DrMoveHelp);
         d->mergedText = text(enginetext::DrMerged);

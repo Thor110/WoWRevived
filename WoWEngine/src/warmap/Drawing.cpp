@@ -349,6 +349,24 @@ namespace wow::warmap::draw
         return v;
     }
 
+    int BreakUp(Picture& p, Stroke& s, int sector, int parts)
+    {
+        if (sector < 1 || sector > 255 || p.locked[size_t(sector)]) return 0;
+        std::vector<int> mine{ sector };
+        for (int k = 1; k < std::clamp(parts, 2, 4); k++)
+        {
+            // the largest of the parts so far
+            std::array<size_t, 256> area{};
+            for (uint8_t l : p.labels) area[l]++;
+            int biggest = mine.front();
+            for (int m : mine) if (area[size_t(m)] > area[size_t(biggest)]) biggest = m;
+            const int n = Split(p, s, biggest);
+            if (!n) break;
+            mine.push_back(n);
+        }
+        return int(mine.size()) - 1;
+    }
+
     bool Merge(Picture& p, Stroke& s, int from, int into)
     {
         if (from == into || from < 1 || into < 1 || from > 255 || into > 255 || p.locked[size_t(from)] || p.locked[size_t(into)]) return false;

@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-566 (round 566, v0.3.4 update 566)
+
+- **The British Isles with more than 30 sectors** (V034-PLAN.md 5.8): choose the original's shape (the earth editor's
+  Translate, or shape=original in a seed line) and raise the sector count past 30: the original's sectors are broken
+  into parts inside their own borders, the largest first, so the map keeps its shape. London, the Martian landing,
+  the pods, the names and the battle maps stay the original's; each new part borrows its sector's battle map.
+- **Break up on the drawing** (More tools): click a sector to break it into 2, 3 or 4 parts inside its own borders;
+  click the button again, or roll the wheel, to choose how many. Undone with Ctrl+Z.
+
 ## WoWEngine-update-565 (round 565, v0.3.4 update 565)
 
 - **From the Skirmish menu's earth into a sector's battle map editor** (V034-PLAN.md 5.7): double click a sector of the

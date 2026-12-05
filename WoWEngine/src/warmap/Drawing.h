@@ -86,6 +86,10 @@ namespace wow::warmap::draw
     // (round 455) a sector cut in two across its longest way, the halves the same size, the cut ragged; the new
     // half's number, 0 when it can't (no number left, not drawn, locked)
     int Split(Picture& p, Stroke& s, int sector);
+    // (round 566, V034-PLAN.md 5.8, the owner: "should be a new brush or button for breaking sectors down") a sector
+    // broken into parts (2-4) by Split, the largest part cut each time, so every part stays inside the sector it was;
+    // the parts made (the sector itself not counted), fewer when the numbers run out
+    int BreakUp(Picture& p, Stroke& s, int sector, int parts);
     // a sector joined to another (its homes go with it); false when it can't
     bool Merge(Picture& p, Stroke& s, int from, int into);
     // the sectors numbered again by where they are: in rows from the top, each row from the left; homes and locks
