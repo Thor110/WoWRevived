@@ -1076,6 +1076,40 @@ int main(int argc, char** argv)
 #endif
                 if (playWithOf != target) { playWith = ReadSetting(target, "Launcher", "Play with", "WoW Engine"); playWithOf = target; }
                 const bool playOriginal = originalThere && playWith == "The original game";
+                // (round 557) the release's copy and its two DLLs (WoWRevived's Smackw32.dll and _inmm.dll, built by the
+                // workflow from WoWPatches) into the game's folder, where it runs from: when the original is chosen and
+                // before every start of it (an ini that already chose it, from an earlier install, never copied them).
+                // (Round 412: over a file of the same name that differs, kept beside it as .previous the first time;
+                // round 413: the disc's SMACKW32.DLL kept as smackw32_original.dll.)
+                auto syncOriginal = [&]() {
+                    std::error_code ec;
+                    for (const auto& f : fs::directory_iterator(originalSource, ec))
+                    {
+                        const fs::path to = target / f.path().filename();
+                        std::error_code e2;
+                        if (fs::exists(to, e2))
+                        {
+                            const std::vector<char> there = ReadAll(to);
+                            if (there == ReadAll(f.path())) continue;
+                            // (round 413) the disc's own Smacker library, kept as smackw32_original.dll for
+                            // WoWRevived's Smackw32 to hand the .smk movies to (no .mp4 beside them); a
+                            // WoWRevived Smackw32 of any version (it names Smackw32_log.txt) isn't the disc's
+                            std::string lower = f.path().filename().string();
+                            for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+                            const std::string mark = "Smackw32_log.txt";
+                            const bool revived = std::search(there.begin(), there.end(), mark.begin(), mark.end()) != there.end();
+                            const fs::path disc = target / "smackw32_original.dll";
+                            if (lower == "smackw32.dll" && !revived && !fs::exists(disc, e2)) fs::rename(to, disc, e2);
+                            else
+                            {
+                                fs::path kept = to;
+                                kept += ".previous";
+                                if (!fs::exists(kept, e2)) fs::rename(to, kept, e2);
+                            }
+                        }
+                        fs::copy_file(f.path(), to, fs::copy_options::overwrite_existing, e2);
+                    }
+                };
                 if (notesFirst) { notesFirst = false; loadNotes(); notesScreen = true; }
                 if (openGuides) { openGuides = false; guides = Guides(); guidesScreen = true; }
                 if (launcher && guidesScreen)
@@ -1150,6 +1184,22 @@ int main(int argc, char** argv)
                         // the marker) WoWLauncher's own install leaves both markers off the disc, WoW Engine being told
                         // the side; the original's is made here, empty (Human.cd's presence alone is what it and
                         // WoWRevived's DLLs read: there, a Human game; not there, a Martian one)
+                        // (round 557) its files brought up to date from the release, and every one it needs checked
+                        // before it starts: a missing DLL named here, not left to Windows' own error
+                        syncOriginal();
+                        {
+                            std::string missing;
+                            for (const char* name : { "WoW_patched.exe", "Smackw32.dll", "_inmm.dll" })
+                                if (!fs::exists(target / name, ec)) missing += std::string("\n  ") + name;
+                            if (!missing.empty())
+                            {
+                                const std::string text = "The original game can't start: these files aren't in the game's folder (" +
+                                    target.string() + ") or in the release's resources\\original:" + missing +
+                                    "\n\nExtract the Windows release again (it carries them in resources\\original), then start it again.";
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WoWLauncher", text.c_str(), video.Window());
+                                return;
+                            }
+                        }
                         PrepareOriginalSizes(target);       // (round 420) its screen backgrounds for its size
                         const fs::path wanted = human ? humanCd : martianCd;
                         if (!fs::exists(wanted, ec)) std::ofstream(wanted, std::ios::binary).flush();
@@ -1324,34 +1374,7 @@ int main(int argc, char** argv)
                             // workflow from WoWPatches) into the game's folder, where it runs from. (Round 412: each time
                             // the original is chosen, and over a file of the same name that differs, kept beside it as
                             // .previous the first time; round 413: the disc's SMACKW32.DLL kept as smackw32_original.dll.)
-                            std::error_code ec;
-                            if (!playOriginal)
-                                for (const auto& f : fs::directory_iterator(originalSource, ec))
-                                {
-                                    const fs::path to = target / f.path().filename();
-                                    std::error_code e2;
-                                    if (fs::exists(to, e2))
-                                    {
-                                        const std::vector<char> there = ReadAll(to);
-                                        if (there == ReadAll(f.path())) continue;
-                                        // (round 413) the disc's own Smacker library, kept as smackw32_original.dll for
-                                        // WoWRevived's Smackw32 to hand the .smk movies to (no .mp4 beside them); a
-                                        // WoWRevived Smackw32 of any version (it names Smackw32_log.txt) isn't the disc's
-                                        std::string lower = f.path().filename().string();
-                                        for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
-                                        const std::string mark = "Smackw32_log.txt";
-                                        const bool revived = std::search(there.begin(), there.end(), mark.begin(), mark.end()) != there.end();
-                                        const fs::path disc = target / "smackw32_original.dll";
-                                        if (lower == "smackw32.dll" && !revived && !fs::exists(disc, e2)) fs::rename(to, disc, e2);
-                                        else
-                                        {
-                                            fs::path kept = to;
-                                            kept += ".previous";
-                                            if (!fs::exists(kept, e2)) fs::rename(to, kept, e2);
-                                        }
-                                    }
-                                    fs::copy_file(f.path(), to, fs::copy_options::overwrite_existing, e2);
-                                }
+                            if (!playOriginal) syncOriginal();
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }

@@ -5,6 +5,9 @@
 #include "core/SaveFile.h"
 
 #include <cstring>
+#include <fstream>
+#include <iterator>
+#include <string>
 
 using namespace wow;
 
@@ -181,4 +184,17 @@ TEST("hooks: the save bridge makes a save the original's (update 327, docs/SAVES
     const auto same = hooks::ConvertForOriginal("Human.004", save);
     CHECK(same.ok && same.bytes == save && same.name == "Human.004");
     CHECK_EQ(hooks::ConvertForOriginal("Human.012", save, 3).name, std::string("Human.003"));
+}
+
+TEST("launcher: the original game's files brought in before every start (round 557, _inmm.dll not found)")
+{
+    // an ini that had already chosen the original never copied WoW_patched.exe's DLLs into the game's folder; every
+    // start now syncs them from resources\original first and names any still missing
+    std::ifstream f(std::string(WOWENGINE_SOURCE_DIR) + "/src/launcher/main.cpp");
+    const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    const size_t sync = text.find("syncOriginal();\n                        {"), launch = text.find("const fs::path exe = target / \"WoW_patched.exe\";");
+    CHECK(sync != std::string::npos);
+    CHECK(launch != std::string::npos);
+    CHECK(sync < launch);
+    CHECK(text.find("{ \"WoW_patched.exe\", \"Smackw32.dll\", \"_inmm.dll\" }") != std::string::npos);
 }

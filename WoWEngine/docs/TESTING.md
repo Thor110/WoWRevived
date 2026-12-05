@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 557) Windows: the launcher's Options, Play with: the original game, with a WoWRevived.ini that already
+  chose it; Human or Martian starts WoW_patched.exe (no "_inmm.dll was not found"). Delete _inmm.dll from the game's
+  folder and resources\original: the launcher names it and doesn't start.
 - [ ] (round 556) Skirmish, More choices: Sides "4, a base each", then Computer sides "each its own player" (the Sides
   row says "each bot its own"); Start. The three computer sides fight each other as well as you, each going for the
   others' bases (Modern Gameplay, Computer player depth 5 to see them go at once). With teams=0101 your ally attacks

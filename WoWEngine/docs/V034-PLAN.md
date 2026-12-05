@@ -579,6 +579,10 @@ key buildings and attacking only the other teams' (BattleMap::AiStartOwn, aiSide
 every computer side, is unchanged. Checked in the arena (each plans for itself, at depth 0 and 5) and over the
 network (3000 ticks in step). Next: 5.4, the side swap's full swap and the demo's own menu.
 
+Round 557 (between 5.3 and 5.4): the original game's files brought into the game's folder before every start from
+the launcher (an ini that had already chosen it never copied _inmm.dll); the owner's plan for resources, downloads
+and versions noted under TASKLIST C0b. Next: 5.4.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3

@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 557
+
+- **The owner on the release's resources folder: "at some point that and its language forks should become its own
+  remote downloadable object ... I say leave it as it is for now, I guess one system to begin with is better but
+  we'll make it flow later with full versions available as their own zips and eventually the whole state space and
+  all git commits and flows or versions as a node graph or tree or whatever is best for displaying all the
+  possibilities and crossovers that one could force to arise from that"**: resources stays as it is (the five
+  TEXT-*.ojd for the launcher's Language row, the manuals, the original's files); later, content downloaded through
+  the updater (C0b) with full versions still offered as their own zips, and the versions shown as a graph (C0c-C0d).
+- **The owner: "doesnt the old exe need to be launched from the main folder as well?"**: yes: WoWRevived's DLLs find
+  Human.cd, credits.png, their files and smackw32_original.dll beside the running executable, so it's copied into
+  the game's folder and started there; starting it from resources\original would need the DLLs changed.
+- **The owner: "it fails to find _inmm.dll for me when I try to launch original engine"**: the files were copied only
+  when the Options row was switched to the original, never at a start; an ini that already chose it missed them. Now
+  every start brings them up to date and checks them (the published Windows zip does carry all three).
+
 ## Round 556
 
 - **The owner: "excellent work, repo updated, continue with phase 5"**: 5.3, each bot its own computer player.

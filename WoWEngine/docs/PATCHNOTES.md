@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-557 (round 557, v0.3.4 update 557)
+
+- **The original game from the launcher (Windows)**: WoW_patched.exe and its two DLLs (Smackw32.dll, _inmm.dll) are
+  brought into the game's folder from the release's resources\original before every start of the original, not
+  only when Options, Play with is switched to it. An install whose WoWRevived.ini already chose the original (from an
+  earlier install) never had them copied, so Windows couldn't find _inmm.dll. A file still missing is now named in
+  the launcher's own message, with what to do, rather than left to Windows' error.
+
 ## WoWEngine-update-556 (round 556, v0.3.4 update 556)
 
 - **Each bot its own computer player** (V034-PLAN.md 5.3): a battle skirmish's More choices has **Computer sides**
