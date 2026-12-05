@@ -54,6 +54,14 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
   Forces           small, medium or large armies
   Base             an outpost, a base or a fortress: how much of the sector's own building plan stands (one battle)
   Britain          evenly held, you ahead, you behind, or the enemy holding only a foothold (random campaign)
+  The earth        (random campaign, beside the menu) drag a dotted home to another sector; the mouse
+                   wheel over a sector makes it more yours or theirs, 25% a step (green, grey, red;
+                   darker is weaker), over the bar under it every sector at once (homes=, leans=);
+                   Swap HQs under the bar trades the two homes; a home can't go on a lone island
+                   unless More choices, Homes on islands: on
+  Opening battle   (random campaign, More choices) none, your home attacked, or the front (one of the
+                   enemy's sectors beside yours, for you to take): the game opens on that battle, then the
+                   war map carries on. opening=home, opening=front or a sector's number in the line
   Weapons          each side's generation, 1, 2 or 3: its machines and research ("yours 2, theirs 3")
   More choices     (one battle) a page of its own:
                      Attackers' strength  100% to 400% of the forces' size (200% unless you change it: the

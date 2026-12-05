@@ -19,15 +19,19 @@
 #include <SDL3/SDL_timer.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <optional>
 #include <array>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
 namespace wow
 {
+    struct MapPreviewPicture { int x = 0, y = 0, w = 0, h = 0; std::vector<int> labels; };   // (round 563)
+
     class MapPreviewMenu : public Menu
     {
     public:
@@ -50,6 +54,66 @@ namespace wow
         skirmish::Settings settings;            // resolved: every choice the game will play
         uint32_t human = 0xFF2E9A3Cu, martian = 0xFFC83030u, none = 0xFF7C7C7Cu;
         bool on = false;
+        // (round 563, the owner: "drag the little dashed HQs on the main menu warmap preview and rearrange the map") a
+        // war map's homes dragged to another sector on the earth ([Modern] "Drag homes on the map"): CmdHome, param the
+        // side (0 the Humans, 1 the Martians) times 100 plus the sector dropped on
+        bool dragHomes = false;
+        static constexpr int CmdHome = 0x90BB;
+        // (round 563, the owner: "mouse wheel any thing on screen, including the minimap preview ... adjust strength from
+        // neutral 0 to 100% green or -100% red") the wheel over a war map's sector steps its lean by 25 (up the Humans'
+        // way): CmdLean, param the sector times 1000 plus the new percent plus 100 (leans= in the seed line)
+        static constexpr int CmdLean = 0x90BC;
+        // (round 563, the owner: "a swap hq toggle button available in any place the warmap mini preview appears") a
+        // war map's earth has Swap homes under its bar: CmdHome with SwapHomes, the two homes traded
+        static constexpr int SwapHomes = 9999;
+        std::string swapLabel = "Swap homes";
+        bool SwapShown() const { return settings.kind != skirmish::Kind::Battle && !swapLabel.empty(); }
+        int Below() const { return SwapShown() ? 46 : 24; }      // the room under the earth: the bar, and the button
+        // (round 563, the owner: "centre the preview of the mini warmap as per the height of the menu alongside it") beside,
+        // the earth, its bar and the button centred on the menu's own rows (its heading to its bottom button), kept
+        // inside the room
+        std::pair<int, int> RowsSpan() const
+        {
+            int lo = 1 << 30, hi = -(1 << 30);
+            for (const Button& b : buttons) if (b.rect.h > 0) { lo = std::min(lo, b.rect.y); hi = std::max(hi, b.rect.y + b.rect.h); }
+            return { lo, hi };
+        }
+        int MiddleTop(const Rect& r) const { return r.y + (r.h - Below() - ph) / 2; }
+        Rect SwapRect() const { return Rect{ pictureX, pictureY + ph + 18, pw, 20 }; }
+        // (round 563, the owner: "scroll the green or the red side of the health ... such that its strength grows to its
+        // limits and or becomes neutral") the wheel over the bar of shares under the earth: every sector but the homes
+        // stepped by 25 the same way, the leans written whole (CmdLean with param -1 takes them from here)
+        inline static std::string barLeans;
+        // a sector's lean now, the Humans' way, in percent: set by hand, else as the start draws it (to the nearest 25)
+        int LeanOf(const warmap::Geography& g, int sector, const warmap::SkirmishStart& start, const std::map<int, int>& set) const
+        {
+            if (auto it = set.find(sector); it != set.end()) return it->second;
+            const double v = start.lean[size_t(sector)] * (std::clamp(settings.faction, 0, 1) == 1 ? -1.0 : 1.0);
+            return start.owner[size_t(sector)] == 2 ? 0 : std::clamp(int(std::lround(v * 4.0)) * 25, -100, 100);
+            (void)g;
+        }
+        std::optional<Command> WheelAt(int steps) const
+        {
+            if (!on || !dragHomes || !shown || !shown->get() || settings.kind == skirmish::Kind::Battle || !steps) return std::nullopt;
+            const warmap::Geography& g = *shown->get();
+            const int hh = HumanHome(g), mh = MartianHome(g), playerFaction = std::clamp(settings.faction, 0, 1);
+            const warmap::SkirmishStart start = warmap::SkirmishOwners(g, settings, playerFaction == 0 ? hh : mh, playerFaction == 0 ? mh : hh);
+            const std::map<int, int> set = skirmish::ParseLeans(settings.leans);
+            const int step = steps > 0 ? 25 : -25;
+            const Picture& p = drawn ? Picture{ pictureX, pictureY, pw, ph, labels } : lastPicture;
+            if (p.w > 0 && mouseX >= p.x - 2 && mouseX < p.x + p.w + 2 && mouseY >= p.y + p.h + 2 && mouseY < p.y + p.h + 15)
+            {
+                std::map<int, int> all;
+                for (int s = 1; s <= g.count; s++)
+                    if (s != hh && s != mh) all[s] = std::clamp(LeanOf(g, s, start, set) + step, -100, 100);
+                barLeans = skirmish::LeansText(all);
+                return Command{ CmdLean, -1 };
+            }
+            const int sector = SectorAt(mouseX, mouseY);
+            if (sector < 1 || sector == hh || sector == mh) return std::nullopt;
+            const int next = std::clamp(LeanOf(g, sector, start, set) + step, -100, 100);
+            return Command{ CmdLean, sector * 1000 + next + 100 };
+        }
 
         // (round 511) the homes: the original's earth's moved by the settings (homes=), a made earth's its own
         int HumanHome(const warmap::Geography& g) const { return !settings.Multiverse() && settings.humanHome ? settings.humanHome : g.humanHome; }
@@ -61,6 +125,7 @@ namespace wow
             const int playerFaction = std::clamp(settings.faction, 0, 1);
             if (settings.kind == skirmish::Kind::Battle)
             {
+                firm.clear();
                 const int defenders = settings.defends == 1 ? playerFaction : 1 - playerFaction;
                 const int attackers = settings.civilWar == 1 ? playerFaction : 1 - defenders;
                 if (settings.from >= 1 && settings.from <= g.count) side[size_t(settings.from)] = attackers;
@@ -70,6 +135,8 @@ namespace wow
             const int hh = HumanHome(g), mh = MartianHome(g);
             const int home = playerFaction == 0 ? hh : mh, away = playerFaction == 0 ? mh : hh;
             const warmap::SkirmishStart start = warmap::SkirmishOwners(g, settings, home, away);
+            firm.assign(size_t(warmap::SectorCapacity) + 1, 1.0);
+            for (int s = 1; s <= g.count; s++) firm[size_t(s)] = std::fabs(start.lean[size_t(s)]);   // (round 563)
             for (int s = 1; s <= g.count; s++)
             {
                 const int o = start.owner[size_t(s)];
@@ -89,13 +156,24 @@ namespace wow
             if (!on || !shown || !shown->get()) return;
             const warmap::Geography* g = shown->get();
             if (g->labels.empty() || g->width <= 0 || g->height <= 0) return;
-            const Rect r = Area();
+            Rect r = Area();
+            // (round 563) beside, as tall as the menu's rows (its panel's edges a little past them), centred on them
+            if (beside)
+            {
+                const auto [lo, hi] = RowsSpan();
+                if (lo < hi)
+                {
+                    // the same room above and below the rows' middle, so the earth's middle is level with theirs
+                    const int middle = (lo + hi) / 2, half = std::min({ (hi - lo) / 2 + 8, middle - r.y, r.y + r.h - middle });
+                    if (half > 60) { r.y = middle - half; r.h = 2 * half; }
+                }
+            }
             if (g != drawn || r.w != drawnW || r.h != drawnH)
             {
                 const std::vector<int> side = Sides(*g);
                 counts = { 0, 0, 0 };
                 for (int s = 1; s <= g->count; s++) counts[size_t(side[size_t(s)])]++;
-                const double scale = std::max(double(g->width) / r.w, double(g->height) / (r.h - 24));
+                const double scale = std::max(double(g->width) / r.w, double(g->height) / (r.h - Below()));
                 pw = std::max(1, int(g->width / scale));
                 ph = std::max(1, int(g->height / scale));
                 std::vector<int> lab(size_t(pw) * size_t(ph));
@@ -106,6 +184,7 @@ namespace wow
                         const int l = g->labels[size_t(sy) * size_t(g->width) + size_t(sx)];
                         lab[size_t(y) * size_t(pw) + size_t(x)] = l >= 1 && l <= g->count ? l : 0;
                     }
+                labels = lab;
                 picture.assign(lab.size(), 0);
                 const uint32_t colour[3] = { human, martian, none };
                 for (int y = 0; y < ph; y++)
@@ -117,6 +196,12 @@ namespace wow
                         if (x + 1 < pw && lab[size_t(y) * size_t(pw) + size_t(x + 1)] != l) edge = true;
                         if (y + 1 < ph && lab[size_t(y + 1) * size_t(pw) + size_t(x)] != l) edge = true;
                         uint32_t c = l == 0 ? 0xFF1E3248u : colour[side[size_t(l)]];
+                        // (round 563) a war map's sector shaded by how firmly it's held: full colour at 100%, darker toward 0
+                        if (l && side[size_t(l)] != 2 && size_t(l) < firm.size())
+                        {
+                            const double k = 0.45 + 0.55 * std::clamp(firm[size_t(l)], 0.0, 1.0);
+                            c = 0xFF000000u | (uint32_t(((c >> 16) & 0xFF) * k) << 16) | (uint32_t(((c >> 8) & 0xFF) * k) << 8) | uint32_t((c & 0xFF) * k);
+                        }
                         if (edge && l) c = 0xFF101010u;
                         // the homes marked (a war map's): dots of white
                         if (l && settings.kind != skirmish::Kind::Battle && (l == HumanHome(*g) || l == MartianHome(*g)) && ((x + y) & 3) == 0) c = 0xFFF0F0F0u;
@@ -131,8 +216,10 @@ namespace wow
                 const int sx = canvas.OriginX() + x, sy = canvas.OriginY() + y;
                 if (sx >= 0 && sy >= 0 && sx < W && sy < H) px[size_t(sy) * size_t(W) + size_t(sx)] = c;
             };
-            const int left = r.x + (r.w - pw) / 2, top = beside ? r.y + (r.h - 24 - ph) / 2 : r.y;
+            const int left = r.x + (r.w - pw) / 2, top = beside ? MiddleTop(r) : r.y;
             pictureX = left; pictureY = top;
+            if (lastPicture.x != left || lastPicture.y != top || lastPicture.labels.size() != labels.size()) lastPicture = Picture{ left, top, pw, ph, labels };
+            else if (lastPicture.labels != labels) lastPicture.labels = labels;
             // a dark ground a pixel round the earth and the bar
             for (int y = top - 2; y < top + ph + 16; y++)
                 for (int x = left - 2; x < left + pw + 2; x++) put(x, y, 0xFF06080Cu);
@@ -143,6 +230,36 @@ namespace wow
             const int hw = pw * counts[0] / total, mw = pw * counts[1] / total;
             for (int y = top + ph + 4; y < top + ph + 12; y++)
                 for (int x = 0; x < pw; x++) put(left + x, y, x < hw ? human : x >= pw - mw ? martian : none);
+            // (round 563) Swap homes, a button under the bar
+            if (SwapShown())
+            {
+                const Rect b = SwapRect();
+                const bool over = mouseX >= b.x && mouseY >= b.y && mouseX < b.x + b.w && mouseY < b.y + b.h;
+                for (int y = 0; y < b.h; y++)
+                    for (int x = 0; x < b.w; x++)
+                        put(b.x + x, b.y + y, x == 0 || y == 0 || x == b.w - 1 || y == b.h - 1 ? 0xFF8C7A50u : over ? 0xFF3A3222u : 0xFF1E1A12u);
+                canvas.DrawString(0x73, swapLabel, Rect{ b.x, b.y, b.w, b.h }, TextCentreX | TextCentreY);
+            }
+            // (round 563) a home being dragged: the sector under the mouse lit in white dots, a square in the side's colour
+            if (dragging)
+            {
+                const int under = SectorAt(mouseX, mouseY);
+                if (under > 0)
+                    for (int y = 0; y < ph; y++)
+                        for (int x = 0; x < pw; x++)
+                            if (labels[size_t(y) * size_t(pw) + size_t(x)] == under && ((x + y) & 1) == 0) put(left + x, top + y, 0xFFF0F0F0u);
+                const uint32_t c = dragging == 1 ? human : martian;
+                for (int y = -4; y <= 4; y++)
+                    for (int x = -4; x <= 4; x++) put(mouseX + x, mouseY + y, std::abs(x) == 4 || std::abs(y) == 4 ? 0xFFF0F0F0u : c);
+            }
+        }
+        // (round 563) the sector at a point on the screen (0 the sea or off the earth)
+        // (the last one drawn's, kept across the menu made again, so a turn of the wheel straight after another finds it)
+        int SectorAt(int x, int y) const
+        {
+            const Picture& p = drawn ? Picture{ pictureX, pictureY, pw, ph, labels } : lastPicture;
+            if (x < p.x || y < p.y || x >= p.x + p.w || y >= p.y + p.h || p.labels.empty()) return 0;
+            return p.labels[size_t(y - p.y) * size_t(p.w) + size_t(x - p.x)];
         }
         // the count of sectors each side holds at the start (for the tests and the log)
         std::array<int, 3> Counts() const { return counts; }
@@ -151,6 +268,31 @@ namespace wow
         // (the menu is made again after each click, so the last click is kept here, as the earth editor's)
         std::optional<Command> OnMouseButton(int x, int y, bool down) override
         {
+            // (round 563) a home dropped: the sector under the mouse, if it isn't where it was
+            if (!down && dragging)
+            {
+                const int side = dragging - 1, from = dragFrom, to = SectorAt(x, y);
+                dragging = 0;
+                if (to > 0 && to != from) return Command{ CmdHome, side * 100 + to };
+                return std::nullopt;
+            }
+            if (down && on && drawn && SwapShown())
+            {
+                const Rect b = SwapRect();
+                if (x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h) return Command{ CmdHome, SwapHomes };
+            }
+            if (down && on && dragHomes && drawn && shown && shown->get() && settings.kind != skirmish::Kind::Battle)
+            {
+                const int at = SectorAt(x, y);
+                const warmap::Geography& g = *shown->get();
+                if (at > 0 && (at == HumanHome(g) || at == MartianHome(g)))
+                {
+                    dragging = at == HumanHome(g) ? 1 : 2;
+                    dragFrom = at;
+                    mouseX = x; mouseY = y;
+                    if (!beside) return std::nullopt;
+                }
+            }
             if (down && on && beside && drawn && settings.kind != skirmish::Kind::Battle && x >= pictureX && y >= pictureY && x < pictureX + pw && y < pictureY + ph)
             {
                 static uint64_t lastTicks = 0;
@@ -159,12 +301,12 @@ namespace wow
                 const bool twice = now - lastTicks < 450 && std::abs(x - lastX) + std::abs(y - lastY) < 6;
                 lastTicks = twice ? 0 : now;
                 lastX = x; lastY = y;
-                if (twice) return Command{ CmdDraw, 0 };
+                if (twice) { dragging = 0; return Command{ CmdDraw, 0 }; }
                 return std::nullopt;
             }
             return Menu::OnMouseButton(x - Shift(), y, down);
         }
-        void OnMouseMove(int x, int y) override { Menu::OnMouseMove(x - Shift(), y); }
+        void OnMouseMove(int x, int y) override { mouseX = x; mouseY = y; Menu::OnMouseMove(x - Shift(), y); }
         int CursorAt(int x, int y) const override { return Menu::CursorAt(x - Shift(), y); }
         int TipOwner(int x, int y) const override { return Menu::TipOwner(x - Shift(), y); }
     private:
@@ -173,5 +315,12 @@ namespace wow
         mutable std::vector<uint32_t> picture;
         mutable int pw = 0, ph = 0;
         mutable std::array<int, 3> counts{};
+        mutable std::vector<int> labels;            // (round 563) each picture pixel's sector
+        mutable std::vector<double> firm;           // (round 563) each sector's hold, 0-1 (a war map's)
+        using Picture = MapPreviewPicture;
+        inline static Picture lastPicture;
+        int dragging = 0, dragFrom = 0;             // (round 563) 1 the Humans' home held, 2 the Martians'
+        // (the menu's made again after every change, so the mouse kept across them: the wheel turned again where it was)
+        inline static int mouseX = -100, mouseY = -100;
     };
 }

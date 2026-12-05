@@ -821,3 +821,28 @@ TEST("state browser: the research by its own counts, an item's state and hours s
     CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.1.state").value, std::string("1"));
     CHECK_EQ(find(all, "research.HRSH.plan.0.page.1.item.0.hours").value, std::string("5"));
 }
+
+// (round 562, V034-PLAN.md 5.5) the battle a game opens on: opening= in a war map's seed line (home, front or a sector),
+// and a custom campaign's "opening battle ="
+#include "core/Skirmish.h"
+TEST("opening battle: opening= kept in a war map's seed line; a custom campaign's opening battle")
+{
+    for (const char* v : { "home", "front", "7" })
+    {
+        auto s = wow::skirmish::Parse(std::string("v1 kind=warmap opening=") + v);
+        CHECK(s.has_value());
+        if (!s) continue;
+        CHECK(s->opening == (std::string(v) == "home" ? -1 : std::string(v) == "front" ? -2 : 7));
+        CHECK(wow::skirmish::Describe(*s).find(std::string(" opening=") + v) != std::string::npos);
+    }
+    auto none = wow::skirmish::Parse("v1 kind=warmap");
+    CHECK(none && none->opening == 0 && wow::skirmish::Describe(*none).find("opening") == std::string::npos);
+    auto battle = wow::skirmish::Parse("v1 kind=battle opening=home");     // (a battle has no opening of its own)
+    CHECK(battle && wow::skirmish::Describe(*battle).find("opening") == std::string::npos);
+    std::vector<std::string> warnings;
+    bool ok = false;
+    wow::CustomCampaign c = wow::CustomCampaign::Parse("kind = human\nopening battle = 12\n", "Open.txt", warnings, ok);
+    CHECK(ok && c.openingBattle == 12 && warnings.empty());
+    c = wow::CustomCampaign::Parse("kind = human\nopening battle = soon\n", "Bad.txt", warnings, ok);
+    CHECK(c.openingBattle == 0 && warnings.size() == 1);
+}

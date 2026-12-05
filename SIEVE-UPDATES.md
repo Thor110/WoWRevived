@@ -206,6 +206,8 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 563 | 563 (the engine at 383) | - | - | WoWEngine only: the Skirmish menu's earth as a small editor (homes dragged, leans=) |
+| 562 | 562 (the engine at 383) | - | - | WoWEngine only: the opening battle (opening=, "opening battle ="); make_release's zip name |
 | 561 | 561 (the engine at 383) | - | - | WoWEngine only: road, railway and bridge brushes in the battle map editor (roads=) |
 | 560 | 560 (the engine at 383) | - | - | WoWEngine only: the side swap's full swap; the demo battles' own menu; the Skirmish earth beside the menu |
 | 559 | 559 (the engine at 383) | - | - | WoWEngine only: WoWEngine.ini, the menus laid out from a file; make_release finds Visual Studio's CMake |

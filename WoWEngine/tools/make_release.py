@@ -326,9 +326,11 @@ def main():
         # workflow does) when resources/original doesn't have them already; a release without them can't start the
         # original game, so it isn't made
         if (ROOT / 'resources' / 'original' / 'WoW_patched.exe').exists():
-            for name, path in original_dlls().items():
-                shutil.copy2(path, out / 'resources' / 'original' / name)
-                print('  resources/original/' + name + ' (built from WoWPatches)')
+            # (round 562, the owner: the zip came out as _inmm.dll.zip, its folder _inmm.dll: this loop's name was the
+            # release's own, left as the last DLL's) its own names, the release's name kept
+            for dll, path in original_dlls().items():
+                shutil.copy2(path, out / 'resources' / 'original' / dll)
+                print('  resources/original/' + dll + ' (built from WoWPatches)')
 
     # (round 381, the owner) a WoWInstaller shortcut beside the programs for each system, so it's plain where to
     # begin: it starts WoWLauncher, which installs the game from the discs and then takes the shortcut away

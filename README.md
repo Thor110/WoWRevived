@@ -1018,6 +1018,22 @@ network match.
 - **Made icons**: `WoWEngine --make-icons` draws a Build List icon for every type the game has none for (houses, lamps, trees, rocks, the pod: 349 a side) from its own model on the side's icon frame, into Icons/Made; [Modern] "Made icons" draws them.
 - **Moved homes**: a random campaign on the original map can put either side's home in any sector (Skirmish, More choices, Humans' home and Martians' home; `homes=H:M` in the seed line). The capital's HQ and the home's base are fitted to the new sector's ground, and the old home gets an ordinary command post.
 - **Map preview**: on by default ( [Modern] "Map preview" = 0 turns it off; the Original preset does too; Display Settings' *Skirmish map* row ), the Skirmish menus show the war map you're about to play beside the menu, as the earth editor shows its earth ( a double click on a war map's earth opens its drawing; 2 shows it small in the menu's margin instead ), each sector in its side's colour (the Humans green, the Martians red, no one grey) and a bar of the shares under it, worked out by the same code that makes the game.
+- **The Skirmish menu's earth as a small editor** ( a war map's or a Multiverse earth's, with Map preview on ): drag
+  either side's dotted home to another sector ( the Humans' home to Southampton, the Martians' to London; dropped on the
+  other home, the two swap ), turn the **mouse wheel over a sector** to step who holds it by 25% ( up toward the Humans'
+  green, down toward the Martians' red, 0 no one's ), or over the **bar of shares** under the earth to move every sector
+  at once. Each sector is shaded by how firmly it's held. All of it goes into the seed line ( `homes=`, `leans=` ), so the
+  game starts exactly as shown. A **Swap HQs** button under the bar trades the two homes, wherever the earth is shown
+  ( the Skirmish menu and More choices ). The earth sits level with the middle of the menu's rows beside it. A home
+  can't be dropped on a sector the sea cuts off ( a lone island like the Isle of Man, where neither side could build up )
+  unless `[Modern] "Homes on islands"` is 1 ( More choices' *Homes on islands* ), and a made earth always puts both homes
+  on its largest land.
+  `[Modern] "Drag homes on the map"` ( 1, More choices' *Drag the homes on the map* ) turns the dragging and the wheel off.
+- **Opening battle**: a game can open on a battle map rather than the war map, and go on to the war map when the battle's
+  over. A random campaign's More choices, *Opening battle*: your home attacked, or the front ( one of the enemy's sectors
+  beside yours, for you to take ); `opening=home`, `opening=front` or a sector's number in the seed line. A custom
+  campaign's file takes `opening battle = <sector>`: that sector's battle, with what its start file has there, so a
+  battle map made by hand in the editor is the campaign's first level.
 - **Neutral sectors**: a random campaign can start with sectors no one holds, from none to every sector but the two homes. More choices on the Skirmish menu, *Neutral sectors*, or `neutral=` (0-100) in the seed line.
 - **Seed chains**: skirmish seeds played one after another. Ctrl+L on the Skirmish menu, then Seed chains; each result offers Next in the chain, and Add to my chain keeps a game you liked in `SaveGame\Chains\My chain.txt`. Any text file of seed lines there (or in a mod's `Multiverse\Chains`) is a chain.
 - **Saved seeds**: Ctrl+L in any seed box (the Skirmish menu, the earth editor, the campaign maker) lists every seed the game has kept (past skirmishes, Multiverse saves, seed files, mods' seeds); pick one to load it.

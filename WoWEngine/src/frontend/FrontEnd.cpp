@@ -29,6 +29,7 @@
 #include "core/Package.h"
 #include "core/Fractal.h"
 #include "core/SettingsTable.h"
+#include "frontend/MapPreview.h"
 #include "core/InputNames.h"
 #include "core/Seasons.h"
 
@@ -2305,28 +2306,26 @@ namespace wow
                     }
                     else editorStartSector = 0;
                     editorStartSeed = 0;
-                    // (round 369, a developer's: WOWENGINE_MULTIVERSE_BATTLE=<sector> starts a battle there at once,
-                    // attacked from a neighbour, to see a Multiverse battle on its borrowed land; docs/TESTING.md)
-                    const char* battleAt = std::getenv("WOWENGINE_MULTIVERSE_BATTLE");
-                    if (skirmishCampaign->Multiverse() && battleAt && std::atoi(battleAt) >= 1 && std::atoi(battleAt) <= warmap::Count())
-                    {
-                        skirmish::Settings b = *skirmishCampaign;
-                        b.kind = skirmish::Kind::Battle;
-                        b.sectors = 0;
-                        b.sector = std::atoi(battleAt);
-                        b.defends = 1;
-                        b.from = warmap::Neighbours(b.sector)[0];
-                        b.base = 1;
-                        if (b.from > 0 && map->MakeSkirmishBattle(b))
-                        {
-                            skirmishCampaign.reset();
-                            BriefingTransition();
-                            Execute({ Briefing::Id, 0 });
-                            break;
-                        }
-                    }
+                    // (round 562, V034-PLAN.md 5.5) opening=: the game opens on a battle, made as a battle skirmish's in
+                    // the sector chosen, and goes on to the war map when it's over. (Round 369, a developer's:
+                    // WOWENGINE_MULTIVERSE_BATTLE=<sector> the same, the sector attacked; docs/TESTING.md)
+                    int opening = skirmishCampaign->opening;
+                    if (const char* battleAt = std::getenv("WOWENGINE_MULTIVERSE_BATTLE"); battleAt && std::atoi(battleAt) >= 1) opening = std::atoi(battleAt);
+                    if (opening && OpenWithBattle(*map, *skirmishCampaign, opening)) { skirmishCampaign.reset(); break; }
                 }
                 skirmishCampaign.reset();
+            }
+            // (round 562, V034-PLAN.md 5.5) a custom campaign's "opening battle =": fought at once with what its start
+            // file has in the sector (a battle map made by hand in the editor as its first level), the war map after
+            else if (customCampaign && customChosen.openingBattle)
+            {
+                if (WarMap* map = ActiveWarMap(); map && map->OpenBattle(customChosen.openingBattle))
+                {
+                    SDL_Log("Custom campaign: opening on sector %d's battle", customChosen.openingBattle);
+                    BriefingTransition();
+                    Execute({ Briefing::Id, 0 });
+                }
+                else SDL_Log("Custom campaign: opening battle %d left out: both sides need something there", customChosen.openingBattle);
             }
             break;
         case CmdLoadSlot:
@@ -4173,6 +4172,8 @@ namespace wow
     {
         if (!steps) return;
         if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
+        if (auto* p = dynamic_cast<MapPreviewMenu*>(screen.get()))                                   // (round 563)
+            if (auto c = p->WheelAt(steps)) { Execute(*c); return; }
         if (WarMap* map = dynamic_cast<WarMap*>(screen.get()); map && map->EditorWheel(steps)) return;   // (round 464)
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->Walking()) { b->WalkWheel(steps); return; }  // (round 544)
         ZoomBattle(steps);

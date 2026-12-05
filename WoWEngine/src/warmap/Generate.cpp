@@ -1082,13 +1082,18 @@ namespace wow::warmap
         }
         int homeA = 1, homeB = sectors;
         {
+            // (round 563) both homes on the mainland, the largest land: never a lone island neither side could build
+            // up from (another island had counted as farthest of all)
+            const std::vector<bool> mainland = warmap::Mainland(*g);
             int bestHops = -1;
             double bestDist = -1;
             for (int a = 1; a <= sectors; a++)
             {
+                if (!mainland[size_t(a)]) continue;
                 const auto d = hops(a);
                 for (int b = a + 1; b <= sectors; b++)
                 {
+                    if (!mainland[size_t(b)]) continue;
                     const double dx = way[size_t(a)].first - way[size_t(b)].first, dy = way[size_t(a)].second - way[size_t(b)].second;
                     const double e = dx * dx + dy * dy;
                     const int h = d[size_t(b)] >= 999 ? 50 : d[size_t(b)];     // (another island: as far as any)

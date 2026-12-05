@@ -58,6 +58,15 @@ namespace wow
             const size_t count = std::min(others.size(), (others.size() * size_t(s.neutral) + 50) / 100);
             for (size_t i = 0; i < count; i++) noOne[size_t(others[i])] = true;
         }
+        // (round 563) the sectors leaned by hand (leans=, the Humans' way positive): over the draw and neutral=, the
+        // homes left as they are
+        for (const auto& [sector, percent] : skirmish::ParseLeans(s.leans))
+        {
+            if (sector < 1 || sector > g.count || sector == home || sector == away) continue;
+            const double v = percent / 100.0 * (s.faction == 1 ? -1.0 : 1.0);
+            out.lean[size_t(sector)] = v;
+            noOne[size_t(sector)] = std::fabs(v) <= 0.15;
+        }
         for (int sector = 1; sector <= g.count; sector++)
         {
             const int o = noOne[size_t(sector)] ? 2 : out.lean[size_t(sector)] > 0 ? 0 : 1;

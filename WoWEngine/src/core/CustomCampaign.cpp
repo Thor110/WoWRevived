@@ -128,6 +128,13 @@ namespace wow
                 if (value.empty() || !end || *end) { warnings.push_back(where + key + (sector ? " is a sector's number (0 drawn, 1 to 30)" : " is a number (0 drawn, 1 to 4)")); continue; }
                 (sector ? c.podSector : c.podLoad) = int(std::clamp(v, 0L, sector ? 30L : 4L));
             }
+            else if (key == "opening battle")     // (round 562)
+            {
+                char* end = nullptr;
+                const long v = std::strtol(value.c_str(), &end, 10);
+                if (value.empty() || !end || *end) { warnings.push_back(where + "opening battle is a sector's number (0 none, 1 to 50)"); continue; }
+                c.openingBattle = int(std::clamp(v, 0L, 50L));
+            }
             else if (key == "pod units")
             {
                 if (value.find_first_not_of("0123456789, \t") != std::string::npos) { warnings.push_back(where + "pod units is a list of unit types, as 62, 89, 91"); continue; }
@@ -151,7 +158,7 @@ namespace wow
             // (the pods are the Martians' against the Humans: never in a civil war, WarMap::DropPod)
             if (podsGiven && c.pods) warnings.push_back("a civil war has no pods: pods = on left out");
             c.pods = false;
-            c.layout = CivilWarLayout::ParseLines(text, c.kind, { "name", "author", "kind", "start", "pods", "pod count", "pod hours", "pod sector", "pod load", "pod units", "hue humans", "hue martians", "hue civil war other side" }, warnings);
+            c.layout = CivilWarLayout::ParseLines(text, c.kind, { "name", "author", "kind", "start", "pods", "pod count", "pod hours", "pod sector", "pod load", "pod units", "opening battle", "hue humans", "hue martians", "hue civil war other side" }, warnings);
         }
         else if (layoutLines)
             warnings.push_back("the layout's lines (player, other, neutral, copy) are for a civil war: left out");

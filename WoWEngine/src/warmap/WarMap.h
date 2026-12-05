@@ -206,6 +206,9 @@ namespace wow
         // (round 555) a network skirmish's battle: waiting, and its box raised as a campaign's battle raises it, either
         // player's Defend / Attack starting it for both
         void QueueBattle(int sector);
+        // (round 562, V034-PLAN.md 5.5) the battle a game opens on: the sector's, when both sides have units or buildings
+        // there, waiting to be fought at once (no box); false if one side has nothing there
+        bool OpenBattle(int sector);
         bool SkirmishHome(int side, int& x, int& y) const
         {
             if (side < 0 || side > 3 || !skirmishHomes[side][0]) return false;

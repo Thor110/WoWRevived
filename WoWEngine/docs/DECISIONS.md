@@ -5,6 +5,86 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 563
+
+- **The owner: "the user could toggle a setting and move either factions hq with a drag around in the sectors of the
+  warmaps minimap ... try to generate parliament in southampton or grampian mountains ... I just want to make sure that
+  you could drag the little dashed HQs on the main menu warmap preview and rearrange the map, from the main menu, a mini
+  editor essentially outside of the main editor"**: the Skirmish menus' earth (Map preview) takes drags of the homes,
+  written as homes= (round 511's, which the More choices rows stepped through one at a time); on the other home, they
+  swap. [Modern] "Drag homes on the map", on More choices.
+- **The owner: "the user can grab and poke or prod or alter or mouse wheel any thing on screen, including the minimap
+  preview ... adjust strength from neutral 0 to 100% green or -100% red ... the same kind of controls you would have in
+  the warmap editor, but not as many ... it becomes a mini window of the real warmap editor and can double click through
+  to a full screen battlemap editor"** and **"make sure you could basically scroll the green or the red side of the
+  health or hq such that its strength grows to its limits and or becomes neutral ... adjust the strength vectors of the
+  seed system via the mouse wheel over the warmap mini preview sectors"**: the wheel over a sector steps its lean by 25
+  (leans= in the seed line, the Humans' way positive, so it reads the same whichever side is played; under 16 either
+  way no one's), over the bar of shares every sector at once; sectors shaded by their hold so the steps show. The rest
+  (more of the war map editor's controls there, a double click through to a sector's battle map editor and back to the
+  menu) is V034-PLAN.md 5.7. **"or partially done, but this way it goes back to and or comes from the main menu warmap
+  mini preview"**: noted there: the editors opened from the preview come back to it.
+- **The owner: "make it so that there is a swap hq toggle button available in any place the warmap mini preview
+  appears"**: a Swap HQs button under the bar (first "Swap homes"; **"you could make the button say "Swap HQ" instead
+  of "Swap homes" it might make more sense at least for the English translation"**: "Swap HQs", both being traded, and
+  the other languages their own short words for HQ), on every menu that shows the earth (a war map's or a Multiverse earth's;
+  a one battle skirmish has no homes to swap); written as homes= like a drag.
+- **The owner: "if you could also centre the preview of the mini warmap as per the height of the menu alongside it
+  accordingly that would be great so that it isnt vertically misaligned"**: the earth's room is set about the middle of
+  the menu's rows (from the first row's top to the last's bottom), as tall as fits both ways, so it's level whatever the
+  menu's length.
+- **The owner: "might need special rules that martians and or humans cant start on just the isle of man of whichever
+  small single piece of land there is that exists because it is impossible to build up from there unless we eventually
+  add sea faring units and more stuff like that"**: a made earth's homes go only on its largest land (warmap::Mainland,
+  the largest group joined by land borders); before, another island counted as farthest of all, so a home could land on
+  one. A home dragged on the menu's earth can't be dropped on a cut-off sector unless [Modern] "Homes on islands" (0,
+  More choices). A homes= typed in the seed line is kept as written. Sea-going units would lift it (a later system).
+- **The owner: "plus we could also try to make sure that if you choose the original british isles map and try to pump
+  it up with more sectors it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall
+  original shape throughout the sectors, I think we already do this"**: not yet: an earth of the original's shape always
+  has its 30 (the count asked is set back), and the drawing screen's Split cuts one sector by a line. **"splitting
+  sectors into smaller sectors and completely customising sectors was possible through all the tools anyway or should
+  be a new brush or button for breaking sectors down, we should try to make sure that battle map to war map scales and
+  ratios all make sense unless otherwise specified"**: V034-PLAN.md 5.8 (the original's sectors broken into parts past
+  30, a Break up button) and 5.9 (battle maps in proportion to their sectors).
+- **The owner: "that rule should apply in general to single sector sea only accessible spaces, unless the rule ever
+  needs disabling if units get made to resolve the issue such as more martian flying machines or lifting machines ...
+  martian flying machines could get the option to carry units ... then they could carry a handler or digger
+  construction unit"; "it could perhaps just not fire back while carrying those units"; "that limit could still exist if
+  these new units arent enabled and or that limit is enabled"; "reuse the scaffolding from human blimps maybe"**: the
+  rule is any sector no land border joins to the largest land (the original's Isle of Man, sector 5, among them);
+  carrying flying machines are V034-PLAN.md 5.10, an option, with the island rule kept while it's off.
+- **The owner: "we dont need the temp test mod I think I can delete that old folder now we have proper generation of
+  warmaps sorted in engine"; "I will on the next commit delete the mods folder entry and maybe we can make a markdown for
+  hosted mods made by users"**: agreed: nothing in the engine reads WoWEngine-Mods (HANDOFF.md says so); its world map
+  plan lives on in V034-PLAN.md (Phase 3's real-world earth, the far future's world map). The owner deletes the folder;
+  a list of hosted mods made by users fits 6.2 (a COMMUNITY-MODS.md, each a name, author, link and the build it needs).
+- **The owner: "the ability to have a factions category for custom factions through the mods and more to make sure all
+  factions can play all factions across all networks or substitute similar factions or something like that, a future
+  system maybe"**: with 6.2 (F4, K2): a Factions category of mods; a network match checks both machines have each
+  faction, and where one doesn't, a similar one stands in.
+- **leans= never drawn from the seed** and only written when set, so every line plays as it did.
+
+## Round 562
+
+- **The owner: "At some point we need to run a multi agent semi informed review, where agents are given some
+  understanding of the game and then allowed to try and play the game and try out all the new modes and options. From
+  there they can make bug reports and suggestions for improvements, new modes or options for the project as a whole. I
+  think after we are done with all of the phases we should do that, so plan that for the final phase."**: V034-PLAN.md
+  8.1 is that review, at the end of Phase 8 once every other phase is done: agents given a short brief of the game
+  (semi informed, not the code), each playing a share of the modes and options, reporting bugs, improvements and new
+  modes or options in docs/review.
+- **The owner: "Continue with the current phase work"**: round 562 is 5.5, a battle map as a game's opening.
+- **An opening battle, not a new kind of game**: a war map game (random, Multiverse or custom) opens on one battle and
+  its end goes back to the war map as any campaign battle's does, so everything after it is the campaign as it was.
+  A random campaign's battle is made as a battle skirmish's in the sector (home attacked, or the front); a custom
+  campaign's is fought with what its start file has in the sector, so the battle map editor makes its first level.
+- **The owner: "also it seens the zip and the folder is now named _inmm instead of WoWEngine and its version
+  number"**: make_release.py's loop over the two DLLs used the release's own variable for each DLL's name; fixed.
+  **"both smack and inmm probably need swapping in accordingly alongside the exe when on a windows installed, not kept
+  on non windows installs"**: already so: only the Windows release carries resources/original, and the launcher copies
+  the exe and both DLLs into the game's folder before every start of the original (round 557).
+
 ## Round 561
 
 - **The owner: "excellent work, repo updated, continue working through phase 5"**: round 561 is 5.6, the road,

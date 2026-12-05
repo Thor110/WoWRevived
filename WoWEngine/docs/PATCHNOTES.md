@@ -8,6 +8,26 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-563 (round 563, v0.3.4 update 563)
+
+- **The Skirmish menu's earth as a small editor**: drag the dotted homes to any sector; the mouse wheel over a sector
+  steps who holds it by 25% (green the Humans', red the Martians', 0 no one's), over the bar under the earth every sector
+  at once; sectors shaded by how firmly they're held. Kept in the seed line (homes=, leans=). [Modern] "Drag homes on the
+  map", on More choices.
+- **Swap HQs** under the earth's bar wherever it's shown; the earth centred on the height of the menu's rows beside it.
+- **No homes on lone islands**: a made earth puts both homes on its largest land (another island had counted as the
+  farthest sector of all, so a home could start on one); a dragged home can't go on a cut-off sector unless [Modern]
+  "Homes on islands" (More choices).
+
+## WoWEngine-update-562 (round 562, v0.3.4 update 562)
+
+- **The opening battle** (V034-PLAN.md 5.5): a game can open on a battle map and go on to the war map after it. A random
+  campaign's More choices, Opening battle (your home attacked, or the front for you to take), opening= in the seed line;
+  a custom campaign's "opening battle =" a sector, fought with what its start file has there, so a battle map made by
+  hand is the campaign's first level.
+- **Fix: make_release.py named the release after a DLL**: building the original game's DLLs left the zip as
+  _inmm.dll.zip and its folder as _inmm.dll; they're WoWEngine-v<version> again.
+
 ## WoWEngine-update-561 (round 561, v0.3.4 update 561)
 
 - **Road, railway and bridge brushes in the battle map editor** (V034-PLAN.md 5.6, TASKLIST A6b): L a road, K a

@@ -79,6 +79,13 @@ The settings:
             without them the player's own or a mod's. Like the count and hours, the campaign's own always
             stand over the player's settings, so it plays as its maker set it.
 
+    opening battle
+            A sector's number (1-50): the campaign opens on that sector's battle rather than the war map,
+            fought at once with what the start file has there (both sides need something in it), and the war
+            map carries on when it's over. Make the sector's battle map by hand in the battle map editor (its
+            ground, roads, scenery and forces kept with the start file) and it's the campaign's first level.
+            Optional: without it the campaign opens on the war map, as the original's.
+
     hue humans, hue martians, hue civil war other side
             The campaign's own battle colours: each side's turned round the colour wheel, in degrees
             (0 to 359), as Game Options > Colours turns them. For example

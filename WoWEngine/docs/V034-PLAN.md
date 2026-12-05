@@ -600,6 +600,13 @@ stretch of the map's own picture picked up with Shift, curved or straight; kept 
 line as roads=; J's bridge between two clicks. The owner's train station building and matter transfer station noted
 as TASKLIST A6c and A6d. Next: 5.5.
 
+(Round 562) 5.5: the opening battle, a war map game opening on a battle map and going on to the war map (opening= in a
+random campaign's line, More choices' Opening battle; a custom campaign's "opening battle ="). Left of 5.5: the larger
+battle maps and groups for large multiplayer games. 8.1 now the owner's multi-agent semi-informed review.
+
+(Round 563) 5.7 begun: the Skirmish menus' earth as a small war map editor: the homes dragged, each sector's hold set by
+the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions category noted.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -621,6 +628,46 @@ as TASKLIST A6c and A6d. Next: 5.5.
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
 - [x] 5.4 (round 560: [Modern] "Side swap" = 2; Display Settings' Demo battles) Side swap's full swap (Q2); the demo's own menu (V5)
+- [~] 5.5 A battle map as a game's starting level (round 460, the owner: "in theory you could craft a battle map for
+  specific conditions and use scripts to craft it as well, then use that as the starting level for specially crafted
+  custom campaigns, note that somewhere the ability to use a battle map as the starting level or entry point to a game
+  rather than the warmap, then return to the warmap, along with super larger battlemaps and all the other before
+  scaled systems and ideas, IE : live battlemap to warmap level transition and groups to aid with making large
+  multiplayer more viable"): a custom campaign (or a skirmish) that opens on a battle map made by hand or by a script
+  (as the drawing scripts make earths), the war map coming after it; the live move between the two (a battle's end
+  handing straight on to the war map and back) and groups as the way large multiplayer games stay manageable; with
+  larger battle maps (the scales noted before) (Round 562: the opening battle: a random campaign's opening=home/front/N, More choices' Opening battle; a custom
+  campaign's "opening battle =", fought with its start file's own forces, the war map after. Left: the larger battle
+  maps, and groups for large multiplayer games.)
+- [~] 5.7 (round 563, the owner: "a mini window of the real warmap editor and can double click through to a full screen
+  battlemap editor really easy from double clicking onto sectors"; "this way it goes back to and or comes from the main
+  menu warmap mini preview") The Skirmish menus' earth as a small war map editor. Round 563: the homes dragged (homes=),
+  each sector's hold by the wheel and every sector's by the bar (leans=), shaded by their hold. Left: more of the war map
+  editor's controls there by key (the neutral share, the balance, pods, the hour, each side's weapons on the bar's
+  ends), the homes' own strength, a double click on a sector through to its battle map editor (the earth started for
+  the editor, as the drawing's Ctrl+F4) and Return coming back to the menu and its earth, not the war map. Round 563
+  also: Swap HQs under the bar wherever the earth shows, the earth centred on the menu's rows, and no home on a sector
+  only the sea reaches ([Modern] "Homes on islands", warmap::Mainland)
+- [ ] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
+  it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall original shape"; "should
+  be a new brush or button for breaking sectors down") The original's shape with more than 30 sectors: today an
+  originalShape earth always has the original's 30 (the sector count asked is set back to 30), and the drawing
+  screen's Split cuts one sector by a line. To do: past 30, the original's sectors broken into parts (the biggest first,
+  each part inside its sector, so the original's borders all stay), numbered past 30, each part borrowing its sector's
+  battle map; and a Break up button on the drawing screen (a sector clicked made into 2-4 parts, the wheel the count)
+- [ ] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
+  otherwise specified") Scales: a sector's battle map in proportion to its size on the war map (a split sector's parts
+  smaller maps, a big made sector a larger one, 5.5's larger battle maps), a check that lists any sector whose map is
+  far from its share, and a setting to keep the borrowed maps as they are
+- [ ] 5.10 (round 563, the owner: "martian flying machines could get the option to carry units ... then they could carry
+  a handler or digger construction unit ... it could perhaps just not fire back while carrying those units"; "that
+  limit could still exist if these new units arent enabled and or that limit is enabled"; "reuse the scaffolding from
+  human blimps maybe or just make it look like the flying machines are carrying the other units"; picking up Human
+  units as an attack "a future ability maybe") Flying machines that carry: [Modern] "Flying machines carry" (0), a
+  Martian flying machine lifting one unit (a handling machine, a digger first) across the sea or anywhere, holding its
+  fire while it carries, the unit drawn hung under it (the blimp's scaffolding as the frame); on the war map a counter
+  with one goes over the sea. With it on, a sector only the sea reaches can be reached by both sides, so Homes on
+  islands is offered on with it; off, the island rule stays. Later: picking up a Human unit as an attack
 - [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
@@ -637,7 +684,11 @@ as TASKLIST A6c and A6d. Next: 5.5.
   (Round 560, the owner: "if it isnt simple to integrate the community discord custom campaigns will just have to
   remain things people download and drop into the game accordingly if necessary to make it simpler but a live one
   would be cool in theory": only if simple; otherwise downloads dropped into Campaigns, as now.)
-- [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4)
+- [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4). (Round 563, the owner: "a factions
+  category for custom factions through the mods and more to make sure all factions can play all factions across all
+  networks or substitute similar factions"): a Factions category among the mods; a network match checks each machine has
+  the factions played, and one missing has a similar faction stand in (its kind, side and units by role), said before it
+  starts (K2's factions as plug-ins)
 - [ ] 6.3 Discord's state of play (R12): rich presence's images per mode
 
 ## Phase 7: clean up and refine
@@ -656,18 +707,19 @@ as TASKLIST A6c and A6d. Next: 5.5.
   far future stuff": at the very end, once every phase is done, agents given only the game and its readmes, asked to do each
   thing a player would (draw an earth, play it, edit a battle map), reporting what they couldn't find and what they'd
   change; their reports kept in docs/review
+  (Round 562, the owner: "a multi agent semi informed review, where agents are given some understanding of the game and
+  then allowed to try and play the game and try out all the new modes and options ... make bug reports and suggestions
+  for improvements, new modes or options for the project as a whole ... after we are done with all of the phases"):
+  the final phase's review. Each agent gets a short brief (what the game is, the readmes, how to drive it headless:
+  --skirmish, --open, the screenshot scripts) but not the code; the modes and options are shared out among them (the
+  campaigns and civil wars, skirmishes with every sides / bases / teams / bots choice, random campaigns and the
+  Multiverse, the earth and battle map editors and their brushes, Walk about and the 3D view, network matches, the
+  demo battles, mods and texture packs, every menu's options); each plays its share, reporting bugs (steps, the log,
+  screenshots), what it couldn't find or understand, improvements, and new modes or options it would want; a last
+  pass merges them into one list in docs/review, ranked, for the owner to choose from
 - [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
 - [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
 
-- [ ] 5.5 A battle map as a game's starting level (round 460, the owner: "in theory you could craft a battle map for
-  specific conditions and use scripts to craft it as well, then use that as the starting level for specially crafted
-  custom campaigns, note that somewhere the ability to use a battle map as the starting level or entry point to a game
-  rather than the warmap, then return to the warmap, along with super larger battlemaps and all the other before
-  scaled systems and ideas, IE : live battlemap to warmap level transition and groups to aid with making large
-  multiplayer more viable"): a custom campaign (or a skirmish) that opens on a battle map made by hand or by a script
-  (as the drawing scripts make earths), the war map coming after it; the live move between the two (a battle's end
-  handing straight on to the war map and back) and groups as the way large multiplayer games stay manageable; with
-  larger battle maps (the scales noted before)
 
 ## Far future (noted, not for v0.3.4)
 

@@ -92,6 +92,16 @@ namespace wow::skirmish
         // roads and railways drawn on its battle map, each path "kind:curves:width:sx0:sy0:sx1:sy1:x:y:x:y..." (the
         // stretch of the map's own it's laid from, then its points, in the ground picture), paths joined by commas
         std::string roads;
+        // (round 562, V034-PLAN.md 5.5, the owner: "the ability to use a battle map as the starting level or entry point
+        // to a game rather than the warmap, then return to the warmap") (war map) the battle the game opens on, before
+        // the war map: 0 none (as before), -1 the player's home attacked (opening=home), -2 the front, the player
+        // attacking the other side's sector nearest its own (opening=front), 1-50 that sector (held by the player:
+        // attacked; else attacked by the player). Its battle made as a battle skirmish's (base=, size, the seed)
+        int opening = 0;
+        // (round 563, the owner: "adjust strength from neutral 0 to 100% green or -100% red ... on the main menu") (war map)
+        // sectors' leans set by hand, "sector:percent,..." (100 the Humans' firmly, -100 the Martians', 0 no one's; under
+        // 16 either way no one's), over the balance's draw; the homes keep theirs. Empty: as before
+        std::string leans;
         std::string tint;       // (round 527, V034-PLAN.md 3.3b) the colour brush's circles ("x:y:r:RRGGBB,..."; warmap::ParseTints)
         std::string paint;      // (round 404) the sea and land brush's circles ("x:y:r:land,..."; warmap::ParsePaints)
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)
@@ -112,6 +122,11 @@ namespace wow::skirmish
         bool OldForces() const { return attack == OldAttack && garrison == OldGarrison; }
         bool Multiverse() const { return kind == Kind::WarMap && sectors != 0; }
     };
+
+    // (round 563) leans= read ("7:100,12:-50": each sector 1-MaxSectors, its percent -100 to 100; the last of a sector
+    // kept) and written back in the sectors' order
+    std::map<int, int> ParseLeans(const std::string& text);
+    std::string LeansText(const std::map<int, int>& leans);
 
     // The seed's stream for one setting: splitmix64 over the seed and the name's FNV-1a hash
     class Stream

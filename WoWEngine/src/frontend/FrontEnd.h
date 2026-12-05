@@ -600,6 +600,8 @@ namespace wow
         // can flow between each other easily") Ctrl+F1-F8 from any editor to another, and their list (EarthEditor.cpp)
         bool EditorsKey(int key);
         void GoToEditor(int which);
+        // (round 562, V034-PLAN.md 5.5) a war map game's opening battle (opening=): made and opened; false if it can't be
+        bool OpenWithBattle(WarMap& map, const skirmish::Settings& s, int opening);
         std::unique_ptr<Screen> EditorsMenu();
         std::unique_ptr<Screen> EditorBrushesMenu();     // (round 561)
         bool InEditor() const;

@@ -207,6 +207,21 @@ homes dotted white, and a bar of the three shares under it (the Humans' from the
 the two sides' health bar. A battle shows its sector in the defenders' colour and the sector the attack comes from
 in the attackers'. A made earth is made on its own thread, as the earth editor's, and appears when it is ready.
 
+**Sectors set by hand** (round 563, `leans=`): `leans=7:100,12:-50` sets those sectors' leans over the draw and
+`neutral=`, in percent the Humans' way (100 the Humans' firmly, -100 the Martians', under 16 either way no one's), so a
+line reads the same whichever side is played; the homes keep theirs. The Skirmish menus' earth sets it: the mouse wheel
+over a sector steps it by 25, over the bar of shares every sector but the homes at once; dragging a dotted home writes
+`homes=`. Never drawn from the seed, written only when set.
+
+**The opening battle** (round 562, V034-PLAN.md 5.5, `opening=`): a random campaign (or a Multiverse earth's) can open on
+a battle rather than the war map. `opening=home`: the player's home attacked from a neighbour (the other side's, if one
+is); `opening=front`: one of the other side's sectors beside the player's, drawn from the seed's "opening" stream,
+attacked from the player's own; `opening=N`: sector N, attacked if it's the player's, else attacked by the player. The
+sector is made as a battle skirmish's (its base, `base=` or a base; the forces from the size and the seed), then the
+briefing and the battle; its end goes back to the war map as any campaign battle's. More choices steps it: none, home,
+the front. Never drawn from the seed: a line without it plays as before. (The developer's WOWENGINE_MULTIVERSE_BATTLE,
+round 369, goes the same way now.)
+
 **Neutral sectors** (round 509, `neutral=`): the original's own campaign starts with sectors no one holds, and a
 random campaign's come from the balance as above (a sector held under 0.15 either way). `neutral=N` sets them
 instead: N percent of the sectors that aren't a home, those leaning least either way (the front) first, from 0 (every

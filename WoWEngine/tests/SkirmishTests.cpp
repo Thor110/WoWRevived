@@ -1,5 +1,6 @@
 // Skirmish seeds and settings (src/core/Skirmish, docs/SKIRMISH.md): no game files are needed.
 #include "warmap/SkirmishStart.h"
+#include "warmap/Generate.h"
 #include "Test.h"
 #include "core/Skirmish.h"
 #include "core/Deployment.h"
@@ -371,4 +372,48 @@ TEST("skirmish: bots=own (round 556, V034-PLAN.md 5.3): each computer side its o
     const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
     CHECK(text.find("if (setup.botsOwn) { AiStartOwn(); return; }") != std::string::npos);
     CHECK(text.find("for (int side : { 1, 2, 3, 0 })") != std::string::npos);
+}
+
+// (round 563) leans= on the Skirmish menu's earth: a sector set by hand is held as set (the Humans' way positive, so a
+// Martian player's start reads it the other way round), 0 no one's, the homes as they are; kept in the seed line
+TEST("leans: sectors set by hand on the menu's earth hold as set, the homes kept; leans= in the seed line")
+{
+    const auto& g = wow::warmap::OriginalGeography();
+    auto s = wow::skirmish::Parse("v1 seed=ABCDEF kind=warmap faction=0 balance=0 leans=5:-100,6:0,7:75,30:-100");
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK(s->leans == "5:-100,6:0,7:75,30:-100");
+    CHECK(wow::skirmish::Describe(*s).find(" leans=5:-100,6:0,7:75,30:-100") != std::string::npos);
+    wow::warmap::SkirmishStart a = wow::warmap::SkirmishOwners(g, *s, 30, 3);
+    CHECK(a.owner[5] == 1 && a.lean[5] == -1.0);
+    CHECK(a.owner[6] == 2);
+    CHECK(a.owner[7] == 0 && a.lean[7] == 0.75);
+    CHECK(a.owner[30] == 0 && a.lean[30] == 1.0);       // (the player's home left as it is)
+    // the Martians played: the same line, the Humans' way read the other way round
+    s->faction = 1;
+    wow::warmap::SkirmishStart b = wow::warmap::SkirmishOwners(g, *s, 3, 30);
+    CHECK(b.owner[5] == 0 && b.owner[7] == 1 && b.owner[6] == 2);
+    CHECK(wow::skirmish::LeansText(wow::skirmish::ParseLeans("9:300,2:-5,x,9:-40")) == "2:-5,9:-40");
+}
+
+TEST("homes: never on a lone island (round 563): the original's Isle of Man off the mainland; made earths' homes on the largest land")
+{
+    const auto main = wow::warmap::Mainland(wow::warmap::OriginalGeography());
+    // (the original's own Isle of Man, sector 5, joined to the rest by sea alone: off the mainland, the other 29 on it)
+    CHECK(std::count(main.begin() + 1, main.end(), true) == 29 && !main[5]);
+    int islandEarths = 0;
+    for (uint64_t seed = 1; seed <= 24; seed++)
+    {
+        wow::warmap::EarthSettings e;
+        e.seed = seed * 7919;
+        e.sectors = 20;
+        e.islands = 60;
+        const auto g = wow::warmap::GenerateEarth(e);
+        CHECK(g != nullptr);
+        if (!g) continue;
+        const auto m = wow::warmap::Mainland(*g);
+        if (std::count(m.begin() + 1, m.end(), false)) islandEarths++;
+        CHECK(m[size_t(g->humanHome)] && m[size_t(g->martianHome)]);
+    }
+    CHECK(islandEarths > 0);    // (some of them with sectors the sea cuts off, so the rule was tried)
 }

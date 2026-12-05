@@ -33,6 +33,9 @@ namespace wow
         // where its pods land and what they carry, over a mod's and the player's own, as its count and hours are
         std::optional<int> podSector, podLoad;
         std::optional<std::string> podUnits;
+        // (round 562, V034-PLAN.md 5.5) "opening battle =" (1-50): the sector whose battle the campaign opens on, fought
+        // at once with what its start file has there (both sides), the war map after it; 0 none, as before
+        int openingBattle = 0;
         // (update 333, PLAN I10) "hue humans =", "hue martians =", "hue civil war other side =": the campaign's own
         // colours, in degrees round the colour wheel, used in its battles in place of the player's [Colours] ones
         std::optional<int> hueHumans, hueMartians, hueCivilOther;

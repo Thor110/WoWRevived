@@ -84,6 +84,33 @@ namespace wow::skirmish
         return Mix(t + 0x9E3779B97F4A7C15ull * ++count);
     }
 
+    std::map<int, int> ParseLeans(const std::string& text)
+    {
+        std::map<int, int> out;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            const std::string piece = text.substr(at, end - at);
+            const size_t colon = piece.find(':');
+            if (colon != std::string::npos)
+            {
+                const int sector = std::atoi(piece.substr(0, colon).c_str()), v = std::atoi(piece.c_str() + colon + 1);
+                if (sector >= 1 && sector <= MaxSectors) out[sector] = std::clamp(v, -100, 100);
+            }
+            at = end + 1;
+        }
+        return out;
+    }
+
+    std::string LeansText(const std::map<int, int>& leans)
+    {
+        std::string out;
+        for (const auto& [sector, v] : leans) out += (out.empty() ? "" : ",") + std::to_string(sector) + ":" + std::to_string(v);
+        return out;
+    }
+
     uint32_t GameSeed(uint64_t seed) { return uint32_t(Stream(seed, "game").Next() & 0xFFFFFFFFu); }
 
     std::string Describe(const Settings& s, bool all)
@@ -109,6 +136,9 @@ namespace wow::skirmish
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
         if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
         if (s.kind == Kind::WarMap && s.neutral >= 0) out += " neutral=" + std::to_string(s.neutral);   // (round 509)
+        if (s.kind == Kind::WarMap && !s.leans.empty()) out += " leans=" + s.leans;      // (round 563)
+        if (s.kind == Kind::WarMap && s.opening)        // (round 562)
+            out += " opening=" + (s.opening == -1 ? std::string("home") : s.opening == -2 ? std::string("front") : std::to_string(s.opening));
         // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (a made earth's are written below)
         if (s.kind == Kind::WarMap && !s.Multiverse() && (s.humanHome || s.martianHome))
             out += " homes=" + std::to_string(s.humanHome) + ":" + std::to_string(s.martianHome);
@@ -213,6 +243,8 @@ namespace wow::skirmish
                 s.teams.clear();
                 for (char c : value) if (c >= '0' && c <= '3' && s.teams.size() < 4) s.teams += c;
             }
+            else if (key == "leans") s.leans = LeansText(ParseLeans(value));      // (round 563)
+            else if (key == "opening") s.opening = value == "home" ? -1 : value == "front" ? -2 : n >= 1 && n <= MaxSectors ? n : 0;   // (round 562)
             else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;

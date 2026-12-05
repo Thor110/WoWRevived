@@ -158,6 +158,8 @@ namespace wow
         const int preview = ModernOn() ? std::clamp(ini.GetInt("Modern", "Map preview", 1), 0, 2) : 0;
         m->on = preview > 0;
         m->beside = preview == 1;       // (round 560, TASKLIST U3: the earth editor's layout; 2 the margin)
+        m->dragHomes = ini.GetBool("Modern", "Drag homes on the map", true);     // (round 563)
+        m->swapLabel = res.String(enginetext::HmSwap);
         if (!m->on) return m;
         // the colours, as hex (RRGGBB) in [Colours]: the classic green for the Humans and red for the Martians
         auto colour = [&](const char* key, uint32_t fallback) {
@@ -174,6 +176,8 @@ namespace wow
         m->settings = skirmish::Resolve(choices, NeighboursOf);
         skirmish::Settings earth = m->settings;
         if (earth.kind == skirmish::Kind::Battle) { earth.kind = skirmish::Kind::WarMap; earth.sectors = 0; }
+        earth.leans.clear();        // (round 563: who holds what isn't the earth's shape, so it isn't made again for them)
+        earth.opening = 0;
         earthWanted = skirmish::Describe(earth);
         PumpEarthPreview();
         m->shown = &earthShown;
@@ -323,6 +327,17 @@ namespace wow
                                 : s.neutral >= 100 ? text(enginetext::NeAll) : std::to_string(s.neutral) + "%";
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::NeNeutral, n), 34);
             m->SetLastTip(text(enginetext::NeTip));
+            // (round 562, V034-PLAN.md 5.5) the battle the game opens on before the war map (opening=); a sector typed in
+            // the seed line shows by its name
+            const std::string op = s.opening == 0 ? text(enginetext::OpNone) : s.opening == -1 ? text(enginetext::OpHome)
+                                 : s.opening == -2 ? text(enginetext::OpFront) : res.String(warmap::NameText(s.opening));
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::OpRow, op), 39);
+            m->SetLastTip(text(enginetext::OpTip));
+            // (round 563) the homes dragged on the earth beside the menu, or not
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::HmDragRow, text(ini.GetBool("Modern", "Drag homes on the map", true) ? enginetext::MoOn : enginetext::MoOff)), 40);
+            m->SetLastTip(text(enginetext::HmDragTip));
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::HmIslandRow, text(ini.GetBool("Modern", "Homes on islands", false) ? enginetext::MoOn : enginetext::MoOff)), 41);
+            m->SetLastTip(text(enginetext::HmIslandTip));
             // (round 511, V034-PLAN.md 2.17) the original's earth with its homes moved (a made earth's are the earth
             // editor's): each side's home, any sector, the original's own named so
             if (!s.Multiverse())
@@ -471,6 +486,67 @@ namespace wow
             warMap.reset();
             ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
             return true;
+        case MapPreviewMenu::CmdLean:
+        {
+            // (round 563) a sector's lean set by the wheel on the earth beside the menu (leans=)
+            skirmish::Settings s = SkirmishChoices();
+            if (s.kind == skirmish::Kind::Battle) return true;
+            if (command.param == -1)        // (the bar: every sector at once)
+            {
+                s.leans = MapPreviewMenu::barLeans;
+                SDL_Log("Skirmish: every sector leaned (leans=%s)", s.leans.c_str());
+            }
+            else
+            {
+                const int sector = command.param / 1000, v = command.param % 1000 - 100;
+                if (sector < 1) return true;
+                std::map<int, int> leans = skirmish::ParseLeans(s.leans);
+                leans[sector] = std::clamp(v, -100, 100);
+                s.leans = skirmish::LeansText(leans);
+                SDL_Log("Skirmish: sector %d leaned %d%% (leans=%s)", sector, v, s.leans.c_str());
+            }
+            KeepSkirmishChoices(s);
+            if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
+            return true;
+        }
+        case MapPreviewMenu::CmdHome:
+        {
+            // (round 563, the owner: "move either factions hq with a drag around in the sectors of the warmaps minimap ...
+            // try to generate parliament in southampton or grampian mountains") a home dropped on a sector; on the other
+            // side's home, the two swap. Kept as homes= (the original's earth moved, a made earth made again with it)
+            skirmish::Settings s = SkirmishChoices();
+            const bool swap = command.param == MapPreviewMenu::SwapHomes;     // (the button under the earth)
+            const bool martian = !swap && command.param / 100 == 1;
+            int to = swap ? 0 : command.param % 100;
+            if (s.kind == skirmish::Kind::Battle || (!swap && (to < 1 || to > skirmish::MaxSectors))) return true;
+            const warmap::Geography* g = earthShown.get();
+            int human = s.humanHome ? s.humanHome : g ? g->humanHome : 30, mars = s.martianHome ? s.martianHome : g ? g->martianHome : 3;
+            if (s.Multiverse() && g) { human = g->humanHome; mars = g->martianHome; }
+            int& own = martian ? mars : human;
+            int& other = martian ? human : mars;
+            if (swap) to = other;
+            // (round 563) not onto a sector the sea cuts off from the largest land, unless [Modern] "Homes on islands"
+            if (to != other && !ini.GetBool("Modern", "Homes on islands", false))
+            {
+                const std::vector<bool> mainland = warmap::Mainland(g ? *g : warmap::OriginalGeography());
+                if (to < int(mainland.size()) && !mainland[size_t(to)])
+                {
+                    SDL_Log("Skirmish: a home can't go on sector %d, cut off by the sea ([Modern] \"Homes on islands\" 0)", to);
+                    return true;
+                }
+            }
+            if (to == other) std::swap(own, other);
+            else own = to;
+            s.humanHome = human; s.martianHome = mars;
+            // the original's own homes written as 0, so a line moved back reads as the original's
+            if (!s.Multiverse()) { if (s.humanHome == 30) s.humanHome = 0; if (s.martianHome == 3) s.martianHome = 0; }
+            SDL_Log("Skirmish: %s (homes=%d:%d)", swap ? "the homes swapped" : martian ? "the Martians' home dragged" : "the Humans' home dragged", s.humanHome, s.martianHome);
+            KeepSkirmishChoices(s);
+            if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
+            return true;
+        }
         case CmdSkirmishOption:
         {
             skirmish::Settings s = SkirmishChoices();
@@ -508,6 +584,26 @@ namespace wow
                     if (Layouts[i].sides == s.sides && Layouts[i].bases == s.bases && s.teams == Layouts[i].teams) at = i;
                 const Layout& l = Layouts[(at + 1) % std::size(Layouts)];
                 s.sides = l.sides; s.bases = l.bases; s.teams = l.teams;
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
+            if (command.param == 41)
+            {
+                ini.SetBool("Modern", "Homes on islands", !ini.GetBool("Modern", "Homes on islands", false));
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
+            if (command.param == 40)
+            {
+                ini.SetBool("Modern", "Drag homes on the map", !ini.GetBool("Modern", "Drag homes on the map", true));
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
+            if (command.param == 39)
+            {
+                // (round 562) none, home, the front, then none again (a sector's number only from the seed line)
+                s.opening = s.opening == 0 ? -1 : s.opening == -1 ? -2 : 0;
                 KeepSkirmishChoices(s);
                 ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
                 return true;
@@ -856,6 +952,62 @@ namespace wow
         made = s;
         SDL_Log("Network skirmish: %s %s in slot %d", ok ? "made" : "couldn't be made:", skirmish::Describe(s).c_str(), slot);
         return ok;
+    }
+
+    // (round 562, V034-PLAN.md 5.5, the owner: "the ability to use a battle map as the starting level or entry point to a
+    // game rather than the warmap, then return to the warmap") the war map game's opening battle: home (-1) the
+    // player's home attacked from a neighbour (the other side's if one is); front (-2) one of the other side's sectors
+    // beside the player's, drawn from the seed, attacked from the player's own; a sector's number, attacked if it's the
+    // player's, else attacked by the player. The sector made as a battle skirmish's (WarMap::MakeSkirmishBattle: its
+    // base, the forces from the seed's size), then the briefing and the battle; its end hands on to the war map as any
+    // campaign battle's does
+    bool FrontEnd::OpenWithBattle(WarMap& map, const skirmish::Settings& s, int opening)
+    {
+        auto neighbours = [](int sector) { std::vector<int> n; for (const int* p = warmap::Neighbours(sector); *p >= 0; p++) if (*p >= 1) n.push_back(*p); return n; };
+        skirmish::Stream draw(s.seed, "opening");
+        int sector = 0, from = 0, defends = 1;
+        auto pickFrom = [&](bool theirs) {
+            const std::vector<int> n = neighbours(sector);
+            for (int x : n) if (theirs ? map.Theirs(x) : map.Mine(x)) return x;
+            return n.empty() ? 0 : n[0];
+        };
+        if (opening == -2)
+        {
+            std::vector<int> front;
+            for (int x = 1; x <= warmap::Count(); x++)
+                if (map.Theirs(x)) for (int y : neighbours(x)) if (map.Mine(y)) { front.push_back(x); break; }
+            if (!front.empty()) { sector = front[size_t(draw.Below(int(front.size())))]; defends = 0; from = pickFrom(false); }
+            else opening = -1;
+        }
+        if (opening == -1) { sector = map.PlayerHome(); defends = 1; from = pickFrom(true); }
+        if (opening >= 1)
+        {
+            sector = std::min(opening, warmap::Count());
+            defends = map.Theirs(sector) ? 0 : 1;
+            from = pickFrom(defends == 1);
+        }
+        if (sector < 1 || from < 1)
+        {
+            SDL_Log("Opening battle: no sector for it (opening=%d), the war map at once", opening);
+            return false;
+        }
+        skirmish::Settings b = s;
+        b.kind = skirmish::Kind::Battle;
+        b.sectors = 0;
+        b.sector = sector;
+        b.from = from;
+        b.defends = defends;
+        if (b.base < 0) b.base = 1;
+        if (b.size < 0) b.size = 1;
+        if (!map.MakeSkirmishBattle(b))
+        {
+            SDL_Log("Opening battle: sector %d couldn't be made, the war map at once", sector);
+            return false;
+        }
+        SDL_Log("Opening battle: sector %d, the player %s, from sector %d", sector, defends ? "defending" : "attacking", from);
+        BriefingTransition();
+        Execute({ Briefing::Id, 0 });
+        return true;
     }
 
     void FrontEnd::StartSkirmishCampaign(const skirmish::Settings& s)

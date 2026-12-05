@@ -71,6 +71,15 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 563) Skirmish, War map, the earth beside the menu: drag London's dotted home to Southampton (the Humans' home
+  row says Southampton); the wheel over a sector steps it green / grey / red, darker when weaker; the wheel over the bar
+  moves them all; Start: the war map as shown. More choices, Drag the homes on the map: off, and neither works. Swap
+  HQs under the bar: the two homes trade (the rows say so). On both menus the earth is level with the rows beside it.
+  On a Multiverse earth with islands, drag a home onto a lone island: it stays put; Homes on islands: on, and it goes.
+- [ ] (round 562) Skirmish, War map, More choices, Opening battle: the front. Start: the briefing and a battle in an enemy
+  sector beside yours; win or Auto Resolve it and the war map goes on. Your home attacked the same. A custom campaign with
+  "opening battle = 30" (London, both sides there in its start file) opens on that battle. make_release.py on Windows:
+  out/WoWEngine-v0.3.4.zip, its folder WoWEngine-v0.3.4.
 - [ ] (round 561) Battle map editor: Shift+L at both ends of a straight road, then L, L, L across the map, L on the
   last point again: a road laid along the points, curved; Ctrl+L, more points: straight. Ctrl+Z takes back a point.
   K the same with a railway. J, J across a river: a bridge (Shift+J the kind). A battle skirmish's code shows roads=.

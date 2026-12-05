@@ -2993,6 +2993,18 @@ namespace wow
         RaiseEvent(BattleInSector, sector);
     }
 
+    bool WarMap::OpenBattle(int sector)
+    {
+        if (sector < 1 || sector > warmap::Count()) return false;
+        int mine = 0, theirs = 0;
+        for (const Counter& k : counters)
+            if (k.kind <= 1 && !k.Travelling() && k.sector == sector) (k.players ? mine : theirs) += k.count;
+        if (!mine || !theirs) return false;
+        pendingBattle = sector;
+        battleSector = sector;
+        return true;
+    }
+
     // 0x43C8D0: the holder's side (the other side's for a sector no one holds) has no units there and no class 7
     // construction (guns, turrets, wire, mines: AI.ojd class 7).
     bool WarMap::Undefended(int sector) const

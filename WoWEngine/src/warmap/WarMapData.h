@@ -10,6 +10,7 @@
 // The highlight object (0x49BE70) gives every value a shade level (11 to start with) and the map is drawn with
 // each pixel's colour from its own level, so a sector or a border can be lit or darkened by changing one entry.
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -462,6 +463,31 @@ namespace wow::warmap
     {
         if (a < 1 || b < 1 || a > Count() || b > Count() || a == b) return false;
         return Geo().adjacent[size_t(a)][size_t(b)];
+    }
+
+    // (round 563, the owner: "special rules that martians and or humans cant start on just the isle of man of whichever
+    // small single piece of land ... impossible to build up from there unless we eventually add sea faring units") the
+    // sectors of an earth's largest group joined by land borders (the first such group on a tie); every sector where
+    // no two share a border, so an earth of islands alone still has homes
+    inline std::vector<bool> Mainland(const Geography& g)
+    {
+        const int n = std::clamp(g.count, 0, SectorCapacity);
+        std::vector<int> group(size_t(n) + 1, 0);
+        int best = 0, bestSize = 0, groups = 0;
+        for (int s = 1; s <= n; s++)
+        {
+            if (group[size_t(s)]) continue;
+            groups++;
+            std::vector<int> q{ s };
+            group[size_t(s)] = groups;
+            for (size_t i = 0; i < q.size(); i++)
+                for (int b = 1; b <= n; b++)
+                    if (!group[size_t(b)] && g.adjacent[size_t(q[i])][size_t(b)]) { group[size_t(b)] = groups; q.push_back(b); }
+            if (int(q.size()) > bestSize) { bestSize = int(q.size()); best = groups; }
+        }
+        std::vector<bool> on(size_t(n) + 1, false);
+        for (int s = 1; s <= n; s++) on[size_t(s)] = bestSize <= 1 || group[size_t(s)] == best;
+        return on;
     }
 
     inline int SectorOfValue(int value) { return value >= 1 && value <= Count() ? value : 0; }
