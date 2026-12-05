@@ -189,6 +189,14 @@ namespace wow
         // (update 309, docs/SKIRMISH.md) a battle skirmish: the settings' sector cleared and made again (the base on
         // its faction's sites, both forces, the research, the hour), and its battle waiting; false if it can't be
         bool MakeSkirmishBattle(const skirmish::Settings& s);
+        // (round 554, V034-PLAN.md 5.2) a battle skirmish's bases=: each side's war map objects (the table's refs) and
+        // its base's place on the battle map, for the battle's groups; -1 / false outside such a battle
+        int SkirmishSideOf(int ref) const { auto it = skirmishSides.find(ref); return it == skirmishSides.end() ? -1 : it->second; }
+        bool SkirmishHome(int side, int& x, int& y) const
+        {
+            if (side < 0 || side > 3 || !skirmishHomes[side][0]) return false;
+            x = skirmishHomes[side][0]; y = skirmishHomes[side][1]; return true;
+        }
         void SetHour(int hour);                 // the clock to that hour of its day
         // (update 309) a war map skirmish: every sector made again from the settings' balance (SKIRMISH.md "Random
         // campaigns"); the campaign then plays as any other
@@ -205,7 +213,12 @@ namespace wow
         int SkirmishType(int base, int generation) const;           // a chain's type at a generation (1-3)
         int SkirmishGeneration(int type) const;
         void SkirmishResearch(const skirmish::Settings& s);
-        int SkirmishBase(int sector, bool players, int level, int generation);    // level 0-2; the buildings made
+        // level 0-2; the buildings made. (round 554) spot: the plan moved so its middle is at spot[0], spot[1] and
+        // drawn together to spot[2] percent of its spread, each piece fitted to its ground there
+        int SkirmishBase(int sector, bool players, int level, int generation, const int* spot = nullptr);
+        bool MakeSkirmishBases(const skirmish::Settings& s);       // (round 554) bases=
+        std::map<int, int> skirmishSides;                            // (round 554) a table ref's side, bases=
+        int skirmishHomes[4][2] = {};
         int SkirmishForces(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject,
                            const SkirmishForceChoices& choices = {});
         // the types the draws take from (the choices' never left out, their fixed counts made first) and those
@@ -214,7 +227,7 @@ namespace wow
         // (update 355) the same draws, the whole budget kept: past the sector's room the objects made stand for more
         // units each (up to `most`, or the settings' count if more), so a stronger force isn't cut off at the limit
         int SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most,
-                                  const SkirmishForceChoices& choices = {});
+                                  const SkirmishForceChoices& choices = {}, int roomCap = 256);
     public:
         DamageLayer& Damage(int sector) { return damage[size_t(std::clamp(sector, 0, warmap::SectorCapacity))]; }
         void Encounter(const std::set<int>& types) { encountered.insert(types.begin(), types.end()); } // byte_51A19C from the battle map

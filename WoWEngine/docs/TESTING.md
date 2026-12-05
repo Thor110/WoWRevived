@@ -71,6 +71,11 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 554) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 bases=4 teams=0101"`:
+  the log says "Skirmish: 259 places a command post fits" and four "Skirmish: base N, side ..." lines; four bases
+  stand apart on the land (yours and three of the computer's, each in its colour), each army round its own base;
+  the side across from you is your ally. The Skirmish menu's More choices page has "Sides: ..." stepping through
+  the layouts.
 - [ ] (round 553) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 defends=1 sides=3 teams=010"`:
   the log says "Skirmish: the teams (teams=010)"; the third side's units (in their turned colour) are light blue on
   the minimap, never under the fog, fight alongside you, and the battle ends when the other side's gone.

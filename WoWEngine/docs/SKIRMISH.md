@@ -77,6 +77,12 @@ older line, record and seed reads and plays as it did:
   player's ally; `teams=0101`: two against two). Taken only when the player's side and the first computer side
   differ. An ally is never fogged, lights the fog, counts with the player at the end, and is light blue on the
   minimap (a third side magenta, a fourth cyan).
+- `bases=N` (round 554, V034-PLAN.md 5.2; a battle's, 2-4, written only when set; the sides raised to at least N):
+  every side a base and its army on one battle map, side 0 the player's. The bases stand where a command post fits
+  on its own ground, as far apart as the land lets them (which side has which spot the seed's), each its faction's
+  plan for the sector drawn together to fit and fitted to the ground. Each army is the attack= budget, deployed
+  round its own base (garrison= and from= don't apply). With teams=, sides share a team as above. On the menu: More
+  choices, "Sides".
 
 The menu: More choices has "Attacking units" and "Defending units" (each "all from the seed" or "N types chosen")
 and "Builders drawn". Each units page shows one faction (the side's own when the settings fix it, "Show the

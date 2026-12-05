@@ -284,3 +284,26 @@ TEST("skirmish: teams= (round 553, 5.1): a team digit a side, written only when 
     CHECK_EQ(back->teams, std::string("0101"));
     CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle sides=3 teams=0x19102")->teams, std::string("0110"));     // (0, 1, 1, 0: the rest left out)
 }
+
+TEST("skirmish: bases= (round 554, 5.2): 0 or 2-4, a battle's only, the sides at least as many, written only when set")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234;
+    s.kind = skirmish::Kind::Battle;
+    CHECK(skirmish::Describe(s).find("bases=") == std::string::npos);
+    s.bases = 3;
+    s.sides = 3;
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK(back.has_value());
+    CHECK_EQ(back->bases, 3);
+    CHECK_EQ(back->sides, 3);
+    // the sides raised to the bases; 1 is the original's one base (none written); past 4 kept to 4
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bases=4")->sides, 4);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bases=1")->bases, 0);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bases=9")->bases, 4);
+    // a war map skirmish has none
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=warmap bases=3")->bases, 0);
+    // a battle group's start round its base, 0, 0 none
+    BattleGroup g;
+    CHECK_EQ(g.startX + g.startY, 0);
+}

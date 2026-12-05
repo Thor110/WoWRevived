@@ -118,7 +118,9 @@ namespace wow
     {
         if (SiteRoom(sector, site, type, loose)) return true;
         const Landscape* land = sectorLand ? sectorLand(sector) : nullptr;
-        const int wide = land ? int(land->WorldWidth() >> 16) : 0, high = land ? int((land->WorldHeight() + land->TopY()) >> 16) : 0;
+        // (round 554) the battle map's measure, as its deployment takes it (world units across, the rows' length down);
+        // the world's width was read as 16.16 (always 0 then, and no ring of places ever inside it)
+        const int wide = land ? int(land->WorldWidth()) : 0, high = land ? int((int64_t(land->Height()) * land->Cell()) >> 16) : 0;
         for (int r = 16; r <= 1024; r += 16)
         {
             const int steps = std::max(8, r / 8);
@@ -135,7 +137,7 @@ namespace wow
         return false;
     }
 
-    int WarMap::SkirmishBase(int sector, bool players, int level, int generation)
+    int WarMap::SkirmishBase(int sector, bool players, int level, int generation, const int* spot)
     {
         const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
         auto it = factionSites[f].find(sector);
@@ -166,7 +168,23 @@ namespace wow
                 plan.insert(plan.begin(), c);
             }
         }
-        const bool fitting = moved && sector == ownHome;
+        bool fitting = moved && sector == ownHome;
+        // (round 554, V034-PLAN.md 5.2) a base of several on the map: the plan moved to its spot, drawn together round
+        // its middle, every piece fitted to the ground there (the fences' ends moved with it)
+        if (spot && !plan.empty())
+        {
+            double mx = 0, my = 0;
+            for (const AiSite& site : plan) { mx += site.x; my += site.y; }
+            mx /= double(plan.size()); my /= double(plan.size());
+            const double k = std::clamp(spot[2], 10, 100) / 100.0;
+            auto to = [&](int& x, int& y) {
+                x = std::max(1, spot[0] + int(std::lround((x - mx) * k)));
+                y = std::max(1, spot[1] + int(std::lround((y - my) * k)));
+            };
+            for (AiSite& site : plan) { to(site.x, site.y); if (site.type >= 451 && site.type <= 456) to(site.x2, site.y2); }
+            fitting = true;
+        }
+        int shifted = 0;     // (round 554) a moved base's pieces fitted, counted
         const size_t take = level >= 2 ? plan.size() : (plan.size() * size_t(std::max(0, level) + 1) + 2) / 3;
         int made = 0;
         for (size_t i = 0; i < plan.size() && i < take; i++)
@@ -181,7 +199,7 @@ namespace wow
                 // ground too steep or marked no-build, the nearest place clear of water and impassable ground; then,
                 // with none, the sector's own command post in its place (the home is the sector, the war's end its
                 // battle, whichever building stands)
-                if (at.type != capital) continue;
+                if (at.type != capital || spot) continue;
                 at = plan[i];
                 if (!FitSite(sector, at, type, true))
                 {
@@ -207,7 +225,8 @@ namespace wow
             }
             if (fitting && at.type == capital)
                 SDL_Log("Skirmish: sector %d is the %s' home, its capital's HQ (%d) at %d,%d", sector, f == 0 ? "Humans" : "Martians", type, at.x, at.y);
-            if (fitting && (at.x != plan[i].x || at.y != plan[i].y))
+            if (fitting && spot && (at.x != plan[i].x || at.y != plan[i].y)) shifted++;
+            else if (fitting && (at.x != plan[i].x || at.y != plan[i].y))
                 SDL_Log("Skirmish: sector %d, type %d moved from %d,%d to %d,%d to fit the ground", sector, type, plan[i].x, plan[i].y, at.x, at.y);
             const size_t before = table.size();
             if (AddObject(type, sector, players, u->second.category == 3 ? 4 : 2) < 0 || table.size() == before) continue;
@@ -221,6 +240,7 @@ namespace wow
             }
             made++;
         }
+        if (spot) SDL_Log("Skirmish: sector %d, a base moved to %d,%d at %d%%: %d buildings, %d of them moved to fit the ground", sector, spot[0], spot[1], spot[2], made, shifted);
         return made;
     }
 
@@ -262,7 +282,7 @@ namespace wow
     }
 
     int WarMap::SkirmishForcesStacked(uint64_t seed, const char* stream, int sector, bool players, double budget, int from, int generation, int perObject, int most,
-                                      const SkirmishForceChoices& choices)
+                                      const SkirmishForceChoices& choices, int roomCap)
     {
         std::vector<int> kinds, fixed;
         SkirmishPlan(players, generation, choices, kinds, fixed);
@@ -285,7 +305,7 @@ namespace wow
             spent += cost;
         }
         int room = 0;
-        while (room < 256 && HasRoom(true, sector, room + 1, players)) room++;
+        while (room < std::min(256, roomCap) && HasRoom(true, sector, room + 1, players)) room++;
         if (room == 0) return 0;
         auto own = [&](int type) { return perObject > 0 ? perObject : std::max(1, unitData.at(type).battleUnits); };
         // the units the whole plan stands for, shared over the objects there's room for (each at least its own)
@@ -312,9 +332,151 @@ namespace wow
     // force is stacked: 6 (the advised, the game's speed) up to 200%, then in proportion: 9 at 300%, 12 at 400%
     static int StackMost(int percent) { return std::max(6, (6 * percent + 199) / 200); }
 
+    // (round 554, V034-PLAN.md 5.2, the owner: "the dual fortress version of skirmish ... two or more defending bases as
+    // per players or bots up to 4 on battlemap") bases=2-4: every side a base and its army on one battle map. Side 0
+    // the player's, the rest the computer's (each its own side on the battle map, sides=, teams= as before). The
+    // bases stand apart: two at opposite corners, three round the map, four in its quarters, which corner each side's
+    // drawn from the seed; each its faction's site plan for the sector moved there and drawn together to fit its part
+    // of the map, every piece fitted to the ground. Each side's army is the attackers' budget (attack=), made on the
+    // war map in the sector and deployed round its own base; the computer's sides share the sector's room for war
+    // map objects (15 a side, the original's), each object standing for more units as the stacked forces do
+    bool WarMap::MakeSkirmishBases(const skirmish::Settings& s)
+    {
+        const int sector = s.sector, n = std::clamp(s.bases, 2, 4);
+        auto generationOf = [&](bool players) { return std::clamp(players ? s.generation[0] : s.generation[1], 1, 3); };
+        const Landscape* land = sectorLand ? sectorLand(sector) : nullptr;
+        // (round 554) the battle map's measure, as its deployment takes it (world units across, the rows' length down);
+        // the world's width was read as 16.16 (always 0 then, and no ring of places ever inside it)
+        const int wide = land ? int(land->WorldWidth()) : 0, high = land ? int((int64_t(land->Height()) * land->Cell()) >> 16) : 0;
+        skirmishSides.clear();
+        for (auto& h : skirmishHomes) h[0] = h[1] = 0;
+        makingSkirmish = true;
+        ClearSide(sector, true);
+        ClearSide(sector, false);
+        SkirmishResearch(s);
+        // the spots: places on the map where a command post stands on its own ground (SiteRoom: land, not too
+        // steep, clear), a grid of them a building or two apart kept off the edges; of those the two farthest apart,
+        // then each next the one farthest from those taken, so the bases stand as far apart as the land lets them
+        // (on a map with a coast they're along the land, not in the sea); which side has which spot the seed's
+        std::vector<std::pair<int, int>> spots;
+        {
+            const int f0 = PlayersHuman() ? 0 : 1;
+            const int hqType = SkirmishType(f0 == 0 ? deploy::HumanHq(sector) : deploy::MartianHq(sector), generationOf(true));
+            std::vector<std::pair<int, int>> fits;
+            const int step = 160, inset = 320;
+            for (int y = inset; y < high - inset; y += step)
+                for (int x = inset; x < wide - inset; x += step)
+                {
+                    AiSite site;
+                    site.type = hqType; site.x = x; site.y = y;
+                    if (SiteRoom(sector, site, hqType)) fits.push_back({ x, y });
+                }
+            auto d2 = [](std::pair<int, int> a, std::pair<int, int> b) { const int64_t dx = a.first - b.first, dy = a.second - b.second; return dx * dx + dy * dy; };
+            if (fits.size() >= size_t(n))
+            {
+                size_t bi = 0, bj = 1;
+                int64_t best = -1;
+                for (size_t i = 0; i < fits.size(); i++)
+                    for (size_t j = i + 1; j < fits.size(); j++)
+                        if (const int64_t d = d2(fits[i], fits[j]); d > best) { best = d; bi = i; bj = j; }
+                spots = { fits[bi], fits[bj] };
+                while (int(spots.size()) < n)
+                {
+                    size_t pick = 0;
+                    int64_t far = -1;
+                    for (size_t i = 0; i < fits.size(); i++)
+                    {
+                        int64_t nearest = INT64_MAX;
+                        for (const auto& t : spots) nearest = std::min(nearest, d2(fits[i], t));
+                        if (nearest > far) { far = nearest; pick = i; }
+                    }
+                    spots.push_back(fits[pick]);
+                }
+            }
+            else
+            {
+                // too little room found: the map's quarters (two across a diagonal, three round)
+                static const double Quarters[3][4][2] = {
+                    { { 0.25, 0.25 }, { 0.75, 0.75 } },
+                    { { 0.25, 0.25 }, { 0.75, 0.30 }, { 0.45, 0.78 } },
+                    { { 0.25, 0.25 }, { 0.75, 0.25 }, { 0.75, 0.75 }, { 0.25, 0.75 } } };
+                for (int i = 0; i < n; i++) spots.push_back({ std::max(64, int(Quarters[n - 2][i][0] * wide)), std::max(64, int(Quarters[n - 2][i][1] * high)) });
+            }
+            SDL_Log("Skirmish: %zu places a command post fits on the map (%d x %d); the bases' spots taken from %s", fits.size(), wide, high,
+                    fits.size() >= size_t(n) ? "them" : "the quarters");
+        }
+        // how far apart the nearest two are: each plan drawn together to under half of it
+        int64_t apart = INT64_MAX;
+        for (size_t i = 0; i < spots.size(); i++)
+            for (size_t j = i + 1; j < spots.size(); j++)
+            {
+                const double dx = spots[i].first - spots[j].first, dy = spots[i].second - spots[j].second;
+                apart = std::min(apart, int64_t(std::sqrt(dx * dx + dy * dy)));
+            }
+        // a faction's plan's reach from its middle (the farthest site)
+        auto reach = [&](bool players) {
+            const int f = (players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+            auto it = factionSites[f].find(sector);
+            if (it == factionSites[f].end() || it->second.empty()) return 1.0;
+            double mx = 0, my = 0, r = 1;
+            int k = 0;
+            for (const AiSite& site : it->second) if (site.x && site.y) { mx += site.x; my += site.y; k++; }
+            if (!k) return 1.0;
+            mx /= k; my /= k;
+            for (const AiSite& site : it->second) if (site.x && site.y) r = std::max(r, std::hypot(site.x - mx, site.y - my));
+            return r;
+        };
+        const int turn = skirmish::Stream(s.seed, "bases").Below(n);
+        const double budget = Budgets[std::clamp(s.size, 0, 2)];
+        SkirmishForceChoices own{ skirmish::UnitChoices(s.defendUnits), s.builders }, others{ skirmish::UnitChoices(s.attackUnits), s.builders };
+        // the room the computer's sides share, dealt out among them
+        int computerRoom = 0;
+        while (computerRoom < 256 && HasRoom(true, sector, computerRoom + 1, false)) computerRoom++;
+        int made = 0, armies = 0;
+        for (int side = 0; side < n; side++)
+        {
+            const bool players = side == 0;
+            const auto& at = spots[size_t((side + turn) % n)];
+            int spot[3] = { at.first, at.second, 100 };
+            spot[2] = int(std::clamp(100.0 * 0.45 * double(apart) / reach(players), 30.0, 100.0));
+            const size_t before = table.size();
+            const int buildings = land ? SkirmishBase(sector, players, s.base, generationOf(players), spot) : 0;
+            const std::string stream = "side-" + std::to_string(side);
+            const int cap = players ? 256 : std::max(1, computerRoom / (n - 1));
+            const int units = SkirmishForcesStacked(s.seed, stream.c_str(), sector, players, budget * s.attack / 100.0, 0, generationOf(players), s.perObject,
+                                                    StackMost(s.attack), players ? own : others, cap);
+            for (size_t r = before; r < table.size(); r++) skirmishSides[int(r)] = side;
+            // its home: the base's first building's place (its HQ), else the spot
+            skirmishHomes[side][0] = spot[0];
+            skirmishHomes[side][1] = spot[1];
+            for (size_t r = before; r < table.size(); r++)
+                if (auto pos = table[r].BattlePositions(); !pos.empty() && pos[0].first + pos[0].second != 0.0f)
+                {
+                    skirmishHomes[side][0] = int(pos[0].first);
+                    skirmishHomes[side][1] = int(pos[0].second);
+                    break;
+                }
+            SDL_Log("Skirmish: base %d, side %d (%s): %d buildings round %d,%d, %d war map objects in its army", side + 1, side,
+                    players ? "the player's" : "the computer's", buildings, skirmishHomes[side][0], skirmishHomes[side][1], units);
+            made += buildings;
+            if (units > 0) armies++;
+        }
+        makingSkirmish = false;
+        RecomputeOwner(sector);
+        SetHour(s.hour);
+        RefreshSector(sector);
+        pendingBattle = sector;
+        battleSector = sector;
+        SDL_Log("Skirmish: sector %d, %d bases (the map %d x %d), %d buildings, %d sides with an army", sector, n, wide, high, made, armies);
+        return armies >= 2;
+    }
+
     bool WarMap::MakeSkirmishBattle(const skirmish::Settings& s)
     {
         if (s.sector < 1 || s.sector > warmap::Count()) return false;
+        skirmishSides.clear();
+        for (auto& h : skirmishHomes) h[0] = h[1] = 0;
+        if (s.bases >= 2) return MakeSkirmishBases(s);
         const int sector = s.sector;
         const bool defenders = s.defends != 0;          // the base's side: true the player's
         auto generationOf = [&](bool players) { return std::clamp(players ? s.generation[0] : s.generation[1], 1, 3); };

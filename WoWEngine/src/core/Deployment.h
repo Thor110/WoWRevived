@@ -34,6 +34,8 @@ namespace wow
         // (round 552) the original's sector whose entry point it comes in by on the battle map, 0 its previous's
         // (an added side's own way in; the war map's previous kept for its retreat)
         int enterFrom = 0;
+        // (round 554, V034-PLAN.md 5.2) where it's deployed round, its own base's place (bases=); 0, 0 the list's way
+        int startX = 0, startY = 0;
     };
 
     namespace deploy

@@ -5,6 +5,42 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 554
+
+- **The owner: "excellent work, repo updated, continue with the skirmishes having more complicated multiplayer
+  maps"**: 5.2, the skirmish with several bases the owner asked for in round 453 ("the dual fortress version of
+  skirmish ... two or more defending bases as per players or bots up to 4 on battlemap"), on round 552-553's sides
+  and teams.
+- **bases= in the seed line**: 0 (the original's one base, not written) or 2-4, a battle's only; the sides raised to
+  at least as many. Side 0 the player's, 1-3 the computer's, every side a base (the faction's site plan for the
+  sector, at the line's base= level) and an army (the attackers' budget, attack=, drawn on the war map in the
+  sector as the stacked forces are, from its own stream "side-N"; the player's from the defending units' list, the
+  computer's from the attacking units' list). With no attacker coming in, garrison= and the attack's way in (from=)
+  don't apply. The computer's sides share the sector's room for war map objects (15, the original's) dealt out
+  evenly; each object then stands for more units, as stacked forces do.
+- **Where the bases stand**: a grid of places 160 world units apart, kept 320 in from the edges, where the player
+  faction's command post stands on its own ground (the war map's SiteRoom: land, not too steep, nothing too near);
+  of those the two farthest apart, then each next the one farthest from those taken (so on a map with sea, the
+  bases spread along the land). Which side has which spot is the seed's (stream "bases"). With too few places the
+  map's quarters stand in. Each plan is moved so its middle is on the spot and drawn together to under half the
+  nearest two spots' distance (30-100% of its spread), every piece then fitted to its ground there. Measured on
+  sector 11 (seed 4F2A-91C3-0004-1): 259 places; two fortresses of 80 and 65 buildings at opposite corners; four of
+  83, 78, 73 and 73, the computer's in the land's three far corners and middle.
+- **On the battle map**: each war map object made for a side is that side's (WarMap::SkirmishSideOf, by its table
+  ref), and its units are deployed round their own base (BattleGroup::startX/startY, before the list's way in).
+  teams= as round 553 (allies' fog, end, minimap).
+- **A fix found on the way**: FitSite (round 511, a moved home's pieces on the nearest ground they fit) took the
+  battle map's width as 16.16 (`WorldWidth() >> 16`, always 0 there), so every ring of places round a site was "off
+  the map" and only the site itself was ever tried. Now the battle map's own measure (world units across, the rows'
+  length down, as the deployment takes it). The configuration cases and seeds all still agree.
+- **The menu**: one row on the More choices page, "Sides: ...", stepping through set layouts (2 sides; 3 or 4
+  attacking, each against each or with an ally; a base each for 2, 3 or 4, with their teams), so the page keeps to
+  640 x 480. The sides are numbered from the player's (1): "4, a base each, 1+3 v 2+4". Five languages.
+- **Measured** (the arena, both sides the AI, 6000 ticks): every bases= battle still undecided at 6000, the AI
+  holding its bases rather than going out to take another's: bases=2 131 to 158 units; bases=3 100 to 281;
+  bases=3 teams=011 72 to 308; bases=4 73 to 309; bases=4 teams=0101 82 to 358; bases=2 with outposts (base=0)
+  52 to 61. The computer's sides are still one AI; going out to attack another base by side is 5.3's bots.
+
 ## Round 553
 
 - **The owner: "excellent work, repo updated, continue with phase 5"**: 5.1's second step, teams and the player's

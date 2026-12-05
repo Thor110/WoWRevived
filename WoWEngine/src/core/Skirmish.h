@@ -54,6 +54,9 @@ namespace wow::skirmish
         // (round 553) each side's team, a digit a side (side 0 the player's first): "0101" two against two; sides on
         // one team are allies. Empty: each side its own. The player's and the first computer side always apart
         std::string teams;
+        // (round 554, V034-PLAN.md 5.2) (battle) 0, or 2-4 bases on the battle map: every side a base and its army, side 0
+        // the player's (the sides at least as many)
+        int bases = 0;
         // (round 509, V034-PLAN.md 2.13, the owner: "the original game has some sectors start neutral ... it just isn't
         // a part of the generation or seed system and should be, allowing for full neutral sectors vs minimum players")
         // a war map's sectors no one holds at the start, percent of those that aren't a home: 0 none (each goes to the

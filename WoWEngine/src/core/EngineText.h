@@ -220,7 +220,8 @@ namespace wow::enginetext
         EeLandsScenery,                                                                                       // 2367 (round 534)
         EeLandsTowns,                                                                                         // 2368 (round 539)
         EeLandsVillages,                                                                                      // 2369 (round 541)
-        Last = 2369,
+        SkSidesRow, SkBaseEach, SkEachAgainst,                                                                // 2370-2372 (round 554)
+        Last = 2372,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -968,6 +969,9 @@ namespace wow::enginetext
         { TxGrMessages, { "messages", "messages", "Meldungen", "messaggi", "mensajes" } },
         { TxGrBriefing, { "briefing", "briefing", "Einsatzbesprechung", "briefing", "informe" } },
         { TxGrResearch, { "research", "recherche", "Forschung", "ricerca", "investigación" } },
+        { SkSidesRow, { "Sides: %s", "Camps : %s", "Seiten: %s", "Schieramenti: %s", "Bandos: %s" } },
+        { SkBaseEach, { "%s, a base each", "%s, une base chacun", "%s, je eine Basis", "%s, una base ciascuno", "%s, una base cada uno" } },
+        { SkEachAgainst, { "each against each", "chacun contre tous", "jeder gegen jeden", "tutti contro tutti", "todos contra todos" } },
         { TxOriginal, { "The original's text colours", "Les couleurs du texte d'origine", "Die Textfarben des Originals", "I colori del testo originali", "Los colores del texto originales" } },
         { TxMenuHeading, { "Headings: %s", "Titres : %s", "Überschriften: %s", "Titoli: %s", "Títulos: %s" } },
         { TxMenuItems, { "Buttons: %s", "Boutons : %s", "Schaltflächen: %s", "Pulsanti: %s", "Botones: %s" } },

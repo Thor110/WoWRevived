@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Several bases on one map**: a battle skirmish with bases=2 to 4 (More choices, Sides) gives every side a base and an army on one battle map, spread out over the land: the "dual fortress" skirmish, up to four bases.
 - **Teams and allies**: teams= in a battle skirmish puts sides together: teams=010 gives you the third side as an ally, teams=0101 is two against two.
 - **Three- and four-way battles**: a battle skirmish with sides=3 or sides=4 splits the invaders into rival armies, each in its own colours and coming in its own way, fighting you and each other.
 - **Watch replays in 3D, at speed, without the HUD**: [Modern] "Watch in 3D" plays the demo battles and replays in the 3D view, the camera following the fighting. Replays have the war map's clock and speed slider (digits too; a click goes back to normal), and F9 hides the HUD in any battle.

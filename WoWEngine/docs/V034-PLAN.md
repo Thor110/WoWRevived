@@ -562,6 +562,11 @@ side; Hostile now a different team) and the player's allies (never fogged, light
 player at the end, their sightings kept from the enemy AI), the minimap's colours for an ally and the third and
 fourth sides. Next: 5.2, a base per side.
 
+Round 554 (the owner: "continue with the skirmishes having more complicated multiplayer maps"): 5.2: bases=2-4 in a
+battle skirmish, every side a base and its army on one battle map, the bases as far apart as the land lets them;
+the More page's Sides row; FitSite's width fixed. Next in 5.2: players on more than one base over the network; then
+5.3, each computer side its own AI that goes out to take the others' bases.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -580,7 +585,7 @@ fourth sides. Next: 5.2, a base per side.
 ## Phase 5: skirmishes and sides
 
 - [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots) Up to four sides on a battle map (28, E4)
-- [ ] 5.2 Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
+- [~] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; network players not yet) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [ ] 5.3 Bots by count and hookable (27, 27a, E2)
 - [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)
 - [ ] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people

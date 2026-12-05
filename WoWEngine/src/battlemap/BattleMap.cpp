@@ -785,7 +785,8 @@ namespace wow
                 // 0x4220CB: the pod (type 0xB3 in the world's +0x11C) a centre for a Martian list (its first object's
                 // faction 1, 0x4406E0)
                 const bool pod = podX != -1 && podY != -1 && faction == 1;
-                if (g.enterFrom)        // (round 552: an added side's own way in)
+                if (g.startX || g.startY) { cx = g.startX; cy = g.startY; }     // (round 554: round its own base)
+                else if (g.enterFrom)        // (round 552: an added side's own way in)
                 {
                     deploy::EntryPoint(g.enterFrom, setup.sector, moveClass, cx, cy);
                     SDL_Log("Deploy: side %d's group %zu comes in from sector %d's way, at %d,%d", g.Side(), gi, g.enterFrom, cx, cy);

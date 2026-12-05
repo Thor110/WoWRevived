@@ -288,6 +288,30 @@ namespace wow
                 m->AddButtonText(CmdSkirmishUnits, fill(side ? enginetext::SuDefenders : enginetext::SuAttackers, what), side * 10 + std::max(0, f));
                 m->SetLastTip(text(enginetext::SuAbout));
             }
+            // (round 554, V034-PLAN.md 5.1-5.2) the sides on the battle map, attacking or a base each, and their teams (1
+            // the player's side): one row stepping through the layouts (sides=, bases=, teams= in the line)
+            {
+                std::string value = std::to_string(s.sides);
+                if (s.bases >= 2) value = fill(enginetext::SkBaseEach, value);
+                if (s.sides > 2)
+                {
+                    std::string groups;
+                    std::string seen;
+                    const std::string& t = s.teams;
+                    for (int i = 0; i < s.sides; i++)
+                    {
+                        const char team = i < int(t.size()) ? t[size_t(i)] : char('4' + i);
+                        if (seen.find(team) != std::string::npos) continue;
+                        seen += team;
+                        std::string g;
+                        for (int j = i; j < s.sides; j++)
+                            if ((j < int(t.size()) ? t[size_t(j)] : char('4' + j)) == team) g += (g.empty() ? "" : "+") + std::to_string(j + 1);
+                        groups += (groups.empty() ? "" : " v ") + g;
+                    }
+                    value += ", " + (t.empty() ? text(enginetext::SkEachAgainst) : groups);
+                }
+                m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSidesRow, value), 37);
+            }
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
             m->SetLastTip(text(enginetext::SuBuildersTip));
         }
@@ -464,6 +488,22 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
+            if (command.param == 37)
+            {
+                // (round 554) the layouts: sides, bases (0 the original's one), teams
+                struct Layout { int sides, bases; const char* teams; };
+                static const Layout Layouts[] = { { 2, 0, "" }, { 3, 0, "" }, { 3, 0, "010" }, { 4, 0, "" }, { 4, 0, "0101" },
+                                                  { 2, 2, "" }, { 3, 3, "" }, { 3, 3, "010" }, { 3, 3, "011" }, { 4, 4, "" },
+                                                  { 4, 4, "0101" }, { 4, 4, "0111" } };
+                size_t at = std::size(Layouts) - 1;
+                for (size_t i = 0; i < std::size(Layouts); i++)
+                    if (Layouts[i].sides == s.sides && Layouts[i].bases == s.bases && s.teams == Layouts[i].teams) at = i;
+                const Layout& l = Layouts[(at + 1) % std::size(Layouts)];
+                s.sides = l.sides; s.bases = l.bases; s.teams = l.teams;
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
             if (command.param == 35 || command.param == 36)
             {
                 // (round 511) a home stepped to the next sector, past the other side's (0 again after the last: the original's)

@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-554 (round 554, v0.3.4 update 554)
+
+- **Two to four bases on one battle map** (V034-PLAN.md 5.2, the "dual fortress" skirmish): a battle skirmish's
+  `bases=2`, `3` or `4` gives every side a base and an army of its own on one battle map, yours and one to three of
+  the computer's. The bases stand as far apart as the land lets them (on a map with a coast they're along the land,
+  not in the sea), each its faction's own plan for the sector drawn together to fit its part of the map and fitted
+  to the ground; each army is the attackers' strength and starts round its own base. `teams=` works with them
+  (`bases=4 teams=0101`: two bases against two). The More choices page has a **Sides** row that steps through the
+  layouts: 2-4 sides attacking, or a base each, and their teams.
+- **Fix**: placing a building on the nearest ground it fits (round 511's moved homes, homes=) read the battle map's
+  width wrongly and only ever tried the building's own spot; it now looks round it as meant.
+
 ## WoWEngine-update-553 (round 553, v0.3.4 update 553)
 
 - **Teams and allies on a battle map** (V034-PLAN.md 5.1, the second step): a battle skirmish's `teams=` gives each

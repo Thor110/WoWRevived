@@ -3221,10 +3221,28 @@ namespace wow
         // that came from a sector, when the base isn't the computer's) dealt out in turn among sides 1 to sides-1, each
         // added side coming in by another of the sector's entry points (the original's table) than the first's, when
         // the sector has one. A base of the computer's isn't split (a base for each side is 5.2's)
+        // (round 554, V034-PLAN.md 5.2) bases=: each group its side's, deployed round its side's base
+        const bool basesBattle = skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->bases >= 2 && !netMatch;
+        if (basesBattle)
+        {
+            int dealt[4] = {};
+            for (BattleGroup& g : s.groups)
+            {
+                const int side = map->SkirmishSideOf(g.ref);
+                if (side < 0 || (side == 0) != g.Players()) continue;
+                g.side = side;
+                int x = 0, y = 0;
+                if (g.list / 2 == 0 && map->SkirmishHome(side, x, y)) { g.startX = x; g.startY = y; }
+                dealt[side]++;
+            }
+            SDL_Log("Skirmish: %d bases on the battle map (groups: %d, %d, %d, %d)", skirmishActive->bases, dealt[0], dealt[1], dealt[2], dealt[3]);
+        }
         if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->sides > 2 && !netMatch &&
-            map->SectorOwner(b.sector) != 1)
+            (basesBattle || map->SectorOwner(b.sector) != 1))
         {
             const int sides = skirmishActive->sides;
+            if (!basesBattle)
+            {
             std::vector<int> ways = deploy::EntriesInto(warmap::Geo().generated ? 0 : b.sector);
             int k = 0, first = 0;
             for (const BattleGroup& g : s.groups) if (!g.Players() && g.list / 2 == 0 && g.previous) { first = g.previous; break; }
@@ -3236,6 +3254,7 @@ namespace wow
                 if (g.side >= 2 && !ways.empty()) g.enterFrom = ways[size_t(g.side - 2) % ways.size()];
             }
             SDL_Log("Skirmish: %d sides on the battle map (%d of the computer's unit objects dealt out, %zu other ways in)", sides, k, ways.size());
+            }
             // (round 553) teams=: each side's team, a digit a side; the player's and the first computer side kept apart
             const std::string& t = skirmishActive->teams;
             if (t.size() >= 2 && t[0] != t[1])

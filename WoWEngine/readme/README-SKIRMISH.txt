@@ -79,6 +79,10 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                      (in the line only) teams=010 or teams=0101 after sides=: a digit per side, yours first;
                                           sides with the same digit fight together (light blue on the
                                           minimap when on your side)
+                     Sides (More choices)  2 to 4 sides: attacking you, or a base each ("dual fortress": every
+                                          side a base and an army on one battle map), with their teams
+                                          (1 is yours: "1+3 v 2+4" two against two); in the line sides=,
+                                          bases= and teams=
   Seed             the seed's code: type one to play it, or New seed for another; then Start
 
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again
