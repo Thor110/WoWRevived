@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-560 (round 560, v0.3.4 update 560)
+
+- **The side swap's full swap**: [Modern] "Side swap" = 2 (the Computer player menu's Side swap row): H in a
+  single-player game hands your side to the computer and gives you the other, on the war map (the computer player
+  takes up the side left, its build sites that faction's) and in a battle under way; H again swaps back. 1 is the old
+  swap, where the computer goes on playing its own side.
+- **The demo battles' own menu** (Display Settings, Demo battles): when they play (3 minutes idle by default with WoW
+  Engine's options on), whose side they're seen from, the forces, the attackers' and defenders' strengths, the base,
+  the sector, the sides, the battle map (random by default: the original's or one made from the seed), the music, a
+  quiet battle moving on to the next after 40 seconds with nothing hurt, the editors' menus, and Watch one now.
+- **The Skirmish menus' earth beside the menu**: laid out as the earth editor's, the menu moved aside and the earth
+  larger beside it; a double click on a war map's earth opens its drawing. Display Settings' Skirmish map row: beside
+  the menu, in the margin (as before), or off.
+
 ## WoWEngine-update-559 (round 559, v0.3.4 update 559)
 
 - **The menus laid out from a file (WoWEngine.ini)**: beside WoWRevived.ini (the settings), WoWEngine.ini lays out

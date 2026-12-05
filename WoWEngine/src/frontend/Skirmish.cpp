@@ -155,7 +155,9 @@ namespace wow
         auto m = std::make_unique<MapPreviewMenu>(id, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
         // (round 558, the owner: "just make it an on by default ... presuming the base wowengine extras have been enabled")
         // on by default with WoW Engine's options on ([Modern] "Modern options", whose switch sets it with the rest)
-        m->on = ModernOn() && ini.GetBool("Modern", "Map preview", true);
+        const int preview = ModernOn() ? std::clamp(ini.GetInt("Modern", "Map preview", 1), 0, 2) : 0;
+        m->on = preview > 0;
+        m->beside = preview == 1;       // (round 560, TASKLIST U3: the earth editor's layout; 2 the margin)
         if (!m->on) return m;
         // the colours, as hex (RRGGBB) in [Colours]: the classic green for the Humans and red for the Martians
         auto colour = [&](const char* key, uint32_t fallback) {

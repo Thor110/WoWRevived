@@ -725,7 +725,7 @@ again.
 takes your last order back ( a move, a Build List's order, a retreat; a move only until its units set off, as the
 right button's cancel ) and Ctrl+Y makes it again, the last 50, until a
 battle is fought; never online.
-**Side swap** ( `Side swap = 1` under [Modern] in WoWRevived.ini ) lets H switch the side you play in a single-player game, never online. In the save
+**Side swap** ( `Side swap = 1` under [Modern] in WoWRevived.ini, or the Computer player menu's *Side swap* row ) lets H switch the side you play in a single-player game, never online; `Side swap = 2` is the full swap, the computer taking up the side you left ( on the war map and in a battle under way ) until H gives it back. In the save
 editor, a unit's group can be made larger or smaller; past eight units it's shown in red, with the warning that the
 original game would crash on it ( WoW Engine plays it ).
 
@@ -916,8 +916,11 @@ network match.
 - **Colour vision** ( `[Modern] "Colour vision"`: Protanopia, Deuteranopia or Tritanopia ) corrects the whole
   picture for colour blindness, every screen and map.
 - A **demo battle** plays after some minutes with nothing pressed on the menus ( `[Modern] "Demo battle after"`, in
-  minutes, 0 never, the default ): the computer on both sides, a large invading army against a fortress, its seed and
-  the state space's numbers over it; any key or click goes back to the menu.
+  minutes, 3 with WoW Engine's options on, 0 never ): the computer on both sides, a large invading army against a
+  fortress, its seed and the state space's numbers over it, the battle music playing ( "Demo battle music" ); any key
+  or click goes back to the menu. A battle where nothing is hurt for 40 seconds moves on to the next ( "Demo battle
+  quiet" ), and each one's battle map is drawn from its seed, the original's or one made ( lands= in "Demo battle
+  settings" fixes it ). Every choice is a row of Display Settings' *Demo battles* menu, with *Watch one now*.
 - The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
   start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
   into the game's folder when chosen ); both read the same WoWRevived.ini.
@@ -1014,7 +1017,7 @@ network match.
 - **Both sides' Build Lists**: with [Modern] "Both sides' Build Lists" your factories and constructors also list the other side's types of their kind, each in its own side's picture: 1 to look at, 2 to build (no research or prerequisite of the other side's needed). Not the computer's lists, not network matches.
 - **Made icons**: `WoWEngine --make-icons` draws a Build List icon for every type the game has none for (houses, lamps, trees, rocks, the pod: 349 a side) from its own model on the side's icon frame, into Icons/Made; [Modern] "Made icons" draws them.
 - **Moved homes**: a random campaign on the original map can put either side's home in any sector (Skirmish, More choices, Humans' home and Martians' home; `homes=H:M` in the seed line). The capital's HQ and the home's base are fitted to the new sector's ground, and the old home gets an ordinary command post.
-- **Map preview**: on by default ( [Modern] "Map preview" = 0 turns it off; the Original preset does too ), the Skirmish menus show the war map you're about to play, each sector in its side's colour (the Humans green, the Martians red, no one grey) and a bar of the shares under it, worked out by the same code that makes the game.
+- **Map preview**: on by default ( [Modern] "Map preview" = 0 turns it off; the Original preset does too; Display Settings' *Skirmish map* row ), the Skirmish menus show the war map you're about to play beside the menu, as the earth editor shows its earth ( a double click on a war map's earth opens its drawing; 2 shows it small in the menu's margin instead ), each sector in its side's colour (the Humans green, the Martians red, no one grey) and a bar of the shares under it, worked out by the same code that makes the game.
 - **Neutral sectors**: a random campaign can start with sectors no one holds, from none to every sector but the two homes. More choices on the Skirmish menu, *Neutral sectors*, or `neutral=` (0-100) in the seed line.
 - **Seed chains**: skirmish seeds played one after another. Ctrl+L on the Skirmish menu, then Seed chains; each result offers Next in the chain, and Add to my chain keeps a game you liked in `SaveGame\Chains\My chain.txt`. Any text file of seed lines there (or in a mod's `Multiverse\Chains`) is a chain.
 - **Saved seeds**: Ctrl+L in any seed box (the Skirmish menu, the earth editor, the campaign maker) lists every seed the game has kept (past skirmishes, Multiverse saves, seed files, mods' seeds); pick one to load it.

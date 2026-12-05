@@ -537,8 +537,28 @@ namespace wow
         bool HeldPlayers() const { return heldPlayers; }
         bool BuildingDropOk(int type, int sector) const;
         int EditorPlaceBuilding(int type, int sector, bool players);   // the counter made, -1 for none
-        void SetSideSwap(bool on) { sideSwap = on && !match; if (!sideSwap && !editing && viewOther) EditorSwitchSide(); }
+        // (round 560, [Modern] "Side swap": 1 H switches only whose side you order, 2 the full swap: the computer takes
+        // the side you left, with that faction's AI.ojd sites)
+        void SetSideSwap(bool on, bool full = false)
+        {
+            sideSwap = on && !match; fullSwap = sideSwap && full;
+            if (!sideSwap && !editing && viewOther) EditorSwitchSide();
+            AiSetSide(fullSwap && viewOther && !editing);
+        }
         bool SideSwap() const { return sideSwap; }
+        bool FullSwap() const { return fullSwap; }
+        bool AiPlaysPlayers() const { return aiPlaysPlayers; }
+        // the computer player to the given side (true: the side 0 list); its sites that faction's, its plans begun again
+        void AiSetSide(bool players)
+        {
+            if (players == aiPlaysPlayers) return;
+            if (!aiPlaysPlayers) aiSitesOwn = aiSites;
+            aiPlaysPlayers = players;
+            if (players) aiSites = factionSites[PlayersHuman() ? 0 : 1];
+            else aiSites = aiSitesOwn;
+            if (aiSites.empty()) aiSites = factionSites[(players ? PlayersHuman() : OtherIsHuman()) ? 0 : 1];
+            ai = AiState{};
+        }
         // (update 352, the save editor) an object made as the game makes a new one (AddObject: its ids, a factory if its
         // type builds, full health), in the editor only; kind as a save list: 0 units, 2 constructions, 4 resources
         int EditorAdd(int type, int sector, bool players, int kind);
@@ -555,6 +575,7 @@ namespace wow
             if (match || (!editing && !sideSwap && !viewOther)) return;
             viewOther = !viewOther;
             localPlayer = viewOther ? 1 : 0;
+            if (fullSwap && !editing) AiSetSide(viewOther);
             selection.clear();
             buildWindow.reset();
             LayoutAll();
@@ -648,6 +669,11 @@ namespace wow
         bool viewOther = false;
         bool editing = false, hotseat = true;   // (update 310) the editor
         bool sideSwap = false;                  // (round 387)
+        bool fullSwap = false;                  // (round 560) the computer plays the side left
+        bool aiPlaysPlayers = false;            // (round 560) the computer player's side: true the side 0 list
+        std::map<int, std::vector<AiSite>> aiSitesOwn;  // the computer's own side's sites, kept through a swap
+        int AiOwner() const { return aiPlaysPlayers ? 0 : 1; }
+        int AiFoe() const { return aiPlaysPlayers ? 1 : 0; }
         bool match = false;              // a network match: both sides players, no computer player
         bool matchPaused = false;        // (update 283) paused: "View map" offered
         bool visitWanted = false;

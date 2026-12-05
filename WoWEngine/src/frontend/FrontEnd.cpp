@@ -849,6 +849,17 @@ namespace wow
                 [this](Button& b) { ini.SetInt("Modern", "Hide the HUD", b.value); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::DsHideTip));
+            // (round 560, TASKLIST U3) [Modern] "Map preview": the Skirmish menus' earth beside the menu, in its margin, or none
+            const std::string preview = res.String(enginetext::MpRow);
+            const std::string previews[3] = { res.String(enginetext::DsOff), res.String(enginetext::MpBeside), res.String(enginetext::MpMargin) };
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Map preview", 1), 0, 2), 2,
+                [preview, previews](int v) { return enginetext::FillText(preview, previews[std::clamp(v, 0, 2)]); },
+                [this](Button& b) { ini.SetInt("Modern", "Map preview", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::MpTip));
+            // (round 560, V034-PLAN.md 5.4 V5) the demo battles' own menu (frontend/DemoMenu.cpp)
+            m->AddButtonText(0x90B9, res.String(enginetext::DmMenu));
+            m->SetLastPlate(0x38, 0x39);     // (the owner: "regular backing like the normal buttons": an item's plate and glass, not the bottom button's corners)
         }
 
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
@@ -1085,6 +1096,18 @@ namespace wow
                 if (b.value > 0) lastAiDepth = b.value;
             });
         m->WidenLast();
+        // (round 560, V034-PLAN.md 5.4 Q2) [Modern] "Side swap": off, H switching only whose side you order, or the full
+        // swap, the computer taking the side left
+        const std::string swap = res.String(enginetext::SsRow);
+        const std::string swaps[3] = { res.String(enginetext::DsOff), res.String(enginetext::SsOrders), res.String(enginetext::SsFull) };
+        m->AddSlider(std::clamp(ini.GetInt("Modern", "Side swap", 0), 0, 2), 2,
+            [swap, swaps](int v) { return enginetext::FillText(swap, swaps[std::clamp(v, 0, 2)]); },
+            [this](Button& b) {
+                ini.SetInt("Modern", "Side swap", b.value);
+                if (WarMap* map = ActiveWarMap(); map && map->SideSwap()) map->SetSideSwap(b.value > 0, b.value >= 2);
+            });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::SsTip));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -1949,6 +1972,7 @@ namespace wow
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
         if (StateSpaceCommand(command)) return; // (round 402, the state space viewer)
         if (MenuFileCommand(command)) return;   // (round 559, WoWEngine.ini's rows)
+        if (DemoMenuCommand(command)) return;   // (round 560, the demo battles' menu)
         // (round 387) WoW Engine's options on (param 1) or off (0): off applies the original game's values and hides
         // every new menu entry, leaving one button in Game Options to turn them on again
         if (command.id == CmdModernMaster)
@@ -2620,6 +2644,10 @@ namespace wow
         const std::string side = ini.GetString("Modern", "Demo battle side", "Both");
         s.faction = side == "Humans" ? 0 : side == "Martians" ? 1 : int(demoCount % 2);
         demoCount++;
+        // (round 560, the owner: "and random procedural battles") no lands= key: each demo's battle map drawn from its
+        // seed, the original's or one made from the seed (with its scenery, its towns moved or new villages)
+        if (keys.find("lands=") == std::string::npos) s.lands = int(s.seed % 5);
+        demoHealth = -1; demoQuiet = 0;
         KeepSkirmishChoices(s);
         demo = true;
         arena = true;
@@ -2681,12 +2709,22 @@ namespace wow
         // (round 400) the demo battle: minutes idle on the main menu start one; between battles (the result, a menu)
         // the next starts after five seconds
         {
-            const int minutes = ModernOn() ? std::clamp(ini.GetInt("Modern", "Demo battle after", 0), 0, 600) : 0;
+            const int minutes = ModernOn() ? std::clamp(ini.GetInt("Modern", "Demo battle after", 3), 0, 600) : 0;
             if (demo)
             {
                 const bool inBattle = screen && screen->Id() == BattleMap::Id;
                 demoTicks = inBattle ? 0 : demoTicks + 1;
-                if (demoTicks > 150) StartDemo();
+                // (round 560, the owner: "the demos should show active battles") [Modern] "Demo battle quiet" seconds
+                // with nothing hurt, and the next battle starts
+                const int quiet = std::clamp(ini.GetInt("Modern", "Demo battle quiet", 40), 0, 3600);
+                if (inBattle && quiet > 0)
+                {
+                    const long long health = static_cast<BattleMap*>(screen.get())->HealthSum();
+                    demoQuiet = health == demoHealth ? demoQuiet + 1 : 0;
+                    demoHealth = health;
+                    if (demoQuiet > quiet * 30) { SDL_Log("Demo battle: quiet for %d seconds, the next", quiet); StartDemo(); }
+                }
+                else if (demoTicks > 150) StartDemo();
             }
             // (the owner: on the main menu and any menu on its backdrop or the CD Player's, not an editor's unless
             // [Modern] "Demo battle in editors" is on; never in a game or a match)
@@ -3109,7 +3147,7 @@ namespace wow
         if (s.editor)
             for (int f = 0; f < 2; f++)
                 for (const WarMap::AiSite& a : map->FactionSitesIn(f, b.sector)) s.sites.push_back({ a.type, a.x, a.y, f });
-        s.sideSwap = !netMatch && !networkGame && ini.GetBool("Modern", "Side swap", false);
+        s.sideSwap = !netMatch && !networkGame && ini.GetInt("Modern", "Side swap", 0) > 0;
         // (update 335, docs/MODES.md "The lock-down list" 1) the cheats a skirmish's battle is played with: written into
         // its record, and a replay plays with the record's, whatever is typed now
         bool noFog = cheats.noFog, shym = cheats.shym, mat = Mat();
@@ -3213,6 +3251,7 @@ namespace wow
         s.stickyPopup = ini.GetBool("Modern", "Sticky popup menus", false);   // a modern option (docs/MODERN.md)
         s.selectionKeys = ini.GetBool("Modern", "Selection keys", true);       // the same
         s.aiSides = arena && !netMatch ? 3 : 2;     // (update 329, docs/ARENA.md: both sides the original's AI)
+        if (!arena && !netMatch && map && map->FullSwap() && map->ViewingOther()) s.aiSides = 1;   // (round 560: the full swap)
         // (update 341) the computer player's depth: 0 the original's; the arena's own for each side
         s.aiDepth[1] = netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Computer player depth", 0), 0, 10);
         if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
@@ -3430,6 +3469,7 @@ namespace wow
         Crumb("battle map: the music step (a track stopped or started)");
         battleMusicTimer = -1;
         if (!ini.GetBool(SoundSection, "CD", true)) return;
+        if (demo && !ini.GetBool("Modern", "Demo battle music", true)) { music.Stop(); return; }   // (round 560)
         // MODERN FIX (update 328, the owner: "the music is supposed to play during skirmishes and battles on the battle
         // map throughout"): a track still playing is left to play, and the step comes back as it ends; entering the
         // battle map moves on to the battle's own tracks at once. The original's hold (below) is kept behind
@@ -4250,13 +4290,16 @@ namespace wow
         // (update 310, docs/SKIRMISH.md "The editor") H in a game opened in the editor: the other side to order. Only
         // there: in a game played as it is (single player or a match) H does nothing, so it can't be pressed by chance
         if (key == int(SDLK_H) && cheatCode == 0 && !netMatch && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id))
-            if (WarMap* map = ActiveWarMap(); map && (map->Editing() || (!networkGame && ini.GetBool("Modern", "Side swap", false) && (map->SetSideSwap(true), true))))
+            if (WarMap* map = ActiveWarMap(); map && (map->Editing() || (!networkGame && ini.GetInt("Modern", "Side swap", 0) > 0 && (map->SetSideSwap(true, ini.GetInt("Modern", "Side swap", 0) >= 2), true))))
             {
                 bool switched = true;
                 if (screen->Id() == BattleMap::Id) switched = static_cast<BattleMap*>(screen.get())->EditorSwitchSide();
                 if (switched)
                 {
                     map->EditorSwitchSide();        // (the war map's view goes with the battle's)
+                    // (round 560) the full swap: the battle's computer to the side left
+                    if (screen->Id() == BattleMap::Id && map->FullSwap() && !map->Editing())
+                        static_cast<BattleMap*>(screen.get())->SetAiSides(map->ViewingOther() ? 1 : 2);
                     const bool human = map->ViewingOther() ? map->OtherIsHuman() : map->PlayersHuman();
                     map->Message(enginetext::FillText(res.String(enginetext::EdSwitched), res.String(human ? enginetext::SkHumans : enginetext::SkMartians)));
                 }

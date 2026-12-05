@@ -7,6 +7,7 @@
 // Dump the seed writes its line to Multiverse\Seeds\<code>.txt; Dump as a mod writes a mod of it (Earth.cpp); Seed
 // file takes the line of each file in Multiverse\Seeds (the main folder's and every mod's) in turn.
 #include "frontend/FrontEnd.h"
+#include "frontend/MapPreview.h"
 
 #include <algorithm>
 #include <array>
@@ -2881,6 +2882,12 @@ namespace wow
             earthStatus.clear();
             // (round 457) from the preview: where the drawing grows from
             if (screen && screen->Id() == CmdEarthEditor) earthZoomFrom = static_cast<EarthMenu*>(screen.get())->PictureRect();
+            // (round 560, TASKLIST U3) from a Skirmish menu's earth beside it: the drawing of that earth, back to the editor
+            if (screen && (screen->Id() == CmdSkirmishMenu || screen->Id() == 0x9049))
+            {
+                earthFrom = CmdSkirmishMenu;
+                earthZoomFrom = static_cast<MapPreviewMenu*>(screen.get())->PictureRect();
+            }
             ShowMenu(EarthDrawEditor(), CmdEarthEditor);
             return true;
         case CmdEarthDrawMake:

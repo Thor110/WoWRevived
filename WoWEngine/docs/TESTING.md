@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 560) Side swap: Computer player menu, Side swap: full; in a campaign press H: the computer plays the side
+  you left (it moves and builds there), H again gives it back; in a battle the same. Demo battles: Display Settings,
+  Demo battles, Watch one now: music plays, a battle where nothing happens for 40 seconds moves on, maps vary. The
+  Skirmish menu: the earth beside the menu; a war map skirmish's earth double clicked opens its drawing.
 - [ ] (round 559) WoWEngine.ini: open the main menu, Skirmish and Game Options once (the file appears in the game
   folder with their sections); comment out a row's line, move one, put a caption in quotes, add
   `add = Quick battle | skirmish kind=battle seed=7`: each shows, the quick battle starts. Copy Menus\Pages.ini in as

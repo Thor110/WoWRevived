@@ -993,6 +993,12 @@ namespace wow
         // meanwhile wait and are carried out on the first tick it runs again, as orders always are (so a record of it
         // plays back the same)
         bool EditorPaused() const { return editorPaused; }
+        // (round 560, [Modern] "Side swap" 2) the full swap: the computer to the given sides (bit 1 the computer's
+        // side, bit 0 the player's), its plans begun again from what is on the field
+        void SetAiSides(int sides) { if (setup.aiSides == sides || setup.network || setup.hotseat) return; setup.aiSides = sides; AiStart(); }
+        int AiSides() const { return setup.aiSides; }
+        // (round 560) every unit's health added up: the demo battles' sign that something is being fought
+        long long HealthSum() const { long long n = 0; for (const Unit& u : units) n += u.health; return n; }
         bool EditorSwitchSide()
         {
             if (!setup.editor && !setup.sideSwap) return false;

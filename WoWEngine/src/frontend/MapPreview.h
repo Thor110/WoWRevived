@@ -4,7 +4,10 @@
 // Humans green, the Martians red, no one grey; [Colours] "Map Humans", "Map Martians", "Map no one"), and under it a bar
 // of the three shares. A war map's start is warmap::SkirmishOwners, the same the game makes it from; a battle shows its
 // sector in the defenders' colour and the sector the attack comes from in the attackers'. Shown with [Modern]
-// "Map preview" (on by default since round 558), in the menu's left margin.
+// "Map preview" (on by default since round 558), in the menu's left margin. (Round 560, TASKLIST U3, the owner: "wasn't the
+// other map more centred and spaced away from the menu ... it was possible to double click the map ... to jump into the
+// editor") 1, the default now, laid out as the earth editor's: the menu moved aside (its ShiftBy) and the earth in the
+// room beside it, a double click on a war map's earth opening its drawing (CmdEarthDraw); 2 the margin as before.
 #pragma once
 
 #include "frontend/Menu.h"
@@ -13,7 +16,11 @@
 #include "warmap/WarMap.h"
 #include "warmap/WarMapData.h"
 
+#include <SDL3/SDL_timer.h>
+
 #include <algorithm>
+#include <cstdlib>
+#include <optional>
 #include <array>
 #include <memory>
 #include <string>
@@ -26,6 +33,19 @@ namespace wow
     public:
         using Menu::Menu;
         static constexpr Rect Place{ 6, 22, 130, 404 };     // the left margin of a 640 x 480 menu
+        // (round 560) beside: the earth editor's EarthMenu::ShiftBy and Place, the menu moved right, the earth on the left
+        static constexpr int ShiftBy = 145;
+        static constexpr Rect Beside{ 6, 36, 280, 380 };
+        bool beside = false;
+        static constexpr int CmdDraw = 0x907B;              // the earth editor's drawing (CmdEarthDraw)
+        int Shift() const { return on && beside ? room.x + room.w - 640 + ShiftBy : 0; }
+        Rect Area() const
+        {
+            if (!beside) return Place;
+            return Rect{ room.x + Beside.x, room.y + Beside.y, room.w - (640 - Beside.w), room.h - (480 - Beside.h) };
+        }
+        // the earth's picture on screen, for the drawing's zoom from it
+        Rect PictureRect() const { return Rect{ pictureX, pictureY, pw, ph }; }
         const std::shared_ptr<const warmap::Geography>* shown = nullptr;
         skirmish::Settings settings;            // resolved: every choice the game will play
         uint32_t human = 0xFF2E9A3Cu, martian = 0xFFC83030u, none = 0xFF7C7C7Cu;
@@ -60,12 +80,17 @@ namespace wow
 
         void Draw(Canvas& canvas) const override
         {
-            Menu::Draw(canvas);
+            {
+                const int ox = canvas.OriginX(), oy = canvas.OriginY();
+                canvas.SetOrigin(ox + Shift(), oy);
+                Menu::Draw(canvas);
+                canvas.SetOrigin(ox, oy);
+            }
             if (!on || !shown || !shown->get()) return;
             const warmap::Geography* g = shown->get();
             if (g->labels.empty() || g->width <= 0 || g->height <= 0) return;
-            const Rect r = Place;
-            if (g != drawn)
+            const Rect r = Area();
+            if (g != drawn || r.w != drawnW || r.h != drawnH)
             {
                 const std::vector<int> side = Sides(*g);
                 counts = { 0, 0, 0 };
@@ -98,6 +123,7 @@ namespace wow
                         picture[size_t(y) * size_t(pw) + size_t(x)] = c;
                     }
                 drawn = g;
+                drawnW = r.w; drawnH = r.h;
             }
             uint32_t* px = canvas.Pixels();
             const int W = canvas.Width(), H = canvas.Height();
@@ -105,7 +131,8 @@ namespace wow
                 const int sx = canvas.OriginX() + x, sy = canvas.OriginY() + y;
                 if (sx >= 0 && sy >= 0 && sx < W && sy < H) px[size_t(sy) * size_t(W) + size_t(sx)] = c;
             };
-            const int left = r.x + (r.w - pw) / 2, top = r.y;
+            const int left = r.x + (r.w - pw) / 2, top = beside ? r.y + (r.h - 24 - ph) / 2 : r.y;
+            pictureX = left; pictureY = top;
             // a dark ground a pixel round the earth and the bar
             for (int y = top - 2; y < top + ph + 16; y++)
                 for (int x = left - 2; x < left + pw + 2; x++) put(x, y, 0xFF06080Cu);
@@ -119,7 +146,29 @@ namespace wow
         }
         // the count of sectors each side holds at the start (for the tests and the log)
         std::array<int, 3> Counts() const { return counts; }
+
+        // (round 560) beside, the menu's rows where they're drawn; a double click on a war map's earth, its drawing
+        // (the menu is made again after each click, so the last click is kept here, as the earth editor's)
+        std::optional<Command> OnMouseButton(int x, int y, bool down) override
+        {
+            if (down && on && beside && drawn && settings.kind != skirmish::Kind::Battle && x >= pictureX && y >= pictureY && x < pictureX + pw && y < pictureY + ph)
+            {
+                static uint64_t lastTicks = 0;
+                static int lastX = -100, lastY = -100;
+                const uint64_t now = SDL_GetTicks();
+                const bool twice = now - lastTicks < 450 && std::abs(x - lastX) + std::abs(y - lastY) < 6;
+                lastTicks = twice ? 0 : now;
+                lastX = x; lastY = y;
+                if (twice) return Command{ CmdDraw, 0 };
+                return std::nullopt;
+            }
+            return Menu::OnMouseButton(x - Shift(), y, down);
+        }
+        void OnMouseMove(int x, int y) override { Menu::OnMouseMove(x - Shift(), y); }
+        int CursorAt(int x, int y) const override { return Menu::CursorAt(x - Shift(), y); }
+        int TipOwner(int x, int y) const override { return Menu::TipOwner(x - Shift(), y); }
     private:
+        mutable int pictureX = 0, pictureY = 0, drawnW = 0, drawnH = 0;
         mutable const warmap::Geography* drawn = nullptr;
         mutable std::vector<uint32_t> picture;
         mutable int pw = 0, ph = 0;

@@ -264,6 +264,8 @@ TEST("presets: the original game turns every modern switch off (the \"original\"
             }
         }
         if (section == "Multiplayer" && name == "Speed control") CHECK_EQ(std::string(original), std::string("0"));
+        // (round 560) the demo battles: on after 3 minutes with WoW Engine's options, none in the original's preset
+        if (section == "Modern" && name == "Demo battle after") { CHECK_EQ(std::string(original), std::string("0")); CHECK_EQ(std::string(modern), std::string("3")); }
         if (section == "Mods") CHECK_EQ(std::string(original), std::string(""));
         if (section == "Screen" || section == "Keys" || section == "WoW Engine" || section.rfind("Sound", 0) == 0) CHECK(!original && !defaults && !modern);
     }

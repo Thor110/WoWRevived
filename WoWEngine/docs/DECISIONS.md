@@ -5,6 +5,29 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 560
+
+- **The owner: "continue with 5.4 and U3"**: round 560 is 5.4 (Q2 the side swap's full swap, V5 the demo's own menu)
+  and U3 (the Skirmish menus' earth beside the menu, as the earth editor's).
+- **The owner: "if it isnt simple to integrate the community discord custom campaigns will just have to remain things
+  people download and drop into the game accordingly if necessary to make it simpler but a live one would be cool in
+  theory"**: 6.1 stays a live browse only if it can be done simply (a public index the game reads, no bot token
+  shipped); otherwise custom campaigns stay downloads dropped into the Campaigns folder, as they are now.
+- **The owner: "have the demo main menu on inactive periods with music as well default when the modern options are on
+  but also something you can toggle off as always, the demos should show active battles if possible"**: [Modern] "Demo
+  battle after" is 3 minutes by default with WoW Engine's options on (the original's preset 0, off); [Modern] "Demo
+  battle music" (1) keeps the battle music playing in them; [Modern] "Demo battle quiet" (40 seconds) moves a battle
+  where nothing has been hurt that long on to the next. All on the new Demo battles menu (Display Settings).
+- **The owner: "and random procedural battles that is as well"**: with no lands= in "Demo battle settings" each demo's
+  battle map is drawn from its seed: the original's or one made from the seed (with scenery, towns moved or new
+  villages); the menu's Battle maps row fixes one.
+- **The owner, of the Demo battles button: "it needs regular backing like the normal buttons ... not the bottom button
+  with the corner edges"** and **"it doesnt need a slider like that other one, just the backing of a normal menu stack
+  piece"**: the button is an ordinary item's plate (as Modern Gameplay's Computer player), no corners, no slider.
+- **Side swap**: [Modern] "Side swap" is now 0 off, 1 H switches only whose side you order (as before), 2 the full
+  swap: the computer takes the side you left on the war map (its AI.ojd sites that faction's, its plans begun again)
+  and in a battle under way, and gives it back on the next H. Never in a network game. On the Computer player menu.
+
 ## Round 559
 
 - **The owner: "start the menus ini system first, then 5.4 and then we try to finish up phase 5 and see what

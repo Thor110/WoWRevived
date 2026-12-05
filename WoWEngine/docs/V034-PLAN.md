@@ -590,6 +590,11 @@ original game's two DLLs on Windows. Next: 5.4.
 renamed, added; past the screen's room on pages, as the lists; a mod's own), the menus' own state space beside the
 settings'. Next: 5.4.
 
+(Round 560) 5.4: the side swap's full swap ([Modern] "Side swap" = 2: the war map's computer player parametrised by
+side, WarMap::AiSetSide, its sites the faction's; a battle's aiSides swapped and its AI begun again) and the demo's own
+menu (Display Settings, Demo battles: every "Demo battle ..." setting a row, plus its music, a quiet battle moving on,
+random procedural maps). TASKLIST U3: the Skirmish menus' earth as the earth editor's. Next: 5.6 brushes, 5.5.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -610,7 +615,7 @@ settings'. Next: 5.4.
 - [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots) Up to four sides on a battle map (28, E4)
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
-- [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)
+- [x] 5.4 (round 560: [Modern] "Side swap" = 2; Display Settings' Demo battles) Side swap's full swap (Q2); the demo's own menu (V5)
 - [ ] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
@@ -623,7 +628,10 @@ settings'. Next: 5.4.
   forum's posts (title, author, picture) and fetching a post's attached campaign into Campaigns, checked as a
   campaign before it's offered. Needs: a read-only Discord bot in the owner's server (its token never shipped: a
   small relay the owner runs, or the posts mirrored to a public index such as a GitHub release or Pages file the
-  game reads), each author's consent to be listed, and the files scanned (zip contents only, no executables)
+  game reads), each author's consent to be listed, and the files scanned (zip contents only, no executables).
+  (Round 560, the owner: "if it isnt simple to integrate the community discord custom campaigns will just have to
+  remain things people download and drop into the game accordingly if necessary to make it simpler but a live one
+  would be cool in theory": only if simple; otherwise downloads dropped into Campaigns, as now.)
 - [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4)
 - [ ] 6.3 Discord's state of play (R12): rich presence's images per mode
 

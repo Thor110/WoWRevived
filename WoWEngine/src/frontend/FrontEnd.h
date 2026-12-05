@@ -377,6 +377,8 @@ namespace wow
         skirmish::Settings demoSaved;
         std::vector<std::string> demoLines;
         void StartDemo();
+        long long demoHealth = -1;  // (round 560) the battle's health last tick, and the ticks it has stayed so
+        int demoQuiet = 0;
         bool EndDemo();     // true if a demo was showing (the key or click only ends it)
         bool arena = false;
         int arenaDepth[2] = { 0, 0 };
@@ -539,6 +541,8 @@ namespace wow
         std::map<int, int> menuFilePage;        // each menu's page, kept as the menu is made again
         void LayOutMenu(class Menu& menu);
         bool MenuFileCommand(const Command& command);
+        std::unique_ptr<Screen> DemoMenu(int previous);     // (round 560, frontend/DemoMenu.cpp)
+        bool DemoMenuCommand(const Command& command);
         std::string MenuFileCaption(const MenuFileRow& row) const;
         static constexpr int CmdColourMore = 0x90B5;     // (round 555) the Colours page's More colours: the other sides, text, made earths
         std::unique_ptr<Screen> ColourMoreMenu();

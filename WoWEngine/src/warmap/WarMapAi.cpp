@@ -131,7 +131,7 @@ namespace wow
         {
             if (n == sector || !Adjacent(sector, n)) continue;
             const int o = owner[size_t(n)];
-            if (which == 0 || (which == 1 && o == 1) || (which == 2 && o == 0)) out.push_back(n);
+            if (which == 0 || (which == 1 && o == AiOwner()) || (which == 2 && o == AiFoe())) out.push_back(n);
         }
         return out;
     }
@@ -150,7 +150,7 @@ namespace wow
     float WarMap::AiForce(int sector, int into) const
     {
         float sum = 0;
-        for (int c : SectorObjects(sector, false, 0))
+        for (int c : SectorObjects(sector, aiPlaysPlayers, 0))
         {
             if (AiClass(counters[size_t(c)].type) != 1) continue;
             if (into && !AiCanEnter(into, counters[size_t(c)].type)) continue;
@@ -164,8 +164,8 @@ namespace wow
     float WarMap::AiEnemyForce(int sector) const
     {
         float sum = 0;
-        for (int c : SectorObjects(sector, true, 0)) if (AiClass(counters[size_t(c)].type) == 1) sum += ObjectStrength(c);
-        for (int c : SectorObjects(sector, true, 1)) if (AiClass(counters[size_t(c)].type) == 7) sum += ObjectStrength(c);
+        for (int c : SectorObjects(sector, !aiPlaysPlayers, 0)) if (AiClass(counters[size_t(c)].type) == 1) sum += ObjectStrength(c);
+        for (int c : SectorObjects(sector, !aiPlaysPlayers, 1)) if (AiClass(counters[size_t(c)].type) == 7) sum += ObjectStrength(c);
         for (size_t i = 0; i < counters.size(); i++)
         {
             const Counter& c = counters[i];
@@ -201,7 +201,7 @@ namespace wow
         ai.clock += float(hours);
         // its research (+0x454): an item done or made obsolete is let go; with none, one is picked (vtable +0x2C:
         // the side's plan, 0x45A400 / 0x45B4E0, falling back to 0x458A60)
-        if (Research* r = research[1].get())
+        if (Research* r = research[aiPlaysPlayers ? 0 : 1].get())
         {
             if (ai.researchItem >= 0)
             {
@@ -244,7 +244,7 @@ namespace wow
         float most = 0.0f, least = 100000.0f;
         ai.total = 0;
         for (int s = 1; s <= warmap::Count(); s++)
-            for (int c : SectorObjects(s, false, 0))
+            for (int c : SectorObjects(s, aiPlaysPlayers, 0))
             {
                 if (AiClass(counters[size_t(c)].type) != 1) continue;
                 const float st = ObjectStrength(c);
@@ -297,7 +297,7 @@ namespace wow
     {
         if (counter < 0 || size_t(counter) >= counters.size()) return false;
         const Counter& k = counters[size_t(counter)];
-        if (k.count <= 0 || k.Travelling() || k.players) return false;
+        if (k.count <= 0 || k.Travelling() || k.players != aiPlaysPlayers) return false;
         const int here = k.sector;
         float stay = AiForce(here, 0) - ObjectStrength(counter);
         const int r = random::Rand() & 0x7FFF;
@@ -335,16 +335,16 @@ namespace wow
         double sum = 0;
         int held = 0;
         for (int s = 1; s <= warmap::Count(); s++)
-            if (owner[size_t(s)] == 1) { sum = float(sum + AiForce(s, 0)); held++; }
+            if (owner[size_t(s)] == AiOwner()) { sum = float(sum + AiForce(s, 0)); held++; }
         float average = float(sum);
         if (held) average = float(sum / double(held));
         if (average < aiTweaks.invasionThreshold) return;
-        const int base = SlotBase(false);   // (MODERN: the AI side's stock slots) // the AI's resource kinds
+        const int base = SlotBase(aiPlaysPlayers);   // (MODERN: the AI side's stock slots) // the AI's resource kinds
         float bestScore = 0.0f, bestNeed = 0.0f;
         int bestSector = -1;
         for (int t = 1; t <= warmap::Count(); t++)
         {
-            if (owner[size_t(t)] == 1) continue;
+            if (owner[size_t(t)] == AiOwner()) continue;
             const std::vector<int> mine = AiNeighbours(t, 1);
             float f = 0;
             for (int n : mine) f += AiForce(n, t);
@@ -380,8 +380,8 @@ namespace wow
         float total = 0;
         for (int n : AiNeighbours(target, 0))
         {
-            if (owner[size_t(n)] != 1 || !HasCommandPost(n)) continue;
-            for (int c : SectorObjects(n, false, 0))
+            if (owner[size_t(n)] != AiOwner() || !HasCommandPost(n)) continue;
+            for (int c : SectorObjects(n, aiPlaysPlayers, 0))
                 if (AiClass(counters[size_t(c)].type) == 1 && AiCanEnter(target, counters[size_t(c)].type))
                 {
                     units.push_back(c);
@@ -413,7 +413,7 @@ namespace wow
     {
         std::vector<int> refs;
         for (int s = 1; s <= warmap::Count(); s++)
-            for (int c : SectorObjects(s, false, 1))
+            for (int c : SectorObjects(s, aiPlaysPlayers, 1))
                 if (AiClass(counters[size_t(c)].type) == 4)
                     for (int ref : counters[size_t(c)].refs) refs.push_back(ref);
         for (int ref : refs)
@@ -445,10 +445,10 @@ namespace wow
                 for (int s = 1; s <= warmap::Count(); s++)
                 {
                     if (!(pathLength[size_t(sector)][size_t(s)] > 1 || s == sector)) continue;
-                    for (int c : SectorObjects(s, false, 0))
+                    for (int c : SectorObjects(s, aiPlaysPlayers, 0))
                         if (counters[size_t(c)].type == base)
                             for (int r : counters[size_t(c)].refs) if (!Working(r)) idle = true;
-                    for (int c : SectorObjects(s, false, 1))
+                    for (int c : SectorObjects(s, aiPlaysPlayers, 1))
                         for (int r : counters[size_t(c)].refs)
                         {
                             auto f = factories.find(r);
@@ -483,7 +483,7 @@ namespace wow
     {
         const bool post = site.type == (sector == 3 ? 830 : 120) || site.type == (sector == 30 ? 278 : 58);
         for (int kind = 1; kind <= 2; kind++)
-            for (int c : SectorObjects(sector, false, kind))
+            for (int c : SectorObjects(sector, aiPlaysPlayers, kind))
                 for (int ref : counters[size_t(c)].refs)
                 {
                     // (round 359, a player's report: the computer's factories stacked on one spot) by the base type, as
@@ -522,7 +522,7 @@ namespace wow
                     if (item->state != Research::Done && item->state != Research::Obsolete) return false;
         auto u = unitData.find(type);
         if (u == unitData.end() || !u->second.prerequisite) return true;
-        for (int c : SectorObjects(sector, false, 1))
+        for (int c : SectorObjects(sector, aiPlaysPlayers, 1))
             for (int ref : counters[size_t(c)].refs)
                 if (table[size_t(ref)].Type() == u->second.prerequisite) return AiFinished(ref);
         return false;
@@ -569,7 +569,7 @@ namespace wow
     double WarMap::AiEfficiencyExact(int type, int sector) const
     {
         if (sector < 1 || sector > warmap::Count()) return 0;
-        const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
+        const int base = SlotBase(aiPlaysPlayers);   // (MODERN: the AI side's stock slots)
         auto u = unitData.find(type);
         const SectorEconomy& e = economy[size_t(sector)];
         double product = 1.0;
@@ -614,7 +614,7 @@ namespace wow
     {
         if (ref < 0 || size_t(ref) >= table.size()) return;
         const int at = CounterOf(ref);
-        if (at < 0 || counters[size_t(at)].players) return;
+        if (at < 0 || counters[size_t(at)].players != aiPlaysPlayers) return;
         const int sector = counters[size_t(at)].sector;
         for (const AiSite& s : AiSites(sector))
             if (s.type == BaseTypeOf(table[size_t(ref)].Type()) && AiSiteObject(sector, s, ref) < 0)   // (by the base type, as 0x4411B0: update 306)
@@ -641,7 +641,7 @@ namespace wow
         std::vector<std::pair<int, int>> seen;
         std::vector<int> refs;
         for (int kind = 1; kind <= 2; kind++)
-            for (int c : SectorObjects(sector, false, kind))
+            for (int c : SectorObjects(sector, aiPlaysPlayers, kind))
                 for (int r : counters[size_t(c)].refs)
                 {
                     float x, y;
@@ -676,7 +676,7 @@ namespace wow
         ai.groups.clear();
         const int post = AiPost();
         for (int s = 1; s <= warmap::Count(); s++)
-            for (int c : SectorObjects(s, false, 0))
+            for (int c : SectorObjects(s, aiPlaysPlayers, 0))
             {
                 const Counter& k = counters[size_t(c)];
                 const int ref = k.refs.empty() ? -1 : k.refs.front();
@@ -686,7 +686,7 @@ namespace wow
             }
         for (int v = 1; v <= warmap::Count(); v++)
         {
-            if (owner[size_t(v)] != 1 || aiSectors[size_t(v)].use[0] != 1.0f) continue;
+            if (owner[size_t(v)] != AiOwner() || aiSectors[size_t(v)].use[0] != 1.0f) continue;
             float use[3] = { 0, 0, 0 };
             for (int s = 1; s <= warmap::Count(); s++)
             {
@@ -722,7 +722,7 @@ namespace wow
                         if (t == (sec == 3 ? 830 : 120) || t == (sec == 30 ? 278 : 58)) noPost = false;
                     }
                 }
-                if (owner[size_t(s)] == 1 && !HasCommandPost(s) && noPost) r.needsPost = true;
+                if (owner[size_t(s)] == AiOwner() && !HasCommandPost(s) && noPost) r.needsPost = true;
             }
             for (int s = 1; s <= warmap::Count(); s++)
                 if (aiSectors[size_t(s)].use[0] == 2.0f)
@@ -730,12 +730,12 @@ namespace wow
             // (update 306, the AI review) the candidates cleared for each network (0x4439AA, inside the networks' loop):
             // only the last network's go to the sort and phase 3 (the engine had kept every network's)
             aiResource.clear();
-            const int base = SlotBase(false);   // (MODERN: the AI side's stock slots)
+            const int base = SlotBase(aiPlaysPlayers);   // (MODERN: the AI side's stock slots)
             for (int s = 1; s <= warmap::Count(); s++)
             {
                 if (!AiReachable(v, s)) continue;
                 const AiSector& r = aiSectors[size_t(s)];
-                if (r.resfacBuilding || owner[size_t(s)] != 1 || !HasCommandPost(s)) continue;
+                if (r.resfacBuilding || owner[size_t(s)] != AiOwner() || !HasCommandPost(s)) continue;
                 const SectorEconomy& e = economy[size_t(s)];
                 for (int k = 0; k < 3; k++)
                 {
@@ -817,7 +817,7 @@ namespace wow
         {
             AiSector& r = aiSectors[size_t(c.sector)];
             if (!(c.score > aiTweaks.minimumRr) || r.resfacBuilding || !(c.sector == here || r.constructors == 0)) continue;
-            const int type = Facility[FactionBase(false) + c.k];   // (MODERN: the AI faction's facility)
+            const int type = Facility[FactionBase(aiPlaysPlayers) + c.k];   // (MODERN: the AI faction's facility)
             if (!AiFreeSite(c.sector, type)) continue;
             r.resfacBuilding = true;
             AiSendToBuild(g, c.sector, type);
@@ -837,16 +837,16 @@ namespace wow
         aiFront.clear();
         std::array<bool, warmap::SectorCapacity + 1> front{};
         for (int s = 1; s <= warmap::Count(); s++)
-            front[size_t(s)] = owner[size_t(s)] == 1 && !AiNeighbours(s, 2).empty();
+            front[size_t(s)] = owner[size_t(s)] == AiOwner() && !AiNeighbours(s, 2).empty();
         for (int s = 1; s <= warmap::Count(); s++)
         {
-            if (owner[size_t(s)] != 1 || !HasCommandPost(s)) continue;
+            if (owner[size_t(s)] != AiOwner() || !HasCommandPost(s)) continue;
             float mult = 1.0f;
             if (front[size_t(s)] || s == 30 || s == 3) mult = 2.0f;
             else
                 for (int n : AiNeighbours(s, 0)) if (front[size_t(n)]) { mult = 1.5f; break; }
             float defence = 0;
-            for (int c : SectorObjects(s, false, 1)) if (AiClass(counters[size_t(c)].type) == 7) defence += ObjectStrength(c);
+            for (int c : SectorObjects(s, aiPlaysPlayers, 1)) if (AiClass(counters[size_t(c)].type) == 7) defence += ObjectStrength(c);
             const double enemies = double(AiNeighbours(s, 2).size());
             const double x = double(defence) / (enemies * double(aiTweaks.frontlineDefences) + 1.0);
             const double c = (s == 30 || s == 3) ? 1.4 : 1.0;
@@ -864,7 +864,7 @@ namespace wow
         for (int s = 1; s <= warmap::Count(); s++)
         {
             aiSectors[size_t(s)].constructors = 0;
-            for (int c : SectorObjects(s, false, 0))
+            for (int c : SectorObjects(s, aiPlaysPlayers, 0))
             {
                 const Counter& k = counters[size_t(c)];
                 const int ref = k.refs.empty() ? -1 : k.refs.front();
@@ -909,11 +909,11 @@ namespace wow
         if (t == unitData.end() || t->second.category != 2) return;
         for (int s = 1; s <= warmap::Count(); s++)
         {
-            if (owner[size_t(s)] != 1 || !HasCommandPost(s)) continue;
+            if (owner[size_t(s)] != AiOwner() || !HasCommandPost(s)) continue;
             for (size_t i = 0; i < counters.size(); i++)
             {
                 Counter& k = counters[i];
-                if (k.sector != s || k.Travelling() || k.kind != 1 || k.players) continue;
+                if (k.sector != s || k.Travelling() || k.kind != 1 || k.players != aiPlaysPlayers) continue;
                 auto u = unitData.find(k.type);
                 if (u == unitData.end() || u->second.upgrade != type) continue;
                 k.type = type;
