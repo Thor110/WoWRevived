@@ -5,6 +5,20 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 556
+
+- **The owner: "excellent work, repo updated, continue with phase 5"**: 5.3, each bot its own computer player.
+- **An option, a battle skirmish's** (`bots=own`, More choices "Computer sides"), not a change to the default: without
+  it one computer player commands every computer side as before, so every older line, record and seed plays as it
+  did. It sits in the seed line, so a shared code or a network match brings it to every machine.
+- **Each bot is the original's player in all but what it knows**: its own groups, its own sightings, holding the sector
+  when it has buildings there; seeded with each other team's key building (its HQ, else its first construction) so it
+  has bases to go for, and its attacks counted and chosen among the other teams' threats only (its own buildings it
+  defends through the original's key-building branch). With the depths kept as they are, the original's waits for a
+  lead before sending and the engine's sends at once.
+- **The row only with more than two sides**, and at 640 x 480 it takes the strengths note's room (the page was full);
+  the Sides row and the host's menu say "each bot its own".
+
 ## Round 555
 
 - **The owner: "excellent work, repo updated, continue and as always make sure all the new options are thoroughly

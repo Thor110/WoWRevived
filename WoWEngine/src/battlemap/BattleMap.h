@@ -114,6 +114,10 @@ namespace wow
             // (round 555, SKIRMISH.md "Network skirmishes") a network match's bots: sides 2-3 (their units in the other
             // player's lists) run by the computer player on both machines, commanded by neither player
             bool networkBots = false;
+            // (round 556, V034-PLAN.md 5.3) a battle skirmish's bots=own: each computer side its own computer player
+            // (sides 1-3; a network match's 2-3), its own groups, threats and plans, going for the other teams' bases
+            // as well as what it sees; off, as before, one computer player for every computer side
+            bool botsOwn = false;
             // (round 551) [Modern] "Replay clock": a replay's speed set as the war map's clock's (the slider, the
             // digits), a press of either button back to the battle's own; [Modern] "Hide the HUD" decided by the
             // front end (never, in the replays and demo battles, or always): the battle starts with it hidden (F9)
@@ -1188,12 +1192,20 @@ namespace wow
             std::vector<AiTask> tasks;
             int lastPlan = 0;                                   // (update 341) the tick it last planned at (its own AI)
         };
-        AiSide aiSide[2];
+        AiSide aiSide[4];       // (round 556) one for each battle side: 2-3 the bots' own (bots=own)
         int aiCur = 1;
         AiSide& Ai() { return aiSide[aiCur]; }
         const AiSide& Ai() const { return aiSide[aiCur]; }
         // the side a group is on: 0 the player's (Players() set), 1 the computer's
         int SideOf(int group) const { return setup.groups[size_t(group)].Players() ? 0 : 1; }
+        // (round 556) the computer player a group belongs to: its side 0-3 with bots=own, else SideOf
+        int AiIndexOf(int group) const
+        {
+            const BattleGroup& g = setup.groups[size_t(group)];
+            return setup.botsOwn ? SideOf(g.Players(), g.Side()) : SideOf(group);
+        }
+        int AiDepth() const { return setup.aiDepth[aiCur == 0 ? 0 : 1]; }
+        void AiStartOwn();                                      // (round 556) bots=own's start
         void AiThreatSeen(int group, int side = 1);             // 0x80B1 to the AI player, 0x445D60
         void AiStart();                                         // 0x445210
         void AiUpdate();                                        // 0x4455D0

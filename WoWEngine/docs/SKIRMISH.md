@@ -83,6 +83,17 @@ older line, record and seed reads and plays as it did:
   plan for the sector drawn together to fit and fitted to the ground. Each army is the attack= budget, deployed
   round its own base (garrison= and from= don't apply). With teams=, sides share a team as above. On the menu: More
   choices, "Sides".
+- `bots=own` (round 556, V034-PLAN.md 5.3; a battle's, written only when set): each computer side its own computer
+  player (`BattleMap::AiStartOwn`, battlemap/BattleAi.cpp), sides 1-3 (a network match's 2-3) and the arena's
+  player's side, rather than the original's one for every computer side. Each is the original's player in all but
+  what it knows: its own groups (its side's unit list), holding the sector when it has constructions of its own
+  there, its threats first each other team's key building (its HQ, else its first construction), then, holding, its
+  own constructions and resources, up to 16; what its units see goes to its own player. Its attacks (the planner's
+  ratio and pick) count only the other teams' threats; its own key building it defends as the original does. At
+  depth 0 it waits for a lead (over three to one) before sending; at the engine's depths 1-10 it sends a share at the
+  nearest, weakest base at once and re-plans. Nothing drawn: the same on both machines and in every replay. On the
+  menu: More choices, "Computer sides" (shown with more than two sides; at 640 x 480 it takes the strengths note's
+  room). The developers' `WOWENGINE_BOTS_LOG=1` logs each plan: side, threat (and its side), sent, roaming.
 - **Network skirmishes** (round 555): Host Game's Campaign row, **Skirmish**. "Set up the skirmish" opens this menu
   ("Use for the match" goes back). Hosting makes the skirmish on the host's machine and sends `[[skirmish]]` after
   the rules: the whole line (Describe with every key), then `ref:side,...` (each war map object's side, by the
@@ -388,6 +399,7 @@ keep every AI model through the same state-space records: Potentia's own aim.)
 ## Still to do
 
 - ~~**Network skirmishes**~~: done in round 555 (Host Game, Campaign: Skirmish); three or four human players are still to come.
+- ~~**Each bot its own computer player**~~: done in round 556 (bots=own, More choices, "Computer sides").
 - ~~**Civil war pairings**~~: done in round 450 for one battle (the Enemy row); a civil war's random campaign is still to come.
 - **Boats** in the forces, where the sector has a coast and the attackers a water edge.
 - **War map records**: the war map's orders (its commands are the same kind) recorded with its ticks, so a random

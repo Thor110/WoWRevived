@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-556 (round 556, v0.3.4 update 556)
+
+- **Each bot its own computer player** (V034-PLAN.md 5.3): a battle skirmish's More choices has **Computer sides**
+  (shown with more than two sides; `bots=own` in the seed line). "One player for all" is the original's way;
+  "each its own player" gives every computer side its own computer player, with its own groups, threats and plans: it
+  defends its own base and goes out for the other teams' bases as well as what it sees, so rival bots fight each
+  other and an allied bot attacks your enemies. In a network match each bot (sides 3 and 4) has its own, the same on
+  both machines (checked: 3000 ticks of a four-base match in step). Computer player depth 1-10 makes each attack at
+  once; the original's depth waits for a lead. The Sides row adds "each bot its own".
+- The developers' `WOWENGINE_BOTS_LOG=1`: each bot's plans (side, target and its side, sent, roaming).
+
 ## WoWEngine-update-555 (round 555, v0.3.4 update 555)
 
 - **Network skirmishes**: Multiplayer, Host Game, **Campaign: Skirmish**. "Set up the skirmish" opens the Skirmish

@@ -860,6 +860,17 @@ teams= has a digit a side, the first yours: sides with the same digit are allies
 third and fourth sides' colours are **Colours, More colours** ( `[Colours] "Hue third side"` = 120 and `"Hue fourth side"`
 = 240, degrees round the colour wheel ).
 
+**Bots** ( More choices, the **Computer sides** row, shown with more than two sides; `bots=own` in the seed line ):
+**one player for all** is the original's way, one computer player commanding every computer side; **each its own
+player** gives every computer side ( and, in a network match, each bot ) a computer player of its own, with its own
+groups and plans: it defends its own base and goes out for the other teams' bases as well as whatever it sees, so
+rival bots fight each other as hard as they fight you, and an allied bot attacks your enemies. With the original's
+depth ( `[Modern] "Computer player depth"` 0 ) a bot waits for a lead of three to one before it sends groups, roaming
+and attacking what it meets until then; at depth 1-10 ( Modern Gameplay, **Computer player depth** ) each bot sends
+part of its forces at the nearest, weakest enemy base at once and re-plans as the battle goes. The bots play the same
+on every machine and in every replay. For example `sides=4 bases=4 bots=own` is four bases, every bot against every
+other; `sides=4 bases=4 teams=0101 bots=own` is you and a bot against two bots.
+
 **Watching battles** ( Options, **Display Settings** ): **Watch in 3D** plays the demo battles, the replays or both in
 the 3D view, the camera following the fighting ( `[Modern] "Watch in 3D"` 0-3 ); **Replay clock** gives a replay the
 war map clock's speeds, its slider and the digits 1-9 and 0 ( `"Replay clock"`, on by default ); **Hide the HUD** hides
@@ -874,7 +885,8 @@ player's Accept page shows the whole line, and both machines play the same battl
 skirmish the host is side 1 and the joining player side 2; with sides=3 or 4 the extra sides are **bots**, the computer
 player run the same way on both machines ( their orders are the game's, not either player's, so the match stays in
 step ). Teams work as for one player ( sides=4 teams=0011: the two players allies against two bots; teams=0101: each
-player with a bot ). The battle opens with the war map's battle box, either player's Defend / Attack starting it for both;
+player with a bot ). With **Computer sides: each its own player** ( bots=own ) the two bots each have their own
+computer player. The battle opens with the war map's battle box, either player's Defend / Attack starting it for both;
 when one team is left the match ends for both, "The skirmish is over", with who holds the sector. A random-campaign
 skirmish ( kind=warmap ) is a whole network campaign from the seed, to its end. Seeds can be typed straight into the
 Skirmish menu's seed box, so a battle can be set up ahead of time and kept as a saved seed ( Ctrl+L ).
@@ -958,6 +970,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Bots, each its own player**: a battle skirmish's **Computer sides** row ( More choices; bots=own in the seed line ) gives every computer side its own computer player, defending its own base and going out for the other teams' bases, so rival bots fight each other too; in a network match each bot has its own as well.
 - **Network skirmishes**: Host Game, Campaign: Skirmish hosts any skirmish from the Skirmish menu, set up ahead of time: two players on one battle map with a base each, up to four sides with the extra ones bots on both machines, teams (the two players together against two bots, or each with a bot), or a whole random campaign. Display Settings has Watch in 3D, Replay clock and Hide the HUD; Colours, More colours the third and fourth sides' colours.
 - **Several bases on one map**: a battle skirmish with bases=2 to 4 (More choices, Sides) gives every side a base and an army on one battle map, spread out over the land: the "dual fortress" skirmish, up to four bases.
 - **Teams and allies**: teams= in a battle skirmish puts sides together: teams=010 gives you the third side as an ally, teams=0101 is two against two.
@@ -1181,7 +1194,7 @@ WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line 
 ### Still To Do
 
 - WoWEngine's own computer player made stronger, toward Easy, Medium and Hard.
-- The rest of the network game ( three or four human players; each bot its own computer player ); a civil war's save made a campaign.
+- The rest of the network game ( three or four human players ); a civil war's save made a campaign.
 - London's lorries: they start south of Big Ben in WoWEngine, north-east of it in the original.
 - Testing everything in play. ( What remains: WoWEngine/docs/REMAINING.md )
 

@@ -301,6 +301,13 @@ namespace wow
             // (round 554, V034-PLAN.md 5.1-5.2) the sides on the battle map, attacking or a base each, and their teams (1
             // the player's side): one row stepping through the layouts (sides=, bases=, teams= in the line)
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSidesRow, SkirmishSidesText(s)), 37);
+            // (round 556, V034-PLAN.md 5.3) the computer sides: one computer player for all, or each its own (bots=own)
+            // (shown with more than two sides, where it matters; at 640 x 480 it takes the strengths note's room)
+            if (s.sides > 2 || s.bots)
+            {
+                m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkBotsRow, text(s.bots ? enginetext::SkBotsOwn : enginetext::SkBotsShared)), 38);
+                m->SetLastTip(text(enginetext::SkBotsTip));
+            }
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
             m->SetLastTip(text(enginetext::SuBuildersTip));
         }
@@ -324,7 +331,8 @@ namespace wow
                 }
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
-        m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
+        if (s.kind != skirmish::Kind::Battle || !(s.sides > 2 || s.bots) || MenuRoom() > 480)
+            m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
         // (round 507, V034-PLAN.md 2.6) any seed the game has kept, loaded with all its choices: a row here where the
         // page has room (a battle's is full at 640 x 480); Ctrl+L in the seed box always
         if (s.kind != skirmish::Kind::Battle || MenuRoom() > 480)
@@ -477,6 +485,13 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
+            if (command.param == 38)
+            {
+                s.bots = s.bots ? 0 : 1;
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
             if (command.param == 37)
             {
                 // (round 554) the layouts: sides, bases (0 the original's one), teams
@@ -801,6 +816,7 @@ namespace wow
             }
             value += ", " + (t.empty() ? text(enginetext::SkEachAgainst) : groups);
         }
+        if (s.bots && s.kind == skirmish::Kind::Battle) value = fill(enginetext::SkBotsEach, value);     // (round 556)
         return value;
     }
 

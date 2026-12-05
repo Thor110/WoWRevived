@@ -572,6 +572,13 @@ Skirmish, set up on the Skirmish menu; the host side 1, the joining player side 
 machines; bases= and teams= in matches; the match ends with the battle. Effects set off in the order made (the
 step). Round 551's options and the other sides' colours on menus. Next: 5.3, each bot its own computer player.
 
+Round 556 (5.3): each bot its own computer player, an option: `bots=own` in a battle skirmish's line (More choices,
+"Computer sides", shown with more than two sides). Every computer side (a network match's bots too) gets its own
+computer player: its own groups, sightings and plans, holding when it has buildings, seeded with the other teams'
+key buildings and attacking only the other teams' (BattleMap::AiStartOwn, aiSide[4]). The default, one player for
+every computer side, is unchanged. Checked in the arena (each plans for itself, at depth 0 and 5) and over the
+network (3000 ticks in step). Next: 5.4, the side swap's full swap and the demo's own menu.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -591,7 +598,7 @@ step). Round 551's options and the other sides' colours on menus. Next: 5.3, eac
 
 - [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots) Up to four sides on a battle map (28, E4)
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
-- [ ] 5.3 Bots by count and hookable (27, 27a, E2)
+- [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
 - [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)
 - [ ] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where

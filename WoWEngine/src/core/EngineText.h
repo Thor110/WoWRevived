@@ -225,7 +225,8 @@ namespace wow::enginetext
         DsWatch3D, DsWatchNever, DsWatchDemos, DsWatchReplays, DsWatchBoth, DsReplayClock, DsOn, DsOff,       // 2379-2386 (round 555)
         DsHideHud, DsHideReplays, DsHideAll, DsWatchTip, DsClockTip, DsHideTip, CoThirdSide, CoFourthSide,     // 2387-2394
         CoMoreColours,                                                                                        // 2395
-        Last = 2395,
+        SkBotsRow, SkBotsShared, SkBotsOwn, SkBotsTip, SkBotsEach,                                            // 2396-2400
+        Last = 2400,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1012,6 +1013,11 @@ namespace wow::enginetext
                        "El HUD de la batalla (iconos de grupo, minimapa, reloj) oculto. F9 lo oculta o lo muestra en cualquier batalla." } },
         { CoThirdSide, { "Third side: turned %s", "Troisième camp : tourné de %s", "Dritte Seite: gedreht um %s", "Terzo schieramento: ruotato di %s", "Tercer bando: girado %s" } },
         { CoMoreColours, { "More colours: other sides, text, made earths", "Plus de couleurs : autres camps, texte, terres créées", "Mehr Farben: weitere Seiten, Text, erschaffene Welten", "Altri colori: altri schieramenti, testo, terre create", "Más colores: otros bandos, texto, tierras creadas" } },
+        { SkBotsRow, { "Computer sides: %s", "Camps de l'ordinateur : %s", "Computerseiten: %s", "Schieramenti del computer: %s", "Bandos del ordenador: %s" } },
+        { SkBotsShared, { "one player for all", "un seul joueur pour tous", "ein Spieler für alle", "un giocatore per tutti", "un jugador para todos" } },
+        { SkBotsOwn, { "each its own player", "chacun son propre joueur", "jede ihr eigener Spieler", "ognuno il proprio giocatore", "cada uno su propio jugador" } },
+        { SkBotsTip, { "With more than two sides: one computer player for every computer side (as before), or each its own, going out for the other teams' bases as well as what it sees (bots=own in the seed line; a network match's bots too).", "Avec plus de deux camps : un seul joueur de l'ordinateur pour tous ses camps (comme avant), ou chacun le sien, qui part prendre les bases des autres équipes en plus de ce qu'il voit (bots=own dans la ligne de graine ; les bots d'une partie en réseau aussi).", "Bei mehr als zwei Seiten: ein Computerspieler für alle Computerseiten (wie bisher) oder jede ihr eigener, der die Basen der anderen Teams angreift und dazu, was er sieht (bots=own in der Saatzeile; auch die Bots eines Netzwerkspiels).", "Con più di due schieramenti: un solo giocatore del computer per tutti (come prima), o ognuno il proprio, che va a prendere le basi delle altre squadre oltre a ciò che vede (bots=own nella riga del seme; anche i bot di una partita in rete).", "Con más de dos bandos: un jugador del ordenador para todos sus bandos (como antes), o cada uno el suyo, que sale a tomar las bases de los otros equipos además de lo que ve (bots=own en la línea de semilla; también los bots de una partida en red)." } },
+        { SkBotsEach, { "%s, each bot its own", "%s, chaque bot le sien", "%s, jeder Bot sein eigener", "%s, ogni bot il proprio", "%s, cada bot el suyo" } },
         { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },
         { SkBaseEach, { "%s, a base each", "%s, une base chacun", "%s, je eine Basis", "%s, una base ciascuno", "%s, una base cada uno" } },
         { SkEachAgainst, { "each against each", "chacun contre tous", "jeder gegen jeden", "tutti contro tutti", "todos contra todos" } },

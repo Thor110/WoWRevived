@@ -3250,6 +3250,8 @@ namespace wow
         // (round 555) a network skirmish's too: side 1 the other player's, sides 2-3 bots on both machines
         const std::optional<skirmish::Settings>& sk = BattleSkirmish();
         const bool basesBattle = sk && sk->kind == skirmish::Kind::Battle && sk->bases >= 2;
+        // (round 556, V034-PLAN.md 5.3) bots=own: each computer side its own computer player
+        s.botsOwn = sk && sk->kind == skirmish::Kind::Battle && sk->bots;
         if (basesBattle)
         {
             int dealt[4] = {};

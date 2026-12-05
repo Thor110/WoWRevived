@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 556) Skirmish, More choices: Sides "4, a base each", then Computer sides "each its own player" (the Sides
+  row says "each bot its own"); Start. The three computer sides fight each other as well as you, each going for the
+  others' bases (Modern Gameplay, Computer player depth 5 to see them go at once). With teams=0101 your ally attacks
+  your enemies. Host it as a network match: both machines stay in step and both bots fight on their own.
 - [ ] (round 555) Two machines: Multiplayer, Host Game, Campaign: Skirmish, Set up the skirmish: Sides "4, a base each,
   1+3 v 2+4", Use for the match, Host; join from the other. Both see the battle box, either starts it; the bots
   (sides 3 and 4) fight on both; the match stays in step and ends for both when one team is left. Also bases=2 (one

@@ -159,6 +159,16 @@ renamed / works in the engine only (why) / can be brought down (what would chang
 other faction, counts cut to the original's). The C# WoWLauncher (WoWLauncher/, Windows) already sets up the original
 game's registry and patches; a save check is a page it could gain, and the engine's WoWLauncher (src/launcher) too.
 
+## Bots (round 556, V034-PLAN.md 5.3, TASKLIST 27a)
+
+With `bots=own` in a battle skirmish's line each computer side has its own computer player: `BattleMap::aiSide[4]`,
+one for each battle side (`aiCur` the one at work), started by `AiStartOwn` and each planning in turn (`AiUpdate`:
+sides 1, 2, 3, then the arena's 0). A player is its own state only (its groups, threats and tasks), so another kind of
+bot (a script's, a stronger planner) can take one side's place without touching the others', and the same on every
+machine: nothing it does is drawn from the view's random numbers, so records, replays and network matches stay in
+step (the network check: 3000 ticks of a four-base match with both bots their own). `WOWENGINE_BOTS_LOG=1` writes
+each plan (the tick, side, target and its side, sent, roaming), one line a plan, for a reader to follow the bots.
+
 ## Attribution
 
 The owner: Sieve aims to record every contribution as exactly as it records everything else, from the libraries and

@@ -344,3 +344,31 @@ TEST("battle map: effects walked in the order made, not by slot (round 555, a ne
     CHECK(text.find("e.serial = ++effectSerial;") != std::string::npos);
     CHECK(text.find("return effects[a].serial < effects[b].serial;") != std::string::npos);
 }
+
+TEST("skirmish: bots=own (round 556, V034-PLAN.md 5.3): each computer side its own computer player, read and written")
+{
+    const auto own = skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bases=4 teams=0101 bots=own");
+    CHECK(own.has_value());
+    if (own)
+    {
+        CHECK_EQ(own->bots, 1);
+        CHECK(skirmish::Describe(*own).find(" bots=own") != std::string::npos);
+        CHECK_EQ(skirmish::Parse(skirmish::Describe(*own, true))->bots, 1);
+    }
+    // as before when not named: not written, so every older line, record and seed reads and plays as it did
+    const auto shared = skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bases=4 teams=0101");
+    CHECK(shared.has_value());
+    if (shared)
+    {
+        CHECK_EQ(shared->bots, 0);
+        CHECK(skirmish::Describe(*shared, true).find("bots=") == std::string::npos);
+    }
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bots=1")->bots, 1);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=battle bots=shared")->bots, 0);
+    CHECK_EQ(skirmish::Parse("v2 seed=0000-0000-0ABC-1 kind=warmap bots=own")->bots, 0);     // a battle's only
+    // the battle AI: one player for every computer side unless bots=own, each side's then its own
+    std::ifstream f(std::string(WOWENGINE_SOURCE_DIR) + "/src/battlemap/BattleAi.cpp");
+    const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    CHECK(text.find("if (setup.botsOwn) { AiStartOwn(); return; }") != std::string::npos);
+    CHECK(text.find("for (int side : { 1, 2, 3, 0 })") != std::string::npos);
+}

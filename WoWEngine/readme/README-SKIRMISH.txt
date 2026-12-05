@@ -95,6 +95,12 @@ sides 3 and 4 are bots, played by the computer on both machines. sides=4 teams=0
 sides=4 teams=0101 each of you with a bot, bases=2 a base each. Either player starts the battle from the battle box;
 when one team is left the match ends for both.
 
+Bots: with more than two sides, More choices has Computer sides. "One player for all" is the original's way, one
+computer player for every computer side; "each its own player" (bots=own in the seed line) gives every computer side
+its own, defending its own base and going out for the other teams' bases, so rival bots fight each other too and an
+allied bot attacks your enemies. In a network match each bot has its own as well. Modern Gameplay's Computer player
+depth (1-10) makes each bot attack at once rather than wait for a lead.
+
 Watching: Options, Display Settings has Watch in 3D (the demo battles and replays in the 3D view), Replay clock (a
 replay at the war map clock's speeds) and Hide the HUD (F9 in any battle). The third and fourth sides' colours are
 under Colours, More colours.

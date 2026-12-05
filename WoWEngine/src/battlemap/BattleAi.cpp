@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <string>
 
 namespace wow
 {
@@ -33,7 +35,7 @@ namespace wow
     // it is one. Nothing is planned there and then; the planner takes it up when it next runs.
     void BattleMap::AiThreatSeen(int group, int side)
     {
-        if (side < 0 || side > 1 || !(setup.aiSides & (1 << side))) return;
+        if (side < 0 || side > 3 || !(setup.aiSides & (1 << std::min(side, 1)))) return;     // (round 556: 2-3 the bots' own)
         aiCur = side;
         if (Ai().on && group >= 0 && size_t(group) < setup.groups.size() && AiThreatCount() < int(MaxThreats) &&
             std::none_of(Ai().threats.begin(), Ai().threats.end(), [&](const AiThreat& t) { return t.group == group; }))
@@ -76,6 +78,7 @@ namespace wow
     void BattleMap::AiStart()
     {
         for (AiSide& a : aiSide) a = AiSide{};
+        if (setup.botsOwn) { AiStartOwn(); return; }
         // 0x439DF4-0x439E8D: 0x8075 goes only when both sides have something: each side's vehicles in its unit list
         // (0x422860, category 1) and buildings in its construction list (0x4228B0, category 2 or 3), by war map object
         bool both = false;
@@ -126,6 +129,66 @@ namespace wow
         }
     }
 
+    // (round 556, V034-PLAN.md 5.3, SKIRMISH.md "Bots") bots=own: each computer side (1-3; a network match's 2-3, the
+    // other player's side 1 its own) and the arena's player's side its own computer player, as the original's one in
+    // all but what it knows: a side's units (list 1, or 0) are its own groups; a side holds the sector when it has
+    // constructions of its own there; its threats are first each other team's key building (its HQ, else its first
+    // construction: the base it goes out to take), then, holding, its own constructions and resources (what it
+    // defends), up to 16; what its units see adds to them as before. Nothing drawn: the same on every machine
+    void BattleMap::AiStartOwn()
+    {
+        auto sideOf = [&](size_t g) { return AiIndexOf(int(g)); };
+        auto isKey = [&](int type) { return type == (setup.sector == 3 ? 0x33E : 0x78) || type == (setup.sector == 30 ? 0x116 : 0x3A); };
+        // the sides with something to fight with or for, by team: two teams at least, as the original's both sides
+        bool present[4] = {};
+        for (size_t g = 0; g < setup.groups.size(); g++)
+            if (setup.groups[g].list >= 0 && setup.groups[g].list <= 3) present[sideOf(g)] = true;
+        int firstTeam = -1;
+        bool two = false;
+        for (int s = 0; s < 4; s++)
+            if (present[s]) { if (firstTeam < 0) firstTeam = setup.teams[s]; else if (setup.teams[s] != firstTeam) two = true; }
+        if (!two) return;
+        std::string line;
+        for (int side : { 1, 2, 3, 0 })
+        {
+            if (!present[side]) continue;
+            if (side == 0 ? !(setup.aiSides & 1) || setup.network : !(setup.aiSides & 2)) continue;
+            if (setup.network && (side < 2 || !setup.networkBots)) continue;
+            aiCur = side;
+            Ai().on = true;
+            const int unitList = side == 0 ? 0 : 1;
+            auto own = [&](size_t g, int list) { return setup.groups[g].list == list && sideOf(g) == side; };
+            for (size_t g = 0; g < setup.groups.size(); g++) if (own(g, unitList + 2)) { Ai().holder = true; break; }
+            // each other team's base: its key building, else its first construction
+            for (int other = 0; other < 4; other++)
+            {
+                if (!present[other] || setup.teams[other] == setup.teams[side]) continue;
+                int pick = -1;
+                for (size_t g = 0; g < setup.groups.size(); g++)
+                {
+                    if (sideOf(g) != other || (setup.groups[g].list != 2 && setup.groups[g].list != 3)) continue;
+                    if (isKey(setup.groups[g].type)) { pick = int(g); break; }
+                    if (pick < 0) pick = int(g);
+                }
+                if (pick >= 0 && AiThreatCount() < 16) AiThreatAdd(pick);
+            }
+            if (Ai().holder)
+                for (int list : { unitList + 2, unitList + 4 })
+                    for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < 16; g++)
+                        if (own(g, list)) AiThreatAdd(int(g));
+            for (size_t g = 0; g < setup.groups.size(); g++)
+            {
+                if (!own(g, unitList)) continue;
+                if (AiValue(int(g)) == 0 && std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == int(g); })) continue;
+                AiRegister(int(g));
+            }
+            line += " side " + std::to_string(side) + ": " + std::to_string(Ai().own.size()) + " groups, " +
+                    std::to_string(AiThreatCount()) + " threats" + (Ai().holder ? " (holds)" : "") + ";";
+        }
+        aiCur = 1;
+        SDL_Log("Battle AI: each bot its own computer player (bots=own):%s", line.c_str());
+    }
+
     // 0x445500, an own object put in the AI's list: one of AI class 2 is set to stance 0 (Avoid, 0x80B2) and left
     // out; the rest are told 0x80B2 with 2 (Attack, 0x4455B5) and added
     void BattleMap::AiRegister(int g)
@@ -140,12 +203,13 @@ namespace wow
     void BattleMap::AiUpdate()
     {
         if ((setup.network && !setup.networkBots) || setup.hotseat) return;     // (a network match: both sides are players, update 281, but its bots, round 555; the editor's hotseat, 310)
-        // (update 329) each side the AI plays, the computer's first (the original's one alone by default)
-        for (int side : { 1, 0 })
+        // (update 329) each side the AI plays, the computer's first (the original's one alone by default); (round
+        // 556) with bots=own each bot's in turn after it
+        for (int side : { 1, 2, 3, 0 })
         {
             aiCur = side;
             if (!Ai().on) continue;
-            const int depth = setup.aiDepth[side];
+            const int depth = AiDepth();
             // (update 341) the engine's own AI re-plans every so often (sooner the deeper it is), its groups back in its
             // list and its threats active again; the original's waits until every task has gone
             if (depth > 0 && !Ai().tasks.empty() && ticks - Ai().lastPlan >= std::max(90, 660 - 60 * depth))
@@ -218,6 +282,7 @@ namespace wow
             for (size_t i = 0; i < Ai().threats.size(); i++)
             {
                 if (!Ai().threats[i].active) continue;
+                if (setup.botsOwn && AiIndexOf(Ai().threats[i].group) != aiCur) continue;     // (round 556: its own key building, not another's)
                 const int type = setup.groups[size_t(Ai().threats[i].group)].type;
                 if (type == (setup.sector == 3 ? 0x33E : 0x78) || type == (setup.sector == 30 ? 0x116 : 0x3A)) { key = int(i); break; }
             }
@@ -238,11 +303,14 @@ namespace wow
             }
         }
         const int own = int(Ai().own.size());
-        const int threats = AiThreatCount();
+        // (round 556) bots=own: what it attacks, the other teams' (its own buildings it defends, above)
+        auto aims = [&](const AiThreat& t) { return !setup.botsOwn || (t.group >= 0 && setup.teams[AiIndexOf(t.group)] != setup.teams[aiCur]); };
+        int threats = AiThreatCount();
+        if (setup.botsOwn) threats = int(std::count_if(Ai().threats.begin(), Ai().threats.end(), aims));
         const float r = threats == 0 ? 1.0f : float(own) / float(threats);
         int send = 0, rest = 0;
         int threat = -1;
-        const int depth = setup.aiDepth[aiCur];
+        const int depth = AiDepth();
         if (depth <= 0)
         {
             // the original's (0x4456B0)
@@ -250,7 +318,7 @@ namespace wow
             else if (r > 3.0f) { rest = int(unsigned(own) / 3u); send = own - rest; }
             else if (r != 0.0f) rest = own;
             for (AiThreat& t : Ai().threats)
-                if (t.active) { t.active = false; threat = t.group; break; }
+                if (t.active && aims(t)) { t.active = false; threat = t.group; break; }
         }
         else
         {
@@ -269,7 +337,7 @@ namespace wow
             AiThreat* pick = nullptr;
             for (AiThreat& t : Ai().threats)
             {
-                if (!t.active || t.group < 0) continue;
+                if (!t.active || t.group < 0 || !aims(t)) continue;
                 const Unit* first = FirstUnitOf(units, t.group);
                 if (!first) continue;
                 const int64_t score = Octagonal(int(cx), int(cy), int(first->x), int(first->y)) + (tryNear ? 0 : int64_t(AiValue(t.group)) * 8 * depth);
@@ -283,6 +351,11 @@ namespace wow
             send = std::min(send, own);
             rest = own - send;
         }
+        // (round 556, a developer's) WOWENGINE_BOTS_LOG=1: each plan, which side's, at whom and how many
+        static const bool botsLog = std::getenv("WOWENGINE_BOTS_LOG") != nullptr;
+        if (botsLog)
+            SDL_Log("Bots: tick %d side %d plans: %d groups, threat %d (side %d), %d sent, %d roam", ticks, aiCur, own, threat,
+                    threat >= 0 ? AiIndexOf(threat) : -1, threat >= 0 ? std::min(send, own) : 0, rest);
         if (threat >= 0)
             for (int k = 0; k < send; k++)
             {
@@ -308,10 +381,10 @@ namespace wow
     {
         if (group < 0 || size_t(group) >= setup.groups.size()) return;
         // (update 329) told to each side the AI plays, the computer's first
-        for (int side : { 1, 0 })
+        for (int side : { 1, 2, 3, 0 })
         {
             aiCur = side;
-            if (Ai().on) AiObjectGoneFor(group, SideOf(group) == side);
+            if (Ai().on) AiObjectGoneFor(group, AiIndexOf(group) == side);
         }
         aiCur = 1;
     }
