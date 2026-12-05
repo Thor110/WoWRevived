@@ -245,6 +245,7 @@ namespace wow
         tip.reset();
         hoverOwner = -2;
         screen = std::move(next);
+        if (auto* menu = dynamic_cast<Menu*>(screen.get())) LayOutMenu(*menu);   // (round 559, WoWEngine.ini)
         sound.SetMenuDuck(screen->Id() == CmdWarMapMenu || screen->Id() == BattleMap::MenuCommand);
         delayed.reset();
         overlay = 0;
@@ -1947,6 +1948,7 @@ namespace wow
         if (ModsCommand(command)) return;       // (round 366, the Mods menu)
         if (PresetsCommand(command)) return;    // (round 369, the Presets menu)
         if (StateSpaceCommand(command)) return; // (round 402, the state space viewer)
+        if (MenuFileCommand(command)) return;   // (round 559, WoWEngine.ini's rows)
         // (round 387) WoW Engine's options on (param 1) or off (0): off applies the original game's values and hides
         // every new menu entry, leaving one button in Game Options to turn them on again
         if (command.id == CmdModernMaster)

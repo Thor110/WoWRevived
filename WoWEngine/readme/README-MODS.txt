@@ -158,3 +158,11 @@ the same shape: a missile strike, reinforcements, a supply drop or a scouting fl
 and then always there, or built each time it's wanted, with a target picked on the war map either way. Make the
 thing itself one rule with its settings, then let each way in be a toggle over it, off by default, so the game
 plays as the original until someone turns it on.
+
+MENUS (round 559)
+
+A mod can lay out the game's menus: put a WoWEngine.ini in the mod's folder (the game folder's own is the
+model: the engine writes each menu's section into it the first time the menu is shown). While the mod is on, its
+file is used in place of the player's, and never written to. A line a row; comment a line out to hide the row,
+move lines to move rows, add = Caption | action for rows of the mod's own (open a menu, start a skirmish from a
+settings line, switch or set a setting). The Menus folder has examples (Menus\README.txt).

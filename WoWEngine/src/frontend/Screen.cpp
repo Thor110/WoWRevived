@@ -144,6 +144,19 @@ namespace wow
     int Screen::NextUsable(int from, int step) const
     {
         int n = int(buttons.size());
+        if (!navOrder.empty())
+        {
+            // (round 559) the rows as WoWEngine.ini put them
+            const int m = int(navOrder.size());
+            int at = int(std::find(navOrder.begin(), navOrder.end(), from) - navOrder.begin());
+            if (at == m) at = step > 0 ? -1 : 0;
+            for (int i = 1; i <= m; i++)
+            {
+                int k = navOrder[size_t(((at + step * i) % m + m) % m)];
+                if (Usable(k)) return k;
+            }
+            return from;
+        }
         for (int i = 1; i <= n; i++)
         {
             int k = ((from + step * i) % n + n) % n;

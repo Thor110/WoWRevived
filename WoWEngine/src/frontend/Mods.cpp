@@ -154,6 +154,11 @@ namespace wow
             m->AddButtonText(CmdModToggle, label, int(i));
         }
         if (pages > 1) m->AddButtonText(CmdMods, res.String(enginetext::MoNext), (page + 1) % pages);
+        // (round 559) WoWEngine.ini, the menus' layouts (a mod's own used while it's on): not read, read and written,
+        // read only; each click the next
+        m->AddButtonText(CmdMenuFileMode, res.String(enginetext::MenuFile) + ": " +
+            res.String(enginetext::MenuFileOff + std::clamp(ini.GetInt("Modern", "Menus file", 1), 0, 2)));
+        m->SetLastTip(res.String(enginetext::MenuFileTip));
         m->AddBottomButton(CmdOptions, 0x40F);
         m->SetPrevious(0x8E);
         return m;

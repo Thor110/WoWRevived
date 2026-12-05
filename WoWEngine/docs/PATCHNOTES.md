@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-559 (round 559, v0.3.4 update 559)
+
+- **The menus laid out from a file (WoWEngine.ini)**: beside WoWRevived.ini (the settings), WoWEngine.ini lays out
+  every menu. The engine writes a menu's section the first time it's shown (`[Main Menu 0x90]`, a line a row:
+  `t1036 = Start New Campaign`, the key the row's TEXT.ojd string id or its command, the same in every language).
+  Comment a line out and the row is hidden; move lines and rows move; a caption in quotes is the row's own text;
+  `add = Caption | action` adds rows of your own (`open 0x9020`, `skirmish <settings line>`, `toggle Section/Key`,
+  `set Section/Key value`). A menu laid out taller than the screen's room for menus (the lists' room) goes on pages,
+  a Next Page row cycling them, the heading and the way back on each. A mod's own WoWEngine.ini lays out its menus.
+  The Mods menu's *Menus file* row: Off, Read and written (the default), Read only. Examples in the Menus folder.
+- **make_release finds CMake without the Native Tools prompt**: the original game's DLLs are built with the CMake
+  Visual Studio installs (found through vswhere), so make_release.bat works from a double click again.
+
 ## WoWEngine-update-558 (round 558, v0.3.4 update 558)
 
 - **The playlist written by the install**: HumanMartianPlaylist.m3u8 is no longer shipped in resources and copied;

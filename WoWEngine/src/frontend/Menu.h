@@ -17,6 +17,18 @@
 
 namespace wow
 {
+    namespace menulayout { struct MenuSpec; }
+    struct MenuSpecRef
+    {
+        const menulayout::MenuSpec* spec = nullptr;
+        // the added rows' captions and commands, in the file's order (hidden ones too, so the numbers line up)
+        std::vector<std::pair<std::string, int>> added;   // (caption, the command param for the row)
+        int command = 0;                                    // the added rows' command id
+        int room = 0;                                       // the menus' height (MenuRoom), past which the rows go on pages
+        int pageCommand = 0;                                // the Next Page row's command id (0: no pages)
+        std::string nextPage;                               // its caption
+    };
+
     struct MenuColours
     {
         int heading = 7;      // [Colours] "Menu Heading"
@@ -34,7 +46,7 @@ namespace wow
         Menu(int id, Resources& res, MenuColours colours, int background, int paletteGroup, int style = 0)
             : Screen(id, res, background, paletteGroup), style(style), colours(colours) {}
 
-        void AddHeading(int textId) { AddHeadingText(res.String(textId)); }
+        void AddHeading(int textId) { AddHeadingText(res.String(textId)); buttons.back().textId = textId; }
         void AddHeadingText(std::string text);
         void AddButton(int command, int textId, int param = 0);
         // the menu put in the middle of the screen, as a bottom button does (for a menu that ends without one)
@@ -88,6 +100,19 @@ namespace wow
         // given the bottom button's plate so it lines up with it)
         void SetLastPlate(int plate, int glass);
         void WidenLast() { if (!buttons.empty()) buttons.back().widen = SpriteRect(style == 2 ? 0x3B : 0x38, 0, 0).w; }
+        // (round 559, WoWEngine.ini) the rows' keys in the engine's order (headings and text blocks too), their
+        // captions beside them, for the file's section
+        std::vector<std::pair<std::string, std::string>> RowKeys() const;
+        // the menu laid out as its section says: rows hidden, moved, and the file's own rows added (each made by
+        // addRow, which adds a row to the menu and returns false if it can't); done once, before the menu is shown
+        void ApplyLayout(const MenuSpecRef& spec);
+        void TurnPage(int step);
+        int LayoutPage() const { return lay.page; }
+        void ToLayoutPage(int page) { if (page > 0 && page < int(lay.pages.size())) LayPage(page); }
+        int CaptionId(const std::string& caption) const;   // (round 559) a caption's string id, 0 if none has it                         // (the layout's pages: the next, or the one before)
+        void SetCommandText(int command, int param, const std::string& text)
+            { for (Button& b : buttons) if (b.command.id == command && b.command.param == param) b.text = text; }
+        void SetRowText(size_t index, std::string text) { if (index < buttons.size()) buttons[index].text = std::move(text); }
         void EndColumns() { if (column >= 0) nextY = std::max(nextY, columnBottom); }   // rows after the two columns go under the longer
 
 
@@ -105,6 +130,19 @@ namespace wow
         const MenuColours& TextColours() const { return colours; }     // (round 403: for screens drawing beside a menu)
     private:
         void Stack(Button button);
+        // (round 559) WoWEngine.ini's layout: the units restacked (a line of rows, or a row of the file's), its pages
+        struct Unit { std::vector<int> rows; int height = 0; int gap = 0; };
+        struct Laid
+        {
+            std::vector<Unit> units;
+            std::vector<std::vector<int>> pages;   // the units on each page (none: one page)
+            std::vector<bool> rowShown;            // the rows the file shows
+            std::vector<bool> rowFocus;            // the rows that take the focus, as the engine made them
+            int pinned = -1, top = -1, pageRow = -1, page = 0, middle = 240;   // (top: the heading, on every page)
+            std::string nextPage;
+        } lay;
+        void LayPage(int page);
+        std::map<size_t, std::string> ownCaption;     // (round 559) the rows WoWEngine.ini gives captions of its own
 
         int style;
         MenuColours colours;

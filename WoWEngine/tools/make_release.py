@@ -56,6 +56,37 @@ def build(preset):
 ORIGINAL_DLLS = ('Smackw32.dll', '_inmm.dll')
 
 
+def find_cmake():
+    """(round 559) CMake: on the PATH, else the one Visual Studio installs with its C++ tools (found through vswhere,
+    then the usual folders), else CMake's own installer's folder. Visual Studio's generator, which the original game's
+    DLLs are built with, finds the compiler by itself, so no Native Tools prompt is needed for them."""
+    found = shutil.which('cmake')
+    if found:
+        return found
+    if not WINDOWS:
+        return None
+    tail = Path('Common7') / 'IDE' / 'CommonExtensions' / 'Microsoft' / 'CMake' / 'CMake' / 'bin' / 'cmake.exe'
+    installs = []
+    vswhere = Path(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)')) / 'Microsoft Visual Studio' / 'Installer' / 'vswhere.exe'
+    if vswhere.exists():
+        try:
+            out = subprocess.run([str(vswhere), '-all', '-prerelease', '-products', '*', '-property', 'installationPath'],
+                                 capture_output=True, text=True, check=False).stdout
+            installs += [Path(line.strip()) for line in out.splitlines() if line.strip()]
+        except OSError:
+            pass
+    for folder in (os.environ.get('ProgramFiles', ''), os.environ.get('ProgramFiles(x86)', '')):
+        if folder:
+            installs += sorted((Path(folder) / 'Microsoft Visual Studio').glob('*/*'), reverse=True)
+    for install in installs:
+        if (install / tail).exists():
+            return str(install / tail)
+    for folder in (os.environ.get('ProgramFiles', ''), os.environ.get('ProgramFiles(x86)', '')):
+        if folder and (Path(folder) / 'CMake' / 'bin' / 'cmake.exe').exists():
+            return str(Path(folder) / 'CMake' / 'bin' / 'cmake.exe')
+    return None
+
+
 def original_dlls():
     """(round 558) WoWRevived's Smackw32.dll and _inmm.dll for the release's resources/original: those already there
     (the workflow builds them in), else built from ../WoWPatches with CMake as 32-bit Windows DLLs (Visual Studio's
@@ -65,15 +96,18 @@ def original_dlls():
         return {}       # (copied with the folder already)
     patches = REPO / 'WoWPatches'
     build_dir = ROOT / 'out' / 'build' / 'patches'
-    if not shutil.which('cmake'):
-        sys.exit('CMake isn\'t on the PATH, so the original game\'s DLLs (' + ', '.join(ORIGINAL_DLLS) + ') can\'t be built from '
-                 'WoWPatches. Run this from the "x64 Native Tools Command Prompt", or build WoWPatches (Release, Win32) and '
-                 'put the two DLLs in WoWEngine/resources/original.')
+    cmake = find_cmake()
+    if not cmake:
+        sys.exit('CMake wasn\'t found (on the PATH, or with Visual Studio\'s C++ tools), so the original game\'s DLLs ('
+                 + ', '.join(ORIGINAL_DLLS) + ') can\'t be built from WoWPatches. Install Visual Studio\'s "Desktop '
+                 'development with C++" (it brings CMake), or build WoWPatches (Release, Win32) and put the two DLLs in '
+                 'WoWEngine/resources/original.')
     env = dict(os.environ)
     env.pop('CMAKE_GENERATOR', None)     # (the Visual Studio generator, which takes -A Win32; not a preset's Ninja)
     print('> building WoWPatches (32-bit) for the original game\'s DLLs')
-    subprocess.run(['cmake', '-S', str(patches), '-B', str(build_dir), '-A', 'Win32'], cwd=ROOT, check=True, env=env)
-    subprocess.run(['cmake', '--build', str(build_dir), '--config', 'Release'], cwd=ROOT, check=True, env=env)
+    print('  with', cmake)
+    subprocess.run([cmake, '-S', str(patches), '-B', str(build_dir), '-A', 'Win32'], cwd=ROOT, check=True, env=env)
+    subprocess.run([cmake, '--build', str(build_dir), '--config', 'Release'], cwd=ROOT, check=True, env=env)
     made = {name: build_dir / 'Release' / name for name in ORIGINAL_DLLS}
     missing = [name for name, path in made.items() if not path.exists()]
     if missing:
@@ -363,6 +397,12 @@ def main():
         (out / 'Multiverse' / 'Scripts').mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, out / 'Multiverse' / 'Scripts' / source.name)
         print('  Multiverse/Scripts/' + source.name)
+    # (round 559) the example menu layouts (WoWEngine.ini), in the main folder's Menus: copied in as WoWEngine.ini
+    for source in sorted((ROOT / 'resources' / 'Menus').glob('*')):
+        if source.suffix.lower() in ('.ini', '.txt'):
+            (out / 'Menus').mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, out / 'Menus' / source.name)
+            print('  Menus/' + source.name)
     # (round 558) the playlist no longer shipped: the install writes it (src/install/Installer.cpp, WritePlaylist)
     for extra in ('wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
         source = ROOT / 'resources' / extra

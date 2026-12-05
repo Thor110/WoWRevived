@@ -226,7 +226,8 @@ namespace wow::enginetext
         DsHideHud, DsHideReplays, DsHideAll, DsWatchTip, DsClockTip, DsHideTip, CoThirdSide, CoFourthSide,     // 2387-2394
         CoMoreColours,                                                                                        // 2395
         SkBotsRow, SkBotsShared, SkBotsOwn, SkBotsTip, SkBotsEach,                                            // 2396-2400
-        Last = 2400,
+        MenuFile, MenuFileOff, MenuFileWritten, MenuFileRead, MenuFileTip,                                    // 2401-2405
+        Last = 2405,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1018,6 +1019,11 @@ namespace wow::enginetext
         { SkBotsOwn, { "each its own player", "chacun son propre joueur", "jede ihr eigener Spieler", "ognuno il proprio giocatore", "cada uno su propio jugador" } },
         { SkBotsTip, { "With more than two sides: one computer player for every computer side (as before), or each its own, going out for the other teams' bases as well as what it sees (bots=own in the seed line; a network match's bots too).", "Avec plus de deux camps : un seul joueur de l'ordinateur pour tous ses camps (comme avant), ou chacun le sien, qui part prendre les bases des autres équipes en plus de ce qu'il voit (bots=own dans la ligne de graine ; les bots d'une partie en réseau aussi).", "Bei mehr als zwei Seiten: ein Computerspieler für alle Computerseiten (wie bisher) oder jede ihr eigener, der die Basen der anderen Teams angreift und dazu, was er sieht (bots=own in der Saatzeile; auch die Bots eines Netzwerkspiels).", "Con più di due schieramenti: un solo giocatore del computer per tutti (come prima), o ognuno il proprio, che va a prendere le basi delle altre squadre oltre a ciò che vede (bots=own nella riga del seme; anche i bot di una partita in rete).", "Con más de dos bandos: un jugador del ordenador para todos sus bandos (como antes), o cada uno el suyo, que sale a tomar las bases de los otros equipos además de lo que ve (bots=own en la línea de semilla; también los bots de una partida en red)." } },
         { SkBotsEach, { "%s, each bot its own", "%s, chaque bot le sien", "%s, jeder Bot sein eigener", "%s, ogni bot il proprio", "%s, cada bot el suyo" } },
+        { MenuFile, { "Menus file", "Fichier des menus", "Menüdatei", "File dei menu", "Archivo de menús" } },
+        { MenuFileOff, { "Off", "Non", "Aus", "No", "No" } },
+        { MenuFileWritten, { "Read and written", "Lu et écrit", "Gelesen und geschrieben", "Letto e scritto", "Leído y escrito" } },
+        { MenuFileRead, { "Read only", "Lu seulement", "Nur gelesen", "Solo letto", "Solo leído" } },
+        { MenuFileTip, { "WoWEngine.ini in the game folder (or a mod's own) lays out every menu: comment out a row's line to hide it, move lines to reorder, add rows with add = lines (README section 15)", "WoWEngine.ini dans le dossier du jeu (ou celui d'un mod) dispose chaque menu : commentez la ligne d'une entrée pour la cacher, déplacez les lignes pour les réordonner, ajoutez des entrées avec add =", "WoWEngine.ini im Spielordner (oder der eines Mods) legt jedes Menü fest: eine Zeile auskommentieren blendet den Eintrag aus, Zeilen verschieben ordnet um, add = fügt Einträge hinzu", "WoWEngine.ini nella cartella del gioco (o quello di una mod) dispone ogni menu: commenta la riga di una voce per nasconderla, sposta le righe per riordinarle, aggiungi voci con add =", "WoWEngine.ini en la carpeta del juego (o el de un mod) dispone cada menú: comenta la línea de una entrada para ocultarla, mueve líneas para reordenarlas, añade entradas con add =" } },
         { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },
         { SkBaseEach, { "%s, a base each", "%s, une base chacun", "%s, je eine Basis", "%s, una base ciascuno", "%s, una base cada uno" } },
         { SkEachAgainst, { "each against each", "chacun contre tous", "jeder gegen jeden", "tutti contro tutti", "todos contra todos" } },

@@ -71,6 +71,12 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 559) WoWEngine.ini: open the main menu, Skirmish and Game Options once (the file appears in the game
+  folder with their sections); comment out a row's line, move one, put a caption in quotes, add
+  `add = Quick battle | skirmish kind=battle seed=7`: each shows, the quick battle starts. Copy Menus\Pages.ini in as
+  WoWEngine.ini: the main menu on two pages at 640 x 480 (Next Page, the heading and Exit on both), one page with
+  Longer menu pages on a tall screen. The Mods menu's *Menus file* row cycles Off / Read and written / Read only.
+  Windows: make_release.bat by double click (no Native Tools prompt) builds the original's DLLs.
 - [ ] (round 558) Windows: make_release.bat from the "x64 Native Tools Command Prompt": out\WoWEngine-v0.3.4\resources\original
   has WoW_patched.exe, Smackw32.dll and _inmm.dll. An install from the discs: HumanMartianPlaylist.m3u8 in the main
   folder listing the eight tracks; from .iso images (no music): no playlist; the .bin/.cue given later: the playlist.

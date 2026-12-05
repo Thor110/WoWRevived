@@ -531,6 +531,15 @@ namespace wow
         // a group at a time, each row drawn in its own level; and the made earths' relief look ([Modern] "Relief ...")
         static constexpr int CmdTextColours = 0x90B0, CmdTextColourGroup = 0x90B1, CmdTextColourOriginal = 0x90B2;
         static constexpr int CmdReliefLook = 0x90B3, CmdReliefOriginal = 0x90B4;
+        // (round 559, README section 15 "Menus file") WoWEngine.ini: each menu laid out as its section says, the file's
+        // own rows (param: the row's number in menuFileRows) and the layout's Next Page row
+        static constexpr int CmdMenuFileRow = 0x90B6, CmdMenuFilePage = 0x90B7, CmdMenuFileMode = 0x90B8;   // (Mode: the Mods menu's row)
+        struct MenuFileRow { std::string caption, action; };
+        std::vector<MenuFileRow> menuFileRows;
+        std::map<int, int> menuFilePage;        // each menu's page, kept as the menu is made again
+        void LayOutMenu(class Menu& menu);
+        bool MenuFileCommand(const Command& command);
+        std::string MenuFileCaption(const MenuFileRow& row) const;
         static constexpr int CmdColourMore = 0x90B5;     // (round 555) the Colours page's More colours: the other sides, text, made earths
         std::unique_ptr<Screen> ColourMoreMenu();
         int textColourGroup = 0;

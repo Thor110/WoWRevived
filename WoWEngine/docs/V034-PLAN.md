@@ -586,6 +586,10 @@ and versions noted under TASKLIST C0b. Next: 5.4.
 Round 558: the playlist written by the install (only the ripped tracks), not shipped; make_release.py builds the
 original game's two DLLs on Windows. Next: 5.4.
 
+(Round 559) TASKLIST U2, before 5.4 as the owner asked: WoWEngine.ini lays out every menu (rows hidden, moved,
+renamed, added; past the screen's room on pages, as the lists; a mod's own), the menus' own state space beside the
+settings'. Next: 5.4.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3

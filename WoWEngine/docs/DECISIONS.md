@@ -5,6 +5,45 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 559
+
+- **The owner: "start the menus ini system first, then 5.4 and then we try to finish up phase 5 and see what
+  remains"**: round 559 is U2, the menus file; 5.4 next.
+- **The owner: "I thought a lot of the mod system was already essentially built throughout the skirmish and campaign
+  and seed system plus override system for all filetypes"**: it is; the menus' rows were the one part still in the
+  code, and the file is that part.
+- **The owner: "the menu layouts do still need constraining to pages according to resolution of course ... same
+  limits apply unless the user overrides them I guess or moves things to sub menus"**: a laid-out menu taller than the
+  lists' room (MenuRoom: Longer menu pages, [Menu pages] "Room" / "Menus file room") goes on pages; [Modern] "Menus
+  file pages" = 0 is the override; an `add = ... | open <menu>` row is the sub menu.
+- **The owner: "shouldn't the text all be text.ojd based? there should be enough space in them"** and **"and remain
+  but I guess they can override too from the ini"**: the keys are TEXT.ojd string ids (the engine's own strings are
+  TEXT.ojd's from 1400 on, written into the install's), a row with a value or a filled-in string found by its string;
+  a caption in quotes in the file is the row's own text, the value kept after it.
+- **The owner: "one of the menus in one of your screenshots was missing the top section of the menu layout"**: a
+  layout's later pages carry the menu's heading too.
+- **The owner (make_release.bat): "CMake isn't on the PATH ... instead of building as it did before"**: make_release.py
+  looks for Visual Studio's own CMake (vswhere) and CMake's installer's folder before giving up.
+- **The owner: "wasnt the other map more centred and spaced away from the menu in the middle? plus before or in the
+  other display it was possible to double click the map etc to jump into the editor ... if we already have it I was
+  thinking you just reuse it, no?"**: yes: the earth editor's preview (the menu moved aside, the earth in the room
+  beside it, a double click into the drawing) is the one to reuse on the Skirmish menus; next round's (TASKLIST U3).
+- **The owner: "plus if we build the new wowviewer which I think we half dont need as the game has it all already
+  ... we can still make a new wowviewer which works like the old one, built it into wowrelay I think, moving wowrelay
+  into wowtools or as wowviewer and we can make it mirror the old engine executable names and functionality a bit
+  more with the window based viewer of assets and extraction capabilities, plus we can build in the ability to decode,
+  re-encode and requantify etc as if I recall the custom and old c# implementation could re-encode the original files
+  to make them smaller than the originals and better overall plus there were problems in files that remained to be
+  fixed ... plus then we can allow for higher colour depth ... in the long run it can and should be able to do
+  everything but I think some of this was already planned for later phases"**: noted under TASKLIST F5 (WoWTools).
+
+- **The owner: "also could you note under sieve ideas a vector art dimension for the new potential sieve dimensions
+  ... that would translate well into the system I think as well vector and images dimensions"**: noted in
+  SIEVE-PROJECTS.md, "Sieve ideas", "Vector art and image dimensions". **And: "the vector art dimension can naturally
+  translate to some extent into the 3D model dimension as shapes of equal proportions, the platonic solids and just
+  shapes in general"**: noted there too, **"as well as the fractal dimension and all dimensions as per the cross
+  dimensional filtering that sieve offers"** with it.
+
 ## Round 558
 
 - **The owner: "I don't think we should keep the playlist in both resources and copy it to the main folder, that seems

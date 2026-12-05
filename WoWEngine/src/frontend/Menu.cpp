@@ -1,6 +1,10 @@
 #include "frontend/Menu.h"
 
+#include "core/EngineText.h"
+#include "core/MenuLayout.h"
+
 #include <algorithm>
+#include <map>
 
 namespace wow
 {
@@ -38,7 +42,7 @@ namespace wow
         Stack(std::move(b));
     }
 
-    void Menu::AddButton(int command, int textId, int param) { AddButtonText(command, res.String(textId), param); }
+    void Menu::AddButton(int command, int textId, int param) { AddButtonText(command, res.String(textId), param); buttons.back().textId = textId; }
 
     std::string Menu::WrapBlock(std::string_view text) const
     {
@@ -108,6 +112,7 @@ namespace wow
         b.text = res.String(textId);
         b.value = value ? 1 : 0;
         b.tooltip = tooltip;
+        b.textId = textId;
         Stack(std::move(b));
         onChange[buttons.size() - 1] = std::move(changed);
     }
@@ -174,6 +179,7 @@ namespace wow
         b.level = colours.staticText;
         b.text = res.String(textId);
         b.textOffset = 37;
+        b.textId = textId;
         b.value = value ? 1 : 0;
         b.rect.x = column == 0 ? ScreenW / 2 - ColumnWidth : ScreenW / 2;
         b.rect.y = FirstItemY + nextY;
@@ -211,6 +217,13 @@ namespace wow
     {
         auto label = labels.find(index);
         if (label != labels.end()) buttons[index].text = label->second(buttons[index].value);
+        // (round 559) a caption of WoWEngine.ini's own kept as the value changes
+        if (auto own = ownCaption.find(index); own != ownCaption.end())
+        {
+            std::string& text = buttons[index].text;
+            const size_t colon = text.find(": ");
+            if (label != labels.end() || colon != std::string::npos) text = own->second + (colon != std::string::npos ? text.substr(colon) : "");
+        }
         auto handler = onChange.find(index);
         if (handler != onChange.end() && handler->second) handler->second(buttons[index]);
     }
@@ -303,6 +316,279 @@ namespace wow
             if (layout & 2) b.rect.y = top + bottom - b.rect.y - b.rect.h;
         }
         rowsFlipped = (layout & 2) != 0;
+    }
+
+    // (round 559) a caption back to its string's id: the game's and the engine's strings, in the install's language,
+    // looked up once (again when the language or the strings change), the first id of a caption kept
+    int Menu::CaptionId(const std::string& caption) const
+    {
+        static const Resources* made = nullptr;
+        static std::string stamp;
+        static std::map<std::string, int> ids;
+        static std::vector<std::pair<std::string, int>> starts;    // a filled-in string's text before its first %
+        const std::string now = res.String(enginetext::NextPage) + "|" + res.String(0x40F);
+        if (made != &res || stamp != now)
+        {
+            made = &res;
+            stamp = now;
+            ids.clear();
+            starts.clear();
+            for (int id = 1; id <= enginetext::Last; id++)
+            {
+                std::string text = res.String(id);
+                std::replace(text.begin(), text.end(), '\n', ' ');
+                if (const size_t pc = text.find('%'); pc != std::string::npos)
+                {
+                    std::string start = text.substr(0, pc);
+                    while (!start.empty() && (start.back() == ' ' || start.back() == ':' || start.back() == '(')) start.pop_back();
+                    if (start.size() >= 4) starts.push_back({ start, id });
+                    continue;
+                }
+                while (!text.empty() && text.front() == ' ') text.erase(0, 1);
+                while (!text.empty() && (text.back() == ' ' || text.back() == ':')) text.pop_back();
+                if (!text.empty()) ids.emplace(text, id);
+            }
+        }
+        auto it = ids.find(caption);
+        if (it != ids.end()) return it->second;
+        // else the longest filled-in string it begins with
+        int best = 0;
+        size_t length = 0;
+        for (const auto& [start, id] : starts)
+            if (start.size() > length && caption.compare(0, start.size(), start) == 0) { best = id; length = start.size(); }
+        return best;
+    }
+
+    std::vector<std::pair<std::string, std::string>> Menu::RowKeys() const
+    {
+        std::vector<std::pair<std::string, std::string>> out;
+        std::vector<std::string> used;
+        for (const Button& b : buttons)
+        {
+            std::string caption = b.text;
+            while (!caption.empty() && caption.front() == ' ') caption.erase(0, 1);
+            std::replace(caption.begin(), caption.end(), '\n', ' ');      // (a text block's wrapped lines)
+            int textId = b.textId;
+            std::string label = caption;
+            // a row showing its value ("Menu scale: 100%"): its label before the colon names it
+            if (const size_t colon = caption.find(": "); colon != std::string::npos) label = caption.substr(0, colon);
+            if (!textId && !b.command.id) textId = CaptionId(caption);
+            if (!textId && !b.command.id) textId = CaptionId(label);
+            std::string key;
+            if (b.kind == Button::Kind::Edit) key = b.command.id ? menulayout::RowKey(0, b.command.id, b.command.param, "") : "nentry";
+            else key = menulayout::RowKey(textId, b.command.id, b.command.param, label);
+            out.push_back({ menulayout::Unique(key, used), caption });
+        }
+        return out;
+    }
+
+    // (round 559, TASKLIST U2, README section 15 "Menus file") the menu laid out as WoWEngine.ini's section for it
+    // says. The rows are taken in lines (the rows side by side, at one height, go together: a two-column menu's
+    // pair, a row and the button beside it); the lines restacked in the file's order, each keeping the space it had
+    // above it, the hidden rows taking none (a line with one of its pair hidden keeps its place, the hidden one's
+    // cell left empty), then the whole put back round the middle it had. The rows keep their numbers (the code that
+    // made the menu goes on finding them); Up and Down follow the new order. A layout taller than the room the
+    // screen gives the menus (ref.room, as the lists' pages are: [Menu pages], Longer menu pages) is split into
+    // pages, a Next Page row cycling through them, the menu's last row (its way back) on every page.
+    void Menu::ApplyLayout(const MenuSpecRef& ref)
+    {
+        if (!ref.spec || buttons.empty()) return;
+        const size_t engineRows = buttons.size();
+        std::vector<std::string> keys;
+        for (const auto& [key, caption] : RowKeys()) keys.push_back(key);
+        const std::vector<int> order = menulayout::Order(*ref.spec, keys);
+        // nothing to change: the menu as the engine made it
+        bool same = order.size() == engineRows;
+        for (size_t i = 0; same && i < order.size(); i++) same = order[i] == int(i);
+        for (const menulayout::Line& l : ref.spec->lines)
+            if (!l.hidden && l.text.size() >= 2 && l.text.front() == '"' && l.text.back() == '"') same = false;
+        if (same) return;
+
+        int top = buttons[0].rect.y, bottom = top, left = buttons[0].rect.x, right = left + buttons[0].rect.w;
+        for (const Button& b : buttons)
+        {
+            top = std::min(top, b.rect.y);
+            bottom = std::max(bottom, b.rect.y + b.rect.h);
+            left = std::min(left, b.rect.x);
+            right = std::max(right, b.rect.x + b.rect.w);
+        }
+        lay = {};
+        lay.middle = (top + bottom) / 2;
+
+        // the engine's lines: rows at one height
+        std::vector<int> lineOf(engineRows, -1), lineTop, lineHeight;
+        for (size_t i = 0; i < engineRows; i++)
+        {
+            for (size_t l = 0; l < lineTop.size(); l++)
+                if (buttons[i].rect.y == lineTop[l]) { lineOf[i] = int(l); lineHeight[l] = std::max(lineHeight[l], buttons[i].rect.h); break; }
+            if (lineOf[i] >= 0) continue;
+            lineOf[i] = int(lineTop.size());
+            lineTop.push_back(buttons[i].rect.y);
+            lineHeight.push_back(buttons[i].rect.h);
+        }
+        // each line's space above it, from the bottom of the line above
+        std::vector<int> byTop(lineTop.size());
+        for (size_t l = 0; l < byTop.size(); l++) byTop[l] = int(l);
+        std::sort(byTop.begin(), byTop.end(), [&](int x, int y) { return lineTop[size_t(x)] < lineTop[size_t(y)]; });
+        std::vector<int> lineGap(lineTop.size(), 0);
+        for (size_t k = 1; k < byTop.size(); k++)
+            lineGap[size_t(byTop[k])] = std::max(0, lineTop[size_t(byTop[k])] - (lineTop[size_t(byTop[k - 1])] + lineHeight[size_t(byTop[k - 1])]));
+
+        std::vector<bool> focusable, visible;
+        for (const Button& b : buttons) { focusable.push_back(b.focusable); visible.push_back(b.visible); }
+        // hidden rows
+        std::vector<bool> shown(engineRows, false);
+        for (int r : order) if (r >= 0) shown[size_t(r)] = true;
+        for (size_t i = 0; i < engineRows; i++)
+            if (!shown[i]) { buttons[i].visible = false; buttons[i].focusable = false; }
+
+        // captions of the file's own ("t1405 = \"Saves\""): the row's text, a value it shows kept after it
+        for (size_t i = 0; i < engineRows; i++)
+        {
+            const menulayout::Line* line = ref.spec->Find(keys[i]);
+            if (!line || line->hidden || line->text.size() < 2 || line->text.front() != '"' || line->text.back() != '"') continue;
+            const std::string own = line->text.substr(1, line->text.size() - 2);
+            std::string& text = buttons[i].text;
+            const std::string lead = text.substr(0, text.find_first_not_of(' ') == std::string::npos ? 0 : text.find_first_not_of(' '));
+            const size_t colon = text.find(": ");
+            text = lead + own + (colon != std::string::npos && buttons[i].kind != Button::Kind::Edit ? text.substr(colon) : "");
+            ownCaption[i] = own;
+        }
+
+        auto addRow = [&](int command, const std::string& text, int param)
+        {
+            AddButtonText(command, text, param);
+            Button& b = buttons.back();
+            b.rect.x = (left + right - b.rect.w) / 2;        // in line with the rows: centred on their middle
+            return int(buttons.size() - 1);
+        };
+        // the units restacked: a line, or a row of the file's own
+        std::vector<int> unitOfLine(lineTop.size(), -1);
+        for (int r : order)
+        {
+            if (r < 0)
+            {
+                const size_t n = size_t(-1 - r);
+                if (n >= ref.added.size()) continue;
+                const int row = addRow(ref.command, ref.added[n].first, ref.added[n].second);
+                lay.units.push_back({ { row }, buttons[size_t(row)].rect.h, 0 });
+                continue;
+            }
+            const int l = lineOf[size_t(r)];
+            if (unitOfLine[size_t(l)] < 0)
+            {
+                unitOfLine[size_t(l)] = int(lay.units.size());
+                Unit u;
+                u.height = lineHeight[size_t(l)];
+                u.gap = lineGap[size_t(l)];
+                for (size_t i = 0; i < engineRows; i++) if (lineOf[i] == l) u.rows.push_back(int(i));
+                // the line's rows in the file's order first (the rest after: for Up and Down)
+                lay.units.push_back(std::move(u));
+            }
+        }
+        if (!lay.units.empty()) lay.units.front().gap = 0;
+        // the menu's way back (the engine's last row, last in the file too) kept on every page
+        const int last = int(engineRows) - 1;
+        if (!lay.units.empty() && std::find(lay.units.back().rows.begin(), lay.units.back().rows.end(), last) != lay.units.back().rows.end()
+            && buttons[size_t(last)].command.id)
+            lay.pinned = int(lay.units.size()) - 1;
+
+        // the menu's heading (its first unit, taking no input) at the top of every page too
+        if (!lay.units.empty() && lay.pinned != 0)
+        {
+            bool heading = true;
+            for (int r : lay.units.front().rows) if (size_t(r) >= focusable.size() || focusable[size_t(r)]) heading = false;
+            if (heading) lay.top = 0;
+        }
+        // the pages: as many units as fit the room, in order
+        int total = 0;
+        for (const Unit& u : lay.units) total += u.gap + u.height;
+        const int room = ref.room > 0 ? ref.room - 16 : 1 << 30;
+        if (total > room && ref.pageCommand)
+        {
+            lay.pageRow = addRow(ref.pageCommand, ref.nextPage, 0);
+            const int fixed = buttons[size_t(lay.pageRow)].rect.h + (lay.pinned >= 0 ? lay.units[size_t(lay.pinned)].height + lay.units[size_t(lay.pinned)].gap : 0)
+                + (lay.top >= 0 ? lay.units[size_t(lay.top)].height : 0);
+            std::vector<int> page;
+            int h = fixed;
+            for (int u = 0; u < int(lay.units.size()); u++)
+            {
+                if (u == lay.pinned || u == lay.top) continue;
+                const int need = (page.empty() ? 0 : lay.units[size_t(u)].gap) + lay.units[size_t(u)].height;
+                if (!page.empty() && h + need > room) { lay.pages.push_back(page); page.clear(); h = fixed; }
+                h += page.empty() ? lay.units[size_t(u)].height : need;
+                page.push_back(u);
+            }
+            if (!page.empty()) lay.pages.push_back(page);
+            if (lay.pages.size() < 2) { lay.pages.clear(); buttons[size_t(lay.pageRow)].visible = false; buttons[size_t(lay.pageRow)].focusable = false; lay.pageRow = -1; }
+        }
+        lay.nextPage = ref.nextPage;
+        lay.rowShown = shown;
+        for (size_t i = 0; i < engineRows; i++) lay.rowShown[i] = shown[i] && visible[i];
+        lay.rowShown.resize(buttons.size(), true);
+        lay.rowFocus = focusable;
+        lay.rowFocus.resize(buttons.size(), true);
+        if (lay.pageRow >= 0) lay.rowShown[size_t(lay.pageRow)] = true;
+        LayPage(0);
+    }
+
+    void Menu::TurnPage(int step)
+    {
+        if (lay.pages.size() < 2) return;
+        const int n = int(lay.pages.size());
+        LayPage(((lay.page + step) % n + n) % n);
+        if (lay.pageRow >= 0) selected = lay.pageRow;
+    }
+
+    void Menu::LayPage(int page)
+    {
+        lay.page = page;
+        std::vector<int> units;
+        if (lay.pages.empty()) for (int u = 0; u < int(lay.units.size()); u++) units.push_back(u);
+        else
+        {
+            units = lay.pages[size_t(page)];
+            if (lay.top >= 0) units.insert(units.begin(), lay.top);
+            if (lay.pinned >= 0) units.push_back(lay.pinned);
+        }
+        // every row of a unit not on this page put away; those on it shown (unless the file hides them)
+        std::vector<bool> here(buttons.size(), false);
+        for (int u : units) for (int r : lay.units[size_t(u)].rows) here[size_t(r)] = true;
+        for (const Unit& u : lay.units)
+            for (int r : u.rows)
+            {
+                buttons[size_t(r)].visible = here[size_t(r)] && lay.rowShown[size_t(r)];
+                buttons[size_t(r)].focusable = buttons[size_t(r)].visible && lay.rowFocus[size_t(r)];
+            }
+        int y = 0;
+        std::vector<int> nav;
+        std::vector<int> placed(buttons.size(), 0);
+        for (size_t k = 0; k < units.size(); k++)
+        {
+            const Unit& u = lay.units[size_t(units[k])];
+            // the page row just before the way back (or last)
+            if (lay.pageRow >= 0 && int(units[k]) == lay.pinned)
+            {
+                placed[size_t(lay.pageRow)] = y + 8;
+                y += 8 + buttons[size_t(lay.pageRow)].rect.h;
+                nav.push_back(lay.pageRow);
+            }
+            if (k) y += u.gap;
+            for (int r : u.rows) { placed[size_t(r)] = y; nav.push_back(r); }
+            y += u.height;
+        }
+        if (lay.pageRow >= 0 && lay.pinned < 0)
+        {
+            placed[size_t(lay.pageRow)] = y + 8;
+            y += 8 + buttons[size_t(lay.pageRow)].rect.h;
+            nav.push_back(lay.pageRow);
+        }
+        const int top = lay.middle - y / 2;
+        for (int r : nav) buttons[size_t(r)].rect.y = top + placed[size_t(r)];
+        if (lay.pageRow >= 0)
+            buttons[size_t(lay.pageRow)].text = lay.nextPage + " (" + std::to_string(page + 1) + "/" + std::to_string(lay.pages.size()) + ")";
+        navOrder = nav;
+        if (selected < 0 || !Usable(selected)) { selected = -1; for (int r : nav) if (Usable(r)) { selected = r; break; } }
     }
 
     void Menu::Update()

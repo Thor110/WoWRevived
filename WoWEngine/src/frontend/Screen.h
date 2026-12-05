@@ -60,6 +60,7 @@ namespace wow
         bool warn = false;      // (round 379) its text drawn red: a passive note (a made earth, past the original's limits)
         int widen = 0;          // MODERN: the width its glass is drawn at, centred on the row (0: its own)
         bool tallGlass = false; // MODERN (update 273): its glass made as tall as the row (a text block's backing)
+        int textId = 0;         // (round 559) its caption's string id, when it has one: the row's key in WoWEngine.ini
     };
 
     class Screen
@@ -69,6 +70,8 @@ namespace wow
             : id(id), background(background), paletteGroup(paletteGroup), res(res) {}
         virtual ~Screen() = default;
         // (update 299, docs/PLAYTEST.md) the buttons with text, and where to click them, for an agent
+        const std::vector<Button>& Buttons() const { return buttons; }     // (round 559)
+        bool Usable(int index) const;   // (public since round 559)
         std::string AgentButtons() const
         {
             std::string out;
@@ -175,6 +178,7 @@ namespace wow
         std::vector<Button> buttons;
         int selected = -1;
         int pressed = -1;
+        std::vector<int> navOrder;  // (round 559, WoWEngine.ini) the rows in the order Up and Down step through, when moved
         bool rowsFlipped = false;   // (round 504, [Modern] "Menu layout" flipped) Up and Down swapped to match the rows
         std::optional<Command> sent;
         std::vector<int> sounds;
@@ -185,7 +189,6 @@ namespace wow
         void CaretFromX(Button& b, int x);           // 0x4313F0
         bool EditKey(Button& b, int key);            // 0x431730
         mutable int caretAnimation = 0;              // the caret sprite's frame, in 256ths (0x40EF20 with 0x33)
-        bool Usable(int index) const;
         int NextUsable(int from, int step) const;
         int HitTest(int x, int y) const;
         std::optional<Command> Activate(int index);

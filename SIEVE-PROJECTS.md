@@ -211,6 +211,34 @@ What it asks of Sieve, as understood here (to be read against Potentia's IDEAS w
   how any data type is written as any other, across saves, maps and more, the per-block widths and the scale
   addresses its first rules.
 
+### Vector art and image dimensions (Edward, WoWEngine round 559)
+
+> "also could you note under sieve ideas a vector art dimension for the new potential sieve dimensions"
+
+> "that would translate well into the system I think as well vector and images dimensions"
+
+- **Vector art as a dimension**: a picture held as its shapes (paths, fills, strokes, their order and transforms)
+  rather than its pixels, each shape a step of small, bounded numbers, so a drawing is an address in a space of
+  shapes as a seed is in a space of games; scaled to any size without loss, and the factorings and per-block widths
+  above apply to its points and colours as to any other block.
+- **Images as a dimension beside it**: the pixel pictures (the games' sprites, palettes, textures, made icons) as
+  their own dimension, with the crossings between the two its rules: a sprite traced into vectors, vectors rendered
+  back at any size or colour depth, a palette's quantising a rule of its own (as WoWEngine's texture packs and the
+  re-encoding planned for WoWTools do now).
+- **Into the 3D model dimension** (Edward: "also note that the vector art dimension can naturally translate to some
+  extent into the 3D model dimension as shapes of equal proportions, the platonic solids and just shapes in
+  general"): a 2D shape's rules carried a dimension up, the regular polygons to the platonic solids and shapes in
+  general to their solids, so a vector drawing and a 3D model are neighbours in the catalogue, one extruded, turned
+  or traced into the other (as WoWEngine's IOB mesh fit already stands a picture up as a model).
+- **The fractal dimension, and every dimension through the filters** (Edward: "as well as the fractal dimension and
+  all dimensions as per the cross dimensional filtering that sieve offers"): shapes and pictures also read by their
+  fractal dimension (how their detail grows as they're looked at closer: a coastline's, a tree's, a made earth's
+  land), and the vector, image, 3D and fractal dimensions each passed through Sieve's cross-dimensional filtering
+  with every other dimension it holds, so a shape found in one is looked for in all (as WoWEngine's made earths
+  already come from fractal noise, core/Fractal).
+- **Render styles as layers over both**: the "render style dimensions" above (comic, original, higher colour depth)
+  read as rules from either form to a picture, so one drawing has every style and every size it can be shown at.
+
 ## Keeping the three in step
 
 Each round: sync all three (`git fetch origin main`; set local changes aside only while pulling, and bring them back

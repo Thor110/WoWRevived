@@ -250,7 +250,8 @@ TEST("presets: the original game turns every modern switch off (the \"original\"
         const char* original = PresetValue(0, s);
         const char* defaults = PresetValue(1, s);
         const char* modern = PresetValue(2, s);
-        if (section == "Modern" && name != "Discord rich presence" && name != "Modern options")     // (round 387: the master switch, its own button)
+        if (section == "Modern" && name != "Discord rich presence" && name != "Modern options"     // (round 387: the master switch, its own button)
+            && name != "Menus file" && name != "Menus file pages")                                    // (round 559: the player's own file, no preset's)
         {
             REQUIRE(original && defaults && modern);
             CHECK_EQ(std::string(defaults), example);
@@ -267,4 +268,53 @@ TEST("presets: the original game turns every modern switch off (the \"original\"
         if (section == "Screen" || section == "Keys" || section == "WoW Engine" || section.rfind("Sound", 0) == 0) CHECK(!original && !defaults && !modern);
     }
     CHECK(switches >= 15);
+}
+
+// (round 559, README section 15 "Menus file") WoWEngine.ini, the menus' layouts
+#include "core/MenuLayout.h"
+
+TEST("menus file: rows hidden by commenting out, moved, added; rows it doesn't name keep their place")
+{
+    using namespace wow::menulayout;
+    // the keys a row gets
+    CHECK(RowKey(1036, 0x9003, 0, "x") == "t1036");
+    CHECK(RowKey(0, 0x9021, 14, "Enemy: random") == "c9021.14");
+    CHECK(RowKey(0, 0x80B6, 0, "Exit Game") == "c80B6");
+    CHECK(RowKey(0, 0, 0, "Attackers come from") == "nattackers-come-from");
+    std::vector<std::string> used;
+    CHECK(Unique("t5", used) == "t5" && Unique("t5", used) == "t5#2");
+
+    const File file = Parse(Header() +
+        "\n[Main Menu 0x90]\n"
+        "t1019 = Main Menu\n"
+        "c9020 = Skirmish\n"            // moved up
+        "t1030 = Resume Campaign\n"
+        ";t1036 = Start New Campaign\n" // hidden
+        "add = Quick battle | skirmish kind=battle seed=7\n"
+        ";add = Not this one | open 0x9001\n"
+        "c80B6 = \"Leave\"\n"
+        "; a note of the reader's own\n"
+        "[Nothing 0xZZ]\nt1 = x\n");
+    REQUIRE(file.menus.size() == 1);
+    const MenuSpec* spec = file.Find(0x90);
+    REQUIRE(spec != nullptr);
+    CHECK(spec->name == "Main Menu");
+    CHECK(spec->lines.size() == 7);
+    CHECK(spec->lines[4].added() && spec->lines[4].text == "Quick battle" && spec->lines[4].action == "skirmish kind=battle seed=7");
+    CHECK(spec->lines[5].added() && spec->lines[5].hidden);
+    CHECK(spec->Find("c80B6")->text == "\"Leave\"");
+
+    // the engine's rows: heading, Resume, Start New, Skirmish, Custom (the file doesn't name it), Exit
+    const std::vector<std::string> keys = { "t1019", "t1030", "t1036", "c9020", "c9005", "c80B6" };
+    const std::vector<int> order = Order(*spec, keys);
+    // heading, Skirmish, Resume, the added row, Exit; Custom after Skirmish, the row before it in the engine's order
+    const std::vector<int> want = { 0, 3, 4, 1, -1, 5 };
+    CHECK(order == want);
+    // no section: nothing found, the engine's own menu
+    CHECK(file.Find(0x8E) == nullptr);
+    // a section written out reads back as every row shown, in order
+    const File again = Parse(Section(0x8E, "Game Options", { { "t1025", "Game Options" }, { "c74", "Previous Menu" } }));
+    REQUIRE(again.Find(0x8E) != nullptr);
+    const std::vector<int> same = Order(*again.Find(0x8E), { "t1025", "c74" });
+    CHECK(same == std::vector<int>({ 0, 1 }));
 }
