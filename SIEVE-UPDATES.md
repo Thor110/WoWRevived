@@ -208,6 +208,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
 | 563 | 563 (the engine at 383) | - | - | WoWEngine only: the Skirmish menu's earth as a small editor (homes dragged, leans=) |
 | 564 | 564 (the engine at 383) | - | - | WoWEngine only: carriers on the war map, Flying Machines and Ironclads taking land units (5.10) |
+| 565 | 565 (the engine at 383) | - | - | WoWEngine only: a double click on the Skirmish menu's earth opens a sector's battle map editor, and back (5.7) |
 | 562 | 562 (the engine at 383) | - | - | WoWEngine only: the opening battle (opening=, "opening battle ="); make_release's zip name |
 | 561 | 561 (the engine at 383) | - | - | WoWEngine only: road, railway and bridge brushes in the battle map editor (roads=) |
 | 560 | 560 (the engine at 383) | - | - | WoWEngine only: the side swap's full swap; the demo battles' own menu; the Skirmish earth beside the menu |

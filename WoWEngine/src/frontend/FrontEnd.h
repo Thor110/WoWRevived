@@ -610,6 +610,11 @@ namespace wow
         bool InEditor() const;
         uint64_t editorStartSeed = 0;
         int editorAfterBattle = 0;      // (round 461) Ctrl+F pressed in the battle map editor: which, once it's left
+        // (round 565, V034-PLAN.md 5.7) a sector's battle map opened from the Skirmish menus' earth: the menu to go
+        // back to once Return to Warmap leaves it (0 none), and whether the battle map has been reached yet
+        int previewReturn = 0;
+        void BackToSkirmishMenu(int menu);
+        bool previewInBattle = false;
         int editorStartSector = 0;      // (round 456) the sector whose battle map opens once the earth started for the editor is up      // a campaign started from Ctrl+F3: opened in the editor once it's up
         int editorsFrom = 0x9054;          // the editors' list's way back
         std::string editorsNote;           // what the list says (an editor not in the engine yet, no game to edit)

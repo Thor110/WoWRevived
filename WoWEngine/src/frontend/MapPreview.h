@@ -42,6 +42,8 @@ namespace wow
         static constexpr Rect Beside{ 6, 36, 280, 380 };
         bool beside = false;
         static constexpr int CmdDraw = 0x907B;              // the earth editor's drawing (CmdEarthDraw)
+        // (round 565, V034-PLAN.md 5.7) a double click on a sector: its battle map in the editor, then back to this menu
+        static constexpr int CmdSectorEditor = 0x90BE;
         int Shift() const { return on && beside ? room.x + room.w - 640 + ShiftBy : 0; }
         Rect Area() const
         {
@@ -301,7 +303,12 @@ namespace wow
                 const bool twice = now - lastTicks < 450 && std::abs(x - lastX) + std::abs(y - lastY) < 6;
                 lastTicks = twice ? 0 : now;
                 lastX = x; lastY = y;
-                if (twice) { dragging = 0; return Command{ CmdDraw, 0 }; }
+                if (twice)
+                {
+                    dragging = 0;
+                    const int at = SectorAt(x, y);
+                    return at > 0 ? Command{ CmdSectorEditor, at } : Command{ CmdDraw, 0 };   // (the sea: the drawing)
+                }
                 return std::nullopt;
             }
             return Menu::OnMouseButton(x - Shift(), y, down);

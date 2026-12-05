@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-565 (round 565, v0.3.4 update 565)
+
+- **From the Skirmish menu's earth into a sector's battle map editor** (V034-PLAN.md 5.7): double click a sector of the
+  earth beside the menu (a random campaign's or a Multiverse earth's) and its battle map opens in the editor, the earth
+  started as a campaign for the editor with its save slot taken for you (the one this seed already has, else the first
+  empty). Leave area brings you back to the menu you came from. A double click on the sea still opens the drawing.
+
 ## WoWEngine-update-564 (round 564, v0.3.4 update 564)
 
 - **Carriers on the war map** (V034-PLAN.md 5.10): with Modern Gameplay, Carrying, Martian Flying Machines (1 battle

@@ -51,6 +51,7 @@ namespace wow
         constexpr int CmdQuitGame = 0x70;
         constexpr int CmdLoadGame = 0x6F;
         constexpr int CmdNewCampaign = 0x8138;
+        constexpr int CmdAutoSlot = 0x90BF;     // (round 565) a new campaign's slot taken without asking
         constexpr int CmdSinglePlayer = 0xA0;     // "Single Player Campaign" (network version's main menu)
         constexpr int CmdNetwork = 0xA4;          // "Network Campaign" / "Join Network Campaign": service providers
         constexpr int CmdNetworkHost = 0x9F;      // Human games host ...
@@ -2217,6 +2218,22 @@ namespace wow
             }
             break;
         case CmdReplaceCampaign: Show(EditCampaign(CmdNewCampaign)); break;
+        // (round 565, V034-PLAN.md 5.7) a campaign started for a look in the editor from the Skirmish menu: its slot taken
+        // without asking (the one this seed's campaign has, else the first empty), then named as a random campaign is
+        case CmdAutoSlot:
+        {
+            int chosen = 0;
+            const std::string wanted = skirmishCampaign ? res.String(skirmishCampaign->Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + " " + skirmish::Code(skirmishCampaign->seed) : std::string();
+            for (int slot = SaveSlot::First; slot <= LastSlot() && !chosen; slot++)
+                if (auto name = SaveSlot::NameAt(files, SlotGamePath(slot)); name && !wanted.empty() && wanted.rfind(*name, 0) == 0 && !name->empty()) chosen = slot;
+            for (int slot = SaveSlot::First; slot <= LastSlot() && !chosen; slot++)
+                if (!SaveSlot::NameAt(files, SlotGamePath(slot))) chosen = slot;
+            if (!chosen) break;                 // every slot full: the slots shown, to choose one
+            SDL_Log("Skirmish: the editor's campaign in slot %d", chosen);
+            Execute({ CmdSaveSlot, chosen });
+            Execute({ CmdEditCampaign, 0 });
+        }
+        break;
         case CmdEditCampaign:
             // 0x404660 sets up the new campaign in the slot, then on to the disc check and the intro
             if (!NewCampaignFile(campaignSlot, campaignName)) campaignSlot = 0;
@@ -2743,6 +2760,23 @@ namespace wow
                 editorStartSector = 0;
                 m->ViewSelectedMap();
             }
+        }
+        // (round 565, V034-PLAN.md 5.7) a sector's battle map opened from the Skirmish menus' earth: once its editor has
+        // been reached, Return to Warmap goes back to that menu (the war map put away)
+        if (previewReturn && screen)
+        {
+            if (screen->Id() == BattleMap::Id) previewInBattle = true;
+            else if (screen->Id() == WarMap::Id && previewInBattle && !editorStartSector)
+            {
+                const int back = previewReturn;
+                previewReturn = 0;
+                previewInBattle = false;
+                warMap.reset();
+                SDL_Log("Skirmish: back to the menu from the sector's battle map");
+                BackToSkirmishMenu(back);
+            }
+            else if (screen->Id() == CmdMainMenu)
+                previewReturn = 0, previewInBattle = false;     // back at the main menu some other way: no return asked for
         }
         // (round 461) Ctrl+F from the battle map editor: the editor asked for once its war map is back
         if (editorAfterBattle && screen && screen->Id() == WarMap::Id)

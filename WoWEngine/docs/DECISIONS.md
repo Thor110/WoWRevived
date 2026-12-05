@@ -5,6 +5,26 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 565
+
+- **The owner: "the research would essentially amount to saying correctly repurposing turret space for human factions
+  and training flying machine pilots to carry other units, as the research description or notes for those cheap
+  research grades 3 per faction"; "these should all make for super simple additions with on and off switches and more
+  settings that make for a true restoration of the original game"**: the three grades a side's research texts say so
+  (V034-PLAN.md 5.10); each an on/off switch and settings.
+
+- **The owner: "continue with the current phase work and we will do that after this phase as an extra step before the
+  next phase because it should fit simple and make the game much better"**: the rest of carrying (the battle map's
+  half, the Lander, the research) after Phase 5, before Phase 6.
+- **The owner: "maybe humans could have air units that carry too a single unit each, but it can all be optional, I think
+  this would be a non default, the default would be as specified the human boat and martian flying machine as the
+  default loaders, but all and multiple of the same types would be possible ie sea and sky and land units such as boat
+  and blimp or more each for the game throught the moddable system ... the base is just what we have here three research
+  options and skills or units for both factions"**: carriers become table entries (any type, sea, sky or land, its load
+  and where it sets down), a mod free to add more; the Balloon carrying 1 an option off by default.
+- Round 565's work: 5.7's double click on a sector of the Skirmish menus' earth through to its battle map editor, and
+  back to the menu from Leave area.
+
 ## Round 564
 
 - **The owner: "there could also be an option for human battleships without turrets that function as landers that

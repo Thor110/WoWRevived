@@ -510,6 +510,27 @@ namespace wow
             else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
             return true;
         }
+        case MapPreviewMenu::CmdSectorEditor:
+        {
+            // (round 565, V034-PLAN.md 5.7, the owner: "can double click through to a full screen battlemap editor
+            // really easy from double clicking onto sectors"; "this way it goes back to and or comes from the main menu
+            // warmap mini preview") the menu's earth started for the editor, the sector's battle map opened in it, and
+            // Return to Warmap brings the menu back
+            const int sector = command.param;
+            skirmish::Settings s = SkirmishChoices();
+            if (s.kind == skirmish::Kind::Battle || sector < 1 || sector > skirmish::MaxSectors) return true;
+            previewReturn = screen ? screen->Id() : CmdSkirmish;
+            previewInBattle = false;
+            KeepSkirmishChoices(s);
+            skirmishReplay.reset();
+            warMap.reset();
+            StartSkirmish(s);
+            editorStartSeed = s.seed ? s.seed : 1;
+            editorStartSector = sector;
+            SDL_Log("Skirmish: sector %d's battle map from the menu's earth", sector);
+            Execute({ 0x90BF, 0 });     // (FrontEnd.cpp's CmdAutoSlot: no slot to choose)
+            return true;
+        }
         case MapPreviewMenu::CmdHome:
         {
             // (round 563, the owner: "move either factions hq with a drag around in the sectors of the warmaps minimap ...
@@ -961,6 +982,13 @@ namespace wow
     // player's, else attacked by the player. The sector made as a battle skirmish's (WarMap::MakeSkirmishBattle: its
     // base, the forces from the seed's size), then the briefing and the battle; its end hands on to the war map as any
     // campaign battle's does
+    // (round 565, V034-PLAN.md 5.7) the Skirmish menu (or its More choices) shown again
+    void FrontEnd::BackToSkirmishMenu(int menu)
+    {
+        if (menu == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+        else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
+    }
+
     bool FrontEnd::OpenWithBattle(WarMap& map, const skirmish::Settings& s, int opening)
     {
         auto neighbours = [](int sector) { std::vector<int> n; for (const int* p = warmap::Neighbours(sector); *p >= 0; p++) if (*p >= 1) n.push_back(*p); return n; };

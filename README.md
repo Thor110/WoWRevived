@@ -1029,6 +1029,9 @@ network match.
   unless `[Modern] "Homes on islands"` is 1 ( More choices' *Homes on islands* ), and a made earth always puts both homes
   on its largest land.
   `[Modern] "Drag homes on the map"` ( 1, More choices' *Drag the homes on the map* ) turns the dragging and the wheel off.
+  A **double click on a sector** opens its battle map in the editor ( the earth started as a campaign for the editor,
+  its save slot taken for you: the one this seed has, else the first empty ); **Leave area** comes back to the menu. A
+  double click on the sea opens the drawing.
 - **Carrying** ( Modern Gameplay, *Carrying* ): Martian **Flying Machines** and Human **Ironclads** can carry land units
   over the sea. Select the carriers and the land units together and Move: if the carriers have room for all of them,
   they go the carriers' way. A Flying Machine carries 1 battle unit ( a group of 3 machines takes a Martian group of

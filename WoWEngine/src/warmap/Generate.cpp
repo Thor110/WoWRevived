@@ -1,6 +1,7 @@
 // (round 369) A Multiverse earth from a seed: warmap/Generate.h, docs/MULTIVERSE.md "What the generator makes".
 #include "warmap/Generate.h"
 #include "warmap/RealEarth.h"
+#include "warmap/Drawing.h"
 
 #include "core/Deployment.h"
 #include "core/Fractal.h"
@@ -407,7 +408,43 @@ namespace wow::warmap
         H = std::clamp(settings.height, 600, 4096);
         // (round 393) the original's shape: its size, its land, its 30 sectors (round 451: or a drawn earth's)
         const OriginalShape* shape = drawn ? &drawnAsShape : settings.originalShape && HasOriginalShape() ? &Shape() : nullptr;
+        // (round 566, V034-PLAN.md 5.8, the owner: "if you choose the original british isles map and try to pump it up
+        // with more sectors it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall
+        // original shape") past 30: the original's sectors broken into parts, the largest cut first (the drawing's
+        // Split), each part inside its sector so the original's borders all stay; the parts numbered past 30, each
+        // borrowing its sector's battle map (splitFrom)
+        OriginalShape splitShape;
+        std::vector<int> splitFrom;
+        const bool split = shape && !drawn && settings.cut.empty() && settings.sectors > SectorCount;
+        if (split)
+        {
+            draw::Picture pic;
+            pic.w = shape->width; pic.h = shape->height; pic.labels = shape->labels; pic.most = draw::MostSectors;
+            const int want = std::min(settings.sectors, SectorCapacity);
+            splitFrom.assign(size_t(SectorCapacity) + 1, 0);
+            for (int k = 1; k <= SectorCount; k++) splitFrom[size_t(k)] = k;
+            draw::Stroke unused;
+            for (int have = SectorCount; have < want; have++)
+            {
+                std::array<size_t, 256> area{};
+                for (uint8_t l : pic.labels) area[l]++;
+                int biggest = 1;
+                for (int k = 2; k <= have; k++) if (area[size_t(k)] > area[size_t(biggest)]) biggest = k;
+                const int n = draw::Split(pic, unused, biggest);
+                if (n < 1 || n > SectorCapacity) break;
+                splitFrom[size_t(n)] = splitFrom[size_t(biggest)];
+                unused.clear();
+            }
+            splitShape = { pic.w, pic.h, std::move(pic.labels) };
+            shape = &splitShape;
+        }
         if (shape) { W = std::clamp(shape->width, 600, 4096); H = std::clamp(shape->height, 600, 4096); sectors = SectorCount; }
+        if (split)
+        {
+            int most = 0;
+            for (uint8_t v : shape->labels) if (v <= SectorCapacity) most = std::max(most, int(v));
+            sectors = most;
+        }
         if (drawn)
         {
             // as many sectors as the highest number drawn (those not drawn get no land, and are numbered past)
@@ -755,8 +792,8 @@ namespace wow::warmap
                 label[size_t(p)] = uint8_t(best);
             }
         }
-        // (round 451) a drawn earth's sectors as drawn, pixel for pixel
-        if (drawn)
+        // (round 451) a drawn earth's sectors as drawn, pixel for pixel (round 566: and the original's broken up)
+        if (drawn || split)
             for (int p : landPixels)
             {
                 const int l = shapeAt(p % W, p / W);
@@ -958,7 +995,7 @@ namespace wow::warmap
             // points made in that order; numbered from the north they had been the original's in another order, so
             // London's sector 30 was Cornwall)
             // (round 451: a drawn earth keeps the numbers it was drawn with, closed up where one isn't drawn)
-            const bool keepNumbers = shape && settings.cut.empty() && (drawn || int(order.size()) == SectorCount);
+            const bool keepNumbers = shape && settings.cut.empty() && (drawn || split || int(order.size()) == SectorCount);
             if (!keepNumbers)
                 std::sort(order.begin(), order.end(), [&](int a, int b) {
                     const double ya = sy[size_t(a)] / count[size_t(a)], yb = sy[size_t(b)] / count[size_t(b)];
@@ -1108,7 +1145,7 @@ namespace wow::warmap
         // original's, so the original's homes (London 30, the Grampian Mountains 3), each sector its own battle map and
         // the original's pod sectors
         const bool asOriginal = shape && !drawn && sectors == SectorCount && settings.cut.empty();
-        if (asOriginal) { g->humanHome = 30; g->martianHome = 3; }
+        if (asOriginal || split) { g->humanHome = 30; g->martianHome = 3; }     // (round 566: a part keeping the number)
         // (round 453) the homes put by hand: a side's own where it names a sector of this earth; where only one is
         // named and it is the other side's choice, the other side takes the one left
         {
@@ -1129,7 +1166,7 @@ namespace wow::warmap
             std::stable_sort(near.begin(), near.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
             if (near.empty()) near.push_back(g->martianHome);
             for (size_t i = 0; i < 8; i++) g->podSectors[i] = near[i % std::min<size_t>(near.size(), 8)];
-            if (asOriginal) g->podSectors = OriginalGeography().podSectors;
+            if (asOriginal || split) g->podSectors = OriginalGeography().podSectors;
         }
         {
             const std::set<int> originalLandlocked{ 3, 7, 10, 13, 16, 19, 20, 24 };
@@ -1144,6 +1181,8 @@ namespace wow::warmap
             g->land[size_t(g->humanHome)] = 30;
             g->land[size_t(g->martianHome)] = 3;
             if (asOriginal) for (int s = 1; s <= sectors; s++) g->land[size_t(s)] = s;
+            // (round 566) the original broken up: each part its sector's own battle map
+            if (split) for (int s = 1; s <= sectors; s++) g->land[size_t(s)] = splitFrom[size_t(s)] ? splitFrom[size_t(s)] : s <= SectorCount ? s : 0;
             for (int s = 1; s <= sectors; s++)
             {
                 if (g->land[size_t(s)]) continue;
@@ -1359,6 +1398,8 @@ namespace wow::warmap
         }
         // (round 441) the British Isles made again keep the original's names (an empty name is the game's, TEXT.ojd)
         if (asOriginal) for (int s = 1; s <= sectors; s++) g->names[size_t(s)].clear();
+        // (round 566) broken up: the original's 30 keep their names, the parts past them their made ones
+        if (split) for (int s = 1; s <= std::min(sectors, SectorCount); s++) g->names[size_t(s)].clear();
         g->labels = std::move(label);
         g->relief.assign(N, 0);
         float top = threshold;

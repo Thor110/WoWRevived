@@ -645,7 +645,10 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   each sector's hold by the wheel and every sector's by the bar (leans=), shaded by their hold. Left: more of the war map
   editor's controls there by key (the neutral share, the balance, pods, the hour, each side's weapons on the bar's
   ends), the homes' own strength, a double click on a sector through to its battle map editor (the earth started for
-  the editor, as the drawing's Ctrl+F4) and Return coming back to the menu and its earth, not the war map. Round 563
+  the editor, as the drawing's Ctrl+F4) and Return coming back to the menu and its earth, not the war map. Round 565: a double click on a sector of the menus'
+  earth opens that sector's battle map in the editor (the menu's earth started as a campaign for the editor, its slot
+  taken without asking: the one this seed's campaign has, else the first empty), and Leave area brings back the menu
+  it came from, the earth as it was; a double click on the sea still opens the drawing. Round 563
   also: Swap HQs under the bar wherever the earth shows, the earth centred on the menu's rows, and no home on a sector
   only the sea reaches ([Modern] "Homes on islands", warmap::Mainland)
 - [ ] 5.8 (round 563, the owner: "if you choose the original british isles map and try to pump it up with more sectors
@@ -719,7 +722,20 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     image which would be the same as the flying machine, but this would be an enhancement, as would the others for
     the human and an image of a boat that likely already exists") Their pages drawn with the game's own research
     pictures: the Martians' Handling steps with the Flying Machine's see-through picture, as an enhancement; the
-    Lander's three with the Ironclad's; titled and placed as the game's own enhancements are
+    Lander's three with the Ironclad's; titled and placed as the game's own enhancements are. (Round 565, the owner:
+    "correctly repurposing turret space for human factions and training flying machine pilots to carry other units, as
+    the research description or notes for those cheap research grades 3 per faction") Their texts: the Humans' three
+    grades the Ironclad's turret space turned over to carrying troops and machines (the Lander, then its stronger
+    hulls), the Martians' three the Flying Machines' pilots trained to carry other machines (each grade a surer grip)
+  - (round 565, the owner: "maybe humans could have air units that carry too a single unit each, but it can all be
+    optional, I think this would be a non default ... the default would be as specified the human boat and martian
+    flying machine as the default loaders, but all and multiple of the same types would be possible ie sea and sky and
+    land units such as boat and blimp or more each for the game through the moddable system") Carriers as table
+    entries: any unit type marked a carrier (sea, sky or land), its load and where it sets down, so a mod can add more
+    of either kind or the same kind several times; the base game's the Ironclad (or the Lander) and the Flying Machine,
+    on as described, and the Humans' Observation Balloon carrying 1 an option off by default
+  - (round 565) this rest of 5.10 is an extra step after Phase 5, before Phase 6 (the owner: "we will do that after this
+    phase as an extra step before the next phase because it should fit simple and make the game much better")
 - [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the

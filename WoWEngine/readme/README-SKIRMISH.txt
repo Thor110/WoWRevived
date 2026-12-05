@@ -57,7 +57,8 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
   The earth        (random campaign, beside the menu) drag a dotted home to another sector; the mouse
                    wheel over a sector makes it more yours or theirs, 25% a step (green, grey, red;
                    darker is weaker), over the bar under it every sector at once (homes=, leans=);
-                   Swap HQs under the bar trades the two homes; a home can't go on a lone island
+                   Swap HQs under the bar trades the two homes; a double click on a sector opens its
+                   battle map in the editor, Leave area comes back here; a home can't go on a lone island
                    unless More choices, Homes on islands: on
   Opening battle   (random campaign, More choices) none, your home attacked, or the front (one of the
                    enemy's sectors beside yours, for you to take): the game opens on that battle, then the
