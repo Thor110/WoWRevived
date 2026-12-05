@@ -52,6 +52,8 @@ namespace wow
 
     // (update 282) where a network match's rules end and the host's broken bridges (Bridges stay broken) begin
     inline constexpr const char* BridgesMarker = "\n[[bridges]]\n";
+    // (round 555) a network skirmish's part of the match's rules, before the bridges': its line, its sides and bases
+    inline constexpr const char* SkirmishMarker = "\n[[skirmish]]\n";
 
     class FrontEnd
     {
@@ -193,6 +195,12 @@ namespace wow
             std::optional<uint32_t> answered;
             bool questionInBox = false;
             random::Saved visitRandom;              // its random numbers, apart from the game's
+            // (round 555, SKIRMISH.md "Network skirmishes") a skirmish hosted as the match: its settings line, and for
+            // a battle with bases= each war map object's side and each side's base, as the host made them
+            std::optional<skirmish::Settings> skirmish;
+            std::map<int, int> skirmishSides;
+            std::vector<std::pair<int, int>> skirmishHomes;
+            bool skirmishFought = false;            // its battle has been fought: the match ends after it
         };
         std::unique_ptr<NetMatch> netMatch;
         bool MatchCommand(const Command& command);  // the multiplayer menus' commands; true if it was one
@@ -222,11 +230,18 @@ namespace wow
         const std::map<int, ObjOjd::UnitData>& SkirmishUnitData();     // OBJ.ojd's, read once for the menu
         std::map<int, ObjOjd::UnitData> skirmishUnitData;
         skirmish::Settings SkirmishChoices() const;
+        std::string SkirmishSidesText(const skirmish::Settings& s) const;     // (round 555) the Sides row's words
         void KeepSkirmishChoices(const skirmish::Settings& s);
         void StartSkirmish(const skirmish::Settings& choices);
         void StartSkirmishCampaign(const skirmish::Settings& s);
         void ShowSkirmishResult();
         std::optional<skirmish::Settings> skirmishActive;
+        // (round 555) the Skirmish menu opened from Host Game: its Start uses the settings for the match
+        bool skirmishForMatch = false;
+        // (round 555) a network skirmish made in the match's slot (MakeMatchSkirmish, Skirmish.cpp), and the settings a
+        // battle is set up with (the single player's skirmish, or the match's)
+        bool MakeMatchSkirmish(int slot, skirmish::Settings& made);
+        const std::optional<skirmish::Settings>& BattleSkirmish() const { return netMatch && netMatch->skirmish ? netMatch->skirmish : skirmishActive; }
         // (update 310) the editor: its rows in Game Options, the save editor's list (a page of it), a multiplayer save
         // open in it (written back to its own file)
         void AddEditorRows(Menu& m);
@@ -516,6 +531,8 @@ namespace wow
         // a group at a time, each row drawn in its own level; and the made earths' relief look ([Modern] "Relief ...")
         static constexpr int CmdTextColours = 0x90B0, CmdTextColourGroup = 0x90B1, CmdTextColourOriginal = 0x90B2;
         static constexpr int CmdReliefLook = 0x90B3, CmdReliefOriginal = 0x90B4;
+        static constexpr int CmdColourMore = 0x90B5;     // (round 555) the Colours page's More colours: the other sides, text, made earths
+        std::unique_ptr<Screen> ColourMoreMenu();
         int textColourGroup = 0;
         std::unique_ptr<Screen> TextColoursMenu();
         std::unique_ptr<Screen> ReliefLookMenu();

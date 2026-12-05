@@ -195,11 +195,36 @@ namespace wow
             m->AddButtonText(CmdColourVision, enginetext::FillText(res.String(enginetext::CoVision), res.String(Names[at])));
         }
         // (round 528, 3.3c) the text colours, every one; and the made earths' look
-        m->AddButtonText(CmdTextColours, res.String(enginetext::TxColours));
-        m->AddButtonText(CmdReliefLook, res.String(enginetext::RlHeading));
+        // (round 555) with the third and fourth sides' colours, one row for the rest (the page full at 640 x 480)
+        m->AddButtonText(CmdColourMore, res.String(enginetext::CoMoreColours));
         if (!game)
             m->AddButtonText(CmdColourCampaigns, res.String(ini.GetBool("Colours", "In campaigns", false) ? enginetext::CoCampaignsMine : enginetext::CoCampaignsOriginal));
         m->AddBottomButton(previous, previous == 0x90 ? 0x530 : 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 555) the Colours page's More colours: the third and fourth sides' turns (a skirmish's sides= 3 or 4, a
+    // network match's bots; [Colours] "Hue third side" and "Hue fourth side", the player's own, for every game), and the
+    // text colours and made earths' look that were rows of the page
+    std::unique_ptr<Screen> FrontEnd::ColourMoreMenu()
+    {
+        auto m = NewMenu(CmdColourMore);
+        m->AddHeadingText(res.String(enginetext::CoColours));
+        // the third and fourth sides' turns (sides= 3 or 4 in a skirmish, a network match's bots too),
+        // [Colours] "Hue third side" and "Hue fourth side"; the player's own, for every game
+        for (int k = 0; k < 2; k++)
+        {
+            const char* key = k ? "Hue fourth side" : "Hue third side";
+            const std::string format = res.String(k ? enginetext::CoFourthSide : enginetext::CoThirdSide);
+            m->AddSlider(std::clamp(ini.GetInt("Colours", key, k ? 240 : 120) / Step, 0, Steps), Steps,
+                [format](int v) { return enginetext::FillText(format, std::to_string(v * Step)); },
+                [this, key](Button& b) { ini.SetInt("Colours", key, b.value * Step); });
+            m->WidenLast();
+        }
+        m->AddButtonText(CmdTextColours, res.String(enginetext::TxColours));
+        m->AddButtonText(CmdReliefLook, res.String(enginetext::RlHeading));
+        m->AddBottomButton(CmdColourPicker, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -377,6 +402,11 @@ namespace wow
         {
             const int back = BackTo(command.id, screen ? screen->Id() : 0x90);
             ShowMenu(ColourPicker(back), back);
+            return true;
+        }
+        if (command.id == CmdColourMore)
+        {
+            ShowMenu(ColourMoreMenu(), CmdColourPicker);
             return true;
         }
         if (command.id == CmdColourModels)

@@ -88,6 +88,17 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again
 replays the battle you just fought, order for order. The menu's "Watch the last skirmish again" does the same.
 
+Network skirmishes: Multiplayer, Host Game, Campaign: Skirmish. "Set up the skirmish" opens this menu; set it up
+as you like (sides, bases, teams, forces, units, a typed or saved seed) and press "Use for the match", then Host. The
+other player joins as for any match and sees the skirmish's line before accepting. You are side 1 and they are side 2;
+sides 3 and 4 are bots, played by the computer on both machines. sides=4 teams=0011 is you two against two bots,
+sides=4 teams=0101 each of you with a bot, bases=2 a base each. Either player starts the battle from the battle box;
+when one team is left the match ends for both.
+
+Watching: Options, Display Settings has Watch in 3D (the demo battles and replays in the 3D view), Replay clock (a
+replay at the war map clock's speeds) and Hide the HUD (F9 in any battle). The third and fourth sides' colours are
+under Colours, More colours.
+
 Files (in SaveGame):
   Skirmish.txt            one line for every skirmish played: the date, the seed and settings, the result, and
                           the rules it was played with (rules=, the same code as a save's .rules)

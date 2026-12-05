@@ -569,7 +569,7 @@ namespace wow
                 }
                 continue;
             }
-            if (!u.players && !Allied(u)) AiThreatSeen(o.ref);     // (round 553: an ally's sightings not the enemy's)
+            if (!u.players && !Allied(u) && (!setup.network || u.side >= 2)) AiThreatSeen(o.ref);     // (round 555: a match's bots' sightings only)     // (round 553: an ally's sightings not the enemy's)
             else if (setup.aiSides & 1) AiThreatSeen(o.ref, 0);     // (update 329: the arena's AI on the player's side)
             last = &o;
             if (o.type == (setup.sector == 3 ? 0x33E : 0x78) || o.type == (setup.sector == 30 ? 0x116 : 0x3A)) key = &o;
@@ -578,7 +578,7 @@ namespace wow
         if (!pick) return;
         const int g = u.group;
         // (the speech the view's: its chance from the view's stream, update 281, so it can't move the game's)
-        if (Own(u.players))
+        if (Mine(u))
             if (auto pt = setup.units->find(pick->type); pt != setup.units->end() && pt->second.category == 1 && random::ViewRand() < 5000)
                 Speak(0x10F, g);
         GroupTarget& gt = groupTargets[size_t(g)];
@@ -608,8 +608,8 @@ namespace wow
         Unit& u = units[index];
         const bool mine = u.type >= 0x273 && u.type <= 0x276;
         if (!mine && !Sinker(u.type)) return;
-        const bool detected = u.Detected() && !Own(u.players) && u.statusTime != 1;
-        const bool want = detected || (!mine && Own(u.players) && u.under);
+        const bool detected = u.Detected() && !Mine(u) && u.statusTime != 1;
+        const bool want = detected || (!mine && Mine(u) && u.under);
         if (want == u.marked) return;
         u.marked = want;
         if (!want)
@@ -643,10 +643,10 @@ namespace wow
         if (Sinker(u.type) && u.under && (by < 718 || by > 720)) return;
         if (u.vehicle)
         {
-            if (Own(u.players) && random::ViewRand() < 2000 && attacker != 0) Speak(0x110, u.group);
+            if (Mine(u) && random::ViewRand() < 2000 && attacker != 0) Speak(0x110, u.group);
             Retaliate(u.group, index, attacker);
         }
-        else if (IsBuilding(u) && Own(u.players))
+        else if (IsBuilding(u) && Mine(u))
         {
             // a building's vt+0xC0 (0x48F030): the player's (+0x24 0), when rand() is under 500 or it's still at full
             // health (0x47DA20), hit by an object of another side (0x440110, 0x4406E0): its last 0x111 cut off if it's
@@ -715,6 +715,10 @@ namespace wow
             }
             amount = int(f);
         }
+        // (round 555, a developer's) WOWENGINE_HIT_LOG=<from tick>: each hit from then, to tell two machines' apart
+        static const int hitFrom = [] { const char* e = std::getenv("WOWENGINE_HIT_LOG"); return e ? std::atoi(e) : -1; }();
+        if (hitFrom >= 0 && ticks >= hitFrom)
+            SDL_Log("Hit %d: unit %d (type %d, players %d) raw %.3f amount %d attacker %d by %d weapon %d", ticks, u.id, u.type, int(u.players), raw, amount, attacker, by, weapon);
         Damage(index, amount);
     }
 

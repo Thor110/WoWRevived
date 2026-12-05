@@ -51,6 +51,7 @@ namespace wow
         constexpr int CmdSkirmishReplay = 0x9025;   // the last record played back
         constexpr int CmdSkirmishAnyway = 0x902A;   // (update 330) started past the warning: beyond the original's numbers
         constexpr int CmdMultiverseLoad = 0x9051;   // (round 369) the Load menu of the Multiverse saves (FrontEnd.cpp)
+        constexpr int CmdMpHostMenu = 0x9010;       // (round 555) Host Game (Multiplayer.cpp's CmdMpHost)
         constexpr int CmdSkirmishMore = 0x9049;     // (update 355) More choices: the forces' strengths, where the attack comes from
         constexpr int CmdSkirmishUnits = 0x9084;    // (round 478) a side's units page: param side x 10 + faction
         constexpr int CmdSkirmishUnitsReset = 0x9085;   // its "all from the seed again"
@@ -248,6 +249,15 @@ namespace wow
         m->AddButtonText(CmdSkirmishOption, text(enginetext::SkNewSeed), 20);
         // (round 507) the saved seeds here too where the menu has room (Longer menu pages); Ctrl+L in the seed box always
         if (MenuRoom() > 480) m->AddButtonText(0x90A1, enginetext::FillText(text(enginetext::SbSaved), std::to_string(SavedSeeds().size())), 0);
+        // (round 555) opened from Host Game: its settings the match's, back to Host Game (no game here)
+        if (skirmishForMatch)
+        {
+            m->AddButtonText(CmdMpHostMenu, text(enginetext::MpUseSkirmish));
+            m->AddBottomButton(CmdMpHostMenu, 0x40F);
+            m->FocusLast();
+            m->SetPrevious(CmdMpHostMenu);
+            return m;
+        }
         m->AddButtonText(CmdSkirmishStart, text(enginetext::SkStart));
         if (s.Multiverse() && !MultiverseSlots(true).empty()) m->AddButtonText(CmdMultiverseLoad, text(enginetext::MvResume));
         if (!s.Multiverse() && std::filesystem::exists(SaveFolder() / "Skirmish.rec")) m->AddButtonText(CmdSkirmishReplay, text(enginetext::SkLastReplay));
@@ -290,28 +300,7 @@ namespace wow
             }
             // (round 554, V034-PLAN.md 5.1-5.2) the sides on the battle map, attacking or a base each, and their teams (1
             // the player's side): one row stepping through the layouts (sides=, bases=, teams= in the line)
-            {
-                std::string value = std::to_string(s.sides);
-                if (s.bases >= 2) value = fill(enginetext::SkBaseEach, value);
-                if (s.sides > 2)
-                {
-                    std::string groups;
-                    std::string seen;
-                    const std::string& t = s.teams;
-                    for (int i = 0; i < s.sides; i++)
-                    {
-                        const char team = i < int(t.size()) ? t[size_t(i)] : char('4' + i);
-                        if (seen.find(team) != std::string::npos) continue;
-                        seen += team;
-                        std::string g;
-                        for (int j = i; j < s.sides; j++)
-                            if ((j < int(t.size()) ? t[size_t(j)] : char('4' + j)) == team) g += (g.empty() ? "" : "+") + std::to_string(j + 1);
-                        groups += (groups.empty() ? "" : " v ") + g;
-                    }
-                    value += ", " + (t.empty() ? text(enginetext::SkEachAgainst) : groups);
-                }
-                m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSidesRow, value), 37);
-            }
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkSidesRow, SkirmishSidesText(s)), 37);
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
             m->SetLastTip(text(enginetext::SuBuildersTip));
         }
@@ -468,7 +457,7 @@ namespace wow
             skirmishReplay.reset();
             skirmishCampaign.reset();
             warMap.reset();
-            ShowMenu(SkirmishMenu(), CmdMainMenu);
+            ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
             return true;
         case CmdSkirmishOption:
         {
@@ -560,7 +549,7 @@ namespace wow
             KeepSkirmishChoices(s);
             // (round 450: a battle's hour is on the More page too)
             if (command.param == 9 || (command.param == 4 && s.kind == skirmish::Kind::Battle)) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
-            else ShowMenu(SkirmishMenu(), CmdMainMenu);
+            else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
             return true;
         }
         case CmdSkirmishMore:
@@ -783,6 +772,72 @@ namespace wow
 {
     // A random campaign goes the way a new campaign does (Start New Campaign: the slot to replace, its name, the
     // intro), its sectors made from the seed once its war map is up (FrontEnd.cpp, 0x8A)
+    // (round 555, SKIRMISH.md "Network skirmishes") the Skirmish menu's settings made in a network match's slot as a
+    // single player's are (a random campaign: its sectors from the seed; a battle: its sector with its forces, bases
+    // and sides, the battle to come), saved there for the match to send as its start. The side switched to the
+    // settings' faction first; a battle against the player's own faction on a civil war's start of it
+    // (round 554, 555) the sides in words, as the Skirmish menu's Sides row and the Host Game menu show them: how many,
+    // a base each, and who's with whom ("1+3 v 2+4"; each against each without teams)
+    std::string FrontEnd::SkirmishSidesText(const skirmish::Settings& s) const
+    {
+        auto text = [&](int id) { return res.String(id); };
+        auto fill = [&](int id, const std::string& value) { return enginetext::FillText(text(id), value); };
+        std::string value = std::to_string(s.sides);
+        if (s.bases >= 2) value = fill(enginetext::SkBaseEach, value);
+        if (s.sides > 2)
+        {
+            std::string groups;
+            std::string seen;
+            const std::string& t = s.teams;
+            for (int i = 0; i < s.sides; i++)
+            {
+                const char team = i < int(t.size()) ? t[size_t(i)] : char('4' + i);
+                if (seen.find(team) != std::string::npos) continue;
+                seen += team;
+                std::string g;
+                for (int j = i; j < s.sides; j++)
+                    if ((j < int(t.size()) ? t[size_t(j)] : char('4' + j)) == team) g += (g.empty() ? "" : "+") + std::to_string(j + 1);
+                groups += (groups.empty() ? "" : " v ") + g;
+            }
+            value += ", " + (t.empty() ? text(enginetext::SkEachAgainst) : groups);
+        }
+        return value;
+    }
+
+    bool FrontEnd::MakeMatchSkirmish(int slot, skirmish::Settings& made)
+    {
+        const skirmish::Settings s = skirmish::Resolve(SkirmishChoices(), NeighboursOf);
+        if ((s.faction == 0) != res.Human()) SwitchSide(s.faction == 0);
+        const bool battle = s.kind == skirmish::Kind::Battle;
+        customCampaign = false;
+        civilOtherSide = false;
+        campaign = battle && s.civilWar == 1 ? CivilWarHere() : Campaign::Regular;
+        if (!battle) skirmishCampaign = s;      // (its earth: MultiverseGame() for the new campaign's file)
+        std::string name = res.String(battle ? enginetext::Skirmish : s.Multiverse() ? enginetext::MvName : enginetext::SkWarMap) + " " + skirmish::Code(s.seed);
+        if (name.size() > SaveSlot::NameLength) name.resize(SaveSlot::NameLength);
+        bool ok = NewCampaignFile(slot, name);
+        if (ok)
+        {
+            StartWarMap(SlotGamePath(slot), name, slot);
+            WarMap* map = ActiveWarMap();
+            const bool moved = !battle && !s.Multiverse() && MoveOriginalHomes(s.humanHome, s.martianHome);
+            ok = map && (battle ? map->MakeSkirmishBattle(s) : map->MakeSkirmishCampaign(s));
+            if (ok)
+            {
+                if (moved)
+                {
+                    const std::string homes = std::to_string(warmap::Geo().humanHome) + ":" + std::to_string(warmap::Geo().martianHome) + "\r\n";
+                    WriteSaveFile(SlotFile(slot).string() + ".homes", std::vector<uint8_t>(homes.begin(), homes.end()));
+                }
+                SaveCampaign();
+            }
+        }
+        skirmishCampaign.reset();
+        made = s;
+        SDL_Log("Network skirmish: %s %s in slot %d", ok ? "made" : "couldn't be made:", skirmish::Describe(s).c_str(), slot);
+        return ok;
+    }
+
     void FrontEnd::StartSkirmishCampaign(const skirmish::Settings& s)
     {
         editorStartSeed = 0;    // (round 453: the editors' Ctrl+F3 sets it again once this returns)

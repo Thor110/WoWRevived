@@ -100,7 +100,7 @@ namespace wow
             FogRevealOwn();
         }
         for (Unit& u : units)
-            if (!Own(u.players)) u.fogged = !Allied(u) && !(FogLevel(u) > fog.darkness);     // (round 553: an ally never)
+            if (!Mine(u)) u.fogged = !Allied(u) && !(FogLevel(u) > fog.darkness);     // (round 553: an ally never)
     }
 
     void BattleMap::FogRevealOwn()
@@ -109,7 +109,7 @@ namespace wow
         auto vertex = [&](int v) { return int((int64_t(int32_t(uint32_t(v) << 16)) + half) / cell); };
         for (const Unit& u : units)
         {
-            if (!Own(u.players) && !Allied(u)) continue;     // (round 553: an ally's sight the player's too)
+            if (!Mine(u) && !Allied(u)) continue;     // (round 553: an ally's sight the player's too)
             auto t = setup.units->find(u.type);
             if (t == setup.units->end()) continue;
             const int sight = ObjOjd::Vision(t->second, setup.armour);

@@ -192,6 +192,20 @@ namespace wow
         // (round 554, V034-PLAN.md 5.2) a battle skirmish's bases=: each side's war map objects (the table's refs) and
         // its base's place on the battle map, for the battle's groups; -1 / false outside such a battle
         int SkirmishSideOf(int ref) const { auto it = skirmishSides.find(ref); return it == skirmishSides.end() ? -1 : it->second; }
+        // (round 555) the same for a network skirmish's war map, built on both machines from the host's: set from the
+        // match, and read to send it; and its battle waiting as the match begins
+        const std::map<int, int>& SkirmishSides() const { return skirmishSides; }
+        // (round 555) the same, by the numbers the objects have once the game's been saved and read again (the save
+        // writes each sector's lists in turn, each in the table's order, and reading it numbers them as it goes)
+        std::map<int, int> SkirmishSidesAsSaved() const;
+        void SetSkirmishSides(const std::map<int, int>& sides, const std::vector<std::pair<int, int>>& homes)
+        {
+            skirmishSides = sides;
+            for (int i = 0; i < 4; i++) { skirmishHomes[i][0] = i < int(homes.size()) ? homes[size_t(i)].first : 0; skirmishHomes[i][1] = i < int(homes.size()) ? homes[size_t(i)].second : 0; }
+        }
+        // (round 555) a network skirmish's battle: waiting, and its box raised as a campaign's battle raises it, either
+        // player's Defend / Attack starting it for both
+        void QueueBattle(int sector);
         bool SkirmishHome(int side, int& x, int& y) const
         {
             if (side < 0 || side > 3 || !skirmishHomes[side][0]) return false;

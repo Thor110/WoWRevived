@@ -114,6 +114,17 @@ on), but the out-of-step handling below lets a game carry on from the host's sta
 - in a battle, the battle is ended and settled from the host's result (its losses, as the war map takes them).
 Each machine's system and build are exchanged in the hello, and the menu warns when they differ.
 
+## Skirmishes in a match (round 555)
+
+Host Game's Campaign row has **Skirmish**: the Skirmish menu's settings, set up on that menu ("Set up the skirmish",
+"Use for the match"). The host makes the skirmish into its slot (the war map, and for a battle each object's side and
+each side's base) and sends it after the rules behind a `[[skirmish]]` marker that the ini overlay never reads. Both
+machines then read the host's save as for any match. In a battle the host's side is 0 and the joining player's 1;
+sides 2-3 are bots: the battle AI runs on both machines for their groups only, from the game's random numbers, so
+nothing of theirs is a command. Their sightings alone go to it (AiThreatSeen), and the end is decided on both
+machines by teams. The battle's effects are walked in the order made (their serials), not by slot: smoke and sparks
+exist only where each player can see, and took slots on one machine only.
+
 ## The task list
 
 Each item is an update or a few. Every update leaves the single-player game as it was to the player.

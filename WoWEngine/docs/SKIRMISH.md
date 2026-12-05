@@ -83,6 +83,15 @@ older line, record and seed reads and plays as it did:
   plan for the sector drawn together to fit and fitted to the ground. Each army is the attack= budget, deployed
   round its own base (garrison= and from= don't apply). With teams=, sides share a team as above. On the menu: More
   choices, "Sides".
+- **Network skirmishes** (round 555): Host Game's Campaign row, **Skirmish**. "Set up the skirmish" opens this menu
+  ("Use for the match" goes back). Hosting makes the skirmish on the host's machine and sends `[[skirmish]]` after
+  the rules: the whole line (Describe with every key), then `ref:side,...` (each war map object's side, by the
+  numbers the saved game reads back with) and `x:y,...` (each side's base). The joining player's Accept page shows
+  the line; it writes the `.multiverse` and `.homes` files beside its slot as the host's are. A battle: the host side
+  0 (side 1 on the menus), the joining player side 1, sides 2-3 bots (the battle AI on both machines for their groups
+  only); the battle box raised on both, either player starting the battle; with bots the end comes when one team is
+  left, the same on both; then the match ends ("The skirmish is over", who holds the sector). A random campaign is a
+  network campaign from the seed.
 
 The menu: More choices has "Attacking units" and "Defending units" (each "all from the seed" or "N types chosen")
 and "Builders drawn". Each units page shows one faction (the side's own when the settings fix it, "Show the
@@ -378,9 +387,7 @@ keep every AI model through the same state-space records: Potentia's own aim.)
 
 ## Still to do
 
-- **Network skirmishes**: a random campaign can go to the other player as the host's made save (the match sends the
-  war map's bytes already); a battle skirmish needs the match's start to be a war map with a battle waiting. Both
-  need the host's flow to make the skirmish before the match starts.
+- ~~**Network skirmishes**~~: done in round 555 (Host Game, Campaign: Skirmish); three or four human players are still to come.
 - ~~**Civil war pairings**~~: done in round 450 for one battle (the Enemy row); a civil war's random campaign is still to come.
 - **Boats** in the forces, where the sector has a coast and the attackers a water edge.
 - **War map records**: the war map's orders (its commands are the same kind) recorded with its ticks, so a random

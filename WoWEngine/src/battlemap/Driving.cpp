@@ -172,7 +172,7 @@ namespace wow
         if (group < 0 || size_t(group) >= groupOrdered.size() || !groupOrdered[size_t(group)]) return false;
         if (size_t(group) >= groupPlayers.size() || !groupPlayers[size_t(group)]) return false;
         for (const Unit& u : units)
-            if (u.group == group) return Own(u.players);     // 0x4831B3 / 0x483370: the first member's +0x24 0 (the view's)
+            if (u.group == group) return Mine(u);     // 0x4831B3 / 0x483370: the first member's +0x24 0 (the view's)
         return false;
     }
 

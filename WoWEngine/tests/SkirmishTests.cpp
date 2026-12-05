@@ -5,6 +5,8 @@
 #include "core/Deployment.h"
 
 #include <algorithm>
+#include <fstream>
+#include <iterator>
 #include <set>
 
 using namespace wow;
@@ -306,4 +308,39 @@ TEST("skirmish: bases= (round 554, 5.2): 0 or 2-4, a battle's only, the sides at
     // a battle group's start round its base, 0, 0 none
     BattleGroup g;
     CHECK_EQ(g.startX + g.startY, 0);
+}
+
+TEST("skirmish: a network match's (round 555): the host's whole line read back the same by the joining player")
+{
+    // the rules carry Describe(all) after the skirmish marker; the joining player makes nothing from it but must
+    // read the same settings back (sides, bases, teams), every key written
+    for (const char* line : { "v3 seed=4F2A-91C3-0004-1 kind=battle sector=11 bases=2",
+                              "v3 seed=4F2A-91C3-0004-1 kind=battle sector=11 sides=4 bases=4 teams=0101",
+                              "v3 seed=4F2A-91C3-0004-1 kind=battle sector=11 sides=3 teams=011",
+                              "v3 seed=4F2A-91C3-0004-1 kind=warmap" })
+    {
+        const auto s = skirmish::Parse(line);
+        CHECK(s.has_value());
+        if (!s) continue;
+        const std::string all = skirmish::Describe(*s, true);
+        const auto back = skirmish::Parse(all);
+        CHECK(back.has_value());
+        if (!back) continue;
+        CHECK_EQ(back->sides, s->sides);
+        CHECK_EQ(back->bases, s->bases);
+        CHECK_EQ(back->teams, s->teams);
+        CHECK_EQ(back->sector, s->sector);
+        CHECK(back->kind == s->kind);
+        CHECK_EQ(skirmish::Describe(*back, true), all);
+    }
+}
+
+TEST("battle map: effects walked in the order made, not by slot (round 555, a network match's step)")
+{
+    // the view's own effects (smoke out of each player's fog) take slots on one machine only; the walk by slot let
+    // two machines set the cascading blasts off in other orders. The guard: the walk is by the effects' serials
+    std::ifstream f(std::string(WOWENGINE_SOURCE_DIR) + "/src/battlemap/Effects.cpp");
+    const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    CHECK(text.find("e.serial = ++effectSerial;") != std::string::npos);
+    CHECK(text.find("return effects[a].serial < effects[b].serial;") != std::string::npos);
 }

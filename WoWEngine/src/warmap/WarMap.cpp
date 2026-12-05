@@ -2985,6 +2985,14 @@ namespace wow
         }
     }
 
+    void WarMap::QueueBattle(int sector)
+    {
+        if (sector < 1 || sector > warmap::Count()) return;
+        pendingBattle = sector;
+        battleSector = sector;
+        RaiseEvent(BattleInSector, sector);
+    }
+
     // 0x43C8D0: the holder's side (the other side's for a sector no one holds) has no units there and no class 7
     // construction (guns, turrets, wire, mines: AI.ojd class 7).
     bool WarMap::Undefended(int sector) const

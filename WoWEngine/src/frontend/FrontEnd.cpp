@@ -826,6 +826,29 @@ namespace wow
         std::string scrollText = res.String(0x451);
         m->AddSlider(scroll, 10, [scrollText](int v) { return Format(scrollText, "%s: %d", v); },
             [this](Button& b) { ini.SetInt("Screen", "Scroll Speed", b.value * 10 + 10); });
+        // (round 555, the owner: every option "easily accessible and customisable through the menus") round 551's
+        // three for watching battles: [Modern] "Watch in 3D", "Replay clock" and "Hide the HUD"
+        {
+            const std::string watch = res.String(enginetext::DsWatch3D);
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Watch in 3D", 0), 0, 3), 3,
+                [this, watch](int v) { return enginetext::FillText(watch, res.String(enginetext::DsWatchNever + v)); },
+                [this](Button& b) { ini.SetInt("Modern", "Watch in 3D", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::DsWatchTip));
+            const std::string clock = res.String(enginetext::DsReplayClock);
+            m->AddSlider(ini.GetBool("Modern", "Replay clock", true) ? 1 : 0, 1,
+                [this, clock](int v) { return enginetext::FillText(clock, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+                [this](Button& b) { ini.SetBool("Modern", "Replay clock", b.value != 0); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::DsClockTip));
+            const std::string hide = res.String(enginetext::DsHideHud);
+            static const int HideNames[3] = { enginetext::DsWatchNever, enginetext::DsHideReplays, enginetext::DsHideAll };
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Hide the HUD", 0), 0, 2), 2,
+                [this, hide](int v) { return enginetext::FillText(hide, res.String(HideNames[std::clamp(v, 0, 2)])); },
+                [this](Button& b) { ini.SetInt("Modern", "Hide the HUD", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::DsHideTip));
+        }
 
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();                               // 0x42EBE0 on the bottom button
@@ -1948,6 +1971,7 @@ namespace wow
         switch (command.id)
         {
         case CmdMainMenu:
+            skirmishForMatch = false;       // (round 555)
             skirmishCampaign.reset();       // (update 309: a random campaign not started after all)
             skirmishActive.reset();
             skirmishReplay.reset();
@@ -2934,11 +2958,12 @@ namespace wow
         // a battle skirmish's too, with lands=1 (off by default): its land made from its seed on its sector, made
         // afresh each battle ("sk" files), so the arena can play the AI against itself on made land
         std::string madeLand;
-        const bool skirmishLand = !playingEarth && skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->lands;
+        const std::optional<skirmish::Settings>& landSk = BattleSkirmish();     // (round 555: a network skirmish's too)
+        const bool skirmishLand = !playingEarth && landSk && landSk->kind == skirmish::Kind::Battle && landSk->lands;
         if ((playingEarth && playingEarth->lands) || skirmishLand)
         {
-            const uint64_t landSeed = skirmishLand ? skirmishActive->seed : playingEarth->seed;
-            const int landsKind = skirmishLand ? skirmishActive->lands : playingEarth->lands;
+            const uint64_t landSeed = skirmishLand ? landSk->seed : playingEarth->seed;
+            const int landsKind = skirmishLand ? landSk->lands : playingEarth->lands;
             // (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed, clear of both sides' build
             // sites and the sector's entry points (the same plan for the land and its scenery, from the same files)
             auto townMoves = [&](const Terrain& src, const std::vector<SceneryObject>& list) {
@@ -3222,7 +3247,9 @@ namespace wow
         // added side coming in by another of the sector's entry points (the original's table) than the first's, when
         // the sector has one. A base of the computer's isn't split (a base for each side is 5.2's)
         // (round 554, V034-PLAN.md 5.2) bases=: each group its side's, deployed round its side's base
-        const bool basesBattle = skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->bases >= 2 && !netMatch;
+        // (round 555) a network skirmish's too: side 1 the other player's, sides 2-3 bots on both machines
+        const std::optional<skirmish::Settings>& sk = BattleSkirmish();
+        const bool basesBattle = sk && sk->kind == skirmish::Kind::Battle && sk->bases >= 2;
         if (basesBattle)
         {
             int dealt[4] = {};
@@ -3235,12 +3262,14 @@ namespace wow
                 if (g.list / 2 == 0 && map->SkirmishHome(side, x, y)) { g.startX = x; g.startY = y; }
                 dealt[side]++;
             }
-            SDL_Log("Skirmish: %d bases on the battle map (groups: %d, %d, %d, %d)", skirmishActive->bases, dealt[0], dealt[1], dealt[2], dealt[3]);
+            SDL_Log("Skirmish: %d bases on the battle map (groups: %d, %d, %d, %d)", sk->bases, dealt[0], dealt[1], dealt[2], dealt[3]);
         }
-        if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle && skirmishActive->sides > 2 && !netMatch &&
+        if (sk && sk->kind == skirmish::Kind::Battle && sk->sides > 2 &&
             (basesBattle || map->SectorOwner(b.sector) != 1))
         {
-            const int sides = skirmishActive->sides;
+            // (round 555) a network match's bots: the computer player on both machines for sides 2-3 only
+            s.networkBots = netMatch != nullptr;
+            const int sides = sk->sides;
             if (!basesBattle)
             {
             std::vector<int> ways = deploy::EntriesInto(warmap::Geo().generated ? 0 : b.sector);
@@ -3256,7 +3285,7 @@ namespace wow
             SDL_Log("Skirmish: %d sides on the battle map (%d of the computer's unit objects dealt out, %zu other ways in)", sides, k, ways.size());
             }
             // (round 553) teams=: each side's team, a digit a side; the player's and the first computer side kept apart
-            const std::string& t = skirmishActive->teams;
+            const std::string& t = sk->teams;
             if (t.size() >= 2 && t[0] != t[1])
             {
                 for (size_t i = 0; i < t.size() && i < 4; i++) s.teams[i] = t[i] - '0';
@@ -3345,6 +3374,9 @@ namespace wow
             Research* r = wm ? wm->SideResearch(players) : nullptr;
             return r ? r->Multiplier(type) : 1.0f;
         };
+        if (std::getenv("WOWENGINE_RESEARCH_LOG"))      // (round 555, a developer's: the multipliers each machine fights with)
+            for (int t : { 0x256, 0x257, 0x259, 0x25C, 0x25D, 0x266, 0x27B, 0x27C, 0x27F })
+                SDL_Log("Research multiplier %X: Human %.3f, Martian %.3f", t, double(s.researchMultiplier(true, t)), double(s.researchMultiplier(false, t)));
         if (s.zMapRes < 1) s.zMapRes = 400;
         for (const Mode& mode : Modes) if (mode.w == sizedW && mode.h == sizedH) { s.viewW = mode.w; s.viewH = mode.h; }
         try

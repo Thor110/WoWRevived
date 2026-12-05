@@ -2,6 +2,7 @@
 // (0x483B70). See docs/BATTLEMAP.md "The battle AI".
 #include "battlemap/BattleMap.h"
 #include "core/Random.h"
+#include <SDL3/SDL_log.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -101,18 +102,28 @@ namespace wow
             const int aiFaction = (side == 1) == setup.human ? 1 : 0;
             Ai().holder = setup.ownerFaction == aiFaction;
             const int unitList = side == 1 ? 1 : 0;
+            // (round 555) in a network match only the bots' (sides 2-3): the other player's own are that player's
+            auto bots = [&](size_t g) { return !setup.network || setup.groups[g].Side() >= 2; };
+            if (setup.network && (side != 1 || !setup.networkBots)) { Ai().on = false; continue; }
             if (Ai().holder)
                 for (int list : { unitList + 2, unitList + 4 })   // its own constructions, then its own resources (0x446370(2,0) / (3,0))
                     for (size_t g = 0; g < setup.groups.size() && AiThreatCount() < int(MaxThreats); g++)
-                        if (setup.groups[g].list == list) AiThreatAdd(int(g));
+                        if (setup.groups[g].list == list && bots(g)) AiThreatAdd(int(g));
             for (size_t g = 0; g < setup.groups.size(); g++)
             {
-                if (setup.groups[g].list != unitList) continue;
+                if (setup.groups[g].list != unitList || !bots(g)) continue;
                 if (AiValue(int(g)) == 0 && std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.group == int(g); })) continue;
                 AiRegister(int(g));
             }
         }
         aiCur = 1;
+        if (setup.network && setup.networkBots)
+        {
+            int lists[4][6] = {};
+            for (const BattleGroup& g : setup.groups) if (g.Side() >= 0 && g.Side() < 4 && g.list >= 0 && g.list < 6) lists[g.Side()][g.list]++;
+            SDL_Log("Battle AI: a network match's bots (sides 2-3) on both machines, %zu groups of theirs registered (side 2 lists %d %d %d %d, side 3 %d %d %d %d)",
+                    aiSide[1].own.size(), lists[2][0], lists[2][1], lists[2][2], lists[2][3], lists[3][0], lists[3][1], lists[3][2], lists[3][3]);
+        }
     }
 
     // 0x445500, an own object put in the AI's list: one of AI class 2 is set to stance 0 (Avoid, 0x80B2) and left
@@ -128,7 +139,7 @@ namespace wow
     // (+0x470) moves on, round the 32 slots, to the next task (the tasks act when they're made, 0x445010)
     void BattleMap::AiUpdate()
     {
-        if (setup.network || setup.hotseat) return;     // (a network match: both sides are players, update 281; the editor's hotseat, 310)
+        if ((setup.network && !setup.networkBots) || setup.hotseat) return;     // (a network match: both sides are players, update 281, but its bots, round 555; the editor's hotseat, 310)
         // (update 329) each side the AI plays, the computer's first (the original's one alone by default)
         for (int side : { 1, 0 })
         {

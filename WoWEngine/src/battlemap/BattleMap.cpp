@@ -176,7 +176,7 @@ namespace wow
         {
             FogRevealOwn();
             for (Unit& u : units)
-                if (!Own(u.players)) u.fogged = !(FogLevel(u) > fog.darkness);
+                if (!Mine(u)) u.fogged = !(FogLevel(u) > fog.darkness);
         }
         // the first decay last (0x439D95, after the deployment's reveals), so the revealed start at 255 less the
         // return rate
@@ -333,11 +333,11 @@ namespace wow
             if (u.fogged || u.hidden) continue;
             auto d = setup.units->find(u.type);
             const bool vehicle = d != setup.units->end() && d->second.category == 1;
-            const uint32_t colour = !Own(u.players) ? enemyColour : vehicle ? vehicleColour : otherColour;
+            const uint32_t colour = !Mine(u) ? enemyColour : vehicle ? vehicleColour : otherColour;
             const int x = int(int16_t(miniW * int(u.x) / W)), y = int(int16_t(miniH * int(u.y) / H));
             // (round 553, 5.1) past two sides: an ally's dot light blue, a third and a fourth side's magenta and cyan,
             // as they are (not through the original's 16-bit word below, which would turn them)
-            if (!Own(u.players) && !setup.network && (Allied(u) || u.side >= 2))
+            if (!Mine(u) && (Allied(u) || u.side >= 2))     // (round 555: a match's bots too)
             {
                 dots.push_back({ x & 0xFF, y & 0xFF, Allied(u) ? 0x60A0FFu : u.side == 2 ? 0xFF40FFu : 0x40FFFFu });
                 continue;
@@ -402,7 +402,7 @@ namespace wow
             std::vector<int> hits;
             for (const Unit& u : units)
             {
-                if (!Own(u.players) || !vehicle(u)) continue;
+                if (!Mine(u) || !vehicle(u)) continue;
                 int sx, sy;
                 UnitScreen(u, sx, sy);
                 if (sx >= l && sx < r && sy >= t && sy < b && std::find(hits.begin(), hits.end(), u.ref) == hits.end()) hits.push_back(u.ref);
@@ -446,7 +446,7 @@ namespace wow
             // several selected groups narrows the selection to it
             // With the developers' flag Mat (byte_4D1279, 0x49769D) the other side's are taken too, and (0x4976F5)
             // the object itself is selected by packet 5, with Shift's state, not its war map object's group.
-            if (!Own(best->players) && !setup.mat) return;
+            if (!Mine(*best) && !setup.mat) return;
             if (ctrl && !vehicle(*best)) return;
             if (setup.mat)
             {
@@ -467,7 +467,7 @@ namespace wow
             const int wy = land.ScreenYToWorldY(wx, y + scrollY);
             Issue({ game::BattleForceFire, 0, SelectedGroups(), { wx, wy } });
         }
-        else if (Own(best->players))
+        else if (Mine(*best))
         {
             const int ref = best->ref;
             if (AddingToSelection() && vehicle(*best)) SelectMore({ ref });     // MODERN: Shift adds it
@@ -515,9 +515,9 @@ namespace wow
         if (const Unit* u = HotspotAt(x, y))
         {
             // mode 0 over the other side's (0x4971B7-0x4971C3): handled with no cursor set, so the last one stays
-            if (mode == 0 && !Own(u->players) && !setup.mat) return lastCursor;     // (with Mat they are picked as the player's are)
+            if (mode == 0 && !Mine(*u) && !setup.mat) return lastCursor;     // (with Mat they are picked as the player's are)
             if (mode == 0) cursor = 1;
-            if (mode == 1) cursor = (!Own(u->players) || ctrl) ? 5 : 1;
+            if (mode == 1) cursor = (!Mine(*u) || ctrl) ? 5 : 1;
         }
         lastCursor = cursor;
         return cursor;
@@ -531,7 +531,7 @@ namespace wow
         int minX = 0, maxX = 0, minY = 0, maxY = 0;
         for (const Unit& u : units)
         {
-            if (!Own(u.players) || !selected[size_t(u.group)]) continue;
+            if (!Mine(u) || !selected[size_t(u.group)]) continue;
             const int x = int(u.x), y = int(u.y);
             if (!any) { minX = maxX = x; minY = maxY = y; any = true; }
             minX = std::min(minX, x); maxX = std::max(maxX, x);
@@ -629,7 +629,7 @@ namespace wow
         for (const Unit& u : units)
         {
             // (0x4972F0 returns at once for an object that isn't the player's, unless Mat is set)
-            if ((!Own(u.players) && !setup.mat) || !selected[size_t(u.group)]) continue;
+            if ((!Mine(u) && !setup.mat) || !selected[size_t(u.group)]) continue;
             const int half = Selectable(u);
             int sx, sy;
             UnitScreen(u, sx, sy);
@@ -1911,7 +1911,7 @@ namespace wow
         if (!font) return;
         for (const Unit& u : units)
         {
-            if (!Own(u.players) || !u.under || !Sinker(u.type)) continue;
+            if (!Mine(u) || !u.under || !Sinker(u.type)) continue;
             auto t = setup.units->find(u.type);
             if (t == setup.units->end() || !t->second.nameText) continue;
             const std::string& name = res.String(t->second.nameText);
@@ -1949,7 +1949,7 @@ namespace wow
         if (!setup.units) { groupIcons.clear(); return; }
         auto add = [&](size_t gi) {
             const BattleGroup& g = setup.groups[gi];
-            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && Own(u.players); });
+            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && Mine(u); });
             if (!alive) return;
             GroupIcon icon;
             icon.ref = int(gi);
@@ -2013,7 +2013,7 @@ namespace wow
         GroupIcon& icon = groupIcons[index];
         const int since = Frame() - icon.clicked;
         icon.clicked = Frame();
-        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == icon.ref && Own(u.players) && selected[size_t(u.group)]; });
+        const bool isSelected = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == icon.ref && Mine(u) && selected[size_t(u.group)]; });
         if (Mode() == 1 && isSelected)
         {
             if (since > 0 && since < 10) CentreOnSelection();
@@ -2041,7 +2041,7 @@ namespace wow
             std::vector<int> frames;
             for (const Unit& u : units)
             {
-                if (u.ref != icon.ref || !Own(u.players)) continue;
+                if (u.ref != icon.ref || !Mine(u)) continue;
                 if (selected[size_t(u.group)]) isSelected = true;
                 const int max = MaxHealth(u.type, u.players);
                 frames.push_back(max > 0 ? int(0.5 - double(float(u.health) / float(max)) * -9.0) : 0);
@@ -2068,7 +2068,7 @@ namespace wow
     {
         std::vector<int> refs;
         for (const Unit& u : units)
-            if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] &&
+            if (Mine(u) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] &&
                 std::find(refs.begin(), refs.end(), u.ref) == refs.end()) refs.push_back(u.ref);
         return refs;
     }
@@ -2080,7 +2080,7 @@ namespace wow
         if (!setup.selectionKeys || !(SDL_GetModState() & SDL_KMOD_SHIFT) || !setup.units) return false;
         bool any = false;
         for (const Unit& u : units)
-            if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
+            if (Mine(u) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
             {
                 auto d = setup.units->find(u.type);
                 if (d == setup.units->end() || d->second.category != 1) return false;
@@ -2112,7 +2112,7 @@ namespace wow
         ClearSelection();
         std::vector<size_t> members;
         for (size_t i = 0; i < units.size(); i++)
-            if (Own(units[i].players) && std::find(refs.begin(), refs.end(), units[i].ref) != refs.end()) members.push_back(i);
+            if (Mine(units[i]) && std::find(refs.begin(), refs.end(), units[i].ref) != refs.end()) members.push_back(i);
         SelectMembers(members);
     }
 
@@ -2699,7 +2699,7 @@ namespace wow
         if (setup.editor && !setup.network && (key == SDLK_DELETE || key == SDLK_INSERT) && popup.empty() && !walk.on)
         {
             // (the selection itself: SelectedGroups names units by id when the battle is recorded)
-            auto picked = [&](const Unit& u) { return u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] && Own(u.players); };
+            auto picked = [&](const Unit& u) { return u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)] && Mine(u); };
             if (key == SDLK_DELETE)
             {
                 int gone = 0;
@@ -2762,7 +2762,7 @@ namespace wow
             if (setup.build->WindowOpen()) { setup.build->CloseWindow(); return std::nullopt; }
             for (const Unit& u : units)
             {
-                if (!Own(u.players) || u.group < 0 || size_t(u.group) >= selected.size() || !selected[size_t(u.group)]) continue;
+                if (!Mine(u) || u.group < 0 || size_t(u.group) >= selected.size() || !selected[size_t(u.group)]) continue;
                 AddOrders(u);
                 const bool build = std::any_of(popup.begin(), popup.end(), [](const PopupItem& p) { return p.param == 0x8065; });
                 const int ref = popupBuildRef;
@@ -3054,7 +3054,7 @@ namespace wow
         for (const Unit& u : units)
             if (u.group == group)
             {
-                if (Own(u.players) && u.vehicle) Speak(0x109, group);
+                if (Mine(u) && u.vehicle) Speak(0x109, group);
                 return;
             }
     }
@@ -3125,15 +3125,20 @@ namespace wow
         if (placeAt.first >= 0 && ticks == placeAt.first && !setup.network) { StartPlacing(placeAt.second); SDL_Log("Placing (WOWENGINE_PLACE) type %d at tick %d", placeAt.second, ticks); }
         // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every
         // 30 ticks in the log, so two runs of one seed can be compared line by line
+        // (round 555) WOWENGINE_BATTLE_EVERY=<ticks> another period than 30 (1 every tick), WOWENGINE_BATTLE_FROM=<tick>
+        // none before that tick: a narrow window round a network match's first difference
         static const bool checksums = std::getenv("WOWENGINE_BATTLE_CHECKSUMS") != nullptr;
-        if (checksums && ticks % 30 == 0) SDL_Log("Battle checksum %d %016llx", ticks, static_cast<unsigned long long>(Checksum()));
+        static const int every = [] { const char* e = std::getenv("WOWENGINE_BATTLE_EVERY"); const int n = e ? std::atoi(e) : 0; return n > 0 ? n : 30; }();
+        static const int from = [] { const char* e = std::getenv("WOWENGINE_BATTLE_FROM"); return e ? std::atoi(e) : 0; }();
+        const bool sumNow = checksums && ticks >= from && ticks % every == 0;
+        if (sumNow) SDL_Log("Battle checksum %d %016llx", ticks, static_cast<unsigned long long>(Checksum()));
         // (update 324, docs/SKIRMISH.md "Sweeps that narrow") each unit's part of the checksum, a line a unit, so two
         // runs that differ can be told apart unit by unit (WOWENGINE_BATTLE_UNITS=1 beside the checksums)
         static const bool unitLines = std::getenv("WOWENGINE_BATTLE_UNITS") != nullptr;
-        if (checksums && unitLines && ticks % 30 == 0)
+        if (sumNow && unitLines)
             for (const Unit& u : units)
-                SDL_Log("Battle unit %d id=%d type=%d at=%.3f,%.3f heading=%d lift=%.3f health=%d dieAt=%d group=%d", ticks, u.id, u.type,
-                        double(u.x), double(u.y), u.heading, double(u.drive.lift), u.health, u.dieAt, u.group);
+                SDL_Log("Battle unit %d id=%d type=%d at=%.3f,%.3f heading=%d lift=%.3f health=%d dieAt=%d group=%d seq=%d", ticks, u.id, u.type,
+                        double(u.x), double(u.y), u.heading, double(u.drive.lift), u.health, u.dieAt, u.group, u.started ? u.startSeq : -1);
         // the game loop (0x403680): the players' updates (the computer player's), then the queued messages (0x434FA0:
         // the delayed 0x80A0 deaths, posted by 0x48AB20, and the 0x80F4 posts), then the screen (0x43A980: the fog's
         // decay, the twinkles, the end check, then its children in start order)
@@ -3334,7 +3339,7 @@ namespace wow
         // *Provisional*: "one kind" taken as one type; the world's own items (0x485EFD) aren't traced
         std::vector<const Unit*> members;
         for (const Unit& u : units)
-            if (Own(u.players) && selected[size_t(u.group)]) members.push_back(&u);
+            if (Mine(u) && selected[size_t(u.group)]) members.push_back(&u);
         if (!members.empty())
         {
             const size_t base = popup.size();
@@ -3363,7 +3368,7 @@ namespace wow
         popupInfoText = 0;
         {
             const Unit* asked = HotspotAt(x, y);
-            if (asked && !Own(asked->players)) asked = nullptr;
+            if (asked && !Mine(*asked)) asked = nullptr;
             bool oneKind = !members.empty();
             for (const Unit* m : members) if (m->type != members[0]->type) oneKind = false;
             if (!asked && oneKind) asked = members[0];
@@ -3928,7 +3933,7 @@ namespace wow
         {
             const Unit& un = units[size_t(o.unit)];
             int hue = 0;
-            if (setup.civilWar && !Own(un.players)) hue = setup.hueCivilOther;
+            if (setup.civilWar && !Mine(un)) hue = setup.hueCivilOther;
             else
             {
                 const bool unitHuman = un.players ? setup.human : !setup.human;
@@ -4366,8 +4371,25 @@ namespace wow
         }
         if (!battleOn || battleDecided) return;
         int ours = 0, theirs = 0;
+        // (round 555) a network match with bots: decided the same on both machines, when no more than one team is left
+        // (a player whose side is gone waits on, watching, till then); ours the player's team's, theirs the rest
+        if (setup.networkBots)
+        {
+            bool alive[8] = {};
+            for (const Unit& u : units) alive[std::clamp(TeamOf(u), 0, 7)] = true;
+            for (size_t g = 0; g < setup.groups.size(); g++)
+            {
+                const BattleGroup& bg = setup.groups[g];
+                if ((bg.list == 2 || bg.list == 3) && bg.places.empty()) alive[std::clamp(setup.teams[SideOf(bg.Players(), bg.Side())], 0, 7)] = true;
+            }
+            int left = 0;
+            for (bool a : alive) left += a ? 1 : 0;
+            if (left > 1) return;
+            ours = alive[std::clamp(MyTeam(), 0, 7)] ? 1 : 0;
+            theirs = ours ? 0 : 1;
+        }
         // (ours: the screen's side, the joining player's own in a network match; the end box is each player's)
-        for (const Unit& u : units) (Own(u.players) || Allied(u) ? ours : theirs)++;      // (round 553: an ally's with ours)
+        else for (const Unit& u : units) (Mine(u) || Allied(u) ? ours : theirs)++;      // (round 553: an ally's with ours)
         // plus the sector's construction lists (0x43AA59 / 0x43AAF6: +0x54 the player's, +0x58 the other side's,
         // 0x4216D0): a construction stands while any of its battle units does, and one with no battle places (never
         // on this map) always counts
@@ -4378,7 +4400,7 @@ namespace wow
             bool counts = bg.places.empty();
             if (!counts)
                 for (const Unit& u : units) if (u.ref == int(g)) { counts = true; break; }
-            if (counts) (Own(bg.Players()) ? ours : theirs)++;
+            if (counts && !setup.networkBots) (Own(bg.Players()) ? ours : theirs)++;
         }
         if (ours != 0 && theirs != 0) return;
         battleDecided = true;
@@ -4455,7 +4477,7 @@ namespace wow
             for (size_t i = 0; i < units.size(); i++)
             {
                 const Unit& u = units[i];
-                if (Own(u.players) != own || u.health <= 0 || !u.started) continue;
+                if (Mine(u) != own || u.health <= 0 || !u.started) continue;
                 if (!own && (u.fogged || u.hidden)) continue;     // (update 300: only what the player can see)
                 auto& g = groups[u.group];
                 if (g.first++ == 0) g.second = i;

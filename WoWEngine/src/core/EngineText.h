@@ -221,7 +221,11 @@ namespace wow::enginetext
         EeLandsTowns,                                                                                         // 2368 (round 539)
         EeLandsVillages,                                                                                      // 2369 (round 541)
         SkSidesRow, SkBaseEach, SkEachAgainst,                                                                // 2370-2372 (round 554)
-        Last = 2372,
+        MpSkirmish, MpSetUpSkirmish, MpUseSkirmish, MpSkirmishLine, MpSkirmishOver, MpSkirmishTip,            // 2373-2378 (round 555)
+        DsWatch3D, DsWatchNever, DsWatchDemos, DsWatchReplays, DsWatchBoth, DsReplayClock, DsOn, DsOff,       // 2379-2386 (round 555)
+        DsHideHud, DsHideReplays, DsHideAll, DsWatchTip, DsClockTip, DsHideTip, CoThirdSide, CoFourthSide,     // 2387-2394
+        CoMoreColours,                                                                                        // 2395
+        Last = 2395,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -969,7 +973,46 @@ namespace wow::enginetext
         { TxGrMessages, { "messages", "messages", "Meldungen", "messaggi", "mensajes" } },
         { TxGrBriefing, { "briefing", "briefing", "Einsatzbesprechung", "briefing", "informe" } },
         { TxGrResearch, { "research", "recherche", "Forschung", "ricerca", "investigación" } },
+        { MpSkirmish, { "Skirmish: %s", "Escarmouche : %s", "Gefecht: %s", "Schermaglia: %s", "Escaramuza: %s" } },
+        { MpSetUpSkirmish, { "Set up the skirmish", "Régler l'escarmouche", "Gefecht einstellen", "Imposta la schermaglia", "Preparar la escaramuza" } },
+        { MpUseSkirmish, { "Use for the match", "Utiliser pour la partie", "Für das Spiel nehmen", "Usa per la partita", "Usar para la partida" } },
+        { MpSkirmishLine, { "The skirmish: %s", "L'escarmouche : %s", "Das Gefecht: %s", "La schermaglia: %s", "La escaramuza: %s" } },
+        { MpSkirmishOver, { "The skirmish is over.", "L'escarmouche est terminée.", "Das Gefecht ist vorbei.", "La schermaglia è finita.", "La escaramuza ha terminado." } },
+        { MpSkirmishTip, { "The Skirmish menu's settings, made on this machine and sent to the other player: a battle (its sides, bases, teams and bots) or a random campaign.",
+                           "Les réglages du menu Escarmouche, préparés sur cette machine et envoyés à l'autre joueur : une bataille (camps, bases, équipes et ordinateurs) ou une campagne aléatoire.",
+                           "Die Einstellungen des Gefecht-Menüs, auf diesem Rechner gemacht und dem anderen Spieler geschickt: eine Schlacht (Seiten, Basen, Teams und Computer) oder ein Zufallsfeldzug.",
+                           "Le impostazioni del menu Schermaglia, preparate su questa macchina e inviate all'altro giocatore: una battaglia (schieramenti, basi, squadre e computer) o una campagna casuale.",
+                           "Los ajustes del menú Escaramuza, preparados en esta máquina y enviados al otro jugador: una batalla (bandos, bases, equipos y ordenadores) o una campaña aleatoria." } },
         { SkSidesRow, { "Sides: %s", "Camps : %s", "Seiten: %s", "Schieramenti: %s", "Bandos: %s" } },
+        { DsWatch3D, { "Watch in 3D: %s", "Regarder en 3D : %s", "In 3D zusehen: %s", "Guarda in 3D: %s", "Ver en 3D: %s" } },
+        { DsWatchNever, { "never", "jamais", "nie", "mai", "nunca" } },
+        { DsWatchDemos, { "the demo battles", "les batailles de démo", "die Demo-Schlachten", "le battaglie dimostrative", "las batallas de demostración" } },
+        { DsWatchReplays, { "the replays", "les rediffusions", "die Wiederholungen", "i replay", "las repeticiones" } },
+        { DsWatchBoth, { "demos and replays", "démos et rediffusions", "Demos und Wiederholungen", "demo e replay", "demos y repeticiones" } },
+        { DsReplayClock, { "Replay clock: %s", "Horloge des rediffusions : %s", "Uhr der Wiederholungen: %s", "Orologio dei replay: %s", "Reloj de las repeticiones: %s" } },
+        { DsOn, { "on", "oui", "an", "sì", "sí" } },
+        { DsOff, { "off", "non", "aus", "no", "no" } },
+        { DsHideHud, { "Hide the HUD: %s", "Cacher l'interface : %s", "HUD ausblenden: %s", "Nascondi l'HUD: %s", "Ocultar el HUD: %s" } },
+        { DsHideReplays, { "replays and demos", "rediffusions et démos", "Wiederholungen und Demos", "replay e demo", "repeticiones y demos" } },
+        { DsHideAll, { "every battle", "toutes les batailles", "jede Schlacht", "ogni battaglia", "todas las batallas" } },
+        { DsWatchTip, { "The demo battles and the replays shown in the 3D view, the camera following the fighting. Escape or F8 goes back to the battle's own view.",
+                        "Les batailles de démo et les rediffusions montrées en 3D, la caméra suivant les combats. Échap ou F8 revient à la vue de la bataille.",
+                        "Die Demo-Schlachten und Wiederholungen in der 3D-Ansicht, die Kamera folgt den Kämpfen. Escape oder F8 kehrt zur eigenen Ansicht zurück.",
+                        "Le battaglie dimostrative e i replay nella vista 3D, la telecamera segue i combattimenti. Esc o F8 torna alla vista della battaglia.",
+                        "Las batallas de demostración y las repeticiones en la vista 3D, la cámara sigue los combates. Escape o F8 vuelve a la vista de la batalla." } },
+        { DsClockTip, { "A replay played at the war map clock's speeds: its calendar and speed slider, the digits 1-9 and 0; a click elsewhere goes back to normal speed.",
+                        "Une rediffusion jouée aux vitesses de l'horloge de la carte : son calendrier et son curseur, les chiffres 1-9 et 0 ; un clic ailleurs revient à la vitesse normale.",
+                        "Eine Wiederholung mit den Geschwindigkeiten der Kartenuhr: Kalender und Regler, die Ziffern 1-9 und 0; ein Klick anderswo kehrt zur normalen Geschwindigkeit zurück.",
+                        "Un replay alle velocità dell'orologio della mappa: calendario e cursore, le cifre 1-9 e 0; un clic altrove torna alla velocità normale.",
+                        "Una repetición a las velocidades del reloj del mapa: su calendario y su control, las cifras 1-9 y 0; un clic en otro sitio vuelve a la velocidad normal." } },
+        { DsHideTip, { "The battle's HUD (the group icons, the minimap, the replay clock) hidden. F9 hides or shows it in any battle either way.",
+                       "L'interface de la bataille (icônes de groupe, mini-carte, horloge) cachée. F9 la cache ou la montre dans toute bataille.",
+                       "Das HUD der Schlacht (Gruppensymbole, Minikarte, Uhr) ausgeblendet. F9 blendet es in jeder Schlacht aus oder ein.",
+                       "L'HUD della battaglia (icone dei gruppi, minimappa, orologio) nascosto. F9 lo nasconde o lo mostra in ogni battaglia.",
+                       "El HUD de la batalla (iconos de grupo, minimapa, reloj) oculto. F9 lo oculta o lo muestra en cualquier batalla." } },
+        { CoThirdSide, { "Third side: turned %s", "Troisième camp : tourné de %s", "Dritte Seite: gedreht um %s", "Terzo schieramento: ruotato di %s", "Tercer bando: girado %s" } },
+        { CoMoreColours, { "More colours: other sides, text, made earths", "Plus de couleurs : autres camps, texte, terres créées", "Mehr Farben: weitere Seiten, Text, erschaffene Welten", "Altri colori: altri schieramenti, testo, terre create", "Más colores: otros bandos, texto, tierras creadas" } },
+        { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },
         { SkBaseEach, { "%s, a base each", "%s, une base chacun", "%s, je eine Basis", "%s, una base ciascuno", "%s, una base cada uno" } },
         { SkEachAgainst, { "each against each", "chacun contre tous", "jeder gegen jeden", "tutti contro tutti", "todos contra todos" } },
         { TxOriginal, { "The original's text colours", "Les couleurs du texte d'origine", "Die Textfarben des Originals", "I colori del testo originali", "Los colores del texto originales" } },

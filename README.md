@@ -273,7 +273,9 @@ The road map for this project.
 		- Network matches compare both players' games ( release, mods, texture packs ) before they start, and say what differs.
 		- How many pods the Martians get, and how often, is an option too: Game Options, Modern Gameplay, Pods and A pod every ... hours ( `Pods` and `Pod Interval (hours)` under [Tweak] in WoWRevived.ini; the original's 8, one every 24 hours, 0 for none ). A custom campaign or a mod can set its own ( `pod count =` and `pod hours =` ), Multiverse earths get them with [Modern] `Pods on made earths` = 1, where they land and what they carry can be chosen too ( Modern Gameplay, Pods land and Pods carry; [Tweak] `Pod sector`, `Pod load` and `Pod units`, e.g. `Pod units=62, 62, 91`; a mod's `pod sector =`, `pod load =` and `pod units =`; drawn as the original by default ), and with [Modern] `Pod requests` = 1 ( Modern Gameplay, Pod requests ) ( = 2: once "Pods from Mars" is researched, General Enhancements, "Landing Pods" ) a Martian player can order a pod from a tripod factory's Build List and click the sector where it lands ( the right button: drawn; it lands [Tweak] `Pod request hours` later, 72 ), and a copy of a game for the original WoW.exe carries the pods still to come ( the original's limit is 8 in all, fixed in its code ). A research page with no picture of the game's ( new ones like Landing Pods ) shows an IMAGE NOT FOUND picture, in the side's own size and colours, until one is made: put it in `DAT\research\martian_page_62.png` ( or `human_page_NN.png` ); the two blank examples are `DAT\research\image_not_found_human.png` and `image_not_found_martian.png`.
 		- Saves keep loading when the research grows: a save made before new research items were added ( by WoW Engine or a mod's OBJ.ojd ) loads with everything in place, the new items locked as in a new game.
-	- Network play: Network Campaign on the main menu ( Start Network Game, Join Network Campaign, Load Network Campaign ), a campaign, civil war or custom campaign for two players, connected directly ( found on the local network by itself ) or through the relay server wowrelay with a four-character code. Both games play by the host's rules; matches save as Network.nnn. ( README-MULTIPLAYER.txt, README-RELAY.txt )
+	- Network play: Network Campaign on the main menu ( Start Network Game, Join Network Campaign, Load Network Campaign ), a campaign, civil war or custom campaign for two players, connected directly ( found on the local network by itself ) or through the relay server wowrelay with a four-character code. Both games play by the host's rules; matches save as Network.nnn. The Host Game menu's **Campaign** row also offers **Skirmish**: any battle or random campaign set up on the Skirmish
+menu, two to four sides, bases, teams and bots included ( see Skirmishes below ).
+( README-MULTIPLAYER.txt, README-RELAY.txt )
 	- Skirmishes: Skirmish on the main menu, made from a seed you can share. One battle ( a built-up base and the force sent against it, in a sector, hour, size and weapons you choose or leave to the seed ) or a random campaign of all thirty sectors. After a battle: play it again, a new seed, or watch the replay. ( README-SKIRMISH.txt )
 	- The editor: in any single-player game, Escape, Editor lets you order both sides ( H switches between them ), with or without the computer; Options, Save editor opens any of your saves in it, multiplayer saves included while they aren't being played.
 	- The rules fingerprint: each save gets a small .rules file with a code for the rules it was played with, a way to tell, not a lock.
@@ -840,6 +842,43 @@ first, as it goes beyond what the original was played with. Measured over twelve
 100%, 4 at 200%, 6 at 300% and 9 at 400%. Every skirmish battle is recorded and can be watched again, checked tick for
 tick, cheats included; music plays through them. ( README-SKIRMISH.txt )
 
+**Sides, bases and teams** ( More choices, the **Sides** row; each click steps to the next layout, and the seed line
+keeps it, so a shared code brings the same layout ):
+
+| Sides row shows | Seed line | What you get |
+|---|---|---|
+| 2 | ( nothing ) | the original's battle: one base, its defenders and the invaders |
+| 3 / 4, each against each | sides=3 / sides=4 | the invaders split into rival armies, each its own colours and way in, fighting you and each other |
+| 3, 1+3 v 2 | sides=3 teams=010 | the third side your ally: never fogged, it lights your fog, and it wins with you |
+| 4, 1+3 v 2+4 | sides=4 teams=0101 | two against two |
+| 2, a base each | bases=2 | the "dual fortress": both sides a base and an army, far apart on one map |
+| 3 or 4, a base each | bases=3 / bases=4 | every side a base and an army, spread out over the land |
+| 4, a base each, 1+3 v 2+4 | sides=4 bases=4 teams=0101 | four bases, two against two |
+
+teams= has a digit a side, the first yours: sides with the same digit are allies. bases= is for a battle skirmish
+( 2 to 4; the sides are at least as many ); a base=0 battle gives every side an outpost army instead of a base. The
+third and fourth sides' colours are **Colours, More colours** ( `[Colours] "Hue third side"` = 120 and `"Hue fourth side"`
+= 240, degrees round the colour wheel ).
+
+**Watching battles** ( Options, **Display Settings** ): **Watch in 3D** plays the demo battles, the replays or both in
+the 3D view, the camera following the fighting ( `[Modern] "Watch in 3D"` 0-3 ); **Replay clock** gives a replay the
+war map clock's speeds, its slider and the digits 1-9 and 0 ( `"Replay clock"`, on by default ); **Hide the HUD** hides
+the group icons and minimap in replays and demos or in every battle ( `"Hide the HUD"` 0-2 ), and F9 hides or shows it
+in any battle.
+
+**Network skirmishes**: Multiplayer, Host Game, **Campaign: Skirmish** ( the row steps through new campaign, civil war,
+custom campaigns and Skirmish ). **Set up the skirmish** opens the Skirmish menu itself, every choice and More choices
+page as for one player, with **Use for the match** to come back; the host's menu then shows the skirmish's seed and its
+**Sides** in words. Hosting makes the skirmish once, on the host's machine, and sends it with the rules: the joining
+player's Accept page shows the whole line, and both machines play the same battle or random campaign. In a battle
+skirmish the host is side 1 and the joining player side 2; with sides=3 or 4 the extra sides are **bots**, the computer
+player run the same way on both machines ( their orders are the game's, not either player's, so the match stays in
+step ). Teams work as for one player ( sides=4 teams=0011: the two players allies against two bots; teams=0101: each
+player with a bot ). The battle opens with the war map's battle box, either player's Defend / Attack starting it for both;
+when one team is left the match ends for both, "The skirmish is over", with who holds the sector. A random-campaign
+skirmish ( kind=warmap ) is a whole network campaign from the seed, to its end. Seeds can be typed straight into the
+Skirmish menu's seed box, so a battle can be set up ahead of time and kept as a saved seed ( Ctrl+L ).
+
 ### The Editor and the Save Editor
 
 In the editor, vehicles ordered from a factory are built at once ( a count of for ever becomes 3 there ). On the
@@ -919,6 +958,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Network skirmishes**: Host Game, Campaign: Skirmish hosts any skirmish from the Skirmish menu, set up ahead of time: two players on one battle map with a base each, up to four sides with the extra ones bots on both machines, teams (the two players together against two bots, or each with a bot), or a whole random campaign. Display Settings has Watch in 3D, Replay clock and Hide the HUD; Colours, More colours the third and fourth sides' colours.
 - **Several bases on one map**: a battle skirmish with bases=2 to 4 (More choices, Sides) gives every side a base and an army on one battle map, spread out over the land: the "dual fortress" skirmish, up to four bases.
 - **Teams and allies**: teams= in a battle skirmish puts sides together: teams=010 gives you the third side as an ally, teams=0101 is two against two.
 - **Three- and four-way battles**: a battle skirmish with sides=3 or sides=4 splits the invaders into rival armies, each in its own colours and coming in its own way, fighting you and each other.
@@ -1141,7 +1181,7 @@ WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line 
 ### Still To Do
 
 - WoWEngine's own computer player made stronger, toward Easy, Medium and Hard.
-- Network skirmishes and the rest of the network game; a civil war's save made a campaign.
+- The rest of the network game ( three or four human players; each bot its own computer player ); a civil war's save made a campaign.
 - London's lorries: they start south of Big Ben in WoWEngine, north-east of it in the original.
 - Testing everything in play. ( What remains: WoWEngine/docs/REMAINING.md )
 

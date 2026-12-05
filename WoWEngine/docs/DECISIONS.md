@@ -5,6 +5,27 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 555
+
+- **The owner: "excellent work, repo updated, continue and as always make sure all the new options are thoroughly
+  documents in the main readme section 15 and its settings easily accessible and customisable through the menus,
+  such as setting up skirmishes with this many players or bots or network matches in advance, ie make sure we can
+  host all possible variations etc"**: 5.2's network players, and every recent option on a menu.
+- **A network skirmish is a Campaign kind** (Host Game's Campaign row: new campaign, civil war, custom campaigns,
+  Skirmish), set up on the Skirmish menu itself rather than a copy of it, so every variation one player can set up
+  (sides, bases, teams, forces, units, seeds typed or saved) can be hosted. The host makes it once (its war map and,
+  for a battle, which side each war map object is on and where the bases stand) and sends it in the rules after a
+  marker the ini overlay ignores; the joining player builds nothing from the seed, only reads the host's save.
+- **The two players are sides 1 and 2; sides 3 and 4 are bots on both machines**: the computer player runs in step
+  on each machine for the groups whose side is 2 or 3 only (its orders aren't either player's, so they aren't
+  commands). The end is decided the same on both machines when no more than one team is left.
+- **The sides follow the save's numbering**: the save writes each sector's lists in turn, so the objects' numbers
+  change when the game is read again; the host sends the sides by the numbers the read game will have.
+- **Effects in the order made** (the step's fix): smoke and sparks are the view's and exist only where each player can
+  see, so the shells and blasts can't take their order from the effects' slots.
+- **Round 551's options on menus**: Display Settings (they're how battles are shown), and the other sides' colours
+  under Colours, More colours, so the Colours page still fits at 640 x 480.
+
 ## Round 554
 
 - **The owner: "excellent work, repo updated, continue with the skirmishes having more complicated multiplayer

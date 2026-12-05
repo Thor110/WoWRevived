@@ -196,7 +196,7 @@ namespace wow
         const int z = int(double(u.drive.lift) - double(t->second.size41) * -1.414);
         Explode(t->second.field98, int(u.x), int(u.y), z);
         const bool key = u.type == (setup.sector == 3 ? 0x33E : 0x78) || u.type == (setup.sector == 30 ? 0x116 : 0x3A);
-        if (key && setup.sound) setup.sound->Play(Own(u.players) ? 0x112 : 0x13B, 1.0f);
+        if (key && setup.sound) setup.sound->Play(Mine(u) ? 0x112 : 0x13B, 1.0f);
         if (key && t->second.category != 1 && u.group >= 0) KeyBuildingLost(u.players);
     }
 

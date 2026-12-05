@@ -121,6 +121,7 @@ namespace wow
         // a dead one's slot taken again (its view object's gone), else a new one; one made this update waits for
         // the next to move
         e.born = ticks;
+        e.serial = ++effectSerial;
         int index = -1;
         for (size_t i = 0; i < effects.size(); i++)
             if (!effects[i].alive) { index = int(i); break; }
@@ -146,7 +147,16 @@ namespace wow
     void BattleMap::UpdateEffects()
     {
         bool moved = false;
-        for (size_t i = 0; i < effects.size(); i++)
+        // (round 555) in the order they were made, not by slot: a dead one's slot is taken by the next made, and the
+        // view's own (smoke out of each player's fog, the emitters' sparks on the view's stream) take slots on one
+        // machine only, so by slot two machines in a match walked the shells and cascading blasts in other orders
+        // (a bases skirmish's turrets' shells, out of step at its 1003rd update). Made in order, the walk is the
+        // same as before outside a match wherever no slot was taken again
+        std::vector<size_t> walk;
+        walk.reserve(effects.size());
+        for (size_t i = 0; i < effects.size(); i++) if (effects[i].alive && effects[i].born != ticks) walk.push_back(i);
+        std::sort(walk.begin(), walk.end(), [&](size_t a, size_t b) { return effects[a].serial < effects[b].serial; });
+        for (const size_t i : walk)
         {
             if (!effects[i].alive || effects[i].born == ticks) continue;
             // under the ground, or a shell landed, it posted itself 0x8057 a tick on (0x4355A0 with 1): it's drawn

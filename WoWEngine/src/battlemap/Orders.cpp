@@ -30,7 +30,7 @@ namespace wow
             }
             std::vector<int32_t> out = { UnitIdsMark };
             for (const Unit& u : units)
-                if (Own(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)]) out.push_back(u.id);
+                if (Mine(u) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)]) out.push_back(u.id);
             return out;
         }
         std::vector<int32_t> out;
@@ -106,7 +106,7 @@ namespace wow
             const bool same = std::all_of(members.begin(), members.end(), [&](size_t i) { return units[i].group == first; }) &&
                               GroupCount(first) == int(members.size());
             const int g = same ? first : Regroup(members);
-            if (Own(units[members[0]].players)) localGroup = g;
+            if (Mine(units[members[0]])) localGroup = g;
             break;
         }
         case game::BattleBuild:

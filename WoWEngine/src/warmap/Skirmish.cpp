@@ -471,6 +471,23 @@ namespace wow
         return armies >= 2;
     }
 
+    std::map<int, int> WarMap::SkirmishSidesAsSaved() const
+    {
+        struct Kept { int sector, list, ref; };
+        std::vector<Kept> kept;
+        for (size_t i = 0; i < table.size(); i++)
+        {
+            const int sector = table[i].Sector();
+            if (sector < 1 || sector > warmap::Count() || std::find(destroyed.begin(), destroyed.end(), int(i)) != destroyed.end()) continue;
+            kept.push_back({ sector, int(table[i].list), int(i) });
+        }
+        std::stable_sort(kept.begin(), kept.end(), [](const Kept& a, const Kept& b) { return a.sector != b.sector ? a.sector < b.sector : a.list < b.list; });
+        std::map<int, int> out;
+        for (size_t n = 0; n < kept.size(); n++)
+            if (auto it = skirmishSides.find(kept[n].ref); it != skirmishSides.end()) out[int(n)] = it->second;
+        return out;
+    }
+
     bool WarMap::MakeSkirmishBattle(const skirmish::Settings& s)
     {
         if (s.sector < 1 || s.sector > warmap::Count()) return false;

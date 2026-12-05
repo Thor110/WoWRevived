@@ -103,7 +103,7 @@ namespace wow
             m->SetLastLevel(now);
         }
         m->AddButtonText(CmdTextColourOriginal, res.String(enginetext::TxOriginal));
-        m->AddBottomButton(CmdColourPicker, 0x40F);
+        m->AddBottomButton(CmdColourMore, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -124,7 +124,7 @@ namespace wow
             m->WidenLast();
         }
         m->AddButtonText(CmdReliefOriginal, res.String(enginetext::RlOriginal));
-        m->AddBottomButton(CmdColourPicker, 0x40F);
+        m->AddBottomButton(CmdColourMore, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -133,13 +133,13 @@ namespace wow
     {
         if (command.id == CmdTextColours)
         {
-            ShowMenu(TextColoursMenu(), CmdColourPicker);
+            ShowMenu(TextColoursMenu(), CmdColourMore);
             return true;
         }
         if (command.id == CmdTextColourGroup)
         {
             textColourGroup = (textColourGroup + 1) % int(std::size(Groups));
-            ShowMenu(TextColoursMenu(), CmdColourPicker);
+            ShowMenu(TextColoursMenu(), CmdColourMore);
             return true;
         }
         if (command.id == CmdTextColourOriginal)
@@ -147,18 +147,18 @@ namespace wow
             for (const Group& g : Groups)
                 for (size_t r = 0; r < g.count; r++) ini.SetInt("Colours", g.rows[r].key, g.rows[r].fallback);
             ReadMenuColours();
-            ShowMenu(TextColoursMenu(), CmdColourPicker);
+            ShowMenu(TextColoursMenu(), CmdColourMore);
             return true;
         }
         if (command.id == CmdReliefLook)
         {
-            ShowMenu(ReliefLookMenu(), CmdColourPicker);
+            ShowMenu(ReliefLookMenu(), CmdColourMore);
             return true;
         }
         if (command.id == CmdReliefOriginal)
         {
             for (const ReliefRow& row : Relief) ini.SetInt("Modern", row.key, row.fallback);
-            ShowMenu(ReliefLookMenu(), CmdColourPicker);
+            ShowMenu(ReliefLookMenu(), CmdColourMore);
             return true;
         }
         return false;

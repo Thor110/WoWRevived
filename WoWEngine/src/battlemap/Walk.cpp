@@ -811,7 +811,7 @@ namespace wow
         for (const Unit& un : units)
         {
             if (!un.started || un.hidden || un.under) continue;
-            if ((!Own(un.players) && !setup.mat) || un.group < 0 || size_t(un.group) >= selected.size() || !selected[size_t(un.group)]) continue;
+            if ((!Mine(un) && !setup.mat) || un.group < 0 || size_t(un.group) >= selected.size() || !selected[size_t(un.group)]) continue;
             const double z = land.HeightAt(int(un.x), int(un.y));
             const double half = std::max(12, Selectable(un));
             double sx, sy, d, ex, ey, ed;
@@ -898,7 +898,7 @@ namespace wow
         for (size_t i = 0; i < units.size(); i++)
         {
             const Unit& u = units[i];
-            if (!u.started || u.hidden || u.under || !Own(u.players) || u.group < 0 || size_t(u.group) >= selected.size()) continue;
+            if (!u.started || u.hidden || u.under || !Mine(u) || u.group < 0 || size_t(u.group) >= selected.size()) continue;
             if (IsBuilding(u)) continue;            // (round 550) machines only: a building isn't ridden
             if (selected[size_t(u.group)]) { pick = int(i); break; }
         }
@@ -906,7 +906,7 @@ namespace wow
         {
             double wx = 0, wy = 0;
             int at = -1;
-            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at) && at >= 0 && Own(units[size_t(at)].players) && !IsBuilding(units[size_t(at)])) pick = at;
+            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at) && at >= 0 && Mine(units[size_t(at)]) && !IsBuilding(units[size_t(at)])) pick = at;
         }
         if (pick < 0) { SDL_Log("Walk about: select one of your units (or put the sight on one) to ride it"); return; }
         if (walk.hudLayout < 0)
@@ -991,7 +991,7 @@ namespace wow
             int at = -1;
             if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at))
             {
-                if (at >= 0 && !Own(units[size_t(at)].players)) Issue({ game::BattleAttack, 0, { u.group }, { units[size_t(at)].id } });
+                if (at >= 0 && !Mine(units[size_t(at)])) Issue({ game::BattleAttack, 0, { u.group }, { units[size_t(at)].id } });
                 else Issue({ game::BattleForceFire, 0, { u.group }, { int(wx), int(wy) } });
             }
         }

@@ -71,6 +71,11 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 555) Two machines: Multiplayer, Host Game, Campaign: Skirmish, Set up the skirmish: Sides "4, a base each,
+  1+3 v 2+4", Use for the match, Host; join from the other. Both see the battle box, either starts it; the bots
+  (sides 3 and 4) fight on both; the match stays in step and ends for both when one team is left. Also bases=2 (one
+  base each) and a random campaign (Skirmish: Random campaign). Display Settings: Watch in 3D, Replay clock, Hide the
+  HUD change the replays; Colours, More colours: the third and fourth sides' colours in a sides=4 battle.
 - [ ] (round 554) `WoWEngine <game> --skirmish "v2 seed=4F2A-91C3-0004-1 kind=battle size=1 bases=4 teams=0101"`:
   the log says "Skirmish: 259 places a command post fits" and four "Skirmish: base N, side ..." lines; four bases
   stand apart on the land (yours and three of the computer's, each in its colour), each army round its own base;

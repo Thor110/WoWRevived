@@ -236,7 +236,8 @@ namespace wow
     std::map<std::pair<std::string, std::string>, std::string> FrontEnd::ParseRules(const std::string& text)
     {
         std::map<std::pair<std::string, std::string>, std::string> out;
-        const std::string body = text.substr(0, text.find(BridgesMarker));
+        // (round 555: a network skirmish's part before the bridges', both left out)
+        const std::string body = text.substr(0, std::min(text.find(BridgesMarker), text.find(SkirmishMarker)));
         size_t start = 0;
         while (start < body.size())
         {
@@ -264,13 +265,32 @@ namespace wow
         else
         {
             // (update 284) a new campaign, the side's civil war, or one of the custom campaigns
-            const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
+            const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 3);
             const std::optional<CustomCampaign> custom = kind == 2 ? MatchCustom() : std::nullopt;
-            if (custom) what = custom->name;
+            if (kind == 3)
+            {
+                // (round 555) a skirmish: the Skirmish menu's settings, a battle's sides and bases with them
+                const skirmish::Settings k = SkirmishChoices();
+                std::string summary = res.String(k.kind == skirmish::Kind::WarMap ? enginetext::SkWarMap : enginetext::Skirmish) + " " + skirmish::Code(k.seed);
+                what = summary;
+            }
+            else if (custom) what = custom->name;
             else if (kind == 1) { what = res.String(res.Human() ? enginetext::HumanCivilWar : enginetext::MartianCivilWar); civil = true; }
             else what = MpText(enginetext::MpNewCampaign);
         }
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpCampaign), what), 0);
+        if (!mpLoadSlot && std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 3) == 3)
+        {
+            m->SetLastTip(MpText(enginetext::MpSkirmishTip));
+            m->AddButtonText(CmdMpOption, MpText(enginetext::MpSetUpSkirmish), 8);
+            m->SetLastTip(MpText(enginetext::MpSkirmishTip));
+            // a battle's sides in words (the Skirmish menu's Sides row), the two players sides 1 and 2, any more bots
+            if (const skirmish::Settings k = SkirmishChoices(); k.kind == skirmish::Kind::Battle)
+            {
+                m->AddButtonText(CmdMpOption, enginetext::FillText(res.String(enginetext::SkSidesRow), SkirmishSidesText(k)), 8);
+                m->SetLastTip(MpText(enginetext::MpSkirmishTip));
+            }
+        }
         // (update 284, the owner) a civil war's side for the host; the other player plays the other
         if (civil)
         {
@@ -383,6 +403,13 @@ namespace wow
             text += Format(MpText(enginetext::MpSpeed), SpeedRuleText(std::min(int(s.options.speed), 4), std::to_string(s.options.constantSpeed))) + "\n";
             text += Format(MpText(enginetext::MpPause), MpText(Pauses[std::min(int(s.options.pause), 2)])) + "\n";
             text += Format(MpText(enginetext::MpBriefings), MpText(s.options.skipBriefings ? enginetext::MpSkipped : enginetext::MpShown));
+            // (round 555) a skirmish: its line as the host set it (sides, bases, teams among it)
+            if (auto at = s.rules.find(SkirmishMarker); at != std::string::npos)
+            {
+                std::string line = s.rules.substr(at + std::strlen(SkirmishMarker));
+                line = line.substr(0, line.find('\n'));
+                if (auto k = skirmish::Parse(line)) text += "\n" + Format(MpText(enginetext::MpSkirmishLine), skirmish::Describe(*k));
+            }
             m->AddTextBlock(m->WrapBlock(text));
             m->AddButtonText(CmdMpAccept, MpText(enginetext::MpAccept), 1);
         }
@@ -447,7 +474,33 @@ namespace wow
             for (int s = SaveSlot::First; s <= SaveSlot::Max && !n.slot; s++)
                 if (!files.Resolve(SaveSlot::NetworkPath(s))) n.slot = s;
         if (!n.slot) n.slot = SaveSlot::First;
-        if (!mpLoadSlot)
+        n.skirmish.reset();
+        n.skirmishSides.clear();
+        n.skirmishHomes.clear();
+        if (!mpLoadSlot && std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 3) == 3)
+        {
+            // (round 555, SKIRMISH.md "Network skirmishes") the Skirmish menu's settings made in the match's slot, as a
+            // single player's are made, then sent as the start; its line (and a battle's sides and bases) with the rules
+            skirmish::Settings made;
+            if (!MakeMatchSkirmish(n.slot, made))
+            {
+                netMatch.reset();
+                Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(MpText(enginetext::MpCantHost), std::string("the skirmish couldn't be made"))));
+                return;
+            }
+            n.skirmish = made;
+            if (WarMap* map = ActiveWarMap())
+            {
+                n.skirmishSides = map->SkirmishSidesAsSaved();     // (as both machines will read the game)
+                for (int side = 0; side < 4; side++)
+                {
+                    int x = 0, y = 0;
+                    if (!map->SkirmishHome(side, x, y)) x = y = 0;
+                    n.skirmishHomes.push_back({ x, y });
+                }
+            }
+        }
+        else if (!mpLoadSlot)
         {
             // (update 284) the campaign picked: a new one, the side's civil war on the side picked, or a custom one
             const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
@@ -480,6 +533,15 @@ namespace wow
             n.setup.campaignWord = uint32_t(n.setup.start[8]) | uint32_t(n.setup.start[9]) << 8 | uint32_t(n.setup.start[10]) << 16 | uint32_t(n.setup.start[11]) << 24;
         n.setup.name = SaveSlot::NameAt(files, SaveSlot::NetworkPath(n.slot)).value_or("");
         n.setup.rules = MatchRulesText();
+        if (n.skirmish)
+        {
+            // (round 555) the line, then "ref:side,..." and "x:y,..." (each side's base): a line each
+            std::string sides, homes;
+            for (const auto& [ref, side] : n.skirmishSides) sides += (sides.empty() ? "" : ",") + std::to_string(ref) + ":" + std::to_string(side);
+            for (const auto& [x, y] : n.skirmishHomes) homes += (homes.empty() ? "" : ",") + std::to_string(x) + ":" + std::to_string(y);
+            n.setup.rules += SkirmishMarker + skirmish::Describe(*n.skirmish, true) + "\n" + sides + "\n" + homes + "\n";
+            SDL_Log("Network match: a skirmish, %s (%zu objects with a side)", skirmish::Describe(*n.skirmish).c_str(), n.skirmishSides.size());
+        }
         if (auto bridges = files.Resolve(SaveSlot::NetworkPath(n.slot) + ".bridges"))
         {
             const auto b = ReadFile(*bridges);
@@ -579,10 +641,61 @@ namespace wow
         {
             n.setup = s;
             if (auto at = s.rules.find(BridgesMarker); at != std::string::npos) n.bridges = s.rules.substr(at + std::strlen(BridgesMarker));
+            // (round 555) a network skirmish's line, sides and bases (the host has its own already)
+            n.skirmish.reset();
+            n.skirmishSides.clear();
+            n.skirmishHomes.clear();
+            if (auto at = s.rules.find(SkirmishMarker); at != std::string::npos)
+            {
+                std::string part = s.rules.substr(at + std::strlen(SkirmishMarker));
+                part = part.substr(0, part.find(BridgesMarker));
+                std::vector<std::string> lines;
+                size_t from = 0;
+                while (from <= part.size())
+                {
+                    const size_t end = part.find('\n', from);
+                    lines.push_back(part.substr(from, end == std::string::npos ? std::string::npos : end - from));
+                    if (end == std::string::npos) break;
+                    from = end + 1;
+                }
+                if (!lines.empty()) n.skirmish = skirmish::Parse(lines[0]);
+                auto pairs = [](const std::string& text, auto put) {
+                    size_t p = 0;
+                    while (p < text.size())
+                    {
+                        size_t e = text.find(',', p);
+                        if (e == std::string::npos) e = text.size();
+                        const std::string item = text.substr(p, e - p);
+                        if (const size_t c = item.find(':'); c != std::string::npos) put(std::atoi(item.c_str()), std::atoi(item.c_str() + c + 1));
+                        p = e + 1;
+                    }
+                };
+                if (lines.size() > 1) pairs(lines[1], [&](int a, int b) { n.skirmishSides[a] = b; });
+                if (lines.size() > 2) pairs(lines[2], [&](int a, int b) { n.skirmishHomes.push_back({ a, b }); });
+                SDL_Log("Network match: the host's skirmish, %s (%zu objects with a side)", n.skirmish ? skirmish::Describe(*n.skirmish).c_str() : "unreadable", n.skirmishSides.size());
+            }
             for (int slot = SaveSlot::First; slot <= SaveSlot::Max && !n.slot; slot++)
                 if (!files.Resolve(SaveSlot::NetworkPath(slot))) n.slot = slot;
             if (!n.slot) n.slot = SaveSlot::Max;
             if (!WriteSaveFile(SlotFile(n.slot), s.start)) return false;
+            {
+                // (round 555) a skirmish's files beside the save, as the host's: a Multiverse earth's line, the
+                // original's earth's moved homes; else none (the slot's earlier game's taken away)
+                std::error_code ec;
+                const std::string base = SlotFile(n.slot).string();
+                std::filesystem::remove(base + ".multiverse", ec);
+                std::filesystem::remove(base + ".homes", ec);
+                if (n.skirmish && n.skirmish->Multiverse())
+                {
+                    const std::string line = skirmish::Describe(*n.skirmish) + "\r\n";
+                    WriteSaveFile(base + ".multiverse", std::vector<uint8_t>(line.begin(), line.end()));
+                }
+                else if (n.skirmish && (n.skirmish->humanHome || n.skirmish->martianHome))
+                {
+                    const std::string homes = std::to_string(n.skirmish->humanHome ? n.skirmish->humanHome : 30) + ":" + std::to_string(n.skirmish->martianHome ? n.skirmish->martianHome : 3) + "\r\n";
+                    WriteSaveFile(base + ".homes", std::vector<uint8_t>(homes.begin(), homes.end()));
+                }
+            }
             // (update 284) a custom campaign's own files (movies, reskins), found by its file where it's installed here too
             const std::filesystem::path link = SlotFile(n.slot).string() + ".campaign";
             std::error_code ec;
@@ -608,6 +721,14 @@ namespace wow
         campaignSlot = n.slot;
         StartWarMap(SlotGamePath(n.slot), n.setup.name, n.slot, !n.host && false);
         if (!ActiveWarMap()) return false;
+        // (round 555) a skirmish's battle with its sides and bases as the host made them, waiting on both machines
+        n.skirmishFought = false;
+        if (n.skirmish && n.skirmish->kind == skirmish::Kind::Battle)
+        {
+            ActiveWarMap()->SetSkirmishSides(n.skirmishSides, n.skirmishHomes);
+            ActiveWarMap()->QueueBattle(n.skirmish->sector);
+            SDL_Log("Network match: the skirmish's battle waits in sector %d", n.skirmish->sector);
+        }
         n.live = 1;
         n.built = true;
         n.playing = false;      // (until both are ready)
@@ -702,21 +823,28 @@ namespace wow
                 // (update 284) a new campaign, the civil war, then each custom campaign of this side in turn
                 if (!mpLoadSlot)
                 {
-                    const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 2);
+                    // (round 555) then a skirmish, then back to a new campaign
+                    const int kind = std::clamp(ini.GetInt(Section, "Campaign", 0), 0, 3);
                     const std::vector<CustomCampaign> list = FindCustomCampaigns();
                     if (kind == 0) ini.SetInt(Section, "Campaign", 1);
                     else if (kind == 1 && !list.empty()) { ini.SetInt(Section, "Campaign", 2); ini.SetString(Section, "Custom campaign", list.front().file); }
-                    else if (kind == 1) ini.SetInt(Section, "Campaign", 0);
+                    else if (kind == 1) ini.SetInt(Section, "Campaign", 3);
+                    else if (kind == 3) ini.SetInt(Section, "Campaign", 0);
                     else
                     {
                         const std::string at = ini.GetString(Section, "Custom campaign", "");
                         size_t i = 0;
                         while (i < list.size() && list[i].file != at) i++;
                         if (i + 1 < list.size()) ini.SetString(Section, "Custom campaign", list[i + 1].file);
-                        else ini.SetInt(Section, "Campaign", 0);
+                        else ini.SetInt(Section, "Campaign", 3);
                     }
                 }
                 break;
+            case 8:
+                // (round 555) the Skirmish menu, its Start the match's: back here with its settings
+                skirmishForMatch = true;
+                ShowMenu(SkirmishMenu(), CmdMpHost);
+                return true;
             case 6: ini.SetInt(Section, "Civil side", 1 - std::clamp(ini.GetInt(Section, "Civil side", 0), 0, 1)); break;
             case 1: ini.SetInt(Section, "Speed control", (std::clamp(ini.GetInt(Section, "Speed control", 4), 0, 4) + 1) % 5); break;
             case 7: ini.SetInt(Section, "Constant speed", std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10) % 10 + 1); break;
@@ -728,7 +856,7 @@ namespace wow
             if (command.param == 5) ShowMenu(MpJoinMenu(), CmdMultiplayer);
             else ShowMenu(MpHostMenu(), CmdMultiplayer);
             return true;
-        case CmdMpHost: ShowMenu(MpHostMenu(), CmdMultiplayer); return true;
+        case CmdMpHost: skirmishForMatch = false; ShowMenu(MpHostMenu(), CmdMultiplayer); return true;
         case CmdMpHostStart: HostMatch(); return true;
         case CmdMpWaiting: Show(MpWaitingMenu()); return true;
         case CmdMpRefresh: if (screen && screen->Id() == CmdMpJoin) ShowMenu(MpJoinMenu(), CmdMultiplayer); return true;
@@ -1153,11 +1281,26 @@ namespace wow
         SDL_Log("Network match: stage %u begins", n.stage);
         if (n.stage % 2 == 0)
         {
+            if (n.skirmish) n.skirmishFought = true;     // (round 555)
             if (StartBattleMap()) { n.live = 2; return; }
             // (no battle map for the sector: settled at once, as in single player)
             n.step.reset();
             n.stage++;
             Execute({ BattleMap::EndCommand, 1 });
+            return;
+        }
+        // (round 555) a network skirmish's battle fought: the match is over (both machines here at the same stage)
+        if (n.skirmish && n.skirmish->kind == skirmish::Kind::Battle && n.skirmishFought)
+        {
+            WarMap* map = ActiveWarMap();
+            const int sector = n.skirmish->sector;
+            const bool mine = map && map->Mine(sector);
+            const std::string where = res.String(warmap::NameText(sector));
+            const std::string text = MpText(enginetext::MpSkirmishOver) + "\n" + enginetext::FillText(res.String(mine ? enginetext::SkHeld : enginetext::SkFell), where);
+            SDL_Log("Network match: the skirmish is over, sector %d %s", sector, mine ? "this player's" : "the other's");
+            const std::string heading = res.String(mine ? enginetext::SkVictory : enginetext::SkDefeat);
+            EndMatch("the skirmish is over", false);
+            Show(MpMessage(heading, text));
             return;
         }
         // (the war map built again from the host's after the games went out of step: it's already up)

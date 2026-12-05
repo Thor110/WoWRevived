@@ -8,6 +8,25 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-555 (round 555, v0.3.4 update 555)
+
+- **Network skirmishes**: Multiplayer, Host Game, **Campaign: Skirmish**. "Set up the skirmish" opens the Skirmish
+  menu itself (every choice, More choices included) with "Use for the match" to come back; the host's menu shows the
+  seed and the battle's Sides in words. The host makes the skirmish once and sends it with the rules (the joining
+  player's Accept page shows its line); both machines then play the same battle or random campaign. A battle
+  skirmish: the host side 1, the joining player side 2, any third and fourth side **bots**, the computer player run the
+  same way on both machines; bases= and teams= as for one player (sides=4 teams=0011 the two players against two
+  bots, teams=0101 each with a bot). The battle opens with the battle box, either player starting it; when one team
+  is left the match ends for both ("The skirmish is over").
+- **Menus for round 551's options**: Display Settings has **Watch in 3D**, **Replay clock** and **Hide the HUD**; the
+  Colours page has **More colours** with the **third and fourth sides'** colours (and Text colours and Made earths'
+  look, moved there so the page fits at 640 x 480).
+- **Fix (network battles)**: the shells' landings and cascading blasts went off in the order of their effect slots,
+  which smoke made only outside each player's own fog takes on one machine only; two machines could set them off in
+  other orders and fall out of step (a bases skirmish at its 1003rd tick). They go off in the order they were made.
+- Developer: `WOWENGINE_BATTLE_EVERY` / `WOWENGINE_BATTLE_FROM` narrow the battle checksum lines, `WOWENGINE_HIT_LOG`
+  logs each hit from a tick, `WOWENGINE_RESEARCH_LOG` the research multipliers each battle starts with.
+
 ## WoWEngine-update-554 (round 554, v0.3.4 update 554)
 
 - **Two to four bases on one battle map** (V034-PLAN.md 5.2, the "dual fortress" skirmish): a battle skirmish's

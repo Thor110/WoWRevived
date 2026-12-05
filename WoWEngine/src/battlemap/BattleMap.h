@@ -111,6 +111,9 @@ namespace wow
             // (round 553, 5.1) each side's team (side 0 the player's, 1-3 the computer's): sides on one team are
             // allies; by default each side its own (a battle skirmish's teams=)
             int teams[4] = { 0, 1, 2, 3 };
+            // (round 555, SKIRMISH.md "Network skirmishes") a network match's bots: sides 2-3 (their units in the other
+            // player's lists) run by the computer player on both machines, commanded by neither player
+            bool networkBots = false;
             // (round 551) [Modern] "Replay clock": a replay's speed set as the war map's clock's (the slider, the
             // digits), a press of either button back to the battle's own; [Modern] "Hide the HUD" decided by the
             // front end (never, in the replays and demo battles, or always): the battle starts with it hidden (F9)
@@ -344,8 +347,10 @@ namespace wow
             int born = -1;                          // the update it was made on
             int dieAt = -1;                         // its 0x8057, posted with a delay of 1 (0x487890 / 0x488F00)
             int age = 0;                            // +0xD0: the cascading explosions' updates (0x48CDE0)
+            uint32_t serial = 0;                    // (round 555) the order it was made in, whatever slot it took
         };
         std::vector<Effect> effects;
+        uint32_t effectSerial = 0;                  // (round 555) the last serial given
         int SpawnEffect(int type, float x, float y, float lift = 0, float vx = 0, float vy = 0, float vz = 0, float g = 0);
         static EffectKind KindOf(int type);
         void UpdateEffects();                                   // each flying object's update
@@ -598,6 +603,10 @@ namespace wow
         // (round 553) a unit of another side on the player's team (an ally): not the player's to order, but its sight
         // lights the player's fog, it's never fogged, and it counts with the player's at the battle's end
         bool Allied(const Unit& u) const { return !u.players && !setup.network && TeamOf(u) == setup.teams[0]; }
+        // (round 555) a unit this machine's player commands and sees with: its own side's, never a network match's bot
+        bool Mine(const Unit& u) const { return Own(u.players) && !(setup.network && u.side >= 2); }
+        // (round 555) this machine's player's team (the joining player's side 1 in a match)
+        int MyTeam() const { return setup.teams[Own(true) ? 0 : 1]; }
         int MaxHealth(int type, bool players = true) const;     // 0x47DA20: +0x4A with the armour modifiers, by side
         void Damage(size_t unit, int amount);                   // vt+0xE0, 0x48AB20
         void Die(size_t unit, bool quietly = false);            // 0x80A0; quietly: vt+0x78 0x495BB0, no explosion

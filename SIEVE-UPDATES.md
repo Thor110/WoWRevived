@@ -206,6 +206,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 487 | 487 (the engine at 383) | - | - | WoWEngine only: scenery placed from U (kept beside the save), resource buildings on U, O shows the path nodes |
 | 488 | 488 (the engine at 383) | - | - | WoWEngine only: AI tables over the battle map editor's battle (A); mods' ai.txt |
 | 489 | 489 (the engine at 383) | - | - | WoWEngine only: the game's texts over the battle map editor's battle (T); mods' texts.txt |
+| 555 | 555 (the engine at 383) | - | - | WoWEngine only: network skirmishes (Host Game, Campaign: Skirmish, bots on both machines), effects in the order made (a match's step), round 551's options and the other sides' colours on menus |
 | 554 | 554 (the engine at 383) | - | - | WoWEngine only: two to four bases on one battle map (bases= in a battle skirmish, the More page's Sides row) |
 | 553 | 553 (the engine at 383) | - | - | WoWEngine only: teams and allies on a battle map (teams= in a battle skirmish) |
 | 552 | 552 (the engine at 383) | - | - | WoWEngine only: three or four sides on a battle map (sides=3/4 in a battle skirmish), Phase 5 begun |
