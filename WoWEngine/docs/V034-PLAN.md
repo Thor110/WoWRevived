@@ -517,6 +517,11 @@ the view from above in Walk about, panned and turned by keys on the pause (Shift
 graphics are made they look terrible and jagged pieces all over the place, but I believe you could make it render
 properly still": the models made clean, not drawn raw; DECISIONS.md round 544.)
 
+Round 545 (the owner: "excellent work, repo updated, continue", after "just in your screenshots it look very jagged
+is all"): a true 3D renderer for Walk about (core/Raster3D: triangles, a depth buffer, smooth textures, drawn at
+twice the size): the ground smooth from its heights, the standing things clean pictures facing the camera ([Modern]
+"Walk about drawing", 1). Next: the units as their WOF models in it, then the buildings' IOB models made clean.
+
 - [ ] 4.1 The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [ ] 4.2 The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3

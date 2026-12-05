@@ -3777,7 +3777,7 @@ namespace wow
         // (round 424) the margin round the window an object is still drawn within: the largest model's reach from its
         // point (the tallest buildings and the walkers' legs) is well inside it
         constexpr int CullMargin = 640;
-        const bool cull = !capturing && captureUnit < 0 && captureProps < 0 && !captureGroundOnly;
+        const bool cull = !capturing && captureUnit < 0 && captureProps < 0 && captureOneProp < 0 && !captureGroundOnly;
         const int viewW = canvas.Width(), viewH = canvas.Height();
         auto between = [&](int limit) {
             for (; next < objects.size() && objects[next].key < limit; next++)
@@ -3786,6 +3786,7 @@ namespace wow
                 if (captureGroundOnly) continue;                   // (update 326: the walk's ground picture)
                 if (captureUnit >= 0 && o.unit != captureUnit) continue;   // (round 364: CutOut's one unit)
                 if (captureProps >= 0 && o.prop < captureProps) continue;  // (round 512: CutOutScenery's props)
+                if (captureOneProp >= 0 && o.prop != captureOneProp) continue;   // (round 545: one prop alone)
                 beamsTo(o.key);
                 if (o.unit >= 0 && size_t(o.unit) < units.size() && units[size_t(o.unit)].fogged) continue;   // 0x48B2D0
                 if (capturing && o.light >= 0) continue;           // (the walk's pictures: lights left out of both)
@@ -3946,7 +3947,8 @@ namespace wow
         // darkness +0x90)
         TerrainView::Fog fogView{ fog.map.empty() ? nullptr : fog.map.data(), land.Width(), fog.smooth, fog.darkness };
         TerrainView::Render(land, tiles, table, levels, dither, t, -scrollX, -scrollY, fog.enabled ? &fogView : nullptr, between, &window);
-        if (capturing) { if (!captureGroundOnly) { beamsTo(0x7FFFFFFF); DrawWires(canvas); } return; }
+        // (round 545: a thing drawn alone for the 3D walk has no wires over it)
+        if (capturing) { if (!captureGroundOnly) { beamsTo(0x7FFFFFFF); if (captureUnit < 0 && captureOneProp < 0) DrawWires(canvas); } return; }
         beamsTo(0x7FFFFFFF);
         DrawWires(canvas);
         DrawSelection(canvas);

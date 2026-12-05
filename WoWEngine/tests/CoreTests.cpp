@@ -1044,3 +1044,57 @@ TEST("the original's limits: one place, as measured in WoW.exe (round 516, V034-
     CHECK(f.Past());
     CHECK(MeasureFiles("/nonexistent-folder-for-a-test").empty());
 }
+
+#include "core/Raster3D.h"
+
+TEST("the 3D rasteriser: projection, depth, textures and see-through texels (round 545, Walk about's drawing)")
+{
+    using namespace wow::r3d;
+    // a camera 100 up, looking straight down (pitch 90) with the map's north at the picture's top
+    Camera cam;
+    cam.x = 0; cam.y = 0; cam.z = 100; cam.yaw = 270; cam.pitch = 90; cam.fov = 90;
+    double sx = 0, sy = 0, d = 0;
+    CHECK(cam.Project(0, 0, 0, 64, 64, sx, sy, d));
+    CHECK(std::abs(sx - 32) < 1e-6 && std::abs(sy - 32) < 1e-6 && std::abs(d - 100) < 1e-6);
+    CHECK(cam.Project(0, -50, 0, 64, 64, sx, sy, d));   // north of it: higher in the picture
+    CHECK(sy < 32);
+    CHECK(!cam.Project(0, 0, 200, 64, 64, sx, sy, d));  // above the camera: behind it
+
+    // a quad on the ground under the camera, flat colour: the middle covered at its distance
+    Target t(64, 64, 2);
+    t.Clear(0xFF000000u);
+    const Vertex g1[3] = { { -60, -60, 0 }, { 60, -60, 0 }, { 60, 60, 0 } };
+    const Vertex g2[3] = { { -60, -60, 0 }, { 60, 60, 0 }, { -60, 60, 0 } };
+    t.Triangle(cam, g1, nullptr, 0xFF00FF00u);
+    t.Triangle(cam, g2, nullptr, 0xFF00FF00u);
+    CHECK_EQ(t.At(64, 64), 0xFF00FF00u);
+    CHECK(std::abs(t.DepthAt(64, 64) - 0.01f) < 1e-4f);
+    // a nearer one wins, drawn after or before
+    const Vertex n1[3] = { { -10, -10, 50 }, { 10, -10, 50 }, { 0, 10, 50 } };
+    t.Triangle(cam, n1, nullptr, 0xFFFF0000u);
+    CHECK_EQ(t.At(64, 64), 0xFFFF0000u);
+    t.Triangle(cam, g1, nullptr, 0xFF0000FFu);
+    t.Triangle(cam, g2, nullptr, 0xFF0000FFu);
+    CHECK_EQ(t.At(64, 64), 0xFFFF0000u);
+
+    // a texture: see-through texels leave what's behind
+    const uint32_t clear[4] = { 0, 0, 0, 0 };
+    Texture tex{ clear, 2, 2 };
+    uint32_t out = 0;
+    CHECK(!Sample(tex, 1, 1, out));
+    const Vertex h1[3] = { { -20, -20, 70, 0, 0 }, { 20, -20, 70, 2, 0 }, { 20, 20, 70, 2, 2 } };
+    t.Triangle(cam, h1, &tex);
+    CHECK_EQ(t.At(64, 64), 0xFFFF0000u);
+    // and solid ones are drawn, smoothly between texels
+    const uint32_t two[2] = { 0xFF000000u, 0xFFFFFFFFu };
+    Texture grad{ two, 2, 1 };
+    CHECK(Sample(grad, 1.0, 0.5, out));
+    CHECK(((out >> 16) & 255) > 100 && ((out >> 16) & 255) < 156);
+
+    // averaged down: an all-one-colour target resolves to that colour
+    std::vector<uint32_t> pic(64 * 64);
+    Target u(64, 64, 2);
+    u.Clear(0xFF204060u);
+    u.Resolve(pic.data());
+    CHECK_EQ(pic[0], 0xFF204060u);
+}

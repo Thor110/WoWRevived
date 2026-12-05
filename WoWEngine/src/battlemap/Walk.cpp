@@ -19,8 +19,10 @@
 
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_log.h>
+#include <SDL3/SDL_timer.h>
 
 #include "core/Bmp.h"
+#include "core/Raster3D.h"
 #include "frontend/Canvas.h"
 
 namespace wow
@@ -237,6 +239,91 @@ namespace wow
             }
         }
         SDL_Log("Walk about: the field drawn (%d x %d), %d x %d texels, %zu standing columns", pw, ph, walk.texW, walk.texH, walk.spans.size());
+        walk.sprites.clear();
+        walk.frame.clear();
+        if (setup.walkDrawing == 1) WalkSprites();
+    }
+
+    void BattleMap::CaptureAlone(int ux, int uy, int w, int h, std::vector<uint32_t>& full, std::vector<uint32_t>& bare)
+    {
+        const int keepX = scrollX, keepY = scrollY;
+        const bool keepFog = fog.enabled;
+        fog.enabled = false;
+        capturing = true;
+        const int sy = land.ProjectY(uy, land.HeightAt(ux, uy));
+        // the object's point at (w / 2, h * 2 / 3) of the box, as CaptureBox puts it
+        scrollX = ux - w / 2;
+        scrollY = sy - h * 2 / 3;
+        full.assign(size_t(w) * size_t(h), 0);
+        bare.assign(full.size(), 0);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            captureGroundOnly = pass == 0;
+            Canvas c((pass == 0 ? bare : full).data(), w, h, res);
+            DrawLand(c);
+        }
+        capturing = captureGroundOnly = false;
+        fog.enabled = keepFog;
+        scrollX = keepX; scrollY = keepY;
+    }
+
+    // (round 545) each standing thing drawn alone, as the battle draws it, and kept as a picture: what differs from
+    // the ground's own picture, less its shadow (a pixel the ground's own, only darker), cropped to what's left
+    void BattleMap::WalkSprites()
+    {
+        constexpr int BoxW = 320, BoxH = 384;
+        std::vector<uint32_t> full, bare;
+        auto keep = [&](float x, float y) {
+            Walk::Sprite sp;
+            int x0 = BoxW, y0 = BoxH, x1 = -1, y1 = -1;
+            std::vector<uint32_t> px(full.size(), 0);
+            for (int j = 0; j < BoxH; j++)
+                for (int i = 0; i < BoxW; i++)
+                {
+                    const size_t at = size_t(j) * BoxW + size_t(i);
+                    const uint32_t f = full[at] & 0xFFFFFF, b = bare[at] & 0xFFFFFF;
+                    if (f == b) continue;
+                    // a shadow: each channel the ground's, scaled down alike
+                    const int fr = int(f >> 16), fg = int((f >> 8) & 255), fb = int(f & 255);
+                    const int br = int(b >> 16), bg = int((b >> 8) & 255), bb = int(b & 255);
+                    if (fr <= br && fg <= bg && fb <= bb && br + bg + bb > 30)
+                    {
+                        const double k = double(fr + fg + fb) / double(br + bg + bb);
+                        const bool alike = std::abs(fr - br * k) < 10 && std::abs(fg - bg * k) < 10 && std::abs(fb - bb * k) < 10;
+                        if (alike && k > 0.25 && k < 0.97) continue;
+                    }
+                    px[at] = 0xFF000000u | f;
+                    x0 = std::min(x0, i); x1 = std::max(x1, i); y0 = std::min(y0, j); y1 = std::max(y1, j);
+                }
+            if (x1 < 0) return;
+            sp.w = x1 - x0 + 1; sp.h = y1 - y0 + 1;
+            sp.ax = BoxW / 2 - x0; sp.ay = BoxH * 2 / 3 - y0;
+            sp.px.resize(size_t(sp.w) * size_t(sp.h));
+            for (int j = 0; j < sp.h; j++)
+                std::copy_n(&px[size_t(y0 + j) * BoxW + size_t(x0)], sp.w, &sp.px[size_t(j) * size_t(sp.w)]);
+            sp.x = x; sp.y = y;
+            sp.z = float(land.HeightAt(int(x), int(y)));
+            walk.sprites.push_back(std::move(sp));
+        };
+        for (size_t i = 0; i < units.size(); i++)
+        {
+            const Unit& u = units[i];
+            if (!u.started || u.hidden || u.under) continue;
+            captureUnit = int(i);
+            CaptureAlone(int(u.x), int(u.y), BoxW, BoxH, full, bare);
+            captureUnit = -1;
+            keep(u.x, u.y);
+        }
+        for (size_t i = 0; i < props.size(); i++)
+        {
+            const Prop& p = props[i];
+            if (!p.alive) continue;
+            captureOneProp = int(i);
+            CaptureAlone(int(p.x), int(p.y), BoxW, BoxH, full, bare);
+            captureOneProp = -1;
+            keep(p.x, p.y);
+        }
+        SDL_Log("Walk about: %zu standing things drawn for the 3D view", walk.sprites.size());
     }
 
     void BattleMap::WalkStep(int forward, int side, int turn, int rise, int look)
@@ -328,6 +415,7 @@ namespace wow
 
     void BattleMap::DrawWalk(Canvas& canvas) const
     {
+        if (setup.walkDrawing == 1) { DrawWalk3D(canvas); return; }
         uint32_t* px = canvas.Pixels();
         const int W = canvas.Width(), H = canvas.Height();
         if (walk.texW <= 0 || walk.texH <= 0) { canvas.Clear(0); return; }
@@ -425,6 +513,99 @@ namespace wow
 
 namespace wow
 {
+    // (round 545) the 3D drawing: the ground as triangles from its heights, its own picture on them; each standing
+    // thing its own picture upright on its point, facing the camera; drawn at twice the size and averaged down
+    void BattleMap::DrawWalk3D(Canvas& canvas) const
+    {
+        uint32_t* out = canvas.Pixels();
+        const int W = canvas.Width(), H = canvas.Height();
+        if (walk.texW <= 0 || walk.texH <= 0) { canvas.Clear(0); return; }
+        const int step = Walk::Step;
+        auto groundAt = [&](float x, float y) {
+            const int i = std::clamp(int(x) / step, 0, walk.texW - 1), j = std::clamp(int(y) / step, 0, walk.texH - 1);
+            return float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
+        };
+        r3d::Camera cam;
+        cam.x = walk.x; cam.y = walk.y; cam.z = groundAt(walk.x, walk.y) + walk.eye;
+        cam.yaw = walk.angle;
+        cam.fov = 70;
+        const double focal = double(W) * 0.5 / std::tan(35.0 * Pi / 180.0);
+        if (walk.orbit)
+            cam.pitch = std::atan2(cam.z - double(groundAt(walk.fx, walk.fy)), double(walk.dist)) * 180.0 / Pi;
+        else
+            cam.pitch = -std::atan(double(walk.pitch) * double(H) / 480.0 / focal) * 180.0 / Pi;
+        // the picture kept while nothing moves
+        const float key[7] = { float(cam.x), float(cam.y), float(cam.z), float(cam.yaw), float(cam.pitch), float(W), float(H) };
+        auto sight = [&] {
+            const int mx = W / 2, my = H / 2;
+            for (int k = -4; k <= 4; k++)
+            {
+                if (mx + k >= 0 && mx + k < W) out[size_t(my) * size_t(W) + size_t(mx + k)] = 0xFFE0E0E0u;
+                if (my + k >= 0 && my + k < H) out[size_t(my + k) * size_t(W) + size_t(mx)] = 0xFFE0E0E0u;
+            }
+        };
+        if (walk.frame.size() == size_t(W) * size_t(H) && std::equal(key, key + 7, walk.frameKey))
+        {
+            std::copy(walk.frame.begin(), walk.frame.end(), out);
+            sight();
+            return;
+        }
+        const uint64_t started = SDL_GetTicksNS();
+        r3d::Target target(W, H, 2);
+        const float light = std::clamp(sun.ambient + sun.strength * 0.5f, 0.15f, 1.0f);
+        target.Sky(cam, Mix(0xFF0A0F1Eu, 0xFF5A82B4u, light), Mix(0xFF1E1E28u, 0xFFB4C3CDu, light));
+        // the ground: a vertex every 8 texels (16 world units), the picture's texel at each point
+        const r3d::Texture ground{ walk.ground.data(), walk.texW, walk.texH, true };
+        constexpr int Stride = 8;
+        const double reach = (walk.orbit ? double(walk.dist) : 0.0) + 3500.0;
+        for (int j = 0; j + Stride < walk.texH; j += Stride)
+            for (int i = 0; i + Stride < walk.texW; i += Stride)
+            {
+                const double cx = (i + Stride / 2) * step, cy = (j + Stride / 2) * step;
+                if (std::hypot(cx - cam.x, cy - cam.y) > reach) continue;
+                auto vert = [&](int ii, int jj) {
+                    r3d::Vertex v;
+                    v.x = ii * step; v.y = jj * step;
+                    v.z = walk.height[size_t(jj) * size_t(walk.texW) + size_t(ii)];
+                    v.u = ii + 0.5; v.v = jj + 0.5;
+                    return v;
+                };
+                const r3d::Vertex a = vert(i, j), b = vert(i + Stride, j), c = vert(i + Stride, j + Stride), d = vert(i, j + Stride);
+                const r3d::Vertex t1[3] = { a, b, c }, t2[3] = { a, c, d };
+                target.Triangle(cam, t1, &ground);
+                target.Triangle(cam, t2, &ground);
+            }
+        // the standing things: upright on their point, square to the view, a picture's pixel a world unit
+        double r[3], u[3], f[3];
+        cam.Axes(r, u, f);
+        for (const Walk::Sprite& sp : walk.sprites)
+        {
+            if (std::hypot(double(sp.x) - cam.x, double(sp.y) - cam.y) > reach) continue;
+            const r3d::Texture tex{ sp.px.data(), sp.w, sp.h, false };
+            auto corner = [&](double px, double py) {
+                const double dx = px - sp.ax, dy = sp.ay - py;
+                r3d::Vertex v;
+                v.x = sp.x + r[0] * dx + u[0] * dy;
+                v.y = sp.y + r[1] * dx + u[1] * dy;
+                v.z = sp.z + r[2] * dx + u[2] * dy;
+                v.u = px; v.v = py;
+                return v;
+            };
+            const r3d::Vertex a = corner(0, 0), b = corner(sp.w, 0), c = corner(sp.w, sp.h), d = corner(0, sp.h);
+            const r3d::Vertex t1[3] = { a, b, c }, t2[3] = { a, c, d };
+            // (pulled toward the camera by what of it hangs below its point, so its foot isn't lost in the ground)
+            const double bias = 24.0 + double(sp.h - sp.ay);
+            target.Triangle(cam, t1, &tex, 0, bias);
+            target.Triangle(cam, t2, &tex, 0, bias);
+        }
+        target.Resolve(out);
+        walk.frame.assign(out, out + size_t(W) * size_t(H));
+        std::copy(key, key + 7, walk.frameKey);
+        // (how long a new picture takes: logged when WOWENGINE_WALK_TIME is set)
+        if (std::getenv("WOWENGINE_WALK_TIME")) SDL_Log("Walk about: drawn in %.1f ms", double(SDL_GetTicksNS() - started) / 1e6);
+        sight();
+    }
+
     // (round 364, the Colours menu's model page) the first started unit of `type` drawn as the battle draws it, cut
     // out of the ground: the view centred on it, drawn once with the ground alone and once with everything (as walk
     // about's capture), the w x h box round it keeping the pixels that differ (0 where nothing stands)

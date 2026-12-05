@@ -98,6 +98,7 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
+            int walkDrawing = 1;    // (round 545) [Modern] "Walk about drawing": 0 the cut-outs (round 326), 1 in 3D
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
             bool placeHologram = false;
@@ -1241,12 +1242,23 @@ namespace wow
             // 270 the original's way, up the map); x, y, eye, angle and the horizon follow from these each frame
             bool orbit = false;
             float fx = 0, fy = 0, dist = 700, tilt = 44;
+            // (round 545) the 3D drawing: each standing thing's own picture (drawn alone, cropped), its point on the
+            // ground at (ax, ay) in it; and the last picture made, kept while the camera stays put
+            struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; };
+            std::vector<Sprite> sprites;
+            mutable std::vector<uint32_t> frame;
+            mutable float frameKey[7] = {};
             static constexpr int Step = 2;
         } walk;
         mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
         mutable int captureUnit = -1;       // (round 364) CutOut: only this unit drawn (with its parts)
         mutable int captureProps = -1;      // (round 512) CutOutScenery: only the props from this one on drawn
+        mutable int captureOneProp = -1;    // (round 545) only this prop drawn (the 3D walk's pictures)
         bool CaptureBox(int x, int y, int w, int h, std::vector<uint32_t>& out);  // CutOut's drawing, the view on x, y
+        // (round 545) the same, the drawing only as large as the box needs, and the ground's own picture too
+        void CaptureAlone(int x, int y, int w, int h, std::vector<uint32_t>& full, std::vector<uint32_t>& bare);
+        void WalkSprites();                 // the 3D drawing's pictures, one a standing thing
+        void DrawWalk3D(Canvas& canvas) const;
         void WalkToggle(bool orbit = false);
         void WalkCapture();
         void OrbitPan(float forward, float side);       // (round 544) the point looked at moved, the way the view faces

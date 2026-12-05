@@ -919,6 +919,7 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **Walk about in true 3D**: with Walk about on, the battle paused is drawn as smooth 3D ground with every building, tree and machine standing as a clean picture facing you; [Modern] "Walk about drawing" = 0 for the older look.
 - **The battle from above, turned**: with Walk about on, Shift+F8 looks down on the paused battle at the game's own angle; arrows pan, Ctrl+Left / Right turns it round, the wheel zooms.
 - **Phase 3 done**: how the war map looks, every part an option, off by default; checked in all five languages at 640 x 480.
 - **Real lakes and borders**: a real earth can have a water file beside its heights (its lakes kept as lakes) and a regions file (its sectors following real counties or countries, joined to fit the count).

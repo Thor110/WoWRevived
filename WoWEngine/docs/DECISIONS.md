@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 545
+
+- **The owner: "excellent work, repo updated, continue"**, after round 544's view from above and the owner's "just in
+  your screenshots it look very jagged is all": so this round is the true 3D renderer for Walk about
+  (src/core/Raster3D: triangles, a depth buffer, smooth texture sampling, drawn at twice the size and averaged down).
+  The ground is a mesh from its heights (a corner every 16 world units, painted with the captured ground); each
+  standing thing (each unit and prop, captured alone, its shadow left out) is a picture standing upright and turning
+  to face the camera. No edge is jagged, on foot or from above.
+- **Faced to the camera, not cut into columns**: a picture that turns with you never thins to a stick from the side;
+  it always shows the game's own face, which is honest until the models come (the units next as their WOF meshes, the
+  buildings after as their IOB models made clean, as round 544 decided).
+- **Its own setting, [Modern] "Walk about drawing", 1 by default**: Walk about itself stays off by default, so the
+  original is untouched; with it on the new drawing is the one to see, and 0 keeps rounds 326-544's cut-outs.
+- **The cost**: a fresh picture takes about 0.1 s in software at any size measured (640 x 480 and 1280 x 960, headless);
+  it's drawn only when the camera moves (the last picture kept by the camera's place), and the battle is paused, so
+  it's fine for looking round. Faster drawing (the GPU) is left for when the battle runs in it (4.3).
+
 ## Round 544
 
 - **The owner: "I think it really just needs pan with a key combo to rotate maybe or something like that"**: the

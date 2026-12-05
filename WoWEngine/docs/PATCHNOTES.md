@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-545 (round 545, v0.3.4 update 545)
+
+- **Walk about drawn in true 3D, clean and smooth** (V034-PLAN.md Phase 4, with Walk about on): the ground is smooth
+  triangles from the battle map's own heights, painted with its own colours, and every building, tree, tripod and
+  machine stands as a clean upright picture of itself that turns to face you, all drawn at twice the size and
+  averaged down so no edge is jagged. On foot and from above (Shift+F8) alike.
+- A new setting, [Modern] "Walk about drawing": 1 (the default) the 3D drawing, 0 the old column cut-outs of rounds
+  326-544.
+- Still to come: the vehicles and tripods as their own 3D models, then the buildings as their models made clean.
+
 ## WoWEngine-update-544 (round 544, v0.3.4 update 544)
 
 - **The battle from above, turned to any side** (V034-PLAN.md Phase 4, with Walk about on): Shift+F8 on the battle

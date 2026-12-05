@@ -23,6 +23,10 @@ middle of the view, and turned to any side.
   Home ............. back to the game's own way and angle
   V ................ down onto the ground, walking
 
+The view is drawn in 3D: smooth ground from the battle map's heights, and every building, tree and machine a clean
+picture of itself standing up and turning to face you. [Modern] "Walk about drawing" = 0 brings back the older
+column drawing.
+
 Nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
 games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,
