@@ -198,7 +198,7 @@ budget times how firmly it's held) grow with it; each home is a fortress with a 
 in its slot at once, and from there it's a campaign like any other: the war map AI, research, pods and the rest run
 as they always do. A random campaign has no intro movie (it has no story to introduce).
 
-**Map preview** (round 510, [Modern] "Map preview", off by default): the Skirmish menu and its More choices show the
+**Map preview** (round 510, [Modern] "Map preview", on by default since round 558): the Skirmish menu and its More choices show the
 earth the game will play on in the menu's left margin. A war map's or made earth's start comes from
 `warmap::SkirmishOwners` (src/warmap/SkirmishStart.cpp), the very function WarMap::MakeSkirmishCampaign makes its
 sectors from, with every random choice resolved from the seed as Start will: each sector in its side's colour (the

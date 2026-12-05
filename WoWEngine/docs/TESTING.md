@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 558) Windows: make_release.bat from the "x64 Native Tools Command Prompt": out\WoWEngine-v0.3.4\resources\original
+  has WoW_patched.exe, Smackw32.dll and _inmm.dll. An install from the discs: HumanMartianPlaylist.m3u8 in the main
+  folder listing the eight tracks; from .iso images (no music): no playlist; the .bin/.cue given later: the playlist.
 - [ ] (round 557) Windows: the launcher's Options, Play with: the original game, with a WoWRevived.ini that already
   chose it; Human or Martian starts WoW_patched.exe (no "_inmm.dll was not found"). Delete _inmm.dll from the game's
   folder and resources\original: the launcher names it and doesn't start.
@@ -651,7 +654,8 @@ Humans and one as the Martians: readme/README-MULTIPLAYER.txt says how to play. 
 
 - **Installer**: an Italian and a French install from their discs (the manual copied as `wotw-man-italian-v1.pdf` /
   `wotw-man-french-v1.pdf` beside TEXT.ojd); an English install (`wotw-man-english-v1.pdf` from resources); the
-  playlist `HumanMartianPlaylist.m3u8` in the main folder either way.
+  playlist `HumanMartianPlaylist.m3u8` in the main folder either way (since round 558 written by the install, listing
+  only the tracks it ripped; none without music).
 - **Ground impacts**: a shell or rocket landing on open ground shows its impact (the crater, smoke and light parts).
 - **Firing effect**: rockets' and mortars' flashes at their record's length, not drawn out to the target.
 - **A builder lost**: a construction vehicle killed part way through a building, the building destroyed with it;

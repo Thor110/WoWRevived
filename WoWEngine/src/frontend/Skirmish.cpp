@@ -153,7 +153,9 @@ namespace wow
     std::unique_ptr<MapPreviewMenu> FrontEnd::SkirmishPreviewMenu(int id, const skirmish::Settings& choices)
     {
         auto m = std::make_unique<MapPreviewMenu>(id, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7);
-        m->on = ini.GetBool("Modern", "Map preview", false);
+        // (round 558, the owner: "just make it an on by default ... presuming the base wowengine extras have been enabled")
+        // on by default with WoW Engine's options on ([Modern] "Modern options", whose switch sets it with the rest)
+        m->on = ModernOn() && ini.GetBool("Modern", "Map preview", true);
         if (!m->on) return m;
         // the colours, as hex (RRGGBB) in [Colours]: the classic green for the Humans and red for the Martians
         auto colour = [&](const char* key, uint32_t fallback) {

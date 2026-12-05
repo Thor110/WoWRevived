@@ -53,6 +53,34 @@ def build(preset):
     run(['cmake', '--build', '--preset', preset])
 
 
+ORIGINAL_DLLS = ('Smackw32.dll', '_inmm.dll')
+
+
+def original_dlls():
+    """(round 558) WoWRevived's Smackw32.dll and _inmm.dll for the release's resources/original: those already there
+    (the workflow builds them in), else built from ../WoWPatches with CMake as 32-bit Windows DLLs (Visual Studio's
+    generator, -A Win32) into out/build/patches. Exits naming what's missing when they can't be made."""
+    there = ROOT / 'resources' / 'original'
+    if all((there / name).exists() for name in ORIGINAL_DLLS):
+        return {}       # (copied with the folder already)
+    patches = REPO / 'WoWPatches'
+    build_dir = ROOT / 'out' / 'build' / 'patches'
+    if not shutil.which('cmake'):
+        sys.exit('CMake isn\'t on the PATH, so the original game\'s DLLs (' + ', '.join(ORIGINAL_DLLS) + ') can\'t be built from '
+                 'WoWPatches. Run this from the "x64 Native Tools Command Prompt", or build WoWPatches (Release, Win32) and '
+                 'put the two DLLs in WoWEngine/resources/original.')
+    env = dict(os.environ)
+    env.pop('CMAKE_GENERATOR', None)     # (the Visual Studio generator, which takes -A Win32; not a preset's Ninja)
+    print('> building WoWPatches (32-bit) for the original game\'s DLLs')
+    subprocess.run(['cmake', '-S', str(patches), '-B', str(build_dir), '-A', 'Win32'], cwd=ROOT, check=True, env=env)
+    subprocess.run(['cmake', '--build', str(build_dir), '--config', 'Release'], cwd=ROOT, check=True, env=env)
+    made = {name: build_dir / 'Release' / name for name in ORIGINAL_DLLS}
+    missing = [name for name, path in made.items() if not path.exists()]
+    if missing:
+        sys.exit('WoWPatches built, but without ' + ', '.join(missing) + ' (looked in ' + str(build_dir / 'Release') + ')')
+    return made
+
+
 def find_seven_zip():
     for name in ('7z', '7z.exe', '7za'):
         if shutil.which(name):
@@ -259,6 +287,14 @@ def main():
             (out / 'resources' / 'original').mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, out / 'resources' / 'original' / source.name)
             print('  resources/original/' + source.name)
+        # (round 558, the owner: "I am also still not seeing smackw32 or _inmm in my locally installed version and
+        # packaged out/0.3.4 build") the two DLLs WoW_patched.exe needs, built here from WoWPatches (32-bit, as the
+        # workflow does) when resources/original doesn't have them already; a release without them can't start the
+        # original game, so it isn't made
+        if (ROOT / 'resources' / 'original' / 'WoW_patched.exe').exists():
+            for name, path in original_dlls().items():
+                shutil.copy2(path, out / 'resources' / 'original' / name)
+                print('  resources/original/' + name + ' (built from WoWPatches)')
 
     # (round 381, the owner) a WoWInstaller shortcut beside the programs for each system, so it's plain where to
     # begin: it starts WoWLauncher, which installs the game from the discs and then takes the shortcut away
@@ -327,7 +363,8 @@ def main():
         (out / 'Multiverse' / 'Scripts').mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, out / 'Multiverse' / 'Scripts' / source.name)
         print('  Multiverse/Scripts/' + source.name)
-    for extra in ('HumanMartianPlaylist.m3u8', 'wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
+    # (round 558) the playlist no longer shipped: the install writes it (src/install/Installer.cpp, WritePlaylist)
+    for extra in ('wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
         source = ROOT / 'resources' / extra
         if source.exists():
             shutil.copy2(source, out / 'resources' / extra)

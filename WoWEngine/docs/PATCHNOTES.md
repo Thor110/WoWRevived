@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-558 (round 558, v0.3.4 update 558)
+
+- **The playlist written by the install**: HumanMartianPlaylist.m3u8 is no longer shipped in resources and copied;
+  the install writes it in the main folder, listing only the music tracks it ripped (no playlist without music), and
+  the launcher brings it up to date when the music comes later (the discs or .bin/.cue images given afterwards).
+- **The original game's DLLs in a release made at home**: tools/make_release.py (make_release.bat) builds Smackw32.dll
+  and _inmm.dll from WoWPatches (32-bit) into the release's resources\original on Windows when they aren't there, as
+  the GitHub workflow always has; a release that can't have them isn't made, and says why.
+- **Map preview on by default**: the Skirmish menus show the war map the game will play on, changing with the
+  settings ([Modern] "Map preview" = 0 turns it off; the Original preset does too).
+
 ## WoWEngine-update-557 (round 557, v0.3.4 update 557)
 
 - **The original game from the launcher (Windows)**: WoW_patched.exe and its two DLLs (Smackw32.dll, _inmm.dll) are

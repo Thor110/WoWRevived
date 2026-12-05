@@ -5,6 +5,41 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 558
+
+- **The owner: "I don't think we should keep the playlist in both resources and copy it to the main folder, that seems
+  a bit redundant doesnt it, shouldnt we just create it instead in the installer as a fresh file"**, and **"may as
+  well only do it if the music rip is successful as well"**: the install writes it (WritePlaylist), only the tracks on
+  disk, none at all without music; the shipped copy is gone.
+- **The owner: "I am also still not seeing smackw32 or _inmm in my locally installed version and packaged out/0.3.4
+  build"**: only the workflow built them; make_release.py now builds them from WoWPatches on Windows when
+  resources/original lacks them (the published zip had them), and refuses to make a release without them.
+- **The owner: "it should always be 4 per disc trackwise but if thats how it works thats how it works, only the ripped
+  tracks sounds like it could do different numbers which is cool in theory at least and maybe the code all becomes
+  reusable amongst sieve/altengine/wowengine etc"**: the playlist lists the tracks found (four a disc on a good rip).
+- **The owner: "we also still I believe need to make sure that the minimaps are shown on large screens for things like
+  skirmish so players have something to look at when they are looking around the menus, something that changes as
+  they change the settings, this should appear in all menus except for the main campaign original game start
+  campaign menu first button etc ... I thought this was already done, maybe it partially is or is a toggle?"**: it is
+  a toggle (round 510, [Modern] "Map preview", off by default) on the Skirmish and More choices pages only, at the 640 x
+  480 margin's size. **The owner: "just make it an on by default I guess would be the simple solution"**: on by
+  default (the Modern Gameplay pages are full; the ini and the Original preset turn it off).
+- **The owner: "it should be on by default presuming the base wowengine extras have been enabled but again can be
+  toggled off etc as per the all rules are settings and ini options type rules"**: on only with [Modern] "Modern
+  options" on (whose switch sets it with the rest), its own key off as well.
+- **The owner: "didnt we already have a more central one that linked to the editor and seed controls in a live way"**:
+  the earth editor's (Skirmish, the Custom earth row; round 371, 452, 457): the same earth, made on its own thread
+  (PumpEarthPreview), large and live with the seed and shape controls; the Skirmish menus' margin shows that earth
+  small.
+- **The owner: "it should be possible to remove menu options for the mods through an ini system and add them through
+  the scripting system preferably, that way people can customise both the original and the mod releases as freely as
+  they like ... comment them out in an ini and have menu options disappear or appear in the original wowengine as a
+  user, just because why not and it showcases or demonstrates the modding system and scripting system for adding new
+  ones, it can have a built in set of example files like all the other things"**: TASKLIST U2 (round 415's menus a mod
+  lays out), taken up next. The owner: "it was essentially like all possible menu configs or layouts would become a part of the ini or a
+  different ini file": every menu's layout written out in an ini of its own, the engine's own the default; **"like a
+  WoWEngine.ini besides a WoWLauncher.ini for example"**: the game's menus in one file, the launcher's in another.
+
 ## Round 557
 
 - **The owner on the release's resources folder: "at some point that and its language forks should become its own

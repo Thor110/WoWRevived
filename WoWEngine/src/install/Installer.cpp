@@ -357,11 +357,38 @@ namespace wow::install
             if (!removeTextFolder || textFolder.empty()) return;
             std::error_code ec;
             for (const char* code : { "EN", "FR", "DE", "IT", "ES" }) fs::remove(textFolder / (std::string("TEXT-") + code + ".ojd"), ec);
-            // (and the playlist and English manual, moved to the main folder or not wanted: CopyExtras)
-            for (const char* name : { "HumanMartianPlaylist.m3u8", "wotw-man-english-v1.pdf" }) fs::remove(textFolder / name, ec);
+            // (and the English manual, copied to the main folder or not wanted: CopyExtras)
+            fs::remove(textFolder / "wotw-man-english-v1.pdf", ec);
             if (fs::is_empty(textFolder, ec)) fs::remove(textFolder, ec);
             textFolder.clear();
         }
+    }
+
+    // the playlist: each disc's music, tracks 2-5 (the music folders the install makes, MusicFolder), as WoWRevived's.
+    // (Round 558, the owner: "may as well only do it if the music rip is successful as well") only the tracks the
+    // install has ripped, and no playlist at all when it has none
+    void WritePlaylist(const fs::path& target)
+    {
+        std::string text = "#EXTM3U\n#HumanMartianPlaylist.m3u8\n";
+        int tracks = 0;
+        std::error_code ec;
+        for (Side side : { Side::Human, Side::Martian })
+            for (int track = 2; track <= 5; track++)
+            {
+                const std::string name = "0" + std::to_string(track) + " Track0" + std::to_string(track) + ".wav";
+                if (!fs::is_regular_file(target / MusicFolder(side) / name, ec) || fs::file_size(target / MusicFolder(side) / name, ec) == 0) continue;
+                text += std::string(MusicFolder(side)) + "\\" + name + "\n";
+                tracks++;
+            }
+        if (tracks == 0) return;
+        const fs::path file = target / "HumanMartianPlaylist.m3u8";
+        {
+            std::ifstream in(file, std::ios::binary);
+            const std::string there((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            if (there == text) return;
+        }
+        std::ofstream out(file, std::ios::binary);
+        out << text;
     }
 
     void SetTextFolder(fs::path folder, bool removeAfter)
@@ -370,11 +397,13 @@ namespace wow::install
         removeTextFolder = removeAfter;
     }
 
-    // (update 265, the owner) WoWRevived's music playlist into the main folder, and its English manual for an
+    // (update 265, the owner) WoWRevived's music playlist in the main folder, and its English manual for an
     // English install (the French and Italian discs bring their own, TargetPath), from the folder the updated texts
-    // come from; the release's copies go with that folder afterwards (RemoveTextFolder)
+    // come from. (Round 558, the owner: "shouldnt we just create it instead in the installer as a fresh file") the
+    // playlist written here, the install's music folders in order, rather than shipped in resources and copied
     void CopyExtras(const fs::path& target)
     {
+        WritePlaylist(target);
         if (textFolder.empty()) return;
         IniStore ini;
         ini.Load((target / IniStore::FileName()).string());
@@ -385,7 +414,6 @@ namespace wow::install
             const fs::path from = textFolder / name;
             if (fs::is_regular_file(from, ec)) fs::copy_file(from, target / name, fs::copy_options::overwrite_existing, ec);
         };
-        copy("HumanMartianPlaylist.m3u8");
         const std::string lower = Lower(language);
         if (lower.rfind("en", 0) == 0) copy("wotw-man-english-v1.pdf");
         // (round 422, TASKLIST C0h) the German and Spanish manuals, never scanned, remade from the English one

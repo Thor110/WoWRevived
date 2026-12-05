@@ -4,7 +4,7 @@
 // Humans green, the Martians red, no one grey; [Colours] "Map Humans", "Map Martians", "Map no one"), and under it a bar
 // of the three shares. A war map's start is warmap::SkirmishOwners, the same the game makes it from; a battle shows its
 // sector in the defenders' colour and the sector the attack comes from in the attackers'. Shown with [Modern]
-// "Map preview" (off by default), in the menu's left margin.
+// "Map preview" (on by default since round 558), in the menu's left margin.
 #pragma once
 
 #include "frontend/Menu.h"

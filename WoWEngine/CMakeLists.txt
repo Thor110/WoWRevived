@@ -123,7 +123,7 @@ set_source_files_properties(third_party/stb_vorbis.c third_party/cgltf.c third_p
 # in its version manifest so saves, records and builds name it. (Round 418, the owner: the version chain kept in order:
 # it's the round's number, raised with each zip, and tests/CoreTests.cpp checks it against docs/PATCHNOTES.md's newest
 # entry and SIEVE-UPDATES.md's newest row, so the three can't drift apart again; it had stood at 370 since round 370.)
-set(WOWENGINE_UPDATE 557)
+set(WOWENGINE_UPDATE 558)
 configure_file(src/Version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/Version.h @ONLY)
 
 # --- installer: copies the game from the discs or their images and rips the music (no SDL) ---
@@ -153,7 +153,7 @@ if(WOW_BUILD_TESTS)
         tests/SkirmishTests.cpp
         tests/HooksTests.cpp
     )
-    target_link_libraries(wowtests PRIVATE wowcore)
+    target_link_libraries(wowtests PRIVATE wowcore wowinstall)     # (round 558: the install's playlist)
     target_include_directories(wowtests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/../WoWPatches/Common)
     target_compile_definitions(wowtests PRIVATE WOWENGINE_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME unit COMMAND wowtests)
@@ -309,8 +309,9 @@ if(TARGET SDL3::SDL3)
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/TEXT-${text_language}.ojd $<TARGET_FILE_DIR:WoWLauncher>/resources/TEXT-${text_language}.ojd)
             endif()
         endforeach()
-        # (update 265) WoWRevived's playlist and English manual, which the install puts in the main folder
-        foreach(extra HumanMartianPlaylist.m3u8 wotw-man-english-v1.pdf wotw-man-german-v1.pdf wotw-man-spanish-v1.pdf)
+        # (update 265) WoWRevived's manuals, which the install puts in the main folder (the playlist written by the
+        # install itself since round 558)
+        foreach(extra wotw-man-english-v1.pdf wotw-man-german-v1.pdf wotw-man-spanish-v1.pdf)
             if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/${extra})
                 add_custom_command(TARGET WoWLauncher POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/resources/${extra} $<TARGET_FILE_DIR:WoWLauncher>/resources/${extra})

@@ -3,6 +3,8 @@
 #include "core/Campaign.h"
 #include "core/Hooks.h"
 #include "core/SaveFile.h"
+#include "install/Installer.h"
+#include <filesystem>
 
 #include <cstring>
 #include <fstream>
@@ -197,4 +199,26 @@ TEST("launcher: the original game's files brought in before every start (round 5
     CHECK(launch != std::string::npos);
     CHECK(sync < launch);
     CHECK(text.find("{ \"WoW_patched.exe\", \"Smackw32.dll\", \"_inmm.dll\" }") != std::string::npos);
+}
+
+TEST("install: the playlist written by the install, only the ripped tracks (round 558)")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "wowtests-playlist";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "Music-Human", ec);
+    // no music: no playlist
+    wow::install::WritePlaylist(dir);
+    CHECK(!fs::exists(dir / "HumanMartianPlaylist.m3u8"));
+    // two tracks ripped (an empty file isn't one): those two, in order
+    std::ofstream(dir / "Music-Human" / "02 Track02.wav", std::ios::binary) << "RIFF";
+    std::ofstream(dir / "Music-Human" / "04 Track04.wav", std::ios::binary) << "RIFF";
+    std::ofstream(dir / "Music-Human" / "05 Track05.wav", std::ios::binary).flush();
+    wow::install::WritePlaylist(dir);
+    std::ifstream in(dir / "HumanMartianPlaylist.m3u8", std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK_EQ(text, std::string("#EXTM3U\n#HumanMartianPlaylist.m3u8\nMusic-Human\\02 Track02.wav\nMusic-Human\\04 Track04.wav\n"));
+    in.close();
+    fs::remove_all(dir, ec);
 }
