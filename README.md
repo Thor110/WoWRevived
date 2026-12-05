@@ -919,8 +919,9 @@ network match.
   mod or puts it in the game's folder ( the original kept as X.ojd.original ).
 - A replay keeps the data it was played with ( your edits saved as mods among it ) and nothing is saved while one
   plays: the editors and the save slots refuse, so a replay can't overwrite anything.
+- **The right button in 3D**: the battle's right-click menu opens in the 3D view, and Build places the building where you point (or, riding, where the sight is). The mirrored building backs are gone (they doubled the Command Post).
 - **Ride a unit**: in Walk about, R puts you in a tank or tripod: the arrows drive it, Space fires; Martians ride inside the unused Martian HUD from the game's files.
-- **The battle in 3D**: in Walk about, P lets the battle run in the 3D view with clicks to select and order, C follows the fighting, L shows what's still a picture; buildings are mirrored at the back.
+- **The battle in 3D**: in Walk about, P lets the battle run in the 3D view with clicks to select and order, C follows the fighting, L shows what's still a picture.
 - **Walk about's buildings in 3D**: buildings and houses are their own 3D models in Walk about (open at the back), the views glide into each other, and building OBJs can be exported (`wowdump --obj`) and replaced in texture packs.
 - **Walk about's units in 3D**: the machines, guns and tripods are their own 3D models in Walk about, solid from every side; [Modern] "Walk about drawing" = 1 for upright pictures instead.
 - **Walk about in true 3D**: with Walk about on, the battle paused is drawn as smooth 3D ground with every building, tree and machine standing as a clean picture facing you; [Modern] "Walk about drawing" = 0 for the older look.

@@ -635,11 +635,11 @@ namespace wow
         walk.missing = !walk.missing;
         walk.frame.clear();
         if (!walk.missing) { SDL_Log("Walk about: what's missing no longer shown"); return; }
-        int sprites = 0, back = 0, walls = 0, pack = 0, own = 0;
+        int sprites = 0, pack = 0, own = 0;
         for (const Walk::Sprite& sp : walk.sprites) sprites += !sp.half;
-        for (const Walk::ModelFace& m : walk.faces) { own += m.kind == 0; back += m.kind == 1; walls += m.kind == 2; pack += m.kind == 3; }
-        SDL_Log("Walk about, what's missing (L): %d standing pictures (red), %d model faces, %d mirrored back faces (blue), "
-                "%d closing walls (purple), %d faces from the texture pack (green)", sprites, own, back, walls, pack);
+        for (const Walk::ModelFace& m : walk.faces) { own += m.kind == 0; pack += m.kind == 3; }
+        SDL_Log("Walk about, what's missing (L): %d standing pictures (red), %d model faces, %d faces from the texture "
+                "pack (green)", sprites, own, pack);
         for (const auto& [name, n] : walk.pictures) SDL_Log("  a picture: %s x %d", name.c_str(), n);
     }
 
@@ -650,17 +650,18 @@ namespace wow
         SDL_Log(walk.watching ? "Walk about: watching, the view following the fighting (C to stop, Home back)" : "Walk about: watching stopped");
     }
 
-    bool BattleMap::WalkPick(int px, int py, double& wx, double& wy, int* unit) const
+    bool BattleMap::WalkPick(int px, int py, double& wx, double& wy, int* unit, bool groundOnly) const
     {
         if (unit) *unit = -1;
         const int W = walk.lastW, H = walk.lastH;
         if (W <= 0 || H <= 0 || walk.texW <= 0) return false;
-        const r3d::Camera cam = PoseCamera(walk.lastPose, W);
+        // (round 550) the camera as it is now (riding, it moves with the unit between frames drawn)
+        const r3d::Camera cam = PoseCamera(ViewPose(W, H), W);
         // a unit under the mouse: the nearest whose middle (its point, a little up) is within its size on the screen
         double r[3], u[3], f[3];
         cam.Axes(r, u, f);
         double best = 1e300;
-        for (size_t i = 0; i < units.size(); i++)
+        for (size_t i = 0; i < units.size() && !groundOnly; i++)
         {
             const Unit& un = units[i];
             if (!un.started || un.hidden || un.under || int(i) == walk.ride) continue;
@@ -705,10 +706,10 @@ namespace wow
         return false;
     }
 
-    bool BattleMap::WalkMouse(int& px, int& py, bool press)
+    bool BattleMap::WalkMouse(int& px, int& py, bool press, bool groundOnly)
     {
         double wx = 0, wy = 0;
-        if (!WalkPick(px, py, wx, wy)) return false;
+        if (!WalkPick(px, py, wx, wy, nullptr, groundOnly)) return false;
         const int sy = land.ProjectY(int(wy), land.HeightAt(int(wx), int(wy)));
         if (press) ScrollTo(int(wx) - viewW / 2, sy - viewH / 2);
         const int vx = int(wx) - scrollX, vy = sy - scrollY;
@@ -770,6 +771,43 @@ namespace wow
         const r3d::Camera cam = PoseCamera(walk.lastPose, W);
         double r[3], u[3], f[3];
         cam.Axes(r, u, f);
+        // (round 550, 4.3) the placement tool in the 3D view: its footprint on the ground, green where it can go and
+        // red where not (a fence's or wall's line from its anchor), as the battle's outline
+        if (tool)
+        {
+            uint32_t* out = canvas.Pixels();
+            auto line3 = [&](double x0, double y0, double x1, double y1, uint32_t colour) {
+                const int n = std::max(2, int(std::hypot(x1 - x0, y1 - y0) / 4));
+                double lx = 0, ly = 0;
+                bool have = false;
+                for (int k = 0; k <= n; k++)
+                {
+                    const double t = double(k) / n, wx = x0 + (x1 - x0) * t, wy = y0 + (y1 - y0) * t;
+                    double sx, sy, d;
+                    if (!cam.Project(wx, wy, double(WalkGround(float(wx), float(wy))) + 1.5, W, H, sx, sy, d)) { have = false; continue; }
+                    if (have)
+                    {
+                        const int m = std::max(1, int(std::max(std::abs(sx - lx), std::abs(sy - ly))));
+                        for (int q = 0; q <= m; q++)
+                        {
+                            const int ix = int(lx + (sx - lx) * q / m), iy = int(ly + (sy - ly) * q / m);
+                            for (int oy = 0; oy < 2; oy++)
+                                if (ix >= 0 && ix < W && iy + oy >= 0 && iy + oy < H) out[size_t(iy + oy) * size_t(W) + size_t(ix)] = colour;
+                        }
+                    }
+                    lx = sx; ly = sy; have = true;
+                }
+            };
+            const PlaceTool& t = *tool;
+            const uint32_t green = 0xFF20E020u, red = 0xFFE02020u;
+            const double h = t.size * 0.5;
+            const uint32_t c = (t.mode == 4 || t.scenery ? t.ok : t.endOk) ? green : red;
+            line3(t.cx - h, t.cy - h, t.cx + h, t.cy - h, c);
+            line3(t.cx + h, t.cy - h, t.cx + h, t.cy + h, c);
+            line3(t.cx + h, t.cy + h, t.cx - h, t.cy + h, c);
+            line3(t.cx - h, t.cy + h, t.cx - h, t.cy - h, c);
+            if (t.mode != 4 && !t.scenery && t.presses % 2 == 1) line3(t.ax, t.ay, t.cx, t.cy, t.lineOk ? green : red);
+        }
         for (const Unit& un : units)
         {
             if (!un.started || un.hidden || un.under) continue;
@@ -861,13 +899,14 @@ namespace wow
         {
             const Unit& u = units[i];
             if (!u.started || u.hidden || u.under || !Own(u.players) || u.group < 0 || size_t(u.group) >= selected.size()) continue;
+            if (IsBuilding(u)) continue;            // (round 550) machines only: a building isn't ridden
             if (selected[size_t(u.group)]) { pick = int(i); break; }
         }
         if (pick < 0 && walk.lastW > 0)
         {
             double wx = 0, wy = 0;
             int at = -1;
-            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at) && at >= 0 && Own(units[size_t(at)].players)) pick = at;
+            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at) && at >= 0 && Own(units[size_t(at)].players) && !IsBuilding(units[size_t(at)])) pick = at;
         }
         if (pick < 0) { SDL_Log("Walk about: select one of your units (or put the sight on one) to ride it"); return; }
         if (walk.hudLayout < 0)
@@ -963,6 +1002,22 @@ namespace wow
         if (!walk.running || walk.ride >= 0) return false;
         const int hx = HudX(px), hy = HudY(py);
         return GroupIconAt(hx, hy) >= 0 || InMinimap(hx, hy);
+    }
+
+    bool BattleMap::WalkRawMouse(int px, int py) const
+    {
+        if (!walk.on) return false;
+        if (!popup.empty() || infoPage || endBox) return true;
+        return setup.build && setup.build->WindowOpen() && setup.build->WindowHit(HudX(px), HudY(py)) >= 0;
+    }
+
+    void BattleMap::WalkRideAim()
+    {
+        if (walk.ride < 0 || !tool || walk.lastW <= 0 || !popup.empty()) return;
+        int px = walk.lastW / 2, py = walk.lastH / 2;
+        if (!WalkMouse(px, py, true, true)) return;        // (the ground under the sight, not a unit's point)
+        mouseX = ViewX(px);
+        mouseY = ViewY(py);
     }
 
     void BattleMap::WalkToMinimap(int hx, int hy)
@@ -1075,8 +1130,9 @@ namespace wow
         }
         if (!fromPack)
         {
+            // (round 550, the owner: "get rid of the mirroring as well in general": round 548's mirrored backs made
+            // a second roof on buildings that aren't the same front and back, so the picture's own faces only)
             mesh = BuildIobMesh(im->model, IsoObject::HalfWidth(im->model), IsoObject::OffsetY(im->model));
-            CloseIobMesh(mesh, setup.walkBacks);        // (round 548) the backs closed
         }
         return &walk.iobMeshes.emplace(im, std::move(mesh)).first->second;
     }
@@ -1131,12 +1187,10 @@ namespace wow
                 m.v[k].u = c.u; m.v[k].v = c.v;
                 const size_t li = size_t(f.patch) * 3 + size_t(k);
                 m.v[k].light = 4.0 * (f.patch >= 0 ? (li < im.lights.size() ? double(im.lights[li]) : 32.0) : flatLight);
-                if (f.kind == 2) m.v[k].light *= 0.75;      // (a wall closing an edge: in its own shade)
                 u0 = std::min(u0, c.u); u1 = std::max(u1, c.u); v0 = std::min(v0, c.v); v1 = std::max(v1, c.v);
             }
             // (round 548) the closing faces behind the picture's own where they meet
-            m.bias = f.kind == 1 ? -3.0 : f.kind == 2 ? -6.0 : 0.0;
-            m.kind = f.patch < 0 ? 3 : f.kind;
+            m.kind = f.patch < 0 ? 3 : 0;
             const int pw = mesh->picture.width, ph = mesh->picture.height;
             m.tex.u0 = std::clamp(int(std::floor(u0)), 0, pw - 1); m.tex.u1 = std::clamp(int(std::ceil(u1)) - 1, m.tex.u0, pw - 1);
             m.tex.v0 = std::clamp(int(std::floor(v0)), 0, ph - 1); m.tex.v1 = std::clamp(int(std::ceil(v1)) - 1, m.tex.v0, ph - 1);
@@ -1187,6 +1241,7 @@ namespace wow
         if (walk.ride >= 0)
         {
             WalkRideUpdate();
+            WalkRideAim();          // (round 550) the placement tool at the sight
             // held keys: the drive given again every 10 updates while Up / W is down, the view turned smoothly
             if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.ride >= 0)
             {
@@ -1450,7 +1505,7 @@ namespace wow
             if (walk.missing && m.kind != 0)
             {
                 r3d::Indexed t = m.tex;
-                t.tint = m.kind == 1 ? 0xFF3060FFu : m.kind == 2 ? 0xFFB040FFu : 0xFF30E040u;
+                t.tint = 0xFF30E040u;
                 target.Triangle(cam, m.v, t, m.bias);
             }
             else target.Triangle(cam, m.v, m.tex, m.bias);

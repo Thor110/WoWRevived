@@ -100,11 +100,10 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
-            int walkBacks = 1;
             // (round 549, the owner) riding: [Modern] "Ride view" 0 first person, 1 third person (behind and above it);
             // "Martian HUD layout" 0-3 (the corner pieces' arrangements, H while riding); "Martian HUD sight" 0 the
             // small cross, 1 the HUD's two middle pieces round the middle, 2 the same at twice the size
-            int rideView = 0, hudLayout = 0, hudSight = 1;      // [Modern] "Walk about backs" (round 548): 0 open, 1 mirrored, 2 mirrored and walled
+            int rideView = 0, hudLayout = 0, hudSight = 1;
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
@@ -1286,6 +1285,9 @@ namespace wow
             float rideEye = 40;
             float rideBack = 0, rideUp = 0;     // (third person) how far behind and above it the camera is
             bool rideThird = false;
+            // (round 550, 4.3) the mouse in the panels' space as it is on the 3D view (the popup opens there and its
+            // items are hit there, not at the ground point the battle is told of); -1 none yet
+            int rawHx = -1, rawHy = -1;
             int hudLayout = -1, hudSight = 1;   // -1: not yet taken from the settings (the first ride)
             std::map<std::string, int> pictures;    // what's drawn as a picture, by name, for the checklist
             size_t staticSprites = 0, staticFaces = 0;      // the props' pictures and faces, first in each list
@@ -1314,16 +1316,21 @@ namespace wow
         // (round 548, 4.3) the mouse in the 3D view: the point of the ground under it (a unit's own point if it's on
         // one), and the mouse made the battle view's there (the view scrolled to it when a button's pressed), so
         // selecting and ordering work as in the battle's own view
-        bool WalkPick(int px, int py, double& wx, double& wy, int* unit = nullptr) const;
+        bool WalkPick(int px, int py, double& wx, double& wy, int* unit = nullptr, bool groundOnly = false) const;
         void WalkRide();                    // (round 549) R: into the selected unit (or the one in the sight), or out
         void WalkRideKey(int forward, int turn, bool fire);
         void WalkRideUpdate();
         void DrawHudPiece(Canvas& canvas, int gtype, int cx, int cy, bool turn, int scale, int x, int y) const;
-        bool WalkMouse(int& px, int& py, bool press);
+        bool WalkMouse(int& px, int& py, bool press, bool groundOnly = false);
         void DrawWalkMarks(Canvas& canvas) const;
         // (round 549) the panels over the running 3D view: a point on them (the group icons, the minimap), and the
         // minimap's point made the 3D camera's
         bool WalkOnPanels(int px, int py) const;
+        // (round 550) a point the battle's panels take as it is (the popup open, the Build List under it, a page or
+        // the end box up): not made the ground's
+        bool WalkRawMouse(int px, int py) const;
+        // (round 550) riding with the placement tool: the sight is where it's put
+        void WalkRideAim();
         void WalkToMinimap(int hx, int hy);
         void WalkWatching(bool on);
         void DrawWalk3D(Canvas& canvas) const;

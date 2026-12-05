@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-550 (round 550, v0.3.4 update 550)
+
+- **The right button in the 3D view** (V034-PLAN.md 4.3, with Walk about on and the battle running): holding the
+  right button opens the battle's menu where the mouse is, and its orders work as in the battle. Build opens the
+  Build List; the building is a footprint on the 3D ground, green where it fits and red where not, that follows the
+  mouse, and a click places it.
+- **Building from a ridden unit**: riding a construction machine, the right button opens its menu; the building's
+  footprint sits where the sight is, so you aim it by turning, and a click places it.
+- **The doubled Command Post fixed**: the mirrored backs added in round 548 put a second roof on the Command Post
+  and closed its sandbag corners into squares. The mirroring is taken out (with [Modern] "Walk about backs"):
+  buildings in the 3D view are their own pictures' faces, open behind.
+
 ## WoWEngine-update-549 (round 549, v0.3.4 update 549)
 
 - **Ride a unit** (V034-PLAN.md 4.6, with Walk about on): in the 3D view, R puts you in a unit (the first one

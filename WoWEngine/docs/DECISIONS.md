@@ -5,6 +5,32 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 550
+
+- **The owner: "excellent work, repo updated, continue"**: the last part of 4.3, the right button's menu in the 3D
+  view, with riding (the owner, round 549: "I guess you can right click menu as units as well so as a constructor you
+  could right click build and place from first person").
+- **The right button's menu is the battle's own, opened where the mouse is on the 3D view**: the battle is told the
+  ground (or unit) under the mouse, as a left click is, so the menu is about what's there and the selection; but the
+  menu is a panel, so it's laid out at the mouse's place on the screen, and while it (or the Build List under the
+  mouse, an information page or the end box) is up, the mouse is the panels' as it is, not made the ground's. The
+  placement tool follows the ground point under the mouse; its outline is drawn on the 3D ground as a footprint
+  (green, red), not the battle's 2D hologram.
+- **Riding, the sight places**: the right button's menu is about the ridden unit (it's made the selection), and the
+  placement tool's point is the ground under the sight, so turning the unit aims the building; a click puts it there.
+  Buildings and gun emplacements aren't ridden (a click had picked one: the Command Post's gun).
+- **The 3D view's picks use the camera as it is now**, not the one last drawn: riding, the camera moves with the
+  unit between the frames drawn, and the sight's ground point was taken through the old camera. The sight's point for
+  placing is the ground's only (a unit near the sight no longer takes it).
+- **The mirroring taken out** (the owner, seeing the Command Post: "I am also seeing two instances of the human hq in
+  one location which is rendering incorrectly in your screenshots", then "turn off the mirroring altogether", "that is
+  the problem, get rid of the mirroring as well in general"): it was round 548's mirrored backs. The Command Post is
+  one unit (type 58: the bunker Cp_bunk.iob, its tower, its tin hut and four sandbag corners, all drawn by the
+  battle as the original draws them); mirrored front to back, its bunker's roof stood in front of the bunker as a
+  second roof, the hut doubled and the sandbag corners closed into squares. Mirroring is only right for buildings the
+  same front and back, so it's gone, with its option ([Modern] "Walk about backs") and the closing walls: buildings
+  are their picture's own faces, open behind, until a texture pack's model closes them (MODELS.md).
+
 ## Round 549
 
 - **The owner: "work through as much of phase 4 and what remains in general next as we push through the remaining

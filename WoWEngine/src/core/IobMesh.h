@@ -32,7 +32,7 @@ namespace wow
         // ground point under the building's screen point (x east, y south, z up) and its place in the picture
         struct Corner { double x = 0, y = 0, z = 0, u = 0, v = 0; };
         // patch -1: a face of a replacement model (IobMeshFromPieces), lit from its own slope rather than a patch's
-        // kind (round 548, CloseIobMesh): 0 the picture's own, 1 one mirrored front to back, 2 a wall closing an open edge
+        // kind: 0 the picture's own (round 548 also made 1 mirrored backs and 2 closing walls; taken out in round 550)
         struct Face { int patch = 0; std::array<Corner, 3> c; int kind = 0; };
         std::vector<Face> faces;
     };
@@ -41,15 +41,6 @@ namespace wow
     // OffsetY): the picture's patch (0, 0) at (x - halfWidth, y + offsetY)
     IobMesh BuildIobMesh(const IobModel& m, int halfWidth, int offsetY);
 
-    // (round 548, V034-PLAN.md 4.5) the sides the game never drew, closed: the game's camera looks up the map (north),
-    // so a picture holds the faces turned south and up. how 1: each of those mirrored front to back about the
-    // building's middle (y' = 2 middle - y), so the back is the front again (right for the symmetric buildings most
-    // are); how 2: that, and each open edge whose outside faces away from the game's camera (north, east or west,
-    // never toward it, so nothing new stands in front of what the game drew) dropped to the ground as a wall, its
-    // colours the edge's, which closes the sides the camera saw edge-on (a box's east and west walls). New faces are
-    // kind 1 and 2; drawn behind the picture's own where they meet (the 3D view's depth bias). Fitted meshes only (a
-    // texture pack's model is the modeller's, closed or not).
-    void CloseIobMesh(IobMesh& mesh, int how);
 
     // Replacement models (round 547, the owner: "if we make overridding IOBS with OBJS easy as the OBJ format is
     // already supported for WOF replacements it should be simple"; docs/MODELS.md). The OBJ is in world units from

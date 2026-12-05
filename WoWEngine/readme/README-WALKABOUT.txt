@@ -15,7 +15,7 @@ On the battle map:
   V ................ look down from above instead (below)
   P ................ let the battle run on round you (again: pause it); while it runs, click to select and order
   C ................ watch: up above, the camera following the fighting
-  L ................ show what's still a picture (red) and the buildings' made-up backs (blue)
+  L ................ show what's still a picture (red) and a texture pack's models (green)
   R ................ ride the selected unit (or the one in the middle): Up / W on, Down / S stop,
                      Left / Right turn, Space fire, + / - look, R out, Escape out and back to the battle,
                      V first / third person (Page Up / Down: the camera nearer, farther),
@@ -42,7 +42,7 @@ game's own pictures: from the game's angle they look as they always do, turned t
 where the game never drew them. Trees stay pictures. Every change of view glides: F8 eases out of the battle's
 view and back into it (centred on what you were looking at), V eases down and up, Home back to the game's angle.
 
-Turned round, a building's back is its front mirrored ([Modern] "Walk about backs" = 0 leaves it open).
+Turned round, a building's back is open: the game never drew it (a texture pack's model can close it).
 
 Unless you press P, nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite

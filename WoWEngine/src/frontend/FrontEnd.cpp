@@ -3191,7 +3191,6 @@ namespace wow
         if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
         s.walkDrawing = std::clamp(ini.GetInt("Modern", "Walk about drawing", 3), 0, 3);     // (rounds 545-547)
-        s.walkBacks = std::clamp(ini.GetInt("Modern", "Walk about backs", 1), 0, 2);         // (round 548)
         s.rideView = std::clamp(ini.GetInt("Modern", "Ride view", 0), 0, 1);                  // (round 549)
         s.hudLayout = std::clamp(ini.GetInt("Modern", "Martian HUD layout", 0), 0, 8);
         s.hudSight = std::clamp(ini.GetInt("Modern", "Martian HUD sight", 1), 0, 2);

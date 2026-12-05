@@ -2953,7 +2953,24 @@ namespace wow
     void BattleMap::OnMouseMove(int px, int py)
     {
         // (round 548) the battle running in the 3D view: the mouse made the battle view's at the ground under it
-        if (walk.on && walk.running && !walk.leaving && !WalkOnPanels(px, py) && !WalkMouse(px, py, false)) return;
+        if (walk.on)
+        {
+            walk.rawHx = HudX(px); walk.rawHy = HudY(py);
+            if (!walk.running || walk.leaving) return;
+            if (WalkRawMouse(px, py))
+            {
+                // (round 550) over the popup or the Build List: the panels' own hover, the mouse as it is
+                hudMouseX = walk.rawHx; hudMouseY = walk.rawHy;
+                if (setup.build && setup.build->WindowOpen()) setup.build->WindowHover(hudMouseX, hudMouseY);
+                const int was = popupHover;
+                popupHover = PopupItemAt(hudMouseX, hudMouseY);
+                if (popupHover >= 0 && popupHover != was) sounds.push_back(0x194);
+                if (popupHover >= 0) popupOpenRow = popup[size_t(popupHover)].row;
+                return;
+            }
+            if (walk.ride >= 0) return;         // (riding: the sight is the unit's, the mouse only for the panels)
+            if (!WalkOnPanels(px, py) && !WalkMouse(px, py, tool.has_value(), tool.has_value())) return;
+        }
         // (the mouse comes in the picture's pixels: the panels are hit in their space, the land in its view)
         const int x = ViewX(px), y = ViewY(py);
         const int hx = HudX(px), hy = HudY(py);
@@ -3054,7 +3071,7 @@ namespace wow
         // (round 497, a developer's) WOWENGINE_PLACE=<tick>,<type>: the Build List's placement of that type started at
         // that tick, as if chosen from a Build List, so the placement's look can be seen in a headless run
         static const std::pair<int, int> placeAt = [] { int t = -1, ty = 0; if (const char* e = std::getenv("WOWENGINE_PLACE")) std::sscanf(e, "%d,%d", &t, &ty); return std::pair<int, int>{ t, ty }; }();
-        if (placeAt.first >= 0 && ticks == placeAt.first && !setup.network) StartPlacing(placeAt.second);
+        if (placeAt.first >= 0 && ticks == placeAt.first && !setup.network) { StartPlacing(placeAt.second); SDL_Log("Placing (WOWENGINE_PLACE) type %d at tick %d", placeAt.second, ticks); }
         // (update 309, docs/SKIRMISH.md "Checking a seed") WOWENGINE_BATTLE_CHECKSUMS=1: the battle's state every
         // 30 ticks in the log, so two runs of one seed can be compared line by line
         static const bool checksums = std::getenv("WOWENGINE_BATTLE_CHECKSUMS") != nullptr;
@@ -3361,7 +3378,9 @@ namespace wow
     void BattleMap::LayOutPopup(int x, int y)
     {
         // (x, y are in the land's view; the popup is a panel)
-        LayOutPopupRows(popup, ViewToHudX(x), ViewToHudY(y), hudW, hudH);
+        // (round 550) in the 3D view, where the mouse is on it (x, y are the ground's point under it)
+        if (walk.on && walk.rawHx >= 0) LayOutPopupRows(popup, walk.rawHx, walk.rawHy, hudW, hudH);
+        else LayOutPopupRows(popup, ViewToHudX(x), ViewToHudY(y), hudW, hudH);
         popupOpenRow = -1;
     }
 
@@ -3506,8 +3525,17 @@ namespace wow
     {
         // (round 548, V034-PLAN.md 4.3) the battle running in the 3D view: a click selects and orders as in the
         // battle's own view, at the ground (or the unit) under the mouse; paused, the 3D view takes no clicks
-        if (walk.on && (!walk.running || walk.leaving || walk.ride >= 0)) return std::nullopt;
-        if (walk.on && WalkOnPanels(px, py))
+        if (walk.on && (!walk.running || walk.leaving)) return std::nullopt;
+        if (walk.on) { walk.rawHx = HudX(px); walk.rawHy = HudY(py); }
+        if (walk.on && WalkRawMouse(px, py)) {}     // (round 550) the popup, the Build List: hit as they are
+        else if (walk.on && walk.ride >= 0)
+        {
+            // (round 550) riding: only the placement tool takes a click, put at the sight
+            if (!tool) return std::nullopt;
+            px = walk.lastW / 2; py = walk.lastH / 2;
+            if (!WalkMouse(px, py, down, true)) return std::nullopt;
+        }
+        else if (walk.on && WalkOnPanels(px, py))
         {
             // (round 549) the minimap moves the 3D view's camera there; the group icons work as in the battle
             if (InMinimap(HudX(px), HudY(py)))
@@ -3710,8 +3738,25 @@ namespace wow
     // 0x204 / 0x205: held, the popup (above); let go quickly, 0x73 (Cancel) to the selection
     std::optional<Command> BattleMap::OnRightButton(int px, int py, bool down)
     {
-        if (walk.on) return std::nullopt;       // (round 548: the battle's menu isn't drawn in the 3D view)
-        const int x = HudX(px), y = HudY(py);     // (only the popup, a panel, is hit here)
+        // (round 550, V034-PLAN.md 4.3) the battle running in the 3D view: the right button's menu as in the battle,
+        // opened where the mouse is, about the unit (or ground) under it; riding, about the unit ridden
+        if (walk.on)
+        {
+            if (!walk.running || walk.leaving || walk.glideLeft > 0) return std::nullopt;
+            walk.rawHx = HudX(px); walk.rawHy = HudY(py);
+            if (walk.ride >= 0 && down && popup.empty() && size_t(walk.ride) < units.size())
+            {
+                const Unit& me = units[size_t(walk.ride)];
+                ClearSelection();
+                if (me.group >= 0 && size_t(me.group) < selected.size()) selected[size_t(me.group)] = true;
+            }
+            if (popup.empty() && !tool)
+            {
+                int gx = walk.ride >= 0 ? walk.lastW / 2 : px, gy = walk.ride >= 0 ? walk.lastH / 2 : py;
+                if (WalkMouse(gx, gy, true)) { mouseX = ViewX(gx); mouseY = ViewY(gy); }
+            }
+        }
+        const int x = walk.on ? walk.rawHx : HudX(px), y = walk.on ? walk.rawHy : HudY(py);     // (only the popup, a panel, is hit here)
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page)
         // (round 463, the owner: "drag release has a right click potential to cancel unit placement rather than drop
         // the unit or building") the right button while dragging puts everything back where it was; on the U
@@ -3791,7 +3836,8 @@ namespace wow
         {
             DrawWalk(canvas);
             // (round 549, 4.3) the battle running in the 3D view: its panels (the group icons, the minimap) over it
-            if (walk.running && walk.ride < 0 && walk.glideLeft == 0 && setup.walkDrawing >= 1)
+            if (walk.running && walk.glideLeft == 0 && setup.walkDrawing >= 1 &&
+                (walk.ride < 0 || !popup.empty() || (setup.build && setup.build->WindowOpen())))
                 LayPanels(canvas.Pixels(), cw, ch, hudW, hudH, panelUnder, panelPixels, [&](uint32_t* pixels, int w, int h) {
                     Canvas panels(pixels, w, h, res);
                     DrawPanels(panels);

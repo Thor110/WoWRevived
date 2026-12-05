@@ -71,13 +71,18 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 550) With [Modern] "Walk about" = 1, Shift+F8 on a battle, P, select a construction vehicle, hold the
+  right button on the 3D view: the battle's menu opens at the mouse; Build, pick a building: a green or red footprint
+  on the 3D ground follows the mouse, a click places it. Ride the construction vehicle (R), hold the right button: its
+  menu; Build: the footprint is where the sight is, a click places it. The Command Post from any side: one bunker,
+  one tower, four sandbag corners (no second roof).
 - [ ] (round 549) With [Modern] "Walk about" = 1, Shift+F8 on a battle, P: the group icons and minimap are over
   the view; a click on the minimap takes the view there. Select a tank, R: the view is from the tank; Up drives it on,
   Left / Right turn it, Down stops it, Space fires; R gets out. On the Martian side (faction=1), riding a tripod
   shows the green Martian HUD frame; H changes its corners (9 ways: by name, one piece in all four, turned), G its sight
   (a ring round the middle, doubled, the cross); V third person, the unit seen from behind, Page Up / Down nearer and farther.
 - [ ] (round 548) With [Modern] "Walk about" = 1, Shift+F8 on a battle, then Q / E round to the far side: the
-  buildings are whole from behind (mirrored); L tints the pictures red and the backs blue and lists the pictures in
+  buildings are open from behind (round 550: the mirroring taken out); L tints the pictures red and lists the pictures in
   WoWEngine.log. P: the battle runs, things move and fire, the bursts and smoke see-through; click a unit, it's
   marked, click the ground, it goes there. C: the camera follows the fighting. F8 back to the battle.
 - [ ] (round 547) With [Modern] "Walk about" = 1, F8 on a battle: the view starts as the battle looks and glides

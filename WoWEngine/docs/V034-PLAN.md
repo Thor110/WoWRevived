@@ -544,12 +544,16 @@ Round 549 (the same): riding a unit (4.6) through the battle's own orders, the u
 round a ridden Martian, the group icons and minimap over the running 3D view (4.3). Left in Phase 4: the right
 button's menu in the 3D view (4.3), the demo battles and replays in watching (4.4). Next: Phase 5.
 
+Round 550 (the owner: "continue"): the right button's menu in the 3D view and building from it, riding too (4.3
+done); round 548's mirrored backs taken out (they doubled the Command Post; the owner: "get rid of the mirroring").
+Left in Phase 4: the demo battles and replays in watching (4.4).
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
-- [~] 4.3 (round 548: P runs the battle in the 3D view, clicks select and order; round 549: the group icons and minimap over it; next the right button's menu in it, riding too: a construction unit's Build placed at the sight) The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
+- [x] 4.3 (round 548: P runs the battle in the 3D view, clicks select and order; round 549: the group icons and minimap over it; round 550: the right button's menu, Build placed on the 3D ground, riding too at the sight) The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
 - [~] 4.4 (round 548: C, watching, the camera following the fighting; next the demo battles and replays in it) A cinematic flythrough (V9): a key or button in a battle to sit back and watch, the demo battles, replays
-- [x] 4.5 (rounds 546-548: units, buildings, their backs mirrored) Walk about's models seen from any side (WALKABOUT.md step 4)
+- [x] 4.5 (rounds 546-548: units, buildings; round 550: the mirrored backs taken out, open behind) Walk about's models seen from any side (WALKABOUT.md step 4)
 - [x] 4.6 (round 549: R rides a unit, arrows and Space through the battle's orders, the Martian HUD round a Martian) A lead unit taken in hand, first person (round 456, the owner, an end-game idea, not a far-future one: "making
   it so that you can take control of individual or lead units in a first person way, such as martian tripods, there is
   the ps1 game to take example from ... though it has most of the same stuff but also some of its own stuff, but we

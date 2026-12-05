@@ -97,12 +97,14 @@ panels aren't in the 3D view yet.
 flying effects (else of the units) and the view slowly turns round it, the battle running. From walking, C goes up
 first. Home, V or C again stop it.
 
-**Backs (round 548)**: [Modern] "Walk about backs" 1 (the default): every face a building's picture holds is also
-mirrored front to back about the building's middle, which closes its back; 2 also drops each open edge facing away
+**Backs (round 548, taken out in round 550)**: every face a building's picture holds was also
+mirrored front to back about the building's middle (gone: on a building not the same front and back, such as the
+Command Post, the mirror stood in front as a second roof and closed its sandbag corners into squares; the owner: "get
+rid of the mirroring as well in general"). It was, which closes its back; 2 also drops each open edge facing away
 from the game's camera to the ground as a wall (good for plain boxes, wrong under overhangs); 0 leaves them open
 (core/IobMesh CloseIobMesh).
 
-**What's missing (round 548)**: L tints the standing pictures red, the mirrored backs blue, the walls purple and the
+**What's missing (round 548)**: L tints the standing pictures red and the
 texture pack's models green, and writes the list of what's a picture (by its IOB's name, or the unit's type) to
 WoWEngine.log: the models still to make.
 
@@ -121,6 +123,13 @@ into a ring round the middle (HUD-BM above, HUD-UM below) at their size (1, the 
 cross (0), [Modern]
 "Martian HUD sight". V: first or third person (behind and above it; Page Up / Down nearer and farther), [Modern]
 "Ride view". A flying machine rides at its own height; its height isn't flown by hand (the battle's own).
+
+**The right button (round 550)**: with the battle running in the 3D view, the right button held opens the battle's
+menu where the mouse is, about the unit under it (or the selection), and its items work as in the battle. Build opens
+the Build List over the 3D view; the building to place is a footprint on the 3D ground, green where it can go and red
+where not (a fence or wall's line from its anchor), following the mouse; a click puts it there. Riding, the right
+button's menu is about the unit ridden, and the footprint sits where the sight is (a click places it), so a
+construction machine can build from inside. Only machines are ridden (not a building or a gun emplacement).
 
 ## What it isn't yet, and the next steps
 
