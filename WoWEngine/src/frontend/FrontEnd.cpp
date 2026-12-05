@@ -3191,6 +3191,7 @@ namespace wow
         if (arena) { s.aiDepth[0] = arenaDepth[0]; s.aiDepth[1] = arenaDepth[1]; }
         s.walkAbout = ini.GetBool("Modern", "Walk about", false);     // (update 326, docs/WALKABOUT.md)
         s.walkDrawing = std::clamp(ini.GetInt("Modern", "Walk about drawing", 3), 0, 3);     // (rounds 545-547)
+        s.walkBacks = std::clamp(ini.GetInt("Modern", "Walk about backs", 1), 0, 2);         // (round 548)
         s.placeHologram = ini.GetBool("Modern", "Placement hologram", false);     // (round 497, docs/MODERN.md)
         // (update 331, PLAN I10; update 336: the game's own where it has them, frontend/Colours.cpp)
         s.hueHumans = Hue(0);

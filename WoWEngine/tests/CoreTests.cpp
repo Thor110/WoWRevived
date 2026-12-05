@@ -1133,3 +1133,25 @@ TEST("the 3D rasteriser's 8-bit textures: a shade table's levels, see-through co
     tg.Triangle(cam, v, t);
     CHECK((tg.At(16, 16) & 255u) >= 100u && (tg.At(16, 16) & 255u) <= 115u);
 }
+
+TEST("the 3D rasteriser's see-through pictures: half over what's there, the depth kept; a tint (round 548)")
+{
+    using namespace wow::r3d;
+    Camera cam;
+    cam.z = 100; cam.pitch = 90; cam.fov = 90;
+    Target tg(16, 16, 1);
+    tg.Clear(0xFF000000u);
+    const uint32_t red = 0xFFC80000u, blue = 0xFF0000C8u;
+    Vertex near[3] = { { -200, -200, 50, 0, 0 }, { 200, -200, 50, 1, 0 }, { 0, 200, 50, 0, 1 } };
+    Vertex far[3] = { { -200, -200, 0, 0, 0 }, { 200, -200, 0, 1, 0 }, { 0, 200, 0, 0, 1 } };
+    tg.Triangle(cam, far, nullptr, red);
+    const float d = tg.DepthAt(8, 8);
+    std::vector<uint32_t> px(4, blue);
+    Texture half{ px.data(), 2, 2, true, true };
+    tg.Triangle(cam, near, &half);
+    CHECK_EQ(tg.At(8, 8), 0xFF640064u);           // half red, half blue
+    CHECK_EQ(tg.DepthAt(8, 8), d);                // what was there still decides what's in front
+    Texture tinted{ px.data(), 2, 2, true, false, 0xFF00C800u };
+    tg.Triangle(cam, near, &tinted);
+    CHECK_EQ(tg.At(8, 8), 0xFF006464u);           // its own blue half the tint's green
+}

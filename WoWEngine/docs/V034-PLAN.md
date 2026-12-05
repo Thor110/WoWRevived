@@ -535,12 +535,17 @@ Round 547: done. The buildings and scenery are their IOB meshes in the 3D view (
 open, the owner's choice), the views glide into each other, and a texture pack's OBJ replaces a building's mesh
 (MODELS.md "Buildings"). Next: the backs filled, the trees as crossed pictures, the ground lit from its slopes.
 
-- [ ] 4.1 The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
+Round 548 (the owner: "work through as much of phase 4 and what remains in general next"): the backs mirrored
+(4.5), what's missing shown (4.2), the battle running in the 3D view with clicks that select and order (4.3), the
+camera following the fighting (4.4); the ground and trees left as they are (DECISIONS.md round 548). Next: riding a
+unit (4.6), the right button's menu and the panels in the 3D view (4.3), the demo battles in it (4.4).
+
+- [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
-- [ ] 4.2 The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
-- [ ] 4.3 The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
-- [ ] 4.4 A cinematic flythrough (V9): a key or button in a battle to sit back and watch, the demo battles, replays
-- [ ] 4.5 Walk about's models seen from any side (WALKABOUT.md step 4)
+- [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
+- [~] 4.3 (round 548: P runs the battle in the 3D view, clicks select and order; next the right button's menu and the panels in it) The battle map's view turned in a running battle (H1), the 3D toggle among the original's ways
+- [~] 4.4 (round 548: C, watching, the camera following the fighting; next the demo battles and replays in it) A cinematic flythrough (V9): a key or button in a battle to sit back and watch, the demo battles, replays
+- [x] 4.5 (rounds 546-548: units, buildings, their backs mirrored) Walk about's models seen from any side (WALKABOUT.md step 4)
 - [ ] 4.6 A lead unit taken in hand, first person (round 456, the owner, an end-game idea, not a far-future one: "making
   it so that you can take control of individual or lead units in a first person way, such as martian tripods, there is
   the ps1 game to take example from ... though it has most of the same stuff but also some of its own stuff, but we
@@ -556,6 +561,10 @@ open, the owner's choice), the views glide into each other, and a texture pack's
 - [ ] 5.2 Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [ ] 5.3 Bots by count and hookable (27, 27a, E2)
 - [ ] 5.4 Side swap's full swap (Q2); the demo's own menu (V5)
+- [ ] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
+  can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
+  makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
+  bridge tool also leans on Phase 4's models (the bridges are WOFs, seen in the 3D view)
 
 ## Phase 6: the community
 

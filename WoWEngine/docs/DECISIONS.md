@@ -5,6 +5,49 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 548
+
+- **The owner: "work through as much of phase 4 and what remains in general next as we push through the remaining
+  phases"**: Phase 4 in order of what it stands on. Done this round: the backs (4.5), the level viewer's checklist
+  (4.2), the battle running in the 3D view with clicks that select and order (4.3's first part), watching (4.4's
+  camera); 4.1 counted done (Walk about is that view: an option, off by default, the battle paused, a free camera,
+  the buildings in 3D, F8 straight back). Next: riding a unit (4.6), then Phase 5.
+- **The backs mirrored, not walled, by default**: two ways were tried on the battle's buildings seen from behind.
+  Mirroring each face the picture holds front to back about the building's middle closes nearly every building
+  well (the HQ's tower textured all round, the dome whole). Walls dropped from the open edges to the ground close a
+  plain box's sides, but an overhanging roof's edges drop walls outside what's under them (the tower became a grey
+  column), so they're the option 2, off by default. Both are behind the picture's own faces where they meet.
+- **The ground isn't lit again from its slopes and the trees stay pictures facing you** (both were on the list
+  after round 547): the ground's colours are the battle's own drawing of it, already lit by the game from its
+  slopes, so lighting it again would double the shading; a tree as two crossed pictures looks worse than one turned
+  to face you (it shows its edges and its seam), so the trees stay as they are until they have models (a texture
+  pack's OBJ for a tree's IOB already works, MODELS.md).
+- **Clicks in the 3D view go to the battle's own handling**: the ground (or the unit) under the mouse is found
+  (along the ray from the eye, or a unit within its size on the screen), the battle's view scrolled to it as a button
+  is pressed, and the click given to the battle as if made there; so selecting, boxes and move orders are the
+  game's own. The right button's menu and the panels aren't drawn in the 3D view yet, so the right button does
+  nothing there; that and the panels are next for 4.3. Clicks only while the battle runs (P): paused, the view is
+  a look, as before.
+- **See-through effects**: the battle draws its bursts and smoke at 50% (the blitter's halving). The 3D view draws
+  them last, half over what's there, their depth not kept (core/Raster3D: Texture::half).
+
+## After round 547
+
+- **The owner: "we should also at some point make sure we have a road drawing and train track drawing brush in the
+  battle map editor, so that people can freely draw roads and tracks in a modular manner, as well as bridges and the
+  like if we dont already have a straightforward system for these"**: planned (TASKLIST.md A6b). What there is now:
+  the clone brush (Shift+C picks up the ground under the mouse, C lays it down, round 409) can carry a road or a
+  track from the map's own painting, but there's no brush that draws one along a line; bridges (scenery types 445
+  Country, 446 City, 447 Railway, one WOF part each laid in segments, BATTLEMAP.md "Bridges") can be dragged in the
+  editor but not added from nothing; the Railway Platform (59) is left out of the editor's lists, as the original
+  crashes on it. The plan: a road brush and a track brush that draw along the mouse's path from modular pieces of
+  the original's own painted roads and rails (straights, bends, crossings and ends cut from the maps' ground, laid
+  turned to the path and joined at their ends), kept with the sector and undone with Ctrl+Z as the other brushes;
+  and a bridge tool that lays a Country, City or Railway bridge across water between two clicks (its segments
+  counted as the game counts them), joined to a road or track that reaches it.
+- **The owner: "yes fit it in as you go where makes the most sense"**: placed as V034-PLAN.md 5.6, in Phase 5 beside
+  5.5 (a battle map crafted as a game's starting level), since the brushes are the tools for crafting one.
+
 ## Round 547
 
 - **The owner: "the backs being missing is better than them being rendered as flat images when in 3D mode

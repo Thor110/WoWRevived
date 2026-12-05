@@ -13,6 +13,9 @@ On the battle map:
   O ................ fly slowly on and round (for filming)
   Shift ............ faster
   V ................ look down from above instead (below)
+  P ................ let the battle run on round you (again: pause it); while it runs, click to select and order
+  C ................ watch: up above, the camera following the fighting
+  L ................ show what's still a picture (red) and the buildings' made-up backs (blue)
 
 From above (Shift+F8 on the battle map, or V while walking): the battle seen from the game's own angle, round the
 middle of the view, and turned to any side.
@@ -35,7 +38,9 @@ game's own pictures: from the game's angle they look as they always do, turned t
 where the game never drew them. Trees stay pictures. Every change of view glides: F8 eases out of the battle's
 view and back into it (centred on what you were looking at), V eases down and up, Home back to the game's angle.
 
-Nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
+Turned round, a building's back is its front mirrored ([Modern] "Walk about backs" = 0 leaves it open).
+
+Unless you press P, nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
 games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,
 turned to a side, thin. The buildings as true 3D models are next (docs/V034-PLAN.md Phase 4). More is planned (riding and driving a unit): docs/WALKABOUT.md.

@@ -132,11 +132,17 @@ namespace wow::r3d
         {
             const FlatCtx& f = *static_cast<const FlatCtx*>(c);
             if (!f.tex) { out = f.colour; return true; }
-            return Sample(*f.tex, u, v, out);
+            if (!Sample(*f.tex, u, v, out)) return false;
+            if (f.tex->tint) out = 0xFF000000u | (((out & 0xFEFEFE) >> 1) + ((f.tex->tint & 0xFEFEFE) >> 1));
+            if (f.tex->half) out = (out & 0xFFFFFF) | 0x80000000u;      // (blended where it's written)
+            return true;
         }
         bool ShadeIndexed(const void* c, double u, double v, double light, uint32_t& out)
         {
-            return Sample(*static_cast<const Indexed*>(c), u, v, light, out);
+            const Indexed& t = *static_cast<const Indexed*>(c);
+            if (!Sample(t, u, v, light, out)) return false;
+            if (t.tint) out = 0xFF000000u | (((out & 0xFEFEFE) >> 1) + ((t.tint & 0xFEFEFE) >> 1));
+            return true;
         }
     }
 
@@ -221,6 +227,13 @@ namespace wow::r3d
                     const double tu = (wa * a.uz + wb * b.uz + wc * cc.uz) * z, tv = (wa * a.vz + wb * b.vz + wc * cc.vz) * z;
                     const double tl = (wa * a.lz + wb * b.lz + wc * cc.lz) * z;
                     if (!shader(ctx, tu, tv, tl, out)) continue;
+                    if ((out >> 24) < 0xFF)
+                    {
+                        // (round 548) half over what's there, each channel averaged; the depth left as it was
+                        const uint32_t was = colour[at];
+                        colour[at] = 0xFF000000u | (((was & 0xFEFEFE) >> 1) + ((out & 0xFEFEFE) >> 1));
+                        continue;
+                    }
                     colour[at] = out;
                     depth[at] = d;
                 }

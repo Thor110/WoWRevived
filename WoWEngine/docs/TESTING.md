@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 548) With [Modern] "Walk about" = 1, Shift+F8 on a battle, then Q / E round to the far side: the
+  buildings are whole from behind (mirrored); L tints the pictures red and the backs blue and lists the pictures in
+  WoWEngine.log. P: the battle runs, things move and fire, the bursts and smoke see-through; click a unit, it's
+  marked, click the ground, it goes there. C: the camera follows the fighting. F8 back to the battle.
 - [ ] (round 547) With [Modern] "Walk about" = 1, F8 on a battle: the view starts as the battle looks and glides
   into the view from above; the buildings and houses are solid models (open at the back when turned), trees still
   pictures; V glides to the ground and back; Home glides back to the game's angle; F8 glides back and the battle is

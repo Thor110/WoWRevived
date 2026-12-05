@@ -2824,8 +2824,11 @@ namespace wow
             case SDLK_E: case SDLK_PERIOD: WalkStep(0, 0, step * 3, 0, 0); break;
             case SDLK_EQUALS: case SDLK_PAGEUP: case SDLK_F24: WalkStep(0, 0, 0, 0, step); break;
             case SDLK_MINUS: case SDLK_PAGEDOWN: case SDLK_F23: WalkStep(0, 0, 0, 0, -step); break;
-            case SDLK_HOME: OrbitHome(); break;
-            case SDLK_V: WalkSwitch(); break;
+            case SDLK_HOME: walk.watching = false; OrbitHome(); break;
+            case SDLK_V: walk.watching = false; WalkSwitch(); break;
+            case SDLK_P: WalkRun(!walk.running); break;           // (round 548) the battle running in the view
+            case SDLK_C: WalkWatching(!walk.watching); break;     // (round 548) the view following the fighting
+            case SDLK_L: WalkMissing(); break;                    // (round 548) what's missing shown
             default: break;
             }
             return std::nullopt;
@@ -2837,6 +2840,9 @@ namespace wow
             switch (key)
             {
             case SDLK_V: WalkSwitch(); break;      // (round 544) up to the view from above, round the point ahead
+            case SDLK_P: WalkRun(!walk.running); break;           // (round 548) the battle running in the view
+            case SDLK_C: WalkSwitch(); WalkWatching(true); break; // (round 548) up, following the fighting
+            case SDLK_L: WalkMissing(); break;                    // (round 548) what's missing shown
             case SDLK_ESCAPE: WalkToggle(); break;
             case SDLK_UP: case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
             case SDLK_DOWN: case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;
@@ -2908,6 +2914,8 @@ namespace wow
 
     void BattleMap::OnMouseMove(int px, int py)
     {
+        // (round 548) the battle running in the 3D view: the mouse made the battle view's at the ground under it
+        if (walk.on && walk.running && !walk.leaving && !WalkMouse(px, py, false)) return;
         // (the mouse comes in the picture's pixels: the panels are hit in their space, the land in its view)
         const int x = ViewX(px), y = ViewY(py);
         const int hx = HudX(px), hy = HudY(py);
@@ -2996,7 +3004,8 @@ namespace wow
     void BattleMap::Update()
     {
         Crumb("battle map: update");
-        if (walk.on) { WalkUpdate(); return; }      // (update 326: walking about, the battle paused)
+        // (update 326: walking about, the battle paused; round 548: or running on round it, P)
+        if (walk.on) { WalkUpdate(); if (!walk.on || !walk.running || walk.glideLeft > 0) return; }
         if (editorPaused && setup.editor && !setup.network) { PausedUpdate(); return; }   // (round 480: the editor's pause)
         // (update 338, a developer's) WOWENGINE_DUMP_TICK=<tick> with WOWENGINE_WALK_DUMP=<file.bmp>: the whole
         // battlefield saved at that tick of any battle, a network match's too (only drawn: nothing in play changes)
@@ -3457,6 +3466,10 @@ namespace wow
 
     std::optional<Command> BattleMap::OnMouseButton(int px, int py, bool down)
     {
+        // (round 548, V034-PLAN.md 4.3) the battle running in the 3D view: a click selects and orders as in the
+        // battle's own view, at the ground (or the unit) under the mouse; paused, the 3D view takes no clicks
+        if (walk.on && (!walk.running || walk.leaving)) return std::nullopt;
+        if (walk.on && !WalkMouse(px, py, down)) return std::nullopt;
         const int x = ViewX(px), y = ViewY(py);       // the land's view
         const int hx = HudX(px), hy = HudY(py);       // the panels' space
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x202 closes the page, 0x4A41EF)
@@ -3650,6 +3663,7 @@ namespace wow
     // 0x204 / 0x205: held, the popup (above); let go quickly, 0x73 (Cancel) to the selection
     std::optional<Command> BattleMap::OnRightButton(int px, int py, bool down)
     {
+        if (walk.on) return std::nullopt;       // (round 548: the battle's menu isn't drawn in the 3D view)
         const int x = HudX(px), y = HudY(py);     // (only the popup, a panel, is hit here)
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x205 closes the page)
         // (round 463, the owner: "drag release has a right click potential to cancel unit placement rather than drop

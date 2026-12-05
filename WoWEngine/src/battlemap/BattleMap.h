@@ -100,6 +100,7 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
+            int walkBacks = 1;      // [Modern] "Walk about backs" (round 548): 0 open, 1 mirrored, 2 mirrored and walled
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
@@ -1246,11 +1247,12 @@ namespace wow
             float fx = 0, fy = 0, dist = 700, tilt = 44;
             // (round 545) the 3D drawing: each standing thing's own picture (drawn alone, cropped), its point on the
             // ground at (ax, ay) in it; and the last picture made, kept while the camera stays put
-            struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; };
+            struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; bool half = false; };
             std::vector<Sprite> sprites;
             // (round 546) the machines and tripods as their models: each face posed in the world, its texture in its
             // WOF's atlas through its shade table (levels: each table's level pointers, kept while walking)
-            struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; };
+            // kind (round 548): 0 a model's own, 1 a building's back mirrored, 2 a wall closing it, 3 a texture pack's
+            struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; double bias = 0; int kind = 0; };
             std::vector<ModelFace> faces;
             std::map<const ShadeTable*, std::vector<const uint32_t*>> levels;
             // (round 547) the buildings' meshes, one for each model (fitted to its picture, or the pack's OBJ)
@@ -1269,6 +1271,16 @@ namespace wow
             int glideLeft = 0, glideTotal = 0;      // updates
             bool leaving = false;                   // gliding back to the battle's own view, then to the battle
             static constexpr int GlideUpdates = 18;
+            // (round 548, V034-PLAN.md 4.3 / 4.4) the battle running in the 3D view (P), the units, their models and
+            // the flying effects made again each update, the buildings and scenery kept (made again when one goes);
+            // watching (C): the view from above following the fighting by itself, slowly turning
+            bool running = false, watching = false;
+            bool missing = false;           // (round 548, 4.2: L) what's still a picture or made up, tinted
+            std::map<std::string, int> pictures;    // what's drawn as a picture, by name, for the checklist
+            size_t staticSprites = 0, staticFaces = 0;      // the props' pictures and faces, first in each list
+            int propsAlive = 0;
+            std::map<std::tuple<int, int, const uint32_t*, bool>, Sprite> effectPics;   // by sprite, frame, colours, see-through
+            static constexpr int BoxW = 320, BoxH = 384;
             static constexpr int Step = 2;
         } walk;
         mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
@@ -1279,6 +1291,22 @@ namespace wow
         // (round 545) the same, the drawing only as large as the box needs, and the ground's own picture too
         void CaptureAlone(int x, int y, int w, int h, std::vector<uint32_t>& full, std::vector<uint32_t>& bare);
         void WalkSprites();                 // the 3D drawing's pictures, one a standing thing
+        // (round 548) its parts: the props (kept), the units and the flying effects (made again while it runs)
+        void WalkProps(std::vector<uint32_t>& full, std::vector<uint32_t>& bare);
+        void WalkUnits(std::vector<uint32_t>& full, std::vector<uint32_t>& bare);
+        void WalkKeep(float x, float y, const std::vector<uint32_t>& full, const std::vector<uint32_t>& bare);
+        void WalkEffects();
+        void WalkRefresh();
+        void WalkWatch();
+        void WalkRun(bool on);
+        void WalkMissing();
+        // (round 548, 4.3) the mouse in the 3D view: the point of the ground under it (a unit's own point if it's on
+        // one), and the mouse made the battle view's there (the view scrolled to it when a button's pressed), so
+        // selecting and ordering work as in the battle's own view
+        bool WalkPick(int px, int py, double& wx, double& wy) const;
+        bool WalkMouse(int& px, int& py, bool press);
+        void DrawWalkMarks(Canvas& canvas) const;
+        void WalkWatching(bool on);
         void DrawWalk3D(Canvas& canvas) const;
         void WalkModels(int unit);          // (round 546) a unit's WOF parts as faces for the 3D drawing
         // (round 547) a building's model as its mesh: the faces added; false (nothing added) if it has none

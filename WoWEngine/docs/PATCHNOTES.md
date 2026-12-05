@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-548 (round 548, v0.3.4 update 548)
+
+- **The battle runs in the 3D view** (V034-PLAN.md 4.3, with Walk about on): P in Walk about lets the battle go on
+  round you, the machines and tripods moving and fighting as their 3D models, the bursts, shells and smoke flying in
+  the air (the see-through ones blended as the battle blends them). With it running, a click selects a unit or a box
+  of them and a click on the ground orders them there, as in the battle's own view; the selected units are marked
+  with their corners and health bars.
+- **Watching** (4.4): C turns the view from above into a camera that follows the fighting by itself, slowly turning
+  round it (from walking, C goes up first). Home or V take the camera back.
+- **Buildings closed at the back** (4.5): the side each building's picture never showed is its front mirrored, so
+  turned round it's whole. [Modern] "Walk about backs": 1 (the default) mirrored, 2 also walls dropped from open
+  edges (for plain boxes), 0 open as in round 547.
+- **What's missing** (4.2): L tints what the 3D view still draws as a picture (red), the made-up backs (blue, purple)
+  and a texture pack's models (green), and lists the pictures by name in WoWEngine.log: a checklist for the models
+  still to make (the trees, chimneys and a few unit types in a battle).
+
 ## WoWEngine-update-547 (round 547, v0.3.4 update 547)
 
 - **Walk about's buildings and scenery as 3D models** (V034-PLAN.md Phase 4, with Walk about on): the buildings,

@@ -24,7 +24,10 @@ namespace wow::r3d
     };
 
     // a picture as a texture: 0xAARRGGBB, alpha 0 see-through
-    struct Texture { const uint32_t* px = nullptr; int w = 0, h = 0; bool clampEdges = true; };
+    // (round 548) half: drawn at 50% over what's there (the battle's see-through bursts and smoke), its depth not
+    // kept, so it's drawn after everything solid
+    // (round 548) tint: when not 0, each texel half its own colour and half the tint's (the 3D view's "what's missing")
+    struct Texture { const uint32_t* px = nullptr; int w = 0, h = 0; bool clampEdges = true; bool half = false; uint32_t tint = 0; };
 
     // world point; its texture place in texels; (round 546) its light, for an Indexed texture (0-255, 4 a level)
     struct Vertex { double x = 0, y = 0, z = 0; double u = 0, v = 0; double light = 0; };
@@ -44,6 +47,7 @@ namespace wow::r3d
         // (round 547) a picture of any width (a building's): rows of `width`, u and v kept inside it, not wrapped
         int width = 256;
         bool wrap = true;
+        uint32_t tint = 0;      // (round 548) as Texture's
     };
 
     class Target

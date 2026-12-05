@@ -339,4 +339,26 @@ TEST("models: an IOB's patches fitted as a mesh (round 547); its OBJ read back t
             worst = std::max({ worst, std::abs(a.x - b.x), std::abs(a.y - b.y), std::abs(a.z - b.z), std::abs(a.u - b.u), std::abs(a.v - b.v) });
         }
     CHECK(worst < 0.01);
+    // (round 548) the backs: each face mirrored front to back about the middle, the faces the game drew kept as they were
+    wow::IobMesh closed = mesh;
+    wow::CloseIobMesh(closed, 1);
+    REQUIRE(closed.faces.size() == size_t(12));
+    double y0 = 1e9, y1 = -1e9;
+    for (size_t i = 0; i < 6; i++) for (const auto& c : closed.faces[i].c) { y0 = std::min(y0, c.y); y1 = std::max(y1, c.y); }
+    for (size_t i = 6; i < 12; i++)
+    {
+        CHECK(closed.faces[i].kind == 1);
+        CHECK(closed.faces[i].patch == closed.faces[i - 6].patch);
+        for (const auto& c : closed.faces[i].c) CHECK(c.y >= y0 - 0.01 && c.y <= y1 + 0.01);
+    }
+    wow::IobMesh walled = mesh;
+    wow::CloseIobMesh(walled, 2);
+    int walls = 0;
+    for (const auto& f : walled.faces)
+        if (f.kind == 2) { walls++; for (const auto& c : f.c) CHECK(c.z > -0.01); }
+    CHECK(walls > 0);                           // (the top's open edges to the north, east and west dropped)
+    CHECK(walls % 2 == 0);
+    wow::IobMesh pack = back;                   // (a texture pack's model is left as it is)
+    wow::CloseIobMesh(pack, 2);
+    CHECK(pack.faces.size() == back.faces.size());
 }

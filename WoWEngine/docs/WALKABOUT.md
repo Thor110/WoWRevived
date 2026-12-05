@@ -82,6 +82,30 @@ projection matched by a narrow lens from far off, at its zoom) into the view fro
 up, Home back to the game's angle, and F8 or Escape back to the battle's view, which is scrolled to the point you
 were looking at.
 
+**The battle running (round 548)**: P lets the battle go on in the 3D view. Each update the units are made again
+(their models posed where they've got to, a picture for what has none) and the flying effects added as pictures in
+the air at their place and height, each its sprite's frame in the battle's colours; the bursts and smoke, which the
+battle draws at 50%, drawn last and half over what's there (r3d Texture::half). The buildings and scenery are kept,
+and made again only when one goes. While it runs the picture is drawn at its own size (not twice over) to keep up.
+A click there goes to the battle's own handling: the unit under the mouse (within its size on the screen), or the
+ground under it along the ray from the eye, is where the battle is told the click was, its view scrolled there as a
+button's pressed; so a click selects, a drag boxes, a click on the ground orders the selected there. The selected
+are marked with their corners and health bars as the battle marks them (DrawWalkMarks). The right button and the
+panels aren't in the 3D view yet.
+
+**Watching (round 548)**: C, from above, follows the fighting: the point looked at drifts to the middle of the
+flying effects (else of the units) and the view slowly turns round it, the battle running. From walking, C goes up
+first. Home, V or C again stop it.
+
+**Backs (round 548)**: [Modern] "Walk about backs" 1 (the default): every face a building's picture holds is also
+mirrored front to back about the building's middle, which closes its back; 2 also drops each open edge facing away
+from the game's camera to the ground as a wall (good for plain boxes, wrong under overhangs); 0 leaves them open
+(core/IobMesh CloseIobMesh).
+
+**What's missing (round 548)**: L tints the standing pictures red, the mirrored backs blue, the walls purple and the
+texture pack's models green, and writes the list of what's a picture (by its IOB's name, or the unit's type) to
+WoWEngine.log: the models still to make.
+
 ## What it isn't yet, and the next steps
 
 Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things
