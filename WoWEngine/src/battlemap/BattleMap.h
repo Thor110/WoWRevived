@@ -129,6 +129,12 @@ namespace wow
             // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") 0 one icon a group (the original's), 1 each unit
             // type's groups under one icon when they'd take more than a row, 2 always
             int groupIcons = 0;
+            // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the battle units each Flying Machine and
+            // each Ironclad carries (0: that carrier carries nothing here), from [Modern] "Flying machine load" /
+            // "Boat load" with "Carried in battle" on; and whether a loaded carrier holds its fire ("Loaded carriers
+            // hold fire")
+            int flierLoad = 0, boatLoad = 0;
+            bool carryHold = true;
             uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
@@ -512,6 +518,7 @@ namespace wow
                       int fenceOf = -1, prevPost = -1, postsLaid = 0, postsLeft = 0;
                       bool dieQuietly = false;  // its dieAt is a quiet one (vt+0x78 0x495BB0: no explosion)
                       bool editorMoved = false; // (round 461) a building the editor moved: its place goes back to the save
+                      int riders = 0;       // (round 573) the battle units aboard it (a carrier), in `aboard`
                       int startSeq = 0;     // the order it started in (0x495740 adds it to the screen's children,
                                             // 0x440060 on [dword_4D2550+0x20], which the update goes through)
                     };
@@ -533,6 +540,19 @@ namespace wow
         void NoteDead(const Unit& u);
         void LeaveMap(size_t unit);
         Unit* UnitById(int id);
+        // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the land units that came in on a carrier ride
+        // it, off the map (not drawn, not hit, not counted lost), until it unloads them where it can set down
+        // (a flier over open ground, a boat by the shore); they go with it if it dies or leaves the map
+        struct Aboard { int carrier = 0; Unit unit; };      // the carrier's id, the rider as it was deployed
+        std::vector<Aboard> aboard;
+        int CarryLoad(int type) const;                      // the battle units one of the type carries (0 none)
+        void SetUpCarrying(std::vector<char>& riding);      // in Deploy: the riding groups, aboard their carriers
+        bool CanUnload(const Unit& carrier, int& x, int& y) const;   // where it can set them down
+        void Unload(int carrierId);                         // BattleUnload: its riders placed round it and started
+        void RidersGo(const Unit& carrier, bool died);      // the carrier gone: its riders die or leave with it
+        bool AnyUnload() const;
+        void DrawRiders(Canvas& canvas) const;              // the last rider aboard each carrier, its icon and count                             // a selected carrier of the player's can unload now
+        static constexpr int UnloadParam = 0x7301, UnloadIcon = 0x2D;   // the popup's Unload (the engine's own param)
         void EngineSound(Unit& u);                              // 0x491450
         // Each group's target (+0x2C, -1 a point: +0x40..+0x48) and where it was last aimed (+0x34..+0x3C), its mode
         // (+0x1DC) and engagement range (+0x4E)

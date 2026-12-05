@@ -725,8 +725,10 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   with carriers with room for them all join the carriers' group and route (the carriers' links, a boat's sea curve);
   Modern Gameplay's Carrying menu ([Modern] "Flying machines carry", "Flying machine load", "Boats carry", "Boat
   load"); off in network matches until the host's rules carry them. Left:
-  - the battle map's half: the last unit loaded drawn on its carrier with a count, Unload on the right button's menu
-    (U) where the carrier can set down, the carrier holding its fire while loaded
+  - [x] the battle map's half (round 573): the last unit loaded drawn on its carrier with a count, Unload on the right
+    button's menu (U) where the carrier can set down, the carrier holding its fire while loaded ([Modern] "Carried in
+    battle", "Loaded carriers hold fire"); riders die with their carrier and leave with it. Not in skirmish battles
+    yet (their records would need the carriers' rules). Left of it: the rider hung under the carrier as a model
   - (the owner: "make sure there are naturally three versions of the boat and its strength that has no turrets, the
     research equivalents as well"; "the requirement to research or improve handling strength so that flying machines
     dont drop machines when shot at, anything dropped might make it if land is below it"; "as one faction gets a new

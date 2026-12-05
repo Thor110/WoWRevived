@@ -36,6 +36,10 @@ namespace wow
         int enterFrom = 0;
         // (round 554, V034-PLAN.md 5.2) where it's deployed round, its own base's place (bases=); 0, 0 the list's way
         int startX = 0, startY = 0;
+        // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the war map route it came in on with carriers
+        // (0 none: it wasn't part of a carried group's arrival), and whether it rode one (a land unit) there
+        int carryRoute = 0;
+        bool carried = false;
     };
 
     namespace deploy

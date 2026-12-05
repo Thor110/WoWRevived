@@ -79,6 +79,16 @@ namespace wow
                 tool.reset();
             }
             break;
+        case game::BattleUnload:
+            // (round 573, V034-PLAN.md 5.10) each carrier named sets its riders down round it, where it can
+        {
+            std::vector<int> carriers;
+            for (const Unit& u : units)
+                if (u.riders > 0 && ofPlayer(u.players) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
+                    carriers.push_back(u.id);
+            for (int id : carriers) Unload(id);
+            break;
+        }
         case game::BattleStance:
             if (a >= 0 && a <= 3)
                 for (size_t g = 0; g < selected.size() && g < groupStance.size(); g++)

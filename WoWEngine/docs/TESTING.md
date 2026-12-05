@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 573) Carrying in battle (Modern Gameplay, Carrying: Flying Machines carry on): send a Flying Machine
+  group and a Martian group of 3 together at a Human sector. In the battle the riders aren't on the map; the Flying
+  Machines show their icon with x1, and its group icon is there. Over water there's no Unload; over land right-click
+  the carrier, Unload (or U): they step off beside it and fight. A loaded carrier doesn't fire. Shoot one down loaded:
+  its rider is lost in the debriefing. The same with Ironclads (Boats carry) by a shore.
 - [ ] (round 568) Game Options, Data Analysis: the heading reads Data Analysis; G to the table, every row's name and
   both counts readable; Counting steps base, with every option (Options row added), every playthrough (Playthroughs
   row), and back, the numbers in the caption growing. Skirmish, random campaign: the wheel with Shift over the bar

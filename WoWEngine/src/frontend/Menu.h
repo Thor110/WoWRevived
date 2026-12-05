@@ -60,6 +60,7 @@ namespace wow
         // menus' static text colour, taking no part in input (a custom campaign's briefing)
         std::string WrapBlock(std::string_view text) const;
         void AddTextBlock(std::string wrapped);
+        void RowBacking(int& glass, int& left, int& width) const;   // (round 573) the backing a text block takes
         void AddBottomButton(int command, int textId); // also centres the menu
         void AddBottomButtonText(int command, std::string text);   // the same with a caption of the engine's own
         // A text field (0x40A8C0) holding up to maxLength characters; Enter in it sends command. changed is

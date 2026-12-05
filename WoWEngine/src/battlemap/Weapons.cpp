@@ -970,7 +970,8 @@ namespace wow
             else if (g.armed && (g.flags & 1))
             {
                 const int mode = u.group >= 0 && size_t(u.group) < groupMode.size() ? groupMode[size_t(u.group)] : 0;
-                if (mode == FireMode(g.type) && !u.Frozen()) g.state = 1;
+                // (round 573) a loaded carrier holds its fire ([Modern] "Loaded carriers hold fire")
+                if (mode == FireMode(g.type) && !u.Frozen() && !(u.riders > 0 && setup.carryHold)) g.state = 1;
                 else g.flags &= ~1u;
             }
             break;

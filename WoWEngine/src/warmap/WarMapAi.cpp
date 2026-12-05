@@ -72,6 +72,7 @@ namespace wow
                     if (std::find(destroyed.begin(), destroyed.end(), ref) != destroyed.end()) continue;
                     BattleGroup g = GroupOf(ref, k.previous);
                     g.list = list;
+                    if (k.cameCarried || k.cameCarrying) { g.carryRoute = k.route; g.carried = k.cameCarried; }   // (round 573)
                     out.push_back(std::move(g));
                 }
             }

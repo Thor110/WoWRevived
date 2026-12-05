@@ -1098,7 +1098,13 @@ namespace wow
         m->AddCheck(enginetext::CaBoats, ini.GetBool("Modern", "Boats carry", false),
                     [this, apply](Button& b) { ini.SetBool("Modern", "Boats carry", b.value != 0); apply(); });
         load(enginetext::CaBoatLoad, "Boat load", 2);
+        // (round 573) in battle: riding aboard, and holding fire loaded
+        m->AddCheck(enginetext::CuBattle, ini.GetBool("Modern", "Carried in battle", true),
+                    [this](Button& b) { ini.SetBool("Modern", "Carried in battle", b.value != 0); });
+        m->AddCheck(enginetext::CuHold, ini.GetBool("Modern", "Loaded carriers hold fire", true),
+                    [this](Button& b) { ini.SetBool("Modern", "Loaded carriers hold fire", b.value != 0); });
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::CaHelp)));
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::CuHelp)));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -2589,6 +2595,7 @@ namespace wow
                         map->RemoveBattleUnits(bm->DeadUnits());
                     }
                     retreated = bm->RetreatedRefs();
+                    if (WarMap* map = ActiveWarMap()) map->ClearCameCarried(map->BattleSector());   // (round 573)
                     controlLevel = bm->ControlLevel();
                     controlByPlayer = bm->ControlByPlayer();
                     break;
@@ -3551,6 +3558,14 @@ namespace wow
         s.keepBases = ini.GetBool("Modern", "Enemy bases outlast their HQ", false);   // the same (update 266)
         s.mat = mat;        // the developers' flag (docs/ODDITIES.md; a replay's from its record)
         s.groups = map->BattleGroups(b.sector);
+        // (round 573, V034-PLAN.md 5.10) carried units aboard their carriers in the battle (not in a skirmish's,
+        // whose record doesn't hold the carriers' rules)
+        if (const warmap::CarryRules cr = Carriers(); ini.GetBool("Modern", "Carried in battle", true) && !BattleSkirmish())
+        {
+            s.flierLoad = cr.fliers ? cr.flierLoad : 0;
+            s.boatLoad = cr.boats ? cr.boatLoad : 0;
+        }
+        s.carryHold = ini.GetBool("Modern", "Loaded carriers hold fire", true);
         // (round 552, V034-PLAN.md 5.1) a battle skirmish's sides=3 or 4: the computer's attacking unit objects (those
         // that came from a sector, when the base isn't the computer's) dealt out in turn among sides 1 to sides-1, each
         // added side coming in by another of the sector's entry points (the original's table) than the first's, when

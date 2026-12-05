@@ -450,6 +450,36 @@ TEST("carrying (round 564, 5.10): land units only, a Flying Machine 1 each, an I
     CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 2 } }, on));
 }
 
+// (round 573, V034-PLAN.md 5.10) the battle's start: each route's riding groups go aboard its carriers' units in
+// order, each up to its load, whole groups only, never another route's carriers or the other side's
+TEST("carrying in battle (round 573): riders aboard their own route's carriers, whole groups, up to each load")
+{
+    using wow::warmap::BoardGroup;
+    std::vector<std::pair<size_t, size_t>> seats;
+    // group 0: 3 Flying Machines (route 5); group 1: a Martian group of 3 that rode them; group 2: one more
+    // group of 3 on route 5 with no room left; group 3: a group on route 6 with no carrier there
+    std::vector<BoardGroup> groups = { { 5, false, true }, { 5, true, true }, { 5, true, true }, { 6, true, true } };
+    std::vector<int> unitGroup = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3 };
+    std::vector<int> unitLoad = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0 };
+    std::vector<char> riding = wow::warmap::Board(groups, unitGroup, unitLoad, seats);
+    CHECK(riding.size() == 4 && !riding[0] && riding[1] && !riding[2] && !riding[3]);
+    CHECK_EQ(int(seats.size()), 3);
+    CHECK(seats.size() == 3 && seats[0] == std::make_pair(size_t(0), size_t(3)) && seats[1] == std::make_pair(size_t(1), size_t(4)) &&
+          seats[2] == std::make_pair(size_t(2), size_t(5)));
+    // an Ironclad of load 2 takes two of a group of 2, both on the one boat
+    groups = { { 7, false, true }, { 7, true, true } };
+    riding = wow::warmap::Board(groups, { 0, 1, 1 }, { 2, 0, 0 }, seats);
+    CHECK(riding[1] && seats.size() == 2 && seats[0].first == 0 && seats[1].first == 0);
+    // the other side's carrier on the same route number takes none
+    groups = { { 7, false, false }, { 7, true, true } };
+    riding = wow::warmap::Board(groups, { 0, 1 }, { 2, 0 }, seats);
+    CHECK(!riding[1] && seats.empty());
+    // nothing carried, nothing aboard
+    groups = { { 0, false, true }, { 0, false, true } };
+    riding = wow::warmap::Board(groups, { 0, 1 }, { 1, 0 }, seats);
+    CHECK(!riding[0] && !riding[1] && seats.empty());
+}
+
 // (round 569, V034-PLAN.md 5.7, "the homes' own strength") homestrength=H:M: each home's garrison in percent, 25-300,
 // kept in the seed line only when not both 100 (so every line before reads the same)
 TEST("homestrength: each home's own strength in the seed line (round 569)")

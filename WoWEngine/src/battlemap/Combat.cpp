@@ -158,6 +158,7 @@ namespace wow
             if (o.unit > int(index)) o.unit--;
         NoteDead(u);
         units.erase(units.begin() + std::ptrdiff_t(index));
+        RidersGo(u, true);      // (round 573) its riders with it
         // its war map object's last (0x47EB00 -> 0x4216D0 = 1), and the battle group's
         const bool last = std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == u.ref; });
         const bool groupEmpty = std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.group == u.group; });

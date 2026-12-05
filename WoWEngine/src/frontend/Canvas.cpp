@@ -162,6 +162,22 @@ namespace wow
         DrawImage(tall, shade->Level(0), x - g->hotX, y - g->hotY, blend);
     }
 
+    void Canvas::DrawSpriteMiddle(int gtype, int frame, int x, int y, int toHeight, Blend blend)
+    {
+        const IndexedImage* image = res.GetFrame(gtype, frame);
+        const ShadeTable* shade = res.ShadeFor(gtype);
+        const GType* g = res.FindGType(gtype);
+        if (!image || !shade || !g || image->height < 4 || toHeight <= 0) return;
+        const int w = image->width, first = image->height / 4, band = std::max(1, image->height / 2);
+        IndexedImage tall;
+        tall.width = w;
+        tall.height = toHeight;
+        tall.pixels.resize(size_t(w) * size_t(toHeight));
+        for (int r = 0; r < toHeight; r++)
+            std::copy_n(image->pixels.data() + size_t(first + r % band) * size_t(w), size_t(w), tall.pixels.data() + size_t(r) * size_t(w));
+        DrawImage(tall, shade->Level(0), x - g->hotX, y - g->hotY, blend);
+    }
+
     void Canvas::DrawSpriteRows(int gtype, int frame, int x, int y, int firstRow, int rows, int level)
     {
         const IndexedImage* image = res.GetFrame(gtype, frame);

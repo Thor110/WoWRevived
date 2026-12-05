@@ -184,6 +184,7 @@ namespace wow
         for (ViewObject& o : objects)
             if (o.unit > int(index)) o.unit--;
         units.erase(units.begin() + std::ptrdiff_t(index));
+        RidersGo(u, false);     // (round 573) its riders leave with it
         if (u.ref >= 0 && std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == u.ref; })) ObjectGone(u.ref);   // (update 306)
         // its war map object's last gone (0x429453: +0x60 up to its count): one more left for the sector it went to,
         // as a boat when its type's +0x4E (word_51A13E) is 3 (the war map's move class)
@@ -203,6 +204,7 @@ namespace wow
             if (!groupLeft[g] || setup.groups[g].ref < 0) continue;
             bool still = false;
             for (const Unit& u : units) if (u.ref == int(g)) { still = true; break; }
+            for (const Aboard& a : aboard) if (a.unit.ref == int(g)) { still = true; break; }
             if (!still) out.push_back({ setup.groups[g].ref, groupRetreat[g] });
         }
         return out;

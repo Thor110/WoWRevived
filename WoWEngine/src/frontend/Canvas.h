@@ -61,6 +61,9 @@ namespace wow
         // MODERN (update 273): the same up and down: its top and bottom halves at the ends, its middle row repeated
         // between them (a row's backing made the height of a block of text)
         void DrawSpriteTaller(int gtype, int frame, int x, int y, int toHeight, Blend blend = Blend::Opaque);
+        // (round 573) the sprite's middle section only (its rows between a quarter and three quarters down) repeated
+        // to the height: a regular back with no top or bottom edge, so it joins the rows above and below it
+        void DrawSpriteMiddle(int gtype, int frame, int x, int y, int toHeight, Blend blend = Blend::Opaque);
         // A triangle filled from an 8-bit texture (texW x texH, index 0 left clear), its corners at x/y on screen
         // and u/v in the texture, mapped straight across (affine), as the arrows' textured polygons
         // (0x410090 quads, 0x410190 triangles)

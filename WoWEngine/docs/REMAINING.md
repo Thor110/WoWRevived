@@ -1,5 +1,42 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 573): what's left of v0.3.4
+
+(Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
+documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
+round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step below.
+
+**The extra step after Phase 5** (before Phase 6):
+- 5.10's rest: the carried unit hung under its carrier as a model (round 573 shows its icon); carrying in skirmish
+  battles (the record to hold the carriers' rules); the Human Lander in three grades and the Martians' Handling
+  research in three (cheap research, their pages, kept in the original's save where it has room); carriers as unit
+  table entries (any type, its load, where it sets down; the Observation Balloon an option); the research screen in
+  pages; a save made to try carrying with each side.
+- 5.11: the menu editor on Ctrl+F11; the F1-F5 views in the war map editor (the wheel adding resources); new war map
+  views on the free function keys; keys bound to scripts as macros.
+- 5.13: the map's own buildings: staying destroyed with the save, buildable from the Build List, rebuilt over time
+  from the holder's economy (each an option).
+- 5.14's rest: joining a replay part way through; keeping a favourite from any battle.
+- 5.12: the Windows and macOS CI builds' failures found and fixed.
+- 4.6: riding a unit in first person in the 3D view.
+
+**Phase 6, the community**: custom campaigns from the Discord forum (6.1); mods and factions packaged and shared (6.2);
+Discord rich presence per mode (6.3).
+
+**Phase 7, clean up and refine**: every TASKLIST [~] item finished or split (7.1); the simulation's performance and
+crowded battles (7.2); logs and clean-up routines (7.3); every menu in five languages at 640 x 480, the manuals (7.4);
+the docs read through (7.5); the cut units and abilities as options (7.6); a Modern preset (7.7); full 3D buildings, the
+railway station first (7.8); the install re-encoding the game's files smaller (7.9).
+
+**Phase 8, testing and the release**: TESTING.md brought up to date and the agents' review of every mode (8.1); the
+owner's testing pass (8.2); the release, v0.3.4 (8.3).
+
+**Later**: a mobile build; a voice model only with the voice actors' or rights holders' leave; the far-future list
+(V034-PLAN "Far future", TASKLIST K). Also open from before: the computer player made stronger, three or four human
+players in a network game, London's lorries' start (README "Still To Do").
+
+The sections below are the overview as it stood at round 369, kept for its detail.
+
 Everything still open for WoWEngine, gathered in one place from docs/FINAL.md ("Now, in order"), PLAN.md, TASKS.md,
 MODES.md and ARENA.md, in the order it would be done. Each line says what it is, where its detail is, and whether it
 needs the owner. FINAL.md stays the working list; this is the overview. (Round 381) **docs/TASKLIST.md** is the list to work from

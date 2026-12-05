@@ -67,7 +67,10 @@ namespace wow
         {
             uint32_t* px = canvas.Pixels();
             const int W = canvas.Width(), H = canvas.Height();
-            const int x0 = std::max(0, canvas.OriginX() + b.rect.x), x1 = std::min(W, canvas.OriginX() + b.rect.x + b.rect.w);
+            // (round 573: under its glass, which its hot spot moves)
+            const GType* gt = b.glass ? res.FindGType(b.glass) : nullptr;
+            const int hot = gt ? gt->hotX : 0;
+            const int x0 = std::max(0, canvas.OriginX() + b.rect.x - hot), x1 = std::min(W, canvas.OriginX() + b.rect.x - hot + b.rect.w);
             const int y0 = std::max(0, canvas.OriginY() + b.rect.y), y1 = std::min(H, canvas.OriginY() + b.rect.y + b.rect.h);
             for (int y = y0; y < y1; y++)
                 for (int x = x0; x < x1; x++)
@@ -79,7 +82,10 @@ namespace wow
         if (b.glass)
         {
             const Rect glass = SpriteRect(b.glass, 0, 0);
-            if (b.tallGlass && b.rect.h > glass.h) canvas.DrawSpriteTaller(b.glass, glassFrame, b.rect.x, b.rect.y, b.rect.h, Canvas::Blend::Translucent);
+            // (round 573, the owner: "it should always connect the white at the edge properly ... most if not all of
+            // the new stuff should be a regular back") a text block: the glass's middle only, no top or bottom edge
+            if (b.tallGlass && !b.focusable) canvas.DrawSpriteMiddle(b.glass, glassFrame, b.rect.x, b.rect.y, b.rect.h, Canvas::Blend::Translucent);
+            else if (b.tallGlass && b.rect.h > glass.h) canvas.DrawSpriteTaller(b.glass, glassFrame, b.rect.x, b.rect.y, b.rect.h, Canvas::Blend::Translucent);
             else if (glass.w > b.rect.w) canvas.DrawSprite(b.glass, glassFrame, b.rect.x - (glass.w - b.rect.w) / 2, b.rect.y, 0, Canvas::Blend::Translucent);
             else if (b.widen > b.rect.w)
                 canvas.DrawSpriteWidened(b.glass, glassFrame, b.rect.x - (b.widen - b.rect.w) / 2, b.rect.y, b.widen, Canvas::Blend::Translucent);

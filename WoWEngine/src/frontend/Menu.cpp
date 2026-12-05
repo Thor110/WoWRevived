@@ -47,7 +47,9 @@ namespace wow
     std::string Menu::WrapBlock(std::string_view text) const
     {
         const Font* font = res.GetFont(ButtonFont);
-        const int width = SpriteRect(style == 2 ? 0x3B : 0x38, 0, 0).w - 24;
+        int glass = 0, left = 0, back = 0;
+        RowBacking(glass, left, back);
+        const int width = back - 24;
         if (!font || width <= 0) return std::string(text);
         // each paragraph (between the text's own line breaks) wrapped on its own: the game's wrap measures on from
         // the text's start across a break, so the lines after one came out short
@@ -64,6 +66,25 @@ namespace wow
         return out;
     }
 
+    // (round 573) the see-through backing a text block takes: the menu heading's (the panel the rows sit on, as wide
+    // as the rows and the bottom button), its glass where the heading draws it; else the push rows' of the style
+    void Menu::RowBacking(int& glass, int& left, int& width) const
+    {
+        for (const Button& b : buttons)
+        {
+            if (b.focusable || !b.glass || b.tallGlass) continue;
+            const Rect g = SpriteRect(b.glass, 0, 0);
+            if (g.w <= 0) continue;
+            glass = b.glass;
+            width = std::max(g.w, b.rect.w);
+            left = b.rect.x - std::max(0, (g.w - b.rect.w) / 2);
+            return;
+        }
+        glass = style == 0 ? 0x39 : style == 1 ? 0x44 : 0x3C;
+        width = SpriteRect(style == 2 ? 0x3B : 0x38, 0, 0).w;
+        left = style == 2 ? (ScreenW - width) / 2 : 0;
+    }
+
     void Menu::AddTextBlock(std::string wrapped)
     {
         const Font* font = res.GetFont(ButtonFont);
@@ -77,15 +98,20 @@ namespace wow
         b.focusable = false;
         // (update 273, the owner) on the rows' see-through backing, made as tall as the text, so it reads as the
         // menu's other rows do over the background
-        b.glass = style == 0 ? 0x39 : style == 1 ? 0x44 : 0x3C;
+        // (round 573, the owner: "make sure the text in that menu has the same backing as most options so that it
+        // always looks right ... should be done in general"; "that is too wide and isnt the same behind image as all
+        // the other buttons") the backing of the row above it, its own image, as wide and where it is
+        int glass = 0, left = 0, back = 0;
+        RowBacking(glass, left, back);
+        b.glass = glass;
         b.tallGlass = true;
         if (column >= 0) nextY = std::max(nextY, columnBottom);
         b.rect.y = FirstItemY + nextY;
         const size_t index = Place(std::move(b));
         Button& placed = buttons[index];
-        placed.rect.w = SpriteRect(style == 2 ? 0x3B : 0x38, 0, 0).w;
+        placed.rect.x = left;
+        placed.rect.w = back;
         placed.rect.h = (font ? font->Height() + 2 : 12) * lines + 12;
-        if (style == 2) placed.rect.x = (ScreenW - placed.rect.w) / 2;
         nextY += placed.rect.h;
     }
 

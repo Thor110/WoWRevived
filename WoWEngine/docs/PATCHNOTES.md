@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-573 (round 573, v0.3.4 update 573)
+
+- **Carrying in battle** (V034-PLAN.md 5.10, the battle map's half): land units that came into an attack on Flying
+  Machines or Ironclads start the battle aboard them. The last one taken on is shown over its carrier with the count;
+  **Unload** on the carrier's right-click menu (or **U**) sets them down beside it, offered only over land for a Flying
+  Machine and near the shore for an Ironclad. A destroyed carrier takes its riders with it, one leaving the map takes
+  them along, and a loaded carrier holds its fire. Two new rows on Modern Gameplay, Carrying: **Carried units ride in
+  battle** ([Modern] "Carried in battle") and **Loaded carriers hold fire** ([Modern] "Loaded carriers hold fire"),
+  both on. Not in skirmish battles yet (their records don't hold the carriers' rules).
+- **Menus' descriptions on the rows' own glass**: every menu text block (the Carrying menu's, a briefing's, the
+  Computer player's and Difficulty's) now sits on the same see-through glass as the menu's heading and rows, as wide as
+  they are (it was the wider push-button width, past the rows' edges), darkened behind so it always reads.
+- Underneath: the war map marks the counters that arrived carried or carrying (not saved; cleared when they move again
+  or the battle ends); battle groups carry the route they came on; warmap::Board seats each route's riding groups,
+  whole, on that route's carriers up to each load (tested); Unload is an order (game::BattleUnload), so it's recorded.
+
 ## WoWEngine-update-572 (round 572, v0.3.4 update 572)
 
 - **Jump into a demo battle**: while one plays, **Enter** takes control of it as it stands (Enter again for the other

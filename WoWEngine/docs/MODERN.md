@@ -361,6 +361,12 @@ own TEXT-IT.ojd has it, "Crediti").
 briefing, the Colours, Computer player and Difficulty menus' descriptions) has a darkened panel behind it, under the
 rows' see-through backing, as the briefing's text frame had over the menus' backdrop, so its words read the same over
 the war map or a battle (where the menu is opened from the map's own menu).
+(Round 573, the owner: "it should always connect the white at the edge properly ... most if not all of the new stuff
+should be a regular back".) A description's backing is the square one, as the standard above says of every row but
+the last: the menu heading's glass, its middle section only repeated down the text (Canvas::DrawSpriteMiddle), so it
+has no top or bottom edge and its white side edges join the rows above and below; as wide as the heading, the rows and
+the bottom button (Menu::RowBacking), never wider. Anything new between a menu's rows follows the same: a regular back,
+the rounded edges only on the bottom button.
 
 Modern Gameplay, **Difficulty** (update 345, PLAN I37): the one base difficulty for every single-player game,
 campaigns, civil wars, custom campaigns and skirmishes alike: a slider of five steps, the easiest, easier, the

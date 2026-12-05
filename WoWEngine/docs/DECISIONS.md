@@ -2348,3 +2348,37 @@ answers. Each round adds what its conversation settled.
 - **Not yet**: joining a replay part way through (watching a record and taking over from where it is) needs the
   playback handed over to live orders; noted as V034-PLAN 5.14's next step.
 
+## Round 573
+
+- **Battle map carrying** (the rest of 5.10, as the owner set it out in rounds 563-565: "a flying machine can carry 2
+  handlers or individual units, but it would look like one, the latest one"; "use existing controls like the right
+  click menu to unload on land for boats that have to get close to land or for the martians that also equally have to
+  be flying over land"; "it could perhaps just not fire back while carrying those units"). Done as: an attack's carried
+  groups start the battle aboard their own route's carriers, whole groups, up to each carrier's load; the last one taken
+  on drawn over the carrier as its group icon with the count (a picture over it rather than hung under it: the models
+  aren't joined yet); Unload on the right button's menu and U, only over land (a flier) or within four cells of land (a
+  boat); riders die with their carrier and leave with it; the carrier holds its fire loaded. Each an option: [Modern]
+  "Carried in battle" and "Loaded carriers hold fire" (both on), on the Carrying menu.
+- **Not in skirmish battles yet**: a skirmish's record replays the battle from its seed, and the record doesn't hold the
+  carriers' rules, so carrying in a skirmish battle would replay differently; kept off there until the record carries them.
+- **The owner, this round: "when all the work is done and in with the next zip, make sure the readme section 15 and
+  general patch notes are up to date and give me an overview of what ramains / that way we can make sure everything
+  stays up to date documentation wise everywhere".** Done with this zip: section 15, the patch notes and the round's
+  other notes checked against what's in, and docs/REMAINING.md given a current overview at its top (what's left of
+  V034-PLAN, phase by phase), to be kept with each round from now on.
+- **The owner: "make sure the text in that menu has the same backing as most options so that it always looks right,
+  this is done in other menus around text at points and should be done in general, the carrying menu"; then "that is
+  too wide and isnt the same behind image as all the other buttons"; "you don't need a stretched toggle red cross but
+  yes on the backing described as glass".** Done in general (Menu::RowBacking): a text block takes the menu heading's
+  glass (the backing the rows sit on), as wide as the heading, the rows and the bottom button, and where it is, made as
+  tall as the text over the darkening it already had; no plate or frame of its own. Wrapped to that width.
+- **The owner: "they dont need top and bottom sections or they could use bottom and mid sections look whole ... it
+  should always connect the white at the edge properly ... you keep messing up the menu edges by using top and bottom
+  sections at the wrong places, most if not all of the new stuff should be a regular back".** Done: a text block's glass
+  is its middle section only, repeated down its height (Canvas::DrawSpriteMiddle), with no top or bottom edge, so its
+  white side edges join the heading's and the rows' above and below. To keep to from now on: new menu pieces between
+  rows take a regular (middle) back; only a menu's own first and last pieces have edges.
+- **The owner: "there is a standard for menus that should be followed and is set somewhere I believe ... in a markdown
+  file I think".** It's MODERN.md "The menus' backings" (update 347): the square see-through backing for every row but
+  a menu's last, the rounded one only on the bottom button. The text blocks now keep to it (MODERN.md has round 573's
+  note under it), and README's Menus paragraph says the same.

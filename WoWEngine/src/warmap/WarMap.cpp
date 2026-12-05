@@ -1654,7 +1654,11 @@ namespace wow
         k.retreat = false;
         const bool attack = k.attack || !announce;
         k.path.clear();
+        // (round 573) an attack's carried group starts its battle aboard
+        k.cameCarried = attack && k.carried;
+        k.cameCarrying = attack && k.carrying;
         k.carried = false;      // (round 564) set down
+        k.carrying = false;
         k.arrow.clear();
         // (update 302) a vehicle's place on the battle map it left isn't one on this sector's: cleared, so the
         // deployment puts it at the way in (or the command building), as a new one
@@ -4480,6 +4484,12 @@ namespace wow
     }
 
     // (round 564, V034-PLAN.md 5.10) a group sent together: its land units carried when its carriers hold them all
+    void WarMap::ClearCameCarried(int sector)
+    {
+        for (Counter& k : counters)
+            if (k.sector == sector) k.cameCarried = k.cameCarrying = false;
+    }
+
     bool WarMap::GroupCarried(const std::vector<int>& group) const
     {
         if (group.empty() || size_t(group.front()) >= counters.size() || group.front() < 0) return false;
@@ -4920,6 +4930,7 @@ namespace wow
     {
         Counter& k = counters[size_t(index)];
         k.route = route > 0 ? route : ++nextRoute;   // an entry of that route, or a route of its own
+        k.cameCarried = k.cameCarrying = false;      // (round 573)
         routeAdded[k.route] = std::max(routeAdded[k.route], n + 1);
         const int sector = path.back();
         k.moved = true;

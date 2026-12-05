@@ -1053,6 +1053,13 @@ network match.
   3 ), an Ironclad 2 ( a group of 5 lorries needs 3 ). Only land units ride: never a boat, a flier or another carrier.
   `[Modern] "Flying machines carry"` and `"Boats carry"` ( 0 ), `"Flying machine load"` ( 1 ) and `"Boat load"` ( 2 ),
   1-5. Not in network matches yet.
+  **In battle**, units that came into an attack on carriers start it **aboard**, off the map: the last one taken on is
+  shown over its carrier with how many ride it, and their group icons stay. Right-click the carrier and choose
+  **Unload** ( or press **U** ) to set them down beside it, offered only where it can: a Flying Machine over land, an
+  Ironclad within reach of the shore. A carrier destroyed takes its riders with it; one that leaves the map takes them
+  along. A loaded carrier holds its fire. `[Modern] "Carried in battle"` and `"Loaded carriers hold fire"` ( both 1,
+  the Carrying menu ). Not in skirmish battles yet. ( The menus' descriptions now sit on the same glass backing as their
+  options, as wide as them. )
 - **Opening battle**: a game can open on a battle map rather than the war map, and go on to the war map when the battle's
   over. A random campaign's More choices, *Opening battle*: your home attacked, or the front ( one of the enemy's sectors
   beside yours, for you to take ); `opening=home`, `opening=front` or a sector's number in the seed line. A custom
@@ -1235,8 +1242,8 @@ which games load a save, and `--convert-save` makes one loadable by the original
 ### Menus
 
 Every new menu fits at 640x480 and is in all five of the game's languages; the menus' rows have the square backing,
-the last row the rounded one, as the original's do, and descriptions sit on a darkened panel so they read over the
-war map and battles. A record the game can't play says why on screen.
+the last row the rounded one, as the original's do, and descriptions sit on a darkened panel, on the same square
+backing and width as the rows ( its edges joining theirs ), so they read over the war map and battles. A record the game can't play says why on screen.
 
 ### Questions
 

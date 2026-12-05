@@ -274,6 +274,8 @@ namespace wow
         const warmap::CarryRules& CarryingRules() const { return carrying; }
         // the land units a group sent together can have carried: its carriers' room covers them all (round 564)
         bool GroupCarried(const std::vector<int>& group) const;
+        // (round 573) the sector's battle over: its counters no longer came in carried (BattleGroup::carryRoute)
+        void ClearCameCarried(int sector);
         // [Tweak] "HumanFriend / HumanEnemy / MartianFriend / MartianEnemy Manufacture Modifier" (0x437664-0x437724)
         void SetManufacture(const ObjOjd::ManufactureModifiers& m) { manufacture = m; }
         void SetBuildListPlace(int left, int top) { buildLeft = left; buildTop = top; }
@@ -1194,6 +1196,10 @@ namespace wow
             bool retreat = false;        // the object's +0x44: Retreat, it stops at the next sector it reaches
             bool naval = false;          // route +0x50: its first unit's +0x52 is 5 or 6
             bool carried = false;        // (round 564) a land unit riding a carrier on this route (not saved)
+            bool carrying = false;       // (round 573) a carrier with land units riding it on this route (not saved)
+            // (round 573) arrived on an attack carried (a land unit) or carrying (a carrier), on route `route`:
+            // the battle there starts with them aboard (not saved; cleared when it next moves or the battle ends)
+            bool cameCarried = false, cameCarrying = false;
             int trim = 0;                // the arrow's +0x5C: drawn from this curve point on (behind the units)
             float labelHours = 0;        // route +0x6C: the hours to arrival the attack label shows
             uint16_t labelFrom[6] = {};  // the date the label counts from

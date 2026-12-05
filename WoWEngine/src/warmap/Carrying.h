@@ -7,6 +7,7 @@
 #include "core/ObjOjd.h"
 #include <algorithm>
 #include <map>
+#include <utility>
 #include <vector>
 
 namespace wow::warmap
@@ -60,5 +61,48 @@ namespace wow::warmap
         for (const CarryItem& c : group) room += CarryRoom(units, c, r);
         const int need = CarryNeed(units, group);
         return room > 0 && need > 0 && need <= room;
+    }
+
+    // (round 573, V034-PLAN.md 5.10) who rides what as a battle begins. groups: each battle group's war map route
+    // with carriers (0 none), whether it rode there, its side and its battle units; units: each battle unit's group
+    // and its load (the battle units it carries, 0 not a carrier). Each route's riding groups, whole, in order, go
+    // aboard its carriers' units in order, each up to its load; a group with no room left for all of it doesn't
+    // ride. Gives each group's riding, and seats as (carrier unit, rider unit) in the units' order.
+    struct BoardGroup { int route = 0; bool carried = false; bool players = true; };
+    inline std::vector<char> Board(const std::vector<BoardGroup>& groups, const std::vector<int>& unitGroup, const std::vector<int>& unitLoad,
+                                   std::vector<std::pair<size_t, size_t>>& seats)
+    {
+        std::vector<char> riding(groups.size(), 0);
+        seats.clear();
+        std::vector<int> routes;
+        for (const BoardGroup& g : groups)
+            if (g.carried && g.route && std::find(routes.begin(), routes.end(), g.route) == routes.end()) routes.push_back(g.route);
+        for (int route : routes)
+        {
+            std::vector<std::pair<size_t, int>> room;   // a carrier unit, its room left
+            for (size_t i = 0; i < unitGroup.size(); i++)
+            {
+                const BoardGroup& g = groups[size_t(unitGroup[i])];
+                if (g.route == route && !g.carried && unitLoad[i] > 0) room.push_back({ i, unitLoad[i] });
+            }
+            for (size_t gi = 0; gi < groups.size(); gi++)
+            {
+                const BoardGroup& g = groups[gi];
+                if (g.route != route || !g.carried) continue;
+                int need = 0, free = 0;
+                for (int ug : unitGroup) need += ug == int(gi);
+                for (const auto& r : room) free += groups[size_t(unitGroup[r.first])].players == g.players ? r.second : 0;
+                if (need == 0 || free < need) continue;
+                riding[gi] = 1;
+                for (size_t i = 0; i < unitGroup.size(); i++)
+                {
+                    if (unitGroup[i] != int(gi)) continue;
+                    auto r = std::find_if(room.begin(), room.end(), [&](const auto& c) { return c.second > 0 && groups[size_t(unitGroup[c.first])].players == g.players; });
+                    r->second--;
+                    seats.push_back({ r->first, i });
+                }
+            }
+        }
+        return riding;
     }
 }

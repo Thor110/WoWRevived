@@ -774,6 +774,11 @@ namespace wow
                 u.id = nextId++;
                 units.push_back(u);
             }
+        // (round 573, V034-PLAN.md 5.10) the groups that came in riding carriers go aboard them
+        aboard.clear();
+        std::vector<char> riding;
+        SetUpCarrying(riding);
+        auto unitsOf = [&](size_t gi) { return riding[gi] ? size_t(0) : setup.groups[gi].places.size(); };
         selected.assign(setup.groups.size(), false);
         groupPlayers.clear();
         for (const BattleGroup& g : setup.groups) groupPlayers.push_back(g.Players());
@@ -800,11 +805,11 @@ namespace wow
             static const int Added[6] = { 0, 2, 4, 1, 3, 5 };
             size_t at = 0;
             std::vector<size_t> first;
-            for (const BattleGroup& g : setup.groups) { first.push_back(at); at += g.places.size(); }
+            for (size_t gi = 0; gi < setup.groups.size(); gi++) { first.push_back(at); at += unitsOf(gi); }
             for (int list : Added)
                 for (size_t gi = 0; gi < setup.groups.size(); gi++)
                     if (setup.groups[gi].list == list)
-                        for (size_t i = 0; i < setup.groups[gi].places.size(); i++)
+                        for (size_t i = 0; i < unitsOf(gi); i++)
                             if (const Unit& u = units[first[gi] + i]; u.x + u.y != 0.0f) StartUnit(first[gi] + i);
         }
         if (setup.pod) LandPod(sun);
@@ -817,7 +822,7 @@ namespace wow
         // each group's first unit in units
         std::vector<size_t> first;
         size_t at = 0;
-        for (const BattleGroup& g : setup.groups) { first.push_back(at); at += g.places.size(); }
+        for (size_t gi = 0; gi < setup.groups.size(); gi++) { first.push_back(at); at += unitsOf(gi); }
         static const int Order[6] = { 2, 4, 3, 5, 0, 1 };
         for (int list : Order)
         {
@@ -839,7 +844,7 @@ namespace wow
             for (size_t gi = 0; gi < setup.groups.size(); gi++)
             {
                 const BattleGroup& g = setup.groups[gi];
-                if (g.list != list || g.places.empty()) continue;
+                if (g.list != list || g.places.empty() || riding[gi]) continue;
                 const ObjOjd::UnitData* d = unit(g.type);
                 const int moveClass = d ? d->field52 : 0;
                 int cx = midX, cy = midY;
@@ -2010,7 +2015,8 @@ namespace wow
         if (!setup.units) { groupIcons.clear(); return; }
         auto add = [&](size_t gi) {
             const BattleGroup& g = setup.groups[gi];
-            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && Mine(u); });
+            const bool alive = std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == int(gi) && Mine(u); }) ||
+                               std::any_of(aboard.begin(), aboard.end(), [&](const Aboard& a) { return a.unit.ref == int(gi) && Mine(a.unit); });   // (round 573) riding
             if (!alive) return;
             GroupIcon icon;
             icon.ref = int(gi);
@@ -3065,6 +3071,7 @@ namespace wow
         case SDLK_COMMA: if (const int g = StepObject(false); g >= 0) ViewOnGroup(g, false); break;
         case SDLK_PERIOD: if (const int g = StepObject(true); g >= 0) ViewOnGroup(g, true); break;
         case SDLK_BACKSPACE: Issue({ game::BattleHalt, 0, SelectedGroups(), {} }); break;
+        case SDLK_U: if (AnyUnload()) Issue({ game::BattleUnload, 0, SelectedGroups(), {} }); break;   // (round 573)
         // The digits build packet 0x12 (select group n, 0 as 10), but the selection that runs the packets (0x4812B0)
         // has no case for it: in the game they do nothing.
         // MODERN ([Modern] "Selection keys", docs/MODERN.md): Ctrl + a digit keeps the selection under it, the
@@ -3470,6 +3477,13 @@ namespace wow
                     if (std::any_of(theirs.begin(), theirs.end(), [&](const PopupItem& o) { return o.command == item.command && o.param == item.param; }))
                         popup.push_back(item);
             }
+            // (round 573, V034-PLAN.md 5.10) Unload (U), with a loaded carrier among them where it can set down
+            if (AnyUnload())
+            {
+                Rect r = SpriteRect(UnloadIcon, 0, 0);
+                if (r.w <= 0) r.w = r.h = 32;
+                popup.push_back({ 0x80CE, UnloadIcon, enginetext::CuUnload, r, UnloadParam });
+            }
         }
         // WSelectableObject's own answer to 0x805C (0x440300, which every object's handler hands on to: 0x47E00C):
         // with a page for its type (+0x18), "Information" (0x808C, icon 0x2A, text 0x478), after its other items.
@@ -3872,6 +3886,11 @@ namespace wow
             Issue({ game::BattleStance, 0, SelectedGroups(), { param } });
             return std::nullopt;
         }
+        if (command == 0x80CE && param == UnloadParam)
+        {
+            Issue({ game::BattleUnload, 0, SelectedGroups(), {} });     // (round 573)
+            return std::nullopt;
+        }
         if (command == 0x80CE && param == 0x80B7)
         {
             // Retreat (0x4817C0 -> 0x480EF0) for each selected group of the player's
@@ -4246,6 +4265,7 @@ namespace wow
         DrawPlacing(canvas);
         DrawHolo(canvas);
         DrawLabels(canvas);
+        DrawRiders(canvas);     // (round 573)
         DrawNodes(canvas);
         DrawSites(canvas);
     }
@@ -4553,6 +4573,10 @@ namespace wow
                 // (round 570) a place on a larger made map given back on the war map's scale
                 out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), Scaled() ? float(u.x / setup.scaleX) : u.x,
                                 Scaled() ? float(u.y / setup.scaleY) : u.y, (u.vehicle && !u.leaving) || u.editorMoved });
+        // (round 573) riders still aboard: their health as it came in (untouched aboard), no place
+        for (const Aboard& a : aboard)
+            if (const Unit& u = a.unit; u.savedHealth > 0 && u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)
+                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, u.savedHealth, 0.0f, 0.0f, false });
         return out;
     }
 
@@ -4577,6 +4601,7 @@ namespace wow
             // the winner couldn't build there; the owner, update 266)
             bool left = false;
             for (const Unit& u : units) if (u.ref == int(g) && u.dieAt < 0) { left = true; break; }
+            for (const Aboard& a : aboard) if (a.unit.ref == int(g)) { left = true; break; }   // (round 573) riding
             if (!left) out.push_back(setup.groups[g].ref);
         }
         return out;
