@@ -1043,6 +1043,17 @@ network match.
   goes on; the earth editor's Add the same. Such an earth plays, saves and loads in WoW Engine only.
 - **Ctrl+F1** to **Ctrl+F10** work in the battle map editor too: it's left as Return to Warmap leaves it ( its edits
   kept ), then the editor asked for opens; **Ctrl+F3** goes back to the war map editor.
+- **Roads, railways and bridges** in the battle map editor: **L** lays a road, **K** a railway, point by point where
+  it's pressed; press again on the last point to end the line. The line is kept as its points ( vectors, not paint ),
+  so it can be undone a point at a time ( Ctrl+Z ), is saved with the sector, and goes into the battle skirmish's seed
+  line as `roads=` ( each line `kind:curves:width:the stretch picked up:x:y:x:y...` ), so a shared seed draws the same
+  roads. Each line is cut from the map's own: **Shift+L** ( or Shift+K ) at both ends of a straight stretch of the
+  map's road ( or track ) picks it up, and the brush lays that stretch along the line, turned to it. Lines curve
+  smoothly from each piece's direction to the next point, or run straight point to point: **Ctrl+L** / **Ctrl+K**
+  switches ( `[Editor] "Road brush curves"`, 1 by default ). `[Editor] "Road brush width"` ( 16 ) and `"Railway brush
+  width"` ( 14 ) set how wide they're laid, 4 to 64. **J** lays a bridge: J at one end, J at the other, across water;
+  **Shift+J** picks the kind ( Country, City, Railway ). The settings are on the Editors list, *Battle map
+  editor's road and railway brushes*, and the keys can be changed under Keys.
 - A group placed with **U** or dragged stands in a triangle ( a grid for more than ten ), so the three tripods a
   builder makes no longer stand on one spot.
 - `[Editor] "Place by hologram"=1`: what **U** places waits under the mouse as that hologram, showing each unit where it

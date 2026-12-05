@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-561 (round 561, v0.3.4 update 561)
+
+- **Road, railway and bridge brushes in the battle map editor** (V034-PLAN.md 5.6, TASKLIST A6b): L a road, K a
+  railway, laid point by point, each line kept as its points (vectors) so it's undone a point at a time, saved with the
+  sector and written in a battle skirmish's seed line (roads=); the picture is the map's own road or track, a straight
+  stretch of it picked up with Shift and laid along the line turned to it. Curved (smooth from each piece's direction)
+  or straight lines, Ctrl+L / Ctrl+K. J lays a bridge between two clicks, Shift+J its kind. [Editor] "Road brush
+  width", "Railway brush width", "Road brush curves", on the Editors list's new brushes menu; the list's help is its
+  tooltip now.
+
 ## WoWEngine-update-560 (round 560, v0.3.4 update 560)
 
 - **The side swap's full swap**: [Modern] "Side swap" = 2 (the Computer player menu's Side swap row): H in a

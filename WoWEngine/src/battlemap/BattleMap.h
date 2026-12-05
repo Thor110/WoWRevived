@@ -221,6 +221,11 @@ namespace wow
             // (<save>.sceneryNN), and where a change to it is written
             std::vector<PlacedObject> placedScenery;
             std::function<void(const std::vector<PlacedObject>&)> sceneryPlaced;
+            int stripWidth[2] = { 16, 14 };     // (round 561) [Editor] "Road brush width", "Railway brush width" (picture pixels)
+            bool stripCurves = true;            // (round 561) [Editor] "Road brush curves": 1 curved, 0 straight (Ctrl+L / Ctrl+K)
+            std::function<void(bool)> stripCurvesChanged;
+            std::string roads;                  // (round 561) a battle skirmish's roads= (its seed line's paths)
+            std::function<void(const std::string&)> roadsEdited;
             std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
             std::function<float(bool players, int type)> researchMultiplierBySide;
@@ -628,7 +633,10 @@ namespace wow
         int placeX = 0, placeY = 0;     // (round 395) where U was pressed, in the world
         // (round 393, TASKLIST A2) the ground before each edit, to undo (Ctrl+Z, the last 64), and as it was before the
         // first (Ctrl+R puts it back)
-        struct GroundState { std::vector<uint8_t> heights, tiles; size_t clones = 0; };
+        // (round 561) a road or railway as its vector points: the kind (0 road, 1 railway), curved or straight, its
+        // width, the stretch of the map's own it's laid from (picture points) and the points pressed, in the picture
+        struct StripPath { int kind = 0; bool curves = true; int width = 16; std::array<int, 4> source{}; std::vector<std::pair<int, int>> points; };
+        struct GroundState { std::vector<uint8_t> heights, tiles; size_t clones = 0; std::vector<StripPath> paths; };
         // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down; each
         // stroke (from x, y, to x, y, radius, in the ground picture) kept, replayed over the map's own ground on loading,
         // saved after the heights and ATM as "CLON", a count and the strokes (int32 each)
@@ -638,6 +646,31 @@ namespace wow
         void CloneStroke(bool pick);
         std::vector<uint8_t> CloneTail() const;
         void ReplayClones();
+        // (round 561, V034-PLAN.md 5.6, TASKLIST A6b) the road (L) and railway (K) brushes: Shift+L / Shift+K pressed at
+        // both ends of a straight stretch of the map's own road or track picks it up; then L (or K) at each point of a
+        // path lays that stretch along it, turned to each piece and joined (landmaker::LayStrip); pressed again where it
+        // was, the path ends. Each piece kept (kind, the source's ends, the piece's ends, its width, where along the
+        // stretch it starts), replayed after the clone strokes. (The owner: "they would also always be vector points so
+        // that you could easily make sure a train track goes a certain way") kept as each path's points, the pieces
+        // worked out from them whenever it's laid; saved after the clone strokes as "PATH" (a count, then each path's
+        // kind, curves, width, the stretch's four, its count of points and the points, int32 each)
+        std::vector<StripPath> paths;
+        struct StripTool { std::optional<std::array<int, 4>> source; std::optional<std::pair<int, int>> pickStart; int open = -1; };
+        StripTool stripTools[2];
+        double rowScaleForStrips = 0.7071;     // the rows' step over the cell (the picture's y in the land's plane)
+        std::optional<std::pair<int, int>> GroundPointAtMouse();     // the ground picture's point under the mouse
+        void StripKey(int kind, bool pick);
+        void LayStrips();
+        void LayPath(const StripPath& path);
+        // (round 561) the paths as a seed line's roads= and back
+        static std::string RoadsText(const std::vector<StripPath>& paths);
+        static std::vector<StripPath> ParseRoads(const std::string& text);
+        void PathsChanged();
+        // (round 561) the bridge tool (J): J at one bank and J at the other lays a bridge between them (Shift+J: the
+        // next kind, Country 445, City 446, Railway 447), placed as the editor's scenery is (kept with the sector)
+        std::optional<std::pair<int, int>> bridgeEnd;
+        int bridgeType = 445;
+        void BridgeKey(bool next);
         std::vector<GroundState> groundUndo;
         std::optional<GroundState> groundFirst;
         void GroundBack(bool toFirst);

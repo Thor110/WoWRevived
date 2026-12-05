@@ -71,6 +71,10 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 561) Battle map editor: Shift+L at both ends of a straight road, then L, L, L across the map, L on the
+  last point again: a road laid along the points, curved; Ctrl+L, more points: straight. Ctrl+Z takes back a point.
+  K the same with a railway. J, J across a river: a bridge (Shift+J the kind). A battle skirmish's code shows roads=.
+  The Editors list: the brushes row, its widths and curves.
 - [ ] (round 560) Side swap: Computer player menu, Side swap: full; in a campaign press H: the computer plays the side
   you left (it moves and builds there), H again gives it back; in a battle the same. Demo battles: Display Settings,
   Demo battles, Watch one now: music plays, a battle where nothing happens for 40 seconds moves on, maps vary. The

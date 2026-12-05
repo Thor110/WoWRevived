@@ -601,6 +601,7 @@ namespace wow
         bool EditorsKey(int key);
         void GoToEditor(int which);
         std::unique_ptr<Screen> EditorsMenu();
+        std::unique_ptr<Screen> EditorBrushesMenu();     // (round 561)
         bool InEditor() const;
         uint64_t editorStartSeed = 0;
         int editorAfterBattle = 0;      // (round 461) Ctrl+F pressed in the battle map editor: which, once it's left

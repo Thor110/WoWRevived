@@ -595,6 +595,11 @@ side, WarMap::AiSetSide, its sites the faction's; a battle's aiSides swapped and
 menu (Display Settings, Demo battles: every "Demo battle ..." setting a row, plus its music, a quiet battle moving on,
 random procedural maps). TASKLIST U3: the Skirmish menus' earth as the earth editor's. Next: 5.6 brushes, 5.5.
 
+(Round 561) 5.6: the road, railway and bridge brushes (TASKLIST A6b). Lines of points (L, K), each laid from a
+stretch of the map's own picture picked up with Shift, curved or straight; kept as points (PATH chunk), in the seed
+line as roads=; J's bridge between two clicks. The owner's train station building and matter transfer station noted
+as TASKLIST A6c and A6d. Next: 5.5.
+
 - [x] 4.1 (round 548: Walk about is it, [Modern] "Walk about", F8 / Shift+F8, F8 back) The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [x] 4.2 (round 548: L, what's missing tinted and listed) The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3
@@ -616,7 +621,7 @@ random procedural maps). TASKLIST U3: the Skirmish menus' earth as the earth edi
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
 - [x] 5.4 (round 560: [Modern] "Side swap" = 2; Display Settings' Demo battles) Side swap's full swap (Q2); the demo's own menu (V5)
-- [ ] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
+- [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
   bridge tool also leans on Phase 4's models (the bridges are WOFs, seen in the 3D view)

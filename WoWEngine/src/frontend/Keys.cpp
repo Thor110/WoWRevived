@@ -59,6 +59,8 @@ namespace wow
             { "Battle editor unit records", SDLK_E, KyEdUnitRecords }, { "Battle editor path nodes", SDLK_O, KyEdNodes },
             { "Battle editor AI tables", SDLK_A, KyEdAiTables },
             { "Battle editor texts", SDLK_T, KyEdTexts },
+            { "Battle editor road brush", SDLK_L, KyEdRoad }, { "Battle editor railway brush", SDLK_K, KyEdRailway },
+            { "Battle editor bridge", SDLK_J, KyEdBridge },
         };
         // (round 385) the war map editor's keys (EarthEditor.cpp)
         static const std::vector<KeyAction> WarEditor = {

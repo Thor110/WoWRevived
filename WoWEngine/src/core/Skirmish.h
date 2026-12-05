@@ -88,6 +88,10 @@ namespace wow::skirmish
         std::string cut;        // (round 379, the war map editor) the points cut ("3,7")
         std::string grow;       // (round 382) sectors grown or shrunk ("3:150,7:60"; warmap::ParseGrow)
         int landPull = 0;       // (round 383) the land's height setting each sector's pull, 0-100
+        // (round 561, V034-PLAN.md 5.6, the owner: "vector points ... and becomes part of the seed as always") (battle) the
+        // roads and railways drawn on its battle map, each path "kind:curves:width:sx0:sy0:sx1:sy1:x:y:x:y..." (the
+        // stretch of the map's own it's laid from, then its points, in the ground picture), paths joined by commas
+        std::string roads;
         std::string tint;       // (round 527, V034-PLAN.md 3.3b) the colour brush's circles ("x:y:r:RRGGBB,..."; warmap::ParseTints)
         std::string paint;      // (round 404) the sea and land brush's circles ("x:y:r:land,..."; warmap::ParsePaints)
         int shape = 0;          // (round 393) 1: the land and sectors taken from the original's war map (shape=original)

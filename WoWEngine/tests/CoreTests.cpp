@@ -1155,3 +1155,37 @@ TEST("the 3D rasteriser's see-through pictures: half over what's there, the dept
     tg.Triangle(cam, near, &tinted);
     CHECK_EQ(tg.At(8, 8), 0xFF006464u);           // its own blue half the tint's green
 }
+
+// (round 561, V034-PLAN.md 5.6, TASKLIST A6b) the road and railway brushes: a stretch of the picture laid along a
+// path turned to it, its pattern along the stretch kept along the path; the seed line's roads= kept
+#include "core/Skirmish.h"
+TEST("road brush: a stretch laid along a turned path keeps its pattern; roads= in the seed line")
+{
+    using namespace wow::landmaker;
+    Ground g;
+    g.width = 200; g.height = 200;
+    g.texels.assign(size_t(g.width) * size_t(g.height), 1);
+    g.water.assign(g.texels.size(), 0);
+    // the source: a horizontal "railway" from (20,20) to (60,20): sleepers every 4 pixels along it (texel 2), rails
+    // 3 either side of the middle (texel 3), the ballast between (texel 4)
+    for (int y = 12; y <= 28; y++)
+        for (int x = 20; x <= 60; x++)
+            g.texels[size_t(y) * 200 + size_t(x)] = uint8_t(std::abs(y - 20) == 3 ? 3 : (x % 4 == 0 ? 2 : 4));
+    const Ground plain = g;
+    // laid down a vertical path, rowScale 1 (no projection): the rails run up and down 3 either side of x 120
+    StripStroke k{ 20, 20, 60, 20, 120, 100, 120, 180, 9, 0 };
+    LayStrip(g, plain, k, 1.0);
+    CHECK_EQ(int(g.texels[size_t(140) * 200 + 117]), 3);
+    CHECK_EQ(int(g.texels[size_t(140) * 200 + 123]), 3);
+    int sleepers = 0;
+    for (int y = 110; y < 170; y++) if (g.texels[size_t(y) * 200 + 120] == 2) sleepers++;
+    CHECK(sleepers >= 12 && sleepers <= 18);        // one every 4 along the path, as along the stretch
+    CHECK_EQ(int(g.texels[size_t(140) * 200 + 130]), 1);   // outside the band, as it was
+    CHECK(std::abs(StripLength(k, 1.0) - 80.0) < 1e-9);
+
+    // the seed line keeps the paths' points
+    auto s = wow::skirmish::Parse("v2 kind=battle roads=1:1:14:20:20:60:20:120:100:120:180:150:200");
+    REQUIRE(s.has_value());
+    CHECK_EQ(s->roads, std::string("1:1:14:20:20:60:20:120:100:120:180:150:200"));
+    CHECK(wow::skirmish::Describe(*s).find(" roads=1:1:14:20:20:60:20:120:100:120:180:150:200") != std::string::npos);
+}

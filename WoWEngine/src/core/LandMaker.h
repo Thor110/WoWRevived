@@ -51,6 +51,16 @@ namespace wow::landmaker
     // (round 409, TASKLIST A6, the clone brush) a disc of the picture (its texels and water) copied from one place to another, the undrawn left as they were;
     // the ground the original painted (its roads, fields, towns) carried to where it's wanted
     void CloneGround(Ground& ground, int fromX, int fromY, int toX, int toY, int radius);
+    // (round 561, V034-PLAN.md 5.6, TASKLIST A6b, the owner: "a road drawing and train track drawing brush ... so that
+    // people can freely draw roads and tracks in a modular manner") a strip of the original's own painting (a straight
+    // stretch of its road or railway, from s0 to s1 in the picture) laid along the path d0 to d1, turned to it: each
+    // point of the path's band `width` across takes the source's texel as far along the strip (from `phase`, round
+    // again past its end, so a short stretch repeats) and as far to the side; its ends rounded, so the pieces of a path
+    // join. Turned in the land's own plane (the picture's y over `rowScale`, the rows' step over the cell), so a road
+    // keeps its width whichever way it runs. Read from `source` (the map's ground before any stroke), drawn on `ground`.
+    struct StripStroke { int s0x = 0, s0y = 0, s1x = 0, s1y = 0, d0x = 0, d0y = 0, d1x = 0, d1y = 0, width = 16, phase = 0; };
+    void LayStrip(Ground& ground, const Ground& source, const StripStroke& stroke, double rowScale);
+    double StripLength(const StripStroke& stroke, double rowScale);     // the path's length, in the land's plane
     // (round 535, V034-PLAN.md 3.4, the ground painted to follow the hills) the same, `original`'s painting draped over
     // the new heights: each pixel the texel the original drew at the same place on the ground (its column and row,
     // through the original's own heights to its picture), wherever the made cell is water or land as the original's

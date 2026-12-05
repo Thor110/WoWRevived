@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 561
+
+- **The owner: "excellent work, repo updated, continue working through phase 5"**: round 561 is 5.6, the road,
+  railway and bridge brushes (TASKLIST A6b), before 5.5.
+- **The owner: "I mean like straight and curved line options for drawing roads or tracks by the way if not already
+  obvious and various options around that if you already had some in mind"**: each line curves smoothly from the last
+  piece's direction to the next point (a Hermite curve, its end turned as its start mirrored about the chord), or runs
+  straight; Ctrl+L / Ctrl+K switches, [Editor] "Road brush curves" keeps it. The widths are options too.
+- **The owner: "so they would also always be vector points so that you could easily make sure a train track goes a
+  certain way you want it to and becomes part of the seed as always"**: a line is stored as its points, never as the
+  paint it lays: the sector keeps the points (the save's PATH chunk), undo takes them back a point at a time, and a
+  battle skirmish's seed line carries them (roads=), the ground laid again from them each time.
+- **The picture is the map's own**: a straight stretch of the map's road or track picked up with Shift at its two
+  ends; the brush maps each pixel of the band to that stretch by its distance along the line (repeating) and across
+  it, so sleepers stay square to the track round a curve. Nothing is fetched or drawn new.
+- **The owner: "I need you to try and make an actual train station building and implement the matter transfer
+  station eventually as another default on toggle of wowengine/wowreviveds settings I hope"**: noted as TASKLIST A6c
+  (a train station building) and A6d (the matter transfer station), each a default-on setting when it comes; not in
+  this round.
+- **The brushes' settings on the Editors list** (its own small menu, one row on the list): the list was full at
+  640 x 480, so its help line became the list's tooltip.
+
 ## Round 560
 
 - **The owner: "continue with 5.4 and U3"**: round 560 is 5.4 (Q2 the side swap's full swap, V5 the demo's own menu)

@@ -640,6 +640,45 @@ namespace wow::landmaker
         }
     }
 
+    double StripLength(const StripStroke& k, double rowScale)
+    {
+        const double ry = rowScale > 0 ? rowScale : 1.0;
+        return std::hypot(double(k.d1x - k.d0x), double(k.d1y - k.d0y) / ry);
+    }
+
+    void LayStrip(Ground& g, const Ground& src, const StripStroke& k, double rowScale)
+    {
+        if (g.width <= 0 || src.width != g.width || src.height != g.height || k.width < 2) return;
+        const double ry = rowScale > 0 ? rowScale : 1.0;
+        // the source and the path in the land's plane (x as it is, y the picture's over the rows' scale)
+        const double ax = k.s0x, ay = k.s0y / ry, bx = k.s1x, by = k.s1y / ry;
+        const double cx = k.d0x, cy = k.d0y / ry, ex = k.d1x, ey = k.d1y / ry;
+        const double ls = std::hypot(bx - ax, by - ay), ld = std::hypot(ex - cx, ey - cy);
+        if (ls < 2) return;
+        const double sx = (bx - ax) / ls, sy = (by - ay) / ls;          // along the source, and across it
+        const double dx = ld > 0 ? (ex - cx) / ld : sx, dy = ld > 0 ? (ey - cy) / ld : sy;
+        const double half = k.width / 2.0;
+        const int x0 = std::max(0, int(std::floor(std::min(cx, ex) - half - 1))), x1 = std::min(g.width - 1, int(std::ceil(std::max(cx, ex) + half + 1)));
+        const int y0 = std::max(0, int(std::floor((std::min(cy, ey) - half - 1) * ry))), y1 = std::min(g.height - 1, int(std::ceil((std::max(cy, ey) + half + 1) * ry)));
+        for (int py = y0; py <= y1; py++)
+            for (int px = x0; px <= x1; px++)
+            {
+                const double fx = px - cx, fy = py / ry - cy;
+                const double t = fx * dx + fy * dy, o = -fx * dy + fy * dx;
+                if (std::abs(o) > half) continue;
+                if (t < 0 && t * t + o * o > half * half) continue;                         // the rounded ends
+                if (t > ld && (t - ld) * (t - ld) + o * o > half * half) continue;
+                double along = std::fmod(k.phase + t, ls);
+                if (along < 0) along += ls;
+                const double qx = ax + sx * along - sy * o, qy = (ay + sy * along + sx * o) * ry;
+                const int ix = int(std::lround(qx)), iy = int(std::lround(qy));
+                if (ix < 0 || iy < 0 || ix >= src.width || iy >= src.height) continue;
+                const size_t from = size_t(iy) * size_t(src.width) + size_t(ix), to = size_t(py) * size_t(g.width) + size_t(px);
+                if (!src.texels[from] || !g.texels[to]) continue;       // (nothing drawn there: left as it is)
+                g.texels[to] = src.texels[from];
+            }
+    }
+
     std::vector<uint8_t> WriteClsAligned(const Land& land, const Ground& ground, int groundTop, const Terrain* keep)
     {
         alignedTop = groundTop;

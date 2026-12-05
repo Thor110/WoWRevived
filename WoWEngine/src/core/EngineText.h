@@ -231,7 +231,9 @@ namespace wow::enginetext
         DmMenu, DmAbout, DmAfter, DmMinutes, DmSeen, DmHalf, DmEditors, DmNow, DmLine,                        // 2410-2418
         DmQuiet, DmSeconds, DmMusic, DmLandsRandom,                                                           // 2419-2422
         MpRow, MpBeside, MpMargin, MpTip,                                                                     // 2423-2426
-        Last = 2426,
+        KyEdRoad, KyEdRailway, KyEdBridge,                                                                    // 2427-2429 (round 561)
+        EdsRoadWidth, EdsRailWidth, EdsRoadCurves, EdsBrushes,                                                // 2430-2433 (round 561)
+        Last = 2433,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1049,6 +1051,13 @@ namespace wow::enginetext
         { MpBeside, { "beside the menu", "à côté du menu", "neben dem Menü", "accanto al menu", "junto al menú" } },
         { MpMargin, { "in the menu's margin", "dans la marge du menu", "am Rand des Menüs", "nel margine del menu", "en el margen del menú" } },
         { MpTip, { "The Skirmish menus show the earth the game will play on, each sector in its side's colour at the start: beside the menu, as the earth editor's (a double click on a war map's earth opens its drawing), or small in the margin", "Les menus d'escarmouche montrent la terre de la partie, chaque secteur à la couleur de son camp : à côté du menu, comme l'éditeur de terre (un double clic ouvre son dessin), ou petite dans la marge", "Die Gefechtsmenüs zeigen die Erde des Spiels, jeder Sektor in der Farbe seiner Seite: neben dem Menü wie im Erdeditor (Doppelklick öffnet die Zeichnung) oder klein am Rand", "I menu della schermaglia mostrano la terra della partita, ogni settore nel colore del suo schieramento: accanto al menu, come l'editor della terra (un doppio clic apre il disegno), o piccola nel margine", "Los menús de escaramuza muestran la tierra de la partida, cada sector del color de su bando: junto al menú, como el editor de tierra (un doble clic abre su dibujo), o pequeña en el margen" } },
+        { KyEdRoad, { "Road brush (Shift: pick up a stretch; Ctrl: curved or straight)", "Pinceau de route (Maj : prélever un tronçon ; Ctrl : courbe ou droite)", "Straßenpinsel (Umschalt: Stück aufnehmen; Strg: gebogen oder gerade)", "Pennello strada (Maiusc: preleva un tratto; Ctrl: curva o dritta)", "Pincel de carretera (Mayús: tomar un tramo; Ctrl: curva o recta)" } },
+        { KyEdRailway, { "Railway brush (Shift: pick up a stretch; Ctrl: curved or straight)", "Pinceau de voie ferrée (Maj : prélever un tronçon ; Ctrl : courbe ou droite)", "Gleispinsel (Umschalt: Stück aufnehmen; Strg: gebogen oder gerade)", "Pennello ferrovia (Maiusc: preleva un tratto; Ctrl: curva o dritta)", "Pincel de vía férrea (Mayús: tomar un tramo; Ctrl: curva o recta)" } },
+        { KyEdBridge, { "Bridge, one end then the other (Shift: the next kind)", "Pont, un bout puis l'autre (Maj : le type suivant)", "Brücke, ein Ende, dann das andere (Umschalt: nächste Art)", "Ponte, un capo poi l'altro (Maiusc: il tipo seguente)", "Puente, un extremo y luego el otro (Mayús: el tipo siguiente)" } },
+        { EdsRoadWidth, { "Road brush width - %d", "Largeur du pinceau de route - %d", "Breite des Straßenpinsels - %d", "Larghezza pennello strada - %d", "Ancho del pincel de carretera - %d" } },
+        { EdsRailWidth, { "Railway brush width - %d", "Largeur du pinceau de voie ferrée - %d", "Breite des Gleispinsels - %d", "Larghezza pennello ferrovia - %d", "Ancho del pincel de vía - %d" } },
+        { EdsRoadCurves, { "Road and railway brushes curve", "Pinceaux route et voie ferrée en courbe", "Straßen- und Gleispinsel gebogen", "Pennelli strada e ferrovia curvi", "Pinceles de carretera y vía en curva" } },
+        { EdsBrushes, { "Battle map editor's road and railway brushes", "Pinceaux route et voie ferrée de l'éditeur de bataille", "Straßen- und Gleispinsel des Schlachtkarten-Editors", "Pennelli strada e ferrovia dell'editor di battaglia", "Pinceles de carretera y vía del editor de batalla" } },
         { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },
         { SkBaseEach, { "%s, a base each", "%s, une base chacun", "%s, je eine Basis", "%s, una base ciascuno", "%s, una base cada uno" } },
         { SkEachAgainst, { "each against each", "chacun contre tous", "jeder gegen jeden", "tutti contro tutti", "todos contra todos" } },

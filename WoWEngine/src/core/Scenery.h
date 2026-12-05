@@ -154,7 +154,12 @@ namespace wow
     {
         std::string text = "; WoW Engine: scenery placed in the battle map editor (type x y)\r\n";
         for (const PlacedObject& o : placed)
-            text += std::to_string(o.type) + " " + std::to_string(int(o.x)) + " " + std::to_string(int(o.y)) + "\r\n";
+        {
+            text += std::to_string(o.type) + " " + std::to_string(int(o.x)) + " " + std::to_string(int(o.y));
+            // (round 561) a bridge's two ends after it
+            if (o.type >= 445 && o.type <= 447) for (int e : o.extra) text += " " + std::to_string(e);
+            text += "\r\n";
+        }
         return text;
     }
     inline std::vector<PlacedObject> ParsePlacedScenery(std::string_view text)
@@ -168,10 +173,12 @@ namespace wow
             std::string line(text.substr(at, end - at));
             at = end + 1;
             if (const size_t note = line.find(';'); note != std::string::npos) line.resize(note);
-            int type = 0, x = 0, y = 0;
-            if (std::sscanf(line.c_str(), "%d %d %d", &type, &x, &y) != 3 || type <= 0) continue;
+            int type = 0, x = 0, y = 0, e[4] = {};
+            const int got = std::sscanf(line.c_str(), "%d %d %d %d %d %d %d", &type, &x, &y, &e[0], &e[1], &e[2], &e[3]);
+            if (got < 3 || type <= 0) continue;
             PlacedObject o;
             o.type = type;
+            if (got == 7) for (int k = 0; k < 4; k++) o.extra[k] = e[k];
             o.x = float(x);
             o.y = float(y);
             o.roll = 0;

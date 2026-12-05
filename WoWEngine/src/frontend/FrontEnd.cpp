@@ -3100,6 +3100,20 @@ namespace wow
             }
         }
         s.mapName = madeLand.empty() ? name->second : madeLand;
+        // (round 561, TASKLIST A6b) the road and railway brushes' widths and whether they draw curves
+        s.stripWidth[0] = std::clamp(ini.GetInt("Editor", "Road brush width", 16), 4, 64);
+        s.stripWidth[1] = std::clamp(ini.GetInt("Editor", "Railway brush width", 14), 4, 64);
+        s.stripCurves = ini.GetBool("Editor", "Road brush curves", true);
+        s.stripCurvesChanged = [this](bool on) { ini.SetBool("Editor", "Road brush curves", on); };
+        // (round 561) a battle skirmish's roads and railways: from its seed line, and back into it as they're drawn
+        if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle)
+            s.roadsEdited = [this](const std::string& roads) {
+                if (!skirmishActive) return;
+                skirmishActive->roads = roads;
+                if (skirmishLast) skirmishLast->roads = roads;
+                KeepSkirmishChoices(*skirmishActive);
+            };
+        if (const std::optional<skirmish::Settings>& rk = BattleSkirmish(); rk && rk->kind == skirmish::Kind::Battle) s.roads = rk->roads;
         // (round 373, the battle map editor) the sector's ground as edited, kept beside the game's save as
         // <save>.groundNN (its heights, then its ATM)
         if (playingSlot >= SaveSlot::First && playingSlot <= SaveSlot::Max && !netMatch)

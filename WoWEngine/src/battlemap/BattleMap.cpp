@@ -66,23 +66,68 @@ namespace wow
                 const uint8_t* tail = s.groundEdits.data() + n + m;
                 const size_t left = s.groundEdits.size() - n - m;
                 auto i32 = [&](size_t at) { return int32_t(uint32_t(tail[at]) | uint32_t(tail[at + 1]) << 8 | uint32_t(tail[at + 2]) << 16 | uint32_t(tail[at + 3]) << 24); };
-                if (left >= 8 && std::memcmp(tail, "CLON", 4) == 0)
+                // (round 561: then the road and railway brushes' pieces, "STRP", each chunk after the one before)
+                size_t at = 0;
+                while (left >= at + 8)
                 {
-                    const size_t count = size_t(uint32_t(i32(4)));
-                    for (size_t k = 0; k < count && 8 + (k + 1) * 20 <= left; k++)
+                    const size_t count = size_t(uint32_t(i32(at + 4)));
+                    if (std::memcmp(tail + at, "CLON", 4) == 0)
                     {
-                        std::array<int, 5> c{};
-                        for (int f = 0; f < 5; f++) c[size_t(f)] = i32(8 + k * 20 + size_t(f) * 4);
-                        clones.push_back(c);
+                        size_t k = 0;
+                        for (; k < count && at + 8 + (k + 1) * 20 <= left; k++)
+                        {
+                            std::array<int, 5> c{};
+                            for (int f = 0; f < 5; f++) c[size_t(f)] = i32(at + 8 + k * 20 + size_t(f) * 4);
+                            clones.push_back(c);
+                        }
+                        at += 8 + k * 20;
                     }
+                    else if (std::memcmp(tail + at, "PATH", 4) == 0)
+                    {
+                        size_t p = at + 8;
+                        for (size_t k = 0; k < count && p + 32 <= left; k++)
+                        {
+                            StripPath path;
+                            path.kind = i32(p) & 1; path.curves = i32(p + 4) != 0; path.width = i32(p + 8);
+                            for (int f = 0; f < 4; f++) path.source[size_t(f)] = i32(p + 12 + size_t(f) * 4);
+                            const size_t n = size_t(uint32_t(i32(p + 28)));
+                            p += 32;
+                            for (size_t q = 0; q < n && p + 8 <= left; q++, p += 8) path.points.push_back({ i32(p), i32(p + 4) });
+                            paths.push_back(std::move(path));
+                        }
+                        at = p;
+                    }
+                    else break;
+                }
+                if (!clones.empty() || !paths.empty())
+                {
                     groundPlain = editGround;
                     for (const auto& c : clones) landmaker::CloneGround(*editGround, c[0], c[1], c[2], c[3], c[4]);
-                    SDL_Log("Battle map: %zu clone brush strokes laid again", clones.size());
+                    rowScaleForStrips = t.header[10] && t.header[9] ? double(t.header[10]) / double(t.header[9]) : 0.7071;
+                    LayStrips();
+                    SDL_Log("Battle map: %zu clone brush strokes and %zu roads and railways laid again", clones.size(), paths.size());
                 }
                 landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
                 t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
                 editTerrain = t;
                 SDL_Log("Battle map: the ground as edited before");
+            }
+        }
+        // (round 561) a battle skirmish's roads= laid on its map, when the edits kept with a save haven't laid any
+        if (!s.roads.empty() && paths.empty())
+        {
+            paths = ParseRoads(s.roads);
+            if (!paths.empty())
+            {
+                if (editTerrain.heights.empty()) editTerrain = t;
+                if (!editGround) { editGround = landmaker::GroundImage(t); editGroundTop = landmaker::GroundTop(t); }
+                if (!groundPlain) groundPlain = editGround;
+                rowScaleForStrips = t.header[10] && t.header[9] ? double(t.header[10]) / double(t.header[9]) : 0.7071;
+                LayStrips();
+                landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
+                t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
+                editTerrain = t;
+                SDL_Log("Battle map: %zu roads and railways from the seed line", paths.size());
             }
         }
         land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
@@ -2820,6 +2865,22 @@ namespace wow
             SDL_Log("Editor: build sites %s (%zu)", sitesShown ? "shown" : "hidden", setup.sites.size());
             return std::nullopt;
         }
+        // (round 561, TASKLIST A6b) the road (L), railway (K) and bridge (J) tools; Shift picks up a stretch (L, K) or
+        // the next kind of bridge (J)
+        if (setup.editor && !setup.network && popup.empty() && !walk.on && (key == SDLK_L || key == SDLK_K || key == SDLK_J))
+        {
+            const bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+            if ((SDL_GetModState() & SDL_KMOD_CTRL) && key != SDLK_J)
+            {
+                setup.stripCurves = !setup.stripCurves;
+                if (setup.stripCurvesChanged) setup.stripCurvesChanged(setup.stripCurves);
+                SDL_Log("Editor: roads and railways drawn %s", setup.stripCurves ? "curved" : "straight");
+                return std::nullopt;
+            }
+            if (key == SDLK_J) BridgeKey(shift);
+            else StripKey(key == SDLK_K ? 1 : 0, shift);
+            return std::nullopt;
+        }
         // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down
         if (setup.editor && !setup.network && popup.empty() && key == SDLK_C && !walk.on)
         {
@@ -4699,9 +4760,16 @@ namespace wow
         if (back.heights.size() != t.heights.size() || back.tiles.size() != t.tiles.size()) return;
         t.heights = back.heights;
         t.tiles = back.tiles;
-        if (back.clones != clones.size()) { clones.resize(std::min(back.clones, clones.size())); ReplayClones(); }
+        if (back.clones != clones.size() || back.paths.size() != paths.size() || (!paths.empty() && back.paths.back().points.size() != paths.back().points.size()))
+        {
+            clones.resize(std::min(back.clones, clones.size()));
+            paths = back.paths;
+            for (StripTool& tool : stripTools) tool.open = -1;
+            ReplayClones();
+        }
         RebuildGround();
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());
+        if (setup.roadsEdited) setup.roadsEdited(RoadsText(paths));     // (round 561)
         SDL_Log(toFirst ? "Editor: the ground as it was before the first edit" : "Editor: the last ground edit undone (%d left)", int(groundUndo.size()));
     }
 
@@ -4736,7 +4804,7 @@ namespace wow
         }
         if (!cloneFrom) { SDL_Log("Editor: nothing picked up for the clone brush yet (Shift+C over the ground to copy)"); return; }
         if (!groundPlain) groundPlain = editGround;
-        groundUndo.push_back({ t.heights, t.tiles, clones.size() });
+        groundUndo.push_back({ t.heights, t.tiles, clones.size(), paths });
         if (!groundFirst) groundFirst = groundUndo.back();
         if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
         constexpr int Radius = 24;      // pixels of the ground picture: a little over a cell either way
@@ -4750,11 +4818,23 @@ namespace wow
     std::vector<uint8_t> BattleMap::CloneTail() const
     {
         std::vector<uint8_t> out;
-        if (clones.empty()) return out;
+        if (clones.empty() && paths.empty()) return out;
         auto put = [&](uint32_t v) { for (int b = 0; b < 4; b++) out.push_back(uint8_t(v >> (8 * b))); };
         out.insert(out.end(), { 'C', 'L', 'O', 'N' });
         put(uint32_t(clones.size()));
         for (const auto& c : clones) for (int v : c) put(uint32_t(v));
+        if (!paths.empty())         // (round 561)
+        {
+            out.insert(out.end(), { 'P', 'A', 'T', 'H' });
+            put(uint32_t(paths.size()));
+            for (const StripPath& p : paths)
+            {
+                put(uint32_t(p.kind)); put(p.curves ? 1u : 0u); put(uint32_t(p.width));
+                for (int v : p.source) put(uint32_t(v));
+                put(uint32_t(p.points.size()));
+                for (const auto& q : p.points) { put(uint32_t(q.first)); put(uint32_t(q.second)); }
+            }
+        }
         return out;
     }
 
@@ -4764,6 +4844,215 @@ namespace wow
         if (!groundPlain) return;
         editGround = groundPlain;
         for (const auto& c : clones) landmaker::CloneGround(*editGround, c[0], c[1], c[2], c[3], c[4]);
+        LayStrips();
+    }
+
+    // (round 561) the road and track pieces laid over the ground, from the map's own (before any stroke)
+    void BattleMap::LayStrips()
+    {
+        if (!groundPlain || !editGround) return;
+        for (const StripPath& p : paths) LayPath(p);
+    }
+
+    // a path's pieces from its points: straight, or (round 561, the owner: "straight and curved line options")
+    // curved, each leaving in the direction the last ended and bending to the next point (a Hermite curve, its end's
+    // direction the start's mirrored about the chord; the first piece straight), laid as short straight steps, the
+    // stretch running on from piece to piece
+    void BattleMap::LayPath(const StripPath& path)
+    {
+        if (!groundPlain || !editGround || path.points.size() < 2) return;
+        const double ry = rowScaleForStrips > 0 ? rowScaleForStrips : 1.0;
+        const int width = std::clamp(path.width, 4, 64);
+        double phase = 0, dirX = 0, dirY = 0;
+        bool hasDir = false;
+        for (size_t i = 1; i < path.points.size(); i++)
+        {
+            const auto a = path.points[i - 1], b = path.points[i];
+            const double p0x = a.first, p0y = a.second / ry, p1x = b.first, p1y = b.second / ry;
+            const double chordX = p1x - p0x, chordY = p1y - p0y, chord = std::hypot(chordX, chordY);
+            if (chord < 1) continue;
+            std::vector<std::pair<int, int>> steps{ a };
+            double endX = chordX / chord, endY = chordY / chord;
+            if (path.curves && hasDir)
+            {
+                const double t0x = dirX * chord, t0y = dirY * chord;
+                const double cx = chordX / chord, cy = chordY / chord, d = dirX * cx + dirY * cy;
+                const double t1x = (2 * d * cx - dirX) * chord, t1y = (2 * d * cy - dirY) * chord;
+                const int n = std::clamp(int(chord / 6), 2, 64);
+                for (int k = 1; k <= n; k++)
+                {
+                    const double u = double(k) / n, u2 = u * u, u3 = u2 * u;
+                    const double h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+                    steps.push_back({ int(std::lround(h00 * p0x + h10 * t0x + h01 * p1x + h11 * t1x)),
+                                      int(std::lround((h00 * p0y + h10 * t0y + h01 * p1y + h11 * t1y) * ry)) });
+                }
+                const double l1 = std::hypot(t1x, t1y);
+                if (l1 > 0) { endX = t1x / l1; endY = t1y / l1; }
+            }
+            else steps.push_back(b);
+            for (size_t k = 1; k < steps.size(); k++)
+            {
+                if (steps[k] == steps[k - 1]) continue;
+                const landmaker::StripStroke s{ path.source[0], path.source[1], path.source[2], path.source[3],
+                                                steps[k - 1].first, steps[k - 1].second, steps[k].first, steps[k].second, width, int(phase) };
+                landmaker::LayStrip(*editGround, *groundPlain, s, ry);
+                phase += landmaker::StripLength(s, ry);
+            }
+            dirX = endX; dirY = endY; hasDir = true;
+        }
+    }
+
+    std::string BattleMap::RoadsText(const std::vector<StripPath>& paths)
+    {
+        std::string out;
+        for (const StripPath& p : paths)
+        {
+            if (p.points.size() < 2) continue;
+            if (!out.empty()) out += ",";
+            out += std::to_string(p.kind) + ":" + (p.curves ? "1" : "0") + ":" + std::to_string(p.width);
+            for (int v : p.source) out += ":" + std::to_string(v);
+            for (const auto& q : p.points) out += ":" + std::to_string(q.first) + ":" + std::to_string(q.second);
+        }
+        return out;
+    }
+
+    std::vector<BattleMap::StripPath> BattleMap::ParseRoads(const std::string& text)
+    {
+        std::vector<StripPath> paths;
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find(',', at);
+            if (end == std::string::npos) end = text.size();
+            std::vector<int> v;
+            for (size_t i = at; i < end;)
+            {
+                size_t c = text.find(':', i);
+                if (c == std::string::npos || c > end) c = end;
+                v.push_back(std::atoi(text.substr(i, c - i).c_str()));
+                i = c + 1;
+            }
+            at = end + 1;
+            if (v.size() < 11 || (v.size() - 7) % 2) continue;
+            StripPath p;
+            p.kind = v[0] & 1; p.curves = v[1] != 0; p.width = std::clamp(v[2], 4, 64);
+            for (int f = 0; f < 4; f++) p.source[size_t(f)] = v[size_t(3 + f)];
+            for (size_t i = 7; i + 1 < v.size(); i += 2) p.points.push_back({ v[i], v[i + 1] });
+            paths.push_back(std::move(p));
+        }
+        return paths;
+    }
+
+    // the paths changed: kept with the sector (the ground's file) and, in a battle skirmish, its seed line's roads=
+    void BattleMap::PathsChanged()
+    {
+        if (setup.groundEdited) setup.groundEdited(editTerrain.heights, editTerrain.tiles, CloneTail());
+        if (setup.roadsEdited) setup.roadsEdited(RoadsText(paths));
+    }
+
+    std::optional<std::pair<int, int>> BattleMap::GroundPointAtMouse()
+    {
+        if (mouseX < 0 || mouseY < 0) return std::nullopt;
+        Terrain& t = editTerrain;
+        if (t.width <= 1 || t.heights.empty()) return std::nullopt;
+        const int wx = mouseX + scrollX, wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+        const int col = int((int64_t(wx) << 16) / land.Cell()), row = int((int64_t(wy) << 16) / land.Cell());
+        if (col < 0 || row < 0 || col >= t.width || row >= t.height) return std::nullopt;
+        if (!editGround)
+        {
+            editGround = landmaker::GroundImage(editTerrain);
+            editGroundTop = landmaker::GroundTop(editTerrain);
+        }
+        rowScaleForStrips = land.Cell() ? double(land.RowStep()) / double(land.Cell()) : 0.7071;
+        // (as the clone brush's: the picture's y is the view's plus the height offset, less the tops)
+        return std::pair<int, int>{ wx, mouseY + scrollY + land.HeightOffset() - land.TopY() - editGroundTop };
+    }
+
+    // (round 561, V034-PLAN.md 5.6, TASKLIST A6b) the road (kind 0, L) and railway (kind 1, K) brushes
+    void BattleMap::StripKey(int kind, bool pick)
+    {
+        const auto at = GroundPointAtMouse();
+        if (!at) return;
+        StripTool& tool = stripTools[kind & 1];
+        const char* what = kind ? "railway" : "road";
+        if (pick)
+        {
+            // the first press one end of a straight stretch of the map's own road or track, the second the other
+            if (!tool.pickStart) { tool.pickStart = at; tool.open = -1; SDL_Log("Editor: the %s brush's stretch begins at %d,%d (press again at its other end)", what, at->first, at->second); return; }
+            const auto a = *tool.pickStart;
+            tool.pickStart.reset();
+            if (std::abs(a.first - at->first) + std::abs(a.second - at->second) < 8) { SDL_Log("Editor: the %s's stretch is too short (press at both ends of a straight piece)", what); return; }
+            tool.source = std::array<int, 4>{ a.first, a.second, at->first, at->second };
+            SDL_Log("Editor: the %s brush picked up %d,%d to %d,%d", what, a.first, a.second, at->first, at->second);
+            return;
+        }
+        if (!tool.source) { SDL_Log("Editor: no %s picked up yet (Shift+%s at both ends of a straight piece of the map's own)", what, kind ? "K" : "L"); return; }
+        Terrain& t = editTerrain;
+        StripPath* open = tool.open >= 0 && size_t(tool.open) < paths.size() ? &paths[size_t(tool.open)] : nullptr;
+        if (open && !open->points.empty() && std::abs(open->points.back().first - at->first) + std::abs(open->points.back().second - at->second) < 4)
+        {
+            tool.open = -1;
+            SDL_Log("Editor: the %s ends (%zu points)", what, open->points.size());
+            return;
+        }
+        if (!groundPlain) groundPlain = editGround;
+        groundUndo.push_back({ t.heights, t.tiles, clones.size(), paths });
+        if (!groundFirst) groundFirst = groundUndo.back();
+        if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
+        if (!open)
+        {
+            StripPath path;
+            path.kind = kind & 1;
+            path.curves = setup.stripCurves;
+            path.width = std::clamp(setup.stripWidth[kind & 1], 4, 64);
+            path.source = *tool.source;
+            path.points.push_back(*at);
+            paths.push_back(std::move(path));
+            tool.open = int(paths.size()) - 1;
+            PathsChanged();
+            SDL_Log("Editor: a %s begins at %d,%d", what, at->first, at->second);
+            return;
+        }
+        open->points.push_back(*at);
+        ReplayClones();     // (the whole path laid again from its points: a curve bends through its newest point too)
+        RebuildGround();
+        PathsChanged();
+        SDL_Log("Editor: the %s goes on to %d,%d (%zu points)", what, at->first, at->second, open->points.size());
+
+    }
+
+    // (round 561) the bridge tool: J at one end, J at the other; Shift+J the next kind
+    void BattleMap::BridgeKey(bool next)
+    {
+        if (next)
+        {
+            bridgeType = bridgeType >= 447 ? 445 : bridgeType + 1;
+            SDL_Log("Editor: the bridge tool lays %s bridges (%d)", bridgeType == 445 ? "Country" : bridgeType == 446 ? "City" : "Railway", bridgeType);
+            return;
+        }
+        if (!setup.editor || setup.network || !setup.units || setup.units->find(bridgeType) == setup.units->end() || mouseX < 0) return;
+        const int wx = std::clamp(mouseX + scrollX, 0, land.WorldWidth() - 1), wy = std::max(0, land.ScreenYToWorldY(mouseX + scrollX, mouseY + scrollY));
+        if (!bridgeEnd) { bridgeEnd = std::pair<int, int>{ wx, wy }; SDL_Log("Editor: a bridge begins at %d,%d (J at its other end)", wx, wy); return; }
+        const auto a = *bridgeEnd;
+        bridgeEnd.reset();
+        if (std::abs(a.first - wx) + std::abs(a.second - wy) < 40) { SDL_Log("Editor: the bridge's ends are too close"); return; }
+        PlacedObject o;
+        o.type = bridgeType;
+        o.x = float((a.first + wx) / 2);
+        o.y = float((a.second + wy) / 2);
+        o.extra[0] = a.first; o.extra[1] = a.second; o.extra[2] = wx; o.extra[3] = wy;
+        o.roll = 0;
+        const size_t before = props.size();
+        PlaceSceneryObject(o);
+        RekeyViews();
+        setup.placedScenery.push_back(o);
+        if (props.size() > before)
+        {
+            placedProps.push_back(int(props.size()) - 1);
+            moveUndo.push_back({ { DragMove{ int(props.size()) - 1, o.x, o.y, -1, false, true, true } }, groundUndo.size() });
+        }
+        if (setup.sceneryPlaced) setup.sceneryPlaced(setup.placedScenery);
+        SDL_Log("Editor: a bridge (%d) laid from %d,%d to %d,%d", bridgeType, a.first, a.second, wx, wy);
     }
 
     // the map's patches made again from its heights, painted with its own ground where it was (the land itself, its

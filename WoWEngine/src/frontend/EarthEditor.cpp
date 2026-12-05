@@ -2949,6 +2949,7 @@ namespace wow
         }
         case CmdEditors:
             if (command.param >= 1 && command.param <= 10) { GoToEditor(command.param); return true; }
+            if (command.param == 11) { ShowMenu(EditorBrushesMenu(), CmdEditors); return true; }     // (round 561)
             if (screen && screen->Id() != CmdEditors) editorsFrom = InEditor() && screen->Id() != WarMap::Id ? screen->Id() : CmdEarthEditor;
             editorsNote.clear();
             ShowMenu(EditorsMenu(), editorsFrom);
@@ -3177,9 +3178,38 @@ namespace wow
         m->AddHeadingText(res.String(enginetext::EdsHeading));
         for (int e = 1; e <= EditorCount; e++)
             m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F" + std::to_string(e) + "  " + res.String(EditorNames[e]), e);
-        m->AddTextBlock(m->WrapBlock(editorsNote.empty() ? res.String(enginetext::EdsHelp) : editorsNote));
+        // (round 561) the help as the list's tip, its room the brushes' row; a note (why an editor didn't open) still shown
+        if (editorsNote.empty()) m->SetLastTip(res.String(enginetext::EdsHelp));
+        m->AddButtonText(CmdEditors, res.String(enginetext::EdsBrushes), 11);
+        if (!editorsNote.empty()) m->AddTextBlock(m->WrapBlock(editorsNote));
         m->AddBottomButton(editorsFrom, 0x40F);
         m->SetPrevious(editorsFrom);
+        return m;
+    }
+
+    // (round 561, V034-PLAN.md 5.6) the battle map editor's road and railway brushes (L, K): their widths, 4-64 in steps
+    // of 2, and whether they curve ([Editor] "Road brush width", "Railway brush width", "Road brush curves"); the
+    // Editors list's own id, so its back button keeps where the list came from
+    std::unique_ptr<Screen> FrontEnd::EditorBrushesMenu()
+    {
+        const bool themed = ini.GetInt("Editor", "Theme", 0) == 1;
+        auto m = std::make_unique<EditorsListMenu>(CmdEditors, res, settings.colours, themed && res.GetFrame(0x13, 0) ? 0x13 : MenuBackdrop,
+                                                   res.Human() ? 0x2F6 : 0x2F7);
+        m->themed = themed;
+        m->AddHeadingText(res.String(enginetext::EdsBrushes));
+        auto width = [&](int textId, const char* key, int def) {
+            const int v = (std::clamp(ini.GetInt("Editor", key, def), 4, 64) - 4) / 2;
+            const std::string text = res.String(textId);
+            m->AddSlider(v, 30, [text](int x) { std::string t = text; if (const size_t at = t.find("%d"); at != std::string::npos) t.replace(at, 2, std::to_string(4 + x * 2)); return t; },
+                         [this, key](Button& b) { ini.SetInt("Editor", key, 4 + b.value * 2); });
+        };
+        width(enginetext::EdsRoadWidth, "Road brush width", 16);
+        width(enginetext::EdsRailWidth, "Railway brush width", 14);
+        m->AddCheck(enginetext::EdsRoadCurves, ini.GetBool("Editor", "Road brush curves", true),
+                    [this](Button& b) { ini.SetBool("Editor", "Road brush curves", b.value != 0); });
+        m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyEdRoad) + "\n" + res.String(enginetext::KyEdRailway) + "\n" + res.String(enginetext::KyEdBridge)));
+        m->AddBottomButton(CmdEditors, 0x40F);
+        m->SetPrevious(CmdEditors);
         return m;
     }
 

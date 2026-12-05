@@ -102,6 +102,7 @@ namespace wow::skirmish
         if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)
         if (s.kind == Kind::Battle && s.bases >= 2) out += " bases=" + std::to_string(s.bases);    // (round 554)
         if (s.kind == Kind::Battle && s.bots) out += " bots=own";      // (round 556)
+        if (s.kind == Kind::Battle && !s.roads.empty()) out += " roads=" + s.roads;                // (round 561)
         if (s.kind == Kind::Battle && !s.teams.empty()) out += " teams=" + s.teams;                // (round 553)    // (round 438) a battle on made land
         // (round 478) only what isn't as before, so every older line, record and seed reads and plays as it did
         if (s.builders != OldBuilders || all) out += " builders=" + std::to_string(s.builders);
@@ -242,6 +243,7 @@ namespace wow::skirmish
             else if (key == "realscale") s.realScale = std::clamp(std::atoi(value.c_str()), 0, 400);
             else if (key == "real") { s.real.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.real.size() < 64) s.real += c; }
             else if (key == "drawn") { s.drawn.clear(); for (char c : value) if ((std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == '_') && s.drawn.size() < 64) s.drawn += c; }
+            else if (key == "roads") { s.roads.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':' || c == '-') s.roads += c; }   // (round 561)
             else if (key == "tint") { s.tint.clear(); for (char c : value) if (std::isxdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.tint += c; }
             else if (key == "paint") { s.paint.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.paint += c; }
             else if (key == "edges") { s.edges.clear(); for (char c : value) if (std::isdigit(static_cast<unsigned char>(c)) || c == ',' || c == ':') s.edges += c; }
