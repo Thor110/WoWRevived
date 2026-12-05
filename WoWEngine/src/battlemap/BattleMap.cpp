@@ -2829,6 +2829,43 @@ namespace wow
             case SDLK_P: WalkRun(!walk.running); break;           // (round 548) the battle running in the view
             case SDLK_C: WalkWatching(!walk.watching); break;     // (round 548) the view following the fighting
             case SDLK_L: WalkMissing(); break;                    // (round 548) what's missing shown
+            case SDLK_R: WalkRide(); break;                       // (round 549) into a unit
+            default: break;
+            }
+            return std::nullopt;
+        }
+        if (walk.on && walk.ride >= 0)
+        {
+            // (round 549) riding a unit: the keys drive it
+            switch (key)
+            {
+            case SDLK_UP: case SDLK_W: WalkRideKey(1, 0, false); break;
+            case SDLK_DOWN: case SDLK_S: WalkRideKey(-1, 0, false); break;
+            case SDLK_LEFT: case SDLK_A: WalkRideKey(0, -1, false); break;
+            case SDLK_RIGHT: case SDLK_D: WalkRideKey(0, 1, false); break;
+            case SDLK_SPACE: WalkRideKey(0, 0, true); break;
+            case SDLK_EQUALS: WalkStep(0, 0, 0, 0, 1); break;
+            case SDLK_MINUS: WalkStep(0, 0, 0, 0, -1); break;
+            case SDLK_R: WalkRide(); break;
+            case SDLK_ESCAPE: WalkRide(); WalkToggle(); break;
+            // (round 549, the owner) first or third person; the Martian HUD's arrangements; the chase camera nearer
+            case SDLK_V:
+                walk.rideThird = !walk.rideThird;
+                walk.pitch = walk.rideThird ? -84.0f : 0.0f;
+                SDL_Log("Walk about: riding, %s person", walk.rideThird ? "third" : "first");
+                WalkRideUpdate();
+                break;
+            case SDLK_H:
+                walk.hudLayout = (walk.hudLayout + 1) % 9;
+                SDL_Log("Walk about: the Martian HUD's layout %d", walk.hudLayout);
+                break;
+            case SDLK_G:
+                walk.hudSight = (walk.hudSight + 1) % 3;
+                SDL_Log("Walk about: the Martian HUD's sight %d", walk.hudSight);
+                break;
+            case SDLK_PAGEUP: walk.rideBack = std::max(40.0f, walk.rideBack - 30.0f); WalkRideUpdate(); break;
+            case SDLK_PAGEDOWN: walk.rideBack = std::min(600.0f, walk.rideBack + 30.0f); WalkRideUpdate(); break;
+            case SDLK_L: WalkMissing(); break;
             default: break;
             }
             return std::nullopt;
@@ -2843,6 +2880,7 @@ namespace wow
             case SDLK_P: WalkRun(!walk.running); break;           // (round 548) the battle running in the view
             case SDLK_C: WalkSwitch(); WalkWatching(true); break; // (round 548) up, following the fighting
             case SDLK_L: WalkMissing(); break;                    // (round 548) what's missing shown
+            case SDLK_R: WalkRide(); break;                       // (round 549) into a unit
             case SDLK_ESCAPE: WalkToggle(); break;
             case SDLK_UP: case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
             case SDLK_DOWN: case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;
@@ -2915,7 +2953,7 @@ namespace wow
     void BattleMap::OnMouseMove(int px, int py)
     {
         // (round 548) the battle running in the 3D view: the mouse made the battle view's at the ground under it
-        if (walk.on && walk.running && !walk.leaving && !WalkMouse(px, py, false)) return;
+        if (walk.on && walk.running && !walk.leaving && !WalkOnPanels(px, py) && !WalkMouse(px, py, false)) return;
         // (the mouse comes in the picture's pixels: the panels are hit in their space, the land in its view)
         const int x = ViewX(px), y = ViewY(py);
         const int hx = HudX(px), hy = HudY(py);
@@ -3468,8 +3506,17 @@ namespace wow
     {
         // (round 548, V034-PLAN.md 4.3) the battle running in the 3D view: a click selects and orders as in the
         // battle's own view, at the ground (or the unit) under the mouse; paused, the 3D view takes no clicks
-        if (walk.on && (!walk.running || walk.leaving)) return std::nullopt;
-        if (walk.on && !WalkMouse(px, py, down)) return std::nullopt;
+        if (walk.on && (!walk.running || walk.leaving || walk.ride >= 0)) return std::nullopt;
+        if (walk.on && WalkOnPanels(px, py))
+        {
+            // (round 549) the minimap moves the 3D view's camera there; the group icons work as in the battle
+            if (InMinimap(HudX(px), HudY(py)))
+            {
+                if (down) WalkToMinimap(HudX(px), HudY(py));
+                return std::nullopt;
+            }
+        }
+        else if (walk.on && !WalkMouse(px, py, down)) return std::nullopt;
         const int x = ViewX(px), y = ViewY(py);       // the land's view
         const int hx = HudX(px), hy = HudY(py);       // the panels' space
         if (infoPage) { if (!down) CloseInfoPage(); return std::nullopt; }   // (0x202 closes the page, 0x4A41EF)
@@ -3740,7 +3787,17 @@ namespace wow
     {
         Crumb("battle map: drawing");
         const int cw = canvas.Width(), ch = canvas.Height();
-        if (walk.on) { DrawWalk(canvas); return; }
+        if (walk.on)
+        {
+            DrawWalk(canvas);
+            // (round 549, 4.3) the battle running in the 3D view: its panels (the group icons, the minimap) over it
+            if (walk.running && walk.ride < 0 && walk.glideLeft == 0 && setup.walkDrawing >= 1)
+                LayPanels(canvas.Pixels(), cw, ch, hudW, hudH, panelUnder, panelPixels, [&](uint32_t* pixels, int w, int h) {
+                    Canvas panels(pixels, w, h, res);
+                    DrawPanels(panels);
+                });
+            return;
+        }
         if (viewW == cw && viewH == ch) DrawLand(canvas);
         else
         {

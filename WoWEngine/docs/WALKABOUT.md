@@ -106,6 +106,22 @@ from the game's camera to the ground as a wall (good for plain boxes, wrong unde
 texture pack's models green, and writes the list of what's a picture (by its IOB's name, or the unit's type) to
 WoWEngine.log: the models still to make.
 
+**Panels (round 549)**: with the battle running, the group icons and the minimap are drawn over the 3D view. A click
+on a group icon works as in the battle; a click on the minimap takes the 3D camera there.
+
+**Riding (round 549)**: R puts the view in a unit, the first of your own selected, else the one in the middle of the
+view, the battle running. Up or W drives on (a move order a little ahead the way you face, given again while held),
+Down or S halts, Left and Right turn, Space fires at the middle of the view (an attack order on an enemy, else fire
+at the ground there), + and - look. R gets out to the view from above; Escape gets out and goes back. The eye is on
+top of the unit's model and the unit isn't drawn. A Martian is ridden inside the Martian HUD (HUD-UL ... HUD-BR.SPR,
+graphics 0x62-0x67 in Dat.wow, unused by the PC game), its health bar under it. The ride ends if the unit dies.
+H lays the HUD's corners out nine ways: 0 each by its name; 1-4 one piece (UL, UR, BL, BR) mirrored into all four
+corners; 5-8 the same turned a quarter. [Modern] "Martian HUD layout". G: the sight, the two middle pieces closing
+into a ring round the middle (HUD-BM above, HUD-UM below) at their size (1, the default), doubled (2) or the small
+cross (0), [Modern]
+"Martian HUD sight". V: first or third person (behind and above it; Page Up / Down nearer and farther), [Modern]
+"Ride view". A flying machine rides at its own height; its height isn't flown by hand (the battle's own).
+
 ## What it isn't yet, and the next steps
 
 Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things

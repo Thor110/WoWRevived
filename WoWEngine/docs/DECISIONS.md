@@ -5,6 +5,64 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 549
+
+- **The owner: "work through as much of phase 4 and what remains in general next as we push through the remaining
+  phases"**: this round, riding a unit (4.6, the last of Phase 4 not started) and the panels in the 3D view (4.3).
+  Phase 4 now stands at: 4.1, 4.2, 4.5, 4.6 done; 4.3 and 4.4 each with one part left (the right button's menu in the
+  3D view; the demo battles and replays in watching). Next: Phase 5, with those two kept open.
+- **Riding is the battle's own orders, not a new way of driving**: R puts the view in a unit (the first selected of
+  your own, else the one in the middle of the view). The arrows give the unit the orders the battle already has: on,
+  a move order a little ahead the way the view faces, re-given while the key is held; back, a halt; left and right
+  turn the view and the next move order follows it; Space fires at what's in the middle of the view (an attack order
+  on an enemy, else fire at the ground there). So the unit drives as the game moves it, by its own route finder, and
+  a network game or a record sees only orders (the lockstep and the records are untouched). The eye sits on top of
+  the unit's model; the unit itself isn't drawn, so it doesn't fill the view.
+- **The Martian HUD found and used** (the owner, round 456: "I think the game files have a martian hud that got used
+  on the ps1 but are in the pc files and werent used"): HUD-UL, HUD-UM, HUD-UR, HUD-BL, HUD-BM and HUD-BR.SPR in
+  Dat.wow (graphics 0x62-0x67, palette 5) are green curved frame pieces nothing in the PC game draws. Riding a
+  Martian, they frame the view: the three top pieces at the top corners and middle, the three bottom ones at the
+  bottom; the unit's health bar under the middle. A Human machine rides with no frame (none was found for them).
+- **The HUD's arrangements** (the owner, seeing it: "something I notice is that the corners are different as are the
+  two mid way part ones, almost as if the first person hud could have multiple arrangements and directions of the
+  four corner pieces as all four look different"): the four corners are two pairs, the long sweeps (HUD-UL, HUD-BR,
+  each other's half turned round) and the hooks (HUD-UR, HUD-BL). Then the owner: "for the hud variations you should
+  use the same corner piece as all four corners for four possible main variants as they are all unique so they
+  mirror to some extent but there are more possible variants such as rotation". So nine layouts: 0 each piece where
+  its name puts it; 1-4 one corner piece (UL, UR, BL, BR) mirrored into all four corners; 5-8 the same, each piece
+  turned a quarter across its corner's diagonal (its long side down the screen's side). H goes through them while
+  riding; [Modern] "Martian HUD layout" is the one to start with. "There should be enough to go around and mix and
+  match for the various different modes / views": the layouts are kept as numbers so each mode can take its own
+  later. Which way the PlayStation game laid them isn't known here, so none is called the right one.
+  Seeing them, the owner: "the first four look good" (one piece mirrored into all four corners); the turned ones
+  (5-8) are kept as options, not the default.
+- **The HUD's middle pieces as the sight** (the owner: "could also maybe duplicate the ones in the middle of the
+  screen as cursors at the centre by doubling them"): taken as both readings: the top middle piece copied above the
+  middle of the view and the bottom one below it, at their own size (1) or doubled (2); 0 keeps the small cross. G
+  goes through them; [Modern] "Martian HUD sight" (1 by default). Then the owner: "you also have the reticle ones the
+  wrong way around at the centre of the screen": swapped, the bottom piece (its arch) above the middle and the top
+  piece (its bowl) below, so together they close into a ring round the centre.
+- **Humans ride with the small cross** (the owner: "except for humans which dont need reticles realistically I think
+  anyway or maybe a basic plus like you put in some of the screenshots temporarily, we have yet to see how human
+  units control but it will work out"): a Human machine has no frame and keeps the plain cross.
+- **The right button's menu while riding is next** (the owner: "I guess you can right click menu as units as well so
+  as a constructor you could right click build and place from first person"): it goes with 4.3's last part (the right
+  button's menu in the 3D view): riding, the right button opens the unit's menu and a building is placed where the
+  sight is. Not this round.
+- **First and third person a toggle; flying machines ridden as the game flies them** (the owner: "maybe we could
+  make it possible to actually fly the martian flying machines and aim / shoot the heatray from it etc first and
+  third person vehicle controls I think should be another toggle option"): [Modern] "Ride view" 0 first person, 1
+  third person (behind and above the unit, the unit seen, looking down on it a little; Page Up / Down nearer and
+  farther), V switching while riding. A flying machine is ridden like any unit: the view at its height in the air,
+  Up flies it on where you look, Left / Right turn it, Space fires its heat ray at what's in the sight. Its height
+  stays the game's own (the battle's simulation keeps it, so network games and records stay the same); flying it
+  higher and lower by hand would be a change to the battle itself, noted for later as its own option.
+- **The panels over the running 3D view; the minimap moves the 3D camera**: with the battle running in the 3D view,
+  the group icons and the minimap are drawn over it as in the battle (the same LayPanels). A click on a group icon
+  goes to the battle as it would there; a click on the minimap moves the 3D view's camera to that place (from above,
+  the point it turns round; walking, where you stand), not the hidden 2D view only. Not while riding: the view is
+  the unit's then, and the frame is the HUD.
+
 ## Round 548
 
 - **The owner: "work through as much of phase 4 and what remains in general next as we push through the remaining

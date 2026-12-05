@@ -62,13 +62,13 @@ namespace wow
             }
             if (walk.leaving) return;
             walk.on = false; walk.fly = false; walk.orbit = false;
-            walk.running = walk.watching = false;
+            walk.running = walk.watching = false; walk.ride = -1;
             SDL_Log("Walk about: back to the battle");
             return;
         }
         WalkCapture();
         walk.leaving = false;
-        walk.running = walk.watching = false;
+        walk.running = walk.watching = false; walk.ride = -1;
         walk.effectPics.clear();
         walk.on = true;
         walk.orbit = false;
@@ -508,7 +508,9 @@ namespace wow
                 if (any && all)
                 {
                     WalkModels(int(i));
+                    const size_t had = walk.faces.size();
                     for (const ViewObject& o : objects) if (o.unit == int(i) && o.model) WalkIob(o);
+                    for (size_t k = had; k < walk.faces.size(); k++) walk.faces[k].unit = int(i);
                     continue;
                 }
             }
@@ -516,7 +518,9 @@ namespace wow
             captureUnit = int(i);
             CaptureAlone(int(u.x), int(u.y), Walk::BoxW, Walk::BoxH, full, bare);
             captureUnit = -1;
+            const size_t had = walk.sprites.size();
             WalkKeep(u.x, u.y, full, bare);
+            if (walk.sprites.size() > had) walk.sprites.back().unit = int(i);
         }
     }
 
@@ -646,8 +650,9 @@ namespace wow
         SDL_Log(walk.watching ? "Walk about: watching, the view following the fighting (C to stop, Home back)" : "Walk about: watching stopped");
     }
 
-    bool BattleMap::WalkPick(int px, int py, double& wx, double& wy) const
+    bool BattleMap::WalkPick(int px, int py, double& wx, double& wy, int* unit) const
     {
+        if (unit) *unit = -1;
         const int W = walk.lastW, H = walk.lastH;
         if (W <= 0 || H <= 0 || walk.texW <= 0) return false;
         const r3d::Camera cam = PoseCamera(walk.lastPose, W);
@@ -655,9 +660,10 @@ namespace wow
         double r[3], u[3], f[3];
         cam.Axes(r, u, f);
         double best = 1e300;
-        for (const Unit& un : units)
+        for (size_t i = 0; i < units.size(); i++)
         {
-            if (!un.started || un.hidden || un.under) continue;
+            const Unit& un = units[i];
+            if (!un.started || un.hidden || un.under || int(i) == walk.ride) continue;
             const double z = land.HeightAt(int(un.x), int(un.y));
             const double half = std::max(12, Selectable(un));
             double sx, sy, d, ex, ey, ed;
@@ -665,7 +671,7 @@ namespace wow
             if (!cam.Project(un.x + r[0] * half, un.y + r[1] * half, z + half * 0.5 + r[2] * half, W, H, ex, ey, ed)) continue;
             const double reach = std::max(6.0, std::hypot(ex - sx, ey - sy));
             const double off = std::hypot(px - sx, py - sy);
-            if (off <= reach && off / reach < best) { best = off / reach; wx = un.x; wy = un.y; }
+            if (off <= reach && off / reach < best) { best = off / reach; wx = un.x; wy = un.y; if (unit) *unit = int(i); }
         }
         if (best < 1e300) return true;
         // else along the ray from the eye through the pixel to the ground
@@ -716,6 +722,51 @@ namespace wow
     void BattleMap::DrawWalkMarks(Canvas& canvas) const
     {
         const int W = canvas.Width(), H = canvas.Height();
+        // (round 549, 4.6) riding a Martian machine: the Martian HUD's frame round the view (HUD-UL ... BR.spr,
+        // graphics 0x62-0x67: in the game's files, drawn by nothing in the PC game; docs/ARTWORK.md), and the ridden
+        // unit's health under the sight
+        if (walk.ride >= 0 && size_t(walk.ride) < units.size() && walk.glideLeft == 0)
+        {
+            const Unit& me = units[size_t(walk.ride)];
+            const bool martian = Own(me.players) ? !setup.human : setup.human;
+            if (martian)
+            {
+                // (round 549, the owner: "the corners are different as are the two mid way part ones, almost as if
+                // the first person hud could have multiple arrangements") the corners are two pairs: the long sweeps
+                // (UL 0x62, BR 0x67) and the hooks (UR 0x64, BL 0x65); H goes through the arrangements
+                // (round 549, the owner, after: "you should use the same corner piece as all four corners for four
+                // possible main variants as they are all unique so they mirror to some extent but there are more
+                // possible variants such as rotation") 0 each piece where its name puts it; 1-4 one corner piece
+                // (UL, UR, BL, BR) mirrored into all four corners; 5-8 the same turned a quarter (its long side down
+                // the screen's side)
+                enum { UL = 0x62, UM = 0x63, UR = 0x64, BL = 0x65, BM = 0x66, BR = 0x67 };
+                static constexpr int corner[4] = { UL, UR, BL, BR };
+                const int layout = walk.hudLayout;
+                for (int c = 0; c < 4; c++)
+                {
+                    const int g = layout == 0 ? corner[c] : corner[(layout - 1) % 4];
+                    DrawHudPiece(canvas, g, c & 1, c >> 1, layout >= 5, 1, W / 2, H / 2);
+                }
+                DrawHudPiece(canvas, UM, 2, 0, false, 1, W / 2, 0);
+                DrawHudPiece(canvas, BM, 2, 1, false, 1, W / 2, H);
+                // (the owner: "duplicate the ones in the middle of the screen as cursors at the centre by doubling
+                // them", then: "you also have the reticle ones the wrong way around") the sight: the bottom middle
+                // piece above the middle, the top one below it, at their size or doubled
+                if (walk.hudSight > 0)
+                {
+                    const int k = walk.hudSight;
+                    DrawHudPiece(canvas, BM, 2, 1, false, k, W / 2, H / 2 - 2);
+                    DrawHudPiece(canvas, UM, 2, 0, false, k, W / 2, H / 2 + 2);
+                }
+            }
+            if (const Sprite* bar = res.GetSprite(7))
+            {
+                const int frames = bar->FrameCount();
+                const int max = MaxHealth(me.type, me.players);
+                const float damage = 1.0f - (max > 0 ? float(me.health) / float(max) : 1.0f);
+                canvas.DrawSprite(7, std::clamp(int(float(frames) * damage), 0, std::max(0, frames - 1)), W / 2, H - 72);
+            }
+        }
         const r3d::Camera cam = PoseCamera(walk.lastPose, W);
         double r[3], u[3], f[3];
         cam.Axes(r, u, f);
@@ -742,6 +793,188 @@ namespace wow
                 canvas.DrawSprite(7, std::clamp(int(float(frames) * damage), 0, std::max(0, frames - 1)), (l + rr) / 2, b - 8);
             }
         }
+    }
+
+    // (round 549, V034-PLAN.md 4.6, the owner: "making it so that you can take control of individual or lead units in
+    // a first person way, such as martian tripods") riding a unit: the camera in it at its model's top, the battle
+    // running; the keys drive it (its group's move order given toward where the view looks) and fire (an attack on
+    // the unit in the sight, else force fire on the ground there), all through the battle's own orders
+    // (round 549) one of the Martian HUD's pieces (its first frame) into a corner of the screen: cx 0 left, 1 right, 2
+    // its middle at x; cy 0 its top at y, 1 its bottom at y (a corner: x, y unused, the screen's own corner). Each
+    // piece is drawn for its own corner (UL top left, BR bottom right ...): it's mirrored to the corner asked for,
+    // turned a quarter first if `turn` (across its corner's diagonal), and drawn `scale` times its size
+    void BattleMap::DrawHudPiece(Canvas& canvas, int gtype, int cx, int cy, bool turn, int scale, int x, int y) const
+    {
+        const Sprite* sp = res.GetSprite(gtype);
+        if (!sp) return;
+        const IndexedImage img = sp->Decode(0);
+        const int w = img.width, h = img.height;
+        if (w <= 0 || h <= 0) return;
+        std::vector<uint32_t> pic(size_t(w) * size_t(h), 0);
+        Canvas small(pic.data(), w, h, res);
+        small.DrawSprite(gtype, 0, 0, 0);
+        // its own corner: the middle ones (UM 0x63, BM 0x66) sit on the top and bottom edges
+        const bool ownRight = gtype == 0x64 || gtype == 0x67;
+        const bool ownBottom = gtype == 0x65 || gtype == 0x66 || gtype == 0x67;
+        const int k = std::max(1, scale);
+        const int nw = turn ? h : w, nh = turn ? w : h;        // its size as drawn, before the scale
+        const int dw = nw * k, dh = nh * k;
+        const int W = canvas.Width(), H = canvas.Height();
+        const int left = cx == 2 ? x - dw / 2 : (cx == 1 ? W - dw : 0);
+        const int top = cx == 2 ? (cy == 1 ? y - dh : y) : (cy == 1 ? H - dh : 0);
+        const bool wantRight = cx == 1, wantBottom = cy == 1;
+        uint32_t* out = canvas.Pixels();
+        for (int j = 0; j < dh; j++)
+        {
+            const int py = top + j;
+            if (py < 0 || py >= H) continue;
+            for (int i = 0; i < dw; i++)
+            {
+                const int px = left + i;
+                if (px < 0 || px >= W) continue;
+                // the drawn place back to the piece's: the corner asked for undone, the turn undone, its own corner
+                int a = i / k, b = j / k;
+                if (cx != 2 && wantRight) a = nw - 1 - a;
+                if (cx != 2 && wantBottom) b = nh - 1 - b;
+                if (cx == 2) { if (wantBottom != ownBottom) b = nh - 1 - b; }
+                if (turn) std::swap(a, b);
+                if (cx != 2 && ownRight) a = w - 1 - a;
+                if (cx != 2 && ownBottom) b = h - 1 - b;
+                const size_t at = size_t(b) * size_t(w) + size_t(a);
+                if (img.pixels[at] == 0) continue;
+                out[size_t(py) * size_t(W) + size_t(px)] = pic[at];
+            }
+        }
+    }
+
+    void BattleMap::WalkRide()
+    {
+        if (walk.ride >= 0)
+        {
+            walk.ride = -1;
+            walk.frame.clear();
+            SDL_Log("Walk about: out of the unit");
+            return;
+        }
+        int pick = -1;
+        for (size_t i = 0; i < units.size(); i++)
+        {
+            const Unit& u = units[i];
+            if (!u.started || u.hidden || u.under || !Own(u.players) || u.group < 0 || size_t(u.group) >= selected.size()) continue;
+            if (selected[size_t(u.group)]) { pick = int(i); break; }
+        }
+        if (pick < 0 && walk.lastW > 0)
+        {
+            double wx = 0, wy = 0;
+            int at = -1;
+            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at) && at >= 0 && Own(units[size_t(at)].players)) pick = at;
+        }
+        if (pick < 0) { SDL_Log("Walk about: select one of your units (or put the sight on one) to ride it"); return; }
+        if (walk.hudLayout < 0)
+        {
+            walk.hudLayout = setup.hudLayout;
+            walk.hudSight = setup.hudSight;
+            walk.rideThird = setup.rideView == 1;
+        }
+        walk.rideBack = 0;
+        walk.pitch = walk.rideThird ? -84.0f : 0.0f;       // (third person: looking down on it a little)
+        const Unit& u = units[size_t(pick)];
+        GlideFromHere();                    // (into it by a glide from where the view was)
+        walk.ride = pick;
+        walk.rideId = u.id;
+        walk.rideTick = 0;
+        if (walk.orbit) { walk.orbit = false; walk.watching = false; }
+        walk.glideLeft = 0;
+        walk.pitch = walk.rideThird ? -84.0f : 0.0f;
+        // facing the way the view did, so the ride starts looking where you were
+        WalkRun(true);
+        WalkRideUpdate();
+        SDL_Log("Walk about: riding unit %d (type %d): Up / W drives on where you look, Down / S halts, Left / Right turn, "
+                "Space fires at the sight, R gets out", u.id, u.type);
+    }
+
+    void BattleMap::WalkRideUpdate()
+    {
+        if (walk.ride < 0) return;
+        const Unit* u = size_t(walk.ride) < units.size() ? &units[size_t(walk.ride)] : nullptr;
+        if (!u || u->id != walk.rideId || !u->started || u->hidden || u->health <= 0)
+        {
+            walk.ride = -1;
+            walk.frame.clear();
+            SDL_Log("Walk about: the unit ridden is gone");
+            return;
+        }
+        // the eye at its model's top (its faces this update), else over its middle
+        const double ground = land.HeightAt(int(u->x), int(u->y));
+        double top = -1e9;
+        for (const Walk::ModelFace& m : walk.faces)
+            if (m.unit == walk.ride) for (const auto& v : m.v) top = std::max(top, v.z);
+        for (const Walk::Sprite& sp : walk.sprites)
+            if (sp.unit == walk.ride) top = std::max(top, double(sp.z) + double(sp.ay));
+        walk.rideEye = float(top > -1e8 ? std::max(12.0, top - ground + 4.0) : 40.0);
+        walk.x = u->x;
+        walk.y = u->y;
+        walk.eye = walk.rideEye;
+        if (walk.rideThird)
+        {
+            // (round 549, the owner: "first and third person vehicle controls") behind it the way the view faces and
+            // above it, the unit in view; the camera kept over the ground and on the map
+            if (walk.rideBack <= 0) walk.rideBack = std::clamp(walk.rideEye * 4.0f, 120.0f, 400.0f);
+            const double a = double(walk.angle) * Pi / 180.0;
+            const double maxX = double(walk.texW * Walk::Step - 8), maxY = double(walk.texH * Walk::Step - 8);
+            walk.x = float(std::clamp(u->x - std::cos(a) * walk.rideBack, 8.0, std::max(8.0, maxX)));
+            walk.y = float(std::clamp(u->y - std::sin(a) * walk.rideBack, 8.0, std::max(8.0, maxY)));
+            const double eyeZ = ground + walk.rideEye + walk.rideBack * 0.45;
+            walk.eye = float(std::max(16.0, eyeZ - double(WalkGround(walk.x, walk.y))));
+        }
+        walk.frame.clear();
+    }
+
+    void BattleMap::WalkRideKey(int forward, int turn, bool fire)
+    {
+        if (walk.ride < 0 || size_t(walk.ride) >= units.size()) return;
+        const Unit& u = units[size_t(walk.ride)];
+        walk.angle = std::fmod(walk.angle + float(turn) * 8.0f + 360.0f, 360.0f);
+        if (forward > 0)
+        {
+            const double a = double(walk.angle) * Pi / 180.0;
+            const double reach = 240.0;
+            const int maxX = walk.texW * Walk::Step - 8, maxY = walk.texH * Walk::Step - 8;
+            const int tx = std::clamp(int(u.x + std::cos(a) * reach), 8, std::max(8, maxX));
+            const int ty = std::clamp(int(u.y + std::sin(a) * reach), 8, std::max(8, maxY));
+            Issue({ game::BattleMove, 0, { u.group }, { tx, ty } });
+            walk.rideTick = 10;
+        }
+        else if (forward < 0) Issue({ game::BattleHalt, 0, { u.group }, {} });
+        if (fire && walk.lastW > 0)
+        {
+            double wx = 0, wy = 0;
+            int at = -1;
+            if (WalkPick(walk.lastW / 2, walk.lastH / 2, wx, wy, &at))
+            {
+                if (at >= 0 && !Own(units[size_t(at)].players)) Issue({ game::BattleAttack, 0, { u.group }, { units[size_t(at)].id } });
+                else Issue({ game::BattleForceFire, 0, { u.group }, { int(wx), int(wy) } });
+            }
+        }
+    }
+
+    bool BattleMap::WalkOnPanels(int px, int py) const
+    {
+        if (!walk.running || walk.ride >= 0) return false;
+        const int hx = HudX(px), hy = HudY(py);
+        return GroupIconAt(hx, hy) >= 0 || InMinimap(hx, hy);
+    }
+
+    void BattleMap::WalkToMinimap(int hx, int hy)
+    {
+        MinimapScroll(hx, hy);
+        const int cx = scrollX + viewW / 2;
+        const int cy = land.ScreenYToWorldY(cx, scrollY + viewH / 2);
+        walk.watching = false;
+        if (walk.orbit) { walk.fx = float(cx); walk.fy = float(cy); OrbitPlace(); }
+        else { walk.x = float(cx); walk.y = float(cy); }
+        walk.frame.clear();
+        SDL_Log("Walk about: to %d,%d from the minimap", cx, cy);
     }
 
     // (round 548, V034-PLAN.md 4.4) watching: the view from above drifts to where the fighting is (the flying
@@ -800,6 +1033,7 @@ namespace wow
                 // the texels the game's filler reaches: its far edges not drawn
                 m.tex.u0 = u0; m.tex.u1 = std::max(u0, u1 - 1);
                 m.tex.v0 = v0; m.tex.v1 = std::max(v0, v1 - 1);
+                m.unit = unit;
                 walk.faces.push_back(m);
             }
         }
@@ -944,12 +1178,25 @@ namespace wow
             const int x = int(walk.entryX), y = int(walk.entryY);
             ScrollTo(x - viewW / 2, land.ProjectY(y, land.HeightAt(x, y)) - viewH / 2);
             SDL_Log("Walk about: back to the battle, round %d,%d", x, y);
-            walk.running = walk.watching = false;
+            walk.running = walk.watching = false; walk.ride = -1;
             return;
         }
         // (round 548) the battle running: the view made again from where it's got to; watching, the camera moves itself
         if (walk.running) WalkRefresh();
         if (walk.watching && walk.orbit) WalkWatch();
+        if (walk.ride >= 0)
+        {
+            WalkRideUpdate();
+            // held keys: the drive given again every 10 updates while Up / W is down, the view turned smoothly
+            if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.ride >= 0)
+            {
+                const float turn = (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D] ? 1.0f : 0.0f) - (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A] ? 1.0f : 0.0f);
+                walk.angle = std::fmod(walk.angle + turn * 2.5f + 360.0f, 360.0f);
+                if (walk.rideTick > 0) walk.rideTick--;
+                if ((keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) && walk.rideTick == 0) WalkRideKey(1, 0, false);
+            }
+            return;
+        }
         // held keys move smoothly with a window to read them from (a script's keys come one at a time to OnKey)
         if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.orbit)
         {
@@ -1128,7 +1375,11 @@ namespace wow
         r3d::Camera cam = PoseCamera(pose, W);
         // the picture kept while nothing moves
         const float key[7] = { float(cam.x), float(cam.y), float(cam.z), float(cam.yaw), float(cam.pitch), float(W), float(H) };
+        // (round 549) riding a Martian with the HUD's own sight: no cross
+        const bool hudSight = walk.ride >= 0 && size_t(walk.ride) < units.size() && walk.hudSight > 0 &&
+            (Own(units[size_t(walk.ride)].players) ? !setup.human : setup.human);
         auto sight = [&] {
+            if (hudSight) return;
             const int mx = W / 2, my = H / 2;
             for (int k = -4; k <= 4; k++)
             {
@@ -1190,11 +1441,12 @@ namespace wow
             target.Triangle(cam, t2, &tex, 0, bias);
         };
         for (const Walk::Sprite& sp : walk.sprites)
-            if (!sp.half && std::hypot(double(sp.x) - cam.x, double(sp.y) - cam.y) <= reach) standing(sp);
+            if (!sp.half && (walk.ride < 0 || walk.rideThird || sp.unit != walk.ride) && std::hypot(double(sp.x) - cam.x, double(sp.y) - cam.y) <= reach) standing(sp);
         // (round 546) the machines and tripods: their models' faces, both sides
         for (const Walk::ModelFace& m : walk.faces)
         {
             if (std::hypot(m.v[0].x - cam.x, m.v[0].y - cam.y) > reach) continue;
+            if (walk.ride >= 0 && !walk.rideThird && m.unit == walk.ride) continue;        // (round 549: the one ridden, seen from inside)
             if (walk.missing && m.kind != 0)
             {
                 r3d::Indexed t = m.tex;

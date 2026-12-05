@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-549 (round 549, v0.3.4 update 549)
+
+- **Ride a unit** (V034-PLAN.md 4.6, with Walk about on): in the 3D view, R puts you in a unit (the first one
+  selected, else your own unit in the middle of the view) and the battle runs on round you. Up or W drives on the way
+  you face, Down or S stops, Left and Right turn, Space fires at what's in the middle of the view, + and - look up
+  and down; R gets out, Escape gets out and goes back to the battle.
+- **The Martian HUD**: riding a tripod or another Martian machine, the view is framed by the green Martian HUD the PC
+  game's files hold but never drew (HUD-UL ... HUD-BR.SPR), with the unit's health under it. Its corners come in
+  pieces each differ, so H lays the frame out nine ways: as named, one corner piece mirrored into all four corners
+  (4 ways), and those turned a quarter (4 more) ([Modern] "Martian HUD layout"); its two middle pieces also close
+  into a ring round the middle as the sight, at their size or doubled (G; [Modern] "Martian HUD sight").
+- **First or third person**: V while riding (or [Modern] "Ride view" = 1) puts the camera behind and above the
+  unit, Page Up / Down nearer and farther. Flying machines ride at their height in the air and fire their heat ray
+  at the sight.
+- **The panels in the 3D view** (4.3): with the battle running in the 3D view, the group icons and the minimap are
+  drawn over it; the group icons work as in the battle, and a click on the minimap takes the 3D camera there.
+
 ## WoWEngine-update-548 (round 548, v0.3.4 update 548)
 
 - **The battle runs in the 3D view** (V034-PLAN.md 4.3, with Walk about on): P in Walk about lets the battle go on

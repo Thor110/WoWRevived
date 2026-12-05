@@ -71,6 +71,11 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 549) With [Modern] "Walk about" = 1, Shift+F8 on a battle, P: the group icons and minimap are over
+  the view; a click on the minimap takes the view there. Select a tank, R: the view is from the tank; Up drives it on,
+  Left / Right turn it, Down stops it, Space fires; R gets out. On the Martian side (faction=1), riding a tripod
+  shows the green Martian HUD frame; H changes its corners (9 ways: by name, one piece in all four, turned), G its sight
+  (a ring round the middle, doubled, the cross); V third person, the unit seen from behind, Page Up / Down nearer and farther.
 - [ ] (round 548) With [Modern] "Walk about" = 1, Shift+F8 on a battle, then Q / E round to the far side: the
   buildings are whole from behind (mirrored); L tints the pictures red and the backs blue and lists the pictures in
   WoWEngine.log. P: the battle runs, things move and fire, the bursts and smoke see-through; click a unit, it's

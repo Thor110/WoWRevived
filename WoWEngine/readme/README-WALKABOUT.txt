@@ -16,6 +16,10 @@ On the battle map:
   P ................ let the battle run on round you (again: pause it); while it runs, click to select and order
   C ................ watch: up above, the camera following the fighting
   L ................ show what's still a picture (red) and the buildings' made-up backs (blue)
+  R ................ ride the selected unit (or the one in the middle): Up / W on, Down / S stop,
+                     Left / Right turn, Space fire, + / - look, R out, Escape out and back to the battle,
+                     V first / third person (Page Up / Down: the camera nearer, farther),
+                     H the Martian HUD's layout (9 ways), G its sight (cross, the HUD's pieces, doubled)
 
 From above (Shift+F8 on the battle map, or V while walking): the battle seen from the game's own angle, round the
 middle of the view, and turned to any side.

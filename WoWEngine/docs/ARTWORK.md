@@ -72,7 +72,7 @@ for modal dialogs *(idea)*.
 | `CARET8` | 8x24 / 6 | text caret | 0x52; `Screen.cpp` |
 | `Hprbut1/2(a)`, `mprbut*` | 280-310 wide / 3 | promotion list rows *(guess from the name)* | 0x45-0x48 |
 | `CD*BT`, `cd_hl`, `cdhead`, `cd*alp` | see icons | CD Player transport buttons, track highlight, glass | 0x9C-0xAA; `frontend/CdPlayer.cpp` |
-| `HUD-UL/UM/UR/BL/BM/BR` | 64-128 wide | the battle map's corner and edge frame pieces | 0x62-0x67 |
+| `HUD-UL/UM/UR/BL/BM/BR` | 64-128 wide | the Martian HUD's frame pieces, unused by the PC game; drawn round a ridden Martian in Walk about (round 549) | 0x62-0x67 |
 | `hmframe`, `MMFRAME` | 122x290, 121x130 | war map panel frame (copper / Martian) | 0x80; `warmap/WarMap.cpp` |
 | `HBuildB1/B2`, `MBUILDB1/B2` | 132x340, 44x190 | the build window's column and list | 0x2FA, 0x2FB; `warmap/BuildWindow.cpp` |
 | `hu_event`, `MA_EVENT`, `ma_scrn` | 366x185, 394x86, 371x122 | war map event message window | 0x68, 0x69; `WarMap.cpp` |

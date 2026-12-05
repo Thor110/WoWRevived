@@ -100,7 +100,11 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
-            int walkBacks = 1;      // [Modern] "Walk about backs" (round 548): 0 open, 1 mirrored, 2 mirrored and walled
+            int walkBacks = 1;
+            // (round 549, the owner) riding: [Modern] "Ride view" 0 first person, 1 third person (behind and above it);
+            // "Martian HUD layout" 0-3 (the corner pieces' arrangements, H while riding); "Martian HUD sight" 0 the
+            // small cross, 1 the HUD's two middle pieces round the middle, 2 the same at twice the size
+            int rideView = 0, hudLayout = 0, hudSight = 1;      // [Modern] "Walk about backs" (round 548): 0 open, 1 mirrored, 2 mirrored and walled
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
@@ -1247,12 +1251,12 @@ namespace wow
             float fx = 0, fy = 0, dist = 700, tilt = 44;
             // (round 545) the 3D drawing: each standing thing's own picture (drawn alone, cropped), its point on the
             // ground at (ax, ay) in it; and the last picture made, kept while the camera stays put
-            struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; bool half = false; };
+            struct Sprite { float x = 0, y = 0, z = 0; int w = 0, h = 0, ax = 0, ay = 0; std::vector<uint32_t> px; bool half = false; int unit = -1; };
             std::vector<Sprite> sprites;
             // (round 546) the machines and tripods as their models: each face posed in the world, its texture in its
             // WOF's atlas through its shade table (levels: each table's level pointers, kept while walking)
             // kind (round 548): 0 a model's own, 1 a building's back mirrored, 2 a wall closing it, 3 a texture pack's
-            struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; double bias = 0; int kind = 0; };
+            struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; double bias = 0; int kind = 0; int unit = -1; };
             std::vector<ModelFace> faces;
             std::map<const ShadeTable*, std::vector<const uint32_t*>> levels;
             // (round 547) the buildings' meshes, one for each model (fitted to its picture, or the pack's OBJ)
@@ -1276,6 +1280,13 @@ namespace wow
             // watching (C): the view from above following the fighting by itself, slowly turning
             bool running = false, watching = false;
             bool missing = false;           // (round 548, 4.2: L) what's still a picture or made up, tinted
+            // (round 549, 4.6) riding a unit: its index and id, the eye's height over the ground (its model's top), the
+            // drive held (updates till the order's given again)
+            int ride = -1, rideId = 0, rideTick = 0;
+            float rideEye = 40;
+            float rideBack = 0, rideUp = 0;     // (third person) how far behind and above it the camera is
+            bool rideThird = false;
+            int hudLayout = -1, hudSight = 1;   // -1: not yet taken from the settings (the first ride)
             std::map<std::string, int> pictures;    // what's drawn as a picture, by name, for the checklist
             size_t staticSprites = 0, staticFaces = 0;      // the props' pictures and faces, first in each list
             int propsAlive = 0;
@@ -1303,9 +1314,17 @@ namespace wow
         // (round 548, 4.3) the mouse in the 3D view: the point of the ground under it (a unit's own point if it's on
         // one), and the mouse made the battle view's there (the view scrolled to it when a button's pressed), so
         // selecting and ordering work as in the battle's own view
-        bool WalkPick(int px, int py, double& wx, double& wy) const;
+        bool WalkPick(int px, int py, double& wx, double& wy, int* unit = nullptr) const;
+        void WalkRide();                    // (round 549) R: into the selected unit (or the one in the sight), or out
+        void WalkRideKey(int forward, int turn, bool fire);
+        void WalkRideUpdate();
+        void DrawHudPiece(Canvas& canvas, int gtype, int cx, int cy, bool turn, int scale, int x, int y) const;
         bool WalkMouse(int& px, int& py, bool press);
         void DrawWalkMarks(Canvas& canvas) const;
+        // (round 549) the panels over the running 3D view: a point on them (the group icons, the minimap), and the
+        // minimap's point made the 3D camera's
+        bool WalkOnPanels(int px, int py) const;
+        void WalkToMinimap(int hx, int hy);
         void WalkWatching(bool on);
         void DrawWalk3D(Canvas& canvas) const;
         void WalkModels(int unit);          // (round 546) a unit's WOF parts as faces for the 3D drawing
