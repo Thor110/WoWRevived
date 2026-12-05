@@ -62,6 +62,10 @@ namespace wow
             int enemyCount = 0;         // dword_4F7430 for this battle (the scenery's burnt trees)
             bool loadScenery = true;    // [Debug] "Load scenery" (0x4F73F1)
             std::string sceneryFile;    // (round 534) the list loaded in place of dat\<sector>.nsb (a made land's own)
+            // (round 570, V034-PLAN.md 5.5 / 5.9) a made map larger than the borrowed one it stands for: its world over
+            // the borrowed map's, each way (1 as before). The war map keeps every place on the borrowed map's scale (its
+            // sites, entry points, saved places): they're taken out by this as the battle starts and back as it ends
+            double scaleX = 1.0, scaleY = 1.0;
             bool pod = false;           // the sector's +0x64: a pod landed here since the last battle (0x41A3BC)
             const std::map<int, ObjOjd::UnitData>* units = nullptr;
             // the war map's factories, for building on the battle map (BuildHost); none: no Build
@@ -764,6 +768,14 @@ namespace wow
         bool OnBridge(Unit& u, int link);                                               // 0x4984E0
         const std::vector<int>& RouteNeighbours(int node) const;
         int EntryFrom(int previous) const { return setup.entryFrom && previous > 0 ? setup.entryFrom(previous) : previous; }
+        // (round 570) a place on the war map's scale taken onto this map, and back (Setup::scaleX / scaleY)
+        int OutX(double x) const { return int(std::lround(x * setup.scaleX)); }
+        int OutY(double y) const { return int(std::lround(y * setup.scaleY)); }
+        int BackX(double x) const { return int(std::lround(x / setup.scaleX)); }
+        int BackY(double y) const { return int(std::lround(y / setup.scaleY)); }
+        bool Scaled() const { return setup.scaleX != 1.0 || setup.scaleY != 1.0; }
+        // the original's entry point (deploy::EntryPoint) on this map's scale
+        void EntryPointHere(int previous, int moveClass, int& x, int& y) const;
         void SetUpRouteFinder();                                                        // 0x493DF0
         int LineCost(int group, int x0, int y0, int x1, int y1) const;                  // 0x4994B0
         int StepCost(int group, int goal, int a, int b) const;                          // 0x499660

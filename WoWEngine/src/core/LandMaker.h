@@ -10,6 +10,7 @@
 // shape with the same texels are written once (the file holds up to 65,535), as the original's are, the heights the
 // patches line up on rounded to 8 (header 0x34) as theirs are.
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <span>
 #include <utility>
@@ -175,6 +176,18 @@ namespace wow::landmaker
     std::vector<int16_t> TownShifts(const std::vector<TownMove>& moves, int cellsW, int cellsH);
     // the original with its heights and ground types swapped as the moves say (the towns' own ground where they go)
     Terrain MovedOriginal(const Terrain& original, const std::vector<TownMove>& moves);
+
+    // (round 570, V034-PLAN.md 5.5 / 5.9) a borrowed map made larger, `width` x `height` vertices (each at least the
+    // original's): its heights spread over the new grid (between its own, the water's edge kept where it was), each
+    // cell's ground the original's cell under it, its header's sizes and world width made the new ones. Only what the
+    // made land reads of it (MakeSector's matching, its kept water, built ground and highlands): not its painted
+    // patches, which stay the original's size (the made map is painted from GroundImage of the original)
+    Terrain Enlarged(const Terrain& original, int width, int height);
+    // a world position (x or y) on the original's map, on the map made `scale` times larger, and back: rounded, so
+    // a place taken there and back is the same place (scale 1 or more)
+    inline int ScaleWorld(double v, double scale) { return int(std::lround(v * scale)); }
+    // scenery moved out with its map: each object's place and a bridge's two ends
+    std::vector<SceneryObject> ScaledScenery(const std::vector<SceneryObject>& list, double sx, double sy);
     // the scenery moved with them (a town's things to its new place, the open ground's to the town's old one; bridges
     // stay); the list's order kept
     std::vector<SceneryObject> MoveScenery(const std::vector<SceneryObject>& scenery, const std::vector<TownMove>& moves, const Terrain& original);

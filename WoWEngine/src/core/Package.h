@@ -32,8 +32,11 @@ namespace wow::package
     // (round 536) with `scenery` (the original's dat\<sector>.nsb), the original's ground given back round its built places
     // (round 539, lands=3) with `towns` (landmaker::PlanTownMoves), the towns moved: their own ground restored where they go
     // and their painting with them
+    // (round 570, V034-PLAN.md 5.5 / 5.9) `width` x `height` past the borrowed map's: a larger map, its heights and
+    // water from the borrowed map spread over it (landmaker::Enlarged), `scenery` already moved out to scale
+    // (landmaker::ScaledScenery), its ground painted from the borrowed map's (not draped: the towns aren't moved)
     Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery = nullptr,
-                    const std::vector<landmaker::TownMove>* towns = nullptr);
+                    const std::vector<landmaker::TownMove>* towns = nullptr, int width = 0, int height = 0);
 
     // the original's limits for a battle map (ENGINE_LIMITS.md "Terrain Format"): a note for each one it's beyond,
     // empty when the original reads it as it reads its own

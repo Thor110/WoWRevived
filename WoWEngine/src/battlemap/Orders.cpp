@@ -92,7 +92,22 @@ namespace wow
         case game::BattlePlace:
             if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)
-                if (auto g = setup.build->PlaceConstruction(a, b, c.args[2], c.args[3], c.args[4], c.args[5])) AddGroup(*g);
+            {
+                // (round 570) a larger made map's place given to the war map on its scale, and the building it makes
+                // taken out to this map's
+                const int x0 = Scaled() ? BackX(c.args[2]) : c.args[2], y0 = Scaled() ? BackY(c.args[3]) : c.args[3];
+                const int x1 = Scaled() ? BackX(c.args[4]) : c.args[4], y1 = Scaled() ? BackY(c.args[5]) : c.args[5];
+                if (auto g = setup.build->PlaceConstruction(a, b, x0, y0, x1, y1))
+                {
+                    if (Scaled())
+                    {
+                        for (auto& [x, y] : g->places) if (x != 0.0f || y != 0.0f) { x = float(x * setup.scaleX); y = float(y * setup.scaleY); }
+                        if (g->hasLine) { g->line[0] = OutX(g->line[0]); g->line[1] = OutY(g->line[1]); g->line[2] = OutX(g->line[2]); g->line[3] = OutY(g->line[3]); }
+                        if (g->startX || g->startY) { g->startX = OutX(g->startX); g->startY = OutY(g->startY); }
+                    }
+                    AddGroup(*g);
+                }
+            }
             break;
         case game::BattleKill: KillGroupOf(a); break;
         case game::BattleGroup:

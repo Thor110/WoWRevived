@@ -240,7 +240,8 @@ namespace wow::enginetext
         DrBreak, DrBreakDone, DrBreakHelp,                                                                    // 2451-2453 (round 566)
         MsRow, MsDealt, MsBySize, MsFar,                                                                      // 2454-2457 (round 567)
         SsButton, SsTable, SsCount, SsCountBase, SsCountOptions, SsCountPlay,                                 // 2458-2463 (round 568)
-        Last = 2463,
+        MgRow, MgSame,                                                                                        // 2464-2465 (round 570)
+        Last = 2465,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1093,6 +1094,8 @@ namespace wow::enginetext
         { SsCountBase, { "the base game's setups", "les configurations du jeu de base", "die Aufstellungen des Grundspiels", "le configurazioni del gioco base", "las configuraciones del juego base" } },
         { SsCountOptions, { "with every option", "avec chaque option", "mit jeder Option", "con ogni opzione", "con cada opción" } },
         { SsCountPlay, { "every playthrough", "chaque partie jouée", "jeder Spieldurchgang", "ogni partita", "cada partida" } },
+        { MgRow, { "Made battle maps' size: %s", "Taille des cartes de bataille créées : %s", "Größe der gemachten Schlachtkarten: %s", "Dimensione delle mappe di battaglia create: %s", "Tamaño de los mapas de batalla creados: %s" } },
+        { MgSame, { "the borrowed map's", "celle de la carte empruntée", "die der geliehenen Karte", "quella della mappa presa in prestito", "el del mapa prestado" } },
         { HmIslandRow, { "Homes on islands: %s", "Bases sur les îles : %s", "Heimatbasen auf Inseln: %s", "Basi sulle isole: %s", "Bases en islas: %s" } },
         { HmIslandTip, { "Off, a home can't be dragged to a sector cut off by the sea (a lone island like the Isle of Man), where neither side could build up, and a made earth puts both homes on its largest land. On, a home can be dropped on any sector.", "Désactivé, une base ne peut pas être posée sur un secteur coupé par la mer (une île seule comme l'île de Man), d'où aucun camp ne pourrait se développer, et une terre générée met les deux bases sur sa plus grande terre. Activé, n'importe quel secteur.", "Aus: eine Heimatbasis lässt sich nicht auf einen vom Meer abgeschnittenen Sektor ziehen (eine einzelne Insel wie die Isle of Man), wo keine Seite sich ausbauen könnte, und eine erzeugte Welt setzt beide auf ihr größtes Land. Ein: jeder Sektor.", "Disattivo, una base non si può trascinare su un settore isolato dal mare (un'isola sola come l'isola di Man), da cui nessuno potrebbe espandersi, e una terra generata mette entrambe le basi sulla terra più grande. Attivo, qualsiasi settore.", "Desactivado, una base no se puede soltar en un sector aislado por el mar (una isla sola como la isla de Man), desde donde nadie podría crecer, y una tierra generada pone ambas bases en su tierra más grande. Activado, cualquier sector." } },
         { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },

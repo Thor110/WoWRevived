@@ -40,6 +40,22 @@ namespace wow
 
     BattleMap::BattleMap(Resources& res, const Setup& s) : Screen(Id, res, 0, 0x2F0), setup(s)
     {
+        // (round 570, V034-PLAN.md 5.5 / 5.9) a larger made map: the war map's places taken out to its scale
+        setup.scaleX = std::clamp(setup.scaleX, 1.0, 4.0);
+        setup.scaleY = std::clamp(setup.scaleY, 1.0, 4.0);
+        if (Scaled())
+        {
+            for (BattleGroup& g : setup.groups)
+            {
+                for (auto& [x, y] : g.places)
+                    if (x != 0.0f || y != 0.0f) { x = float(x * setup.scaleX); y = float(y * setup.scaleY); }
+                if (g.startX || g.startY) { g.startX = OutX(g.startX); g.startY = OutY(g.startY); }
+                if (g.hasLine) { g.line[0] = OutX(g.line[0]); g.line[1] = OutY(g.line[1]); g.line[2] = OutX(g.line[2]); g.line[3] = OutY(g.line[3]); }
+            }
+            for (auto& b : setup.brokenBridges) { b.x = OutX(b.x); b.y = OutY(b.y); }
+            for (auto& m : setup.sites) { m.x = OutX(m.x); m.y = OutY(m.y); }
+            SDL_Log("Battle map: a made map %.2f x %.2f its borrowed map's, the war map's places taken out to it", setup.scaleX, setup.scaleY);
+        }
         viewOther = s.viewOther;
         lockstep = s.network && !s.visit;
         viewW = picW = hudW = s.viewW;
@@ -833,17 +849,17 @@ namespace wow
                 if (g.startX || g.startY) { cx = g.startX; cy = g.startY; }     // (round 554: round its own base)
                 else if (g.enterFrom)        // (round 552: an added side's own way in)
                 {
-                    deploy::EntryPoint(g.enterFrom, setup.sector, moveClass, cx, cy);
+                    EntryPointHere(g.enterFrom, moveClass, cx, cy);
                     SDL_Log("Deploy: side %d's group %zu comes in from sector %d's way, at %d,%d", g.Side(), gi, g.enterFrom, cx, cy);
                 }
                 else if (setup.ownerFaction != faction)
                 {
                     if (pod) { cx = podX; cy = podY; }
-                    else deploy::EntryPoint(EntryFrom(g.previous), setup.sector, moveClass, cx, cy);
+                    else EntryPointHere(EntryFrom(g.previous), moveClass, cx, cy);
                 }
                 else if (hqX != -1 || hqY != -1) { cx = hqX; cy = hqY; }
                 else if (pod) { cx = podX; cy = podY; }
-                else if (g.previous) deploy::EntryPoint(EntryFrom(g.previous), setup.sector, moveClass, cx, cy);
+                else if (g.previous) EntryPointHere(EntryFrom(g.previous), moveClass, cx, cy);
                 if (g.Players()) { startX = cx; startY = cy; }
                 std::vector<size_t> members;
                 for (size_t i = 0; i < g.places.size(); i++) members.push_back(first[gi] + i);
@@ -2661,6 +2677,8 @@ namespace wow
         std::vector<std::pair<int, int>> out = bridgesLeftDown;
         for (const BridgeLink& b : bridgeLinks)
             if (b.gone) out.push_back({ b.x, b.y });
+        // (round 570) on the war map's scale, as they came in
+        if (Scaled()) for (auto& [x, y] : out) { x = BackX(x); y = BackY(y); }
         return out;
     }
 
@@ -4496,7 +4514,9 @@ namespace wow
         std::vector<UnitHealth> out;
         for (const Unit& u : units)
             if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)
-                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), u.x, u.y, (u.vehicle && !u.leaving) || u.editorMoved });
+                // (round 570) a place on a larger made map given back on the war map's scale
+                out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), Scaled() ? float(u.x / setup.scaleX) : u.x,
+                                Scaled() ? float(u.y / setup.scaleY) : u.y, (u.vehicle && !u.leaving) || u.editorMoved });
         return out;
     }
 
@@ -5072,5 +5092,12 @@ namespace wow
         land.SetScorched(std::move(scorch));
         land.LightTheMap(sun);
         tiles = TerrainTiles::Load(nt);
+    }
+
+    // (round 570, V034-PLAN.md 5.5 / 5.9) the original sector's entry point, on a larger made map's scale
+    void BattleMap::EntryPointHere(int previous, int moveClass, int& x, int& y) const
+    {
+        deploy::EntryPoint(previous, setup.sector, moveClass, x, y);
+        if (Scaled() && (x || y)) { x = OutX(x); y = OutY(y); }
     }
 }

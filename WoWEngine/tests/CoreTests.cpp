@@ -626,6 +626,51 @@ TEST("landmaker: scenery kept, moved and left out by the made land")
     CHECK(b.each == (std::vector<uint8_t>{ 0, 1, 0, 0, 2, 0, 2 }));
 }
 
+// (round 570, V034-PLAN.md 5.5 / 5.9, mapgrow=) a borrowed map made larger: its heights spread over the new grid,
+// its water kept where it was, each cell's ground the original's under it; the scenery moved out with it, and a
+// place taken there and back the same place
+TEST("landmaker: a borrowed map made larger, its scenery moved out with it (round 570)")
+{
+    wow::Terrain t;
+    t.width = t.height = 21;
+    t.header[9] = 1310982;
+    t.tiles.assign(20 * 20, 4);
+    t.heights.assign(21 * 21, 0);
+    for (int y = 0; y < 21; y++) for (int x = 0; x < 21; x++) t.heights[size_t(y) * 21 + size_t(x)] = uint8_t(x < 5 ? 0 : 10 + x);
+    for (int y = 0; y < 20; y++) t.tiles[size_t(y) * 20 + 19] = 7;
+    const wow::Terrain e = wow::landmaker::Enlarged(t, 41, 41);
+    CHECK_EQ(e.width, 41);
+    CHECK_EQ(e.height, 41);
+    CHECK_EQ(int(e.heights.size()), 41 * 41);
+    CHECK_EQ(int(e.tiles.size()), 40 * 40);
+    CHECK_EQ(int(e.header[0]), 41);
+    CHECK_EQ(int(e.header[2]), 41 * 41);
+    CHECK_EQ(int(e.header[4]), int((int64_t(40) * 1310982) >> 16));
+    CHECK_EQ(int(e.heights[0]), 0);                     // the water where it was
+    CHECK_EQ(int(e.heights[7]), 0);
+    CHECK_EQ(int(e.heights[40]), int(t.heights[20]));   // the far edge the original's
+    CHECK(e.heights[30] > e.heights[20] && e.heights[30] < e.heights[40]);   // rising between the original's own
+    CHECK_EQ(int(e.tiles[39]), 7);                      // the ground the original's cell under it
+    CHECK_EQ(int(e.tiles[0]), 4);
+    CHECK(wow::landmaker::Enlarged(t, 21, 21).heights == t.heights);   // not larger: the same
+    // the scenery out and back
+    std::vector<wow::SceneryObject> list(2);
+    list[0].type = 0xD5; list[0].x = 12345; list[0].y = 6789;
+    list[1].type = 445; list[1].x = 100; list[1].y = 200;
+    list[1].extra[0] = 100; list[1].extra[1] = 200; list[1].extra[2] = 3001; list[1].extra[3] = 4003;
+    const double sx = 41.0 / 21.0, sy = 1.5;
+    const auto out = wow::landmaker::ScaledScenery(list, sx, sy);
+    CHECK_EQ(out[0].x, wow::landmaker::ScaleWorld(12345, sx));
+    CHECK_EQ(out[0].y, wow::landmaker::ScaleWorld(6789, sy));
+    CHECK_EQ(out[1].extra[2], wow::landmaker::ScaleWorld(3001, sx));
+    CHECK_EQ(out[1].extra[3], wow::landmaker::ScaleWorld(4003, sy));
+    for (int v = 0; v < 40000; v += 7)
+    {
+        CHECK_EQ(wow::landmaker::ScaleWorld(wow::landmaker::ScaleWorld(v, sx), 1.0 / sx), v);
+        CHECK_EQ(wow::landmaker::ScaleWorld(wow::landmaker::ScaleWorld(v, 2.0), 0.5), v);
+    }
+}
+
 // (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed: a town and its ground swapped with
 // open country, nothing put in the water, on a bridge, on another town or by a place kept clear
 TEST("landmaker: towns moved by the seed, clear of water, bridges and the sites")

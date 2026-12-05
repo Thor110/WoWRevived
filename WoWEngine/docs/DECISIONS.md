@@ -2288,3 +2288,18 @@ answers. Each round adds what its conversation settled.
   economy are planned as options, each off by default (V034-PLAN 5.13, in the extra step after Phase 5).
 - **The ground patch check** (Package's BeyondTheOriginal) read the CLS's vertex count as its patch count, so a
   301 x 301 map was wrongly reported as past the 65,535 patches; it counts the patch offset table now.
+
+## Round 570
+
+- **The owner: "continue and try to finish up phase 5"**: 5.5's and 5.9's larger battle maps. A made battle map
+  (lands=1-4) can be made larger than the map it borrows, mapgrow=100-200 (the earth editor's "Made battle maps'
+  size", 25% a step; 100, the default, as before). Only larger, never smaller: the war map and everything it keeps
+  (each side's sites, the entry points, the units' places, broken bridges) stays on the borrowed map's scale, and the
+  battle map scales it in when it opens and back out when it hands the battle back, so a place taken there and back is
+  the same place and every save reads as before. With Battle map sizes: by sector size (mapscale=1) a map grows only
+  up to its sector's share of the land, so a large sector gets a larger map and a small one stays as it was.
+- **A larger map is painted by blocks** of the borrowed map's ground, not draped with its picture (the picture is the
+  borrowed map's size), and the original's towns aren't moved on it (lands=3 and 4's town moves are for maps of the
+  borrowed size); its scenery is moved out with it, every object and each bridge's two ends.
+- **Left of Phase 5**: 5.5's groups for large multiplayer games (5.5's last piece), and 5.1's note (the computer's sides
+  as one AI) is covered by 5.3's bots=own, so 5.1 is done.

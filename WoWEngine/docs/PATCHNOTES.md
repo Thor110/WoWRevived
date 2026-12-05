@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-570 (round 570, v0.3.4 update 570)
+
+- **Larger battle maps** (V034-PLAN.md 5.5 and 5.9): with Battle maps: made, the earth editor's **Made battle maps'
+  size** makes each sector's map larger than the original map it borrows, 100% to 200% (25% a step; 100%, the
+  default, as before). Hills, water and ground are spread over the larger map and its trees and buildings moved out
+  with it; both sides' forces, sites and entry points are placed to match. With Battle map sizes: by sector size, a
+  map grows only up to its sector's share of the land. In the seed line as `mapgrow=N`.
+- A larger made map is painted with blocks of the original's ground rather than draped with its picture, and the
+  original's towns stay where they are on it.
+
 ## WoWEngine-update-569 (round 569, v0.3.4 update 569)
 
 - **Each home's own strength** (V034-PLAN.md 5.7): on the Skirmish menus' earth the mouse wheel over a home makes it

@@ -466,3 +466,23 @@ TEST("homestrength: each home's own strength in the seed line (round 569)")
     CHECK(plain && plain->homeStrength[0] == 100 && plain->homeStrength[1] == 100);
     CHECK(wow::skirmish::Describe(*plain).find("homestrength") == std::string::npos);
 }
+
+// (round 570, V034-PLAN.md 5.5 / 5.9) mapgrow=N: made battle maps N% of the borrowed map's size, 100-200, kept in the
+// seed line only with made lands and when not 100 (so every line before reads the same)
+TEST("mapgrow: made battle maps larger than the borrowed ones, in the seed line (round 570)")
+{
+    auto s = wow::skirmish::Parse("v1 seed=ABCDEF kind=battle sector=22 lands=1 mapgrow=150");
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK_EQ(s->mapGrow, 150);
+    CHECK(wow::skirmish::Describe(*s).find(" mapgrow=150") != std::string::npos);
+    auto again = wow::skirmish::Parse(wow::skirmish::Describe(*s));
+    CHECK(again && again->mapGrow == 150);
+    auto clamped = wow::skirmish::Parse("v1 seed=ABCDEF kind=battle sector=22 lands=1 mapgrow=900");
+    CHECK(clamped && clamped->mapGrow == 200);
+    auto low = wow::skirmish::Parse("v1 seed=ABCDEF kind=battle sector=22 lands=1 mapgrow=50");
+    CHECK(low && low->mapGrow == 100);
+    auto plain = wow::skirmish::Parse("v1 seed=ABCDEF kind=battle sector=22 lands=1");
+    CHECK(plain && plain->mapGrow == 100);
+    CHECK(wow::skirmish::Describe(*plain).find("mapgrow") == std::string::npos);
+}

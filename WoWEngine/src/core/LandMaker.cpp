@@ -1309,4 +1309,78 @@ namespace wow::landmaker
         }
         return out;
     }
+
+    // (round 570, V034-PLAN.md 5.5 / 5.9) the borrowed map at a larger size, for a made map that size
+    Terrain Enlarged(const Terrain& t, int width, int height)
+    {
+        if (width <= t.width && height <= t.height) return t;
+        width = std::max(width, t.width);
+        height = std::max(height, t.height);
+        Terrain e;
+        e.width = width;
+        e.height = height;
+        e.heightScale = t.heightScale;
+        e.yBase = t.yBase;
+        std::copy(std::begin(t.header), std::end(t.header), std::begin(e.header));
+        e.header[0] = uint32_t(width);
+        e.header[1] = uint32_t(height);
+        e.header[2] = uint32_t(width) * uint32_t(height);
+        const int64_t cell = t.header[9] ? int64_t(t.header[9]) : 1310982;
+        e.header[4] = uint32_t((int64_t(width - 1) * cell) >> 16);
+        const double fx = double(t.width - 1) / double(width - 1), fy = double(t.height - 1) / double(height - 1);
+        const uint32_t mask = t.header[13] ? t.header[13] : 0xFF;
+        const bool smooth = (mask & 0xFF) == 0xFF;
+        e.heights.assign(size_t(width) * size_t(height), 0);
+        if (t.heights.size() >= size_t(t.width) * size_t(t.height))
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    const double sx = x * fx, sy = y * fy;
+                    const int x0 = std::min(int(sx), t.width - 1), y0 = std::min(int(sy), t.height - 1);
+                    const int x1 = std::min(x0 + 1, t.width - 1), y1 = std::min(y0 + 1, t.height - 1);
+                    auto h = [&](int vx, int vy) { return t.heights[size_t(vy) * size_t(t.width) + size_t(vx)]; };
+                    const int nx = std::min(int(std::lround(sx)), t.width - 1), ny = std::min(int(std::lround(sy)), t.height - 1);
+                    uint8_t v = h(nx, ny);
+                    // between the original's own heights; the water (0) kept where the nearest of them is water
+                    if (smooth && v != 0)
+                    {
+                        const double ax = sx - x0, ay = sy - y0;
+                        const double top = h(x0, y0) * (1 - ax) + h(x1, y0) * ax, bottom = h(x0, y1) * (1 - ax) + h(x1, y1) * ax;
+                        v = uint8_t(std::clamp(int(std::lround(top * (1 - ay) + bottom * ay)), 1, 255));
+                    }
+                    e.heights[size_t(y) * size_t(width) + size_t(x)] = v;
+                }
+        const int cw = t.width - 1, ch = t.height - 1, nw = width - 1, nh = height - 1;
+        if (t.tiles.size() >= size_t(cw) * size_t(ch))
+        {
+            e.tiles.assign(size_t(nw) * size_t(nh), 2);
+            for (int y = 0; y < nh; y++)
+                for (int x = 0; x < nw; x++)
+                {
+                    const int cx = std::min(cw - 1, int((x + 0.5) * double(cw) / double(nw)));
+                    const int cy = std::min(ch - 1, int((y + 0.5) * double(ch) / double(nh)));
+                    e.tiles[size_t(y) * size_t(nw) + size_t(x)] = t.tiles[size_t(cy) * size_t(cw) + size_t(cx)];
+                }
+        }
+        e.triangles = nw * nh * 2;
+        return e;
+    }
+
+    std::vector<SceneryObject> ScaledScenery(const std::vector<SceneryObject>& list, double sx, double sy)
+    {
+        std::vector<SceneryObject> out = list;
+        for (SceneryObject& o : out)
+        {
+            o.x = int(ScaleWorld(double(o.x), sx));
+            o.y = int(ScaleWorld(double(o.y), sy));
+            if (o.type >= 445 && o.type <= 447)
+            {
+                o.extra[0] = int(ScaleWorld(double(o.extra[0]), sx));
+                o.extra[1] = int(ScaleWorld(double(o.extra[1]), sy));
+                o.extra[2] = int(ScaleWorld(double(o.extra[2]), sx));
+                o.extra[3] = int(ScaleWorld(double(o.extra[3]), sy));
+            }
+        }
+        return out;
+    }
 }

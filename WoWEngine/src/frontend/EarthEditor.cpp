@@ -111,7 +111,7 @@ namespace wow
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale, MapGrow };
 
         // (round 496 / 498, V034-PLAN.md 2.4) the editors' side's look, [Editor] "Theme" 1: the menus' backdrop the
         // front end drew kept, darkened to keep% (a rectangle in the canvas's origin), and a frame in the side's edge
@@ -1956,6 +1956,9 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 4 ? enginetext::EeLandsVillages : s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
         // (round 567, V034-PLAN.md 5.9) the borrowed battle maps dealt by size (mapscale=1), or as before
         m->AddButtonText(CmdEarthStep, fill(enginetext::MsRow, text(s.mapScale ? enginetext::MsBySize : enginetext::MsDealt)), MapScale);
+        // (round 570, V034-PLAN.md 5.5 / 5.9) a made battle map's size (mapgrow=, made maps only): 100% the borrowed map's
+        if (s.lands)
+            m->AddButtonText(CmdEarthStep, fill(enginetext::MgRow, s.mapGrow > 100 ? std::to_string(s.mapGrow) + "%" : text(enginetext::MgSame)), MapGrow);
         // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
         if (!s.fractal.empty())
@@ -2470,6 +2473,7 @@ namespace wow
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
             case Lands: s.lands = (s.lands + 1) % 5; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
             case MapScale: s.mapScale = s.mapScale ? 0 : 1; break;      // (round 567)
+            case MapGrow: s.mapGrow = s.mapGrow + 25 * dir > 200 ? 100 : s.mapGrow + 25 * dir < 100 ? 200 : s.mapGrow + 25 * dir; break;     // (round 570: 100-200, round)
             case Fractal:
             {
                 // (round 378) none, then each template in turn

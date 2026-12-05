@@ -10,17 +10,22 @@
 
 namespace wow::package
 {
-    Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery,
-                     const std::vector<landmaker::TownMove>* towns)
+    Made MakeSector(uint64_t seed, const Terrain& borrowed, int water, const std::vector<SceneryObject>* scenery,
+                    const std::vector<landmaker::TownMove>* towns, int width, int height)
     {
         Made m;
+        // (round 570) a larger map: the borrowed map spread over its size, for what the made land reads of it
+        const bool larger = (width > borrowed.width || height > borrowed.height);
+        const Terrain enlarged = larger ? landmaker::Enlarged(borrowed, width, height) : Terrain{};
+        const Terrain& src = larger ? enlarged : borrowed;
+        if (larger) towns = nullptr;
         // (round 539, lands=3) the towns moved: their own ground and scenery where they go
         const bool moving = towns && !towns->empty() && scenery;
         const Terrain movedSrc = moving ? landmaker::MovedOriginal(src, *towns) : Terrain{};
         const std::vector<SceneryObject> movedScenery = moving ? landmaker::MoveScenery(*scenery, *towns, src) : std::vector<SceneryObject>{};
         const Terrain& builtOn = moving ? movedSrc : src;
         const std::vector<SceneryObject>* builtList = moving ? &movedScenery : scenery;
-        const landmaker::Ground ground = landmaker::GroundImage(src);
+        const landmaker::Ground ground = landmaker::GroundImage(borrowed);     // (the painting: the borrowed map's own)
         // (round 408) a coastal sector's with room for its boats (landmaker::MakeSeaLand)
         // (round 535, 3.4) the borrowed map's sea, rivers and lakes are kept (round 439), so a sector has its coast and
         // its room for boats already: the made land is new hills and no water of its own (before, a fifth of it more
@@ -75,7 +80,9 @@ namespace wow::package
         m.land.rowStep = int32_t(src.header[10]);
         std::vector<int16_t> shifts;
         if (moving) shifts = landmaker::TownShifts(*towns, src.width - 1, src.height - 1);
-        m.cls = landmaker::WriteClsDraped(m.land, ground, src, seed, moving ? &shifts : nullptr);     // (round 535: draped, not at an offset)
+        // (round 535: draped, not at an offset; round 570: a larger map's painted from the borrowed map's ground in blocks,
+        // as draping takes the original's patches at its own size)
+        m.cls = larger ? landmaker::WriteCls(m.land, ground, seed) : landmaker::WriteClsDraped(m.land, ground, src, seed, moving ? &shifts : nullptr);
         m.atm = landmaker::WriteAtm(m.land);
         return m;
     }

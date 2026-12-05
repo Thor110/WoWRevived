@@ -624,7 +624,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 
 ## Phase 5: skirmishes and sides
 
-- [~] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots) Up to four sides on a battle map (28, E4)
+- [x] 5.1 (round 552: sides 0-3 as a number, Hostile, sides=3/4 in a battle skirmish dealing out the computer's attackers, their entry points and colours; round 553: teams=, allies (fog, end, minimap colours); the computer's sides still one AI, 5.3's bots; round 570: done, bots=own gives each its own) Up to four sides on a battle map (28, E4)
 - [x] 5.2 (round 554: bases=2-4, every side a base and army, spots spread over the land, teams=, the More page's Sides row; round 555: network players, Host Game's Campaign: Skirmish, bots on both machines) Skirmishes with two to four bases, players or bots (28b, round 453), sides and bases in the seed line
 - [x] 5.3 Bots by count and hookable (27, 27a, E2) (round 556: bots=own, each computer side its own player)
 - [x] 5.4 (round 560: [Modern] "Side swap" = 2; Display Settings' Demo battles) Side swap's full swap (Q2); the demo's own menu (V5)
@@ -638,7 +638,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   handing straight on to the war map and back) and groups as the way large multiplayer games stay manageable; with
   larger battle maps (the scales noted before) (Round 562: the opening battle: a random campaign's opening=home/front/N, More choices' Opening battle; a custom
   campaign's "opening battle =", fought with its start file's own forces, the war map after. Left: the larger battle
-  maps, and groups for large multiplayer games.)
+  maps, and groups for large multiplayer games.) (Round 570: the larger battle maps, mapgrow=100-200, a made map enlarged
+  from the one it borrows, the war map kept on the borrowed map's scale and the battle map scaling in and out at its
+  edges (5.9). Left: groups for large multiplayer games.)
 - [x] 5.7 (round 563, the owner: "a mini window of the real warmap editor and can double click through to a full screen
   battlemap editor really easy from double clicking onto sectors"; "this way it goes back to and or comes from the main
   menu warmap mini preview") The Skirmish menus' earth as a small war map editor. Round 563: the homes dragged (homes=),
@@ -665,7 +667,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   the drawing's Split, each part inside its sector; the original's 30 keep their numbers, names, homes (London 30, the
   Grampians 3), pods and battle maps, and the parts 31 and on borrow their sector's battle map and get made names. The
   drawing's More tools has Break up: 2-4 (a click on the button or the wheel the count), draw::BreakUp.)
-- [~] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
+- [x] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
   otherwise specified") Scales: a sector's battle map in proportion to its size on the war map (a split sector's parts
   smaller maps, a big made sector a larger one, 5.5's larger battle maps), a check that lists any sector whose map is
   far from its share, and a setting to keep the borrowed maps as they are
@@ -675,7 +677,11 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   (the 30 LANDnn.CLS sizes), MapScales and FarFromScale: the earth editor says under the preview how many sectors'
   maps are more than twice or under half their share, and wowdump --earth lists them. Left: made maps (lands=1-4)
   made at their sector's size rather than the borrowed map's, and 5.5's larger battle maps, which need the battle map
-  past the original's sizes.)
+  past the original's sizes.) (Round 570: done. mapgrow=100-200 (the earth editor's Made battle maps' size) makes a made
+  map larger than the one it borrows (landmaker::Enlarged, its scenery by ScaledScenery); with mapscale=1 it grows only
+  to its sector's share, so a big sector's map is larger and a small one's as before. Only larger: the war map keeps
+  every place on the borrowed map's scale and BattleMap scales them in and out (Setup's scaleX/scaleY), so saves read
+  the same. A larger map is painted by blocks, not draped, and its towns aren't moved.)
 - [ ] 5.10 (round 563, the owner: "martian flying machines could get the option to carry units ... then they could carry
   a handler or digger construction unit ... it could perhaps just not fire back while carrying those units"; "that
   limit could still exist if these new units arent enabled and or that limit is enabled"; "reuse the scaffolding from

@@ -46,7 +46,8 @@ Three kinds (the first row of the menu):
                    sector the original map nearest its size (mapscale=1); the note under the earth says how many
                    are far off. Battle maps: made (experimental) gives each sector a
                    battle map of its own, made the first time it's fought on: new hills and water, painted with an
-                   original map's ground; no trees or buildings of its own yet.
+                   original map's ground; no trees or buildings of its own yet. Made battle maps' size (100-200%,
+                   mapgrow=) makes them larger than the map they borrow, everything on them spread out to match.
 
 Each row steps through its values when clicked; "random" leaves it to the seed:
 

@@ -73,6 +73,9 @@ fixed. "Mouse only" marks what has no key yet.
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
 - [ ] (round 569) Skirmish, random campaign: the wheel over London (or your home) makes its dots thicker (stronger)
   or thinner (weaker); Begin: a home at 300% has more units, at 25% only an outpost (homestrength= in the seed line).
+- [ ] (round 570) Earth editor: Battle maps: made, then Made battle maps' size: 200%; Play this earth and fight a
+  battle: the map is twice as wide, its trees and towns spread out, both sides deploy at its edges and the bases sit
+  where they should; back on the war map the survivors and broken bridges are as they were left (mapgrow= in the line).
 - [ ] (round 568) Game Options, Data Analysis: the heading reads Data Analysis; G to the table, every row's name and
   both counts readable; Counting steps base, with every option (Options row added), every playthrough (Playthroughs
   row), and back, the numbers in the caption growing. Skirmish, random campaign: the wheel with Shift over the bar

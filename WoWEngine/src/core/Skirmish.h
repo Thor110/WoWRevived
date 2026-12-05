@@ -80,6 +80,10 @@ namespace wow::skirmish
         // 0: the original's it borrows; (round 534, V034-PLAN.md 3.4) 2: made, with the borrowed map's own scenery kept
         // wherever the new ground lets it stand (landmaker::KeepScenery)
         int lands = 0;
+        // (round 570, V034-PLAN.md 5.5 / 5.9, "super larger battlemaps") a made battle map's size, percent of its
+        // borrowed map's (mapgrow=, 100-200; 100 as before): every made map that much larger, or with mapscale=1 only
+        // the sectors whose map is smaller than their share, as far as their share (up to this). Made maps only (lands=1-4)
+        int mapGrow = 100;
         std::string moves;      // (round 374) the earth editor's moved points ("3:640:1200,..."; warmap::ParseMoves)
         // (round 378, docs/FRACTALS.md) a fractal template laid over the earth (its name; empty none), how strongly
         // (1-100; 0 the default, 50) and for what (0 raises land, 1 cuts sea, 2 bends the borders)

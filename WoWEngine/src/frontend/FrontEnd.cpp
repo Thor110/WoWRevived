@@ -3080,6 +3080,25 @@ namespace wow
         {
             const uint64_t landSeed = skirmishLand ? landSk->seed : playingEarth->seed;
             const int landsKind = skirmishLand ? landSk->lands : playingEarth->lands;
+            // (round 570, V034-PLAN.md 5.5 / 5.9, mapgrow=) the made map's size: the borrowed map's times mapgrow, or
+            // with mapscale=1 (a made earth's) only a sector whose map is smaller than its share, as far as its share;
+            // its world kept under 30,000 (the battle map's positions are 16 bits)
+            const int grow = std::clamp(skirmishLand ? landSk->mapGrow : playingEarth->mapGrow, 100, 200);
+            auto grownSize = [&](const Terrain& src) {
+                double k = grow / 100.0;
+                if (!skirmishLand && playingEarth->mapScale)
+                {
+                    const std::vector<double> r = warmap::MapScales(warmap::Geo());
+                    const double ratio = size_t(b.sector) < r.size() ? r[size_t(b.sector)] : 0.0;
+                    k = ratio > 0.0 && ratio < 1.0 ? std::min(k, std::sqrt(1.0 / ratio)) : 1.0;
+                }
+                const int64_t cell = src.header[9] ? int64_t(src.header[9]) : 1310982;
+                const int most = int((int64_t(30000) << 16) / cell) + 1;
+                int w = int(std::lround((src.width - 1) * k)) + 1, h = int(std::lround((src.height - 1) * k)) + 1;
+                w = std::clamp(w, src.width, std::max(src.width, most));
+                h = std::clamp(h, src.height, std::max(src.height, most));
+                return std::pair<int, int>{ w, h };
+            };
             // (round 539, V034-PLAN.md 3.4, lands=3) the original's towns moved by the seed, clear of both sides' build
             // sites and the sector's entry points (the same plan for the land and its scenery, from the same files)
             auto townMoves = [&](const Terrain& src, const std::vector<SceneryObject>& list) {
@@ -3117,9 +3136,15 @@ namespace wow
                         if (withScenery)
                             if (auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb"))
                                 try { built = wow::LoadScenery(*nsb); } catch (const std::exception&) {}
-                        const std::vector<landmaker::TownMove> moves = townMoves(src, built);
+                        // (round 570) a larger map: the scenery taken out to its scale, the towns where they were
+                        const auto [bigW, bigH] = grownSize(src);
+                        const bool larger = bigW > src.width || bigH > src.height;
+                        if (larger)
+                            built = landmaker::ScaledScenery(built, double(bigW - 1) / double(src.width - 1), double(bigH - 1) / double(src.height - 1));
+                        const std::vector<landmaker::TownMove> moves = larger ? std::vector<landmaker::TownMove>{} : townMoves(src, built);
                         package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
-                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves);
+                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves,
+                                                              bigW, bigH);
                         if (!moves.empty()) SDL_Log("Multiverse: sector %d's towns moved: %d", b.sector, int(moves.size()));
                         const landmaker::Land& made = m.land;
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
@@ -3139,6 +3164,26 @@ namespace wow
             {
                 madeLand = std::string(file) + ".cls";
                 s.loadScenery = false;
+                // (round 570) a made map larger than its borrowed one: the battle map told its scale, so the war map's
+                // places (on the borrowed map's scale) are taken out to it and back
+                std::optional<std::pair<int, int>> bornSize;
+                {
+                    const std::string borrowedName = name->second.substr(0, name->second.rfind('.'));
+                    auto mc = res.LoadFile(base + ".cls");
+                    auto bc = res.LoadFile("maps\\" + borrowedName + ".cls");
+                    if (mc && bc && mc->size() >= 8 && bc->size() >= 8)
+                    {
+                        auto s32 = [](const std::vector<uint8_t>& d, size_t at) { return int(uint32_t(d[at]) | uint32_t(d[at + 1]) << 8 | uint32_t(d[at + 2]) << 16 | uint32_t(d[at + 3]) << 24); };
+                        const int mw = s32(*mc, 0), mh = s32(*mc, 4), bw = s32(*bc, 0), bh = s32(*bc, 4);
+                        if (mw > bw && bw > 1 && mh > 1 && bh > 1)
+                        {
+                            s.scaleX = double(mw - 1) / double(bw - 1);
+                            s.scaleY = double(std::max(mh, bh) - 1) / double(bh - 1);
+                            bornSize = std::pair<int, int>{ mw, mh };
+                            SDL_Log("Multiverse: sector %d's made map %d x %d, its borrowed map %d x %d", b.sector, mw, mh, bw, bh);
+                        }
+                    }
+                }
                 // (round 534, V034-PLAN.md 3.4, lands=2) the borrowed map's scenery kept where the made land lets it
                 // stand (made again each battle from the two files, so it always matches the land)
                 const int lands = landsKind;
@@ -3156,8 +3201,14 @@ namespace wow
                         if (auto bc = res.LoadFile("maps\\" + borrowed + ".cls"))
                             if (auto ba = res.LoadFile("maps\\" + borrowed + ".atm")) borrowedMap = Terrain::Load(*bc, *ba);
                         std::vector<SceneryObject> list = wow::LoadScenery(*nsb);
+                        // (round 570) on a larger made map, the scenery and the borrowed map taken out to its scale
+                        if (bornSize && borrowedMap)
+                        {
+                            list = landmaker::ScaledScenery(list, s.scaleX, s.scaleY);
+                            borrowedMap = landmaker::Enlarged(*borrowedMap, bornSize->first, bornSize->second);
+                        }
                         // (round 539, lands=3) the towns where the land was made with them
-                        if (borrowedMap)
+                        else if (borrowedMap)
                         {
                             const std::vector<landmaker::TownMove> moves = townMoves(*borrowedMap, list);
                             if (!moves.empty()) { list = landmaker::MoveScenery(list, moves, *borrowedMap); borrowedMap = landmaker::MovedOriginal(*borrowedMap, moves); }
