@@ -42,7 +42,9 @@ Three kinds (the first row of the menu):
                    original's war map is part of WoW.exe; anything past its limits is noted in red). With islands, remember the Martians have no
                    boats: only their fliers cross the sea. The British Isles (Translate) with Sectors past 30
                    break the original's sectors into smaller ones inside their own borders; the drawing's Break up
-                   (More tools) cuts one sector into 2-4 parts. Battle maps: made (experimental) gives each sector a
+                   (More tools) cuts one sector into 2-4 parts. Battle map sizes: by sector size gives each
+                   sector the original map nearest its size (mapscale=1); the note under the earth says how many
+                   are far off. Battle maps: made (experimental) gives each sector a
                    battle map of its own, made the first time it's fought on: new hills and water, painted with an
                    original map's ground; no trees or buildings of its own yet.
 

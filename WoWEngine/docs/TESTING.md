@@ -71,6 +71,9 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 567) Earth editor, a made earth of 24 sectors: the note under the preview says how many sectors' battle
+  maps are far from their size; Battle map sizes: by sector size: fewer (the earth itself the same). Play it: a large
+  sector's battle is on a large map.
 - [ ] (round 566) Earth editor, Translate (the original's shape), then Sectors 40, Play this earth: the British Isles
   with 40 sectors, London and the Martian landing where they were, the new parts inside the old borders. Draw the
   earth, More tools, Break up: 2, click it to 3, click a sector: three parts; Ctrl+Z puts it back.

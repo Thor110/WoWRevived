@@ -176,6 +176,7 @@ namespace wow::settingstable
         // [WoW Engine]
         { "Launcher", "Play with", "WoW Engine", "What the launcher's Start buttons start (round 399; its Options): WoW Engine, or The original game\n(WoWRevived's WoW_patched.exe in the game's folder, reading this same file)." },
         { "WoW Engine", "Started", "", "Set at the first start (round 390): before it, the game starts as the original game only." },
+        { "WoW Engine", "Data analysis counts", "0", "What the Data Analysis screen (Game Options) counts (round 568): 0 the base game's setups, as\nbefore (the earths, the maps, a skirmish's settings); 1 every WoW Engine option as well, each on/off doubling the\ncount; 2 every playthrough as well (each counter's war map order hour by hour, a campaign's year long): an absurd\nnumber. The earth editor's count is always the base game's." },
         { "WoW Engine", "Windowed", "0", "Play in a window (Alt + Enter switches)." },
         { "WoW Engine", "Stretch", "0", "Stretch the picture to fill the screen instead of keeping its shape." },
         { "WoW Engine", "System Cursor", "0", "Use the system's mouse pointer instead of the game's." },

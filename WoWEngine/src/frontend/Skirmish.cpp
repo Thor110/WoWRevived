@@ -159,6 +159,7 @@ namespace wow
         m->on = preview > 0;
         m->beside = preview == 1;       // (round 560, TASKLIST U3: the earth editor's layout; 2 the margin)
         m->dragHomes = ini.GetBool("Modern", "Drag homes on the map", true);     // (round 563)
+        m->podsOn = ini.GetBool("Modern", "Pods on made earths", false);        // (round 568: Ctrl and the wheel over the earth)
         m->swapLabel = res.String(enginetext::HmSwap);
         if (!m->on) return m;
         // the colours, as hex (RRGGBB) in [Colours]: the classic green for the Humans and red for the Martians
@@ -505,6 +506,29 @@ namespace wow
                 s.leans = skirmish::LeansText(leans);
                 SDL_Log("Skirmish: sector %d leaned %d%% (leans=%s)", sector, v, s.leans.c_str());
             }
+            KeepSkirmishChoices(s);
+            if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+            else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);
+            return true;
+        }
+        case MapPreviewMenu::CmdPreviewSet:
+        {
+            // (round 568, V034-PLAN.md 5.7) a choice stepped by the wheel on the earth beside the menu
+            skirmish::Settings s = SkirmishChoices();
+            if (s.kind == skirmish::Kind::Battle) return true;
+            const int field = command.param / 1000, v = command.param % 1000 - 100;
+            const int faction = std::clamp(s.faction, 0, 1);
+            switch (field)
+            {
+            case 1: s.neutral = std::clamp(v, 0, 100); break;
+            case 2: s.balance = std::clamp(v, 0, 3); break;
+            case 3: s.generation[faction == 0 ? 0 : 1] = std::clamp(v, 1, 3); break;
+            case 4: s.generation[faction == 1 ? 0 : 1] = std::clamp(v, 1, 3); break;
+            case 5: s.hour = std::clamp(v, 0, 23); break;
+            case 6: ini.SetBool("Modern", "Pods on made earths", v != 0); break;
+            default: return true;
+            }
+            SDL_Log("Skirmish: the earth's wheel set %d to %d", field, v);
             KeepSkirmishChoices(s);
             if (screen && screen->Id() == CmdSkirmishMore) ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
             else ShowMenu(SkirmishMenu(), skirmishForMatch ? CmdMpHostMenu : CmdMainMenu);

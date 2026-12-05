@@ -662,10 +662,17 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   the drawing's Split, each part inside its sector; the original's 30 keep their numbers, names, homes (London 30, the
   Grampians 3), pods and battle maps, and the parts 31 and on borrow their sector's battle map and get made names. The
   drawing's More tools has Break up: 2-4 (a click on the button or the wheel the count), draw::BreakUp.)
-- [ ] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
+- [~] 5.9 (round 563, the owner: "make sure that battle map to war map scales and ratios all make sense unless
   otherwise specified") Scales: a sector's battle map in proportion to its size on the war map (a split sector's parts
   smaller maps, a big made sector a larger one, 5.5's larger battle maps), a check that lists any sector whose map is
   far from its share, and a setting to keep the borrowed maps as they are
+  (Round 567: the borrowed maps dealt by size, mapscale=1 (the earth editor's Battle map sizes: by sector size), each
+  sector, the largest first, the map whose share of the maps' area is nearest its share of the land, coast or inland
+  as before; off (the default) they're dealt as before, so every seed's earth is as it was. warmap::OriginalMapSizes
+  (the 30 LANDnn.CLS sizes), MapScales and FarFromScale: the earth editor says under the preview how many sectors'
+  maps are more than twice or under half their share, and wowdump --earth lists them. Left: made maps (lands=1-4)
+  made at their sector's size rather than the borrowed map's, and 5.5's larger battle maps, which need the battle map
+  past the original's sizes.)
 - [ ] 5.10 (round 563, the owner: "martian flying machines could get the option to carry units ... then they could carry
   a handler or digger construction unit ... it could perhaps just not fire back while carrying those units"; "that
   limit could still exist if these new units arent enabled and or that limit is enabled"; "reuse the scaffolding from

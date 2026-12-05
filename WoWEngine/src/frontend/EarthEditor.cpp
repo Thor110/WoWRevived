@@ -111,7 +111,7 @@ namespace wow
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale };
 
         // (round 496 / 498, V034-PLAN.md 2.4) the editors' side's look, [Editor] "Theme" 1: the menus' backdrop the
         // front end drew kept, darkened to keep% (a rectangle in the canvas's origin), and a frame in the side's edge
@@ -270,6 +270,11 @@ namespace wow
             int theme = 0;              // (round 498) [Editor] "Theme": 1 the side's look (the backdrop darkened, a frame)
             bool humanLook = true;
             std::string making;
+            // (round 567, V034-PLAN.md 5.9) the shown earth's sectors whose battle map is far from their size, counted once
+            // an earth (warmap::FarFromScale), said after the status
+            std::string scaleNote;
+            mutable const warmap::Geography* scaledOf = nullptr;
+            mutable int farOff = 0;
             mutable const warmap::Geography* drawn = nullptr;
             mutable std::vector<uint32_t> picture;
             mutable int pw = 0, ph = 0, drawnW = 0, drawnH = 0;
@@ -322,7 +327,12 @@ namespace wow
                                 for (int x = canvas.OriginX() + r.x; x < canvas.OriginX() + r.x + r.w; x++)
                                     ground.push_back(x < 0 || y < 0 || x >= W || y >= H ? 0 : px[size_t(y) * size_t(W) + size_t(x)]);
                         }
-                        const std::string line = busy && *busy ? making : status;
+                        std::string line = busy && *busy ? making : status;
+                        if (!(busy && *busy) && shown && *shown && (*shown)->generated && !scaleNote.empty())
+                        {
+                            if (scaledOf != shown->get()) { scaledOf = shown->get(); farOff = int(warmap::FarFromScale(**shown).size()); }
+                            if (farOff > 0) line += " " + enginetext::FillText(scaleNote, std::to_string(farOff));
+                        }
                         const Font* font = res.GetFont(0x73);
                         canvas.DrawString(0x73, font ? WrapText(*font, line, r.w) : line, Rect{ r.x, TextTop(r), r.w, 54 }, TextCentreX, 15);
                         if (warn && !(busy && *busy))
@@ -1919,6 +1929,7 @@ namespace wow
         // (round 451) a drawn earth: the rows that make an earth from the seed don't change it
         if (earthStatus.empty() && !s.drawn.empty()) m->status = text(enginetext::DrDrawnNote);
         m->making = text(enginetext::EeMaking);
+        m->scaleNote = text(enginetext::MsFar);
         const warmap::EarthSettings e = warmap::EarthOf(s);
         const std::string random = text(enginetext::SkRandom);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeSeed, skirmish::Code(s.seed)), Seed);
@@ -1943,6 +1954,8 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 4 ? enginetext::EeLandsVillages : s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
+        // (round 567, V034-PLAN.md 5.9) the borrowed battle maps dealt by size (mapscale=1), or as before
+        m->AddButtonText(CmdEarthStep, fill(enginetext::MsRow, text(s.mapScale ? enginetext::MsBySize : enginetext::MsDealt)), MapScale);
         // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
         if (!s.fractal.empty())
@@ -2456,6 +2469,7 @@ namespace wow
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
             case Lands: s.lands = (s.lands + 1) % 5; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
+            case MapScale: s.mapScale = s.mapScale ? 0 : 1; break;      // (round 567)
             case Fractal:
             {
                 // (round 378) none, then each template in turn

@@ -1039,6 +1039,46 @@ TEST("drawing: Split halves a sector, Merge joins one with its home, Renumber go
     CHECK(p.homes[0] >= 1 && p.homes[0] <= 12);
 }
 
+// (round 567, V034-PLAN.md 5.9, the owner: "make sure that battle map to war map scales and ratios all make sense
+// unless otherwise specified") mapscale=1 deals the borrowed battle maps by size; off, the earth is as it was
+TEST("map scale (round 567, 5.9): mapscale=1 deals battle maps by sector size, the line kept, off as before")
+{
+    auto line = wow::skirmish::Parse("v3 seed=91 kind=multiverse sectors=24 mapscale=1");
+    CHECK(line.has_value() && line->mapScale == 1);
+    CHECK(wow::skirmish::Describe(*line).find("mapscale=1") != std::string::npos);
+    wow::warmap::EarthSettings on = wow::warmap::EarthOf(*line);
+    wow::warmap::EarthSettings off = on;
+    off.mapScale = false;
+    CHECK(on.mapScale);
+    const auto a = wow::warmap::GenerateEarth(on), b = wow::warmap::GenerateEarth(off);
+    // the same land and sectors, the homes the same; only which map each borrows
+    CHECK(a->labels == b->labels);
+    CHECK_EQ(a->humanHome, b->humanHome);
+    CHECK_EQ(a->land[size_t(a->humanHome)], 30);
+    // by size, the maps' areas follow the sectors' far closer: the summed distance from in proportion smaller
+    auto spread = [](const wow::warmap::Geography& g) {
+        double sum = 0;
+        const auto r = wow::warmap::MapScales(g);
+        for (size_t s = 1; s < r.size(); s++) if (r[s] > 0) sum += std::abs(std::log(r[s]));
+        return sum;
+    };
+    CHECK(spread(*a) < spread(*b));
+    CHECK(wow::warmap::FarFromScale(*a).size() <= wow::warmap::FarFromScale(*b).size());
+    // the larger sector of any two (by a clear margin) never borrows the clearly smaller map, the homes aside
+    const auto area = wow::warmap::SectorAreas(*a);
+    int wrongWay = 0;
+    for (int x = 1; x <= a->count; x++)
+        for (int y = 1; y <= a->count; y++)
+            if (x != a->humanHome && x != a->martianHome && y != a->humanHome && y != a->martianHome &&
+                a->landlocked[size_t(x)] == a->landlocked[size_t(y)] && area[size_t(x)] > area[size_t(y)] * 2 &&
+                wow::warmap::OriginalMapArea(a->land[size_t(x)]) * 2 < wow::warmap::OriginalMapArea(a->land[size_t(y)]))
+                wrongWay++;
+    CHECK_EQ(wrongWay, 0);
+    // the sizes table is the original's: 30 maps, the smallest 7 and 28, the homes' the largest
+    CHECK(wow::warmap::OriginalMapArea(7) == wow::warmap::OriginalMapArea(28));
+    for (int o = 1; o <= 30; o++) CHECK(wow::warmap::OriginalMapArea(o) <= wow::warmap::OriginalMapArea(30) * 1.1 + 1);
+}
+
 // (round 566, V034-PLAN.md 5.8, the owner: "if you choose the original british isles map and try to pump it up with
 // more sectors it tries to subdivide the original sectors accordingly to sub sectors, retaining the overall original
 // shape"; "should be a new brush or button for breaking sectors down")

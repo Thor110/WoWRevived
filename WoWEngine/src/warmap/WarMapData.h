@@ -12,6 +12,8 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <utility>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -488,6 +490,56 @@ namespace wow::warmap
         std::vector<bool> on(size_t(n) + 1, false);
         for (int s = 1; s <= n; s++) on[size_t(s)] = bestSize <= 1 || group[size_t(s)] == best;
         return on;
+    }
+
+    // (round 567, V034-PLAN.md 5.9, the owner: "make sure that battle map to war map scales and ratios all make sense
+    // unless otherwise specified") the original's 30 battle maps' sizes in vertices (LANDnn.CLS, wowdump --models),
+    // index the original sector; their areas range from 101 x 176 (7 and 28) to 251 x 251
+    constexpr std::array<std::pair<int, int>, 31> OriginalMapSizes{ {
+        { 0, 0 }, { 251, 251 }, { 176, 301 }, { 251, 251 }, { 251, 251 }, { 251, 251 }, { 176, 351 }, { 101, 176 },
+        { 301, 176 }, { 226, 226 }, { 176, 301 }, { 201, 251 }, { 201, 301 }, { 176, 301 }, { 201, 251 }, { 301, 201 },
+        { 201, 301 }, { 251, 201 }, { 251, 251 }, { 251, 251 }, { 201, 201 }, { 201, 251 }, { 176, 176 }, { 251, 251 },
+        { 176, 176 }, { 201, 138 }, { 176, 176 }, { 201, 201 }, { 101, 176 }, { 201, 138 }, { 251, 251 } } };
+    inline double OriginalMapArea(int land)
+    {
+        if (land < 1 || land > 30) return 0;
+        return double(OriginalMapSizes[size_t(land)].first - 1) * double(OriginalMapSizes[size_t(land)].second - 1);
+    }
+    // each sector's area on the war map, in pixels (index the sector; borders and sea not counted)
+    inline std::vector<double> SectorAreas(const Geography& g)
+    {
+        const int n = std::clamp(g.count, 0, SectorCapacity);
+        std::vector<double> area(size_t(n) + 1, 0);
+        for (uint8_t v : g.labels) if (v >= 1 && v <= n) area[v] += 1;
+        return area;
+    }
+    // (round 567) how far each sector's battle map is from its share: the map's area over the maps' mean, against
+    // the sector's area over the sectors' mean, as a ratio (1 in proportion; 2 the map twice as large as its share,
+    // 0.5 half); 0 where it can't say (no labels, a made earth's own map not yet made)
+    inline std::vector<double> MapScales(const Geography& g)
+    {
+        const int n = std::clamp(g.count, 0, SectorCapacity);
+        std::vector<double> ratio(size_t(n) + 1, 0);
+        const std::vector<double> area = SectorAreas(g);
+        double sectors = 0, maps = 0;
+        int counted = 0;
+        for (int s = 1; s <= n; s++)
+            if (area[size_t(s)] > 0 && OriginalMapArea(g.land[size_t(s)]) > 0) { sectors += area[size_t(s)]; maps += OriginalMapArea(g.land[size_t(s)]); counted++; }
+        if (!counted || sectors <= 0 || maps <= 0) return ratio;
+        for (int s = 1; s <= n; s++)
+            if (area[size_t(s)] > 0 && OriginalMapArea(g.land[size_t(s)]) > 0)
+                ratio[size_t(s)] = (OriginalMapArea(g.land[size_t(s)]) / maps) / (area[size_t(s)] / sectors);
+        return ratio;
+    }
+    // the sectors whose map is far from their share (more than twice or less than half), the farthest first
+    inline std::vector<int> FarFromScale(const Geography& g)
+    {
+        const std::vector<double> r = MapScales(g);
+        std::vector<int> far;
+        for (size_t s = 1; s < r.size(); s++) if (r[s] > 0 && (r[s] > 2.0 || r[s] < 0.5)) far.push_back(int(s));
+        auto off = [&](int s) { return std::abs(std::log(r[size_t(s)])); };
+        std::stable_sort(far.begin(), far.end(), [&](int a, int b) { return off(a) > off(b); });
+        return far;
     }
 
     inline int SectorOfValue(int value) { return value >= 1 && value <= Count() ? value : 0; }

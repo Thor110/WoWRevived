@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 567
+
+- **The owner (round 563): "make sure that battle map to war map scales and ratios all make sense unless otherwise
+  specified"**: the borrowed battle maps can be dealt by size (mapscale=1, Battle map sizes: by sector size), but the
+  default stays as dealt, so a seed already shared makes the same earth ("unless otherwise specified" read as: the
+  scale is the player's choice, and an old seed's earth doesn't change under it). The engine says how many sectors are
+  far off either way.
+
 ## Round 566
 
 - **The owner: "make sure that the research options and pages all get sub pages so that as many research options as

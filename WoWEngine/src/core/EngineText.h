@@ -238,7 +238,9 @@ namespace wow::enginetext
         HmIslandRow, HmIslandTip,                                                                             // 2442-2443 (round 563)
         CaMenu, CaTip, CaFliers, CaFlierLoad, CaBoats, CaBoatLoad, CaHelp,                                     // 2444-2450 (round 564)
         DrBreak, DrBreakDone, DrBreakHelp,                                                                    // 2451-2453 (round 566)
-        Last = 2453,
+        MsRow, MsDealt, MsBySize, MsFar,                                                                      // 2454-2457 (round 567)
+        SsButton, SsTable, SsCount, SsCountBase, SsCountOptions, SsCountPlay,                                 // 2458-2463 (round 568)
+        Last = 2463,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1081,6 +1083,16 @@ namespace wow::enginetext
         { DrBreak, { "Break up: %s", "Morceler : %s", "Zerteilen: %s", "Frammenta: %s", "Fragmentar: %s" } },
         { DrBreakDone, { "Sector %s broken into %s parts.", "Secteur %s morcelé en %s parties.", "Sektor %s in %s Teile zerteilt.", "Settore %s frammentato in %s parti.", "Sector %s fragmentado en %s partes." } },
         { DrBreakHelp, { "Break up: click a sector to break it into parts (2-4) inside its own borders; the wheel or a click on the button again sets how many.", "Morceler : cliquez un secteur pour le couper en parties (2 à 4) dans ses propres frontières ; la molette ou un nouveau clic sur le bouton règle combien.", "Zerteilen: Klick auf einen Sektor teilt ihn in Teile (2-4) innerhalb seiner Grenzen; das Mausrad oder ein weiterer Klick auf die Schaltfläche stellt die Anzahl ein.", "Frammenta: fai clic su un settore per dividerlo in parti (2-4) dentro i suoi confini; la rotella o un altro clic sul pulsante sceglie quante.", "Fragmentar: haga clic en un sector para dividirlo en partes (2-4) dentro de sus fronteras; la rueda o otro clic en el botón elige cuántas." } },
+        { MsRow, { "Battle map sizes: %s", "Taille des cartes de bataille : %s", "Größe der Schlachtkarten: %s", "Dimensioni delle mappe di battaglia: %s", "Tamaño de los mapas de batalla: %s" } },
+        { MsDealt, { "as dealt", "au hasard", "wie verteilt", "a caso", "al azar" } },
+        { MsBySize, { "by sector size", "selon le secteur", "nach Sektorgröße", "secondo il settore", "según el sector" } },
+        { MsFar, { "(%s sectors' battle maps far from their size)", "(%s secteurs ont une carte de bataille loin de leur taille)", "(%s Sektoren mit Schlachtkarten weit von ihrer Größe)", "(%s settori con mappe di battaglia lontane dalla loro dimensione)", "(%s sectores con mapas de batalla lejos de su tamaño)" } },
+        { SsButton, { "Data Analysis", "Analyse des données", "Datenanalyse", "Analisi dei dati", "Análisis de datos" } },
+        { SsTable, { "the table", "le tableau", "die Tabelle", "la tabella", "la tabla" } },
+        { SsCount, { "Counting: %s", "Compte : %s", "Gezählt: %s", "Conteggio: %s", "Contando: %s" } },
+        { SsCountBase, { "the base game's setups", "les configurations du jeu de base", "die Aufstellungen des Grundspiels", "le configurazioni del gioco base", "las configuraciones del juego base" } },
+        { SsCountOptions, { "with every option", "avec chaque option", "mit jeder Option", "con ogni opzione", "con cada opción" } },
+        { SsCountPlay, { "every playthrough", "chaque partie jouée", "jeder Spieldurchgang", "ogni partita", "cada partida" } },
         { HmIslandRow, { "Homes on islands: %s", "Bases sur les îles : %s", "Heimatbasen auf Inseln: %s", "Basi sulle isole: %s", "Bases en islas: %s" } },
         { HmIslandTip, { "Off, a home can't be dragged to a sector cut off by the sea (a lone island like the Isle of Man), where neither side could build up, and a made earth puts both homes on its largest land. On, a home can be dropped on any sector.", "Désactivé, une base ne peut pas être posée sur un secteur coupé par la mer (une île seule comme l'île de Man), d'où aucun camp ne pourrait se développer, et une terre générée met les deux bases sur sa plus grande terre. Activé, n'importe quel secteur.", "Aus: eine Heimatbasis lässt sich nicht auf einen vom Meer abgeschnittenen Sektor ziehen (eine einzelne Insel wie die Isle of Man), wo keine Seite sich ausbauen könnte, und eine erzeugte Welt setzt beide auf ihr größtes Land. Ein: jeder Sektor.", "Disattivo, una base non si può trascinare su un settore isolato dal mare (un'isola sola come l'isola di Man), da cui nessuno potrebbe espandersi, e una terra generata mette entrambe le basi sulla terra più grande. Attivo, qualsiasi settore.", "Desactivado, una base no se puede soltar en un sector aislado por el mar (una isla sola como la isla de Man), desde donde nadie podría crecer, y una tierra generada pone ambas bases en su tierra más grande. Activado, cualquier sector." } },
         { CoFourthSide, { "Fourth side: turned %s", "Quatrième camp : tourné de %s", "Vierte Seite: gedreht um %s", "Quarto schieramento: ruotato di %s", "Cuarto bando: girado %s" } },

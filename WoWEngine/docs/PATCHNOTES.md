@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-567 (round 567, v0.3.4 update 567)
+
+- **Battle maps in proportion to their sectors** (V034-PLAN.md 5.9): the earth editor's new row Battle map sizes: by
+  sector size (mapscale=1 in a seed line) gives each sector of a made earth the original battle map nearest its size
+  on the war map, the big sectors the big maps and the small ones the small; as dealt, the default, keeps every earth
+  as it was. Under the preview the editor says how many sectors have a battle map far from their size (more than
+  twice or under half their share), and `wowdump --earth` lists them.
+
 ## WoWEngine-update-566 (round 566, v0.3.4 update 566)
 
 - **The British Isles with more than 30 sectors** (V034-PLAN.md 5.8): choose the original's shape (the earth editor's

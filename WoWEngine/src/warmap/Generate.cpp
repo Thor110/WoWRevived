@@ -1183,7 +1183,20 @@ namespace wow::warmap
             if (asOriginal) for (int s = 1; s <= sectors; s++) g->land[size_t(s)] = s;
             // (round 566) the original broken up: each part its sector's own battle map
             if (split) for (int s = 1; s <= sectors; s++) g->land[size_t(s)] = splitFrom[size_t(s)] ? splitFrom[size_t(s)] : s <= SectorCount ? s : 0;
-            for (int s = 1; s <= sectors; s++)
+            // (round 567, V034-PLAN.md 5.9, mapscale=1) dealt by size: the largest sectors first, each the map whose
+            // share of the maps' area is nearest its share of the land (the same draws as before otherwise)
+            std::vector<int> dealOrder;
+            for (int s = 1; s <= sectors; s++) dealOrder.push_back(s);
+            std::vector<double> sectorArea(size_t(sectors) + 1, 0);
+            double meanSector = 0, meanMap = 0;
+            if (settings.mapScale)
+            {
+                for (int p : landPixels) { const int l = label[size_t(p)]; if (l >= 1 && l <= sectors) sectorArea[size_t(l)] += 1; }
+                for (int s = 1; s <= sectors; s++) meanSector += sectorArea[size_t(s)] / sectors;
+                for (int o = 1; o <= SectorCount; o++) meanMap += OriginalMapArea(o) / SectorCount;
+                std::stable_sort(dealOrder.begin(), dealOrder.end(), [&](int a, int b) { return sectorArea[size_t(a)] > sectorArea[size_t(b)]; });
+            }
+            for (int s : dealOrder)
             {
                 if (g->land[size_t(s)]) continue;
                 std::vector<int>& first = coastal[size_t(s)] ? coast : inland;
@@ -1197,8 +1210,24 @@ namespace wow::warmap
                     shuffle(coast);
                 }
                 std::vector<int>& from = first.empty() ? second : first;
-                g->land[size_t(s)] = from.back();
-                from.pop_back();
+                if (settings.mapScale && meanSector > 0 && meanMap > 0 && sectorArea[size_t(s)] > 0)
+                {
+                    const double want = std::log(sectorArea[size_t(s)] / meanSector);
+                    size_t best = from.size() - 1;
+                    double bestOff = 1e18;
+                    for (size_t k = from.size(); k-- > 0;)
+                    {
+                        const double off = std::abs(std::log(OriginalMapArea(from[k]) / meanMap) - want);
+                        if (off < bestOff) { bestOff = off; best = k; }
+                    }
+                    g->land[size_t(s)] = from[best];
+                    from.erase(from.begin() + std::ptrdiff_t(best));
+                }
+                else
+                {
+                    g->land[size_t(s)] = from.back();
+                    from.pop_back();
+                }
             }
             // a sector whose borrowed battle map has no sea is landlocked, whatever its coast: boats can't fight there
             for (int s = 1; s <= sectors; s++) g->landlocked[size_t(s)] = !coastal[size_t(s)] || originalLandlocked.count(g->land[size_t(s)]) > 0;

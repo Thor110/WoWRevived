@@ -693,13 +693,10 @@ namespace wow
         m->AddButtonText(0x9037, res.String(enginetext::KyMenu));                      // (update 350, the Keys screen, Keys.cpp)
         if (!InGame() && !netMatch) m->AddButtonText(0x904F, res.String(enginetext::MoMenu));   // (round 366, Mods.cpp)
         if (!InGame() && !netMatch) m->AddButtonText(0x9052, res.String(enginetext::PrMenu));   // (round 369, Presets.cpp)
-        // (round 402, the owner: "a nondescript thing") only WoW Engine's number: it opens the state space viewer
-        if (!InGame() && !netMatch)
-        {
-            double o = 0, e = 0;
-            statespace::Totals(statespace::Rows(), o, e);
-            m->AddButtonText(0x9073, "10^" + std::to_string(int(e + 0.5)), 0);
-        }
+        // (round 402, the owner: "a nondescript thing") it opens the state space viewer; (round 568, the owner: "it should
+        // be words not numbers for the graphs button, data analysis or something like that, something that applies to
+        // both factions and general UI") named in words, the engine's own text for both sides
+        if (!InGame() && !netMatch) m->AddButtonText(0x9073, res.String(enginetext::SsButton), 0);
         // (update 310, docs/SKIRMISH.md "The editor") under the options, never in the way: from a single-player game's
         // own Options, the editor on or off and who plays the other side; from the main menu's, the save editor.
         // Not in a network match (a save of one opens here once it isn't being played).
@@ -4253,7 +4250,7 @@ namespace wow
         if (!steps) return;
         if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
         if (auto* p = dynamic_cast<MapPreviewMenu*>(screen.get()))                                   // (round 563)
-            if (auto c = p->WheelAt(steps)) { Execute(*c); return; }
+            if (auto c = p->WheelAt(steps, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0, (SDL_GetModState() & SDL_KMOD_CTRL) != 0)) { Execute(*c); return; }
         if (WarMap* map = dynamic_cast<WarMap*>(screen.get()); map && map->EditorWheel(steps)) return;   // (round 464)
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->Walking()) { b->WalkWheel(steps); return; }  // (round 544)
         ZoomBattle(steps);

@@ -94,10 +94,38 @@ namespace wow
             return start.owner[size_t(sector)] == 2 ? 0 : std::clamp(int(std::lround(v * 4.0)) * 25, -100, 100);
             (void)g;
         }
-        std::optional<Command> WheelAt(int steps) const
+        // (round 568, V034-PLAN.md 5.7: "more of the war map editor's controls there") the wheel with Shift or Ctrl, or
+        // over the bar's ends: CmdPreviewSet, param the field times 1000 plus the new value plus 100. Fields: 1 the
+        // neutral share (Shift over the bar, 0-100 by 10), 2 the balance (Ctrl over the bar, 0-3 round), 3 and 4 the
+        // Humans' and the Martians' weapons (over the bar's left and right ends, 1-3), 5 the hour (Shift over the
+        // earth, 0-23 round), 6 the pods on a made earth (Ctrl over the earth, 0 or 1: [Modern] "Pods on made earths")
+        static constexpr int CmdPreviewSet = 0x90C0;
+        bool podsOn = false;            // ([Modern] "Pods on made earths", as the menu was made)
+        static constexpr int BarEnd = 14;   // the bar's ends, in pixels, where the wheel steps a side's weapons
+        std::optional<Command> WheelAt(int steps, bool shift = false, bool ctrl = false) const
         {
             if (!on || !dragHomes || !shown || !shown->get() || settings.kind == skirmish::Kind::Battle || !steps) return std::nullopt;
             const warmap::Geography& g = *shown->get();
+            {
+                const Picture& q = drawn ? Picture{ pictureX, pictureY, pw, ph, labels } : lastPicture;
+                const bool overBar = q.w > 0 && mouseX >= q.x - 2 && mouseX < q.x + q.w + 2 && mouseY >= q.y + q.h + 2 && mouseY < q.y + q.h + 15;
+                const bool overEarth = q.w > 0 && mouseX >= q.x && mouseX < q.x + q.w && mouseY >= q.y && mouseY < q.y + q.h;
+                const int dir = steps > 0 ? 1 : -1;
+                auto set = [](int field, int value) { return Command{ CmdPreviewSet, field * 1000 + value + 100 }; };
+                if (overBar && shift) return set(1, std::clamp((settings.neutral < 0 ? 0 : settings.neutral) + 10 * dir, 0, 100));
+                if (overBar && ctrl) return set(2, ((std::max(settings.balance, 0) + dir) % 4 + 4) % 4);
+                if (overBar && (mouseX < q.x + BarEnd || mouseX >= q.x + q.w - BarEnd))
+                {
+                    // the bar's Humans' end on the left, the Martians' on the right; generation[0] the player's side
+                    const bool humansEnd = mouseX < q.x + BarEnd;
+                    const bool players = humansEnd == (std::clamp(settings.faction, 0, 1) == 0);
+                    const int now = std::clamp(settings.generation[players ? 0 : 1], 1, 3);
+                    return set(humansEnd ? 3 : 4, std::clamp(now + dir, 1, 3));
+                }
+                if (overEarth && shift) return set(5, ((std::max(settings.hour, 0) + dir) % 24 + 24) % 24);
+                if (overEarth && ctrl && settings.Multiverse()) return set(6, podsOn ? 0 : 1);
+                if (shift || ctrl) return std::nullopt;
+            }
             const int hh = HumanHome(g), mh = MartianHome(g), playerFaction = std::clamp(settings.faction, 0, 1);
             const warmap::SkirmishStart start = warmap::SkirmishOwners(g, settings, playerFaction == 0 ? hh : mh, playerFaction == 0 ? mh : hh);
             const std::map<int, int> set = skirmish::ParseLeans(settings.leans);

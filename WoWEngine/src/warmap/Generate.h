@@ -75,6 +75,9 @@ namespace wow::warmap
         // (round 453, the owner: "the HQ or home base can be anywhere") each side's home sector put by hand, as
         // numbered on the earth made; 0 (or a number the earth hasn't): the generator's own choice
         int humanHome = 0, martianHome = 0;
+        // (round 567, V034-PLAN.md 5.9, mapscale=1) the borrowed battle maps dealt by size: each sector the map nearest
+        // its share of the land (OriginalMapSizes); off, dealt at random as before
+        bool mapScale = false;
     };
     // (round 451) a drawn earth's picture read: each pixel's sector (1-30) or 0 the sea
     struct DrawnShape { int width = 0, height = 0; std::vector<uint8_t> labels; };
@@ -136,6 +139,7 @@ namespace wow::warmap
         }
         if (s.realScale > 0) e.realScale = s.realScale;
         e.humanHome = s.humanHome;
+        e.mapScale = s.mapScale != 0;
         e.martianHome = s.martianHome;
         for (const char* p = s.cut.c_str(); *p;)
         {

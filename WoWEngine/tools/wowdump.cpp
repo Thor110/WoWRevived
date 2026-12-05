@@ -957,6 +957,14 @@ int main(int argc, char** argv)
                 std::printf("\n");
             }
             std::printf("homes: Humans %d, Martians %d; %zu links, %zu routes\n", g->humanHome, g->martianHome, g->links.size(), g->routeLinks.size());
+            // (round 567, V034-PLAN.md 5.9) each battle map against its sector's share, those far off listed
+            {
+                const auto ratio = wow::warmap::MapScales(*g);
+                const auto far = wow::warmap::FarFromScale(*g);
+                std::printf("map scale: %zu of %d sectors' battle maps far from their size (mapscale=1 deals them by size)", far.size(), g->count);
+                for (int s : far) std::printf("  %d (map of %d, %.2fx)", s, g->land[size_t(s)], ratio[size_t(s)]);
+                std::printf("\n");
+            }
             wow::WriteBmp(argv[4], px.data(), w, h);
             return 0;
         }
