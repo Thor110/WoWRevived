@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-547 (round 547, v0.3.4 update 547)
+
+- **Walk about's buildings and scenery as 3D models** (V034-PLAN.md Phase 4, with Walk about on): the buildings,
+  houses, churches, factories and the Martian buildings are drawn as their own IOB models in the 3D view, each one
+  rebuilt from the game's own file and wrapped in its own picture, so seen from the game's angle it looks just as the
+  game draws it and turned round it's a solid building. Their backs, which the game never drew, are left open (the
+  owner: better than flat pictures). 268 of the game's 349 building models fit; trees, the red weed and a few
+  others stay upright pictures.
+- **Seamless views**: F8 glides from the battle's own view into the view from above (it starts exactly as the game
+  looks), V glides down onto the ground and back up, Home glides back to the game's angle, and F8 or Escape glides
+  back to the battle's view, which comes back centred on what you were looking at.
+- **Building models from a texture pack**: `wowdump --obj` now also writes every building that fits as an OBJ
+  (its picture the texture), and an OBJ or glTF of a building's name beside its picture in a texture pack replaces
+  it in Walk about (MODELS.md "Buildings"). The export makes its folder if it's missing.
+- [Modern] "Walk about drawing" is 3 by default now (buildings as models too); 2 keeps round 546's (units only).
+
 ## WoWEngine-update-546 (round 546, v0.3.4 update 546)
 
 - **Walk about's machines and tripods as their own 3D models** (V034-PLAN.md Phase 4, with Walk about on): every

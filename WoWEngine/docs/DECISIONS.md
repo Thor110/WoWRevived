@@ -5,6 +5,68 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 547
+
+- **The owner: "the backs being missing is better than them being rendered as flat images when in 3D mode
+  otherwise, make sure the transition is all seamless between walking, rotate and original view modes"**: the
+  buildings are their IOB meshes in Walk about now, their backs left open (not filled), and every change of view
+  glides: F8 starts from exactly the battle's own view (its angle, the game's straight-down projection as a narrow
+  lens far off, its zoom) and eases into the view from above; V eases down to the ground and back up; Home eases back
+  to the game's angle; F8 or Escape eases back into the battle's view and scrolls the battle to the point you were
+  looking at. A glide is 18 updates, eased in and out, the turn the short way round, the lens and the size blended so
+  the picture doesn't jump. "Walk about drawing" 3 (the default) is this; 2 keeps round 546's (units only).
+- **The owner: "I think it should make for a better base representation at least and it is just for test viewing
+  and we can also later implement an IOB OBJ replacement system so that we can eventually try to build out 3D models
+  either from the BSP data or from scratch if necessary"**, then mid-round: **"if we make overridding IOBS with OBJS
+  easy as the OBJ format is already supported for WOF replacements it should be simple, it will mean we can make and
+  map proper models out of the BSP and textures that do exist / it should look much better this way, so yes to that
+  all for this round"**: done this round. A building's OBJ (or glTF) beside its picture in a texture pack, named as
+  the building (`human/buildings/BC_MAIN.obj`), replaces its fitted mesh in Walk about. It's the same reader as the
+  units' (core/ObjModel), but a building has no pieces to keep: the whole file is the building, in world units, y up,
+  from the ground point the game stands it on, its texture places across the building's own picture (or the pack's
+  PNG of it). Faces are lit from their own slopes by the battle's sun. Checked with every exported building made 1.6
+  times as tall: all 47 in a battle came from the pack and stood taller.
+- **The owner: "I suppose that also mean the file dumping routines should dump the ISB OBJ references as well
+  then"**: `wowdump --obj` writes every building whose points fit its picture (268 of 349) as `<name>.obj` and
+  `<name>.mtl` (`map_Kd <name>.png`, the picture as `--textures` writes it) beside the units' OBJs: one point and
+  one texture place each of the model's points, a triangle each patch, in the placement the engine uses, so an
+  exported file dropped in a pack draws the same. `--objcheck` reads them back (all 268 the same); `--models` notes
+  each building's fit. WoWViewer's C# ToObj writes the raw points (the model's own axes and scale, no texture);
+  the engine's export is the fitted one, in the battle's space.
+- **How it fits** (core/IobMesh): each patch's box in the picture gives an affine map of the points (least squares,
+  then refined on the patches' edges); that map is the game's own view (x, 0.707 y - 0.691 height) after a turn and
+  a scale, solved by a polar decomposition with the mirror along the view picked by the model's own height axis
+  being upright; the lowest point is put on the ground. A model fits if its patches land within 6 pixels (rms):
+  trees and the red weed (two-patch cards) and some of Parliament's and the Abbey's parts don't, and stay pictures.
+- **On the transitions**: the exit's point of return is the pose being looked at, not the last frame drawn, so it's
+  right even when no frame has been drawn (found in testing: it came back to 0,0).
+
+## After round 546
+
+- **The owner: "I wonder if there is any way to make it look better? Also does that mean the first person walk
+  around mode will look better now there is a proper 3D renderer, the units should be capable of looking good, just
+  not the buildings I believe"**: yes: walking (F8) and the view from above (Shift+F8) are one renderer, so on foot
+  the ground is smooth and the units are their models too (round 546's walking picture). The buildings and scenery are
+  still the game's pictures standing upright. Ways to make it look better, in order of what they give: the buildings
+  as models (below); the ground lit by the sun from its own slopes rather than its painted colours alone; distance
+  haze; a flat water surface; the trees as crossed pictures (seen from any side); the drawing on the graphics card
+  (faster, sharper, any size), left for when the battle runs in the 3D view (4.3).
+- **The owner: "at some point I had data coming out the C# version of WoWViewer which made obj forms of the BSP models
+  and they looked like they could map to real space, maybe you can look at that as well?"**: looked at
+  (WoWViewer/IOBDecoder.cs ToObj) and confirmed on the game's own files (tools/iob_fit.py): the IOB's points are a
+  real 3D mesh, and each patch of the pre-drawn picture is one triangle of it (the patch's three "normal" indices name
+  its points). One affine map of the points lands every patch where it's drawn (to 1-3 pixels for most buildings),
+  and that map is the battle map's own view (screen x = x, y = 0.707 y - 0.691 height) after a rotation and a scale,
+  so each building maps to real space. The picture can't tell the model from its mirror along the view; the
+  models' own y axis is their height, which picks the right one (upright in every case tried: the factory, a
+  Martian silo, a cottage, a church, a castle, the dock crane). Seen from the game's angle the rebuilt mesh is
+  exactly the picture; turned, it's a solid building.
+- **What that leaves for making them clean** (round 544's plan, now with the mesh in hand): only the faces the
+  original camera saw have a picture (the backs are missing: to be filled, mirrored where the model is symmetric,
+  else closed with the nearest face's colours); faces seen nearly edge-on smear when turned (their texels stretched:
+  to be taken from a mirrored face where there is one); the flat-lit buildings' points are coarse (whole numbers a
+  few units across), so they fit less closely (a church or castle 3-6 pixels) and want each axis scaled on its own.
+
 ## Round 546
 
 - **The owner: "excellent work, repo updated, continue"** (after round 545's 3D drawing): so the next step as planned,

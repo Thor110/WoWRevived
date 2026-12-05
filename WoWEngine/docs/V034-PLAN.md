@@ -526,6 +526,15 @@ Round 546 (the owner: "excellent work, repo updated, continue"): the units as th
 lit and coloured as the battle draws them, both sides of each face ("Walk about drawing" 2). Next: the buildings and
 scenery's IOB models made clean.
 
+After round 546 (the owner, on WoWViewer's OBJ export: "they looked like they could map to real space"): confirmed,
+the IOB points are a real 3D mesh and each patch of the picture is a triangle of it, at the game's own view
+(DECISIONS.md "After round 546", tools/iob_fit.py). The buildings as models in the 3D view are next: the mesh placed
+by that fit, textured from its own picture, the backs filled and mirrored.
+
+Round 547: done. The buildings and scenery are their IOB meshes in the 3D view (268 of 349 fit; their backs left
+open, the owner's choice), the views glide into each other, and a texture pack's OBJ replaces a building's mesh
+(MODELS.md "Buildings"). Next: the backs filled, the trees as crossed pictures, the ground lit from its slopes.
+
 - [ ] 4.1 The BSP view as an option, off by default (H1, round 453): the battle paused, a free camera, the buildings
   in 3D at the game's own scale, a key straight back to play
 - [ ] 4.2 The same view as a level viewer: what's missing shown (faces, walls, models), a checklist for H3

@@ -2,7 +2,8 @@
 
 MODERN (update 248; agreed with the owner at 247). A unit's model, a WOF, can be given new shapes from an OBJ, a
 glTF or a GLB in a texture pack. Buildings can't: they aren't models but pictures drawn beforehand and cut into
-patches (TEXTURES.md, MODERN.md "Files"), so they're reworked with their pictures. The players' version of this
+patches (TEXTURES.md, MODERN.md "Files"), so they're reworked with their pictures in the battle. In Walk about's 3D
+view (round 547) a building is its IOB mesh, and that can be exported and replaced (below, "Buildings"). The players' version of this
 page is in README-TEXTURE-PACKS.txt ("Models").
 
 ## What a WOF is (as the engine reads it: `core/WofView`, `core/Models`, `core/WofMesh`)
@@ -65,6 +66,26 @@ couldn't be installed in the build container). Also: no "Merge by Distance" (the
 purpose, a hard edge's two sides), no validating or cleaning up the mesh, the same axes and scale both ways, the
 groups' names kept, and materials kept as `material_N`. glTF is less fussy (coincident vertices with the same normal
 are joined), but needs normals for hard edges, and embedded data or `.glb`.
+
+## Buildings (IOB) in Walk about (round 547)
+
+An IOB's points are a real 3D mesh and each patch of its picture is one triangle of it (DECISIONS.md "After round
+546"). `core/IobMesh` fits them: an affine map from each patch's box in the picture, read as the game's view after a
+turn and a scale, the lowest point on the ground. 268 of the game's 349 IOBs fit within 6 pixels; the rest (trees,
+the red weed, some of Parliament's and the Abbey's parts) stay pictures.
+
+- **Export**: `wowdump --obj` writes each that fits as `<name>.obj` + `<name>.mtl` with the units: one `v` and one
+  `vt` for each of the model's points, an `f` for each patch, `usemtl picture`, `map_Kd <name>.png` (the picture as
+  `--textures` writes it). Coordinates are world units from the ground point the game stands the building on: x east,
+  y up, z south. `--objcheck` reads every one back (all 268 the same); `--models` prints each fit ("mesh ok").
+- **Import**: `<name>.obj`, `.gltf` or `.glb` beside the building's PNG in a texture pack (`human/buildings/BC_MAIN.obj`,
+  `scenery/HOUSE1.obj`, `civilwar/...` for the other side), read with Enhanced assets on when Walk about first draws
+  it; WoWEngine.log names it ("Texture pack: building model human/buildings/BC_MAIN.obj (Walk about)") or why it
+  wasn't used. The whole file is the building: any number of groups, points and triangles, texture places across its
+  picture (the pack's PNG where there is one). Faces are lit from their slopes by the battle's sun. The battle itself
+  still draws the picture.
+- **Checked**: every exported building made 1.6 times as tall and put in a pack: the 47 in a battle came from it and
+  stood taller.
 
 ## Checked
 

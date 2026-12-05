@@ -17,6 +17,7 @@
 #include "core/Scenery.h"
 #include "core/WofView.h"
 #include "core/Raster3D.h"
+#include "core/IobMesh.h"
 #include "core/Deployment.h"
 #include "battlemap/BuildHost.h"
 #include "core/TexturePack.h"
@@ -99,7 +100,7 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
-            int walkDrawing = 2;    // [Modern] "Walk about drawing": 0 the cut-outs (round 326), 1 in 3D (545), 2 with models (546)
+            int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
             // is shown as its own model in light green (red where it can't go) inside the original's outline
             bool placeHologram = false;
@@ -1252,8 +1253,22 @@ namespace wow
             struct ModelFace { r3d::Vertex v[3]; r3d::Indexed tex; };
             std::vector<ModelFace> faces;
             std::map<const ShadeTable*, std::vector<const uint32_t*>> levels;
+            // (round 547) the buildings' meshes, one for each model (fitted to its picture, or the pack's OBJ)
+            std::map<const void*, IobMesh> iobMeshes;
             mutable std::vector<uint32_t> frame;
             mutable float frameKey[7] = {};
+            // (round 547, the owner: "make sure the transition is all seamless between walking, rotate and original
+            // view modes") the camera as a point looked at, the way it looks, its lens and the size things are there
+            // (pixels a world unit); the glides between the views blend two of these
+            struct Pose { double tx = 0, ty = 0, tz = 0, yaw = 270, pitch = 45, fov = 70, scale = 1; };
+            mutable Pose lastPose;                  // as last drawn
+            mutable int lastW = 0, lastH = 0;       // the picture it was drawn in
+            Pose glideFrom;
+            bool glideFromOriginal = false;         // from the battle's own view round (entryX, entryY)
+            float entryX = 0, entryY = 0;
+            int glideLeft = 0, glideTotal = 0;      // updates
+            bool leaving = false;                   // gliding back to the battle's own view, then to the battle
+            static constexpr int GlideUpdates = 18;
             static constexpr int Step = 2;
         } walk;
         mutable bool captureGroundOnly = false, capturing = false;  // DrawLand for the walk's pictures
@@ -1266,8 +1281,22 @@ namespace wow
         void WalkSprites();                 // the 3D drawing's pictures, one a standing thing
         void DrawWalk3D(Canvas& canvas) const;
         void WalkModels(int unit);          // (round 546) a unit's WOF parts as faces for the 3D drawing
+        // (round 547) a building's model as its mesh: the faces added; false (nothing added) if it has none
+        const IobMesh* WalkIobMesh(const IsoModel* im);
+        bool WalkIob(const ViewObject& o);
         const ShadeTable* ShadeFor(const ViewObject& o) const;     // the table an object is drawn through
         void WalkToggle(bool orbit = false);
+        // (round 547) the glides: the battle's own view as a pose (its angle and size, a narrow lens), the pose the
+        // walk or the view from above has now, and a pose's camera
+        Walk::Pose OriginalPose(double x, double y, int pictureW) const;
+        Walk::Pose CurrentPose(int pictureW, int pictureH) const;
+        r3d::Camera PoseCamera(const Walk::Pose& p, int pictureW) const;
+        Walk::Pose ViewPose(int pictureW, int pictureH) const;     // the pose now, a glide's included
+        void GlideFromHere();               // the next view glides in from the one drawn last
+        void WalkSwitch();                  // V: on foot <-> from above
+        void OrbitHome();                   // Home from above: the battle's own way and size
+        double OriginalDist() const;
+        float WalkGround(float x, float y) const;       // the walk's ground height there        // the view from above's distance that shows things the battle's size
         void WalkCapture();
         void OrbitPan(float forward, float side);       // (round 544) the point looked at moved, the way the view faces
         void OrbitPlace();                              // the camera put where the orbit says

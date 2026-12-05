@@ -2,7 +2,9 @@
 // game's indices, a building's picture painted back into its patches, a unit's atlas replaced.
 #include "Test.h"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
+#include "core/IobMesh.h"
 #include "core/WofMesh.h"
 #include "core/Models.h"
 #include "core/Bytes.h"
@@ -283,4 +285,58 @@ TEST("models: an OBJ quad is two triangles; texture places; too many points or a
     warnings.clear();
     CHECK(!wow::ApplyMeshes(w2, wow::ParseObj("o turret\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", warnings), warnings));
     CHECK(warnings.size() == size_t(1));
+}
+
+TEST("models: an IOB's patches fitted as a mesh (round 547); its OBJ read back the same")
+{
+    // a box 40 across and 50 tall, its front, right side and top as six patches, each drawn as its triangle's box in
+    // the game's own view (screen x = x, y = 0.707 south - 0.691 up; the model's y is its height, up negative)
+    wow::IobModel m;
+    for (int y : { 0, -50 }) for (int z : { -20, 20 }) for (int x : { -20, 20 }) m.points.push_back({ int16_t(x), int16_t(y), int16_t(z) });
+    auto P = [&](int i) { const auto& p = m.points[size_t(i)]; return std::array<double, 2>{ double(p[0]), 0.7071 * p[2] + 0.6913 * p[1] }; };
+    // point index: x + 2 z + 4 (top)
+    const int tris[6][3] = { { 2, 3, 7 }, { 2, 7, 6 }, { 1, 3, 7 }, { 1, 7, 5 }, { 4, 5, 7 }, { 4, 7, 6 } };
+    for (const auto& t : tris)
+    {
+        double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (int k : t) { auto s = P(k); x0 = std::min(x0, s[0]); x1 = std::max(x1, s[0]); y0 = std::min(y0, s[1]); y1 = std::max(y1, s[1]); }
+        wow::IobPatch p;
+        p.x = int(std::lround(x0)); p.y = int(std::lround(y0));
+        p.width = uint8_t(std::lround(x1) - p.x + 1); p.height = uint8_t(std::lround(y1) - p.y + 1);
+        for (int k = 0; k < 3; k++) p.normals[k] = uint16_t(t[k]);
+        p.offset = p.seed = uint32_t(m.patchData.size());
+        for (int r = 0; r < p.height; r++) { m.patchData.push_back(0); m.patchData.push_back(uint8_t(p.width | 0x80)); m.patchData.push_back(uint8_t(10 + m.patches.size())); }
+        m.patchData.push_back(0); m.patchData.push_back(0);
+        m.patches.push_back(p);
+    }
+    const wow::IobMesh mesh = wow::BuildIobMesh(m, 0, 0);
+    CHECK(mesh.ok);
+    CHECK(mesh.rms < 2.0);
+    REQUIRE(mesh.faces.size() == size_t(6));
+    double lo = 1e9, hi = -1e9;
+    for (const auto& f : mesh.faces) for (const auto& c : f.c) { lo = std::min(lo, c.z); hi = std::max(hi, c.z); }
+    CHECK(std::abs(lo) < 0.5);                  // standing on the ground
+    CHECK(hi > 40 && hi < 60);                  // and upright, about its height
+    // each face's corners in the picture make its patch's box again
+    for (const auto& f : mesh.faces)
+    {
+        double u0 = 1e9, u1 = -1e9;
+        for (const auto& c : f.c) { u0 = std::min(u0, c.u); u1 = std::max(u1, c.u); }
+        CHECK(u1 - u0 > double(m.patches[size_t(f.patch)].width) - 4 && u1 - u0 < double(m.patches[size_t(f.patch)].width) + 2);
+    }
+    std::string obj, mtl;
+    REQUIRE(wow::ExportIobObj(m, mesh, "BOX.mtl", "BOX.png", obj, mtl));
+    CHECK(mtl.find("map_Kd BOX.png") != std::string::npos);
+    std::vector<std::string> warnings;
+    const wow::IobMesh back = wow::IobMeshFromPieces(m, wow::ParseObj(obj, warnings), warnings);
+    CHECK(back.ok);
+    REQUIRE(back.faces.size() == mesh.faces.size());
+    double worst = 0;
+    for (size_t i = 0; i < back.faces.size(); i++)
+        for (int k = 0; k < 3; k++)
+        {
+            const auto& a = mesh.faces[i].c[size_t(k)]; const auto& b = back.faces[i].c[size_t(k)];
+            worst = std::max({ worst, std::abs(a.x - b.x), std::abs(a.y - b.y), std::abs(a.z - b.z), std::abs(a.u - b.u), std::abs(a.v - b.v) });
+        }
+    CHECK(worst < 0.01);
 }

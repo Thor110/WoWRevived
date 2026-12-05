@@ -23,6 +23,10 @@
 
 #include "core/Bmp.h"
 #include "core/Raster3D.h"
+#include "core/FileBytes.h"
+#include "core/IsoObject.h"
+#include "core/TexturePack.h"
+#include <cctype>
 #include "frontend/Canvas.h"
 
 namespace wow
@@ -31,6 +35,9 @@ namespace wow
     {
         constexpr double Pi = 3.14159265358979323846;
         constexpr float HeightPerRow = 1.0f / 0.691f;     // the iso projection: a screen row is this much height
+        // (round 547) the battle's own view's angle, down from level: its projection leaves out (0, 0.6913, 0.7071)
+        const double GameTilt = std::atan2(1.0 + double(int32_t(0xB4B10D5Du)) / 4294967296.0, double(0x2C3E63FB) / 4294967296.0 * 4.0) * 180.0 / Pi;
+        double Focal(double fov, int w) { return double(w) * 0.5 / std::tan(fov * Pi / 360.0); }
         uint32_t Mix(uint32_t a, uint32_t b, float t)
         {
             auto ch = [&](int s) { return uint32_t(float((a >> s) & 255) * (1 - t) + float((b >> s) & 255) * t) & 255; };
@@ -42,8 +49,24 @@ namespace wow
 
     void BattleMap::WalkToggle(bool orbit)
     {
-        if (walk.on) { walk.on = false; walk.fly = false; walk.orbit = false; SDL_Log("Walk about: back to the battle"); return; }
+        if (walk.on)
+        {
+            // (round 547) in 3D, back by a glide to the battle's own view of what's looked at (WalkUpdate ends it)
+            if (setup.walkDrawing >= 1 && !walk.leaving)
+            {
+                GlideFromHere();
+                walk.leaving = true;
+                walk.entryX = float(walk.glideFrom.tx);      // (the battle's view to come back to: what's looked at)
+                walk.entryY = float(walk.glideFrom.ty);
+                return;
+            }
+            if (walk.leaving) return;
+            walk.on = false; walk.fly = false; walk.orbit = false;
+            SDL_Log("Walk about: back to the battle");
+            return;
+        }
         WalkCapture();
+        walk.leaving = false;
         walk.on = true;
         walk.orbit = false;
         // the camera: from the line given (WOWENGINE_WALK or SetWalkCamera), else over the middle of the view,
@@ -63,6 +86,14 @@ namespace wow
             std::sscanf(line.c_str(), "%f,%f,%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
             walk.x = v[0]; walk.y = v[1]; walk.eye = v[2]; walk.angle = v[3]; walk.pitch = v[4]; walk.fly = v[5] != 0;
         }
+        // (round 547) in 3D, in by a glide from the battle's own view round its middle
+        if (setup.walkDrawing >= 1 && line.empty())
+        {
+            walk.glideFromOriginal = true;
+            walk.entryX = float(cx);
+            walk.entryY = float(cy);
+            walk.glideLeft = walk.glideTotal = Walk::GlideUpdates;
+        }
         SDL_Log("Walk about: at %.0f,%.0f, eye %.0f, facing %.0f (arrows or W/S to walk and turn, A/D to step aside, "
                 "Page Up/Down to rise, +/- to look, O to fly, V to look down from above, F8 or Escape to go back)", double(walk.x), double(walk.y),
                 double(walk.eye), double(walk.angle));
@@ -72,8 +103,9 @@ namespace wow
             walk.orbit = true;
             walk.fx = float(cx);
             walk.fy = float(cy);
-            walk.dist = 700;
-            walk.tilt = 44;
+            // (round 547) the battle's own angle, things their size in it
+            walk.dist = float(OriginalDist());
+            walk.tilt = float(GameTilt);
             walk.angle = 270;
             if (!line.empty()) { walk.fx = walk.x; walk.fy = walk.y; }
             OrbitPlace();
@@ -81,6 +113,132 @@ namespace wow
                     "Ctrl+Up/Down to tilt, +/- or the wheel to come closer, Home the original's way, V on foot)",
                     double(walk.fx), double(walk.fy));
         }
+    }
+
+    double BattleMap::OriginalDist() const
+    {
+        // the distance along the ground at the game's angle where the 70 degree lens shows a world unit as the
+        // battle does (a pixel of the land's view)
+        return double(viewW) * 0.5 / std::tan(35.0 * Pi / 180.0) * std::cos(GameTilt * Pi / 180.0);
+    }
+
+    BattleMap::Walk::Pose BattleMap::OriginalPose(double x, double y, int pictureW) const
+    {
+        // the battle's view looks along (0, -0.691, -0.707) (what its projection leaves out): down at 45.65 degrees;
+        // a narrow lens from far away is near enough its flat projection, at its size (the picture's pixels for the
+        // land's view's, so its zoom too)
+        Walk::Pose p;
+        p.tx = x; p.ty = y;
+        p.tz = walk.texW > 0 ? WalkGround(float(x), float(y)) : 0;
+        p.yaw = 270;
+        p.pitch = GameTilt;
+        p.fov = 8;
+        p.scale = double(pictureW) / double(std::max(1, viewW));
+        return p;
+    }
+
+    float BattleMap::WalkGround(float x, float y) const
+    {
+        if (walk.texW <= 0 || walk.texH <= 0) return 0;
+        const int i = std::clamp(int(x) / Walk::Step, 0, walk.texW - 1), j = std::clamp(int(y) / Walk::Step, 0, walk.texH - 1);
+        return float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
+    }
+
+    BattleMap::Walk::Pose BattleMap::CurrentPose(int W, int H) const
+    {
+        Walk::Pose p;
+        p.yaw = walk.angle;
+        p.fov = 70;
+        const double focal = Focal(70, W);
+        if (walk.orbit)
+        {
+            // round the point looked at, at the tilt, from the distance along the ground
+            p.tx = walk.fx; p.ty = walk.fy; p.tz = WalkGround(walk.fx, walk.fy);
+            p.pitch = walk.tilt;
+            p.scale = focal / (double(walk.dist) / std::cos(double(walk.tilt) * Pi / 180.0));
+            return p;
+        }
+        // on foot: the point 300 ahead of the eye
+        p.pitch = -std::atan(double(walk.pitch) * double(H) / 480.0 / focal) * 180.0 / Pi;
+        r3d::Camera c;
+        c.yaw = p.yaw; c.pitch = p.pitch;
+        double r[3], u[3], f[3];
+        c.Axes(r, u, f);
+        const double ez = WalkGround(walk.x, walk.y) + walk.eye;
+        p.tx = walk.x + f[0] * 300; p.ty = walk.y + f[1] * 300; p.tz = ez + f[2] * 300;
+        p.scale = focal / 300.0;
+        return p;
+    }
+
+    r3d::Camera BattleMap::PoseCamera(const Walk::Pose& p, int W) const
+    {
+        r3d::Camera c;
+        c.yaw = p.yaw; c.pitch = p.pitch; c.fov = p.fov;
+        double r[3], u[3], f[3];
+        c.Axes(r, u, f);
+        const double dist = Focal(p.fov, W) / std::max(1e-6, p.scale);
+        c.x = p.tx - f[0] * dist; c.y = p.ty - f[1] * dist; c.z = p.tz - f[2] * dist;
+        return c;
+    }
+
+    // (round 547) V: on foot up to the view from above round the point ahead, or down onto the ground under the
+    // point looked at, facing the same way; Home: the view from above back to the battle's own way and size. Gliding.
+    void BattleMap::WalkSwitch()
+    {
+        GlideFromHere();
+        if (!walk.orbit)
+        {
+            const double a = double(walk.angle) * Pi / 180.0;
+            walk.fx = walk.x + float(std::cos(a)) * 300.0f;
+            walk.fy = walk.y + float(std::sin(a)) * 300.0f;
+            walk.orbit = true; walk.fly = false; walk.dist = float(OriginalDist()); walk.tilt = float(GameTilt);
+            OrbitPlace();
+            return;
+        }
+        // on foot a little short of the point, looking at it
+        const double a = double(walk.angle) * Pi / 180.0;
+        walk.orbit = false;
+        walk.x = walk.fx - float(std::cos(a)) * 300.0f;
+        walk.y = walk.fy - float(std::sin(a)) * 300.0f;
+        walk.eye = 60;
+        walk.pitch = 0;
+    }
+
+    void BattleMap::OrbitHome()
+    {
+        GlideFromHere();
+        walk.angle = 270; walk.tilt = float(GameTilt); walk.dist = float(OriginalDist());
+        OrbitPlace();
+    }
+
+    BattleMap::Walk::Pose BattleMap::ViewPose(int W, int H) const
+    {
+        // (round 547) the pose: the walk's or the view from above's, or a glide between it and the last one (or the
+        // battle's own view); the glide eased in and out, the size blended by its ratio, the turn the short way
+        Walk::Pose pose = walk.leaving ? OriginalPose(walk.entryX, walk.entryY, W) : CurrentPose(W, H);
+        const bool gliding = walk.glideLeft > 0 && walk.glideTotal > 0;
+        if (gliding)
+        {
+            const Walk::Pose from = walk.glideFromOriginal ? OriginalPose(walk.entryX, walk.entryY, W) : walk.glideFrom;
+            double t = 1.0 - double(walk.glideLeft) / double(walk.glideTotal);
+            t = t * t * (3 - 2 * t);
+            Walk::Pose b = pose;
+            auto mix = [&](double a, double c) { return a + (c - a) * t; };
+            pose.tx = mix(from.tx, b.tx); pose.ty = mix(from.ty, b.ty); pose.tz = mix(from.tz, b.tz);
+            double turn = std::fmod(b.yaw - from.yaw + 540.0, 360.0) - 180.0;
+            pose.yaw = from.yaw + turn * t;
+            pose.pitch = mix(from.pitch, b.pitch);
+            pose.fov = std::atan(mix(std::tan(from.fov * Pi / 360.0), std::tan(b.fov * Pi / 360.0))) * 360.0 / Pi;
+            pose.scale = std::exp(mix(std::log(from.scale), std::log(b.scale)));
+        }
+        return pose;
+    }
+
+    void BattleMap::GlideFromHere()
+    {
+        walk.glideFrom = ViewPose(walk.lastW > 0 ? walk.lastW : viewW, walk.lastH > 0 ? walk.lastH : viewH);
+        walk.glideFromOriginal = false;
+        walk.glideLeft = walk.glideTotal = Walk::GlideUpdates;
     }
 
     void BattleMap::OrbitPan(float forward, float side)
@@ -97,7 +255,7 @@ namespace wow
         const float w = float(walk.texW * Walk::Step), h = float(walk.texH * Walk::Step);
         walk.fx = std::clamp(walk.fx, 0.0f, std::max(0.0f, w - 1));
         walk.fy = std::clamp(walk.fy, 0.0f, std::max(0.0f, h - 1));
-        walk.dist = std::clamp(walk.dist, 120.0f, 2400.0f);
+        walk.dist = std::clamp(walk.dist, 60.0f, 2400.0f);
         walk.tilt = std::clamp(walk.tilt, 10.0f, 70.0f);
         const double a = double(walk.angle) * Pi / 180.0;
         walk.x = walk.fx - float(std::cos(a)) * walk.dist;
@@ -242,6 +400,7 @@ namespace wow
         walk.sprites.clear();
         walk.faces.clear();
         walk.levels.clear();
+        walk.iobMeshes.clear();
         walk.frame.clear();
         if (setup.walkDrawing >= 1) WalkSprites();
     }
@@ -312,21 +471,48 @@ namespace wow
             const Unit& u = units[i];
             if (!u.started || u.hidden || u.under) continue;
             if (setup.walkDrawing == 2 && u.wof) { WalkModels(int(i)); continue; }
+            if (setup.walkDrawing >= 3)
+            {
+                // (round 547) every part a model (its WOF, or a building's mesh that fits), else its picture
+                bool any = false, all = true;
+                for (const ViewObject& o : objects)
+                {
+                    if (o.unit != int(i)) continue;
+                    if (o.wof) any |= !o.wof->Shadow();
+                    else if (o.model) { any = true; const IobMesh* m = WalkIobMesh(o.model); all = all && m && m->ok; }
+                }
+                if (any && all)
+                {
+                    WalkModels(int(i));
+                    for (const ViewObject& o : objects) if (o.unit == int(i) && o.model) WalkIob(o);
+                    continue;
+                }
+            }
             captureUnit = int(i);
             CaptureAlone(int(u.x), int(u.y), BoxW, BoxH, full, bare);
             captureUnit = -1;
             keep(u.x, u.y);
         }
+        std::vector<const ViewObject*> propObject(props.size(), nullptr);
+        for (const ViewObject& o : objects)
+            if (o.prop >= 0 && size_t(o.prop) < props.size() && o.model && !propObject[size_t(o.prop)]) propObject[size_t(o.prop)] = &o;
+        int meshes = 0;
         for (size_t i = 0; i < props.size(); i++)
         {
             const Prop& p = props[i];
             if (!p.alive) continue;
+            // (round 547) a building or a piece of scenery as its mesh, where its model has one
+            if (setup.walkDrawing >= 3 && propObject[i] && WalkIob(*propObject[i])) { meshes++; continue; }
             captureOneProp = int(i);
             CaptureAlone(int(p.x), int(p.y), BoxW, BoxH, full, bare);
             captureOneProp = -1;
             keep(p.x, p.y);
         }
-        SDL_Log("Walk about: %zu standing things drawn for the 3D view, %zu model faces", walk.sprites.size(), walk.faces.size());
+        int fitted = 0, given = 0;
+        for (const auto& [k, m] : walk.iobMeshes) { fitted += m.ok && m.scale != 1; given += m.ok && m.scale == 1; }
+        SDL_Log("Walk about: %zu standing things drawn as pictures for the 3D view, %d props as meshes, %zu model faces; "
+                "%zu building models, %d as meshes fitted to their pictures, %d from the texture pack's OBJs",
+                walk.sprites.size(), meshes, walk.faces.size(), walk.iobMeshes.size(), fitted, given);
     }
 
     // (round 546) each of the unit's WOF parts as it stands posed (the battle paused), shadows left out, through the
@@ -373,6 +559,104 @@ namespace wow
         }
     }
 
+    // (round 547) a building's model as a mesh: the texture pack's OBJ / glTF / GLB for it where there is one (beside its
+    // picture, docs/MODELS.md), else its points fitted to its picture (IobMesh); made once a walk, kept by model
+    const IobMesh* BattleMap::WalkIobMesh(const IsoModel* im)
+    {
+        if (!im) return nullptr;
+        if (auto f = walk.iobMeshes.find(im); f != walk.iobMeshes.end()) return &f->second;
+        IobMesh mesh;
+        bool fromPack = false;
+        int key = -1;
+        for (const auto& [k, m] : models) if (&m == im) { key = k; break; }
+        if (key >= 0 && setup.textures)
+        {
+            const int gtype = key & ~OtherModelKey;
+            const bool civilOther = (key & OtherModelKey) != 0;
+            auto folder = setup.textureFolders.find(gtype);
+            const GType* g = res.FindGType(gtype);
+            if (folder != setup.textureFolders.end() && g)
+                if (auto path = setup.textures->FindModel(folder->second, textures::Stem(g->file), civilOther))
+                {
+                    const std::vector<uint8_t> bytes = ReadFileBytes(*path);
+                    std::string ext = path->extension().string();
+                    for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                    std::vector<std::string> warnings;
+                    const auto pieces = ext == ".obj" ? ParseObj(std::string(bytes.begin(), bytes.end()), warnings) : ParseGltf(bytes, warnings);
+                    mesh = IobMeshFromPieces(im->model, pieces, warnings);
+                    fromPack = mesh.ok;
+                    const std::string name = (civilOther ? "civilwar/" : "") + folder->second + "/" + path->filename().string();
+                    if (packWarned.insert("iobmodel:" + name).second)
+                    {
+                        SDL_Log(mesh.ok ? "Texture pack: building model %s (Walk about)" : "Texture pack: building model %s not used", name.c_str());
+                        for (const std::string& w : warnings) SDL_Log("  %s", w.c_str());
+                    }
+                }
+        }
+        if (!fromPack) mesh = BuildIobMesh(im->model, IsoObject::HalfWidth(im->model), IsoObject::OffsetY(im->model));
+        return &walk.iobMeshes.emplace(im, std::move(mesh)).first->second;
+    }
+
+    bool BattleMap::WalkIob(const ViewObject& o)
+    {
+        const IobMesh* mesh = WalkIobMesh(o.model);
+        if (!mesh || !mesh->ok) return false;
+        const ShadeTable* shade = ShadeFor(o);
+        if (!shade || shade->Levels() <= 0) return false;
+        auto lv = walk.levels.find(shade);
+        if (lv == walk.levels.end())
+        {
+            std::vector<const uint32_t*> l;
+            for (int k = 0; k < shade->Levels(); k++) l.push_back(shade->Level(k));
+            lv = walk.levels.emplace(shade, std::move(l)).first;
+        }
+        // the ground point under the object's screen point, which the mesh stands from
+        const double fx = o.x, fy = land.ScreenYToWorldY(o.x, o.y);
+        const double fz = land.HeightAt(int(fx), int(fy));
+        const IsoModel& im = *o.model;
+        // a replacement's faces lit as the game lights a patch (IsoObject::BaseLights), from their own slope
+        const double scale = double(float(std::min(255, int(255.0 * double(sun.shade)))));
+        auto slopeLight = [&](const IobMesh::Face& f) {
+            const auto &a = f.c[0], &b = f.c[1], &c = f.c[2];
+            const double ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+            // (OBJ's winding, its y up turned to our z up: the other hand)
+            double nx = -(uy * vz - uz * vy), ny = -(uz * vx - ux * vz), nz = -(ux * vy - uy * vx);
+            const double len = std::sqrt(nx * nx + ny * ny + nz * nz);
+            if (len <= 0) return 8.0;
+            nx *= 127.0 / len; ny *= 127.0 / len; nz *= 127.0 / len;
+            const int v = int(Landscape::SlopeLight(int(nx), int(ny), int(nz), sun.strength, sun.ambient, sun) * scale);
+            const uint8_t bb = uint8_t(std::clamp(v, 0, 255));
+            return double(std::max<uint8_t>(levels.size() == 256 ? levels[bb] : uint8_t(bb >> 2), 8));
+        };
+        for (const IobMesh::Face& f : mesh->faces)
+        {
+            Walk::ModelFace m;
+            m.tex.px = mesh->picture.pixels.data();
+            m.tex.size = mesh->picture.pixels.size();
+            m.tex.width = mesh->picture.width;
+            m.tex.wrap = false;
+            m.tex.levels = lv->second.data();
+            m.tex.levelCount = int(lv->second.size());
+            m.tex.masked = true;
+            double u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9;
+            const double flatLight = f.patch < 0 ? slopeLight(f) : 0;
+            for (int k = 0; k < 3; k++)
+            {
+                const IobMesh::Corner& c = f.c[size_t(k)];
+                m.v[k].x = fx + c.x; m.v[k].y = fy + c.y; m.v[k].z = fz + c.z;
+                m.v[k].u = c.u; m.v[k].v = c.v;
+                const size_t li = size_t(f.patch) * 3 + size_t(k);
+                m.v[k].light = 4.0 * (f.patch >= 0 ? (li < im.lights.size() ? double(im.lights[li]) : 32.0) : flatLight);
+                u0 = std::min(u0, c.u); u1 = std::max(u1, c.u); v0 = std::min(v0, c.v); v1 = std::max(v1, c.v);
+            }
+            const int pw = mesh->picture.width, ph = mesh->picture.height;
+            m.tex.u0 = std::clamp(int(std::floor(u0)), 0, pw - 1); m.tex.u1 = std::clamp(int(std::ceil(u1)) - 1, m.tex.u0, pw - 1);
+            m.tex.v0 = std::clamp(int(std::floor(v0)), 0, ph - 1); m.tex.v1 = std::clamp(int(std::ceil(v1)) - 1, m.tex.v0, ph - 1);
+            walk.faces.push_back(m);
+        }
+        return true;
+    }
+
     void BattleMap::WalkStep(int forward, int side, int turn, int rise, int look)
     {
         if (walk.orbit)
@@ -397,6 +681,17 @@ namespace wow
 
     void BattleMap::WalkUpdate()
     {
+        // (round 547) a glide plays out, the keys left till it ends; leaving, the battle back at the view's point
+        if (walk.glideLeft > 0)
+        {
+            if (--walk.glideLeft > 0 || !walk.leaving) return;
+            walk.leaving = false;
+            walk.on = false; walk.fly = false; walk.orbit = false;
+            const int x = int(walk.entryX), y = int(walk.entryY);
+            ScrollTo(x - viewW / 2, land.ProjectY(y, land.HeightAt(x, y)) - viewH / 2);
+            SDL_Log("Walk about: back to the battle, round %d,%d", x, y);
+            return;
+        }
         // held keys move smoothly with a window to read them from (a script's keys come one at a time to OnKey)
         if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.orbit)
         {
@@ -568,19 +863,11 @@ namespace wow
         const int W = canvas.Width(), H = canvas.Height();
         if (walk.texW <= 0 || walk.texH <= 0) { canvas.Clear(0); return; }
         const int step = Walk::Step;
-        auto groundAt = [&](float x, float y) {
-            const int i = std::clamp(int(x) / step, 0, walk.texW - 1), j = std::clamp(int(y) / step, 0, walk.texH - 1);
-            return float(walk.height[size_t(j) * size_t(walk.texW) + size_t(i)]);
-        };
-        r3d::Camera cam;
-        cam.x = walk.x; cam.y = walk.y; cam.z = groundAt(walk.x, walk.y) + walk.eye;
-        cam.yaw = walk.angle;
-        cam.fov = 70;
-        const double focal = double(W) * 0.5 / std::tan(35.0 * Pi / 180.0);
-        if (walk.orbit)
-            cam.pitch = std::atan2(cam.z - double(groundAt(walk.fx, walk.fy)), double(walk.dist)) * 180.0 / Pi;
-        else
-            cam.pitch = -std::atan(double(walk.pitch) * double(H) / 480.0 / focal) * 180.0 / Pi;
+        const bool gliding = walk.glideLeft > 0 && walk.glideTotal > 0;
+        walk.lastW = W; walk.lastH = H;
+        const Walk::Pose pose = ViewPose(W, H);
+        walk.lastPose = pose;
+        r3d::Camera cam = PoseCamera(pose, W);
         // the picture kept while nothing moves
         const float key[7] = { float(cam.x), float(cam.y), float(cam.z), float(cam.yaw), float(cam.pitch), float(W), float(H) };
         auto sight = [&] {
@@ -598,13 +885,13 @@ namespace wow
             return;
         }
         const uint64_t started = SDL_GetTicksNS();
-        r3d::Target target(W, H, 2);
+        r3d::Target target(W, H, gliding ? 1 : 2);     // (the glide's frames quicker)
         const float light = std::clamp(sun.ambient + sun.strength * 0.5f, 0.15f, 1.0f);
         target.Sky(cam, Mix(0xFF0A0F1Eu, 0xFF5A82B4u, light), Mix(0xFF1E1E28u, 0xFFB4C3CDu, light));
         // the ground: a vertex every 8 texels (16 world units), the picture's texel at each point
         const r3d::Texture ground{ walk.ground.data(), walk.texW, walk.texH, true };
         constexpr int Stride = 8;
-        const double reach = (walk.orbit ? double(walk.dist) : 0.0) + 3500.0;
+        const double reach = std::hypot(cam.x - pose.tx, cam.y - pose.ty) + 3500.0;
         for (int j = 0; j + Stride < walk.texH; j += Stride)
             for (int i = 0; i + Stride < walk.texW; i += Stride)
             {

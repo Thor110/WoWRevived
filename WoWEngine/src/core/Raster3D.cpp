@@ -103,10 +103,12 @@ namespace wow::r3d
         double acc[3] = { 0, 0, 0 }, cover = 0;
         for (int k = 0; k < 4; k++)
         {
-            const int x = std::min(x0 + (k & 1), t.u1) & 255, y = std::min(y0 + (k >> 1), t.v1) & 255;
+            int x = std::min(x0 + (k & 1), t.u1), y = std::min(y0 + (k >> 1), t.v1);
+            if (t.wrap) { x &= 255; y &= 255; }
+            else if (x < 0 || y < 0 || x >= t.width) continue;
             const double wgt = ((k & 1) ? ax : 1 - ax) * ((k >> 1) ? ay : 1 - ay);
             if (wgt <= 0) continue;
-            const size_t at = size_t(y) * 256 + size_t(x);
+            const size_t at = size_t(y) * size_t(t.width) + size_t(x);
             if (at >= t.size) continue;
             const uint8_t texel = t.px[at];
             if (t.masked && texel == 0) continue;

@@ -2824,8 +2824,8 @@ namespace wow
             case SDLK_E: case SDLK_PERIOD: WalkStep(0, 0, step * 3, 0, 0); break;
             case SDLK_EQUALS: case SDLK_PAGEUP: case SDLK_F24: WalkStep(0, 0, 0, 0, step); break;
             case SDLK_MINUS: case SDLK_PAGEDOWN: case SDLK_F23: WalkStep(0, 0, 0, 0, -step); break;
-            case SDLK_HOME: walk.angle = 270; walk.tilt = 44; walk.dist = 700; OrbitPlace(); break;
-            case SDLK_V: walk.orbit = false; walk.pitch = 0; break;
+            case SDLK_HOME: OrbitHome(); break;
+            case SDLK_V: WalkSwitch(); break;
             default: break;
             }
             return std::nullopt;
@@ -2836,16 +2836,7 @@ namespace wow
             const int step = fast ? 4 : 1;
             switch (key)
             {
-            case SDLK_V:
-                // (round 544) up to the view from above, round the point ahead
-                {
-                    const double a = double(walk.angle) * 3.14159265358979323846 / 180.0;
-                    walk.fx = walk.x + float(std::cos(a)) * 300.0f;
-                    walk.fy = walk.y + float(std::sin(a)) * 300.0f;
-                    walk.orbit = true; walk.fly = false; walk.dist = 700; walk.tilt = 44;
-                    OrbitPlace();
-                }
-                break;
+            case SDLK_V: WalkSwitch(); break;      // (round 544) up to the view from above, round the point ahead
             case SDLK_ESCAPE: WalkToggle(); break;
             case SDLK_UP: case SDLK_W: WalkStep(step, 0, 0, 0, 0); break;
             case SDLK_DOWN: case SDLK_S: WalkStep(-step, 0, 0, 0, 0); break;

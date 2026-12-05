@@ -13,6 +13,8 @@
 //   wowdump --resave <save file> [out]     read a save exactly and write it again (checks the reader and writer)
 //   wowdump --models <archive>             read every WOF, IOB and CLS/ATM in an archive and summarise them
 //   wowdump --iob <archive> <name> <palette> <out.bmp>  save a building's pre-rendered picture
+#include "core/IobMesh.h"
+#include "core/IsoObject.h"
 #include "core/MadeIcon.h"
 #include "core/OriginalLimits.h"
 #include "core/AiTable.h"
@@ -94,8 +96,9 @@ static int Usage()
                      "       wowdump --earth <seed> <sectors> <out.bmp>  a Multiverse earth (docs/MULTIVERSE.md): its sector map and tables\n"
                      "       wowdump --earth \"<settings line>\" <out.bmp>  the same from a whole line (width=, height=, land=, islands=, rough=)\n"
         "       wowdump --default-ini <out.ini>     write the documented WoWRevived.ini (every setting, nothing set)\n"
-        "       wowdump --obj <archive> <outdir>     every WOF model as OBJ + MTL (docs/MODELS.md)\n"
-        "       wowdump --objcheck <archive>        each WOF to OBJ and back, checked against the game's\n"
+        "       wowdump --obj <archive> <outdir>     every WOF model, and every building (IOB) whose points fit its picture,\n"
+        "                                           as OBJ + MTL (docs/MODELS.md)\n"
+        "       wowdump --objcheck <archive>        each WOF (and fitted IOB) to OBJ and back, checked against the game's\n"
         "       wowdump --arrows <OBJ.ojd>         print the route arrow styles\n"
         "       wowdump --smk <movie.smk> <outdir> [every]  decode a Smacker movie: frames as BMPs, sound as a WAV\n"
         "       wowdump --save <save file>         print a save's name, date and sections\n"
@@ -1188,13 +1191,46 @@ int main(int argc, char** argv)
             // (--objcheck <archive> <dir>: each model from <dir>/<name>.obj, .gltf or .glb where there's one)
             const std::string from = check && argc == 4 ? argv[3] : "";
             wow::Archive archive(argv[2]);
-            int ok = 0, failed = 0;
+            if (!check) { std::error_code ec; std::filesystem::create_directories(argv[3], ec); }   // (round 547: a new folder made)
+            int ok = 0, failed = 0, iobs = 0, iobSkipped = 0;
             for (size_t i = 0; i < archive.Entries().size(); i++)
             {
                 const std::string& name = archive.Entries()[i].name;
                 if (name.size() < 4) continue;
                 std::string e = name.substr(name.size() - 4);
                 for (char& c : e) c = char(std::toupper(static_cast<unsigned char>(c)));
+                if (e == ".IOB")
+                {
+                    // (round 547, docs/MODELS.md) a building as its fitted mesh, its texture the pack's picture for it;
+                    // checked: read back, the same faces at the same places
+                    const std::string stem = name.substr(0, name.size() - 4);
+                    wow::IobModel m;
+                    try { m = wow::IobModel::Load(archive.Read(i)); } catch (const std::exception&) { continue; }
+                    const auto mesh = wow::BuildIobMesh(m, wow::IsoObject::HalfWidth(m), wow::IsoObject::OffsetY(m));
+                    std::string obj, mtl;
+                    if (!wow::ExportIobObj(m, mesh, stem + ".mtl", stem + ".png", obj, mtl)) { iobSkipped++; continue; }
+                    if (!check)
+                    {
+                        const std::string base = std::string(argv[3]) + "/" + stem;
+                        if (FILE* f = std::fopen((base + ".obj").c_str(), "wb")) { std::fwrite(obj.data(), 1, obj.size(), f); std::fclose(f); }
+                        if (FILE* f = std::fopen((base + ".mtl").c_str(), "wb")) { std::fwrite(mtl.data(), 1, mtl.size(), f); std::fclose(f); }
+                        iobs++;
+                        continue;
+                    }
+                    std::vector<std::string> warnings;
+                    const auto back = wow::IobMeshFromPieces(m, wow::ParseObj(obj, warnings), warnings);
+                    bool same = back.ok && back.faces.size() == mesh.faces.size();
+                    for (size_t f = 0; same && f < mesh.faces.size(); f++)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            const auto &x = mesh.faces[f].c[size_t(k)], &y = back.faces[f].c[size_t(k)];
+                            same = same && std::abs(x.x - y.x) < 0.01 && std::abs(x.y - y.y) < 0.01 && std::abs(x.z - y.z) < 0.01 &&
+                                   std::abs(x.u - y.u) < 0.01 && std::abs(x.v - y.v) < 0.01;
+                        }
+                    if (same) iobs++;
+                    else { failed++; std::printf("%-12s differs after OBJ and back\n", name.c_str()); }
+                    continue;
+                }
                 if (e != ".WOF") continue;
                 const std::string stem = name.substr(0, name.size() - 4);
                 std::vector<uint8_t> data = archive.Read(i);
@@ -1258,6 +1294,8 @@ int main(int argc, char** argv)
                 }
             }
             std::printf("%d models %s, %d %s\n", ok, check ? "the same after OBJ and back" : "written", failed, check ? "differ" : "not read");
+            std::printf("%d buildings (IOB) %s, %d left as pictures (their points don't fit their picture)\n", iobs,
+                        check ? "the same after OBJ and back" : "written", iobSkipped);
             return failed ? 1 : 0;
         }
         if (first == "--models" && argc == 3)
@@ -1285,6 +1323,9 @@ int main(int argc, char** argv)
                         auto m = wow::IobModel::Load(data);
                         auto pic = m.Picture();
                         std::printf("%-12s IOB  %5d points %5d patches %s  header %dx%d  picture %dx%d\n", name.c_str(), m.faceCount, m.litTriangles, m.smooth ? "smooth" : "flat  ", m.width, m.height, pic.width, pic.height);
+                        // (round 547) as a 3D mesh: how well its points fit its picture
+                        const auto mesh = wow::BuildIobMesh(m, wow::IsoObject::HalfWidth(m), wow::IsoObject::OffsetY(m));
+                        std::printf("%-12s      mesh %s  %3zu faces  fit %.2f px  scale %.2f\n", "", mesh.ok ? "ok  " : "poor", mesh.faces.size(), mesh.rms, mesh.scale);
                     }
                     else
                     {

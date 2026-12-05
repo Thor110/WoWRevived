@@ -44,8 +44,10 @@ def main(argv):
                 for f in os.listdir(os.path.join(game, d)) if f.lower() == 'dat.wow'), None)
     if dat:
         code, out = run([wowdump, '--objcheck', dat])
-        ok = code == 0 and out and ' 0 differ' in out[-1]
-        print(('ok   ' if ok else 'FAIL ') + 'models: ' + (out[-1] if out else '(nothing)'))
+        # (round 547) the WOFs' line counts every model that differs, the buildings' (IOB) too, which come last
+        line = next((l for l in reversed(out or []) if 'differ' in l), '')
+        ok = code == 0 and ' 0 differ' in line
+        print(('ok   ' if ok else 'FAIL ') + 'models: ' + ('; '.join(out[-2:]) if out else '(nothing)'))
         bad += not ok
     # (round 490) AI.ojd read and written back by the AI editor's reader and writer
     ai = next((os.path.join(game, n) for n in os.listdir(game) if n.lower() == 'ai.ojd'), None)

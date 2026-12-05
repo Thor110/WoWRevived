@@ -41,6 +41,9 @@ namespace wow::r3d
         int levelCount = 0;
         bool masked = false;
         int u0 = 0, v0 = 0, u1 = 255, v1 = 255;
+        // (round 547) a picture of any width (a building's): rows of `width`, u and v kept inside it, not wrapped
+        int width = 256;
+        bool wrap = true;
     };
 
     class Target

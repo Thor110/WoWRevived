@@ -30,6 +30,11 @@ column drawing.
 The machines, guns and tripods are their own 3D models, solid from every side ("Walk about drawing" = 2, the
 default; 1 shows them as upright pictures like the buildings).
 
+The buildings and houses are their own 3D models too ("Walk about drawing" = 3, the default), wrapped in the
+game's own pictures: from the game's angle they look as they always do, turned they're solid, open at the back
+where the game never drew them. Trees stay pictures. Every change of view glides: F8 eases out of the battle's
+view and back into it (centred on what you were looking at), V eases down and up, Home back to the game's angle.
+
 Nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
 games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,

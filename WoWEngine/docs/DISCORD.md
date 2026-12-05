@@ -241,3 +241,4 @@ new lines go at the end.
 - With Walk about on, Shift+F8 looks down on the battle from above and turns it to any side: arrows pan, Ctrl+Left/Right turns.
 - Walk about is drawn in true 3D now: smooth ground and clean pictures of every building, tree and machine turning to face you, on foot and from above.
 - Walk about's machines and tripods are their own 3D models now: walk round a tank or turn the view and it's solid from every side, coloured as in the battle.
+- Walk about's buildings are 3D models now, wrapped in the game's own pictures, and every change of view glides smoothly: from the battle into the 3D view, down to the ground and back. Building OBJs can be exported and replaced in texture packs.

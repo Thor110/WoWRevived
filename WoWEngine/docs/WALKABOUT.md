@@ -70,6 +70,18 @@ battle's own shade table for it (each side's tint included), sampled smoothly in
 light blended between the table's levels. Faces aren't culled, so a model is solid from any side. Buildings, trees
 and the rest of the scenery are still upright pictures; they're next, as their IOB models made clean.
 
+**The buildings as models (round 547)**: with "Walk about drawing" 3 (the default) every building and piece of
+scenery whose IOB model fits its picture is drawn as that model: its points placed by the fit (core/IobMesh) so
+that from the game's angle it's exactly the picture, each patch a triangle textured from the picture and lit with
+the game's own light for it. The backs, which the game never drew, are open. A texture pack's OBJ of the building
+replaces it (MODELS.md "Buildings"). Trees, the red weed and some of Parliament's and the Abbey's parts stay
+pictures.
+
+**Glides (round 547)**: every change of view eases over 18 updates: F8 from the battle's own view (the game's
+projection matched by a narrow lens from far off, at its zoom) into the view from above, V down to walking and back
+up, Home back to the game's angle, and F8 or Escape back to the battle's view, which is scrolled to the point you
+were looking at.
+
 ## What it isn't yet, and the next steps
 
 Cut-outs are flat (seen from the side they are thin), objects whose pieces touch become one cut-out, flying things

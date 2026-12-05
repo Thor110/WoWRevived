@@ -71,6 +71,11 @@ fixed. "Mouse only" marks what has no key yet.
   written and back to the earth editor ("Made from your drawing: n sectors ...").
 - [ ] [Editor] Mirror layout and Flip layout move the bar and the colours. T (round 496) switches between plain and the
   side's own look (the side's backdrop behind, brass or red buttons), kept as [Editor] Theme.
+- [ ] (round 547) With [Modern] "Walk about" = 1, F8 on a battle: the view starts as the battle looks and glides
+  into the view from above; the buildings and houses are solid models (open at the back when turned), trees still
+  pictures; V glides to the ground and back; Home glides back to the game's angle; F8 glides back and the battle is
+  centred where you were looking. A building's OBJ from `wowdump --obj`, changed and put beside its picture in a
+  texture pack (Enhanced assets on), is drawn changed; WoWEngine.log names it.
 - [ ] (round 546) With [Modern] "Walk about" = 1, F8 and Shift+F8 on a battle with tanks, guns and tripods: each is
   its own 3D model, solid from every side as you walk round it, coloured as in the battle (each side's tint too);
   "Walk about drawing" = 1 brings back round 545's pictures.
