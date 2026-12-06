@@ -6,20 +6,87 @@
 #pragma once
 #include "core/ObjOjd.h"
 #include <algorithm>
+#include <cctype>
 #include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace wow::warmap
 {
+    // (round 575, V034-PLAN.md 5.10, the owner: "all and multiple of the same types would be possible ie sea and sky
+    // and land units such as boat and blimp or more each for the game through the moddable system") Carrying is a
+    // property of a unit type: a carrier entry is a base type, the battle units each of its machines carries, and
+    // where it sets them down: over dry ground (a flier), with land within reach (a boat), or anywhere it stands
+    // with land at hand (a land lander, a type neither side has yet).
+    enum SetDown { SetDownLand = 0, SetDownShore = 1, SetDownAnywhere = 2 };
+    struct CarrierEntry { int base = 0; int load = 0; int where = SetDownLand; };
+
     struct CarryRules
     {
         bool fliers = false;    // [Modern] "Flying machines carry"
         int flierLoad = 1;      // [Modern] "Flying machine load": battle units each machine carries
         bool boats = false;     // [Modern] "Boats carry"
         int boatLoad = 2;       // [Modern] "Boat load"
+        bool balloons = false;  // (round 575) [Modern] "Balloons carry": the Humans' Observation Balloon, off by default
+        int balloonLoad = 1;    // [Modern] "Balloon load"
+        std::vector<CarrierEntry> extra;    // [Modern] "Carriers": a mod's own entries ("type:load:where", ParseCarriers)
     };
-    constexpr int FlyingMachineBase = 77, IroncladBase = 19;
+    constexpr int FlyingMachineBase = 77, IroncladBase = 19, BalloonBase = 25;
+
+    // the carriers in play: the three of the base game where they're on, then the extra entries (one for a base type
+    // already there replaces it; load 0 takes it out)
+    inline std::vector<CarrierEntry> CarrierTable(const CarryRules& r)
+    {
+        std::vector<CarrierEntry> t;
+        if (r.fliers) t.push_back({ FlyingMachineBase, r.flierLoad, SetDownLand });
+        if (r.boats) t.push_back({ IroncladBase, r.boatLoad, SetDownShore });
+        if (r.balloons) t.push_back({ BalloonBase, r.balloonLoad, SetDownLand });
+        for (const CarrierEntry& e : r.extra)
+        {
+            std::erase_if(t, [&](const CarrierEntry& c) { return c.base == e.base; });
+            if (e.load > 0) t.push_back(e);
+        }
+        return t;
+    }
+    inline const CarrierEntry* FindCarrier(const std::vector<CarrierEntry>&& table, int base) = delete;    // (a temporary's would dangle)
+    inline const CarrierEntry* FindCarrier(const std::vector<CarrierEntry>& table, int base)
+    {
+        for (const CarrierEntry& e : table)
+            if (e.base == base) return &e;
+        return nullptr;
+    }
+    // [Modern] "Carriers": entries "type:load:where" apart by commas or spaces, where land, shore or any (or 0-2;
+    // land when left out); the type its base (generation 1) type, 1-255; the load 0-5. Anything else is skipped.
+    inline std::vector<CarrierEntry> ParseCarriers(const std::string& text)
+    {
+        std::vector<CarrierEntry> out;
+        std::string item;
+        auto take = [&] {
+            if (item.empty()) return;
+            std::vector<std::string> f(1);
+            for (char ch : item) { if (ch == ':') f.emplace_back(); else f.back() += char(std::tolower((unsigned char)ch)); }
+            item.clear();
+            if (f.size() < 2 || f[0].empty() || f[1].empty()) return;
+            for (size_t k = 0; k < 2; k++)
+                if (f[k].find_first_not_of("0123456789") != std::string::npos || f[k].size() > 3) return;
+            CarrierEntry e{ std::stoi(f[0]), std::stoi(f[1]), SetDownLand };
+            if (e.base < 1 || e.base > 255 || e.load > 5) return;
+            if (f.size() > 2)
+            {
+                const std::string& w = f[2];
+                if (w == "land" || w == "0") e.where = SetDownLand;
+                else if (w == "shore" || w == "1") e.where = SetDownShore;
+                else if (w == "any" || w == "anywhere" || w == "2") e.where = SetDownAnywhere;
+                else return;
+            }
+            out.push_back(e);
+        };
+        for (char ch : text)
+            if (ch == ',' || ch == ' ' || ch == ';' || ch == '\t') take(); else item += ch;
+        take();
+        return out;
+    }
 
     // one counter of a group: its unit type and how many objects it is
     struct CarryItem { int type = 0; int count = 0; };
@@ -35,23 +102,26 @@ namespace wow::warmap
         const ObjOjd::UnitData* u = CarryUnit(units, c.type);
         if (!u || c.count <= 0 || u->category != 1) return 0;
         const int base = u->baseType ? u->baseType : c.type;
-        const int load = base == FlyingMachineBase && r.fliers ? r.flierLoad : base == IroncladBase && r.boats ? r.boatLoad : 0;
-        return std::max(0, load) * std::max(1, u->battleUnits) * c.count;
+        const std::vector<CarrierEntry> table = CarrierTable(r);
+        const CarrierEntry* e = FindCarrier(table, base);
+        return e ? std::max(0, e->load) * std::max(1, u->battleUnits) * c.count : 0;
     }
-    // a land unit that isn't itself a carrier (whatever the settings: a Flying Machine or an Ironclad never rides)
-    inline bool Loadable(const std::map<int, ObjOjd::UnitData>& units, const CarryItem& c)
+    // a land unit that isn't itself a carrier (whatever the settings: a Flying Machine, an Ironclad or a Balloon is
+    // never land; a mod's land carrier in the table doesn't ride either)
+    inline bool Loadable(const std::map<int, ObjOjd::UnitData>& units, const CarryItem& c, const CarryRules& r = {})
     {
         const ObjOjd::UnitData* u = CarryUnit(units, c.type);
         if (!u || c.count <= 0 || u->category != 1 || u->moveClass > 2) return false;
         const int base = u->baseType ? u->baseType : c.type;
-        return base != FlyingMachineBase && base != IroncladBase;
+        const std::vector<CarrierEntry> table = CarrierTable(r);
+        return base != FlyingMachineBase && base != IroncladBase && !FindCarrier(table, base);
     }
     // the battle units a group's land units need carried
-    inline int CarryNeed(const std::map<int, ObjOjd::UnitData>& units, const std::vector<CarryItem>& group)
+    inline int CarryNeed(const std::map<int, ObjOjd::UnitData>& units, const std::vector<CarryItem>& group, const CarryRules& r = {})
     {
         int need = 0;
         for (const CarryItem& c : group)
-            if (Loadable(units, c)) need += std::max(1, CarryUnit(units, c.type)->battleUnits) * c.count;
+            if (Loadable(units, c, r)) need += std::max(1, CarryUnit(units, c.type)->battleUnits) * c.count;
         return need;
     }
     // every land unit of a group sent together rides with its carriers: there are carriers, and room for them all
@@ -59,7 +129,7 @@ namespace wow::warmap
     {
         int room = 0;
         for (const CarryItem& c : group) room += CarryRoom(units, c, r);
-        const int need = CarryNeed(units, group);
+        const int need = CarryNeed(units, group, r);
         return room > 0 && need > 0 && need <= room;
     }
 

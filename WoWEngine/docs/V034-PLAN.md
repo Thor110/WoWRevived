@@ -757,7 +757,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     land units such as boat and blimp or more each for the game through the moddable system") Carriers as table
     entries: any unit type marked a carrier (sea, sky or land), its load and where it sets down, so a mod can add more
     of either kind or the same kind several times; the base game's the Ironclad (or the Lander) and the Flying Machine,
-    on as described, and the Humans' Observation Balloon carrying 1 an option off by default
+    on as described, and the Humans' Observation Balloon carrying 1 an option off by default. Done (round 575):
+    warmap::CarrierTable, the Balloon's rows ([Modern] "Balloons carry", "Balloon load"), [Modern] "Carriers"
+    (type:load:where) for a mod's own; a column in units.txt with 6.2
   - (round 565) this rest of 5.10 is an extra step after Phase 5, before Phase 6 (the owner: "we will do that after this
     phase as an extra step before the next phase because it should fit simple and make the game much better")
   - (round 566, the owner: "make sure that the research options and pages all get sub pages so that as many research

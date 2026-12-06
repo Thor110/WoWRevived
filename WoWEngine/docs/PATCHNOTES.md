@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-575 (round 575, v0.3.4 update 575)
+
+- **Observation Balloons carry** (V034-PLAN.md 5.10): a new Carrying row, off by default. A Human Balloon takes a land
+  unit with it (**Each Balloon carries**, 1-5) and sets it down over land, as a Flying Machine does
+  ([Modern] "Balloons carry", "Balloon load").
+- **Carriers as table entries**: carrying belongs to a unit type now, not to two units. A mod adds its own carriers of
+  any kind with `[Modern] "Carriers"` in WoWRevived.ini: `type:load:where` entries (where: land, shore or any), e.g.
+  `28:2:any` makes the Construction Vehicle a land lander carrying 2. An entry for the Flying Machine (77), Ironclad
+  (19) or Balloon (25) replaces the menu's; load 0 takes it out. A land carrier's riders keep to land links; only a
+  sea or sky carrier takes them over the sea. Only land units ever ride.
+- The Carrying menu fits 640 x 480 again: its descriptions are the rows' tool tips, and also shown under the rows when
+  Longer menu pages gives the room.
+- Underneath: warmap::CarrierTable / FindCarrier / ParseCarriers (tested); the battle's setup holds the table, and a
+  carrier's set-down place (over land; within reach of land) comes from its entry.
+
 ## WoWEngine-update-574 (round 574, v0.3.4 update 574)
 
 - **Carrying in skirmish battles**: Battle Skirmish's More choices has a new **Attackers carried** row: off, by Flying

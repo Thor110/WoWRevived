@@ -19,8 +19,17 @@ namespace wow
         if (!setup.units) return 0;
         const auto t = setup.units->find(type);
         if (t == setup.units->end() || t->second.category != 1) return 0;
-        const int base = t->second.baseType ? t->second.baseType : type;
-        return base == warmap::FlyingMachineBase ? setup.flierLoad : base == warmap::IroncladBase ? setup.boatLoad : 0;
+        const warmap::CarrierEntry* e = warmap::FindCarrier(setup.carriers, t->second.baseType ? t->second.baseType : type);
+        return e ? e->load : 0;
+    }
+
+    int BattleMap::CarrySetDown(int type) const
+    {
+        if (!setup.units) return warmap::SetDownLand;
+        const auto t = setup.units->find(type);
+        if (t == setup.units->end()) return warmap::SetDownLand;
+        const warmap::CarrierEntry* e = warmap::FindCarrier(setup.carriers, t->second.baseType ? t->second.baseType : type);
+        return e ? e->where : warmap::SetDownLand;
     }
 
     // Each war map route that brought carriers and riders: its riding groups, whole, in the groups' order, aboard
@@ -30,7 +39,7 @@ namespace wow
     void BattleMap::SetUpCarrying(std::vector<char>& riding)
     {
         riding.assign(setup.groups.size(), 0);
-        if (!setup.flierLoad && !setup.boatLoad) return;
+        if (setup.carriers.empty()) return;
         std::vector<warmap::BoardGroup> groups;
         for (const BattleGroup& g : setup.groups) groups.push_back({ g.carryRoute, g.carried, g.Players() });
         std::vector<int> unitGroup, unitLoad;
@@ -49,8 +58,8 @@ namespace wow
         for (Aboard& a : aboard) a.unit.x = a.unit.y = 0.0f;
     }
 
-    // where a carrier can set its riders down: a flier anywhere over land (not over water); a boat with land within
-    // a few cells of it, the nearest such point
+    // where a carrier can set its riders down, by its entry's where (round 575): over land, its own cell dry (a
+    // flier, a balloon); shore or anywhere, the nearest dry point within a few cells (a boat; a land lander)
     bool BattleMap::CanUnload(const Unit& carrier, int& x, int& y) const
     {
         if (carrier.riders <= 0 || !carrier.started || carrier.health <= 0 || carrier.leaving) return false;
@@ -61,7 +70,7 @@ namespace wow
         auto dry = [&](int cx, int cy) {
             return cx >= 0 && cy >= 0 && cx < land.Width() && cy < land.Height() && !Landscape::IsWater(land.At(cx, cy).atm & 15);
         };
-        const int reach = CarryLoad(carrier.type) && setup.units->at(carrier.type).moveClass == 3 ? 4 : 0;
+        const int reach = CarryLoad(carrier.type) && CarrySetDown(carrier.type) != warmap::SetDownLand ? 4 : 0;
         int best = -1;
         for (int dy = -reach; dy <= reach; dy++)
             for (int dx = -reach; dx <= reach; dx++)

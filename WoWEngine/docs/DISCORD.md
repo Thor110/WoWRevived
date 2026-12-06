@@ -271,3 +271,4 @@ new lines go at the end.
 - The Skirmish menu's map takes more by the wheel: Shift over the bar for the neutral share, Ctrl for the balance, the bar's ends for each side's weapons, Shift over the map for the hour, Ctrl for pods.
 - Made earths can give each sector a battle map that suits its size: in the earth editor, Battle map sizes: by sector size, so the big sectors are fought on the big maps and the little ones on the little ones. The editor tells you how many sectors have a map far from their size either way.
 - Skirmish battles can start with the attackers carried: More choices, Attackers carried (by Flying Machine, Ironclad or both); kept in the seed so the replay matches. Units set down by Unload now step off beside their carrier.
+- Observation Balloons can carry a land unit too (Modern Gameplay, Carrying, off by default), and mods can make any unit type a carrier with [Modern] "Carriers" (type:load:where).

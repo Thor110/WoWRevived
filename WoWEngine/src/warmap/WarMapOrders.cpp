@@ -94,10 +94,10 @@ namespace wow
                     bool naval = false;
                     for (int g : group) if (g >= 0 && size_t(g) < counters.size()) naval = naval || counters[size_t(g)].naval;
                     for (int g : group)
-                        if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].moveClass > 2 && counters[size_t(g)].Travelling())
-                            counters[size_t(g)].carrying = true;    // (round 573)
+                        if (g >= 0 && size_t(g) < counters.size() && CarrierCounter(g) && counters[size_t(g)].Travelling())
+                            counters[size_t(g)].carrying = true;    // (round 573; round 575: by the carrier table)
                     for (int g : group)
-                        if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].moveClass <= 2 && counters[size_t(g)].Travelling())
+                        if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].moveClass <= 2 && !CarrierCounter(g) && counters[size_t(g)].Travelling())
                         {
                             Counter& k = counters[size_t(g)];
                             k.carried = true;

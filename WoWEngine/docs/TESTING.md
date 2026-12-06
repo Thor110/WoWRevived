@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 575) Balloons carry (Carrying menu): send an Observation Balloon and a one-unit land counter (a Sappers
+  Lorry) together over the sea; in the attack it rides aboard and Unload works over land only. With
+  `[Modern] Carriers=28:2:any` a Construction Vehicle takes 2 one-unit counters by land and sets them down beside it.
 - [ ] (round 574) Carrying in a skirmish battle: Battle Skirmish, More choices, Attackers carried: Both; attack with
   Flying Machines and Ironclads in the attacking forces. The land units start aboard; Unload sets them down at full
   health. Watch the record again: the same.

@@ -4500,6 +4500,14 @@ namespace wow
         return warmap::GroupCarried(Units(counters[size_t(group.front())].players), items, carrying);
     }
 
+    // (round 575) a counter whose units are carriers in play (the carrier table, warmap::CarrierTable)
+    bool WarMap::CarrierCounter(int g) const
+    {
+        if (g < 0 || size_t(g) >= counters.size() || counters[size_t(g)].kind != 0) return false;
+        const Counter& c = counters[size_t(g)];
+        return warmap::CarryRoom(Units(c.players), { c.type, c.count }, carrying) > 0;
+    }
+
     std::vector<int> WarMap::FindRoute(int from, int to, const std::vector<int>& group, std::string* why) const
     {
         // The game's route finder: the A* (warmap::AStar; set up by 0x424160) with 0x42ABD0 giving each step's
@@ -4523,7 +4531,10 @@ namespace wow
         const bool side = group.empty() ? true : counters[size_t(group.front())].players;
         const int own = SideOwner(side);
         // (round 564) land units sent with carriers that hold them all go the carriers' way
-        const bool carried = GroupCarried(group);
+        // (round 575: only a sea or sky carrier takes them over the sea; a land carrier's riders keep to land links)
+        bool lifted = false;
+        for (int g : group) lifted = lifted || (CarrierCounter(g) && counters[size_t(g)].moveClass > 2);
+        const bool carried = GroupCarried(group) && lifted;
         auto cost = [&](int a, int b) -> int {
             if (a == b) return 0;
             if (atWork) { reason = 0; return -1; }

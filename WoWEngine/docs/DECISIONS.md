@@ -2398,3 +2398,23 @@ answers. Each round adds what its conversation settled.
   campaigns might end up moving further down the phases in the end we will see, take note of that".** Noted: 6.1
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
+
+## Round 575
+
+- **The owner, this round: "excellen work, repo update, continue with phase 5".** Next of 5.10's rest: carriers as
+  table entries (round 565, the owner: "all and multiple of the same types would be possible ie sea and sky and land
+  units such as boat and blimp or more each for the game through the moddable system"; "humans could have air units
+  that carry too a single unit each ... I think this would be a non default"). Done as: a carrier entry is a base type,
+  its load and where it sets down (land: its own cell dry; shore and any: dry ground within 4 cells); the base game's
+  three (Flying Machine, Ironclad, and now the Observation Balloon, off by default, 1 each) from the Carrying menu, and
+  [Modern] "Carriers" for a mod's own (type:load:where), which can also replace or take out the base game's. The table
+  is read in an ini line rather than units.txt for now: a units.txt column would need the unit record editor's
+  columns too (a later step with 6.2's factions).
+- **Land carriers**: their riders keep to land links on the war map (only a carrier with move class 3 or more lifts
+  them over the sea), but ride aboard in battle and set down anywhere with land near. A carrier type never rides.
+- **Skirmish battles keep only the Flying Machines' and Ironclads' loads** (the seed line's carry=F:B); the Balloon
+  and the ini's entries aren't in a skirmish, so its record still replays the same anywhere.
+- **The Carrying menu at 640 x 480**: with two more rows its three descriptions no longer fit, so they're the rows' tips,
+  and text under the rows only where Longer menu pages gives the room (the menu standard: everything fits 640 x 480).
+- A pointer into a temporary table (FindCarrier of CarrierTable(...)) caught by the tests; the temporary overload is
+  now deleted, so it can't come back.

@@ -1051,7 +1051,7 @@ network match.
   over the sea. Select the carriers and the land units together and Move: if the carriers have room for all of them,
   they go the carriers' way. A Flying Machine carries 1 battle unit ( a group of 3 machines takes a Martian group of
   3 ), an Ironclad 2 ( a group of 5 lorries needs 3 ). Only land units ride: never a boat, a flier or another carrier.
-  `[Modern] "Flying machines carry"` and `"Boats carry"` ( 0 ), `"Flying machine load"` ( 1 ) and `"Boat load"` ( 2 ),
+  The Humans' **Observation Balloons** can carry too ( `"Balloons carry"`, 0, `"Balloon load"`, 1; set down over land ), and a mod adds its own carriers of any kind with `[Modern] "Carriers"`: `type:load:where` entries ( where land, shore or any ), e.g. `28:2:any` for a Construction Vehicle carrying 2 over land; an entry for 77, 19 or 25 replaces the menu's, load 0 takes it out. `[Modern] "Flying machines carry"` and `"Boats carry"` ( 0 ), `"Flying machine load"` ( 1 ) and `"Boat load"` ( 2 ),
   1-5. Not in network matches yet.
   **In battle**, units that came into an attack on carriers start it **aboard**, off the map: the last one taken on is
   shown over its carrier with how many ride it, and their group icons stay. Right-click the carrier and choose

@@ -19,6 +19,7 @@
 #include "core/Raster3D.h"
 #include "core/IobMesh.h"
 #include "core/Deployment.h"
+#include "warmap/Carrying.h"
 #include "battlemap/BuildHost.h"
 #include "core/TexturePack.h"
 #include "core/LandMaker.h"
@@ -129,11 +130,11 @@ namespace wow
             // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") 0 one icon a group (the original's), 1 each unit
             // type's groups under one icon when they'd take more than a row, 2 always
             int groupIcons = 0;
-            // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the battle units each Flying Machine and
-            // each Ironclad carries (0: that carrier carries nothing here), from [Modern] "Flying machine load" /
-            // "Boat load" with "Carried in battle" on; and whether a loaded carrier holds its fire ("Loaded carriers
-            // hold fire")
-            int flierLoad = 0, boatLoad = 0;
+            // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the carriers in play (round 575: the
+            // carrier table, warmap::CarrierTable: each base type's load and where it sets down; empty, none), from
+            // the Carrying menu's settings with "Carried in battle" on; and whether a loaded carrier holds its fire
+            // ("Loaded carriers hold fire")
+            std::vector<warmap::CarrierEntry> carriers;
             bool carryHold = true;
             uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
@@ -546,6 +547,7 @@ namespace wow
         struct Aboard { int carrier = 0; Unit unit; };      // the carrier's id, the rider as it was deployed
         std::vector<Aboard> aboard;
         int CarryLoad(int type) const;                      // the battle units one of the type carries (0 none)
+        int CarrySetDown(int type) const;                   // (round 575) where it sets them down (warmap::SetDown)
         void SetUpCarrying(std::vector<char>& riding);      // in Deploy: the riding groups, aboard their carriers
         bool CanUnload(const Unit& carrier, int& x, int& y) const;   // where it can set them down
         void Unload(int carrierId);                         // BattleUnload: its riders placed round it and started

@@ -274,6 +274,7 @@ namespace wow
         const warmap::CarryRules& CarryingRules() const { return carrying; }
         // the land units a group sent together can have carried: its carriers' room covers them all (round 564)
         bool GroupCarried(const std::vector<int>& group) const;
+        bool CarrierCounter(int counter) const;     // (round 575) its units carriers in play
         // (round 573) the sector's battle over: its counters no longer came in carried (BattleGroup::carryRoute)
         void ClearCameCarried(int sector);
         // [Tweak] "HumanFriend / HumanEnemy / MartianFriend / MartianEnemy Manufacture Modifier" (0x437664-0x437724)

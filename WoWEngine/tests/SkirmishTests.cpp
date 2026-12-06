@@ -450,6 +450,51 @@ TEST("carrying (round 564, 5.10): land units only, a Flying Machine 1 each, an I
     CHECK(wow::warmap::GroupCarried(u, G{ { 77, 1 }, { 71, 2 } }, on));
 }
 
+// (round 575, V034-PLAN.md 5.10) carriers as table entries: the Observation Balloon an option, a mod's own entries
+// ("type:load:where") adding, replacing or taking out the base game's, a land carrier whose riders aren't loadable
+TEST("carrier table (round 575): the Balloon, [Modern] \"Carriers\" entries, set-down places")
+{
+    using wow::ObjOjd;
+    namespace wm = wow::warmap;
+    std::map<int, ObjOjd::UnitData> u;
+    auto unit = [&](int type, int base, int moveClass, int battleUnits) {
+        ObjOjd::UnitData d; d.category = 1; d.baseType = base; d.moveClass = moveClass; d.battleUnits = battleUnits; u[type] = d; };
+    unit(25, 25, 4, 1);     // Observation Balloon
+    unit(26, 25, 4, 1);     // its second grade (the base type's entry)
+    unit(28, 28, 0, 1);     // Construction Vehicle
+    unit(1, 1, 0, 5);       // Armoured Lorry
+    unit(17, 17, 0, 1);     // a one-unit land counter
+    using G = std::vector<wm::CarryItem>;
+    wm::CarryRules r;
+    CHECK(wm::CarrierTable(r).empty());                                         // nothing carries by default
+    CHECK(!wm::GroupCarried(u, G{ { 25, 1 }, { 17, 1 } }, r));
+    r.balloons = true;
+    CHECK(wm::GroupCarried(u, G{ { 25, 1 }, { 17, 1 } }, r));                   // a Balloon carries 1
+    CHECK(wm::GroupCarried(u, G{ { 26, 1 }, { 17, 1 } }, r));                   // its later grades too
+    CHECK(!wm::GroupCarried(u, G{ { 25, 1 }, { 1, 1 } }, r));                   // not 5 lorries
+    { const auto t1 = wm::CarrierTable(r); CHECK(wm::FindCarrier(t1, 25) && wm::FindCarrier(t1, 25)->where == wm::SetDownLand); }
+    // the entries: type:load:where, apart by commas or spaces; bad ones skipped
+    const auto e = wm::ParseCarriers("28:2:any, 25:3:shore 19:0 x:1 30:9 31:1:sky 32:1");
+    CHECK_EQ(e.size(), size_t(4));
+    if (e.size() == 4)
+    {
+        CHECK(e[0].base == 28 && e[0].load == 2 && e[0].where == wm::SetDownAnywhere);
+        CHECK(e[1].base == 25 && e[1].load == 3 && e[1].where == wm::SetDownShore);
+        CHECK(e[2].base == 19 && e[2].load == 0);
+        CHECK(e[3].base == 32 && e[3].load == 1 && e[3].where == wm::SetDownLand);
+    }
+    r.boats = true;
+    r.extra = e;
+    const auto t = wm::CarrierTable(r);
+    CHECK(wm::FindCarrier(t, 19) == nullptr);                                   // load 0 takes the Ironclad out
+    CHECK(wm::FindCarrier(t, 25) && wm::FindCarrier(t, 25)->load == 3);         // the entry replaces the menu's
+    CHECK(wm::GroupCarried(u, G{ { 25, 1 }, { 17, 3 } }, r));
+    // a land carrier: carries, and is never carried itself
+    CHECK(!wm::Loadable(u, { 28, 1 }, r) && wm::Loadable(u, { 28, 1 }));
+    CHECK(wm::GroupCarried(u, G{ { 28, 1 }, { 17, 2 } }, r));
+    CHECK(wm::ParseCarriers("").empty() && wm::ParseCarriers("0:1, 256:1, 5").empty());
+}
+
 // (round 573, V034-PLAN.md 5.10) the battle's start: each route's riding groups go aboard its carriers' units in
 // order, each up to its load, whole groups only, never another route's carriers or the other side's
 TEST("carrying in battle (round 573): riders aboard their own route's carriers, whole groups, up to each load")

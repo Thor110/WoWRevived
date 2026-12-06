@@ -1076,6 +1076,10 @@ namespace wow
         r.flierLoad = std::clamp(ini.GetInt("Modern", "Flying machine load", 1), 1, 5);
         r.boats = ini.GetBool("Modern", "Boats carry", false);
         r.boatLoad = std::clamp(ini.GetInt("Modern", "Boat load", 2), 1, 5);
+        // (round 575) the Observation Balloon, and a mod's own carriers ([Modern] "Carriers", warmap::ParseCarriers)
+        r.balloons = ini.GetBool("Modern", "Balloons carry", false);
+        r.balloonLoad = std::clamp(ini.GetInt("Modern", "Balloon load", 1), 1, 5);
+        r.extra = warmap::ParseCarriers(ini.GetString("Modern", "Carriers", ""));
         return r;
     }
 
@@ -1092,19 +1096,30 @@ namespace wow
                          [text](int x) { return enginetext::FillText(text, std::to_string(x + 1)); },
                          [this, key, apply](Button& b) { ini.SetInt("Modern", key, b.value + 1); apply(); });
         };
+        // (round 575) the descriptions as the rows' tips; as text under the rows too where the menu has room (at
+        // 640 x 480 the rows fill it)
         m->AddCheck(enginetext::CaFliers, ini.GetBool("Modern", "Flying machines carry", false),
                     [this, apply](Button& b) { ini.SetBool("Modern", "Flying machines carry", b.value != 0); apply(); });
+        m->SetLastTip(res.String(enginetext::CaHelp));
         load(enginetext::CaFlierLoad, "Flying machine load", 1);
         m->AddCheck(enginetext::CaBoats, ini.GetBool("Modern", "Boats carry", false),
                     [this, apply](Button& b) { ini.SetBool("Modern", "Boats carry", b.value != 0); apply(); });
+        m->SetLastTip(res.String(enginetext::CaHelp));
         load(enginetext::CaBoatLoad, "Boat load", 2);
+        // (round 575) the Humans' Observation Balloon, off by default
+        m->AddCheck(enginetext::CaBalloons, ini.GetBool("Modern", "Balloons carry", false),
+                    [this, apply](Button& b) { ini.SetBool("Modern", "Balloons carry", b.value != 0); apply(); });
+        m->SetLastTip(res.String(enginetext::CaTable));
+        load(enginetext::CaBalloonLoad, "Balloon load", 1);
         // (round 573) in battle: riding aboard, and holding fire loaded
         m->AddCheck(enginetext::CuBattle, ini.GetBool("Modern", "Carried in battle", true),
                     [this](Button& b) { ini.SetBool("Modern", "Carried in battle", b.value != 0); });
+        m->SetLastTip(res.String(enginetext::CuHelp));
         m->AddCheck(enginetext::CuHold, ini.GetBool("Modern", "Loaded carriers hold fire", true),
                     [this](Button& b) { ini.SetBool("Modern", "Loaded carriers hold fire", b.value != 0); });
-        m->AddTextBlock(m->WrapBlock(res.String(enginetext::CaHelp)));
-        m->AddTextBlock(m->WrapBlock(res.String(enginetext::CuHelp)));
+        m->SetLastTip(res.String(enginetext::CuHelp));
+        if (MenuRoom() > 480)
+            for (int t : { enginetext::CaHelp, enginetext::CuHelp, enginetext::CaTable }) m->AddTextBlock(m->WrapBlock(res.String(t)));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -3561,15 +3576,15 @@ namespace wow
         // (round 573, V034-PLAN.md 5.10) carried units aboard their carriers in the battle (not in a skirmish's,
         // whose record doesn't hold the carriers' rules)
         if (const warmap::CarryRules cr = Carriers(); ini.GetBool("Modern", "Carried in battle", true) && !BattleSkirmish())
-        {
-            s.flierLoad = cr.fliers ? cr.flierLoad : 0;
-            s.boatLoad = cr.boats ? cr.boatLoad : 0;
-        }
+            s.carriers = warmap::CarrierTable(cr);      // (round 575: the carrier table)
         // (round 574) a skirmish battle's from its seed line (carry=F:B), so its record replays it
         if (const auto& bs = BattleSkirmish(); bs && bs->kind == skirmish::Kind::Battle)
         {
-            s.flierLoad = bs->carryFliers;
-            s.boatLoad = bs->carryBoats;
+            // (only the base game's two: the seed line holds their loads, nothing of the ini's table)
+            warmap::CarryRules sr;
+            sr.fliers = bs->carryFliers > 0, sr.flierLoad = bs->carryFliers;
+            sr.boats = bs->carryBoats > 0, sr.boatLoad = bs->carryBoats;
+            s.carriers = warmap::CarrierTable(sr);
         }
         s.carryHold = ini.GetBool("Modern", "Loaded carriers hold fire", true);
         if (BattleSkirmish()) s.carryHold = true;      // (round 574: a skirmish's battle as its record replays it)
