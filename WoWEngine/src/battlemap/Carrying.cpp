@@ -106,7 +106,7 @@ namespace wow
             std::vector<size_t> members;
             for (const Unit& u : off)
                 if (u.group == g) { members.push_back(units.size()); units.push_back(u); }
-            Place(members, x, y);
+            Place(members, x, y);       // (placed and started as a deployment's: the group's ground costs are its own)
             RecomputeGroup(g);
         }
         RekeyViews();

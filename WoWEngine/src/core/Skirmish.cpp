@@ -127,6 +127,8 @@ namespace wow::skirmish
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
         if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);
         if (s.kind == Kind::Battle && s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);     // (round 570)
+        if (s.kind == Kind::Battle && (s.carryFliers || s.carryBoats))     // (round 574)
+            out += " carry=" + std::to_string(s.carryFliers) + ":" + std::to_string(s.carryBoats);
         if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)
         if (s.kind == Kind::Battle && s.bases >= 2) out += " bases=" + std::to_string(s.bases);    // (round 554)
         if (s.kind == Kind::Battle && s.bots) out += " bots=own";      // (round 556)
@@ -272,6 +274,12 @@ namespace wow::skirmish
             else if (key == "islands") s.islands = std::clamp(n, 0, 100);
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
             else if (key == "mapgrow") s.mapGrow = n ? std::clamp(n, 100, 200) : 100;     // (round 570)
+            else if (key == "carry")        // (round 574) F:B, each 0-5
+            {
+                const size_t colon = value.find(':');
+                s.carryFliers = std::clamp(std::atoi(value.substr(0, colon).c_str()), 0, 5);
+                s.carryBoats = colon == std::string::npos ? 0 : std::clamp(std::atoi(value.substr(colon + 1).c_str()), 0, 5);
+            }
             else if (key == "lands") s.lands = std::clamp(n, 0, 4);   // (round 534: 2 with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);

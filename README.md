@@ -1058,7 +1058,7 @@ network match.
   **Unload** ( or press **U** ) to set them down beside it, offered only where it can: a Flying Machine over land, an
   Ironclad within reach of the shore. A carrier destroyed takes its riders with it; one that leaves the map takes them
   along. A loaded carrier holds its fire. `[Modern] "Carried in battle"` and `"Loaded carriers hold fire"` ( both 1,
-  the Carrying menu ). Not in skirmish battles yet. ( The menus' descriptions now sit on the same glass backing as their
+  the Carrying menu ). **Skirmish battles** carry too: Battle Skirmish, More choices, **Attackers carried** ( off, by Flying Machine, by Ironclad or both, at the Carrying menu's loads ), kept in the seed line as `carry=F:B` so its record replays the same; there a loaded carrier always holds its fire. ( The menus' descriptions now sit on the same glass backing as their
   options, as wide as them. )
 - **Opening battle**: a game can open on a battle map rather than the war map, and go on to the war map when the battle's
   over. A random campaign's More choices, *Opening battle*: your home attacked, or the front ( one of the enemy's sectors

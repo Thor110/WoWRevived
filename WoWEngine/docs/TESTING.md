@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 574) Carrying in a skirmish battle: Battle Skirmish, More choices, Attackers carried: Both; attack with
+  Flying Machines and Ironclads in the attacking forces. The land units start aboard; Unload sets them down at full
+  health. Watch the record again: the same.
 - [ ] (round 573) Carrying in battle (Modern Gameplay, Carrying: Flying Machines carry on): send a Flying Machine
   group and a Martian group of 3 together at a Human sector. In the battle the riders aren't on the map; the Flying
   Machines show their icon with x1, and its group icon is there. Over water there's no Unload; over land right-click

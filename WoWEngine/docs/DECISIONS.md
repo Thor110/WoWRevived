@@ -2382,3 +2382,19 @@ answers. Each round adds what its conversation settled.
   file I think".** It's MODERN.md "The menus' backings" (update 347): the square see-through backing for every row but
   a menu's last, the rounded one only on the bottom button. The text blocks now keep to it (MODERN.md has round 573's
   note under it), and README's Menus paragraph says the same.
+
+## Round 574
+
+- **Carrying in skirmish battles** (5.10, round 573's note "not in skirmish battles yet"): the seed line holds it,
+  carry=F:B (the Flying Machine's and the Ironclad's loads, 0-5 each; 0 that carrier doesn't carry), so a skirmish's
+  record replays the same. The attackers' land units ride the attacking carriers as in a campaign attack (one route
+  for the lot). More choices' Attackers carried row sets it from the ini's loads. In a skirmish, "Loaded carriers hold
+  fire" is always on (the record doesn't hold the ini's setting).
+- **Set down beside the carrier**: the riding groups left `units` before SetUpGrounds, so they had no ground costs
+  (every cell refused, and taken as airborne) and Place put them wherever its last fallback found; SetUpGrounds now
+  counts the units aboard too. At 640 x 480 a battle's More choices drops its description for the new row, as it
+  already did with more sides or bots.
+- **The owner, this round: "continue and lets see if we can get phase 5 finished up and discord integration for custom
+  campaigns might end up moving further down the phases in the end we will see, take note of that".** Noted: 6.1
+  (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
+  possibly moving. The work goes on with the rest of Phase 5.

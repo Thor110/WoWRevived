@@ -514,6 +514,23 @@ namespace wow
         const int attackers = old ? SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject, attackChoices)
                                   : SkirmishForcesStacked(s.seed, "attackers", sector, !defenders, budget * s.attack / 100.0, s.from, generationOf(!defenders), s.perObject, StackMost(s.attack), attackChoices);
         makingSkirmish = false;
+        // (round 574, V034-PLAN.md 5.10, carry=) the attackers came in as one carried group: their carriers carrying,
+        // their land units riding, on one route of their own, so the battle seats them as a war map arrival's are
+        if (s.carryFliers || s.carryBoats)
+        {
+            const int route = ++nextRoute;
+            int riders = 0, carriers = 0;
+            for (Counter& k : counters)
+            {
+                if (k.kind != 0 || k.sector != sector || k.players == defenders) continue;
+                auto u = unitData.find(k.type);
+                const int mc = u == unitData.end() ? 0 : u->second.moveClass;
+                k.route = route;
+                (mc > 2 ? k.cameCarrying : k.cameCarried) = true;
+                (mc > 2 ? carriers : riders)++;
+            }
+            SDL_Log("Skirmish: carry=%d:%d, the attackers' %d land and %d carrier counter(s) come in together", s.carryFliers, s.carryBoats, riders, carriers);
+        }
         // (round 478) what each force is made of, by type (the menu's choices and the builders' share, checked)
         for (bool side : { defenders, !defenders })
         {

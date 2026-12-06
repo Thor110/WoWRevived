@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-574 (round 574, v0.3.4 update 574)
+
+- **Carrying in skirmish battles**: Battle Skirmish's More choices has a new **Attackers carried** row: off, by Flying
+  Machine, by Ironclad, or both (the loads from Modern Gameplay's Carrying menu). The attackers' land units then start
+  aboard the attacking carriers, as in a campaign attack. It's in the seed line as **carry=F:B** (the flier's and the
+  boat's loads, 0-5), so the record replays it the same; in a skirmish loaded carriers always hold their fire.
+- **Fixed**: units set down by Unload could be put far from their carrier (their group had no ground to stand on, as
+  it left before the battle's ground costs were worked out); they now step off beside it. At 640 x 480, More choices'
+  description gives way to the new row for battles (the rows' tips say the same).
+
 ## WoWEngine-update-573 (round 573, v0.3.4 update 573)
 
 - **Carrying in battle** (V034-PLAN.md 5.10, the battle map's half): land units that came into an attack on Flying
@@ -16,7 +26,7 @@ announcement.
   Machine and near the shore for an Ironclad. A destroyed carrier takes its riders with it, one leaving the map takes
   them along, and a loaded carrier holds its fire. Two new rows on Modern Gameplay, Carrying: **Carried units ride in
   battle** ([Modern] "Carried in battle") and **Loaded carriers hold fire** ([Modern] "Loaded carriers hold fire"),
-  both on. Not in skirmish battles yet (their records don't hold the carriers' rules).
+  both on. (Skirmish battles: update 574.)
 - **Menus' descriptions on the rows' own glass**: every menu text block (the Carrying menu's, a briefing's, the
   Computer player's and Difficulty's) now sits on the same see-through glass as the menu's heading and rows, as wide as
   they are (it was the wider push-button width, past the rows' edges), darkened behind so it always reads.

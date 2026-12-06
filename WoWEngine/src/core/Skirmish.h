@@ -84,6 +84,9 @@ namespace wow::skirmish
         // borrowed map's (mapgrow=, 100-200; 100 as before): every made map that much larger, or with mapscale=1 only
         // the sectors whose map is smaller than their share, as far as their share (up to this). Made maps only (lands=1-4)
         int mapGrow = 100;
+        // (round 574, V034-PLAN.md 5.10) (battle) carry=F:B: the attackers' land groups start the battle aboard their own
+        // Flying Machines (F battle units each) and Ironclads (B each); 0 that carrier carries nothing. Off (0:0) as before
+        int carryFliers = 0, carryBoats = 0;
         std::string moves;      // (round 374) the earth editor's moved points ("3:640:1200,..."; warmap::ParseMoves)
         // (round 378, docs/FRACTALS.md) a fractal template laid over the earth (its name; empty none), how strongly
         // (1-100; 0 the default, 50) and for what (0 raises land, 1 cuts sea, 2 bends the borders)

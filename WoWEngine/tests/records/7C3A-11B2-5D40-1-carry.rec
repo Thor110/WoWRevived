@@ -1,0 +1,21 @@
+game-record 1
+game wowengine 0.3.4
+update 574
+hooks 1
+rules 14D9864C
+data obj=8B01B555 ai=701256CC folders=47B97034
+tick-hz 30
+start seed
+settings v2 seed=7C3A-11B2-5D40-1 kind=battle faction=1 civil=0 defends=0 sector=10 from=9 hour=12 size=0 base=0 gen=2,2 per=0 balance=0 attack=100 garrison=30 carry=1:2 attackunits=71:1,77:2
+---
+=30 33E5F4BAD25C80C4
+=60 A2110612E0EC9E46
+=90 B376E91072DDA9B8
+=120 4AF9D6BE0B58E86A
+=150 C13B941EECE7082C
+176 302 0 0 0 0 0 0 0 | -2147483648 4 5 6
+=180 7BB713F2116EEC54
+=210 1C5FCF7B60ED9F75
+=240 8B6B6F5901BB8C0F
+=270 89946F6B2ECCC8A2
+end 275 resolve

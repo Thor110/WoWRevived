@@ -896,3 +896,4 @@ Rotation and first person (I17); manuals in the game (I12); scaling to every pla
 (I14, I20, I24); trimming to what the original accepts (I16); leaderboards and the RAID (I18); menus by a word (I22);
 the crossover harness with ALTEngine (I25); version manifests
 with wider counts (I11).
+211. **Round 574**: 5.10, carrying in skirmish battles: skirmish::Settings carryFliers / carryBoats (carry=F:B, 0-5, a battle's only, tested), MakeSkirmishBattle giving the sector's attackers one route with cameCarrying / cameCarried, the battle's flierLoad / boatLoad from the seed and carryHold forced on; More choices' Attackers carried row (param 42, the ini's loads). SetUpGrounds counts the units aboard (riding groups had no ground costs, so Unload placed them far off); kept record tests/records/7C3A-11B2-5D40-1-carry.rec (Unload in it); More choices' description dropped for battles at 640 x 480.

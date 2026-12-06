@@ -516,3 +516,22 @@ TEST("mapgrow: made battle maps larger than the borrowed ones, in the seed line 
     CHECK(plain && plain->mapGrow == 100);
     CHECK(wow::skirmish::Describe(*plain).find("mapgrow") == std::string::npos);
 }
+
+// (round 574, V034-PLAN.md 5.10) carry=F:B: a battle skirmish's attackers come carried, the flier's and the boat's
+// loads in the seed line (0-5 each), so the record replays the same
+TEST("carry: a battle skirmish's carrying loads in the seed line (round 574)")
+{
+    auto s = wow::skirmish::Parse("v2 seed=ABCDEF kind=battle faction=1 carry=1:2");
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK_EQ(s->carryFliers, 1);
+    CHECK_EQ(s->carryBoats, 2);
+    CHECK(wow::skirmish::Describe(*s).find(" carry=1:2") != std::string::npos);
+    auto clamped = wow::skirmish::Parse("v2 seed=ABCDEF kind=battle carry=9:-3");
+    CHECK(clamped && clamped->carryFliers == 5 && clamped->carryBoats == 0);
+    auto plain = wow::skirmish::Parse("v2 seed=ABCDEF kind=battle");
+    CHECK(plain && plain->carryFliers == 0 && plain->carryBoats == 0);
+    CHECK(wow::skirmish::Describe(*plain).find("carry") == std::string::npos);
+    auto warmap = wow::skirmish::Parse("v2 seed=ABCDEF kind=warmap carry=2:2");     // (a battle's only)
+    CHECK(warmap && wow::skirmish::Describe(*warmap).find("carry") == std::string::npos);
+}

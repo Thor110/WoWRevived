@@ -3565,7 +3565,14 @@ namespace wow
             s.flierLoad = cr.fliers ? cr.flierLoad : 0;
             s.boatLoad = cr.boats ? cr.boatLoad : 0;
         }
+        // (round 574) a skirmish battle's from its seed line (carry=F:B), so its record replays it
+        if (const auto& bs = BattleSkirmish(); bs && bs->kind == skirmish::Kind::Battle)
+        {
+            s.flierLoad = bs->carryFliers;
+            s.boatLoad = bs->carryBoats;
+        }
         s.carryHold = ini.GetBool("Modern", "Loaded carriers hold fire", true);
+        if (BattleSkirmish()) s.carryHold = true;      // (round 574: a skirmish's battle as its record replays it)
         // (round 552, V034-PLAN.md 5.1) a battle skirmish's sides=3 or 4: the computer's attacking unit objects (those
         // that came from a sector, when the base isn't the computer's) dealt out in turn among sides 1 to sides-1, each
         // added side coming in by another of the sector's entry points (the original's table) than the first's, when

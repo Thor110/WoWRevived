@@ -1200,8 +1200,14 @@ namespace wow
         std::vector<float> best(count, -1000.0f);
         std::vector<int> members(count, 0);
         std::vector<bool> any(count, false);
-        for (const Unit& u : units)
+        // (round 574) the units aboard carriers too: their groups' costs are set as any group's, for when they're
+        // set down (without them a riding group had none: no ground anywhere, and taken as airborne)
+        std::vector<const Unit*> all;
+        for (const Unit& u : units) all.push_back(&u);
+        for (const Aboard& a : aboard) all.push_back(&a.unit);
+        for (const Unit* up : all)
         {
+            const Unit& u = *up;
             if (u.group < 0 || size_t(u.group) >= grounds.size()) continue;
             GroundGroup& g = grounds[size_t(u.group)];
             auto t = setup.units->find(u.type);

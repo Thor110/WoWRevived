@@ -727,8 +727,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   load"); off in network matches until the host's rules carry them. Left:
   - [x] the battle map's half (round 573): the last unit loaded drawn on its carrier with a count, Unload on the right
     button's menu (U) where the carrier can set down, the carrier holding its fire while loaded ([Modern] "Carried in
-    battle", "Loaded carriers hold fire"); riders die with their carrier and leave with it. Not in skirmish battles
-    yet (their records would need the carriers' rules). Left of it: the rider hung under the carrier as a model
+    battle", "Loaded carriers hold fire"); riders die with their carrier and leave with it. Skirmish battles too (round
+    574): carry=F:B in the seed line, More choices' Attackers carried row. Left of it: the rider hung under the carrier as a model
   - (the owner: "make sure there are naturally three versions of the boat and its strength that has no turrets, the
     research equivalents as well"; "the requirement to research or improve handling strength so that flying machines
     dont drop machines when shot at, anything dropped might make it if land is below it"; "as one faction gets a new
@@ -821,7 +821,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 
 ## Phase 6: the community
 
-- [ ] 6.1 Custom campaigns from the Discord (round 454, the owner: "hook into discord as I have a custom campaigns forum
+- [ ] 6.1 (round 574, the owner: "discord integration for custom campaigns might end up moving further down the phases
+  in the end we will see, take note of that": may move to a later phase) Custom campaigns from the Discord (round 454, the owner: "hook into discord as I have a custom campaigns forum
   where people post custom campaigns and we could access them all"): a Browse row on Custom Campaigns listing the
   forum's posts (title, author, picture) and fetching a post's attached campaign into Campaigns, checked as a
   campaign before it's offered. Needs: a read-only Discord bot in the owner's server (its token never shipped: a

@@ -319,6 +319,12 @@ namespace wow
             }
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::SuBuilders, std::to_string(s.builders) + "%"), 33);
             m->SetLastTip(text(enginetext::SuBuildersTip));
+            // (round 574, V034-PLAN.md 5.10, carry=) the attackers' land units aboard their own carriers: off, Flying
+            // Machines, Ironclads or both, each at the Carrying menu's load
+            const int carry = (s.carryFliers ? 1 : 0) + (s.carryBoats ? 2 : 0);
+            static const int CarryText[4] = { enginetext::MoOff, enginetext::CsFliers, enginetext::CsBoats, enginetext::CsBoth };
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::CsRow, text(CarryText[carry])), 42);
+            m->SetLastTip(text(enginetext::CsTip));
         }
         else
         {
@@ -351,7 +357,9 @@ namespace wow
                 }
         }
         m->AddButtonText(CmdSkirmishOption, fill(enginetext::SkPerObject, s.perObject <= 0 ? text(enginetext::SkTypesOwn) : std::to_string(s.perObject)), 9);
-        if (s.kind != skirmish::Kind::Battle || !(s.sides > 2 || s.bots) || MenuRoom() > 480)
+        // (round 574: with the Attackers carried row a battle's page is full at 640 x 480 without it; the rows' tips
+        // say the same)
+        if (s.kind != skirmish::Kind::Battle || MenuRoom() > 480)
             m->AddTextBlock(m->WrapBlock(text(s.kind == skirmish::Kind::Battle ? enginetext::SkMoreAbout : enginetext::SkMoreAboutWarMap)));
         // (round 507, V034-PLAN.md 2.6) any seed the game has kept, loaded with all its choices: a row here where the
         // page has room (a battle's is full at 640 x 480); Ctrl+L in the seed box always
@@ -630,6 +638,16 @@ namespace wow
                     if (Layouts[i].sides == s.sides && Layouts[i].bases == s.bases && s.teams == Layouts[i].teams) at = i;
                 const Layout& l = Layouts[(at + 1) % std::size(Layouts)];
                 s.sides = l.sides; s.bases = l.bases; s.teams = l.teams;
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
+            if (command.param == 42)
+            {
+                // (round 574) off, Flying Machines, Ironclads, both: each at the Carrying menu's load
+                const int carry = ((s.carryFliers ? 1 : 0) + (s.carryBoats ? 2 : 0) + 1) % 4;
+                s.carryFliers = carry & 1 ? std::clamp(ini.GetInt("Modern", "Flying machine load", 1), 1, 5) : 0;
+                s.carryBoats = carry & 2 ? std::clamp(ini.GetInt("Modern", "Boat load", 2), 1, 5) : 0;
                 KeepSkirmishChoices(s);
                 ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
                 return true;
