@@ -41,6 +41,22 @@
 
 namespace wow
 {
+    namespace research
+    {
+        // (round 577, [Modern] "Research in pages") lines in order, each its top and height, split into pages of
+        // room each: the index of each page's first line (one page, {0}, when they all fit; a line taller than the
+        // room is a page of its own)
+        inline std::vector<size_t> SplitPages(const std::vector<std::pair<int, int>>& lines, int room)
+        {
+            std::vector<size_t> starts{ 0 };
+            if (lines.empty()) return starts;
+            int top = lines[0].first;
+            for (size_t i = 1; i < lines.size(); i++)
+                if (lines[i].first + lines[i].second - top > room) { starts.push_back(i); top = lines[i].first; }
+            return starts;
+        }
+    }
+
     class Research
     {
     public:
@@ -75,7 +91,10 @@ namespace wow
         struct Page { int number = 0; int plan = 0; uint8_t fresh = 1; std::vector<int> items; int height = 0, full = 0; };
         // A plan (0x45BFA0): its name, its pages; on the screen how far its folder is open (+0x3C, up to +0x40:
         // 0x16 Human, 0x26 Martian)
-        struct Plan { int text = 0; std::vector<int> pages; int open = 0, full = 0; };
+        struct Plan { int text = 0; std::vector<int> pages; int open = 0, full = 0;
+                      // (round 577, [Modern] "Research in pages") the tabs shown while there are more than the screen
+                      // holds: from the windowFirst'th visible page, windowSize of them (0: all, as the original)
+                      int windowFirst = 0, windowSize = 0; };
 
         // What the research tells the rest of the game: war map events 4 / 5 / 6 (0x41E5B0, with the item's name),
         // and for the other side a finished item's type to that side's player (0xB9 to dword_4E9B78)
@@ -111,7 +130,13 @@ namespace wow
         bool PlanActive(int plan) const;   // 0x45C140: any page visible
         int OpenPlan() const;              // 0x458100: Human, the last plan; Martian, the last active one (-1)
         bool PlanShown(int plan) const { return PlanActive(plan) || plan == OpenPlan(); }
-        int LastVisiblePage(int plan) const; // 0x45C110
+        int LastVisiblePage(int plan) const; // 0x45C110 (round 577: the last shown, in the plan's window)
+        // (round 577) a visible page that's in its plan's window of tabs (every visible page without one)
+        bool PageShown(int page) const;
+        int VisiblePages(int plan) const;  // how many of the plan's pages are visible
+        // (round 577) the plan's tabs from the first'th visible one, size of them (0: all); a folder that's open
+        // shows the new ones at once, the others rolled up
+        void SetPageWindow(int plan, int first, int size);
         int CurrentPlan() const;           // the plan the current research is in, -1 for none
         int CurrentPage() const;           // the page the current research is on, -1 for none
         int SelectedPlan() const { return selectedPlan; }

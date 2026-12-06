@@ -37,6 +37,7 @@ namespace wow
             int specification = 26; // "Research Specification" (0x4B9418)
             int enhancement = 26;   // "Research Enhancement" (0x4B941C)
             int menuItems = 4, glowFirst = 4, glowLast = 9; // [Colours] "Menu Items", "Menu Glow First" / "Last"
+            bool paged = true;      // (round 577) [Modern] "Research in pages": what doesn't fit goes on further pages
         };
 
         ResearchScreen(Resources& res, Research& research, std::map<int, ObjOjd::ResearchPageInfo> pageInfo,
@@ -66,6 +67,14 @@ namespace wow
     private:
         struct Hotspot { Rect rect; int command; int param; };
         void Layout();                     // 0x459200
+        // (round 577, [Modern] "Research in pages") the folders' tabs: each plan's window of them, as many as fit
+        // above the drawer's front with it open; the bottom of the tree with the plan open showing so many tabs
+        void FitWindows();
+        int TreeBottom(int openPlan, int tabs) const;
+        // the detail's lines from the from'th on split to fit above bottom, the page'th of them kept and a line
+        // to the next page (its item more) under them
+        void PageLines(size_t from, int bottom, int& page, int more, Rect area);
+        std::string TabsText(int plan) const;   // "Tabs n of m >>"
         void BuildDetail();                // 0x45D3F0 / 0x45DD50
         int SpriteWidth(int gtype) const;
         int SpriteHeight(int gtype) const;
@@ -103,5 +112,7 @@ namespace wow
         // the blueprint window's timer (0x45F3D0, 0x8129 every 2 ticks): the focused proposal's level steps between
         // "Menu Glow First" and "Last" and back; one the focus leaves is left at "Menu Items" (0x8128)
         int focusedLine = -1, glowingLine = -1, glowLevel = 4, glowStep = 1, glowTicks = 0;
+        int detailPage = 0, proposalPage = 0; // (round 577) the page's text and proposals, when they're in pages
+        std::pair<int, int> tabsPos;          // (round 577) where the open folder's "Tabs n of m >>" tab is
     };
 }

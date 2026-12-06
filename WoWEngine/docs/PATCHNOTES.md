@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-577 (round 577, v0.3.4 update 577)
+
+- **The research screen in pages** (V034-PLAN.md 5.10): what doesn't fit goes on further pages. A folder with more
+  tabs than fit above the drawer (the Martians': the screen's foot) shows as many as fit and one more tab, **Tabs 1
+  of 2 >>**, that steps to the next ones, even with a page open. A page's text or its proposals that run past their
+  picture end in **More (1 of 2) >>**. The original's own pages fit, so they look as they did. On by default:
+  **Research in pages** ([Modern] "Research in pages"; 0 shows everything at once, as the original).
+- **Pods and research**: a new menu under Modern Gameplay with the pods' five rows (before a game, as before), the
+  hours the Pods from Mars and the carriers' research take (new rows: [Tweak] "Pod research hours", "Carrying
+  research hours") and Research in pages.
+- **Fixed**: Modern Gameplay ran off the screen at 640 x 480 (its heading and Previous Menu out of sight) since the
+  pods' rows were added; with them on their own menu it fits again. The default settings button sets the research
+  hours back too.
+- Underneath: Research::Plan's window of tabs (PageShown, VisiblePages, SetPageWindow; the folders unroll only the
+  window's), research::SplitPages; a wrapped text on the page kept a line at a time so it can go over a page's end
+  (tested: research in pages).
+
 ## WoWEngine-update-576 (round 576, v0.3.4 update 576)
 
 - **Carrying research** (V034-PLAN.md 5.10): a new Carrying row, **Carriers need research**, off by default. Carrying

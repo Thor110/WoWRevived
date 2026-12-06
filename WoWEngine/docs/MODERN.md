@@ -139,6 +139,14 @@ menu (command 0x9004, `FrontEnd::ModernGameplay`), laid out as Display Settings'
 | Skip briefings | `[Modern]` "Skip briefings" (266) | off | the next battle |
 | Building from the war map | `[Modern]` "Building from the war map" (294) | off | at once |
 
+Below the boxes: Difficulty, Computer player, Carrying (round 564) and **Pods and research** (round 577, command
+0x90C1, `FrontEnd::PodsMenu`), then The default settings. Pods and research holds the pods' rows (before a game:
+Pods, A pod every ... hours, Pods land, Pods carry, Pod requests; on Modern Gameplay itself from round 437 until
+they ran it off the screen's foot at 640 x 480), the hours of the Pods from Mars and the carriers' research
+(`[Tweak]` "Pod research hours" 240, "Carrying research hours" 48), and **Research in pages** (`[Modern]`
+"Research in pages", on: a folder's tabs past the drawer, a page's text or proposals past their picture, on
+further pages; the original's own fit, so they're unchanged).
+
 **Building from the war map** (update 294, the owner's idea). In the original a construction vehicle's buildings
 are greyed in the war map's Build List ("This item can only be constructed on the BattleMap", 0x494) and are
 placed by hand on the battle map; only the computer player builds from the war map, each building put on the first

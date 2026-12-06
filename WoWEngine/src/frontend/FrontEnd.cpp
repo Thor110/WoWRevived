@@ -81,6 +81,7 @@ namespace wow
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
         constexpr int CmdCarrying = 0x90BD;                            // (round 564, V034-PLAN.md 5.10) the Carrying menu
+        constexpr int CmdPodsMenu = 0x90C1, CmdPodResearchHours = 0x90C2, CmdCarryResearchHours = 0x90C3; // (round 577)
         constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
@@ -864,6 +865,7 @@ namespace wow
                 [this](Button& b) { ini.SetBool("Modern", "Pause key", b.value != 0); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::PkTip));
+
             // (round 560, TASKLIST U3) [Modern] "Map preview": the Skirmish menus' earth beside the menu, in its margin, or none
             const std::string preview = res.String(enginetext::MpRow);
             const std::string previews[3] = { res.String(enginetext::DsOff), res.String(enginetext::MpBeside), res.String(enginetext::MpMargin) };
@@ -1031,6 +1033,27 @@ namespace wow
         m->AddButtonText(CmdCarrying, res.String(enginetext::CaMenu));
         m->SetLastPlate(0x38, 0x39);
         m->SetLastTip(res.String(enginetext::CaTip));
+        // (round 577) the pods' rows and the research's, in a menu of their own so this one fits 640 x 480 (the
+        // menu standard: with the pods' five rows it had run off the screen's foot since round 476)
+        m->AddButtonText(CmdPodsMenu, res.String(enginetext::PqMenu));
+        m->SetLastPlate(0x38, 0x39);
+        m->SetLastTip(res.String(enginetext::PqTip));
+        // (update 342, the owner: "a reset to default settings button") every row here and the computer player
+        // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
+        m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
+        m->SetLastPlate(0x38, 0x39);
+        m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 577) Pods and research: the Martians' pods (before a game, as on Modern Gameplay since round 437), the
+    // two kinds of the engine's own research's hours (before a game: a war map takes them as it starts), and the
+    // research screen in pages (any time)
+    std::unique_ptr<Screen> FrontEnd::PodsMenu(int previous)
+    {
+        auto m = MenuOver(CmdPodsMenu, previous, 1);
+        m->AddHeadingText(res.String(enginetext::PqMenu));
         // (round 437) the Martians' pods, [Tweak] "Pods" and "Pod Interval (hours)", each row a step to the next value;
         // before a game only (a war map takes them as it starts) and not in a match (the host's rules carry them)
         if (!InGame() && !netMatch)
@@ -1056,12 +1079,24 @@ namespace wow
                            : std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2) == 1 ? enginetext::PdReqBuild : enginetext::PdReqOff)));
             m->SetLastPlate(0x38, 0x39);
             m->SetLastTip(res.String(enginetext::PdRequestsTip));
+            // [Tweak] "Pod research hours" and "Carrying research hours", each a step to the next value
+            m->AddButtonText(CmdPodResearchHours, enginetext::FillText(res.String(enginetext::PqPodHours),
+                std::to_string(std::clamp(ini.GetInt("Tweak", "Pod research hours", 240), 1, 2000))));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PqPodHoursTip));
+            m->AddButtonText(CmdCarryResearchHours, enginetext::FillText(res.String(enginetext::PqCarryHours),
+                std::to_string(std::clamp(ini.GetInt("Tweak", "Carrying research hours", 48), 1, 2000))));
+            m->SetLastPlate(0x38, 0x39);
+            m->SetLastTip(res.String(enginetext::PqCarryHoursTip));
         }
-        // (update 342, the owner: "a reset to default settings button") every row here and the computer player
-        // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
-        m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
-        m->SetLastPlate(0x38, 0x39);
-        m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
+        // (round 577, V034-PLAN.md 5.10) [Modern] "Research in pages"
+        const std::string pagesText = res.String(enginetext::RsRow);
+        m->AddSlider(ini.GetBool("Modern", "Research in pages", true) ? 1 : 0, 1,
+            [this, pagesText](int v) { return enginetext::FillText(pagesText, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+            [this](Button& b) { ini.SetBool("Modern", "Research in pages", b.value != 0); });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::RsTip));
+        m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -2117,15 +2152,15 @@ namespace wow
             for (int i = 0; i < n; i++)
                 if (steps[i] == now) { next = steps[(i + 1) % n]; break; }
             ini.SetInt("Tweak", count ? "Pods" : "Pod Interval (hours)", next);
-            const int back = screen ? screen->Previous() : CmdMainMenu;
-            ShowMenu(ModernGameplay(back), back);
+            const int back = screen ? screen->Previous() : CmdModernGameplay;
+            ShowMenu(PodsMenu(back), back);
         }
         break;
         case CmdPodRequests:
         {
             ini.SetInt("Modern", "Pod requests", (std::clamp(ini.GetInt("Modern", "Pod requests", 0), 0, 2) + 1) % 3);   // (round 477: off, built, researched)
-            const int back = screen ? screen->Previous() : CmdMainMenu;
-            ShowMenu(ModernGameplay(back), back);
+            const int back = screen ? screen->Previous() : CmdModernGameplay;
+            ShowMenu(PodsMenu(back), back);
         }
         break;
         case CmdPodSector:
@@ -2142,10 +2177,28 @@ namespace wow
             for (int i = 0; i < n; i++)
                 if (steps[i] == now) { next = steps[(i + 1) % n]; break; }
             ini.SetInt("Tweak", sector ? "Pod sector" : "Pod load", next);
-            const int back = screen ? screen->Previous() : CmdMainMenu;
-            ShowMenu(ModernGameplay(back), back);
+            const int back = screen ? screen->Previous() : CmdModernGameplay;
+            ShowMenu(PodsMenu(back), back);
         }
         break;
+        case CmdPodResearchHours:
+        case CmdCarryResearchHours:
+        {
+            // (round 577) the research hours' steps, after the last the first; a value set by hand goes to the first
+            const bool pod = command.id == CmdPodResearchHours;
+            static const int PodSteps[] = { 240, 480, 72, 120 }, CarrySteps[] = { 48, 96, 12, 24 };
+            const char* name = pod ? "Pod research hours" : "Carrying research hours";
+            const int* steps = pod ? PodSteps : CarrySteps;
+            const int now = ini.GetInt("Tweak", name, steps[0]);
+            int next = steps[0];
+            for (int i = 0; i < 4; i++)
+                if (steps[i] == now) { next = steps[(i + 1) % 4]; break; }
+            ini.SetInt("Tweak", name, next);
+            const int back = screen ? screen->Previous() : CmdModernGameplay;
+            ShowMenu(PodsMenu(back), back);
+        }
+        break;
+        case CmdPodsMenu: { const int back = CmdModernGameplay; ShowMenu(PodsMenu(back), back); } break;
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
@@ -2156,6 +2209,8 @@ namespace wow
             ini.SetInt("Tweak", "Pod sector", 0);               // (round 475)
             ini.SetInt("Tweak", "Pod load", 0);
             ini.SetInt("Modern", "Pod requests", 0);            // (round 476)
+            ini.SetInt("Tweak", "Pod research hours", 240);     // (round 577)
+            ini.SetInt("Tweak", "Carrying research hours", 48);
             ApplyModernOptions();
             const int back = screen ? screen->Previous() : CmdMainMenu;
             ShowMenu(ModernGameplay(back), back);
@@ -2472,6 +2527,7 @@ namespace wow
                 c.menuItems = settings.colours.items;
                 c.glowFirst = settings.colours.glowFirst;
                 c.glowLast = settings.colours.glowLast;
+                c.paged = ini.GetBool("Modern", "Research in pages", true);      // (round 577)
                 const int rate = res.Human() ? ini.GetInt("Research", "Human Open Rate", 20) : ini.GetInt("Research", "Martian Open Rate", 10);
                 // (round 477) WoW Engine's own pages: their names and texts (pictures: ResearchScreen::OwnPicture)
                 auto pages = researchPages;

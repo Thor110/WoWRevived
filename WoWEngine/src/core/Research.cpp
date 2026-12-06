@@ -148,8 +148,43 @@ namespace wow
     int Research::LastVisiblePage(int plan) const
     {
         const auto& list = plans[size_t(plan)].pages;
-        for (int i = int(list.size()) - 1; i >= 0; i--) if (PageVisible(list[size_t(i)])) return list[size_t(i)];
+        for (int i = int(list.size()) - 1; i >= 0; i--) if (PageShown(list[size_t(i)])) return list[size_t(i)];
         return -1;
+    }
+
+    bool Research::PageShown(int page) const
+    {
+        if (!PageVisible(page)) return false;
+        const Plan& plan = plans[size_t(pages[size_t(page)].plan)];
+        if (plan.windowSize <= 0) return true;
+        int at = 0;
+        for (int g : plan.pages)
+        {
+            if (g == page) break;
+            if (PageVisible(g)) at++;
+        }
+        return at >= plan.windowFirst && at < plan.windowFirst + plan.windowSize;
+    }
+
+    int Research::VisiblePages(int plan) const
+    {
+        int n = 0;
+        for (int g : plans[size_t(plan)].pages) if (PageVisible(g)) n++;
+        return n;
+    }
+
+    void Research::SetPageWindow(int plan, int first, int size)
+    {
+        Plan& p = plans[size_t(plan)];
+        p.windowFirst = std::max(0, first);
+        p.windowSize = std::max(0, size);
+        const bool open = p.open > 0 && p.open == p.full;
+        for (int g : p.pages)
+        {
+            Page& page = pages[size_t(g)];
+            if (!PageShown(g)) page.height = 0;
+            else if (open) page.height = page.full;
+        }
     }
 
     int Research::CurrentPage() const { return current >= 0 ? items[size_t(current)].page : -1; }
@@ -174,12 +209,12 @@ namespace wow
             plan.open += delta;
             if (plan.open > plan.full) { left = plan.open - plan.full; plan.open = plan.full; }
             for (int i = int(plan.pages.size()) - 1; i >= 0 && left; i--)
-                if (PageVisible(plan.pages[size_t(i)])) left = page(plan.pages[size_t(i)], left);
+                if (PageShown(plan.pages[size_t(i)])) left = page(plan.pages[size_t(i)], left);
             return left;
         }
         left = delta;
         for (size_t i = 0; i < plan.pages.size() && left; i++)
-            if (PageVisible(plan.pages[i])) left = page(plan.pages[i], left);
+            if (PageShown(plan.pages[i])) left = page(plan.pages[i], left);
         if (!left) return 0;
         plan.open += left;
         if (left > 0 && plan.open > plan.full) { int l = plan.open - plan.full; plan.open = plan.full; return l; }

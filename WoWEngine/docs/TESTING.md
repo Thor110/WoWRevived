@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 577) Research in pages: the original's research screen looks as it did (every folder's tabs, each
+  page's text whole). In a mod or a game with more pages than fit (or with Carrying research on and a long folder),
+  the folder shows "Tabs 1 of 2 >>" under its tabs, which steps to the next ones, also with a page open; a page's
+  text past its picture ends in "More (1 of 2) >>". Modern Gameplay fits 640 x 480 with its heading and Previous
+  Menu; Pods and research has the pods' rows before a game and Research in pages always.
 - [ ] (round 576) Carrying research (Carrying menu: Carriers need research, with Flying Machines and Ironclads
   carry): a new campaign. Before any research, Move with a carrier and a land unit doesn't load them. As the Humans,
   Landers I is on a page beside the Ironclad's (its picture); once done the Ironclad carries, and each grade more adds

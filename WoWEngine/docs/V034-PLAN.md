@@ -776,7 +776,11 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     grades: the research screen in pages, each side's options laid over its own artwork where they fit and look right
     (as many to a page as the picture holds, the rest on further pages, a way between them), the original's own page
     unchanged while it has no more than the original's; a faction's research layout read from a file of its own, so a
-    modded faction's research menu can be its own picture and places. And a save made for the purpose, with the
+    modded faction's research menu can be its own picture and places. Done (round 577), the paging: [Modern] "Research
+    in pages" (1); each folder shows as many tabs as fit (above the Human drawer's front, the Martian screen's foot)
+    and a tab more, "Tabs n of m >>", to the next ones (Research::SetPageWindow, the folders' unrolling kept to the
+    window); a page's text and its proposals past their picture end in "More (n of m) >>"; nothing changes while they
+    fit, so the original's are as they were. A faction's own layout file is left for 6.2 with its factions. And a save made for the purpose, with the
     research and the units, to try carrying with each side (the owner: "you may have to specially craft a save with
     the right research and units to properly test carrying or loading units for each faction accordingly")
 - [x] 5.6 Road, train track and bridge brushes in the battle map editor (after round 547, the owner: "so that people

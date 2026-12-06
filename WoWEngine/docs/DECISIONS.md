@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 577
+
+- **The owner, this round: "excellent work, repo updated, continue".** Next of 5.10's rest: the research screen in
+  pages (round 566: "make sure that the research options and pages all get sub pages so that as many research
+  options as can exist can be displayed properly, similar to the UI scaling for the menu and hud"). Done as paging
+  only where something doesn't fit, so the original's screen is untouched ("the original's own page unchanged while
+  it has no more than the original's"): a folder's tabs in a window with a tab more, "Tabs n of m >>", to the next
+  ones; a page's text and proposals with "More (n of m) >>". An option, [Modern] "Research in pages", on.
+- **The way between the tabs is a tab of its own**, under the folder's last: first tried beside the folder's name,
+  but the page's blueprint covers that part of the folder, so it couldn't be reached with a page open.
+- **A faction's own research layout** (its picture and places from a file) is left for 6.2, where factions come.
+- **Modern Gameplay at 640 x 480**: it had run off the screen's foot since the pods' rows (round 476), against the
+  menu standard. The pods' rows go to a menu of their own, **Pods and research**, with the two research hours
+  (which were ini-only, against "everything new is an option reachable from the menus") and Research in pages.
+  Display Settings had no room for the row either (with it, Previous Menu was cut).
+
 ## Round 576
 
 - **The owner, this round: "excellent work, repo upated, continue".** Next of 5.10's rest: the Landers' and Handling

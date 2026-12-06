@@ -16,6 +16,8 @@ namespace wow
         constexpr int ExitSprite = 0x7C;
         constexpr int TextFont = 0x72;
         constexpr int PlanCommand = 0xBE, PageCommand = 0xBF;
+        constexpr int TabsCommand = 0x1BF;      // (round 577) the open folder's next tabs
+        constexpr int MoreDetail = -3, MoreProposals = -2;  // (round 577) the detail's lines to their next page
     }
 
     ResearchScreen::ResearchScreen(Resources& res, Research& research, std::map<int, ObjOjd::ResearchPageInfo> pageInfo,
@@ -25,6 +27,7 @@ namespace wow
     {
         // 0x458150: the cabinet opens (0x19C) and the folders settle before the view is made
         sounds.push_back(0x19C);
+        FitWindows();
         research.SettlePlans(openRate);
         const bool human = res.Human();
         exitRect = { human ? 0x1AF : 0x1B7, human ? 0x1A4 : 0x1BD, SpriteWidth(ExitSprite), SpriteHeight(ExitSprite) };
@@ -69,6 +72,58 @@ namespace wow
         return f ? int(f->height) : 0;
     }
 
+    // (round 577) the tree laid out as Layout does it, with the one plan open (its folder's full opening) showing so
+    // many tabs at their full height and the rest closed; the lowest thing drawn
+    int ResearchScreen::TreeBottom(int openPlan, int tabs) const
+    {
+        const bool human = res.Human();
+        const auto& plans = research.Plans();
+        int y = human ? 30 : 10, bottom = 0;
+        const int planH = human ? 0x16 : 0x20;
+        for (int p = 0; p < int(plans.size()); p++)
+        {
+            if (!research.PlanShown(p)) continue;
+            bottom = std::max(bottom, y + planH);
+            y += planH;
+            const int open = p == openPlan ? plans[size_t(p)].full : 0;
+            if (!human && open > 0x20) y += open - 0x20;
+            int lastY = y;
+            if (p == openPlan)
+            {
+                int tabH = human ? 0x18 : 0x14;
+                for (int g : plans[size_t(p)].pages) if (research.PageVisible(g)) { tabH = research.Pages()[size_t(g)].full; break; }
+                for (int k = 0; k < tabs; k++) { lastY = y; y += tabH; bottom = std::max(bottom, y); }
+            }
+            y = lastY + (human ? open : std::min(open, 0x20));
+        }
+        return bottom;
+    }
+
+    // (round 577, V034-PLAN.md 5.10, the owner: "make sure that the research options and pages all get sub pages so
+    // that as many research options as can exist can be displayed properly") each plan's tabs: all of them while the
+    // tree fits above the Human drawer's front (the exit button's top) or the Martian screen's foot, as the original
+    // always does; else as many as fit, a window the open folder's "Tabs n of m >>" steps through
+    void ResearchScreen::FitWindows()
+    {
+        const bool human = res.Human();
+        const int limit = human ? 0x1A4 : 470;
+        const auto& plans = research.Plans();
+        for (int p = 0; p < int(plans.size()); p++)
+        {
+            const int visible = research.VisiblePages(p);
+            int size = 0;
+            if (colours.paged && visible > 1 && TreeBottom(p, visible) > limit)
+            {
+                size = visible - 1;         // (and a tab more for the way on)
+                while (size > 1 && TreeBottom(p, size + 1) > limit) size--;
+            }
+            const Research::Plan& plan = plans[size_t(p)];
+            int first = size ? plan.windowFirst / size * size : 0;
+            if (first >= visible) first = 0;
+            if (plan.windowSize != size || plan.windowFirst != first) research.SetPageWindow(p, first, size);
+        }
+    }
+
     // 0x459200 / 0x45C9A0 / 0x45E550: each shown plan at (x, y), its click area at (x + 0xE, y) 0xC3 x 0x16 (none
     // for the open plan) Human, (x + 0x23, y) 0xF0 x 0x20 Martian; y on by 0x16 / 0x20 (and on a Martian folder open
     // past 0x20, by the rest); each visible page unrolled at all at (x + 3 / x + 0x28, y), its click area 0x1D6 x
@@ -96,7 +151,7 @@ namespace wow
             for (int g : plan.pages)
             {
                 const Research::Page& page = pages[size_t(g)];
-                if (!research.PageVisible(g) || page.height <= 0) continue;
+                if (!research.PageShown(g) || page.height <= 0) continue;
                 lastX = x;
                 lastY = y;
                 const int px = x + (human ? 3 : 0x28);
@@ -104,6 +159,24 @@ namespace wow
                 hotspots.push_back({ { px, y, human ? 0x1D6 : 0xF8, human ? 0x14 : 0x18 }, PageCommand, g });
                 y += page.height;
                 if (human) x += page.height / 10;
+            }
+            // (round 577) a folder in pages: once its tabs are out, one more under them, "Tabs n of m >>", the way
+            // to the next ones (a tab like the others, so it's never under the page's blueprint)
+            if (plan.windowSize > 0 && p == research.SelectedPlan() && plan.open == plan.full)
+            {
+                bool settled = true;
+                int tabH = human ? 0x18 : 0x14;
+                for (int g : plan.pages)
+                    if (research.PageShown(g)) { tabH = pages[size_t(g)].full; if (pages[size_t(g)].height != pages[size_t(g)].full) settled = false; }
+                if (settled)
+                {
+                    lastX = x;
+                    lastY = y;
+                    tabsPos = { x + (human ? 3 : 0x28), y };
+                    hotspots.push_back({ { tabsPos.first, y, human ? 0x1D6 : 0xF8, human ? 0x14 : 0x18 }, TabsCommand, p });
+                    y += tabH;
+                    if (human) x += tabH / 10;
+                }
             }
             x = lastX;
             y = lastY + (human ? plan.open : std::min(plan.open, 0x20));
@@ -164,14 +237,27 @@ namespace wow
             l.y = area.y + y;
             l.level = level;
             l.item = item;
-            detail.push_back(l);
-            return l.h;
+            // (round 577) a wrapped text kept a line at a time, at the same places, so it can go over a page's end
+            const int whole = l.h;
+            for (size_t from = 0;;)
+            {
+                const size_t nl = l.text.find('\n', from);
+                Line one = l;
+                one.text = l.text.substr(from, nl == std::string::npos ? std::string::npos : nl - from);
+                one.h = font->Height();
+                detail.push_back(one);
+                if (nl == std::string::npos) break;
+                from = nl + 1;
+                l.y += font->Height() + 2;
+            }
+            return whole;
         };
         std::string name = info != pageInfo.end() ? res.String(info->second.name) : std::string();
         if (research.CurrentPage() == g) name = "(" + name + ")";
         const int wrap = human ? w - 0x4A : w - 8;
         int y = human ? 0x12 : 6;
         const int titleH = add(name, 0, y, colours.heading, -1, blueprint);
+        const size_t bodyStart = detail.size();
         y = titleH + (human ? 0x18 : 9);
         if (info != pageInfo.end() && info->second.speech)
             y += add(res.String(info->second.speech), wrap, y, colours.detail, -1, blueprint) + (human ? 0x12 : 6);
@@ -187,6 +273,8 @@ namespace wow
         };
         section(0x462, [](const Research::Item& it) { return it.state == Research::Done && (it.kind == Research::UnitItem || it.kind == Research::BuildingItem); }, colours.specification);
         section(0x463, [](const Research::Item& it) { return it.state == Research::Done && it.kind == Research::EnhancementItem; }, colours.enhancement);
+        // (round 577) more than the picture holds: in pages (the original's own fit, so they're as they were)
+        if (colours.paged) PageLines(bodyStart, blueprint.y + blueprint.h - (human ? 0x12 : 6), detailPage, MoreDetail, blueprint);
         bool available = false;
         for (int i : page.items) if (items[size_t(i)].state == Research::Available) available = true;
         if (!available) return;
@@ -194,6 +282,7 @@ namespace wow
         int py = 0xA;
         add(res.String(0x464), 0, py, colours.heading, -1, proposals);
         py += human ? 0x10 : 0xD;
+        const size_t firstProposal = detail.size();
         for (int i : page.items)
         {
             const Research::Item& it = items[size_t(i)];
@@ -201,6 +290,46 @@ namespace wow
             const int level = research.CurrentNumber() == i ? colours.current : (it.fresh == 0 || it.fresh == 1) ? colours.fresh : colours.proposal;
             py += add(research.NameWithTime(it, human), 0, py, level, i, proposals);
         }
+        if (colours.paged) PageLines(firstProposal, proposals.y + proposals.h - 6, proposalPage, MoreProposals, proposals);
+    }
+
+    // (round 577) the lines from the from'th split into pages that fit above bottom (less a line for the way on),
+    // the page'th kept at the first one's place and "More (n of m) >>" under them; nothing changes while they fit
+    void ResearchScreen::PageLines(size_t from, int bottom, int& page, int more, Rect area)
+    {
+        const Font* font = res.GetFont(TextFont);
+        if (!font || from >= detail.size() || detail.back().y + detail.back().h <= bottom) { page = 0; return; }
+        const int lineH = font->Height() + 2;
+        const int top = detail[from].y;
+        std::vector<std::pair<int, int>> spans;
+        for (size_t i = from; i < detail.size(); i++) spans.push_back({ detail[i].y, detail[i].h });
+        const std::vector<size_t> starts = research::SplitPages(spans, std::max(lineH, bottom - lineH - top));
+        page = (page % int(starts.size()) + int(starts.size())) % int(starts.size());
+        const size_t a = from + starts[size_t(page)];
+        const size_t b = size_t(page) + 1 < starts.size() ? from + starts[size_t(page) + 1] : detail.size();
+        std::vector<Line> kept(detail.begin() + std::ptrdiff_t(a), detail.begin() + std::ptrdiff_t(b));
+        const int shift = kept.empty() ? 0 : kept.front().y - top;
+        for (Line& l : kept) l.y -= shift;
+        detail.resize(from);
+        detail.insert(detail.end(), kept.begin(), kept.end());
+        Line l;
+        l.text = enginetext::FillText(enginetext::FillText(res.String(enginetext::RsMore), std::to_string(page + 1), "%1"),
+                                      std::to_string(starts.size()), "%2");
+        l.w = font->Measure(l.text);
+        l.h = font->Height();
+        l.x = area.x + (area.w - l.w) / 2;
+        l.y = std::max(bottom - l.h, kept.empty() ? top : kept.back().y + kept.back().h + 2);
+        l.level = colours.heading;
+        l.item = more;
+        detail.push_back(l);
+    }
+
+    std::string ResearchScreen::TabsText(int p) const
+    {
+        const Research::Plan& plan = research.Plans()[size_t(p)];
+        const int size = std::max(1, plan.windowSize), visible = research.VisiblePages(p);
+        return enginetext::FillText(enginetext::FillText(res.String(enginetext::RsTabs), std::to_string(plan.windowFirst / size + 1), "%1"),
+                                    std::to_string((visible + size - 1) / size), "%2");
     }
 
     void ResearchScreen::Update()
@@ -276,11 +405,23 @@ namespace wow
         auto hovered = [&](int command, int param) {
             return hover >= 0 && hotspots[size_t(hover)].command == command && hotspots[size_t(hover)].param == param;
         };
+        // (round 577) the folder's "Tabs n of m >>" tab, when Layout put one
+        auto tabsShown = [&](int plan) {
+            for (const Hotspot& h : hotspots) if (h.command == TabsCommand && h.param == plan) return true;
+            return false;
+        };
+        auto drawTabs = [&](int plan) {
+            if (!tabsShown(plan)) return;
+            const auto [x, y] = tabsPos;
+            canvas.DrawSprite(plan == research.OpenPlan() ? 0x8B : 0x8D, hovered(TabsCommand, plan) ? 1 : 0, x, y);
+            canvas.DrawString(TextFont, TabsText(plan), { x + (human ? 6 : 0x1C), y + (human ? 6 : 8), 0, 0 }, 0,
+                              hovered(TabsCommand, plan) ? colours.fresh : colours.heading);
+        };
         // 0x45CDD0: a page's tab and, once unrolled (or always in Human games), its name
         auto drawPage = [&](int g) {
             const Research::Page& page = pages[size_t(g)];
             const auto [x, y] = pagePos[size_t(g)];
-            const int sprite = (page.plan == research.OpenPlan() && research.LastVisiblePage(page.plan) == g) ? 0x8B : 0x8D;
+            const int sprite = (page.plan == research.OpenPlan() && research.LastVisiblePage(page.plan) == g && !tabsShown(page.plan)) ? 0x8B : 0x8D;
             canvas.DrawSprite(sprite, hovered(PageCommand, g) ? 1 : 0, x, y);
             if (page.height != page.full && !human) return;
             auto info = pageInfo.find(page.number);
@@ -316,15 +457,19 @@ namespace wow
             {
                 if (plan.open > 0)
                     for (int g : plan.pages) if (pages[size_t(g)].height > 0) drawPage(g);
+                drawTabs(p);
             }
             else if (plan.open == plan.full)
             {
                 bool rolling = false;
                 for (int g : plan.pages)
-                    if (research.PageVisible(g) && pages[size_t(g)].height != pages[size_t(g)].full) rolling = true;
+                    if (research.PageShown(g) && pages[size_t(g)].height != pages[size_t(g)].full) rolling = true;
                 if (!rolling)
+                {
                     for (int g : plan.pages)
-                        if (research.PageVisible(g) && pages[size_t(g)].height > 0) drawPage(g);
+                        if (research.PageShown(g) && pages[size_t(g)].height > 0) drawPage(g);
+                    drawTabs(p);
+                }
             }
         }
         // the Human overlays over the tree (0x86 HU_RSCHT, 0x87 RES_LAMP, 0x88 RES_WIRE). The game draws them after
@@ -384,7 +529,7 @@ namespace wow
             for (size_t i = 0; i < detail.size(); i++)
             {
                 const Line& l = detail[i];
-                if (l.item >= 0 && Rect{ l.x, l.y, l.w, l.h }.Contains(x, y)) { focusedLine = int(i); hover = -1; }
+                if (l.item != -1 && Rect{ l.x, l.y, l.w, l.h }.Contains(x, y)) { focusedLine = int(i); hover = -1; }
             }
         if (hover >= 0) focusedLine = -1;
     }
@@ -402,6 +547,16 @@ namespace wow
         // sound 0x132); the blueprint clicked plays the speech again (0x808F, 0x45F710)
         if (research.ShownPage() >= 0)
         {
+            for (const Line& l : detail)
+                if ((l.item == MoreDetail || l.item == MoreProposals) && Rect{ l.x, l.y, l.w, l.h }.Contains(x, y))
+                {
+                    // (round 577) the next page of the text or the proposals
+                    (l.item == MoreDetail ? detailPage : proposalPage)++;
+                    sounds.push_back(0x19B);
+                    focusedLine = glowingLine = -1;
+                    BuildDetail();
+                    return std::nullopt;
+                }
             for (const Line& l : detail)
                 if (l.item >= 0 && Rect{ l.x, l.y, l.w, l.h }.Contains(x, y))
                 {
@@ -428,6 +583,24 @@ namespace wow
     void ResearchScreen::Activate(size_t i)
     {
         const Hotspot h = hotspots[i];
+        if (h.command == TabsCommand)
+        {
+            // (round 577) the folder's next tabs (round again after the last); a page shown from those going goes
+            const Research::Plan& plan = research.Plans()[size_t(h.param)];
+            const int next = plan.windowFirst + plan.windowSize;
+            research.SetPageWindow(h.param, next >= research.VisiblePages(h.param) ? 0 : next, plan.windowSize);
+            sounds.push_back(0x19B);
+            if (research.ShownPage() >= 0 && !research.PageShown(research.ShownPage()))
+            {
+                PageGoes();
+                research.ShowPage(-1);
+                detail.clear();
+            }
+            hover = -1;
+            Layout();
+            return;
+        }
+        detailPage = proposalPage = 0;
         if (h.command == PlanCommand)
         {
             // 0xBE: the folder opens (0x199) or closes (0x19A), the page goes (0x458D10, 0x19B), and the folders move

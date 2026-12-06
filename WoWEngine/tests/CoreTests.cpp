@@ -19,6 +19,7 @@
 #include "core/Bytes.h"
 #include "core/EngineText.h"
 #include "core/Ffuh.h"
+#include "core/Research.h"
 #include "core/Palette.h"
 #include "core/Random.h"
 #include "core/ShadeTable.h"
@@ -1268,4 +1269,33 @@ TEST("seed book: favourites and the demo battles seen (round 572)")
     size_t pos = 0;
     const auto back = wow::game::Command::Read(bytes, pos);
     CHECK(back.has_value() && back->code == wow::game::BattleTakeSide && back->args[0] == 1);
+}
+
+TEST("research in pages (round 577): lines split into pages, a folder's window of tabs")
+{
+    using wow::research::SplitPages;
+    using Spans = std::vector<std::pair<int, int>>;
+    CHECK(SplitPages({}, 50) == std::vector<size_t>{ 0 });
+    CHECK((SplitPages(Spans{ { 0, 10 }, { 12, 10 }, { 24, 10 } }, 40) == std::vector<size_t>{ 0 }));        // all fit: one page
+    CHECK((SplitPages(Spans{ { 0, 10 }, { 12, 10 }, { 24, 10 }, { 36, 10 } }, 30) == std::vector<size_t>{ 0, 2 }));
+    CHECK((SplitPages(Spans{ { 0, 50 }, { 52, 10 } }, 30) == std::vector<size_t>{ 0, 1 }));                  // a tall line alone
+    // the model's window: the built-in Human tree, a plan with two or more visible pages
+    wow::TextTable text;
+    wow::Research r(true, true, {}, text, {}, true, {});
+    int plan = -1;
+    for (int p = 0; p < int(r.Plans().size()); p++) if (r.VisiblePages(p) >= 2 && (plan < 0 || r.VisiblePages(p) > r.VisiblePages(plan))) plan = p;
+    CHECK(plan >= 0);
+    if (plan < 0) return;
+    std::vector<int> visible;
+    for (int g : r.Plans()[size_t(plan)].pages) if (r.PageVisible(g)) visible.push_back(g);
+    for (int g : visible) CHECK(r.PageShown(g));                                         // no window: all, as the original
+    r.SetPageWindow(plan, 1, 1);
+    for (size_t i = 0; i < visible.size(); i++) CHECK(r.PageShown(visible[i]) == (i == 1));
+    CHECK_EQ(r.LastVisiblePage(plan), visible[1]);
+    r.ClickPlan(plan);
+    r.SettlePlans(20);
+    for (size_t i = 0; i < visible.size(); i++)                                          // only the window unrolled
+        CHECK(r.Pages()[size_t(visible[i])].height == (i == 1 ? r.Pages()[size_t(visible[i])].full : 0));
+    r.SetPageWindow(plan, 0, 0);                                                         // all again: shown at once (the folder's open)
+    for (int g : visible) CHECK(r.Pages()[size_t(g)].height == r.Pages()[size_t(g)].full);
 }
