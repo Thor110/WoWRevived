@@ -1156,6 +1156,30 @@ namespace wow
                                   enginetext::PdResName, enginetext::PdResearching, enginetext::PdResearched,
                                   { res.String(enginetext::PdResName), res.String(enginetext::PdResearching), res.String(enginetext::PdResearched) });
                 }
+        // (round 576, V034-PLAN.md 5.10, [Modern] "Carrying research") the carriers' research, in the player's own
+        // tree as the pod's is (the computer player never spends time on it: its side has grade 3): the Humans'
+        // Landers beside the Ironclad's page, the Martians' Handling beside the Flying Machine's, three cheap grades
+        if (carrying.research && !match)
+            for (auto& r : research)
+                if (r && r->Local())
+                {
+                    const bool h = r->Human();
+                    const Research::Item* beside = r->ItemFor(h ? warmap::IroncladBase : warmap::FlyingMachineBase);
+                    if (!beside || beside->page < 0 || size_t(beside->page) >= r->Pages().size()) continue;
+                    const int page = h ? warmap::LanderPage : warmap::HandlingPage, first = h ? warmap::LanderType : warmap::HandlingType;
+                    if (!r->AddOwnPage(r->Pages()[size_t(beside->page)].number, page)) continue;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        static const char* const Grade[3] = { "I", "II", "III" };
+                        const int name = h ? enginetext::CrLander : enginetext::CrHandling;
+                        const int ing = h ? enginetext::CrLanderIng : enginetext::CrHandlingIng;
+                        const int done = h ? enginetext::CrLanderDone : enginetext::CrHandlingDone;
+                        auto fill = [&](int id) { return enginetext::FillText(res.String(id), Grade[k]); };
+                        r->AddOwnItem(page, Research::EnhancementItem, first + k, k ? first + k - 1 : -1, carryResearchHours * (k + 1), fill(name),
+                                      name, ing, done, { fill(name), fill(ing), fill(done) });
+                    }
+                    SDL_Log("War map: the carriers' research, page %d beside page %d", page, r->Pages()[size_t(beside->page)].number);
+                }
         if (save && !save->research.empty())
         {
             // 0x41AC40: HRSH then MRSH (0x45A160 reads the tag, then 0x4584C0)
@@ -4496,8 +4520,8 @@ namespace wow
         std::vector<warmap::CarryItem> items;
         for (int g : group)
             if (g >= 0 && size_t(g) < counters.size() && counters[size_t(g)].kind == 0)
-                items.push_back({ counters[size_t(g)].type, counters[size_t(g)].count });
-        return warmap::GroupCarried(Units(counters[size_t(group.front())].players), items, carrying);
+                items.push_back({ counters[size_t(g)].type, counters[size_t(g)].count, counters[size_t(g)].players });
+        return warmap::GroupCarried(Units(counters[size_t(group.front())].players), items, CarryingNow());
     }
 
     // (round 575) a counter whose units are carriers in play (the carrier table, warmap::CarrierTable)
@@ -4505,7 +4529,29 @@ namespace wow
     {
         if (g < 0 || size_t(g) >= counters.size() || counters[size_t(g)].kind != 0) return false;
         const Counter& c = counters[size_t(g)];
-        return warmap::CarryRoom(Units(c.players), { c.type, c.count }, carrying) > 0;
+        return warmap::CarryRoom(Units(c.players), { c.type, c.count, c.players }, CarryingNow()) > 0;
+    }
+
+    // (round 576) the carriers' rules as they stand: with [Modern] "Carrying research", each side's grades from its
+    // research (the items done on its Landers or Handling page; 3 where its research hasn't them)
+    warmap::CarryRules WarMap::CarryingNow() const
+    {
+        warmap::CarryRules r = carrying;
+        if (!r.research) return r;
+        for (int side = 0; side < 2; side++)
+        {
+            const Research* rs = research[size_t(side)].get();
+            auto grade = [&](int first) {
+                if (!rs || !rs->ItemFor(first)) return 3;
+                int done = 0;
+                for (int k = 0; k < 3; k++)
+                    if (const Research::Item* it = rs->ItemFor(first + k); it && it->state >= Research::Done) done = k + 1;
+                return done;
+            };
+            r.grades[side].lander = grade(warmap::LanderType);
+            r.grades[side].handling = grade(warmap::HandlingType);
+        }
+        return r;
     }
 
     std::vector<int> WarMap::FindRoute(int from, int to, const std::vector<int>& group, std::string* why) const

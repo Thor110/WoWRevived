@@ -52,6 +52,13 @@ namespace wow
             const int at = ticks + random::Rand() % 20 + 10;
             if (u.dieAt < 0 || at < u.dieAt) u.dieAt = at;
         }
+        // (round 576, [Modern] "Carrying research") a loaded Flying Machine hit may drop its last rider, by its side's
+        // Handling grade (no roll without the setting, so the battles without it go as before)
+        else if (u.riders > 0 && setup.dropChance[u.players ? 0 : 1] > 0 && setup.units)
+            if (auto t = setup.units->find(u.type); t != setup.units->end() &&
+                (t->second.baseType ? t->second.baseType : u.type) == warmap::FlyingMachineBase &&
+                random::Rand() % 100 < setup.dropChance[u.players ? 0 : 1])
+                pendingDrops.push_back(u.id);
         if (IsBuilding(u)) LoseParts(index);
     }
 

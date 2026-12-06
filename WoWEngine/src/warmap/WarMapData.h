@@ -37,6 +37,11 @@ namespace wow::warmap
     constexpr int MapGType = 0x7D, SectorMapGType = 0x7E;
     constexpr int MiniMapGType = 0x7F, MiniMapHighlightGType = 0x82, MiniSectorGType = 0x83;
     constexpr int PodPage = 62;        // (round 477) the pod's own research page, in General Enhancements after Surveillance (61)
+    // (round 576, V034-PLAN.md 5.10, [Modern] "Carrying research") the carriers' own research: the Humans' Landers
+    // page beside the Ironclad's, the Martians' Handling page beside the Flying Machine's, three grades each (their
+    // items' types past every unit type of the original's table, 0xF0-0xF5, so ItemFor finds only them)
+    constexpr int LanderPage = 63, HandlingPage = 64;
+    constexpr int LanderType = 0xF0, HandlingType = 0xF3;     // the first grade's; the second and third follow
     constexpr int PodType = 0xB3;      // (round 473) the pod's unit type (Pod.iob; the battle map's LandPod)
     constexpr int PaletteGroup = 0x2ED; // hw: {S}W{S}W in slot 6, {S}W{S}I in 5, {S}WGI in 9
     constexpr int NormalLevel = 11;     // 0x49BE70 sets every value's level to 0xB

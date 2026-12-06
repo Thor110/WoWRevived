@@ -14,21 +14,21 @@
 
 namespace wow
 {
-    int BattleMap::CarryLoad(int type) const
+    int BattleMap::CarryLoad(int type, bool players) const
     {
         if (!setup.units) return 0;
         const auto t = setup.units->find(type);
         if (t == setup.units->end() || t->second.category != 1) return 0;
-        const warmap::CarrierEntry* e = warmap::FindCarrier(setup.carriers, t->second.baseType ? t->second.baseType : type);
+        const warmap::CarrierEntry* e = warmap::FindCarrier(players ? setup.carriers : setup.otherCarriers, t->second.baseType ? t->second.baseType : type);
         return e ? e->load : 0;
     }
 
-    int BattleMap::CarrySetDown(int type) const
+    int BattleMap::CarrySetDown(int type, bool players) const
     {
         if (!setup.units) return warmap::SetDownLand;
         const auto t = setup.units->find(type);
         if (t == setup.units->end()) return warmap::SetDownLand;
-        const warmap::CarrierEntry* e = warmap::FindCarrier(setup.carriers, t->second.baseType ? t->second.baseType : type);
+        const warmap::CarrierEntry* e = warmap::FindCarrier(players ? setup.carriers : setup.otherCarriers, t->second.baseType ? t->second.baseType : type);
         return e ? e->where : warmap::SetDownLand;
     }
 
@@ -39,11 +39,11 @@ namespace wow
     void BattleMap::SetUpCarrying(std::vector<char>& riding)
     {
         riding.assign(setup.groups.size(), 0);
-        if (setup.carriers.empty()) return;
+        if (setup.carriers.empty() && setup.otherCarriers.empty()) return;
         std::vector<warmap::BoardGroup> groups;
         for (const BattleGroup& g : setup.groups) groups.push_back({ g.carryRoute, g.carried, g.Players() });
         std::vector<int> unitGroup, unitLoad;
-        for (const Unit& u : units) { unitGroup.push_back(u.group); unitLoad.push_back(CarryLoad(u.type)); }
+        for (const Unit& u : units) { unitGroup.push_back(u.group); unitLoad.push_back(CarryLoad(u.type, u.players)); }
         std::vector<std::pair<size_t, size_t>> seats;
         riding = warmap::Board(groups, unitGroup, unitLoad, seats);
         for (const auto& [carrier, rider] : seats)
@@ -70,7 +70,7 @@ namespace wow
         auto dry = [&](int cx, int cy) {
             return cx >= 0 && cy >= 0 && cx < land.Width() && cy < land.Height() && !Landscape::IsWater(land.At(cx, cy).atm & 15);
         };
-        const int reach = CarryLoad(carrier.type) && CarrySetDown(carrier.type) != warmap::SetDownLand ? 4 : 0;
+        const int reach = CarryLoad(carrier.type, carrier.players) && CarrySetDown(carrier.type, carrier.players) != warmap::SetDownLand ? 4 : 0;
         int best = -1;
         for (int dy = -reach; dy <= reach; dy++)
             for (int dx = -reach; dx <= reach; dx++)
@@ -142,6 +142,52 @@ namespace wow
                               std::none_of(aboard.begin(), aboard.end(), [&](const Aboard& a) { return a.unit.ref == rider.ref; });
             if (last && rider.ref >= 0) ObjectGone(rider.ref);
             if (!died && last && rider.ref >= 0 && size_t(rider.ref) < groupRetreat.size()) leftLand[groupRetreat[size_t(rider.ref)]]++;
+        }
+    }
+
+    // (round 576, V034-PLAN.md 5.10, the owner: "the requirement to research or improve handling strength so that
+    // flying machines dont drop machines when shot at, anything dropped might make it if land is below it") each drop
+    // a hit rolled (Damage, by the side's Handling grade): the carrier's last rider falls. Over dry ground it lands
+    // beside where the carrier is, hurt by the fall (half its health); over water it's lost. Done at the tick's start,
+    // as nothing then is going through `units`.
+    void BattleMap::DropRiders()
+    {
+        std::vector<int> drops;
+        drops.swap(pendingDrops);
+        for (int id : drops)
+        {
+            size_t ci = units.size();
+            for (size_t i = 0; i < units.size(); i++)
+                if (units[i].id == id) { ci = i; break; }
+            if (ci == units.size() || units[ci].riders <= 0) continue;
+            size_t last = aboard.size();
+            for (size_t k = 0; k < aboard.size(); k++)
+                if (aboard[k].carrier == id) last = k;
+            if (last == aboard.size()) continue;
+            Unit rider = aboard[last].unit;
+            aboard.erase(aboard.begin() + std::ptrdiff_t(last));
+            units[ci].riders--;
+            const int32_t cell = land.Cell();
+            const int vx = cell > 0 ? int((int64_t(int32_t(uint32_t(int(units[ci].x)) << 16)) + cell / 2) / cell) : -1;
+            const int vy = cell > 0 ? int((int64_t(int32_t(uint32_t(int(units[ci].y)) << 16)) + cell / 2) / cell) : -1;
+            const bool dry = vx >= 0 && vy >= 0 && vx < land.Width() && vy < land.Height() && !Landscape::IsWater(land.At(vx, vy).atm & 15);
+            const int x = int(units[ci].x), y = int(units[ci].y);
+            if (!dry)
+            {
+                NoteDead(rider);
+                const bool gone = std::none_of(units.begin(), units.end(), [&](const Unit& o) { return o.ref == rider.ref; }) &&
+                                  std::none_of(aboard.begin(), aboard.end(), [&](const Aboard& a) { return a.unit.ref == rider.ref; });
+                if (gone && rider.ref >= 0) ObjectGone(rider.ref);
+                SDL_Log("Carrying: carrier %d dropped a battle unit into the water", id);
+                continue;
+            }
+            const size_t idx = units.size();
+            units.push_back(rider);
+            Place({ idx }, x, y);
+            units[idx].health = std::max(1, units[idx].health / 2);
+            RecomputeGroup(units[idx].group);
+            RekeyViews();
+            SDL_Log("Carrying: carrier %d dropped a battle unit at %d,%d", id, x, y);
         }
     }
 

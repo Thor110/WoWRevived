@@ -101,6 +101,8 @@ namespace wow
         if (std::clamp(ini.GetInt("Tweak", "Pod request hours", 72), 1, 720) == 72) drop("Tweak|Pod request hours=");
         if (std::clamp(ini.GetInt("Tweak", "Pod load", 0), 0, 4) == 0) drop("Tweak|Pod load=");
         if (ini.GetString("Tweak", "Pod units", "").find_first_of("0123456789") == std::string::npos) drop("Tweak|Pod units=");
+        // (round 576) the carriers' research hours, the same way (the research itself is [Modern], outside the rules)
+        if (std::clamp(ini.GetInt("Tweak", "Carrying research hours", 48), 1, 2000) == 48) drop("Tweak|Carrying research hours=");
         // (round 424) the two settings the multiplayer review added to the rules, the same way
         if (ini.GetInt("System", "ZMapRes", 400) == 400) drop("System|ZMapRes=");
         if (std::max(1, ini.GetInt("Main", "Game Frequency", 30)) == 30) drop("Main|Game Frequency=");

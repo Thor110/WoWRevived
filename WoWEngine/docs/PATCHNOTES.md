@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-576 (round 576, v0.3.4 update 576)
+
+- **Carrying research** (V034-PLAN.md 5.10): a new Carrying row, **Carriers need research**, off by default. Carrying
+  is then learnt as cheap research: the Humans' **Landers I-III**, on a page beside the Ironclad's with its picture
+  (the Ironclad's turret space turned over to troops and machines), and the Martians' **Handling I-III**, beside the
+  Flying Machine's with its see-through picture (pilots trained to carry other machines). A side carries only from
+  grade I. Each Lander grade adds one to an Ironclad's load (up to 5). A hit Flying Machine with riders drops its
+  last one 30% of the time at grade I, 15% at II and 5% at III: over dry ground it lands at half health, over water
+  it's lost. The grades take 48, 96 and 144 hours ([Tweak] "Carrying research hours"). The computer player isn't
+  held to them. With the row off nothing changes, and records replay as before.
+- Underneath: warmap::CarryRules grades per side (WarMap::CarryingNow), CarrierTable / DropChance by grade, the
+  battle's setup with each side's carriers and drop chance, BattleMap::DropRiders; Research::Own items left alone by
+  the skirmishes' research generations (tested: carrying research).
+
 ## WoWEngine-update-575 (round 575, v0.3.4 update 575)
 
 - **Observation Balloons carry** (V034-PLAN.md 5.10): a new Carrying row, off by default. A Human Balloon takes a land

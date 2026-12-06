@@ -275,6 +275,8 @@ namespace wow
         // the land units a group sent together can have carried: its carriers' room covers them all (round 564)
         bool GroupCarried(const std::vector<int>& group) const;
         bool CarrierCounter(int counter) const;     // (round 575) its units carriers in play
+        warmap::CarryRules CarryingNow() const;     // (round 576) the rules with each side's research grades
+        void SetCarryResearchHours(int hours) { carryResearchHours = std::max(1, hours); }
         // (round 573) the sector's battle over: its counters no longer came in carried (BattleGroup::carryRoute)
         void ClearCameCarried(int sector);
         // [Tweak] "HumanFriend / HumanEnemy / MartianFriend / MartianEnemy Manufacture Modifier" (0x437664-0x437724)
@@ -1034,6 +1036,7 @@ namespace wow
         // [Tweak] "Max units in sector" (0x42AAF0, default 15) and "Max boats in sector" (0x42AB30, default 5)
         int maxUnits = 15, maxBoats = 5;
         warmap::CarryRules carrying;
+        int carryResearchHours = 48;                 // (round 576) [Tweak] "Carrying research hours", a grade's (x its grade)
         std::map<int, ObjOjd::ArrowType> arrowTypes; // OBJ.ojd record 14
         std::map<int, std::array<int, 6>> deposits;  // each sector's deposit of each resource kind (OBJ.ojd record 8)
         float resourceDropOff = 3.0f;                 // [Tweak] "Resource Drop Off Rate" (0x423F40)

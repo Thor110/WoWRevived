@@ -135,6 +135,10 @@ namespace wow
             // the Carrying menu's settings with "Carried in battle" on; and whether a loaded carrier holds its fire
             // ("Loaded carriers hold fire")
             std::vector<warmap::CarrierEntry> carriers;
+            // (round 576) the other side's (with "Carrying research" each side's own grades), and each side's chance in
+            // 100 that a hit on its loaded Flying Machine drops the last rider ([0] the player's side)
+            std::vector<warmap::CarrierEntry> otherCarriers;
+            int dropChance[2] = { 0, 0 };
             bool carryHold = true;
             uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
@@ -546,8 +550,10 @@ namespace wow
         // (a flier over open ground, a boat by the shore); they go with it if it dies or leaves the map
         struct Aboard { int carrier = 0; Unit unit; };      // the carrier's id, the rider as it was deployed
         std::vector<Aboard> aboard;
-        int CarryLoad(int type) const;                      // the battle units one of the type carries (0 none)
-        int CarrySetDown(int type) const;                   // (round 575) where it sets them down (warmap::SetDown)
+        int CarryLoad(int type, bool players) const;        // the battle units one of the type carries (0 none)
+        int CarrySetDown(int type, bool players) const;     // (round 575) where it sets them down (warmap::SetDown)
+        void DropRiders();                                  // (round 576) the drops the hits this tick rolled
+        std::vector<int> pendingDrops;                      // (round 576) the carriers' ids, one a drop
         void SetUpCarrying(std::vector<char>& riding);      // in Deploy: the riding groups, aboard their carriers
         bool CanUnload(const Unit& carrier, int& x, int& y) const;   // where it can set them down
         void Unload(int carrierId);                         // BattleUnload: its riders placed round it and started

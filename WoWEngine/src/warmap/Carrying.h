@@ -31,16 +31,33 @@ namespace wow::warmap
         bool balloons = false;  // (round 575) [Modern] "Balloons carry": the Humans' Observation Balloon, off by default
         int balloonLoad = 1;    // [Modern] "Balloon load"
         std::vector<CarrierEntry> extra;    // [Modern] "Carriers": a mod's own entries ("type:load:where", ParseCarriers)
+        // (round 576, V034-PLAN.md 5.10) [Modern] "Carrying research": the Flying Machines and Ironclads carry only once
+        // researched, each side by its own grades (0-3; [0] the player's side, [1] the other): the Humans' Landers
+        // (grade 1 the Ironclads carry, each grade past it one more), the Martians' Handling (grade 1 the Flying
+        // Machines carry, each grade a surer grip: DropChance). A side whose research hasn't the items has grade 3.
+        bool research = false;
+        struct Grades { int lander = 3, handling = 3; };
+        Grades grades[2];
     };
     constexpr int FlyingMachineBase = 77, IroncladBase = 19, BalloonBase = 25;
 
+    // (round 576) the chance in 100 a hit on a loaded Flying Machine drops its last rider: none without "Carrying
+    // research"; with it, by the side's Handling grade, 30 / 15 / 5
+    inline int DropChance(const CarryRules& r, bool players)
+    {
+        if (!r.research) return 0;
+        static constexpr int ByGrade[4] = { 30, 30, 15, 5 };
+        return ByGrade[std::clamp(r.grades[players ? 0 : 1].handling, 0, 3)];
+    }
     // the carriers in play: the three of the base game where they're on, then the extra entries (one for a base type
     // already there replaces it; load 0 takes it out)
-    inline std::vector<CarrierEntry> CarrierTable(const CarryRules& r)
+    inline std::vector<CarrierEntry> CarrierTable(const CarryRules& r, bool players = true)
     {
         std::vector<CarrierEntry> t;
-        if (r.fliers) t.push_back({ FlyingMachineBase, r.flierLoad, SetDownLand });
-        if (r.boats) t.push_back({ IroncladBase, r.boatLoad, SetDownShore });
+        const CarryRules::Grades& g = r.grades[players ? 0 : 1];
+        if (r.fliers && (!r.research || g.handling >= 1)) t.push_back({ FlyingMachineBase, r.flierLoad, SetDownLand });
+        if (r.boats && (!r.research || g.lander >= 1))
+            t.push_back({ IroncladBase, std::min(5, r.boatLoad + (r.research ? std::clamp(g.lander, 1, 3) - 1 : 0)), SetDownShore });
         if (r.balloons) t.push_back({ BalloonBase, r.balloonLoad, SetDownLand });
         for (const CarrierEntry& e : r.extra)
         {
@@ -89,7 +106,7 @@ namespace wow::warmap
     }
 
     // one counter of a group: its unit type and how many objects it is
-    struct CarryItem { int type = 0; int count = 0; };
+    struct CarryItem { int type = 0; int count = 0; bool players = true; };  // (players: its side, round 576)
 
     inline const ObjOjd::UnitData* CarryUnit(const std::map<int, ObjOjd::UnitData>& units, int type)
     {
@@ -102,7 +119,7 @@ namespace wow::warmap
         const ObjOjd::UnitData* u = CarryUnit(units, c.type);
         if (!u || c.count <= 0 || u->category != 1) return 0;
         const int base = u->baseType ? u->baseType : c.type;
-        const std::vector<CarrierEntry> table = CarrierTable(r);
+        const std::vector<CarrierEntry> table = CarrierTable(r, c.players);
         const CarrierEntry* e = FindCarrier(table, base);
         return e ? std::max(0, e->load) * std::max(1, u->battleUnits) * c.count : 0;
     }

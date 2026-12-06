@@ -750,7 +750,15 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     "correctly repurposing turret space for human factions and training flying machine pilots to carry other units, as
     the research description or notes for those cheap research grades 3 per faction") Their texts: the Humans' three
     grades the Ironclad's turret space turned over to carrying troops and machines (the Lander, then its stronger
-    hulls), the Martians' three the Flying Machines' pilots trained to carry other machines (each grade a surer grip)
+    hulls), the Martians' three the Flying Machines' pilots trained to carry other machines (each grade a surer grip).
+    Done (round 576) as research that gates carrying, [Modern] "Carrying research" (off by default): the Humans'
+    Landers I-III on a page beside the Ironclad's (its picture), the Martians' Handling I-III beside the Flying
+    Machine's (its see-through picture), each grade an enhancement after the last ([Tweak] "Carrying research hours",
+    48, 96, 144). A side carries only with grade I; each Lander grade adds one to the Ironclad's load (up to 5); a hit
+    Flying Machine with riders drops its last one 30% of the time at grade I, 15% at II, 5% at III (it lives at half
+    health over dry ground, is lost over water). Kept in the save's research block as the pod's own item is (the
+    original's tree read by its counts). The computer player counts as grade III. A separate Lander unit type (the
+    Ironclad's hull without turrets, its own strength) needs new unit records: with 6.2's factions
   - (round 565, the owner: "maybe humans could have air units that carry too a single unit each, but it can all be
     optional, I think this would be a non default ... the default would be as specified the human boat and martian
     flying machine as the default loaders, but all and multiple of the same types would be possible ie sea and sky and

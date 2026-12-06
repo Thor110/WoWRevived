@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 576) Carrying research (Carrying menu: Carriers need research, with Flying Machines and Ironclads
+  carry): a new campaign. Before any research, Move with a carrier and a land unit doesn't load them. As the Humans,
+  Landers I is on a page beside the Ironclad's (its picture); once done the Ironclad carries, and each grade more adds
+  one to its load. As the Martians, Handling I beside the Flying Machine's; in an attack, a carrying Flying Machine
+  that's hit now and then drops its rider: over land it lands hurt, over water it's lost; fewer with each grade.
 - [ ] (round 575) Balloons carry (Carrying menu): send an Observation Balloon and a one-unit land counter (a Sappers
   Lorry) together over the sea; in the attack it rides aboard and Unload works over land only. With
   `[Modern] Carriers=28:2:any` a Construction Vehicle takes 2 one-unit counters by land and sets them down beside it.

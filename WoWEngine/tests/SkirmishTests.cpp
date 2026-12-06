@@ -580,3 +580,40 @@ TEST("carry: a battle skirmish's carrying loads in the seed line (round 574)")
     auto warmap = wow::skirmish::Parse("v2 seed=ABCDEF kind=warmap carry=2:2");     // (a battle's only)
     CHECK(warmap && wow::skirmish::Describe(*warmap).find("carry") == std::string::npos);
 }
+
+// (round 576, V034-PLAN.md 5.10) [Modern] "Carrying research": each side's Landers and Handling grades gate its
+// Ironclads' and Flying Machines' carrying, the Landers' grades add to the boats' load, Handling's lower the drop chance
+TEST("carrying research (round 576): grades gate the carriers, add load, lower the drop chance")
+{
+    namespace wm = wow::warmap;
+    wm::CarryRules r;
+    r.fliers = r.boats = true;
+    CHECK(wm::DropChance(r, true) == 0 && wm::DropChance(r, false) == 0);              // off: no drops
+    CHECK_EQ(wm::CarrierTable(r, true).size(), size_t(2));
+    r.research = true;
+    r.grades[0] = { 0, 0 };                                                            // the player's side: nothing yet
+    r.grades[1] = { 3, 2 };                                                            // the other side's
+    CHECK(wm::CarrierTable(r, true).empty());
+    {
+        const auto t = wm::CarrierTable(r, false);
+        CHECK(wm::FindCarrier(t, wm::IroncladBase) && wm::FindCarrier(t, wm::IroncladBase)->load == 4);   // 2 + grades II, III
+        CHECK(wm::FindCarrier(t, wm::FlyingMachineBase) && wm::FindCarrier(t, wm::FlyingMachineBase)->load == 1);
+    }
+    r.grades[0] = { 1, 1 };
+    {
+        const auto t = wm::CarrierTable(r, true);
+        CHECK(wm::FindCarrier(t, wm::IroncladBase) && wm::FindCarrier(t, wm::IroncladBase)->load == 2);
+    }
+    CHECK_EQ(wm::DropChance(r, true), 30);
+    CHECK_EQ(wm::DropChance(r, false), 15);
+    r.grades[1].handling = 3;
+    CHECK_EQ(wm::DropChance(r, false), 5);
+    r.boatLoad = 5;
+    r.grades[0].lander = 3;
+    { const auto t = wm::CarrierTable(r, true); CHECK(wm::FindCarrier(t, wm::IroncladBase)->load == 5); }   // at most 5
+    // the war map's room by side: the same counter carries for one side and not the other
+    std::map<int, wow::ObjOjd::UnitData> u;
+    wow::ObjOjd::UnitData ic; ic.category = 1; ic.baseType = 19; ic.moveClass = 3; ic.battleUnits = 1; u[19] = ic;
+    r.grades[0] = { 0, 0 };
+    CHECK(wm::CarryRoom(u, { 19, 1, true }, r) == 0 && wm::CarryRoom(u, { 19, 1, false }, r) == 5);
+}

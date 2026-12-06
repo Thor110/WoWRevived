@@ -1080,6 +1080,7 @@ namespace wow
         r.balloons = ini.GetBool("Modern", "Balloons carry", false);
         r.balloonLoad = std::clamp(ini.GetInt("Modern", "Balloon load", 1), 1, 5);
         r.extra = warmap::ParseCarriers(ini.GetString("Modern", "Carriers", ""));
+        r.research = ini.GetBool("Modern", "Carrying research", false);     // (round 576)
         return r;
     }
 
@@ -1118,6 +1119,10 @@ namespace wow
         m->AddCheck(enginetext::CuHold, ini.GetBool("Modern", "Loaded carriers hold fire", true),
                     [this](Button& b) { ini.SetBool("Modern", "Loaded carriers hold fire", b.value != 0); });
         m->SetLastTip(res.String(enginetext::CuHelp));
+        // (round 576) carrying only once researched (from a new game or a save loaded: the research is set up then)
+        m->AddCheck(enginetext::CrRow, ini.GetBool("Modern", "Carrying research", false),
+                    [this](Button& b) { ini.SetBool("Modern", "Carrying research", b.value != 0); });
+        m->SetLastTip(res.String(enginetext::CrTip));
         if (MenuRoom() > 480)
             for (int t : { enginetext::CaHelp, enginetext::CuHelp, enginetext::CaTable }) m->AddTextBlock(m->WrapBlock(res.String(t)));
         m->AddBottomButton(previous, 0x40F);
@@ -1803,6 +1808,7 @@ namespace wow
                            ini.GetInt("Colours", "Messagebox Command", 22));
         map->SetSectorLimits(ini.GetInt("Tweak", "Max units in sector", 15), ini.GetInt("Tweak", "Max boats in sector", 5));
         map->SetCarrying(Carriers());         // (round 564, V034-PLAN.md 5.10)
+        map->SetCarryResearchHours(std::clamp(ini.GetInt("Tweak", "Carrying research hours", 48), 1, 2000));     // (round 576)
         ObjOjd::ManufactureModifiers manufacture;
         manufacture.humanFriend = ini.GetFloat("Tweak", "HumanFriend Manufacture Modifier", 1.0f);
         manufacture.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
@@ -2470,6 +2476,18 @@ namespace wow
                 // (round 477) WoW Engine's own pages: their names and texts (pictures: ResearchScreen::OwnPicture)
                 auto pages = researchPages;
                 pages.try_emplace(warmap::PodPage, ObjOjd::ResearchPageInfo{ enginetext::PdPageName, 0, enginetext::PdPageText });
+                // (round 576) the carriers' research pages, drawn with the Ironclad's and the Flying Machine's own pictures
+                for (bool h : { true, false })
+                {
+                    const Research& r = *map->LocalResearch();
+                    const Research::Item* beside = r.ItemFor(h ? warmap::IroncladBase : warmap::FlyingMachineBase);
+                    if (r.Human() != h || !beside || beside->page < 0 || size_t(beside->page) >= r.Pages().size()) continue;
+                    const auto own = researchPages.find(r.Pages()[size_t(beside->page)].number);
+                    pages.try_emplace(h ? warmap::LanderPage : warmap::HandlingPage,
+                                      ObjOjd::ResearchPageInfo{ h ? enginetext::CrLanderPage : enginetext::CrHandlingPage,
+                                                                own != researchPages.end() ? own->second.picture : 0,
+                                                                h ? enginetext::CrLanderText : enginetext::CrHandlingText });
+                }
                 auto rs = std::make_unique<ResearchScreen>(res, *map->LocalResearch(), std::move(pages), c, rate);
                 if (netMatch && netMatch->playing) rs->SetChoose([map](int item) { map->IssueResearch(item); return true; });
                 Show(std::move(rs));
@@ -3575,8 +3593,13 @@ namespace wow
         s.groups = map->BattleGroups(b.sector);
         // (round 573, V034-PLAN.md 5.10) carried units aboard their carriers in the battle (not in a skirmish's,
         // whose record doesn't hold the carriers' rules)
-        if (const warmap::CarryRules cr = Carriers(); ini.GetBool("Modern", "Carried in battle", true) && !BattleSkirmish())
-            s.carriers = warmap::CarrierTable(cr);      // (round 575: the carrier table)
+        if (const warmap::CarryRules cr = map->CarryingNow(); ini.GetBool("Modern", "Carried in battle", true) && !BattleSkirmish())
+        {
+            s.carriers = warmap::CarrierTable(cr, true);      // (round 575: the carrier table; round 576: each side's,
+            s.otherCarriers = warmap::CarrierTable(cr, false);    // by its research grades, and its drop chance)
+            s.dropChance[0] = warmap::DropChance(cr, true);
+            s.dropChance[1] = warmap::DropChance(cr, false);
+        }
         // (round 574) a skirmish battle's from its seed line (carry=F:B), so its record replays it
         if (const auto& bs = BattleSkirmish(); bs && bs->kind == skirmish::Kind::Battle)
         {
@@ -3584,7 +3607,7 @@ namespace wow
             warmap::CarryRules sr;
             sr.fliers = bs->carryFliers > 0, sr.flierLoad = bs->carryFliers;
             sr.boats = bs->carryBoats > 0, sr.boatLoad = bs->carryBoats;
-            s.carriers = warmap::CarrierTable(sr);
+            s.carriers = s.otherCarriers = warmap::CarrierTable(sr);
         }
         s.carryHold = ini.GetBool("Modern", "Loaded carriers hold fire", true);
         if (BattleSkirmish()) s.carryHold = true;      // (round 574: a skirmish's battle as its record replays it)

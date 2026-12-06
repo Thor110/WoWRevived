@@ -2399,6 +2399,29 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 576
+
+- **The owner, this round: "excellent work, repo upated, continue".** Next of 5.10's rest: the Landers' and Handling
+  research (round 565: "the requirement to research or improve handling strength so that flying machines dont drop
+  machines when shot at, anything dropped might make it if land is below it"; "they would just be simple cheap
+  research options for both factions, extra research options outside the original save format unless it has room
+  for it"). Done as an option, [Modern] "Carrying research" (off): three grades each, on their own pages beside the
+  Ironclad's and the Flying Machine's, drawn with those pages' pictures and written as the owner asked ("correctly
+  repurposing turret space for human factions and training flying machine pilots to carry other units").
+- **What the grades do**: carrying waits for grade I; the Landers' grades add one to the Ironclad's load each (to 5);
+  Handling's lower the chance a hit Flying Machine drops its last rider (30, 15, 5 in 100). A dropped rider lives at
+  half health on dry ground and is lost over water. Only the Flying Machine drops: an Ironclad's riders are in its
+  hull.
+- **The Lander as a unit type of its own** (the Ironclad's hull without turrets, stronger with each grade) is left for
+  6.2: it needs new unit records (and their pictures and models), which is what factions' unit tables bring. Until
+  then the grades are on the Ironclad itself.
+- **Kept as the pod's item is**: the grades are the player's own research added before the save is read, so a save
+  holds them in its research block and an older save reads by its own counts. The computer player isn't given them
+  (its side counts as grade III), as with the pod. Skirmish research generations skip them.
+- **The roll only when the option is on**: no random number is drawn for drops otherwise, so every record and seed
+  replays the same as before. [Tweak] "Carrying research hours" counts in the rules fingerprint only when it isn't 48
+  (as the pods' hours do), so records made before this round are still judged.
+
 ## Round 575
 
 - **The owner, this round: "excellen work, repo update, continue with phase 5".** Next of 5.10's rest: carriers as

@@ -94,10 +94,11 @@ namespace wow
                 const int g = std::clamp(s.generation[side], 1, 3);
                 Research& r = *research[size_t(side)];
                 int enhancements = 0;
-                for (const Research::Item& item : r.Items()) if (item.kind == Research::EnhancementItem) enhancements++;
+                for (const Research::Item& item : r.Items()) if (item.kind == Research::EnhancementItem && !r.Own(item)) enhancements++;
                 const int enhanceDone = (enhancements * (g - 1) + 1) / 2;
                 int seen = 0;
                 r.CompleteWhere([&](const Research::Item& item) {
+                    if (r.Own(item)) return false;      // (round 576: the engine's own, as the original's generations knew them not)
                     if (item.kind == Research::EnhancementItem) return seen++ < enhanceDone;
                     if (item.kind == Research::TriggerItem) return g >= 2;
                     return item.type != 0 && SkirmishGeneration(item.type) <= g;

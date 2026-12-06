@@ -90,6 +90,8 @@ namespace wow
                  const ObjOjd::ResearchModifiers& modifiers, bool playingHuman, Listener listener);
 
         bool Human() const { return human; }
+        // (round 576) an item of WoW Engine's own (AddOwnItem): the skirmishes' research generations leave them be
+        bool Own(const Item& item) const { return ownTexts.count(item.number) > 0; }
         bool Local() const { return local; }
         const std::vector<Item>& Items() const { return items; }
         const std::vector<Plan>& Plans() const { return plans; }
