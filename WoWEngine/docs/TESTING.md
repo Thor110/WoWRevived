@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 580) Skirmish, More choices, Seeds: play "Carrying - Martians.txt": two Flying Machines with a Handling
+  Machine hung under each ("x2" beside it); Unload sets them down. Then "Carrying - Humans.txt": two Ironclads with a
+  unit on deck ("x3"), Unload near the shore. Modern Gameplay, Carrying: Carried units in battle at its middle step
+  shows the icon instead; the menu fits 640 x 480.
 - [ ] (round 579) Watch the last skirmish again and press Enter part way: "Joined at m:ss" and the battle is
   yours; finish it, then Watch it again plays the whole, the same. F12 in a campaign battle and in a skirmish: each
   "kept in Favourites.txt", and the seed book lists them first. Demo battles and The battles' choices fit 640 x 480.

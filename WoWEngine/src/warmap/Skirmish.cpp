@@ -514,6 +514,27 @@ namespace wow
                                  : SkirmishForcesStacked(s.seed, "garrison", sector, defenders, budget * s.garrison / 100.0, 0, generationOf(defenders), s.perObject, StackMost(s.garrison), defendChoices);
         const int attackers = old ? SkirmishForces(s.seed, "attackers", sector, !defenders, budget, s.from, generationOf(!defenders), s.perObject, attackChoices)
                                   : SkirmishForcesStacked(s.seed, "attackers", sector, !defenders, budget * s.attack / 100.0, s.from, generationOf(!defenders), s.perObject, StackMost(s.attack), attackChoices);
+        // (round 580, V034-PLAN.md 5.10) the draws leave boats out (they need a coast), so the Humans' one carrier, the
+        // Ironclad, never came into a skirmish battle: one named in attackunits= comes in when carry= gives boats a load
+        // and the sector isn't landlocked, past the land force (a line that names none makes the forces as before)
+        if (s.carryBoats > 0 && !warmap::Landlocked(sector))
+        {
+            const int f = (!defenders ? PlayersHuman() : OtherIsHuman()) ? 0 : 1;
+            const auto named = skirmish::UnitChoices(s.attackUnits);
+            for (const auto& [base, count] : named)
+            {
+                auto u = unitData.find(base);
+                if (u == unitData.end() || u->second.moveClass != 3 || u->second.faction != f || u->second.category != 1) continue;
+                const int type = SkirmishType(base, generationOf(!defenders));
+                for (int i = 0; i < count; i++)
+                {
+                    if (!HasRoom(false, sector, 1, !defenders)) break;
+                    const int k = AddObject(type, sector, !defenders, 0, s.perObject);
+                    if (k < 0) break;
+                    counters[size_t(k)].previous = s.from;
+                }
+            }
+        }
         makingSkirmish = false;
         // (round 574, V034-PLAN.md 5.10, carry=) the attackers came in as one carried group: their carriers carrying,
         // their land units riding, on one route of their own, so the battle seats them as a war map arrival's are

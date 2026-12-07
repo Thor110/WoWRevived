@@ -770,6 +770,10 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     (type:load:where) for a mod's own; a column in units.txt with 6.2
   - (round 565) this rest of 5.10 is an extra step after Phase 5, before Phase 6 (the owner: "we will do that after this
     phase as an extra step before the next phase because it should fit simple and make the game much better")
+  - Done (round 580): the carried unit drawn as its model with its carrier ([Modern] "Riders drawn", the Carrying
+    menu's three-step Carried units in battle row); Ironclads named in a skirmish battle's attackunits= with carry=;
+    Multiverse\Seeds\Carrying - Humans.txt and Carrying - Martians.txt, a battle to try carrying as each side. 5.10's
+    rest is done but the Lander as a unit type of its own and a faction's own research layout, both with 6.2.
   - (round 566, the owner: "make sure that the research options and pages all get sub pages so that as many research
     options as can exist can be displayed properly, similar to the UI scaling for the menu and hud"; "custom factions
     research menus could be completely custom as per the engines system") In the same extra step, with the three new

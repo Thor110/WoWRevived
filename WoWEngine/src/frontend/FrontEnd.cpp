@@ -1148,8 +1148,19 @@ namespace wow
         m->SetLastTip(res.String(enginetext::CaTable));
         load(enginetext::CaBalloonLoad, "Balloon load", 1);
         // (round 573) in battle: riding aboard, and holding fire loaded
-        m->AddCheck(enginetext::CuBattle, ini.GetBool("Modern", "Carried in battle", true),
-                    [this](Button& b) { ini.SetBool("Modern", "Carried in battle", b.value != 0); });
+        // (round 580) one row for two settings, so the menu keeps its size: off, aboard as an icon, aboard as a model
+        // ([Modern] "Carried in battle" and "Riders drawn")
+        {
+            const std::string row = res.String(enginetext::CuBattleRow);
+            const std::string looks[3] = { res.String(enginetext::DsOff), res.String(enginetext::CuRidersIcon), res.String(enginetext::CuRidersModel) };
+            const int now = !ini.GetBool("Modern", "Carried in battle", true) ? 0 : ini.GetBool("Modern", "Riders drawn", true) ? 2 : 1;
+            m->AddSlider(now, 2, [row, looks](int v) { return enginetext::FillText(row, looks[std::clamp(v, 0, 2)]); },
+                [this](Button& b) {
+                    ini.SetBool("Modern", "Carried in battle", b.value != 0);
+                    if (b.value) ini.SetBool("Modern", "Riders drawn", b.value == 2);
+                });
+            m->WidenLast();
+        }
         m->SetLastTip(res.String(enginetext::CuHelp));
         m->AddCheck(enginetext::CuHold, ini.GetBool("Modern", "Loaded carriers hold fire", true),
                     [this](Button& b) { ini.SetBool("Modern", "Loaded carriers hold fire", b.value != 0); });
@@ -3750,6 +3761,7 @@ namespace wow
             s.carriers = s.otherCarriers = warmap::CarrierTable(sr);
         }
         s.carryHold = ini.GetBool("Modern", "Loaded carriers hold fire", true);
+        s.riderModels = ini.GetBool("Modern", "Riders drawn", true);     // (round 580)
         if (BattleSkirmish()) s.carryHold = true;      // (round 574: a skirmish's battle as its record replays it)
         // (round 552, V034-PLAN.md 5.1) a battle skirmish's sides=3 or 4: the computer's attacking unit objects (those
         // that came from a sector, when the base isn't the computer's) dealt out in turn among sides 1 to sides-1, each

@@ -66,6 +66,8 @@ older line, record and seed reads and plays as it did:
   upgrades it, as the draws do). Count 0: never in that side's force. Count N: exactly N counters of it, made first
   (their cost comes off the force's budget; past the sector's room they're cut as any are). A type not named is
   drawn from the seed as before. A list may name both factions' types; each side takes its own faction's.
+  Boats are never drawn; (round 580) a boat named here (the Ironclad, 19) comes into a battle's attacking force when
+  `carry=` gives boats a load and the sector isn't landlocked, past the land force, its riders aboard.
 - `sides=N` (round 552, V034-PLAN.md 5.1; a battle's, 2-4, written only past 2): the computer's attacking unit
   objects dealt out in turn among sides 1 to N-1, each the others' enemy as well as the player's. Each added side
   comes in by another of the sector's entry points (the original's table) and is drawn turned round the colour wheel

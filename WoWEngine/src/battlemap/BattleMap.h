@@ -140,6 +140,7 @@ namespace wow
             std::vector<warmap::CarrierEntry> otherCarriers;
             int dropChance[2] = { 0, 0 };
             bool carryHold = true;
+            bool riderModels = true;    // (round 580) the rider drawn as its model under (on) its carrier; false, round 573's icon
             uint16_t date[6] = {};      // (round 551) the war map's date as the battle starts (its DtTm words), for the replay clock
             int walkDrawing = 3;    // [Modern] "Walk about drawing": 0 the cut-outs (326), 1 in 3D (545), 2 units as models (546), 3 buildings too (547)
             // (round 497, V034-PLAN.md 2.10) [Modern] "Placement hologram": a building placed from the Build List
@@ -559,7 +560,14 @@ namespace wow
         void Unload(int carrierId);                         // BattleUnload: its riders placed round it and started
         void RidersGo(const Unit& carrier, bool died);      // the carrier gone: its riders die or leave with it
         bool AnyUnload() const;
-        void DrawRiders(Canvas& canvas) const;              // the last rider aboard each carrier, its icon and count                             // a selected carrier of the player's can unload now
+        void DrawRiders(Canvas& canvas) const;              // the last rider aboard each carrier, its icon and count
+        // (round 580, V034-PLAN.md 5.10, the owner: "just make it look like the flying machines are carrying the other
+        // units") each riding type's own model, made once as the riders go aboard and only drawn (posed under its
+        // carrier each frame, nothing in play reads it); its palette slot with it
+        struct RiderModel { std::unique_ptr<WofInstance> wof; int slot = 0; bool ownLook = false; };
+        mutable std::map<int, RiderModel> riderModels;
+        void MakeRiderModels();
+        void DrawRiderModel(Canvas& canvas, const Unit& carrier, size_t carrierIndex, const Aboard& rider) const;                             // a selected carrier of the player's can unload now
         static constexpr int UnloadParam = 0x7301, UnloadIcon = 0x2D;   // the popup's Unload (the engine's own param)
         void EngineSound(Unit& u);                              // 0x491450
         // Each group's target (+0x2C, -1 a point: +0x40..+0x48) and where it was last aimed (+0x34..+0x3C), its mode

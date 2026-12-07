@@ -211,6 +211,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 577 | 577 (the engine at 383) | - | - | WoWEngine only: the research screen in pages; Pods and research menu (5.10) |
 | 578 | 578 (the engine at 383) | - | - | WoWEngine only: the Windows and macOS builds fixed, tools/platform-check.sh (5.12) |
 | 579 | 579 (the engine at 383) | - | - | WoWEngine only: replays joined part way, a favourite from any battle (5.14) |
+| 580 | 580 (the engine at 383) | - | - | WoWEngine only: carried units drawn with their carrier, Humans carrying in skirmishes, the carrying seeds (5.10 done) |
 | 576 | 576 (the engine at 383) | - | - | WoWEngine only: carrying research, the Landers' and Handling grades (5.10) |
 | 575 | 575 (the engine at 383) | - | - | WoWEngine only: carriers as table entries, Observation Balloons carry, [Modern] "Carriers" (5.10) |
 | 574 | 574 (the engine at 383) | - | - | WoWEngine only: carrying in skirmish battles (carry=), riders set down beside their carrier (5.10) |

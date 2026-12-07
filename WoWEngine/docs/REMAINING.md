@@ -1,16 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 579): what's left of v0.3.4
+## Now (round 580): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
-round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step below (5.12, the Windows and macOS builds, done in round 578; 5.14's rest in round 579).
+round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step below (5.12, the Windows and macOS builds, done in round 578; 5.14's rest in round 579; 5.10's rest in round 580).
 
 **The extra step after Phase 5** (before Phase 6):
-- 5.10's rest: the carried unit hung under its carrier as a model (round 573 shows its icon; skirmish battles carry
-  since round 574; the Landers' and Handling research
-  since round 576, the Lander as a unit type of its own with 6.2; the research screen in pages since round 577, a faction's own
-  layout with 6.2); a save made to try carrying with each side.
 - 5.11: the menu editor on Ctrl+F11; the F1-F5 views in the war map editor (the wheel adding resources); new war map
   views on the free function keys; keys bound to scripts as macros.
 - 5.13: the map's own buildings: staying destroyed with the save, buildable from the Build List, rebuilt over time

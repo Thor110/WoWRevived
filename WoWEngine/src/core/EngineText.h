@@ -251,8 +251,9 @@ namespace wow::enginetext
         CrHandlingPage, CrHandlingText, CrHandling, CrHandlingIng, CrHandlingDone,                            // 2498-2502 (round 576)
         RsMore, RsTabs, RsRow, RsTip,                                                                         // 2503-2506 (round 577)
         PqMenu, PqTip, PqPodHours, PqPodHoursTip, PqCarryHours, PqCarryHoursTip,                             // 2507-2512 (round 577)
-        KyFavourite, RjRow, RjTip, RjHint, RjJoined, RjFavoured, DmChoices,                                   // 2513-2519 (round 578)
-        Last = 2519,
+        KyFavourite, RjRow, RjTip, RjHint, RjJoined, RjFavoured, DmChoices,                                   // 2513-2519 (round 579)
+        CuBattleRow, CuRidersIcon, CuRidersModel,                                                             // 2520-2522 (round 580)
+        Last = 2522,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1129,6 +1130,9 @@ namespace wow::enginetext
         { PqPodHoursTip, { "With Pod requests: researched, the hours the Martians' research for Pods from Mars takes. Taken as a game starts.", "Avec les demandes de capsules par recherche, la durée en heures de la recherche Capsules de Mars. Prise au début d'une partie.", "Bei Kapselanforderungen durch Forschung die Stunden, die die Forschung Kapseln vom Mars dauert. Gilt ab Spielbeginn.", "Con le richieste di capsule per ricerca, le ore che dura la ricerca Capsule da Marte. Presa all'inizio della partita.", "Con las peticiones de cápsulas por investigación, las horas que dura la investigación Cápsulas de Marte. Se toma al empezar la partida." } },
         { PqCarryHours, { "Carriers' research grade: %s hours", "Grade de recherche des transporteurs : %s heures", "Forschungsstufe der Träger: %s Stunden", "Grado di ricerca dei trasportatori: %s ore", "Grado de investigación de transportes: %s horas" } },
         { KyFavourite, { "Keep this battle as a favourite", "Garder cette bataille en favori", "Diese Schlacht als Favorit behalten", "Tieni questa battaglia tra i preferiti", "Guardar esta batalla como favorita" } },
+        { CuBattleRow, { "Carried units in battle: %s", "Unités transportées en bataille : %s", "Getragene Einheiten in der Schlacht: %s", "Unità trasportate in battaglia: %s", "Unidades transportadas en batalla: %s" } },
+        { CuRidersIcon, { "aboard, shown as an icon", "à bord, en icône", "an Bord, als Symbol", "a bordo, come icona", "a bordo, como icono" } },
+        { CuRidersModel, { "aboard, seen with their carrier", "à bord, visibles avec leur transporteur", "an Bord, mit ihrem Träger zu sehen", "a bordo, visibili con il trasportatore", "a bordo, visibles con su transporte" } },
         { DmChoices, { "The battles' choices", "Les choix des batailles", "Die Wahl der Schlachten", "Le scelte delle battaglie", "Las opciones de las batallas" } },
         { RjRow, { "Join replays: %s", "Rejoindre les rediffusions : %s", "Wiederholungen übernehmen: %s", "Entra nei replay: %s", "Unirse a las repeticiones: %s" } },
         { RjTip, { "On, Enter while a replay plays takes it over from that moment: the record's orders so far stand and you play on; the record goes on from there as a skirmish of your own. Off, a replay only plays.", "Activé, Entrée pendant une rediffusion la reprend à cet instant : les ordres de l'enregistrement jusque-là restent et vous jouez la suite ; l'enregistrement continue ensuite comme votre propre escarmouche. Désactivé, une rediffusion ne fait que se jouer.", "Ein: Eingabe während einer Wiederholung übernimmt sie ab diesem Moment: die Befehle der Aufzeichnung bis dahin bleiben und Sie spielen weiter; die Aufzeichnung geht dann als Ihr eigenes Gefecht weiter. Aus: eine Wiederholung wird nur abgespielt.", "Attivo, Invio durante un replay lo prende in mano da quel momento: gli ordini della registrazione fin lì restano e tu continui a giocare; la registrazione prosegue poi come una tua schermaglia. Disattivo, un replay si limita a scorrere.", "Activado, Intro durante una repetición la toma desde ese momento: las órdenes de la grabación hasta entonces quedan y sigues jugando; la grabación continúa como una escaramuza propia. Desactivado, una repetición solo se reproduce." } },

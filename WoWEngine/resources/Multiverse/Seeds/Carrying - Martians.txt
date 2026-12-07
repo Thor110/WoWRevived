@@ -1,0 +1,4 @@
+# (round 580) A battle to try carrying as the Martians: two Flying Machines come in with two Handling Machines
+# slung under each, and set them down (right click a loaded carrier: Unload). The seed book lists it (the Skirmish
+# menu's More choices, Seeds); its first line that isn't a comment is the line played.
+v2 seed=7C3A-11B2-5D40-1 kind=battle faction=1 civil=0 defends=0 sector=10 from=9 hour=12 size=0 base=0 gen=2,2 per=0 balance=0 attack=100 garrison=30 carry=2:0 attackunits=71:2,77:2

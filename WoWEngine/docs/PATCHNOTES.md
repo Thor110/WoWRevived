@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-580 (round 580, v0.3.4 update 580)
+
+- **Carried units seen with their carrier** (V034-PLAN.md 5.10): the last unit aboard is drawn as its own model,
+  slung low under a Flying Machine or Balloon, on an Ironclad's deck, with how many ride it. [Modern] "Riders drawn"
+  (1; 0 the counter's icon, as round 573). The Carrying menu's **Carried units in battle** row now has three steps:
+  off, aboard with the icon, aboard with the model.
+- **The Humans carry in skirmish battles**: an Ironclad named in attackunits= (19) comes in, its riders aboard, when
+  carry= gives boats a load and the sector has a coast (before, the draws left boats out and the Humans never carried).
+- **Try carrying with each side**: two seed lines come with the game, Multiverse\Seeds\Carrying - Humans.txt and
+  Carrying - Martians.txt, in the seed book (Skirmish, More choices, Seeds).
+- Underneath: BattleMap::MakeRiderModels / DrawRiderModel (a WofInstance per riding type, at 0.6 of its scale, posed
+  with the carrier's heading); WarMap::MakeSkirmishBattle's named boats; make_release.py copies Multiverse\Seeds.
+- Fixed in the docs: round 578's headings in DECISIONS.md and here had been lost.
+
 ## WoWEngine-update-579 (round 579, v0.3.4 update 579)
 
 - **Join a replay part way** (V034-PLAN.md 5.14): Enter while a skirmish's replay plays takes it over from that
@@ -25,7 +39,7 @@ announcement.
   dropped, the HUD shown); FrontEnd::ReplayKey, KeepFavourite, KeepSeedLine (KeepDemoLine's, for any line),
   DemoChoicesMenu.
 
- (round 578, v0.3.4 update 578)
+## WoWEngine-update-578 (round 578, v0.3.4 update 578)
 
 - **The Windows and macOS builds fixed** (V034-PLAN.md 5.12). Windows had failed since round 567 on one line of
   wowdump: a variable named `far`, which windows.h turns into nothing. Every such name (`far`, `near`) is renamed

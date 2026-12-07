@@ -276,3 +276,4 @@ new lines go at the end.
 - The research screen goes into pages where it has more than fits (a folder's tabs, a page's text): Tabs 1 of 2 >>, More >>. Pods and research is a new menu under Modern Gameplay, which fits 640 x 480 again.
 - The Windows and macOS builds are fixed (a name Windows' headers swallow, a test that read a vector already gone, the Mac building every file at once). In the battle map editor, undoing a fractal stamp no longer takes your roads with it.
 - A replay can be joined part way: press Enter while it plays and the battle is yours from there, its record whole. F12 keeps any battle as a favourite, a campaign's too.
+- Carried units are seen with their carrier now: a Handling Machine slung under its Flying Machine, a unit on an Ironclad's deck. The Humans' Ironclads carry in skirmish battles too, and two battles to try carrying with each side are in the seed book (Skirmish, More choices, Seeds).

@@ -2399,6 +2399,25 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 580
+
+- **The owner, this round: "excellent work, repo updated, continue".** The last of 5.10's rest (round 563: "reuse the
+  scaffolding from human blimps maybe or just make it look like the flying machines are carrying the other units";
+  round 564: "it should be simple and look good"): the carried unit drawn as its model with its carrier, and a save to
+  try carrying with each side.
+- **The model, smaller and low**: drawn full size it sat over the Flying Machine and hid it, two machines in one place.
+  At six tenths of its size and slung low under a flier (on the deck of an Ironclad) it reads as a load, with the
+  count beside it. It is drawn after the land's objects, as the labels are, so it can't fall behind its carrier.
+- **One row for two settings**: the Carrying menu was full at 640 x 480, so Carried in battle and Riders drawn share
+  a three-way row (off; aboard with the icon; aboard with the model) rather than a row taken away.
+- **The Humans couldn't carry in a skirmish battle**: the skirmish draws leave boats out (they need a coast), and the
+  Ironclad is the Humans' only carrier, so carry=0:N did nothing. An Ironclad named in attackunits= now comes in when
+  carry= gives boats a load and the sector has a coast; a line that names none makes its forces as before, so every
+  kept record and seed plays the same.
+- **The save is two seed lines**, not campaign saves: a seed line is what the game keeps for a battle and plays from
+  the seed book, and it doesn't hang on a campaign's progress. Multiverse\Seeds\Carrying - Humans.txt (two Ironclads,
+  three aboard each, sector 1) and Carrying - Martians.txt (two Flying Machines, two Handling Machines each, sector 10).
+
 ## Round 579
 
 - **The owner, still: "see if you can wrap up what remains before phase 6 next".** 5.14's rest (round 572: "replay
@@ -2416,6 +2435,7 @@ answers. Each round adds what its conversation settled.
 - **The Demo battles menu was over 640 x 480** before this round's row; its seven battle choices are moved to a page
   of their own rather than any row taken away.
 
+## Round 578
 
 - **The owner, this round: "excellent work, repo updated, see if you can wrap up what remains before phase 6
   next".** The extra step after Phase 5 taken a round at a time; first 5.12, the Windows and macOS CI (round 568:

@@ -399,6 +399,11 @@ def main():
         (out / 'Multiverse' / 'Scripts').mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, out / 'Multiverse' / 'Scripts' / source.name)
         print('  Multiverse/Scripts/' + source.name)
+    # (round 580) the seed lines to try things with (carrying as each side), in Multiverse\\Seeds where the seed book finds them
+    for source in sorted((ROOT / 'resources' / 'Multiverse' / 'Seeds').glob('*.txt')):
+        (out / 'Multiverse' / 'Seeds').mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, out / 'Multiverse' / 'Seeds' / source.name)
+        print('  Multiverse/Seeds/' + source.name)
     # (round 559) the example menu layouts (WoWEngine.ini), in the main folder's Menus: copied in as WoWEngine.ini
     for source in sorted((ROOT / 'resources' / 'Menus').glob('*')):
         if source.suffix.lower() in ('.ini', '.txt'):

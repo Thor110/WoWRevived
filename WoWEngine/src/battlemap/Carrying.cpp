@@ -56,6 +56,58 @@ namespace wow
         std::erase_if(units, [&](const Unit& u) { return riding[size_t(u.group)] != 0; });
         // their places as the war map had them aren't kept: they set down where the carrier is
         for (Aboard& a : aboard) a.unit.x = a.unit.y = 0.0f;
+        MakeRiderModels();
+    }
+
+    // (round 580) each riding type's model, as AddRenderer makes a unit's (its WOF at its type's scale); a type drawn as
+    // something else (an IOB or a sprite) keeps round 573's icon
+    void BattleMap::MakeRiderModels()
+    {
+        if (!setup.riderModels || !setup.units) return;
+        for (const Aboard& a : aboard)
+        {
+            if (riderModels.count(a.unit.type)) continue;
+            RiderModel& r = riderModels[a.unit.type];
+            const auto u = setup.units->find(a.unit.type);
+            if (u == setup.units->end()) continue;
+            const int gtype = u->second.field28;
+            const GType* g = res.FindGType(gtype);
+            if (!g || g->gclass != 2) continue;
+            r.ownLook = CivilOwnLook(gtype, -1);
+            const std::vector<uint8_t>& f = WofFile(gtype, r.ownLook);
+            if (f.empty()) continue;
+            float scale = 65536.0f;
+            int follow = 0;
+            if (setup.six)
+                if (auto six = setup.six->find(gtype); six != setup.six->end()) { scale = six->second.a; follow = six->second.c; }
+            // smaller than when it walks, so the carrier shows round it (a slung load, not a second unit)
+            scale = float(int(float(int(scale)) * u->second.scale * 0.6f));
+            try { r.wof = std::make_unique<WofInstance>(f, scale, follow); }
+            catch (const std::exception&) { r.wof.reset(); continue; }
+            r.slot = g->paletteSlot;
+        }
+    }
+
+    // (round 580) the rider's model posed with its carrier: a flier's (lifted) hangs low under
+    // it, as if slung; a boat's or anything on the ground stands on its deck. Drawn after the land and its objects, so
+    // over them, as the labels are
+    void BattleMap::DrawRiderModel(Canvas& canvas, const Unit& c, size_t index, const Aboard& a) const
+    {
+        auto it = riderModels.find(a.unit.type);
+        if (it == riderModels.end() || !it->second.wof) return;
+        RiderModel& r = it->second;
+        const int ix = int(c.x), iy = int(c.y);
+        const int ground = land.HeightAt(ix, iy);
+        const bool flies = c.drive.lift > 24.0f;
+        const int z = flies ? ground + int(c.drive.lift * 0.15f) : ground + int(c.drive.lift) + 18;
+        r.wof->Transform(land, c.heading & 0xFFF, ix, iy + (flies ? 0 : 2), z);
+        ViewObject v{ iy, ix, 0, nullptr, nullptr, r.slot };
+        v.unit = int(index);
+        v.ownLook = r.ownLook;
+        const ShadeTable* shade = ShadeFor(v);
+        if (!shade) return;
+        TerrainView::Target t{ canvas.Pixels(), canvas.Width(), 0, 0, canvas.Width(), canvas.Height() };
+        r.wof->Draw(sun, *shade, t, -scrollX, -scrollY, {}, setup.wofBrightness, 1.0f);
     }
 
     // where a carrier can set its riders down, by its entry's where (round 575): over land, its own cell dry (a
@@ -203,6 +255,19 @@ namespace wow
             for (const Aboard& a : aboard)
                 if (a.carrier == c.id) last = &a;
             if (!last) continue;
+            // (round 580) its model under (on) the carrier, the count beside it; round 573's icon where there's no model
+            if (setup.riderModels)
+                if (auto m = riderModels.find(last->unit.type); m != riderModels.end() && m->second.wof)
+                {
+                    DrawRiderModel(canvas, c, size_t(&c - units.data()), *last);
+                    if (c.riders > 1)
+                    {
+                        int sx = 0, sy = 0;
+                        UnitScreen(c, sx, sy);
+                        canvas.DrawString(0x72, "x" + std::to_string(c.riders), { sx - 20, sy - 44, 40, 14 }, TextCentreX);
+                    }
+                    continue;
+                }
             auto t = setup.units->find(last->unit.type);
             const int frame = t == setup.units->end() ? 0 : t->second.counterFrame;
             const IndexedImage* image = res.GetFrame(0x76, frame);
