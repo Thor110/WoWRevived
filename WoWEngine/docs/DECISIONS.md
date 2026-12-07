@@ -2399,7 +2399,23 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
-## Round 578
+## Round 579
+
+- **The owner, still: "see if you can wrap up what remains before phase 6 next".** 5.14's rest (round 572: "replay
+  it quickly or join it with a favourite seeds system and recent seeds system"; "randomly pause an idle screen
+  battle, or any old battle"): joining a replay part way and a favourite from any battle.
+- **Joining keeps one record**: the replay's orders up to the moment, then the player's, with the replay's checksums
+  up to then; so the joined game's record replays the whole and checks itself (tried: every checksum agrees, across
+  the join). A replay begun with the computer on both sides has the player's side taken at the join, as a demo's
+  Enter does.
+- **A campaign battle's favourite is a battle skirmish's line**, not a copy of the save: a seed line is what the
+  seed book holds and plays. It keeps what the battle is (the sector it's fought on, the side, attacking or holding,
+  the hour) and leaves the forces to a fresh seed, which the note on screen says.
+- **F12**, as the owner asked for F11 and F12 to be put to use (round 568), in [Keys] so it can be moved; F still
+  keeps a demo's, as before.
+- **The Demo battles menu was over 640 x 480** before this round's row; its seven battle choices are moved to a page
+  of their own rather than any row taken away.
+
 
 - **The owner, this round: "excellent work, repo updated, see if you can wrap up what remains before phase 6
   next".** The extra step after Phase 5 taken a round at a time; first 5.12, the Windows and macOS CI (round 568:

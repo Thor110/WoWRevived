@@ -388,7 +388,16 @@ namespace wow
         // system") a demo's own keys ([Modern] "Demo battle keys"): Space holds it, Enter takes it over (again for the
         // other side, until the first order), R plays it again, F keeps it as a favourite
         bool DemoKey(int key);
-        void KeepDemoLine(const char* file, size_t most);   // the demo's seed line, dated, at the end of SaveGame\<file>
+        void KeepDemoLine(const char* file, size_t most);
+        // (round 578, V034-PLAN.md 5.14) a seed line, dated, at the end of SaveGame\<file> (KeepDemoLine's, any line)
+        void KeepSeedLine(const char* file, size_t most, const skirmish::Settings& s);
+        // (round 578) a replay joined part way (Enter, [Modern] "Join replays"); any battle kept as a favourite ([Keys]
+        // "Battle keep favourite", F12): a skirmish's own line, a campaign battle's sector and sides as a battle line
+        bool ReplayKey(int key);
+        void KeepFavourite();
+        int BoundFavouriteKey() const;
+        bool replayNote = false;
+        int replayNoteTicks = 0;        // the note's updates left (0: until the player's first order, or the battle's end)        // the replay's hint (or the joined note) in demoLines, cleared as demoTaken's is   // the demo's seed line, dated, at the end of SaveGame\<file>
         int demoTaken = -1;                     // the side a taken-over demo's player has (0 its own, 1 the other)
         size_t demoTakenAt = 0;                 // the record's length when it was last taken or swapped
         bool demoKept = false;                  // its line already in Demos.txt
@@ -558,6 +567,7 @@ namespace wow
         void LayOutMenu(class Menu& menu);
         bool MenuFileCommand(const Command& command);
         std::unique_ptr<Screen> DemoMenu(int previous);     // (round 560, frontend/DemoMenu.cpp)
+        std::unique_ptr<Screen> DemoChoicesMenu(int previous);   // (round 578) its battles' choices
         bool DemoMenuCommand(const Command& command);
         std::string MenuFileCaption(const MenuFileRow& row) const;
         static constexpr int CmdColourMore = 0x90B5;     // (round 555) the Colours page's More colours: the other sides, text, made earths

@@ -47,6 +47,7 @@ namespace wow
             { "Battle minimap", SDLK_TAB, KyMinimap }, { "Battle zoom in", SDLK_EQUALS, KyZoomIn },
             { "Battle zoom out", SDLK_MINUS, KyZoomOut }, { "Battle zoom reset", SDLK_R, KyZoomReset },
             { "Battle build list", SDLK_B, KyBuildList }, { "Battle large map", SDLK_M, KyBigMap },
+            { "Battle keep favourite", SDLK_F12, KyFavourite },     // (round 578, V034-PLAN.md 5.14: any battle's)
         };
         // (round 385) the battle map editor's keys (the ground under the mouse; only while the editor's on)
         static const std::vector<KeyAction> BattleEditor = {

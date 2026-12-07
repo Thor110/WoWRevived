@@ -805,7 +805,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   seeds system"; "randomly pause an idle screen battle, or any old battle") Demo battles paused (Space), taken over
   (Enter, again for the other side until the first order), played again (R), kept as favourites (F); Demos.txt and
   Favourites.txt in the seed book; the Pause key in any battle but a network match's; the take an order, so the record
-  replays it. Left: joining a replay part way (the playback handed to live orders), a favourite kept from any battle.
+  replays it. Done (round 579): joining a replay part way (Enter, [Modern]
+  "Join replays": the playback handed to live orders, one record), a favourite kept from any battle (F12, [Keys]
+  "Battle keep favourite").
 - [ ] 5.13 (round 569, the owner: "can regular buildings and things like pods be destroyed if you attack them long
   enough, if not this should also become possible through a toggle ... destroyable and stored in the saves"; "people
   could turn off and on through boolean extra layer settings for mods to see what obj,ojd or buildings can be built,

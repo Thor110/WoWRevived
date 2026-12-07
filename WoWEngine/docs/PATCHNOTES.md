@@ -8,7 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
-## WoWEngine-update-578 (round 578, v0.3.4 update 578)
+## WoWEngine-update-579 (round 579, v0.3.4 update 579)
+
+- **Join a replay part way** (V034-PLAN.md 5.14): Enter while a skirmish's replay plays takes it over from that
+  moment. The record's orders so far stand, you play on, and the game is yours from there (its result, history line
+  and record); that record replays the whole thing, the replay's part then yours (tried: joined at 0:13, its 20
+  checksums agree to the end). A replay says so at the top: "A replay. Enter: join it from here. F12: a favourite."
+  On by default: **Join replays** ([Modern] "Join replays", the Demo battles menu).
+- **A favourite from any battle**: F12 ([Keys] "Battle keep favourite") keeps the battle in SaveGame\Favourites.txt,
+  which the seed book lists first. A skirmish's battle (played, replayed or a demo) keeps its own seed line; a
+  campaign's or a war map skirmish's battle keeps its sector, your side, who holds it and its hour as a battle
+  skirmish's line, the rest drawn from a fresh seed.
+- **Fixed**: the Demo battles menu ran off the screen at 640 x 480 (heading and Previous Menu out of sight). Its
+  battle choices are on their own page, **The battles' choices**.
+- Underneath: BattleMap::JoinPlayback (the record's orders so far handed back, the checks and the record's ending
+  dropped, the HUD shown); FrontEnd::ReplayKey, KeepFavourite, KeepSeedLine (KeepDemoLine's, for any line),
+  DemoChoicesMenu.
+
+ (round 578, v0.3.4 update 578)
 
 - **The Windows and macOS builds fixed** (V034-PLAN.md 5.12). Windows had failed since round 567 on one line of
   wowdump: a variable named `far`, which windows.h turns into nothing. Every such name (`far`, `near`) is renamed

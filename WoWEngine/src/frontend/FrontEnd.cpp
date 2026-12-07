@@ -2869,6 +2869,11 @@ namespace wow
     {
         if (!skirmishActive) return;
         if (std::string(file) == "Demos.txt") demoKept = true;
+        KeepSeedLine(file, most, *skirmishActive);
+    }
+
+    void FrontEnd::KeepSeedLine(const char* file, size_t most, const skirmish::Settings& s)
+    {
         namespace fs = std::filesystem;
         const fs::path folder = SaveFolder(), path = folder / file;
         std::error_code ec;
@@ -2885,10 +2890,85 @@ namespace wow
         const std::time_t now = std::time(nullptr);
         char date[32] = {};
         std::strftime(date, sizeof date, "%Y-%m-%d %H:%M", std::localtime(&now));
-        lines.push_back(std::string(date) + "  " + skirmish::Describe(*skirmishActive));
+        lines.push_back(std::string(date) + "  " + skirmish::Describe(s));
         if (most && lines.size() > most) lines.erase(lines.begin(), lines.end() - std::ptrdiff_t(most));
         std::ofstream out(path, std::ios::binary | std::ios::trunc);
         for (const std::string& l : lines) out << l << "\r\n";
+    }
+
+    // (round 578, V034-PLAN.md 5.14, the owner: "replay it quickly or join it with a favourite seeds system") Enter while
+    // a skirmish's replay plays: the replay joined from that tick. The record's orders so far stay as the new record's
+    // start (with their checksums), the player's orders are taken from the next tick and recorded after them, so the
+    // joined game's own record replays the same: the original's part, then the player's. A record with the computer on
+    // both sides at that moment (an arena's, a demo's before its take) has the player's side taken, as a demo's Enter.
+    bool FrontEnd::ReplayKey(int key)
+    {
+        if (!screen || screen->Id() != BattleMap::Id || netMatch || demo) return false;
+        if (key != int(SDLK_RETURN) && key != int(SDLK_KP_ENTER)) return false;
+        auto* b = static_cast<BattleMap*>(screen.get());
+        if (!skirmishActive || !skirmishReplay || !b->PlayingBack() || !ini.GetBool("Modern", "Join replays", true)) return false;
+        skirmishRecord = b->JoinPlayback();
+        skirmishSums.clear();
+        for (const auto& sum : skirmishReplaySums) if (sum.first <= b->Tick()) skirmishSums.push_back(sum);
+        skirmishEndTick = -1;
+        skirmishEndCommand = 0;
+        skirmishBothAi = replayBothAi;
+        skirmishCheats = skirmishReplayCheats;
+        b->RecordTo(&skirmishRecord, &skirmishSums);
+        skirmishReplay.reset();         // (a game of its own from here: its history line and record at the result)
+        skirmishStarted = std::chrono::steady_clock::now();
+        b->SetWatchPaused(false);
+        if (b->AiSides() == 3) { game::Command c; c.code = game::BattleTakeSide; c.args[0] = 0; b->Issue(c); }
+        char at[16];
+        std::snprintf(at, sizeof at, "%d:%02d", b->Tick() / 30 / 60, b->Tick() / 30 % 60);
+        demoLines = { enginetext::FillText(res.String(enginetext::RjJoined), at) };
+        replayNote = true;
+        replayNoteTicks = 0;
+        demoTaken = -1;
+        demoTakenAt = skirmishRecord.size();
+        SDL_Log("Replay: joined at tick %d (%zu of the record's orders kept)", b->Tick(), skirmishRecord.size());
+        return true;
+    }
+
+    // (round 578, V034-PLAN.md 5.14, "a favourite kept from any battle") F12 ([Keys] "Battle keep favourite") in any
+    // battle: a battle skirmish's own seed line (a replay's, a demo's, one being played); any other battle (a
+    // campaign's, a war map skirmish's, a Multiverse earth's) as a battle skirmish's line on its sector (the original
+    // map it's fought on), with the player's faction, who holds the base, the hour and a fresh seed for the rest. Both
+    // at the end of SaveGame\Favourites.txt, which the seed book lists first.
+    void FrontEnd::KeepFavourite()
+    {
+        std::optional<skirmish::Settings> line;
+        const std::optional<skirmish::Settings>& own = BattleSkirmish();
+        const bool skirmishLine = own && own->kind == skirmish::Kind::Battle;
+        if (skirmishLine) line = *own;
+        else if (WarMap* map = ActiveWarMap())
+        {
+            const BriefingInfo b = map->Briefing();
+            skirmish::Settings k;
+            k.seed = skirmish::FreshSeed();
+            k.kind = skirmish::Kind::Battle;
+            k.faction = res.Human() ? 0 : 1;
+            k.civilWar = IsCivilWar(map->CampaignKind()) ? 1 : 0;
+            k.defends = b.heading == 0x499 ? 1 : b.heading == 0x498 ? 0 : -1;
+            k.sector = warmap::LandOf(b.sector);
+            k.hour = std::clamp(int(b.dateTime[2]), 0, 23);
+            if (k.sector >= 1 && k.sector <= 30) line = k;
+        }
+        if (!line) { SDL_Log("Favourite: this battle can't be kept"); return; }
+        KeepSeedLine("Favourites.txt", 0, *line);
+        demoLines = { enginetext::FillText(res.String(skirmishLine ? enginetext::DmFavoured : enginetext::RjFavoured), skirmish::Code(line->seed)) };
+        replayNote = true;
+        replayNoteTicks = 150;
+        demoTakenAt = skirmishRecord.size();
+        SDL_Log("Favourite: %s", skirmish::Describe(*line).c_str());
+    }
+
+    // the key [Keys] "Battle keep favourite" has (F12 unless moved)
+    int FrontEnd::BoundFavouriteKey() const
+    {
+        const std::string name = ini.GetString("Keys", "Battle keep favourite", "");
+        const int set = name.empty() ? 0 : input::KeyFromName(name);
+        return set ? set : int(SDLK_F12);
     }
 
     bool FrontEnd::DemoKey(int key)
@@ -2911,7 +2991,7 @@ namespace wow
                 SDL_Log("Demo battle: %s", b->WatchPaused() ? "paused" : "going on");
                 return true;
             }
-            if (key == int(SDLK_F) && skirmishActive)
+            if ((key == int(SDLK_F) || key == BoundFavouriteKey()) && skirmishActive)
             {
                 KeepDemoLine("Favourites.txt", 0);
                 if (demoLines.size() > 2) demoLines[2] = enginetext::FillText(res.String(enginetext::DmFavoured), skirmish::Code(skirmishActive->seed));
@@ -3001,8 +3081,12 @@ namespace wow
             const int minutes = ModernOn() ? std::clamp(ini.GetInt("Modern", "Demo battle after", 3), 0, 600) : 0;
             // (round 572) a taken-over demo: the player's first order of their own sets the side (the note goes, and
             // with the battle left)
+            // (round 578) the replay's hint, the joined note and the favourite's: gone with the battle, the first order or
+            // their time
+            if (replayNote && (demoLines.empty() || !(screen && screen->Id() == BattleMap::Id) || (replayNoteTicks > 0 && --replayNoteTicks == 0)))
+                demoLines.clear(), replayNote = false, replayNoteTicks = 0;
             if (demoTaken >= 0 && !demoLines.empty() && !(screen && screen->Id() == BattleMap::Id)) demoLines.clear();
-            if (demoTaken >= 0 && !demoLines.empty())
+            if ((demoTaken >= 0 || replayNote) && !demoLines.empty())
                 for (size_t i = demoTakenAt; i < skirmishRecord.size(); i++)
                     if (skirmishRecord[i].second.code != game::BattleTakeSide) { demoLines.clear(); break; }
             if (demo)
@@ -3833,7 +3917,18 @@ namespace wow
         // (update 309, docs/SKIRMISH.md "Records") a skirmish's battle records its orders, or plays a record back
         if (skirmishActive && !netMatch)
         {
-            if (skirmishReplay) battle->PlayBack(*skirmishReplay, skirmishReplaySums, skirmishReplayEndTick, skirmishReplayEndCommand);
+            if (skirmishReplay)
+            {
+                battle->PlayBack(*skirmishReplay, skirmishReplaySums, skirmishReplayEndTick, skirmishReplayEndCommand);
+                // (round 578) the replay's keys said, as a demo's are
+                if (!demo && ini.GetBool("Modern", "Join replays", true))
+                {
+                    demoLines = { res.String(enginetext::RjHint) };
+                    replayNote = true;
+                    replayNoteTicks = 0;
+                    demoTakenAt = skirmishRecord.size();
+                }
+            }
             else { skirmishRecord.clear(); skirmishSums.clear(); skirmishEndTick = -1; skirmishEndCommand = 0; skirmishBothAi = arena; battle->RecordTo(&skirmishRecord, &skirmishSums); }
         }
         battle->Begin();
@@ -4640,6 +4735,7 @@ namespace wow
     void FrontEnd::OnKey(int key)
     {
         if (DemoKey(key)) return;   // (round 572: a demo's own keys)
+        if (ReplayKey(key)) return; // (round 578: a replay joined)
         // (round 572, the owner: "you can even randomly pause an idle screen battle, or any old battle") the Pause key
         // holds any battle that isn't a network match's (a demo, a replay, single player), and lets it go on
         if (key == int(SDLK_PAUSE) && screen && screen->Id() == BattleMap::Id && !netMatch && !networkGame && ini.GetBool("Modern", "Pause key", true))
@@ -4738,6 +4834,8 @@ namespace wow
             key = BoundKey(key, screen->Id() == BattleMap::Id ? KeysBattle : KeysWar);
             if (!key) return;
         }
+        // (round 578, V034-PLAN.md 5.14) any battle kept as a favourite ([Keys] "Battle keep favourite", F12)
+        if (screen->Id() == BattleMap::Id && key == int(SDLK_F12)) { KeepFavourite(); return; }
         // (round 385) the war map editor's keys as [Keys] has them
         if (screen->Id() == 0x905E)
         {

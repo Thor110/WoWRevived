@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 579) Watch the last skirmish again and press Enter part way: "Joined at m:ss" and the battle is
+  yours; finish it, then Watch it again plays the whole, the same. F12 in a campaign battle and in a skirmish: each
+  "kept in Favourites.txt", and the seed book lists them first. Demo battles and The battles' choices fit 640 x 480.
 - [ ] (round 578) The builds: the push's Actions run is green on Windows, Linux and macOS, and macOS builds in
   minutes, not hours. In the battle map editor, draw a road, stamp a fractal, undo: the road stays.
 - [ ] (round 577) Research in pages: the original's research screen looks as it did (every folder's tabs, each

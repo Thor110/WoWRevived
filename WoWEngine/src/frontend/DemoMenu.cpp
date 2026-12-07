@@ -15,7 +15,7 @@ namespace wow
 {
     namespace
     {
-        constexpr int CmdDemoMenu = 0x90B9, CmdDemoNow = 0x90BA;
+        constexpr int CmdDemoMenu = 0x90B9, CmdDemoNow = 0x90BA, CmdDemoChoices = 0x90C4;
         const char* const DefaultKeys = "size=2 attack=600 garrison=30 base=2";
 
         // a key's value in a line of keys, -1 for none (drawn from the seed)
@@ -75,6 +75,62 @@ namespace wow
             [this](Button& b) { static const char* const Names[3] = { "Both", "Humans", "Martians" }; ini.SetString("Modern", "Demo battle side", Names[std::clamp(b.value, 0, 2)]); });
         m->WidenLast();
 
+        // (round 578) the battles' choices on a page of their own: with them here the menu ran past 640 x 480
+        m->AddButtonText(CmdDemoChoices, res.String(enginetext::DmChoices));
+        m->SetLastPlate(0x38, 0x39);
+
+        // (round 560, the owner: "the demos should show active battles") a battle with nothing hurt for so long moves on
+        static const int Seconds[] = { 0, 20, 30, 40, 60, 90, 120, 300 };
+        const int quietNow = std::clamp(ini.GetInt("Modern", "Demo battle quiet", 40), 0, 3600);
+        int qi = 0;
+        for (int i = 0; i < int(std::size(Seconds)); i++) if (Seconds[i] <= quietNow) qi = i;
+        const std::string quiet = res.String(enginetext::DmQuiet), seconds = res.String(enginetext::DmSeconds);
+        m->AddSlider(qi, int(std::size(Seconds)) - 1,
+            [quiet, seconds, off](int v) { return enginetext::FillText(quiet, v == 0 ? off : enginetext::FillText(seconds, std::to_string(Seconds[v]))); },
+            [this](Button& b) { ini.SetInt("Modern", "Demo battle quiet", Seconds[std::clamp(b.value, 0, int(std::size(Seconds)) - 1)]); });
+        m->WidenLast();
+
+        // the editors' menus too
+        const std::string editors = res.String(enginetext::DmEditors), on = res.String(enginetext::DsOn);
+        const std::string musicText = res.String(enginetext::DmMusic);
+        m->AddSlider(ini.GetBool("Modern", "Demo battle music", true) ? 1 : 0, 1,
+            [musicText, on, off](int v) { return enginetext::FillText(musicText, v ? on : off); },
+            [this](Button& b) { ini.SetBool("Modern", "Demo battle music", b.value != 0); });
+        m->WidenLast();
+        m->AddSlider(ini.GetBool("Modern", "Demo battle in editors", false) ? 1 : 0, 1,
+            [editors, on, off](int v) { return enginetext::FillText(editors, v ? on : off); },
+            [this](Button& b) { ini.SetBool("Modern", "Demo battle in editors", b.value != 0); });
+        m->WidenLast();
+        // (round 572) [Modern] "Demo battle keys": pause, take control, again, a favourite
+        const std::string keysText = res.String(enginetext::DmTakeRow);
+        m->AddSlider(ini.GetBool("Modern", "Demo battle keys", true) ? 1 : 0, 1,
+            [keysText, on, off](int v) { return enginetext::FillText(keysText, v ? on : off); },
+            [this](Button& b) { ini.SetBool("Modern", "Demo battle keys", b.value != 0); });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::DmTakeTip));
+        // (round 578, V034-PLAN.md 5.14) [Modern] "Join replays": Enter during a replay takes it over from there
+        const std::string joinText = res.String(enginetext::RjRow);
+        m->AddSlider(ini.GetBool("Modern", "Join replays", true) ? 1 : 0, 1,
+            [joinText, on, off](int v) { return enginetext::FillText(joinText, v ? on : off); },
+            [this](Button& b) { ini.SetBool("Modern", "Join replays", b.value != 0); });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::RjTip));
+        m->AddButtonText(CmdDemoNow, res.String(enginetext::DmNow));
+        m->SetLastTip(res.String(enginetext::DmAbout) + " " + enginetext::FillText(res.String(enginetext::DmLine), ini.GetString("Modern", "Demo battle settings", DefaultKeys)));
+        m->AddBottomButton(previous, 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 578) the demo battles' skirmish choices, each a row of [Modern] "Demo battle settings" (round 560's, moved
+    // here from the Demo battles menu so both fit 640 x 480)
+    std::unique_ptr<Screen> FrontEnd::DemoChoicesMenu(int previous)
+    {
+        int background = 0, group = 0;
+        MenuLook(previous, background, group);
+        auto m = std::make_unique<Menu>(CmdDemoChoices, res, settings.colours, background, group, 0);
+        m->AddHeadingText(res.String(enginetext::DmChoices));
+        const std::string random = res.String(enginetext::SkRandom);
         // the skirmish's keys, each a row: drawn from the seed at the bottom
         auto keyRow = [&](const char* key, int text, int lo, int hi, int step, std::vector<std::string> names, std::string unset = {}) {
             if (unset.empty()) unset = random;
@@ -107,37 +163,6 @@ namespace wow
             res.String(enginetext::EeLandsScenery), res.String(enginetext::EeLandsTowns), res.String(enginetext::EeLandsVillages) },
             res.String(enginetext::DmLandsRandom));
 
-        // (round 560, the owner: "the demos should show active battles") a battle with nothing hurt for so long moves on
-        static const int Seconds[] = { 0, 20, 30, 40, 60, 90, 120, 300 };
-        const int quietNow = std::clamp(ini.GetInt("Modern", "Demo battle quiet", 40), 0, 3600);
-        int qi = 0;
-        for (int i = 0; i < int(std::size(Seconds)); i++) if (Seconds[i] <= quietNow) qi = i;
-        const std::string quiet = res.String(enginetext::DmQuiet), seconds = res.String(enginetext::DmSeconds);
-        m->AddSlider(qi, int(std::size(Seconds)) - 1,
-            [quiet, seconds, off](int v) { return enginetext::FillText(quiet, v == 0 ? off : enginetext::FillText(seconds, std::to_string(Seconds[v]))); },
-            [this](Button& b) { ini.SetInt("Modern", "Demo battle quiet", Seconds[std::clamp(b.value, 0, int(std::size(Seconds)) - 1)]); });
-        m->WidenLast();
-
-        // the editors' menus too
-        const std::string editors = res.String(enginetext::DmEditors), on = res.String(enginetext::DsOn);
-        const std::string musicText = res.String(enginetext::DmMusic);
-        m->AddSlider(ini.GetBool("Modern", "Demo battle music", true) ? 1 : 0, 1,
-            [musicText, on, off](int v) { return enginetext::FillText(musicText, v ? on : off); },
-            [this](Button& b) { ini.SetBool("Modern", "Demo battle music", b.value != 0); });
-        m->WidenLast();
-        m->AddSlider(ini.GetBool("Modern", "Demo battle in editors", false) ? 1 : 0, 1,
-            [editors, on, off](int v) { return enginetext::FillText(editors, v ? on : off); },
-            [this](Button& b) { ini.SetBool("Modern", "Demo battle in editors", b.value != 0); });
-        m->WidenLast();
-        // (round 572) [Modern] "Demo battle keys": pause, take control, again, a favourite
-        const std::string keysText = res.String(enginetext::DmTakeRow);
-        m->AddSlider(ini.GetBool("Modern", "Demo battle keys", true) ? 1 : 0, 1,
-            [keysText, on, off](int v) { return enginetext::FillText(keysText, v ? on : off); },
-            [this](Button& b) { ini.SetBool("Modern", "Demo battle keys", b.value != 0); });
-        m->WidenLast();
-        m->SetLastTip(res.String(enginetext::DmTakeTip));
-        m->AddButtonText(CmdDemoNow, res.String(enginetext::DmNow));
-        m->SetLastTip(res.String(enginetext::DmAbout) + " " + enginetext::FillText(res.String(enginetext::DmLine), ini.GetString("Modern", "Demo battle settings", DefaultKeys)));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -145,6 +170,12 @@ namespace wow
 
     bool FrontEnd::DemoMenuCommand(const Command& command)
     {
+        if (command.id == CmdDemoChoices)
+        {
+            const int back = BackTo(command.id, screen ? screen->Id() : CmdDemoMenu);
+            ShowMenu(DemoChoicesMenu(back), back);
+            return true;
+        }
         if (command.id == CmdDemoMenu)
         {
             const int back = BackTo(command.id, screen ? screen->Id() : 0x90);

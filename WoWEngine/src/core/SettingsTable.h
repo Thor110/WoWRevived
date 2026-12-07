@@ -150,6 +150,7 @@ namespace wow::settingstable
         { "Modern", "Demo battle in editors", "0", "The demo battle may start in the editors' menus too (round 400); off, only the main menu and the\nmenus on its backdrop or the CD Player's." },
         { "Modern", "Demo battle keys", "1", "(round 572, the owner) A demo battle's own keys: Space pauses it, Enter takes control (Enter again, until\nyour first order, the other side), R plays it again from its start, F keeps its seed line in\nSaveGame\\Favourites.txt; every demo's line goes in SaveGame\\Demos.txt (the last 50) and the seed book. Off, any\nkey ends it, as before." },
         { "Modern", "Research in pages", "1", "1: what doesn't fit on the research screen goes on further pages: a folder's tabs (\"Tabs 1 of 2 >>\" beside its\nname), a page's text and its proposals (\"More >>\" under them); the original's own fit, so they're as they were\n(round 577). 0: everything at once, as the original. Display Settings." },
+        { "Modern", "Join replays", "1", "(round 578, V034-PLAN.md 5.14) Enter while a skirmish's replay plays takes it over from that moment: the\nrecord's orders so far stand, you play on, and the record goes on from there (Watch it again plays the\nwhole, joined). Off, a replay only plays." },
         { "Modern", "Pause key", "1", "(round 572, the owner: \"randomly pause an idle screen battle, or any old battle\") The Pause key holds any battle\nthat isn't a network match's (single player, a replay, a demo) and lets it go on; orders given meanwhile are\ncarried out when it goes on. Off, the key does nothing." },
         { "Modern", "Demo battle music", "1", "The battle music plays in the demo battles, as in any battle (round 560); 0 they play without it." },
         { "Modern", "Demo battle quiet", "40", "Seconds a demo battle may go on with nothing hurt before the next one starts, so the demos show battles\nbeing fought (round 560); 0 each plays to its end." },
@@ -211,6 +212,7 @@ namespace wow::settingstable
         { "Keys", "Battle minimap", "Tab", "" }, { "Keys", "Battle zoom in", "=", "" },
         { "Keys", "Battle zoom out", "-", "" }, { "Keys", "Battle zoom reset", "R", "" },
         { "Keys", "Battle build list", "B", "" }, { "Keys", "Battle large map", "M", "" },
+        { "Keys", "Battle keep favourite", "F12", "" },
         // (round 385) the battle map editor's and the war map editor's keys; a key's name may also be Mouse Middle,
         // Mouse 4, Mouse 5 or a game pad's button (Pad A, Pad D-pad Up...)
         { "Keys", "Battle editor raise", "PageUp", "" }, { "Keys", "Battle editor lower", "PageDown", "" },

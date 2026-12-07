@@ -932,6 +932,13 @@ network match.
   any of them a seed box's line to play. A record of a demo taken over replays exactly, the take where it was. The
   **Pause** key holds any battle that isn't a network match's ( yours, a replay, a demo ) and lets it go on, orders
   given meanwhile carried out when it does ( `"Pause key"`, on, Display Settings ).
+  A skirmish's **replay** can be joined part way ( `"Join replays"`, on, the Demo battles menu ): **Enter** while it
+  plays takes it over from that moment, its orders so far kept and yours from there, and the game goes on as your
+  own, its result, history and record yours ( the record replays the whole, the replay's part then yours ). **F12** (
+  `[Keys] "Battle keep favourite"` ) keeps **any battle** as a favourite: a skirmish's own seed line, or for a
+  campaign's or a war map skirmish's battle, its sector, your side, who holds it and the hour as a battle skirmish's
+  line, the rest from a fresh seed. The Demo battles menu's battle choices ( forces, strength, base, sector, sides,
+  battle maps ) are on their own page, *The battles' choices*, so both fit 640 x 480.
 - The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
   start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
   into the game's folder when chosen ); both read the same WoWRevived.ini.

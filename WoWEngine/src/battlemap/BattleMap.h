@@ -1060,6 +1060,17 @@ namespace wow
             playback = std::move(r); playbackAt = 0; playingBack = true; expect = std::move(expected); expectAt = 0;
             playbackEnd = endTick; playbackEndCommand = endCommand;
         }
+        // (round 578, V034-PLAN.md 5.14, the owner: "replay it quickly or join it") a replay joined part way: the playback
+        // ends here, its orders so far handed back (they're the new record's start) and the player's orders taken from
+        // the next tick; the record's checksums no longer compared, its Auto Resolve or Return no longer due
+        Record JoinPlayback()
+        {
+            Record so(playback.begin(), playback.begin() + std::ptrdiff_t(std::min(playbackAt, playback.size())));
+            playingBack = false; playback.clear(); playbackAt = 0; expect.clear(); expectAt = 0;
+            playbackEnd = -1; playbackEndCommand = 0;
+            hudHidden = false;      // (a replay's hidden HUD back: the player gives orders now)
+            return so;
+        }
         int FirstDifference() const { return firstDifference; }     // -1 none yet
         // (update 324, --replay --verify) how many of the record's checksums have been compared, of how many
         size_t ChecksumsCompared() const { return expectAt; }
