@@ -299,12 +299,12 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     setup.start.assign(250000, 0);
     for (size_t i = 0; i < setup.start.size(); i++) setup.start[i] = uint8_t(i * 13);
     auto joinLink = net::Link::Direct(net::TcpSocket::Connect("127.0.0.1", 39872, error));
-    std::unique_ptr<net::Session> host, join = net::Session::Join(std::move(joinLink), { net::ProtocolVersion, "test", "Linux" });
+    std::unique_ptr<net::Session> host, join = net::Session::Join(std::move(joinLink), { net::ProtocolVersion, "test", "Linux", "" });
     uint64_t now = 0;
     for (int i = 0; i < 200 && !host; i++, now += 10)
     {
         join->Pump(now);
-        if (auto s = listener->Accept()) host = net::Session::Host(net::Link::Direct(std::move(s)), { net::ProtocolVersion, "test", "Linux" }, setup);
+        if (auto s = listener->Accept()) host = net::Session::Host(net::Link::Direct(std::move(s)), { net::ProtocolVersion, "test", "Linux", "" }, setup);
     }
     CHECK(host != nullptr);
     if (!host) return;

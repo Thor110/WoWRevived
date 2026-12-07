@@ -1,10 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 577): what's left of v0.3.4
+## Now (round 578): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
-round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step below.
+round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step below (5.12, the Windows and macOS builds, done in round 578).
 
 **The extra step after Phase 5** (before Phase 6):
 - 5.10's rest: the carried unit hung under its carrier as a model (round 573 shows its icon; skirmish battles carry
@@ -16,7 +16,6 @@ round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step bel
 - 5.13: the map's own buildings: staying destroyed with the save, buildable from the Build List, rebuilt over time
   from the holder's economy (each an option).
 - 5.14's rest: joining a replay part way through; keeping a favourite from any battle.
-- 5.12: the Windows and macOS CI builds' failures found and fixed.
 - 4.6: riding a unit in first person in the 3D view.
 
 **Phase 6, the community**: custom campaigns from the Discord forum (6.1, which may move to a later

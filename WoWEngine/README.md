@@ -22,6 +22,10 @@ To use an installed copy, point `CMAKE_PREFIX_PATH` at it.
 
 **Version:** set it in one place, `project(WoWEngine VERSION 0.3.3 ...)` at the top of `CMakeLists.txt`. The build turns it into `Version.h` (`WOWENGINE_VERSION`), which the window title uses, and the release script reads it from there too.
 
+**Before a push** (round 578): `tools/platform-check.sh ../build` compiles every file as Windows (MinGW's
+`x86_64-w64-mingw32-g++`) and through clang's dangling-reference warnings, the two ways the Windows and macOS builds
+have broken while Linux built cleanly; it needs a configured build folder for SDL3's headers.
+
 **Third-party code:** SDL3 (fetched by the build) and, since update 248, `third_party/stb_vorbis.c` (Sean Barrett's
 Ogg Vorbis decoder, v1.22, public domain or MIT as the file says) and `third_party/cgltf.h` (Johannes Kuhlmann's glTF
 reader, v1.14, MIT; `cgltf.c` compiles it), both unchanged, for the loose sound files and the unit models. Everything

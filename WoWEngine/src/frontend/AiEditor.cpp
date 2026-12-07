@@ -37,7 +37,6 @@ namespace wow
         constexpr int CmdAiEdPick = 0x909B;     // a type picked: param the type
         constexpr int CmdAiEdEnter = 0x909C;    // Enter in a number's field: the page again (its note)
         enum Action { Level = 1, Apply, SaveMod, SaveToGame, Undo, Reload, CycleClass, RemoveType, RemoveSite, AddSite, AddType };
-        constexpr int PerPage = 10;
         constexpr int ClassNames[8] = { 0, enginetext::AeClass1, enginetext::AeClass2, enginetext::AeClass3, enginetext::AeClass4,
                                         enginetext::AeClass5, enginetext::AeClass6, enginetext::AeClass7 };
         constexpr int ClassAbout[8] = { 0, enginetext::AeAbout1, enginetext::AeAbout2, enginetext::AeAbout3, enginetext::AeAbout4,

@@ -96,10 +96,10 @@ namespace wow
             for (const int* n = g->neighbours[size_t(a)].data(); *n >= 0; n++)
                 if (*n >= 1 && *n <= g->count && d[size_t(*n)] > d[size_t(a)] + 1) { d[size_t(*n)] = d[size_t(a)] + 1; q.push_back(*n); }
         }
-        std::vector<int> near;
-        for (int s = 1; s <= g->count; s++) if (s != martian && s != human) near.push_back(s);
-        std::stable_sort(near.begin(), near.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
-        for (size_t i = 0; i < 8 && !near.empty(); i++) g->podSectors[i] = near[i % std::min<size_t>(near.size(), 8)];
+        std::vector<int> closest;
+        for (int s = 1; s <= g->count; s++) if (s != martian && s != human) closest.push_back(s);
+        std::stable_sort(closest.begin(), closest.end(), [&](int a, int b) { return d[size_t(a)] < d[size_t(b)]; });
+        for (size_t i = 0; i < 8 && !closest.empty(); i++) g->podSectors[i] = closest[i % std::min<size_t>(closest.size(), 8)];
         return g;
     }
 }

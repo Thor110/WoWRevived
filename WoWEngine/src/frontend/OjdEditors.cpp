@@ -41,7 +41,6 @@ namespace wow
         int TypeOf(int view) { return (view >> 25) & 7; }
         int ValueOf(int view) { return view & 0x1FFFFFF; }
         int DoOf(int kind, int action, int arg) { return kind << 28 | action << 20 | (arg & 0xFFFFF); }
-        constexpr int PerPage = 7;
         constexpr int FieldsPerPage = 4;
 
         // each editor's lists: the group kind it lists and its heading

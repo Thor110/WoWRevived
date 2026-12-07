@@ -28,7 +28,7 @@ namespace wow::install
 {
     namespace
     {
-        constexpr size_t FrameBytes = 2352;
+        [[maybe_unused]] constexpr size_t FrameBytes = 2352;
 
         // start frame of each track and of the lead-out, from the drive's table of contents
         struct Toc

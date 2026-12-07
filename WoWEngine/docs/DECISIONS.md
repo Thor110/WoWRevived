@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 578
+
+- **The owner, this round: "excellent work, repo updated, see if you can wrap up what remains before phase 6
+  next".** The extra step after Phase 5 taken a round at a time; first 5.12, the Windows and macOS CI (round 568:
+  "windows and mac keep failing their build chains ... something you could look at after the rest of this phase").
+- **What failed, from the runners' own logs** (the latest pushed commit and the six before it): Windows the same
+  error every time, `const auto far = ...` in wowdump (windows.h defines `far` and `near` empty); macOS one test,
+  `back.Types()[1].type` read through a reference into a temporary (clang warned, -Wdangling-gsl), and a build of two
+  hours from an unlimited `make -j`.
+- **Every `far` and `near` renamed**, not just the failing one: the others compile only because their files don't
+  pull windows.h in today.
+- **Checked here before a push**: `tools/platform-check.sh` compiles every file with MinGW as Windows and with clang
+  for dangling references. It reproduced the Windows error on the old wowdump, so it finds what the runner found.
+  It can't stand in for MSVC or Apple's linker: the next push's CI is the last word.
+- **The editor's fractal undo** was found through a warning (an undo entry without its paths) and fixed.
+
 ## Round 577
 
 - **The owner, this round: "excellent work, repo updated, continue".** Next of 5.10's rest: the research screen in

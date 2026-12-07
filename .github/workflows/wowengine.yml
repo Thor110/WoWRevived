@@ -55,18 +55,21 @@ jobs:
       matrix:
         include:
           - name: Windows
+            jobs: 4
             os: windows-latest
             preset: x64-Release
             python: python
             configure: ''
             keep: WoWEngine/out/WoWEngine-v*/
           - name: Linux
+            jobs: 4
             os: ubuntu-latest
             preset: release
             python: python3
             configure: ''
             keep: WoWEngine/out/WoWEngine-v*/
           - name: macOS
+            jobs: 3
             os: macos-latest
             preset: release
             python: python3
@@ -122,8 +125,10 @@ jobs:
       - name: Configure
         run: cmake --preset ${{ matrix.preset }} -DWOW_BUILD_TOOLS=ON ${{ matrix.configure }}
 
+      # (round 578) a job count per runner: "--parallel" alone is make's unlimited -j under the macOS Makefiles, which
+      # started every compile at once on the 3-core runner and swapped for two hours
       - name: Build
-        run: cmake --build --preset ${{ matrix.preset }} --parallel
+        run: cmake --build --preset ${{ matrix.preset }} --parallel ${{ matrix.jobs }}
 
       # (update 288) the Mac programs and SDL3 hold both halves, Apple Silicon and Intel: lipo fails the build if not
       - name: Universal programs (macOS)

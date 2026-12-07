@@ -81,9 +81,9 @@ TEST("texture pack: colours to the game's indices")
     const std::vector<uint8_t> want = { 0, 1, 2, 3 };
     CHECK(exact == want);
     // full colour: the nearest; magenta and alpha under 128 see-through
-    const std::vector<uint8_t> near = textures::Indices(DecodePng(RgbaPng), palette.data());
+    const std::vector<uint8_t> nearest = textures::Indices(DecodePng(RgbaPng), palette.data());
     const std::vector<uint8_t> want2 = { 10, 11, 12, 0, 0, 13 };
-    CHECK(near == want2);
+    CHECK(nearest == want2);
 }
 
 TEST("texture pack: a building's picture painted back into its patches")

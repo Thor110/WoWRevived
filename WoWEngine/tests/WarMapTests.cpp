@@ -488,6 +488,7 @@ TEST("earth: shape=original takes the land and sectors from the original's map")
         landHere += l ? 1 : 0;
         same += (l == (labels[i] > 0)) ? 1 : 0;
     }
+    CHECK(landHere > 0);
     CHECK(same > labels.size() * 99 / 100);
     // the points of sectors 1 and 2 in their own halves
     CHECK(g->points[0].first < 400 && g->points[1].first >= 400);
@@ -1287,9 +1288,10 @@ TEST("AI editor: AI.ojd's records written back the same, sites and types added a
     const wow::AiOjd back = wow::AiOjd::Parse(bytes);
     CHECK(back.Write() == bytes);
     CHECK(back.Bytes(0) == "FF 0D 00 | 00 00 | 01 00");
-    REQUIRE(back.Types().size() == 2);
-    CHECK_EQ(back.Types()[1].type, 50);
-    CHECK_EQ(back.Types()[1].strengthRecord, 5);
+    const auto types = back.Types();     // (round 578) kept: a check holding into a temporary failed on macOS
+    REQUIRE(types.size() == 2);
+    CHECK_EQ(types[1].type, 50);
+    CHECK_EQ(types[1].strengthRecord, 5);
     CHECK_EQ(int(back.Sites(0, 1).size()), 2);
     CHECK_EQ(int(back.Sites(1, 2).size()), 1);
     CHECK(back.Problems(true).empty());

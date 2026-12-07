@@ -26,7 +26,7 @@ namespace wow::r3d
         u[0] = std::cos(a) * std::sin(p); u[1] = std::sin(a) * std::sin(p); u[2] = std::cos(p);
     }
 
-    bool Camera::Project(double wx, double wy, double wz, int w, int h, double& sx, double& sy, double& depth, double near) const
+    bool Camera::Project(double wx, double wy, double wz, int w, int h, double& sx, double& sy, double& depth, double nearPlane) const
     {
         double r[3], u[3], f[3];
         Axes(r, u, f);
@@ -35,7 +35,7 @@ namespace wow::r3d
         const double yc = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
         const double zc = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
         depth = zc;
-        if (zc < near) return false;
+        if (zc < nearPlane) return false;
         const double focal = Focal(fov, w);
         sx = w * 0.5 + focal * xc / zc;
         sy = h * 0.5 - focal * yc / zc;

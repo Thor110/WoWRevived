@@ -2517,7 +2517,6 @@ namespace wow
             auto u = setup.units->find(type);
             return u == setup.units->end() ? 0 : int(int16_t(u->second.hitPoints));
         };
-        const int worldW = land.WorldWidth(), worldH = land.Height() * land.Cell() >> 16;
         // its shadow parts (types 0x14B-0x14D, 0x48E2A0): as one starts (0x48E460) it lays its 32 x 32 mask (the
         // GType's .raw) on the ground beside the object, away from the sun: 2 x the half width plus 10 x |cos| x
         // its scale wide, the depth / sqrt 2 either side of y, mirrored when the sun's cos is 0 or less (0x47C900,
@@ -4687,8 +4686,9 @@ namespace wow
             if (!rs) return;
             stamp = fractal::Soften(fractal::Draw(*rs, 41, 41), 1, 1);
         }
-        // (round 393) what it was, kept to undo
-        groundUndo.push_back({ t.heights, t.tiles, clones.size() });
+        // (round 393) what it was, kept to undo (round 578: with the paths, as the other strokes keep them; without, undoing
+        // a fractal stamp took every path drawn before it away)
+        groundUndo.push_back({ t.heights, t.tiles, clones.size(), paths });
         if (!groundFirst) groundFirst = groundUndo.back();
         if (groundUndo.size() > 64) groundUndo.erase(groundUndo.begin());
         const int R = stamp ? 20 : 5;

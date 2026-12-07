@@ -540,11 +540,11 @@ namespace wow::warmap
     inline std::vector<int> FarFromScale(const Geography& g)
     {
         const std::vector<double> r = MapScales(g);
-        std::vector<int> far;
-        for (size_t s = 1; s < r.size(); s++) if (r[s] > 0 && (r[s] > 2.0 || r[s] < 0.5)) far.push_back(int(s));
+        std::vector<int> offScale;
+        for (size_t s = 1; s < r.size(); s++) if (r[s] > 0 && (r[s] > 2.0 || r[s] < 0.5)) offScale.push_back(int(s));
         auto off = [&](int s) { return std::abs(std::log(r[size_t(s)])); };
-        std::stable_sort(far.begin(), far.end(), [&](int a, int b) { return off(a) > off(b); });
-        return far;
+        std::stable_sort(offScale.begin(), offScale.end(), [&](int a, int b) { return off(a) > off(b); });
+        return offScale;
     }
 
     inline int SectorOfValue(int value) { return value >= 1 && value <= Count() ? value : 0; }

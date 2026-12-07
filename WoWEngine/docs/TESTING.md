@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 578) The builds: the push's Actions run is green on Windows, Linux and macOS, and macOS builds in
+  minutes, not hours. In the battle map editor, draw a road, stamp a fractal, undo: the road stays.
 - [ ] (round 577) Research in pages: the original's research screen looks as it did (every folder's tabs, each
   page's text whole). In a mod or a game with more pages than fit (or with Carrying research on and a long folder),
   the folder shows "Tabs 1 of 2 >>" under its tabs, which steps to the next ones, also with a page open; a page's

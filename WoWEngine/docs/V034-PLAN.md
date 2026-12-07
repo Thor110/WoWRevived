@@ -820,8 +820,10 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   - [Modern] "Rebuild the sector's buildings" (0): a sector's own fallen scenery rebuilt over the hours from the
     holder's economy, what was there (or what the seed made) coming back, as Bridges stay broken's are rebuilt
   - every one hookable (the hooks' scenery events) and in the seed line where it changes the game
-- [ ] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
-  the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed
+- [x] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
+  the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed. Done (round
+  578): Windows' `far` (windows.h's empty macro) in wowdump, every far/near renamed; macOS's dangling check in the AI
+  editor's test and its unlimited make -j (a job count per runner); tools/platform-check.sh (MinGW and clang on Linux)
 - (round 568, noted for later, the owner: "we also have room to prepare an android and iphone port ... a way to package
   a mobile phone build would be cool at least, future idea") an Android and iOS build (SDL3 runs on both): the touch
   controls, the screen sizes the menus already scale to, the game's files copied onto the phone by the player. The

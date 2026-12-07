@@ -274,3 +274,4 @@ new lines go at the end.
 - Observation Balloons can carry a land unit too (Modern Gameplay, Carrying, off by default), and mods can make any unit type a carrier with [Modern] "Carriers" (type:load:where).
 - Carriers can need research (Modern Gameplay, Carrying, off by default): the Humans' Landers I-III and the Martians' Handling I-III, each grade adding load or making a hit Flying Machine less likely to drop its rider.
 - The research screen goes into pages where it has more than fits (a folder's tabs, a page's text): Tabs 1 of 2 >>, More >>. Pods and research is a new menu under Modern Gameplay, which fits 640 x 480 again.
+- The Windows and macOS builds are fixed (a name Windows' headers swallow, a test that read a vector already gone, the Mac building every file at once). In the battle map editor, undoing a fractal stamp no longer takes your roads with it.

@@ -18,7 +18,7 @@ namespace wow::r3d
         double fov = 70;                // degrees across
         // a world point into the view: its screen place (in a w x h picture) and its distance ahead; false if it's
         // behind the camera (or nearer than `near`)
-        bool Project(double wx, double wy, double wz, int w, int h, double& sx, double& sy, double& depth, double near = 4) const;
+        bool Project(double wx, double wy, double wz, int w, int h, double& sx, double& sy, double& depth, double nearPlane = 4) const;
         // the camera's axes: right, up and forward, each three numbers
         void Axes(double r[3], double u[3], double f[3]) const;
     };

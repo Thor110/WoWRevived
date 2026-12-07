@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-578 (round 578, v0.3.4 update 578)
+
+- **The Windows and macOS builds fixed** (V034-PLAN.md 5.12). Windows had failed since round 567 on one line of
+  wowdump: a variable named `far`, which windows.h turns into nothing. Every such name (`far`, `near`) is renamed
+  through the code, so the trap can't come back. macOS failed one test (the AI editor's: a check holding into a
+  vector that was already gone, which GCC on Linux let pass) and took two hours to build: `--parallel` with no count
+  is an unlimited `make -j` under the Mac's Makefiles, every compile at once on a three-core runner. Each runner
+  now builds with its own job count.
+- **Fixed**: in the battle map editor, undoing a fractal stamp took away every road, railway or path stroke drawn
+  before it.
+- Underneath: `tools/platform-check.sh`, run on Linux before a push, compiles every file as Windows (MinGW) and
+  through clang's dangling-reference warnings (macOS's compiler), the two ways the builds had broken; the warnings
+  the Mac build showed in the engine's own code cleared.
+
 ## WoWEngine-update-577 (round 577, v0.3.4 update 577)
 
 - **The research screen in pages** (V034-PLAN.md 5.10): what doesn't fit goes on further pages. A folder with more

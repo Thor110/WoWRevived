@@ -179,9 +179,9 @@ TEST("skirmish: the original's earth with its homes moved (round 511): homes, po
         CHECK(p >= 1 && p <= g->count);
     }
     // the first pod a neighbour of the Martians' home
-    bool near = false;
-    for (const int* n = g->neighbours[20].data(); *n >= 0; n++) near |= *n == g->podSectors[0];
-    CHECK(near);
+    bool adjacent = false;
+    for (const int* n = g->neighbours[20].data(); *n >= 0; n++) adjacent |= *n == g->podSectors[0];
+    CHECK(adjacent);
     // the line keeps the homes for a war map of the original's earth, not for a battle's
     skirmish::Settings s;
     s.seed = *skirmish::ParseCode("4F2A-91C3-0000-2");

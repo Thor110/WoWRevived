@@ -209,6 +209,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 563 | 563 (the engine at 383) | - | - | WoWEngine only: the Skirmish menu's earth as a small editor (homes dragged, leans=) |
 | 564 | 564 (the engine at 383) | - | - | WoWEngine only: carriers on the war map, Flying Machines and Ironclads taking land units (5.10) |
 | 577 | 577 (the engine at 383) | - | - | WoWEngine only: the research screen in pages; Pods and research menu (5.10) |
+| 578 | 578 (the engine at 383) | - | - | WoWEngine only: the Windows and macOS builds fixed, tools/platform-check.sh (5.12) |
 | 576 | 576 (the engine at 383) | - | - | WoWEngine only: carrying research, the Landers' and Handling grades (5.10) |
 | 575 | 575 (the engine at 383) | - | - | WoWEngine only: carriers as table entries, Observation Balloons carry, [Modern] "Carriers" (5.10) |
 | 574 | 574 (the engine at 383) | - | - | WoWEngine only: carrying in skirmish battles (carry=), riders set down beside their carrier (5.10) |
