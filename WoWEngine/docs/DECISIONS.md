@@ -2399,6 +2399,21 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 601
+
+(The owner: "if all tidy operations are complete, we shouldn't show the "Tidy the install" button at all / if we ever add new tidy options, it can be gated behind a version number check and then it can check again at startup / otherwise it is just a button that does nothing 99% of the time other than tell users it is done")
+
+- **What "complete" means**: nothing left to shrink (round 598's LeftToShrink) and no half-written file (.part, .tmp)
+  in the install's folders. The log and skirmish record before last are left out of the check, though Tidy still
+  removes them: the programs keep one of each by design and write it again each run, so counting them would show the
+  row after every game, the "does nothing 99% of the time" button again.
+- **The version gate**: core/Tidy's `tidy::Version` (1), raised whenever a new kind of leftover is added to Tidy.
+  `[Install] "Tidied"` keeps the version an install was found tidy at, so the folders are scanned at the launcher's
+  start only while it's older; a click on Tidy writes it too. A new install starts with none, so its first start scans
+  once (finding nothing) and the row never shows.
+- **Shrink stays on its own check**: LeftToShrink is a file size and a folder listing, cheap enough each start, and a
+  Dat.wow copied again or WAVs from an older install's rip are worth offering whatever the version.
+
 ## Round 600
 
 (The owner: "there is a slight gap between "data analysis" and "next page" on the "game options" menu / next page on the modern gameplay also has the same issue, but it also doesn't have the right images behind it ... none of them return to page 1 after being exited, they all should ... it seems it always keeps the stored page, even when transitioning between two different menus that have multiple pages"; mid-round: "wrong backing again, now it has the one with the notches at the bottom, it should use the same backing as the sliders but no front slider."; and "pressing "see them" on models colours causes the music to stop playing"; and "dump the game for reskinning also lags, we should give some sort of in progress message for that / it also only dumps the original game files, it should dump them in a readable format where possible which I thought it already did, otherwise they are of very little practical quick use to the end user")

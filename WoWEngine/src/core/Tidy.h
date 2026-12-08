@@ -16,6 +16,11 @@
 
 namespace wow::tidy
 {
+    // (round 601, the owner: "if we ever add new tidy options, it can be gated behind a version number check and then
+    // it can check again at startup") raised by one whenever a new kind of leftover is taken away; an install records the
+    // version it was last found tidy at ([Install] "Tidied"), and the launcher looks for leftovers only while that's older
+    constexpr int Version = 1;
+
     enum class Kind
     {
         None,           // not a leftover

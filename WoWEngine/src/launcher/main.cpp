@@ -973,6 +973,26 @@ int main(int argc, char** argv)
             // rows like Options', each one there only while it has something to do (install/Shrink's LeftToShrink)
             bool tidyScreen = openTidy;
             ShrinkLeft shrinkLeft = Installed(state.target) ? LeftToShrink(state.target) : ShrinkLeft{};
+            // (round 601, the owner: "if all tidy operations are complete, we shouldn't show the "Tidy the install" button
+            // at all") the Options row is there only while there's something to shrink or to tidy. Whether there's
+            // anything to tidy is looked for only while the install's [Install] "Tidied" is older than tidy::Version
+            // (a new kind of leftover added); found tidy, the version is written and the row goes until the next one
+            auto tidyFolders = [&](const fs::path& game) {
+                return tidy::Folders(game, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), game / "SaveGame");
+            };
+            auto tidyDone = [&](const fs::path& game) {
+                if (!Installed(game)) return true;
+                if (std::atoi(ReadSetting(game, "Install", "Tidied", "0").c_str()) >= tidy::Version) return true;
+                // (the log and record before last don't count: the programs keep one of each on purpose and replace it
+                // each run, so they'd bring the row back after every game; half-written files are what's left over)
+                for (const tidy::Item& it : tidy::Find(tidyFolders(game)))
+                    if (it.kind == tidy::Kind::HalfWritten) return false;
+                WriteSetting(game, "Install", "Tidied", std::to_string(tidy::Version));
+                SDL_Log("Tidy: nothing to tidy, [Install] \"Tidied\" = %d", tidy::Version);
+                return true;
+            };
+            bool tidyLeft = !tidyDone(state.target);
+            auto tidyRowShown = [&] { return tidyLeft || shrinkLeft.archives || shrinkLeft.wavs > 0; };
             // (round 419, TASKLIST C0a, the owner: "the version ship with patch notes") Options, Patch notes: the
             // PATCHNOTES.md the release carries beside the launcher, newest first, a page that scrolls
             bool notesScreen = false;
@@ -1091,6 +1111,7 @@ int main(int argc, char** argv)
                             // (round 598) one line at the head of the Options page, each file's in the log
                             tidied = done;
                             shrinkLeft = LeftToShrink(target);
+                            tidyLeft = !tidyDone(target);
                             optionsScreen = true;
                         }
                         if (!updated.empty()) notice = updated + (notice.empty() ? "" : " " + notice);
@@ -1224,6 +1245,7 @@ int main(int argc, char** argv)
                     // repair, 5 the language, 6 tidy or shrink the install (round 597), 7 back
                     boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &optionRows[6], &quitButton };
                     enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true, true };
+                    const bool tidyRow = tidyRowShown();    // (round 601: gone when there's nothing to tidy or shrink)
                     labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
                                std::string("Patch notes (v") + WOWENGINE_VERSION + " update " + std::to_string(WOWENGINE_UPDATE) + ")",
                                !MissingManual(target).empty() ? "The manual (" + MissingManual(target) + ": not scanned yet)"
@@ -1232,6 +1254,12 @@ int main(int argc, char** argv)
                                "Install again or repair (discs or images)",
                                "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"),
                                shrinkLeft.archives || shrinkLeft.wavs > 0 ? "Tidy or shrink the install" : "Tidy the install", "Back" };
+                    if (!tidyRow)
+                    {
+                        boxes.erase(boxes.begin() + 6);
+                        enabled.erase(enabled.begin() + 6);
+                        labels.erase(labels.begin() + 6);
+                    }
                 }
                 else if (launcher)
                 {
@@ -1355,8 +1383,10 @@ int main(int argc, char** argv)
                         }
                         // (round 590, TASKLIST F8b) the game's Presets "Clean up the kept copies" the same (core/Tidy):
                         // the log and record before last and half-written files taken away, the rest left and said
-                        const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
+                        const tidy::Result r = tidy::Clean(tidy::Find(tidyFolders(target)));
                         for (const std::string& line : r.lines) SDL_Log("Tidy: %s", line.c_str());
+                        WriteSetting(target, "Install", "Tidied", std::to_string(tidy::Version));   // (round 601)
+                        tidyLeft = false;
                         tidied = "Tidied: " + std::to_string(r.removed) + " removed (" + std::to_string(r.bytes / 1024) + " KB), " +
                                  std::to_string(r.left) + " left (paused downloads, kept copies, the original's files)";
                         return;
@@ -1505,18 +1535,20 @@ int main(int argc, char** argv)
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }
-                        else if (index == 6)
+                        else if (index == 6 && tidyRowShown())
                         {
                             // (round 597, V034-PLAN 7.9; a page of its own since round 598) Tidy, or the install made
                             // smaller (install/Shrink); with nothing left to shrink, the row tidies straight away
                             shrinkLeft = LeftToShrink(target);
                             if (shrinkLeft.archives || shrinkLeft.wavs > 0) { tidyScreen = true; tidied.clear(); return; }
-                            const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
+                            const tidy::Result r = tidy::Clean(tidy::Find(tidyFolders(target)));
                             for (const std::string& line : r.lines) SDL_Log("Tidy: %s", line.c_str());
+                            WriteSetting(target, "Install", "Tidied", std::to_string(tidy::Version));   // (round 601)
+                            tidyLeft = false;
                             tidied = "Tidied: " + std::to_string(r.removed) + " removed (" + std::to_string(r.bytes / 1024) + " KB), " +
                                      std::to_string(r.left) + " left (paused downloads, kept copies, the original's files)";
                         }
-                        else if (index == 7) { optionsScreen = false; tidied.clear(); }
+                        else if (index + 1 == int(boxes.size())) { optionsScreen = false; tidied.clear(); }   // Back (7, or 6 with no Tidy row)
                         return;
                     }
                     if (launcher)

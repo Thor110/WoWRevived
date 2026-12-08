@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-601 (round 601, v0.3.4 update 601)
+
+- **No Tidy row once there's nothing to do** (the owner: "if all tidy operations are complete, we shouldn't show the "Tidy the install" button at all / if we ever add new tidy options, it can be gated behind a version number check and then it can check again at startup / otherwise it is just a button that does nothing 99% of the time other than tell users it is done"): the launcher's Options lists Tidy the install only
+  while there's something to shrink or half-written files to clear. Whether there are is looked for at the launcher's
+  start only while `[Install] "Tidied"` is below the launcher's tidy version (1); found tidy, or tidied with the row,
+  the version is written and the row is gone. A later release that adds a new kind of tidying raises the version,
+  and the launcher checks again at its next start. The log and skirmish record before last don't bring the row back:
+  the programs keep one of each on purpose.
+
 ## WoWEngine-update-600 (round 600, v0.3.4 update 600)
 
 - **Paged menus tidied** (the owner: "there is a slight gap between "data analysis" and "next page" on the "game options" menu / next page on the modern gameplay also has the same issue, but it also doesn't have the right images behind it ... none of them return to page 1 after being exited, they all should ... it seems it always keeps the stored page, even when transitioning between two different menus that have multiple pages"; then: "wrong backing again, now it has the one with the notches at the bottom, it should use the same backing as the sliders but no front slider."): Next Page sits right under the last row (no
