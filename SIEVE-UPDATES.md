@@ -315,3 +315,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 596 | 596 (the engine at 383) | - | - | WoWEngine only: the war map's counters' health boxes in rows too ([Modern] "Health boxes a row"; H1) |
 | 597 | 597 (the engine at 383) | - | - | WoWEngine only: a smaller install (7.9): Dat.wow packed tighter, the music as FLAC, checked; _inmm.dll plays FLAC ([Install] "Smaller archives", "Music as FLAC") |
 | 598 | 598 (the engine at 383) | - | - | WoWEngine only: the music ripped straight to FLAC; the launcher's Tidy or shrink a page, offering only what's left ([Install] "Packed Dat.wow") |
+| 599 | 599 (the engine at 383) | - | - | WoWEngine only: a new install no longer lists its music as replaced |

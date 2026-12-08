@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-599 (round 599, v0.3.4 update 599)
+
+- **A new install no longer lists its music as replaced** (the owner: "a brand new installation shouldn't tell me
+  the 8 flac files were replaced"): round 598's rip straight to FLAC put every track in the list of files another
+  release's discs replaced. A track is listed now only when the install already had it (as FLAC or WAV) and the
+  disc's music differs; one that's the same is left as it is, not written again.
+
 ## WoWEngine-update-598 (round 598, v0.3.4 update 598)
 
 - **The music ripped straight to FLAC** (the owner: "can't the music be ripped as flac rather than converted during

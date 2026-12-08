@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 599) A new install from the discs: no "files replaced" box naming the music. Then Install again or
+  repair from the other language's discs: only the tracks whose music differs listed.
 - [ ] (round 598) Install from the discs (or .bin/.cue) with Music as FLAC on: "Ripping Music-Human/02 Track02.flac"
   and so on, and no WAV in Music-Human or Music-Martian at any point, only NN TrackNN.flac. The launcher's Options,
   Tidy or shrink the install: a page that fits the window (Tidy, Smaller: Dat.wow packed tighter[, n tracks as FLAC],

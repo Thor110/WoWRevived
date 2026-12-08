@@ -2399,6 +2399,15 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 599
+
+(The owner: "a brand new installation shouldn't tell me the 8 flac files were replaced".) The list is round 422's
+"what another language's release replaced", and the WAV rip only ever added to it through ChangedOnly, when a file of
+the same size was there and differed. The FLAC rip now does the same by the music itself: a FLAC there already is
+decoded and compared with the disc's samples (a WAV there is read and compared), and only a difference counts, so a
+fresh install lists nothing and installing the same release again rewrites nothing. A FLAC file's bytes aren't
+compared, since the same music can be packed differently; the samples are what matter.
+
 ## Round 598
 
 (The owner, after round 597: "a thought, can't the music be ripped as flac rather than converted during the

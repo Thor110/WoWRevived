@@ -11,6 +11,7 @@
 #include "core/SettingsTable.h"
 #include "install/Installer.h"
 #include "install/Shrink.h"
+#include "core/Flac.h"
 #include "core/GameFiles.h"
 #include "core/EngineText.h"
 #include "core/TextOjd.h"
@@ -314,11 +315,28 @@ namespace wow::install
                     for (size_t k = 0; k + 1 < n; k += 2) samples.push_back(int16_t(uint16_t(data[k] | (data[k + 1] << 8))));
                     done += n;
                 });
+                // (round 599, the owner: "a brand new installation shouldn't tell me the 8 flac files were replaced")
+                // "changed" lists what another release's disc replaced, so a track counts only when the install had it
+                // already (as FLAC or WAV) and its music differs; one the same is left as it is
+                auto fileBytes = [](const fs::path& f) {
+                    std::ifstream in(f, std::ios::binary);
+                    return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                };
+                const bool hadFlac = fs::is_regular_file(flacFile, ec), hadWav = fs::is_regular_file(out, ec);
+                bool same = false;
+                if (ok && hadFlac) same = flac::Verify(fileBytes(flacFile), samples, 2, 44100);
+                else if (ok && hadWav)
+                {
+                    std::vector<int16_t> was;
+                    int channels = 0, rate = 0;
+                    same = flac::ReadPcmWav(fileBytes(out), was, channels, rate) && channels == 2 && was == samples;
+                }
                 std::string why;
+                if (ok && same && hadFlac) { fs::remove(out, ec); continue; }
                 if (ok && WriteCheckedFlac(flacFile, samples, 2, 44100, why))
                 {
                     fs::remove(out, ec);      // a WAV of it from before: the FLAC is played now
-                    result.changed.push_back(std::string(folder) + "/" + flacFile.filename().string());
+                    if ((hadFlac || hadWav) && !same) result.changed.push_back(std::string(folder) + "/" + flacFile.filename().string());
                     continue;
                 }
                 if (ok)
