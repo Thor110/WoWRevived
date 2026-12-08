@@ -630,8 +630,7 @@ namespace wow
         ViewObject v{ iy + depth, ix, land.ProjectY(iy, land.HeightAt(ix, iy) + std::max(0, int(u.drive.lift))), nullptr, nullptr, g->paletteSlot, marker };
         v.unit = int(index);
         v.depth = depth;
-        objects.push_back(v);
-        std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
+        InsertView(v);
     }
 
     // vt+0xC0 on a vehicle (0x491020; the damage itself 0x4958B0 -> 0x48A5A0): the player's (+0x24 0), when rand()

@@ -1108,12 +1108,25 @@ green weed or red weed population density for civil war campaigns and more, all 
 its own variable".) So every parameter found is added: a setting in the seed line (its default the original's), a row
 of the state space count (core/StateSpace.h) or a variable of its own when it's open-ended (STATESPACE.md "Where it goes
 infinite"). The first named: the red weed's density and, in the civil wars, the green weed's (P1 below).
-- [ ] P2. The performance review's simulation-side findings (round 424; after the release, each checked against the
+- [x] P2. The performance review's simulation-side findings (round 424; after the release, each checked against the
   records and sweeps since they touch play): the steering's neighbour search through a bucket grid (Driving.cpp
   Gather/ObjectAt/LookAhead scan every unit and prop), the effects kept apart from the view list and sorted once a tick
   (Effects.cpp), RekeyViews' props' fog levels kept until the fog changes, an id-to-index map for units (the update
   loop's and Engage's lookups), the group icons laid out per tick not per frame, the scaled HUD's passes cut to the
   rows that changed, the ini's settings read every frame cached, and the frame not redrawn when nothing has changed
+  (Round 591, V034-PLAN.md 7.2, measured with callgrind on a crowded skirmish: the view list no longer sorted whole for
+  each effect, light, shell and pod added (InsertView, sorted once a tick by RekeyViews), the effects' and the units'
+  lights' view objects moved in one walk a tick, the scenery in a bucket grid for ObjectAt: a crowded battle's work
+  53.0 to 22.1 billion instructions, an ordinary one about four times faster, records and sweeps the same; the ini's
+  per-frame reads were cached in round 431; the rest is P2b)
+- [ ] P2b. The performance review's rest (split from P2, round 591): the units in a grid for ObjectAt and Gather
+  (they move inside a tick, so kept as they move), a unit's model posed again only when something it's posed from has
+  changed (WofInstance::Transform and Walk, now a quarter of a crowded battle), FogReveal, an id-to-index map for
+  units, the group icons per tick, the scaled HUD's passes, the frame not redrawn when nothing has changed
+- [ ] H1. Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
+  health bar boxes start to overlap ... this could be easily resolved by stacking them in rows of 5 below the unit
+  itself, ensuring that every health bar box is shown ... make sure that many groups and many units can scale
+  vertically and horizontally according to which unit has the most health bar boxes"): every box shown, five to a row
 - [ ] P1. Weed density (round 412, the owner): how thickly the red weed grows, and in the Martian civil war the
   green weed of the Martians who spare the Earth, a setting each (skirmish and Multiverse seed keys, CivilWar.txt for
   the civil wars), the original's growth the default, counted in the state space
@@ -1377,7 +1390,7 @@ original.)
     two or more defending bases as per players or bots up to 4 on battlemap"): not built yet. A battle skirmish of
     two to four bases on one battle map, each a player's or a bot's, its sides and bases in the seed line; it needs
     item 28's up to 4 sides on a battle map first.
-29. [ ] **Crowded battles faster** (REMAINING A7): the buckets kept as lists.
+29. [x] **Crowded battles faster** (REMAINING A7): the buckets kept as lists. (Round 591: the scenery in a bucket grid, the view list sorted once a tick; the units' grid is P2b.)
 29a. [ ] **Units and build lists across the sides** (round 392, the owner): a custom campaign, a save, a faction or a
     mod able to give a side the other's units as its own (a Martian unit controlled as a friendly one), and to add or
     remove anything from either faction's build lists, through what the .ojd files already hold (OBJ.ojd's units and

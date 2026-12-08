@@ -2399,6 +2399,20 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 591
+
+- **The rest of Phase 7 first, from the owner**: "excellent work, repo updated, do the remainder of what you can before
+  we get to the parts that need my input". 7.2, 7.4 and 7.5 are what's left that needs no input; 7.2 first, as it
+  touches play and needs the full checks.
+- **Measured, not guessed**: callgrind on a crowded skirmish found what the 424 review listed in a different order: the
+  view list's sorting (a third), the per-effect and per-light walks, then the steering's search. Those were done; the
+  units' grid and the models' posing were left (P2b) because units move inside an update and a model's pose depends on
+  the ground, its frame and its hidden pieces, so a cache there risks the exact replays for a smaller gain.
+- **Exactness kept**: each change gives the same battle: InsertView puts an object where a stable sort would; the
+  scenery grid keeps each bucket's props in the list's order so the nearest found is the same one. Only ties in the
+  drawing order can fall differently, and nothing in play reads that order (it's looked up by unit, light or effect).
+  Records, sweeps and the arena's lines confirm it.
+
 ## Round 590
 
 - **7.3, from the owner**: "work through what you can of phase 7 next". R10b ("Logs that are always useful, the rest:

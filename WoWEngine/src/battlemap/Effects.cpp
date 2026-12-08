@@ -130,9 +130,8 @@ namespace wow
         if (drawn)
         {
             const int ix = int(x), iy = int(y);
-            objects.push_back({ iy + e.depth, ix, land.ProjectY(iy, land.HeightAt(ix, iy) + int(lift)), nullptr, nullptr, gt->paletteSlot,
-                                gtype, -1, -1, 0, index });
-            std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
+            InsertView({ iy + e.depth, ix, land.ProjectY(iy, land.HeightAt(ix, iy) + int(lift)), nullptr, nullptr, gt->paletteSlot,
+                         gtype, -1, -1, 0, index });
         }
         return index;
     }
@@ -153,6 +152,7 @@ namespace wow
         // (a bases skirmish's turrets' shells, out of step at its 1003rd update). Made in order, the walk is the
         // same as before outside a match wherever no slot was taken again
         std::vector<size_t> walk;
+        std::vector<char> touched;      // (round 591) the walked ones still there with something drawn
         walk.reserve(effects.size());
         for (size_t i = 0; i < effects.size(); i++) if (effects[i].alive && effects[i].born != ticks) walk.push_back(i);
         std::sort(walk.begin(), walk.end(), [&](size_t a, size_t b) { return effects[a].serial < effects[b].serial; });
@@ -218,14 +218,22 @@ namespace wow
                 continue;
             }
             if (!e.gtype) continue;
+            if (touched.size() <= i) touched.resize(i + 1, 0);
+            touched[i] = 1;
+        }
+        // (round 591, TASKLIST P2) the view objects of the effects that stayed, moved to their new places in one walk
+        // of the list after the effects', not a walk each (a crowded battle's hundreds of smoke puffs had made it a
+        // walk of thousands for each of hundreds); what draws where is the same, only ties in the sort may fall in
+        // another order, and nothing of the battle's own reads that
+        if (!touched.empty())
             for (ViewObject& o : objects)
-                if (o.effect == int(i))
+                if (o.effect >= 0 && size_t(o.effect) < touched.size() && touched[size_t(o.effect)])
                 {
+                    const Effect& e = effects[size_t(o.effect)];
                     o.x = int(e.x);
                     o.y = land.ProjectY(int(e.y), land.HeightAt(int(e.x), int(e.y)) + int(e.lift));
                     o.key = int(e.y) + e.depth;
                 }
-        }
         if (moved) std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
         // the shells' landings, made once the list is walked (they add effects)
         std::vector<Landing> now;
@@ -315,8 +323,7 @@ namespace wow
             if (!lights[i].alive) { index = int(i); break; }
         if (index < 0) { lights.push_back(l); index = int(lights.size()) - 1; }
         else lights[size_t(index)] = l;
-        objects.push_back({ y + (-32 - l.range), x, y, nullptr, nullptr, 0, 0, index });
-        std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
+        InsertView({ y + (-32 - l.range), x, y, nullptr, nullptr, 0, 0, index });
         return index;
     }
 
@@ -417,5 +424,19 @@ namespace wow
         const int radius = t != setup.units->end() ? Radius44(p.type) : 0;
         if (random::ViewRand() < 0xCCC) Puff(1000, p.type, props[index].x, props[index].y, props[index].z, radius);
         for (int k = 0x16F; k <= top; k++) Puff(k, p.type, props[index].x, props[index].y, props[index].z, radius);
+    }
+
+    void BattleMap::InsertView(const ViewObject& v)
+    {
+        const auto byKey = [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; };
+        // in an update, the list out of order (the units' keys moved on) is left for the update's RekeyViews to sort
+        // once; outside one (placing, the editors, a paused map) it's sorted now, as it's drawn before another update
+        if (std::is_sorted(objects.begin(), objects.end(), byKey))
+            objects.insert(std::upper_bound(objects.begin(), objects.end(), v, byKey), v);
+        else
+        {
+            objects.push_back(v);
+            if (!inTick) std::stable_sort(objects.begin(), objects.end(), byKey);
+        }
     }
 }

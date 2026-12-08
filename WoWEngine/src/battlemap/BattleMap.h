@@ -405,6 +405,13 @@ namespace wow
         void Speak(int id, int group);                          // 0x481770 with the group's voice (0x449120)
         void SelectionSpeech(int group);                       // 0x439000's 0x109
         std::vector<ViewObject> objects;    // sorted by key
+        // (round 591, V034-PLAN.md 7.2, TASKLIST P2) one view object added where a stable sort of the list with it on
+        // the end would put it (after every key not above its own), so the order is the same as before but the list
+        // isn't sorted again for each effect, light, shell and pod (a crowded battle's spawns had been a quarter of its
+        // time); a list out of order (an update has moved keys) is sorted once at the update's end by RekeyViews, or
+        // at once outside an update
+        void InsertView(const ViewObject& v);
+        bool inTick = false;    // (round 591) in UpdateTick, whose RekeyViews sorts the list at its end
         std::map<int, ShadeTable> slotTables;
         std::map<std::string, std::vector<uint8_t>> masks;   // the shadows' .raw masks
         void LayShadows(const ObjOjd::UnitData& unit, float x, float y, int halfWidth, int depth);   // 0x48E460
@@ -650,6 +657,10 @@ namespace wow
         void RekeyViews();
         void AddCorners(size_t unit);   // 0x48E9D0: the four 0x17B objects round a Human building being built
         void PoseParts(Unit& u);
+        // (round 591, TASKLIST P2) the lights PoseParts moved, their view objects put on them in one walk of the list
+        // (PoseLightViews) after the units' update rather than a walk for each light of each unit
+        std::vector<char> lightsPosed;
+        void PoseLightViews();
         void Impact(size_t unit, const Gun& g);                 // 0x4886A0's landing: 0x487F50
         void ImpactAt(int size, int x, int y, int z, int group, int attacker = 0, int weapon = 0); // 0x487F50: the effect by height, terrain and size
         void Launch(size_t unit, Gun& g);                       // 0x4889D0
@@ -921,6 +932,12 @@ namespace wow
         // What 0x47FE10 finds in the world's grid: a unit, or a scenery object (unit null)
         struct Obstacle { const Unit* unit = nullptr; float x = 0, y = 0; int radius = 0, z = 0, type = 0; };
         bool ObjectAt(const Unit& u, int px, int py, int reach, Obstacle& found) const;    // 0x47FE10
+        // (round 591, TASKLIST P2) the scenery by bucket for ObjectAt: each cell's props (not a circle's trees) in
+        // the list's order, made again when a prop is added or the editor moves one; the scenery doesn't move in play,
+        // so ObjectAt looks at the four buckets' props only, in the same order, and finds the same one
+        struct PropGrid { size_t count = size_t(-1); uint64_t moves = 0; int cols = 0, rows = 0; std::vector<std::vector<uint32_t>> cells; };
+        mutable PropGrid propGrid;
+        uint64_t propMoves = 0;
         bool CollidesProp(const Unit& u, const Prop& p) const;                              // 0x4929A0 for scenery
         int RendererHeight(int type) const;     // a type's renderer's +0x2E less +0x2C
         bool LookAhead(Unit& u);                                              // 0x492350

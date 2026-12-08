@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-591 (round 591, v0.3.4 update 591)
+
+- **Crowded battles faster** (V034-PLAN.md 7.2, TASKLIST P2 and 29), measured with callgrind on a crowded skirmish
+  (size 2, attack=999, garrison=99, 1,200 ticks): 53.0 billion instructions before, 22.1 billion now; an ordinary size
+  2 battle runs about four times faster headless. Every battle plays out exactly as before: the records, the seed sweeps
+  and the arena's results are the same.
+  - The view list (what's drawn, in depth order) was sorted whole for every effect, light, shell and pod added: a
+    quarter of a crowded battle's time. Now each is put in its place, and when an update has already moved the keys
+    the list is sorted once at the update's end (RekeyViews), as it already was.
+  - Each moving effect and each unit's light looked through the whole view list for its own object every update; now
+    they're all moved in one walk of the list.
+  - The steering's search for what's in a unit's way looks at the scenery of the four buckets round it only (a grid
+    made again when scenery is added or the editor moves some), in the same order, so it finds the same thing.
+  - What's left of the review (the units in a grid, models posed only when they've changed, the fog, the HUD) is
+    TASKLIST P2b.
+
 ## WoWEngine-update-590 (round 590, v0.3.4 update 590)
 
 - **Logs that are always useful** (V034-PLAN.md 7.3, TASKLIST R10b): WoWEngine.log now has a line for each setting

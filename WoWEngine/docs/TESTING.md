@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 591) A crowded battle (Skirmish, a battle, size 2, More choices' attack and garrison at their most): it
+  plays smoothly at the highest speed; explosions, smoke and the units' lights (at night) are drawn where they were,
+  in front of and behind the right things. Replays of older records still play the same.
 - [ ] (round 590) Change a setting (Modern Gameplay, Bridge control): WoWEngine.log has "Setting: [Modern] Bridge
   control = 1 (was 0)"; the start of the log has "Folders:". Put a file x.part and a copy of smackw32.dll named
   smackw32.dll.previous in the game folder; Presets, Clean up the kept copies twice: x.part and WoWEngine.previous.log

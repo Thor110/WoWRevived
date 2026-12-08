@@ -1383,6 +1383,7 @@ namespace wow
             wofs.push_back(std::move(w));
         }
         PoseParts(u);
+        PoseLightViews();
         // its shadow parts (0x14B-0x14D): a unit's are laid as they start like the scenery's (0x48E460), from its
         // renderer as it stands: an IOB model's half width and depth; a WOF's +0x28 / +0x2A are still what its
         // constructor gave them (0x49DB06: less and plus its GType's record 6 second word, 0x4F0532; the drawn
@@ -1565,6 +1566,22 @@ namespace wow
         return shadowBlend;
     }
 
+    // (round 591) each light PoseParts moved: its view objects where it now is (as AddLight put them: its point, the
+    // key its y less 32 and its range), from the light as it stands, so a slot taken again since is right too
+    void BattleMap::PoseLightViews()
+    {
+        if (std::find(lightsPosed.begin(), lightsPosed.end(), char(1)) == lightsPosed.end()) return;
+        for (ViewObject& o : objects)
+            if (o.light >= 0 && size_t(o.light) < lightsPosed.size() && lightsPosed[size_t(o.light)] && size_t(o.light) < lights.size())
+            {
+                const Light& l = lights[size_t(o.light)];
+                o.x = l.x;
+                o.y = l.y;
+                o.key = l.y + (-32 - l.range);
+            }
+        std::fill(lightsPosed.begin(), lightsPosed.end(), char(0));
+    }
+
     void BattleMap::PoseParts(Unit& u)
     {
         const double a = double(u.heading & 0xFFF) * 0.000244140625 * 6.283185307;
@@ -1578,8 +1595,8 @@ namespace wow
                 l.x = int(u.x + float(p.ox * c - p.oy * s));
                 l.y = int(u.y + float(p.ox * s + p.oy * c));
                 l.z = land.HeightAt(l.x, l.y) + int(u.drive.lift) + p.oz + 16;
-                for (ViewObject& o : objects)
-                    if (o.light == p.light) { o.x = l.x; o.y = l.y; o.key = l.y + (-32 - l.range); }
+                if (lightsPosed.size() <= size_t(p.light)) lightsPosed.resize(size_t(p.light) + 1, 0);
+                lightsPosed[size_t(p.light)] = 1;
                 continue;
             }
             if (!p.wof) continue;   // an IOB part stays where it was put (a building's)
@@ -2401,9 +2418,8 @@ namespace wow
             {
                 const int ix = int(x), iy = int(y);
                 props.push_back({ Pod, x, y, 0.0f, MaxHealth(Pod) });
-                objects.push_back({ iy + IsoObject::Depth(m->second.model), ix, land.ProjectY(iy, land.HeightAt(ix, iy)), &m->second, nullptr, 0, 0,
-                                    -1, -1, 0, -1, int(props.size()) - 1 });
-                std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
+                InsertView({ iy + IsoObject::Depth(m->second.model), ix, land.ProjectY(iy, land.HeightAt(ix, iy)), &m->second, nullptr, 0, 0,
+                             -1, -1, 0, -1, int(props.size()) - 1 });
             }
         }
         Occupy(Pod, x, y);
@@ -3303,6 +3319,8 @@ namespace wow
 
     void BattleMap::UpdateTick()
     {
+        // (round 591) the view list sorted once, by RekeyViews at the end, not at each object added on the way
+        inTick = true;
         // (update 338, a developer's) WOWENGINE_DUMP_TICK=<tick> with WOWENGINE_WALK_DUMP=<file.bmp>: the whole
         // battlefield saved at that tick of any battle, a network match's too (only drawn: nothing in play changes)
         static const int dumpTick = std::getenv("WOWENGINE_DUMP_TICK") ? std::atoi(std::getenv("WOWENGINE_DUMP_TICK")) : -1;
@@ -3481,6 +3499,7 @@ namespace wow
             for (Gun& g : units[i].guns) GunTick(i, g);
             PoseParts(units[i]);
         }
+        PoseLightViews();
         // the groups (0x483B70, the chase first): each went on the same list as it was made (the constructor 0x480190,
         // 0x440060 at 0x480263), before any unit started (0x4216E0, then the deployment), so the walk from the head
         // reaches them after the units, the last made first (update 244; until then the engine ran them first, in
@@ -3502,6 +3521,7 @@ namespace wow
         // the view list is rebuilt in key order every frame (0x40D750), and the keys follow the poses
         (void)moved;
         RekeyViews();
+        inTick = false;
         if (miniShown && (miniFrames & 0xF) == 0) MakeDots();
         miniFrames++;
     }

@@ -307,3 +307,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 588 | 588 (the engine at 383) | - | - | WoWEngine only: Phase 7 begun, every TASKLIST [~] item finished or split (7.1); a random campaign's own pods, pods= and podhours= |
 | 589 | 589 (the engine at 383) | - | - | WoWEngine only: the Modern game preset (7.7); preset files in Presets, each a row on the Presets menu |
 | 590 | 590 (the engine at 383) | - | - | WoWEngine only: logs and clean-up (7.3): each setting changed in the log, the folders at the start, core/Tidy for the game's Presets and the launcher's Tidy the install |
+| 591 | 591 (the engine at 383) | - | - | WoWEngine only: crowded battles faster (7.2): the view list sorted once a tick, the effects' and lights' views moved in one walk, the scenery in a grid for the steering |

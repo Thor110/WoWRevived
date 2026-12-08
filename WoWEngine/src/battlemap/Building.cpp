@@ -521,6 +521,7 @@ namespace wow
     void BattleMap::EditorMoveProp(size_t index, float x, float y)
     {
         Prop& p = props[index];
+        propMoves++;    // (round 591) ObjectAt's grid made again
         const int ox = int(p.x), oy = int(p.y);
         p.x = std::clamp(x, 0.0f, float(land.WorldWidth() - 1));
         p.y = std::max(0.0f, y);

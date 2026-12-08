@@ -1079,16 +1079,37 @@ namespace wow
                 found[k] = { nullptr, float(sx), float(sy), radius, land.HeightAt(sx, sy), b.segmentType };
             }
         }
-        for (const Prop& p : props)
+        // (round 591) the scenery from the grid: each bucket's own props in the list's order, so each bucket's nearest
+        // is the one the walk of the whole list found (a prop's bucket is the one its cell is)
+        if (propGrid.count != props.size() || propGrid.moves != propMoves || propGrid.cols != cols || propGrid.rows != rows)
         {
-            if (!p.alive || p.circle >= 0) continue;
-            const int k = bucketOf(int(p.x), int(p.y));
-            if (k < 0 || !CollidesProp(u, p)) continue;
-            const int radius = Radius44(p.type), d = distance(int(p.x), int(p.y));
-            if (!(d < radius + reach && d < best[k])) continue;
-            best[k] = d;
-            any[k] = true;
-            found[k] = { nullptr, p.x, p.y, radius, land.HeightAt(int(p.x), int(p.y)) + int(p.z), p.type };
+            propGrid.count = props.size();
+            propGrid.moves = propMoves;
+            propGrid.cols = cols;
+            propGrid.rows = rows;
+            propGrid.cells.assign(size_t(std::max(0, cols * rows)), {});
+            for (size_t i = 0; i < props.size(); i++)
+            {
+                if (props[i].circle >= 0) continue;
+                const int gx = clampTo(int(props[i].x) / size, cols), gy = clampTo(int(props[i].y) / size, rows);
+                propGrid.cells[size_t(gy * cols + gx)].push_back(uint32_t(i));
+            }
+        }
+        for (int k = 0; k < nb; k++)
+        {
+            const size_t cell = size_t(cells[size_t(k)].second * cols + cells[size_t(k)].first);
+            if (cell >= propGrid.cells.size()) continue;
+            for (const uint32_t i : propGrid.cells[cell])
+            {
+                const Prop& p = props[i];
+                if (!p.alive || p.circle >= 0) continue;
+                if (!CollidesProp(u, p)) continue;
+                const int radius = Radius44(p.type), d = distance(int(p.x), int(p.y));
+                if (!(d < radius + reach && d < best[k])) continue;
+                best[k] = d;
+                any[k] = true;
+                found[k] = { nullptr, p.x, p.y, radius, land.HeightAt(int(p.x), int(p.y)) + int(p.z), p.type };
+            }
         }
         for (int k = 0; k < nb; k++)
             if (any[k]) { out = found[k]; return true; }

@@ -1,6 +1,6 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 590): what's left of v0.3.4
+## Now (round 591): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
@@ -8,8 +8,7 @@ round. Phases 1-5 are done, with the extra step after Phase 5 (4.6, riding a uni
 
 (Round 587, the owner: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786".) The order is Phase 7, Phase 8 (the release), then Phase 6.
 
-**Phase 7, clean up and refine** (7.1 done, round 588: no [~] items left, each one's rest an item of its own; 7.7 done, round 589: the Modern game preset; 7.3 done, round 590: logs and tidying; 7.6, 7.8 and 7.9 wait for the owner): the simulation's performance and
-crowded battles (7.2); every menu in five languages at 640 x 480, the manuals (7.4);
+**Phase 7, clean up and refine** (7.1 done, round 588: no [~] items left, each one's rest an item of its own; 7.7 done, round 589: the Modern game preset; 7.3 done, round 590: logs and tidying; 7.2 done, round 591: crowded battles faster (the rest TASKLIST P2b); 7.6, 7.8 and 7.9 wait for the owner): every menu in five languages at 640 x 480, the manuals (7.4);
 the docs read through (7.5); the cut units and abilities as options (7.6); full 3D buildings, the
 railway station first (7.8); the install re-encoding the game's files smaller (7.9).
 
