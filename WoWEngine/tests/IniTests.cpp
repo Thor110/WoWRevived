@@ -354,3 +354,48 @@ TEST("menus file: the menu editor's section completed, written and replaced in t
     const std::string gone = ReplaceSection(text, 0x10, "");
     CHECK(Parse(gone).Find(0x10) == nullptr && Parse(gone).Find(0x20) != nullptr && gone.rfind("; head", 0) == 0);
 }
+
+// (round 587, V034-PLAN.md 4.6) RideCameras.ini: each unit type's seat, auto from its model or numbers of its own
+#include "core/RideCamera.h"
+
+TEST("ride cameras: a type's section over [Default], auto and numbers, the seat from a model's top")
+{
+    using namespace wow::ridecam;
+    const File file = Parse(Header() +
+        "\n[Fighting Machine 0x2D]\nHeight = auto+6   ; a note\nForward = 12\nPitch = -5\n"
+        "[Tank 7]\nheight = 30\nModel = 1\n[Nothing here]\nHeight = 99\n");
+    CHECK(file.Has(0x2D) && file.Has(7) && !file.Has(99));
+    const Seat a = file.For(0x2D);
+    CHECK(a.height.isAuto && a.height.amount == 6 && a.height.Resolve(50) == 56);
+    CHECK(!a.forward.isAuto && a.forward.Resolve(3) == 12);
+    CHECK(a.pitch == -5 && a.side == 0 && !a.model);
+    const Seat b = file.For(7);
+    CHECK(!b.height.isAuto && b.height.amount == 30 && b.forward.isAuto && b.model);
+    const Seat d = file.For(1234);              // [Default]'s
+    CHECK(d.height.isAuto && d.height.amount == 0 && d.forward.isAuto);
+    Value fixed3, auto6, autoLess, fixed30;
+    fixed3.isAuto = false; fixed3.amount = 3;
+    auto6.amount = 6; autoLess.amount = -2.5;
+    fixed30.isAuto = false; fixed30.amount = 30;
+    CHECK(ParseValue("auto-4", {}).amount == -4);
+    CHECK(ParseValue("nonsense", fixed3).amount == 3);
+    CHECK(auto6.Text() == "auto+6");
+    CHECK(autoLess.Text() == "auto-2.5");
+    CHECK(fixed30.Text() == "30");
+    // a model: a body low and long, a head on top toward the front; the eye at the head's front, its middle height
+    std::vector<Point> model = { { -20, 0, 10 }, { 20, 0, 10 }, { -10, 5, 60 }, { 8, -5, 66 }, { 6, 4, 62 } };
+    double forward = 0, height = 0;
+    REQUIRE(FromModel(model, forward, height));
+    CHECK(forward == 10 && height > 62 && height < 65);
+    CHECK(!FromModel({}, forward, height));
+    // the section the engine writes reads back as the same seat
+    Seat s;
+    s.height = auto6;
+    s.forward.isAuto = false;
+    s.forward.amount = 12;
+    s.side = -3;
+    s.model = true;
+    const File back = Parse(Section(0x2D, "Fighting Machine", s, 10, 63, true));
+    const Seat r = back.For(0x2D);
+    CHECK(r.height.Text() == "auto+6" && r.forward.Text() == "12" && r.side == -3 && r.model);
+}

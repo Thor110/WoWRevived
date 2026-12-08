@@ -259,7 +259,8 @@ namespace wow::enginetext
         EdStatusWheel,                                                                                         // 2538 (round 584)
         WvHoldingsOn, WvHoldingsOff, WvTallyLine, WvTallyMakes, KyHoldings, KyTally, MaRan,                    // 2539-2545 (round 585)
         MeTitle, MeKeys1, MeKeys2, MeRow, MeName, MeHidden, MeCant, MeMod, MeBack, MeReset, MeNone, MeEditors, // 2546-2557 (round 586)
-        Last = 2557,
+        RcRow, RcTip,                                                                                          // 2558-2559 (round 587)
+        Last = 2559,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1170,6 +1171,8 @@ namespace wow::enginetext
         { MeBack, { "The menu's way back stays shown.", "Le retour du menu reste affiché.", "Der Rückweg des Menüs bleibt sichtbar.", "L'uscita del menu resta visibile.", "La salida del menú sigue visible." } },
         { MeReset, { "The menu is the engine's own again.", "Le menu est de nouveau celui du moteur.", "Das Menü ist wieder das der Engine.", "Il menu è di nuovo quello del motore.", "El menú vuelve a ser el del motor." } },
         { MeNone, { "This screen has no menu rows to edit.", "Cet écran n'a pas de lignes de menu à modifier.", "Dieser Bildschirm hat keine Menüzeilen.", "Questa schermata non ha righe di menu.", "Esta pantalla no tiene filas de menú." } },
+        { RcRow, { "Ride cameras: %s", "Caméras de pilotage : %s", "Fahrkameras: %s", "Telecamere di guida: %s", "Cámaras de conducción: %s" } },
+        { RcTip, { "Riding a unit in Walk about (R): each kind of unit's camera from RideCameras.ini, worked out from its model at first and tuned while riding (Ctrl with the arrows, PageUp / PageDown, Home / End). Off: the eye over the top of its picture.", "En pilotant une unité dans Promenade (R) : la caméra de chaque type d'unité selon RideCameras.ini, calculée d'abord d'après son modèle et réglée en pilotant (Ctrl avec les flèches, Page préc. / suiv., Début / Fin). Désactivé : l'œil au-dessus de son image.", "Beim Fahren einer Einheit im Rundgang (R): die Kamera jeder Einheitenart aus RideCameras.ini, zuerst aus ihrem Modell ermittelt und beim Fahren eingestellt (Strg mit den Pfeilen, Bild auf / ab, Pos1 / Ende). Aus: das Auge über ihrem Bild.", "Guidando un'unità nella Passeggiata (R): la telecamera di ogni tipo di unità da RideCameras.ini, ricavata prima dal suo modello e regolata guidando (Ctrl con le frecce, Pag su / giù, Home / Fine). Disattivato: l'occhio sopra la sua immagine.", "Al conducir una unidad en el Paseo (R): la cámara de cada tipo de unidad desde RideCameras.ini, calculada primero a partir de su modelo y ajustada al conducir (Ctrl con las flechas, RePág / AvPág, Inicio / Fin). Desactivado: el ojo sobre su imagen." } },
         { MeEditors, { "Menu editor (on this list)", "Éditeur de menus (sur cette liste)", "Menü-Editor (auf dieser Liste)", "Editor dei menu (su questa lista)", "Editor de menús (en esta lista)" } },
         { MaRan, { "Macro: %s", "Macro : %s", "Makro: %s", "Macro: %s", "Macro: %s" } },
         { EdStatusWheel, { "Editor: the wheel over a sector, more or less of this.", "Éditeur : la molette sur un secteur, plus ou moins de ceci.", "Editor: Mausrad über einem Sektor, mehr oder weniger davon.", "Editor: la rotellina su un settore, più o meno di questo.", "Editor: la rueda sobre un sector, más o menos de esto." } },

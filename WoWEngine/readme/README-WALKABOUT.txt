@@ -20,6 +20,8 @@ On the battle map:
                      Left / Right turn, Space fire, + / - look, R out, Escape out and back to the battle,
                      V first / third person (Page Up / Down: the camera nearer, farther),
                      H the Martian HUD's layout (9 ways), G its sight (cross, the HUD's pieces, doubled)
+                     Ctrl+arrows, Ctrl+Page Up / Down, Ctrl+Home / End, Ctrl+M: this kind of unit's camera
+                     (below, Ride cameras)
   F9 ............... hide or show the HUD (group icons, minimap), here and in the battle's own view
 
 Watching the demo battles and replays: [Modern] "Watch in 3D" = 1 (the demo battles), 2 (the replays) or 3 (both)
@@ -54,3 +56,14 @@ Unless you press P, nothing in the battle moves or changes while you walk. The v
 trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
 games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,
 turned to a side, thin. The buildings as true 3D models are next (docs/V034-PLAN.md Phase 4). More is planned (riding and driving a unit): docs/WALKABOUT.md.
+
+Ride cameras (RideCameras.ini, beside WoWRevived.ini): where the camera sits when you ride each kind of unit. A
+[Default] section and one for each unit type (its 0x number counts, the words are for reading), with the lines
+Height, Forward, Side, Pitch, Model, Behind and Above. Height and Forward can be "auto" (worked out from the unit's
+model: the front of its topmost part, the eye just ahead), "auto+6" / "auto-4", or a number. The file is read again
+whenever it changes: edit it while you ride, save, and the camera moves. A unit type's section is written the first
+time you ride one. While riding, Ctrl with Up / Down moves the camera forward or back, Page Up / Down up or down,
+Left / Right sideways, Home / End tilts it, M shows the unit's own model round you, Backspace puts back [Default]'s
+(Shift: bigger steps); each is written to the file, and a line at the top shows the values. A mod's own
+RideCameras.ini is used while the mod is on. Display Settings, "Ride cameras: off" (or [Modern] "Ride cameras" = 0)
+rides with the old camera, a little over the unit's picture.

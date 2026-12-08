@@ -2399,6 +2399,20 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 587
+
+- **4.6's camera, from the owner after round 586**: "riding a unit in first person might take some planning or thought, as the viewer height won't be the same for every model. so we are going to need to look at that or make it so that it is easily adjustable for each unit so that we can work out the best coordinates after the fact. so make that in a modular ini based system where we can simply update the position of the camera without having to rebuild everything. it *might* be possible to figure out where the camera should be from the models layout but I am not certain." Both: a file (RideCameras.ini) a section a unit type,
+  read again whenever it changes, and "auto" worked out from the model, so the file starts from a guess and the owner
+  corrects it. A number or an offset from auto (auto+6) per line, so a correction survives a better auto later.
+- **Auto from the model**: the model's points turned into the unit's own frame (along its heading, across, up); the
+  topmost part is the points within the top seventh of its height (at least 4 units), and the eye sits at their middle
+  height, 2 units ahead of their front. A tripod's head and a tank's turret top come out where a driver would be; when
+  it's wrong for a type, its section says so once and for all.
+- **Written on first ride, tuned in place**: the engine writes a type's section the first time it's ridden, with what
+  auto found as a comment, so every unit ridden leaves a line to edit; the Ctrl keys while riding change and write it,
+  and the file is checked every 30 updates, so an outside edit lands within half a second. A mod's file is read only,
+  as the menus file's is (round 559). [Modern] "Ride cameras" (on) turns it off for round 549's eye.
+
 ## Round 586
 
 - **5.11's last part, from round 568**: "I wonder if we could make a menu editor like the other editors, do we have a

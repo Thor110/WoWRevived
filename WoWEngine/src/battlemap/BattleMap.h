@@ -18,6 +18,9 @@
 #include "core/WofView.h"
 #include "core/Raster3D.h"
 #include "core/IobMesh.h"
+#include "core/RideCamera.h"
+#include <filesystem>
+#include <set>
 #include "core/Deployment.h"
 #include "warmap/Carrying.h"
 #include "battlemap/BuildHost.h"
@@ -109,6 +112,11 @@ namespace wow
             // "Martian HUD layout" 0-3 (the corner pieces' arrangements, H while riding); "Martian HUD sight" 0 the
             // small cross, 1 the HUD's two middle pieces round the middle, 2 the same at twice the size
             int rideView = 0, hudLayout = 0, hudSight = 1;
+            // (round 587, V034-PLAN.md 4.6, core/RideCamera.h) RideCameras.ini: where the camera sits on each unit type
+            // ridden (the game folder's, or a mod's, read only: rideCamerasOwn false); [Modern] "Ride cameras" 0: the
+            // round 549 eye (over its middle, at its model's top) and the file not read
+            std::string rideCameras;
+            bool rideCamerasOwn = true, rideCamerasOn = true;
             // (round 551, V034-PLAN.md 4.4) [Modern] "Watch in 3D": this battle (a demo battle or a replay, which the
             // front end decides) opens in the 3D view from above, running and watching (C), the camera following the
             // fighting by itself
@@ -1471,6 +1479,18 @@ namespace wow
             float rideEye = 40;
             float rideBack = 0, rideUp = 0;     // (third person) how far behind and above it the camera is
             bool rideThird = false;
+            // (round 587) RideCameras.ini as read (again when it changes: checked every second or so while riding), the
+            // ridden type's seat and what auto found on it, the types whose sections were written, the tuning line's time
+            ridecam::File cams;
+            bool camsRead = false;
+            std::filesystem::file_time_type camsTime{};
+            int camsCheck = 0;
+            ridecam::Seat seat;
+            double seatF = 0, seatH = 0;
+            bool seatModel = false, seatFresh = true;
+            int seatType = -1;
+            std::set<int> camsWritten;
+            uint64_t tuneUntil = 0;
             // (round 550, 4.3) the mouse in the panels' space as it is on the 3D view (the popup opens there and its
             // items are hit there, not at the ground point the battle is told of); -1 none yet
             int rawHx = -1, rawHy = -1;
@@ -1506,6 +1526,10 @@ namespace wow
         void WalkRide();                    // (round 549) R: into the selected unit (or the one in the sight), or out
         void WalkRideKey(int forward, int turn, bool fire);
         void WalkRideUpdate();
+        void RideCamsRead(bool force);          // (round 587) RideCameras.ini, read when it has changed
+        void RideCamsWrite(int type);           // the type's section, the seat as it is now
+        bool WalkRideTune(int key);             // Ctrl + the riding keys: the seat moved and written
+        std::string RideTypeName(int type) const;
         void DrawHudPiece(Canvas& canvas, int gtype, int cx, int cy, bool turn, int scale, int x, int y) const;
         bool WalkMouse(int& px, int& py, bool press, bool groundOnly = false);
         void DrawWalkMarks(Canvas& canvas) const;

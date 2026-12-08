@@ -26,6 +26,8 @@
 #include "core/FileBytes.h"
 #include "core/IsoObject.h"
 #include "core/TexturePack.h"
+#include "core/MenuLayout.h"
+#include <fstream>
 #include <cctype>
 #include "frontend/Canvas.h"
 
@@ -767,6 +769,30 @@ namespace wow
                 const float damage = 1.0f - (max > 0 ? float(me.health) / float(max) : 1.0f);
                 canvas.DrawSprite(7, std::clamp(int(float(frames) * damage), 0, std::max(0, frames - 1)), W / 2, H - 72);
             }
+            // (round 587) the seat as tuned (Ctrl with the riding keys), for a few seconds: what RideCameras.ini now holds
+            if (SDL_GetTicks() < walk.tuneUntil)
+                if (const Font* font = res.GetFont(0x72))
+                {
+                    const ridecam::Seat& s = walk.seat;
+                    char line[256];
+                    if (walk.rideThird)
+                        std::snprintf(line, sizeof line, "%s 0x%X: behind %g, above %g%s", RideTypeName(me.type).c_str(), unsigned(me.type),
+                                      std::round(double(walk.rideBack)), s.above, setup.rideCamerasOwn ? "  (RideCameras.ini)" : "  (a mod's: not kept)");
+                    else
+                        std::snprintf(line, sizeof line, "%s 0x%X: height %s (%g), forward %s (%g), side %g, pitch %g, model %d%s",
+                                      RideTypeName(me.type).c_str(), unsigned(me.type), s.height.Text().c_str(), std::round(s.height.Resolve(walk.seatH)),
+                                      s.forward.Text().c_str(), std::round(s.forward.Resolve(walk.seatF)), s.side, s.pitch, int(s.model),
+                                      setup.rideCamerasOwn ? "  (RideCameras.ini)" : "  (a mod's: not kept)");
+                    const int th = font->Height() + 4;
+                    uint32_t* px = canvas.Pixels();
+                    for (int y = 4; y < 4 + th && y < H; y++)
+                        for (int x = 0; x < W; x++)
+                        {
+                            uint32_t& c = px[size_t(y) * size_t(W) + size_t(x)];
+                            c = (c & 0xFF000000u) | (((c >> 16 & 0xFF) / 4) << 16) | (((c >> 8 & 0xFF) / 4) << 8) | ((c & 0xFF) / 4);
+                        }
+                    canvas.DrawString(0x72, line, { 4, 6, W - 8, th }, TextCentreX, 0);
+                }
         }
         const r3d::Camera cam = PoseCamera(walk.lastPose, W);
         double r[3], u[3], f[3];
@@ -916,6 +942,7 @@ namespace wow
             walk.rideThird = setup.rideView == 1;
         }
         walk.rideBack = 0;
+        walk.seatFresh = true;          // (round 587: the seat's pitch and distance taken at the next update)
         walk.pitch = walk.rideThird ? -84.0f : 0.0f;       // (third person: looking down on it a little)
         const Unit& u = units[size_t(pick)];
         GlideFromHere();                    // (into it by a glide from where the view was)
@@ -943,30 +970,194 @@ namespace wow
             SDL_Log("Walk about: the unit ridden is gone");
             return;
         }
-        // the eye at its model's top (its faces this update), else over its middle
         const double ground = land.HeightAt(int(u->x), int(u->y));
-        double top = -1e9;
+        // (round 587, V034-PLAN.md 4.6, the owner: "the viewer height won't be the same for every model ... make it so
+        // that it is easily adjustable for each unit") the seat from RideCameras.ini, in the unit's own frame (along
+        // its heading, across it, over the ground), auto from its model: the front of its topmost part
+        const double h = double(u->heading) * 0.000244140625 * 2.0 * Pi;
+        const double c = std::cos(h), s = std::sin(h);
+        std::vector<ridecam::Point> points;
         for (const Walk::ModelFace& m : walk.faces)
-            if (m.unit == walk.ride) for (const auto& v : m.v) top = std::max(top, v.z);
-        for (const Walk::Sprite& sp : walk.sprites)
-            if (sp.unit == walk.ride) top = std::max(top, double(sp.z) + double(sp.ay));
-        walk.rideEye = float(top > -1e8 ? std::max(12.0, top - ground + 4.0) : 40.0);
-        walk.x = u->x;
-        walk.y = u->y;
-        walk.eye = walk.rideEye;
+            if (m.unit == walk.ride)
+                for (const auto& v : m.v)
+                {
+                    const double dx = v.x - u->x, dy = v.y - u->y;
+                    points.push_back({ dx * c + dy * s, -dx * s + dy * c, v.z - ground });
+                }
+        double autoF = 0, autoH = 0;
+        bool fromModel = setup.rideCamerasOn && ridecam::FromModel(points, autoF, autoH);
+        if (!fromModel)
+        {
+            // the round 549 eye: over its middle, a little over its model's (or picture's) top
+            double top = -1e9;
+            for (const ridecam::Point& p : points) top = std::max(top, p.up + ground);
+            for (const Walk::Sprite& sp : walk.sprites)
+                if (sp.unit == walk.ride) top = std::max(top, double(sp.z) + double(sp.ay));
+            autoF = 0;
+            autoH = top > -1e8 ? std::max(12.0, top - ground + 4.0) : 40.0;
+        }
+        walk.seatF = autoF;
+        walk.seatH = autoH;
+        walk.seatModel = fromModel;
+        if (setup.rideCamerasOn)
+        {
+            RideCamsRead(false);
+            if (walk.seatType != u->type) { walk.seatType = u->type; walk.seatFresh = true; }
+            walk.seat = walk.cams.For(u->type);
+            // the type's section written the first time it's ridden, what auto found beside it
+            if (!walk.cams.Has(u->type) && setup.rideCamerasOwn && !setup.rideCameras.empty() && !walk.camsWritten.count(u->type))
+                RideCamsWrite(u->type);
+        }
+        else walk.seat = ridecam::Seat{};
+        const ridecam::Seat& seat = walk.seat;
+        const double eyeH = std::max(2.0, seat.height.Resolve(autoH));
+        const double fwd = setup.rideCamerasOn ? seat.forward.Resolve(autoF) : 0.0, side = setup.rideCamerasOn ? seat.side : 0.0;
+        walk.rideEye = float(eyeH);
+        const double maxX = double(walk.texW * Walk::Step - 8), maxY = double(walk.texH * Walk::Step - 8);
+        const double ex = std::clamp(u->x + c * fwd - s * side, 8.0, std::max(8.0, maxX));
+        const double ey = std::clamp(u->y + s * fwd + c * side, 8.0, std::max(8.0, maxY));
+        walk.x = float(ex);
+        walk.y = float(ey);
+        walk.eye = float(std::max(2.0, ground + eyeH - double(WalkGround(walk.x, walk.y))));
+        if (walk.seatFresh)
+        {
+            // the look: third person down on it a little; first person the seat's pitch (degrees to the view's rows)
+            const double W = walk.lastW > 0 ? walk.lastW : 640, H = walk.lastH > 0 ? walk.lastH : 480;
+            const double focal = W * 0.5 / std::tan(70.0 * Pi / 360.0);
+            walk.pitch = walk.rideThird ? -84.0f : float(std::tan(seat.pitch * Pi / 180.0) * focal * 480.0 / H);
+            if (walk.rideThird || walk.rideBack <= 0) walk.rideBack = float(seat.behind);
+            walk.seatFresh = false;
+        }
         if (walk.rideThird)
         {
             // (round 549, the owner: "first and third person vehicle controls") behind it the way the view faces and
             // above it, the unit in view; the camera kept over the ground and on the map
             if (walk.rideBack <= 0) walk.rideBack = std::clamp(walk.rideEye * 4.0f, 120.0f, 400.0f);
             const double a = double(walk.angle) * Pi / 180.0;
-            const double maxX = double(walk.texW * Walk::Step - 8), maxY = double(walk.texH * Walk::Step - 8);
             walk.x = float(std::clamp(u->x - std::cos(a) * walk.rideBack, 8.0, std::max(8.0, maxX)));
             walk.y = float(std::clamp(u->y - std::sin(a) * walk.rideBack, 8.0, std::max(8.0, maxY)));
-            const double eyeZ = ground + walk.rideEye + walk.rideBack * 0.45;
+            const double eyeZ = ground + walk.rideEye + (seat.above > 0 ? seat.above : walk.rideBack * 0.45);
             walk.eye = float(std::max(16.0, eyeZ - double(WalkGround(walk.x, walk.y))));
         }
         walk.frame.clear();
+    }
+
+    // (round 587) RideCameras.ini read: the first time, then again when its time changes (looked at every 30 calls,
+    // about a second of riding); no file is [Default]'s autos
+    void BattleMap::RideCamsRead(bool force)
+    {
+        if (setup.rideCameras.empty()) return;
+        if (!force && walk.camsRead && ++walk.camsCheck < 30) return;
+        walk.camsCheck = 0;
+        std::error_code ec;
+        const std::filesystem::path path = std::filesystem::path(std::u8string(setup.rideCameras.begin(), setup.rideCameras.end()));
+        const auto time = std::filesystem::last_write_time(path, ec);
+        if (!force && walk.camsRead && !ec && time == walk.camsTime) return;
+        if (!force && walk.camsRead && ec && walk.camsTime == std::filesystem::file_time_type{}) return;
+        walk.camsTime = ec ? std::filesystem::file_time_type{} : time;
+        const bool again = walk.camsRead;
+        walk.camsRead = true;
+        std::string text;
+        if (!ec)
+        {
+            const std::vector<uint8_t> bytes = ReadFileBytes(path);
+            text.assign(bytes.begin(), bytes.end());
+        }
+        walk.cams = ridecam::Parse(text);
+        walk.seatFresh = true;
+        if (again) SDL_Log("Walk about: RideCameras.ini read again (%zu unit types)", walk.cams.types.size());
+    }
+
+    std::string BattleMap::RideTypeName(int type) const
+    {
+        if (!setup.units) return {};
+        auto t = setup.units->find(type);
+        return t != setup.units->end() && t->second.nameText ? res.String(t->second.nameText) : std::string();
+    }
+
+    // the type's section as the seat is now (the file's other sections kept as they are), then read again
+    void BattleMap::RideCamsWrite(int type)
+    {
+        if (setup.rideCameras.empty() || !setup.rideCamerasOwn) return;
+        walk.camsWritten.insert(type);
+        const std::filesystem::path path = std::filesystem::path(std::u8string(setup.rideCameras.begin(), setup.rideCameras.end()));
+        std::string text;
+        {
+            std::error_code ec;
+            if (std::filesystem::exists(path, ec))
+            {
+                const std::vector<uint8_t> bytes = ReadFileBytes(path);
+                text.assign(bytes.begin(), bytes.end());
+            }
+            else text = ridecam::Header();
+        }
+        std::string section = ridecam::Section(type, RideTypeName(type), walk.seat, walk.seatF, walk.seatH, walk.seatModel);
+        section.erase(0, section.find('['));
+        text = menulayout::ReplaceSection(text, type, section);
+        {
+            std::ofstream out(path, std::ios::binary | std::ios::trunc);
+            out << text;
+        }
+        SDL_Log("Walk about: unit type 0x%X's seat written to %s (height %s, forward %s, side %g, pitch %g)", unsigned(type),
+                setup.rideCameras.c_str(), walk.seat.height.Text().c_str(), walk.seat.forward.Text().c_str(), walk.seat.side, walk.seat.pitch);
+        RideCamsRead(true);
+    }
+
+    // (round 587) Ctrl with the riding keys: the seat moved a step (Shift: five), written for the type. In third person
+    // Up / Down and PageUp / PageDown move the chase camera (Behind, Above) instead.
+    bool BattleMap::WalkRideTune(int key)
+    {
+        if (walk.ride < 0 || size_t(walk.ride) >= units.size() || !setup.rideCamerasOn) return false;
+        const Unit& u = units[size_t(walk.ride)];
+        const double step = (SDL_GetModState() & SDL_KMOD_SHIFT) ? 10.0 : 2.0;
+        ridecam::Seat seat = walk.seat;
+        auto nudge = [&](ridecam::Value& v, double d) { v.amount += d; };
+        if (walk.rideThird)
+        {
+            switch (key)
+            {
+            case SDLK_UP: seat.behind = std::max(20.0, (seat.behind > 0 ? seat.behind : walk.rideBack) - step * 5); break;
+            case SDLK_DOWN: seat.behind = std::min(800.0, (seat.behind > 0 ? seat.behind : walk.rideBack) + step * 5); break;
+            case SDLK_PAGEUP: seat.above = (seat.above > 0 ? seat.above : walk.rideBack * 0.45) + step * 2; break;
+            case SDLK_PAGEDOWN: seat.above = std::max(1.0, (seat.above > 0 ? seat.above : walk.rideBack * 0.45) - step * 2); break;
+            default: return false;
+            }
+            walk.rideBack = float(seat.behind);
+        }
+        else
+        {
+            switch (key)
+            {
+            case SDLK_UP: nudge(seat.forward, step); break;
+            case SDLK_DOWN: nudge(seat.forward, -step); break;
+            case SDLK_RIGHT: seat.side += step; break;
+            case SDLK_LEFT: seat.side -= step; break;
+            case SDLK_PAGEUP: nudge(seat.height, step); break;
+            case SDLK_PAGEDOWN: nudge(seat.height, -step); break;
+            case SDLK_HOME: seat.pitch = std::min(80.0, seat.pitch + step / 2); break;
+            case SDLK_END: seat.pitch = std::max(-80.0, seat.pitch - step / 2); break;
+            case SDLK_M: seat.model = !seat.model; break;
+            case SDLK_BACKSPACE: seat = walk.cams.For(-1); break;     // ([Default]'s: auto again)
+            default: return false;
+            }
+        }
+        walk.seat = seat;
+        walk.seatFresh = true;
+        walk.tuneUntil = SDL_GetTicks() + 5000;
+        if (setup.rideCamerasOwn) RideCamsWrite(u.type);
+        else
+        {
+            // (a mod's file: the seat as moved for this ride, not kept)
+            walk.cams.types[u.type].values["height"] = seat.height.Text();
+            walk.cams.types[u.type].values["forward"] = seat.forward.Text();
+            walk.cams.types[u.type].values["side"] = std::to_string(seat.side);
+            walk.cams.types[u.type].values["pitch"] = std::to_string(seat.pitch);
+            walk.cams.types[u.type].values["model"] = seat.model ? "1" : "0";
+            walk.cams.types[u.type].values["behind"] = std::to_string(seat.behind);
+            walk.cams.types[u.type].values["above"] = std::to_string(seat.above);
+        }
+        WalkRideUpdate();
+        return true;
     }
 
     void BattleMap::WalkRideKey(int forward, int turn, bool fire)
@@ -1496,12 +1687,12 @@ namespace wow
             target.Triangle(cam, t2, &tex, 0, bias);
         };
         for (const Walk::Sprite& sp : walk.sprites)
-            if (!sp.half && (walk.ride < 0 || walk.rideThird || sp.unit != walk.ride) && std::hypot(double(sp.x) - cam.x, double(sp.y) - cam.y) <= reach) standing(sp);
+            if (!sp.half && (walk.ride < 0 || walk.rideThird || sp.unit != walk.ride || walk.seat.model) && std::hypot(double(sp.x) - cam.x, double(sp.y) - cam.y) <= reach) standing(sp);
         // (round 546) the machines and tripods: their models' faces, both sides
         for (const Walk::ModelFace& m : walk.faces)
         {
             if (std::hypot(m.v[0].x - cam.x, m.v[0].y - cam.y) > reach) continue;
-            if (walk.ride >= 0 && !walk.rideThird && m.unit == walk.ride) continue;        // (round 549: the one ridden, seen from inside)
+            if (walk.ride >= 0 && !walk.rideThird && m.unit == walk.ride && !walk.seat.model) continue;        // (round 549: the one ridden, seen from inside; round 587: Model = 1 draws it)
             if (walk.missing && m.kind != 0)
             {
                 r3d::Indexed t = m.tex;

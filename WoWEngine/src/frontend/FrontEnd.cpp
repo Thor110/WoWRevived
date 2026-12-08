@@ -852,6 +852,13 @@ namespace wow
                 [this](Button& b) { ini.SetInt("Modern", "Hide the HUD", b.value); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::DsHideTip));
+            // (round 587, V034-PLAN.md 4.6) [Modern] "Ride cameras": RideCameras.ini's camera for each unit type ridden
+            const std::string cams = res.String(enginetext::RcRow);
+            m->AddSlider(ini.GetBool("Modern", "Ride cameras", true) ? 1 : 0, 1,
+                [this, cams](int v) { return enginetext::FillText(cams, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+                [this](Button& b) { ini.SetBool("Modern", "Ride cameras", b.value != 0); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::RcTip));
             // (round 571, V034-PLAN.md 5.5) [Modern] "Group icons": each group's own (0), by type when crowded (1) or always (2)
             const std::string icons = res.String(enginetext::GiRow);
             static const int IconNames[3] = { enginetext::DsOff, enginetext::GiCrowded, enginetext::GiAlways };
@@ -3891,6 +3898,23 @@ namespace wow
         }
         s.groupIcons = std::clamp(ini.GetInt("Modern", "Group icons", 0), 0, 2);              // (round 571)
         s.rideView = std::clamp(ini.GetInt("Modern", "Ride view", 0), 0, 1);                  // (round 549)
+        // (round 587, V034-PLAN.md 4.6) RideCameras.ini: a mod's own (read only), else the game folder's (made when first written)
+        s.rideCamerasOn = ini.GetBool("Modern", "Ride cameras", true);
+        {
+            s.rideCamerasOwn = true;
+            std::optional<std::filesystem::path> found;
+            for (const std::filesystem::path& overlay : files.Overlays())
+                if (auto f = GameFiles::ResolveIn(overlay, "RideCameras.ini"))
+                {
+                    std::error_code ec;
+                    s.rideCamerasOwn = std::filesystem::equivalent(overlay, files.Root(), ec);
+                    found = f;
+                    break;
+                }
+            if (!found) found = GameFiles::ResolveIn(files.Root(), "RideCameras.ini");
+            const std::u8string u8 = (found ? *found : files.Root() / "RideCameras.ini").u8string();
+            s.rideCameras.assign(u8.begin(), u8.end());
+        }
         s.hudLayout = std::clamp(ini.GetInt("Modern", "Martian HUD layout", 0), 0, 8);
         s.hudSight = std::clamp(ini.GetInt("Modern", "Martian HUD sight", 1), 0, 2);
         s.placeHologram = ini.GetBool("Modern", "Placement hologram", false);     // (round 497, docs/MODERN.md)

@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-587 (round 587, v0.3.4 update 587)
+
+- **Ride cameras** (V034-PLAN.md 4.6, the extra step after Phase 5): where the camera sits when you ride each kind of
+  unit is now a file, **RideCameras.ini** beside WoWRevived.ini, a section a unit type over a [Default]: Height,
+  Forward, Side, Pitch, Model (the ridden unit drawn round you), Behind and Above (third person). It's read again
+  whenever it changes, so a camera is tuned while riding: edit, save, and it moves. Height and Forward can be "auto",
+  worked out from the unit's model (the front of its topmost part, the eye just ahead), "auto+6" / "auto-4", or a
+  number. A type's section is written the first time it's ridden, with what auto found as a comment. Ctrl with the
+  arrows, PageUp / PageDown, Home / End, M and Backspace tune it while riding and write the section; a line at the top
+  shows the values. A mod's own RideCameras.ini is used while the mod is on (read only). [Modern] "Ride cameras" (1, a row on Display
+  Settings); off rides with round 549's eye.
+- Underneath: core/RideCamera (Parse, a type's Seat over [Default], ParseValue, FromModel, Section, Header; tested);
+  Walk about's riding puts the model's points in the unit's frame for auto, checks the file's time every 30 updates,
+  and writes a section through menulayout::ReplaceSection.
+
 ## WoWEngine-update-586 (round 586, v0.3.4 update 586)
 
 - **The menu editor** (V034-PLAN.md 5.11, the last of it): **Ctrl+F11** on any menu edits it where it is shown. Click

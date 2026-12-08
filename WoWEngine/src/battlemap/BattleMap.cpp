@@ -3051,6 +3051,8 @@ namespace wow
         }
         if (walk.on && walk.ride >= 0)
         {
+            // (round 587) Ctrl with them: the camera's seat on this type moved, RideCameras.ini written
+            if ((SDL_GetModState() & SDL_KMOD_CTRL) && WalkRideTune(key)) return std::nullopt;
             // (round 549) riding a unit: the keys drive it
             switch (key)
             {
@@ -3066,7 +3068,7 @@ namespace wow
             // (round 549, the owner) first or third person; the Martian HUD's arrangements; the chase camera nearer
             case SDLK_V:
                 walk.rideThird = !walk.rideThird;
-                walk.pitch = walk.rideThird ? -84.0f : 0.0f;
+                walk.seatFresh = true;          // (round 587: the seat's pitch, or third person's look down)
                 SDL_Log("Walk about: riding, %s person", walk.rideThird ? "third" : "first");
                 WalkRideUpdate();
                 break;
@@ -3078,7 +3080,7 @@ namespace wow
                 walk.hudSight = (walk.hudSight + 1) % 3;
                 SDL_Log("Walk about: the Martian HUD's sight %d", walk.hudSight);
                 break;
-            case SDLK_PAGEUP: walk.rideBack = std::max(40.0f, walk.rideBack - 30.0f); WalkRideUpdate(); break;
+            case SDLK_PAGEUP: walk.rideBack = std::max(20.0f, walk.rideBack - 30.0f); WalkRideUpdate(); break;
             case SDLK_PAGEDOWN: walk.rideBack = std::min(600.0f, walk.rideBack + 30.0f); WalkRideUpdate(); break;
             case SDLK_L: WalkMissing(); break;
             default: break;

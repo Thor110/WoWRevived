@@ -303,3 +303,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 491 | 491 (the engine at 383) | - | - | WoWEngine only: the TEXT, OBJ and SFX editors (Ctrl+F8-F10) on one .ojd core; replays keep their data and save nothing while playing |
 | 490 | 490 (the engine at 383) | - | - | WoWEngine only: the AI editor (Ctrl+F7): AI.ojd explained and edited, kept to the original by default |
 | 586 | 586 (the engine at 383) | - | - | WoWEngine only: the menu editor on Ctrl+F11 (5.11 done) |
+| 587 | 587 (the engine at 383) | - | - | WoWEngine only: RideCameras.ini, each unit type's riding camera, auto from its model, read again when it changes (4.6) |

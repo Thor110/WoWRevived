@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 587) [Modern] Walk about = 1, a battle, F8, select a unit, R: RideCameras.ini appears beside
+  WoWRevived.ini with the type's section ("auto found, from its model"). Ctrl+PageUp: higher, the line at the top shows
+  the values and the file says Height = auto+N; Ctrl+M: the unit's own model round you; Ctrl+End: looking down;
+  Ctrl+Backspace: back to [Default]'s. Edit the file while riding (Height = 200, Pitch = -20), save: the camera moves
+  within a second. V, Ctrl+Up / Down: nearer and farther behind. [Modern] Ride cameras = 0: round 549's eye.
 - [ ] (round 586) On any menu (the main menu, Game Options, the Editors list): Ctrl+F11, the band at the top names it.
   Click a row: framed, named in the band. Drag it onto another: it moves there. Shift+Down: one lower. Delete: gone,
   the band says 1 hidden; Delete on the way back: the band says it stays. F2, type a name, Enter: the row has it. Leave
