@@ -312,3 +312,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 593 | 593 (the engine at 383) | - | - | WoWEngine only: the docs read through (7.5): README section 15, guides and shipped readmes put right against the code; a mod's icons win over the game folder's |
 | 594 | 594 (the engine at 383) | - | - | WoWEngine only: the other side's units on routes kept theirs through a save (RTSD block; TASKLIST B1); health boxes in rows of 5 under the group icons (H1) |
 | 595 | 595 (the engine at 383) | - | - | WoWEngine only: the contested sectors' battles in the editor's order, one after another (BTLQ block; the editor's sector menu; [Modern] "Battle order") |
+| 596 | 596 (the engine at 383) | - | - | WoWEngine only: the war map's counters' health boxes in rows too ([Modern] "Health boxes a row"; H1) |

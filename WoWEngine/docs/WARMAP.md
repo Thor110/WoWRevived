@@ -466,6 +466,12 @@ last, centred on the counter's middle at its foot. The battle map's group icons 
 *Provisional*: the row's height is the one set by eye on the battle map's icons; no war map frame of the
 original has been checked.
 
+MODERN (round 596, TASKLIST H1, the owner: "make sure the warmap health boxes function the same way"): `[Modern]
+"Health boxes a row"` (5 by default; 0 the original's one row of at most 8, Display Settings) puts a counter's pips in
+rows of that many going down under it, every unit's, each row centred, strongest first as the one row has them; the
+battle map's group icons the same (round 594, hud::PipAt). A counter of the base game's holds at most 5, so at 5 it
+looks as the original's.
+
 **The task lines of a tool tip** (a unit's 0x42901D, a finished construction's 0x42A5EB): an object that isn't on
 its way and has something queued in its factory adds, busy, "Currently building <name>" (0x48E, the head
 entry's type) and "Days to completion n.n" (0x48F: its hours left x the sector's three supply ratios for its

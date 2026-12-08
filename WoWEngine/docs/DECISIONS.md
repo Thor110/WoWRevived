@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 596
+
+(The owner: "ah yes, make sure the warmap health boxes function the same way and then we can look at the remaining
+items on the list".)
+
+- **One setting for both maps**: the war map's counters read Display Settings' Health boxes a row, the same as the
+  battle's group icons, rather than a second slider; the rows are laid out by the same hud::PipAt, so the two agree.
+- **The war map keeps its own order**: the original sorts a counter's boxes strongest first there (0x449150), and the
+  battle map doesn't, so each keeps its own and only the rows are new.
+- **The counters stay where they are**: the battle map's icons are spaced to the deepest group; the war map's
+  counters sit in their sectors as the original places them, so a larger group's extra rows hang below its counter.
+  The base game's groups are at most 5, one row at the default, so only a mod's or an edited game's larger groups get
+  a second row.
+- **5.10 ticked**: its line was still open though all of it is done but the Lander as a unit type and a faction's own
+  research layout, both already noted as 6.2's.
+
 ## Round 595
 
 (The owner: "lets do the contested-battles queue for custom campaigns next / then we can look at the remaining items

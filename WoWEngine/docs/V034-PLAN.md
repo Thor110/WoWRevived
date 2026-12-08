@@ -685,7 +685,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   to its sector's share, so a big sector's map is larger and a small one's as before. Only larger: the war map keeps
   every place on the borrowed map's scale and BattleMap scales them in and out (Setup's scaleX/scaleY), so saves read
   the same. A larger map is painted by blocks, not draped, and its towns aren't moved.)
-- [ ] 5.10 (round 563, the owner: "martian flying machines could get the option to carry units ... then they could carry
+- [x] 5.10 (round 596: done but the Lander as its own unit type and a faction's research layout, both with 6.2) (round 563, the owner: "martian flying machines could get the option to carry units ... then they could carry
   a handler or digger construction unit ... it could perhaps just not fire back while carrying those units"; "that
   limit could still exist if these new units arent enabled and or that limit is enabled"; "reuse the scaffolding from
   human blimps maybe or just make it look like the flying machines are carrying the other units"; picking up Human

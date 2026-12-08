@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 596) The war map: each counter's health boxes under it as before (a group of 5 one row); Display
+  Settings, Health boxes a row at 2: the boxes go two to a row, each row centred under the counter; at one row, the
+  original's.
 - [ ] (round 595) In the editor on a Human campaign, put Martian units into a Human sector, then into another with a
   lower number; each one's sector menu says "Battle: 1 of 2" and "Battle: 2 of 2"; Save as a campaign, start it: the
   first made is fought first. A click on the row moves it sooner. Modern Gameplay, Battles in the editor's order off:

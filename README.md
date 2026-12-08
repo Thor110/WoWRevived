@@ -894,7 +894,7 @@ always by type. Each unit type's groups then share one icon with their count ( x
 adds them to the selection, a second click looks at them. **Health boxes a row** ( `[Modern] "Health boxes a row"`, 5;
 Display Settings ) puts the health boxes under each group icon in rows of that many, every unit's shown, and spaces the
 icons to the group with the most, so a large group's boxes no longer run into the next icon; 0 is the original's one
-row of at most 8.
+row of at most 8. The war map's counters show their boxes the same way, in rows of that many under each counter.
 
 **Network skirmishes**: Network Campaign, Start Network Game, **Campaign: Skirmish** ( the row steps through new campaign, civil war,
 custom campaigns and Skirmish ). **Set up the skirmish** opens the Skirmish menu itself, every choice and More choices

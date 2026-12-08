@@ -718,7 +718,7 @@ The cursor over one is the select cursor in modes 0 and 1, 0xC in the others (0x
 MODERN (round 594, TASKLIST H1): `[Modern] "Health boxes a row"` (5 by default; 0 the original's one row, at most
 8) puts the pips in rows of that many under the icon, every unit's, each row centred, and spaces every icon to the
 group with the most (as wide as its widest row, as deep as its rows), so no group's boxes run into another icon's
-(hud::PipRows, hud::PipAt).
+(hud::PipRows, hud::PipAt). Round 596: the war map's counters the same (docs/WARMAP.md "Counter pips").
 
 ## Minimap ("BattleMap miniMap view" 0x4868B0, RTypeMiniBattleMap 0x4A1F90, dots 0x4A1CD0)
 

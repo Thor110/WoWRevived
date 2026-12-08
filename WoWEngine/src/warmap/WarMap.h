@@ -559,6 +559,9 @@ namespace wow
         int BattlePlace(int sector) const;
         void BattleSooner(int sector);
         void SetBattleOrder(bool on) { battleOrderOn = on; }
+        // (round 596, TASKLIST H1) [Modern] "Health boxes a row" for the counters: 0 the original's one row of at most 8
+        void SetHealthRow(int perRow) { healthRow = perRow; }
+        int HealthRow() const { return healthRow; }
         // (round 459) the ids of the selected counters' first objects (a unit's group), for + and - in the editor
         std::vector<int> EditorSelectedIds() const
         {
@@ -1150,6 +1153,7 @@ namespace wow
         // (by sector number)
         std::vector<int> battleOrder;
         bool battleOrderOn = true;
+        int healthRow = 5;                 // (round 596) the counters' health boxes a row, 0 the original's one row
         bool Undefended(int sector) const;   // 0x43C8D0
         void ClearSide(int sector, bool players); // 0x43A250
         void RecomputeOwner(int sector);     // 0x43CA40

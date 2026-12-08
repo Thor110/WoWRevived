@@ -1134,7 +1134,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   All of this stems from the same faction issue for the most part". With it, a feature for custom campaigns: "being
   able to set up a series of conflicts that could play out one after the other ... If you make a sector contested, it
   is added to the first of a list of battles to play out when you actually play the campaign."
-- [x] H1. (round 594: Display Settings, Health boxes a row, 5 by default; BATTLEMAP.md "Group icons") Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
+- [x] H1. (round 594: Display Settings, Health boxes a row, 5 by default; BATTLEMAP.md "Group icons"; round 596 the war map's counters, WARMAP.md "Counter pips") Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
   health bar boxes start to overlap ... this could be easily resolved by stacking them in rows of 5 below the unit
   itself, ensuring that every health bar box is shown ... make sure that many groups and many units can scale
   vertically and horizontally according to which unit has the most health bar boxes"): every box shown, five to a row

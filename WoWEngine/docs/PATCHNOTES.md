@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-596 (round 596, v0.3.4 update 596)
+
+- **Health boxes in rows on the war map too** (TASKLIST H1, the owner: "make sure the warmap health boxes function
+  the same way"): each counter's health boxes go in rows of Display Settings' Health boxes a row (5), every unit's
+  shown, each row centred under the counter, as the group icons in battle (round 594). The base game's counters hold
+  at most 5, so they look as before; a larger group's boxes no longer stop at 8. 0 keeps the original's one row.
+- V034-PLAN 5.10 (carrying) ticked: done but the two pieces it leaves to 6.2's factions.
+
 ## WoWEngine-update-595 (round 595, v0.3.4 update 595)
 
 - **Battles one after another, for custom campaigns** (TASKLIST B1, the owner: "If you make a sector contested, it is

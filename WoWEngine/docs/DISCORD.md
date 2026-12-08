@@ -293,3 +293,4 @@ new lines go at the end.
 - Fixed: the other side's units caught on the move between sectors when a game was saved (in the editor, with Side swap or in network matches) came back as yours. They now stay theirs, and Repair Workshops no longer mend the enemy's units.
 - Health boxes in rows: the boxes under each group icon in battle now go five to a row, every unit's shown, so large groups no longer run into the next icon (Display Settings, Health boxes a row).
 - Custom campaigns: set up several battles in the editor and they're fought one after another, in the order you made them, when the campaign is played (the editor's sector menu shows and changes each one's place).
+- Health boxes in rows on the war map too: each counter's boxes follow Display Settings, Health boxes a row, as in battle.

@@ -1,3 +1,4 @@
+#include "core/HudPieces.h"
 #include "core/DetMath.h"
 #include "warmap/WarMap.h"
 #include "core/EngineText.h"
@@ -2300,9 +2301,26 @@ namespace wow
                     {
                         const int cw = face ? face->width : 32, ch = face ? face->height : 32;
                         const int step = pip->width - 1;
-                        const int count = int(std::min<size_t>(frames.size(), 8));
-                        const int x0 = x + cw / 2 - (step * count) / 2;
-                        for (int i = 0; i < count; i++) canvas.DrawSprite(8, frames[size_t(i)], x0 + i * step, y + ch - 3);
+                        if (healthRow <= 0)
+                        {
+                            const int count = int(std::min<size_t>(frames.size(), 8));
+                            const int x0 = x + cw / 2 - (step * count) / 2;
+                            for (int i = 0; i < count; i++) canvas.DrawSprite(8, frames[size_t(i)], x0 + i * step, y + ch - 3);
+                        }
+                        else
+                        {
+                            // (round 596, TASKLIST H1, [Modern] "Health boxes a row") as the battle map's group icons
+                            // (round 594): every unit's box, in rows going down, each row centred under the counter,
+                            // strongest first as the one row has them
+                            const int count = int(frames.size());
+                            for (int i = 0; i < count; i++)
+                            {
+                                int col = 0, row = 0, inRow = 0;
+                                hud::PipAt(i, count, healthRow, col, row, inRow);
+                                const int x0 = x + cw / 2 - (step * inRow) / 2;
+                                canvas.DrawSprite(8, frames[size_t(i)], x0 + col * step, y + ch - 3 + row * (pip->height - 1));
+                            }
+                        }
                     }
                 }
             }
