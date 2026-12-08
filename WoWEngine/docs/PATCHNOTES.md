@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-581 (round 581, v0.3.4 update 581)
+
+- **Scenery stays destroyed** (V034-PLAN.md 5.13): the houses, farms, woods and key buildings destroyed in a sector's
+  battles stay down at its next battles, kept beside the save (SaveGame\<save>.scenery). [Modern] "Scenery stays
+  destroyed" (0).
+- **Rebuild the sector's buildings**: a held sector's economy puts its fallen scenery back, one piece every 48 hours at
+  its holder's building speed there. [Modern] "Rebuild the sector's buildings" (0).
+- **The map's buildings**, a new menu on Modern Gameplay: those two, and Full control on bridges and Bridges stay broken
+  moved there from Modern Gameplay. The default settings button resets all four.
+- Not in network matches.
+- Underneath: BattleMap Prop keyX/keyY and fell, Circle fell, FallenScenery(), setup.sceneryStays / fallenScenery;
+  WarMap::FallenPiece, SetFallenScenery, RebuildScenery (hourly, after RebuildBridges), FallenSceneryText /
+  ReadFallenScenery; FrontEnd::MapBuildingsMenu.
+
 ## WoWEngine-update-580 (round 580, v0.3.4 update 580)
 
 - **Carried units seen with their carrier** (V034-PLAN.md 5.10): the last unit aboard is drawn as its own model,

@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 581) Modern Gameplay, The map's buildings: Scenery stays destroyed on. Fight a battle where houses or woods
+  fall, save, load, and fight in that sector again: what fell isn't there (the log: "Scenery stays destroyed: n of the
+  sector's n fallen piece(s) left down"). With Rebuild the sector's buildings on, let the days pass on the war map in a
+  sector someone holds: the log says "Scenery type ... rebuilt" one at a time. Both menus fit 640 x 480.
 - [ ] (round 580) Skirmish, More choices, Seeds: play "Carrying - Martians.txt": two Flying Machines with a Handling
   Machine hung under each ("x2" beside it); Unload sets them down. Then "Carrying - Humans.txt": two Ironclads with a
   unit on deck ("x3"), Unload near the shore. Modern Gameplay, Carrying: Carried units in battle at its middle step

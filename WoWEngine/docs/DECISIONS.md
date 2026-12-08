@@ -2399,6 +2399,25 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 581
+
+- **The owner, this round: "excellent work, repo updated, continue, lets get phase 5 finished up".** 5.13 first (round
+  569: "can regular buildings and things like pods be destroyed if you attack them long enough, if not this should also
+  become possible through a toggle ... destroyable and stored in the saves"; "a toggle and or system that uses the
+  economy to restore local building infrastructure"): its first and third options this round, the Build List's next.
+- **What the original already does**: a battle's scenery on ground its earlier battles scorched isn't put back (the
+  Damage Layer, which the save keeps); so the scenery near the fighting mostly stays down already. What came back was
+  what fell anywhere else; "Scenery stays destroyed" keeps all of it.
+- **Known again by its type and place in the .nsb's loading** (as Bridges stay broken knows a bridge by its place), not
+  by an index, so a mod's or an edited map's extra pieces don't shift the rest. A wood falls as one (its circle).
+- **Kept beside the save** (SaveGame\<save>.scenery), so the save stays the original's, as the bridges' file.
+- **Rebuilt from the holder's economy** as the owner put it: a piece every 48 game hours (*provisional*) at the speed
+  the holder builds in that sector (its three resource ratios, as Produce takes them), so a starved sector rebuilds
+  slowly and nobody's sector not at all.
+- **Not in network matches**: the other machine has no file of them, and both must build the same battle.
+- **The bridges' two rows moved** from Modern Gameplay to the new menu, The map's buildings, with the two new ones; so
+  Modern Gameplay is a row shorter and both fit 640 x 480.
+
 ## Round 580
 
 - **The owner, this round: "excellent work, repo updated, continue".** The last of 5.10's rest (round 563: "reuse the

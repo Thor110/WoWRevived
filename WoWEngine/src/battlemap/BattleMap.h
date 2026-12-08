@@ -178,6 +178,10 @@ namespace wow
             // their place; one being rebuilt has the building site's corner flags at its ends
             struct BrokenBridge { int x = 0, y = 0; bool rebuilding = false; };
             std::vector<BrokenBridge> brokenBridges;
+            // (round 581, V034-PLAN.md 5.13) [Modern] "Scenery stays destroyed": the sector's scenery that fell in
+            // earlier battles (type, x, y: its place in the .nsb's loading) left out, and what falls now kept
+            bool sceneryStays = false;
+            std::vector<std::array<int, 3>> fallenScenery;
             // 0x43AC40 on a sector: room there for `count` more of the player's land objects (else boats)
             std::function<bool(bool land, int sector, int count, bool players)> hasRoom;
             int noBuildBorder = 16;     // [Tweak] "No-build border width (vertices)" (dword_59D93C)
@@ -335,14 +339,16 @@ namespace wow
         // updating: on the world's update list (dword_4D2550 +0x20), so its update (the smoulder, 0x48AEF0) runs
         struct Prop { int type = 0; float x = 0, y = 0, z = 0; int health = 0, dieAt = -1, light = -1; bool alive = true; bool updating = false;
                       int circle = -1;      // circle: the tree circle (circles' index) a tree is a child of
-                      bool tree = false; }; // +0xB8 bit 2, from the type it was made as (PlacedObject::tree)
+                      bool tree = false;    // +0xB8 bit 2, from the type it was made as (PlacedObject::tree)
+                      int keyX = -1, keyY = -1;  // (round 581) its place as the .nsb's loading put it, -1 for anything else
+                      bool fell = false; }; // (round 581) destroyed (0x80A0), or left out as fallen before
         // The tree circles (0xCF-0xD4, 0x48F330): objects of the scenery list with no picture, their trees their
         // children. One taken out (vt+0x78, 0x4895A0, by a building starting over it) takes its trees with it.
         // A circle is in the world's grid (its vt+0x40, 0x48AA80, as it's loaded), its trees aren't (a child with
         // +0xB8 bit 2 is left out, 0x48AAA0; children are placed by vt+0x7C, which doesn't touch the grid): so an
         // explosion (0x47FC50) finds the circle, radius its type's +0x44 (48 / 24 / 12), health its +0x4A (120), and
         // never a tree of one. Dead (0x80A0), its trees go with it.
-        struct Circle { int type = 0, x = 0, y = 0; bool alive = true; int health = 0, dieAt = -1; };
+        struct Circle { int type = 0, x = 0, y = 0; bool alive = true; int health = 0, dieAt = -1; bool fell = false; };
         void CircleDies(size_t circle);
         std::vector<Circle> circles;
         void RemoveProp(size_t prop);                           // vt+0x78, 0x4895A0: gone, with no explosion
@@ -802,6 +808,11 @@ namespace wow
         bool finderAbort = false;       // dword_59E41C: a node went since the search began
         std::vector<BridgeLink> bridgeLinks;
         std::vector<std::pair<int, int>> bridgesLeftDown;   // (update 249) setup.brokenBridges' places, not built
+    public:
+        // (round 581, V034-PLAN.md 5.13, "Scenery stays destroyed") the sector's scenery down at the battle's end, the
+        // fallen before and what fell in it: type, x, y on the war map's scale, as setup.fallenScenery came in
+        std::vector<std::array<int, 3>> FallenScenery() const;
+    private:
         int InsertNode(int x, int y, int link);                                         // 0x494220
         void AddBridgeNodes(const Bridge& bridge);                                      // 0x4983D0
         bool OnBridge(Unit& u, int link);                                               // 0x4984E0

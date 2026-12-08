@@ -826,6 +826,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   - [Modern] "Rebuild the sector's buildings" (0): a sector's own fallen scenery rebuilt over the hours from the
     holder's economy, what was there (or what the seed made) coming back, as Bridges stay broken's are rebuilt
   - every one hookable (the hooks' scenery events) and in the seed line where it changes the game
+  - Done (round 581): "Scenery stays destroyed" and "Rebuild the sector's buildings" (SaveGame\<save>.scenery; 48
+    hours a piece at the holder's building speed), on a new menu, The map's buildings, with the bridges' two rows. Not
+    yet: the pods' craters, the scenery in the Build List, the hooks' scenery events.
 - [x] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
   the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed. Done (round
   578): Windows' `far` (windows.h's empty macro) in wowdump, every far/near renamed; macOS's dangling check in the AI

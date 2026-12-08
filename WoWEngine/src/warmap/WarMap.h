@@ -489,6 +489,22 @@ namespace wow
         void SetOtherSideIcons(int set) { otherSideIcons = set; }     // (round 470) 0 grey, 1 coloured (leftovers filtered, round 472), 2 unfiltered
         bool EditorBuildLists() const { return editing && editorBuildLists; }
         bool BridgesStayBroken() const { return bridgesStayBroken; }
+        // (round 581, V034-PLAN.md 5.13) [Modern] "Scenery stays destroyed": the scenery that falls in a sector's
+        // battles (houses, farms, the key buildings, a wood's circle) is kept fallen, by its type and its place in the
+        // sector's .nsb, in SaveGame\<save>.scenery beside the save ("sector type x y work" a line); with [Modern]
+        // "Rebuild the sector's buildings" the holder's economy puts it back one at a time, SceneryRebuildHours each
+        // at the speed the holder builds there (the sector's resource ratio, as Produce), a sector nobody holds not
+        // at all. The original builds every piece again at each battle (dat\<sector>.nsb isn't saved).
+        struct FallenPiece { int type = 0, x = 0, y = 0; float work = 0; };
+        static constexpr int SceneryRebuildHours = 48;    // *provisional*: two days a piece
+        void SetSceneryStaysDestroyed(bool on) { sceneryStays = on; }
+        void SetSceneryRebuilds(bool on) { sceneryRebuilds = on; }
+        bool SceneryStaysDestroyed() const { return sceneryStays; }
+        const std::vector<FallenPiece>& FallenScenery(int sector) const;
+        void SetFallenScenery(int sector, const std::vector<std::array<int, 3>>& pieces);  // after a battle: all down now
+        std::string FallenSceneryText() const;
+        void ReadFallenScenery(const std::string& text);
+        void RebuildScenery(int sector, int hours);
         const std::vector<BrokenBridge>& BrokenBridges(int sector) const;
         // after a battle: the sector's bridges down now (those already down keep their hours)
         void SetBrokenBridges(int sector, const std::vector<std::pair<int, int>>& places);
@@ -1142,6 +1158,8 @@ namespace wow
         std::function<const Landscape*(int sector)> sectorLand;
         void OrderFromMap(int ref, int type);
         std::map<int, std::vector<BrokenBridge>> brokenBridges;
+        bool sceneryStays = false, sceneryRebuilds = false;     // (round 581)
+        std::map<int, std::vector<FallenPiece>> fallenScenery;
         void RebuildBridges(int sector, int hours);
         bool forfeited = false;     // byte_4E9B94: the battle map's key building lost with no battle on (0x48ACEF)
         struct QueuedEvent { int event, param; std::string text; };

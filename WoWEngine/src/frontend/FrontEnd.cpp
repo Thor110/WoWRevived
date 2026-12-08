@@ -80,6 +80,7 @@ namespace wow
         constexpr int CmdDifficulty = 0x9036;     // the difficulty's menu, from Modern Gameplay (update 345)
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
+        constexpr int CmdMapBuildings = 0x90C5;                        // (round 581, V034-PLAN.md 5.13) The map's buildings
         constexpr int CmdCarrying = 0x90BD;                            // (round 564, V034-PLAN.md 5.10) the Carrying menu
         constexpr int CmdPodsMenu = 0x90C1, CmdPodResearchHours = 0x90C2, CmdCarryResearchHours = 0x90C3; // (round 577)
         constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
@@ -971,6 +972,35 @@ namespace wow
         return m;
     }
 
+    // (round 581, V034-PLAN.md 5.13, the owner: "can regular buildings and things like pods be destroyed if you attack them
+    // long enough ... destroyable and stored in the saves") The map's buildings: the bridges' two rows (from Modern
+    // Gameplay, updates 246 and 249) and the battle maps' own scenery, kept fallen and rebuilt
+    std::unique_ptr<Screen> FrontEnd::MapBuildingsMenu(int previous)
+    {
+        auto m = MenuOver(CmdMapBuildings, previous, 1);
+        m->AddHeadingText(res.String(enginetext::MbMenu));
+        struct Row { const char* name; bool on; int text, tip; };
+        const Row rows[] = {
+            { "Bridge control", false, enginetext::BridgesFireBack, enginetext::BridgesFireBack + enginetext::TipOffset },
+            { "Bridges stay broken", false, enginetext::BridgesStayBroken, enginetext::BridgesStayBroken + enginetext::TipOffset },
+            { "Scenery stays destroyed", false, enginetext::MbScenery, enginetext::MbSceneryTip },
+            { "Rebuild the sector's buildings", false, enginetext::MbRebuild, enginetext::MbRebuildTip },
+        };
+        for (const Row& o : rows)
+        {
+            const bool on = std::string(o.name) == "Bridge control" ? BridgeControl() : ini.GetBool("Modern", o.name, o.on);
+            m->AddCheck(0, on, [this, o](Button& b) {
+                ini.SetBool("Modern", o.name, b.value != 0);
+                ApplyModernOptions();
+            });
+            m->SetLastText("  " + res.String(o.text));
+            m->SetLastTip(res.String(o.tip));
+        }
+        m->AddBottomButton(previous, 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
     // [Modern] "Bridge control" (update 249), or the key it had before, "Bridges fire back" (246), when it isn't set
     bool FrontEnd::BridgeControl() const
     {
@@ -1001,8 +1031,6 @@ namespace wow
         const ModernOption GameplayRows[] = {
             { "Upgraded buildings in battle", true, enginetext::UpgradedBuildings },
             { "Unlimited building", false, enginetext::UnlimitedBuilding },
-            { "Bridge control", false, enginetext::BridgesFireBack },   // (update 249; "Bridges fire back" before)
-            { "Bridges stay broken", false, enginetext::BridgesStayBroken },   // (update 249)
             { "Building from the war map", false, enginetext::WarMapBuilding }, // (update 294)
             { "Enemy bases outlast their HQ", false, enginetext::KeepBuildings }, // (update 266)
             { "Skip briefings", false, enginetext::SkipBriefings },              // (update 266)
@@ -1033,6 +1061,10 @@ namespace wow
         m->AddButtonText(CmdCarrying, res.String(enginetext::CaMenu));
         m->SetLastPlate(0x38, 0x39);
         m->SetLastTip(res.String(enginetext::CaTip));
+        // (round 581, V034-PLAN.md 5.13) the bridges' two rows and the map's own buildings', a menu of their own
+        m->AddButtonText(CmdMapBuildings, res.String(enginetext::MbMenu));
+        m->SetLastPlate(0x38, 0x39);
+        m->SetLastTip(res.String(enginetext::MbTip));
         // (round 577) the pods' rows and the research's, in a menu of their own so this one fits 640 x 480 (the
         // menu standard: with the pods' five rows it had run off the screen's foot since round 476)
         m->AddButtonText(CmdPodsMenu, res.String(enginetext::PqMenu));
@@ -1283,6 +1315,8 @@ namespace wow
             map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
             map->SetCarrying(Carriers());     // (round 564)
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
+            map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));    // (round 581)
+            map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
             map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
         }
@@ -1571,6 +1605,11 @@ namespace wow
         std::error_code ec;
         if (text.empty()) std::filesystem::remove(bridges, ec);
         else WriteSaveFile(bridges, std::vector<uint8_t>(text.begin(), text.end()));
+        // (round 581, "Scenery stays destroyed") the fallen scenery the same way, SaveGame\<save>.scenery
+        const std::filesystem::path scenery = SlotFile(playingSlot).string() + ".scenery";
+        const std::string fallen = map->FallenSceneryText();
+        if (fallen.empty()) std::filesystem::remove(scenery, ec);
+        else WriteSaveFile(scenery, std::vector<uint8_t>(fallen.begin(), fallen.end()));
     }
 
     // AI.ojd read for the war map (0x441580): each type's class and strength (times the side's multiplier as the file's
@@ -1816,6 +1855,10 @@ namespace wow
         map->SetUnlimitedBuilding(ini.GetBool("Modern", "Unlimited building", false)); // the same (update 246)
         map->SetBuiltGroup(networkGame ? 0 : ini.GetInt("Modern", "Units to a built group", 0));   // (round 406)
         map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false)); // the same (update 249)
+        // (round 581, V034-PLAN.md 5.13) the map's own scenery kept fallen, and rebuilt; not in a network match (the
+        // other machine has no file of them)
+        map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));
+        map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));  // (round 462)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
@@ -1906,6 +1949,14 @@ namespace wow
             std::ifstream in(*kept, std::ios::binary);
             map->ReadBrokenBridges(std::string((std::istreambuf_iterator<char>(in)), {}));
         }
+        // (round 581, "Scenery stays destroyed") and the fallen scenery (never a network match's)
+        if (netMatch) map->ReadFallenScenery("");
+        else if (auto kept = files.Resolve(gamePath + ".scenery"))
+        {
+            std::ifstream in(*kept, std::ios::binary);
+            map->ReadFallenScenery(std::string((std::istreambuf_iterator<char>(in)), {}));
+        }
+        else map->ReadFallenScenery("");
         ObjOjd::ResearchModifiers modifiers;
         modifiers.humanFriend = ini.GetFloat("Tweak", "HumanFriend Research Modifier", 0.75f);
         modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f) * DifficultyFactor();
@@ -2150,6 +2201,7 @@ namespace wow
         case CmdComputerPlayer: { int back = BackTo(command.id, current); ShowMenu(ComputerPlayer(back), back); } break;
         case CmdDifficulty: { int back = BackTo(command.id, current); ShowMenu(DifficultyMenu(back), back); } break;
         case CmdCarrying: { const int back = CmdModernGameplay; ShowMenu(CarryingMenu(back), back); } break;
+        case CmdMapBuildings: { const int back = CmdModernGameplay; ShowMenu(MapBuildingsMenu(back), back); } break;    // (round 581)
         case CmdPodCount:
         case CmdPodInterval:
         {
@@ -2213,6 +2265,9 @@ namespace wow
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
+            // (round 581) The map's buildings' rows, the bridges' two among them
+            for (const char* key : { "Bridge control", "Bridges stay broken", "Scenery stays destroyed", "Rebuild the sector's buildings" })
+                ini.SetBool("Modern", key, false);
             ini.SetInt("Modern", "Computer player depth", 0);
             ini.SetInt("Modern", "Difficulty", 0);
             ini.SetInt("Tweak", "Pods", 8);                     // (round 437) the pods' rows too
@@ -2674,6 +2729,7 @@ namespace wow
                         d.grid = bm->Scorch();
                         // (MODERN, update 249: "Bridges stay broken") and the sector's bridges down now
                         map->SetBrokenBridges(map->BattleSector(), bm->BrokenBridges());
+                        map->SetFallenScenery(map->BattleSector(), bm->FallenScenery());    // (round 581)
                     }
                 }
             for (Screen* sc : { battleMap.get(), screen.get() })
@@ -3628,6 +3684,12 @@ namespace wow
         // (MODERN, update 249: "Bridges stay broken") the sector's bridges down from earlier battles
         if (WarMap* map = ActiveWarMap())
             for (const WarMap::BrokenBridge& b : map->BrokenBridges(map->BattleSector())) s.brokenBridges.push_back({ b.x, b.y, b.hours > 0 });
+        // (round 581, "Scenery stays destroyed") and its scenery fallen in them
+        if (WarMap* map = ActiveWarMap(); map && map->SceneryStaysDestroyed())
+        {
+            s.sceneryStays = true;
+            for (const WarMap::FallenPiece& f : map->FallenScenery(map->BattleSector())) s.fallenScenery.push_back({ f.type, f.x, f.y });
+        }
         s.hours = b.hours;
         // 0x40B030: with the curtains cheat on (byte_4D1279) and [Game] "Time Of Day" not 0, that hour lights the map
         int lightHour = int(b.hours) % 24;
@@ -4957,3 +5019,4 @@ namespace wow
         if (auto command = screen->OnMouseButton(x, y, down)) Dispatch(*command, true);
     }
 }
+

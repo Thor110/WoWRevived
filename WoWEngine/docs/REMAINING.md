@@ -1,6 +1,6 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 580): what's left of v0.3.4
+## Now (round 581): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
@@ -9,8 +9,8 @@ round. Phases 1-3 are done, Phase 4 but one item, Phase 5 but the extra step bel
 **The extra step after Phase 5** (before Phase 6):
 - 5.11: the menu editor on Ctrl+F11; the F1-F5 views in the war map editor (the wheel adding resources); new war map
   views on the free function keys; keys bound to scripts as macros.
-- 5.13: the map's own buildings: staying destroyed with the save, buildable from the Build List, rebuilt over time
-  from the holder's economy (each an option).
+- 5.13's rest: the map's own buildings buildable from the Build List (each a [Mods] switch), the pods' craters kept,
+  the hooks' scenery events (staying destroyed and rebuilt from the economy done in round 581).
 - 4.6: riding a unit in first person in the 3D view.
 
 **Phase 6, the community**: custom campaigns from the Discord forum (6.1, which may move to a later

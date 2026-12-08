@@ -254,8 +254,7 @@ The road map for this project.
 		- A Modern Gameplay menu for changes to the rules of play. ( opened from Game Options and the war map's Campaign Options )
 			- Upgraded buildings in battle.
 			- Unlimited building: your factories and construction vehicles ignore the per-sector limits from OBJ.ojd ( turrets, mines, fences, buildings and units ), except one command building per sector.
-			- Full control on bridges: in the original a unit heading for or crossing a bridge can't aim or take a new order until it's off it.
-			- Bridges stay broken: a destroyed bridge stays down until a construction vehicle in the sector with nothing else to build rebuilds it; kept beside the save, so the save format is unchanged.
+			- The map's buildings ( a menu of its own on Modern Gameplay, round 581 ): Full control on bridges: in the original a unit heading for or crossing a bridge can't aim or take a new order until it's off it. Bridges stay broken: a destroyed bridge stays down until a construction vehicle in the sector with nothing else to build rebuilds it; kept beside the save, so the save format is unchanged. **Scenery stays destroyed** ( `[Modern] "Scenery stays destroyed"`, off ): the houses, farms, woods and key buildings destroyed in a sector's battles stay down at its next battles, kept beside the save in `SaveGame\<save>.scenery` ( the original already leaves out scenery standing on ground its battles scorched; this keeps everything that fell ). **Rebuild the sector's buildings** ( `[Modern] "Rebuild the sector's buildings"`, off ): a held sector's economy puts its fallen scenery back, one piece every 48 hours at its holder's building speed there ( the sector's resource ratios, as the factories' ); a sector nobody holds rebuilds nothing. Not in network matches. The battle maps made from a seed ( lands= ) keep theirs as before.
 			- Enemy bases outlast their HQ, Skip briefings, and Building from the war map.
 		- Auto Resolve Battle, at the bottom of the battle's Battle Options menu.
 	- Civil wars ( work in progress ): a Human Civil War and a Martian Civil War, each faction against itself, with no pods.
@@ -790,11 +789,18 @@ Rules the engine can change, in a menu of their own (Game Options, Modern Gamepl
 |---|---|---|
 | Upgraded buildings in battle | On | Buildings upgraded on the war map fight at their new level |
 | Unlimited building | Off | Factories and construction vehicles ignore the per-sector limits (one command building per sector) |
-| Full control on bridges | Off | Units crossing a bridge aim, return fire and take new orders |
-| Bridges stay broken | Off | A destroyed bridge stays down until a construction vehicle rebuilds it, kept beside the save |
 | Building from the war map | Off | A construction vehicle's buildings ordered from the war map's Build List |
 | Enemy bases outlast their HQ | Off | Destroying the enemy's command building doesn't blow up the rest of its base |
 | Skip briefings | Off | Straight from the war map into battle and back |
+
+**The map's buildings** (a button on Modern Gameplay, round 581; the bridges' two rows moved there):
+
+| Option | Default | What it does |
+|---|---|---|
+| Full control on bridges | Off | Units crossing a bridge aim, return fire and take new orders |
+| Bridges stay broken | Off | A destroyed bridge stays down until a construction vehicle rebuilds it, kept beside the save |
+| Scenery stays destroyed | Off | Houses, farms, woods and key buildings destroyed in a sector's battles stay down at its next battles, kept beside the save (SaveGame\<save>.scenery) |
+| Rebuild the sector's buildings | Off | A held sector's economy rebuilds its fallen scenery, a piece every 48 hours at the holder's building speed there |
 
 Below the switches:
 

@@ -495,6 +495,7 @@ namespace wow
     // ftol(+0x84 + its +0x41 byte x 1.414) up; the key buildings speak as a unit's do
     void BattleMap::PropDies(size_t index)
     {
+        props[index].fell = true;      // (round 581, "Scenery stays destroyed")
         const Prop p = props[index];
         RemoveProp(index);
         auto t = setup.units->find(p.type);
@@ -513,6 +514,7 @@ namespace wow
         Circle& c = circles[index];
         if (!c.alive) return;
         c.alive = false;
+        c.fell = true;      // (round 581)
         c.dieAt = -1;
         for (size_t i = 0; i < props.size(); i++)
             if (props[i].alive && props[i].circle == int(index)) RemoveProp(i);

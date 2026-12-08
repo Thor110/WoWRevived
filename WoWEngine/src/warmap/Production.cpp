@@ -962,6 +962,82 @@ namespace wow
         }
     }
 
+    const std::vector<WarMap::FallenPiece>& WarMap::FallenScenery(int sector) const
+    {
+        static const std::vector<FallenPiece> none;
+        auto it = fallenScenery.find(sector);
+        return it == fallenScenery.end() || !sceneryStays ? none : it->second;
+    }
+
+    void WarMap::SetFallenScenery(int sector, const std::vector<std::array<int, 3>>& pieces)
+    {
+        if (!sceneryStays) return;
+        std::vector<FallenPiece> now;
+        const std::vector<FallenPiece>& before = fallenScenery[sector];
+        for (const auto& [type, x, y] : pieces)
+        {
+            FallenPiece f{ type, x, y, 0.0f };
+            for (const FallenPiece& o : before) if (o.type == type && o.x == x && o.y == y) f.work = o.work;
+            now.push_back(f);
+        }
+        SDL_Log("Scenery stays destroyed: sector %d, %zu piece(s) down", sector, now.size());
+        if (now.empty()) fallenScenery.erase(sector);
+        else fallenScenery[sector] = std::move(now);
+    }
+
+    // Each hour of a held sector: its first fallen piece gains the hours at the holder's building speed there (the
+    // three resource ratios of its side, as Produce takes them; the resource cheat at 1); at SceneryRebuildHours it
+    // stands again (the next battle has it).
+    void WarMap::RebuildScenery(int sector, int hours)
+    {
+        if (!sceneryStays || !sceneryRebuilds || hours <= 0 || sector < 1 || sector > warmap::Count()) return;
+        auto it = fallenScenery.find(sector);
+        if (it == fallenScenery.end() || it->second.empty()) return;
+        const int holder = owner[size_t(sector)];
+        if (holder != 0 && holder != 1) return;
+        const auto& r = economy[size_t(sector)].ratio;
+        const size_t k = size_t(SlotBase(holder == SideOwner(true)));
+        float m = resourceCheat ? 1.0f : r[k] * r[k + 1] * r[k + 2];
+        if (!(m > 0.0f)) return;
+        FallenPiece& f = it->second.front();
+        f.work += float(hours) / m;
+        if (f.work >= float(SceneryRebuildHours))
+        {
+            SDL_Log("Scenery type %d at %d,%d in sector %d rebuilt", f.type, f.x, f.y, sector);
+            it->second.erase(it->second.begin());
+            if (it->second.empty()) fallenScenery.erase(it);
+        }
+    }
+
+    std::string WarMap::FallenSceneryText() const
+    {
+        std::string out;
+        for (const auto& [sector, list] : fallenScenery)
+            for (const FallenPiece& f : list)
+                out += std::to_string(sector) + " " + std::to_string(f.type) + " " + std::to_string(f.x) + " " + std::to_string(f.y) + " " +
+                       std::to_string(int(f.work)) + "\n";
+        return out;
+    }
+
+    void WarMap::ReadFallenScenery(const std::string& text)
+    {
+        fallenScenery.clear();
+        std::istringstream in(text);
+        std::string line;
+        while (std::getline(in, line))
+        {
+            if (line.empty() || line[0] == '#') continue;
+            std::istringstream words(line);
+            int sector = 0, work = 0;
+            FallenPiece f;
+            if (words >> sector >> f.type >> f.x >> f.y >> work && sector >= 1 && sector <= warmap::Count())
+            {
+                f.work = float(work);
+                fallenScenery[sector].push_back(f);
+            }
+        }
+    }
+
     std::string WarMap::BrokenBridgesText() const
     {
         std::string out;
@@ -986,3 +1062,4 @@ namespace wow
         }
     }
 }
+

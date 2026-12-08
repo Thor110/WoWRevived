@@ -53,6 +53,7 @@ namespace wow
                 if (g.hasLine) { g.line[0] = OutX(g.line[0]); g.line[1] = OutY(g.line[1]); g.line[2] = OutX(g.line[2]); g.line[3] = OutY(g.line[3]); }
             }
             for (auto& b : setup.brokenBridges) { b.x = OutX(b.x); b.y = OutY(b.y); }
+            for (auto& f : setup.fallenScenery) { f[1] = OutX(f[1]); f[2] = OutY(f[2]); }      // (round 581)
             for (auto& m : setup.sites) { m.x = OutX(m.x); m.y = OutY(m.y); }
             SDL_Log("Battle map: a made map %.2f x %.2f its borrowed map's, the war map's places taken out to it", setup.scaleX, setup.scaleY);
         }
@@ -2547,7 +2548,13 @@ namespace wow
             return u == setup.units->end() ? -1 : u->second.category;
         };
         auto rolls = [&](int type) { const int c = category(type); return lightPart(type) && c >= 0 && c <= 3; };
-        for (const PlacedObject& o : PlaceScenery(list, setup.enemyCount, radius, rolls)) PlaceSceneryObject(o);
+        for (const PlacedObject& o : PlaceScenery(list, setup.enemyCount, radius, rolls))
+        {
+            const size_t before = props.size();
+            PlaceSceneryObject(o);
+            // (round 581) its place in the loading, so "Scenery stays destroyed" knows it again at the next battle
+            if (props.size() > before) { props.back().keyX = int(o.x); props.back().keyY = int(o.y); }
+        }
         // ActivateAll (0x47D030), after each object's start: one that answers vt+0x64 is taken out again (vt+0x78,
         // 0x4895A0, no explosion). For WScenery (0x489380), the street lamp (0x48F290), the pod's class (0x48F590:
         // 0xB3, 0xCB-0xCE) and the tree circles vt+0x64 is 0x489750: whether the sector's Damage Layer (the
@@ -2577,6 +2584,34 @@ namespace wow
                                   (t >= 845 && t <= 904) || (t >= 973 && t <= 985) || t == 0x110 || t == 0xB3 || (t >= 0xCB && t <= 0xCE);
                 if (props[i].alive && props[i].circle < 0 && asks && damaged(int(props[i].x), int(props[i].y))) RemoveProp(i);
             }
+        }
+        // (round 581, V034-PLAN.md 5.13) [Modern] "Scenery stays destroyed": what fell in this sector's earlier battles
+        // isn't there (a circle with its trees), and stays on the list the battle hands back
+        if (setup.sceneryStays && !setup.fallenScenery.empty())
+        {
+            int left = 0;
+            auto fallen = [&](int type, int x, int y) {
+                for (const auto& f : setup.fallenScenery) if (f[0] == type && f[1] == x && f[2] == y) return true;
+                return false;
+            };
+            for (size_t c = 0; c < circles.size(); c++)
+                if (fallen(circles[c].type, circles[c].x, circles[c].y))
+                {
+                    circles[c].fell = true;
+                    left++;
+                    if (!circles[c].alive) continue;
+                    circles[c].alive = false;
+                    for (size_t i = 0; i < props.size(); i++)
+                        if (props[i].alive && props[i].circle == int(c)) RemoveProp(i);
+                }
+            for (size_t i = 0; i < props.size(); i++)
+                if (props[i].keyX >= 0 && props[i].circle < 0 && fallen(props[i].type, props[i].keyX, props[i].keyY))
+                {
+                    props[i].fell = true;
+                    left++;
+                    if (props[i].alive) RemoveProp(i);
+                }
+            SDL_Log("Scenery stays destroyed: %d of the sector's %zu fallen piece(s) left down", left, setup.fallenScenery.size());
         }
         std::stable_sort(objects.begin(), objects.end(), [](const ViewObject& a, const ViewObject& b) { return a.key < b.key; });
     }
@@ -2707,6 +2742,16 @@ namespace wow
             if (i > 0) wofs[first + size_t(i) - 1]->Stitch(j, true);
             if (i < made) wofs[first + size_t(i)]->Stitch(j, false);
         }
+    }
+
+    std::vector<std::array<int, 3>> BattleMap::FallenScenery() const
+    {
+        std::vector<std::array<int, 3>> out;
+        if (!setup.sceneryStays) return out;
+        for (const Circle& c : circles) if (c.fell) out.push_back({ c.type, c.x, c.y });
+        for (const Prop& p : props) if (p.fell && p.keyX >= 0 && p.circle < 0) out.push_back({ p.type, p.keyX, p.keyY });
+        if (Scaled()) for (auto& f : out) { f[1] = BackX(f[1]); f[2] = BackY(f[2]); }
+        return out;
     }
 
     std::vector<std::pair<int, int>> BattleMap::BrokenBridges() const

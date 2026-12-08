@@ -894,6 +894,7 @@ namespace wow
                 }
             for (int ref : refs) Produce(ref, hours);
             RebuildBridges(s, hours);   // (MODERN: "Bridges stay broken", the construction vehicles' last job)
+            RebuildScenery(s, hours);   // (round 581: "Rebuild the sector's buildings")
             sectorHours[size_t(s)] += hours;
             while (sectorHours[size_t(s)] >= 24)
             {
