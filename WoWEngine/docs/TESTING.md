@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 585) The war map: F6: the message says the Holdings view is on and your sectors are bright, the enemy's
+  dark; F6 again: off. F7: the tally panel (your side first, the enemy's units and buildings "?" outside the editor);
+  F7 again: gone. Keys screen, the war map's page: both rows, each changeable. [Macros] F10=F3,wait:30,F4: F10 shows
+  the first resource, then the second ("Macro: F10" in the messages).
 - [ ] (round 584) The war map editor: open a game in the editor, F3: the line at the foot says the wheel works; the
   wheel over a sector: the message says its resource's new amount and the shading changes; F4, another sector, again.
   Ctrl+Z: the last sector's resource back, the first's as it was. Save, load in play: the Resource view the same.

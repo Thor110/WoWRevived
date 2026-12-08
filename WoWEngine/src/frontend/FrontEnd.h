@@ -525,6 +525,14 @@ namespace wow
         bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit, const std::vector<uint8_t>* before = nullptr);
         std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
         std::vector<std::string> editUndoLine;          // (round 483) with each, a Multiverse game's line as it was
+        // (round 585, V034-PLAN.md 5.11) [Macros]: a function key's keys played over the updates after it (a key's
+        // code, or -n to wait n updates); none taken while one plays
+        std::vector<int> macroSteps;
+        size_t macroAt = 0;
+        int macroWait = 0;
+        bool macroPlaying = false;
+        bool StartMacro(int key);
+        void RunMacro();
         std::vector<std::string> editUndoDeposits;      // (round 584) and the sectors' deposits as they were (.deposits)
         std::array<int, 2> depositWheelUndo{};          // the sector and kind the last undo point was the wheel's on
         void WriteDepositsFile(const std::string& text); // SaveGame\<save>.deposits, gone when there's nothing in it

@@ -651,6 +651,10 @@ namespace wow
             else level = viewMode == 1 ? 0 : warmap::NormalLevel;  // the other side's: dark only in the Unit view (0x41DAE4)
             levels[size_t(s)] = level;
         }
+        // (round 585) the Holdings view: the side whose map it is bright, the other side's dark, no one's as it is
+        if (holdingsView)
+            for (int s = 1; s <= warmap::Count(); s++)
+                levels[size_t(s)] = Mine(s) ? 35 : Theirs(s) ? 0 : warmap::NormalLevel;
         PulseBattles();
     }
 
@@ -1572,6 +1576,60 @@ namespace wow
         PlaceOnRoute(k);
     }
 
+    // (round 585, V034-PLAN.md 5.11) F7's tally: for each side (the one whose map it is first) its sectors, its units
+    // (the counters' units, travelling ones too), its finished buildings and what its facilities make an hour of each
+    // resource; the other side's units and buildings only in the editor (in play they're hidden as the map hides them)
+    void WarMap::DrawTally(Canvas& canvas) const
+    {
+        std::vector<std::string> lines;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            const bool players = (pass == 0) != viewOther;      // the side shown first is the screen's own
+            const int code = SideOwner(players);
+            int sectors = 0, units = 0, buildings = 0;
+            float made[3] = {};
+            const int base = SlotBase(players);
+            for (int s = 1; s <= warmap::Count(); s++)
+            {
+                if (owner[size_t(s)] != code) continue;
+                sectors++;
+                buildings += int(Finished(s).size());
+                for (int k = 0; k < 3; k++) made[k] += FacilityOutput(s, base + k);
+            }
+            for (const Counter& k : counters)
+                if (k.kind == 0 && k.players == players && k.count > 0) units += k.count;
+            const bool human = players ? PlayersHuman() : OtherIsHuman();
+            const bool hidden = pass == 1 && !editing;
+            char line[256];
+            std::snprintf(line, sizeof line, res.String(enginetext::WvTallyLine).c_str(),
+                          res.String(human ? enginetext::SkHumans : enginetext::SkMartians).c_str(), sectors,
+                          hidden ? std::string("?").c_str() : std::to_string(units).c_str(),
+                          hidden ? std::string("?").c_str() : std::to_string(buildings).c_str());
+            lines.push_back(line);
+            if (hidden) continue;
+            std::string output = "  " + res.String(enginetext::WvTallyMakes);
+            for (int k = 0; k < 3; k++)
+            {
+                char part[96];
+                std::snprintf(part, sizeof part, "%s%s %.1f", k ? ", " : " ", res.String(0x214 + FactionKind(base + k)).c_str(), double(made[k]));
+                output += part;
+            }
+            lines.push_back(output);
+        }
+        const int w = std::min(hudW - 16, 420), h = int(lines.size()) * 15 + 8;
+        int x0 = 8, y0 = std::max(60, hudH / 2 - h / 2);
+        uint32_t* px = canvas.Pixels();
+        const int W = canvas.Width(), H = canvas.Height();
+        for (int yy = std::max(0, canvas.OriginY() + y0); yy < std::min(H, canvas.OriginY() + y0 + h); yy++)
+            for (int xx = std::max(0, canvas.OriginX() + x0); xx < std::min(W, canvas.OriginX() + x0 + w); xx++)
+            {
+                uint32_t& c = px[size_t(yy) * size_t(W) + size_t(xx)];
+                c = (c & 0xFF000000u) | (((c >> 16 & 0xFF) * 3 / 8) << 16) | (((c >> 8 & 0xFF) * 3 / 8) << 8) | ((c & 0xFF) * 3 / 8);
+            }
+        for (size_t i = 0; i < lines.size(); i++)
+            canvas.DrawString(0x72, lines[i], { x0 + 6, y0 + 4 + int(i) * 15, w - 12, 14 }, 0, colours.items);
+    }
+
     bool WarMap::EditorWheel(int steps)
     {
         if (!editing || match || mouseX < 0) return false;
@@ -2368,6 +2426,7 @@ namespace wow
                 }
             canvas.DrawString(0x72, line, { x0 + 8, y, w - 16, 14 }, 0, colours.items);
         }
+        if (tallyShown) DrawTally(canvas);
         DrawBuildWindow(canvas);
         // (round 476) waiting for a requested pod's sector: the line that says so, across the top
         if (podPickRef >= 0)
@@ -2657,6 +2716,13 @@ namespace wow
         case SDLK_F1: SetView(1); break;
         case SDLK_F2: SetView(2); break;
         case SDLK_F3: case SDLK_F4: case SDLK_F5: SetView(3); resourceKind = int(key - SDLK_F3); break;
+        // (round 585, V034-PLAN.md 5.11) the free function keys: F6 the Holdings view, F7 the tally (both [Keys])
+        case SDLK_F6:
+            holdingsView = !holdingsView;
+            ShadeSectors();
+            Message(res.String(holdingsView ? enginetext::WvHoldingsOn : enginetext::WvHoldingsOff));
+            break;
+        case SDLK_F7: tallyShown = !tallyShown; break;
         // 0x41D640
         case SDLK_ESCAPE: return Command{ Commands::Back, 0 };  // 0x80B5, the war map menu
         case SDLK_HOME:                                         // centre on the selected sector (0x41E000, not animated)

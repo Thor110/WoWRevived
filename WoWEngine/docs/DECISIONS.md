@@ -2399,6 +2399,24 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 585
+
+- **5.11's second part, from round 568**: "f11 and f12 should be free and maybe we should explicitly use them ... make
+  sure it is easy to add new function keys as mods or macros"; "We can find a use for F12 eventually". On the war map
+  F6 and F7 become views; F10, F11 and F12 are left to macros, as the owner asked, so the game takes no more of them.
+- **F6, Holdings**: the plan's "each side's holdings". The original's views each colour your sectors by one measure
+  (units, the economy's strain, a resource) and leave the enemy's plain or dark; this one colours by the holder alone,
+  so the front line reads at a glance. A toggle over the current view, not a fourth view, so the save's view number
+  (the original's 1-3) never holds one the original doesn't know.
+- **F7, the tally**: the plan's "the Data Analysis numbers of the earth in play". Game Options' Data Analysis counts
+  the state space, what could be made; this counts the game being played: sectors, units, buildings and output an
+  hour, the figures the economy already works out. The enemy's units and buildings are hidden outside the editor, as
+  the map hides them.
+- **Macros as keys, not as the scripting language**: SCRIPTING.md's language isn't built yet; a macro is the same key
+  list the screenshot scripts and the agents already use, so it presses keys as the player would (through [Keys]) and
+  can't do what the player couldn't. A mod's macros live in Multiverse\Macros, beside its drawing scripts' folder.
+  When the scripting language comes, a macro line can name a script the same way.
+
 ## Round 584
 
 - **The owner: "repo updated, continue with 5.11"**, and from round 568: "the F1-5 keys can serve purposes in the

@@ -216,6 +216,7 @@ level, scenario or record can name every one it depends on: the combination, not
 | 582 | 582 (the engine at 383) | - | - | WoWEngine only: the pods' craters kept, the scenery's war map events (5.13) |
 | 583 | 583 (the engine at 383) | - | - | WoWEngine only: the map's own buildings in the Build List, each a [Mods] switch (5.13 done) |
 | 584 | 584 (the engine at 383) | - | - | WoWEngine only: the war map editor's Resource views, the wheel changing a sector's deposits (5.11) |
+| 585 | 585 (the engine at 383) | - | - | WoWEngine only: F6 Holdings view, F7 tally, [Macros] function keys (5.11) |
 | 576 | 576 (the engine at 383) | - | - | WoWEngine only: carrying research, the Landers' and Handling grades (5.10) |
 | 575 | 575 (the engine at 383) | - | - | WoWEngine only: carriers as table entries, Observation Balloons carry, [Modern] "Carriers" (5.10) |
 | 574 | 574 (the engine at 383) | - | - | WoWEngine only: carrying in skirmish battles (carry=), riders set down beside their carrier (5.10) |

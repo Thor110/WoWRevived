@@ -947,6 +947,16 @@ network match.
   campaign's or a war map skirmish's battle, its sector, your side, who holds it and the hour as a battle skirmish's
   line, the rest from a fresh seed. The Demo battles menu's battle choices ( forces, strength, base, sector, sides,
   battle maps ) are on their own page, *The battles' choices*, so both fit 640 x 480.
+- The war map's free function keys ( round 585, V034-PLAN 5.11 ): **F6** the **Holdings view**, each sector shaded by
+  who holds it ( yours bright, the enemy's dark, no one's as it is ) over whichever view's counters, and **F6** again
+  to turn it off; **F7** the **tally**, a panel with each side's sectors, units and buildings and what its facilities
+  make an hour of each resource ( the enemy's units and buildings only in the editor ). Both are `[Keys]` actions
+  ( "War map holdings view", "War map tally" ), on the Keys screen; neither goes into the save.
+- **Macros** ( `[Macros]` in WoWRevived.ini, round 585 ): a function key ( `F10`, or `Shift+F12`, `Alt+F3` ) that
+  presses other keys, a comma list as [Keys] names them, `wait:n` for n updates ( 30 a second ), `WheelUp` and
+  `WheelDown`: `F10 = F3,wait:60,F4,wait:60,F5` shows each resource in turn. `file:<name>` plays
+  `Multiverse\Macros\<name>.txt` instead ( the game's or a mod's, so a mod brings its own keys ). A macro's key is
+  taken before the game's; empty, the key is the game's own. Ctrl+F keys stay the editors' switcher.
 - The launcher has an **Options** page ( Escape goes back ): on Windows its first row chooses what the Start buttons
   start, WoW Engine or the original game ( WoWRevived's patched WoW.exe, packaged with the Windows release and copied
   into the game's folder when chosen ); both read the same WoWRevived.ini.

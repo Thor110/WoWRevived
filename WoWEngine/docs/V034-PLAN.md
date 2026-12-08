@@ -807,6 +807,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   - Done (round 584): the war map editor's Resource views (F1-F5 there as in play; in F3-F5 the wheel over a sector,
     5 a step or Shift 1, changes its deposit of that resource, kept in SaveGame\<save>.deposits and played from, one
     undo a turn of the wheel). Not yet: the free function keys' views, the macros, the menu editor.
+  - Done (round 585): F6 the Holdings view, F7 the tally ([Keys] both), F10-F12 left to [Macros] (a function key's
+    list of keys, wait:n, the wheel, file:<name> from Multiverse\Macros). Not yet: the menu editor.
 - [x] 5.14 (round 572, the owner: "press a key and take control of a demo idle game then swap to th side you want to
   control, just once or twice then it gets set"; "replay it quickly or join it with a favourite seeds system and recent
   seeds system"; "randomly pause an idle screen battle, or any old battle") Demo battles paused (Space), taken over

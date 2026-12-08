@@ -3204,6 +3204,7 @@ namespace wow
 
     void FrontEnd::Update()
     {
+        if (!macroSteps.empty()) RunMacro();    // (round 585: a macro's keys after its waits)
         Menu::layout = DrawSettings().menuLayout;      // (round 504, [Modern] "Menu layout": taken as each menu opens)
         // (round 456, V034-PLAN.md 2.8) the drawing's Ctrl+F4: once the earth is up in the editor, its sector's battle map
         if (editorStartSector && screen && screen->Id() == WarMap::Id)
@@ -4926,8 +4927,74 @@ namespace wow
     static constexpr const char* CheatCodes[9] = { nullptr, "youlikeit", "englishrose", "shym", "datsun", "curtains",
                                                    "icomeback", "punyhumans", "atchooo" };
 
+    // (round 585, V034-PLAN.md 5.11) a macro: [Macros] "<F key>" (Shift+ or Alt+ before it), a comma list of keys as
+    // [Keys] names them, wait:n, WheelUp / WheelDown, or file:<name> for Multiverse\Macros\<name>.txt
+    bool FrontEnd::StartMacro(int key)
+    {
+        if (macroPlaying || key < int(SDLK_F1) || key > int(SDLK_F12)) return false;
+        const SDL_Keymod mods = SDL_GetModState();
+        if (mods & SDL_KMOD_CTRL) return false;     // (the editors' switcher)
+        std::string name = std::string((mods & SDL_KMOD_SHIFT) ? "Shift+" : (mods & SDL_KMOD_ALT) ? "Alt+" : "") + "F" + std::to_string(key - int(SDLK_F1) + 1);
+        std::string text = ini.GetString("Macros", name.c_str(), "");
+        if (text.empty()) return false;
+        if (text.rfind("file:", 0) == 0)
+        {
+            const std::string file = "Multiverse\\Macros\\" + text.substr(5) + ".txt";
+            auto path = files.Resolve(file);
+            if (!path) { SDL_Log("Macro %s: %s not found", name.c_str(), file.c_str()); return true; }
+            std::ifstream in(*path, std::ios::binary);
+            text.assign(std::istreambuf_iterator<char>(in), {});
+        }
+        for (char& c : text) if (c == '\n' || c == '\r' || c == ';') c = ',';
+        std::vector<int> steps;
+        size_t start = 0;
+        while (start <= text.size())
+        {
+            const size_t end = text.find(',', start);
+            std::string k = text.substr(start, end == std::string::npos ? std::string::npos : end - start);
+            start = end == std::string::npos ? text.size() + 1 : end + 1;
+            while (!k.empty() && (k.front() == ' ' || k.front() == '\t')) k.erase(k.begin());
+            while (!k.empty() && (k.back() == ' ' || k.back() == '\t')) k.pop_back();
+            if (k.empty() || k[0] == '#') continue;
+            std::string lower = k;
+            for (char& c : lower) c = char(std::tolower(static_cast<unsigned char>(c)));
+            if (lower.rfind("wait:", 0) == 0) { steps.push_back(-std::clamp(std::atoi(k.c_str() + 5), 1, 30 * 60)); continue; }
+            if (lower == "wheelup") { steps.push_back(int(SDLK_F24)); continue; }
+            if (lower == "wheeldown") { steps.push_back(int(SDLK_F23)); continue; }
+            const int code = input::KeyFromName(k);
+            if (code > 0) steps.push_back(code);
+            else SDL_Log("Macro %s: \"%s\" isn't a key", name.c_str(), k.c_str());
+        }
+        if (steps.size() > 1000) steps.resize(1000);
+        SDL_Log("Macro %s: %zu step(s)", name.c_str(), steps.size());
+        if (WarMap* map = dynamic_cast<WarMap*>(screen.get()))
+            map->Message(enginetext::FillText(res.String(enginetext::MaRan), name));
+        macroSteps = std::move(steps);
+        macroAt = 0;
+        macroWait = 0;
+        RunMacro();
+        return true;
+    }
+
+    // the macro's keys up to its next wait (each update), as the player would press them (a macro in it not taken)
+    void FrontEnd::RunMacro()
+    {
+        if (macroWait > 0) { macroWait--; return; }
+        macroPlaying = true;
+        while (macroAt < macroSteps.size())
+        {
+            const int step = macroSteps[macroAt++];
+            if (step < 0) { macroWait = -step - 1; break; }
+            if (step == int(SDLK_F24) || step == int(SDLK_F23)) OnWheel(step == int(SDLK_F24) ? 1 : -1);
+            else OnKey(step);
+        }
+        macroPlaying = false;
+        if (macroAt >= macroSteps.size() && macroWait == 0) macroSteps.clear();
+    }
+
     void FrontEnd::OnKey(int key)
     {
+        if (StartMacro(key)) return;    // (round 585: [Macros])
         if (DemoKey(key)) return;   // (round 572: a demo's own keys)
         if (ReplayKey(key)) return; // (round 578: a replay joined)
         // (round 572, the owner: "you can even randomly pause an idle screen battle, or any old battle") the Pause key

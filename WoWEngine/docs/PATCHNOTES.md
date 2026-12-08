@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-585 (round 585, v0.3.4 update 585)
+
+- **The war map's free function keys** (V034-PLAN.md 5.11): **F6**, the Holdings view: every sector shaded by who holds
+  it (yours bright, the enemy's dark, no one's as it is), over the counters of whichever view is up; F6 again turns it
+  off. **F7**, the tally: each side's sectors, units and buildings and what its facilities make an hour of each of its
+  resources, in a panel on the map (the enemy's units and buildings "?" outside the editor). Both on the Keys screen
+  ([Keys] "War map holdings view", "War map tally"); neither is kept in the save.
+- **Macros**: [Macros] in WoWRevived.ini binds a function key (F1-F12, Shift+ or Alt+ before it) to a list of keys,
+  "F3,wait:60,F4,wait:60,F5"; wait:n waits n updates, WheelUp and WheelDown turn the wheel; file:<name> plays
+  Multiverse\Macros\<name>.txt (the game's or a mod's). The macro's key is taken before the game's own; the keys it
+  presses go through the game's [Keys] as the player's would. Ctrl+F keys are never a macro's (the editors' switcher).
+- Underneath: WarMap holdingsView / tallyShown / DrawTally; FrontEnd::StartMacro / RunMacro (the steps played over
+  the updates); the settings table's [Macros] section (F10, F11, Shift+F12 listed, empty).
+
 ## WoWEngine-update-584 (round 584, v0.3.4 update 584)
 
 - **The war map editor's Resource views** (V034-PLAN.md 5.11, the first part): in the editor, F3-F5 (or Space) show

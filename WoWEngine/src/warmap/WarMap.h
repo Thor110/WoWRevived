@@ -982,6 +982,11 @@ namespace wow
         // who holds each sector: 0 the side being played, 1 the other side, 2 no one
         std::array<int, warmap::SectorCapacity + 1> owner{};
         int viewMode = 1;                // 1 units, 2 constructions, 3 resources (0x419810, the WWarMapWorld's +0x70)
+        // (round 585, V034-PLAN.md 5.11) the free function keys: F6 the Holdings view (each sector shaded by who holds
+        // it, over whichever view's counters), F7 the tally (each side's sectors, units, buildings and output an hour);
+        // neither is kept in the save, which stays the original's
+        bool holdingsView = false, tallyShown = false;
+        void DrawTally(Canvas& canvas) const;
         int rightDownAt = -1;            // the update the right button went down on (in viewTicks)
         int viewTicks = 0;               // (update 283) updates, counted whether the game moves or not
         void Tick(bool paused);
