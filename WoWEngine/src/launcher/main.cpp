@@ -18,6 +18,7 @@
 #include "core/Tidy.h"
 #include "core/Zip.h"
 #include "install/Installer.h"
+#include "install/Shrink.h"
 #include "launcher/Ui.h"
 #include "platform/Launch.h"
 #include "platform/Video.h"
@@ -292,7 +293,7 @@ namespace
         size_t tracks = 0;
     };
 
-    enum class Phase { Ready, Waiting, Copying, NeedOtherDisc, Done, Failed, Downloading }; // Ready: installed, the launcher screen
+    enum class Phase { Ready, Waiting, Copying, NeedOtherDisc, Done, Failed, Downloading, Shrinking };  // (Shrinking: round 597) // Ready: installed, the launcher screen
 
     struct Cancelled {};
 
@@ -311,6 +312,7 @@ namespace
         std::string hdUrl, hdLanguage;          // (round 430) the HD movies' zip being fetched, and for which release
         std::string hdDone;                     // what the fetch came to, said when the launcher screen comes back
         bool hdPaused = false, hdCancel = false; // (round 431) the download's Pause / Resume and Cancel
+        std::string shrinkDone;                 // (round 597) what Tidy or shrink the install's shrinking came to
         std::atomic<bool> quit{ false };
         std::condition_variable wake;
     };
@@ -582,6 +584,35 @@ namespace
                 s.phase = Phase::Ready;
                 continue;
             }
+            if (phase == Phase::Shrinking)
+            {
+                // (round 597, V034-PLAN 7.9) the install made smaller (install/Shrink): Options, Tidy or shrink
+                fs::path game;
+                {
+                    std::lock_guard<std::mutex> l(s.lock);
+                    game = s.target;
+                }
+                std::string said;
+                try
+                {
+                    const ShrinkResult r = Shrink(game, ShrinkSettings(game), [&](const std::string& message, double fraction) {
+                        if (s.quit) throw Cancelled{};
+                        std::lock_guard<std::mutex> l(s.lock);
+                        s.message = ui::ToLatin1(message);
+                        s.progress = fraction;
+                    });
+                    for (const std::string& line : r.lines) SDL_Log("Shrink: %s", line.c_str());
+                    said = "The install is " + std::to_string(r.saved / (1024 * 1024)) + " MB smaller:\n";
+                    for (const std::string& line : r.lines) said += "\n" + line;
+                    if (r.failed) said += "\n\nThe files that couldn't be checked were left as they were.";
+                }
+                catch (const Cancelled&) { return; }
+                catch (const std::exception& ex) { said = std::string("The install wasn't made smaller: ") + ex.what(); }
+                std::lock_guard<std::mutex> l(s.lock);
+                s.shrinkDone = ui::ToLatin1(said);
+                s.phase = Phase::Ready;
+                continue;
+            }
             if (phase == Phase::Waiting || phase == Phase::NeedOtherDisc)
             {
                 std::vector<FoundDisc> found = Scan(images);
@@ -630,14 +661,32 @@ namespace
                             s.progress = fraction;
                         }, result);
                     }
-                    std::lock_guard<std::mutex> l(s.lock);
-                    s.result = result;
-                    if (result.humanDisc && result.martianDisc)
+                    bool both = false;
                     {
-                        Finish(options, s.result);
+                        std::lock_guard<std::mutex> l(s.lock);
+                        s.result = result;
+                        both = result.humanDisc && result.martianDisc;
+                        if (both) Finish(options, s.result);
+                        else s.phase = Phase::NeedOtherDisc;
+                    }
+                    if (both)
+                    {
+                        // (round 597, V034-PLAN 7.9) [Install] "Smaller archives" and "Music as FLAC": the install
+                        // made smaller as it ends (install/Shrink), every file checked first
+                        const ShrinkOptions shrink = ShrinkSettings(options.target);
+                        if (shrink.archives || shrink.music)
+                        {
+                            const ShrinkResult r = Shrink(options.target, shrink, [&](const std::string& message, double fraction) {
+                                if (s.quit) throw Cancelled{};
+                                std::lock_guard<std::mutex> l(s.lock);
+                                s.message = ui::ToLatin1(message);
+                                s.progress = fraction;
+                            });
+                            for (const std::string& line : r.lines) SDL_Log("Shrink: %s", line.c_str());
+                        }
+                        std::lock_guard<std::mutex> l(s.lock);
                         s.phase = Phase::Done;
                     }
-                    else s.phase = Phase::NeedOtherDisc;
                 }
                 catch (const Cancelled&) { return; }
                 catch (const std::exception& ex)
@@ -721,7 +770,7 @@ namespace
         {
             std::string ext = entry.path().extension().string();
             for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
-            if (ext == ".wav") return true;
+            if (ext == ".wav" || ext == ".flac") return true;    // (round 597: FLAC, install/Shrink)
         }
         return false;
     }
@@ -1025,6 +1074,18 @@ int main(int argc, char** argv)
                             if (!done.empty() && screenshot.empty())
                                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WoWLauncher", done.c_str(), video.Window());
                         }
+                        // (round 597) Tidy or shrink the install's shrinking, done
+                        if (shown == Phase::Shrinking)
+                        {
+                            std::string done;
+                            {
+                                std::lock_guard<std::mutex> l(state.lock);
+                                done = state.shrinkDone;
+                            }
+                            if (!done.empty() && screenshot.empty())
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WoWLauncher", done.c_str(), video.Window());
+                            optionsScreen = true;
+                        }
                         if (!updated.empty()) notice = updated + (notice.empty() ? "" : " " + notice);
                         // the install has just finished: tell the player about anything that went wrong with it
                         if (shown == Phase::Copying || shown == Phase::NeedOtherDisc)
@@ -1057,7 +1118,7 @@ int main(int argc, char** argv)
                     shown = phase;
                 }
                 bool launcher = phase == Phase::Ready;
-                bool busy = phase == Phase::Copying || phase == Phase::Downloading;
+                bool busy = phase == Phase::Copying || phase == Phase::Downloading || phase == Phase::Shrinking;
                 bool engineThere = fs::exists(EnginePath());
                 bool installed = !launcher && !busy && Installed(target);
                 std::string installLabel = phase == Phase::NeedOtherDisc ? "Skip the Other Disc" : "Install The War Of The Worlds";
@@ -1135,7 +1196,7 @@ int main(int argc, char** argv)
                 else if (launcher && optionsScreen)
                 {
                     // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the guides, 4 install again or
-                    // repair, 5 the language, 6 tidy the install, 7 back
+                    // repair, 5 the language, 6 tidy or shrink the install (round 597), 7 back
                     boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &optionRows[6], &quitButton };
                     enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true, true };
                     labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
@@ -1145,7 +1206,7 @@ int main(int argc, char** argv)
                                "Guides and help (" + std::to_string(Guides().size()) + ")",
                                "Install again or repair (discs or images)",
                                "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"),
-                               "Tidy the install (old logs, half-written files)", "Back" };
+                               "Tidy or shrink the install", "Back" };
                 }
                 else if (launcher)
                 {
@@ -1161,6 +1222,13 @@ int main(int argc, char** argv)
                     bool canGoBack = installed && (phase == Phase::Waiting || phase == Phase::Failed);
                     enabled = { installEnabled, !busy, !busy && phase != Phase::NeedOtherDisc, canGoBack, true };
                     labels = { installLabel, "Use Disc Images...", "Choose Install Folder...", "Back", "Exit" };
+                    // (round 597) shrinking: only Exit (each file is swapped in whole, so stopping leaves the rest)
+                    if (phase == Phase::Shrinking)
+                    {
+                        boxes = { &exitButton };
+                        enabled = { true };
+                        labels = { "Exit (what's done stays done)" };
+                    }
                     // (round 431) the HD movies' download: Pause / Resume and Cancel in the first two places
                     if (phase == Phase::Downloading)
                     {
@@ -1384,6 +1452,38 @@ int main(int argc, char** argv)
                         }
                         else if (index == 6)
                         {
+                            // (round 597, V034-PLAN 7.9) a choice: tidy (round 590), or make the install smaller
+                            // (install/Shrink: the archives packed tighter, the music as FLAC, each file checked)
+                            // the choice is kept as [Install] "Smaller archives" and "Music as FLAC", which an install
+                            // (or Install again or repair) then follows as it ends
+                            SDL_MessageBoxButtonData buttons[4] = { { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Tidy" },
+                                                                    { 0, 1, "Smaller: archives and music" },
+                                                                    { 0, 3, "Smaller: archives only" },
+                                                                    { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, "Cancel" } };
+                            const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "Tidy or shrink the install",
+                                "Tidy: the log and record before last and half-written files taken away.\n\n"
+                                "Smaller: DAT\\Dat.wow packed tighter (the same pictures, the same entries stored once; both "
+                                "executables read it) and, with music, the music made FLAC (lossless, about half the size; WoW Engine "
+                                "and the original game with WoWRevived's _inmm.dll play it). Every file is checked before it replaces "
+                                "the old one. A few minutes. The choice is kept for later installs: after archives only, Install again "
+                                "or repair brings the WAVs back.", 4, buttons, nullptr };
+                            int chosen = 2;
+                            if (screenshot.empty() && !SDL_ShowMessageBox(&box, &chosen)) return;
+                            if (chosen == 2) return;
+                            if (chosen == 1 || chosen == 3)
+                            {
+                                WriteSetting(target, "Install", "Smaller archives", "1");
+                                WriteSetting(target, "Install", "Music as FLAC", chosen == 1 ? "1" : "0");
+                                optionsScreen = false;
+                                tidied.clear();
+                                std::lock_guard<std::mutex> l(state.lock);
+                                state.shrinkDone.clear();
+                                state.message = "Making the install smaller...";
+                                state.progress = 0;
+                                state.phase = Phase::Shrinking;
+                                state.wake.notify_all();
+                                return;
+                            }
                             // (round 590, TASKLIST F8b) the game's Presets "Clean up the kept copies" the same (core/Tidy):
                             // the log and record before last and half-written files taken away, the rest left and said
                             const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
@@ -1405,6 +1505,7 @@ int main(int argc, char** argv)
                         }
                         return;
                     }
+                    if (phase == Phase::Shrinking) { running = false; return; }   // (round 597) Exit
                     if (phase == Phase::Downloading)
                     {
                         std::lock_guard<std::mutex> l(state.lock);
@@ -1582,6 +1683,7 @@ int main(int argc, char** argv)
                         break;
                     case Phase::Copying: status = message; break;
                     case Phase::Downloading: status = message; break;
+                    case Phase::Shrinking: status = message; break;
                     case Phase::NeedOtherDisc:
                         status = std::string("Insert the ") + (result.humanDisc ? "Martian" : "Human") + " disc to carry on, or skip it.";
                         break;

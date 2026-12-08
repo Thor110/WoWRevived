@@ -7,6 +7,13 @@
 #include <vector>
 #include "../Common/GameCommon.h"
 #include "../Common/RegistryRedirect.h"
+// (round 597, V034-PLAN 7.9) the music as FLAC: WoW Engine's install can keep the ripped tracks as FLAC (lossless,
+// about half the size), so the CD music reads NN TrackNN.flac where there's no .wav. dr_flac (David Reid, public
+// domain or MIT-0), the same copy WoW Engine uses, decodes it.
+#pragma warning(push, 0)
+#define DR_FLAC_IMPLEMENTATION
+#include "../../WoWEngine/third_party/dr_flac.h"
+#pragma warning(pop)
 
 using namespace wow;
 
@@ -981,6 +988,30 @@ static bool LoadWav(const char* path, WAVEFORMATEX& wfx, std::vector<char>& pcm)
 	return ok;
 }
 
+// (round 597) a FLAC track read whole into the same 16-bit PCM a WAV gives
+static bool LoadFlac(const char* path, WAVEFORMATEX& wfx, std::vector<char>& pcm)
+{
+	pcm.clear();
+	unsigned int channels = 0, rate = 0;
+	drflac_uint64 frames = 0;
+	drflac_int16* samples = drflac_open_file_and_read_pcm_frames_s16(path, &channels, &rate, &frames, NULL);
+	if (!samples) return false;
+	bool ok = channels >= 1 && channels <= 2 && rate > 0 && frames > 0 && frames * channels * 2 < 0x7FFFFFFF;
+	if (ok) {
+		ZeroMemory(&wfx, sizeof(wfx));
+		wfx.wFormatTag = WAVE_FORMAT_PCM;
+		wfx.nChannels = (WORD)channels;
+		wfx.nSamplesPerSec = rate;
+		wfx.wBitsPerSample = 16;
+		wfx.nBlockAlign = (WORD)(channels * 2);
+		wfx.nAvgBytesPerSec = rate * wfx.nBlockAlign;
+		pcm.resize((size_t)(frames * channels * 2));
+		memcpy(pcm.data(), samples, pcm.size());
+	}
+	drflac_free(samples, NULL);
+	return ok;
+}
+
 // Copies the next chunk into buffer b with the master volume applied and queues it. Call with audioLock held.
 static bool QueueBuffer_Locked(int b)
 {
@@ -1094,8 +1125,20 @@ static void PlayWav(const char* path) {
 
 	WAVEFORMATEX wfx = {};
 	std::vector<char> pcm;
-	if (!LoadWav(path, wfx, pcm)) { // read the file without holding any lock
-		Log("PlayWav: %s is missing or not 16-bit PCM", path);
+	bool loaded = LoadWav(path, wfx, pcm); // read the file without holding any lock
+	if (!loaded) {
+		// (round 597) the track kept as FLAC by WoW Engine's install: the same name, .flac
+		char flacPath[MAX_PATH];
+		lstrcpynA(flacPath, path, MAX_PATH - 2);
+		char* dot = strrchr(flacPath, '.');
+		if (dot && lstrlenA(flacPath) + 2 < MAX_PATH) {
+			lstrcpyA(dot, ".flac");
+			loaded = LoadFlac(flacPath, wfx, pcm);
+			if (loaded) Log("PlayWav: %s played from its FLAC", path);
+		}
+	}
+	if (!loaded) {
+		Log("PlayWav: %s is missing or not 16-bit PCM (nor its .flac)", path);
 		EnterCriticalSection(&audioLock);
 		dwStartTime = 0;
 		currentTrackLength = 0;

@@ -8,6 +8,9 @@
 #include "core/Package.h"
 #include "core/Hash.h"
 #include "core/Wav.h"
+#include "core/Flac.h"
+#include "core/Repack.h"
+#include "core/Archive.h"
 #include "core/GameFiles.h"
 #include "core/SoundTable.h"
 #include <iterator>
@@ -1316,4 +1319,99 @@ TEST("hud: health boxes in rows (round 594)")
     CHECK_EQ(col, 1); CHECK_EQ(row, 1); CHECK_EQ(inRow, 2);
     wow::hud::PipAt(4, 7, 5, col, row, inRow);
     CHECK_EQ(col, 4); CHECK_EQ(row, 0); CHECK_EQ(inRow, 5);
+}
+
+// (round 597, V034-PLAN 7.9) the music as FLAC: what goes in comes back sample for sample, stereo and mono, a last
+// block shorter than the rest, silence, a constant run and full-scale swings among the music-like parts
+TEST("flac: music back sample for sample (round 597)")
+{
+    std::vector<int16_t> stereo;
+    uint32_t seed = 12345;
+    for (int i = 0; i < 10000; i++)
+    {
+        seed = seed * 1103515245u + 12345u;
+        const int noise = int((seed >> 16) & 0xFF) - 128;
+        int l = int(8000.0 * std::sin(i * 0.031)) + noise, r = int(6000.0 * std::sin(i * 0.017 + 1.0)) - noise;
+        if (i >= 4096 && i < 4600) l = r = 0;                     // silence
+        if (i >= 5000 && i < 5300) { l = 32767; r = -32768; }      // the extremes
+        if (i >= 9000) { l = 1234; r = 1234; }                      // a constant run in the last, short block
+        stereo.push_back(int16_t(std::clamp(l, -32768, 32767)));
+        stereo.push_back(int16_t(std::clamp(r, -32768, 32767)));
+    }
+    const std::vector<uint8_t> packed = wow::flac::Encode(stereo, 2, 44100);
+    CHECK(packed.size() < stereo.size() * 2);
+    CHECK(wow::flac::Verify(packed, stereo, 2, 44100));
+    std::vector<int16_t> other = stereo;
+    other[777] ^= 1;
+    CHECK(!wow::flac::Verify(packed, other, 2, 44100));             // one sample off is seen
+    CHECK(!wow::flac::Verify(packed, stereo, 2, 22050));
+    std::vector<int16_t> mono(stereo.begin(), stereo.begin() + 5001);
+    CHECK(wow::flac::Verify(wow::flac::Encode(mono, 1, 22050), mono, 1, 22050));
+
+    // a WAV's samples read as the music's are written (16-bit PCM)
+    std::vector<uint8_t> wav = { 'R','I','F','F', 0,0,0,0, 'W','A','V','E', 'f','m','t',' ', 16,0,0,0, 1,0, 2,0,
+                                 0x44,0xAC,0,0, 0x10,0xB1,2,0, 4,0, 16,0, 'd','a','t','a', 8,0,0,0, 1,0, 2,0, 3,0, 0xFF,0xFF };
+    std::vector<int16_t> samples;
+    int channels = 0, rate = 0;
+    CHECK(wow::flac::ReadPcmWav(wav, samples, channels, rate));
+    CHECK_EQ(channels, 2); CHECK_EQ(rate, 44100);
+    CHECK_EQ(samples.size(), size_t(4)); CHECK_EQ(samples[3], int16_t(-1));
+}
+
+// (round 597, V034-PLAN 7.9) the archives packed tighter: a sprite's split runs joined and its repeated rows shared
+// (the same pictures, every frame), an archive's copies stored once, each entry reading back as it was
+TEST("repack: sprites tighter, copies stored once (round 597)")
+{
+    namespace fs = std::filesystem;
+    // two frames of 8 x 3; each row's runs split in two as a wasteful tool might, the rows all alike
+    std::vector<uint8_t> raw = { 8, 0, 3, 0, 2, 0 };
+    const size_t table = raw.size();
+    raw.resize(raw.size() + 8, 0);
+    for (int f = 0; f < 2; f++)
+    {
+        const size_t frameAt = raw.size();
+        for (int k = 0; k < 4; k++) raw[table + 4 * size_t(f) + size_t(k)] = uint8_t(frameAt >> (8 * k));
+        const size_t rows = raw.size();
+        raw.resize(raw.size() + 12, 0);
+        for (int y = 0; y < 3; y++)
+        {
+            const size_t at = raw.size() - frameAt;
+            for (int k = 0; k < 4; k++) raw[rows + 4 * size_t(y) + size_t(k)] = uint8_t(at >> (8 * k));
+            for (uint8_t b : { uint8_t(5), uint8_t(2), uint8_t(5), uint8_t(2), uint8_t(0), uint8_t(4) }) raw.push_back(b);
+        }
+    }
+    const auto again = wow::repack::Sprite(raw);
+    CHECK(again.has_value());
+    if (again)
+    {
+        CHECK(again->size() < raw.size());
+        const wow::Sprite a(raw), b(*again);
+        CHECK_EQ(b.FrameCount(), 2);
+        for (int f = 0; f < 2; f++) CHECK(a.Decode(f).pixels == b.Decode(f).pixels);
+    }
+    CHECK(!wow::repack::Sprite(std::vector<uint8_t>{ 1, 2, 3 }).has_value());
+
+    // an archive: the sprite (packed, as the game's are), a text twice and something else
+    const fs::path dir = fs::temp_directory_path() / "wowtests-repack";
+    fs::create_directories(dir);
+    std::vector<uint8_t> text(4000);
+    for (size_t i = 0; i < text.size(); i++) text[i] = uint8_t("the war of the worlds "[i % 22]);
+    const std::vector<wow::KatEntry> entries = { { "pic.spr", wow::ffuh::Compress(raw) }, { "a.txt", text }, { "b.txt", text }, { "c.raw", { 1, 2, 3 } } };
+    const std::vector<uint8_t> kat = wow::WriteKat(entries);
+    { std::ofstream f(dir / "Dat.wow", std::ios::binary); f.write(reinterpret_cast<const char*>(kat.data()), std::streamsize(kat.size())); }
+    const wow::repack::Result r = wow::repack::Kat(dir / "Dat.wow", dir / "Dat.wow.new");
+    CHECK(r.ok);
+    CHECK_EQ(r.shared, size_t(1));
+    CHECK_EQ(r.entries, size_t(4));
+    CHECK(r.after < r.before);
+    if (r.ok)
+    {
+        wow::Archive before(dir / "Dat.wow"), after(dir / "Dat.wow.new");
+        CHECK_EQ(after.Entries().size(), size_t(4));
+        for (size_t i = 1; i < 4; i++) CHECK(before.Read(i) == after.Read(i));
+        CHECK_EQ(after.Entries()[1].offset, after.Entries()[2].offset);   // the copy points at the same bytes
+        CHECK(wow::Sprite(before.Read(0)).Decode(1).pixels == wow::Sprite(after.Read(0)).Decode(1).pixels);
+    }
+    std::error_code ec;
+    fs::remove_all(dir, ec);
 }

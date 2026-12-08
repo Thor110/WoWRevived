@@ -2399,6 +2399,38 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 597
+
+(The owner: "7.9 would be best to handle next I think / 7.8 is a two parter, full 3D buildings likely need doing
+naturally, but adding a base railway station should be easy enough / re-explain 7.4 please"; then, asked which way
+7.9 should go: "Both, then we can just update _inmm.dll for the vanilla build to run the FLAC music."; and of 7.4's
+manuals: "Leave them to me".)
+
+- **Measured before building**: on the English install, re-encoding every sprite with the tightest runs and packing
+  it again gains 2% of the sprites (12.83 to 12.59 MB); packing the files the game left unpacked 0.1 MB; the battle
+  maps (MAPS.WoW's .cls, 115 MB) nothing, and a delta before the Huffman makes them bigger. The game's own encoders
+  were nearly as good as these formats allow. What did gain: Dat.wow's 175 entries that are copies of others (2.26
+  MB), and the ripped music, 415 MB of WAV. The owner was asked and chose both.
+- **Within the formats, so the original still reads them**: the sprites keep their layout (only the runs and which
+  bytes a row's offset points at change), the archive its table; WoW.exe's FILE_Load (0x415200) seeks to an entry's
+  offset and reads its length, and nothing in 0x414DE0 / 0x415030 looks at where the bytes are, so entries sharing
+  bytes read as before. Loose files and a re-packed MAPS.WoW (the plan's other choices) save nothing on these
+  numbers, so they weren't made.
+- **Nothing replaced unchecked**: each archive written beside the old, every entry read back (the same bytes, or a
+  sprite's same pixels in every frame) before the swap; each track encoded, decoded by dr_flac and compared, written,
+  read back from the disk and compared again before its WAV is taken away. Only a saving of 64 KB or more is worth
+  swapping a file for (MAPS.WoW's 340 bytes isn't).
+- **Our own FLAC encoder**: dr_flac (already in third_party) only decodes, and nothing is fetched; a plain encoder
+  (fixed and LPC predictors, Rice partitions, the stereo forms) came out as small as ffmpeg's on the game's music
+  (34.6 MB against 34.8 MB on one track) at a few seconds a track, two tracks at once.
+- **On by default, as the install ends**: both settings start on, since nothing is lost and both executables play
+  the result; the launcher's row does it for an install already there, its choice kept as the two settings, and
+  with archives only, Install again or repair rips the WAVs back.
+- **_inmm.dll** reads a track's .flac (dr_flac, the same copy) when there's no .wav; only checked to compile here
+  (it builds with MSVC in the Windows job), so the original's music from FLAC is for the owner's pass (8.2).
+- **7.8 is two parts** (the owner): the railway station first, then the rest of the buildings in full 3D.
+- **7.4's manuals stay the owner's** ("Leave them to me"); its menus half is done (round 592).
+
 ## Round 596
 
 (The owner: "ah yes, make sure the warmap health boxes function the same way and then we can look at the remaining

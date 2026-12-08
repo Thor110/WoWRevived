@@ -1048,7 +1048,10 @@ A sound sample can be replaced by a loose file, as a DAT file can (README-SOUNDS
   the discs' sprites pixel for pixel (update 158 ran into this on the war map's panel). To offer as an option.
 - **Re-encoded sprites** (the owner's idea, a general enhancement): run every `.spr` through WoWViewer's RLE
   encoder (`SprEncoder.cs`), which packs tighter than whatever the game's files were made with and decodes to
-  identical pictures, so the data gets smaller at no cost.
+  identical pictures, so the data gets smaller at no cost. Measured in round 597 (V034-PLAN 7.9): the gain is about
+  2% of the sprites once packed (the game's runs were nearly as tight already); with rows shared and Dat.wow's copies
+  stored once, core/Repack takes Dat.wow from 25.3 MB to 22.8 MB, and the install does it as it ends
+  (install/Shrink, `[Install] "Smaller archives"`).
 - **The owner's fixed files** (`WoWEngine/dat`, `WoWEngine/maps`: the WoWRevived patches for this version of the
   game), as laid out since update 166:
   - `dat` (loose): re-encoded sprites (the owner's RLE encoder packs them better than the original tool did) and

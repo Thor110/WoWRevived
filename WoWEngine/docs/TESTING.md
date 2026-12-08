@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 597) Install from the discs (or images with music): as it ends, "Packing Dat.wow tighter", then "Music to
+  FLAC: n of 8 tracks"; Music-Human and Music-Martian hold NN TrackNN.flac and no WAVs; the game looks and sounds the
+  same, both executables (the original's CD music from the FLACs with the new _inmm.dll). The launcher's Options, Tidy
+  or shrink the install: Smaller: archives only, then Install again or repair: the WAVs back. WoWRevived.ini's
+  [Install] "Smaller archives" = 0 and "Music as FLAC" = 0: an install leaves the files as the discs have them.
 - [ ] (round 596) The war map: each counter's health boxes under it as before (a group of 5 one row); Display
   Settings, Health boxes a row at 2: the boxes go two to a row, each row centred under the counter; at one row, the
   original's.

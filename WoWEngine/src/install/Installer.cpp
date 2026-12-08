@@ -10,6 +10,7 @@
 #include "IniStore.h"
 #include "core/SettingsTable.h"
 #include "install/Installer.h"
+#include "install/Shrink.h"
 #include "core/GameFiles.h"
 #include "core/EngineText.h"
 #include "core/TextOjd.h"
@@ -295,6 +296,13 @@ namespace wow::install
             // afterwards gains its music and nothing else is copied again
             const bool sameSize = fs::file_size(out, ec) == uint64_t(44) + uint64_t(t.frames) * 2352u && !ec;
             if (sameRelease && sameSize) { done += uint64_t(t.frames) * 2352u; continue; }
+            // (round 597) a track the install already keeps as FLAC (install/Shrink: checked sample for sample when it
+            // was made) is the same as ripping it again, for the same release, while [Install] "Music as FLAC" is on;
+            // with it off, the WAV is ripped again and the FLAC goes
+            fs::path flacFile = out;
+            flacFile.replace_extension(".flac");
+            if (sameRelease && ShrinkSettings(options.target).music && fs::is_regular_file(flacFile, ec) && !fs::exists(out, ec)) { done += uint64_t(t.frames) * 2352u; continue; }
+            fs::remove(flacFile, ec);     // ripped again: an older FLAC of it would be played in place of the new WAV
             progress(std::string("Ripping ") + folder + "/" + name, double(done) / double(total));
             if (sameSize)
             {
@@ -375,7 +383,8 @@ namespace wow::install
         for (Side side : { Side::Human, Side::Martian })
             for (int track = 2; track <= 5; track++)
             {
-                const std::string name = "0" + std::to_string(track) + " Track0" + std::to_string(track) + ".wav";
+                // (round 597) the track as FLAC where the install made it smaller (install/Shrink)
+                const std::string name = TrackFile(target / MusicFolder(side), track).filename().string();
                 if (!fs::is_regular_file(target / MusicFolder(side) / name, ec) || fs::file_size(target / MusicFolder(side) / name, ec) == 0) continue;
                 text += std::string(MusicFolder(side)) + "\\" + name + "\n";
                 tracks++;

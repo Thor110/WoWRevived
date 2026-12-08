@@ -294,3 +294,4 @@ new lines go at the end.
 - Health boxes in rows: the boxes under each group icon in battle now go five to a row, every unit's shown, so large groups no longer run into the next icon (Display Settings, Health boxes a row).
 - Custom campaigns: set up several battles in the editor and they're fought one after another, in the order you made them, when the campaign is played (the editor's sector menu shows and changes each one's place).
 - Health boxes in rows on the war map too: each counter's boxes follow Display Settings, Health boxes a row, as in battle.
+- A smaller install: the game's Dat.wow is packed tighter and the ripped music is kept as lossless FLAC, about 160 MB less, everything checked before it's replaced (on by default; for an install already there, the launcher's Options, Tidy or shrink the install). The original game plays the FLAC music too with this release's _inmm.dll.

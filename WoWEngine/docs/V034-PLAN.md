@@ -882,14 +882,14 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   choice that turns on the improvements meant as the modern game (carrying, the Lander, the Handling research and the
   like) beside Default settings' original; every addition still its own setting and OBJ.ojd entry, off or on by
   itself
-- [ ] 7.8 (round 564, the owner: "towards the end of all this you can make the railway station as a full 3D and maybe we
+- [ ] 7.8 (round 597, the owner: "7.8 is a two parter, full 3D buildings likely need doing naturally, but adding a base railway station should be easy enough": first the railway station, then the full 3D buildings) (round 564, the owner: "towards the end of all this you can make the railway station as a full 3D and maybe we
   can look at figuring out fixing and remapping the missing BSP data to full 3D models and reusing the existing
   textures ... there is BSP data and there is missing data ... it might have to be manually crafted OBJs ... a custom obj
   pack that overrides the originals and ships, we will go through buildings and stuff one at a time") Full 3D buildings:
   the railway station (TASKLIST A6c) as a model of its own, then each building's missing BSP faces made up as OBJs
   with the game's own textures, shipped as an OBJ pack that overrides the originals (round 547's IOB OBJ
   replacement), one building at a time with the owner
-- [ ] 7.9 (round 571, the owner: "towards the end automate the process during installtion to extract and re-encode
+- [x] 7.9 (round 597: core/Repack, core/Flac, install/Shrink; Dat.wow 25.3 to 22.8 MB, the music as FLAC about 160 MB less, _inmm.dll plays FLAC; [Install] "Smaller archives" / "Music as FLAC", the launcher's Tidy or shrink the install. Measured: the game's RLE and Huffman are near their best, so loose files and re-packed maps gain nothing) (round 571, the owner: "towards the end automate the process during installtion to extract and re-encode
   everything with better RLE plus huffman encoding to ensure that the filesize of the overall installation is smaller
   than the original files"; "we might also want to end up leaving the files loose rather than repacking them into the
   .wow archives, plus stripping the .wow archives down to just containing the names and header data"; "or we could

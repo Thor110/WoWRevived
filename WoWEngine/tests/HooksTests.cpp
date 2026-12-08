@@ -4,6 +4,9 @@
 #include "core/Hooks.h"
 #include "core/SaveFile.h"
 #include "install/Installer.h"
+#include "install/Shrink.h"
+#include "core/Flac.h"
+#include <cmath>
 #include <filesystem>
 
 #include <cstring>
@@ -220,6 +223,45 @@ TEST("install: the playlist written by the install, only the ripped tracks (roun
     const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     CHECK_EQ(text, std::string("#EXTM3U\n#HumanMartianPlaylist.m3u8\nMusic-Human\\02 Track02.wav\nMusic-Human\\04 Track04.wav\n"));
     in.close();
+    fs::remove_all(dir, ec);
+}
+
+// (round 597, V034-PLAN 7.9) the install made smaller: a ripped track becomes FLAC (checked, then the WAV goes), the
+// playlist names it, and the tracks are found by either name
+TEST("install: the music made FLAC, the playlist with it (round 597)")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "wowtests-shrink";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "Music-Human", ec);
+    std::vector<int16_t> samples;
+    for (int i = 0; i < 6000; i++) { samples.push_back(int16_t(9000 * std::sin(i * 0.05))); samples.push_back(int16_t(7000 * std::sin(i * 0.03))); }
+    {
+        std::ofstream wav(dir / "Music-Human" / "03 Track03.wav", std::ios::binary);
+        auto u32 = [&](uint32_t v) { for (int k = 0; k < 4; k++) wav.put(char(v >> (8 * k))); };
+        auto u16 = [&](uint16_t v) { wav.put(char(v)); wav.put(char(v >> 8)); };
+        const uint32_t bytes = uint32_t(samples.size() * 2);
+        wav << "RIFF"; u32(36 + bytes); wav << "WAVEfmt "; u32(16); u16(1); u16(2); u32(44100); u32(44100 * 4); u16(4); u16(16);
+        wav << "data"; u32(bytes);
+        wav.write(reinterpret_cast<const char*>(samples.data()), std::streamsize(bytes));
+    }
+    CHECK_EQ(wow::install::TrackFile(dir / "Music-Human", 3).filename().string(), std::string("03 Track03.wav"));
+    wow::install::ShrinkOptions o;
+    o.archives = false;
+    const wow::install::ShrinkResult r = wow::install::Shrink(dir, o, [](const std::string&, double) {});
+    CHECK(!r.failed);
+    CHECK(r.saved > 0);
+    CHECK(!fs::exists(dir / "Music-Human" / "03 Track03.wav"));
+    CHECK_EQ(wow::install::TrackFile(dir / "Music-Human", 3).filename().string(), std::string("03 Track03.flac"));
+    std::ifstream flacFile(dir / "Music-Human" / "03 Track03.flac", std::ios::binary);
+    const std::vector<uint8_t> packed((std::istreambuf_iterator<char>(flacFile)), std::istreambuf_iterator<char>());
+    CHECK(wow::flac::Verify(packed, samples, 2, 44100));
+    std::ifstream in(dir / "HumanMartianPlaylist.m3u8", std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    CHECK_EQ(text, std::string("#EXTM3U\n#HumanMartianPlaylist.m3u8\nMusic-Human\\03 Track03.flac\n"));
+    in.close();
+    flacFile.close();
     fs::remove_all(dir, ec);
 }
 

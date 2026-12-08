@@ -4,10 +4,13 @@
 //   wowinstall-cli <game folder> [<disc>] [<disc>] [options] install (no disc: use whatever is in the drives)
 //     <disc> is a drive or mounted disc (D:\, /media/cdrom, /dev/sr0), an .iso, or a .cue (with its .bin)
 //     --no-music   don't rip the music tracks
+//     --no-shrink  leave the files as the discs have them (round 597: else [Install] "Smaller archives" and "Music as
+//                  FLAC" in the game's WoWRevived.ini say what's made smaller, install/Shrink)
 // The discs can be given in either order. Both discs in two drives at once: they're found and copied without
 // asking (the same disc twice is only copied once). One drive: after the first disc it asks for the
 // other one in the same drive.
 #include "install/Installer.h"
+#include "install/Shrink.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -23,7 +26,7 @@ static int Usage()
 {
     std::fprintf(stderr,
         "usage: wowinstall-cli --drives\n"
-        "       wowinstall-cli <game folder> [<disc>] [<disc>] [--no-music]\n"
+        "       wowinstall-cli <game folder> [<disc>] [<disc>] [--no-music] [--no-shrink]\n"
         "       <disc>: a drive or mounted disc, an .iso, or a .cue\n");
     return 2;
 }
@@ -52,12 +55,14 @@ int main(int argc, char** argv)
         if (argc < 2) return Usage();
 
         InstallOptions options;
+        bool shrink = true;
         options.target = argv[1];
         std::vector<std::string> sources;
         for (int i = 2; i < argc; i++)
         {
             std::string arg = argv[i];
             if (arg == "--no-music") options.music = false;
+            else if (arg == "--no-shrink") shrink = false;
             else sources.push_back(arg);
         }
 
@@ -139,6 +144,16 @@ int main(int argc, char** argv)
         }
 
         Finish(options, result);
+        // (round 597, V034-PLAN 7.9) the install made smaller, every file checked first
+        if (shrink && result.missing.empty())
+        {
+            const ShrinkResult r = Shrink(options.target, ShrinkSettings(options.target), [](const std::string& message, double fraction) {
+                std::printf("\r%3d%% %-60s", int(fraction * 100), message.c_str());
+                std::fflush(stdout);
+            });
+            std::printf("\n");
+            for (const auto& line : r.lines) std::printf("smaller: %s\n", line.c_str());
+        }
         for (const auto& w : result.warnings) std::printf("warning: %s\n", w.c_str());
         for (const auto& c : result.changed) std::printf("changed: %s\n", c.c_str());
         for (const auto& m : result.missing) std::printf("missing: %s\n", m.c_str());

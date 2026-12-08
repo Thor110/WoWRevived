@@ -1,6 +1,6 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 596): what's left of v0.3.4
+## Now (round 597): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
@@ -8,9 +8,9 @@ round. Phases 1-5 are done, with the extra step after Phase 5 (4.6, riding a uni
 
 (Round 587, the owner: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786".) The order is Phase 7, Phase 8 (the release), then Phase 6.
 
-**Phase 7, clean up and refine** (7.1 done, round 588: no [~] items left, each one's rest an item of its own; 7.7 done, round 589: the Modern game preset; 7.3 done, round 590: logs and tidying; 7.2 done, round 591: crowded battles faster (the rest TASKLIST P2b); 7.4's menus done, round 592: every menu fits 640x480 in each language; 7.5 done, round 593: the docs read through; 7.6, 7.8 and 7.9 wait for the owner): the manuals (7.4's rest, R8, the owner's);
+**Phase 7, clean up and refine** (7.1 done, round 588: no [~] items left, each one's rest an item of its own; 7.7 done, round 589: the Modern game preset; 7.3 done, round 590: logs and tidying; 7.2 done, round 591: crowded battles faster (the rest TASKLIST P2b); 7.4's menus done, round 592: every menu fits 640x480 in each language; 7.5 done, round 593: the docs read through; 7.9 done, round 597: the install made smaller; 7.6 waits for the owner): the manuals (7.4's rest, R8, the owner's, round 597: "Leave them to me");
 after Phase 7: the health boxes in rows (TASKLIST H1, done round 594, the war map's counters round 596) and the reported editor bug (TASKLIST B1, its cause fixed round 594; the queue of editor battles for custom campaigns done round 595); the cut units and abilities as options (7.6); full 3D buildings, the
-railway station first (7.8); the install re-encoding the game's files smaller (7.9).
+railway station first (7.8, two parts: the railway station, then the rest; round 597).
 
 **Phase 8, testing and the release**: TESTING.md brought up to date and the agents' review of every mode (8.1); the
 owner's testing pass (8.2); the release, v0.3.4 (8.3).

@@ -8,6 +8,30 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-597 (round 597, v0.3.4 update 597)
+
+- **A smaller install** (V034-PLAN 7.9, the owner: "automate the process during installtion to extract and re-encode
+  everything with better RLE plus huffman encoding to ensure that the filesize of the overall installation is smaller
+  than the original files"; "Both, then we can just update _inmm.dll for the vanilla build to run the FLAC music"):
+  - DAT\Dat.wow written again smaller (25.3 MB to 22.8 MB): each sprite's runs joined, a row the same as one before
+    it pointing at that one, then packed as it was; the 175 entries that are copies of others stored once. The same
+    pictures in every frame and the same bytes for everything else, checked entry by entry before it replaces the old;
+    the original game reads it as before (its loader seeks to each entry's offset). MAPS.WoW is left as it is: the
+    game's own packing gains only a few hundred bytes there.
+  - The ripped music made FLAC (lossless, about 160 MB less over the eight tracks): each track decoded again and
+    compared sample for sample, written beside the WAV, read back, and only then the WAV taken away; the playlist
+    names the new files. WoW Engine plays them; WoWRevived's _inmm.dll now plays a track's .flac when there's no
+    .wav, for the original game.
+  - As the install ends, by `[Install] "Smaller archives"` and `"Music as FLAC"` (both on); wowinstall-cli the same
+    (`--no-shrink` to leave the files as the discs have them). For an install already there: the launcher's Options,
+    **Tidy or shrink the install** (the row that was Tidy the install): Tidy, Smaller: archives and music, or
+    Smaller: archives only, the choice kept for later installs. A progress bar; Exit stops it with every file whole.
+  - Measured first and the measurements kept (DECISIONS round 597): the game's own RLE and Huffman are already near
+    the best those can do (re-encoding every sprite gains 2%, packing the files the game left unpacked 0.1 MB, the
+    battle maps nothing), so the savings are the shared copies and the music.
+- Underneath: core/Flac (a FLAC encoder: fixed and LPC predictors, Rice partitions, the four stereo forms; as small
+  as ffmpeg's on the game's music), core/Repack (sprites and KAT! archives), install/Shrink; tests for each.
+
 ## WoWEngine-update-596 (round 596, v0.3.4 update 596)
 
 - **Health boxes in rows on the war map too** (TASKLIST H1, the owner: "make sure the warmap health boxes function
