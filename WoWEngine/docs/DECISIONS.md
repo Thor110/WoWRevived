@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 590
+
+- **7.3, from the owner**: "work through what you can of phase 7 next". R10b ("Logs that are always useful, the rest:
+  each touch and option in play and what was loaded from where") and F8b ("One place for the install's tidying: the
+  kept .previous files, what a mod or an update left behind, from the launcher too"), with round 426's words behind
+  both: "log files are always useful".
+- **Each touch as a setting changed**: every option the player changes goes through Settings::SetString, so one line
+  there logs them all, menus, keys and editors alike, only when the value changes; [Multiplayer] is left out as the
+  start's list leaves it out (names and relay addresses). The options in play at the start were logged since round 426.
+- **Tidying by name, not by ".previous"**: the launcher keeps the original game's own files aside as .previous (its
+  smackw32.dll, the DAT backgrounds); round 398's clean-up took every .previous in the programs' folder, which in a
+  release is the game's, so it could take the disc's smackw32.dll. Now only what the programs make and can make again
+  goes (the logs and records before last, half-written .part and .tmp); a paused download, a save's .old copy and the
+  original's files stay, said in the log, and DAT isn't looked in. The launcher's row and the game's button call the
+  same core/Tidy, so the two can't drift.
+
 ## Round 589
 
 - **Phase 7's rest, from the owner after round 588**: "excellent work, repo updated, work through the remaining options next

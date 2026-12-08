@@ -21,6 +21,7 @@
 
 #include "core/EngineText.h"
 #include "core/PresetFile.h"
+#include "core/Tidy.h"
 #include "core/FileBytes.h"
 #include <cctype>
 #include <filesystem>
@@ -154,18 +155,12 @@ namespace wow
             else
             {
                 cleanArmed = false;
-                namespace fs = std::filesystem;
-                int removed = 0;
-                std::error_code ec;
-                std::vector<fs::path> folders{ fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : "."), SaveFolder() };
-                for (const fs::path& folder : folders)
-                    for (const auto& entry : fs::directory_iterator(folder, ec))
-                    {
-                        const std::string name = entry.path().filename().string();
-                        if (!entry.is_regular_file(ec) || name.find(".previous") == std::string::npos) continue;
-                        if (fs::remove(entry.path(), ec)) { removed++; SDL_Log("Clean up: %s removed", entry.path().string().c_str()); }
-                    }
-                presetDone = enginetext::FillText(res.String(enginetext::PrCleaned), std::to_string(removed));
+                // (round 590, TASKLIST F8b) core/Tidy, the launcher's Options "Tidy the install" the same: only what
+                // the programs leave behind by name (the log and record before last, half-written files), never a
+                // .previous the launcher keeps of the original's own (its smackw32.dll) as every .previous once was
+                const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(files.Root(), std::filesystem::path(SDL_GetBasePath() ? SDL_GetBasePath() : "."), SaveFolder())));
+                for (const std::string& line : r.lines) SDL_Log("Clean up: %s", line.c_str());
+                presetDone = enginetext::FillText(res.String(enginetext::PrCleaned), std::to_string(r.removed));
             }
             ShowMenu(PresetsMenu(), CmdOptions);
             return true;

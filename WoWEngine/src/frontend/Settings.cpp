@@ -11,6 +11,7 @@
 #endif
 #include "IniStore.h"
 
+#include <cstring>
 #include <SDL3/SDL_log.h>
 
 #include "core/SettingsTable.h"
@@ -150,6 +151,20 @@ namespace wow
 
     void Settings::SetString(const char* section, const char* name, const std::string& value)
     {
+        // (round 590, TASKLIST R10b, the owner: "log files are always useful") each touch said in the log, so a sent log
+        // holds what was changed and when, not only what the settings were at the start; [Multiplayer] (the players'
+        // names and relay addresses) left out as at the start
+        {
+            // (a value not in the file is its default: writing the default there isn't a change, so a first start
+            // or a restore filling the file in says nothing)
+            std::string was;
+            bool had = ini->Get(section, name, was);
+            if (!had)
+                for (const settingstable::Setting& st : settingstable::Settings)
+                    if (std::strcmp(st.section, section) == 0 && std::strcmp(st.name, name) == 0) { was = st.example; had = true; break; }
+            if ((!had || was != value) && std::strcmp(section, "Multiplayer") != 0)
+                SDL_Log("Setting: [%s] %s = %s (was %s)", section, name, value.c_str(), had ? was.c_str() : "not set");
+        }
         ini->Set(section, name, value);
         generation++;
         if (!ini->Save()) SDL_Log("Couldn't save %s", IniStore::FileName());

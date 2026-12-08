@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-590 (round 590, v0.3.4 update 590)
+
+- **Logs that are always useful** (V034-PLAN.md 7.3, TASKLIST R10b): WoWEngine.log now has a line for each setting
+  changed while playing ("Setting: [Modern] Bridge control = 1 (was 0)"; a value not in the file counts as its
+  default, so a first start filling the file in says nothing; [Multiplayer]'s names and addresses left out, as at the
+  start), and at the start which folders were used: the game's, the programs', how many preset files and mods
+  are there and how many are on. With the build, the settings not at their defaults, the mods and the texture pack
+  already there, a sent log is enough to see what was played with.
+- **One place for tidying** (TASKLIST F8b): Game Options, Presets, Clean up the kept copies and the launcher's Options,
+  **Tidy the install** (a new row) do the same thing: the log and skirmish record before last and half-written files
+  (.part, .tmp) left by a stop in the game's folder, the programs', SaveGame, GameSave, Mods and each mod's folder are
+  taken away; a paused HD movie download, the .old copies kept before a save was fixed and the original game's own files
+  the launcher keeps aside (.previous, such as its smackw32.dll) are left, each said in the log. Before, every .previous
+  file went, which could take the original's smackw32.dll where the game and the programs share a folder. DAT is never
+  looked in.
+- Underneath: core/Tidy (a test), Settings::SetString's log line, the launcher's options seven rows 20 apart.
+
 ## WoWEngine-update-589 (round 589, v0.3.4 update 589)
 
 - **The Modern game preset** (V034-PLAN.md 7.7): Game Options, Presets, **Modern game**: one choice for the modern

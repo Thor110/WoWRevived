@@ -69,7 +69,7 @@ years of work the owner has marked as after the release. What stands between now
   player sends is enough to find a problem; any counting of which options players use only ever from logs they choose
   to send, never collected otherwise. (Round 426: every log opens with the build and platform and the settings not at
   their defaults, players' names and relay addresses left out) (Round 588, V034-PLAN.md 7.1: the log's opening lines done in round 426; the rest is 7.3, split to R10b)
-- [ ] R10b. Logs that are always useful, the rest: each touch and option in play and what was loaded from where, so a sent log is enough: V034-PLAN.md 7.3
+- [x] R10b. Logs that are always useful, the rest: each touch and option in play and what was loaded from where, so a sent log is enough: V034-PLAN.md 7.3 (round 590: "Setting:" lines for each change, the "Folders:" line)
 - [x] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
   release carries read through as a player would (the README's section 15, the README-*.txt guides, PATCHNOTES.md,
   the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed. (Rounds
@@ -506,7 +506,7 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   original's limits, ENGINE_LIMITS.md, its baseline), with the size variants and controls the engine has past them.
   (Round 429: in the game on every system, the editor's Save as a campaign page has Save a copy for the original
   game, written to "For the original" by hooks::ConvertForOriginal; a configuration case checks it) (Round 588, V034-PLAN.md 7.1: the .smk clean-up, Presets' old logs and records, Save a copy for the original game done; the rest is 7.3, split to F8b)
-- [ ] F8b. One place for the install's tidying: the kept .previous files, what a mod or an update left behind, from the launcher too: V034-PLAN.md 7.3
+- [x] F8b. One place for the install's tidying: the kept .previous files, what a mod or an update left behind, from the launcher too: V034-PLAN.md 7.3 (round 590: core/Tidy, Presets' Clean up and the launcher's Tidy the install)
 - [ ] F9. The war map as a diorama (round 428, the owner; an option, off by default): the war map drawn partly in 3D,
   bumpy like a miniature of the battle maps under it (each sector's ground from its battle map's heights, shrunk and
   shaded), so the land looks right; the square battle maps against the round sectors are why it's a diorama, not the

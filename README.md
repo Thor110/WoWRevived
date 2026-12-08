@@ -1301,6 +1301,10 @@ README-FAQ.txt answers the usual ones: the music, saves, seeds, replays, the edi
 
 WoWEngine writes a log, WoWEngine.log, next to WoWEngine.exe, with a CRASH line if the game crashes and a STALL line if it stops responding. The log from the previous run is kept as WoWEngine.previous.log, so please include both when reporting a problem on the Discord or in an Issue.
 
+What the log says ( round 590 ): the build and the platform, which folders were used ( the game's, the programs', how many preset files and mods, how many on ), every setting not at its default, the mods and texture pack loaded, and then each setting you change while playing ( `Setting: [Modern] Bridge control = 1 (was 0)` ); the [Multiplayer] names and relay addresses are never written to it.
+
+**Tidying** ( round 590 ): Game Options, Presets, **Clean up the kept copies** ( a second click to do it ) and the launcher's Options, **Tidy the install** do the same: the log and skirmish record before last, and half-written `.part` / `.tmp` files a stop left, are taken away from the game's folder, the programs', SaveGame, GameSave, Mods and each mod's folder. A paused HD movie download, the `.old` copies kept before a save was fixed, and the original game's own files the launcher keeps aside ( `.previous`, such as its smackw32.dll ) are left, each said in the log; DAT is never looked in.
+
 ### Still To Do
 
 - WoWEngine's own computer player made stronger, toward Easy, Medium and Hard.

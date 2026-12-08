@@ -904,6 +904,24 @@ int main(int argc, char** argv)
         // every setting that isn't its default (the players' names and relay addresses left out)
         {
             SDL_Log("WoW Engine v%s (update %d) on %s", WOWENGINE_VERSION, WOWENGINE_UPDATE, SDL_GetPlatform());
+            // (round 590, TASKLIST R10b) what was loaded from where: the game's folder (its WoWRevived.ini, SaveGame,
+            // Mods, Presets), the programs' own, and how many preset files and mods are there to pick
+            {
+                std::error_code ec;
+                auto count = [&](const fs::path& folder, const char* ext) {
+                    int n = 0;
+                    for (const auto& e : fs::directory_iterator(folder, ec))
+                    {
+                        std::string x = e.path().extension().string(), stem = e.path().stem().string();
+                        for (char& c : x) c = char(std::tolower(static_cast<unsigned char>(c)));
+                        for (char& c : stem) c = char(std::tolower(static_cast<unsigned char>(c)));
+                        if (stem != "readme" && (ext ? x == ext : e.is_directory(ec))) n++;
+                    }
+                    return n;
+                };
+                SDL_Log("Folders: the game %s; the programs %s; %d preset files in Presets, %d mods in Mods (%zu on)", files->Root().string().c_str(),
+                        SDL_GetBasePath() ? SDL_GetBasePath() : "?", count(files->Root() / "Presets", ".txt"), count(files->Root() / "Mods", nullptr), mods.size());
+            }
             std::string changed;
             int count = 0;
             for (const wow::settingstable::Setting& s : wow::settingstable::Settings)

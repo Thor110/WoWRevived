@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 590) Change a setting (Modern Gameplay, Bridge control): WoWEngine.log has "Setting: [Modern] Bridge
+  control = 1 (was 0)"; the start of the log has "Folders:". Put a file x.part and a copy of smackw32.dll named
+  smackw32.dll.previous in the game folder; Presets, Clean up the kept copies twice: x.part and WoWEngine.previous.log
+  gone, smackw32.dll.previous still there, the log saying why. The launcher's Options, Tidy the install: the line above
+  the rows says what was removed and left; seven rows and Back fit.
 - [ ] (round 589) Game Options, Presets: Modern game is a row (its tool tip says what it turns on). Click it: "Set:
   Modern game"; Modern Gameplay shows Carrying research on, Bridge control on, Pod requests 2. Copy Presets\Modern.txt
   to Mine.txt, change its Name: back to Presets, a row Mine. In French, the row reads Jeu moderne.

@@ -15,6 +15,7 @@
 #include "core/Bmp.h"
 #include "core/GameFiles.h"
 #include "core/TextOjd.h"
+#include "core/Tidy.h"
 #include "core/Zip.h"
 #include "install/Installer.h"
 #include "launcher/Ui.h"
@@ -912,8 +913,10 @@ int main(int argc, char** argv)
             // (round 399, the owner: "the launchers new and long required options menu ... pages of options in an
             // orderly form") Options, a page of rows at a time; its first: which executable the game starts with
             const ui::Box optionsButton{ 122, 383, 195, 23 };
-            const ui::Box optionRows[6] = { { 12, 334, 400, 21 }, { 12, 357, 400, 21 }, { 12, 380, 400, 21 }, { 12, 403, 400, 21 },
-                                            { 12, 426, 400, 21 }, { 12, 449, 400, 21 } };
+            // (round 590: seven rows, 20 apart, with Tidy the install)
+            const ui::Box optionRows[7] = { { 12, 328, 400, 19 }, { 12, 348, 400, 19 }, { 12, 368, 400, 19 }, { 12, 388, 400, 19 },
+                                            { 12, 408, 400, 19 }, { 12, 428, 400, 19 }, { 12, 448, 400, 19 } };
+            std::string tidied;     // (round 590) what Tidy the install did, in place of the page's heading
             bool optionsScreen = openOptions;
             // (round 419, TASKLIST C0a, the owner: "the version ship with patch notes") Options, Patch notes: the
             // PATCHNOTES.md the release carries beside the launcher, newest first, a page that scrolls
@@ -1132,16 +1135,17 @@ int main(int argc, char** argv)
                 else if (launcher && optionsScreen)
                 {
                     // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the guides, 4 install again or
-                    // repair, 5 back
-                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &quitButton };
-                    enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true };
+                    // repair, 5 the language, 6 tidy the install, 7 back
+                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &optionRows[6], &quitButton };
+                    enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true, true };
                     labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
                                std::string("Patch notes (v") + WOWENGINE_VERSION + " update " + std::to_string(WOWENGINE_UPDATE) + ")",
                                !MissingManual(target).empty() ? "The manual (" + MissingManual(target) + ": not scanned yet)"
                                : ManualPath(target).empty() ? std::string("The manual (installed from the discs)") : "The manual (PDF)",
                                "Guides and help (" + std::to_string(Guides().size()) + ")",
                                "Install again or repair (discs or images)",
-                               "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"), "Back" };
+                               "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"),
+                               "Tidy the install (old logs, half-written files)", "Back" };
                 }
                 else if (launcher)
                 {
@@ -1378,7 +1382,16 @@ int main(int argc, char** argv)
                             playWith = playOriginal ? "WoW Engine" : "The original game";
                             WriteSetting(target, "Launcher", "Play with", playWith);
                         }
-                        else if (index == 6) optionsScreen = false;
+                        else if (index == 6)
+                        {
+                            // (round 590, TASKLIST F8b) the game's Presets "Clean up the kept copies" the same (core/Tidy):
+                            // the log and record before last and half-written files taken away, the rest left and said
+                            const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
+                            for (const std::string& line : r.lines) SDL_Log("Tidy: %s", line.c_str());
+                            tidied = "Tidied: " + std::to_string(r.removed) + " removed (" + std::to_string(r.bytes / 1024) + " KB), " +
+                                     std::to_string(r.left) + " left (paused downloads, kept copies, the original's files)";
+                        }
+                        else if (index == 7) { optionsScreen = false; tidied.clear(); }
                         return;
                     }
                     if (launcher)
@@ -1512,7 +1525,8 @@ int main(int argc, char** argv)
                 }
                 else if (launcher && optionsScreen)
                 {
-                    p.Text("Options (page 1 of 1)", 12, 320, ui::Colour::Text);
+                    if (tidied.empty()) p.Text("Options (page 1 of 1)", 12, 313, ui::Colour::Text);
+                    else p.Text(ui::Painter::Fit(tidied, 400), 12, 313, ui::Colour::Warning);
                 }
                 else if (launcher)
                 {

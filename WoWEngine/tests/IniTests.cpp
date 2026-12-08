@@ -423,3 +423,51 @@ TEST("preset files (round 589): [Preset]'s name in each language, the base, ever
     CHECK(Parse("[Preset]\nBase = whatever\n").base == Base::None);
     CHECK(Parse("Bridge control = 1\n").lines.empty());     // (outside any section: skipped)
 }
+
+#include "core/Tidy.h"
+
+TEST("tidy (round 590): only the programs' leftovers taken away; downloads, kept copies and the original's files left")
+{
+    using namespace wow::tidy;
+    namespace fs = std::filesystem;
+    CHECK(Classify("WoWEngine.previous.log") == Kind::KeptLog);
+    CHECK(Classify("Skirmish.previous.rec") == Kind::KeptRecord);
+    CHECK(Classify("units.txt.part") == Kind::HalfWritten);
+    CHECK(Classify("state.TMP") == Kind::HalfWritten);
+    CHECK(Classify("WoWRevived-HD-movies-EN.zip.part") == Kind::Download);
+    CHECK(Classify("Human.001.old") == Kind::KeptCopy);
+    CHECK(Classify("Human.001.old3") == Kind::KeptCopy);
+    CHECK(Classify("smackw32.dll.previous") == Kind::OriginalKept);
+    CHECK(Classify("Human.001") == Kind::None);
+    CHECK(Classify("oldmap.txt") == Kind::None);
+    CHECK(Classify("Golden.bold") == Kind::None);
+    CHECK(Removable(Kind::KeptLog) && Removable(Kind::HalfWritten) && !Removable(Kind::Download) && !Removable(Kind::OriginalKept) && !Removable(Kind::KeptCopy));
+
+    const fs::path game = fs::temp_directory_path() / "wowtests-tidy";
+    std::error_code ec;
+    fs::remove_all(game, ec);
+    fs::create_directories(game / "SaveGame");
+    fs::create_directories(game / "Mods" / "Mine");
+    fs::create_directories(game / "DAT");
+    auto make = [](const fs::path& p) { std::ofstream(p, std::ios::binary) << "x"; };
+    make(game / "WoWEngine.previous.log");
+    make(game / "smackw32.dll.previous");
+    make(game / "WoWRevived-HD-movies-EN.zip.part");
+    make(game / "SaveGame" / "Skirmish.previous.rec");
+    make(game / "SaveGame" / "Human.001.old");
+    make(game / "SaveGame" / "Human.001");
+    make(game / "Mods" / "Mine" / "units.txt.part");
+    make(game / "DAT" / "humanbd.spr.previous");     // (DAT never looked in)
+    const std::vector<fs::path> folders = Folders(game, game, game / "SaveGame");
+    CHECK_EQ(folders.size(), size_t(4));             // the game (and programs, the same), SaveGame, Mods, Mods/Mine
+    const std::vector<Item> found = Find(folders);
+    CHECK_EQ(found.size(), size_t(6));
+    const Result r = Clean(found);
+    CHECK_EQ(r.removed, 3);
+    CHECK_EQ(r.left, 3);
+    CHECK(!fs::exists(game / "WoWEngine.previous.log") && !fs::exists(game / "SaveGame" / "Skirmish.previous.rec") && !fs::exists(game / "Mods" / "Mine" / "units.txt.part"));
+    CHECK(fs::exists(game / "smackw32.dll.previous") && fs::exists(game / "WoWRevived-HD-movies-EN.zip.part") && fs::exists(game / "SaveGame" / "Human.001.old"));
+    CHECK(fs::exists(game / "SaveGame" / "Human.001") && fs::exists(game / "DAT" / "humanbd.spr.previous"));
+    CHECK_EQ(r.lines.size(), size_t(7));
+    fs::remove_all(game, ec);
+}
