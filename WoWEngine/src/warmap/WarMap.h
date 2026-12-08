@@ -552,6 +552,13 @@ namespace wow
             LayoutAll();        // (update 351: every side's counters shown in the editor, and hidden again after)
         }
         bool Editing() const { return editing; }
+        // (round 595, TASKLIST B1) the battles' order (above DetectBattles): a sector's place (1 on, 0 not contested),
+        // one place sooner, the whole list, and the setting
+        bool Contested(int sector) const;
+        std::vector<int> BattleOrder() const;
+        int BattlePlace(int sector) const;
+        void BattleSooner(int sector);
+        void SetBattleOrder(bool on) { battleOrderOn = on; }
         // (round 459) the ids of the selected counters' first objects (a unit's group), for + and - in the editor
         std::vector<int> EditorSelectedIds() const
         {
@@ -1138,6 +1145,11 @@ namespace wow
         // Battles (0x41AB00): the sector waiting for its battle (dword_4E9B98), 0 for none
         int pendingBattle = 0;
         void DetectBattles();
+        // (round 595, TASKLIST B1) the contested sectors' battles in the order they're fought: kept with the save (its
+        // BTLQ block), each sector the editor makes contested added at the end; [Modern] "Battle order" 0 the original's
+        // (by sector number)
+        std::vector<int> battleOrder;
+        bool battleOrderOn = true;
         bool Undefended(int sector) const;   // 0x43C8D0
         void ClearSide(int sector, bool players); // 0x43A250
         void RecomputeOwner(int sector);     // 0x43CA40

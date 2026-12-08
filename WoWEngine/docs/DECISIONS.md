@@ -2399,6 +2399,30 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 595
+
+(The owner: "lets do the contested-battles queue for custom campaigns next / then we can look at the remaining items
+next"; from round 593: "being able to set up a series of conflicts that could play out one after the other could be
+useful for custom campaigns. IE : If you make a sector contested, it is added to the first of a list of battles to
+play out when you actually play the campaign.")
+
+- **What was there already**: with round 594's fix, a game loaded with several contested sectors already fights them
+  one after another (the war map takes one battle, then the next once it's over), but always by sector number, the
+  original's DetectBattles walk. So the new part is the order, and keeping it.
+- **The order is made by the editor as it goes**: the editor writes the game after every edit, so each write adds the
+  sectors that edit made contested at the end of the list (SaveFile::AddNewBattles, and WarMap::BattleOrder for the
+  counters' own moves). No list to manage by hand; the sector menu's row moves one sooner for the odd change. A sector
+  no longer contested drops out, in play and in the editor alike.
+- **Kept in the save, not the campaign file**: the campaign file is only read at the start, and the order has to last
+  through saves and loads mid-campaign; in the save it also goes into a start file with Save as a campaign. The same
+  end-of-file block form as RTSD (round 594), only written when there's an order.
+- **On by default, the original's walk as the option**: without an editor-made list nothing changes (an empty list is
+  the sector-number walk), so the option only matters for edited games. In a network match it's always on, so a
+  setting that differs between the machines can't split them.
+- **Checked in the game**: Liverpool (15) and Edinburgh (8) both contested in a Human start: by number Edinburgh's
+  battle comes first; with the order 15, 8 Liverpool's comes first (there, undefended, it falls as the original's rules
+  have it) and then Edinburgh's.
+
 ## Round 594
 
 (The owner: "excellent work, repo updated / next lets look at the bug report and health boxes".)

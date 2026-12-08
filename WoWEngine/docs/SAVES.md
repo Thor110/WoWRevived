@@ -101,6 +101,13 @@ the tip of the original game complexity save lens".
   hit (the other side's units now in the player's lists) isn't guessed at: the editor's owner change puts them back.
   (core/SaveFile.cpp; HooksTests "the other side's units on routes".)
 
+- **(Round 595, TASKLIST B1) The battles' order**: the contested sectors' battles in the order they're fought (each
+  sector the editor makes contested added at the end; the editor's sector menu moves one sooner): "BTLQ", u32 version 1,
+  u32 the count, the sectors; then u32 where "BTLQ" starts and "BTLQ" again, the save's last 8 bytes (after RTSD's
+  when both are there; a reader takes either off the end first). Written only when there's an order, so a save with
+  none is byte for byte as before. [Modern] "Battle order" 0 fights by sector number, as the original.
+  (core/SaveFile.cpp; WarMap::BattleOrder; HooksTests "the battles' order".)
+
 - **(Round 517) Every block's version, done**: worked out from the save (core/SaveBlocks.h), the width each block's
   largest count needs: v1 up to 256, v2 up to 65,536, v3 up to 2^24, v4 past; beside it whether WoW.exe plays it.
   `--check-save` prints them. Nothing is written for it: the original's counts are u32s already, so the shape alone

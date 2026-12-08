@@ -1123,7 +1123,8 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   (they move inside a tick, so kept as they move), a unit's model posed again only when something it's posed from has
   changed (WofInstance::Transform and Walk, now a quarter of a crowded battle), FogReveal, an id-to-index map for
   units, the group icons per tick, the scaled HUD's passes, the frame not redrawn when nothing has changed
-- [~] B1. (round 594: the cause found and fixed: the original's routes hold no side, so the other side's units on a route
+- [x] B1. (round 595: the battles' order done: each sector the editor makes contested joins a list, fought in
+  that order, the save's BTLQ block, the sector menu's Battle row, [Modern] "Battle order".) (round 594: the cause found and fixed: the original's routes hold no side, so the other side's units on a route
   came back the player's; the save's RTSD block now keeps it, SAVES.md. The Repair Workshop and the editor's battles
   were the same cause. Left: the queue of contested sectors for custom campaigns, below.) A player's report (round 592, queued after the Phase 7 rounds): "when I was using the editor to move Martian
   units about, exited the campaign and reloaded it, I suddenly somehow, gained control of those Martian units while

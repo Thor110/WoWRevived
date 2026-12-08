@@ -1180,6 +1180,12 @@ network match.
   where it can't ( the sea, a sector with no room for it, or a boat inland ). Let go and it's there at once, written to
   the save as any edit; **Ctrl+Z** puts it back ( the same as the menu's Undo ), and the right button or Escape calls
   the drag off.
+- **Battles one after another** ( for custom campaigns ): each sector the editor leaves with both sides standing in it
+  joins the end of a list of battles, and when the game is played they're fought in that order, one after the other,
+  rather than by sector number. The editor's sector menu shows a contested sector's place ( **Battle: 2 of 3 when
+  played** ), and a click moves it one sooner ( the first goes to the end ). The list is kept in the save, so Save as a
+  campaign takes it with it. Modern Gameplay, **Battles in the editor's order** ( `[Modern] "Battle order"`, on; off,
+  by sector number as the original ).
 - `[Modern] "Longer menu pages"=1`: on a screen taller than the menus need, the lists in them ( saves, campaigns, mods,
   keys, the editors' lists ) show more rows a page, so there are fewer pages to go through; it works with "Menu scale"
   too. At 640 x 480 every page is as it was.

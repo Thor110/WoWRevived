@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-595 (round 595, v0.3.4 update 595)
+
+- **Battles one after another, for custom campaigns** (TASKLIST B1, the owner: "If you make a sector contested, it is
+  added to the first of a list of battles to play out when you actually play the campaign"): each sector the editor
+  leaves with both sides standing in it joins the end of a list, and when the game is played its battles come in that
+  order, one after the other, rather than by sector number.
+  - The editor's sector menu shows a contested sector's place ("Battle: 2 of 3 when played"); a click moves it one
+    sooner, the first going to the end.
+  - The list is kept in the save (a small block of the engine's at the end, only when there is one), so "Save as a
+    campaign" takes it into the start file.
+  - Modern Gameplay, Battles in the editor's order (`[Modern] "Battle order"`, on; off fights them by sector number,
+    as the original). Always on in a network match, so both machines agree.
+
 ## WoWEngine-update-594 (round 594, v0.3.4 update 594)
 
 - **Units of the other side no longer change hands on loading** (TASKLIST B1, a player's report: "when I was using

@@ -1140,6 +1140,13 @@ namespace wow
             m->SetLastText("  " + res.String(o.text));    // (two spaces before, as the game's own boxes' captions)
             m->SetLastTip(res.String(o.text + enginetext::TipOffset));
         }
+        // (round 595, TASKLIST B1) [Modern] "Battle order": contested sectors fought in the order the editor set
+        m->AddCheck(0, ini.GetBool("Modern", "Battle order", true), [this](Button& b) {
+            ini.SetBool("Modern", "Battle order", b.value != 0);
+            ApplyModernOptions();
+        });
+        m->SetLastText("  " + res.String(enginetext::BqCheck));
+        m->SetLastTip(res.String(enginetext::BqCheckTip));
         // (update 342) the computer player's own menu, so this one stays its size at every resolution
         // (update 345, PLAN I37) the one base difficulty, first, so it's easy to find
         m->AddButtonText(CmdDifficulty, enginetext::FillText(res.String(enginetext::DfSlider), DifficultyName(Difficulty())));
@@ -1408,7 +1415,7 @@ namespace wow
             map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
             map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());     // (round 583)
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
-            map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
+            map->SetBattleOrder(netMatch || ini.GetBool("Modern", "Battle order", true)); map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
         }
     }
 
@@ -1979,7 +1986,7 @@ namespace wow
         map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
         map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());  // (round 583)
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
-        map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));  // (round 462)
+        map->SetBattleOrder(netMatch || ini.GetBool("Modern", "Battle order", true)); map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));  // (round 462)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
         map->SetDeposits(std::move(deposits), ini.GetFloat("Tweak", "Resource Drop Off Rate", 3.0f));
         {

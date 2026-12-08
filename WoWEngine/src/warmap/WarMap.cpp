@@ -1277,6 +1277,7 @@ namespace wow
     {
         campaign = from.campaign;
         campaignFlags = from.campaignFlags;
+        battleOrder = from.battleOrder;     // (round 595)
         table.clear();
         for (int sector = 1; sector <= warmap::Count(); sector++)
             for (const auto& list : from.Sector(sector).lists)
@@ -1483,7 +1484,50 @@ namespace wow
         // a new object going on the end, and the counters' order isn't theirs
         std::stable_sort(placed.begin(), placed.end(), [](const Placed& a, const Placed& b) { return a.ref < b.ref; });
         for (Placed& pl : placed) s.Sector(pl.sector).lists[size_t(pl.object.list)].push_back(std::move(pl.object));
+        s.battleOrder = BattleOrder();      // (round 595, TASKLIST B1) the contested sectors' battles in their order
         return s.Write();
+    }
+
+    // (round 595, TASKLIST B1, the owner: "If you make a sector contested, it is added to the first of a list of battles
+    // to play out when you actually play the campaign") a sector both sides have units standing in
+    bool WarMap::Contested(int sector) const
+    {
+        if (sector < 1 || sector > warmap::Count()) return false;
+        bool mine = false, theirs = false;
+        for (const Counter& k : counters)
+            if (k.kind <= 1 && !k.Travelling() && k.sector == sector) (k.players ? mine : theirs) = true;
+        return mine && theirs;
+    }
+
+    // the kept order's sectors still contested, then (in the editor) each sector made contested since, by number: so
+    // the editor, which writes the game after every edit, puts each new battle at the end of the list as it's made
+    std::vector<int> WarMap::BattleOrder() const
+    {
+        std::vector<int> out;
+        for (int s : battleOrder)
+            if (Contested(s) && std::find(out.begin(), out.end(), s) == out.end()) out.push_back(s);
+        if (editing)
+            for (int s = 1; s <= warmap::Count(); s++)
+                if (Contested(s) && std::find(out.begin(), out.end(), s) == out.end()) out.push_back(s);
+        return out;
+    }
+
+    int WarMap::BattlePlace(int sector) const
+    {
+        const std::vector<int> order = BattleOrder();
+        const auto at = std::find(order.begin(), order.end(), sector);
+        return at == order.end() ? 0 : int(at - order.begin()) + 1;
+    }
+
+    // one place sooner (the first goes to the end), for the editor's sector menu
+    void WarMap::BattleSooner(int sector)
+    {
+        std::vector<int> order = BattleOrder();
+        const auto at = std::find(order.begin(), order.end(), sector);
+        if (at == order.end() || order.size() < 2) return;
+        if (at == order.begin()) std::rotate(order.begin(), order.begin() + 1, order.end());
+        else std::iter_swap(at, at - 1);
+        battleOrder = order;
     }
 
     // The routes' hourly step (WWarMapRoute's 0x802D, 0x425080), for each counter on its way:
@@ -3154,7 +3198,12 @@ namespace wow
         for (const Counter& k : counters)
             if (k.kind <= 1 && !k.Travelling() && k.sector >= 1 && k.sector <= warmap::Count())
                 (k.players ? mine : theirs)[size_t(k.sector)] += k.count;
+        // (round 595, TASKLIST B1, [Modern] "Battle order") the kept order's battles first, then by number as the original
+        std::vector<int> order;
+        if (battleOrderOn && (editing || !battleOrder.empty())) order = BattleOrder();
         for (int s = 1; s <= warmap::Count(); s++)
+            if (std::find(order.begin(), order.end(), s) == order.end()) order.push_back(s);
+        for (int s : order)
         {
             if (!mine[size_t(s)] || !theirs[size_t(s)] || battle[size_t(s)]) continue;
             if (Undefended(s))

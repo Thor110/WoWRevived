@@ -254,3 +254,35 @@ TEST("save: the other side's units on routes stay theirs (round 594)")
     CHECK_EQ(back.routes[1].objects[0].Type(), 89);
     CHECK(back.Write() == both);        // and again the same
 }
+
+// (round 595, TASKLIST B1, the owner: "If you make a sector contested, it is added to the first of a list of battles
+// to play out when you actually play the campaign") the contested sectors' order: each new one at the end as the
+// editor makes it, one no longer contested dropped, kept through a write and a read beside RTSD
+TEST("save: the battles' order, as the editor makes them (round 595)")
+{
+    SaveFile s = SaveFile::Parse(MakeSaveBytes());
+    const std::vector<uint8_t> plain = s.Write();
+    s.AddNewBattles();
+    CHECK(s.battleOrder.empty());                       // nowhere contested: nothing written
+    CHECK(s.Write() == plain);
+    s.Sector(30).lists[1].push_back(SaveObject::MakeUnit(89, 1, 30, 1, 300, false));     // London contested
+    s.AddNewBattles();
+    s.Sector(5).lists[0].push_back(SaveObject::MakeUnit(12, 0, 5, 1, 100, false));
+    s.Sector(5).lists[1].push_back(SaveObject::MakeUnit(89, 1, 5, 1, 300, false));       // then sector 5
+    s.AddNewBattles();
+    CHECK(s.battleOrder == (std::vector<int>{ 30, 5 }));   // in the order made, not by number
+    // a Martian on a route as well: both engine blocks, read back
+    SaveRoute r; r.origin = 30; r.destination = 29; r.flag5F = 1; r.path = { 30, 29 }; r.added = 1;
+    SaveRouteEntry e; e.speed = 1; e.remaining = 50; e.hoursLeft = 50; e.segmentLeft = 50; e.segmentLength = 100; e.started = 1;
+    r.objects.push_back(SaveObject::MakeUnit(89, 1, 30, 1, 300, false)); r.entries.push_back(e);
+    s.routes.push_back(r);
+    const SaveFile back = SaveFile::Parse(s.Write());
+    CHECK(back.battleOrder == (std::vector<int>{ 30, 5 }));
+    REQUIRE(back.routes.size() == 1);
+    CHECK_EQ(back.routes[0].objects[0].list, 1);
+    // London no longer contested: dropped, the rest kept in order
+    SaveFile later = back;
+    later.Sector(30).lists[1].clear();
+    later.AddNewBattles();
+    CHECK(later.battleOrder == (std::vector<int>{ 5 }));
+}

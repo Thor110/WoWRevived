@@ -29,6 +29,7 @@
 // An object (0x421B80 writes its type, then its own writer): u32 type, two f32s for a construction or a resource,
 // SELO u32 id, x, y, WMOB u32 sector, then its battle map part (BMOL: its units, each with SELO ids of their own).
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <span>
@@ -190,6 +191,9 @@ namespace wow
         std::vector<uint8_t> research; // HRSH and MRSH as they were
         std::vector<SaveMessage> messages;
         std::vector<SaveRoute> routes;
+        // (round 595, TASKLIST B1) the contested sectors' battles in the order they're fought (the engine's BTLQ block at
+        // the end; empty, the original's: by sector number)
+        std::vector<int> battleOrder;
         uint32_t podHours = 0, pods = 0;
         SaveSector sector0;            // its lists are always empty
         std::vector<SaveSector> sectors = std::vector<SaveSector>(30);    // (round 492) 30, or up to 50 (WideSectors)
@@ -204,6 +208,28 @@ namespace wow
         SaveSector& Sector(int s) { if (s > int(sectors.size())) SetSectorCount(s); return s == 0 ? sector0 : sectors[size_t(s - 1)]; }
         const SaveSector& Sector(int s) const;
         int SectorCount() const { return int(sectors.size()); }
+        // (round 595, TASKLIST B1) the sectors with both sides' units or constructions standing there (the war map's
+        // battles, DetectBattles), by number; and those not yet in battleOrder put at its end, as the editor makes them
+        std::vector<int> ContestedSectors() const
+        {
+            std::vector<int> out;
+            for (int s = 1; s <= SectorCount(); s++)
+            {
+                const auto& l = sectors[size_t(s - 1)].lists;
+                if ((!l[0].empty() || !l[2].empty()) && (!l[1].empty() || !l[3].empty())) out.push_back(s);
+            }
+            return out;
+        }
+        void AddNewBattles()
+        {
+            const std::vector<int> now = ContestedSectors();
+            std::vector<int> kept;
+            for (int s : battleOrder)
+                if (std::find(now.begin(), now.end(), s) != now.end() && std::find(kept.begin(), kept.end(), s) == kept.end()) kept.push_back(s);
+            for (int s : now)
+                if (std::find(kept.begin(), kept.end(), s) == kept.end()) kept.push_back(s);
+            battleOrder = std::move(kept);
+        }
         void SetSectorCount(int n);     // never fewer than the original's 30
 
         // Object ids (0x4A....): 32768 of them, the lowest free one first.

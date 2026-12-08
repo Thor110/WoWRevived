@@ -50,6 +50,7 @@ namespace wow
         constexpr int CmdUnitRecordsPut = 0x908D;   // (round 486) Unit records: param the type put back as the game's
         constexpr int CmdUnitRecordsSave = 0x908E;  // the session's changes written as a mod: param the type shown
         constexpr int CmdUnitRecordsList = 0x908F;  // the types on the map: param the page
+        constexpr int CmdEditBattle = 0x90C7;       // (round 595, TASKLIST B1) the sector's battle one place sooner
         constexpr int CmdEditHome = 0x908B;         // (round 483, V034-PLAN.md 1.8) a Multiverse game's home moved here: param 0 the Humans', 1 the Martians'
         constexpr int CmdEditRemove = 0x903C;       // an object removed: param list x 1000 + its place in the list
         constexpr int CmdEditAddList = 0x903D;      // the unit types to add: param faction x 1000 + page
@@ -640,6 +641,19 @@ namespace wow
             });
             Show(EditSectorMenu(editSector));
             return true;
+        case CmdEditBattle:
+        {
+            // (round 595, TASKLIST B1, the owner: "being able to set up a series of conflicts that could play out one
+            // after the other could be useful for custom campaigns") the sector's battle one place sooner (the first's
+            // to the end), written to the save as any edit
+            WarMap* map = ActiveWarMap();
+            if (!map || !map->Editing()) return true;
+            const auto before = map->SaveData();
+            map->BattleSooner(editSector);
+            if (before) ApplySaveEdit([](SaveFile&) { return true; }, &*before);
+            Show(EditSectorMenu(editSector));
+            return true;
+        }
         case CmdEditHome:
         {
             // (round 483, V034-PLAN.md 1.8; the owner: "less while it was running and more during the editor phases")
@@ -940,6 +954,8 @@ namespace wow
         {
             SaveFile save = SaveFile::Parse(*data);
             if (!edit(save)) return false;
+            // (round 595, TASKLIST B1) a sector the edit made contested goes at the end of the battles' order
+            if (map->Editing()) save.AddNewBattles();
             const std::vector<uint8_t> bytes = save.Write();
             if (!WriteSaveFile(SlotFile(playingSlot), bytes)) return false;
             // (round 393, TASKLIST A1) what it was before, kept to undo (the last 200 edits of this game)
@@ -983,6 +999,13 @@ namespace wow
             auto sideName = [&](bool human) { return res.String(human ? enginetext::SkHumans : enginetext::SkMartians); };
             const int owner = save->Sector(sector).Owner();
             m->AddButtonText(CmdEditOwner, res.String(enginetext::EdHeldBy) + ": " + (owner == 0 ? sideName(true) : owner == 1 ? sideName(false) : res.String(enginetext::EdNoOne)));
+            // (round 595, TASKLIST B1) a contested sector's place in the battles' order: a click one place sooner
+            if (const int place = map->BattlePlace(sector); place > 0)
+            {
+                const int of = int(map->BattleOrder().size());
+                m->AddButtonText(CmdEditBattle, enginetext::FillText(enginetext::FillText(res.String(enginetext::BqRow), std::to_string(place)), std::to_string(of)));
+                m->SetLastTip(res.String(enginetext::BqTip));
+            }
             // (round 483, V034-PLAN.md 1.8) a Multiverse game's homes come from its line: either side's moved here
             if (playingEarth && MultiverseGame())
                 for (int f = 0; f < 2; f++)

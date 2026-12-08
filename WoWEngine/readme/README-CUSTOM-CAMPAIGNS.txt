@@ -156,6 +156,12 @@ add a briefing or movies as section 3b says. (A civil war's save can't be made a
 It must be your side's: a Human start file for a Human campaign or Human Civil War, a Martian one for the
 Martians'. For a civil war, the layout lines above are applied to it as the campaign starts.
 
+Battles one after another: in the editor, put both sides' units in a sector and it joins a list of battles,
+fought in that order when the campaign is played (the first made, first), rather than by sector number. The
+sector's menu in the editor says its place ("Battle: 2 of 3 when played"); a click moves it one sooner. The
+list goes with the start file. (Game Options, Modern Gameplay, "Battles in the editor's order"; off, by
+sector number as the original game.)
+
 
 5. SAVES
 --------

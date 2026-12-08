@@ -462,21 +462,28 @@ namespace wow
             flags = word & ~CampaignFlags::KindMask;
             data = whole.subspan(EngineSaveHeader);
         }
-        // (round 594, TASKLIST B1) the other side's units on routes: the engine's block at the very end, found from the
-        // end and taken off before anything else (it comes after SCTN's)
+        // (round 594, TASKLIST B1) the engine's blocks at the very end, each found from the end and taken off before
+        // anything else (they come after SCTN's): RTSD, the other side's units on routes; (round 595) BTLQ, the order
+        // the contested sectors' battles are fought in
         std::vector<std::pair<uint32_t, uint32_t>> otherOnRoutes;     // (route, its object), each from 0
-        if (data.size() >= 20 && std::memcmp(&data[data.size() - 4], "RTSD", 4) == 0)
+        std::vector<int> battleOrder;
+        for (int block = 0; block < 2 && data.size() >= 20; block++)
         {
+            const bool rtsd = std::memcmp(&data[data.size() - 4], "RTSD", 4) == 0;
+            const bool btlq = std::memcmp(&data[data.size() - 4], "BTLQ", 4) == 0;
+            if (!rtsd && !btlq) break;
             const size_t at = size_t(Get32(std::vector<uint8_t>(data.end() - 8, data.end() - 4), 0));
-            if (at + 12 <= data.size() - 8 && std::memcmp(&data[at], "RTSD", 4) == 0)
+            if (at + 12 > data.size() - 8 || std::memcmp(&data[at], &data[data.size() - 4], 4) != 0) break;
+            Reader head{ data.subspan(at, data.size() - 8 - at), 4 };
+            if (head.U32() != 1) throw FormatError(rtsd ? "save: the routes' sides in a version this engine doesn't know" : "save: the battles' order in a version this engine doesn't know");
+            const uint32_t n = head.U32();
+            if (n > 65536) throw FormatError("save: an engine block of " + std::to_string(n));
+            for (uint32_t i = 0; i < n; i++)
             {
-                Reader head{ data.subspan(at, data.size() - 8 - at), 4 };
-                if (head.U32() != 1) throw FormatError("save: the routes' sides in a version this engine doesn't know");
-                const uint32_t n = head.U32();
-                if (n > 65536) throw FormatError("save: the routes' sides: " + std::to_string(n));
-                for (uint32_t i = 0; i < n; i++) { const uint32_t route = head.U32(); otherOnRoutes.push_back({ route, head.U32() }); }
-                data = data.subspan(0, at);
+                if (rtsd) { const uint32_t route = head.U32(); otherOnRoutes.push_back({ route, head.U32() }); }
+                else battleOrder.push_back(int(head.U32()));
             }
+            data = data.subspan(0, at);
         }
         // (round 492) sectors past 30: the engine's block, found from the end; the rest read as the original's
         int total = 30;
@@ -495,6 +502,7 @@ namespace wow
         }
         Reader r{ data };
         SaveFile s;
+        s.battleOrder = battleOrder;
         s.campaign = campaign;
         s.campaignFlags = flags;
         s.version = r.U32();
@@ -793,6 +801,20 @@ namespace wow
             for (uint32_t id : other) w.U32(id);
             w.U32(at);
             w.Tag("RTSD");
+        }
+        // (round 595, TASKLIST B1, the owner: "If you make a sector contested, it is added to the first of a list of
+        // battles to play out when you actually play the campaign") the contested sectors' battles in the order they're
+        // to be fought: "BTLQ", u32 version 1, u32 count, the sectors; then u32 where it starts and "BTLQ" again; written
+        // only when there's an order, so a save without one is byte for byte as before
+        if (!battleOrder.empty())
+        {
+            const uint32_t at = uint32_t(w.o.size() - body);
+            w.Tag("BTLQ");
+            w.U32(1);
+            w.U32(uint32_t(battleOrder.size()));
+            for (int sector : battleOrder) w.U32(uint32_t(sector));
+            w.U32(at);
+            w.Tag("BTLQ");
         }
         return std::move(w.o);
     }

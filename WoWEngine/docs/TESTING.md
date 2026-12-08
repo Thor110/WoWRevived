@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 595) In the editor on a Human campaign, put Martian units into a Human sector, then into another with a
+  lower number; each one's sector menu says "Battle: 1 of 2" and "Battle: 2 of 2"; Save as a campaign, start it: the
+  first made is fought first. A click on the row moves it sooner. Modern Gameplay, Battles in the editor's order off:
+  the lower number first.
 - [ ] (round 594) In the editor on a Human campaign, H to the Martians, send a Martian group to a neighbouring sector
   and, while it's on its way, make any edit (or save and load): it comes back still Martian, and the Human side can't
   order it. Human Repair Workshops leave Martian units alone.
