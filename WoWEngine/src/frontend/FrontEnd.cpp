@@ -1632,6 +1632,7 @@ namespace wow
             std::filesystem::remove(path.string() + ".bridges", ec);
             std::filesystem::remove(path.string() + ".colours", ec);   // (update 336: and its colours)
             std::filesystem::remove(path.string() + ".homes", ec);     // (round 511: and its moved homes)
+            std::filesystem::remove(path.string() + ".deposits", ec);  // (round 584: and its changed deposits)
         }
         if (!WriteSaveFile(path, data)) { SDL_Log("New campaign: can't write %s", path.string().c_str()); return false; }
         {
@@ -1652,6 +1653,15 @@ namespace wow
         }
         SDL_Log("New campaign \"%s\" in %s", name.c_str(), path.string().c_str());
         return true;
+    }
+
+    void FrontEnd::WriteDepositsFile(const std::string& text)
+    {
+        if (playingSlot < SaveSlot::First || playingSlot > SaveSlot::Max) return;
+        const std::filesystem::path file = SlotFile(playingSlot).string() + ".deposits";
+        std::error_code ec;
+        if (text.empty()) std::filesystem::remove(file, ec);
+        else WriteSaveFile(file, std::vector<uint8_t>(text.begin(), text.end()));
     }
 
     void FrontEnd::SaveCampaign()
@@ -1686,6 +1696,7 @@ namespace wow
         const std::string fallen = map->FallenSceneryText();
         if (fallen.empty()) std::filesystem::remove(scenery, ec);
         else WriteSaveFile(scenery, std::vector<uint8_t>(fallen.begin(), fallen.end()));
+        WriteDepositsFile(map->DepositsText());     // (round 584) the deposits the editor changed
     }
 
     // AI.ojd read for the war map (0x441580): each type's class and strength (times the side's multiplier as the file's
@@ -2034,6 +2045,13 @@ namespace wow
             map->ReadFallenScenery(std::string((std::istreambuf_iterator<char>(in)), {}));
         }
         else map->ReadFallenScenery("");
+        // (round 584) the deposits the editor changed (never a network match's: both machines have the land's)
+        if (!netMatch)
+            if (auto kept = files.Resolve(gamePath + ".deposits"))
+            {
+                std::ifstream in(*kept, std::ios::binary);
+                map->ReadDeposits(std::string((std::istreambuf_iterator<char>(in)), {}));
+            }
         ObjOjd::ResearchModifiers modifiers;
         modifiers.humanFriend = ini.GetFloat("Tweak", "HumanFriend Research Modifier", 0.75f);
         modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f) * DifficultyFactor();
@@ -2602,7 +2620,7 @@ namespace wow
                     // (round 453) started from the editors' Ctrl+F3: opened in the editor, both sides the player's
                     if (editorStartSeed && editorStartSeed == skirmishCampaign->seed)
                     {
-                        editUndo.clear(); editUndoLine.clear();
+                        editUndo.clear(); editUndoLine.clear(); editUndoDeposits.clear();
                         map->SetEditor(true, true);
                         map->Message(res.String(enginetext::EdOpened));
                     }
@@ -4793,7 +4811,30 @@ namespace wow
         if (auto c = EarthWheel(steps)) { Execute(*c); return; }    // (round 371: the earth editor's row under the mouse)
         if (auto* p = dynamic_cast<MapPreviewMenu*>(screen.get()))                                   // (round 563)
             if (auto c = p->WheelAt(steps, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0, (SDL_GetModState() & SDL_KMOD_CTRL) != 0)) { Execute(*c); return; }
-        if (WarMap* map = dynamic_cast<WarMap*>(screen.get()); map && map->EditorWheel(steps)) return;   // (round 464)
+        if (WarMap* map = dynamic_cast<WarMap*>(screen.get()))
+        {
+            // (round 584) the deposits before the wheel, so a turn of it on one sector's kind is one undo
+            const std::string depositsBefore = map->DepositsText();
+            auto saveBefore = map->Editing() ? map->SaveData() : std::nullopt;
+            if (map->EditorWheel(steps))     // (round 464)
+            {
+                if (map->depositsChanged)
+                {
+                    map->depositsChanged = false;
+                    const std::array<int, 2> at{ map->depositWheelSector, map->depositWheelKind + 1 };
+                    if (saveBefore && (at != depositWheelUndo || editUndo.empty() || editUndoPath != lastGamePath))
+                    {
+                        if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoLine.clear(); editUndoDeposits.clear(); editUndoPath = lastGamePath; }
+                        editUndo.push_back(*saveBefore);
+                        editUndoLine.push_back(playingEarth && MultiverseGame() ? skirmish::Describe(*playingEarth) : std::string());
+                        editUndoDeposits.push_back(depositsBefore);
+                        depositWheelUndo = at;
+                    }
+                    WriteDepositsFile(map->DepositsText());
+                }
+                return;
+            }
+        }
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->Walking()) { b->WalkWheel(steps); return; }  // (round 544)
         ZoomBattle(steps);
     }

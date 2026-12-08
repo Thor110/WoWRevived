@@ -280,3 +280,4 @@ new lines go at the end.
 - Houses, farms and woods destroyed in a sector's battles can stay destroyed (Modern Gameplay, The map's buildings), and a held sector's economy can rebuild them over the days.
 - With Scenery stays destroyed, a pod that lands stays where it came down, its crater with it, until the Humans clear it; the war map tells you what each battle knocked down and what's rebuilt.
 - Build the map's own buildings (Modern Gameplay, The map's buildings): a construction vehicle can put up the houses, farms and churches the battle maps stand, from its Build List; a page turns each kind off or on for mods.
+- The war map editor: in a Resource view (F3-F5) the mouse wheel over a sector gives it more or less of that resource, kept with the save.

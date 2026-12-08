@@ -526,6 +526,13 @@ namespace wow
         std::string BrokenBridgesText() const;
         void ReadBrokenBridges(const std::string& text);
         void SetDeposits(std::map<int, std::array<int, 6>> d, float dropOff) { deposits = std::move(d); resourceDropOff = dropOff; }
+        // (round 584, V034-PLAN.md 5.11) a sector's deposits as the editor changed them (the wheel over a sector in the
+        // Resource views, F3-F5), kept beside the save (SaveGame\<save>.deposits, "sector d0 d1 d2 d3 d4 d5" a line), in
+        // play too; a sector not changed has its land's from OBJ.ojd
+        int Deposit(int sector, int kind) const;
+        std::string DepositsText() const;
+        void ReadDeposits(const std::string& text);
+        bool DepositsEdited() const { return !depositEdits.empty(); }
         // Both sides' research (0x417CD0: the local player's first, dword_4E9B88, then the other side's, 4E9B8C),
         // read from the save when there is one (HRSH, MRSH), and the war map view's trigger update (0x418D17)
         void StartResearch(const ObjOjd::ResearchModifiers& modifiers);
@@ -567,6 +574,10 @@ namespace wow
         // (round 464, V034-PLAN.md 1.7n) a travelling counter in the editors: arrive (1), called back (-1), moved along (0)
         void EditorTravel(int index, int how, float along = 0.0f);
         bool EditorWheel(int steps);    // the wheel over a travelling counter in the editors (true: taken)
+        // (round 584) in the Resource views the wheel over a sector adds to or takes from its deposit of the view's
+        // kind; the sector and kind changed last (for the editor's undo to gather a turn of the wheel into one)
+        int depositWheelSector = 0, depositWheelKind = -1;
+        bool depositsChanged = false;   // set by the wheel, taken by the front end to write the file
         // (round 479, V034-PLAN.md 1.7) units' counters dragged between sectors in the editors: Ctrl + the left button
         // on a counter picks it up (with the selection it's in), carried as a hologram, green where they can go and
         // red where not; let go on a sector they're there at once; the right button or Esc cancels; Ctrl+Z puts the
@@ -1068,6 +1079,7 @@ namespace wow
         int carryResearchHours = 48;                 // (round 576) [Tweak] "Carrying research hours", a grade's (x its grade)
         std::map<int, ObjOjd::ArrowType> arrowTypes; // OBJ.ojd record 14
         std::map<int, std::array<int, 6>> deposits;  // each sector's deposit of each resource kind (OBJ.ojd record 8)
+        std::map<int, std::array<int, 6>> depositEdits;  // (round 584) a sector's own, as the editor set them
         float resourceDropOff = 3.0f;                 // [Tweak] "Resource Drop Off Rate" (0x423F40)
         float ResourceGain(int sector, int kind) const;
         float crippleX = 0.5f, crippleY = 0.5f, resourceBuffer = 30.0f;

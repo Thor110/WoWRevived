@@ -2399,6 +2399,24 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 584
+
+- **The owner: "repo updated, continue with 5.11"**, and from round 568: "the F1-5 keys can serve purposes in the
+  editors as the viewer as well, ie you can cycle to and adjust the economy in the warmap editor". 5.11 in three
+  rounds: the views' economy in the editor now, the free function keys and macros next, the menu editor last.
+- **What the wheel changes**: the Resource views show what each sector's ground gives (its deposit of the kind, less
+  for each facility already there), so the wheel changes the deposit, and the view and the economy are the same
+  number. Not a sector's stock of a resource (the save's own resource objects), which the Edit sector menu already adds.
+- **Kept beside the save**: the deposits are OBJ.ojd's, a land's, shared by every game; one game's changes go in a file
+  beside its save, as the bridges and the scenery do, so the save stays the original's and a mod's OBJ.ojd is untouched.
+  The game played on from that save has them: the editor makes the game.
+- **5 a step**: the original's deposits run from 0 to some tens; 5 moves the shading visibly a notch at a time, Shift
+  for 1. 999 is a ceiling only so a typo in the file can't make a number the economy wasn't built for.
+- **Undo**: a turn of the wheel on one sector's one resource is one undo point (the editor keeps the save before each
+  edit; the deposits are kept with it), not one per notch.
+- **The line at the foot**: the editor's line in a Resource view says what the wheel does, in place of the usual one,
+  so it fits 640 x 480.
+
 ## Round 583
 
 - **The owner: "just to make sure, 5.13 would be a modern option, off by default, correct?"** Yes: [Modern] "Build

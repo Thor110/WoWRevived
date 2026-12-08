@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <sstream>
 #include <string>
 
 namespace wow
@@ -380,11 +381,49 @@ namespace wow
     // What one more finished facility of a kind would add to a sector's output (0x424000): with B the sector's
     // deposit, n its finished facilities of the kind and r the drop-off rate, output(n) = n r B / (n + r - 1), and
     // the value is output(n + 1) - output(n); B with none yet.
+    int WarMap::Deposit(int sector, int kind) const
+    {
+        if (kind < 0 || kind > 5) return 0;
+        if (auto e = depositEdits.find(sector); e != depositEdits.end()) return e->second[size_t(kind)];
+        auto it = deposits.find(warmap::LandOf(sector));    // (round 369: a Multiverse sector, its borrowed land's)
+        return it == deposits.end() ? 0 : it->second[size_t(kind)];
+    }
+
+    std::string WarMap::DepositsText() const
+    {
+        std::string out;
+        for (const auto& [sector, d] : depositEdits)
+        {
+            out += std::to_string(sector);
+            for (int v : d) out += " " + std::to_string(v);
+            out += "\n";
+        }
+        return out;
+    }
+
+    void WarMap::ReadDeposits(const std::string& text)
+    {
+        depositEdits.clear();
+        std::istringstream in(text);
+        std::string line;
+        while (std::getline(in, line))
+        {
+            if (line.empty() || line[0] == '#') continue;
+            std::istringstream words(line);
+            int sector = 0;
+            std::array<int, 6> d{};
+            if (!(words >> sector) || sector < 1 || sector > warmap::Count()) continue;
+            bool ok = true;
+            for (int& v : d) if (!(words >> v)) ok = false; else v = std::clamp(v, 0, 999);
+            if (ok) depositEdits[sector] = d;
+        }
+        ShadeSectors();
+    }
+
     float WarMap::ResourceGain(int sector, int slot) const
     {
         const int kind = FactionKind(slot);     // (MODERN: the slot's faction's kind; the same in the regular game)
-        auto it = deposits.find(warmap::LandOf(sector));    // (round 369: a Multiverse sector, its borrowed land's)
-        float b = it == deposits.end() ? 0.0f : float(it->second[size_t(kind)]);
+        float b = float(Deposit(sector, kind));     // (round 584: the editor's own, else the land's)
         int n = 0;
         for (int type : Finished(sector)) if (type == FacilityType[kind]) n++;
         if (n == 0) return b;
@@ -406,8 +445,7 @@ namespace wow
         int n = 0;
         for (int type : Finished(sector)) if (type == FacilityType[kind]) n++;
         if (n == 0) return 0.0f;
-        auto it = deposits.find(warmap::LandOf(sector));    // (round 369: a Multiverse sector, its borrowed land's)
-        float b = it == deposits.end() ? 0.0f : float(it->second[size_t(kind)]);
+        float b = float(Deposit(sector, kind));     // (round 584: the editor's own, else the land's)
         const float r = resourceDropOff;
         // each finished one's share times its health / its full health as whole numbers (0x423B00: cdq, idiv):
         // one that's damaged at all makes nothing till it's mended
@@ -1537,6 +1575,27 @@ namespace wow
     bool WarMap::EditorWheel(int steps)
     {
         if (!editing || match || mouseX < 0) return false;
+        // (round 584, V034-PLAN.md 5.11) the Resource views: the sector under the mouse, its deposit of the view's kind
+        // a step of 5 (Shift 1) more or less, 0 to 999; the land's own the first time, the shading and tips at once
+        if (viewMode == 3 && popup.empty() && !infoBox)
+            if (const int s = SectorAt(mouseX, mouseY); s >= 1 && s <= warmap::Count())
+            {
+                const int slot = (res.Human() ? 0 : 3) + std::clamp(resourceKind, 0, 2), kind = FactionKind(slot);
+                if (!depositEdits.count(s))
+                    for (int i = 0; i < 6; i++) depositEdits[s][size_t(i)] = Deposit(s, i);
+                const int step = (SDL_GetModState() & SDL_KMOD_SHIFT) ? 1 : 5;
+                int& v = depositEdits[s][size_t(kind)];
+                const int was = v;
+                v = std::clamp(v + steps * step, 0, 999);
+                if (v == was) return true;
+                depositWheelSector = s;
+                depositWheelKind = kind;
+                depositsChanged = true;
+                ShadeSectors();
+                Message(res.String(warmap::NameText(s)) + ": " + res.String(0x214 + slot) + " " + std::to_string(v));
+                SDL_Log("Editor: sector %d's deposit %d now %d (was %d)", s, kind, v, was);
+                return true;
+            }
         const int k = CounterAt(mouseX, mouseY);
         if (k < 0 || !counters[size_t(k)].Travelling()) return false;
         // an eighth of the way to the next sector a step
@@ -2294,7 +2353,8 @@ namespace wow
         // which side is being ordered and what to press, on a darkened band so it reads over the land and the sea
         if (editing)
         {
-            const std::string line = res.String((viewOther ? OtherIsHuman() : PlayersHuman()) ? enginetext::EdStatusHumans : enginetext::EdStatusMartians);
+            std::string line = res.String((viewOther ? OtherIsHuman() : PlayersHuman()) ? enginetext::EdStatusHumans : enginetext::EdStatusMartians);
+            if (viewMode == 3) line = res.String(enginetext::EdStatusWheel);     // (round 584, the Resource views)
             const int below = statusStrip && !status.empty() ? 38 : 20, w = std::max(200, hudW - 230);
             int y = HudFlipped() ? below - 16 : hudH - below, x0 = HudMirrored() ? hudW - w : 0;    // (round 502)
             hud::Place(x0, y, w, 16, hudOffsets.dx[hud::WarStrip], hudOffsets.dy[hud::WarStrip], hudW, hudH);   // (round 505)

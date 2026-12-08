@@ -250,7 +250,7 @@ namespace wow
                     Show(std::move(m));
                     return true;
                 }
-                if (!map->Editing()) { editUndo.clear(); editUndoLine.clear(); editUndoPath = lastGamePath; }
+                if (!map->Editing()) { editUndo.clear(); editUndoLine.clear(); editUndoDeposits.clear(); editUndoPath = lastGamePath; }
                 else
                 {
                     // (round 486) the editor off: the Unit records' changes are the editor's, the game's own again
@@ -448,6 +448,13 @@ namespace wow
                     WriteSaveFile(SlotFile(playingSlot).string() + ".multiverse", std::vector<uint8_t>(text.begin(), text.end()));
                 }
             }
+            // (round 584) the sectors' deposits as they were with it, written before the reload reads them
+            if (!editUndoDeposits.empty())
+            {
+                WriteDepositsFile(editUndoDeposits.back());
+                editUndoDeposits.pop_back();
+            }
+            depositWheelUndo = {};
             undoing = true;
             const bool done = ApplySaveEdit([&](SaveFile& save) { save = SaveFile::Parse(before); return true; });
             undoing = false;
@@ -898,7 +905,7 @@ namespace wow
             campaign = kind == Civil ? CivilWarHere() : Campaign::Regular;
             customCampaign = kind == Custom;
             const std::string path = KindPath(kind, res.Human(), slot);
-            editUndo.clear(); editUndoLine.clear();     // (round 393: a game opened afresh, nothing of another's to undo)
+            editUndo.clear(); editUndoLine.clear(); editUndoDeposits.clear();     // (round 393: a game opened afresh, nothing of another's to undo)
             StartWarMap(path, {}, slot, true);
             if (WarMap* map = ActiveWarMap())
             {
@@ -938,10 +945,12 @@ namespace wow
             // (round 393, TASKLIST A1) what it was before, kept to undo (the last 200 edits of this game)
             if (!undoing)
             {
-                if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoLine.clear(); editUndoPath = lastGamePath; }
+                if (editUndoPath != lastGamePath) { editUndo.clear(); editUndoLine.clear(); editUndoDeposits.clear(); editUndoPath = lastGamePath; }
                 editUndo.push_back(before ? *before : *data);
                 editUndoLine.push_back(lineBefore);
-                if (editUndo.size() > 200) { editUndo.erase(editUndo.begin()); editUndoLine.erase(editUndoLine.begin()); }
+                editUndoDeposits.push_back(map->DepositsText());     // (round 584)
+                depositWheelUndo = {};
+                if (editUndo.size() > 200) { editUndo.erase(editUndo.begin()); editUndoLine.erase(editUndoLine.begin()); editUndoDeposits.erase(editUndoDeposits.begin()); }
             }
         }
         catch (const std::exception& e) { SDL_Log("Editor: the edit couldn't be made (%s)", e.what()); return false; }

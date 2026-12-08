@@ -954,6 +954,12 @@ network match.
   round from the earth editor's E ), so the editors lead into each other and back.
 - Turned on mid-game, the editor first says what it does and asks to be meant; every edit after that can be taken
   back one at a time with **Undo the last edit** in the Escape menu, for as long as the game is open.
+- On the war map, the views work in the editor as in play ( F1 Unit, F2 Construction, F3-F5 Resource ), and in a
+  Resource view the **mouse wheel** over a sector gives it more or less of that resource ( 5 a step, Shift 1, 0 to 999 ),
+  the shading and the tips changing at once ( round 584, V034-PLAN 5.11 ). The changed deposits are kept beside the save
+  ( `SaveGame\<save>.deposits`, one line a sector: its number and its six deposits ), play from it too, and **Ctrl+Z**
+  takes back a turn of the wheel on one sector's resource at a time. A sector not changed keeps its land's ( OBJ.ojd ).
+  Not in network matches.
 - On the battle map, **Delete** takes the selected units off the field and **Insert** moves the selected vehicles to
   the mouse; both are kept in the save.
 - On the battle map, **Ctrl** and the left button on a vehicle ( on its body ) picks it up, with the selection it's in

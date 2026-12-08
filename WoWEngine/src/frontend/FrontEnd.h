@@ -525,6 +525,9 @@ namespace wow
         bool ApplySaveEdit(const std::function<bool(SaveFile&)>& edit, const std::vector<uint8_t>* before = nullptr);
         std::vector<std::vector<uint8_t>> editUndo;     // (round 393) the save before each edit, the last on top
         std::vector<std::string> editUndoLine;          // (round 483) with each, a Multiverse game's line as it was
+        std::vector<std::string> editUndoDeposits;      // (round 584) and the sectors' deposits as they were (.deposits)
+        std::array<int, 2> depositWheelUndo{};          // the sector and kind the last undo point was the wheel's on
+        void WriteDepositsFile(const std::string& text); // SaveGame\<save>.deposits, gone when there's nothing in it
         std::string editUndoPath;                       // the game they're of
         bool undoing = false;
         int sureFrom = 0x90;

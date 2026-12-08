@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-584 (round 584, v0.3.4 update 584)
+
+- **The war map editor's Resource views** (V034-PLAN.md 5.11, the first part): in the editor, F3-F5 (or Space) show
+  each resource as in play, and the mouse wheel over a sector adds or takes 5 of it (Shift: 1), 0 to 999; the shading,
+  the tips and the economy follow at once. The line at the foot says so in those views. What's changed is kept beside
+  the save, SaveGame\<save>.deposits ("sector d0 d1 d2 d3 d4 d5" a line), and the game played from that save uses it;
+  a sector not changed has its land's deposits from OBJ.ojd. Ctrl+Z takes back one turn of the wheel (one sector, one
+  resource) at a time, and an ordinary edit's undo puts the deposits back as they were with it. A new campaign in the
+  slot takes the file away. Not in network matches (both machines use the land's).
+- Underneath: WarMap::Deposit / DepositsText / ReadDeposits and depositEdits (ResourceGain and FacilityOutput read
+  Deposit); EditorWheel's Resource-view branch; FrontEnd's editUndoDeposits beside each undo point, WriteDepositsFile.
+
 ## WoWEngine-update-583 (round 583, v0.3.4 update 583)
 
 - **The map's own buildings in the Build List** (V034-PLAN.md 5.13, now done): **Build the map's own buildings** on

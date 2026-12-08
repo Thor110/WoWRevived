@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 584) The war map editor: open a game in the editor, F3: the line at the foot says the wheel works; the
+  wheel over a sector: the message says its resource's new amount and the shading changes; F4, another sector, again.
+  Ctrl+Z: the last sector's resource back, the first's as it was. Save, load in play: the Resource view the same.
+  SaveGame\<save>.deposits has a line for each changed sector.
 - [ ] (round 583) The map's buildings: Build the map's own buildings on. In a battle with no enemy left, select a
   construction vehicle and open its Build List: after the side's own, the map's buildings (a cottage, a church ...).
   Choose one: the outline is red on buildings and units, green on open ground; click: it stands at once (the log:
