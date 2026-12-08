@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,20 @@ namespace wow::install
 
     // progress may throw to stop (between files)
     ShrinkResult Shrink(const std::filesystem::path& target, const ShrinkOptions& options, const Progress& progress);
+
+    // (round 598) samples written as a FLAC beside `out` (.flac.new), checked by decoding it before and after it's
+    // written, then renamed to `out`; false (and nothing left behind) with why when it isn't right. The rip writes
+    // the music this way straight from the disc, and Shrink each WAV it finds.
+    bool WriteCheckedFlac(const std::filesystem::path& out, std::span<const int16_t> samples, int channels, int rate, std::string& why);
+
+    // (round 598) what's left to make smaller: Dat.wow not packed by Shrink yet (its size kept as [Install] "Packed
+    // Dat.wow" when it was), the music's WAVs still there; the launcher offers only what's left
+    struct ShrinkLeft
+    {
+        bool archives = false;
+        int wavs = 0;
+    };
+    ShrinkLeft LeftToShrink(const std::filesystem::path& target);
 
     // a track's file in a music folder: NN TrackNN.flac where it's there, else the .wav (round 597)
     std::filesystem::path TrackFile(const std::filesystem::path& folder, int track);

@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-598 (round 598, v0.3.4 update 598)
+
+- **The music ripped straight to FLAC** (the owner: "can't the music be ripped as flac rather than converted during
+  the installation?"): with `[Install] "Music as FLAC"` on, each track is read from the disc, made FLAC and checked
+  (decoded before and after it's written) with no WAV written in between; a track whose FLAC isn't right is kept as
+  a WAV. The shrinking at the end then has only Dat.wow (and any WAVs from an older install) to do.
+- **Tidy or shrink the install is a page** (the owner: "the tidy or shrink install opens up a message box that is so
+  large I can't see all of the text or even the buttons even on 1080p"): rows in the launcher's own window, as
+  Options', with a few lines under them saying what Smaller does; the result is one line at the head of Options (each
+  file's line in the log), not a box.
+- **Only what's left** (the owner: "I don't think we should show tidy or shrink if it has been done"): the page offers
+  Smaller only while Dat.wow isn't packed yet (`[Install] "Packed Dat.wow"` keeps its size once it is) or there are
+  WAVs left, and names what it would do ("Dat.wow packed tighter, 8 tracks as FLAC"); when there's nothing left, the
+  Options row is **Tidy the install** and tidies straight away, as before round 597.
+- Underneath: install/Shrink's WriteCheckedFlac (the rip and Shrink share it) and LeftToShrink; WoWLauncher --tidy
+  opens on the page; the test checks both.
+
 ## WoWEngine-update-597 (round 597, v0.3.4 update 597)
 
 - **A smaller install** (V034-PLAN 7.9, the owner: "automate the process during installtion to extract and re-encode

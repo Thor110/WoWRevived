@@ -2399,6 +2399,25 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 598
+
+(The owner, after round 597: "a thought, can't the music be ripped as flac rather than converted during the
+installation? / also of note the tidy or shrink install opens up a message box that is so large I can't see all of the
+text or even the buttons even on 1080p / I don't think we should show tidy or shrink if it has been done as well")
+
+- **Ripped as FLAC**: yes; a track is at most about 55 MB of samples, so it's read whole into memory, encoded and
+  checked (decoded from memory, then read back from the disk) and only the FLAC is written. Nothing is lost if the
+  check fails: the same samples are written as a WAV, which the shrinking at the end tries again. With "Music as
+  FLAC" off the rip writes WAVs as before. The rip couldn't be run here (no disc or .bin/.cue images in this
+  container); WriteCheckedFlac, the step it adds, is the one Shrink already used, and the test covers it.
+- **A page, not a box**: SDL's message box on Windows sizes itself to its longest unwrapped line, so the paragraph
+  made it wider than the screen. The choice is now rows in the launcher's own 640x480 window (as Options, Guides and
+  Patch notes are), the explanation wrapped under them; the result is one line, the detail in the log.
+- **"If it has been done"**: done means Dat.wow is the size Shrink left it (kept as [Install] "Packed Dat.wow", also
+  when it was already as small as it packs; an install that copies Dat.wow again changes the size, so it's offered
+  again) and no WAV tracks are left. Then the row is plain "Tidy the install" and tidies at once; the archives-only
+  row shows only while there's both something to pack and music to keep as WAV.
+
 ## Round 597
 
 (The owner: "7.9 would be best to handle next I think / 7.8 is a two parter, full 3D buildings likely need doing

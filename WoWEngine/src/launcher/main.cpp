@@ -9,7 +9,7 @@
 // drive or two. The copying is the wowinstall library's (src/install), the same as wowinstall-cli.
 //
 // Options, mainly for testing: --target <folder>, --install (open on the install screen), --image <.cue or
-// .iso> (repeatable), --start (begin installing straight away), --options (open on the Options page), --screenshot <file.bmp> <seconds> (save the
+// .iso> (repeatable), --start (begin installing straight away), --options (open on the Options page), --tidy (open on its Tidy or shrink page, round 598), --screenshot <file.bmp> <seconds> (save the
 // window after that long and close).
 #include "Version.h"
 #include "core/Bmp.h"
@@ -602,9 +602,8 @@ namespace
                         s.progress = fraction;
                     });
                     for (const std::string& line : r.lines) SDL_Log("Shrink: %s", line.c_str());
-                    said = "The install is " + std::to_string(r.saved / (1024 * 1024)) + " MB smaller:\n";
-                    for (const std::string& line : r.lines) said += "\n" + line;
-                    if (r.failed) said += "\n\nThe files that couldn't be checked were left as they were.";
+                    said = "The install is " + std::to_string(r.saved / (1024 * 1024)) + " MB smaller" +
+                           (r.failed ? std::string(" (some files left as they were: see the log)") : std::string(" (each file in the log)"));
                 }
                 catch (const Cancelled&) { return; }
                 catch (const std::exception& ex) { said = std::string("The install wasn't made smaller: ") + ex.what(); }
@@ -877,6 +876,7 @@ int main(int argc, char** argv)
     fs::path screenshot;
     double screenshotSeconds = 0;
     bool openOptions = false;
+    bool openTidy = false;
     bool openNotes = false;
     bool openGuides = false, getHdMovies = false;
     bool installScreen = false;
@@ -888,6 +888,7 @@ int main(int argc, char** argv)
         else if (arg == "--image" && i + 1 < argc) state.images.push_back(argv[++i]);
         else if (arg == "--start") { state.startRequested = true; installScreen = true; }
         else if (arg == "--screenshot" && i + 2 < argc) { screenshot = argv[++i]; screenshotSeconds = std::atof(argv[++i]); }
+        else if (arg == "--tidy") { openOptions = true; openTidy = true; }   // (round 598: open on Tidy or shrink)
         else if (arg == "--options") openOptions = true;      // (round 399: open on the Options page)
         else if (arg == "--notes") { openOptions = true; openNotes = true; }   // (round 419: open on the patch notes)
         else if (arg == "--guides") { openOptions = true; openGuides = true; } // (round 419: open on the guides)
@@ -967,6 +968,11 @@ int main(int argc, char** argv)
                                             { 12, 408, 400, 19 }, { 12, 428, 400, 19 }, { 12, 448, 400, 19 } };
             std::string tidied;     // (round 590) what Tidy the install did, in place of the page's heading
             bool optionsScreen = openOptions;
+            // (round 598, the owner: the Tidy or shrink box "is so large I can't see all of the text or even the buttons
+            // even on 1080p"; "I don't think we should show tidy or shrink if it has been done") the choice is a page of
+            // rows like Options', each one there only while it has something to do (install/Shrink's LeftToShrink)
+            bool tidyScreen = openTidy;
+            ShrinkLeft shrinkLeft = Installed(state.target) ? LeftToShrink(state.target) : ShrinkLeft{};
             // (round 419, TASKLIST C0a, the owner: "the version ship with patch notes") Options, Patch notes: the
             // PATCHNOTES.md the release carries beside the launcher, newest first, a page that scrolls
             bool notesScreen = false;
@@ -1082,8 +1088,9 @@ int main(int argc, char** argv)
                                 std::lock_guard<std::mutex> l(state.lock);
                                 done = state.shrinkDone;
                             }
-                            if (!done.empty() && screenshot.empty())
-                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WoWLauncher", done.c_str(), video.Window());
+                            // (round 598) one line at the head of the Options page, each file's in the log
+                            tidied = done;
+                            shrinkLeft = LeftToShrink(target);
                             optionsScreen = true;
                         }
                         if (!updated.empty()) notice = updated + (notice.empty() ? "" : " " + notice);
@@ -1193,6 +1200,24 @@ int main(int argc, char** argv)
                     enabled = { true };
                     labels = { "Back" };
                 }
+                else if (launcher && optionsScreen && tidyScreen)
+                {
+                    // (round 598) Tidy or shrink: Tidy, then what's left to make smaller, then Back
+                    boxes = { &optionRows[0] };
+                    enabled = { true };
+                    labels = { "Tidy: the log before last and half-written files" };
+                    if (shrinkLeft.archives || shrinkLeft.wavs > 0)
+                    {
+                        std::string what = shrinkLeft.archives ? std::string("Dat.wow packed tighter") : std::string();
+                        if (shrinkLeft.wavs > 0) what += (what.empty() ? "" : ", ") + std::to_string(shrinkLeft.wavs) + " tracks as FLAC";
+                        boxes.push_back(&optionRows[1]); enabled.push_back(true); labels.push_back("Smaller: " + what);
+                    }
+                    if (shrinkLeft.archives && shrinkLeft.wavs > 0)
+                    {
+                        boxes.push_back(&optionRows[2]); enabled.push_back(true); labels.push_back("Smaller: Dat.wow only (the music stays WAV)");
+                    }
+                    boxes.push_back(&quitButton); enabled.push_back(true); labels.push_back("Back");
+                }
                 else if (launcher && optionsScreen)
                 {
                     // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the guides, 4 install again or
@@ -1206,7 +1231,7 @@ int main(int argc, char** argv)
                                "Guides and help (" + std::to_string(Guides().size()) + ")",
                                "Install again or repair (discs or images)",
                                "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"),
-                               "Tidy or shrink the install", "Back" };
+                               shrinkLeft.archives || shrinkLeft.wavs > 0 ? "Tidy or shrink the install" : "Tidy the install", "Back" };
                 }
                 else if (launcher)
                 {
@@ -1304,6 +1329,36 @@ int main(int argc, char** argv)
                     {
                         if (index + 1 >= int(boxes.size())) guidesScreen = false;
                         else if (size_t(guidesScroll + index) < guides.size()) OpenFile(guides[size_t(guidesScroll + index)].second);
+                        return;
+                    }
+                    if (launcher && optionsScreen && tidyScreen)
+                    {
+                        const std::string& label = labels[size_t(index)];
+                        tidyScreen = false;
+                        if (label == "Back") return;
+                        if (label.rfind("Smaller", 0) == 0)
+                        {
+                            // the choice kept as [Install] "Smaller archives" and "Music as FLAC", which an install
+                            // (or Install again or repair) then follows as it ends
+                            const bool music = label.find("only") == std::string::npos;
+                            WriteSetting(target, "Install", "Smaller archives", "1");
+                            WriteSetting(target, "Install", "Music as FLAC", music ? "1" : "0");
+                            optionsScreen = false;
+                            tidied.clear();
+                            std::lock_guard<std::mutex> l(state.lock);
+                            state.shrinkDone.clear();
+                            state.message = "Making the install smaller...";
+                            state.progress = 0;
+                            state.phase = Phase::Shrinking;
+                            state.wake.notify_all();
+                            return;
+                        }
+                        // (round 590, TASKLIST F8b) the game's Presets "Clean up the kept copies" the same (core/Tidy):
+                        // the log and record before last and half-written files taken away, the rest left and said
+                        const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
+                        for (const std::string& line : r.lines) SDL_Log("Tidy: %s", line.c_str());
+                        tidied = "Tidied: " + std::to_string(r.removed) + " removed (" + std::to_string(r.bytes / 1024) + " KB), " +
+                                 std::to_string(r.left) + " left (paused downloads, kept copies, the original's files)";
                         return;
                     }
                     if (launcher && optionsScreen && index == 1) { loadNotes(); notesScroll = 0; notesScreen = true; return; }
@@ -1452,40 +1507,10 @@ int main(int argc, char** argv)
                         }
                         else if (index == 6)
                         {
-                            // (round 597, V034-PLAN 7.9) a choice: tidy (round 590), or make the install smaller
-                            // (install/Shrink: the archives packed tighter, the music as FLAC, each file checked)
-                            // the choice is kept as [Install] "Smaller archives" and "Music as FLAC", which an install
-                            // (or Install again or repair) then follows as it ends
-                            SDL_MessageBoxButtonData buttons[4] = { { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Tidy" },
-                                                                    { 0, 1, "Smaller: archives and music" },
-                                                                    { 0, 3, "Smaller: archives only" },
-                                                                    { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 2, "Cancel" } };
-                            const SDL_MessageBoxData box{ SDL_MESSAGEBOX_INFORMATION, video.Window(), "Tidy or shrink the install",
-                                "Tidy: the log and record before last and half-written files taken away.\n\n"
-                                "Smaller: DAT\\Dat.wow packed tighter (the same pictures, the same entries stored once; both "
-                                "executables read it) and, with music, the music made FLAC (lossless, about half the size; WoW Engine "
-                                "and the original game with WoWRevived's _inmm.dll play it). Every file is checked before it replaces "
-                                "the old one. A few minutes. The choice is kept for later installs: after archives only, Install again "
-                                "or repair brings the WAVs back.", 4, buttons, nullptr };
-                            int chosen = 2;
-                            if (screenshot.empty() && !SDL_ShowMessageBox(&box, &chosen)) return;
-                            if (chosen == 2) return;
-                            if (chosen == 1 || chosen == 3)
-                            {
-                                WriteSetting(target, "Install", "Smaller archives", "1");
-                                WriteSetting(target, "Install", "Music as FLAC", chosen == 1 ? "1" : "0");
-                                optionsScreen = false;
-                                tidied.clear();
-                                std::lock_guard<std::mutex> l(state.lock);
-                                state.shrinkDone.clear();
-                                state.message = "Making the install smaller...";
-                                state.progress = 0;
-                                state.phase = Phase::Shrinking;
-                                state.wake.notify_all();
-                                return;
-                            }
-                            // (round 590, TASKLIST F8b) the game's Presets "Clean up the kept copies" the same (core/Tidy):
-                            // the log and record before last and half-written files taken away, the rest left and said
+                            // (round 597, V034-PLAN 7.9; a page of its own since round 598) Tidy, or the install made
+                            // smaller (install/Shrink); with nothing left to shrink, the row tidies straight away
+                            shrinkLeft = LeftToShrink(target);
+                            if (shrinkLeft.archives || shrinkLeft.wavs > 0) { tidyScreen = true; tidied.clear(); return; }
                             const tidy::Result r = tidy::Clean(tidy::Find(tidy::Folders(target, SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path("."), target / "SaveGame")));
                             for (const std::string& line : r.lines) SDL_Log("Tidy: %s", line.c_str());
                             tidied = "Tidied: " + std::to_string(r.removed) + " removed (" + std::to_string(r.bytes / 1024) + " KB), " +
@@ -1577,6 +1602,7 @@ int main(int argc, char** argv)
                         else if (notesScreen && (event.key.key == SDLK_PAGEUP || event.key.key == SDLK_PAGEDOWN)) scrollNotes(event.key.key == SDLK_PAGEUP ? -NotesShown : NotesShown);
                         else if (event.key.key == SDLK_ESCAPE && notesScreen) notesScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && guidesScreen) guidesScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE && tidyScreen) tidyScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
                         else if (event.key.key == SDLK_ESCAPE) running = false;
                         else if ((event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) && enabled[0]) activate(0);
@@ -1623,6 +1649,15 @@ int main(int argc, char** argv)
                         p.Fill({ 416, top, 3, track }, 0x303030);
                         p.Fill({ 416, y, 3, knob }, 0xA0A0A0);
                     }
+                }
+                else if (launcher && optionsScreen && tidyScreen)
+                {
+                    // (round 598) the page's heading and, under its rows, what each does, wrapped to fit
+                    p.Text("Tidy or shrink the install", 12, 313, ui::Colour::Text);
+                    const std::string about = "Smaller: the same pictures and lossless music (both executables play it), each file "
+                                              "checked before it replaces the old. A few minutes; the choice is kept for later installs.";
+                    int y = 328 + 20 * (int(boxes.size()) - 1) + 6;
+                    for (const std::string& line : ui::Painter::Wrap(about, 400)) { p.Text(line, 12, y, ui::Colour::GreyText); y += 17; }
                 }
                 else if (launcher && optionsScreen)
                 {

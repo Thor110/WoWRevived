@@ -247,6 +247,8 @@ TEST("install: the music made FLAC, the playlist with it (round 597)")
         wav.write(reinterpret_cast<const char*>(samples.data()), std::streamsize(bytes));
     }
     CHECK_EQ(wow::install::TrackFile(dir / "Music-Human", 3).filename().string(), std::string("03 Track03.wav"));
+    CHECK_EQ(wow::install::LeftToShrink(dir).wavs, 1);         // (round 598) offered while there's a WAV
+    CHECK(!wow::install::LeftToShrink(dir).archives);           // (no Dat.wow here)
     wow::install::ShrinkOptions o;
     o.archives = false;
     const wow::install::ShrinkResult r = wow::install::Shrink(dir, o, [](const std::string&, double) {});
@@ -262,6 +264,17 @@ TEST("install: the music made FLAC, the playlist with it (round 597)")
     CHECK_EQ(text, std::string("#EXTM3U\n#HumanMartianPlaylist.m3u8\nMusic-Human\\03 Track03.flac\n"));
     in.close();
     flacFile.close();
+    CHECK_EQ(wow::install::LeftToShrink(dir).wavs, 0);         // (round 598) done: not offered again
+    // (round 598) the rip's way: the samples straight to a checked FLAC, no WAV written
+    std::string why;
+    CHECK(wow::install::WriteCheckedFlac(dir / "Music-Human" / "04 Track04.flac", samples, 2, 44100, why));
+    CHECK(why.empty());
+    CHECK(!fs::exists(dir / "Music-Human" / "04 Track04.flac.new"));
+    CHECK(!fs::exists(dir / "Music-Human" / "04 Track04.wav"));
+    std::ifstream ripped(dir / "Music-Human" / "04 Track04.flac", std::ios::binary);
+    const std::vector<uint8_t> rippedBytes((std::istreambuf_iterator<char>(ripped)), std::istreambuf_iterator<char>());
+    CHECK(wow::flac::Verify(rippedBytes, samples, 2, 44100));
+    ripped.close();
     fs::remove_all(dir, ec);
 }
 

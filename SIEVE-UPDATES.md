@@ -314,3 +314,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 595 | 595 (the engine at 383) | - | - | WoWEngine only: the contested sectors' battles in the editor's order, one after another (BTLQ block; the editor's sector menu; [Modern] "Battle order") |
 | 596 | 596 (the engine at 383) | - | - | WoWEngine only: the war map's counters' health boxes in rows too ([Modern] "Health boxes a row"; H1) |
 | 597 | 597 (the engine at 383) | - | - | WoWEngine only: a smaller install (7.9): Dat.wow packed tighter, the music as FLAC, checked; _inmm.dll plays FLAC ([Install] "Smaller archives", "Music as FLAC") |
+| 598 | 598 (the engine at 383) | - | - | WoWEngine only: the music ripped straight to FLAC; the launcher's Tidy or shrink a page, offering only what's left ([Install] "Packed Dat.wow") |

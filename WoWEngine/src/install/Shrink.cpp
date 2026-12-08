@@ -45,6 +45,45 @@ namespace wow::install
         return o;
     }
 
+    bool WriteCheckedFlac(const fs::path& out, std::span<const int16_t> samples, int channels, int rate, std::string& why)
+    {
+        std::error_code e;
+        const std::vector<uint8_t> packed = flac::Encode(samples, channels, rate);
+        if (!flac::Verify(packed, samples, channels, rate)) { why = "the FLAC didn't decode the same"; return false; }
+        const fs::path made = fs::path(out.string() + ".new");
+        {
+            std::ofstream f(made, std::ios::binary | std::ios::trunc);
+            f.write(reinterpret_cast<const char*>(packed.data()), std::streamsize(packed.size()));
+            if (!f) { f.close(); fs::remove(made, e); why = "couldn't write the FLAC"; return false; }
+        }
+        // read back from the disk before it's put in place
+        if (!flac::Verify(ReadAll(made), samples, channels, rate)) { fs::remove(made, e); why = "the FLAC didn't read back"; return false; }
+        fs::rename(made, out, e);
+        if (e) { fs::remove(made, e); why = "couldn't put the FLAC in place"; return false; }
+        return true;
+    }
+
+    ShrinkLeft LeftToShrink(const fs::path& target)
+    {
+        ShrinkLeft left;
+        std::error_code ec;
+        const GameFiles files(target);
+        if (const auto dat = files.Resolve("DAT\\Dat.wow"))
+        {
+            const std::string packed = ReadSetting(target, "Install", "Packed Dat.wow", "");
+            left.archives = packed.empty() || packed != std::to_string(fs::file_size(*dat, ec));
+        }
+        for (const char* folder : { "Music-Human", "Music-Martian" })
+            if (const auto dir = files.Resolve(folder))
+                for (const auto& e : fs::directory_iterator(*dir, ec))
+                {
+                    std::string ext = e.path().extension().string();
+                    for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                    if (ext == ".wav" && e.is_regular_file(ec)) left.wavs++;
+                }
+        return left;
+    }
+
     fs::path TrackFile(const fs::path& folder, int track)
     {
         char name[32];
@@ -92,19 +131,21 @@ namespace wow::install
                 if (!r.ok)
                 {
                     fs::remove(made, ec);
-                    if (r.error == "no smaller") result.lines.push_back(file->filename().string() + ": already as small as it packs");
+                    if (r.error == "no smaller") { result.lines.push_back(file->filename().string() + ": already as small as it packs"); if (a == 0) WriteSetting(target, "Install", "Packed Dat.wow", std::to_string(fs::file_size(*file, ec))); }
                     else { result.lines.push_back(file->filename().string() + ": left as it was (" + r.error + ")"); result.failed = true; }
                     continue;
                 }
                 if (r.before - r.after < SmallestSaving)
                 {
                     fs::remove(made, ec);
+                    if (a == 0) WriteSetting(target, "Install", "Packed Dat.wow", std::to_string(r.before));
                     result.lines.push_back(file->filename().string() + ": already as small as it packs (" + std::to_string(r.before - r.after) + " bytes to gain)");
                     continue;
                 }
                 fs::rename(made, *file, ec);
                 if (ec) { fs::remove(made, ec); result.lines.push_back(file->filename().string() + ": couldn't be replaced"); result.failed = true; continue; }
                 result.saved += r.before - r.after;
+                if (a == 0) WriteSetting(target, "Install", "Packed Dat.wow", std::to_string(r.after));
                 result.lines.push_back(file->filename().string() + ": " + Mb(r.before) + " to " + Mb(r.after) + " (" + std::to_string(r.sprites) +
                                        " sprites packed tighter, " + std::to_string(r.shared) + " copies stored once)");
             }
@@ -129,23 +170,14 @@ namespace wow::install
                     std::vector<int16_t> samples;
                     int channels = 0, rate = 0;
                     if (!flac::ReadPcmWav(bytes, samples, channels, rate)) { lines[i] = label + ": not a 16-bit WAV, left as it was"; bad[i] = true; continue; }
-                    const std::vector<uint8_t> packed = flac::Encode(samples, channels, rate);
-                    if (!flac::Verify(packed, samples, channels, rate)) { lines[i] = label + ": the FLAC didn't decode the same, left as it was"; bad[i] = true; continue; }
                     fs::path out = wav;
                     out.replace_extension(".flac");
-                    const fs::path made = fs::path(out.string() + ".new");
-                    {
-                        std::ofstream f(made, std::ios::binary | std::ios::trunc);
-                        f.write(reinterpret_cast<const char*>(packed.data()), std::streamsize(packed.size()));
-                        if (!f) { f.close(); fs::remove(made, e); lines[i] = label + ": couldn't write the FLAC"; bad[i] = true; continue; }
-                    }
-                    // read back from the disk before the WAV goes
-                    if (!flac::Verify(ReadAll(made), samples, channels, rate)) { fs::remove(made, e); lines[i] = label + ": the FLAC didn't read back"; bad[i] = true; continue; }
-                    fs::rename(made, out, e);
-                    if (e) { fs::remove(made, e); lines[i] = label + ": couldn't put the FLAC in place"; bad[i] = true; continue; }
+                    std::string why;
+                    if (!WriteCheckedFlac(out, samples, channels, rate, why)) { lines[i] = label + ": " + why + ", left as it was"; bad[i] = true; continue; }
+                    const uint64_t packedSize = fs::file_size(out, e);
                     fs::remove(wav, e);
-                    saved[i] = bytes.size() > packed.size() ? bytes.size() - packed.size() : 0;
-                    lines[i] = label + ": " + Mb(bytes.size()) + " to " + Mb(packed.size()) + " as FLAC";
+                    saved[i] = bytes.size() > packedSize ? bytes.size() - packedSize : 0;
+                    lines[i] = label + ": " + Mb(bytes.size()) + " to " + Mb(packedSize) + " as FLAC";
                 }
             };
             const size_t threads = std::clamp<size_t>(std::thread::hardware_concurrency() / 2, 1, 2);   // (each track's work holds about 250 MB)

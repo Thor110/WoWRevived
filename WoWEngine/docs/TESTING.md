@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 598) Install from the discs (or .bin/.cue) with Music as FLAC on: "Ripping Music-Human/02 Track02.flac"
+  and so on, and no WAV in Music-Human or Music-Martian at any point, only NN TrackNN.flac. The launcher's Options,
+  Tidy or shrink the install: a page that fits the window (Tidy, Smaller: Dat.wow packed tighter[, n tracks as FLAC],
+  Back, a few grey lines); after Smaller, Options' heading says how many MB, and the row reads Tidy the install.
 - [ ] (round 597) Install from the discs (or images with music): as it ends, "Packing Dat.wow tighter", then "Music to
   FLAC: n of 8 tracks"; Music-Human and Music-Martian hold NN TrackNN.flac and no WAVs; the game looks and sounds the
   same, both executables (the original's CD music from the FLACs with the new _inmm.dll). The launcher's Options, Tidy

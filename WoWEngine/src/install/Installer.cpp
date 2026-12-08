@@ -302,8 +302,48 @@ namespace wow::install
             fs::path flacFile = out;
             flacFile.replace_extension(".flac");
             if (sameRelease && ShrinkSettings(options.target).music && fs::is_regular_file(flacFile, ec) && !fs::exists(out, ec)) { done += uint64_t(t.frames) * 2352u; continue; }
-            fs::remove(flacFile, ec);     // ripped again: an older FLAC of it would be played in place of the new WAV
-            progress(std::string("Ripping ") + folder + "/" + name, double(done) / double(total));
+            progress(std::string("Ripping ") + folder + "/" + (ShrinkSettings(options.target).music ? flacFile.filename().string() : std::string(name)), double(done) / double(total));
+            // (round 598, the owner: "can't the music be ripped as flac rather than converted during the installation?")
+            // with [Install] "Music as FLAC" on, the track is read from the disc into memory, made FLAC and checked
+            // (decoded before and after it's written, install/Shrink's WriteCheckedFlac); no WAV is written at all
+            if (ShrinkSettings(options.target).music)
+            {
+                std::vector<int16_t> samples;
+                samples.reserve(size_t(t.frames) * 2352u / 2u);
+                bool ok = disc.ReadTrack(t, [&](const uint8_t* data, size_t n) {
+                    for (size_t k = 0; k + 1 < n; k += 2) samples.push_back(int16_t(uint16_t(data[k] | (data[k + 1] << 8))));
+                    done += n;
+                });
+                std::string why;
+                if (ok && WriteCheckedFlac(flacFile, samples, 2, 44100, why))
+                {
+                    fs::remove(out, ec);      // a WAV of it from before: the FLAC is played now
+                    result.changed.push_back(std::string(folder) + "/" + flacFile.filename().string());
+                    continue;
+                }
+                if (ok)
+                {
+                    // the FLAC wasn't right: the track kept as a WAV instead, nothing lost
+                    std::fprintf(stderr, "Rip: %s/%s as FLAC: %s; written as a WAV\n", folder, name, why.c_str());
+                    std::ofstream wav(out, std::ios::binary | std::ios::trunc);
+                    WriteWavHeader(wav, uint64_t(samples.size()) * 2u);
+                    wav.write(reinterpret_cast<const char*>(samples.data()), std::streamsize(samples.size() * 2));
+                    if (wav) continue;
+                    wav.close();
+                    fs::remove(out, ec);
+                }
+                if (fs::is_regular_file(flacFile, ec) || fs::is_regular_file(out, ec))
+                    result.warnings.push_back("Couldn't read audio track " + std::to_string(t.number) + " from " + disc.Describe() +
+                        "; the install's own copy of it is kept.");
+                else
+                {
+                    result.warnings.push_back("Couldn't read audio track " + std::to_string(t.number) + " from " + disc.Describe() +
+                        ", so that piece of music will be missing from the game.");
+                    result.musicMissing = true;
+                }
+                continue;
+            }
+            fs::remove(flacFile, ec);     // ripped again as a WAV: an older FLAC of it would be played in place of it
             if (sameSize)
             {
                 // (round 422) another release's music over the install's: the track kept unless it differs
