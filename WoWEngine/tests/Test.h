@@ -38,6 +38,8 @@ namespace wowtest
     static wowtest::Register WOWTEST_CAT(reg_, __LINE__)(name, WOWTEST_CAT(test_, __LINE__));                   \
     static void WOWTEST_CAT(test_, __LINE__)()
 #define CHECK(expr) do { if (!(expr)) wowtest::Fail(__FILE__, __LINE__, #expr); } while (0)
-#define CHECK_EQ(a, b) do { const auto& wa_ = (a); const auto& wb_ = (b); if (!(wa_ == wb_)) wowtest::Fail(__FILE__, __LINE__, std::string(#a " == " #b ": ") + wowtest::Pair(wa_, wb_)); } while (0)
+// (round 603) the values copied, not referred to: in CHECK_EQ(Parse(...)->name, ...) the parse's result is a temporary
+// gone by the comparison, which MSVC's debug build showed as an empty string (the Windows CI's skirmish failures)
+#define CHECK_EQ(a, b) do { const auto wa_ = (a); const auto wb_ = (b); if (!(wa_ == wb_)) wowtest::Fail(__FILE__, __LINE__, std::string(#a " == " #b ": ") + wowtest::Pair(wa_, wb_)); } while (0)
 #define REQUIRE(expr) do { if (!(expr)) { wowtest::Fail(__FILE__, __LINE__, #expr); throw wowtest::Stop{}; } } while (0)
 #define CHECK_THROWS(expr) do { bool thrown_ = false; try { (void)(expr); } catch (...) { thrown_ = true; } if (!thrown_) wowtest::Fail(__FILE__, __LINE__, "no exception from " #expr); } while (0)

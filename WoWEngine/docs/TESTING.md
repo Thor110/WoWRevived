@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 603) After the push: the GitHub workflow's Windows job passes Unit tests (222 tests, 0 failed) and the
+  Draft release job runs.
 - [ ] (round 602) At 1920 x 1080 with Menu scale 100%: Game Options, Modern Gameplay, Display Settings, Modern
   Options are one page (no Next Page). Menu scale 225%: Game Options pages again. Display Settings, Menus paged only
   when needed off: pages as at 640 x 480. At 640 x 480 nothing changes.

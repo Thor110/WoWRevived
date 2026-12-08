@@ -735,8 +735,12 @@ TEST("saves fixed, updated and sorted: what a save is, what's wrong, the fix kep
     saves = ScanSaves(dir.string(), true, log);
     CHECK(fs::exists(dir / "Human.004.old"));
     CHECK(!log.empty());
-    std::ifstream back(dir / "Human.004", std::ios::binary);
-    const std::vector<uint8_t> now((std::istreambuf_iterator<char>(back)), {});
+    std::vector<uint8_t> now;
+    {
+        // (round 603) closed before the folder is removed: Windows won't remove a file that's open (the CI's failure)
+        std::ifstream back(dir / "Human.004", std::ios::binary);
+        now.assign(std::istreambuf_iterator<char>(back), {});
+    }
     CHECK(RepairSave(*std::make_unique<SaveFile>(SaveFile::Parse(now))).empty());
     log.clear();
     saves = ScanSaves(dir.string(), true, log);

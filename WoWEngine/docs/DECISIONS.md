@@ -2399,6 +2399,21 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 603
+
+(The owner: "of note the windows build failed on git and has been for a while, it doesn't fail when built locally but I figured it is worth looking at so that I can grab the release artifacts from there for the next release"; and "real disc install/ripping works fine, tested many times now. Even 3 times since the FLAC implementation. / I am actually thinking about putting out the next release sooner rather than later / Then we can get some actual bug reports from users to work with as well")
+
+- **What failed**: the Windows job's Unit tests step, three checks, the same in every failing run since 3 December
+  (the builds themselves passed). Two were CHECK_EQ(skirmish::Parse(line)->field, ...): the macro bound `const auto&`
+  to the field of the temporary std::optional Parse returns, which is destroyed at the end of that declaration, so the
+  comparison read freed memory. GCC and Clang's release-ish builds happened to leave the bytes; MSVC's debug heap
+  doesn't. The macro now copies both sides (every value it compares is copyable; built and run here). The third:
+  the save-sorting test read the fixed save through an ifstream still open at its fs::remove_all, which Windows
+  refuses ("being used by another process"); the read is now in its own scope. A search of the other tests found no
+  stream left open over a removal.
+- **Not done**: no change to the workflow; the Linux and macOS jobs already passed. The fix can only be seen green
+  once the owner pushes it.
+
 ## Round 602
 
 (The owner: "the page system for the main menus / I thought it was supposed to only split them into pages if it was required for the given resolution? / For example Game Options has 2 pages, but doesn't need that on 1920x1080, it could quite happily have the extra 2 options in a single page at that resolution.")

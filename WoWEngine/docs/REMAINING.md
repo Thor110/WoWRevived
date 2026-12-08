@@ -1,6 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 602): what's left of v0.3.4
+## Now (round 603): what's left of v0.3.4
+
+(Round 603, the owner: "real disc install/ripping works fine, tested many times now. Even 3 times since the FLAC implementation. / I am actually thinking about putting out the next release sooner rather than later / Then we can get some actual bug reports from users to work with as well".) The disc install and the rip straight to FLAC are tried on real discs; the GitHub
+Windows build is green again (round 603), so the release artifacts come from the workflow. The release (Phase 8) may
+come before 7.6 and 7.8, which would then follow it with the players' bug reports.
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each

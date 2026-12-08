@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-603 (round 603, v0.3.4 update 603)
+
+- **The Windows build on GitHub passes its tests again** (the owner: "of note the windows build failed on git and has been for a while, it doesn't fail when built locally but I figured it is worth looking at so that I can grab the release artifacts from there for the next release"): nothing in the game was wrong; three
+  checks failed only under Windows' compiler, so the workflow stopped before the release artifacts. The test helper
+  CHECK_EQ held a reference into a value already gone (`Parse(...)->attackUnits`), which MSVC's debug build reads as
+  an empty string; it now keeps a copy. The saves test still had a save open when it removed its folder, which
+  Windows refuses; it's closed first. The same three had failed every Windows run since 3 December.
+
 ## WoWEngine-update-602 (round 602, v0.3.4 update 602)
 
 - **Menus paged only when the screen needs it** (the owner: "the page system for the main menus / I thought it was supposed to only split them into pages if it was required for the given resolution? / For example Game Options has 2 pages, but doesn't need that on 1920x1080, it could quite happily have the extra 2 options in a single page at that resolution."): a menu's pages now follow the room the screen

@@ -319,3 +319,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 600 | 600 (the engine at 383) | - | - | WoWEngine only: paged menus tidied, the models page keeps the music, the reskin dump readable with progress |
 | 601 | 601 (the engine at 383) | - | - | WoWEngine only: the launcher's Tidy row hidden once there's nothing to tidy or shrink |
 | 602 | 602 (the engine at 383) | - | - | WoWEngine only: menus split into pages only when the screen needs it |
+| 603 | 603 (the engine at 383) | - | - | WoWEngine only: the Windows CI's tests pass again |
