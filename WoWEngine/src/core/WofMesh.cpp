@@ -167,7 +167,8 @@ namespace wow
         {
             m << "newmtl material_" << mat << "\n";
             if (mat < int(l.mats.size()) && l.mats[size_t(mat)].see) m << "# colour 0 see-through\n";
-            m << "Kd 1 1 1\nmap_Kd " << texture << "\n";
+            m << "Kd 1 1 1\n";
+            if (!texture.empty()) m << "map_Kd " << texture << "\n";   // (none: the game never draws it, so no picture)
         }
         obj = o.str();
         mtl = m.str();

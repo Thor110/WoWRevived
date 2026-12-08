@@ -250,6 +250,15 @@ namespace wow
         // a tip belongs to the screen it was asked of
         tip.reset();
         hoverOwner = -2;
+        // (round 600, the owner: "none of them return to page 1 after being exited, they all should"; "it always keeps
+        // the stored page, even when transitioning between two different menus") a menu's page is kept only while it's
+        // made again (a setting changed on page 2) and for its way back from a menu it opened; a menu gone into opens
+        // on page 1, and one left by its way back forgets its page
+        if (next->Id() != from)
+        {
+            if (screen && screen->Previous() == next->Id()) menuFilePage.erase(from);
+            else menuFilePage.erase(next->Id());
+        }
         screen = std::move(next);
         if (auto* menu = dynamic_cast<Menu*>(screen.get())) LayOutMenu(*menu);   // (round 559, WoWEngine.ini)
         sound.SetMenuDuck(screen->Id() == CmdWarMapMenu || screen->Id() == BattleMap::MenuCommand);
@@ -1890,13 +1899,19 @@ namespace wow
             info.Year(), int(info.warMap[0]), int(info.warMap[1]), info.warMap[2]);
         // WWarMapWorld (0x417CD0) fades every sound out over 30 ticks, stops the CD and has the music start 5
         // seconds later (0x4181BF)
-        sound.FadeOutAll(30);
-        ambient = 0;
-        warMap.reset();
-        StopWarMapSounds();
-        music.Stop();
-        ResetCdPosition();      // (the war map set up, 0x4182DE / 0x4182E3)
-        musicTimer = 5 * 30;
+        // (round 600) a war map only borrowed (the Colours page's models drawn from it) leaves the sound and music as
+        // they are: the owner, "pressing 'see them' on models colours causes the music to stop playing"
+        if (borrowingWarMap) warMap.reset();
+        else
+        {
+            sound.FadeOutAll(30);
+            ambient = 0;
+            warMap.reset();
+            StopWarMapSounds();
+            music.Stop();
+            ResetCdPosition();      // (the war map set up, 0x4182DE / 0x4182E3)
+            musicTimer = 5 * 30;
+        }
         std::map<int, ObjOjd::UnitData> units;
         std::map<int, ObjOjd::ArrowType> arrows;
         std::map<int, std::array<int, 6>> deposits;
@@ -3243,6 +3258,7 @@ namespace wow
     void FrontEnd::Update()
     {
         if (!macroSteps.empty()) RunMacro();    // (round 585: a macro's keys after its waits)
+        if (reskinStep >= 0 && ++reskinWait >= 2) { reskinWait = 0; ReskinStepUpdate(); }   // (round 600: a step once its page is up)
         Menu::layout = DrawSettings().menuLayout;      // (round 504, [Modern] "Menu layout": taken as each menu opens)
         // (round 456, V034-PLAN.md 2.8) the drawing's Ctrl+F4: once the earth is up in the editor, its sector's battle map
         if (editorStartSector && screen && screen->Id() == WarMap::Id)
@@ -4971,10 +4987,12 @@ namespace wow
     // (update 293) the other side's game: its strings, graphics, sounds and look, from the main menu or as a network
     // match is joined (the joining player's side is the other one, or the same in a civil war). The music stops; the
     // menus' palette group is loaded again as the next screen shows.
-    void FrontEnd::SwitchSide(bool human)
+    void FrontEnd::SwitchSide(bool human, bool keepMusic)
     {
         if (human == res.Human()) return;
-        music.Stop();
+        // (round 600, the owner: "pressing 'see them' on models colours causes the music to stop playing") a side only
+        // borrowed for a moment (the Colours page's models drawn from each side's battle) leaves the music playing
+        if (!keepMusic) music.Stop();
         res.SetHuman(human);
         sound.SetHuman(human);
         ambient = 0;

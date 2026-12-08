@@ -83,6 +83,12 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 600) Game Options, Modern Gameplay, Display Settings, Modern Options, Colours: Next Page directly under
+  the last row, on a slider's backing with no knob, as wide as Previous Menu. Go to page 2, leave and come back: page
+  1. Go to page 2, open a sub-menu, come back: page 2. Page Modern Gameplay, then open Game Options: page 1. Colours,
+  See them on their models: the music goes on. Dump the game for reskinning: the progress page (centred, Cancel at
+  its foot: once, a click says how many files were kept) counts up to 9, then
+  "Reskin dump" holds MODELS (open an .obj in Blender: textured), dat PNGs, MAPS pictures, PALETTES, TABLES text.
 - [ ] (round 599) A new install from the discs: no "files replaced" box naming the music. Then Install again or
   repair from the other language's discs: only the tracks whose music differs listed.
 - [ ] (round 598) Install from the discs (or .bin/.cue) with Music as FLAC on: "Ripping Music-Human/02 Track02.flac"

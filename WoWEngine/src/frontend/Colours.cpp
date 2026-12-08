@@ -420,11 +420,25 @@ namespace wow
         }
         if (command.id == CmdColourDump)
         {
-            std::string where;
-            const int n = DumpForReskin(where);
+            // (round 600, the owner: "dump the game for reskinning also lags, we should give some sort of in progress
+            // message") a page saying so first; the steps then run one an update (ReskinStepUpdate), the page saying
+            // which, and the answer at the end
+            std::error_code ec;
+            std::filesystem::create_directories(files.Root() / "Reskin dump", ec);
+            reskinStep = 0;
+            reskinFiles = 0;
+            ShowReskinProgress(0, int(ReskinSteps().size()));
+            return true;
+        }
+        if (command.id == CmdColourDumpStop)
+        {
+            // (round 600) the steps done stay; the one under way had finished before the click was read (a step runs
+            // whole within an update)
+            if (reskinStep >= 0) SDL_Log("Reskin dump: cancelled after %d parts, %d files", reskinStep, reskinFiles);
+            reskinStep = -1;
             auto m = NewMenu(CmdColourDump);
             m->AddHeadingText(res.String(enginetext::CoDump));
-            m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::CoDumped), where) + " (" + std::to_string(n) + ")"));
+            m->AddTextBlock(m->WrapBlock(enginetext::FillText(res.String(enginetext::CoDumpStopped), std::to_string(reskinFiles))));
             m->AddBottomButton(CmdColourModels, 0x40F);
             Show(std::move(m));
             return true;
@@ -614,10 +628,13 @@ namespace wow
         if (colourCutTried) return;
         colourCutTried = true;
         const bool human = res.Human();
+        // (round 600) the war maps and battles here are only borrowed: the music and its timer left as they are
+        borrowingWarMap = true;
+        const int keepTimer = musicTimer;
         static constexpr int Hq[2] = { 58, 120 }, Builder[2] = { 28, 89 };
         for (int f = 0; f < 2; f++)
         {
-            SwitchSide(f == 0);
+            SwitchSide(f == 0, true);
             campaign = Campaign::Regular;
             customCampaign = false;
             StartWarMap(f == 0 ? "Human.000" : "Martian.000", res.String(enginetext::CoColours));
@@ -650,7 +667,9 @@ namespace wow
         }
         warMap.reset();
         skirmishActive.reset();
-        SwitchSide(human);
+        SwitchSide(human, true);
+        borrowingWarMap = false;
+        musicTimer = keepTimer;
     }
 
     std::vector<std::pair<std::string, IconImage>> FrontEnd::PlayerIcons() const

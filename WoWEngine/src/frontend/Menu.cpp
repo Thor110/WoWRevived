@@ -589,6 +589,20 @@ namespace wow
         if (total > room && ref.pageCommand)
         {
             lay.pageRow = addRow(ref.pageCommand, ref.nextPage, 0);
+            // (round 600, the owner: Next page "doesn't have the right images behind it"; "it should use the same
+            // backing as the sliders but no front slider") the sliders' plate and glass (0x345/0x346, 0x347/0x348 in
+            // the third style), as wide as the way back below it and in line with it
+            {
+                Button& b = buttons[size_t(lay.pageRow)];
+                b.plate = 0;        // (the slider's plate is its knob, drawn by position)
+                b.glass = style == 2 ? 0x348 : 0x346;
+                if (const IndexedImage* g = res.GetFrame(b.glass)) b.rect.h = g->height;
+                if (lay.pinned >= 0)
+                {
+                    const Button& back = buttons[size_t(last)];
+                    b.rect.x = back.rect.x; b.rect.w = back.rect.w; b.widen = std::max(back.widen, back.rect.w);
+                }
+            }
             const int fixed = buttons[size_t(lay.pageRow)].rect.h + (lay.pinned >= 0 ? lay.units[size_t(lay.pinned)].height + lay.units[size_t(lay.pinned)].gap : 0)
                 + (lay.top >= 0 ? lay.units[size_t(lay.top)].height : 0);
             std::vector<int> page;
@@ -689,8 +703,8 @@ namespace wow
             // the page row just before the way back (or last)
             if (lay.pageRow >= 0 && int(units[k]) == lay.pinned)
             {
-                placed[size_t(lay.pageRow)] = y + 8;
-                y += 8 + buttons[size_t(lay.pageRow)].rect.h;
+                placed[size_t(lay.pageRow)] = y;     // (round 600: no gap above it)
+                y += buttons[size_t(lay.pageRow)].rect.h;
                 nav.push_back(lay.pageRow);
             }
             if (k) y += u.gap;
@@ -699,8 +713,8 @@ namespace wow
         }
         if (lay.pageRow >= 0 && lay.pinned < 0)
         {
-            placed[size_t(lay.pageRow)] = y + 8;
-            y += 8 + buttons[size_t(lay.pageRow)].rect.h;
+            placed[size_t(lay.pageRow)] = y;     // (round 600: no gap above it)
+            y += buttons[size_t(lay.pageRow)].rect.h;
             nav.push_back(lay.pageRow);
         }
         const int top = lay.middle - y / 2;

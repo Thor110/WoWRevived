@@ -297,3 +297,6 @@ new lines go at the end.
 - A smaller install: the game's Dat.wow is packed tighter and the ripped music is kept as lossless FLAC, about 160 MB less, everything checked before it's replaced (on by default; for an install already there, the launcher's Options, Tidy or shrink the install). The original game plays the FLAC music too with this release's _inmm.dll.
 - The music is now ripped straight to FLAC, and the launcher's Tidy or shrink the install is a page in its own window instead of an oversized box, offering only what's left to do.
 - Fixed: a new install no longer says its eight music tracks were replaced.
+- Long menus tidied: Next page sits right under the last row on a slider's backing, and every menu opens on its first page.
+- Fixed: See them on their models (Colours) no longer stops the music.
+- Dump the game for reskinning shows its progress (with Cancel) and now writes readable files: models as OBJ, sprites, maps and palettes as PNG, the game's tables as text.

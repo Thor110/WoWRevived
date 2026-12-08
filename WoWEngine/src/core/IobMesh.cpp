@@ -298,7 +298,7 @@ namespace wow
         }
         obj = "# WoWEngine: a building (IOB) as a mesh, world units from its ground point, y up (docs/MODELS.md)\n";
         obj += "mtllib " + mtlName + "\no building\n" + v + vt + "usemtl picture\n" + f;
-        mtl = "newmtl picture\nmap_Kd " + texture + "\n";
+        mtl = "newmtl picture\n" + (texture.empty() ? std::string("Kd 1 1 1\n") : "map_Kd " + texture + "\n");
         return true;
     }
 

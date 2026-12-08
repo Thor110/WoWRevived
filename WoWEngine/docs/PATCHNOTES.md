@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-600 (round 600, v0.3.4 update 600)
+
+- **Paged menus tidied** (the owner: "there is a slight gap between "data analysis" and "next page" on the "game options" menu / next page on the modern gameplay also has the same issue, but it also doesn't have the right images behind it ... none of them return to page 1 after being exited, they all should ... it seems it always keeps the stored page, even when transitioning between two different menus that have multiple pages"; then: "wrong backing again, now it has the one with the notches at the bottom, it should use the same backing as the sliders but no front slider."): Next Page sits right under the last row (no
+  gap) on every paged menu (Game Options, Modern Gameplay, Display Settings, Modern Options, Colours and any other
+  long one), drawn on the sliders' backing with no knob, as wide as the way back. A menu opens on page 1 each time
+  it's entered; coming back to it from one of its own pages keeps the page it was on, and one menu's page no longer
+  carries over to another.
+- **The music keeps playing** (the owner: "pressing "see them" on models colours causes the music to stop playing"): See them on their models borrows the war map to draw the models
+  without stopping the music or restarting its timer.
+- **The reskin dump readable, with a progress page** (the owner: "dump the game for reskinning also lags, we should give some sort of in progress message for that / it also only dumps the original game files, it should dump them in a readable format where possible which I thought it already did, otherwise they are of very little practical quick use to the end user"): Dump the game for reskinning now writes in
+  nine parts, a centred page saying how many are done with Cancel under it (the owner, after seeing it: "the
+  dump progress isn't centred, may as well add a cancel button at the bottom as well to make the UI look complete";
+  Cancel keeps the parts finished and says how many files they made), and adds readable copies: OBJ + MTL for every WOF and IOB model
+  (textures from the dump's TEXTURES), the sprites as PNG, each battle map's heights and ground as PNGs, the palettes
+  as swatches and TEXT/AI/OBJ/SFX.ojd as text. The original files go in "original files" (dat, MAPS). On the English
+  install: about 5,500 files in 30 seconds.
+
 ## WoWEngine-update-599 (round 599, v0.3.4 update 599)
 
 - **A new install no longer lists its music as replaced** (the owner: "a brand new installation shouldn't tell me

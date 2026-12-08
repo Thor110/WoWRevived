@@ -47,6 +47,8 @@ namespace wow
         case Button::Kind::Edit:
             // 0x433DB0: 0 normal, 1 highlighted, 2 pressed and highlighted, 3 pressed but not highlighted
             plateFrame = glassFrame = down ? (lit ? 2 : 3) : lit ? 1 : 0;
+            // (round 600) a row on a slider's backing alone (a menu's Next page): its two frames, lit or not
+            if (!b.plate && b.glass && (b.glass == 0x346 || b.glass == 0x348)) glassFrame = lit || down ? 1 : 0;
             break;
         case Button::Kind::Check:
         case Button::Kind::Radio:

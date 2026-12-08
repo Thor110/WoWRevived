@@ -2399,6 +2399,30 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 600
+
+(The owner: "there is a slight gap between "data analysis" and "next page" on the "game options" menu / next page on the modern gameplay also has the same issue, but it also doesn't have the right images behind it ... none of them return to page 1 after being exited, they all should ... it seems it always keeps the stored page, even when transitioning between two different menus that have multiple pages"; mid-round: "wrong backing again, now it has the one with the notches at the bottom, it should use the same backing as the sliders but no front slider."; and "pressing "see them" on models colours causes the music to stop playing"; and "dump the game for reskinning also lags, we should give some sort of in progress message for that / it also only dumps the original game files, it should dump them in a readable format where possible which I thought it already did, otherwise they are of very little practical quick use to the end user")
+
+- **The gap**: LayPage put the Next Page row 8 pixels under the last row; it now goes where the next row would. Its
+  backing was the row it replaced's (sometimes a list's, sometimes the way back's notched one); it is now always the
+  slider's glass (0x346, 0x348 in style 2) with no plate, since a slider's plate is its knob, widened to the way
+  back's width when that's pinned at the foot. Lit or pressed it shows the glass's second frame, as a slider does.
+- **Page 1 on entry**: FrontEnd's menuFilePage kept a page per menu id for good. Now, when a different menu is shown,
+  the page of the one being entered is dropped, unless it's the one we're going back to (the menu we leave names it as
+  its Previous), in which case the page of the one we leave is dropped. So a menu always opens on page 1 from outside,
+  comes back to its page from its own sub-menu, and no page outlives leaving.
+- **The music**: the models page borrows the war map (SwitchSide, StartWarMap), whose start stops the music and resets
+  its timer. A borrowing flag skips those, and the timer is put back after.
+- **The dump**: it was one call in the click, so the game stood still for half a minute. It is now a list of steps,
+  one run every other frame with the progress page shown in between. "Readable where possible": the models through
+  the existing OBJ exporters, the sprites and land through the existing PNG writer, the tables through OjdFile's
+  labelled records; a model the texture pack has no picture for (17, none used by the game) gets a plain material.
+  The game's own files stay, apart, in "original files".
+- **Cancel** (the owner, after the first try: "in your screenshot the dump progress isn't centred, may as well add a
+  cancel button at the bottom as well to make the UI look complete"): a menu is centred by its bottom button, which the
+  progress page lacked; Cancel is that button. A step runs whole within an update, so a click lands between steps:
+  the parts done stay and the page says how many files. Leaving the page by Escape stops it the same way.
+
 ## Round 599
 
 (The owner: "a brand new installation shouldn't tell me the 8 flac files were replaced".) The list is round 422's

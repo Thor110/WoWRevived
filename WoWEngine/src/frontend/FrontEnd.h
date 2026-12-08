@@ -459,7 +459,7 @@ namespace wow
         std::optional<CustomCampaign> MatchCustom() const;
         int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
         void ResumeWarMap();
-        void SwitchSide(bool human);                // (update 293) the Humans' game or the Martians'                        // back to the war map after a battle (0x99)
+        void SwitchSide(bool human, bool keepMusic = false);                // (update 293) the Humans' game or the Martians'                        // back to the war map after a battle (0x99)
 
         void Execute(const Command& command);
         void Show(std::unique_ptr<Screen> next);
@@ -569,7 +569,7 @@ namespace wow
         bool colourPreview = false;
         // (round 364) the Colours menu's model page: the Human Command Post and construction vehicle, the Martian
         // Communications Centre and construction unit, cut out of a hidden battle once and turned live
-        static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
+        static constexpr int CmdColourModels = 0x904D, CmdColourDump = 0x904E, CmdColourDumpStop = 0x90C8, CutW = 180, CutH = 118, CutSmallW = 110;   // (the building's box, the machine's narrower)
         std::unique_ptr<Screen> ColourModelsMenu(int previous);
         void CaptureColourModels();
         // (round 528, V034-PLAN 3.3c, TASKLIST AX2, frontend/TextColours.cpp) every [Colours] text level as a slider,
@@ -581,6 +581,7 @@ namespace wow
         static constexpr int CmdMenuFileRow = 0x90B6, CmdMenuFilePage = 0x90B7, CmdMenuFileMode = 0x90B8;   // (Mode: the Mods menu's row)
         struct MenuFileRow { std::string caption, action; };
         std::vector<MenuFileRow> menuFileRows;
+        bool borrowingWarMap = false;           // (round 600) StartWarMap leaves the music alone (the Colours models)
         std::map<int, int> menuFilePage;        // each menu's page, kept as the menu is made again
         void LayOutMenu(class Menu& menu);
         bool MenuFileCommand(const Command& command);
@@ -619,6 +620,10 @@ namespace wow
         int MakeIcons(const std::filesystem::path& folder = {});
     private:
         int DumpForReskin(std::string& where);
+        std::vector<std::pair<std::string, std::function<int()>>> ReskinSteps();     // (round 600) the dump a step at a time
+        void ShowReskinProgress(int done, int steps);
+        void ReskinStepUpdate();
+        int reskinStep = -1, reskinFiles = 0, reskinWait = 0;       // (round 600) the step the dump is on (-1: none), the files so far
     public:
         // (round 366, frontend/Mods.cpp) the mods turned on as the game started (their folders, the first first):
         // their TEXTURES before the program's
