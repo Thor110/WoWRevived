@@ -122,6 +122,25 @@ namespace wow::hud
         y = std::max(0, std::min(y, h - ph));
     }
 
+    // (round 594, TASKLIST H1, [Modern] "Health boxes a row") the health boxes (strength pips) under a group icon: how
+    // many across and how many rows for so many units, perRow to a row; 0 the original's one row of at most 8
+    struct PipGrid { int cols = 0, rows = 0; };
+    inline PipGrid PipRows(int count, int perRow)
+    {
+        if (count <= 0) return {};
+        if (perRow <= 0) return { std::min(count, 8), 1 };
+        return { std::min(count, perRow), (count + perRow - 1) / perRow };
+    }
+    // where box i sits in its grid (column, row): each row centred under the icon, the last one's fewer centred too
+    inline void PipAt(int i, int count, int perRow, int& col, int& row, int& inRow)
+    {
+        const PipGrid g = PipRows(count, perRow);
+        const int across = std::max(1, g.cols);
+        row = i / across;
+        col = i % across;
+        inRow = std::min(across, count - row * across);
+    }
+
     // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons", groups for large multiplayer games) a battle's group icons
     // gathered by unit type: for each type, in the order its first appears, the indices of its icons
     inline std::vector<std::vector<size_t>> IconsByType(const std::vector<int>& types)

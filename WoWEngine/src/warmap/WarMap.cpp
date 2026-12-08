@@ -1453,6 +1453,9 @@ namespace wow
                 }
                 if (route)
                 {
+                    // (round 594, TASKLIST B1) whose it is, kept in the object's list (SaveFile writes the other side's
+                    // ids in its RTSD block: the original's routes hold no side)
+                    o.list = k.players ? (o.list & ~1) : (o.list | 1);
                     // its entry (0x42B250)
                     SaveRouteEntry e;
                     e.segment = k.segment;

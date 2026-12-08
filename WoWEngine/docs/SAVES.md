@@ -92,6 +92,15 @@ the tip of the original game complexity save lens".
   so a reader finds it from the end. The tag's campaign word has WideSectors (0x4000); an engine from before refuses
   it. A save of 30 or fewer is byte for byte as before. (core/SaveFile.h; SaveTests "sectors past 30".)
 
+- **(Round 594, TASKLIST B1) The other side's units on routes**: the original's routes hold no side (only the
+  player's units ever travelled there; its computer player moves without routes), so a unit of the other side on a
+  route (the editor's, Side swap's, a network match's) came back the player's on loading, and stayed theirs once it
+  arrived. Now, after everything else (after SCTN's), "RTSD", u32 version 1, u32 the count, then each: u32 the route
+  and u32 the object in it (both from 0; not ids, since a start file's are all 0); then u32 where "RTSD" starts and
+  "RTSD" again. Written only when there are any, so a save with none is byte for byte the original's. A save already
+  hit (the other side's units now in the player's lists) isn't guessed at: the editor's owner change puts them back.
+  (core/SaveFile.cpp; HooksTests "the other side's units on routes".)
+
 - **(Round 517) Every block's version, done**: worked out from the save (core/SaveBlocks.h), the width each block's
   largest count needs: v1 up to 256, v2 up to 65,536, v3 up to 2^24, v4 past; beside it whether WoW.exe plays it.
   `--check-save` prints them. Nothing is written for it: the original's counts are u32s already, so the shape alone

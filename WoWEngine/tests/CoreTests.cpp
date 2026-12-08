@@ -1299,3 +1299,21 @@ TEST("research in pages (round 577): lines split into pages, a folder's window o
     r.SetPageWindow(plan, 0, 0);                                                         // all again: shown at once (the folder's open)
     for (int g : visible) CHECK(r.Pages()[size_t(g)].height == r.Pages()[size_t(g)].full);
 }
+
+// (round 594, TASKLIST H1, [Modern] "Health boxes a row") the health boxes under a group icon in rows: every unit's,
+// five to a row by default, each row centred on its own count; 0 the original's one row of at most 8
+TEST("hud: health boxes in rows (round 594)")
+{
+    using wow::hud::PipRows;
+    CHECK_EQ(PipRows(0, 5).rows, 0);
+    CHECK_EQ(PipRows(3, 5).cols, 3); CHECK_EQ(PipRows(3, 5).rows, 1);
+    CHECK_EQ(PipRows(5, 5).cols, 5); CHECK_EQ(PipRows(5, 5).rows, 1);
+    CHECK_EQ(PipRows(6, 5).cols, 5); CHECK_EQ(PipRows(6, 5).rows, 2);
+    CHECK_EQ(PipRows(256, 5).rows, 52);
+    CHECK_EQ(PipRows(12, 0).cols, 8); CHECK_EQ(PipRows(12, 0).rows, 1);     // the original's: one row, 8 at most
+    int col = 0, row = 0, inRow = 0;
+    wow::hud::PipAt(6, 7, 5, col, row, inRow);      // the 7th of 7: the second row's second, two in that row
+    CHECK_EQ(col, 1); CHECK_EQ(row, 1); CHECK_EQ(inRow, 2);
+    wow::hud::PipAt(4, 7, 5, col, row, inRow);
+    CHECK_EQ(col, 4); CHECK_EQ(row, 0); CHECK_EQ(inRow, 5);
+}

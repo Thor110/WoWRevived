@@ -138,6 +138,9 @@ namespace wow
             // (round 571, V034-PLAN.md 5.5, [Modern] "Group icons") 0 one icon a group (the original's), 1 each unit
             // type's groups under one icon when they'd take more than a row, 2 always
             int groupIcons = 0;
+            // (round 594, TASKLIST H1, [Modern] "Health boxes a row") the health boxes under the group icons in rows of
+            // this many, every unit's shown, the icons spaced to the most; 0 the original's one row of at most 8
+            int healthRow = 5;
             // (round 573, V034-PLAN.md 5.10) carrying on the battle map: the carriers in play (round 575: the
             // carrier table, warmap::CarrierTable: each base type's load and where it sets down; empty, none), from
             // the Carrying menu's settings with "Carried in battle" on; and whether a loaded carrier holds its fire

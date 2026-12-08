@@ -2399,6 +2399,32 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 594
+
+(The owner: "excellent work, repo updated / next lets look at the bug report and health boxes".)
+
+- **B1's cause, found by a reader and reproduced on a copy of the install**: not the editor's counter drag (that keeps
+  each object's list) but the routes. The original's save gives a route's units no side: its computer player never
+  uses routes (it moves its units straight there), so only the player's travelled, and on loading every route unit is
+  made the player's. The engine lets the other side travel too (the editor ordering both sides, Side swap, a network
+  match's other player), and the editor writes the save after every edit, so a Martian unit sent on its way there came
+  back Human, and once arrived was written in the Human lists for good.
+- **Kept in the save's own way**: the original's layout untouched, and an engine block at the very end ("RTSD", as
+  SCTN is found from the end) naming the other side's route units by their route and place in it. Not by id: a start
+  file's ids are all 0, so ids would have named the player's units too. Not by putting those units down in a sector
+  either (what the original could hold): that would lose a network match's other player's moves at every resync. A
+  save with none of them is byte for byte as before, so the original still plays every save it did.
+- **The Repair Workshops and the editor's battles**: the same cause (the workshop mends its own side's units, as the
+  original's 0x4297C0 does; the Martians had become the player's). No change of their own.
+- **Saves already hit aren't guessed at**: telling a wrongly owned unit from a rightly owned one by its type fails in
+  civil wars and custom campaigns, where both sides share types; the editor's owner change puts them back.
+- **Health boxes in rows, on by default**: a group of 5 or fewer looks exactly as before, and past 5 the original's
+  row already runs into the next icon (it was made for groups of at most 5), so the rows are a fix more than a new
+  look. 0 keeps the original's row for anyone who wants it. Every icon gets the same room, the largest group's, so
+  the icons stay in even rows (the owner: "scale vertically and horizontally according to which unit has the most
+  health bar boxes"). The war map's counters keep their one row of 8 for now: their boxes sit inside the sector's
+  layout, not in rows of icons.
+
 ## Round 593
 
 (The owner: "excellent work, repo updated / user added "Human Repair Workshops actually repair the Martian units too."

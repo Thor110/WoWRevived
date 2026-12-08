@@ -1123,7 +1123,9 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   (they move inside a tick, so kept as they move), a unit's model posed again only when something it's posed from has
   changed (WofInstance::Transform and Walk, now a quarter of a crowded battle), FogReveal, an id-to-index map for
   units, the group icons per tick, the scaled HUD's passes, the frame not redrawn when nothing has changed
-- [ ] B1. A player's report (round 592, queued after the Phase 7 rounds): "when I was using the editor to move Martian
+- [~] B1. (round 594: the cause found and fixed: the original's routes hold no side, so the other side's units on a route
+  came back the player's; the save's RTSD block now keeps it, SAVES.md. The Repair Workshop and the editor's battles
+  were the same cause. Left: the queue of contested sectors for custom campaigns, below.) A player's report (round 592, queued after the Phase 7 rounds): "when I was using the editor to move Martian
   units about, exited the campaign and reloaded it, I suddenly somehow, gained control of those Martian units while
   still playing the Human campaign"; and (round 593, from the same report) "Human Repair Workshops actually repair the
   Martian units too." The owner: "I believe that also means that if you set up multiple battles in sectors during
@@ -1131,7 +1133,7 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   All of this stems from the same faction issue for the most part". With it, a feature for custom campaigns: "being
   able to set up a series of conflicts that could play out one after the other ... If you make a sector contested, it
   is added to the first of a list of battles to play out when you actually play the campaign."
-- [ ] H1. Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
+- [x] H1. (round 594: Display Settings, Health boxes a row, 5 by default; BATTLEMAP.md "Group icons") Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
   health bar boxes start to overlap ... this could be easily resolved by stacking them in rows of 5 below the unit
   itself, ensuring that every health bar box is shown ... make sure that many groups and many units can scale
   vertically and horizontally according to which unit has the most health bar boxes"): every box shown, five to a row

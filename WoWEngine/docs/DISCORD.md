@@ -290,3 +290,5 @@ new lines go at the end.
 - Faster battles: a crowded battle does less than half the work it did, an ordinary one about a quarter, with every battle playing out exactly as before.
 - Menus in every language: every menu now fits a 640x480 screen in English, French, German, Italian and Spanish; long menus get a Next page row, and menus with long captions widen to fit.
 - Guides brought up to date: the README and every readme in the release now match the game's menus and settings as they are; a mod's player icons now replace the game's own of the same name.
+- Fixed: the other side's units caught on the move between sectors when a game was saved (in the editor, with Side swap or in network matches) came back as yours. They now stay theirs, and Repair Workshops no longer mend the enemy's units.
+- Health boxes in rows: the boxes under each group icon in battle now go five to a row, every unit's shown, so large groups no longer run into the next icon (Display Settings, Health boxes a row).

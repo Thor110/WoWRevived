@@ -2102,15 +2102,36 @@ namespace wow
                 icons = std::move(merged);
             }
         }
+        // (round 594, TASKLIST H1, [Modern] "Health boxes a row") with the boxes in rows, every icon's place is as wide
+        // as the widest row of boxes and as deep as the most rows need, the group with the most setting both, so no
+        // icon's boxes run into another's; the original's one row (0) keeps the original's spacing
+        int slotW = 0, extraH = 0;
+        if (setup.healthRow > 0)
+            if (const IndexedImage* pip = res.GetFrame(8, 0))
+            {
+                int most = 0;
+                for (const GroupIcon& icon : icons)
+                {
+                    int n = 0;
+                    for (const Unit& u : units)
+                        if (std::find(icon.refs.begin(), icon.refs.end(), u.ref) != icon.refs.end() && Mine(u)) n++;
+                    most = std::max(most, n);
+                }
+                const hud::PipGrid grid = hud::PipRows(most, setup.healthRow);
+                slotW = grid.cols * (pip->width - 1) + 1;
+                extraH = std::max(0, grid.rows - 1) * (pip->height - 1);
+            }
         int x = start, y = start;
         for (GroupIcon& icon : icons)
         {
-            if (x + icon.w + 2 > hudW - start) { x = start; y += icon.h + 2; }
+            const int w = std::max(icon.w, slotW);
+            if (x + w + 2 > hudW - start) { x = start; y += icon.h + extraH + 2; }
             // (round 502, [Modern] "HUD layout") the rows from the right and / or up from the foot, the same order
-            icon.x = hudLayout & 1 ? hudW - x - icon.w : x;
-            icon.y = hudLayout & 2 ? hudH - y - icon.h : y;
+            const int ix = x + (w - icon.w) / 2;
+            icon.x = hudLayout & 1 ? hudW - ix - icon.w : ix;
+            icon.y = hudLayout & 2 ? hudH - y - icon.h - extraH : y;
             hud::Place(icon.x, icon.y, icon.w, icon.h, hudOffsets.dx[hud::BattleIcons], hudOffsets.dy[hud::BattleIcons], hudW, hudH);   // (round 505)
-            x += icon.w + 2;
+            x += w + 2;
         }
         groupIcons = std::move(icons);
     }
@@ -2177,21 +2198,37 @@ namespace wow
                 canvas.DrawSprite(5, 2, icon.x + 8, icon.y + icon.h - 8);
                 canvas.DrawSprite(5, 3, icon.x + icon.w - 8, icon.y + icon.h - 8);
             }
+            const IndexedImage* pip = res.GetFrame(8, 0);
+            const int pipRows = pip && setup.healthRow > 0 ? hud::PipRows(int(frames.size()), setup.healthRow).rows : 1;
+            const int below = pip ? std::max(0, pipRows - 1) * (pip->height - 1) : 0;
             // (round 571, [Modern] "Group icons") a type's icon: how many groups it holds, under its pips, bright
             if (icon.refs.size() > 1)
             {
                 int alive = 0;
                 for (int r : icon.refs)
                     if (std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.ref == r && Mine(u); })) alive++;
-                canvas.DrawString(0x72, "x" + std::to_string(alive), { icon.x - 6, icon.y + icon.h + 3, icon.w + 12, 14 }, TextCentreX);
+                canvas.DrawString(0x72, "x" + std::to_string(alive), { icon.x - 6, icon.y + icon.h + 3 + below, icon.w + 12, 14 }, TextCentreX);
             }
-            const IndexedImage* pip = res.GetFrame(8, 0);
             if (!pip || frames.empty()) continue;
             const int step = pip->width - 1;
-            const int count = int(std::min<size_t>(frames.size(), 8));
-            const int x0 = icon.x + icon.w / 2 - (step * count) / 2;
             const int y0 = icon.y + icon.h - 3;     // (by eye: on the original's rows in the owner's frames)
-            for (int i = 0; i < count; i++) canvas.DrawSprite(8, frames[size_t(i)], x0 + i * step, y0);
+            if (setup.healthRow <= 0)
+            {
+                const int count = int(std::min<size_t>(frames.size(), 8));
+                const int x0 = icon.x + icon.w / 2 - (step * count) / 2;
+                for (int i = 0; i < count; i++) canvas.DrawSprite(8, frames[size_t(i)], x0 + i * step, y0);
+                continue;
+            }
+            // (round 594, TASKLIST H1) every unit's box, in rows of [Modern] "Health boxes a row" going down, each row
+            // centred under the icon, in the units' order as the one row has them
+            const int count = int(frames.size());
+            for (int i = 0; i < count; i++)
+            {
+                int col = 0, row = 0, inRow = 0;
+                hud::PipAt(i, count, setup.healthRow, col, row, inRow);
+                const int x0 = icon.x + icon.w / 2 - (step * inRow) / 2;
+                canvas.DrawSprite(8, frames[size_t(i)], x0 + col * step, y0 + row * (pip->height - 1));
+            }
         }
     }
 

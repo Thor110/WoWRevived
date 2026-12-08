@@ -8,6 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-594 (round 594, v0.3.4 update 594)
+
+- **Units of the other side no longer change hands on loading** (TASKLIST B1, a player's report: "when I was using
+  the editor to move Martian units about, exited the campaign and reloaded it, I suddenly somehow, gained control of
+  those Martian units while still playing the Human campaign"): the original's saves have no side for a unit on the
+  move between sectors (in the original only the player's ever were), so any of the other side's caught travelling
+  when the game was saved came back the player's, and stayed so. The editor saves after every edit, so moving them
+  there did it at once; Side swap and network matches could too. Now the save keeps whose they are in a small block of
+  the engine's at the end, written only when there are any, so other saves are byte for byte the original's.
+  - The same cause was behind the Human Repair Workshops mending Martian units (they were the player's by then), and
+    battles set up in the editor not playing out on loading (the attackers had become the defenders' own).
+  - A save that was already hit keeps the units where they went; the editor's owner change puts them back.
+- **Health boxes in rows** (TASKLIST H1, the owner: "stacking them in rows of 5 below the unit itself, ensuring that
+  every health bar box is shown"): the boxes under each battle group icon now go five to a row, every unit's shown,
+  and the icons are spaced to the group with the most, so a large group's boxes no longer run into the next icon.
+  Display Settings, Health boxes a row (`[Modern] "Health boxes a row"`, 1 to 10, 5 by default; 0 the original's
+  one row of at most 8).
+
 ## WoWEngine-update-593 (round 593, v0.3.4 update 593)
 
 - **The docs read through** (V034-PLAN.md 7.5): README section 15, the engine's README and guides, and the eleven

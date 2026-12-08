@@ -867,6 +867,13 @@ namespace wow
                 [this](Button& b) { ini.SetInt("Modern", "Group icons", b.value); });
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::GiTip));
+            // (round 594, TASKLIST H1) [Modern] "Health boxes a row": 0 the original's one row, else 1 to 10 a row
+            const std::string boxes = res.String(enginetext::HbRow);
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Health boxes a row", 5), 0, 10), 10,
+                [this, boxes](int v) { return enginetext::FillText(boxes, v ? std::to_string(v) : res.String(enginetext::HbOriginal)); },
+                [this](Button& b) { ini.SetInt("Modern", "Health boxes a row", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::HbTip));
             // (round 572) [Modern] "Pause key": any battle held and let go on
             const std::string pauseText = res.String(enginetext::PkRow);
             m->AddSlider(ini.GetBool("Modern", "Pause key", true) ? 1 : 0, 1,
@@ -3914,6 +3921,7 @@ namespace wow
             s.hideHud = hide == 2 || (hide == 1 && (demo || !replayFile.empty()));
         }
         s.groupIcons = std::clamp(ini.GetInt("Modern", "Group icons", 0), 0, 2);              // (round 571)
+        s.healthRow = std::clamp(ini.GetInt("Modern", "Health boxes a row", 5), 0, 10);       // (round 594)
         s.rideView = std::clamp(ini.GetInt("Modern", "Ride view", 0), 0, 1);                  // (round 549)
         // (round 587, V034-PLAN.md 4.6) RideCameras.ini: a mod's own (read only), else the game folder's (made when first written)
         s.rideCamerasOn = ini.GetBool("Modern", "Ride cameras", true);

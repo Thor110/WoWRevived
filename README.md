@@ -891,7 +891,10 @@ the group icons and minimap in replays and demos or in every battle ( `"Hide the
 in any battle. **Group icons** ( `[Modern] "Group icons"` 0-2 ) is for battles with many groups, as large multiplayer games
 have: off, one icon per group as in the original; by type when crowded, once the icons would take more than a row; or
 always by type. Each unit type's groups then share one icon with their count ( x3 ): a click selects them all, Shift
-adds them to the selection, a second click looks at them.
+adds them to the selection, a second click looks at them. **Health boxes a row** ( `[Modern] "Health boxes a row"`, 5;
+Display Settings ) puts the health boxes under each group icon in rows of that many, every unit's shown, and spaces the
+icons to the group with the most, so a large group's boxes no longer run into the next icon; 0 is the original's one
+row of at most 8.
 
 **Network skirmishes**: Network Campaign, Start Network Game, **Campaign: Skirmish** ( the row steps through new campaign, civil war,
 custom campaigns and Skirmish ). **Set up the skirmish** opens the Skirmish menu itself, every choice and More choices

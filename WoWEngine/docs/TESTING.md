@@ -83,6 +83,12 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 594) In the editor on a Human campaign, H to the Martians, send a Martian group to a neighbouring sector
+  and, while it's on its way, make any edit (or save and load): it comes back still Martian, and the Human side can't
+  order it. Human Repair Workshops leave Martian units alone.
+- [ ] (round 594) A skirmish with Units per counter 8 or more: the boxes under each group icon are in rows of 5, every
+  unit's shown, none running into the next icon; Display Settings, Health boxes a row: one row brings back the
+  original's single row.
 - [ ] (round 593) Put a PNG of the same name as one in the game folder's Icons into a mod's Icons folder, turn the
   mod on: the player icon shown is the mod's; turn it off: the game folder's again.
 - [ ] (round 592) Language French, German, Italian or Spanish, Screen 640x480: Skirmish and Create a campaign have a

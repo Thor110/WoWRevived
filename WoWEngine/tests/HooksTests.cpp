@@ -222,3 +222,35 @@ TEST("install: the playlist written by the install, only the ripped tracks (roun
     in.close();
     fs::remove_all(dir, ec);
 }
+
+// (round 594, TASKLIST B1, the player's report: Martian units moved in the editor came back the Human player's) the
+// original's routes hold no side, so a unit of the other side on a route came back the player's; its id now goes in
+// the engine's RTSD block at the end, and a save whose routes hold only the player's is byte for byte the original's
+TEST("save: the other side's units on routes stay theirs (round 594)")
+{
+    SaveFile s = SaveFile::Parse(MakeSaveBytes());
+    const std::vector<uint8_t> plain = s.Write();
+    auto route = [](SaveObject o) {
+        SaveRoute r; r.origin = 30; r.destination = 29; r.flag5F = 1; r.path = { 30, 29 }; r.added = 1;
+        SaveRouteEntry e; e.speed = 1; e.remaining = 50; e.hoursLeft = 50; e.segmentLeft = 50; e.segmentLength = 100; e.started = 1;
+        r.objects.push_back(o); r.entries.push_back(e);
+        return r;
+    };
+    // the player's on a route: no block, as the original writes it
+    // (both made with id 0, as a start file's are: the block says where they are, not their ids)
+    s.routes.push_back(route(SaveObject::MakeUnit(12, 0, 30, 2, 200, false)));
+    const std::vector<uint8_t> ours = s.Write();
+    CHECK(ours.size() > plain.size());
+    CHECK(std::memcmp(&ours[ours.size() - 4], "RTSD", 4) != 0);
+    // a Martian unit (list 1) on a route: kept the other side's through a write and a read
+    SaveObject martian = SaveObject::MakeUnit(89, 1, 30, 3, 300, false);
+    s.routes.push_back(route(martian));
+    const std::vector<uint8_t> both = s.Write();
+    CHECK(std::memcmp(&both[both.size() - 4], "RTSD", 4) == 0);
+    const SaveFile back = SaveFile::Parse(both);
+    REQUIRE(back.routes.size() == 2);
+    CHECK_EQ(back.routes[0].objects[0].list, 0);
+    CHECK_EQ(back.routes[1].objects[0].list, 1);
+    CHECK_EQ(back.routes[1].objects[0].Type(), 89);
+    CHECK(back.Write() == both);        // and again the same
+}

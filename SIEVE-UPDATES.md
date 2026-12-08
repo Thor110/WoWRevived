@@ -310,3 +310,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 591 | 591 (the engine at 383) | - | - | WoWEngine only: crowded battles faster (7.2): the view list sorted once a tick, the effects' and lights' views moved in one walk, the scenery in a grid for the steering |
 | 592 | 592 (the engine at 383) | - | - | WoWEngine only: every menu fits 640x480 in five languages (7.4): tall menus on pages, wide rows widen the menu, long messages wrapped; tools/menu-check.sh |
 | 593 | 593 (the engine at 383) | - | - | WoWEngine only: the docs read through (7.5): README section 15, guides and shipped readmes put right against the code; a mod's icons win over the game folder's |
+| 594 | 594 (the engine at 383) | - | - | WoWEngine only: the other side's units on routes kept theirs through a save (RTSD block; TASKLIST B1); health boxes in rows of 5 under the group icons (H1) |
