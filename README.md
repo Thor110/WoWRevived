@@ -1225,6 +1225,18 @@ had it ( every modern option off, the multiplayer clock and the colours the orig
 defaults** puts them back, and **Every modern option on** turns them all on. The screen, the language, the keys and
 the sound stay as they are. Each preset goes by the kind of setting, so options added later find their place.
 
+**Preset files** ( round 589 ): every `.txt` in the main folder's **Presets** ( and a mod's own Presets folder ) is a
+row of its own on the same menu, read each time the menu is shown, so a preset is changed or added without a rebuild.
+**Modern game** ( `Presets\Modern.txt`, shipped ) is the modern game in one choice: from WoW Engine's defaults it turns
+on carrying and its research ( the Landers, Handling ), bridges that stay broken and can be fought over, upgraded
+buildings in battle, the map's own scenery kept fallen, rebuilt and buildable, the placement hologram, grouped icons,
+building from the war map, pods asked for by research, the status strip, 12 o'clock times, research in pages, the
+newest saves first and more save slots. It leaves the player's own choices alone ( Unlimited building, Undo in play,
+Enemy bases outlast their HQ, Side swap, Skip briefings, Walk about, the difficulty ). Each is still a setting of its
+own, to turn back afterwards. A file's `[Preset]` section has its `Name` ( `Name.fr`, `.de`, `.it`, `.es` for the
+other languages ), its tool tip `About` and its `Base` ( `defaults`, `original` or `none` ); every other section's lines
+are set as written. `Presets\README.txt` explains the form.
+
 ### Multiverse ( experimental )
 
 Skirmish's third kind: a whole new earth made from the seed, 2 to 30 sectors of it, its land, coasts, borders, names

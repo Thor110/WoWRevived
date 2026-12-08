@@ -2399,6 +2399,26 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 589
+
+- **Phase 7's rest, from the owner after round 588**: "excellent work, repo updated, work through the remaining options next
+
+7.6, 7.8 and 7.9 I believe will need my input so work through what you can of phase 7 next" 7.6 (the cut units), 7.8 (full 3D buildings)
+  and 7.9 (the install's re-encoding) wait for the owner; 7.2, 7.3, 7.4, 7.5 and 7.7 are worked through, a round each
+  where they're big enough. 7.7 first, as the smallest whole one.
+- **The Modern preset as a file, not code**: round 587's ride cameras set the pattern the owner asked for ("a modular
+  ini based system where we can simply update ... without having to rebuild everything"), so a preset is a text file in
+  Presets, the Modern game one of them, and the owner can tune its list after the fact. The built-in three stay as they
+  are (they go by the settings' kinds, so new options find their place in them); a file names its settings outright.
+- **What the Modern game turns on**: round 564's words, "a base absolute improvement to the main game with the most
+  things possible", read as the gameplay additions that keep the game's rules and challenge (carrying and its
+  research, bridges, scenery, pods by research, upgrades in battle) and the conveniences (icons, strip, saves). Left
+  off: what makes it easier (Unlimited building, Undo in play), changes how it's won (Enemy bases outlast their HQ) or
+  is a way of playing rather than an improvement (Side swap, Skip briefings, Walk about); the difficulty stays the
+  player's. Base = defaults, so a player on As the original game gets the whole modern game in one click.
+- **No About under the menu**: the line under the Presets menu once chosen took the menu past 640 x 480; the About is
+  the row's tool tip instead.
+
 ## Round 588
 
 - **Phase 7, from the owner**: "excellent, continue with phase 7 next" 7.1 first, as the phase lists it: every [~] in TASKLIST finished or

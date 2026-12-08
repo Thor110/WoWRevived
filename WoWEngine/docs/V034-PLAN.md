@@ -876,7 +876,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   every cut entry TEXT.ojd and the data keep (MULTIVERSE.md's list) gone through, each judged easy, hard or not worth
   it; the easy ones made, each its own option (gas grenades with the black smoke tinted green, or a better smoke and
   mist), not all on by default
-- [ ] 7.7 (round 564, the owner: "these would all as always be extra options toggleable as all defaults or ojd additions
+- [x] 7.7 (round 589: Presets\Modern.txt, "Modern game" on the Presets menu; preset files, each a row) (round 564, the owner: "these would all as always be extra options toggleable as all defaults or ojd additions
   would be ... we can have handlers and loading units like this as the default for the modern options on as always to
   try and aim for a base absolute improvement to the main game with the most things possible") A Modern preset: one
   choice that turns on the improvements meant as the modern game (carrying, the Lander, the Handling research and the

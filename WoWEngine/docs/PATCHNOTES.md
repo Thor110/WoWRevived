@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-589 (round 589, v0.3.4 update 589)
+
+- **The Modern game preset** (V034-PLAN.md 7.7): Game Options, Presets, **Modern game**: one choice for the modern
+  game, from WoW Engine's defaults: carrying (Flying Machines, Ironclads, Balloons) with its research (Landers,
+  Handling), Bridge control and Bridges stay broken, upgraded buildings in battle, the map's scenery kept fallen, rebuilt
+  and buildable, the placement hologram, grouped icons, building from the war map, pods asked for by research, the
+  status strip, 12 o'clock, research in pages, newest saves first and more save slots. Each stays a setting of its own.
+- **Preset files**: every .txt in the main folder's Presets (and a mod's) is a row on the Presets menu, read each time
+  it's shown: [Preset] Name (in each language), About (the tool tip), Base (defaults, original or none), then any
+  section's lines, set as written. The Modern game is Presets\Modern.txt; copy it to make your own.
+- Underneath: core/PresetFile (Parse, a test), FrontEnd::FindPresetFiles and the rows from param 10, make_release
+  copies resources/Presets.
+
 ## WoWEngine-update-588 (round 588, v0.3.4 update 588)
 
 - **Phase 7 begun, 7.1 done**: every TASKLIST item marked [~] (partly done) is now either finished or split: what's

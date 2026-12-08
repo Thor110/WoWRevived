@@ -20,6 +20,10 @@
 #include <SDL3/SDL_log.h>
 
 #include "core/EngineText.h"
+#include "core/PresetFile.h"
+#include "core/FileBytes.h"
+#include <cctype>
+#include <filesystem>
 #include "core/SettingsTable.h"
 
 namespace wow
@@ -45,6 +49,16 @@ namespace wow
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrOriginal), 0);
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrDefaults), 1);
         m->AddButtonText(CmdPresetApply, res.String(enginetext::PrAllModern), 2);
+        // (round 589, V034-PLAN.md 7.7) the preset files (Presets\*.txt, a mod's too), each its own row: the Modern
+        // game shipped, any the player or a mod adds
+        presetFiles = FindPresetFiles();
+        for (size_t i = 0; i < presetFiles.size() && i < 20; i++)
+        {
+            const presetfile::Preset p = presetfile::Parse(ReadFileText(presetFiles[i]));
+            const std::string& name = p.Name(res.EngineLanguage());
+            m->AddButtonText(CmdPresetApply, name.empty() ? presetFiles[i].stem().string() : name, 10 + int(i));
+            if (!p.About(res.EngineLanguage()).empty()) m->SetLastTip(p.About(res.EngineLanguage()));
+        }
         // (round 382) every setting to its default, the file made again; a second click to do it
         m->AddButtonText(CmdPresetApply, res.String(restoreArmed ? enginetext::PrRestoreSure : enginetext::PrRestore), 3);
         if (restoreArmed) m->WarnLast();
@@ -59,6 +73,31 @@ namespace wow
         m->AddBottomButton(CmdOptions, 0x40F);
         m->SetPrevious(CmdOptions);
         return m;
+    }
+
+    // (round 589) every .txt in the main folder's Presets and each mod's, by name, the main folder's first; a README
+    // is the folder's explanation, not a preset
+    std::vector<std::filesystem::path> FrontEnd::FindPresetFiles() const
+    {
+        namespace fs = std::filesystem;
+        std::vector<fs::path> folders{ files.Root() / "Presets" };
+        for (const auto& folder : modFolders) folders.push_back(folder / "Presets");
+        std::vector<fs::path> out;
+        for (const fs::path& folder : folders)
+        {
+            std::vector<fs::path> here;
+            std::error_code ec;
+            for (const auto& e : fs::directory_iterator(folder, ec))
+            {
+                std::string ext = e.path().extension().string(), stem = e.path().stem().string();
+                for (char& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+                for (char& c : stem) c = char(std::tolower(static_cast<unsigned char>(c)));
+                if (e.is_regular_file(ec) && ext == ".txt" && stem != "readme") here.push_back(e.path());
+            }
+            std::sort(here.begin(), here.end());
+            out.insert(out.end(), here.begin(), here.end());
+        }
+        return out;
     }
 
     // (round 383, the owner: resets "attached to other reset chains") each section a restore can keep: a click turns it
@@ -150,6 +189,34 @@ namespace wow
             return true;
         }
         restoreArmed = false;
+        // (round 589) a preset file: its base first (the defaults, as the original, or the settings as they are), then
+        // its own lines
+        if (command.param >= 10)
+        {
+            const size_t at = size_t(command.param - 10);
+            if (at >= presetFiles.size()) { ShowMenu(PresetsMenu(), CmdOptions); return true; }
+            const presetfile::Preset p = presetfile::Parse(ReadFileText(presetFiles[at]));
+            int changed = 0;
+            if (p.base != presetfile::Base::None)
+                for (const settingstable::Setting& s : settingstable::Settings)
+                    if (const char* v = settingstable::PresetValue(p.base == presetfile::Base::Original ? 0 : 1, s))
+                    {
+                        if (ini.GetString(s.section, s.name, s.example) != v) changed++;
+                        ini.SetString(s.section, s.name, v);
+                    }
+            for (const presetfile::Line& l : p.lines)
+            {
+                if (ini.GetString(l.section.c_str(), l.key.c_str(), "") != l.value) changed++;
+                ini.SetString(l.section.c_str(), l.key.c_str(), l.value);
+            }
+            ApplyModernOptions();
+            ApplyColours();
+            const std::string& name = p.Name(res.EngineLanguage()).empty() ? presetFiles[at].stem().string() : p.Name(res.EngineLanguage());
+            presetDone = enginetext::FillText(res.String(enginetext::PrDone), name);
+            SDL_Log("Presets: %s (%s), %zu lines, %d settings changed", name.c_str(), presetFiles[at].string().c_str(), p.lines.size(), changed);
+            ShowMenu(PresetsMenu(), CmdOptions);
+            return true;
+        }
         const int preset = std::clamp(command.param, 0, 2);
         int changed = 0;
         for (const settingstable::Setting& s : settingstable::Settings)

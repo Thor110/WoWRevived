@@ -633,6 +633,8 @@ namespace wow
         std::unique_ptr<Screen> RestoreKeepMenu();
         bool PresetsCommand(const Command& command);
         std::string presetDone;
+        std::vector<std::filesystem::path> presetFiles;     // (round 589) the Presets folders' files, in the menu's order
+        std::vector<std::filesystem::path> FindPresetFiles() const;
         bool restoreArmed = false;
         bool cleanArmed = false;        // (round 398) Clean up the kept copies clicked once      // (round 382) Restore every setting clicked once: the next click does it
         // (round 371, EarthEditor.cpp) the earth editor: the earth the settings make, drawn beside them, made again on

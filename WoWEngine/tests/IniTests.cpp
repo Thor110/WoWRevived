@@ -399,3 +399,27 @@ TEST("ride cameras: a type's section over [Default], auto and numbers, the seat 
     const Seat r = back.For(0x2D);
     CHECK(r.height.Text() == "auto+6" && r.forward.Text() == "12" && r.side == -3 && r.model);
 }
+
+#include "core/PresetFile.h"
+
+TEST("preset files (round 589): [Preset]'s name in each language, the base, every other section's lines in order")
+{
+    using namespace wow::presetfile;
+    const Preset p = Parse("\xEF\xBB\xBF; a comment\r\n[Preset]\r\nName = Modern game\r\nName.fr = Jeu moderne\r\nAbout = The modern game.\r\n"
+                           "Base = Defaults\r\n\r\n[Modern]\r\nBridge control = 1\r\n; Unlimited building = 1\r\nPod requests = 2\r\n"
+                           "[Tweak]\r\nPods = 12\r\nno equals sign here\r\n");
+    CHECK_EQ(p.Name(0), std::string("Modern game"));
+    CHECK_EQ(p.Name(1), std::string("Jeu moderne"));
+    CHECK_EQ(p.Name(2), std::string("Modern game"));        // (no German one: the English)
+    CHECK_EQ(p.About(4), std::string("The modern game."));
+    CHECK(p.base == Base::Defaults);
+    CHECK_EQ(p.lines.size(), size_t(3));
+    CHECK_EQ(p.lines[0].section, std::string("Modern"));
+    CHECK_EQ(p.lines[0].key, std::string("Bridge control"));
+    CHECK_EQ(p.lines[1].value, std::string("2"));
+    CHECK_EQ(p.lines[2].section, std::string("Tweak"));
+    CHECK_EQ(p.lines[2].value, std::string("12"));
+    CHECK(Parse("[Preset]\nBase = original\n").base == Base::Original);
+    CHECK(Parse("[Preset]\nBase = whatever\n").base == Base::None);
+    CHECK(Parse("Bridge control = 1\n").lines.empty());     // (outside any section: skipped)
+}

@@ -410,6 +410,11 @@ def main():
             (out / 'Menus').mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, out / 'Menus' / source.name)
             print('  Menus/' + source.name)
+    # (round 589, V034-PLAN.md 7.7) the preset files (the Modern game), in the main folder's Presets
+    for source in sorted((ROOT / 'resources' / 'Presets').glob('*.txt')):
+        (out / 'Presets').mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, out / 'Presets' / source.name)
+        print('  Presets/' + source.name)
     # (round 558) the playlist no longer shipped: the install writes it (src/install/Installer.cpp, WritePlaylist)
     for extra in ('wotw-man-english-v1.pdf', 'wotw-man-german-v1.pdf', 'wotw-man-spanish-v1.pdf'):
         source = ROOT / 'resources' / extra

@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 589) Game Options, Presets: Modern game is a row (its tool tip says what it turns on). Click it: "Set:
+  Modern game"; Modern Gameplay shows Carrying research on, Bridge control on, Pod requests 2. Copy Presets\Modern.txt
+  to Mine.txt, change its Name: back to Presets, a row Mine. In French, the row reads Jeu moderne.
 - [ ] (round 588) Skirmish, a random campaign, More choices: Pods and A pod every (hours) step through as the
   settings, then their values; the seed line shows pods= and podhours=. Start it: the log says "The game's own pods"
   and "War map: N pods, one every H hours"; SaveGame has <save>.pods. Load it later: the same line in the log.

@@ -1,0 +1,47 @@
+; Presets\Modern.txt (round 589, V034-PLAN.md 7.7): the Modern game, one choice on Game Options, Presets that turns
+; on the improvements meant as the modern game, from WoW Engine's defaults. Every line is a setting of its own in
+; WoWRevived.ini and on its menu, so each can still be turned back afterwards. Change this file, or copy it under
+; another name, and the Presets menu shows it as it is (no restart). Presets\README.txt explains the form.
+
+[Preset]
+Name = Modern game
+Name.fr = Jeu moderne
+Name.de = Modernes Spiel
+Name.it = Gioco moderno
+Name.es = Juego moderno
+About = The modern game: carrying and its research, bridges that stay broken and can be fought over, upgrades that count in battle, the map's own buildings, pods asked for by research, and the conveniences.
+About.fr = Le jeu moderne : le transport et sa recherche, les ponts qui restent détruits et où l'on combat, les améliorations qui comptent en bataille, les bâtiments de la carte, les capsules demandées par la recherche, et les commodités.
+About.de = Das moderne Spiel: Tragen und seine Forschung, Brücken, die zerstört bleiben und umkämpft werden, Verbesserungen, die in der Schlacht zählen, die Gebäude der Karte, Kapseln per Forschung angefordert, und die Annehmlichkeiten.
+About.it = Il gioco moderno: il trasporto e la sua ricerca, i ponti che restano distrutti e dove si combatte, i potenziamenti che contano in battaglia, gli edifici della mappa, le capsule richieste con la ricerca, e le comodità.
+About.es = El juego moderno: el transporte y su investigación, puentes que siguen destruidos y donde se lucha, mejoras que cuentan en la batalla, los edificios del mapa, cápsulas pedidas con la investigación, y las comodidades.
+Base = defaults
+
+[Modern]
+; the battles
+Upgraded buildings in battle = 1
+Bridge control = 1
+Bridges stay broken = 1
+Scenery stays destroyed = 1
+Rebuild the sector's buildings = 1
+Build the map's own buildings = 1
+Placement hologram = 1
+Group icons = 1
+; carrying: the Martians' Flying Machines and the Humans' Ironclads and Balloons, by research (Landers, Handling)
+Flying machines carry = 1
+Boats carry = 1
+Balloons carry = 1
+Carrying research = 1
+Carried in battle = 1
+; the war map
+Building from the war map = 1
+Pod requests = 2
+War map status strip = 1
+12 o'clock = 1
+Research in pages = 1
+; the menus and the saves
+Sort saves = 1
+More save slots = 1
+
+; Left as they are (each the player's own choice, or not an improvement for everyone): Unlimited building and Undo
+; in play (they make the game easier), Enemy bases outlast their HQ (a different way to win), Side swap, Skip
+; briefings, Walk about, the difficulty and the computer player's depth.
