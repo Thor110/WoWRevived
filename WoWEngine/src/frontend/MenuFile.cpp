@@ -53,7 +53,7 @@ namespace wow
             if (!pages || menu.Buttons().empty()) return;
             int top = menu.Buttons()[0].rect.y, bottom = top;
             for (const Button& b : menu.Buttons()) { top = std::min(top, b.rect.y); bottom = std::max(bottom, b.rect.y + b.rect.h); }
-            const int room = MenuRoom("Menus file");
+            const int room = MenuRoom("Menus file", true);
             if (bottom - top <= room - 16) return;
             fit = menulayout::Parse(menulayout::Section(menu.Id(), "Menu", menu.RowKeys()));
             const menulayout::MenuSpec* own = fit.Find(menu.Id());
@@ -113,7 +113,7 @@ namespace wow
         }
         if (pages)
         {
-            ref.room = MenuRoom("Menus file");
+            ref.room = MenuRoom("Menus file", true);
             ref.pageCommand = CmdMenuFilePage;
             ref.nextPage = res.String(enginetext::NextPage);
         }

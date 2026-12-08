@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-602 (round 602, v0.3.4 update 602)
+
+- **Menus paged only when the screen needs it** (the owner: "the page system for the main menus / I thought it was supposed to only split them into pages if it was required for the given resolution? / For example Game Options has 2 pages, but doesn't need that on 1920x1080, it could quite happily have the extra 2 options in a single page at that resolution."): a menu's pages now follow the room the screen
+  gives the menus at its size and Menu scale, not 640 x 480's, so at 1920 x 1080 with the menus at 100% Game Options,
+  Modern Gameplay, Display Settings and the rest are a single page. At a Menu scale that leaves only 480 rows (225%
+  at 1080p) or at 640 x 480 they page as before. `[Menu pages] "Only when needed"` (on by default; Display
+  Settings, Menus paged only when needed) says which; off pages every menu as at 640 x 480. The lists (saves, mods,
+  keys and so on) keep to Longer menu pages as before.
+
 ## WoWEngine-update-601 (round 601, v0.3.4 update 601)
 
 - **No Tidy row once there's nothing to do** (the owner: "if all tidy operations are complete, we shouldn't show the "Tidy the install" button at all / if we ever add new tidy options, it can be gated behind a version number check and then it can check again at startup / otherwise it is just a button that does nothing 99% of the time other than tell users it is done"): the launcher's Options lists Tidy the install only

@@ -991,6 +991,10 @@ namespace wow
             m->WidenLast();
             m->SetLastTip(res.String(enginetext::MenuLayoutTip));
         }
+        // (round 602) menus split into pages only when the screen needs it
+        m->AddCheck(enginetext::PgNeededRow, ini.GetBool("Menu pages", "Only when needed", true),
+                    [this](Button& b) { ini.SetBool("Menu pages", "Only when needed", b.value != 0); });
+        m->SetLastTip(res.String(enginetext::PgNeededTip));
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();
         return m;
@@ -4612,13 +4616,17 @@ namespace wow
         return frameSettings;
     }
 
-    int FrontEnd::MenuRoom(const char* list) const
+    int FrontEnd::MenuRoom(const char* list, bool menu) const
     {
         // (round 506) an editor's list in an editor filling the window: as tall as the window; the AI and OJD editors'
         // lists, new to the rows a page, grow only then (Longer menu pages leaves them as they were)
         const bool whole = list && EditorList(list) && DrawSettings().editorWhole;
         const bool newList = list && (std::string_view(list) == "AI editor" || std::string_view(list) == "OJD editor");
-        if (!whole && (newList || !ini.GetBool("Modern", "Longer menu pages", false))) return 480;
+        // (round 602, the owner: "I thought it was supposed to only split them into pages if it was required for the given
+        // resolution?") a menu's own rows (menu: its pages and the room it's drawn in) take the screen's room with [Menu
+        // pages] "Only when needed" (1), Longer menu pages or not; lists keep to Longer menu pages
+        const bool menuRoom = menu && ini.GetBool("Menu pages", "Only when needed", true);
+        if (!whole && !menuRoom && (newList || !ini.GetBool("Modern", "Longer menu pages", false))) return 480;
         int w = 0, h = 0;
         ViewSize(w, h);         // (the size the picture is made at: menus are laid out before it's drawn)
         const int fit = std::min(w * 100 / 640, h * 100 / 480);
@@ -4746,7 +4754,7 @@ namespace wow
         const int p = std::min(percent, fit);
         if (p <= 100) return false;
         w = 640 * p / 100;
-        h = std::min(pictureH, MenuRoom() * p / 100);      // (round 465: taller with "Longer menu pages")
+        h = std::min(pictureH, MenuRoom(nullptr, true) * p / 100);      // (round 465: taller with "Longer menu pages")
         x = (pictureW - w) / 2;
         y = (pictureH - h) / 2;
         return true;

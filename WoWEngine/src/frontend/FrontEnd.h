@@ -788,7 +788,8 @@ namespace wow
         // its own count at 480, more as the room grows (each extra row the tallest row's height)
         // (round 468) with a list: its own room first ("<list> room", the ini's then a mod's), for a screen whose backdrop
         // differs
-        int MenuRoom(const char* list = nullptr) const;
+        // (round 602) menu: for a menu's own rows ([Menu pages] "Only when needed": the screen's room without Longer menu pages)
+        int MenuRoom(const char* list = nullptr, bool menu = false) const;
         // (round 466) [Menu pages] "Rows" caps every list's page, "<list> rows" one list's ("Saves", "Campaigns", "Mods",
         // "Keys", "Save editor", "Units", "Research", "Seed keys"), whether or not the pages are longer; at least 1
         int PageRows(int base, const char* list = nullptr) const;

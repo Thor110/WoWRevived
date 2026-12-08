@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 602
+
+(The owner: "the page system for the main menus / I thought it was supposed to only split them into pages if it was required for the given resolution? / For example Game Options has 2 pages, but doesn't need that on 1920x1080, it could quite happily have the extra 2 options in a single page at that resolution.")
+
+- **Why it paged**: round 592 split any menu taller than MenuRoom, and MenuRoom gave the screen's room only with
+  [Modern] "Longer menu pages" on (off by default; round 465 made it for the lists), else 480. So every menu paged as
+  at 640 x 480, whatever the screen.
+- **The fix**: MenuRoom takes a "menu" flag for a menu's own rows: the Menus file's pages and the area the menu is
+  drawn in (MenuArea). With [Menu pages] "Only when needed" (1) those take the screen's room at its size and Menu scale
+  without Longer menu pages; the lists, and the extras that appear "where the menu has room" (Skirmish's saved seeds,
+  Carrying's help text), stay on Longer menu pages, so nothing else on the menus changes by default. [Menu pages]
+  "Room" and a mod's "menu room" still cap it, for a backdrop with a lamp to keep clear of.
+- **The scale counts**: the room is in the menu's own pixels, so at 1920 x 1080 the menus at 100% have 1080 and at 225%
+  (the largest) 480: there it pages, since the rows really wouldn't fit. Tried: Game Options, Modern Gameplay and
+  Display Settings whole at 100%; Game Options paged at 225% and with the option off.
+
 ## Round 601
 
 (The owner: "if all tidy operations are complete, we shouldn't show the "Tidy the install" button at all / if we ever add new tidy options, it can be gated behind a version number check and then it can check again at startup / otherwise it is just a button that does nothing 99% of the time other than tell users it is done")

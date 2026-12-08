@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 602) At 1920 x 1080 with Menu scale 100%: Game Options, Modern Gameplay, Display Settings, Modern
+  Options are one page (no Next Page). Menu scale 225%: Game Options pages again. Display Settings, Menus paged only
+  when needed off: pages as at 640 x 480. At 640 x 480 nothing changes.
 - [ ] (round 601) The launcher's Options on an install with FLAC music and Dat.wow packed: no Tidy row (Back right
   under Language). In WoWRevived.ini set [Install] Tidied=0 and put a file named x.part in the game's folder: the row
   is back as Tidy the install; click it, the row goes and Tidied=1. Play a game, restart the launcher: still no row.

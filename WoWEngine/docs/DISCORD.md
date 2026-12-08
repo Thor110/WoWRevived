@@ -301,3 +301,4 @@ new lines go at the end.
 - Fixed: See them on their models (Colours) no longer stops the music.
 - Dump the game for reskinning shows its progress (with Cancel) and now writes readable files: models as OBJ, sprites, maps and palettes as PNG, the game's tables as text.
 - The launcher's Tidy the install row now disappears once there's nothing left to tidy or shrink, and only comes back if a later update adds new tidying.
+- Menus now only split into pages when your screen needs it: at 1920x1080 Game Options and the rest are one page again (Display Settings, Menus paged only when needed).
