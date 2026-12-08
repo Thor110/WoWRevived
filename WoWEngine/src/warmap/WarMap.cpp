@@ -3156,6 +3156,7 @@ namespace wow
         case ResourceAlert: return Option("Resource Alert", true);
         case CommandCentreBuilt: return Option("Command Centre Built", false);
         case EnteringNeutralSector: return Option("Entered Neutral Sector", false);
+        case SceneryRebuilt: case PodCleared: return Option("Scenery Rebuilt", false);   // (round 582)
         default: return false;
         }
     }
@@ -3292,6 +3293,19 @@ namespace wow
             SetView(1);
             Log(line);
             if (!match) podFlag[size_t(sector)] = false;
+            break;
+        }
+        // (round 582, V034-PLAN.md 5.13: the hooks' scenery events) the war map's messages say each; a rebuilt piece
+        // and a cleared wreck open a box too with [Event] "Scenery Rebuilt" on
+        case SceneryFell:
+        case SceneryRebuilt:
+        case PodCleared:
+        {
+            char text[256];
+            if (event == SceneryFell) std::snprintf(text, sizeof text, res.String(enginetext::MbFell).c_str(), name(param).c_str(), std::atoi(eventText.c_str()));
+            else std::snprintf(text, sizeof text, res.String(event == PodCleared ? enginetext::MbPodCleared : enginetext::MbRebuilt).c_str(), name(param).c_str());
+            if (event != SceneryFell && Option("Scenery Rebuilt", false)) OpenBox(text, param, {}, 0x8122);
+            Log(text);
             break;
         }
         case EndGameWon: // 0x41F400: "Victory is ours!", sound 0x13E; the world stops and the game hears 0x80FE with
@@ -5118,6 +5132,20 @@ namespace wow
             else if (Theirs(s)) theirs += " " + std::to_string(s) + " " + name(s) + ",";
         }
         out += "your sectors:" + mine + "\nthe other side's:" + theirs + "\n";
+        // (round 582, the hooks' scenery events) what stays down, for an agent: [Modern] "Scenery stays destroyed"
+        if (sceneryStays && !fallenScenery.empty())
+        {
+            out += "scenery down:";
+            for (const auto& [sector, list] : fallenScenery)
+            {
+                int pods = 0;
+                for (const FallenPiece& f : list) pods += f.type < 0;
+                std::snprintf(line, sizeof line, " %d %s %d piece(s)%s,", sector, name(sector).c_str(), int(list.size()) - pods,
+                              pods ? (" and " + std::to_string(pods) + " pod(s)").c_str() : "");
+                out += line;
+            }
+            out += "\n";
+        }
         out += "your counters on screen (x,y the counter's middle, to click; * selected):\n";
         int listed = 0;
         for (size_t i = 0; i < counters.size(); i++)

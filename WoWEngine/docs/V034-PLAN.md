@@ -829,6 +829,10 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   - Done (round 581): "Scenery stays destroyed" and "Rebuild the sector's buildings" (SaveGame\<save>.scenery; 48
     hours a piece at the holder's building speed), on a new menu, The map's buildings, with the bridges' two rows. Not
     yet: the pods' craters, the scenery in the Build List, the hooks' scenery events.
+  - Done (round 582): the pods' craters (a standing pod kept, type -179, set down again without its blasts; the
+    scorch unfaded; a wreck cleared only by the Humans' economy) and the hooks' scenery events (WarMap's SceneryFell,
+    SceneryRebuilt, PodCleared, in the messages, a box with [Event] "Scenery Rebuilt", the agent's state). Not in the
+    seed line: what fell is the game's state, kept beside the save. Not yet: the scenery in the Build List.
 - [x] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
   the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed. Done (round
   578): Windows' `far` (windows.h's empty macro) in wowdump, every far/near renamed; macOS's dangling check in the AI

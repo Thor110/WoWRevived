@@ -42,7 +42,8 @@ file, a mod's `mod.txt` and a skirmish line can all carry it:
 - **Markers**: named places on the battle map or war map, drawn as the game's own icons (UI-ICONS.txt), shown on
   the mini-map, a script's to move.
 - **Rules**: `when <event> then <action>`, the events the game already raises (a unit lost, a sector taken, a pod
-  landed, research done, an hour struck) and the actions it already has (a message, units added, a sector's owner, a
+  landed, research done, an hour struck; round 582: scenery down, scenery rebuilt, a pod's wreck cleared, WarMap's
+  SceneryFell, SceneryRebuilt and PodCleared) and the actions it already has (a message, units added, a sector's owner, a
   speed, a sound, a movie).
 - **Repeating**: `repeat N` and `#` for the count; fractals and seeds as sources of places and numbers, so a script
   can lay out a hundred markers or a whole campaign's battles from one line.

@@ -278,3 +278,4 @@ new lines go at the end.
 - A replay can be joined part way: press Enter while it plays and the battle is yours from there, its record whole. F12 keeps any battle as a favourite, a campaign's too.
 - Carried units are seen with their carrier now: a Handling Machine slung under its Flying Machine, a unit on an Ironclad's deck. The Humans' Ironclads carry in skirmish battles too, and two battles to try carrying with each side are in the seed book (Skirmish, More choices, Seeds).
 - Houses, farms and woods destroyed in a sector's battles can stay destroyed (Modern Gameplay, The map's buildings), and a held sector's economy can rebuild them over the days.
+- With Scenery stays destroyed, a pod that lands stays where it came down, its crater with it, until the Humans clear it; the war map tells you what each battle knocked down and what's rebuilt.

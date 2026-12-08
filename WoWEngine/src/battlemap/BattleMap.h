@@ -675,7 +675,9 @@ namespace wow
         // 0x488070 + 0x488350 / 0x488200 (firer: a unit's group); a radius and power given (0x4880F0's +0xC8 /
         // +0xCA) in place of the type's
         void Explode(int type, int x, int y, int z, int firer = -1, int attacker = 0, int weapon = 0, int radiusAs = 0, int powerAs = 0);
-        void LandPod(const Landscape::Sun& sun, int atX = -1, int atY = -1);
+        // (round 582) blasts false: a pod kept from an earlier battle ([Modern] "Scenery stays destroyed"), put back
+        // where it stood, its crater already in the scorch
+        void LandPod(const Landscape::Sun& sun, int atX = -1, int atY = -1, bool blasts = true);
         // (round 373, the battle map editor: docs/MULTIVERSE.md "Battle map editor") the ground under the mouse raised,
         // lowered, flattened or turned to water or land, the map's patches made again; the land kept (Setup::groundEdited)
         void EditGround(int key);

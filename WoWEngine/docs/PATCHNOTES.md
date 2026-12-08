@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-582 (round 582, v0.3.4 update 582)
+
+- **The pods' craters kept** (V034-PLAN.md 5.13): with Scenery stays destroyed, a Martian pod that landed in a battle
+  and wasn't destroyed stands where it came down at the sector's next battles (no blast again), and the scorched
+  ground no longer fades between battles. With Rebuild the sector's buildings, a sector the Humans hold clears a pod's
+  wreck the same way it rebuilds a piece (48 hours at its building speed); the Martians' sectors keep theirs.
+- **The scenery's events**: the war map says what a battle knocked down ("Sector 24: 3 piece(s) of scenery down"),
+  each piece rebuilt and each wreck cleared, as events of the war map's own (the ones a script will hook, SCRIPTING.md).
+  **Tell me when scenery is rebuilt** on The map's buildings ([Event] "Scenery Rebuilt", 0) opens a box for them too.
+  An agent's state lists the scenery down, sector by sector.
+- Underneath: WarMap events SceneryFell, SceneryRebuilt, PodCleared (after the original's twenty); FallenPiece type
+  -179 a standing pod; RebuildScenery takes the first piece its holder can put right; BattleMap::LandPod(..., blasts),
+  the kept pods landed before the battle's own (its place kept as the deployment's centre), FallenScenery() handing
+  back the standing pods; the Damage Layer's fade skipped with setup.sceneryStays.
+
 ## WoWEngine-update-581 (round 581, v0.3.4 update 581)
 
 - **Scenery stays destroyed** (V034-PLAN.md 5.13): the houses, farms, woods and key buildings destroyed in a sector's

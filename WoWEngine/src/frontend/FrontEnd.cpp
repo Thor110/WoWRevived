@@ -979,18 +979,19 @@ namespace wow
     {
         auto m = MenuOver(CmdMapBuildings, previous, 1);
         m->AddHeadingText(res.String(enginetext::MbMenu));
-        struct Row { const char* name; bool on; int text, tip; };
+        struct Row { const char* section; const char* name; bool on; int text, tip; };
         const Row rows[] = {
-            { "Bridge control", false, enginetext::BridgesFireBack, enginetext::BridgesFireBack + enginetext::TipOffset },
-            { "Bridges stay broken", false, enginetext::BridgesStayBroken, enginetext::BridgesStayBroken + enginetext::TipOffset },
-            { "Scenery stays destroyed", false, enginetext::MbScenery, enginetext::MbSceneryTip },
-            { "Rebuild the sector's buildings", false, enginetext::MbRebuild, enginetext::MbRebuildTip },
+            { "Modern", "Bridge control", false, enginetext::BridgesFireBack, enginetext::BridgesFireBack + enginetext::TipOffset },
+            { "Modern", "Bridges stay broken", false, enginetext::BridgesStayBroken, enginetext::BridgesStayBroken + enginetext::TipOffset },
+            { "Modern", "Scenery stays destroyed", false, enginetext::MbScenery, enginetext::MbSceneryTip },
+            { "Modern", "Rebuild the sector's buildings", false, enginetext::MbRebuild, enginetext::MbRebuildTip },
+            { "Event", "Scenery Rebuilt", false, enginetext::MbEvent, enginetext::MbEventTip },     // (round 582)
         };
         for (const Row& o : rows)
         {
-            const bool on = std::string(o.name) == "Bridge control" ? BridgeControl() : ini.GetBool("Modern", o.name, o.on);
+            const bool on = std::string(o.name) == "Bridge control" ? BridgeControl() : ini.GetBool(o.section, o.name, o.on);
             m->AddCheck(0, on, [this, o](Button& b) {
-                ini.SetBool("Modern", o.name, b.value != 0);
+                ini.SetBool(o.section, o.name, b.value != 0);
                 ApplyModernOptions();
             });
             m->SetLastText("  " + res.String(o.text));

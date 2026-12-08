@@ -157,7 +157,8 @@ namespace wow
             if (s.clearDamage) std::fill(d.begin(), d.end(), uint8_t(0));
             if (s.damageWidth != land.Width() || s.damageHeight != land.Height() || d.size() != size_t(land.Width()) * size_t(land.Height()))
                 d.assign(size_t(land.Width()) * size_t(land.Height()), 0);
-            const int fade = s.damageDivisor ? 1000 / s.damageDivisor : 0;
+            // (round 582) with [Modern] "Scenery stays destroyed" the craters stay as deep as they were left
+            const int fade = s.damageDivisor && !s.sceneryStays ? 1000 / s.damageDivisor : 0;
             for (uint8_t& b : d) b = uint8_t(std::max(0, int(b) - fade));
             land.SetScorched(std::move(d));
         }
@@ -812,6 +813,18 @@ namespace wow
                     if (setup.groups[gi].list == list)
                         for (size_t i = 0; i < unitsOf(gi); i++)
                             if (const Unit& u = units[first[gi] + i]; u.x + u.y != 0.0f) StartUnit(first[gi] + i);
+        }
+        // (round 582, V034-PLAN.md 5.13) [Modern] "Scenery stays destroyed": the pods that landed in this sector's
+        // earlier battles and weren't destroyed stand where they came down (their place no deployment's centre)
+        if (setup.sceneryStays)
+        {
+            const int keepX = podX, keepY = podY;
+            int kept = 0;
+            for (const auto& f : setup.fallenScenery)
+                if (f[0] < 0) { LandPod(sun, f[1], f[2], false); kept++; }
+            podX = keepX;
+            podY = keepY;
+            if (kept) SDL_Log("Scenery stays destroyed: %d pod(s) from earlier battles standing", kept);
         }
         if (setup.pod) LandPod(sun);
         auto unit = [&](int type) -> const ObjOjd::UnitData* {
@@ -2335,7 +2348,7 @@ namespace wow
     // (0x4880F0); then WScenery's start (0x4896D0).
     // *Provisional*: the explosions' firer (the pod's type at +0xC4) isn't kept; its shadow parts and lights
     // aren't added; a hundred tries at most.
-    void BattleMap::LandPod(const Landscape::Sun& sun, int atX, int atY)
+    void BattleMap::LandPod(const Landscape::Sun& sun, int atX, int atY, bool blasts)
     {
         constexpr int Pod = 0xB3;
         auto u = setup.units->find(Pod);
@@ -2359,8 +2372,11 @@ namespace wow
         podX = int(x);
         podY = int(y);
         // the blasts first: the pod isn't in the world until its start (0x4896D0), so they don't reach it
-        Explode(0x3DA, int(x), int(y), 0);
-        Explode(0x3DA, int(x), int(y), 0, -1, 0, 0, 300, 300);
+        if (blasts)
+        {
+            Explode(0x3DA, int(x), int(y), 0);
+            Explode(0x3DA, int(x), int(y), 0, -1, 0, 0, 300, 300);
+        }
         const GType* g = res.FindGType(u->second.field28);
         if (g && g->gclass == 1)
         {
@@ -2750,6 +2766,9 @@ namespace wow
         if (!setup.sceneryStays) return out;
         for (const Circle& c : circles) if (c.fell) out.push_back({ c.type, c.x, c.y });
         for (const Prop& p : props) if (p.fell && p.keyX >= 0 && p.circle < 0) out.push_back({ p.type, p.keyX, p.keyY });
+        // (round 582) the landed pods still standing (this battle's and the kept ones; not the .nsb's own type 179s)
+        for (const Prop& p : props)
+            if (p.type == 0xB3 && p.keyX < 0 && p.circle < 0 && p.alive && !p.fell) out.push_back({ -0xB3, int(p.x), int(p.y) });
         if (Scaled()) for (auto& f : out) { f[1] = BackX(f[1]); f[2] = BackY(f[2]); }
         return out;
     }

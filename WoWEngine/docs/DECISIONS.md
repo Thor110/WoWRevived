@@ -2399,6 +2399,25 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 582
+
+- **The owner, this round: "excellent work, repo updated, continue with finishing up phase 5".** 5.13's rest, in two
+  rounds: the pods' craters and the hooks' scenery events now, the map's own buildings in the Build List next.
+- **A pod's crater is two things**: the scorch, which the save's Damage Layer already keeps but fades a little each
+  battle ([BattleMap] "Damage reduction divisor"), and the pod itself, which the original makes again only for the
+  battle it lands in. With Scenery stays destroyed both stay: the fade is skipped, and a pod still standing at a
+  battle's end is kept in the sector's list (type -179, so it can't be taken for a .nsb's own pod, type 179) and set
+  down again, without its blasts, before the battle's own pod lands, which stays the Martians' deployment centre.
+- **Only the Humans clear a wreck**: a pod in a Martian sector is theirs; the Humans' economy clears it as it rebuilds
+  a piece, the pieces the holder can put right taken first in their order.
+- **"Hookable" made concrete**: the game already raises its events in one place (WarMap::RaiseEvent, the original's
+  table), which is what SCRIPTING.md's `when <event> then <action>` will listen to; scenery down, rebuilt and a wreck
+  cleared are three more there, after the original's twenty so none of its numbers move. Each says itself in the war
+  map's messages; a box only with the new [Event] option, as the original's events have theirs. An agent sees the
+  sectors' scenery down in its state.
+- **Not in the seed line**: a seed line is how a game starts, and what fell is the game's state, kept beside the save
+  as the bridges' is. The settings stay out of network matches (round 581).
+
 ## Round 581
 
 - **The owner, this round: "excellent work, repo updated, continue, lets get phase 5 finished up".** 5.13 first (round

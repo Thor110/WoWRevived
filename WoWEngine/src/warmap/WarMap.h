@@ -495,6 +495,8 @@ namespace wow
         // "Rebuild the sector's buildings" the holder's economy puts it back one at a time, SceneryRebuildHours each
         // at the speed the holder builds there (the sector's resource ratio, as Produce), a sector nobody holds not
         // at all. The original builds every piece again at each battle (dat\<sector>.nsb isn't saved).
+        // (round 582) a negative type is a landed pod still standing there (-0xB3, its wreck and crater kept), which
+        // only the Humans' economy clears, the same hours a piece
         struct FallenPiece { int type = 0, x = 0, y = 0; float work = 0; };
         static constexpr int SceneryRebuildHours = 48;    // *provisional*: two days a piece
         void SetSceneryStaysDestroyed(bool on) { sceneryStays = on; }
@@ -1098,7 +1100,9 @@ namespace wow
         enum Event { BattleInSector = 0, ConstructionCompleted, UnitCompleted, ArrivedInSector, ResearchCompleted,
                      ResearchAvailable, ResearchAlert, ConstructorOnline, FacilityOnline, ConstructorIdle, FacilityIdle,
                      TravelInterrupted, PodLanded, ResourceWarning, ResourceAlert, CommandCentreBuilt,
-                     EnteringNeutralSector, UndefendedSectorLost, EndGameWon, EndGameLost };
+                     EnteringNeutralSector, UndefendedSectorLost, EndGameWon, EndGameLost,
+                     // (round 582, V034-PLAN.md 5.13: the hooks' scenery events) the engine's own, after the original's
+                     SceneryFell, SceneryRebuilt, PodCleared };
         // param: a sector, a counter (the object's), or as each event takes it; text: the research events' name
         void RaiseEvent(int event, int param, std::string text = {});
         void EventEffects(int event, int param);    // (update 282) a network match's, at once

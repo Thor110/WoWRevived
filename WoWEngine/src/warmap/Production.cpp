@@ -974,13 +974,18 @@ namespace wow
         if (!sceneryStays) return;
         std::vector<FallenPiece> now;
         const std::vector<FallenPiece>& before = fallenScenery[sector];
+        int fresh = 0;
         for (const auto& [type, x, y] : pieces)
         {
             FallenPiece f{ type, x, y, 0.0f };
-            for (const FallenPiece& o : before) if (o.type == type && o.x == x && o.y == y) f.work = o.work;
+            bool known = false;
+            for (const FallenPiece& o : before) if (o.type == type && o.x == x && o.y == y) { f.work = o.work; known = true; }
+            if (!known && type >= 0) fresh++;
             now.push_back(f);
         }
         SDL_Log("Scenery stays destroyed: sector %d, %zu piece(s) down", sector, now.size());
+        // (round 582, the hooks' scenery events) what this battle knocked down, as an event of the war map's
+        if (fresh > 0) RaiseEvent(SceneryFell, sector, std::to_string(fresh));
         if (now.empty()) fallenScenery.erase(sector);
         else fallenScenery[sector] = std::move(now);
     }
@@ -999,13 +1004,19 @@ namespace wow
         const size_t k = size_t(SlotBase(holder == SideOwner(true)));
         float m = resourceCheat ? 1.0f : r[k] * r[k + 1] * r[k + 2];
         if (!(m > 0.0f)) return;
-        FallenPiece& f = it->second.front();
+        // the first piece the holder can put right: a fallen one, or (round 582) a landed pod's wreck in the Humans'
+        auto piece = std::find_if(it->second.begin(), it->second.end(), [&](const FallenPiece& f) { return f.type >= 0 || holder == 0; });
+        if (piece == it->second.end()) return;
+        FallenPiece& f = *piece;
         f.work += float(hours) / m;
         if (f.work >= float(SceneryRebuildHours))
         {
-            SDL_Log("Scenery type %d at %d,%d in sector %d rebuilt", f.type, f.x, f.y, sector);
-            it->second.erase(it->second.begin());
+            const bool pod = f.type < 0;
+            if (pod) SDL_Log("Pod's wreck at %d,%d in sector %d cleared", f.x, f.y, sector);
+            else SDL_Log("Scenery type %d at %d,%d in sector %d rebuilt", f.type, f.x, f.y, sector);
+            it->second.erase(piece);
             if (it->second.empty()) fallenScenery.erase(it);
+            RaiseEvent(pod ? PodCleared : SceneryRebuilt, sector);
         }
     }
 

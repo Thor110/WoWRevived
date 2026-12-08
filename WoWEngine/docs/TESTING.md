@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 582) The map's buildings: Scenery stays destroyed and Tell me when scenery is rebuilt on. As the Martians,
+  land a pod in a Human sector and fight there without destroying it; fight there again: the pod stands where it came
+  down (the log: "1 pod(s) from earlier battles standing") and the scorch round it is as dark. The war map's messages
+  say "<sector>: n piece(s) of scenery down" after a battle; with Rebuild the sector's buildings, "scenery rebuilt" and
+  (in a Human sector) "a pod's wreck cleared", each with a box. The menu fits 640 x 480.
 - [ ] (round 581) Modern Gameplay, The map's buildings: Scenery stays destroyed on. Fight a battle where houses or woods
   fall, save, load, and fight in that sector again: what fell isn't there (the log: "Scenery stays destroyed: n of the
   sector's n fallen piece(s) left down"). With Rebuild the sector's buildings on, let the days pass on the war map in a
