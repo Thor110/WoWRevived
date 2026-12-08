@@ -327,6 +327,7 @@ namespace wow
     {
         if (arranged) return;
         arranged = true;
+        FitWidth();
         if (!layout || buttons.empty()) return;
         int left = buttons[0].rect.x, top = buttons[0].rect.y, right = left, bottom = top;
         for (const Button& b : buttons)
@@ -342,6 +343,61 @@ namespace wow
             if (layout & 2) b.rect.y = top + bottom - b.rect.y - b.rect.h;
         }
         rowsFlipped = (layout & 2) != 0;
+    }
+
+    // (round 592, V034-PLAN.md 7.4: every menu fits 640x480 in each language) a row whose words are wider than it:
+    // the rows as wide as the menu all widened together, centred where they were, as far as the screen less 8 on
+    // each side (their backing and control drawn widened, as Button::widen does); a menu with a text block (wrapped
+    // to the menu's width) or in columns isn't widened. What is still too wide is shortened with "...", the whole
+    // caption its tool tip
+    void Menu::FitWidth()
+    {
+        if (buttons.empty()) return;
+        auto widest = [&](const Button& b) {
+            const Font* font = res.GetFont(b.font);
+            int w = 0;
+            for (size_t start = 0; font;)
+            {
+                const size_t end = b.text.find('\n', start);
+                w = std::max(w, font->Measure(std::string_view(b.text).substr(start, end == std::string::npos ? std::string::npos : end - start)));
+                if (end == std::string::npos) break;
+                start = end + 1;
+            }
+            return w;
+        };
+        int left = buttons[0].rect.x, right = left + buttons[0].rect.w;
+        bool block = false;
+        for (const Button& b : buttons)
+        {
+            left = std::min(left, b.rect.x);
+            right = std::max(right, b.rect.x + b.rect.w);
+            if (b.tallGlass && !b.focusable) block = true;
+        }
+        const int panel = right - left;
+        auto full = [&](const Button& b) { return b.rect.x == left && b.rect.w == panel; };
+        int need = 0;
+        for (const Button& b : buttons)
+            if (full(b) && b.kind != Button::Kind::Edit && !b.text.empty())
+                need = std::max(need, widest(b) + (b.textOffset < 0 ? 0 : b.textOffset) + 28);
+        if (!block && need > panel)
+        {
+            const int to = std::min(need, ScreenW - 16);
+            const int grow = to - panel;
+            for (Button& b : buttons)
+                if (full(b)) { b.rect.x -= grow / 2; b.rect.w = to; b.widen = to; }
+        }
+        for (Button& b : buttons)
+        {
+            if (b.kind == Button::Kind::Edit || b.text.empty() || b.text.find('\n') != std::string::npos || (b.tallGlass && !b.focusable)) continue;
+            const Font* font = res.GetFont(b.font);
+            const int room = (b.textOffset < 0 ? b.rect.w : b.rect.w - b.textOffset) - 8;
+            if (!font || b.rect.w <= 0 || widest(b) <= room) continue;
+            if (b.tipText.empty() && !b.tooltip) b.tipText = b.text;
+            std::string t = b.text;
+            while (!t.empty() && font->Measure(t + "...") > room) t.pop_back();
+            while (!t.empty() && t.back() == ' ') t.pop_back();
+            b.text = t + "...";
+        }
     }
 
     // (round 559) a caption back to its string's id: the game's and the engine's strings, in the install's language,
@@ -428,8 +484,6 @@ namespace wow
         for (size_t i = 0; same && i < order.size(); i++) same = order[i] == int(i);
         for (const menulayout::Line& l : ref.spec->lines)
             if (!l.hidden && l.text.size() >= 2 && l.text.front() == '"' && l.text.back() == '"') same = false;
-        if (same) return;
-
         int top = buttons[0].rect.y, bottom = top, left = buttons[0].rect.x, right = left + buttons[0].rect.w;
         for (const Button& b : buttons)
         {
@@ -438,6 +492,8 @@ namespace wow
             left = std::min(left, b.rect.x);
             right = std::max(right, b.rect.x + b.rect.w);
         }
+        // (round 592) the same rows still go on pages where they're taller than the room
+        if (same && (ref.room <= 0 || !ref.pageCommand || bottom - top <= ref.room - 16)) return;
         lay = {};
         lay.middle = (top + bottom) / 2;
 

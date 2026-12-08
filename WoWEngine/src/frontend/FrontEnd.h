@@ -325,6 +325,8 @@ namespace wow
         std::string RulesFingerprint() const;
         std::string DataFingerprint() const;
         std::string SeasonToday() const;
+        // (round 592) a path as the player is shown it: from the game folder where it is in it (short enough for a menu at 640x480)
+        std::string ShownPath(const std::string& path) const;
         std::string HdMoviesLink(std::string& language) const;   // (round 431, Mods.cpp)
         struct FrameSettings { uint64_t generation = 0; std::string colourVision; int menuScale = 100, hudScale = 100, hudLayout = 0, menuLayout = 0; bool editorWhole = false; hud::Offsets hudOffsets; };
         mutable FrameSettings frameSettings;

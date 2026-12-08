@@ -5,7 +5,11 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_keycode.h>
 
+#include <SDL3/SDL_log.h>
 #include <algorithm>
+#include <cstdlib>
+#include <set>
+#include <string>
 
 namespace wow
 {
@@ -87,12 +91,14 @@ namespace wow
             if (b.tallGlass && !b.focusable) canvas.DrawSpriteMiddle(b.glass, glassFrame, b.rect.x, b.rect.y, b.rect.h, Canvas::Blend::Translucent);
             else if (b.tallGlass && b.rect.h > glass.h) canvas.DrawSpriteTaller(b.glass, glassFrame, b.rect.x, b.rect.y, b.rect.h, Canvas::Blend::Translucent);
             else if (glass.w > b.rect.w) canvas.DrawSprite(b.glass, glassFrame, b.rect.x - (glass.w - b.rect.w) / 2, b.rect.y, 0, Canvas::Blend::Translucent);
-            else if (b.widen > b.rect.w)
+            else if (b.widen > b.rect.w || (b.widen > glass.w && glass.w > 0))
                 canvas.DrawSpriteWidened(b.glass, glassFrame, b.rect.x - (b.widen - b.rect.w) / 2, b.rect.y, b.widen, Canvas::Blend::Translucent);
             else canvas.DrawSprite(b.glass, glassFrame, b.rect.x, b.rect.y, 0, Canvas::Blend::Translucent);
         }
         // (MODERN: a row asked to be wider has its control widened the same way, so its outline meets its backing's)
-        if (b.plate && b.widen > b.rect.w) canvas.DrawSpriteWidened(b.plate, plateFrame, b.rect.x - (b.widen - b.rect.w) / 2, b.rect.y, b.widen);
+        // (round 592: or a row made wider than its control, Menu::FitWidth)
+        const int plateW = b.plate ? SpriteRect(b.plate, 0, 0).w : 0;
+        if (b.plate && (b.widen > b.rect.w || (b.widen > plateW && plateW > 0))) canvas.DrawSpriteWidened(b.plate, plateFrame, b.rect.x - (b.widen - b.rect.w) / 2, b.rect.y, b.widen);
         else if (b.plate) canvas.DrawSprite(b.plate, plateFrame, b.rect.x, b.rect.y);
         if (b.kind == Button::Kind::Edit)
         {
@@ -143,6 +149,32 @@ namespace wow
 
     void Screen::Draw(Canvas& canvas) const
     {
+        // (round 592, V034-PLAN.md 7.4, a developer's) WOWENGINE_MENU_CHECK set: a row's text wider than the row, or a
+        // row off the screen, said in the log, once each
+        static const bool check = std::getenv("WOWENGINE_MENU_CHECK") != nullptr;
+        if (check)
+        {
+            static std::set<std::string> said;
+            for (const Button& b : buttons)
+            {
+                if (!b.visible || b.text.empty()) continue;
+                const Font* font = res.GetFont(b.font);
+                int widest = 0;
+                for (size_t start = 0;;)
+                {
+                    const size_t end = b.text.find('\n', start);
+                    if (font) widest = std::max(widest, font->Measure(std::string_view(b.text).substr(start, end == std::string::npos ? std::string::npos : end - start)));
+                    if (end == std::string::npos) break;
+                    start = end + 1;
+                }
+                const int room = b.textOffset < 0 ? b.rect.w : b.rect.w - b.textOffset;
+                const bool wide = b.kind != Button::Kind::Edit && b.rect.w > 0 && widest > room;
+                const bool off = b.rect.y < 0 || b.rect.y + b.rect.h > canvas.Height() || b.rect.x < 0 || b.rect.x + b.rect.w > canvas.Width();
+                if ((wide || off) && said.insert(std::to_string(Id()) + "|" + b.text).second)
+                    SDL_Log("Menu check: screen 0x%X \"%s\" %s (text %d wide, the row %d,%d %dx%d)", unsigned(Id()), b.text.c_str(),
+                            wide ? "wider than its row" : "off the screen", widest, b.rect.x, b.rect.y, b.rect.w, b.rect.h);
+            }
+        }
         for (size_t i = 0; i < buttons.size(); i++)
             DrawButton(canvas, buttons[i], int(i) == selected && Usable(int(i)), int(i) == pressed);
     }

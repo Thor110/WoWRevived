@@ -288,3 +288,4 @@ new lines go at the end.
 - Presets: a Modern game preset turns on the modern game's improvements in one click (carrying and its research, bridges, scenery, pods by research and more); presets are text files in the Presets folder, so you can make your own.
 - Logs and tidying: WoWEngine.log now says each setting you change and which folders were used, and Presets' Clean up (and the launcher's Options, Tidy the install) takes away only old logs and half-written files, leaving your kept copies and the original game's files alone.
 - Faster battles: a crowded battle does less than half the work it did, an ordinary one about a quarter, with every battle playing out exactly as before.
+- Menus in every language: every menu now fits a 640x480 screen in English, French, German, Italian and Spanish; long menus get a Next page row, and menus with long captions widen to fit.

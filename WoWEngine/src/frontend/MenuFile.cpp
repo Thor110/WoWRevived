@@ -45,7 +45,30 @@ namespace wow
     {
         menu.KeepEngineRows();      // (round 586: for the menu editor to lay it out again)
         const int mode = ini.GetInt("Modern", "Menus file", 1);
-        if (mode <= 0) return;
+        const bool pages = ini.GetBool("Modern", "Menus file pages", true);
+        // (round 592, V034-PLAN.md 7.4: every menu fits 640x480 in each language) a menu taller than the room is put on
+        // pages whether the file has its section or not (or isn't read): its own rows, as the engine made them
+        menulayout::File fit;
+        auto fitOnly = [&]() {
+            if (!pages || menu.Buttons().empty()) return;
+            int top = menu.Buttons()[0].rect.y, bottom = top;
+            for (const Button& b : menu.Buttons()) { top = std::min(top, b.rect.y); bottom = std::max(bottom, b.rect.y + b.rect.h); }
+            const int room = MenuRoom("Menus file");
+            if (bottom - top <= room - 16) return;
+            fit = menulayout::Parse(menulayout::Section(menu.Id(), "Menu", menu.RowKeys()));
+            const menulayout::MenuSpec* own = fit.Find(menu.Id());
+            if (!own) return;
+            MenuSpecRef ref;
+            ref.spec = own;
+            ref.command = CmdMenuFileRow;
+            ref.room = room;
+            ref.pageCommand = CmdMenuFilePage;
+            ref.nextPage = res.String(enginetext::NextPage);
+            menuFileRows.clear();
+            menu.ApplyLayout(ref);
+            if (auto page = menuFilePage.find(menu.Id()); page != menuFilePage.end()) menu.ToLayoutPage(page->second);
+        };
+        if (mode <= 0) { fitOnly(); return; }
         bool own = true;
         const std::optional<fs::path> path = MenuFilePath(own);
         std::string text;
@@ -60,18 +83,22 @@ namespace wow
         const menulayout::MenuSpec* spec = file.Find(menu.Id());
         if (!spec)
         {
-            if (mode != 1 || !own) return;
             // the menu's section written as the engine has it: its heading (the first row, if it takes no input) its name
             const auto rows = menu.RowKeys();
-            if (rows.empty()) return;
-            std::string name = menu.Buttons().empty() || menu.Buttons()[0].focusable ? "Menu" : rows[0].second;
-            for (char& c : name) if (c == '[' || c == ']' || c == '\n') c = ' ';
-            const fs::path out = path ? *path : files.Root() / "WoWEngine.ini";
-            std::ofstream write(out, std::ios::binary | std::ios::app);
-            if (!write) return;
-            if (!path) write << menulayout::Header();
-            write << menulayout::Section(menu.Id(), name, rows);
-            SDL_Log("Menus file: menu 0x%X written to %s", menu.Id(), out.string().c_str());
+            if (mode == 1 && own && !rows.empty())
+            {
+                std::string name = menu.Buttons().empty() || menu.Buttons()[0].focusable ? "Menu" : rows[0].second;
+                for (char& c : name) if (c == '[' || c == ']' || c == '\n') c = ' ';
+                const fs::path out = path ? *path : files.Root() / "WoWEngine.ini";
+                std::ofstream write(out, std::ios::binary | std::ios::app);
+                if (write)
+                {
+                    if (!path) write << menulayout::Header();
+                    write << menulayout::Section(menu.Id(), name, rows);
+                    SDL_Log("Menus file: menu 0x%X written to %s", menu.Id(), out.string().c_str());
+                }
+            }
+            fitOnly();
             return;
         }
         MenuSpecRef ref;
@@ -84,7 +111,7 @@ namespace wow
             menuFileRows.push_back({ l.text, l.action });
             ref.added.push_back({ MenuFileCaption(menuFileRows.back()), int(menuFileRows.size() - 1) });
         }
-        if (ini.GetBool("Modern", "Menus file pages", true))
+        if (pages)
         {
             ref.room = MenuRoom("Menus file");
             ref.pageCommand = CmdMenuFilePage;

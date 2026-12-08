@@ -315,6 +315,31 @@ namespace wow
     void WarMap::Log(std::string text)
     {
         SDL_Log("War map message: %s", text.c_str());
+        // (round 592, V034-PLAN.md 7.4) a message wider than the list's room on a 640 wide screen (from its left, 0x28, to
+        // the globe and clock's panel at 520) goes on as many lines as it takes (the editor's longer notes, in each
+        // language), each line a message of its own
+        constexpr int Room = 520 - 0x28;
+        if (const Font* font = res.GetFont(0x72); font && text.find('\n') == std::string::npos && font->Measure(text) > Room)
+        {
+            const std::string wrapped = WrapText(*font, text, Room);
+            if (wrapped.find('\n') != std::string::npos)
+            {
+                size_t start = 0;
+                while (start <= wrapped.size())
+                {
+                    size_t end = wrapped.find('\n', start);
+                    if (end == std::string::npos) end = wrapped.size();
+                    if (end > start) AddLogLine(wrapped.substr(start, end - start));
+                    start = end + 1;
+                }
+                return;
+            }
+        }
+        AddLogLine(std::move(text));
+    }
+
+    void WarMap::AddLogLine(std::string text)
+    {
         // 0x420DA0: at most 10 lines (0x4BA4FC), gone ones included, so the oldest goes; each lives 5 x 30 updates
         if (log.size() >= 10)
         {

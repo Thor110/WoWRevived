@@ -374,6 +374,7 @@ namespace wow
         void UseSave(SaveFile save);
         bool CanSave() const { return save.has_value(); }
         void Message(std::string text) { Log(std::move(text)); }
+        void AddLogLine(std::string text);    // (round 592) one line of the message list
         // (update 298, docs/PLAYTEST.md) what an agent playing headless is told after each turn: the date, the
         // view, the box, the latest messages, the selection and this player's counters with their screen points
         std::string AgentSummary() const;

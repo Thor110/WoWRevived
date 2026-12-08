@@ -102,6 +102,17 @@ namespace wow
         return out;
     }
 
+    std::string FrontEnd::ShownPath(const std::string& path) const
+    {
+        std::error_code ec;
+        const std::filesystem::path p(path), root = std::filesystem::weakly_canonical(files.Root(), ec);
+        const std::filesystem::path full = std::filesystem::weakly_canonical(p, ec);
+        if (ec || root.empty()) return path;
+        std::filesystem::path rel = full.lexically_relative(root);
+        if (rel.empty() || *rel.begin() == "..") return path;
+        return rel.make_preferred().string();
+    }
+
     // (round 431, the owner: the HD movies "accessible in game as well ... in case people skip past it") the link for
     // this install's release in HD-MOVIES.txt beside the programs (the launcher's own list), while no .mp4 is in
     // FMV-Human yet; "" otherwise

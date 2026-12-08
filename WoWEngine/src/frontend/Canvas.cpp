@@ -1,7 +1,11 @@
 #include "frontend/Canvas.h"
 
+#include <SDL3/SDL_log.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <set>
+#include <string>
 #include <vector>
 
 namespace wow
@@ -121,12 +125,16 @@ namespace wow
             return true;
         };
         int at = w / 2;
-        for (int d = 0; d < w; d++)
+        bool found = false;
+        for (int d = 0; d < w && !found; d++)
         {
-            if (clean(w / 2 + d)) { at = w / 2 + d; break; }
-            if (clean(w / 2 - d)) { at = w / 2 - d; break; }
+            if (clean(w / 2 + d)) { at = w / 2 + d; found = true; }
+            else if (clean(w / 2 - d)) { at = w / 2 - d; found = true; }
         }
         at = std::clamp(at, std::min(extra, w), w);
+        // (round 592) widened by more than a clean run holds (over half again its width, Menu::FitWidth): its middle
+        // column drawn out across the extra, so its ends (a check box's box) stay where they are and aren't repeated
+        if (!found) at = w / 2;
         IndexedImage wide;
         wide.width = toWidth;
         wide.height = h;
@@ -136,7 +144,7 @@ namespace wow
             const uint8_t* src = image->pixels.data() + size_t(r) * size_t(w);
             uint8_t* dst = wide.pixels.data() + size_t(r) * size_t(toWidth);
             for (int c = 0; c < at; c++) dst[c] = src[c];
-            for (int c = 0; c < extra; c++) dst[at + c] = src[std::max(0, at - extra) + c % std::max(1, std::min(extra, at))];
+            for (int c = 0; c < extra; c++) dst[at + c] = found ? src[std::max(0, at - extra) + c % std::max(1, std::min(extra, at))] : src[at];
             for (int c = at; c < w; c++) dst[extra + c] = src[c];
         }
         DrawImage(wide, shade->Level(0), x - g->hotX, y - g->hotY, blend);
@@ -241,6 +249,15 @@ namespace wow
             if (flags & TextRight) x = box.x + box.w - lineWidth;
             else if ((flags & TextCentreX) && box.w == 0) x += -(widest >> 1) + (widest - lineWidth) / 2;
             else if (flags & TextCentreX) x += (box.w - lineWidth) / 2;
+            // (round 592, V034-PLAN.md 7.4, a developer's) WOWENGINE_MENU_CHECK set: a line drawn off the screen said in
+            // the log, once each
+            static const bool check = std::getenv("WOWENGINE_MENU_CHECK") != nullptr;
+            if (check && !line.empty() && (x < 0 || x + lineWidth > width || y < 0 || y + font->Height() > height))
+            {
+                static std::set<std::string> said;
+                if (said.insert(std::string(line)).second)
+                    SDL_Log("Menu check: \"%.*s\" off the screen at %d,%d (%d wide, the screen %dx%d)", int(line.size()), line.data(), x, y, lineWidth, width, height);
+            }
 
             for (char c : line)
             {
@@ -269,6 +286,14 @@ namespace wow
     // more, or after a '\n', the line ends: the text from the line's start to just before the word, less the spaces
     // (and line breaks) before it, then a '\n'; the next line starts at the word, and the sum goes back to 0 as the
     // scan goes on from there. Runs of spaces inside a line are kept.
+    std::string FitLine(const Font& font, std::string text, int width)
+    {
+        if (font.Measure(text) <= width) return text;
+        while (!text.empty() && font.Measure(text + "...") > width) text.pop_back();
+        while (!text.empty() && text.back() == ' ') text.pop_back();
+        return text + "...";
+    }
+
     std::string WrapText(const Font& font, std::string_view text, int width)
     {
         auto charWidth = [&](unsigned char c) { return c <= 0x1F ? 0 : font.Measure(std::string_view(reinterpret_cast<const char*>(&c), 1)); };

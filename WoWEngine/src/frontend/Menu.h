@@ -138,6 +138,7 @@ namespace wow
         // it leaves goes back to "Menu Items".
         void Update() override;
         void Arrange();             // (round 504) the menu's rows mirrored / flipped once, as Menu::layout says
+        void FitWidth();            // (round 592) a row wider than the menu: the menu widened, else the row shortened
         bool arranged = false;
 
         const MenuColours& TextColours() const { return colours; }     // (round 403: for screens drawing beside a menu)

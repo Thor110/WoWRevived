@@ -909,7 +909,7 @@ namespace wow::enginetext
         { DrEditors, { "Editors", "Éditeurs", "Editoren", "Editor", "Editores" } },
         { DrHomeSetH, { "The Humans' home: sector %s. Ctrl+Z puts it back.", "Base des Humains : secteur %s. Ctrl+Z annule.", "Heimat der Menschen: Sektor %s. Strg+Z macht es rückgängig.", "Base degli Umani: settore %s. Ctrl+Z annulla.", "Base de los humanos: sector %s. Ctrl+Z lo deshace." } },
         { DrHomeSetM, { "The Martians' home: sector %s. Ctrl+Z puts it back.", "Base des Martiens : secteur %s. Ctrl+Z annule.", "Heimat der Marsianer: Sektor %s. Strg+Z macht es rückgängig.", "Base dei Marziani: settore %s. Ctrl+Z annulla.", "Base de los marcianos: sector %s. Ctrl+Z lo deshace." } },
-        { DrNewSeedDone, { "A new seed's earth: %s. Ctrl+Z goes back to the one before.", "La terre d'une nouvelle graine : %s. Ctrl+Z revient à la précédente.", "Die Erde eines neuen Startwerts: %s. Strg+Z geht zur vorigen zurück.", "La terra di un nuovo seme: %s. Ctrl+Z torna alla precedente.", "La tierra de una nueva semilla: %s. Ctrl+Z vuelve a la anterior." } },
+        { DrNewSeedDone, { "A new seed's earth: %s. Ctrl+Z goes back to the one before.", "La terre d'une nouvelle graine : %s. Ctrl+Z revient à la précédente.", "Neuer Startwert: %s. Strg+Z geht zur vorigen Erde zurück.", "La terra di un nuovo seme: %s. Ctrl+Z torna alla precedente.", "La tierra de una nueva semilla: %s. Ctrl+Z vuelve a la anterior." } },
         // (round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they all need binding together ... perhaps
         // F1 / F2 / F3 like the economies in the warmap") the editors, each a key from any of the others
         { EdsHeading, { "Editors", "Éditeurs", "Editoren", "Editor", "Editores" } },

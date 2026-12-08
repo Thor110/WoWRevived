@@ -307,7 +307,7 @@ namespace wow
             std::string where;
             if (SavesRefused(&unitRecordsNote)) { Show(UnitRecordsMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveUnitEditsMod(where);
-            unitRecordsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            unitRecordsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), ShownPath(where)) : where;
             Show(UnitRecordsMenu(command.param));
             return true;
         }
@@ -338,7 +338,7 @@ namespace wow
             std::string where;
             if (SavesRefused(&textsNote)) { Show(TextsMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveTextEditsMod(where);
-            textsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            textsNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), ShownPath(where)) : where;
             Show(TextsMenu(command.param));
             return true;
         }
@@ -352,7 +352,7 @@ namespace wow
             std::string where;
             if (SavesRefused(&aiTablesNote)) { Show(AiTablesMenu(command.param)); return true; }     // (round 491) not in a replay
             const bool saved = SaveAiEditsMod(where);
-            aiTablesNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), where) : where;
+            aiTablesNote = saved ? enginetext::FillText(res.String(enginetext::UrSaved), ShownPath(where)) : where;
             Show(AiTablesMenu(command.param));
             return true;
         }

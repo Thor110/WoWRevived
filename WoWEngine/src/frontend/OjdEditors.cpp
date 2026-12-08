@@ -466,7 +466,7 @@ namespace wow
                     std::ofstream about(mod / "mod.txt", std::ios::binary);
                     about << "name = " << ModOf(kind) << "\r\nabout = " << name << " changed in the engine's " << ModOf(kind) << "\r\n";
                 }
-                ed.note = out ? enginetext::FillText(res.String(enginetext::UrSaved), mod.string()) + " " + res.String(enginetext::OdNextStart) : "can't write " + mod.string();
+                ed.note = out ? enginetext::FillText(res.String(enginetext::UrSaved), ShownPath(mod.string())) + " " + res.String(enginetext::OdNextStart) : "can't write " + mod.string();
                 if (out) ed.changed = false;
                 SDL_Log("OJD editors: %s saved as a mod, %s", name, mod.string().c_str());
                 break;

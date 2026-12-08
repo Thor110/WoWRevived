@@ -2399,6 +2399,26 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 592
+
+- **7.4's menus, from the owner**: "do the remainder of what you can before we get to the parts that need my input".
+  The manuals are the owner's (they come from the game's own); the menus are checked by the engine itself: a check
+  behind WOWENGINE_MENU_CHECK logs a row wider than its row, or text off the screen, and every 0x90 menu was opened in
+  each language at 640x480 (the menu standard: "everything fits 640x480").
+- **General fixes, not menu by menu**: three causes covered all 125 findings: menus taller than the screen (paged the way
+  WoWEngine.ini's layouts already were, now for any menu), rows wider than the menu (the menu widened, its backings
+  drawn out from the middle column so a check box isn't repeated; "..." and the whole caption as the tool tip only
+  where it can't widen) and long one-line notes (war map messages wrapped, a status line shortened, a path shown from
+  the game folder).
+- **The check on a copy**: the first sweep ran on the test install and opened 0x9078 (the HD movies), which starts the
+  launcher: it fetched the HD movies and wrote the install's language's TEXT.ojd, and other rows saved mods and seeds.
+  All of it was taken out again; tools/menu-check.sh now works on a copy (the large folders linked, hard-linked files
+  copied) and leaves 0x9078 out, and the install was compared before and after.
+- **Queued after Phase 7, from the owner**: the health boxes in rows of five ("stacking them in rows of 5 below the unit
+  itself, ensuring that every health bar box is shown", TASKLIST H1) and a player's report: "when I was using the
+  editor to move Martian units about, exited the campaign and reloaded it, I suddenly somehow, gained control of those
+  Martian units while still playing the Human campaign" (TASKLIST B1).
+
 ## Round 591
 
 - **The rest of Phase 7 first, from the owner**: "excellent work, repo updated, do the remainder of what you can before

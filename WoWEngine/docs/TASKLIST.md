@@ -1123,6 +1123,9 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   (they move inside a tick, so kept as they move), a unit's model posed again only when something it's posed from has
   changed (WofInstance::Transform and Walk, now a quarter of a crowded battle), FogReveal, an id-to-index map for
   units, the group icons per tick, the scaled HUD's passes, the frame not redrawn when nothing has changed
+- [ ] B1. A player's report (round 592, queued after the Phase 7 rounds): "when I was using the editor to move Martian
+  units about, exited the campaign and reloaded it, I suddenly somehow, gained control of those Martian units while
+  still playing the Human campaign"
 - [ ] H1. Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
   health bar boxes start to overlap ... this could be easily resolved by stacking them in rows of 5 below the unit
   itself, ensuring that every health bar box is shown ... make sure that many groups and many units can scale

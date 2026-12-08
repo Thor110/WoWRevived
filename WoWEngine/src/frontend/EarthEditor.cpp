@@ -1362,6 +1362,7 @@ namespace wow
                 std::string line = enginetext::FillText(enginetext::FillText(enginetext::FillText(enginetext::FillText(statusText,
                     Name(colour)), std::to_string(R())), under), std::to_string(Count()));
                 if (!note.empty()) line = note;
+                if (font) line = FitLine(*font, std::move(line), cw - 16);     // (round 592: one line, in each language)
                 canvas.DrawString(0x73, line, Rect{ -ox + 8, -oy + FootTop() + 3, cw - 16, 18 }, 0);
                 canvas.DrawString(0x73, font ? WrapText(*font, help, cw - 16) : help, Rect{ -ox + 8, -oy + FootTop() + 22, cw - 16, Foot - 22 }, 0);
                 // (round 499) the right-click tool menu over everything: the plates, the one under the mouse lit

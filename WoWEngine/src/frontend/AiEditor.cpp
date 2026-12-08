@@ -449,7 +449,7 @@ namespace wow
                     std::ofstream about(mod / "mod.txt", std::ios::binary);
                     about << "name = AI editor\r\nabout = AI.ojd changed in the engine's AI editor\r\n";
                 }
-                aiOjdNote = out ? enginetext::FillText(res.String(enginetext::UrSaved), mod.string()) : "can't write " + mod.string();
+                aiOjdNote = out ? enginetext::FillText(res.String(enginetext::UrSaved), ShownPath(mod.string())) : "can't write " + mod.string();
                 SDL_Log("AI editor: saved as a mod, %s", mod.string().c_str());
                 break;
             }

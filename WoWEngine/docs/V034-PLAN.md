@@ -867,7 +867,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 - [x] 7.1 (round 588: 26 items, each ticked for what's done and its rest an item of its own; S5's seed-line pods finished) Every TASKLIST [~] item finished or split into what's left
 - [x] 7.2 The performance review's simulation findings (P2), crowded battles (29) (round 591: a crowded battle 53.0 to 22.1 billion instructions, an ordinary one about four times faster; the rest is TASKLIST P2b)
 - [x] 7.3 Logs that are always useful (R10), clean-up routines (F8) (round 590: each setting changed and the folders in the log; core/Tidy for the game and the launcher)
-- [ ] 7.4 Every menu in five languages at 640 x 480 (screenshots), the manuals (R8)
+- [~] 7.4 Every menu in five languages at 640 x 480 (screenshots), the manuals (R8) (round 592: the menus done, every 0x90 menu in each language fits, tools/menu-check.sh; the manuals are the owner's)
 - [ ] 7.5 The docs read through (R7): README section 15, each guide, the readmes shipped
 - [ ] 7.6 (round 564, the owner: "we could also restore old and cut abilities like human gas grenades could use the black
   smoke but make it green ... or whatever abilities or units make most sense to make from the cut units which I think

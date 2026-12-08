@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-592 (round 592, v0.3.4 update 592)
+
+- **Every menu fits 640x480 in each language** (V034-PLAN.md 7.4): every menu the engine opens (151 of them) was shown
+  in English, French, German, Italian and Spanish at 640x480 and its words checked against the screen; 125 rows and
+  lines didn't fit. Now none do:
+  - A menu taller than the screen (Skirmish, Create a campaign, the German Files menu) goes on pages with a Next page
+    row, the heading and the way back on each, as menus laid out by WoWEngine.ini already did.
+  - A row wider than its menu (Carrying in German, Pods in French, the saved seeds, the save editor's sides) widens the
+    whole menu to fit, as far as the screen allows; the rows' backings are drawn out from their middles, so a check
+    box stays at the left. Where a menu can't widen (a text block, two columns), the row ends in "..." and its tool tip
+    has the whole caption.
+  - War map messages too long for the line (the editor's note in French, German and Italian) go on more lines, short
+    of the globe and clock; the drawing screen's status line ends in "..." if it must, and its German new-seed note is
+    shorter; "Saved as a mod" names the file from the game folder (Mods\AI tables\ai.txt), not the whole path.
+  - For testers: `WOWENGINE_MENU_CHECK=1` logs anything that doesn't fit; `tools/menu-check.sh` runs the whole check
+    on a copy of the install.
+
 ## WoWEngine-update-591 (round 591, v0.3.4 update 591)
 
 - **Crowded battles faster** (V034-PLAN.md 7.2, TASKLIST P2 and 29), measured with callgrind on a crowded skirmish

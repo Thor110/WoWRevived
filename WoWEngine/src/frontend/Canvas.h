@@ -24,6 +24,8 @@ namespace wow
 
     // The game's word wrap (0x4161E0): text broken into lines no wider than width at spaces, keeping its own breaks
     std::string WrapText(const Font& font, std::string_view text, int width);
+    // (round 592) a line cut to the width with "..." at its end (as it was if it fits)
+    std::string FitLine(const Font& font, std::string text, int width);
 
     class Canvas
     {
