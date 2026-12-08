@@ -54,6 +54,8 @@ namespace wow
         auto u = setup.units->find(type);
         const int half = u == setup.units->end() ? 8 : u->second.currentHitPoints;   // the type's +0x46
         t.size = ((2 * half) + 14) & ~15;
+        // (round 583) scenery's ground is its own (Radius46), as the editor's footprint has it, not a hit point count
+        if (scenery) t.size = std::clamp(2 * Radius46(type), 16, 96);
         t.water = type >= 0x27 && type <= 0x29;     // the shipyards (+0x41)
         tool = t;
         dragging = boxActive = false;
@@ -99,6 +101,8 @@ namespace wow
                 const int kind = land.At(tx, ty).atm & 15;
                 t.ok = kind != Landscape::Impassable && !Landscape::IsWater(kind);
             }
+            // (round 583) in play only where a building of its size could stand (not on units or buildings)
+            if (t.ok && !setup.editor) t.ok = PostOk(t.cx, t.cy, t.size, false);
             return;
         }
         if (t.mode == 4) { t.ok = PostOk(t.cx, t.cy, t.size, t.water); return; }

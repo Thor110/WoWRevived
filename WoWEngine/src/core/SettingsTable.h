@@ -61,6 +61,7 @@ namespace wow::settingstable
         { "Modern", "Unlimited building", "0", "Your factories and construction vehicles ignore the per-sector limits (OBJ.ojd), except one command building per sector." },
         { "Modern", "Bridges stay broken", "0", "A destroyed bridge stays down until a construction vehicle in its sector, with nothing else to build,\nrebuilds it (4 days' work); kept beside the save as <save>.bridges. The original builds every bridge again at\neach battle." },
         { "Modern", "Scenery stays destroyed", "0", "(round 581) The battle maps' own scenery (houses, farms, woods, the key buildings) destroyed in a sector's battles\nstays down at its next battles, kept beside the save (SaveGame\\<save>.scenery: sector type x y work; type -179 a landed pod still standing, round 582),\nthe craters unfaded. Not in network matches. Modern Gameplay, The map's buildings." },
+        { "Modern", "Build the map's own buildings", "0", "(round 583) In a battle the player's construction vehicles' Build Lists end with the battle maps' own scenery (the\nediting Build Lists' scenery: houses, farms, lamps, trees, rocks; not the pod), set down at once by the placement tool\nwhere a building could stand, as a recorded order. With Scenery stays destroyed what's built stays at the sector's\nnext battles (its .scenery as -type). [Mods] \"Buildable scenery off\" leaves types out. Not in network matches.\nModern Gameplay, The map's buildings." },
         { "Modern", "Rebuild the sector's buildings", "0", "(round 581) With Scenery stays destroyed: a held sector's fallen scenery is rebuilt one piece at a time, 48 hours each\nat its holder's building speed there (the sector's resource ratios); nobody's sector, not at all. Modern Gameplay,\nThe map's buildings." },
         { "Modern", "Bridge control", "0", "Units crossing a bridge aim, return fire and take new orders (the original makes them wait until they're\noff it). Before update 249 this was \"Bridges fire back\", which is still read when this isn't set." },
         { "Modern", "Building from the war map", "0", "A construction vehicle's buildings can be ordered from the war map's Build List, each put on the first\nfree preset site (the computer player's, from AI.ojd) in the sector; for a type the sector's list has no site\nfor, the other side's site of the same kind, where the building fits. With none free you're told to place it\non the battle map." },
@@ -294,6 +295,7 @@ namespace wow::settingstable
         { "Colours", "Hue civil war other side", "150", "A civil war's other side's units turned, in degrees, so the two sides of one faction can be told apart." },
         { "Colours", "Hue third side", "120", "A battle's third side's units turned round the colour wheel on top of their faction's, in degrees\n(round 552: a battle skirmish's sides=3 or 4)." },
         { "Colours", "Hue fourth side", "240", "The same for a fourth side." },
+        { "Mods", "Buildable scenery off", "", "(round 583) The scenery types Build the map's own buildings leaves out of the Build Lists, a \"|\" apart\n(\"215|301\"); empty, every one. The map's buildings, Buildable scenery sets them, a switch each." },
         { "Mods", "Enabled", "", "The mods turned on: their folders in Mods (the main folder's), a \"|\" apart, the first winning where two change\none file (Game Options, Mods sets it; used from the next start; README-MODS.txt)." },
         { "Editor", "Road brush width", "16", "The battle map editor's road brush (L; Shift+L at both ends of a straight stretch of the map's own road picks it\nup): how wide its band is laid, in the ground picture's pixels, 4-64 (round 561, TASKLIST A6b)." },
         { "Editor", "Railway brush width", "14", "The railway brush's (K; Shift+K picks up a stretch of the map's own track) band, 4-64 (round 561)." },
@@ -484,7 +486,7 @@ namespace wow::settingstable
         if (is(s.section, "Multiplayer") && is(s.name, "Speed control")) return preset == 0 ? "0" : s.example;
         if (is(s.section, "Multiplayer") && (is(s.name, "Constant speed") || is(s.name, "Pause control"))) return s.example;
         if (is(s.section, "Colours") && (std::string_view(s.name).substr(0, 3) == "Hue" || is(s.name, "In campaigns"))) return preset == 2 ? nullptr : s.example;
-        if (is(s.section, "Mods") && is(s.name, "Enabled")) return preset == 2 ? nullptr : "";
+        if (is(s.section, "Mods") && (is(s.name, "Enabled") || is(s.name, "Buildable scenery off"))) return preset == 2 ? nullptr : "";   // (round 583: the second)
         // (round 437, the owner: the pods "a customisable control via the presets") the original's and the defaults'
         // 8 pods, one every 24 hours; every modern option on keeps the player's own
         if (is(s.section, "Tweak") && (is(s.name, "Pods") || is(s.name, "Pod Interval (hours)"))) return preset == 2 ? nullptr : s.example;

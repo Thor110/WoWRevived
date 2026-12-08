@@ -480,6 +480,17 @@ namespace wow
         // objects; not the bridges' ends), by the records' own order: category, then number
         const std::vector<int>& SceneryTypes() const;
         bool IsSceneryType(int type) const;
+        // the same from any table (the [Mods] Buildable scenery menu's, with no war map)
+        static std::vector<int> SceneryTypesIn(const std::map<int, ObjOjd::UnitData>& units, const Resources& res);
+        static std::vector<int> MapOwnSceneryTypes(const std::map<int, ObjOjd::UnitData>& units, Resources& res);
+        // (round 583, V034-PLAN.md 5.13) [Modern] "Build the map's own buildings": in a battle the player's constructors'
+        // lists end with the scenery types (not the pod, not those [Mods] "Buildable scenery off" lists), set down by
+        // the placement tool where a building could stand, as a recorded order (BattlePlaceScenery). Not in a network
+        // match, not in the editor (which has its own, [Editor] "Scenery in the Build Lists")
+        void SetBuildScenery(bool on, std::vector<int> off) { buildScenery = on; sceneryOff = std::move(off); }
+        bool SceneryBuildable(int type) const;
+        // the scenery the list shows: the editor's every type, play's the buildable ones
+        bool SceneryListed(int type) const;
         void SetBuildListTips(int set) { buildListTips = set; }       // (round 474) 0 the name, 1 name and description, 2 description
         // (round 513, V034-PLAN.md 2.25) [Modern] "Both sides' Build Lists": the player's builders list the other side's
         // types of their kind too, 1 to be seen (greyed, never ordered), 2 to be ordered (no research or prerequisite of
@@ -1146,6 +1157,9 @@ namespace wow
         bool editorBuildLists = false;                   // [Editor] "Build lists in the editor" (round 462)
         bool sceneryInLists = false;
         mutable std::vector<int> sceneryTypes;           // (round 514) SceneryTypes, made at its first use
+        bool buildScenery = false;                       // (round 583)
+        std::vector<int> sceneryOff;
+        mutable std::vector<int> mapOwnScenery;          // (round 583) MapOwnSceneryTypes, made at its first use
         int otherSideIcons = 0;
         int bothSidesLists = 0;
         int buildListTips = 1;

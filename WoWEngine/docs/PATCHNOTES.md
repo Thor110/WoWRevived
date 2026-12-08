@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-583 (round 583, v0.3.4 update 583)
+
+- **The map's own buildings in the Build List** (V034-PLAN.md 5.13, now done): **Build the map's own buildings** on
+  The map's buildings ([Modern] "Build the map's own buildings", 0). A construction vehicle's Build List in a battle
+  lists, after the side's own, the houses, farms, churches and other scenery the original's battle maps stand (the
+  types found in dat\1-30.nsb; not the pod). Choosing one places it as a building is placed, green where a building of
+  its size could stand; it goes up at once and costs nothing. It's an order like any other (recorded, replayed). With
+  Scenery stays destroyed what's built is kept with the sector and stands again at its next battles.
+- **Buildable scenery**: a page on The map's buildings, one row a type (its name and number), eight a page, to turn
+  each off or on; kept as [Mods] "Buildable scenery off" (the numbers, "|" between) so a mod can say which are built.
+- The Build List in a battle opens, as the original's, only while no enemy is on the map. Not in network matches; the
+  editors' lists already have every type.
+- Underneath: game::BattlePlaceScenery (0x12F); BattleMap::PlaceBuiltScenery and builtScenery (a built piece comes back
+  as -type in the .scenery file); WarMap::SceneryTypesIn / MapOwnSceneryTypes / SceneryBuildable / SceneryListed /
+  SetBuildScenery; the placement tool's scenery footprint its own ground (Radius46), not its hit points.
+
 ## WoWEngine-update-582 (round 582, v0.3.4 update 582)
 
 - **The pods' craters kept** (V034-PLAN.md 5.13): with Scenery stays destroyed, a Martian pod that landed in a battle

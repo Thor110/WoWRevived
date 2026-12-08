@@ -819,12 +819,14 @@ namespace wow
         if (setup.sceneryStays)
         {
             const int keepX = podX, keepY = podY;
-            int kept = 0;
+            int kept = 0, built = 0;
             for (const auto& f : setup.fallenScenery)
-                if (f[0] < 0) { LandPod(sun, f[1], f[2], false); kept++; }
+                if (f[0] == -0xB3) { LandPod(sun, f[1], f[2], false); kept++; }
+                else if (f[0] < 0 && PlaceBuiltScenery(-f[0], f[1], f[2])) built++;     // (round 583) built before
             podX = keepX;
             podY = keepY;
             if (kept) SDL_Log("Scenery stays destroyed: %d pod(s) from earlier battles standing", kept);
+            if (built) SDL_Log("Scenery stays destroyed: %d piece(s) built in earlier battles standing", built);
         }
         if (setup.pod) LandPod(sun);
         auto unit = [&](int type) -> const ObjOjd::UnitData* {
@@ -2769,6 +2771,10 @@ namespace wow
         // (round 582) the landed pods still standing (this battle's and the kept ones; not the .nsb's own type 179s)
         for (const Prop& p : props)
             if (p.type == 0xB3 && p.keyX < 0 && p.circle < 0 && p.alive && !p.fell) out.push_back({ -0xB3, int(p.x), int(p.y) });
+        // (round 583) the pieces built in play that still stand (any of their props)
+        for (const BuiltPiece& b : builtScenery)
+            for (size_t i = b.first; i < b.last && i < props.size(); i++)
+                if (props[i].alive && !props[i].fell) { out.push_back({ -b.type, b.x, b.y }); break; }
         if (Scaled()) for (auto& f : out) { f[1] = BackX(f[1]); f[2] = BackY(f[2]); }
         return out;
     }
@@ -3851,7 +3857,7 @@ namespace wow
             {
                 if (c.placeType) StartPlacing(c.placeType);
                 if (c.pod && setup.editor) EditorLandPodBy(setup.build->WindowRef());     // (round 473)
-                if (c.sceneryType && setup.editor) StartPlacing(c.sceneryType, true);       // (round 514)
+                if (c.sceneryType && (setup.editor || !setup.network)) StartPlacing(c.sceneryType, true);       // (round 514; 583 in play)
                 if (c.action) Issue({ game::BattleBuild, 0, {}, { c.action, c.actionRef, c.actionValue } });
                 return std::nullopt;
             }
@@ -3867,7 +3873,17 @@ namespace wow
                 // (round 514, V034-PLAN.md 2.21) the editor's scenery: set down there, the tool kept for the next
                 if (t.scenery)
                 {
-                    if (!down && t.ok && !t.fresh) { placeX = t.cx; placeY = t.cy; EditorPlaceScenery(t.type); }
+                    if (!down && t.ok && !t.fresh)
+                    {
+                        if (setup.editor) { placeX = t.cx; placeY = t.cy; EditorPlaceScenery(t.type); }
+                        // (round 583) in play an order, as a building's, and the tool put away
+                        else if (setup.build)
+                        {
+                            const int ref = setup.build->WindowRef(), type = t.type, x = t.cx, y = t.cy;
+                            tool.reset();
+                            Issue({ game::BattlePlaceScenery, 0, {}, { ref, type, x, y } });
+                        }
+                    }
                     return std::nullopt;
                 }
                 if (!down && t.ok && !t.fresh) PlaceNow(t.cx, t.cy, 0, 0);
@@ -4800,6 +4816,24 @@ namespace wow
         if (setup.groundEdited) setup.groundEdited(t.heights, t.tiles, CloneTail());
         if (stamp) { SDL_Log("Editor: %s stamped %s at %d,%d", templates[size_t(std::clamp(fractalAt, 0, int(templates.size()) - 1))].name.c_str(), shift ? "down" : "up", col, row); return; }
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
+    }
+
+    bool BattleMap::PlaceBuiltScenery(int type, int x, int y)
+    {
+        if (type <= 0 || type == 0xB3 || !setup.units || setup.units->find(type) == setup.units->end()) return false;
+        PlacedObject o;
+        o.type = type;
+        o.x = float(std::clamp(x, 0, land.WorldWidth() - 1));
+        o.y = float(std::max(0, y));
+        o.roll = 0;
+        const size_t before = props.size();
+        PlaceSceneryObject(o);
+        if (props.size() == before) { SDL_Log("Built scenery: type %d has nothing to show", type); return false; }
+        for (size_t i = before; i < props.size(); i++) props[i].keyX = props[i].keyY = -1;
+        builtScenery.push_back({ type, int(o.x), int(o.y), before, props.size() });
+        RekeyViews();
+        SDL_Log("Built scenery: type %d at %d,%d", type, int(o.x), int(o.y));
+        return true;
     }
 
     // (round 395, TASKLIST A3) a group the war map made in the editor, its units set down in a small square round where

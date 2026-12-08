@@ -812,7 +812,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   replays it. Done (round 579): joining a replay part way (Enter, [Modern]
   "Join replays": the playback handed to live orders, one record), a favourite kept from any battle (F12, [Keys]
   "Battle keep favourite").
-- [ ] 5.13 (round 569, the owner: "can regular buildings and things like pods be destroyed if you attack them long
+- [x] 5.13 (round 569, the owner: "can regular buildings and things like pods be destroyed if you attack them long
   enough, if not this should also become possible through a toggle ... destroyable and stored in the saves"; "people
   could turn off and on through boolean extra layer settings for mods to see what obj,ojd or buildings can be built,
   even the ones you couldnt normally"; "a toggle and or system that uses the economy to restore local building
@@ -833,6 +833,9 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     scorch unfaded; a wreck cleared only by the Humans' economy) and the hooks' scenery events (WarMap's SceneryFell,
     SceneryRebuilt, PodCleared, in the messages, a box with [Event] "Scenery Rebuilt", the agent's state). Not in the
     seed line: what fell is the game's state, kept beside the save. Not yet: the scenery in the Build List.
+  - Done (round 583): the scenery in the Build List ([Modern] "Build the map's own buildings"; the types the
+    original's maps stand, each a [Mods] switch on the Buildable scenery page; put up at once and free where a
+    building could stand, an order like the rest, kept with Scenery stays destroyed). 5.13 done.
 - [x] 5.12 (round 568, the owner: "windows and mac keep failing their build chains ... something you could look at after
   the rest of this phase") the Windows and macOS builds' CI looked at after Phase 5, each failure found and fixed. Done (round
   578): Windows' `far` (windows.h's empty macro) in wowdump, every far/near renamed; macOS's dangling check in the AI

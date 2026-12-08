@@ -7,6 +7,8 @@
 #include "warmap/WarMap.h"
 #include "core/EngineText.h"
 #include "core/Random.h"
+#include "core/Scenery.h"
+#include <set>
 
 
 namespace wow
@@ -112,21 +114,67 @@ namespace wow
         if (PodsOffered(ref)) out.push_back(warmap::PodType);
         // (round 513, V034-PLAN.md 2.25) the player's builders: the other side's types of their kind after their own
         if (BothSidesLists() && RefPlayers(ref)) AddOtherSidesTypes(self, out);
+        // (round 583, V034-PLAN.md 5.13) [Modern] "Build the map's own buildings": in a battle the player's constructor
+        // (a machine whose list holds buildings), its Build List open, ends with the buildable scenery
+        if (buildScenery && !match && RefPlayers(ref) && buildWindow && buildWindow->battle && buildWindow->ref == ref)
+            if (auto me = unitData.find(self); me != unitData.end() && me->second.category == 1)
+            {
+                bool buildings = false;
+                for (int type : out)
+                    if (auto u = unitData.find(type); u != unitData.end() && u->second.category >= 2) buildings = true;
+                if (buildings)
+                    for (int type : SceneryTypes())
+                        if (SceneryBuildable(type) && std::find(out.begin(), out.end(), type) == out.end()) out.push_back(type);
+            }
+        return out;
+    }
+
+    std::vector<int> WarMap::SceneryTypesIn(const std::map<int, ObjOjd::UnitData>& units, const Resources& res)
+    {
+        std::vector<int> out;
+        for (const auto& [type, u] : units)
+        {
+            if (u.faction != 2 || type == 59 || (type >= 445 && type <= 447)) continue;     // (the bridges: a pair of ends)
+            const GType* g = res.FindGType(u.field28);
+            if (g && (g->gclass == 0 || g->gclass == 1)) out.push_back(type);
+        }
+        std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return units.at(a).category < units.at(b).category; });
         return out;
     }
 
     const std::vector<int>& WarMap::SceneryTypes() const
     {
-        if (!sceneryTypes.empty()) return sceneryTypes;
-        for (const auto& [type, u] : unitData)
-        {
-            if (u.faction != 2 || type == 59 || (type >= 445 && type <= 447)) continue;     // (the bridges: a pair of ends)
-            const GType* g = res.FindGType(u.field28);
-            if (g && (g->gclass == 0 || g->gclass == 1)) sceneryTypes.push_back(type);
-        }
-        std::stable_sort(sceneryTypes.begin(), sceneryTypes.end(), [&](int a, int b) {
-            return unitData.at(a).category < unitData.at(b).category; });
+        if (sceneryTypes.empty()) sceneryTypes = SceneryTypesIn(unitData, res);
         return sceneryTypes;
+    }
+
+    // (round 583) the scenery the original's own battle maps place (dat\1-30.nsb, a mod's where it has them), of the
+    // types SceneryTypesIn gives: the houses, farms, mills, churches, lamps, stones and trees; none of the editor's
+    // other drawable types (the Martians' parts, the weapons' pieces), not the bridges, not the unseen sounds
+    std::vector<int> WarMap::MapOwnSceneryTypes(const std::map<int, ObjOjd::UnitData>& units, Resources& res)
+    {
+        std::set<int> used;
+        for (int sector = 1; sector <= 30; sector++)
+            if (auto nsb = res.LoadFile("dat\\" + std::to_string(sector) + ".nsb"))
+                try { for (const SceneryObject& o : LoadScenery(*nsb)) used.insert(o.type); }
+                catch (const std::exception&) {}
+        std::vector<int> out;
+        for (int type : SceneryTypesIn(units, res))
+            if (used.count(type) && type != warmap::PodType) out.push_back(type);
+        return out;
+    }
+
+    bool WarMap::SceneryBuildable(int type) const
+    {
+        if (!buildScenery || editing || match || type == warmap::PodType) return false;
+        if (mapOwnScenery.empty()) mapOwnScenery = MapOwnSceneryTypes(unitData, res);
+        if (std::find(mapOwnScenery.begin(), mapOwnScenery.end(), type) == mapOwnScenery.end()) return false;
+        return std::find(sceneryOff.begin(), sceneryOff.end(), type) == sceneryOff.end();
+    }
+
+    bool WarMap::SceneryListed(int type) const
+    {
+        return (sceneryInLists && EditorBuildLists() && IsSceneryType(type)) || SceneryBuildable(type);
     }
 
     bool WarMap::IsSceneryType(int type) const
@@ -1005,7 +1053,7 @@ namespace wow
         float m = resourceCheat ? 1.0f : r[k] * r[k + 1] * r[k + 2];
         if (!(m > 0.0f)) return;
         // the first piece the holder can put right: a fallen one, or (round 582) a landed pod's wreck in the Humans'
-        auto piece = std::find_if(it->second.begin(), it->second.end(), [&](const FallenPiece& f) { return f.type >= 0 || holder == 0; });
+        auto piece = std::find_if(it->second.begin(), it->second.end(), [&](const FallenPiece& f) { return f.type >= 0 || (f.type == -0xB3 && holder == 0); });
         if (piece == it->second.end()) return;
         FallenPiece& f = *piece;
         f.work += float(hours) / m;

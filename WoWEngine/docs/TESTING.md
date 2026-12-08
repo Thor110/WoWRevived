@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 583) The map's buildings: Build the map's own buildings on. In a battle with no enemy left, select a
+  construction vehicle and open its Build List: after the side's own, the map's buildings (a cottage, a church ...).
+  Choose one: the outline is red on buildings and units, green on open ground; click: it stands at once (the log:
+  "Built scenery: type n at x,y"). Buildable scenery: untick a type and it's gone from the list. With Scenery stays
+  destroyed on, fight there again: it stands. The pages fit 640 x 480.
 - [ ] (round 582) The map's buildings: Scenery stays destroyed and Tell me when scenery is rebuilt on. As the Martians,
   land a pod in a Human sector and fight there without destroying it; fight there again: the pod stands where it came
   down (the log: "1 pod(s) from earlier battles standing") and the scorch round it is as dark. The war map's messages

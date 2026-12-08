@@ -476,6 +476,9 @@ namespace wow
         std::unique_ptr<Screen> ModernGameplay(int previous);
         std::unique_ptr<Screen> CarryingMenu(int previous);     // (round 564)
         std::unique_ptr<Screen> MapBuildingsMenu(int previous); // (round 581)
+        std::unique_ptr<Screen> BuildableSceneryMenu(int page); // (round 583)
+        std::vector<int> SceneryOff() const;                    // (round 583) [Mods] "Buildable scenery off"
+        std::vector<int> buildableScenery;                      // (round 583) WarMap::MapOwnSceneryTypes, kept
         std::unique_ptr<Screen> PodsMenu(int previous);         // (round 577) Pods and research
         warmap::CarryRules Carriers() const;   // (round 564) the carriers' rules from the settings
         // (update 342) the computer player: the original's, the bottom of the scale, as a toggle, and WoWEngine's own

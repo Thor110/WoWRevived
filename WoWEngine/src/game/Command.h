@@ -38,6 +38,8 @@ namespace wow::game
         BattleTakeSide = 0x12D,     // (round 572) a demo battle taken over: a 0 the player's side taken, 1 the other (the
                                     // computer left the side not taken; recorded, so a replay takes it at the same tick)
         BattleUnload = 0x12E,       // (round 573) the popup's Unload (U): ids the groups, whose loaded carriers set their riders down
+        BattlePlaceScenery = 0x12F, // (round 583, [Modern] "Build the map's own buildings") a the builder's ref, b the scenery
+                                    // type, c d the place
         BattleBuild = 0x128,        // the Build List in a battle: a the action (BuildAction), b the factory's ref, c the type or slot
         // the war map
         MapSend = 0x208,            // 8 / 0x18: a the number of routes; ids each route's counter count, counters, path

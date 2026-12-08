@@ -113,6 +113,10 @@ namespace wow
                 for (size_t g = 0; g < selected.size(); g++)
                     if (selected[g]) RetreatToMarker(int(g), size_t(a));
             break;
+        case game::BattlePlaceScenery:      // (round 583)
+            if (setup.visit) { forwarded.push_back(c); break; }
+            PlaceBuiltScenery(b, c.args[2], c.args[3]);
+            break;
         case game::BattlePlace:
             if (setup.visit) { forwarded.push_back(c); break; }
             if (setup.build)

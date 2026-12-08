@@ -81,6 +81,7 @@ namespace wow
         constexpr int CmdPodCount = 0x9079, CmdPodInterval = 0x907A;   // (round 437) the pods' rows on Modern Gameplay
         constexpr int CmdPodSector = 0x9081, CmdPodLoad = 0x9082;      // (round 475) where they land, what they carry
         constexpr int CmdMapBuildings = 0x90C5;                        // (round 581, V034-PLAN.md 5.13) The map's buildings
+        constexpr int CmdBuildableScenery = 0x90C6;                    // (round 583) its Buildable scenery pages (param: the page)
         constexpr int CmdCarrying = 0x90BD;                            // (round 564, V034-PLAN.md 5.10) the Carrying menu
         constexpr int CmdPodsMenu = 0x90C1, CmdPodResearchHours = 0x90C2, CmdCarryResearchHours = 0x90C3; // (round 577)
         constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
@@ -986,6 +987,7 @@ namespace wow
             { "Modern", "Scenery stays destroyed", false, enginetext::MbScenery, enginetext::MbSceneryTip },
             { "Modern", "Rebuild the sector's buildings", false, enginetext::MbRebuild, enginetext::MbRebuildTip },
             { "Event", "Scenery Rebuilt", false, enginetext::MbEvent, enginetext::MbEventTip },     // (round 582)
+            { "Modern", "Build the map's own buildings", false, enginetext::MbBuild, enginetext::MbBuildTip },    // (round 583)
         };
         for (const Row& o : rows)
         {
@@ -997,7 +999,79 @@ namespace wow
             m->SetLastText("  " + res.String(o.text));
             m->SetLastTip(res.String(o.tip));
         }
+        // (round 583) which of the scenery the Build Lists offer, a [Mods] switch each
+        m->AddButtonText(CmdBuildableScenery, res.String(enginetext::MbList), 0);
+        m->SetLastTip(res.String(enginetext::MbListTip));
+        m->SetLastPlate(0x38, 0x39);
         m->AddBottomButton(previous, 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 583) [Mods] "Buildable scenery off": the scenery types the Build Lists leave out, a "|" apart
+    std::vector<int> FrontEnd::SceneryOff() const
+    {
+        std::vector<int> out;
+        const std::string line = ini.GetString("Mods", "Buildable scenery off", "");
+        size_t at = 0;
+        while (at <= line.size())
+        {
+            const size_t bar = std::min(line.find('|', at), line.size());
+            if (bar > at) if (const int t = std::atoi(line.substr(at, bar - at).c_str()); t > 0) out.push_back(t);
+            at = bar + 1;
+        }
+        return out;
+    }
+
+    // (round 583, V034-PLAN.md 5.13: "people could turn off and on through boolean extra layer settings for mods to see
+    // what obj, ojd or buildings can be built") every scenery type the Build Lists can offer, a switch each, in pages
+    // of two columns; the war map's table in a game (a mod's records with it), OBJ.ojd's otherwise
+    std::unique_ptr<Screen> FrontEnd::BuildableSceneryMenu(int page)
+    {
+        const WarMap* map = ActiveWarMap();
+        const std::map<int, ObjOjd::UnitData>& units = map ? map->Units() : SkirmishUnitData();
+        if (buildableScenery.empty()) buildableScenery = WarMap::MapOwnSceneryTypes(units, res);
+        const std::vector<int>& types = buildableScenery;
+        constexpr int PerPage = 8;
+        const int pages = std::max(1, int((types.size() + PerPage - 1) / PerPage));
+        page = std::clamp(page, 0, pages - 1);
+        auto m = MenuOver(CmdBuildableScenery, CmdMapBuildings, 1);
+        m->AddHeadingText(res.String(enginetext::MbList));
+        const std::vector<int> off = SceneryOff();
+        for (size_t i = size_t(page) * PerPage, n = 0; i < types.size() && n < PerPage; i++, n++)
+        {
+            const int type = types[i];
+            auto u = units.find(type);
+            // its object name without the OTYPE_ ("OTYPE_HouseTwo": HouseTwo), its number after
+            std::string label = std::to_string(type);
+            if (u != units.end())
+            {
+                std::string name = u->second.objectName;
+                if (name.rfind("OTYPE_", 0) == 0) name = name.substr(6);
+                if (u->second.nameText) name = res.String(u->second.nameText);
+                if (!name.empty()) label = name + " (" + label + ")";
+            }
+            const bool on = std::find(off.begin(), off.end(), type) == off.end();
+            m->AddCheck(0, on, [this, type](Button& b) {
+                std::vector<int> now = SceneryOff();
+                now.erase(std::remove(now.begin(), now.end(), type), now.end());
+                if (!b.value) now.push_back(type);
+                std::sort(now.begin(), now.end());
+                std::string line;
+                for (int t : now) line += (line.empty() ? "" : "|") + std::to_string(t);
+                ini.SetString("Mods", "Buildable scenery off", line);
+                ApplyModernOptions();
+            });
+            m->SetLastText("  " + label);
+            m->SetLastTip(res.String(enginetext::MbListTip));
+        }
+        if (pages > 1)
+        {
+            m->AddButtonText(CmdBuildableScenery, enginetext::FillText(enginetext::FillText(res.String(enginetext::RsMore), std::to_string(page + 1), "%1"),
+                                                                       std::to_string(pages), "%2"), (page + 1) % pages);
+            m->SetLastPlate(0x38, 0x39);
+        }
+        m->AddBottomButton(CmdMapBuildings, 0x40F);
         m->FocusLast();
         return m;
     }
@@ -1318,6 +1392,7 @@ namespace wow
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
             map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));    // (round 581)
             map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
+            map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());     // (round 583)
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
             map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
         }
@@ -1860,6 +1935,7 @@ namespace wow
         // other machine has no file of them)
         map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));
         map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
+        map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());  // (round 583)
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));  // (round 462)
         map->SetSoundLength([this](int id) { return sound.LengthTicks(id); });
@@ -2203,6 +2279,7 @@ namespace wow
         case CmdDifficulty: { int back = BackTo(command.id, current); ShowMenu(DifficultyMenu(back), back); } break;
         case CmdCarrying: { const int back = CmdModernGameplay; ShowMenu(CarryingMenu(back), back); } break;
         case CmdMapBuildings: { const int back = CmdModernGameplay; ShowMenu(MapBuildingsMenu(back), back); } break;    // (round 581)
+        case CmdBuildableScenery: ShowMenu(BuildableSceneryMenu(command.param), CmdMapBuildings); break;               // (round 583)
         case CmdPodCount:
         case CmdPodInterval:
         {
@@ -2267,7 +2344,8 @@ namespace wow
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
             // (round 581) The map's buildings' rows, the bridges' two among them
-            for (const char* key : { "Bridge control", "Bridges stay broken", "Scenery stays destroyed", "Rebuild the sector's buildings" })
+            for (const char* key : { "Bridge control", "Bridges stay broken", "Scenery stays destroyed", "Rebuild the sector's buildings",
+                                     "Build the map's own buildings" })
                 ini.SetBool("Modern", key, false);
             ini.SetInt("Modern", "Computer player depth", 0);
             ini.SetInt("Modern", "Difficulty", 0);

@@ -2399,6 +2399,24 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 583
+
+- **The owner: "just to make sure, 5.13 would be a modern option, off by default, correct?"** Yes: [Modern] "Build
+  the map's own buildings", off, beside the other two; with it off the Build List is the original's.
+- **The round 569 ask, as built**: "people could turn off and on through boolean extra layer settings for mods to see
+  what obj,ojd or buildings can be built, even the ones you couldnt normally". The switch layer is one [Mods] key, a
+  list of the types turned off ("Buildable scenery off"), with its own page to tick them; a list rather than a key a
+  type, so the ini doesn't grow a hundred lines and a mod's choice is one line to share.
+- **Which types**: every drawable object in the tables is far too many (the Martians' parts, the effects, 24 pages);
+  the ones offered are those the original's own battle maps stand (dat\1-30.nsb), less the pod, which lands, not
+  builds. A mod's .nsb files bring theirs with them.
+- **How it's built**: at once and free, where a building of its size could stand (the original's own ground test, its
+  footprint from the scenery's own ground). Scenery has no build time, cost or hit points of a building's kind in the
+  tables, and making them up would be a rule of our own; free and instant is the plainest reading of "can be built".
+- **The original's rule kept**: its Build List in a battle opens only while no enemy is on the map; so does this one.
+- **An order like the rest** (BattlePlaceScenery), so a replay puts it up again; not in network matches, like the
+  other two of the menu (round 581).
+
 ## Round 582
 
 - **The owner, this round: "excellent work, repo updated, continue with finishing up phase 5".** 5.13's rest, in two

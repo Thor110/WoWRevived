@@ -111,7 +111,7 @@ namespace wow
             // its made icon, with [Modern] "Made icons" on and one made (core/MadeIcon.h)
             const Resources::ColourImage* made = frame == 0 && type != 1 ? res.MadeIcon(type) : nullptr;
             // (round 514) the editor's scenery: its made icon, or with none made the empty frame and its number
-            if (sceneryInLists && EditorBuildLists() && u != unitData.end() && u->second.faction == 2 && IsSceneryType(type))
+            if (u != unitData.end() && u->second.faction == 2 && SceneryListed(type))     // (round 583: play's too)
             {
                 const Resources::ColourImage* pic = res.MadeIcon(type, true);   // (whatever "Made icons" says)
                 if (pic) canvas.DrawColour(*pic, r.x, r.y, 0, pic->height, Canvas::Blend::Opaque);
@@ -258,7 +258,7 @@ namespace wow
                 return result;
             }
             // (round 514) the editor's scenery: the battle map's placement tool takes it, a click on the ground sets it down
-            if (sceneryInLists && battle && EditorBuildLists() && IsSceneryType(type)) { result.sceneryType = type; return result; }
+            if (battle && SceneryListed(type)) { result.sceneryType = type; return result; }    // (round 583: play's too)
             if (!ItemEnabled(ref, type)) return result;
             auto u = unitData.find(type);
             // (update 280) the click's action is the caller's to issue as a command (BuildAction carries it out)
