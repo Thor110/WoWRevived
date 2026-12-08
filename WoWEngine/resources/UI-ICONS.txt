@@ -1,5 +1,7 @@
 # WoW Engine's interface icons, by what they're for (round 434, docs/ARTWORK.md "Interface icons by role").
-# A line: role = sprite name, frame (from the game's Dat.wow; docs/ARTWORK.md lists them all). The code asks for a
+# A line: role = sprite name, frame (from the game's Dat.wow; docs/ARTWORK.md lists them all).
+# (Round 593: not read yet. The game and the launcher still choose these icons in their code; this file is the list
+# they will read, and until then a PNG override, below, is the way to change a picture.) The plan: the code asks for a
 # role, never a sprite name, so the picture behind any role can be changed here, or by a mod: a mod's own
 # UI-ICONS.txt (in its folder, beside dat\) is read over this one, line by line, and a PNG named as
 # README-OVERRIDE.txt says (<sprite>_frame_NN.png) replaces the picture itself. A role can also point at a mod's own

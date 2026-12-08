@@ -69,7 +69,7 @@ The settings:
 
     pod count, pod hours
             How many pods land in all (0-999; the original's 8) and the hours between them (1-720; the
-            original's 24). Optional: without them the player's own (Game Options, Modern Gameplay), or a
+            original's 24). Optional: without them the player's own (Game Options, Modern Gameplay, Pods and research), or a
             mod's (its mod.txt, the same keys).
 
     pod sector, pod load, pod units
@@ -171,7 +171,7 @@ starts. So:
   made it: they put it in their SaveGame folder as Custom.nnn, with a number they aren't using;
 - a save made by the original game or a save editor can be played as a custom campaign the same way:
   rename it Custom.nnn and put it in SaveGame. It's listed under Custom Campaigns > Resume Custom Campaign
-  for its side (not in Load Game), and only in that side's game. Better still, make it a campaign's start
+  for its side (not in Resume Campaign), and only in that side's game. Better still, make it a campaign's start
   file (section 4), so it gets a name, a briefing and its own files;
 - a save copied through a text-mode transfer (an old FTP or e-mail program) has every line feed byte made
   two and won't load; copy it again as a binary file;

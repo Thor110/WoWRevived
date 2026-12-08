@@ -387,7 +387,7 @@ def main():
             print('  resources/' + source.name)
     # (update 265) WoWRevived's playlist and English manual: the install puts them in the main folder
     # (round 430) the HD movies' links, beside the launcher that reads them
-    # (round 434) the interface icons by role, read by the launcher and the game (docs/ARTWORK.md)
+    # (round 434) the interface icons by role, for the launcher and the game to read (not read yet, round 593; docs/ARTWORK.md)
     if (ROOT / 'resources' / 'UI-ICONS.txt').exists():
         shutil.copy2(ROOT / 'resources' / 'UI-ICONS.txt', out / 'UI-ICONS.txt')
         print('  UI-ICONS.txt')

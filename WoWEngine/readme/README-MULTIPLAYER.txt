@@ -6,7 +6,7 @@ played by two players of the same faction.) Each player runs WoWEngine on their 
 the host plays the side WoWEngine is on (started from WoWLauncher as that side, or switched with H on the main
 menu), and the joining player's game switches itself to the side the match needs: the other side, or the same one
 in a civil war. The Accept screen says when it has. H on the main menu switches back afterwards (H also works
-on the Multiplayer menu, the CD Player, Load Game and Custom Campaigns).
+on the Network Campaign menu, the CD Player, Resume Campaign and Custom Campaigns).
 
 Network Campaign is on the main menu, below Skirmish (the original game's own captions: Network
 Campaign, Start Network Game, Join Network Campaign, Load Network Campaign).
@@ -16,7 +16,8 @@ Hosting a match
 
 Network Campaign, Start Network Game. Click an option to change it:
 
-  Campaign       a new campaign, your side's civil war, or one of your side's custom campaigns (in the
+  Campaign       a new campaign, your side's civil war, a skirmish (Set up the skirmish: README-SKIRMISH.txt)
+                 or one of your side's custom campaigns (in the
                  Campaigns folder; the other player needs it there too for its own movies and looks, but
                  the match plays without it)
   Side           (a civil war) the side you play: the other player plays the other
@@ -110,4 +111,4 @@ Known limits
     player, and both go on from it (a battle under way is settled first, as Auto Resolve, from the host's).
     WoWEngine.log has the tick: please send both players' logs.
   - Cheats are off in a match.
-  - A match is a new campaign, a civil war, a custom campaign, or a match carried on.
+  - A match is a new campaign, a civil war, a skirmish, a custom campaign, or a match carried on.

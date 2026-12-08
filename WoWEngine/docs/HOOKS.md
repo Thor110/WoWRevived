@@ -22,17 +22,21 @@ files suit ALTEngine (Alien Trilogy Resurrection, the owner's other rebuild), in
 
 ## Game Hooks v1 (the spec)
 
-Plain UTF-8 text, LF line ends (CRLF read too); a key a reader doesn't know is skipped.
+Plain UTF-8 text, CRLF line ends as the engine writes them (LF read too); a key a reader doesn't know is skipped.
 
 **A record, `<name>.rec`:**
 
     game-record 1
-    game wowengine 0.3.3              (the game's id, lower case; the engine's version)
+    game wowengine 0.3.4              (the game's id, lower case; the engine's version)
+    update 592                        (the engine's update number)
     hooks 1
     rules 1A2B3C4D                    (the rules fingerprint)
+    data ...                          (the data it was played with, the editors' saved changes among it: round 491)
     tick-hz 30                        (simulation ticks a second; ALTEngine's 69.74)
     start seed                        (seed | level <n> | save <sha256 of the canonical save>)
     settings v1 seed=4F2A-... kind=battle ...   (the engine's own line; opaque to Sieve)
+    ai both                           (only when the computer began on both sides: a demo battle taken over, round 572)
+    cheats <words>                    (only when typed cheats were on: update 335)
     ---
     36 270 0 3780 5771 0 0 0 0 | 0    (an order: its tick, then the engine's own text)
     =30 9F3C0A11E2B4D5F6              (=tick and the state's checksum, 16 hex)
@@ -106,7 +110,7 @@ WoWEngine:
    own file again).
 
 All of these run before anything starts and need no game files (`src/core/Hooks.*`, `main.cpp`). Records name their
-update (`update 324` now) and are refused, with the reason in the log, when their hooks version is newer than the build's
+update (`update` WOWENGINE_UPDATE, 592 now) and are refused, with the reason in the log, when their hooks version is newer than the build's
 or another game made them.
 
 The order across the three projects (Sieve's reader, ALTEngine's first hooks, the launchers' harness) is in
@@ -172,7 +176,7 @@ each plan (the tick, side, target and its side, sent, roaming), one line a plan,
 ## Attribution
 
 The owner: Sieve aims to record every contribution as exactly as it records everything else, from the libraries and
-their licences (SDL3, stb_vorbis, cgltf: readme/THIRD-PARTY.txt), the people and the AIs who built each part, to the
+their licences (SDL3, stb_vorbis, cgltf, dr_mp3, dr_flac: readme/THIRD-PARTY.txt), the people and the AIs who built each part, to the
 testers' reports and the players' suggestions (named in docs/TESTING.md and MODERN.md "Ideas from players"). A hook
 file can carry it the same way: a `by` line naming who made a record, a campaign or a padding map.
 

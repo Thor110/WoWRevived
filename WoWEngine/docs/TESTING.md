@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 593) Put a PNG of the same name as one in the game folder's Icons into a mod's Icons folder, turn the
+  mod on: the player icon shown is the mod's; turn it off: the game folder's again.
 - [ ] (round 592) Language French, German, Italian or Spanish, Screen 640x480: Skirmish and Create a campaign have a
   Next page row and nothing below the screen; Modern Gameplay's Carrying (German) and Pods (French) are wider, every
   caption inside its row and the check boxes at the left; open a save in the editor: its note goes on two or three

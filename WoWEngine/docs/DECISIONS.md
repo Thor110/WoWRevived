@@ -2399,6 +2399,29 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 593
+
+(The owner: "excellent work, repo updated / user added "Human Repair Workshops actually repair the Martian units too."
+Which I believe is just a natural side effect of the way everything works / I believe that also means that if you set
+up multiple battles in sectors during editing, none of them will actually play out when you load from the game, they
+will just belong to the wrong side. All of this stems from the same faction issue for the most part, but being able to
+set up a series of conflicts that could play out one after the other could be useful for custom campaigns. IE : If you
+make a sector contested, it is added to the first of a list of battles to play out when you actually play the campaign.
+So link that to B1 then we can look at the rest after you have given the docs a once over.")
+
+- **Linked to B1**: the Repair Workshop report and the queue of contested sectors are in TASKLIST B1 beside the
+  player's first report, to look at together after this round: the units' side after an edit, which side a
+  building helps, and battles set up in the editor playing out one after another.
+- **The docs read through (7.5)**: three readers, one each for README section 15, the engine's README and guides, and
+  the readmes shipped; each finding checked in the code before it was changed (some weren't wrong). Where a readme and
+  the main README disagreed, the code decided.
+- **A mod's icons win**: Icons\README.txt said a mod's icon replaces the game folder's; the code read the game folder
+  last. The code was the one wrong (mods override the game everywhere else), so it changed, not the readme.
+- **UI-ICONS.txt isn't read**: the docs said it was; no code reads it. The docs now say so rather than the file being
+  wired in at the end of a docs round; the PNG override already covers the interface's icons.
+- **No round numbers or docs\ links in the player readmes**: the docs folder isn't in the release, so a readme
+  pointing there leads nowhere.
+
 ## Round 592
 
 - **7.4's menus, from the owner**: "do the remainder of what you can before we get to the parts that need my input".

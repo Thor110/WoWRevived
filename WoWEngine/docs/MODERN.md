@@ -1,7 +1,7 @@
 # Modern options and ideas
 
-Things the engine could offer beyond the original game, gathered from the project's notes. None of these are in
-yet unless marked. The original's behaviour stays the default; each option here is opt-in, and set in the
+Things the engine offers beyond the original game, gathered from the project's notes. Most are in now, each marked
+with the update that brought it; what isn't marked is still an idea. The original's behaviour stays the default; each option here is opt-in, and set in the
 engine's `.ini` where it says so. This is a list to come back to once the original is complete (milestones 1-5),
 not a plan with dates.
 
@@ -29,7 +29,7 @@ from `WoW_patched.exe`): the CD Player's "no CD" check skipped, the .smk file ch
 `_inmm.dll`, the resolution slider's creation skipped, and the battle map's drag select border widened from 640 to
 2048. Where the listing shows one of these, the retail behaviour is what the docs should describe.
 
-A **Modern Options** menu for the opt-in toggles below is planned (PLAN.md, Stage 6); it can wait.
+The **Modern Options** menu (update 196, below) holds the opt-in toggles; Modern Gameplay the ones that change play.
 
 - **The start files are never saved over**: the game's save writes slot 0 to `Human.000` / `Martian.000`, the
   files every new campaign starts from, so a campaign that reached the war map without a slot replaced them with

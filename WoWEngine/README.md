@@ -20,18 +20,23 @@ cmake --build --preset x64-Release
 If SDL3 isn't installed it is downloaded and built automatically (`WOW_FETCH_SDL`, on by default).
 To use an installed copy, point `CMAKE_PREFIX_PATH` at it.
 
-**Version:** set it in one place, `project(WoWEngine VERSION 0.3.3 ...)` at the top of `CMakeLists.txt`. The build turns it into `Version.h` (`WOWENGINE_VERSION`), which the window title uses, and the release script reads it from there too.
+**Version:** set it in one place, `project(WoWEngine VERSION 0.3.4 ...)` at the top of `CMakeLists.txt`. The build turns it into `Version.h` (`WOWENGINE_VERSION`), which the window title uses, and the release script reads it from there too.
 
 **Before a push** (round 578): `tools/platform-check.sh ../build` compiles every file as Windows (MinGW's
 `x86_64-w64-mingw32-g++`) and through clang's dangling-reference warnings, the two ways the Windows and macOS builds
 have broken while Linux built cleanly; it needs a configured build folder for SDL3's headers.
 
+**Menu check** (round 592): `tools/menu-check.sh <game folder> <build folder>` opens every menu at 640x480 in each of
+the five languages, on a copy of the install, with `WOWENGINE_MENU_CHECK` set, and lists any row whose words don't fit.
+
 **Third-party code:** SDL3 (fetched by the build) and, since update 248, `third_party/stb_vorbis.c` (Sean Barrett's
 Ogg Vorbis decoder, v1.22, public domain or MIT as the file says) and `third_party/cgltf.h` (Johannes Kuhlmann's glTF
-reader, v1.14, MIT; `cgltf.c` compiles it), both unchanged, for the loose sound files and the unit models. Everything
+reader, v1.14, MIT; `cgltf.c` compiles it), both unchanged, for the loose sound files and the unit models, and
+`third_party/dr_mp3` (v0.7.4, update 270) and `dr_flac` (v0.13.5, update 363) (David Reid, public domain or MIT-0) for
+MP3 and FLAC music, sounds and narration. Everything
 else (the PNG, inflate, WAV, OBJ, Smacker and archive readers) is the engine's own.
 
-**Release:** `tools\make_release.bat` (double-click it) runs `tools/make_release.py`, which takes the version from `CMakeLists.txt` and the programs from `out\build\x64-Release`, and makes `out\WoWEngine-v<version>\` and `out\WoWEngine-v<version>.zip`. If the Release build isn't there it builds it first, which needs CMake and the compiler on the PATH (the "x64 Native Tools Command Prompt"); otherwise build `x64-Release` in Visual Studio and run it again. Options: `--build` to rebuild first, `--debug` to package the Debug build, `--seven-zip` to also make a `.7z`, `--build-dir` to package another folder. On Windows it also builds the original game's two DLLs (Smackw32.dll and _inmm.dll, from `WoWPatches`, 32-bit) into the release's `resources\original` beside `WoW_patched.exe` when they aren't there already, which needs the Visual Studio generator (the same command prompt); a release without them isn't made. Since update 247 the release also has the players' guides from `readme/` (README-OVERRIDE.txt, README-CUSTOM-CAMPAIGNS.txt, README-TEXTURE-PACKS.txt, README-SOUNDS.txt, README-MULTIPLAYER.txt, README-RELAY.txt, README-SKIRMISH.txt; README-MACOS.txt on macOS), the documented `WoWRevived.default.ini`, THIRD-PARTY.txt and the relay server `wowrelay` beside the programs, and the example custom campaigns in `Campaigns/` (tried on Linux with `--build-dir ../build-rel`).
+**Release:** `tools\make_release.bat` (double-click it) runs `tools/make_release.py`, which takes the version from `CMakeLists.txt` and the programs from `out\build\x64-Release`, and makes `out\WoWEngine-v<version>\` and `out\WoWEngine-v<version>.zip`. If the Release build isn't there it builds it first, which needs CMake and the compiler on the PATH (the "x64 Native Tools Command Prompt"); otherwise build `x64-Release` in Visual Studio and run it again. Options: `--build` to rebuild first, `--debug` to package the Debug build, `--seven-zip` to also make a `.7z`, `--build-dir` to package another folder. On Windows it also builds the original game's two DLLs (Smackw32.dll and _inmm.dll, from `WoWPatches`, 32-bit) into the release's `resources\original` beside `WoW_patched.exe` when they aren't there already, which needs the Visual Studio generator (the same command prompt); a release without them isn't made. Since update 247 the release also has the players' guides from `readme/` (README-OVERRIDE, -CUSTOM-CAMPAIGNS, -TEXTURE-PACKS, -SOUNDS, -MULTIPLAYER, -RELAY, -SKIRMISH, -WALKABOUT, -FAQ and -MODS; README-MACOS on macOS), THIRD-PARTY.txt and the relay server `wowrelay` beside the programs, the example custom campaigns in `Campaigns/`, and the Menus, Presets and Icons folders and UI-ICONS.txt (since round 381 there's no default ini: the launcher and the game write the documented WoWRevived.ini themselves) (tried on Linux with `--build-dir ../build-rel`).
 
 **Tried from a clean checkout** (update 234, on Linux): a fresh clone, `python3 tools/make_release.py --build`, and
 nothing else, configures, builds and packages the release (the programs, SDL3, the five TEXT.ojd, DAT and MAPS with
@@ -70,7 +75,7 @@ Targets:
 
 | Target | What it is |
 |---|---|
-| `WoWEngine` | The game. Pass the game folder as the first argument, or put the engine in the game folder. `--open 0x6E` starts on the screen a menu command opens. `--ticks N` runs N game updates before a screenshot. `--screenshot file.bmp [keys]` presses the listed keys (up, down, left, right, enter, escape, backspace, or =letters, which are also typed into a text field), saves the frame and exits. `--frames <folder>` with `--screenshot` saves every update's picture as numbered BMPs, for videos (docs/TRAILER.md). Also: `--human` / `--martian` (the side), `--load N` (a save slot), `--no-loose` (the game's own files only), `--record` / `--playback` (the original's input recordings), `--checksums <file>` (a match's state, tick by tick), `--host-match` / `--join-match` (a network match from the command line) and `--agent <folder>` (an agent playing in turns, docs/PLAYTEST.md). `--skirmish "<settings line>"` starts a skirmish (docs/SKIRMISH.md). The hooks' commands, which open no window and need no game files (docs/HOOKS.md): `--hooks` (the version manifest), `--check-manifest <file>`, `--check-save <file>`, `--padmap <file>`, `--export-canonical <file> <out>`, `--expand-canonical <content> <padmap> <out>`. |
+| `WoWEngine` | The game. Pass the game folder as the first argument, or put the engine in the game folder. `--open 0x6E` starts on the screen a menu command opens. `--ticks N` runs N game updates before a screenshot. `--screenshot file.bmp [keys]` presses the listed keys (the key names main.cpp's `--screenshot` parser takes: up, down, left, right, enter, escape, backspace, space, tab, f1-f12, letters and digits, shift/ctrl, wheelup/wheeldown, click:x:y, wait:n, sleep:n and more, or =letters, which are also typed into a text field), saves the frame and exits. `--frames <folder>` with `--screenshot` saves every update's picture as numbered BMPs, for videos (docs/TRAILER.md). Also: `--human` / `--martian` (the side), `--load N` (a save slot), `--no-loose` (the game's own files only), `--record` / `--playback` (the original's input recordings), `--checksums <file>` (a match's state, tick by tick), `--host-match` / `--join-match` (a network match from the command line) and `--agent <folder>` (an agent playing in turns, docs/PLAYTEST.md). `--skirmish "<settings line>"` starts a skirmish (docs/SKIRMISH.md). The hooks' commands, which open no window and need no game files (docs/HOOKS.md): `--hooks` (the version manifest), `--check-manifest <file>`, `--check-save <file>`, `--padmap <file>`, `--export-canonical <file> <out>`, `--expand-canonical <content> <padmap> <out>`. |
 | `wowrelay` | The network game's relay server, for players who can't connect directly (readme/README-RELAY.txt). Built always; in the release. |
 | `wowtests` | The unit tests (below). |
 | `wowdump` | *Developer tool, not built unless `-DWOW_BUILD_TOOLS=ON`, not in a release.* Lists and extracts the KAT! and SfxL archives. `--check <folder>` reports missing game files, `--sprite` saves a sprite as a BMP, `--text` prints TEXT.ojd, `--obj` the OBJ.ojd graphics table, `--sfx` the SFX.ojd sound table, `--ai` AI.ojd, `--units` each unit type's counter frame, movement class and war map speed, `--arrows` the route arrow styles, `--smk` decodes a Smacker movie to BMPs and a WAV, `--save` a save's name, date, sections and fences' ends, `--addfence` and `--addunit` add a fence or a unit to a save for testing, `--models` reads and summarises every WOF, IOB and CLS in an archive, `--iob` saves a building's picture as a BMP, `--textures` writes every unit's and building's texture, sorted by side, as 8-bit BMPs, `--texcheck` checks a texture pack reads back as the game's, and `--png` reads a PNG as the engine does. |
@@ -102,7 +107,7 @@ src/frontend/   Resources (graphics, strings, shade tables), Canvas (drawing), S
                 FrontEnd, Settings (WoWRevived.ini), Multiplayer (the match's menus), Skirmish, Editor
 src/install/    the installer: Disc (folders, .iso, .bin/.cue), DriveAudio (raw CD audio), Iso9660, Installer
 src/platform/   SDL3 code: window and true colour frame buffer (Video), music (Music), sound effects mixed in software
-                (Sound), the .mp4 movies on Windows, Discord, starting the other program (Launch.h)
+                (Sound), the .mp4 movies (Media Foundation on Windows, the ffmpeg program elsewhere), Discord, starting the other program (Launch.h)
 src/warmap/      the war map: WarMapData.h (sector table and borders from the exe), WarMap (the screen), production,
                 the economy, the computer player, Skirmish (the skirmishes' sectors made from a seed)
 src/game/       the players' commands, the lockstep and the match (docs/NETWORK.md)
@@ -122,12 +127,12 @@ docs/           PLAN.md (what's done and left), FINAL.md (the final task list), 
 - **Frame buffer.** The frame buffer is true colour, because each sprite is drawn through its own palette, so several palettes are on screen at once. `Video::Present` scales it to the window, letterboxed.
 - **Game loop.** Updates run at a fixed 30 per second, the game's default "Game Frequency". Drawing runs as fast as vsync allows.
 - **Settings.** Settings are read from and saved to the same `WoWRevived.ini` the launcher and patches use, through the shared `IniStore.h`, with the game's own section and value names. Existing installs carry straight over. The registry is never used.
-  The engine's own options go in a `[WoW Engine]` section: `"System Cursor" = 1` shows the system's mouse cursor instead of the game's, and `"CD Player Music Continues" = 1` keeps the CD Player's music playing after you leave it, as the original did.
+  The engine's own options go in `[Modern]` (the Modern Options and Modern Gameplay menus; docs/MODERN.md), its window and language in `[WoW Engine]`, with these two there too: `"System Cursor" = 1` shows the system's mouse cursor instead of the game's, and `"CD Player Music Continues" = 1` keeps the CD Player's music playing after you leave it, as the original did.
 - **File names.** Every game path goes through `GameFiles::Resolve`, which matches names without regard to case. The discs mix cases (`DAT\Dat.wow`, `MAPS\MAPS.WoW`, `MARTIAN.cd`), and Linux and macOS file systems are case-sensitive.
 
 ## Road map
 
-Where the engine stands (update 310; `docs/PLAN.md` is the full list; `docs/FINAL.md` the order of what remains):
+Where the engine stands (update 592; `docs/PLAN.md` is the full list; `docs/FINAL.md` the order of what remains):
 
 1. **Foundations, formats, the front end, audio**: done. Every file format the game reads is read as the game
    reads it; every menu is rebuilt; sound effects, positional sound, music and the movies play.
@@ -140,11 +145,12 @@ Where the engine stands (update 310; `docs/PLAN.md` is the full list; `docs/FINA
 4. **Modern fixes and options**: done. The Modern Options menu (docs/MODERN.md): battle zoom, HUD and menu scale,
    group keys, more save slots, key bindings, windowed play, Enhanced Assets, Discord, recordings and more, with
    every WoWRevived fix and file built in.
-5. **Network play**: in (updates 279-301; docs/NETWORK.md, readme/README-MULTIPLAYER.txt): a campaign, civil war
+5. **Network play**: in (updates 279-301, custom campaigns 284, skirmishes 555; docs/NETWORK.md, readme/README-MULTIPLAYER.txt): a campaign, civil war
    or custom campaign for two players, directly or through the relay.
 6. **Modes and tools**: the civil wars (update 236), Auto Resolve Battle (270), skirmishes and random campaigns
-   from a seed, with records and replays (309), and the editor and save editor (310; docs/SKIRMISH.md). Still to
-   come: network skirmishes, the level and war map editors.
+   from a seed, with records and replays (309), and the editor and save editor (310; docs/SKIRMISH.md). Since then:
+   network skirmishes (555), the war map editor (379) and the battle map editor (486). Still to come: three or four
+   human players in a match.
 7. **Release**: `tools/make_release.py` packages it (below); the unit tests run on every push (since 235).
 
 Each part is checked against the original game, address by address, using `docs/ENGINE-MAP.md` and the IDA notes in `WoWDecomp/`.

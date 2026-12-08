@@ -656,8 +656,10 @@ namespace wow
     std::vector<std::pair<std::string, IconImage>> FrontEnd::PlayerIcons() const
     {
         std::map<std::string, IconImage> byName;
-        std::vector<std::filesystem::path> places(files.Overlays().rbegin(), files.Overlays().rend());
-        places.push_back(files.Root());
+        // (round 593, found in the docs' read-through: Icons\README.txt says a mod's icon replaces the game folder's) the
+        // game folder's first, then the mods from the last to the first, so the first mod's icon of a name is the one kept
+        std::vector<std::filesystem::path> places{ files.Root() };
+        places.insert(places.end(), files.Overlays().rbegin(), files.Overlays().rend());
         for (const auto& place : places)
         {
             auto folder = GameFiles::ResolveIn(place, "Icons");

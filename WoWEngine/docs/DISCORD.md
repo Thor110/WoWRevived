@@ -289,3 +289,4 @@ new lines go at the end.
 - Logs and tidying: WoWEngine.log now says each setting you change and which folders were used, and Presets' Clean up (and the launcher's Options, Tidy the install) takes away only old logs and half-written files, leaving your kept copies and the original game's files alone.
 - Faster battles: a crowded battle does less than half the work it did, an ordinary one about a quarter, with every battle playing out exactly as before.
 - Menus in every language: every menu now fits a 640x480 screen in English, French, German, Italian and Spanish; long menus get a Next page row, and menus with long captions widen to fit.
+- Guides brought up to date: the README and every readme in the release now match the game's menus and settings as they are; a mod's player icons now replace the game's own of the same name.

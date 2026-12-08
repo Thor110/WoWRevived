@@ -15,8 +15,8 @@ The pictures are only used when "Enhanced assets" is ticked:
 
     Game Options > Modern Options > Enhanced assets
 
-(or Enhanced assets=1 under [Modern] in WoWRevived.ini). With it off, the game's own sprites are drawn
-and your pictures are ignored. It takes effect at once; no restart is needed.
+(or Enhanced assets=1 under [Modern] in WoWRevived.ini), or while any mod is on (README-MODS.txt). With it
+off and no mod on, the game's own sprites are drawn and your pictures are ignored. It takes effect at once; no restart is needed.
 
 
 2. NAMING THE PICTURES
@@ -117,13 +117,15 @@ the name and folder are right.
 3. Put the edited PNGs in the same folder as the .spr (see 3).
 4. Tick Enhanced assets and look at the screen that uses the sprite.
 
-## Research pictures for new pages (round 477)
+9. RESEARCH PICTURES FOR NEW PAGES
+----------------------------------
 
 A research page that has no picture of the game's (WoW Engine's own pages, such as the Martians' "Landing Pods",
 page 62, or a mod's) shows, in order of what's found:
 
-1. `dat\research\<human | martian>_page_<NN>.png`, NN the page's number (`martian_page_62.png` for Landing Pods);
-2. `dat\research\image_not_found_<human | martian>.png`, the blank "IMAGE NOT FOUND" examples that ship in `DAT\research`;
+1. dat\research\<human | martian>_page_<N>.png, N the page's number with no leading zero (martian_page_62.png
+   for Landing Pods);
+2. dat\research\image_not_found_<human | martian>.png, the blank "IMAGE NOT FOUND" examples that ship in DAT\research;
 3. one the engine draws: the side's picture size in its background colour with "IMAGE NOT FOUND" on it.
 
 These are read whether or not Enhanced assets is on (there's no picture of the game's to fall back on). Make them

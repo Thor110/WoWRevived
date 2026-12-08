@@ -63,7 +63,7 @@ host's rules count):
     pod count = 16
     pod hours = 12
 
-And where they land and what they carry (round 475), over the player's own [Tweak] "Pod sector", "Pod load" and
+And where they land and what they carry, over the player's own [Tweak] "Pod sector", "Pod load" and
 "Pod units": a sector's number (0, or none given, one of the eight near the Martians' home drawn, as the original),
 one of the original's loads (0 drawn; 1 a Scout Machine, 2 Scout and Handling Machines, 3 Scout Machine and Digging
 Mechanism), or the unit types each pod carries, over the load (at most 16):
@@ -72,7 +72,7 @@ Mechanism), or the unit types each pod carries, over the load (at most 16):
     pod load = 2
     pod units = 62, 62, 91
 
-And how its menus' pages fit its own backdrop, with Longer menu pages on (Game Options, Modern Gameplay): the
+And how its menus' pages fit its own backdrop, with Longer menu pages on ([Modern] "Longer menu pages" = 1 in WoWRevived.ini): the
 tallest the menus grow, in their own pixels (480 is a 640 x 480 menu's), the most rows a page any list shows, and
 one list's own (saves, campaigns, mods, keys, save editor, units, research, seed keys). The player's own [Menu pages]
 settings come first, and a limit only shortens a page, never past what fits the screen:
@@ -89,7 +89,7 @@ room, keys room, save editor room, units room, research room, seed keys room):
 A mod can also give WoW Engine's own interface icons other pictures: UI-ICONS.txt beside the programs names each
 icon by its role (cancel, repair, pause, play, download, ...) and the sprite and frame it's drawn from; a
 UI-ICONS.txt in the mod's folder, with only the lines it changes, points any role at another sprite, the game's or
-one the mod brings in its dat folder (docs/ARTWORK.md "Interface icons by role").
+one the mod brings in its dat folder.
 
 They're used in every game and editor started with the mod on (WoWEngine --map-editor opens the editors in them
 too), under a game's own colours (a save's, a custom campaign's) and over yours from Game Options, Colours. The
@@ -159,7 +159,8 @@ and then always there, or built each time it's wanted, with a target picked on t
 thing itself one rule with its settings, then let each way in be a toggle over it, off by default, so the game
 plays as the original until someone turns it on.
 
-MENUS (round 559)
+6. MENUS
+--------
 
 A mod can lay out the game's menus: put a WoWEngine.ini in the mod's folder (the game folder's own is the
 model: the engine writes each menu's section into it the first time the menu is shown). While the mod is on, its

@@ -75,7 +75,7 @@ years of work the owner has marked as after the release. What stands between now
   the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed. (Rounds
   425-426: the FAQ, multiplayer and mods guides, README section 15 read through, the v0.3.3 release notes at the top
   of PATCHNOTES.md, the Discord announcement) (Round 588, V034-PLAN.md 7.1: the v0.3.3 pass done (rounds 425-426); v0.3.4's is 7.5, split to R7b)
-- [ ] R7b. The fluff-up and documentation pass for v0.3.4: every guide and readme read as a player would, the menus' wording smoothed: V034-PLAN.md 7.5
+- [x] R7b. (round 593, done as V034-PLAN.md 7.5) The fluff-up and documentation pass for v0.3.4: every guide and readme read as a player would, the menus' wording smoothed: V034-PLAN.md 7.5
 
 **Before v0.3.3 goes out, all that's left is the owner's:** R3 (the hand checks on Windows: an install from the discs,
 the original game from the launcher, a match through wowrelay, a German or Spanish manual opened, WoWViewer built
@@ -1125,7 +1125,12 @@ infinite"). The first named: the red weed's density and, in the civil wars, the 
   units, the group icons per tick, the scaled HUD's passes, the frame not redrawn when nothing has changed
 - [ ] B1. A player's report (round 592, queued after the Phase 7 rounds): "when I was using the editor to move Martian
   units about, exited the campaign and reloaded it, I suddenly somehow, gained control of those Martian units while
-  still playing the Human campaign"
+  still playing the Human campaign"; and (round 593, from the same report) "Human Repair Workshops actually repair the
+  Martian units too." The owner: "I believe that also means that if you set up multiple battles in sectors during
+  editing, none of them will actually play out when you load from the game, they will just belong to the wrong side.
+  All of this stems from the same faction issue for the most part". With it, a feature for custom campaigns: "being
+  able to set up a series of conflicts that could play out one after the other ... If you make a sector contested, it
+  is added to the first of a list of battles to play out when you actually play the campaign."
 - [ ] H1. Health boxes in rows (queued after the Phase 7 rounds, the owner: "when groups contain moe than 5 units, the
   health bar boxes start to overlap ... this could be easily resolved by stacking them in rows of 5 below the unit
   itself, ensuring that every health bar box is shown ... make sure that many groups and many units can scale

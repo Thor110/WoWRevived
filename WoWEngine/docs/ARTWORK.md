@@ -240,8 +240,10 @@ shipping art. Sizes are width x height; frames count from 0.
 
 So these don't go missing and can always be changed: WoW Engine names each icon it uses by its **role** (cancel,
 repair, pause, play, download, ...), and `resources/UI-ICONS.txt`, shipped beside the programs, maps each role to a
-sprite and frame from the table above. Code asks for the role, never the sprite. A mod changes any of them three
-ways, none of which needs the game's sprites at all:
+sprite and frame from the table above. (Round 593, found reading the docs through: the file isn't read yet; the game
+and the launcher still pick these sprites in their code, so for now only the PNG override below changes them. The
+plan stands: code asks for the role, never the sprite.) A mod will change any of them three ways, none of which needs
+the game's sprites at all:
 
 - a `UI-ICONS.txt` of its own, in the mod's folder, read over the shipped one line by line (a role pointed at
   another of the game's sprites, or at a new `.spr` the mod brings in its `dat\` folder);

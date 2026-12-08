@@ -12,7 +12,7 @@ frame by frame: see README-OVERRIDE.txt.
 1. TURN ON ENHANCED ASSETS FIRST
 --------------------------------
 
-The pack is only read when "Enhanced assets" is ticked:
+The pack is only read when "Enhanced assets" is ticked, or while any mod is on (README-MODS.txt):
 
     Game Options > Modern Options > Enhanced assets
 
@@ -107,7 +107,7 @@ light changes.
 
 WoWEngine.log (beside the program) says where the pack was found and names each picture as it's used:
 
-    Texture pack: 482 pictures in ...\TEXTURES
+    Texture pack: 482 pictures and 0 models in ...\TEXTURES
     Texture pack: human/units/ar_lor_1.png
 
 or why one wasn't used:

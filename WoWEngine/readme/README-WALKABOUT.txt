@@ -42,8 +42,8 @@ The view is drawn in 3D: smooth ground from the battle map's heights, and every 
 picture of itself standing up and turning to face you. [Modern] "Walk about drawing" = 0 brings back the older
 column drawing.
 
-The machines, guns and tripods are their own 3D models, solid from every side ("Walk about drawing" = 2, the
-default; 1 shows them as upright pictures like the buildings).
+The machines, guns and tripods are their own 3D models, solid from every side ("Walk about drawing" = 2 or 3,
+3 the default; 1 shows them as upright pictures like the buildings).
 
 The buildings and houses are their own 3D models too ("Walk about drawing" = 3, the default), wrapped in the
 game's own pictures: from the game's angle they look as they always do, turned they're solid, open at the back
@@ -52,10 +52,10 @@ view and back into it (centred on what you were looking at), V eases down and up
 
 Turned round, a building's back is open: the game never drew it (a texture pack's model can close it).
 
-Unless you press P, nothing in the battle moves or changes while you walk. The view is made from the game's own pictures: buildings,
-trees, tripods and vehicles stand as flat cut-outs facing the way the battle map's camera looks, as in the sprite
-games of the early 1990s; each stands where it meets the ground, so from the game's own way they look right and,
-turned to a side, thin. The buildings as true 3D models are next (docs/V034-PLAN.md Phase 4). More is planned (riding and driving a unit): docs/WALKABOUT.md.
+Unless you press P, nothing in the battle moves or changes while you walk. With "Walk about drawing" = 0 the view
+is made from the game's own pictures: buildings, trees, tripods and vehicles stand as flat cut-outs facing the way
+the battle map's camera looks, as in the sprite games of the early 1990s; each stands where it meets the ground,
+so from the game's own way they look right and, turned to a side, thin.
 
 Ride cameras (RideCameras.ini, beside WoWRevived.ini): where the camera sits when you ride each kind of unit. A
 [Default] section and one for each unit type (its 0x number counts, the words are for reading), with the lines

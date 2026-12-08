@@ -12,17 +12,18 @@ Three kinds (the first row of the menu):
                    save slot; its name is its seed's) and then plays and saves as any campaign.
   Experimental: Multiverse
                    a whole new earth made from the seed: its land, coasts, sectors, borders and names, and the
-                   two homes, with as many sectors as the Sectors row says (2 to 30, or random). Then a random
+                   two homes, with as many sectors as the Sectors row says (2 to 50, or random). Then a random
                    campaign on it, as above. Its battles are fought on the original game's battle maps for now,
                    each sector borrowing one (the homes London's and the Martians' landing). Its saves go in
                    GameSave, beside SaveGame (only WoW Engine loads them; the README.txt there says so), with its
                    settings beside each save, so loading it makes the same earth again; "Resume a Multiverse
-                   game" on the Skirmish menu lists them. No Martian pods land on it yet.
+                   game" on the Skirmish menu lists them. Martian pods land on it only with
+                   [Modern] "Pods on made earths" = 1, or pods= in its line (Ctrl and the wheel over the earth).
                    Its Earth row (marked Custom: in red) opens the earth editor: the earth drawn beside its settings
                    (seed, sectors, size, land, islands, roughness), made again as you change them (click a row, roll the mouse
                    wheel over it, or left and right; on the seed's row the wheel runs through earth after earth).
-                   Fractal picks one of the fractal templates (the wheel runs through them; Fractals folder,
-                   README.txt there) and the row under it what it does to the earth (raises the land, cuts the
+                   Fractal picks one of the fractal templates (the wheel runs through them; Fractals folder;
+                   chart.txt there lists them) and the row under it what it does to the earth (raises the land, cuts the
                    sea or bends the borders) and how strongly. Files holds the rest: the seed files, the dumps and
                    the pack for the original game.
                    War map editor (or a double click on the earth) shows the earth as the war map does: drag a
@@ -93,10 +94,10 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
                                           unless you change it, so they rarely invade (builders=)
                      Units per counter    the game's own, or 2 to 256 machines to every unit (very large
                                           numbers are slow)
-                     (in the line only) sides=3 or sides=4: the computer's attackers split into two or
+                     sides=3 or sides=4: the computer's attackers split into two or
                                           three sides, each coming in its own way and in its own colour,
                                           fighting you and each other (a battle where you defend)
-                     (in the line only) teams=010 or teams=0101 after sides=: a digit per side, yours first;
+                     teams=010 or teams=0101 after sides=: a digit per side, yours first;
                                           sides with the same digit fight together (light blue on the
                                           minimap when on your side)
                      Sides (More choices)  2 to 4 sides: attacking you, or a base each ("dual fortress": every
@@ -108,7 +109,7 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
 After a battle: Again plays the same seed, A new seed plays another with the same choices, and Watch it again
 replays the battle you just fought, order for order. The menu's "Watch the last skirmish again" does the same.
 
-Network skirmishes: Multiplayer, Host Game, Campaign: Skirmish. "Set up the skirmish" opens this menu; set it up
+Network skirmishes: Network Campaign, Start Network Game, Campaign: Skirmish. "Set up the skirmish" opens this menu; set it up
 as you like (sides, bases, teams, forces, units, a typed or saved seed) and press "Use for the match", then Host. The
 other player joins as for any match and sees the skirmish's line before accepting. You are side 1 and they are side 2;
 sides 3 and 4 are bots, played by the computer on both machines. sides=4 teams=0011 is you two against two bots,
@@ -138,13 +139,13 @@ Any single-player game can be opened so that both sides are yours, as people onc
 to Martian and back. In a game, press Escape: "Editor" is below Modern Gameplay. With it on, H switches the side you
 order and see, on the war map and in battles, and "The other side" chooses whether the computer still plays its side
 or not at all. From the main menu, Options, "Save editor" opens any of your saves straight into the editor, a
-multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor, unless [Modern] "Side swap" is 1 in
+multiplayer save among them (not while it's being played). H does nothing on the maps outside the editor, unless Side swap is on (Game Options, Modern Gameplay, Computer player; [Modern] "Side swap" 1 or 2) in
 WoWRevived.ini. A network
 match never offers it.
 
 Making a campaign: the save editor's first row, "Make a campaign", explains the steps and offers a start: the
 Humans' or the Martians' start, or a random map from a seed (the same seed and side always make the same map, as
-the Skirmish menu's War map does). It opens in the editor; change what you like, then in the war map's menu
+the Skirmish menu's Random campaign does). It opens in the editor; change what you like, then in the war map's menu
 (Escape) choose "Save as a campaign", type its name and author, and "Save it". Two files are written in the
 Campaigns folder of the main folder, <name>.000 and <name>.txt, and the campaign is offered under Custom Campaigns
 straight away. In a Multiverse game in the editor, a sector's Edit sector menu can make it either side's home: its

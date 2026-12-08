@@ -327,8 +327,7 @@ landing; a Martian campaign's first battle entered from the pod's box, 3,046 bat
 Auto Resolve asked and accepted, and the war map again; every checksum the same on both. The menus seen at 640 x
 480.
 
-**Not yet** (the owner's decisions or later work): the desync recovery (the host's state sent again); custom
-campaigns as matches; a mid-match save on demand (the saves are after each battle and when the match is left);
+**Not yet** (the owner's decisions or later work): the desync recovery (the host's state sent again); a mid-match save on demand (the saves are after each battle and when the match is left);
 the war map's Advance Time and the original speed's calendar flash checked by eye in a real two-player game;
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).

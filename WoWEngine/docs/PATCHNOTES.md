@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-593 (round 593, v0.3.4 update 593)
+
+- **The docs read through** (V034-PLAN.md 7.5): README section 15, the engine's README and guides, and the eleven
+  readmes in the release were each checked against what the game does now. About fifty lines were stale and are put
+  right: menu names (Network Campaign, Start Network Game, Resume Campaign, Modern Gameplay's Computer player and Pods
+  and research rows, Colours' More colours), Side swap's menu row and its two values, Walk about's 3D models as the
+  default, made earths' 2 to 50 sectors, the editors' Ctrl+F1 to Ctrl+F10, pods on made earths, the texture pack and
+  PNG pictures read while any mod is on, the research page pictures' names, wowdump not being in the release, and the
+  log's place beside the program. The readmes no longer point at files the release doesn't have.
+- **A mod's icons win**: a player icon in a mod's Icons folder now replaces the game folder's one of the same name, as
+  Icons\README.txt says (it was the other way round). UI-ICONS.txt is said to be not read yet; the PNG override is the
+  way to change the interface's icons for now.
+
 ## WoWEngine-update-592 (round 592, v0.3.4 update 592)
 
 - **Every menu fits 640x480 in each language** (V034-PLAN.md 7.4): every menu the engine opens (151 of them) was shown

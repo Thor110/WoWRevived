@@ -73,7 +73,7 @@ older line, record and seed reads and plays as it did:
   comes in by another of the sector's entry points (the original's table) and is drawn turned round the colour wheel
   on top of its faction's ([Colours] "Hue third side" 120, "Hue fourth side" 240). A base of the computer's isn't
   split (with the player attacking, the line plays as two sides; a base per side is 5.2's). All the computer's
-  sides are run by its one AI for now.
+  sides are run by its one AI unless `bots=own` is given (round 556, below).
 - `teams=` (round 553, 5.1; a battle's, with sides=, a digit 0-3 per side, the player's first, written only when
   given): sides with the same digit are on one team and don't fight each other (`teams=010`: the third side the
   player's ally; `teams=0101`: two against two). Taken only when the player's side and the first computer side

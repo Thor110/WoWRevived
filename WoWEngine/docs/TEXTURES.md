@@ -110,8 +110,8 @@ textures/
   engine's `dat` folder), or since update 246 frame by frame with PNGs (OVERRIDE.md). That changes both sides of a
   civil war. Separate pictures for the other side's counters aren't needed (the owner, update 246: the sides are
   told apart by their colours); an override for them could be added if wanted.
-- **The models' shapes** (WOF / IOB geometry): not covered here. Units' models from OBJ and glTF are planned
-  (the owner, 248). In the battle a building is still its picture cut into patches (MODERN.md "Files"), reworked
+- **The models' shapes** (WOF / IOB geometry): not covered here. Units' models can be replaced by OBJ or glTF
+  files (update 248, MODELS.md). In the battle a building is still its picture cut into patches (MODERN.md "Files"), reworked
   with its picture. Since round 547 its IOB points are known to be a real 3D mesh: Walk about draws it as one, and a
   building's OBJ or glTF beside its picture replaces that mesh there (MODELS.md "Buildings").
 - **Voices** naming the other faction ("Martians sighted"): to be reworked for the civil wars later.

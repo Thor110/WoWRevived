@@ -51,8 +51,8 @@ Do I need anything else installed, such as Sieve?
 Can I go straight to the editors?
   Yes: start WoWEngine with --map-editor (or --earth-editor) for the earth editor, from which the war map and battle
   map editors open, or --save-editor for the save editor. WoWViewer's Map Editor and Save Editor buttons open these
-  when WoWEngine is beside it. To list or take out the game's files, the release's wowdump (wowdump <archive> lists
-  one, wowdump <archive> <folder> extracts it) and WoWViewer both do.
+  when WoWEngine is beside it. To list or take out the game's files, WoWViewer does (wowdump, built from the engine's
+  source and not in the release, does too: wowdump <archive> lists one, wowdump <archive> <folder> extracts it).
 
 Can I play in another language, or change it later?
   Yes: the launcher's Options, Language puts the game's text in English, French, German, Italian or Spanish at once.
@@ -93,17 +93,17 @@ Is anything known to be different from the original?
   than north-east of it.
 
 How do I report a problem?
-  Send WoWEngine.log and WoWEngine.previous.log from the game's folder (the last two runs) with a line on what
+  Send WoWEngine.log and WoWEngine.previous.log from beside WoWEngine (the program's folder) (the last two runs) with a line on what
   happened: on the WoWRevived Discord or as an issue on its GitHub page. Each log opens with the version and every
   setting you've changed, so it says most of what's needed.
 
 Which options are only in WoWRevived.ini?
   A few have no menu row yet; set them in WoWRevived.ini (beside the game) under [Modern], 1 for on:
     Walk about = 1            F8 on the battle map walks the battlefield in first person (README-WALKABOUT.txt)
-    Side swap = 1             H switches the side you play on the maps, as the editor does
     Seasonal touches = 1      a touch on the menus on its day (Christmas Day: Santa hats and a line of cheer)
   Game Options, Presets, Every modern option on turns most of these on at once. (Colour vision has its row on
-  Game Options, Colours.)
+  Game Options, Colours; Side swap on Game Options, Modern Gameplay, Computer player: 1 H switches whose side
+  you order, 2 the computer takes the side you left.)
 
 Can I turn the fog of war off, or build on steeper ground?
   The fog: [BattleMap] EnableFogOfWar = 0. Slopes: [Tweak] "Max Slope For Building On". A line starting with ; in
