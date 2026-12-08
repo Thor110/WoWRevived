@@ -281,4 +281,5 @@ new lines go at the end.
 - With Scenery stays destroyed, a pod that lands stays where it came down, its crater with it, until the Humans clear it; the war map tells you what each battle knocked down and what's rebuilt.
 - Build the map's own buildings (Modern Gameplay, The map's buildings): a construction vehicle can put up the houses, farms and churches the battle maps stand, from its Build List; a page turns each kind off or on for mods.
 - The war map editor: in a Resource view (F3-F5) the mouse wheel over a sector gives it more or less of that resource, kept with the save.
+- Menus: Ctrl+F11 on any menu edits it where it is: drag rows to move them, Delete hides, F2 renames, R puts it back. Kept in WoWEngine.ini.
 - War map: F6 shows who holds each sector at a glance, F7 a tally of both sides' sectors, units, buildings and output. And macros: bind a function key to a list of keys in WoWRevived.ini's [Macros].

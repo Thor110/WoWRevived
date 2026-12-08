@@ -255,6 +255,7 @@ namespace wow
             // (round 506, [Editor] "Full window") Screen::room larger than 640 x 480: the menu at the room's side and the
             // earth taking the rest, as tall as the room leaves (640 x 480: as before)
             int Shift() const { const Rect& R = room; return mirrorLayout ? R.x + ShiftBy - 290 : R.x + R.w - 640 + ShiftBy; }
+            int RowShift() const override { return Shift(); }
             Rect Area() const
             {
                 const Rect& R = room;
@@ -2993,6 +2994,7 @@ namespace wow
         case CmdEditors:
             if (command.param >= 1 && command.param <= 10) { GoToEditor(command.param); return true; }
             if (command.param == 11) { ShowMenu(EditorBrushesMenu(), CmdEditors); return true; }     // (round 561)
+            if (command.param == 12) { ToggleMenuEditor(); return true; }              // (round 586: on the list itself)
             if (screen && screen->Id() != CmdEditors) editorsFrom = InEditor() && screen->Id() != WarMap::Id ? screen->Id() : CmdEarthEditor;
             editorsNote.clear();
             ShowMenu(EditorsMenu(), editorsFrom);
@@ -3224,6 +3226,8 @@ namespace wow
         // (round 561) the help as the list's tip, its room the brushes' row; a note (why an editor didn't open) still shown
         if (editorsNote.empty()) m->SetLastTip(res.String(enginetext::EdsHelp));
         m->AddButtonText(CmdEditors, res.String(enginetext::EdsBrushes), 11);
+        if (ini.GetBool("Editor", "Menu editor", true))
+            m->AddButtonText(CmdEditors, res.String(enginetext::EdsCtrl) + "+F11  " + res.String(enginetext::MeEditors), 12);   // (round 586)
         if (!editorsNote.empty()) m->AddTextBlock(m->WrapBlock(editorsNote));
         m->AddBottomButton(editorsFrom, 0x40F);
         m->SetPrevious(editorsFrom);

@@ -4421,6 +4421,7 @@ namespace wow
                 layer.SetOrigin((lw - 640) / 2, (room - 480) / 2);
                 screen->Draw(layer);
                 DrawSeason(layer);
+                DrawMenuEditor(layer);      // (round 586)
                 DrawTooltip(layer);
             });
             for (int y = 0; y < mh; y++)
@@ -4432,6 +4433,7 @@ namespace wow
             canvas.SetOrigin(ox, oy);
             screen->Draw(canvas);
             DrawSeason(canvas);
+            DrawMenuEditor(canvas);         // (round 586)
             const bool onMap = screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id;
             int pw = canvas.Width(), ph = canvas.Height();
             if (onMap) PanelSize(canvas.Width(), canvas.Height(), pw, ph);
@@ -4994,6 +4996,7 @@ namespace wow
 
     void FrontEnd::OnKey(int key)
     {
+        if (MenuEditKey(key)) return;   // (round 586: the menu editor, Ctrl+F11)
         if (StartMacro(key)) return;    // (round 585: [Macros])
         if (DemoKey(key)) return;   // (round 572: a demo's own keys)
         if (ReplayKey(key)) return; // (round 578: a replay joined)
@@ -5203,6 +5206,7 @@ namespace wow
         mouseHeld = down;
         if (!screen) return;
         if (x >= 0) ToScreen(x, y);
+        if (x >= 0 && MenuEditMouse(x, y, down)) return;     // (round 586: the menu editor's picks and drags)
         if (auto command = screen->OnMouseButton(x, y, down)) Dispatch(*command, true);
     }
 }

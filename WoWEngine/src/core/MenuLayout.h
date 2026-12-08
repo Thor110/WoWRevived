@@ -55,4 +55,14 @@ namespace wow::menulayout
     // The order a menu's rows are shown in, given each row's key in the engine's order: indexes into keys, and -1 - n
     // for the n-th added line; hidden rows are left out. Rows the file doesn't name follow the row before them.
     std::vector<int> Order(const MenuSpec& spec, const std::vector<std::string>& keys);
+
+    // (round 586, the menu editor, Ctrl+F11) a menu's section with every row the engine has in it: the file's lines
+    // (spec may be null: the engine's own menu), each engine row the file doesn't name put after the row before it, as
+    // Order shows it; rows are (key, caption) in the engine's order
+    MenuSpec Complete(const MenuSpec* spec, int id, std::string_view name, const std::vector<std::pair<std::string, std::string>>& rows);
+    // a section as the file has it: hidden lines commented out, added rows "add = Caption | action"
+    std::string WriteSection(const MenuSpec& spec);
+    // the file's text with menu id's section put in place of the one there (added at the end if none); an empty
+    // section takes it out
+    std::string ReplaceSection(std::string_view file, int id, std::string_view section);
 }

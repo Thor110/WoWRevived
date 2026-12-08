@@ -9,6 +9,7 @@
 #include "core/Ico.h"
 #include "core/Skirmish.h"
 #include "core/SettingsTable.h"
+#include "core/MenuLayout.h"
 #include "core/CustomCampaign.h"
 #include "core/TexturePack.h"
 #include "core/Campaign.h"
@@ -102,7 +103,7 @@ namespace wow
         }
         void OnKey(int sdlKey);
         void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
-        void OnText(const char* utf8) { if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }
+        void OnText(const char* utf8) { if (MenuEditText(utf8)) return; if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }
         void OnMouseMove(int x, int y);
         void OnMouseLeave() { mouseInside = false; }
         // Draw the game's own mouse cursor (on by default; [WoW Engine] "System Cursor" = 1 uses the system's)
@@ -585,6 +586,25 @@ namespace wow
         std::unique_ptr<Screen> DemoChoicesMenu(int previous);   // (round 578) its battles' choices
         bool DemoMenuCommand(const Command& command);
         std::string MenuFileCaption(const MenuFileRow& row) const;
+        // (round 586, V034-PLAN.md 5.11, README section 15 "Menu editor") Ctrl+F11 on a menu: its rows moved, hidden,
+        // shown and renamed where they are, WoWEngine.ini's section for it written and the menu laid out again at each
+        bool menuEditing = false;
+        const Screen* menuEditScreen = nullptr;   // the menu being edited (editing ends when another is shown)
+        int menuEditLine = -1;                   // the section's line picked
+        int menuEditDown = -1;                   // the line pressed on (a drag)
+        bool menuEditNaming = false;             // F2: a caption being typed
+        std::string menuEditName, menuEditNote;
+        uint64_t menuEditNoteUntil = 0;
+        bool MenuEditKey(int key);
+        void ToggleMenuEditor();
+        bool MenuEditMouse(int x, int y, bool down);
+        bool MenuEditText(const char* utf8);
+        void DrawMenuEditor(Canvas& canvas) const;
+        bool MenuEditable(std::string& why) const;
+        std::optional<std::filesystem::path> MenuFilePath(bool& own) const;
+        void MenuEditNote(std::string text);
+        std::vector<std::pair<std::string, std::string>> MenuEditSpec(const class Menu& menu, menulayout::MenuSpec& spec) const;
+        void MenuEditWrite(class Menu& menu, const menulayout::MenuSpec* spec);     // (null: the section taken out)
         static constexpr int CmdColourMore = 0x90B5;     // (round 555) the Colours page's More colours: the other sides, text, made earths
         std::unique_ptr<Screen> ColourMoreMenu();
         int textColourGroup = 0;

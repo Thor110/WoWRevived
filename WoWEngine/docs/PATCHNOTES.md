@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-586 (round 586, v0.3.4 update 586)
+
+- **The menu editor** (V034-PLAN.md 5.11, the last of it): **Ctrl+F11** on any menu edits it where it is shown. Click
+  a row to pick it, drag it onto another (or Shift+Up / Down) to move it, Delete hides it, Insert shows the hidden
+  again, F2 gives it a caption of its own, R puts the engine's menu back, Escape ends. Each change is written to
+  WoWEngine.ini's section for the menu (round 559's menus file) and the menu is laid out again from it at once, so the
+  file and the editor are one. A band at the top (the foot, when the row picked is under it) names the menu and row.
+  [Editor] "Menu editor" (1) turns Ctrl+F11 off at 0; the Editors list has a row for it. It needs [Modern] "Menus file"
+  at 1 and the game folder's own WoWEngine.ini (a mod's is read only); otherwise a line says why.
+- Underneath: menulayout::Complete / WriteSection / ReplaceSection (tested); Menu keeps the rows the engine made
+  (KeepEngineRows) so ResetLayout and the file lay it out again; Menu::RowShift for menus drawn beside a picture (the
+  earth editor, Data Analysis); FrontEnd::MenuEditKey / MenuEditMouse / MenuEditText / DrawMenuEditor (MenuFile.cpp).
+
 ## WoWEngine-update-585 (round 585, v0.3.4 update 585)
 
 - **The war map's free function keys** (V034-PLAN.md 5.11): **F6**, the Holdings view: every sector shaded by who holds

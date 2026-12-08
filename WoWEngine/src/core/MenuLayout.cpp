@@ -191,4 +191,73 @@ namespace wow::menulayout
         }
         return out;
     }
+
+    MenuSpec Complete(const MenuSpec* spec, int id, std::string_view name, const std::vector<std::pair<std::string, std::string>>& rows)
+    {
+        MenuSpec out;
+        out.id = id;
+        out.name = spec && !spec->name.empty() ? spec->name : std::string(name);
+        if (spec) out.lines = spec->lines;
+        for (size_t i = 0; i < rows.size(); i++)
+        {
+            if (out.Find(rows[i].first)) continue;
+            Line l;
+            l.key = rows[i].first;
+            l.text = rows[i].second;
+            std::replace(l.text.begin(), l.text.end(), '\n', ' ');
+            l.text = Trim(l.text);
+            size_t at = 0;
+            for (int j = int(i) - 1; j >= 0; j--)
+            {
+                auto found = std::find_if(out.lines.begin(), out.lines.end(), [&](const Line& x) { return x.key == rows[size_t(j)].first; });
+                if (found != out.lines.end()) { at = size_t(found - out.lines.begin()) + 1; break; }
+            }
+            out.lines.insert(out.lines.begin() + std::ptrdiff_t(at), std::move(l));
+        }
+        return out;
+    }
+
+    std::string WriteSection(const MenuSpec& spec)
+    {
+        char buffer[32];
+        std::snprintf(buffer, sizeof buffer, "0x%X", unsigned(spec.id));
+        std::string out = "[" + spec.name + (spec.name.empty() ? "" : " ") + buffer + "]\n";
+        for (const Line& l : spec.lines)
+        {
+            out += l.hidden ? ";" : "";
+            if (l.added()) out += "add = " + l.text + (l.action.empty() ? "" : " | " + l.action) + "\n";
+            else out += l.key + " = " + l.text + "\n";
+        }
+        return out;
+    }
+
+    std::string ReplaceSection(std::string_view file, int id, std::string_view section)
+    {
+        // the lines of the file, the section's header found by its id, its end the next header (or the file's end)
+        size_t from = std::string_view::npos, to = file.size(), start = 0;
+        while (start < file.size())
+        {
+            size_t end = file.find('\n', start);
+            const size_t next = end == std::string_view::npos ? file.size() : end + 1;
+            const std::string line = Trim(file.substr(start, next - start));
+            if (!line.empty() && line[0] == '[')
+            {
+                if (from != std::string_view::npos) { to = start; break; }
+                const size_t close = line.find(']');
+                if (SectionId(line.substr(1, close == std::string::npos ? std::string::npos : close - 1)) == id) from = start;
+            }
+            start = next;
+        }
+        std::string out;
+        if (from == std::string_view::npos)
+        {
+            out = std::string(file);
+            if (section.empty()) return out;
+            if (!out.empty() && out.back() != '\n') out += '\n';
+            return out + "\n" + std::string(section);
+        }
+        out = std::string(file.substr(0, from)) + std::string(section);
+        if (to < file.size()) out += (section.empty() ? "" : "\n") + std::string(file.substr(to));
+        return out;
+    }
 }

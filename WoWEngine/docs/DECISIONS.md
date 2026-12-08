@@ -2399,6 +2399,22 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 586
+
+- **5.11's last part, from round 568**: "I wonder if we could make a menu editor like the other editors, do we have a
+  function key number spare to use? ... That would complete the circle and give everything an editor". Ctrl+F11, the
+  switcher's eleventh, on whichever menu is shown, rather than a screen of its own listing menus: a menu is edited
+  where the player sees it, as the other editors work on the thing itself.
+- **The file is the editor's store**: every change writes WoWEngine.ini's section for the menu and lays the menu out
+  again from the file, the same path the file's own reader takes, so what the editor shows is what a restart shows and
+  a hand edit and the editor never disagree. Reset takes the section out and the engine writes it again, as deleting
+  a section by hand always did.
+- **Plain Up / Down pick, Shift moves**: the plan said Up / Down move the row; picking by keys as well as the mouse
+  needs the plain keys, so moving takes Shift (and a drag). The menu's way back can't be hidden, so no menu is left
+  without a way out; Insert brings back every hidden row, the one place the hidden rows can't be clicked.
+- **An option like the rest**: [Editor] "Menu editor" (on), and the Editors list's row, so it's reachable from the
+  menus too; it edits only the player's own file ([Modern] "Menus file" 1), never a mod's.
+
 ## Round 585
 
 - **5.11's second part, from round 568**: "f11 and f12 should be free and maybe we should explicitly use them ... make

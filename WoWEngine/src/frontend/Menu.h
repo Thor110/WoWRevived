@@ -103,7 +103,19 @@ namespace wow
         void WidenLast() { if (!buttons.empty()) buttons.back().widen = SpriteRect(style == 2 ? 0x3B : 0x38, 0, 0).w; }
         // (round 559, WoWEngine.ini) the rows' keys in the engine's order (headings and text blocks too), their
         // captions beside them, for the file's section
-        std::vector<std::pair<std::string, std::string>> RowKeys() const;
+        std::vector<std::pair<std::string, std::string>> RowKeys() const { return RowKeysOf(buttons); }
+        // (round 586, the menu editor) the rows as the engine made them, kept before the first layout, so the menu can be
+        // laid out again as its section changes: their keys, how many, and the menu put back to them (the values the
+        // rows have now kept)
+        void KeepEngineRows() { if (!kept) { engineRows = buttons; kept = true; } }
+        std::vector<std::pair<std::string, std::string>> EngineRowKeys() const { return RowKeysOf(kept ? engineRows : buttons); }
+        size_t EngineRowCount() const { return kept ? engineRows.size() : buttons.size(); }
+        void ResetLayout();
+        // the shown row at a point, -1 if none
+        int RowAt(int x, int y) const;
+        bool PagedLayout() const { return lay.pages.size() > 1; }
+        // how far right the menu's rows are drawn from where they stand (a menu beside a picture: the earth editor's)
+        virtual int RowShift() const { return 0; }
         // the menu laid out as its section says: rows hidden, moved, and the file's own rows added (each made by
         // addRow, which adds a row to the menu and returns false if it can't); done once, before the menu is shown
         void ApplyLayout(const MenuSpecRef& spec);
@@ -144,6 +156,9 @@ namespace wow
         } lay;
         void LayPage(int page);
         std::map<size_t, std::string> ownCaption;     // (round 559) the rows WoWEngine.ini gives captions of its own
+        std::vector<std::pair<std::string, std::string>> RowKeysOf(const std::vector<Button>& rows) const;
+        std::vector<Button> engineRows;               // (round 586) KeepEngineRows
+        bool kept = false;
 
         int style;
         MenuColours colours;

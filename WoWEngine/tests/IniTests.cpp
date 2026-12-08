@@ -320,3 +320,37 @@ TEST("menus file: rows hidden by commenting out, moved, added; rows it doesn't n
     const std::vector<int> same = Order(*again.Find(0x8E), { "t1025", "c74" });
     CHECK(same == std::vector<int>({ 0, 1 }));
 }
+
+// (round 586, the menu editor, Ctrl+F11) a section completed with the engine's rows, written, put in the file
+TEST("menus file: the menu editor's section completed, written and replaced in the file")
+{
+    using namespace wow::menulayout;
+    const File file = Parse("; head\n\n[A 0x10]\nt2 = Two\n;t1 = One\n\n[B 0x20]\nt9 = Nine\n");
+    // the engine has One, Two, Three: Three (unnamed) goes straight after Two, the row before it, as Order shows it
+    MenuSpec spec = Complete(file.Find(0x10), 0x10, "A", { { "t1", "One" }, { "t2", "Two" }, { "t3", "Three\nlines" } });
+    REQUIRE(spec.lines.size() == 3);
+    CHECK(spec.lines[0].key == "t2" && spec.lines[1].key == "t3" && spec.lines[2].key == "t1" && spec.lines[2].hidden);
+    CHECK(spec.lines[1].text == "Three lines");
+    // a menu the file hasn't: the engine's rows as they are
+    const MenuSpec fresh = Complete(nullptr, 0x30, "C", { { "t5", "Five" } });
+    CHECK(fresh.name == "C" && fresh.lines.size() == 1);
+    // renamed, an added row: written and read back the same
+    spec.lines[0].text = "\"Deux\"";
+    Line add;
+    add.key = "add";
+    add.text = "Mine";
+    add.action = "open 0x9001";
+    spec.lines.push_back(add);
+    const std::string section = WriteSection(spec);
+    CHECK(section == "[A 0x10]\nt2 = \"Deux\"\nt3 = Three lines\n;t1 = One\nadd = Mine | open 0x9001\n");
+    const std::string text = ReplaceSection("; head\n\n[A 0x10]\nt2 = Two\n;t1 = One\n\n[B 0x20]\nt9 = Nine\n", 0x10, section);
+    CHECK(text == "; head\n\n" + section + "\n[B 0x20]\nt9 = Nine\n");
+    const File back = Parse(text);
+    REQUIRE(back.Find(0x10) != nullptr && back.Find(0x20) != nullptr);
+    CHECK(back.Find(0x10)->lines.size() == 4 && back.Find(0x10)->lines[3].action == "open 0x9001");
+    // the last section replaced, a new one added at the end, one taken out
+    CHECK(ReplaceSection(text, 0x20, "[B 0x20]\nt9 = Nueve\n").find("t9 = Nueve") != std::string::npos);
+    CHECK(ReplaceSection("[A 0x10]\nt1 = x", 0x40, "[D 0x40]\nt4 = y\n") == "[A 0x10]\nt1 = x\n\n[D 0x40]\nt4 = y\n");
+    const std::string gone = ReplaceSection(text, 0x10, "");
+    CHECK(Parse(gone).Find(0x10) == nullptr && Parse(gone).Find(0x20) != nullptr && gone.rfind("; head", 0) == 0);
+}

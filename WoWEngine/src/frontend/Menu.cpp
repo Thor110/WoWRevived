@@ -385,11 +385,11 @@ namespace wow
         return best;
     }
 
-    std::vector<std::pair<std::string, std::string>> Menu::RowKeys() const
+    std::vector<std::pair<std::string, std::string>> Menu::RowKeysOf(const std::vector<Button>& rows) const
     {
         std::vector<std::pair<std::string, std::string>> out;
         std::vector<std::string> used;
-        for (const Button& b : buttons)
+        for (const Button& b : rows)
         {
             std::string caption = b.text;
             while (!caption.empty() && caption.front() == ' ') caption.erase(0, 1);
@@ -556,6 +556,44 @@ namespace wow
         lay.rowFocus.resize(buttons.size(), true);
         if (lay.pageRow >= 0) lay.rowShown[size_t(lay.pageRow)] = true;
         LayPage(0);
+    }
+
+    // (round 586) the menu put back as the engine made it, for its section to be laid on again: each row's value kept,
+    // and its text (a caption of the file's own taken off, the value it shows after it kept)
+    void Menu::ResetLayout()
+    {
+        if (!kept) return;
+        std::vector<Button> now = std::move(buttons);
+        buttons = engineRows;
+        for (size_t i = 0; i < buttons.size() && i < now.size(); i++)
+        {
+            Button& b = buttons[i];
+            b.value = now[i].value;
+            b.caret = now[i].caret;
+            if (b.kind == Button::Kind::Edit) { b.text = now[i].text; continue; }
+            const auto own = ownCaption.find(i);
+            if (own == ownCaption.end()) { b.text = now[i].text; continue; }
+            const size_t was = now[i].text.find(": "), engine = b.text.find(": ");
+            if (was != std::string::npos && engine != std::string::npos) b.text = b.text.substr(0, engine) + now[i].text.substr(was);
+        }
+        ownCaption.clear();
+        lay = {};
+        navOrder.clear();
+        arranged = false;
+        glowing = -1;
+        if (selected >= int(buttons.size())) selected = -1;
+        pressed = -1;
+    }
+
+    int Menu::RowAt(int x, int y) const
+    {
+        x -= RowShift();
+        for (size_t i = 0; i < buttons.size(); i++)
+        {
+            const Rect& r = buttons[i].rect;
+            if (buttons[i].visible && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return int(i);
+        }
+        return -1;
     }
 
     void Menu::TurnPage(int step)

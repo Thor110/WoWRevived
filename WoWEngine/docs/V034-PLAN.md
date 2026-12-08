@@ -791,7 +791,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   can freely draw roads and tracks in a modular manner, as well as bridges and the like"; "fit it in as you go where
   makes the most sense"): TASKLIST.md A6b. Here beside 5.5, as the tools for crafting a battle map by hand; the
   bridge tool also leans on Phase 4's models (the bridges are WOFs, seen in the 3D view)
-- [ ] 5.11 (round 568) The editors' circle and the function keys (the owner: "I wonder if we could make a menu editor
+- [x] 5.11 (round 568) The editors' circle and the function keys (the owner: "I wonder if we could make a menu editor
   like the other editors, do we have a function key number spare to use? ... That would complete the circle and give
   everything an editor"; "f11 and f12 should be free and maybe we should explicitly use them"; "the F1-5 keys can
   serve purposes in the editors as the viewer as well, ie you can cycle to and adjust the economy in the warmap
@@ -809,6 +809,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
     undo a turn of the wheel). Not yet: the free function keys' views, the macros, the menu editor.
   - Done (round 585): F6 the Holdings view, F7 the tally ([Keys] both), F10-F12 left to [Macros] (a function key's
     list of keys, wait:n, the wheel, file:<name> from Multiverse\Macros). Not yet: the menu editor.
+  - Done (round 586): the menu editor on Ctrl+F11 (and the Editors list's row): click, drag or Shift+Up / Down, Delete,
+    Insert, F2, R, each change written to WoWEngine.ini's section and the menu laid out again ([Editor] "Menu editor").
 - [x] 5.14 (round 572, the owner: "press a key and take control of a demo idle game then swap to th side you want to
   control, just once or twice then it gets set"; "replay it quickly or join it with a favourite seeds system and recent
   seeds system"; "randomly pause an idle screen battle, or any old battle") Demo battles paused (Space), taken over

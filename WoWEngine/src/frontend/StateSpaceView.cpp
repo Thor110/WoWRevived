@@ -35,6 +35,7 @@ namespace wow
             static constexpr int Shift = 145;                       // the menu to the right, the chart on the left
             static constexpr Rect Area{ 6, 36, 280, 410 };          // (the earth editor's layout)
             static constexpr int CaptionH = 100;                    // (round 404: room for the Martians' larger letters)
+            int RowShift() const override { return Shift; }
             int chart = 0;
             int counting = 0;       // (round 568) [WoW Engine] "Data analysis counts"
             bool martian = false;      // (the frame and grid in the side's own tint)

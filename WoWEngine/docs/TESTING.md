@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 586) On any menu (the main menu, Game Options, the Editors list): Ctrl+F11, the band at the top names it.
+  Click a row: framed, named in the band. Drag it onto another: it moves there. Shift+Down: one lower. Delete: gone,
+  the band says 1 hidden; Delete on the way back: the band says it stays. F2, type a name, Enter: the row has it. Leave
+  the menu and come back: as edited. Ctrl+F11, R: the engine's menu again. Insert after hiding: all back. Escape ends.
 - [ ] (round 585) The war map: F6: the message says the Holdings view is on and your sectors are bright, the enemy's
   dark; F6 again: off. F7: the tally panel (your side first, the enemy's units and buildings "?" outside the editor);
   F7 again: gone. Keys screen, the war map's page: both rows, each changeable. [Macros] F10=F3,wait:30,F4: F10 shows
