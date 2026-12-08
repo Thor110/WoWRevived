@@ -1,22 +1,24 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 587): what's left of v0.3.4
+## Now (round 588): what's left of v0.3.4
 
 (Round 573, the owner: "give me an overview of what remains ... that way we can make sure everything stays up to date
 documentation wise everywhere".) The working plan is docs/V034-PLAN.md; this is its open work in order, kept with each
 round. Phases 1-5 are done, with the extra step after Phase 5 (4.6, riding a unit, its cameras in RideCameras.ini, round 587) (5.12, the Windows and macOS builds, done in round 578; 5.14's rest in round 579; 5.10's rest in round 580; 5.13 in rounds 581-583; 5.11 in rounds 584-586).
 
-**Phase 6, the community**: custom campaigns from the Discord forum (6.1, which may move to a later
-phase: round 574); mods and factions packaged and shared (6.2);
-Discord rich presence per mode (6.3).
+(Round 587, the owner: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786".) The order is Phase 7, Phase 8 (the release), then Phase 6.
 
-**Phase 7, clean up and refine**: every TASKLIST [~] item finished or split (7.1); the simulation's performance and
+**Phase 7, clean up and refine** (7.1 done, round 588: no [~] items left, each one's rest an item of its own): the simulation's performance and
 crowded battles (7.2); logs and clean-up routines (7.3); every menu in five languages at 640 x 480, the manuals (7.4);
 the docs read through (7.5); the cut units and abilities as options (7.6); a Modern preset (7.7); full 3D buildings, the
 railway station first (7.8); the install re-encoding the game's files smaller (7.9).
 
 **Phase 8, testing and the release**: TESTING.md brought up to date and the agents' review of every mode (8.1); the
 owner's testing pass (8.2); the release, v0.3.4 (8.3).
+
+**Phase 6, the community** (after the release): custom campaigns from the Discord forum (6.1, which may move to a later
+phase: round 574); mods and factions packaged and shared (6.2);
+Discord rich presence per mode (6.3).
 
 **Later**: a mobile build; a voice model only with the voice actors' or rights holders' leave; the far-future list
 (V034-PLAN "Far future", TASKLIST K). Also open from before: the computer player made stronger, three or four human

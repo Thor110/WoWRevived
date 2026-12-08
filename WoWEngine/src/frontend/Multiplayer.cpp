@@ -685,6 +685,7 @@ namespace wow
                 const std::string base = SlotFile(n.slot).string();
                 std::filesystem::remove(base + ".multiverse", ec);
                 std::filesystem::remove(base + ".homes", ec);
+                std::filesystem::remove(base + ".pods", ec);    // (round 588: network games play the host's settings)
                 if (n.skirmish && n.skirmish->Multiverse())
                 {
                     const std::string line = skirmish::Describe(*n.skirmish) + "\r\n";

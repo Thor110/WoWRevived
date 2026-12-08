@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 588) Skirmish, a random campaign, More choices: Pods and A pod every (hours) step through as the
+  settings, then their values; the seed line shows pods= and podhours=. Start it: the log says "The game's own pods"
+  and "War map: N pods, one every H hours"; SaveGame has <save>.pods. Load it later: the same line in the log.
+- [ ] (round 588, TASKLIST Q11b) Bridges stay broken on: break a bridge in a campaign battle, win or retreat, fight in
+  that sector again: the bridge is down until a construction vehicle rebuilds it.
 - [ ] (round 587) [Modern] Walk about = 1, a battle, F8, select a unit, R: RideCameras.ini appears beside
   WoWRevived.ini with the type's section ("auto found, from its model"). Ctrl+PageUp: higher, the line at the top shows
   the values and the file says Height = auto+N; Ctrl+M: the unit's own model round you; Ctrl+End: looking down;

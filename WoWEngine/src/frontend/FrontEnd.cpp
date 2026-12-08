@@ -1623,7 +1623,7 @@ namespace wow
             if (customCampaign) { save.campaign = campaign; save.campaignFlags = customChosen.Flags(); }
             // (round 369) a Multiverse game's: tagged, so the original game and older engines never take it for theirs
             if (MultiverseGame()) { save.campaign = Campaign::Regular; save.campaignFlags = CampaignFlags::Multiverse | (res.Human() ? 0u : CampaignFlags::Martian)
-                | (ini.GetBool("Modern", "Pods on made earths", false) ? CampaignFlags::MultiversePods : 0u); }   // (round 437)
+                | (ini.GetBool("Modern", "Pods on made earths", false) || LinePods() > 0 ? CampaignFlags::MultiversePods : 0u); }   // (round 437; round 588: pods= over 0 too)
             save.SetName(name);
             data = save.Write();
         }
@@ -1640,6 +1640,7 @@ namespace wow
             std::filesystem::remove(path.string() + ".colours", ec);   // (update 336: and its colours)
             std::filesystem::remove(path.string() + ".homes", ec);     // (round 511: and its moved homes)
             std::filesystem::remove(path.string() + ".deposits", ec);  // (round 584: and its changed deposits)
+            std::filesystem::remove(path.string() + ".pods", ec);      // (round 588: and its own pods)
         }
         if (!WriteSaveFile(path, data)) { SDL_Log("New campaign: can't write %s", path.string().c_str()); return false; }
         {
@@ -1656,6 +1657,13 @@ namespace wow
                 const std::string line = skirmish::Describe(skirmishCampaign ? *skirmishCampaign : *playingEarth) + "\r\n";
                 WriteSaveFile(path.string() + ".multiverse", std::vector<uint8_t>(line.begin(), line.end()));
                 WriteSaveFolderReadmes();
+            }
+            // (round 588, TASKLIST S5) a random campaign's own pods (pods=, podhours= in its line): "count:hours" beside
+            // its save (-1 either: the player's own), read again whenever it's loaded
+            if (skirmishCampaign && (skirmishCampaign->pods >= 0 || skirmishCampaign->podHours >= 1))
+            {
+                const std::string pods = std::to_string(skirmishCampaign->pods) + ":" + std::to_string(skirmishCampaign->podHours) + "\r\n";
+                WriteSaveFile(path.string() + ".pods", std::vector<uint8_t>(pods.begin(), pods.end()));
             }
         }
         SDL_Log("New campaign \"%s\" in %s", name.c_str(), path.string().c_str());
@@ -1816,6 +1824,15 @@ namespace wow
                 else SDL_Log("Multiverse save %s without its settings line (.multiverse): played on the original's earth", gamePath.c_str());
             }
             ActivateEarth(playingEarth);
+            // (round 588) the game's own pods, "count:hours" beside its save (a random campaign's pods= and podhours=)
+            gamePods = { -1, -1 };
+            if (auto side = files.Resolve(gamePath + ".pods"))
+            {
+                const std::string text = ReadFileText(*side);
+                const size_t colon = text.find(':');
+                gamePods = { std::atoi(text.c_str()), colon == std::string::npos ? -1 : std::atoi(text.c_str() + colon + 1) };
+                SDL_Log("The game's own pods: %d in all, every %d hours (-1: the setting's)", gamePods.first, gamePods.second);
+            }
             // (round 511, V034-PLAN.md 2.17) a game on the original's earth with its homes moved: "H:M" beside its save
             if (!playingEarth)
                 if (auto side = files.Resolve(gamePath + ".homes"))

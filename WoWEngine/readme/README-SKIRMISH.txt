@@ -71,6 +71,9 @@ Each row steps through its values when clicked; "random" leaves it to the seed:
   Opening battle   (random campaign, More choices) none, your home attacked, or the front (one of the
                    enemy's sectors beside yours, for you to take): the game opens on that battle, then the
                    war map carries on. opening=home, opening=front or a sector's number in the line
+  Pods             (random campaign, More choices) the Martians' pods in this game: how many in all
+                   and a pod every so many hours, or as the settings (Modern Gameplay's rows); kept
+                   with the save. pods= and podhours= in the line
   Weapons          each side's generation, 1, 2 or 3: its machines and research ("yours 2, theirs 3")
   More choices     (one battle) a page of its own:
                      Attackers' strength  100% to 400% of the forces' size (200% unless you change it: the

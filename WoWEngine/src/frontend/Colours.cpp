@@ -298,6 +298,9 @@ namespace wow
             if (activeCustom->podCount) count = *activeCustom->podCount;
             if (activeCustom->podHours) hours = *activeCustom->podHours;
         }
+        // (round 588, TASKLIST S5) a random campaign's own, from its seed line (pods=, podhours=), over everything
+        if (gamePods.first >= 0) count = std::clamp(gamePods.first, 0, 999);
+        if (gamePods.second >= 1) hours = std::clamp(gamePods.second, 1, 720);
     }
 
     void FrontEnd::PodChoiceRules(int& sector, int& load, std::vector<int>& chosen) const

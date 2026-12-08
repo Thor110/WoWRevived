@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-588 (round 588, v0.3.4 update 588)
+
+- **Phase 7 begun, 7.1 done**: every TASKLIST item marked [~] (partly done) is now either finished or split: what's
+  done ticked, what's left a new item of its own naming where it goes (a Phase 7 or 8 item, the owner's Windows checks,
+  or after the release). 26 items: six were already done in V034-PLAN (A26a, A17, A16, A14, V34-5, V34-11) and A4's
+  last part had landed in rounds 461 and 490-491.
+- **A random campaign's own pods** (S5's last engine part): More choices on the Skirmish menu, *Pods* and *A pod every
+  (hours)*, or pods= (0-999) and podhours= (1-720) in the seed line: the Martians' pods in that game, kept beside its
+  save as .pods so it plays the same when loaded, over the settings. Absent, as before. On a made earth, pods= above 0
+  turns its pods on.
+- Underneath: skirmish::Settings pods / podHours (written only when set, never drawn; a test), seedkeys' two keys in
+  five languages, FrontEnd::gamePods read in StartWarMap and applied last in PodRules, LinePods for a made earth's flag.
+
 ## WoWEngine-update-587 (round 587, v0.3.4 update 587)
 
 - **Ride cameras** (V034-PLAN.md 4.6, the extra step after Phase 5): where the camera sits when you ride each kind of

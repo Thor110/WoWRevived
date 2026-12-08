@@ -304,3 +304,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 490 | 490 (the engine at 383) | - | - | WoWEngine only: the AI editor (Ctrl+F7): AI.ojd explained and edited, kept to the original by default |
 | 586 | 586 (the engine at 383) | - | - | WoWEngine only: the menu editor on Ctrl+F11 (5.11 done) |
 | 587 | 587 (the engine at 383) | - | - | WoWEngine only: RideCameras.ini, each unit type's riding camera, auto from its model, read again when it changes (4.6) |
+| 588 | 588 (the engine at 383) | - | - | WoWEngine only: Phase 7 begun, every TASKLIST [~] item finished or split (7.1); a random campaign's own pods, pods= and podhours= |

@@ -709,6 +709,9 @@ namespace wow
         // campaign's "pod count =" / "pod hours =" over the first enabled mod's (mod.txt, the same keys) over the
         // player's [Tweak] "Pods" / "Pod Interval (hours)"; a network game's the host's [Tweak] ones only
         void PodRules(int& count, int& hours) const;
+        std::pair<int, int> gamePods{ -1, -1 };     // (round 588) the game's own pods: its .pods file (count, hours; -1 the setting's)
+        // (round 588) the new campaign's line's pods= (-1: none), for a made earth's pods flag
+        int LinePods() const { return skirmishCampaign ? skirmishCampaign->pods : playingEarth ? playingEarth->pods : -1; }
         // (round 475) where the pods land and what they carry: [Tweak] "Pod sector", "Pod load" and "Pod units", a
         // mod's "pod sector", "pod load", "pod units" (mod.txt) over them; the original's draws in a network game
         void PodChoiceRules(int& sector, int& load, std::vector<int>& units) const;

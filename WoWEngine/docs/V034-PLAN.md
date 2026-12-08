@@ -13,7 +13,8 @@ languages at 640 x 480, and the docs. Everything new is an option, off by defaul
 Ticks are kept here as each lands; a round's PATCHNOTES say what moved.
 
 **When it's ready** (round 455, the owner): "we wont be ready for the next release until we are thinking of looking at
-the far far future ideas, okay? So aim for that next and we will see what we can do". So v0.3.4 isn't cut when Phase 8
+the far far future ideas, okay? So aim for that next and we will see what we can do". (Round 587, the owner: the order is now 7, 8, 6: clean up, then the release, then the community; "that way I can
+push for a new release". So v0.3.4 is cut at Phase 8, before Phase 6. Earlier:) So v0.3.4 isn't cut when Phase 8
 is reached: the phases are worked through until the far future section below is what's next, and the owner decides
 then. **How it's built** (round 455, the owner: "doing as much along the same utility lines as possible, making sure
 everything can always hook into and or call everything freely for the moddability"): each tool a function of its own
@@ -858,28 +859,12 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   through TEXT.ojd's translations. Only with the voice actors' or rights holders' leave, and never shipped with the
   game; a tool the player runs on their own files.
 
-## Phase 6: the community
-
-- [ ] 6.1 (round 574, the owner: "discord integration for custom campaigns might end up moving further down the phases
-  in the end we will see, take note of that": may move to a later phase) Custom campaigns from the Discord (round 454, the owner: "hook into discord as I have a custom campaigns forum
-  where people post custom campaigns and we could access them all"): a Browse row on Custom Campaigns listing the
-  forum's posts (title, author, picture) and fetching a post's attached campaign into Campaigns, checked as a
-  campaign before it's offered. Needs: a read-only Discord bot in the owner's server (its token never shipped: a
-  small relay the owner runs, or the posts mirrored to a public index such as a GitHub release or Pages file the
-  game reads), each author's consent to be listed, and the files scanned (zip contents only, no executables).
-  (Round 560, the owner: "if it isnt simple to integrate the community discord custom campaigns will just have to
-  remain things people download and drop into the game accordingly if necessary to make it simpler but a live one
-  would be cool in theory": only if simple; otherwise downloads dropped into Campaigns, as now.)
-- [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4). (Round 563, the owner: "a factions
-  category for custom factions through the mods and more to make sure all factions can play all factions across all
-  networks or substitute similar factions"): a Factions category among the mods; a network match checks each machine has
-  the factions played, and one missing has a similar faction stand in (its kind, side and units by role), said before it
-  starts (K2's factions as plug-ins)
-- [ ] 6.3 Discord's state of play (R12): rich presence's images per mode
-
 ## Phase 7: clean up and refine
 
-- [ ] 7.1 Every TASKLIST [~] item finished or split into what's left
+(Round 587, the owner: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786".) The order from here is Phase 7, Phase 8 (the release), then Phase 6; the numbers stay.
+
+
+- [x] 7.1 (round 588: 26 items, each ticked for what's done and its rest an item of its own; S5's seed-line pods finished) Every TASKLIST [~] item finished or split into what's left
 - [ ] 7.2 The performance review's simulation findings (P2), crowded battles (29)
 - [ ] 7.3 Logs that are always useful (R10), clean-up routines (F8)
 - [ ] 7.4 Every menu in five languages at 640 x 480 (screenshots), the manuals (R8)
@@ -941,6 +926,29 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
 - [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
 - [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
 
+
+## Phase 6: the community (after the release: round 587, the order 7, 8, 6)
+
+(Round 587, the owner: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786".) Phase 6 keeps its number and comes after Phase 8's release, in the next version's
+work.
+
+
+- [ ] 6.1 (round 574, the owner: "discord integration for custom campaigns might end up moving further down the phases
+  in the end we will see, take note of that": may move to a later phase) Custom campaigns from the Discord (round 454, the owner: "hook into discord as I have a custom campaigns forum
+  where people post custom campaigns and we could access them all"): a Browse row on Custom Campaigns listing the
+  forum's posts (title, author, picture) and fetching a post's attached campaign into Campaigns, checked as a
+  campaign before it's offered. Needs: a read-only Discord bot in the owner's server (its token never shipped: a
+  small relay the owner runs, or the posts mirrored to a public index such as a GitHub release or Pages file the
+  game reads), each author's consent to be listed, and the files scanned (zip contents only, no executables).
+  (Round 560, the owner: "if it isnt simple to integrate the community discord custom campaigns will just have to
+  remain things people download and drop into the game accordingly if necessary to make it simpler but a live one
+  would be cool in theory": only if simple; otherwise downloads dropped into Campaigns, as now.)
+- [ ] 6.2 Mods packaged and shared (F3), customisable factions downloaded (F4). (Round 563, the owner: "a factions
+  category for custom factions through the mods and more to make sure all factions can play all factions across all
+  networks or substitute similar factions"): a Factions category among the mods; a network match checks each machine has
+  the factions played, and one missing has a similar faction stand in (its kind, side and units by role), said before it
+  starts (K2's factions as plug-ins)
+- [ ] 6.3 Discord's state of play (R12): rich presence's images per mode
 
 ## Far future (noted, not for v0.3.4)
 

@@ -30,11 +30,12 @@ years of work the owner has marked as after the release. What stands between now
   that follow (saves and records name their update; lines of older formats read). (Round 423: every key of every kind
   of line tested to be explained, every number pushed past its range read back inside it; round 426: a last sweep of
   48 battles, plain, civil war and large with fortresses, 900 ticks each, all clean)
-- [~] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
+- [x] R4. The multi-agent review (the owner's, at the end): the source read for bugs and for duplication, each
   finding checked before it's fixed; the fixes, the tests, records, sweeps and configuration checks again. (Round 424:
   three reviewers, multiplayer control, performance and rounds 418-423, their findings checked and fixed; round 425:
   the formats audit, its TEXT.ojd risk fixed. A full "run the review workflow" across the whole source stays the
-  owner's call)
+  owner's call) (Round 588, V034-PLAN.md 7.1: the review rounds 424-425 done; the whole source's review is 8.1's, split to R4b)
+- [ ] R4b. The multi-agent review of the whole source and of every mode, its findings checked before they're fixed: V034-PLAN.md 8.1 (Phase 8)
 - [x] R5. (Round 448: v0.3.3 published by the owner from run 46839578473; the version now 0.3.4.) The version raised (CMakeLists.txt, 0.3.3 now), README section 15, PATCHNOTES.md and the Discord
   announcement made one account; then "Run workflow" with "release" ticked, the draft checked and published (the owner)
   (Round 422, the owner: "maybe push a release build v0.3.3 and prepare for the trailer once we push a build we can
@@ -56,22 +57,25 @@ years of work the owner has marked as after the release. What stands between now
   detected wherever it's put (the game's folder, or beside the launcher), so a player who wants to play offline keeps
   it; and **the in-game viewer (C0h's plan) before the trailer**, beside the game's other in-game documents (the
   guides the launcher lists, the keyboard page)
-- [~] R9. Seasonal touches (round 424, the owner): Santa hats on the main and pause menus on 25 December and a line of
+- [x] R9. Seasonal touches (round 424, the owner): Santa hats on the main and pause menus on 25 December and a line of
   cheer for each side under them in the five languages, by the player's own local date ([Modern] "Seasonal touches",
   **off by default**; done in 424); the days in one table (src/core/Seasons.h) and a calendar of all 366 days made
   from it (docs/CALENDAR.md, tools/make_calendar.py), so a day's cheer is a line added; in the long run a touch for
   special days or every day of the year (hats, simple dress-up, mirrored), events of their own, and a "turn every
-  touch on" button
-- [~] R10. Logs that are always useful (round 424, the owner): every log says what a fixer needs (the version and update,
+  touch on" button (Round 588, V034-PLAN.md 7.1: Christmas done (round 424, the calendar's table); the other days split to R9b)
+- [ ] R9b. Seasonal touches past Christmas: special days or every day of the year (hats, dress-up, mirrored), events of their own, a "turn every touch on" button; a day's line added to src/core/Seasons.h (after the release)
+- [x] R10. Logs that are always useful (round 424, the owner): every log says what a fixer needs (the version and update,
   the settings that differ from the defaults, each touch and option in play, what was loaded from where), so a log a
   player sends is enough to find a problem; any counting of which options players use only ever from logs they choose
   to send, never collected otherwise. (Round 426: every log opens with the build and platform and the settings not at
-  their defaults, players' names and relay addresses left out)
-- [~] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
+  their defaults, players' names and relay addresses left out) (Round 588, V034-PLAN.md 7.1: the log's opening lines done in round 426; the rest is 7.3, split to R10b)
+- [ ] R10b. Logs that are always useful, the rest: each touch and option in play and what was loaded from where, so a sent log is enough: V034-PLAN.md 7.3
+- [x] R7. A fluff-up and documentation pass before the release (round 424, the owner): every guide and readme the
   release carries read through as a player would (the README's section 15, the README-*.txt guides, PATCHNOTES.md,
   the folders' readmes), out-of-date lines brought up to date, rough edges in the menus' wording smoothed. (Rounds
   425-426: the FAQ, multiplayer and mods guides, README section 15 read through, the v0.3.3 release notes at the top
-  of PATCHNOTES.md, the Discord announcement)
+  of PATCHNOTES.md, the Discord announcement) (Round 588, V034-PLAN.md 7.1: the v0.3.3 pass done (rounds 425-426); v0.3.4's is 7.5, split to R7b)
+- [ ] R7b. The fluff-up and documentation pass for v0.3.4: every guide and readme read as a player would, the menus' wording smoothed: V034-PLAN.md 7.5
 
 **Before v0.3.3 goes out, all that's left is the owner's:** R3 (the hand checks on Windows: an install from the discs,
 the original game from the launcher, a match through wowrelay, a German or Spanish manual opened, WoWViewer built
@@ -195,14 +199,15 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 **A. The editors** (Phase 1)
 - [x] A1. The editor from any game, every step recorded and undoable (3; round 393)
 - [x] A2. Clear and recorded flow: what's kept, reset or made again said each time; Reset and Regenerate everywhere (6; round 393)
-- [~] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4;
+- [x] A3. Placing anything on the battle map: both build menus, H swapping, an extra menu for everything else (4;
   round 395 in: the battle editor's U, either faction's units placed for the side being ordered, kept on the war map,
   checked with the agent; round 396: buildings too, finished, the menu's rows switching faction and kind, the log
   saying where the ground wouldn't take one in play. Round 411: the AI's build sites as markers in the battle map
   editor, both factions' from AI.ojd (blue the Humans', red the Martians'), the one under the mouse named, I hiding
   them; checked in London. Round 487: the extra menu, U's Everything else (scenery, kept beside the save as
-  `<save>.sceneryNN`), resource buildings on U's pages, O showing the path nodes (O1). Left: custom things)
-- [~] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
+  `<save>.sceneryNN`), resource buildings on U's pages, O showing the path nodes (O1). Left: custom things) (Round 588, V034-PLAN.md 7.1: both build menus, H, U's Everything else, the AI's sites done; custom things split to A3b)
+- [ ] A3b. Custom things placed on the battle map: a mod's own objects on U's pages, with factions as plug-ins (K2; after the release)
+- [x] A4. Editors linked, the menu path kept (5; round 398 in: the earth editor and the save editor each go back to
   where they were opened from, its back button and Escape, checked with the agent; the battle map from the war map
   editor's game through View map, round 395. Round 453, the owner: "WarMap Editor, Save Editor, Level Editor, they
   all need binding together ... perhaps F1 / F2 / F3 like the economies": Ctrl+F1-F8 from any editor to another
@@ -211,7 +216,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   F3 the war map editor in the game (the earth started as a new campaign opened in the editor), F4 the selected
   sector's battle map, F5 save editor, F6 Make a campaign, F7 AI editor and F8 OJD editor (WoW Viewer's for now,
   their rows red). Checked with the agent: F3 then F4 into sector 3's and 27's battle maps. Still to do: the keys
-  from inside a battle map (it has to be left by its own menu first), and the AI and OJD editors in the engine)
+  from inside a battle map (it has to be left by its own menu first), and the AI and OJD editors in the engine) (Round 588, V034-PLAN.md 7.1: done: round 461 the keys from inside the battle map editor (the map left as Return to Warmap leaves it, then the editor asked for), rounds 490-491 the AI editor and the TEXT, OBJ and SFX editors in the engine, Ctrl+F7-F10)
 - [x] A5. Seeds everywhere: every seed box loads any saved seed (round 507: Ctrl+L, Saved seeds), Ctrl+C / Ctrl+V, chains (33; round 508: seed chains); a seed line explained
   key by key (what each is, its range, the original's value, the change from it) (round 394 in: the earth editor's
   Files, This seed, explained, core/SeedKeys.h, every key tested to have its text in five languages)
@@ -260,7 +265,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A12. (Round 454, the owner) More than 30 sectors: "if you try to draw twice at 30 sectors it can warn and then
   make a larger map than the original could handle". The warning is in; the rest is V034-PLAN.md 1.10
 - [x] A25. (Round 459, the owner) + and - on a selected counter in the war map editor, groups up to 256: SAVES.md
-- [~] A26a. (Round 460) The battle map editor's Ctrl+drag of vehicles with the hologram, Ctrl+Z: V034-PLAN.md 1.7b
+- [x] A26a. (Round 460) The battle map editor's Ctrl+drag of vehicles with the hologram, Ctrl+Z: V034-PLAN.md 1.7b (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 1.7b)
 - [x] A30. (Round 460, the owner) Groups placed and dragged in triangles (a grid for many), shown so by the hologram
 - [ ] A31. (Round 460, the owner) A battle map as a game's starting level, made by hand or script, the war map after
   it; live moves between the two; groups for large multiplayer: V034-PLAN.md 5.5
@@ -304,19 +309,19 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A21. (Round 457, the owner) Neutral sectors as a factor for generating earths: V034-PLAN.md 2.13
 - [x] A22. (Round 457, the owner) The preview's view kept and shared with the drawing; the zoom into the drawing:
   V034-PLAN.md 2.14
-- [~] A17. (Round 456, the owner; round 458 the editor's in, [Editor] "Place by hologram") A light green hologram of the unit or building being placed in the battle map editor
-  (and an option for play): V034-PLAN.md 2.10
+- [x] A17. (Round 456, the owner; round 458 the editor's in, [Editor] "Place by hologram") A light green hologram of the unit or building being placed in the battle map editor
+  (and an option for play): V034-PLAN.md 2.10 (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 2.10, round 497 play's own, [Modern] "Placement hologram")
 - [ ] A18. (Round 456, the owner) Every value of a game's state viewable, kept and editable: V034-PLAN.md 2.11
 - [x] A19. (Round 456, the owner, end game; rounds 549 and 587) A lead unit taken in hand first person, a tripod's own HUD (the PC files'
   unused Martian HUD): V034-PLAN.md 4.6
-- [~] A16. (Round 456, the owner) The UI and HUD scalable and customisable, the layout mirrored and flipped (where things
-  sit, not the text or the picture): the drawing's in ([Editor] "Mirror layout", "Flip layout"); the rest V034-PLAN.md 2.9
+- [x] A16. (Round 456, the owner) The UI and HUD scalable and customisable, the layout mirrored and flipped (where things
+  sit, not the text or the picture): the drawing's in ([Editor] "Mirror layout", "Flip layout"); the rest V034-PLAN.md 2.9 (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 2.9)
 - [x] A15. (Round 455, the owner: "making sure everything can always hook into and or call everything freely for the
   moddability") every tool a function, a script word, a command line and a test. The drawing's first:
   warmap/Drawing.h, warmap/DrawScript.h, --draw-script, Multiverse\Scripts (V034-PLAN.md 1.12); each editor after it
   the same way as it's reached
-- [~] A14. (Round 454, the owner; round 455: the wheel, Random and At toggles, and the sector tools in) The drawing's tools as toggles that add up: the wheel adding sectors, random or from
-  a point, the selected sector or the hovered one; more tools as they come (V034-PLAN.md 1.11, with a list of ideas)
+- [x] A14. (Round 454, the owner; round 455: the wheel, Random and At toggles, and the sector tools in) The drawing's tools as toggles that add up: the wheel adding sectors, random or from
+  a point, the selected sector or the hovered one; more tools as they come (V034-PLAN.md 1.11, with a list of ideas) (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 1.11)
 - [ ] A13. (Round 454, the owner) Custom campaigns from the Discord's custom campaigns forum: "hook into discord as I
   have a custom campaigns forum where people post custom campaigns and we could access them all". V034-PLAN.md 6.1
   (a read-only bot, the token never shipped, authors' consent, files checked)
@@ -338,7 +343,7 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] AX1. A colour-blindness pass: `[Modern] "Colour vision"` (Normal, Protanopia, Deuteranopia, Tritanopia), the
   whole picture corrected after everything is drawn, so no screen or palette is left out
 - [ ] AX2. (Round 411, the owner: "tweakable colours for the UI like that looks awesome", of the editor's site markers.) Full control of colours: the text colour anywhere ([Colours] already holds the menus' and messages'), every
-  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 587: RideCameras.ini, each unit type's riding camera, auto from its model (4.6).) (Round 586: the menu editor on Ctrl+F11 (5.11 done).) (Round 585: the war map's F6 Holdings view and F7 tally, [Macros] (5.11).) (Round 584: the war map editor's Resource views, the wheel over a sector, SaveGame\<save>.deposits (5.11).) (Round 583: the map's own buildings in the Build List, [Mods] "Buildable scenery off" (5.13 done).) (Round 582: the pods' craters kept, the scenery's war map events (5.13).) (Round 581: scenery stays destroyed, rebuilt from the holder's economy, The map's buildings menu (5.13).) (Round 580: carried units drawn with their carrier, [Modern] "Riders drawn"; the Humans' Ironclads carrying in skirmish battles; Multiverse\Seeds' carrying lines for each side (5.10's rest done).) (Round 579: replays joined part way, [Modern] "Join replays"; any battle a favourite, F12; the demo battles' choices on their own page (5.14 done).) (Round 578: the Windows and macOS builds fixed, tools/platform-check.sh (5.12).) (Round 577: the research screen in pages, [Modern] "Research in pages"; Pods and research, Modern Gameplay fitting 640 x 480 again (5.10).) (Round 576: carrying research, the Landers' and Handling grades, [Modern] "Carrying research" (5.10).) (Round 575: carriers as table entries, the Observation Balloon, [Modern] "Carriers" (5.10).) (Round 574: carrying in skirmish battles, carry=; riders set down beside their carrier (5.10).) (Round 573: carrying in battle, aboard and Unload (5.10's battle half).) (Round 572: demo battles taken over, paused, again, favourites; recent and favourite seeds; the Pause key (5.14).) (Round 571: group icons by type, [Modern] "Group icons" (5.5, Phase 5 done).) (Round 570: made battle maps larger than the borrowed ones, mapgrow= (5.5, 5.9).) (Round 569: each home's own strength, homestrength=, the wheel over a home (5.7 done).) (Round 568: Data Analysis, its table and counting row; the Skirmish earth's wheel over the bar and the earth (5.7).) (Round 567: battle maps dealt by sector size, mapscale=1; how many are far off shown (5.9).) (Round 566: the British Isles past 30 sectors, broken up inside the original's borders; the drawing's Break up (5.8).) (Round 565: a double click on the Skirmish menu's earth through to a sector's battle map editor and back (5.7).) (Round 564: carriers on the war map, Flying Machines and Ironclads taking land units (5.10).) (Round 563: the Skirmish menu's earth as a small editor, homes dragged, leans= by the wheel, Swap HQs; no home on a sea-only sector.) (Round 562: the opening battle, opening= and "opening battle =" (Phase 5.5); make_release's zip name.) (Round 561: road, railway and bridge brushes in the battle map editor, roads= (Phase 5.6).) (Round 560: the side swap's full swap, the demo battles' own menu, the Skirmish earth beside the menu (5.4, U3).) (Round 559: WoWEngine.ini, the menus laid out from a file; make_release finds Visual Studio's CMake.) (Round 558: the playlist written by the install; the original's DLLs built by make_release.py.) (Round 557: the original game's files copied before every start; the resources folder kept as it is.) (Round 556: each bot its own computer player, bots=own (Phase 5.3).) (Round 555: network skirmishes, Host Game's Campaign: Skirmish, bots on both machines (Phase 5.2); round 551's options and the other sides' colours on menus.) (Round 554: two to four bases on one battle map, bases=, the Sides row (Phase 5.2).) (Round 553: teams and allies on a battle map, teams= (Phase 5.1).) (Round 552: three or four sides on a battle map, sides= (Phase 5.1 begun).) (Round 551: the demo battles and replays watched in 3D, the replay clock, the HUD hidden (Phase 4 done).) (Round 550: the right button's menu and building in the 3D view, riding too; the mirrored backs taken out (Phase 4).) (Round 549: ride a unit with the Martian HUD, the panels in the 3D view (Phase 4).) (Round 548: the battle runs in the 3D view, clicks order there, watching, the backs closed, what's missing (Phase 4).) (Round 547: Walk about's buildings as their 3D models, the views glide, building OBJs (Phase 4).) (Round 546: Walk about's units as their 3D models (Phase 4).) (Round 545: Walk about drawn in true 3D, smooth (Phase 4).) (Round 544: the battle from above, turned with a key (Phase 4).) (Round 543: Phase 3 done.) (Round 542: real earths' lakes and borders from files, 3.5.) (Round 541: new villages from the seed, lands=4; no undrawable cells (3.4 done).) (Round 540: made maps' crags on ridges; biomes noted (M1).) (Round 539: towns moved by the seed, lands=3 (3.4).) (Round 538: the battle maps catalogued (G1, docs/CATALOGUE.md); G2-G5 noted as toggles.) (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
+  UI colour a setting, presets fitted to the game's palettes (each side's), Colour vision on a menu row. (Round 588: Phase 7 begun, every [~] item finished or split (7.1); a random campaign's own pods (S5).) (Round 587: RideCameras.ini, each unit type's riding camera, auto from its model (4.6).) (Round 586: the menu editor on Ctrl+F11 (5.11 done).) (Round 585: the war map's F6 Holdings view and F7 tally, [Macros] (5.11).) (Round 584: the war map editor's Resource views, the wheel over a sector, SaveGame\<save>.deposits (5.11).) (Round 583: the map's own buildings in the Build List, [Mods] "Buildable scenery off" (5.13 done).) (Round 582: the pods' craters kept, the scenery's war map events (5.13).) (Round 581: scenery stays destroyed, rebuilt from the holder's economy, The map's buildings menu (5.13).) (Round 580: carried units drawn with their carrier, [Modern] "Riders drawn"; the Humans' Ironclads carrying in skirmish battles; Multiverse\Seeds' carrying lines for each side (5.10's rest done).) (Round 579: replays joined part way, [Modern] "Join replays"; any battle a favourite, F12; the demo battles' choices on their own page (5.14 done).) (Round 578: the Windows and macOS builds fixed, tools/platform-check.sh (5.12).) (Round 577: the research screen in pages, [Modern] "Research in pages"; Pods and research, Modern Gameplay fitting 640 x 480 again (5.10).) (Round 576: carrying research, the Landers' and Handling grades, [Modern] "Carrying research" (5.10).) (Round 575: carriers as table entries, the Observation Balloon, [Modern] "Carriers" (5.10).) (Round 574: carrying in skirmish battles, carry=; riders set down beside their carrier (5.10).) (Round 573: carrying in battle, aboard and Unload (5.10's battle half).) (Round 572: demo battles taken over, paused, again, favourites; recent and favourite seeds; the Pause key (5.14).) (Round 571: group icons by type, [Modern] "Group icons" (5.5, Phase 5 done).) (Round 570: made battle maps larger than the borrowed ones, mapgrow= (5.5, 5.9).) (Round 569: each home's own strength, homestrength=, the wheel over a home (5.7 done).) (Round 568: Data Analysis, its table and counting row; the Skirmish earth's wheel over the bar and the earth (5.7).) (Round 567: battle maps dealt by sector size, mapscale=1; how many are far off shown (5.9).) (Round 566: the British Isles past 30 sectors, broken up inside the original's borders; the drawing's Break up (5.8).) (Round 565: a double click on the Skirmish menu's earth through to a sector's battle map editor and back (5.7).) (Round 564: carriers on the war map, Flying Machines and Ironclads taking land units (5.10).) (Round 563: the Skirmish menu's earth as a small editor, homes dragged, leans= by the wheel, Swap HQs; no home on a sea-only sector.) (Round 562: the opening battle, opening= and "opening battle =" (Phase 5.5); make_release's zip name.) (Round 561: road, railway and bridge brushes in the battle map editor, roads= (Phase 5.6).) (Round 560: the side swap's full swap, the demo battles' own menu, the Skirmish earth beside the menu (5.4, U3).) (Round 559: WoWEngine.ini, the menus laid out from a file; make_release finds Visual Studio's CMake.) (Round 558: the playlist written by the install; the original's DLLs built by make_release.py.) (Round 557: the original game's files copied before every start; the resources folder kept as it is.) (Round 556: each bot its own computer player, bots=own (Phase 5.3).) (Round 555: network skirmishes, Host Game's Campaign: Skirmish, bots on both machines (Phase 5.2); round 551's options and the other sides' colours on menus.) (Round 554: two to four bases on one battle map, bases=, the Sides row (Phase 5.2).) (Round 553: teams and allies on a battle map, teams= (Phase 5.1).) (Round 552: three or four sides on a battle map, sides= (Phase 5.1 begun).) (Round 551: the demo battles and replays watched in 3D, the replay clock, the HUD hidden (Phase 4 done).) (Round 550: the right button's menu and building in the 3D view, riding too; the mirrored backs taken out (Phase 4).) (Round 549: ride a unit with the Martian HUD, the panels in the 3D view (Phase 4).) (Round 548: the battle runs in the 3D view, clicks order there, watching, the backs closed, what's missing (Phase 4).) (Round 547: Walk about's buildings as their 3D models, the views glide, building OBJs (Phase 4).) (Round 546: Walk about's units as their 3D models (Phase 4).) (Round 545: Walk about drawn in true 3D, smooth (Phase 4).) (Round 544: the battle from above, turned with a key (Phase 4).) (Round 543: Phase 3 done.) (Round 542: real earths' lakes and borders from files, 3.5.) (Round 541: new villages from the seed, lands=4; no undrawable cells (3.4 done).) (Round 540: made maps' crags on ridges; biomes noted (M1).) (Round 539: towns moved by the seed, lands=3 (3.4).) (Round 538: the battle maps catalogued (G1, docs/CATALOGUE.md); G2-G5 noted as toggles.) (Round 537: made battle maps' slopes measured as the original's, no walled pockets, every building kept, the standoff seed decided (3.4).) (Round 536: made battle maps laid out like the original's, its towns, lamps and bridges on their own ground, hills shaped like its own (3.4).) (Round 535: made battle maps draped with the original's ground, banks eased, no made water (3.4).) (Round 534: scenery on made battle maps, lands=2 (3.4).) (Round 533: the Martian map's weather moving, 3.2c finished.) (Round 532: real earths anywhere, realat= and realscale= (3.5).)
 (Round 531: the Martian weather on made earths, still (3.2c, first half; O4).)
 (Round 530: real earths from a heights file, real=, at the original's scale (3.5, first step; O6).)
 (Round 529: the Human map's grid measured as a projection and drawn on made earths (3.2b, O3's angle and folds).)
@@ -408,7 +413,7 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   anywhere, logged
 - [ ] S4. The rules as layers: each placement rule a switch (the compatibility tree), its limits the .ojd's now and
   the original's true ones once found, mapped to the engine's
-- [~] S5. Pods as a part of the game of their own (round 423, the owner): their frequency and amount options (done in
+- [x] S5. Pods as a part of the game of their own (round 423, the owner): their frequency and amount options (done in
   423: [Tweak] "Pods", how many come in all, the original's 8, beside "Pod Interval (hours)"; 437: both on the
   Modern Gameplay menu, a custom campaign's and a mod's own ("pod count", "pod hours"), Multiverse earths' behind
   [Modern] "Pods on made earths", the copy for the original's pod count, and a row of the state space: the
@@ -431,7 +436,8 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   pods given the same free control in campaigns ported to the original executable (.000 start saves and mods): what a
   save can carry of the pods (its pod count and hours, SAVES.md) set so the original loads and plays them as meant.
   In time the campaign
-  and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place
+  and skirmish set-ups rolling into the one seed state space (U1) gives every such switch one place (Round 588, V034-PLAN.md 7.1: done: the count and interval, Modern Gameplay's rows, a mod's and a campaign's, Multiverse earths', the request by research and from the Build List (rounds 475-477, V034-PLAN.md 2.23), and round 588 pods= and podhours= in the seed line and the Skirmish menu's More choices, kept beside the save as .pods; the rest split to S5b)
+- [ ] S5b. Pods, the rest (round 423 on, the owner): more than 8 in WoW.exe (its fixed 8, a hex edit still to find and try, J); the Landing Pods research's own picture and icon (the "IMAGE NOT FOUND" picture until one is made); the Humans' equal and opposite (round 438, the owner: not yet, maybe not at all). After the release
 
 **The game's files, every one** (round 425, the owner)
 - [ ] F0. The files as state spaces (round 438, the owner: "the ojd files sort of become the state space variables
@@ -440,7 +446,7 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   files as state spaces"), counted from its records and their fields' ranges, the original's frame from each
   loader's proven bound (FORMATS.md's item 2, ENGINE_LIMITS.md) and WoW Engine's from its own; a bound not yet
   proven charted as unknown, so the chart shows where the original's limits are still to be found
-- [~] F1. Every format fully understood, editable and expandable, the original still working (TEXT.ojd, OBJ.ojd's
+- [x] F1. Every format fully understood, editable and expandable, the original still working (TEXT.ojd, OBJ.ojd's
   records, AI.ojd, SFX.ojd and the .WoW sound archives, KAT! archives, .spr, .cls/.atm, .iob/.wof, .fnt, saves): what
   each holds, what's read and written, round trips tested byte for byte, the bytes still unknown, and how many entries
   WoW.exe copes with (the owner: "the original just wouldn't notice extra entries"); written up in docs/FORMATS.md,
@@ -452,7 +458,8 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   tests, the unknown fields named, WoWViewer's font and sprite offsets put right). (Round 436, the owner:) the
   original executable pushed to its limits from what the research found: new units in the unit table's free ids
   (about 86), AI entries in 631-695, sounds in the free sample room, each tried in WoW.exe and recorded in
-  ENGINE_LIMITS.md
+  ENGINE_LIMITS.md (Round 588, V034-PLAN.md 7.1: the audit, the writers (the AI, TEXT, OBJ and SFX editors, rounds 490-491) and the real-data round trips (round 431) done; the rest split to F1b)
+- [ ] F1b. The formats, the rest: the unknown fields named (FORMATS.md), and the original pushed to its limits (units in the unit table's free ids, AI 631-695, sounds in the free sample room), each tried in WoW.exe on Windows and recorded in ENGINE_LIMITS.md: the owner's, with Phase 8.2's pass or after the release
 - [ ] F2. The game unpacked (an option, reversible from the launcher): the .wow archives turned into loose files the
   engine reads (as its loose dat, maps and sounds already are), and packed back when wanted; on Windows the original
   executable still given its archives (unpacking takes it out of play until they're packed again, said plainly);
@@ -463,7 +470,7 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   plain PCM in sfx.wow and the two VOX archives, which the engine already reads as OGG (D1/248) at a tenth of the size
   or less; the movies as .mp4; both engine-only, the original keeping its own. The owner's earlier finding of smaller
   sprites from WoWViewer's encoder, worth comparing file by file to see where it gains)
-- [~] F5. (Round 559, the owner: a new WoW Viewer "which works like the old one, built it into wowrelay I think,
+- [x] F5. (Round 559, the owner: a new WoW Viewer "which works like the old one, built it into wowrelay I think,
   moving wowrelay into wowtools or as wowviewer ... mirror the old engine executable names and functionality ... the
   window based viewer of assets and extraction capabilities ... decode, re-encode and requantify" (the C# one made the
   original files smaller and better), the files' remaining faults fixed, higher colour depth where wanted: WoWTools,
@@ -480,7 +487,8 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   it. (Round 430, the owner:) being SDL3 like the engine, the new WoW Viewer can be a full program-style editor beside
   the in-game one, as a common game engine's editor is (panels, a scene view, an outliner, inspectors): the maps,
   the earths, the saves, the models and their animations, and a place to mend the BSP buildings' missing faces for
-  the 3D view (H1, not built yet: the IOBs' planes and triangles are read for the lighting, not drawn as 3D)
+  the 3D view (H1, not built yet: the IOBs' planes and triangles are read for the lighting, not drawn as 3D) (Round 588, V034-PLAN.md 7.1: WoWViewer's editors handed to the engine's, wowdump, the in-game TEXT/OBJ/SFX editors done; the new WoW Viewer split to F5b)
+- [ ] F5b. The new SDL3 WoW Viewer (WoWTools, wowrelay one of its parts): the old one's layout and every tool, form by form, a program-style editor beside the in-game ones, the files' faults fixed and re-encoded smaller (7.9 shares the re-encoding): after the release
 - [ ] F6. Maps and mods across versions (round 425, the owner): the editors opened straight from the command line skip
   the intros (done: --map-editor, --save-editor, with --mod for any mod or series of mods, so maps are made for any of
   them); each mod and map saying the version and rules it was made under (its manifest, HOOKS.md) and translated
@@ -491,13 +499,14 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   owner): a lookup-table toolset, a multiplication table of primes read from either end, for guessing games and
   prediction tables over a range of keys (factorising by the sizes of keys, narrowing a guess from both ends) and
   scaling to them: a Sieve feature idea, to be written up there and used one day
-- [~] F8. Clean-up routines (round 428, the owner): beside the .smk clean-up (done, 427/428), one place for the
+- [x] F8. Clean-up routines (round 428, the owner): beside the .smk clean-up (done, 427/428), one place for the
   install's tidying: old logs and records (Presets has it), the kept .previous files, the files a mod or an update
   left behind; and saves scaled between the two executables on every system, not only Windows (the save bridge:
   --convert-save splits groups past what the original holds; offered from the launcher and the save editor, the
   original's limits, ENGINE_LIMITS.md, its baseline), with the size variants and controls the engine has past them.
   (Round 429: in the game on every system, the editor's Save as a campaign page has Save a copy for the original
-  game, written to "For the original" by hooks::ConvertForOriginal; a configuration case checks it)
+  game, written to "For the original" by hooks::ConvertForOriginal; a configuration case checks it) (Round 588, V034-PLAN.md 7.1: the .smk clean-up, Presets' old logs and records, Save a copy for the original game done; the rest is 7.3, split to F8b)
+- [ ] F8b. One place for the install's tidying: the kept .previous files, what a mod or an update left behind, from the launcher too: V034-PLAN.md 7.3
 - [ ] F9. The war map as a diorama (round 428, the owner; an option, off by default): the war map drawn partly in 3D,
   bumpy like a miniature of the battle maps under it (each sector's ground from its battle map's heights, shrunk and
   shaded), so the land looks right; the square battle maps against the round sectors are why it's a diorama, not the
@@ -516,12 +525,12 @@ those of the .ojd and the game's state space now, widened as the disassembly sho
   first, the five releases' movies set side by side: each movie's frame count, frame rate, length, the frames where
   the language versions' timing parts and their audio tracks, recorded to the timestamp (docs, one table a movie),
   from their .smk (only the Italian ones are here; the others from their discs or images)
-- [~] F12. WoWRevived handed over to WoW Engine (round 436, the owner: "deprecate and merge / replace the original
+- [x] F12. WoWRevived handed over to WoW Engine (round 436, the owner: "deprecate and merge / replace the original
   wowrevived ... free flowing compatibility between all tools"): an old install taken over as it is (427: its
   language; 436: every setting WoW Engine doesn't own kept, even by Restore every setting: the original game's own
   keys, the old launcher's, the new launcher's records); one WoWRevived.ini for all; the original from the launcher;
   saves both ways; WoWViewer opening the engine's editors; the README's "From WoWRevived to WoW Engine". Next, after
-  the release: the new SDL3 WoW Viewer mirroring the old one tool for tool (F5), so the C# programs can rest
+  the release: the new SDL3 WoW Viewer mirroring the old one tool for tool (F5), so the C# programs can rest (Round 588, V034-PLAN.md 7.1: the take-over, one ini, saves both ways, the README's "From WoWRevived to WoW Engine" done; the new WoW Viewer is F5b)
 - [ ] F3. Voices for every language (far later): every language release's speech, briefings and sounds extracted side
   by side (their differences listed), and from them voice models for the Humans' and the Martians' voices, so a
   translation can have its own spoken lines and new or modded units their own voices; a modder's lines generated in
@@ -635,14 +644,15 @@ the code, the docs and the comments each round.
 **The demo battle and the visualisation** (round 400, the owner)
 - [x] V1. The demo battle: minutes idle on the menus, a computer-against-computer battle skirmish (a big invading army,
   a small fortress garrison), its seed and the numbers over it; any key back (MODERN.md "The demo battle")
-- [~] V2 (round 403 in: five charts a row apart, the shape, the bars, the pie, the lines and WoW Engine's gain, over the
+- [x] V2 (round 403 in: five charts a row apart, the shape, the bars, the pie, the lines and WoW Engine's gain, over the
   menu's own artwork darkened, not a solid panel; round 402 in: the state space drawn by the game itself, reached from Game Options' row showing only
   "10^218562", nondescript; the shape and the bars a row apart, the numbers and key under them; round 401 in: one demo battle in three swaps its numbers line for a random dimension of the state space, the
   original's count and WoW Engine's, off-hand; docs/statespace/bars.svg, the series' second chart, each dimension's
   pair of bars by subject; the owner: a series of charts by subject, forming from the variables, off the wall rather
   than in the player's face). Human against Martian, visualised in the game: the state space chart drawn on a screen of its own (the
   original's shape inside WoW Engine's, docs/statespace), the demo battle's line among the spokes, its seed's place
-  shown; the war map's sectors changing hands as a picture of the possibilities
+  shown; the war map's sectors changing hands as a picture of the possibilities (Round 588, V034-PLAN.md 7.1: the charts, the state space viewer and the demo battle's line done; the war map's picture split to V2b)
+- [ ] V2b. The war map's sectors changing hands drawn as a picture of the possibilities, beside the state space charts (after the release)
 - [ ] V3. The demo as a built-in preview: a run of demo battles across factions, sizes and maps, captured (the
   agents' frames) into the trailer's footage, the numbers counting up as it goes (TRAILER.md)
 - [ ] V7. The battle described before it's fought (round 403, the owner): the seed's elements as pages of sliders and
@@ -690,8 +700,9 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   line under the heading, "Custom:" in red or "Original:", with sectors, players and computer sides, only with WoW
   Engine's options on; seen in the game at 640 x 480)
 - [x] Q10. A Linux .desktop file written by the launcher at install (16) (round 405: WoWEngine.desktop beside the programs in a Linux release, made by make_release.py, finding its own folder)
-- [~] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5; round 406: in the code already, the
-  battle's end handing its broken bridges to the war map, kept in .bridges; a real battle's check is left)
+- [x] Q11. A bridge broken in a battle seen broken at the next (MODERN.md, PLAN H5; round 406: in the code already, the
+  battle's end handing its broken bridges to the war map, kept in .bridges; a real battle's check is left) (Round 588, V034-PLAN.md 7.1: in the code since round 406; the real battle's check split to Q11b)
+- [ ] Q11b. A bridge broken in a battle seen broken at the next, checked in a real campaign: TESTING.md, the owner's pass (V034-PLAN.md 8.2)
 - [x] Q12. Midnight and noon as 12am / 12pm, a Modern option off by default (ODDITIES.md; round 398: `[Modern] "12 o'clock"`)
 
 **B. Original or custom, and kept to the original when asked** (Phase 2)
@@ -780,7 +791,7 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     or folder (as `--mod` does), whatever each needs found in it; ties in with U2 (menus a mod lays out)
   - [ ] C0g. Languages beyond the five (round 421, the owner): translations made by players, supplied through GitHub
     and WoWRevived and offered by the launcher (the language packs, I1)
-  - [~] C0h. The manuals (round 421, the owner): the German and Spanish manuals were never scanned; remade from the
+  - [x] C0h. The manuals (round 421, the owner): the German and Spanish manuals were never scanned; remade from the
     English scan instead, its pages' text recognised (OCR, tesseract), translated and set over the scan in the
     original's type (URW Bookman, the free twin of ITC Bookman, matched page against page), the pictures and page
     numbers kept; the French and Italian ones from their discs checked against it; each replaced by a real scan if one
@@ -797,7 +808,8 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     opens) at wide ones, and the pages kept in order either way: the scan's pages are single (near square, each a
     slightly different size, so each fitted to its half), but page 1 is the cover's whole spread (back and front),
     which is cut in two (front first, back last) when the pictures are made, or split by the viewer as it shows it;
-    with this the game supports the main languages and reaches its documents without fuss
+    with this the game supports the main languages and reaches its documents without fuss (Round 588, V034-PLAN.md 7.1: the pilot and the way done; the manuals themselves are 7.4, split to C0h2)
+  - [ ] C0h2. The remade German and Spanish manuals, page by page, and the in-game viewer's pages: V034-PLAN.md 7.4
   - [ ] C0l. A library of documents (round 422, the owner: "here is the original, here is the new, here are strange
     guides and scenarios or mods"): one shelf, in the launcher and the in-game viewer alike, with the original
     manuals (scans and remakes, marked which), a new manual for the game as it is now (the engine's features, the
@@ -888,13 +900,14 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   four players or more where it works; super-huge battle maps and war maps by the settings (E6's scales, X9's
   extended edges); the war map in real time as a multiplayer option (beside N2's live battle maps); every choice a
   setting in the seed line, so each way to play is a point of the state space
-- [~] E6. Scales (round 406, the owner: "a scale system for how big individual sectors maps are and the general unit
+- [x] E6. Scales (round 406, the owner: "a scale system for how big individual sectors maps are and the general unit
   numbers or build numbers per individual group ... building larger units to begin with", every one a setting, off
   until found, the one switch turning everything on or off): round 406 in, `[Modern] "Units to a built group"` (a
   factory's groups that many battle units, 1-256; never in a network game); next a sector's battle map size scaled
   (round 407, the owner: a scale in the seed for the size of each sector's map; today a made map takes the size of the
   original map it borrows, so its entry points and sites keep their scale: scaling it scales those too, with X9),
-  the war map's own groups and a start's forces scaled, groups joining into one (0j)
+  the war map's own groups and a start's forces scaled, groups joining into one (0j) (Round 588, V034-PLAN.md 7.1: done: "Units to a built group" (406), a sector's battle map size scaled (mapscale=, round 567; mapgrow=, round 570); the war map's own groups split to E6b)
+- [ ] E6b. The war map's own groups and a start's forces scaled, groups joining into one (0j): after the release, the owner's call
 
 **F. The computer player, tests and mods** (Phase 6, 0m)
 - [ ] F1. WoW Engine's own AI stronger (30); agents in every mode (31); the cleanups left (32)
@@ -914,10 +927,11 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
   coloured lasers, bullets and a dynamic or modular expandable system where new research options and types of
   ammunition or special units and buildings can be scripted in or added in or toggle in to any game mode" (only some
   of its limits are in OBJ.ojd: where the rest live is part of the mapping)
-- [~] F6. The three lenses mapped (round 395, LENS.md "Three lenses"; round 397 in: the chart of the first two,
+- [x] F6. The three lenses mapped (round 395, LENS.md "Three lenses"; round 397 in: the chart of the first two,
   docs/statespace/chart.svg, and both numbers written out in full, STATESPACE.md "The chart"): the state space drawn as one figure, the
   original's limits and WoW Engine's on every axis; how far the original goes on its own files (the .ojd fixes and
-  bonuses it already supports), found by test
+  bonuses it already supports), found by test (Round 588, V034-PLAN.md 7.1: the chart and both numbers done; the test against WoW.exe split to F6b)
+- [ ] F6b. How far the original goes on its own files (the .ojd fixes and bonuses it already takes), found by test in WoW.exe on Windows: the owner's, with F1b
 
 **G. Living borders** (Phase 6b)
 - [ ] G1. Territory over time (39b); living borders (40); moving capitals (41)
@@ -941,13 +955,14 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
 - [ ] H3. A simple model editor, the missing walls (44)
 
 **I. The release** (Phase 7)
-- [~] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first; round 430: built, C0i, the links
+- [x] I1. The HD videos downloaded by the launcher (38a; the owner uploads them first; round 430: built, C0i, the links
   to come in HD-MOVIES.txt); and language packs (round
   394): each language's voices, text and movies a pack, with a backup pack of the original's, so the five languages
-  swap in and out and back (separate files per language, through the updater, C0)
-- [~] I0. Releases from the builds (round 405, the owner): the workflow's "Run workflow" with "release" ticked makes a
+  swap in and out and back (separate files per language, through the updater, C0) (Round 588, V034-PLAN.md 7.1: built (round 430, C0i); the links and the language packs split to I1b)
+- [ ] I1b. The HD videos' links in HD-MOVIES.txt once the owner uploads them; language packs, each language's voices, text and movies, swapped through the updater (C0): after the release
+- [x] I0. Releases from the builds (round 405, the owner): the workflow's "Run workflow" with "release" ticked makes a
   draft release v<version> of the three builds and the patch notes, refusing a version that has one already (so the
-  numbers never leap forward); the owner checks and publishes. Only Windows' carries WoW_patched.exe.
+  numbers never leap forward); the owner checks and publishes. Only Windows' carries WoW_patched.exe. (Round 588, V034-PLAN.md 7.1: built (round 405); first used for v0.3.4 at V034-PLAN.md 8.3)
 - [ ] I2. Bug sweeps (round 396, the owner: "do some bug sweeps"): every mode played through by the agents, every
   menu at 640 x 480 in the five languages, the logs read for warnings; then R0, one last look through everything
   (37); the release (38, the owner)
@@ -1018,19 +1033,21 @@ scripts (round 455), factions as plug-ins (K2) and the Sieve's chains. What it w
   way, the database only says what's what.
 
 **J. The original executable too** (Phase 8, for later and for fun)
-- [~] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
+- [x] J1. The launcher side by side, replacing the old one on Windows (49; round 399 in: the launcher's Options page,
   its first row which executable Start starts, WoW Engine or WoWRevived's patched WoW.exe, Windows only, packaged in
   resources/original for the Windows release; next: more pages of options in the old launcher's order (its Advanced
   Settings, now ini lines), WoWRevived's DLLs beside the exe; round 412: the two DLLs built by the workflow and
-  copied in with it)
-- [~] J1a. The original's movies (round 412; round 413 in: the second way, the owner's: the Windows install keeps the
+  copied in with it) (Round 588, V034-PLAN.md 7.1: the Options page and the DLLs done; the old launcher's other pages split to J1b)
+- [ ] J1b. The old launcher's Advanced Settings as pages of the new one, in its order (each an ini line and most a menu row already): after the release, or left to the menus
+- [x] J1a. The original's movies (round 412; round 413 in: the second way, the owner's: the Windows install keeps the
   disc's WinSys/SMACKW32.DLL as smackw32_original.dll, the launcher keeps a root one the same way, and Smackw32 hands
   any movie with no .mp4 to it, the calls on its handle and the set-up calls going to it too; built by the workflow,
   to be tried on Windows; where the disc keeps the DLL to be checked on the images). WoWRevived's Smackw32.dll plays no .smk; it plays each movie's .mp4 from
   FMV-Human or FMV-Martian (TITLE and RAGELOGO from FMV), as WoWRevived's installer lays them out. An install made by
   WoWLauncher has only the discs' .smk, so the original executable would show no movies. Either the launcher lays the
   .mp4 files out when the original is chosen (the HD videos, 38a), or Smackw32 falls back to the disc's own Smacker
-  library (kept as SMACKW32.DLL.previous) for a movie with no .mp4: to be decided and tried on Windows
+  library (kept as SMACKW32.DLL.previous) for a movie with no .mp4: to be decided and tried on Windows (Round 588, V034-PLAN.md 7.1: built by the workflow (round 413); the Windows trial split to J1a2)
+- [ ] J1a2. The original's movies through Smackw32 tried on Windows (.mp4, or the disc's Smacker library for a movie without one): the owner's pass, V034-PLAN.md 8.2
 - [ ] J1e. The original started right (round 416, the owner: "a tickbox and comparison tool for the new engine"):
   the launcher names the disc marker for the side (Human.cd or MARTIAN.cd) before starting WoW_patched.exe, and
   (round 416) makes it when WoWLauncher's own install left both off, so either Start button starts the original as
@@ -1117,8 +1134,8 @@ Each line is checked by hand in the game (and with the agent where it can) befor
   not yet); undone, and recorded as replays record moves
 - [ ] V34-4. Instant builds and placing in the editors: the battle map editor's U (built 395-396), the war map
   editor's Edit sector (built 351-352), instant builds (X1); dragging units and counters (A11, not yet)
-- [~] V34-5. A seam brush and more brushes on the drawing (A8: the border brush, Smooth, Roughen, Coast, Mirror, the sector
-  tools in, rounds 454-456; V034-PLAN.md 1.5 has what's left)
+- [x] V34-5. A seam brush and more brushes on the drawing (A8: the border brush, Smooth, Roughen, Coast, Mirror, the sector
+  tools in, rounds 454-456; V034-PLAN.md 1.5 has what's left) (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 1.5)
 - [ ] V34-6. The editors in the game's own look, right-click tool menus with the game's icons, the main menu's
   backdrop (A9, not yet)
 - [ ] V34-7. A render style button in the editors: shapes and plain colours, the real colours, shaded (A10, not yet)
@@ -1126,7 +1143,7 @@ Each line is checked by hand in the game (and with the agent where it can) befor
 - [ ] V34-9. The BSP view as an option: a free camera on the pause, a key straight back to play, a level viewer of
   what's missing (H1, not yet; Walk about, F8, is the paused 3D view there now)
 - [ ] V34-10. A cinematic flythrough button in a battle (V9, not yet)
-- [~] V34-11. Skirmishes with two to four bases, players or bots (28b; round 554: bases=2-4, the player and the computer's sides; players over the network not yet)
+- [x] V34-11. Skirmishes with two to four bases, players or bots (28b; round 554: bases=2-4, the player and the computer's sides; players over the network not yet) (Round 588, V034-PLAN.md 7.1: done: V034-PLAN.md 5.2, round 555 players over the network)
 - [ ] V34-12. Factions as plug-ins (K2): far future, not for v0.3.4
 - [ ] V34-13. The owner's own testing pass once the above are in, with TESTING.md's lists brought up to date
 

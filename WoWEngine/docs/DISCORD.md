@@ -284,3 +284,4 @@ new lines go at the end.
 - Menus: Ctrl+F11 on any menu edits it where it is: drag rows to move them, Delete hides, F2 renames, R puts it back. Kept in WoWEngine.ini.
 - War map: F6 shows who holds each sector at a glance, F7 a tally of both sides' sectors, units, buildings and output. And macros: bind a function key to a list of keys in WoWRevived.ini's [Macros].
 - Riding a unit: each kind of unit has its own camera position in RideCameras.ini, worked out from its model at first and adjustable while you ride (Ctrl with the arrows, PageUp / PageDown, Home / End); the file is read again whenever you save it.
+- Random campaigns: More choices sets how many Martian pods come and how often, just for that game (pods= and podhours= in the seed line).

@@ -334,6 +334,11 @@ namespace wow
                                 : s.neutral >= 100 ? text(enginetext::NeAll) : std::to_string(s.neutral) + "%";
             m->AddButtonText(CmdSkirmishOption, fill(enginetext::NeNeutral, n), 34);
             m->SetLastTip(text(enginetext::NeTip));
+            // (round 588, TASKLIST S5) the game's own pods (pods=, podhours=): as the settings, or a count and interval
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SpRow, s.pods < 0 ? text(enginetext::SpSetting) : std::to_string(s.pods)), 43);
+            m->SetLastTip(text(enginetext::SpTip));
+            m->AddButtonText(CmdSkirmishOption, fill(enginetext::SpHours, s.podHours < 1 ? text(enginetext::SpSetting) : std::to_string(s.podHours)), 44);
+            m->SetLastTip(text(enginetext::SpTip));
             // (round 562, V034-PLAN.md 5.5) the battle the game opens on before the war map (opening=); a sector typed in
             // the seed line shows by its name
             const std::string op = s.opening == 0 ? text(enginetext::OpNone) : s.opening == -1 ? text(enginetext::OpHome)
@@ -619,6 +624,16 @@ namespace wow
                 for (int i = 0; i < count; i++) if (values[i] == v) at = i;
                 v = values[(at + 1) % count];
             };
+            if (command.param == 43 || command.param == 44)
+            {
+                // (round 588) the game's own pods: as the settings (-1), then a count or an interval
+                static const int Pods[] = { -1, 0, 4, 8, 16, 30, 60 }, Hours[] = { -1, 6, 12, 24, 48, 96 };
+                if (command.param == 43) cycle(Pods, int(std::size(Pods)), s.pods);
+                else cycle(Hours, int(std::size(Hours)), s.podHours);
+                KeepSkirmishChoices(s);
+                ShowMenu(SkirmishMoreMenu(), CmdSkirmish);
+                return true;
+            }
             if (command.param == 38)
             {
                 s.bots = s.bots ? 0 : 1;

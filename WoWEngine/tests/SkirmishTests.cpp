@@ -137,6 +137,27 @@ TEST("skirmish: neutral= (round 509): a war map's only, written only when set, 0
     CHECK(skirmish::Describe(s).find("neutral=") == std::string::npos);
 }
 
+TEST("skirmish: pods= and podhours= (round 588): a war map's own pods, written only when set, clamped")
+{
+    skirmish::Settings s;
+    s.seed = 0x1234;
+    s.kind = skirmish::Kind::WarMap;
+    CHECK(skirmish::Describe(s).find("pods=") == std::string::npos);      // (as before: the player's own settings)
+    CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->pods, -1);
+    CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->podHours, -1);
+    s.pods = 0;                                                             // (none at all)
+    CHECK_EQ(skirmish::Parse(skirmish::Describe(s))->pods, 0);
+    s.pods = 20; s.podHours = 6;
+    const auto back = skirmish::Parse(skirmish::Describe(s));
+    CHECK_EQ(back->pods, 20);
+    CHECK_EQ(back->podHours, 6);
+    CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap pods=5000 podhours=9999")->pods, 999);
+    CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap pods=5000 podhours=9999")->podHours, 720);
+    CHECK_EQ(skirmish::Parse("v2 seed=1 kind=warmap podhours=0")->podHours, -1);
+    s.kind = skirmish::Kind::Battle;                                        // (a battle has no war map's pods)
+    CHECK(skirmish::Describe(s).find("pods=") == std::string::npos);
+}
+
 TEST("skirmish: a random campaign's start from its earth alone (round 510): the preview's, as the game makes it")
 {
     const auto& g = wow::warmap::OriginalGeography();

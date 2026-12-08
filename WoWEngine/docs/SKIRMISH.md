@@ -233,6 +233,14 @@ the same war map it always did; the seed never draws it. A held sector that lean
 garrison a lean of 0.15 gives. More choices on the Skirmish menu (a war map's or a Multiverse earth's) steps it: as
 the balance gives, none, 10, 25, 50, 75 percent, all but the homes.
 
+**A war map's own pods** (round 588, `pods=` and `podhours=`, TASKLIST S5): how many of the Martians' pods come in
+all (0-999) and every how many hours (1-720), for that game, over [Tweak] "Pods" and "Pod Interval (hours)", a mod's
+"pod count" / "pod hours" and a custom campaign's. Never drawn from the seed; absent, the settings decide, so every
+older line plays as it did. They're kept beside the save as `<save>.pods` ("count:hours", -1 the setting's) and read
+again whenever it's loaded; a made earth whose line has `pods=` above 0 has its pods on whatever "Pods on made earths"
+says. More choices (a war map's or a Multiverse earth's) steps them: as the settings, 0, 4, 8, 16, 30, 60 pods; as the
+settings, 6, 12, 24, 48, 96 hours. Network games keep the host's settings, as before.
+
 **Moved homes** (round 511, `homes=H:M` on the original's earth): either side's home in any sector of the original's
 own map (More choices: Humans' home, Martians' home). warmap::OriginalWithHomes makes the earth (the original's,
 homes and pods changed: the pods the eight sectors nearest the Martians' home); the war map's start, the preview and

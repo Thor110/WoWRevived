@@ -139,6 +139,8 @@ namespace wow::skirmish
         if (!s.attackUnits.empty()) out += " attackunits=" + s.attackUnits;
         if (!s.defendUnits.empty()) out += " defendunits=" + s.defendUnits;
         if (s.kind == Kind::WarMap && s.neutral >= 0) out += " neutral=" + std::to_string(s.neutral);   // (round 509)
+        if (s.kind == Kind::WarMap && s.pods >= 0) out += " pods=" + std::to_string(s.pods);           // (round 588)
+        if (s.kind == Kind::WarMap && s.podHours >= 1) out += " podhours=" + std::to_string(s.podHours);
         if (s.kind == Kind::WarMap && !s.leans.empty()) out += " leans=" + s.leans;      // (round 563)
         if (s.kind == Kind::WarMap && (s.homeStrength[0] != 100 || s.homeStrength[1] != 100))      // (round 569)
             out += " homestrength=" + std::to_string(s.homeStrength[0]) + ":" + std::to_string(s.homeStrength[1]);
@@ -260,6 +262,8 @@ namespace wow::skirmish
             }
             else if (key == "opening") s.opening = value == "home" ? -1 : value == "front" ? -2 : n >= 1 && n <= MaxSectors ? n : 0;   // (round 562)
             else if (key == "neutral") s.neutral = n < 0 ? -1 : std::min(n, 100);
+            else if (key == "pods") s.pods = n < 0 ? -1 : std::min(n, 999);                 // (round 588)
+            else if (key == "podhours") s.podHours = n < 1 ? -1 : std::min(n, 720);
             else if (key == "attack") s.attack = n;
             else if (key == "garrison") s.garrison = n;
             else if (key == "builders") s.builders = std::clamp(n, 0, 100);

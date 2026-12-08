@@ -66,6 +66,9 @@ namespace wow::skirmish
         // side it leans to), 100 every one but the two homes (the players' minimum); -1, as before, the balance's own
         // (a sector held under 0.15 either way is no one's). Never drawn from the seed, so every line plays as it did
         int neutral = -1;
+        // (round 588, TASKLIST S5) a war map's pods: how many come in all (0-999) and every how many hours (1-720); -1,
+        // as before, the player's own ([Tweak] "Pods" and "Pod Interval (hours)", a mod's or a campaign's). Never drawn
+        int pods = -1, podHours = -1;
         // (update 355, the owner: the invaders stronger, more to choose) never drawn from the seed
         int attack = OldAttack;     // (battle) the attackers' budget, percent of the size's (25-1000)
         int garrison = OldGarrison; // (battle) the defenders' units, percent of the size's budget (0-1000)

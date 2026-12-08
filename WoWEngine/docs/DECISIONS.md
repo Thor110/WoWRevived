@@ -2399,7 +2399,26 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 588
+
+- **Phase 7, from the owner**: "excellent, continue with phase 7 next" 7.1 first, as the phase lists it: every [~] in TASKLIST finished or
+  split. Split means the [~] becomes [x] for what's done, with a note naming the round, and whatever is left becomes
+  an item of its own (the same id with b) saying where it now belongs: a Phase 7 item (7.3 logs and tidying, 7.4
+  manuals, 7.5 the docs), Phase 8 (8.1 the review, 8.2 the owner's Windows checks), or after the release. Nothing is
+  left half-ticked, so what remains is read off the [ ] items alone.
+- **Finished rather than split where small**: S5's seed-line pods (pods=, podhours=) were the one engine part of a [~]
+  small enough to do in the round. Never drawn from the seed (as neutral= isn't), so every older seed plays as before;
+  kept beside the save as .pods, as .homes is, since the save itself stays the original's; applied last in PodRules,
+  over the ini, a mod and a custom campaign, as the game's own choice. A made earth with pods= above 0 has its pods on,
+  since asking for pods and getting none would be a surprise.
+
 ## Round 587
+
+- **The phases' order, after round 587's zip**: "I think we should swap phase 6 and 7 so that we do the clean up and refining next, that way I can push for a new release. But we should also move phase 8 back one, so the new order would be 786" Phase 7 (clean up and
+  refine) next, then Phase 8 (testing and the release, v0.3.4), then Phase 6 (the community: Discord campaigns, mods
+  and factions shared, rich presence). The numbers stay as they were, so every reference to 6.x, 7.x and 8.x still
+  holds; V034-PLAN.md lists them in the new order and the release is cut at 8.3, no longer held for Phase 6. Round
+  455's "not ready until the far future ideas are next" gives way to this, as the owner's latest word.
 
 - **4.6's camera, from the owner after round 586**: "riding a unit in first person might take some planning or thought, as the viewer height won't be the same for every model. so we are going to need to look at that or make it so that it is easily adjustable for each unit so that we can work out the best coordinates after the fact. so make that in a modular ini based system where we can simply update the position of the camera without having to rebuild everything. it *might* be possible to figure out where the camera should be from the models layout but I am not certain." Both: a file (RideCameras.ini) a section a unit type,
   read again whenever it changes, and "auto" worked out from the model, so the file starts from a guess and the owner
