@@ -463,16 +463,22 @@ namespace wow
             const int l = std::min(dragX0, dragX1), r = std::max(dragX0, dragX1);
             const int t = std::min(dragY0, dragY1), b = std::max(dragY0, dragY1);
             std::vector<int> hits;
-            for (const Unit& u : units)
+            // (round 605) with [Modern] "Selection keys", a box with no vehicles in it takes the defence guns in it
+            int kind = 1;
+            for (int pass = 0; pass < (setup.selectionKeys ? 2 : 1) && hits.empty(); pass++)
             {
-                if (!Mine(u) || !vehicle(u)) continue;
-                int sx, sy;
-                UnitScreen(u, sx, sy);
-                if (sx >= l && sx < r && sy >= t && sy < b && std::find(hits.begin(), hits.end(), u.ref) == hits.end()) hits.push_back(u.ref);
+                kind = pass == 0 ? 1 : 2;
+                for (const Unit& u : units)
+                {
+                    if (!Mine(u) || (pass == 0 ? !vehicle(u) : SelectKind(u) != 2) || u.fogged) continue;
+                    int sx, sy;
+                    UnitScreen(u, sx, sy);
+                    if (sx >= l && sx < r && sy >= t && sy < b && std::find(hits.begin(), hits.end(), u.ref) == hits.end()) hits.push_back(u.ref);
+                }
             }
             if (hits.empty()) return;
             // each object's war map object selected (0x8088 -> 0x439000): their units one group
-            if (AddingToSelection()) SelectMore(hits);      // MODERN: Shift adds them to the selection
+            if (AddingToSelection(kind)) SelectMore(hits);      // MODERN: Shift adds them to the selection
             else SelectRefs(hits);
             for (size_t g = 0; g < selected.size(); g++) if (selected[g]) { SelectionSpeech(int(g)); break; }
             return;
@@ -533,7 +539,16 @@ namespace wow
         else if (Mine(*best))
         {
             const int ref = best->ref;
-            if (AddingToSelection() && vehicle(*best)) SelectMore({ ref });     // MODERN: Shift adds it
+            const int kind = SelectKind(*best);
+            const bool inSelection = best->group >= 0 && size_t(best->group) < selected.size() && selected[size_t(best->group)];
+            if (AddingToSelection(kind) && kind == 2 && inSelection)
+            {
+                // (round 605) Shift on a gun already selected takes it out again
+                selected[size_t(best->group)] = false;
+                if (std::none_of(selected.begin(), selected.end(), [](bool b) { return b; })) ClearSelection();
+                return;
+            }
+            if (AddingToSelection(kind)) SelectMore({ ref });     // MODERN: Shift adds it (a vehicle, or round 605 a gun)
             else SelectRefs({ ref });
             for (size_t g = 0; g < selected.size(); g++) if (selected[g]) { SelectionSpeech(int(g)); break; }
         }
@@ -2243,19 +2258,28 @@ namespace wow
     }
 
     // Shift held with vehicles selected: what is picked next joins them. (A building is selected on its own, as
-    // the game has it.)
-    bool BattleMap::AddingToSelection() const
+    // the game has it.) (Round 605) and with defence guns selected, another gun joins them: each keeps its own
+    // group (SelectMembers), so Force Fire and the attack orders go to them all.
+    bool BattleMap::AddingToSelection(int kind) const
     {
-        if (!setup.selectionKeys || !(SDL_GetModState() & SDL_KMOD_SHIFT) || !setup.units) return false;
+        if (!setup.selectionKeys || !(SDL_GetModState() & SDL_KMOD_SHIFT) || !setup.units || kind == 0) return false;
         bool any = false;
         for (const Unit& u : units)
             if (Mine(u) && u.group >= 0 && size_t(u.group) < selected.size() && selected[size_t(u.group)])
             {
-                auto d = setup.units->find(u.type);
-                if (d == setup.units->end() || d->second.category != 1) return false;
+                if (SelectKind(u) != kind) return false;
                 any = true;
             }
         return any;
+    }
+
+    int BattleMap::SelectKind(const Unit& u) const
+    {
+        if (!setup.units) return 0;
+        auto d = setup.units->find(u.type);
+        if (d == setup.units->end()) return 0;
+        if (d->second.category == 1) return 1;
+        return (d->second.category == 2 || d->second.category == 3) && Armed(d->second) ? 2 : 0;
     }
 
     void BattleMap::SelectMore(std::vector<int> refs)
@@ -2292,6 +2316,14 @@ namespace wow
     {
         pendingGroup.clear();
         if (members.empty()) return;
+        // (round 605) buildings are never put into one group: each one's own is selected (a kept selection of
+        // defence guns brought back, or Shift adding a gun)
+        if (std::any_of(members.begin(), members.end(), [&](size_t i) { return SelectKind(units[i]) != 1; }))
+        {
+            for (size_t i : members)
+                if (units[i].group >= 0 && size_t(units[i].group) < selected.size()) selected[size_t(units[i].group)] = true;
+            return;
+        }
         const int first = units[members[0]].group;
         const bool same = std::all_of(members.begin(), members.end(), [&](size_t i) { return units[i].group == first; }) &&
                           GroupCount(first) == int(members.size());

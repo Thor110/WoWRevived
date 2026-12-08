@@ -202,7 +202,12 @@ namespace wow
         FreeGround(u);
         if (quietly) return;    // 0x495BB0: 0x807B to both players, off its list and out of the world, nothing more
         const int z = int(double(u.drive.lift) - double(t->second.size41) * -1.414);
-        Explode(t->second.field98, int(u.x), int(u.y), z);
+        // (round 605, a player: "when they do, the whole of the wire blows up rather than breaking up piecemeal like
+        // in the original") the explosion's firer is the object's parent (0x48A28E: +0x44's id): a post's is its
+        // fence, so the blast spares the fence's group, the other posts (0x488200), and the wire breaks post by post
+        // rather than each post's blast setting off the next
+        if (u.fenceOf >= 0) Explode(t->second.field98, int(u.x), int(u.y), z, u.group, u.fenceOf);
+        else Explode(t->second.field98, int(u.x), int(u.y), z);
         const bool key = u.type == (setup.sector == 3 ? 0x33E : 0x78) || u.type == (setup.sector == 30 ? 0x116 : 0x3A);
         if (key && setup.sound) setup.sound->Play(Mine(u) ? 0x112 : 0x13B, 1.0f);
         if (key && t->second.category != 1 && u.group >= 0) KeyBuildingLost(u.players);

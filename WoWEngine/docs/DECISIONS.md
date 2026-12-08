@@ -2399,6 +2399,48 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 605
+
+(The owner: "v0.3.4 is out, raise the version to 0.3.5" ... "so we need to make sure users can shift click multiple turrets / as well as check the mined wire walls and the cheat time values display"; the players' reports: "I can't seem to select multiple defence guns at once, which makes my preferred tactic of selecting a load of emplacement guns and manually firing in front of advancing martians impossible to do"; "Mined wire walls seem really buggy, they don't trigger half the time, and when they do, the whole of the wire blows up rather than breaking up piecemeal like in the original"; "Using the "youlikeit" cheat to get maximum efficiency doesn't display the correct build time values when on the battle map, i.e. a small defence turret will say 4.6 days to complete when in battle, but then on the war map will correctly say 4.0 days to complete".)
+
+- **The version**: 0.3.5 (CMakeLists.txt), the update number 605. RELEASE-STEPS.md's step 8 done.
+- **Several guns at once, by Shift**: Group keys and Shift select already had Shift adding to a selection, but only
+  vehicles to vehicles. It now adds defence guns (constructions of category 2 or 3 with a weapon, BattleMap::Armed) to
+  defence guns too, as part of the same option rather than a new one, since it's what Shift was already for. Guns
+  are not merged into a battle group as vehicles are (a group of buildings would be the engine's invention): each
+  gun's own group is selected, and the orders already go to every selected group. Vehicles and guns are not mixed,
+  so a Move never reaches a gun by surprise; a drag box prefers vehicles, and takes guns only when it holds none.
+- **Mined wire, from the assembly**: 0x48A8B0 makes the posts (0x1D0-0x1D3, 0x2B6, 0x2B7) crushable as mines are,
+  and 0x48B630 clears it when a post's wires back are cut; the engine had left them out ("aren't in the engine yet"),
+  so walkers stepped over a wire. And the death message's explosion (0x48A28E) is fired by the object's parent
+  (+0x44's id), which for a post is its fence (0x48D945 adds each post to the fence's children): the blast (0x488200)
+  spares the firer's group, so a post going off doesn't take the next. The engine passed no firer, so each post's
+  blast (explosion 487, radius 80, posts at most 64 apart) set off the next. The fence object itself can still be hit
+  and take every post with it, as in the original (its damage is the generic 0x4958B0).
+- **The cheat's days**: the Build List (0x462A40) divides by the supply ratios' product, which the cheat makes 1 for
+  the queue (0x4606D0) but the engine's list didn't; in battle the sector's supply was lower, hence 4.6 against 4.0.
+
+## Round 604
+
+(The owner: "excellent work, it is running on github now, it has passed, just the mac one has to finish next and then I can push the next release. / Please prepare the release markdown and instructions along with patch notes.")
+
+- **Where the notes go**: the workflow's Draft release job takes its text from docs/RELEASE-NOTES.md (then
+  sieve_notes.py's versions and commits), and make_release.py --notes makes the Discord and Steam text from the same
+  file, so one file is the release's account. It's rewritten for v0.3.4 from DISCORD.md's lines since "v0.3.3 is out"
+  (rounds 449-603), grouped as v0.3.3's were, each claim checked against the defaults (the Modern Gameplay options
+  said to be off by default, as they are). The Discord split was run here: four messages, 1,170 to 1,887 characters.
+- **The patch notes**: PATCHNOTES.md already holds every update's entry and ships beside the programs; the release's
+  own text points to it rather than repeating 150 rounds.
+- **The steps** are a file (docs/RELEASE-STEPS.md) as well as the answer, since the same steps come round each
+  release. A docs-only push starts no build (the workflow's paths leave out docs and .md files), so the release run is
+  started by hand with "release" ticked, which always builds.
+- **The updater**: TASKLIST R6 asks that the automatic updater be off by default in any release that carries it; no
+  updater is in this build, so there is nothing to turn off.
+
+- **Noted after the round** (the owner: "note for the future that it might make sense to remove the Ctrl requirement from the function keys throughout the editor / the original warmap function keys dont use it for example"): kept for after the release as TASKLIST R13, not done now so the
+  release's build stays as checked. The plain F keys are the original war map's views (F1-F5) and WoW Engine's own
+  (F6, F7, F10-F12) there, so the editors' Ctrl+F keys can go plain only where nothing else uses them, or by an option.
+
 ## Round 603
 
 (The owner: "of note the windows build failed on git and has been for a while, it doesn't fail when built locally but I figured it is worth looking at so that I can grab the release artifacts from there for the next release"; and "real disc install/ripping works fine, tested many times now. Even 3 times since the FLAC implementation. / I am actually thinking about putting out the next release sooner rather than later / Then we can get some actual bug reports from users to work with as well")

@@ -100,7 +100,7 @@ namespace wow
             units.push_back(p);
             StartUnit(units.size() - 1);
         }
-        units[index].postsLeft = n - missing;     // (by index: the posts pushed may have moved the units)
+        units[index].postsLeft = n - missing;
         // the unbuilt part's build markers (0x47EB10 with 0x17B), with the fence (they go as it does)
         for (const auto& [mx, my] : markers)
         {
@@ -116,7 +116,7 @@ namespace wow
     void BattleMap::PostGone(const Unit& post)
     {
         for (Unit& u : units)
-            if (u.prevPost == post.id) u.prevPost = -1;
+            if (u.prevPost == post.id) { u.prevPost = -1; u.wireCut = true; }      // (0x48B630: no longer crushable)
         size_t fence = units.size();
         for (size_t i = 0; i < units.size(); i++)
             if (units[i].id == post.fenceOf) { fence = i; break; }

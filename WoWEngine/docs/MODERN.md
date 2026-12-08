@@ -261,12 +261,17 @@ In battle, with `[Modern]` "Selection keys" on (it is unless turned off):
   digits build a "select group n" packet (0x12) that nothing acts on, so they do nothing there; Ctrl with
   the arrow keys is untouched.
 - **Shift** held while picking adds to the selection instead of replacing it: a drag box, a click on one of
-  the player's vehicles, or a click on a group icon. It only adds vehicles to vehicles; a building is still
-  selected on its own. Shift has no meaning in the game's battles (on the war map it has, and that is as it
-  was).
+  the player's vehicles, or a click on a group icon. It adds vehicles to vehicles, and (round 605) defence guns to
+  defence guns: any of the player's constructions with a weapon (the turrets, gun emplacements and the like), so a
+  row of them can be given Force Fire (Ctrl + click on the ground) or an attack together. Shift + click on a gun
+  already selected takes it out again. Other buildings are still selected on their own, and vehicles and guns
+  aren't mixed. Shift has no meaning in the game's battles (on the war map it has, and that is as it was).
+- (Round 605) **A drag box** with none of the player's vehicles in it takes the defence guns in it instead (the
+  game's box takes only vehicles, so a box over guns did nothing).
 
-Both work through the game's own selection (0x439000): the war map objects picked become one battle group, as
-a drag box over several makes them.
+Both work through the game's own selection (0x439000): the vehicles picked become one battle group, as a drag box
+over several makes them. Guns are never put into one group: each keeps its own and all their groups are selected,
+which the orders already take (a kept selection of guns, Ctrl + digit, comes back the same way).
 
 ### Battle zoom and HUD scale (updates 202 and 205)
 

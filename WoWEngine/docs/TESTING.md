@@ -83,6 +83,16 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 605) In a battle defending a base with turrets or gun emplacements: click one, Shift + click two more (all
+  three show the selection corners), Shift + click one again (it's taken out); Ctrl + click the ground ahead of the
+  Martians and every gun selected fires there. A drag box over guns alone selects them; a box with a vehicle in it
+  takes only the vehicles. Ctrl + 1, click elsewhere, 1: the guns come back selected.
+- [ ] (round 605) A Mined Wire Wall in the Martians' way: walkers crossing it set it off, and the wire breaks a post or
+  two at a time, not all at once. With youlikeit typed, a factory's Build List in battle gives the same days as on
+  the war map.
+- [ ] (round 604) The v0.3.4 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "What's new since
+  v0.3.3"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and its two DLLs;
+  the launcher's Options says "Patch notes (v0.3.4 update 604)".
 - [ ] (round 603) After the push: the GitHub workflow's Windows job passes Unit tests (222 tests, 0 failed) and the
   Draft release job runs.
 - [ ] (round 602) At 1920 x 1080 with Menu scale 100%: Game Options, Modern Gameplay, Display Settings, Modern

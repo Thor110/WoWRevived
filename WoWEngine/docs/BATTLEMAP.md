@@ -1008,6 +1008,11 @@ type's +0x28 is 0) and one part (record 28): its post's type (451 695 WireF, 452
   game puts each line in the view's list just in front of the nearer post); 467's fourth line, a flicker
   (0x48C650, its trigger not found) and the posts' mini-map dots (0x48C870) aren't in.
 
+**A post's death** (round 605): the post is the fence's child (0x48D945: 0x47D190 into the fence's +0x50, the post's
++0x44 the fence), and the death message's explosion (0x48A28E-0x48A300) is fired by the parent's id, so the blast
+(0x488200) spares the fence's group: the other posts. A wire breaks where it's hit or crossed, a post or two at a time.
+The fence object itself takes damage as any object (vt+0xC0 0x4958B0), and its death takes every post with it.
+
 ## Damage and death (0x48AB20, 0x48A5A0, 0x80A0 in 0x489FA0; WExplosion 0x488180 / 0x488350 / 0x488200; `battlemap/Combat.cpp`)
 
 **Health** (+0xC4) starts at the maximum (0x47DA20): the type table's +0x4A, which is record 34 times the armour
@@ -1907,8 +1912,10 @@ whatever else is of move class 3 or 4 step over them. The mines' blasts are area
 off again under the next vehicle. In a test (mines put under the Human lorries for it) the lorries set them off
 again and again as they drove, unharmed, as they're Human.
 
-*Provisional*: every unit counts as +0xB8 bit 0; the renderer's height is its GType's first frame's; the
-line-linked objects aren't made at all yet.
+*Provisional*: every unit counts as +0xB8 bit 0; the renderer's height is its GType's first frame's.
+(Round 605) The line-linked objects are the fences' posts (Fences, below): crushable until their wires back are cut
+(0x48B630 clears +0xC0 bit 2), so a walker crossing a wire sets off its post's +0x98 (the Mined Wire Wall's post 694:
+explosion 487) 1 in 4 an update.
 
 ## Routes (WRouteFinder 0x493DF0-0x494960, BatRoute 0x499420-0x4998D0; `battlemap/Routes.cpp`)
 

@@ -924,7 +924,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   screenshots), what it couldn't find or understand, improvements, and new modes or options it would want; a last
   pass merges them into one list in docs/review, ranked, for the owner to choose from
 - [ ] 8.2 The owner's testing pass (TASKLIST "v0.3.4: check everything over", V34-13)
-- [ ] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3)
+- [x] 8.3 The release: version 0.3.4, the workflow's files, the notes, the Discord post, the trailer's pieces (I3) (round 604: the notes and docs/RELEASE-STEPS.md ready; the owner releases; round 605: v0.3.4 published, the version 0.3.5)
 
 
 ## Phase 6: the community (after the release: round 587, the order 7, 8, 6)

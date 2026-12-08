@@ -45,6 +45,18 @@ years of work the owner has marked as after the release. What stands between now
   (Round 446, the owner: "have the make release also generate the patch notes for discord and steam") the run's
   store-notes artifact has them, DISCORD.md (messages to post one by one) and STEAM.txt (Steam's markup), made from
   docs/RELEASE-NOTES.md
+- [x] R5c. (Round 605: v0.3.4 published by the owner; the version now 0.3.5.) (Round 604) v0.3.4: the release notes (docs/RELEASE-NOTES.md) and the steps (docs/RELEASE-STEPS.md)
+  ready; the owner's release run, the draft checked and published, the Discord post; then the version to 0.3.5.
+- [ ] R13. (Noted after round 604, for after the release; the owner: "note for the future that it might make sense to remove the Ctrl requirement from the function keys throughout the editor / the original warmap function keys dont use it for example") The editors' function keys without
+  Ctrl: Ctrl+F1-F10 switch editors and Ctrl+F11 edits a menu, while the original war map's F1-F5 (unit,
+  construction, three resource views) take no Ctrl, and WoW Engine's F6 (holdings), F7 (tally), F10-F11 (macros) and
+  F12 (keep a favourite) don't either. Plain keys would clash on the war map and battle map with those, so the likely
+  shape: plain F keys inside the editors' own screens (earth editor, drawing, save, AI and OJD editors, where the F keys
+  are free), Ctrl kept where the game's own F keys live, or an option ([Keys]) choosing which; each key already a
+  [Keys] setting, so the player can rebind meanwhile.
+- [x] R14. (Round 605, players' reports after v0.3.4) Several defence guns selected at once by Shift (and a drag box
+  over guns); Mined Wire Walls set off by walkers and breaking post by post; the youlikeit cheat's build times in
+  battle's Build List.
 - [ ] R6. **Straight after v0.3.3 is published (round 424, the owner, to be done without fail):** the version raised
   to **v0.3.4** (CMakeLists.txt) so every build after the release says it is newer than it; and the updater (C0b-C0d)
   set accordingly before any build that carries it goes out: **off by default** ([Launcher] "Automatic updates"),

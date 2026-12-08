@@ -8,6 +8,32 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-605 (round 605, v0.3.5 update 605)
+
+- **v0.3.4 is out; the version is now 0.3.5** (the owner: "v0.3.4 is out, raise the version to 0.3.5").
+- **Several defence guns selected at once** (a player: "I can't seem to select multiple defence guns at once, which makes my preferred tactic of selecting a load of emplacement guns and manually firing in front of advancing martians impossible to do"): with Group keys and Shift select on (`[Modern]`
+  "Selection keys", on by default), Shift + click adds one of your armed constructions (turrets, gun emplacements)
+  to the guns already selected, Shift + click on a selected one takes it out, and a drag box with no vehicles in it
+  takes the guns in it. Ctrl + click on the ground then Force Fires with all of them. Each gun keeps its own group
+  (they are never merged), and vehicles and guns aren't mixed in one selection.
+- **Mined Wire Walls** (a player: "Mined wire walls seem really buggy, they don't trigger half the time, and when they do, the whole of the wire blows up rather than breaking up piecemeal like in the original"): the fences' posts can be crushed, as the original sets them (0x48A8B0), so a
+  walker crossing a wire sets off its post's charge (1 in 4 each update it stands on one; the Mined Wire Wall's post
+  carries the large explosion, the plain wires a small one) until the wire there is cut; before, walkers stepped over
+  the wire and only gunfire set it off. And a post's own blast is fired by its fence, as the original's death
+  message does (0x48A28E), so it spares the rest of the wire: before, each post's blast reached the next and the
+  whole wire went at once. Tried in three Martian attacks on a Human fortress: the walkers set the wires off as they
+  crossed, and the posts went one by one.
+- **The youlikeit cheat's build times in battle** (a player: "Using the "youlikeit" cheat to get maximum efficiency doesn't display the correct build time values when on the battle map, i.e. a small defence turret will say 4.6 days to complete when in battle, but then on the war map will correctly say 4.0 days to complete"): the Build List's days now take the resource
+  cheat into account (every supply ratio 1, as the queue's progress already did), so in battle they match the war
+  map's.
+
+## WoWEngine-update-604 (round 604, v0.3.4 update 604)
+
+- **v0.3.4's release prepared** (the owner: "excellent work, it is running on github now, it has passed, just the mac one has to finish next and then I can push the next release. / Please prepare the release markdown and instructions along with patch notes."): docs/RELEASE-NOTES.md rewritten for v0.3.4, what's new since
+  v0.3.3 for players (the release's text on GitHub, and through make_release.py --notes the Discord post in four
+  messages and the Steam text); docs/RELEASE-STEPS.md, the steps from the release run to the published release and the
+  Discord post. No change to the game.
+
 ## WoWEngine-update-603 (round 603, v0.3.4 update 603)
 
 - **The Windows build on GitHub passes its tests again** (the owner: "of note the windows build failed on git and has been for a while, it doesn't fail when built locally but I figured it is worth looking at so that I can grab the release artifacts from there for the next release"): nothing in the game was wrong; three

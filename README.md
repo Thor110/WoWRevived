@@ -264,6 +264,11 @@ The road map for this project.
 		- Each campaign is a text file in the Campaigns folder of the main folder: a Human or Martian campaign or either civil war, from the game's start or a start file of your own ( any save, e.g. one made with WoWViewer's save editor ), with or without pods.
 		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
 		- Guide: README-CUSTOM-CAMPAIGNS.txt.
+	- Towards v0.3.5 ( round 605, from players' reports after v0.3.4 ):
+		- Several defence guns selected at once: Shift + click your turrets and emplacements ( or drag a box over them ), then Ctrl + click the ground to Force Fire with them all. Part of Group keys and Shift select ( `Selection keys` under [Modern], on by default ).
+		- Mined Wire Walls go off when the Martians walk through them, and break up post by post as in the original rather than all at once.
+		- With the youlikeit cheat, the Build List in battle shows the same build times as on the war map.
+	- Around the release ( v0.3.4, round 604 ): what's new since v0.3.3 is the release's own notes ( WoWEngine/docs/RELEASE-NOTES.md, the text of the GitHub release and the Discord post ); every update's detail is PATCHNOTES.md beside the programs.
 	- Around the release ( v0.3.3 ):
 		- Seasonal touches ( off by default; `Seasonal touches` under [Modern] ): on Christmas Day, by your own computer's date, Santa hats and a line of cheer from your side on the menus. docs/CALENDAR.md lists the days.
 		- Already have WoWRevived installed? Extract the release over it and start WoWLauncher: it takes the install over as it is, its language found from the old install's own files.
@@ -703,7 +708,7 @@ The Modern Options menu is opened from Game Options in the main menu, or from Ca
 | Upgraded buildings in battle | On | Upgraded buildings fight at their upgraded level |
 | Popup menus stay open | Off | The right-click popup menus stay open after the button is let go, items are clicked |
 | War map status strip | Off | A strip at the bottom left of the war map naming the sector or button under the mouse |
-| Group keys and Shift select | On | Ctrl + a digit keeps the selection, the digit selects it again, pressed twice it moves the view there, Shift adds to the selection |
+| Group keys and Shift select | On | Ctrl + a digit keeps the selection, the digit selects it again, pressed twice it moves the view there, Shift adds to the selection: vehicles to vehicles, defence guns to defence guns ( round 605: Shift + click or a drag box over your turrets and emplacements, then Ctrl + click to Force Fire with them all ) |
 | More save slots | On | The Load and Save menus have pages of five, up to slot 999 |
 | Battle zoom | On | +, - or the mouse wheel to zoom the battle map, R to reset |
 | HUD scale | 100% | The size of the war map and battle map panels and their tool tips, from 50% to 300% |

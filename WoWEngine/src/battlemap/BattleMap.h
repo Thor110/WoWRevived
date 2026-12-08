@@ -546,6 +546,9 @@ namespace wow
                       // (its id) and the post before it (+0xEC, its id; -1 none or gone), a fence's posts laid (+0x100)
                       // and still standing (+0x110)
                       int fenceOf = -1, prevPost = -1, postsLaid = 0, postsLeft = 0;
+                      // (round 605) a post whose wires back were cut (0x48B630: +0xC0 bit 2 cleared, so it can't be
+                      // crushed any more)
+                      bool wireCut = false;
                       bool dieQuietly = false;  // its dieAt is a quiet one (vt+0x78 0x495BB0: no explosion)
                       bool editorMoved = false; // (round 461) a building the editor moved: its place goes back to the save
                       int riders = 0;       // (round 573) the battle units aboard it (a carrier), in `aboard`
@@ -1008,7 +1011,11 @@ namespace wow
         // selections (Ctrl + digit), and a selection with more added to it (Shift)
         std::vector<int> SelectedRefs() const;
         std::vector<int> keptSelections[10];
-        bool AddingToSelection() const;
+        // (round 605) kind: what is to join, 1 vehicles, 2 defence guns (SelectKind); the selection must be all of it
+        bool AddingToSelection(int kind = 1) const;
+        // (round 605, a player: "selecting a load of emplacement guns and manually firing in front of advancing
+        // martians") 1 a vehicle, 2 an armed construction (a defence gun or an emplacement), 0 anything else
+        int SelectKind(const Unit& u) const;
         void SelectMore(std::vector<int> refs);
         // The group icons top left (WCmdTarget 0x483DF0 holding the icon windows 0x484120, made by 0x422910 as the
         // battle is set up): one for each of the player's war map objects with vehicles, in the list's order

@@ -99,6 +99,10 @@ namespace wow
             const size_t k = size_t(SlotBase(at < 0 || counters[size_t(at)].players));   // (MODERN: the side's slots)
             m = r[k] * r[k + 1] * r[k + 2];
         }
+        // (round 605, a player: "a small defence turret will say 4.6 days to complete when in battle, but then on the
+        // war map will correctly say 4.0") the resource cheat (youlikeit, byte_58913C) counts here too, as the
+        // queue's progress takes it (0x4606D0): every product of supply ratios 1
+        if (resourceCheat) m = 1.0f;
         int builderFaction = 2;
         if (buildWindow->ref >= 0 && size_t(buildWindow->ref) < table.size())
             if (auto b = unitData.find(table[size_t(buildWindow->ref)].Type()); b != unitData.end()) builderFaction = b->second.faction;

@@ -1,6 +1,14 @@
 # What remains (round 369, the engine at update 364)
 
-## Now (round 603): what's left of v0.3.4
+## Now (round 605): v0.3.4 is out, work towards v0.3.5
+
+(Round 605, the owner: "v0.3.4 is out, raise the version to 0.3.5" ... "so we need to make sure users can shift click multiple turrets / as well as check the mined wire walls and the cheat time values display".) 8.3 done: v0.3.4 is published and the version is 0.3.5. The first players' reports are
+fixed (TASKLIST R14). Next, as round 603 planned: 7.6 and 7.8 with the players' bug reports, then Phase 6.
+
+## Round 604: what was left of v0.3.4
+
+(Round 604, the owner: "excellent work, it is running on github now, it has passed, just the mac one has to finish next and then I can push the next release. / Please prepare the release markdown and instructions along with patch notes.".) 8.3 under way: the notes (docs/RELEASE-NOTES.md) and the steps
+(docs/RELEASE-STEPS.md) are ready; the owner runs the release, then the version goes to 0.3.5.
 
 (Round 603, the owner: "real disc install/ripping works fine, tested many times now. Even 3 times since the FLAC implementation. / I am actually thinking about putting out the next release sooner rather than later / Then we can get some actual bug reports from users to work with as well".) The disc install and the rip straight to FLAC are tried on real discs; the GitHub
 Windows build is green again (round 603), so the release artifacts come from the workflow. The release (Phase 8) may

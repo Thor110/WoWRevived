@@ -921,11 +921,15 @@ namespace wow
     // starting from 10000.
     // The grid's objects are the units and the scenery (update 142), placed by where they are now.
     // Crushable (vt+0xD8, 0x486340: +0xC0 bit 2): the mines (0x48C940 sets it on them as they're placed) and the
-    // line-linked objects 0x1D0-0x1D3, 0x2B6, 0x2B7 (0x48A8B0), which aren't in the engine yet (as scenery they'd
-    // be crushed the same way)
+    // line-linked objects 0x1D0-0x1D3, 0x2B6, 0x2B7 (0x48A8B0): the fences' posts, until their wires back are cut
+    // (0x48B630 clears the bit). (Round 605, a player: "Mined wire walls seem really buggy, they don't trigger half
+    // the time": the posts weren't crushable, so a walker stepped over the wire; now one at a post sets off the
+    // post's +0x98, 1 in 4 an update, as a mine goes off: the Mined Wire Wall's post 694 has explosion 487.)
     bool BattleMap::Crushable(const Unit& o) const
     {
-        return o.type >= 0x273 && o.type <= 0x276;
+        if (o.type >= 0x273 && o.type <= 0x276) return true;
+        const bool post = (o.type >= 0x1D0 && o.type <= 0x1D3) || o.type == 0x2B6 || o.type == 0x2B7;
+        return post && o.fenceOf >= 0 && !o.wireCut;
     }
 
     // The vehicles' vt+0xBC (0x4929A0): whether an object gets in the way. Not one with +0xB8 bit 2; for a type whose

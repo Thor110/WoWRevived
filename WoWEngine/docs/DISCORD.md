@@ -303,3 +303,8 @@ new lines go at the end.
 - The launcher's Tidy the install row now disappears once there's nothing left to tidy or shrink, and only comes back if a later update adds new tidying.
 - Menus now only split into pages when your screen needs it: at 1920x1080 Game Options and the rest are one page again (Display Settings, Menus paged only when needed).
 - Behind the scenes: the Windows build on GitHub passes its tests again, so release builds come straight from it.
+- v0.3.4's release notes are ready; the release is coming shortly.
+- v0.3.4 is out! Work on v0.3.5 has begun.
+- You can now select several defence guns at once: Shift + click your turrets and emplacements (or drag a box over them), then Ctrl + click the ground to Force Fire with them all.
+- Mined Wire Walls now go off when the Martians walk through them, and break up post by post as in the original instead of all blowing up at once.
+- With the youlikeit cheat, the Build List in battle now shows the same build times as on the war map.
