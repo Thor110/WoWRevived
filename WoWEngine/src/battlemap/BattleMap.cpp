@@ -148,6 +148,8 @@ namespace wow
                 SDL_Log("Battle map: %zu roads and railways from the seed line", paths.size());
             }
         }
+        // (round 611, TASKLIST A6f) a made earth's railways, from its seed, toward the sectors they run to
+        if (!s.railExits.empty()) LayMadeRails(t);
         land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
         tiles = TerrainTiles::Load(t);
         // the sector's Damage Layer (0x439870): with none yet, one the landscape's size (+0x24 x +0x28, 0x404F50),
@@ -2623,7 +2625,20 @@ namespace wow
                 if (o.x < 0 || o.y < 0 || o.x >= land.WorldWidth() || o.y >= worldH) { o.x = 0; o.y = 0; }
             // (round 606, core/Station.h) [Modern] "Railway stations": the game's own sector maps' stations beside their
             // railways, after the rest (no rand() of theirs), unless one stands there already (a sector's own file)
-            if (setup.railwayStations && setup.sceneryFile.empty())
+            // (round 611, [Modern] "Stations on every railway") or by rule, on any map with a railway, a made one too
+            if (setup.stationsByRule)
+            {
+                const std::vector<SceneryObject> ruled = station::RuleStations(RailLines(), land, land.WorldWidth(), worldH);
+                SDL_Log("Railways: %zu stations by rule on %zu lines", ruled.size(), RailLines().size());
+                for (const SceneryObject& st : ruled)
+                {
+                    bool there = false;
+                    for (const SceneryObject& o : list)
+                        if (o.type == station::Type && std::abs(o.x - st.x) + std::abs(o.y - st.y) < int(station::RuleApart)) there = true;
+                    if (!there) list.push_back(st);
+                }
+            }
+            else if (setup.railwayStations && setup.sceneryFile.empty())
                 for (const SceneryObject& st : station::SectorStations(setup.sector, RailLines(), land))
                 {
                     bool there = false;
@@ -4950,6 +4965,7 @@ namespace wow
         {
             railPathsKey = key;
             railLines = railTraced;
+            railLines.insert(railLines.end(), madeRails.begin(), madeRails.end());     // (round 611) a made earth's
             // the railway brush's paths: their points in the ground picture, back to the world's
             for (const StripPath& p : paths)
             {
@@ -5211,18 +5227,84 @@ namespace wow
     void BattleMap::LayStrips()
     {
         if (!groundPlain || !editGround) return;
+        for (const StripPath& p : madePaths) LayPath(p, railSourceGround ? &*railSourceGround : nullptr);
         for (const StripPath& p : paths) LayPath(p);
+    }
+
+    // (round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed, we should also ensure
+    // they actually flow from battlemap to battlemap as if they were connected") a made earth's railways: each runs
+    // from this map's edge, at the point facing the sector it goes to (the same entry points the war map's units come
+    // in by, so the two maps' ends face each other), to a junction the sector's seed places; laid with the railway
+    // brush, its track taken from a straight stretch of this map's own railway or, with none, the source map's
+    void BattleMap::LayMadeRails(Terrain& t)
+    {
+        const Landscape here = Landscape::Create(t);
+        const double w = here.WorldWidth(), h = double((int64_t(here.Height()) * here.Cell()) >> 16);
+        std::vector<railways::Exit> exits;
+        for (const auto& e : setup.railExits)
+        {
+            const railways::Exit x = railways::EdgeExit(e[0], e[1], w, h);
+            bool same = false;
+            for (const auto& o : exits) if (o.edge == x.edge && std::abs(o.at - x.at) < 0.08) same = true;
+            if (!same) exits.push_back(x);
+        }
+        madeRails = railways::Plan(setup.railSeed, exits, w, h);
+        if (madeRails.empty()) return;
+        // the track to copy: a straight stretch, 240 world units, of a railway of this map's or the source's
+        std::array<double, 2> a{}, b{};
+        const Terrain* from = &t;
+        Terrain source;
+        const Landscape* fromLand = &here;
+        std::optional<Landscape> sourceLand;
+        if (!railways::StraightStretch(railways::Trace(here), 120, a, b))
+        {
+            if (setup.railSourceMap.empty()) { madeRails.clear(); return; }
+            std::string base = setup.railSourceMap;
+            if (auto dot = base.rfind('.'); dot != std::string::npos) base.resize(dot);
+            auto cls = res.LoadFile("maps\\" + base + ".cls"), atm = res.LoadFile("maps\\" + base + ".atm");
+            if (!cls || !atm) { madeRails.clear(); return; }
+            try { source = Terrain::Load(*cls, *atm); }
+            catch (const std::exception&) { madeRails.clear(); return; }
+            sourceLand = Landscape::Create(source);
+            if (!railways::StraightStretch(railways::Trace(*sourceLand), 120, a, b)) { madeRails.clear(); return; }
+            from = &source;
+            fromLand = &*sourceLand;
+            railSourceGround = landmaker::GroundImage(source);
+        }
+        if (editTerrain.heights.empty()) editTerrain = t;
+        if (!editGround) { editGround = landmaker::GroundImage(t); editGroundTop = landmaker::GroundTop(t); }
+        if (!groundPlain) groundPlain = editGround;
+        rowScaleForStrips = t.header[10] && t.header[9] ? double(t.header[10]) / double(t.header[9]) : 0.7071;
+        // world to the ground picture: x as it is, y the point's place on the screen less the picture's top
+        auto picY = [](const Landscape& l, int top, double x, double y) {
+            return l.WorldYToScreenY(int(x), int(y)) + l.HeightOffset() - l.TopY() - top; };
+        const int sourceTop = from == &t ? editGroundTop : landmaker::GroundTop(*from);
+        const std::array<int, 4> src{ int(a[0]), picY(*fromLand, sourceTop, a[0], a[1]), int(b[0]), picY(*fromLand, sourceTop, b[0], b[1]) };
+        for (const railways::Line& line : madeRails)
+        {
+            StripPath p;
+            // the whole bed, both tracks and the gravel each side (about 120 world units across, railways::Trace)
+            p.kind = 1; p.curves = true; p.width = MadeRailWidth; p.source = src;
+            for (const auto& q : line.points) p.points.push_back({ int(q[0]), picY(here, editGroundTop, q[0], q[1]) });
+            madePaths.push_back(std::move(p));
+        }
+        for (const StripPath& p : madePaths) LayPath(p, railSourceGround ? &*railSourceGround : nullptr);
+        landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
+        t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
+        editTerrain = t;
+        SDL_Log("Battle map: %zu railways laid toward %zu neighbours (the seed's rails=)", madeRails.size(), exits.size());
     }
 
     // a path's pieces from its points: straight, or (round 561, the owner: "straight and curved line options")
     // curved, each leaving in the direction the last ended and bending to the next point (a Hermite curve, its end's
     // direction the start's mirrored about the chord; the first piece straight), laid as short straight steps, the
     // stretch running on from piece to piece
-    void BattleMap::LayPath(const StripPath& path)
+    void BattleMap::LayPath(const StripPath& path, const landmaker::Ground* source)
     {
         if (!groundPlain || !editGround || path.points.size() < 2) return;
+        const landmaker::Ground& from = source ? *source : *groundPlain;
         const double ry = rowScaleForStrips > 0 ? rowScaleForStrips : 1.0;
-        const int width = std::clamp(path.width, 4, 64);
+        const int width = std::clamp(path.width, 4, 128);     // (round 611: to 128, a made railway's whole bed)
         double phase = 0, dirX = 0, dirY = 0;
         bool hasDir = false;
         for (size_t i = 1; i < path.points.size(); i++)
@@ -5255,7 +5337,7 @@ namespace wow
                 if (steps[k] == steps[k - 1]) continue;
                 const landmaker::StripStroke s{ path.source[0], path.source[1], path.source[2], path.source[3],
                                                 steps[k - 1].first, steps[k - 1].second, steps[k].first, steps[k].second, width, int(phase) };
-                landmaker::LayStrip(*editGround, *groundPlain, s, ry);
+                landmaker::LayStrip(*editGround, from, s, ry);
                 phase += landmaker::StripLength(s, ry);
             }
             dirX = endX; dirY = endY; hasDir = true;

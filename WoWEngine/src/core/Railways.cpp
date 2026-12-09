@@ -280,4 +280,99 @@ namespace wow::railways
         }
         return true;
     }
+
+    namespace
+    {
+        uint64_t Mix(uint64_t x)
+        {
+            x += 0x9E3779B97F4A7C15ull;
+            x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+            x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+            return x ^ (x >> 31);
+        }
+        double Unit(uint64_t& state) { state = Mix(state); return double(state >> 11) / double(1ull << 53); }
+        std::array<double, 2> EdgePoint(const Exit& e, double w, double h, double inset)
+        {
+            const double at = std::clamp(e.at, 0.1, 0.9);
+            switch (e.edge & 3)
+            {
+            case 0: return { at * w, inset };
+            case 1: return { w - inset, at * h };
+            case 2: return { at * w, h - inset };
+            default: return { inset, at * h };
+            }
+        }
+    }
+
+    bool Linked(uint64_t seed, int a, int b, int percent)
+    {
+        if (percent <= 0 || a == b) return false;
+        if (percent >= 100) return true;
+        const uint64_t lo = uint64_t(std::min(a, b)), hi = uint64_t(std::max(a, b));
+        return int(Mix(seed ^ Mix(0x7261696Cull + lo * 64 + hi)) % 100) < percent;     // ("rail")
+    }
+
+    Exit EdgeExit(double x, double y, double w, double h)
+    {
+        const double d[4] = { y, w - x, h - y, x };
+        int best = 0;
+        for (int i = 1; i < 4; i++) if (d[i] < d[best]) best = i;
+        Exit e;
+        e.edge = best;
+        e.at = best % 2 == 0 ? (w > 0 ? x / w : 0.5) : (h > 0 ? y / h : 0.5);
+        e.at = std::clamp(e.at, 0.0, 1.0);
+        return e;
+    }
+
+    std::vector<Line> Plan(uint64_t seed, const std::vector<Exit>& exits, double w, double h, double inset)
+    {
+        std::vector<Line> out;
+        if (exits.empty() || w <= 2 * inset || h <= 2 * inset) return out;
+        uint64_t state = Mix(seed ^ 0x6A756E6374ull);      // ("junct")
+        const std::array<double, 2> j{ w * (0.35 + 0.3 * Unit(state)), h * (0.35 + 0.3 * Unit(state)) };
+        // a gentle bend: the leg's middle moved aside by up to an eighth of its length
+        auto leg = [&](Line& l, const std::array<double, 2>& from, const std::array<double, 2>& to) {
+            const double dx = to[0] - from[0], dy = to[1] - from[1], len = std::hypot(dx, dy);
+            const double off = (Unit(state) - 0.5) * 0.25 * len;
+            const std::array<double, 2> m{ (from[0] + to[0]) / 2 - dy / std::max(len, 1.0) * off, (from[1] + to[1]) / 2 + dx / std::max(len, 1.0) * off };
+            if (l.points.empty()) l.points.push_back(from);
+            l.points.push_back(m);
+            l.points.push_back(to);
+        };
+        if (exits.size() == 1)
+        {
+            Exit across = exits[0];
+            across.edge = (across.edge + 2) % 4;
+            Line l;
+            leg(l, EdgePoint(exits[0], w, h, inset), j);
+            leg(l, j, EdgePoint(across, w, h, inset));
+            out.push_back(std::move(l));
+            return out;
+        }
+        for (const Exit& e : exits)
+        {
+            Line l;
+            leg(l, EdgePoint(e, w, h, inset), j);
+            out.push_back(std::move(l));
+        }
+        return out;
+    }
+
+    bool StraightStretch(const std::vector<Line>& lines, double half, std::array<double, 2>& a, std::array<double, 2>& b)
+    {
+        double bestScore = -1;
+        for (const Line& l : lines)
+        {
+            const double len = Length(l);
+            if (len < 2 * half + 40) continue;
+            for (double along = half + 20; along <= len - half - 20; along += 20)
+            {
+                double dx = 0, dy = 0;
+                if (!Straight(l, along, half, 6, dx, dy)) continue;
+                const double score = len - std::abs(along - len / 2);      // (the longest line's, nearest its middle)
+                if (score > bestScore) { bestScore = score; a = At(l, along - half); b = At(l, along + half); }
+            }
+        }
+        return bestScore >= 0;
+    }
 }

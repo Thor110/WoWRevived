@@ -28,6 +28,7 @@
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
+#include "core/Railways.h"
 #include "core/Fractal.h"
 #include "core/SettingsTable.h"
 #include "frontend/MapPreview.h"
@@ -1017,6 +1018,7 @@ namespace wow
             { "Event", "Scenery Rebuilt", false, enginetext::MbEvent, enginetext::MbEventTip },     // (round 582)
             { "Modern", "Build the map's own buildings", false, enginetext::MbBuild, enginetext::MbBuildTip },    // (round 583)
             { "Modern", "Railway stations", true, enginetext::MbStations, enginetext::MbStationsTip },          // (round 606)
+            { "Modern", "Stations on every railway", false, enginetext::MbRuleStations, enginetext::MbRuleStationsTip },    // (round 611)
             { "Modern", "Station production", false, enginetext::MbStationWork, enginetext::MbStationWorkTip },   // (round 608)
             { "Modern", "Reinforcements by rail", false, enginetext::MbRail, enginetext::MbRailTip },
             { "Modern", "Matter Transfer Station", true, enginetext::MbMts, enginetext::MbMtsTip },         // (round 610)
@@ -3832,6 +3834,27 @@ namespace wow
         s.stripWidth[0] = std::clamp(ini.GetInt("Editor", "Road brush width", 16), 4, 64);
         s.stripWidth[1] = std::clamp(ini.GetInt("Editor", "Railway brush width", 14), 4, 64);
         s.stripCurves = ini.GetBool("Editor", "Road brush curves", true);
+        // (round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed, we should also ensure
+        // they actually flow from battlemap to battlemap as if they were connected") a made earth's rails=: each land
+        // link of this sector's the seed gives a railway leaves its map at the point the units from that neighbour come
+        // in by, and the neighbour's map has its end facing this one the same way
+        if (playingEarth && playingEarth->rails > 0 && warmap::Geo().generated)
+        {
+            for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++)
+            {
+                const int n = *nb;
+                if (!(warmap::RouteLinkKind(b.sector, n) & 1) || !railways::Linked(playingEarth->seed, b.sector, n, playingEarth->rails)) continue;
+                int x = 0, y = 0;
+                deploy::EntryPoint(warmap::EntrySector(b.sector, n), s.sector, 0, x, y);
+                if (!x && !y) continue;
+                if (s.scaleX > 0) x = int(std::lround(x * s.scaleX));
+                if (s.scaleY > 0) y = int(std::lround(y * s.scaleY));
+                s.railExits.push_back({ x, y });
+            }
+            s.railSeed = package::SectorSeed(playingEarth->seed, b.sector);
+            if (auto m8 = sectorMaps.find(8); m8 != sectorMaps.end()) s.railSourceMap = m8->second;
+            if (!s.railExits.empty()) SDL_Log("Multiverse: sector %d's railways toward %zu neighbours", b.sector, s.railExits.size());
+        }
         s.stripCurvesChanged = [this](bool on) { ini.SetBool("Editor", "Road brush curves", on); };
         // (round 561) a battle skirmish's roads and railways: from its seed line, and back into it as they're drawn
         if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle)
@@ -3917,6 +3940,7 @@ namespace wow
             for (const WarMap::BrokenBridge& b : map->BrokenBridges(map->BattleSector())) s.brokenBridges.push_back({ b.x, b.y, b.hours > 0 });
         // (round 606, core/Station.h) [Modern] "Railway stations": the railways' stations (not in network matches)
         s.railwayStations = !netMatch && ini.GetBool("Modern", "Railway stations", true);
+        s.stationsByRule = !netMatch && ini.GetBool("Modern", "Stations on every railway", false);     // (round 611)
         // (round 581, "Scenery stays destroyed") and its scenery fallen in them
         if (WarMap* map = ActiveWarMap(); map && map->SceneryStaysDestroyed())
         {

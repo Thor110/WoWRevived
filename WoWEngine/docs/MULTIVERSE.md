@@ -713,3 +713,10 @@ every key a full line can carry has one in all five languages.
 
 On the drawing screen Ctrl and the wheel over a sector grow it (up, a quarter larger a step) or shrink it (down), the
 jelly pushing its neighbours, whatever the Wheel button's mode; the plain wheel keeps that mode (zoom by default).
+
+Round 611 (TASKLIST A6f, the owner: "generated railways will become a part of the seed, we should also ensure they
+actually flow from battlemap to battlemap as if they were connected"): `rails=` (0-100, the earth editor's Railways
+row: none, 25, 50, 75 or 100%), the share of the earth's land links that carry a railway, each link's drawn from
+the seed (the same both ways). A battle's map has a railway leaving at each such neighbour's entry point, the
+neighbour's map one facing back, meeting at a junction the sector's seed places; on the original's maps or made
+ones. docs/BATTLEMAP.md "Railways" has the details.

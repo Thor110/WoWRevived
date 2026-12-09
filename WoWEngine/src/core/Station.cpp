@@ -424,6 +424,46 @@ namespace wow::station
         return out;
     }
 
+    std::vector<SceneryObject> RuleStations(const std::vector<railways::Line>& lines, const Landscape& land, int w, int h, int inside)
+    {
+        std::vector<SceneryObject> out;
+        for (const railways::Line& l : lines)
+        {
+            const double len = railways::Length(l);
+            if (len < RuleLength) continue;
+            bool placed = false;
+            for (double off = 0; !placed && off <= len / 2 - 300; off += 100)
+                for (double along : { len / 2 + off, len / 2 - off })
+                {
+                    if (placed) break;
+                    const auto p = railways::At(l, along);
+                    const auto q = railways::At(l, std::min(len, along + 50));
+                    const auto r = railways::At(l, std::max(0.0, along - 50));
+                    double dx = q[0] - r[0], dy = q[1] - r[1];
+                    const double d = std::hypot(dx, dy);
+                    if (d < 1) continue;
+                    dx /= d; dy /= d;
+                    for (int side : { 1, -1 })
+                    {
+                        const Spot s = Snap(lines, land, p[0] - dy * CentreOffset * side, p[1] + dx * CentreOffset * side);
+                        if (!s.ok || s.x < inside || s.y < inside || s.x > w - inside || s.y > h - inside) continue;
+                        bool clear = true;
+                        for (const SceneryObject& o : out) if (std::hypot(double(o.x - s.x), double(o.y - s.y)) < RuleApart) clear = false;
+                        if (!clear) continue;
+                        SceneryObject o;
+                        o.type = Type;
+                        o.x = s.x;
+                        o.y = s.y;
+                        o.extra[0] = s.heading;
+                        out.push_back(o);
+                        placed = true;
+                        break;
+                    }
+                }
+        }
+        return out;
+    }
+
     int SectorStationCount(int landSector)
     {
         // (the rows of SectorStations; kept in step with it)

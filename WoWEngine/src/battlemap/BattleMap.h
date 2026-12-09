@@ -262,6 +262,15 @@ namespace wow
             bool stripCurves = true;            // (round 561) [Editor] "Road brush curves": 1 curved, 0 straight (Ctrl+L / Ctrl+K)
             std::function<void(bool)> stripCurvesChanged;
             std::string roads;                  // (round 561) a battle skirmish's roads= (its seed line's paths)
+            // (round 611, TASKLIST A6f, docs/BATTLEMAP.md "Railways") a made earth's railways (rails= in its seed): the
+            // points (world units) on this map's edges where its railways leave toward the sectors they run to, the
+            // sector's seed that draws them, and a map of the game's with a railway to take the track's look from when
+            // this one has none
+            std::vector<std::array<int, 2>> railExits;
+            uint64_t railSeed = 0;
+            std::string railSourceMap;
+            // (round 611, [Modern] "Stations on every railway") stations by rule on any map's railways
+            bool stationsByRule = false;
             std::function<void(const std::string&)> roadsEdited;
             std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
@@ -734,13 +743,20 @@ namespace wow
         // worked out from them whenever it's laid; saved after the clone strokes as "PATH" (a count, then each path's
         // kind, curves, width, the stretch's four, its count of points and the points, int32 each)
         std::vector<StripPath> paths;
+        // (round 611) the made earth's railways: their lines (world units), the brush paths that paint them (kept
+        // apart from the editor's own, so they're not saved with its edits) and the ground they take the track from
+        std::vector<railways::Line> madeRails;
+        std::vector<StripPath> madePaths;
+        std::optional<landmaker::Ground> railSourceGround;
+        void LayMadeRails(Terrain& t);
+        static constexpr int MadeRailWidth = 100;
         struct StripTool { std::optional<std::array<int, 4>> source; std::optional<std::pair<int, int>> pickStart; int open = -1; };
         StripTool stripTools[2];
         double rowScaleForStrips = 0.7071;     // the rows' step over the cell (the picture's y in the land's plane)
         std::optional<std::pair<int, int>> GroundPointAtMouse();     // the ground picture's point under the mouse
         void StripKey(int kind, bool pick);
         void LayStrips();
-        void LayPath(const StripPath& path);
+        void LayPath(const StripPath& path, const landmaker::Ground* source = nullptr);
         // (round 561) the paths as a seed line's roads= and back
         static std::string RoadsText(const std::vector<StripPath>& paths);
         static std::vector<StripPath> ParseRoads(const std::string& text);

@@ -160,6 +160,7 @@ namespace wow::skirmish
             if (s.rough) out += " rough=" + std::to_string(s.rough);
             if (s.lands) out += " lands=" + std::to_string(s.lands);
             if (s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);       // (round 570)
+            if (s.rails) out += " rails=" + std::to_string(s.rails);       // (round 611)
             if (!s.moves.empty()) out += " moves=" + s.moves;
             if (!s.cut.empty()) out += " cut=" + s.cut;
             if (!s.grow.empty()) out += " grow=" + s.grow;
@@ -278,6 +279,7 @@ namespace wow::skirmish
             else if (key == "islands") s.islands = std::clamp(n, 0, 100);
             else if (key == "rough") s.rough = n ? std::clamp(n, 1, 100) : 0;
             else if (key == "mapgrow") s.mapGrow = n ? std::clamp(n, 100, 200) : 100;     // (round 570)
+            else if (key == "rails") s.rails = std::clamp(n, 0, 100);     // (round 611)
             else if (key == "carry")        // (round 574) F:B, each 0-5
             {
                 const size_t colon = value.find(':');

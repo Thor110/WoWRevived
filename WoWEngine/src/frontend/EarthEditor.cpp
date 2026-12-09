@@ -111,7 +111,7 @@ namespace wow
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale, MapGrow };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale, MapGrow, Rails };
 
         // (round 496 / 498, V034-PLAN.md 2.4) the editors' side's look, [Editor] "Theme" 1: the menus' backdrop the
         // front end drew kept, darkened to keep% (a rectangle in the canvas's origin), and a frame in the side's edge
@@ -1961,6 +1961,9 @@ namespace wow
         // (round 570, V034-PLAN.md 5.5 / 5.9) a made battle map's size (mapgrow=, made maps only): 100% the borrowed map's
         if (s.lands)
             m->AddButtonText(CmdEarthStep, fill(enginetext::MgRow, s.mapGrow > 100 ? std::to_string(s.mapGrow) + "%" : text(enginetext::MgSame)), MapGrow);
+        // (round 611, TASKLIST A6f) railways between the sectors (rails=): the share of the land links that carry one
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeRails, s.rails ? std::to_string(s.rails) + "%" : text(enginetext::EeNone)), Rails);
+        m->SetLastTip(text(enginetext::EeRailsTip));
         // (round 378, docs/FRACTALS.md) a fractal over the earth: which, then what it does and how strongly
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeFractal, s.fractal.empty() ? text(enginetext::EeNone) : s.fractal), Fractal);
         if (!s.fractal.empty())
@@ -2479,6 +2482,7 @@ namespace wow
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
             case Lands: s.lands = (s.lands + 1) % 5; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
             case MapScale: s.mapScale = s.mapScale ? 0 : 1; break;      // (round 567)
+            case Rails: s.rails = ((s.rails / 25 + (dir < 0 ? 4 : 1)) % 5) * 25; break;      // (round 611: none, 25, 50, 75, 100%)
             case MapGrow: s.mapGrow = s.mapGrow + 25 * dir > 200 ? 100 : s.mapGrow + 25 * dir < 100 ? 200 : s.mapGrow + 25 * dir; break;     // (round 570: 100-200, round)
             case Fractal:
             {

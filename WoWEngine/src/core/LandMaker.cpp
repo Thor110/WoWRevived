@@ -648,7 +648,8 @@ namespace wow::landmaker
 
     void LayStrip(Ground& g, const Ground& src, const StripStroke& k, double rowScale)
     {
-        if (g.width <= 0 || src.width != g.width || src.height != g.height || k.width < 2) return;
+        // (round 611: the source may be another map's ground, of its own size; each pixel taken is checked against it)
+        if (g.width <= 0 || src.width <= 0 || src.height <= 0 || k.width < 2) return;
         const double ry = rowScale > 0 ? rowScale : 1.0;
         // the source and the path in the land's plane (x as it is, y the picture's over the rows' scale)
         const double ax = k.s0x, ay = k.s0y / ry, bx = k.s1x, by = k.s1y / ry;

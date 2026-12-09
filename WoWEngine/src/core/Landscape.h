@@ -103,6 +103,8 @@ namespace wow
         void NormalAt(int x, int y, int out[3]) const;
         // 0x47B3F0: the world y a screen row at world x looks at, from the far edge in; 0 when none does
         int ScreenYToWorldY(int x, int screenY) const;
+        // (round 611) the other way: the screen row ScreenYToWorldY finds for a world point (its row's, the ground's height there)
+        int WorldYToScreenY(int x, int y) const;
         // 0x47B520: a vehicle may stand on every vertex of the area (x0 <= x < x1, y0 <= y < y1)
         bool IsAreaPassable(int x0, int y0, int x1, int y1) const;
         // 0x47B610: a building may go there; one that stands in water (a bridge end, a dock) needs water and land

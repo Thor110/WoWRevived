@@ -273,12 +273,14 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6i. (Round 609, the owner: "provided we can guarantee all the messages match the originals, we could also
   look at trimming them from the TEXT.ojd in the future altogether") TEXT.ojd's unused and placeholder lines
   replaced by the engine's rules, once every message shown is checked against the original's word for word.
-- [ ] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
+- [x] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
   actually flow from battlemap to battlemap as if they were connected") railways made with a generated map's seed,
   running on from sector to sector as best a rectangular battle map allows; then stations by rule on every map.
-  A single track, if one comes, reuses the painted track or cuts it in half (noted only).
-- [ ] A6d. (Round 561, the owner: "implement the matter transfer station eventually as another default on toggle of
-  wowengine/wowreviveds settings") the matter transfer station, a default-on setting when it comes.
+  A single track, if one comes, reuses the painted track or cuts it in half (noted only). Done round 611: rails= in
+  the seed line (the earth editor's Railways row), each railway leaving its map facing the sector it runs to, and
+  [Modern] "Stations on every railway" (off).
+- [x] A6d. (Round 561, the owner: "implement the matter transfer station eventually as another default on toggle of
+  wowengine/wowreviveds settings") the matter transfer station, a default-on setting when it comes. Done round 610.
 - [x] A7a. (Round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per
   sector, as well as undo") each side's home put by hand on a Multiverse earth: the drawing's Human home and Martian
   home tools (a click on a sector; the other side's moves to the old one if they meet), flags on the drawing, undone

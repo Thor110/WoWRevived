@@ -409,6 +409,42 @@ TEST("models: an IOB made from a model (round 606): read back, drawn, a mesh; th
         CHECK(wow::station::RailFactor(false, false) == 1.0 && wow::station::RailFactor(true, false) == 1.5 && wow::station::RailFactor(true, true) == 2.0);
         CHECK(wow::station::SectorStationCount(8) == 1 && wow::station::SectorStationCount(1) == 0);
     }
+    // (round 611) a made earth's railways: which links carry one, where they leave a map, and the plan from the exits
+    {
+        int on = 0;
+        for (int a = 1; a <= 20; a++)
+            for (int b = a + 1; b <= 20; b++)
+            {
+                CHECK(wow::railways::Linked(42, a, b, 50) == wow::railways::Linked(42, b, a, 50));     // both ways the same
+                CHECK(!wow::railways::Linked(42, a, b, 0) && wow::railways::Linked(42, a, b, 100));
+                on += wow::railways::Linked(42, a, b, 50);
+            }
+        CHECK(on > 60 && on < 130);     // about half of 190
+        const auto n = wow::railways::EdgeExit(500, 10, 4000, 3000), e = wow::railways::EdgeExit(3990, 1500, 4000, 3000);
+        CHECK(n.edge == 0 && std::abs(n.at - 0.125) < 1e-9);
+        CHECK(e.edge == 1 && std::abs(e.at - 0.5) < 1e-9);
+        CHECK(wow::railways::EdgeExit(2000, 2990, 4000, 3000).edge == 2 && wow::railways::EdgeExit(5, 1000, 4000, 3000).edge == 3);
+        const auto plan = wow::railways::Plan(7, { n, e }, 4000, 3000);
+        REQUIRE(plan.size() == size_t(2));
+        const auto& first = plan[0].points.front();
+        CHECK(std::abs(first[0] - 500) < 1e-6 && std::abs(first[1] - 40) < 1e-6);       // on the exit, inset 40
+        CHECK(std::abs(plan[1].points.front()[0] - 3960) < 1e-6);
+        // both legs end at the same junction, in the map's middle
+        const auto& j0 = plan[0].points.back(); const auto& j1 = plan[1].points.back();
+        CHECK(std::abs(j0[0] - j1[0]) < 1e-6 && std::abs(j0[1] - j1[1]) < 1e-6);
+        CHECK(j0[0] > 4000 * 0.3 && j0[0] < 4000 * 0.7 && j0[1] > 3000 * 0.3 && j0[1] < 3000 * 0.7);
+        // the same seed the same plan; one exit runs on to the far edge
+        CHECK(wow::railways::Plan(7, { n, e }, 4000, 3000)[0].points == plan[0].points);
+        const auto through = wow::railways::Plan(7, { e }, 4000, 3000);
+        REQUIRE(!through.empty());
+        double west = 4000;
+        for (const auto& l : through) for (const auto& q : l.points) west = std::min(west, q[0]);
+        CHECK(west < 100);
+        std::array<double, 2> sa{}, sb{};
+        CHECK(wow::railways::StraightStretch(lines, 100, sa, sb));
+        CHECK(std::abs(std::hypot(sb[0] - sa[0], sb[1] - sa[1]) - 200) < 1);
+        CHECK(wow::railways::Plan(7, {}, 4000, 3000).empty());
+    }
     // a station's heading kept with the editor's scenery
     wow::PlacedObject o{ wow::station::Type, 100, 200, 0 };
     o.extra[0] = 135;

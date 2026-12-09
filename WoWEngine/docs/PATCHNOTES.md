@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-611 (round 611, v0.3.5 update 611)
+
+- **Railways between sectors** (the owner: "generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected"): a made earth's seed line takes rails=N, the share of its land links
+  that carry a railway (the earth editor's Railways row: none, 25, 50, 75 or 100%). Each railway leaves a sector's
+  battle map at the edge facing the sector it runs to, at the point that sector's units come in by, and the
+  neighbour's map has its end facing back, so the two maps join as if they were one line; on each map its railways
+  meet at a junction the sector's seed places in the middle, bending a little on the way. A map with one railway
+  has it run on through to the far edge. Laid with the railway brush's way of copying the ground: the whole bed,
+  both tracks and the gravel, from a straight stretch of the map's own railway or sector 8's. Stations snap to them.
+- **Stations on every railway** ([Modern], off by default, The map's buildings): a station by rule on each long
+  line of any battle map, the made earths' included, kept apart; instead of the four sectors' own. Not in network
+  matches.
+- Underneath: railways::Linked, EdgeExit, Plan, StraightStretch; station::RuleStations; Landscape::WorldYToScreenY;
+  BattleMap::LayMadeRails (Setup railExits, railSeed, railSourceMap, stationsByRule), LayPath from another map's
+  ground (LayStrip no longer asks the two grounds to be one size); skirmish rails=; the seed explainer's entry.
+
 ## WoWEngine-update-610 (round 610, v0.3.5 update 610)
 
 - **The Matter Transfer Station** (the owner: "restoring that unit now and giving it the same kind of bonuses would

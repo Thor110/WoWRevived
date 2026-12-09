@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 611): railways between sectors
+
+(Round 611, the owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything
+over".) Item 3, the railway plan's steps 4 and 5 (TASKLIST A6f): rails= in a made earth's seed, each railway
+leaving its battle map facing the sector it runs to, and [Modern] "Stations on every railway". The order of 1/2/3
+is done; the owner looks everything over next. After that: 7.8's second part (full 3D buildings), the players'
+reports, Phase 6; A6i (trimming TEXT.ojd) once every message is checked.
+
 ## Now (round 610): the Matter Transfer Station
 
 (Round 610, the owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything over".) Items 1 and 2 of the order in one round: the Matter Transfer Station buildable after

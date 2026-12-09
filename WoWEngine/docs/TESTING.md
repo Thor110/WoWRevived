@@ -83,6 +83,12 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 611) A Multiverse earth with made battle maps and Railways 100% (the earth editor; rails=100 in the line):
+  a battle's map has its railways from the edges facing its land neighbours to a junction near the middle, the
+  game's double track and gravel; the neighbour's map has its line leaving toward this one. Headless:
+  `WOWENGINE_MULTIVERSE_BATTLE=5 ... --skirmish "v3 seed=4F2A-91C3-0000-2 kind=multiverse faction=0 sectors=12
+  lands=2 rails=100 hour=12"`: "Battle map: 3 railways laid toward 3 neighbours". With Stations on every railway on,
+  "Railways: 3 stations by rule on 3 lines", each beside its line.
 - [ ] (round 610) A Martian campaign, Matter Transfer Station on: the research screen's Repair Facility page offers
   the Matter Transfer Station (80 days); once done, its Specifications line reads "Matter transfer stations allow
   the rapid distribution of materials over great distances."; a constructor's Build List has the station. With

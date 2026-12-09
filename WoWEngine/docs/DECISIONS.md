@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 611
+
+- **The owner: "generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected"** (round 607), the third of "work through 1/2/3". A made earth's seed line takes rails=N (0-100),
+  the percent of its land links carrying a railway, drawn for each link from the earth's seed (the same both ways),
+  so the same seed always gives the same railways and a network match's two machines agree.
+- **"As if they were connected"**: a rectangular map can't carry a line on exactly, so each railway leaves at the
+  point the units from that neighbour come in by (deploy::EntryPoint for the original neighbour lying the same way,
+  as the made earths' battles already use), which faces the neighbour; the neighbour's map does the same facing
+  back. Two links to neighbours lying the same way share one exit.
+- **The track's look**: the game's own, copied as the railway brush copies it, but the whole bed (100 world units:
+  both tracks, the sleepers and the gravel), since the 14-pixel editor brush took only the gravel between the rails.
+  From the map's own railway if it has one, else sector 8's map.
+- **Laid apart from the editor's paths**, so a sector's edits (and its saved ground) never carry them, and they are
+  laid again on every battle; the station snapping and the rule see them with the traced railways.
+- **Stations by rule** off by default ([Modern] "Stations on every railway"): one on each line 1500 world units or
+  longer, the straight stretch nearest its middle, none within 900 of another; it replaces the four sectors' own
+  table while on. Not in network matches, as the stations aren't.
+
 ## Round 610
 
 - **The owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything over".** Items 1 (the Matter Transfer Station with the research line rule) and 2 (its bonuses) done

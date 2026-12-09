@@ -59,6 +59,11 @@ namespace wow::station
     std::vector<SceneryObject> SectorStations(int sector, const std::vector<railways::Line>& lines, const Landscape& land);
     // How many stations SectorStations gives a battle map of the game's own (its land's number), before snapping
     int SectorStationCount(int landSector);
+    // (round 611, TASKLIST A6f step 5, [Modern] "Stations on every railway") stations by rule, on any map: one on each
+    // railway line at least RuleLength long, at the place nearest its middle where Snap finds it a straight stretch
+    // and room (either side), within the map by `inside` (w x h world units), none within RuleApart of another
+    constexpr double RuleLength = 1500, RuleApart = 900;
+    std::vector<SceneryObject> RuleStations(const std::vector<railways::Line>& lines, const Landscape& land, int w, int h, int inside = 200);
 
     // (round 608, the owner: "both bonuses as options") a sector's stations as the war map counts them: those
     // standing, and of them the pairs, two facing each other across one pair of tracks

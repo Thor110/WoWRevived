@@ -174,6 +174,13 @@ namespace wow
         return 0;
     }
 
+    int Landscape::WorldYToScreenY(int x, int y) const
+    {
+        const int col = std::clamp((Shl16(x) + halfCell) / cell + 1, 0, width - 1);
+        const int row = std::clamp(int((int64_t(y) * 65536 + halfCell) / cell), 0, height - 1);
+        return ((Mul(row, rowStep) - Mul(heights[size_t(row) * size_t(width) + size_t(col)], heightScale)) >> 16) - heightOffset + topY;
+    }
+
     bool Landscape::IsAreaPassable(int x0, int y0, int x1, int y1) const
     {
         if (x0 <= 1 || y0 <= 1 || x1 >= width - 1 || y1 >= height - 1) return false;

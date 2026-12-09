@@ -310,6 +310,21 @@ steps were on the band, run on to an edge it nearly reaches, and given as world 
 middle. Checked by eye on all 30 maps (only short stubs untraced). The battle map editor's railway brush (K) adds its
 own lines (BattleMap::RailLines). Railway stations snap to these lines (MODELS.md).
 
+(Round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected".) A made earth's railways: the seed line's rails=N gives N percent of its
+land links a railway (`railways::Linked`, from the earth's seed and the two sectors, the same both ways). For a
+battle, the front end gives the map one exit for each such link: the entry point the units from that neighbour come
+in by (deploy::EntryPoint for the original neighbour lying the same way, taken out to a larger made map's scale), so
+the neighbour's map, doing the same, has its exit facing back. `railways::Plan` runs a leg from each exit (40 world
+units in from the edge) to a junction the sector's seed puts in the middle 35-65% of the map, bending once on the
+way; a single exit runs on through the junction to the far edge. `BattleMap::LayMadeRails` lays them with the
+railway brush's copying (LayPath, curved), 100 world units wide, the whole bed, from a 240-unit straight stretch of
+the map's own railway or, with none, sector 8's map (`railways::StraightStretch`; another map's ground now serves
+as the source). They're kept apart from the editor's paths, never saved with its edits, laid again each battle, and
+added to RailLines. The ground's types aren't changed (the railway cells stay the map's own). `[Modern] "Stations
+on every railway"` (off) places stations by rule on any map (`station::RuleStations`: each line 1500 long or more,
+the straight stretch nearest its middle where Snap finds room, none within 900 of another), instead of the four
+sectors' table; not in network matches.
+
 ## Scenery (`dat\<sector>.nsb`, `core/Scenery`, `core/IsoObject`)
 
 With `[Debug] "Load scenery"` on (the default, 0x4F73F1), EnterBattleMap loads `dat\<sector>.nsb` into the world's

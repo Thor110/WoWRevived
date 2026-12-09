@@ -638,3 +638,20 @@ TEST("carrying research (round 576): grades gate the carriers, add load, lower t
     r.grades[0] = { 0, 0 };
     CHECK(wm::CarryRoom(u, { 19, 1, true }, r) == 0 && wm::CarryRoom(u, { 19, 1, false }, r) == 5);
 }
+
+// (round 611, TASKLIST A6f) rails=N: a made earth's railways in its seed line, 0-100, written only when set
+TEST("rails: a made earth's railways in the seed line (round 611)")
+{
+    auto s = wow::skirmish::Parse("v3 seed=9WDV-SQ5Z-MMZ0-N kind=multiverse sectors=12 lands=1 rails=50");
+    REQUIRE(s.has_value());
+    CHECK_EQ(s->rails, 50);
+    CHECK(wow::skirmish::Describe(*s).find(" rails=50") != std::string::npos);
+    auto again = wow::skirmish::Parse(wow::skirmish::Describe(*s));
+    REQUIRE(again.has_value());
+    CHECK_EQ(again->rails, 50);
+    CHECK_EQ(wow::skirmish::Parse("v3 seed=9WDV-SQ5Z-MMZ0-N kind=multiverse sectors=12 rails=400")->rails, 100);
+    auto plain = wow::skirmish::Parse("v3 seed=9WDV-SQ5Z-MMZ0-N kind=multiverse sectors=12");
+    REQUIRE(plain.has_value());
+    CHECK_EQ(plain->rails, 0);
+    CHECK(wow::skirmish::Describe(*plain).find("rails") == std::string::npos);
+}

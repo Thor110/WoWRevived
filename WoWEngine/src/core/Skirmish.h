@@ -87,6 +87,10 @@ namespace wow::skirmish
         // borrowed map's (mapgrow=, 100-200; 100 as before): every made map that much larger, or with mapscale=1 only
         // the sectors whose map is smaller than their share, as far as their share (up to this). Made maps only (lands=1-4)
         int mapGrow = 100;
+        // (round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed") (war map, a made earth)
+        // rails=N: N percent of the links between two land sectors carry a railway (railways::Linked), laid on both
+        // sectors' battle maps toward each other; 0 (the default) none, so every line plays as it did
+        int rails = 0;
         // (round 574, V034-PLAN.md 5.10) (battle) carry=F:B: the attackers' land groups start the battle aboard their own
         // Flying Machines (F battle units each) and Ironclads (B each); 0 that carrier carries nothing. Off (0:0) as before
         int carryFliers = 0, carryBoats = 0;
