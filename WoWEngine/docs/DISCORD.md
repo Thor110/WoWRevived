@@ -308,3 +308,4 @@ new lines go at the end.
 - You can now select several defence guns at once: Shift + click your turrets and emplacements (or drag a box over them), then Ctrl + click the ground to Force Fire with them all.
 - Mined Wire Walls now go off when the Martians walk through them, and break up post by post as in the original instead of all blowing up at once.
 - With the youlikeit cheat, the Build List in battle now shows the same build times as on the war map.
+- Railway stations: a small 1900s station, platform, canopy and booking office, now stands beside the railway in four sectors, drawn in the game's own style, and in 3D in Walk about (on by default; Game Options, Modern Gameplay, The map's buildings).

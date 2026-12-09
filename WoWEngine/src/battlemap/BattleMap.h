@@ -193,6 +193,8 @@ namespace wow
             // earlier battles (type, x, y: its place in the .nsb's loading) left out, and what falls now kept
             bool sceneryStays = false;
             std::vector<std::array<int, 3>> fallenScenery;
+            // (round 606, core/Station.h) [Modern] "Railway stations": the game's railway sectors get their stations
+            bool railwayStations = false;
             // 0x43AC40 on a sector: room there for `count` more of the player's land objects (else boats)
             std::function<bool(bool land, int sector, int count, bool players)> hasRoom;
             int noBuildBorder = 16;     // [Tweak] "No-build border width (vertices)" (dword_59D93C)
@@ -1192,6 +1194,10 @@ namespace wow
         // (round 487, V034-PLAN.md 1.9) the place menu's Everything else: a scenery type set down where U was pressed,
         // kept with the sector (Ctrl+Z takes it out); the scenery types standing on this map
         bool EditorPlaceScenery(int type);
+        // (round 606, core/Station.h) where a station set down at (x, y) stands: beside the nearest railway the editor
+        // knows (its own, K, or the stretch of the map's own it picked up, Shift+K at both ends) within 400 units, its
+        // heading along it; else there, heading 0. x, y and the heading.
+        std::array<int, 3> StationSpot(int x, int y);
         std::vector<int> EditorSceneryHere() const;   // every type standing on the map, for the panel's list
         void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
         void EditorLandPodBy(int builderRef);   // (round 473) the editor's Build List's pod: landed below the builder

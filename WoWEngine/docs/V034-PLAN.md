@@ -889,6 +889,8 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   the railway station (TASKLIST A6c) as a model of its own, then each building's missing BSP faces made up as OBJs
   with the game's own textures, shipped as an OBJ pack that overrides the originals (round 547's IOB OBJ
   replacement), one building at a time with the owner
+  Round 606: the first part done, the railway station (core/Station, core/IobMaker; TASKLIST A6c): an IOB made from
+  a model for the normal view and the same model as a mesh in Walk about; the second part, full 3D buildings, is next.
 - [x] 7.9 (round 597: core/Repack, core/Flac, install/Shrink; Dat.wow 25.3 to 22.8 MB, the music as FLAC about 160 MB less, _inmm.dll plays FLAC; [Install] "Smaller archives" / "Music as FLAC", the launcher's Tidy or shrink the install. Measured: the game's RLE and Huffman are near their best, so loose files and re-packed maps gain nothing) (round 571, the owner: "towards the end automate the process during installtion to extract and re-encode
   everything with better RLE plus huffman encoding to ensure that the filesize of the overall installation is smaller
   than the original files"; "we might also want to end up leaving the files loose rather than repacking them into the

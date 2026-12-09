@@ -1,4 +1,5 @@
 #include "frontend/FrontEnd.h"
+#include "core/Station.h"
 #include "core/StateSpace.h"
 #include "core/FileBytes.h"
 #include "core/Wav.h"
@@ -1015,6 +1016,7 @@ namespace wow
             { "Modern", "Rebuild the sector's buildings", false, enginetext::MbRebuild, enginetext::MbRebuildTip },
             { "Event", "Scenery Rebuilt", false, enginetext::MbEvent, enginetext::MbEventTip },     // (round 582)
             { "Modern", "Build the map's own buildings", false, enginetext::MbBuild, enginetext::MbBuildTip },    // (round 583)
+            { "Modern", "Railway stations", true, enginetext::MbStations, enginetext::MbStationsTip },          // (round 606)
         };
         for (const Row& o : rows)
         {
@@ -1924,6 +1926,7 @@ namespace wow
             std::vector<uint8_t> objData = ReadFileBytes(*obj);
             try { units = ObjOjd::LoadUnits(objData); }
             catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
+            station::ApplyType(units);     // (round 606) the Railway Platform a building that can be drawn
             // (round 486) the mods' units.txt, kept as the panel's 100%, then the battle map editor's changes
             ApplyUnitEdits(units, false);
             unitBase = units;
@@ -2422,6 +2425,7 @@ namespace wow
             for (const char* key : { "Bridge control", "Bridges stay broken", "Scenery stays destroyed", "Rebuild the sector's buildings",
                                      "Build the map's own buildings" })
                 ini.SetBool("Modern", key, false);
+            ini.SetBool("Modern", "Railway stations", true);   // (round 606)
             ini.SetInt("Modern", "Computer player depth", 0);
             ini.SetInt("Modern", "Difficulty", 0);
             ini.SetInt("Tweak", "Pods", 8);                     // (round 437) the pods' rows too
@@ -3840,6 +3844,8 @@ namespace wow
         // (MODERN, update 249: "Bridges stay broken") the sector's bridges down from earlier battles
         if (WarMap* map = ActiveWarMap())
             for (const WarMap::BrokenBridge& b : map->BrokenBridges(map->BattleSector())) s.brokenBridges.push_back({ b.x, b.y, b.hours > 0 });
+        // (round 606, core/Station.h) [Modern] "Railway stations": the railways' stations (not in network matches)
+        s.railwayStations = !netMatch && ini.GetBool("Modern", "Railway stations", true);
         // (round 581, "Scenery stays destroyed") and its scenery fallen in them
         if (WarMap* map = ActiveWarMap(); map && map->SceneryStaysDestroyed())
         {

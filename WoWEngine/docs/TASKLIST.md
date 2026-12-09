@@ -254,8 +254,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   picture; curved or straight, Ctrl+L / Ctrl+K; PATH chunk, roads= in the seed line) and J's bridge between two clicks
   (Shift+J the kind). Left: a road joined to the bridge's ends by itself, and the route finder made again at once
   under a new bridge.
-- [ ] A6c. (Round 561, the owner: "I need you to try and make an actual train station building") a train station
-  building for the battle map, laid beside a railway line; a default-on setting when it comes.
+- [x] A6c. (Round 561, the owner: "I need you to try and make an actual train station building") a train station
+  building for the battle map, laid beside a railway line; a default-on setting when it comes. Done round 606: core/Station,
+  made as an IOB by core/IobMaker for the normal view and a mesh for Walk about; [Modern] "Railway stations" (1).
 - [ ] A6d. (Round 561, the owner: "implement the matter transfer station eventually as another default on toggle of
   wowengine/wowreviveds settings") the matter transfer station, a default-on setting when it comes.
 - [x] A7a. (Round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per

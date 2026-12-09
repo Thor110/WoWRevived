@@ -99,7 +99,11 @@ namespace wow
                 for (char& c : key) c = char(std::tolower(static_cast<unsigned char>(c)));
                 if (auto g = generatedFiles.find(key); g != generatedFiles.end()) return g->second;
             }
-            return vfs.Load(path);
+            // (round 606) a file the engine makes (the railway station's IOBs), unless the game or a mod has one
+            if (auto loaded = vfs.Load(path)) return loaded;
+            std::string key = path;
+            for (char& c : key) c = char(std::tolower(static_cast<unsigned char>(c)));
+            return MadeFile(key);
         }
         // (round 372) a file made by the engine in place of a game path's (a Multiverse battle map's CLS and ATM), by its
         // game path in lower case; ClearGeneratedFiles forgets them all
@@ -125,6 +129,9 @@ namespace wow
 
     private:
         void Missing(const std::string& what);
+        void AddMadeGTypes();
+        std::optional<std::vector<uint8_t>> MadeFile(const std::string& key);
+        std::map<std::string, std::vector<uint8_t>> madeFiles;
 
         Vfs& vfs;
         bool human;

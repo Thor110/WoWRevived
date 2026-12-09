@@ -264,6 +264,7 @@ The road map for this project.
 		- Each campaign is a text file in the Campaigns folder of the main folder: a Human or Martian campaign or either civil war, from the game's start or a start file of your own ( any save, e.g. one made with WoWViewer's save editor ), with or without pods.
 		- Saved as SaveGame\Custom.001 to Custom.999 with a Load menu of their own; a save carries its whole campaign, so saves can be shared without the files that made them.
 		- Guide: README-CUSTOM-CAMPAIGNS.txt.
+	- Railway stations ( round 606, on by default; `Railway stations` under [Modern], Game Options, Modern Gameplay, The map's buildings ): a small 1900s station, a platform with its canopy, a booking office, lamps, a fence and a name board, stands beside the railway in sectors 8, 10, 16 and 19, drawn in the style of the game's own buildings in the battle's normal view and as a full 3D building in Walk about. It can be shot down like the cottages. The battle map editor places more ( the Railway Platform in its scenery list ): set down near a line, a station turns to face it.
 	- Towards v0.3.5 ( round 605, from players' reports after v0.3.4 ):
 		- Several defence guns selected at once: Shift + click your turrets and emplacements ( or drag a box over them ), then Ctrl + click the ground to Force Fire with them all. Part of Group keys and Shift select ( `Selection keys` under [Modern], on by default ).
 		- Mined Wire Walls go off when the Martians walk through them, and break up post by post as in the original rather than all at once.

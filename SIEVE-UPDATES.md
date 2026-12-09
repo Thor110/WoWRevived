@@ -322,3 +322,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 603 | 603 (the engine at 383) | - | - | WoWEngine only: the Windows CI's tests pass again |
 | 604 | 604 (the engine at 383) | - | - | WoWEngine only: v0.3.4's release notes and steps |
 | 605 | 605 (the engine at 383) | - | - | WoWEngine only: v0.3.4 out, the version 0.3.5; several defence guns selected by Shift, mined wire set off by walkers and breaking post by post, the cheat's build times in battle |
+| 606 | 606 (the engine at 383) | - | - | WoWEngine only: the railway station (7.8's first part), an IOB made from a model for the normal view and a mesh for Walk about, beside the line in sectors 8, 10, 16 and 19 |

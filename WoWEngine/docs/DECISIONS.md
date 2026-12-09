@@ -2399,6 +2399,32 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 606
+
+(The owner: "I was thinking to begin with you could create the railway station and see if you can make it look good in the world. Question first, does it render as the original does when 3D is off? If so we will need a version to support that format as well."; then "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible.")
+
+- **Both pictures from one model**: the original draws buildings as IOBs, pictures made beforehand from a fixed
+  angle with a few points for lighting and sorting, not as 3D models; so a station that looks right with 3D off has
+  to be an IOB. Rather than drawing one by hand, the engine makes it from a model of flat painted faces
+  (core/IobMaker): the faces seen from the game's angle are drawn into the picture at a pixel a world unit, each its
+  own patches lit flat by its own normal, as the game lights its buildings; and every face, the unseen ones too,
+  becomes the Walk about mesh. One model, both views, the same building.
+- **Every heading**: a railway runs at any angle, so the station is made for 72 headings (5 degrees apart), each its
+  own gtype (0x7E00 on) and file name, made in memory the first time it's asked for. Nothing is written to the game's
+  folder.
+- **The style**: a small country station as the owner asked, the size of the game's cottages beside it: a platform of
+  brick with a white edge, a canopy on four posts with a fretted valance, a booking office of red brick with a slate
+  roof, quoins, sash windows, a chimney; lamps, a paling fence and a name board. Its colours are the game's own
+  buildings' indices (the terrace's bricks 4, 12, 21 and 15; its slate 193; its glass 169 and 49), checked in game at
+  noon beside sector 8's town; the slates streaked as the originals' are.
+- **Which object**: OBJ.ojd's type 59, "OTYPE_RailwayPlatform", is in the game's tables but never used. The station is
+  that type, given a cottage's armour and parts so it fights and burns as a house does, with one more number, its
+  heading, in the .nsb and the editor's scenery files.
+- **Where**: by hand, one a sector with a railway where a stretch is clear of roads, rivers, bridges and towns
+  (sectors 8, 10, 16 and 19), each set from the ballast's edge in the ground picture (its world point found by
+  searching heights, since Landscape::ScreenYToWorldY is only near) so the platform comes to the track on its own
+  side of a double line. Checked in game, each one.
+
 ## Round 605
 
 (The owner: "v0.3.4 is out, raise the version to 0.3.5" ... "so we need to make sure users can shift click multiple turrets / as well as check the mined wire walls and the cheat time values display"; the players' reports: "I can't seem to select multiple defence guns at once, which makes my preferred tactic of selecting a load of emplacement guns and manually firing in front of advancing martians impossible to do"; "Mined wire walls seem really buggy, they don't trigger half the time, and when they do, the whole of the wire blows up rather than breaking up piecemeal like in the original"; "Using the "youlikeit" cheat to get maximum efficiency doesn't display the correct build time values when on the battle map, i.e. a small defence turret will say 4.6 days to complete when in battle, but then on the war map will correctly say 4.0 days to complete".)

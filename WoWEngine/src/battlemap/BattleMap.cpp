@@ -1,6 +1,7 @@
 #include "core/DetMath.h"
 #include "core/EngineText.h"
 #include "battlemap/BattleMap.h"
+#include "core/Station.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
 #include "platform/Sound.h"
@@ -1206,6 +1207,9 @@ namespace wow
         const IsoModel* m = LoadIob(u->second.field28);
         if (!m) return;
         modelRadius[type] = int(float(std::max(2 * IsoObject::HalfWidth(m->model), IsoObject::Depth(m->model))) * setup.isoColRadMul);
+        // (round 606) a station's is its office's: its picture's width is mostly the platform, and the line beside it
+        // stays open
+        if (type == station::Type) modelRadius[type] = station::Radius;
         if (footprint) modelFootprint.insert(type);
     }
 
@@ -2536,7 +2540,8 @@ namespace wow
         auto u = setup.units->find(o.type);
         if (u == setup.units->end()) return;
         if (o.type >= 445 && o.type <= 447) { Occupy(o.type, o.x, o.y, o.tree); PlaceBridge(o); return; }
-        const int gtype = u->second.field28;
+        // (round 606) a station's model is the one made for its heading
+        const int gtype = o.type == station::Type ? station::GTypeFor(o.extra[0]) : u->second.field28;
         const GType* g = res.FindGType(gtype);
         if (!g || (g->gclass != 0 && g->gclass != 1)) { Occupy(o.type, o.x, o.y, o.tree); return; }
         if (g->gclass == 0)
@@ -2616,6 +2621,16 @@ namespace wow
             const int worldH = int((int64_t(land.Height()) * land.Cell()) >> 16);
             for (SceneryObject& o : list)
                 if (o.x < 0 || o.y < 0 || o.x >= land.WorldWidth() || o.y >= worldH) { o.x = 0; o.y = 0; }
+            // (round 606, core/Station.h) [Modern] "Railway stations": the game's own sector maps' stations beside their
+            // railways, after the rest (no rand() of theirs), unless one stands there already (a sector's own file)
+            if (setup.railwayStations && setup.sceneryFile.empty())
+                for (const SceneryObject& st : station::SectorStations(setup.sector))
+                {
+                    bool there = false;
+                    for (const SceneryObject& o : list)
+                        if (o.type == station::Type && std::abs(o.x - st.x) + std::abs(o.y - st.y) < 100) there = true;
+                    if (!there && st.x >= 0 && st.y >= 0 && st.x < land.WorldWidth() && st.y < worldH) list.push_back(st);
+                }
         }
         auto radius = [&](int type) {
             auto u = setup.units->find(type);
@@ -4909,11 +4924,42 @@ namespace wow
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
     }
 
+    std::array<int, 3> BattleMap::StationSpot(int x, int y)
+    {
+        std::vector<std::array<int, 4>> lines;
+        for (const StripPath& p : paths)
+            if (p.kind == 1)
+                for (size_t i = 1; i < p.points.size(); i++)
+                    lines.push_back({ p.points[i - 1].first, p.points[i - 1].second, p.points[i].first, p.points[i].second });
+        if (stripTools[1].source) lines.push_back(*stripTools[1].source);
+        // the ground picture's points (GroundPointAtMouse) back to the world's
+        const auto world = [&](int px, int py) {
+            return std::pair<double, double>{ double(px), double(land.ScreenYToWorldY(px, py - land.HeightOffset() + land.TopY() + editGroundTop)) };
+        };
+        double best = 400.0 * 400.0;
+        std::array<int, 3> out{ x, y, 0 };
+        for (const auto& l : lines)
+        {
+            const auto [x0, y0] = world(l[0], l[1]);
+            const auto [x1, y1] = world(l[2], l[3]);
+            const double dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy;
+            if (len2 < 1) continue;
+            const double t = std::clamp(((x - x0) * dx + (y - y0) * dy) / len2, 0.0, 1.0);
+            const double ex = x0 + dx * t - x, ey = y0 + dy * t - y, d2 = ex * ex + ey * ey;
+            if (d2 >= best) continue;
+            best = d2;
+            const station::Spot spot = station::Beside(x0, y0, x1, y1, x, y);
+            out = { spot.x, spot.y, spot.heading };
+        }
+        return out;
+    }
+
     bool BattleMap::PlaceBuiltScenery(int type, int x, int y)
     {
         if (type <= 0 || type == 0xB3 || !setup.units || setup.units->find(type) == setup.units->end()) return false;
         PlacedObject o;
         o.type = type;
+        if (type == station::Type) { const auto spot = StationSpot(x, y); x = spot[0]; y = spot[1]; o.extra[0] = spot[2]; }
         o.x = float(std::clamp(x, 0, land.WorldWidth() - 1));
         o.y = float(std::max(0, y));
         o.roll = 0;
@@ -4934,8 +4980,10 @@ namespace wow
         if (!setup.editor || setup.network || !setup.units || setup.units->find(type) == setup.units->end()) return false;
         PlacedObject o;
         o.type = type;
-        o.x = float(std::clamp(placeX, 0, land.WorldWidth() - 1));
-        o.y = float(std::max(0, placeY));
+        int px = placeX, py = placeY;
+        if (type == station::Type) { const auto spot = StationSpot(px, py); px = spot[0]; py = spot[1]; o.extra[0] = spot[2]; }
+        o.x = float(std::clamp(px, 0, land.WorldWidth() - 1));
+        o.y = float(std::max(0, py));
         o.roll = 0;
         const size_t before = props.size();
         PlaceSceneryObject(o);

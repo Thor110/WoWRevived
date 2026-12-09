@@ -305,7 +305,8 @@ With `[Debug] "Load scenery"` on (the default, 0x4F73F1), EnterBattleMap loads `
 +0x11C list. It's that list's save (WObjectList 0x47D240 / 0x47D360): u32 0, the tag `BMOL`, a count, and each
 object as its u32 type and its class's Load (vtbl+8), without the save file's tags. The classes the 30 files use:
 scenery (WScenery 0x4895E0) x, y (kept on the map); tree circles 0xCF-0xD4 (0x48F3B0) x, y and a seed; bridges
-445-447 (0x48D0A0) six dwords: x, y, then the two ends. `wowdump --scenery <nsb> <OBJ.ojd>` lists a file's types, GTypes and parts;
+445-447 (0x48D0A0) six dwords: x, y, then the two ends. (Round 606, WoW Engine's own) the Railway Platform, type 59,
+three: x, y and its heading in degrees (core/Station); the original never placed one. `wowdump --scenery <nsb> <OBJ.ojd>` lists a file's types, GTypes and parts;
 all 30 read to their ends.
 
 Placing them (`PlaceScenery`), with the game's `rand()`:

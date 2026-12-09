@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-606 (round 606, v0.3.5 update 606)
+
+- **Railway stations** (the owner: "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible."): a small station of the 1900s stands beside the railway in sectors 8, 10, 16
+  and 19: a brick platform with ramps and a white edge, a canopy on iron posts with a fretted valance, a brick booking
+  office with a slate roof, chimney, sash windows and doors, two lamps, a paling fence and a name board. In the
+  battle's normal view it is a picture drawn as the game's own buildings are (the game draws buildings as pictures
+  made beforehand, an IOB, not as 3D models), in the game's palette and lit by the battle's sun; in Walk about it
+  is a 3D building. It has a cottage's armour and can be destroyed. The battle map editor's Railway Platform sets one
+  down, turned to the nearest line (`[Modern]` "Railway stations", on by default; Game Options, Modern Gameplay, The
+  map's buildings; not with a map's own scenery file nor in network matches).
+- Underneath: core/IobMaker makes an IOB (and its Walk about mesh) from flat painted faces; core/Station is the
+  station's model, made for 72 headings (gtypes 0x7E00 on, files `dat\station_NNN.iob` made in memory, never
+  written), and its places. The Railway Platform (type 59) keeps its heading in a sector's .nsb and the editor's
+  .sceneryNN as one more number.
+
 ## WoWEngine-update-605 (round 605, v0.3.5 update 605)
 
 - **v0.3.4 is out; the version is now 0.3.5** (the owner: "v0.3.4 is out, raise the version to 0.3.5").

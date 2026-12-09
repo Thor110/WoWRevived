@@ -5,6 +5,8 @@
 //   scenery (WScenery 0x4895E0): x, y (clamped to the map)
 //   trees, types 0xCF-0xD4 (0x48F3B0): x, y, then a value at +0xC8
 //   bridges, types 445-447 (0x48D0A0): six dwords, x, y and the two ends
+//   (round 606, the engine's own: the original has no 59 in its files and crashes on one) the Railway Platform,
+//   type 59 (core/Station.h): x, y, its heading in degrees
 // See docs/BATTLEMAP.md.
 #pragma once
 #include <cstdint>
@@ -24,7 +26,7 @@ namespace wow
     {
         int type = 0;
         int x = 0, y = 0;
-        int extra[4] = {};      // a tree's +0xC8; a bridge's two ends (x1, y1, x2, y2)
+        int extra[4] = {};      // a tree's +0xC8; a bridge's two ends (x1, y1, x2, y2); a station's heading
     };
 
     // Throws FormatError when the data isn't a BMOL list or runs short.
@@ -37,7 +39,7 @@ namespace wow
     {
         int type = 0;
         float x = 0, y = 0, z = 0;
-        int extra[4] = {};      // a bridge's two ends (x1, y1, x2, y2)
+        int extra[4] = {};      // a bridge's two ends (x1, y1, x2, y2); a station's (type 59) heading
         int roll = -1;          // the rand() % 100 its light part took as it started (0x48DE80), or -1
         int circle = -1;        // a circle's tree: which circle (counted in the list's order), its parent
         // +0xB8 bit 2: set by the base constructor (0x489E20 -> 0x47D828) for the type the object is made as,
@@ -109,7 +111,7 @@ namespace wow
             }
             PlacedObject p{ type, float(o.x), float(o.y), 0.0f };
             p.tree = o.type >= 0xCF && o.type <= 0xE5;
-            if (o.type >= 445 && o.type <= 447) std::copy(o.extra, o.extra + 4, p.extra);
+            if ((o.type >= 445 && o.type <= 447) || o.type == 59) std::copy(o.extra, o.extra + 4, p.extra);
             if (rolls(type)) starts.push_back({ nullptr, out.size() });
             out.push_back(p);
         }
@@ -158,6 +160,7 @@ namespace wow
             text += std::to_string(o.type) + " " + std::to_string(int(o.x)) + " " + std::to_string(int(o.y));
             // (round 561) a bridge's two ends after it
             if (o.type >= 445 && o.type <= 447) for (int e : o.extra) text += " " + std::to_string(e);
+            if (o.type == 59) text += " " + std::to_string(o.extra[0]);         // (round 606) a station's heading
             text += "\r\n";
         }
         return text;
@@ -179,6 +182,7 @@ namespace wow
             PlacedObject o;
             o.type = type;
             if (got == 7) for (int k = 0; k < 4; k++) o.extra[k] = e[k];
+            if (type == 59 && got >= 4) o.extra[0] = e[0];
             o.x = float(x);
             o.y = float(y);
             o.roll = 0;

@@ -7,6 +7,7 @@
 #include "core/Png.h"
 #include "core/TexturePack.h"
 #include "core/MadeIcon.h"
+#include "core/Station.h"
 
 #include <SDL3/SDL_log.h>
 
@@ -29,6 +30,7 @@ namespace wow
           text(TextTable::Load(Require(v, "Text.OJD"), isHuman)),
           gtypes(ObjOjd::LoadGTypes(Require(v, "obj.ojd"), isHuman))
     {
+        AddMadeGTypes();
         SDL_Log("Loaded %zu strings and %zu graphics entries", text.Count(), gtypes.size());
     }
 
@@ -48,8 +50,38 @@ namespace wow
         for (auto& [name, img] : fileImages) retiredFileImages.push_back(std::move(img));
         fileImages.clear();
         gtypes = ObjOjd::LoadGTypes(Require(vfs, "obj.ojd"), h);
+        AddMadeGTypes();
         generation++;
         SDL_Log("Now the %s' game: %zu strings and %zu graphics entries", h ? "Humans" : "Martians", text.Count(), gtypes.size());
+    }
+
+    // (round 606, core/Station.h) the railway station's entries, one a heading: an IOB of the scenery's palette
+    // (class 1, slot 1, as the houses'), its file made by the engine as it's first read (MadeFile)
+    void Resources::AddMadeGTypes()
+    {
+        for (int k = 0; k < station::Headings; k++)
+        {
+            GType g;
+            g.gclass = 1;
+            g.paletteSlot = 1;
+            g.file = station::FileFor(k * station::HeadingStep);
+            gtypes[station::GTypeBase + k] = g;
+        }
+    }
+
+    std::optional<std::vector<uint8_t>> Resources::MadeFile(const std::string& key)
+    {
+        if (auto m = madeFiles.find(key); m != madeFiles.end()) return m->second;
+        for (int k = 0; k < station::Headings; k++)
+        {
+            std::string name = station::FileFor(k * station::HeadingStep);
+            for (char& c : name) c = char(std::tolower(static_cast<unsigned char>(c)));
+            if (name != key) continue;
+            std::vector<uint8_t> bytes = station::Make(k * station::HeadingStep).bytes;
+            madeFiles[key] = bytes;
+            return bytes;
+        }
+        return std::nullopt;
     }
 
     void Resources::Missing(const std::string& what)

@@ -4,6 +4,7 @@
 // from the seed, then the battle's briefing, the battle and the debriefing as any battle has them. After the
 // debriefing the result replaces the war map, and a line goes in SaveGame\Skirmish.txt.
 #include "frontend/FrontEnd.h"
+#include "core/Station.h"
 
 #include <chrono>
 #include <cstdio>
@@ -380,7 +381,7 @@ namespace wow
     {
         if (skirmishUnitData.empty())
             if (auto obj = files.Resolve("OBJ.ojd"))
-                try { skirmishUnitData = ObjOjd::LoadUnits(ReadFileBytes(*obj)); ApplyUnitEdits(skirmishUnitData, false); }
+                try { skirmishUnitData = ObjOjd::LoadUnits(ReadFileBytes(*obj)); station::ApplyType(skirmishUnitData); ApplyUnitEdits(skirmishUnitData, false); }
                 catch (const std::exception& e) { SDL_Log("OBJ.ojd units: %s", e.what()); }
         return skirmishUnitData;
     }

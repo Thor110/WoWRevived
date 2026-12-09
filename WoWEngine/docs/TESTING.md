@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 606) A battle in sector 8, 10, 16 or 19: a railway station stands beside the line (platform by the
+  track, the booking office away from it), its colours like the houses near it, lit as they are at any hour. F8
+  (Walk about): the same station in 3D, the canopy over the platform, the office behind. Shoot it: it burns and falls
+  as a cottage. The battle map editor's Railway Platform near a line turns to face it. Railway stations off: none.
 - [ ] (round 605) In a battle defending a base with turrets or gun emplacements: click one, Shift + click two more (all
   three show the selection corners), Shift + click one again (it's taken out); Ctrl + click the ground ahead of the
   Martians and every gun selected fires there. A drag box over guns alone selects them; a box with a vehicle in it

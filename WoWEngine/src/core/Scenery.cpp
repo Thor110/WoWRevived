@@ -19,6 +19,7 @@ namespace wow
             o.y = int32_t(r.U32());
             if (o.type >= 0xCF && o.type <= 0xD4) o.extra[0] = int32_t(r.U32());
             else if (o.type >= 445 && o.type <= 447) for (int& e : o.extra) e = int32_t(r.U32());
+            else if (o.type == 59) o.extra[0] = int32_t(r.U32());       // (round 606) a station's heading, the engine's own
             out.push_back(o);
         }
         return out;
@@ -38,6 +39,7 @@ namespace wow
             put(uint32_t(o.y));
             if (o.type >= 0xCF && o.type <= 0xD4) put(uint32_t(o.extra[0]));
             else if (o.type >= 445 && o.type <= 447) for (int e : o.extra) put(uint32_t(e));
+            else if (o.type == 59) put(uint32_t(o.extra[0]));
         }
         return out;
     }

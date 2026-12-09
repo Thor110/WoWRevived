@@ -5,6 +5,9 @@
 #include <cmath>
 #include <cstring>
 #include "core/IobMesh.h"
+#include "core/IobMaker.h"
+#include "core/Station.h"
+#include "core/Scenery.h"
 #include "core/WofMesh.h"
 #include "core/Models.h"
 #include "core/Bytes.h"
@@ -339,4 +342,56 @@ TEST("models: an IOB's patches fitted as a mesh (round 547); its OBJ read back t
             worst = std::max({ worst, std::abs(a.x - b.x), std::abs(a.y - b.y), std::abs(a.z - b.z), std::abs(a.u - b.u), std::abs(a.v - b.v) });
         }
     CHECK(worst < 0.01);
+}
+
+TEST("models: an IOB made from a model (round 606): read back, drawn, a mesh; the station's headings and spots")
+{
+    // a 20-unit cube standing on its point, every face one colour
+    auto V = [](double x, double y, double z) { return std::array<double, 3>{ x, y, z }; };
+    const std::array<double, 3> mid = V(0, 0, 10);
+    auto face = [&](std::vector<std::array<double, 3>> c) { wow::MadeFace f; f.corners = std::move(c); f.inside = mid; f.paint = [](double, double) { return uint8_t(5); }; return f; };
+    std::vector<wow::MadeFace> cube = {
+        face({ V(-10, -10, 20), V(10, -10, 20), V(10, 10, 20), V(-10, 10, 20) }),     // top
+        face({ V(-10, 10, 0), V(10, 10, 0), V(10, 10, 20), V(-10, 10, 20) }),         // south (seen)
+        face({ V(-10, -10, 0), V(10, -10, 0), V(10, -10, 20), V(-10, -10, 20) }),     // north (unseen)
+        face({ V(10, -10, 0), V(10, 10, 0), V(10, 10, 20), V(10, -10, 20) }),         // east, side on
+        face({ V(-10, -10, 0), V(-10, 10, 0), V(-10, 10, 20), V(-10, -10, 20) }),     // west, side on
+        face({ V(-10, -10, 0), V(10, -10, 0), V(10, 10, 0), V(-10, 10, 0) }),         // bottom
+    };
+    const wow::MadeIob made = wow::MakeIob(cube, 10);
+    REQUIRE(!made.bytes.empty());
+    const wow::IobModel back = wow::IobModel::Load(made.bytes);
+    CHECK(back.patches.size() == made.model.patches.size());
+    CHECK(!back.patches.empty());
+    CHECK(back.width % 2 == 1);
+    const wow::IndexedImage pic = back.Picture();
+    CHECK(pic.width > 20 && pic.width <= back.width);
+    int lit = 0;
+    for (uint8_t p : pic.pixels) lit += p != 0;
+    // the top (20 x 14) and the south face (20 x 14) seen: about 560 pixels
+    CHECK(lit > 480 && lit < 680);
+    CHECK(made.mesh.ok);
+    CHECK(made.mesh.faces.size() == size_t(12));        // six squares, two triangles each
+
+    // the station: every heading makes, and its gtype names it again
+    for (int h : { 0, 45, 135, 270 })
+    {
+        const wow::MadeIob st = wow::station::Make(h);
+        CHECK(!st.bytes.empty());
+        CHECK(st.mesh.ok);
+        CHECK(wow::station::HeadingOf(wow::station::GTypeFor(h)) == h);
+    }
+    CHECK(wow::station::HeadingOf(wow::station::GTypeFor(37)) == 35);
+    CHECK(wow::station::HeadingOf(0x139) == -1);
+    // beside a line east: on its south side it faces east, on its north side west
+    const auto s = wow::station::Beside(0, 0, 100, 0, 50, 100);
+    CHECK(s.x == 50 && s.y == wow::station::LineOffset && s.heading == 0);
+    const auto n = wow::station::Beside(0, 0, 100, 0, 50, -100);
+    CHECK(n.x == 50 && n.y == -wow::station::LineOffset && n.heading == 180);
+    // a station's heading kept with the editor's scenery
+    wow::PlacedObject o{ wow::station::Type, 100, 200, 0 };
+    o.extra[0] = 135;
+    const auto again = wow::ParsePlacedScenery(wow::PlacedSceneryText({ o }));
+    REQUIRE(again.size() == size_t(1));
+    CHECK(again[0].type == 59 && again[0].extra[0] == 135);
 }

@@ -11,6 +11,7 @@
 // come out as cut-outs facing the way the original camera looked, the trick the sprite games of that time used too.
 // Nothing here touches the battle's state: walking is a view of a paused battle.
 #include "battlemap/BattleMap.h"
+#include "core/Station.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1319,6 +1320,13 @@ namespace wow
                     }
                 }
         }
+        // (round 606, core/Station.h) a made building's own mesh, every face (the backs too) in a texture of its own
+        if (!fromPack && key >= 0)
+            if (const int heading = station::HeadingOf(key & ~OtherModelKey); heading >= 0)
+            {
+                mesh = station::Make(heading).mesh;
+                fromPack = mesh.ok;
+            }
         if (!fromPack)
         {
             // (round 550, the owner: "get rid of the mirroring as well in general": round 548's mirrored backs made

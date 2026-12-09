@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 606): 7.8's first part, the railway station
+
+(Round 606, the owner: "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible.") 7.8's first part done: the railway station, a default-on option (TASKLIST A6c). Next, 7.8's
+second part (full 3D buildings) with the players' bug reports, then Phase 6.
+
 ## Now (round 605): v0.3.4 is out, work towards v0.3.5
 
 (Round 605, the owner: "v0.3.4 is out, raise the version to 0.3.5" ... "so we need to make sure users can shift click multiple turrets / as well as check the mined wire walls and the cheat time values display".) 8.3 done: v0.3.4 is published and the version is 0.3.5. The first players' reports are

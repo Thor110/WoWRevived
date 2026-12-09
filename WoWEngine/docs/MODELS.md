@@ -87,6 +87,24 @@ the red weed, some of Parliament's and the Abbey's parts) stay pictures.
 - **Checked**: every exported building made 1.6 times as tall and put in a pack: the 47 in a battle came from it and
   stood taller.
 
+## Made buildings (round 606, `core/IobMaker`)
+
+A building the game never had can be made as an IOB from a model of flat, convex faces, each painted by a function
+of its own surface that gives a scenery palette index (0 a hole). `MakeIob` draws the faces the game's view sees
+(screen x = x, y = 0.707 y - 0.691 z) a pixel a world unit with a depth buffer, cuts each face's pixels into patches
+(at most 127 wide and 255 high, split at rows with none), each lit flat by its face's normal as the game lights a
+patch, its other faces' pixels see-through; the header's width, 0x12 and 0x16 put the picture where the game draws
+it and sort it as far south as the model reaches. Every face, seen or not, is laid out in a texture at 2 texels a
+unit and becomes the Walk about mesh, so both views show the same building.
+
+### The railway station (`core/Station`, type 59)
+
+A platform (brick, a white edge, ramps), a canopy on four posts with a fretted valance, a booking office with a slate
+roof, chimney, sash windows and doors, lamps, a paling fence and a name board, about 200 world units long. Made for
+72 headings, 5 degrees apart: gtype 0x7E00 + k, file `dat\station_NNN.iob` (NNN the heading), made in memory the
+first time the game asks for it (Resources::LoadFile). Its colours are the game's buildings' own indices. The test
+"an IOB made from a model" checks a cube's picture and mesh and the station's headings.
+
 ## Checked
 
 - `wowdump --objcheck <Dat.wow>`: all 145 of the game's WOFs exported, read back and put into the game's file give
