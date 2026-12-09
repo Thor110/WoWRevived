@@ -289,6 +289,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.
+- [x] M10. (Round 617, the owner: "the mouse cursor moves position from where it was to bottom right") the pointer
+  is placed from the mouse on the picture as the screens change. Done round 617.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.

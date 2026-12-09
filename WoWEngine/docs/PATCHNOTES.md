@@ -8,7 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
-## Update 616
+## WoWEngine-update-617 (round 617, v0.3.5 update 617)
+
+- On screens larger than 640 x 480 the mouse pointer no longer jumps toward the bottom right as the war map's or
+  battle map's menu opens or closes: it stays where the mouse is.
+- Underneath: FrontEnd keeps the screen the mouse's point was worked out for (mouseScreen) and works it out again
+  from the picture's point on a change; the pointer is drawn from the picture's point.
+
+## WoWEngine-update-616 (round 616, v0.3.5 update 616)
 
 - Closing the war map's or battle map's menu now leaves the music playing with WoW Engine's options off too (the
   first start's "original game only"), where round 615's fix didn't reach. New option in Sound Control: Music plays

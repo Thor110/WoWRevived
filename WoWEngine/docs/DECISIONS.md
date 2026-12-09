@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 617
+
+- **The owner: "built, updated and tested, music works now".** Round 616's music fix stands.
+- **The owner: "when opening or closing the pause menu the mouse cursor moves position from where it was to bottom right from where it was, that is worth fixing next as it is jarring"** On a picture larger than 640 x 480, a menu over the map is centred (or scaled), so a point on
+  the map is a different point on the menu. The game's own pointer kept the last screen's point until the mouse moved
+  and was drawn from it, off toward the bottom right. Now the point is worked out again from the mouse on the picture
+  whenever the screen changes, and the pointer is always drawn where the mouse is. Not an option: it is a fix, and
+  the original (always 640 x 480) never had the difference.
+
 ## Round 616
 
 - **The owner: "built, updated and tested, but the music still cancels in both the battlemap and warmap when closing the pause menu."** The owner's log showed why round 615's fix never ran: on a first start the game is in "the

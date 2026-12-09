@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 617): the pointer stays put as the menus open and close
+
+(Round 617, the owner's report.) On larger pictures the pointer jumped toward the bottom right as the war map's or
+battle map's menu opened or closed; it now stays where the mouse is. Open as in round 614.
+
 ## Now (round 616): music past the menus, with the original's options
 
 (Round 616, the owner's report.) Round 615's fix was skipped with WoW Engine's options off (the first start's

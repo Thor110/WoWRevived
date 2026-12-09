@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 617) At 1920 x 1080 (or any size above 640 x 480), rest the mouse on the war map and press Escape: the
+  pointer stays where it was over the menu; Escape again: still there. The same in a battle.
 - [ ] (round 616) With WoW Engine's options off (Game Options' button), play a war map until its music starts, open
   the menu with Escape and close it with Resume Campaign: the track plays on. The same in a battle. Sound Control
   (options on) shows "Music plays on past the menus"; off, closing the menu stops the track as the original did.

@@ -3396,6 +3396,20 @@ namespace wow
 
     void FrontEnd::Update()
     {
+        // (round 616) a screen shown since the mouse last moved has its point from the mouse on the picture now: a
+        // menu over the map is centred (or scaled), so the map's point would be elsewhere on it, and back again
+        if (screen.get() != mouseScreen)
+        {
+            mouseScreen = screen.get();
+            if (pointerX >= 0 && mouseInside)
+            {
+                int x = pointerX, y = pointerY;
+                ToScreen(x, y);
+                mouseX = x;
+                mouseY = y;
+                if (screen) screen->OnMouseMove(x, y);
+            }
+        }
         if (!macroSteps.empty()) RunMacro();    // (round 585: a macro's keys after its waits)
         if (reskinStep >= 0 && ++reskinWait >= 2) { reskinWait = 0; ReskinStepUpdate(); }   // (round 600: a step once its page is up)
         Menu::layout = DrawSettings().menuLayout;      // (round 504, [Modern] "Menu layout": taken as each menu opens)
@@ -4709,9 +4723,15 @@ namespace wow
                     for (int x = 0; x < canvas.Width(); x += black->width)
                         canvas.DrawSprite(0x5C, 0, x, y, 0, overlay == 1 ? Canvas::Blend::Translucent : Canvas::Blend::Opaque);
         // the pointer at its own size where the mouse is on the picture (a scaled menu's screen point is elsewhere)
-        if (MenuArea(mx, my, mw, mh)) canvas.SetOrigin(pointerX - mouseX, pointerY - mouseY);
+        // (round 616, the owner: "when opening or closing the pause menu the mouse cursor moves position from where
+        // it was to bottom right") the screen's point is worked out again from the mouse on the picture, so a screen
+        // just shown (a menu centred over the map, or the map back from it) has the pointer where the mouse is,
+        // not where the last screen's point would put it
+        int cx = mouseX, cy = mouseY;
+        if (pointerX >= 0) { cx = pointerX; cy = pointerY; ToScreen(cx, cy); canvas.SetOrigin(pointerX - cx, pointerY - cy); }
+        else if (MenuArea(mx, my, mw, mh)) canvas.SetOrigin(pointerX - mouseX, pointerY - mouseY);
         else canvas.SetOrigin(ox, oy);
-        DrawCursor(canvas);
+        DrawCursor(canvas, cx, cy);
         canvas.SetOrigin(0, 0);
         ColourVisionPass(canvas);   // (round 403: last, so it reaches everything drawn)
     }
@@ -5143,7 +5163,7 @@ namespace wow
         y = std::max(0, (pictureH - 480) / 2);
     }
 
-    void FrontEnd::DrawCursor(Canvas& canvas) const
+    void FrontEnd::DrawCursor(Canvas& canvas, int mouseX, int mouseY) const
     {
         // The cursor table (0x4B9200, read by 0x40CD30): GType and an offset from the mouse position for each
         // cursor the controls can ask for. The sprite's own OBJ.ojd hotspot applies as well.

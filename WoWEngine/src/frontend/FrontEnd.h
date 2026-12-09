@@ -775,7 +775,7 @@ namespace wow
         std::map<int, ObjOjd::ResearchPageInfo> researchPages; // OBJ.ojd records 63 / 64
 
         bool AnySaveGame() const;
-        void DrawCursor(Canvas& canvas) const;
+        void DrawCursor(Canvas& canvas, int mouseX, int mouseY) const;   // (round 616: the screen's point to draw at)
         int mouseX = -1, mouseY = -1; // where the mouse is, from the showing screen's 0, 0 (it can be off its edges)
         bool mouseInside = false;     // false: outside the picture
         int sizedW = 0, sizedH = 0;   // the view size the resources were last told
@@ -806,6 +806,7 @@ namespace wow
         // or the whole window in the menu's pixels for an editor (EditorWhole)
         void MenuLayer(int mw, int mh, int& lw, int& lh) const;
         mutable std::vector<uint32_t> menuUnder, menuOver, menuPart;
+        const Screen* mouseScreen = nullptr;     // (round 616) the screen the mouse's point was last worked out for
         int pointerX = -1, pointerY = -1;        // the mouse on the picture, for the pointer of a scaled menu
         bool CorrectCdInserted() const;
 
