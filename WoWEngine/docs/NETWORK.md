@@ -81,6 +81,14 @@ shows the question with Accept and Decline (a key for each); an *answer* record 
 carried out by both at the same tick (the answer's tick + the input delay), on a decline the asker is told. One
 proposal at a time per kind; a new one replaces the player's own earlier one.
 
+**Balance** (round 609, `[Multiplayer] "Sides"`, a player's report: "martians can steamroll through the humans"):
+how each faction builds, researches and is armoured, on the [Tweak] modifiers. *As the original* (0): the host's
+faction by the Friend figures, the other by the Enemy ones (the computer player's help, 15% faster building, which
+went to the joining player's side). *Even* (1, the default): both by the Friend figures. *Humans +10/20/30%* (2-4)
+and *Martians +10/20%* (5-6): even, then that faction's build and research times divided by 1.1-1.3 and its armour
+times as much. In the start message's briefings byte (bit 0 Skip briefings, bits 1-4 the balance), so a match
+saved before reads as 0 and plays as it did.
+
 Other match options, from the same screen: the campaign (regular, a civil war and its sides, a custom campaign, or
 a save), the host's side, the Modern Gameplay rules (the host's, for both), Skip briefings (both or neither), and
 the connection (below).

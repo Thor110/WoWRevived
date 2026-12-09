@@ -8,18 +8,19 @@ namespace wow::game
     {
         out.push_back(uint8_t(speed));
         out.push_back(uint8_t(pause));
-        out.push_back(skipBriefings ? 1 : 0);
+        out.push_back(uint8_t((skipBriefings ? 1 : 0) | (std::clamp(sides, 0, SidesCount - 1) << 1)));   // (round 609: bits 1-4 the sides)
         // (round 361) Constant's speed after them; the other rules' records are as before
         if (speed == SpeedControl::Constant) out.push_back(uint8_t(std::clamp(constantSpeed, 1, 10)));
     }
 
     std::optional<MatchOptions> MatchOptions::Read(const std::vector<uint8_t>& d, size_t& pos)
     {
-        if (pos + 3 > d.size() || d[pos] > 4 || d[pos + 1] > 2 || d[pos + 2] > 1) return std::nullopt;
+        if (pos + 3 > d.size() || d[pos] > 4 || d[pos + 1] > 2 || (d[pos + 2] >> 1) >= SidesCount) return std::nullopt;
         MatchOptions o;
         o.speed = SpeedControl(d[pos]);
         o.pause = PauseControl(d[pos + 1]);
-        o.skipBriefings = d[pos + 2] != 0;
+        o.skipBriefings = (d[pos + 2] & 1) != 0;
+        o.sides = d[pos + 2] >> 1;
         pos += 3;
         if (o.speed == SpeedControl::Constant)
         {
@@ -27,6 +28,20 @@ namespace wow::game
             o.constantSpeed = d[pos++];
         }
         return o;
+    }
+
+    SideEdge EdgeOf(int sides)
+    {
+        // 2-4: the Humans 10, 20, 30% ahead; 5-6: the Martians 10, 20% ahead
+        switch (sides)
+        {
+        case 2: return { 0, 0.10 };
+        case 3: return { 0, 0.20 };
+        case 4: return { 0, 0.30 };
+        case 5: return { 1, 0.10 };
+        case 6: return { 1, 0.20 };
+        default: return {};
+        }
     }
 
     std::optional<Match::Request> Match::AskedOf(int player) const

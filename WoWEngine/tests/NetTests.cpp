@@ -353,3 +353,35 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     CHECK(host->GetState() == net::Session::State::Ended);
     CHECK_EQ(host->Ended(), std::string("done"));
 }
+
+TEST("match: (round 609) the sides' balance kept in the briefings byte; an older byte reads as the original")
+{
+    for (int sides = 0; sides < SidesCount; ++sides)
+        for (bool skip : { false, true })
+        {
+            MatchOptions o;
+            o.sides = sides;
+            o.skipBriefings = skip;
+            std::vector<uint8_t> bytes;
+            o.Write(bytes);
+            size_t pos = 0;
+            auto back = MatchOptions::Read(bytes, pos);
+            CHECK(back.has_value());
+            CHECK(back->sides == sides);
+            CHECK(back->skipBriefings == skip);
+            CHECK(pos == bytes.size());
+        }
+    MatchOptions o;
+    std::vector<uint8_t> bytes;
+    o.Write(bytes);
+    bytes[2] = 1;                       // a match from before: skip briefings, nothing else
+    size_t pos = 0;
+    auto back = MatchOptions::Read(bytes, pos);
+    CHECK(back.has_value() && back->sides == 0 && back->skipBriefings);
+    bytes[2] = uint8_t(SidesCount << 1);    // past the presets: refused
+    pos = 0;
+    CHECK(!MatchOptions::Read(bytes, pos).has_value());
+    CHECK(EdgeOf(0).faction < 0 && EdgeOf(1).faction < 0);
+    CHECK(EdgeOf(2).faction == 0 && EdgeOf(4).amount > 0.29);
+    CHECK(EdgeOf(6).faction == 1 && EdgeOf(6).amount > 0.19);
+}

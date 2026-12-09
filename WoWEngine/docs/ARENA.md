@@ -32,6 +32,22 @@ here), so hundreds of seeds of whole battles are a job for a long run or a faste
 most battles aren't settled in three minutes; settled ones went either way, and size 2 (the largest forces) was never
 settled in the time. Too few battles to say anything about balance; the force budgets stay as they are.
 
+## Balance, round 609
+
+A player's report of a whole network campaign: "the balancing is quite off and martians can steamroll through the
+humans". The same forces each way, the computer's battle AI on both sides: `--settings "kind=battle faction=F
+defends=0 civil=0 size=1 attack=200 garrison=60"`, 16 seeds, 9,000 ticks, F = 0 (the Humans attack) and 1 (the
+Martians attack); `docs/arena/balance-609-humans-attack.txt` and `-martians-attack.txt`.
+
+    the Humans attack:   16 battles: player-side 2, computer-side 6, both 8
+    the Martians attack: 16 battles: player-side 8, computer-side 2, both 6
+
+Of the 20 settled, the Martians stood at the end of 14: the Humans took 2 of 8 Martian bases, the Martians 8 of 10
+Human ones. In a network match the original also gave the joining player's faction the computer player's [Tweak]
+Enemy figures (15% faster building). Hence the host's Balance row (README section 15, NETWORK.md): even by default,
+and an edge of up to 30% for the Humans. Battles only; the war map's economy over a whole campaign isn't measured
+here yet, so the presets are a first step for players to try and report on.
+
 ## Next
 
 - Longer and wider runs (100+ seeds, 18,000 ticks or more), overnight or on the owner's machine; the table by sector.

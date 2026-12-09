@@ -263,6 +263,15 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   for each station (a pair, both sides of a line, more again), and faster reinforcements over the railway. Done
   round 608: [Modern] "Station production" (10% a station, 10% more a pair) and "Reinforcements by rail" (a land
   unit's leg from or to a held station sector half again as fast an end), the Humans', off by default.
+- [x] A6g. (Round 609, a player's report through the owner: "martians can steamroll through the humans") balance for
+  network matches: measured in the arena (the Martians stood in 14 of 20 settled battles of equal forces), then the
+  host's Balance row ([Multiplayer] "Sides"): even by default, as the original, or 10-30% for one faction.
+- [ ] A6h. (Round 609, the owner) the Matter Transfer Station (type 122) buildable by the Martians after its
+  research, with the research screen's rule for a missing "completed" line (round 610); its two bonuses as options,
+  matter transfer and organisation (round 611).
+- [ ] A6i. (Round 609, the owner: "provided we can guarantee all the messages match the originals, we could also
+  look at trimming them from the TEXT.ojd in the future altogether") TEXT.ojd's unused and placeholder lines
+  replaced by the engine's rules, once every message shown is checked against the original's word for word.
 - [ ] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
   actually flow from battlemap to battlemap as if they were connected") railways made with a generated map's seed,
   running on from sector to sector as best a rectangular battle map allows; then stations by rule on every map.

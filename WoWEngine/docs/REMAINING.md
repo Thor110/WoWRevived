@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 609): balance for network matches
+
+(Round 609, the owner: "yes fold it in, go ahead with your suggested order".) A player's report, "the balancing is quite off and martians can steamroll through the humans", measured
+in the arena (the Martians stood in 14 of 20 settled battles of equal forces) and given a host's setting: Balance,
+even by default, as the original or an edge of 10-30% for one faction. Next in the order: round 610, the Matter
+Transfer Station (type 122) buildable after its research, with the research screen's fallback for a missing
+"completed" line; round 611, its two bonuses as options; then the railway plan's steps 4 and 5.
+
 ## Now (round 608): the stations' two bonuses
 
 (Round 608, the owner: "excellent work, repo updated, go ahead with step 3, both bonuses as options.") Step 3 of the railway plan done: [Modern] "Station production" and "Reinforcements by

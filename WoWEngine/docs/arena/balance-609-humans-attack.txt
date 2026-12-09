@@ -1,0 +1,16 @@
+arena decided tick=2113 v2 seed=9WDV-SQ5Z-MMZ0-N kind=battle faction=0 civil=0 defends=0 sector=5 from=15 hour=4 size=1 base=1 gen=2,3 per=0 balance=0 attack=200 garrison=60 stands=player-side units=43,0
+arena undecided tick=9000 v2 seed=3RVQ-KEBZ-99Y1-A kind=battle faction=0 civil=0 defends=0 sector=6 from=3 hour=0 size=1 base=0 gen=3,2 per=0 balance=2 attack=200 garrison=60 stands=both units=19,3
+arena undecided tick=9000 v2 seed=DN9K-D5HY-XYX1-Z kind=battle faction=0 civil=0 defends=0 sector=21 from=17 hour=4 size=1 base=0 gen=1,3 per=0 balance=0 attack=200 garrison=60 stands=both units=22,55
+arena decided tick=2940 v2 seed=7HQF-6WQY-JKW2-M kind=battle faction=0 civil=0 defends=0 sector=7 from=10 hour=21 size=1 base=2 gen=3,3 per=0 balance=3 attack=200 garrison=60 stands=computer-side units=0,83
+arena decided tick=5191 v2 seed=1E5B-0KXY-78V3-9 kind=battle faction=0 civil=0 defends=0 sector=9 from=5 hour=18 size=1 base=0 gen=2,2 per=0 balance=2 attack=200 garrison=60 stands=computer-side units=0,41
+arena undecided tick=9000 v2 seed=BAK6-TB3X-VXT3-Y kind=battle faction=0 civil=0 defends=0 sector=17 from=11 hour=11 size=1 base=1 gen=1,1 per=0 balance=0 attack=200 garrison=60 stands=both units=16,46
+arena decided tick=6743 v2 seed=5712-M29X-GJS4-K kind=battle faction=0 civil=0 defends=0 sector=11 from=10 hour=4 size=1 base=2 gen=3,1 per=0 balance=2 attack=200 garrison=60 stands=player-side units=23,0
+arena decided tick=5466 v2 seed=F3EY-DSFX-57R5-8 kind=battle faction=0 civil=0 defends=0 sector=14 from=8 hour=23 size=1 base=0 gen=2,3 per=0 balance=3 attack=200 garrison=60 stands=computer-side units=0,20
+arena undecided tick=9000 v2 seed=8ZWT-7GNW-SWQ5-X kind=battle faction=0 civil=0 defends=0 sector=21 from=14 hour=2 size=1 base=2 gen=3,2 per=0 balance=3 attack=200 garrison=60 stands=both units=16,87
+arena undecided tick=9000 v2 seed=2WAP-17VW-EHP6-J kind=battle faction=0 civil=0 defends=0 sector=21 from=25 hour=16 size=1 base=1 gen=2,1 per=0 balance=1 attack=200 garrison=60 stands=both units=28,74
+arena undecided tick=9000 v2 seed=CRRH-TZ1W-36N7-7 kind=battle faction=0 civil=0 defends=0 sector=3 from=4 hour=3 size=1 base=1 gen=1,2 per=0 balance=1 attack=200 garrison=60 stands=both units=8,71
+arena decided tick=2711 v2 seed=6N6D-MP7V-QVM7-W kind=battle faction=0 civil=0 defends=0 sector=1 from=4 hour=10 size=1 base=0 gen=1,3 per=0 balance=0 attack=200 garrison=60 stands=computer-side units=0,68
+arena undecided tick=9000 v2 seed=0HM9-EDDV-CGK8-H kind=battle faction=0 civil=0 defends=0 sector=6 from=9 hour=11 size=1 base=0 gen=3,2 per=0 balance=2 attack=200 garrison=60 stands=both units=46,49
+arena decided tick=3080 v2 seed=AE25-84KV-15J9-6 kind=battle faction=0 civil=0 defends=0 sector=15 from=13 hour=20 size=1 base=1 gen=3,3 per=0 balance=3 attack=200 garrison=60 stands=computer-side units=0,181
+arena decided tick=4342 v2 seed=4AG1-1VST-NTH9-V kind=battle faction=0 civil=0 defends=0 sector=11 from=4 hour=7 size=1 base=1 gen=3,3 per=0 balance=0 attack=200 garrison=60 stands=computer-side units=0,143
+arena undecided tick=9000 v2 seed=E6XW-VJZT-AFGA-G kind=battle faction=0 civil=0 defends=0 sector=1 from=2 hour=7 size=1 base=2 gen=3,1 per=0 balance=2 attack=200 garrison=60 stands=both units=28,121

@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 609) Network Campaign, Start Network Game: the Balance row steps through as the original, even,
+  Humans +10/20/30%, Martians +10/20% and back; the joining player sees it before accepting. A match on Humans +30%:
+  the Humans' factories build visibly faster than the Martians'. Saved and loaded: the same Balance.
 - [ ] (round 608) The map's buildings: Station production and Reinforcements by rail on. A Human campaign holding
   sector 8 and 10: a unit sent from 8 to 10 arrives in about half the usual time (the attack label too), from 8 to 4
   in about two thirds; a factory in sector 8 builds a little faster. Off, or playing the Martians: the usual times.

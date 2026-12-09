@@ -1135,6 +1135,25 @@ namespace wow
         return netMatch ? 0 : std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2);
     }
 
+    namespace
+    {
+        // (round 609, a player: their network campaign with their brother, "the balancing is quite off and martians
+        // can steamroll through the humans") a match's Sides (game::MatchOptions::sides) on one of the [Tweak]
+        // modifier sets: from 1, the Enemy figures the Friend ones (the computer player's help gone), then the
+        // faction with the edge built and researched faster (lowerFaster: these modifiers are times) or armoured more
+        template <class M> void MatchSides(M& m, int sides, bool lowerFaster)
+        {
+            if (sides < 1) return;
+            m.humanEnemy = m.humanFriend;
+            m.martianEnemy = m.martianFriend;
+            const game::SideEdge e = game::EdgeOf(sides);
+            if (e.faction < 0 || e.amount <= 0) return;
+            const float k = float(lowerFaster ? 1.0 / (1.0 + e.amount) : 1.0 + e.amount);
+            if (e.faction == 0) { m.humanFriend *= k; m.humanEnemy *= k; }
+            else { m.martianFriend *= k; m.martianEnemy *= k; }
+        }
+    }
+
     float FrontEnd::DifficultyFactor() const
     {
         static constexpr float Factors[5] = { 0.7f, 0.85f, 1.0f, 1.15f, 1.3f };
@@ -2017,6 +2036,7 @@ namespace wow
             armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f) * DifficultyFactor();
             armour.martianFriend = ini.GetFloat("Tweak", "MartianFriend Armour Modifier", 1.8f);
             armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f) * DifficultyFactor();
+            if (netMatch) MatchSides(armour, netMatch->setup.options.sides, false);      // (round 609)
             map->SetArmour(armour);
         }
         map->SetStatusStrip(ini.GetBool("Modern", "War map status strip", false)); // the same
@@ -2073,6 +2093,7 @@ namespace wow
         manufacture.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
         manufacture.martianFriend = ini.GetFloat("Tweak", "MartianFriend Manufacture Modifier", 1.0f);
         manufacture.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Manufacture Modifier", 0.85f) * DifficultyFactor();
+        if (netMatch) MatchSides(manufacture, netMatch->setup.options.sides, true);      // (round 609)
         map->SetManufacture(manufacture);
         map->SetBuildListPlace(ini.GetInt("BuildList", "Left", 0), ini.GetInt("BuildList", "Top", 70));
         WarMap::AiTweaks aiTweaks;
@@ -2146,6 +2167,7 @@ namespace wow
         modifiers.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Research Modifier", 0.75f) * DifficultyFactor();
         modifiers.martianFriend = ini.GetFloat("Tweak", "MartianFriend Research Modifier", 0.75f);
         modifiers.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Research Modifier", 0.75f) * DifficultyFactor();
+        if (netMatch) MatchSides(modifiers, netMatch->setup.options.sides, true);        // (round 609)
         // (update 282) a network match: the joining player's view is the other side's; the orders go by the lockstep
         if (netMatch)
         {
@@ -4141,6 +4163,7 @@ namespace wow
         s.armour.humanEnemy = ini.GetFloat("Tweak", "HumanEnemy Armour Modifier", 1.8f) * DifficultyFactor();
         s.armour.martianFriend = ini.GetFloat("Tweak", "MartianFriend Armour Modifier", 1.8f);
         s.armour.martianEnemy = ini.GetFloat("Tweak", "MartianEnemy Armour Modifier", 1.8f) * DifficultyFactor();
+        if (netMatch) MatchSides(s.armour, netMatch->setup.options.sides, false);        // (round 609)
         // (update 310: each side's research by the side, whichever the view: the editor switches the view, and a
         // civil war match's joining player had the sides' research the wrong way round by side)
         s.researchDone = [this](bool side, int index) {

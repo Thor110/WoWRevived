@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 609
+
+- **A player's report, through the owner: a whole network campaign played through with their brother, and
+  "the balancing is quite off and martians can steamroll through the humans".** Measured before anything was changed: in the arena the Martians stood at the end of 14 of 20 settled
+  battles of equal forces, and the code showed the original's network rule giving the joining player's faction the
+  computer player's [Tweak] Enemy figures (15% faster building). Settled: a host's **Balance** row, *even* by default
+  for new matches, *as the original* one step away, and an edge of 10/20/30% for the Humans or 10/20% for the
+  Martians; single-player campaigns left as they are. The owner: "yes fold it in, go ahead with your suggested
+  order".
+- **The owner: "provided we can guarantee all the messages match the originals, we could also look at trimming them
+  from the TEXT.ojd in the future altogether."** Noted for later (TASKLIST): the engine's own texts already sit in
+  EngineText in five languages; TEXT.ojd's research "completed" lines (175 of them "not used ...") could be replaced by
+  one rule ("Research finished for" + the name, or the item's own description), and TEXT.ojd trimmed once every
+  message the game shows is checked to match the original's word for word. Not before that check.
+- **The Matter Transfer Station's bonuses (the owner: "the bonus that adds up to being quicker is general
+  organisation and it improving the economy works similarly, though it doesn't need 2")**: the Martians' own
+  version, not trains: matter transfer (MTS sectors pool supply, no distance cost) and organisation (faster between
+  any two MTS sectors, one needed at each end, no pair). Rounds 610-611, off by default like the stations'.
+
 ## Round 567
 
 - **The owner (round 563): "make sure that battle map to war map scales and ratios all make sense unless otherwise

@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-609 (round 609, v0.3.5 update 609)
+
+- **Balance for network matches** (the owner, passing on a player's report of a whole network campaign with their
+  brother: "the balancing is quite off and martians can steamroll through the humans"; and: "yes fold it in, go ahead with your suggested order"): the host's menu has a new **Balance**
+  row ([Multiplayer] "Sides"). *Even*, the default: both factions build, research and are armoured by the same
+  figures. *As the original*: the joining player's faction keeps the computer player's help, as it always had (the
+  [Tweak] Enemy figures: 15% faster building). Or an edge for one side: the Humans 10, 20 or 30% ahead, or the
+  Martians 10 or 20% (build and research times divided by 1.1-1.3, armour times as much). Shown to the joining
+  player before they accept and kept in the match's save; a match saved before plays on as the original. Single-
+  player campaigns and skirmishes are untouched.
+- Measured first in the arena (docs/ARENA.md "Balance, round 609"): the same forces (attack 200, garrison 60, size
+  1, 16 seeds each way, 9,000 ticks), the Martians stood at the end of 14 of the 20 battles that were settled; the
+  Humans won 2 of 8 settled attacks, the Martians 8 of 10.
+- Underneath: game::MatchOptions::sides, kept in the start message's briefings byte (bit 0 the briefings, bits 1-4
+  the balance; a byte from before reads as 0); game::EdgeOf; FrontEnd's MatchSides on the war map's armour,
+  manufacture and research modifiers and the battle's armour. Test: the byte both ways and an old one.
+
 ## WoWEngine-update-608 (round 608, v0.3.5 update 608)
 
 - **Railway station bonuses** (the owner: "excellent work, repo updated, go ahead with step 3, both bonuses as options."), two options on The map's buildings, off by default:

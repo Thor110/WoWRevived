@@ -37,10 +37,22 @@ namespace wow::game
         PauseControl pause = PauseControl::Agreed;
         bool skipBriefings = false;
         int constantSpeed = 5;      // (Constant) the clock's speed, 1-10 (the war map's slider steps)
+        // (round 609) the sides' modifiers ([Multiplayer] "Sides"): 0 as the original, the host's faction's units
+        // built, researched and armoured by the [Tweak] Friend modifiers and the other's by the Enemy ones (the
+        // computer player's help: the joining player's side built 15% faster); 1 even, both by the Friend ones; 2 and
+        // up, even with an edge for one faction (game::SideEdge). Kept in the start message's briefings byte (bit 0
+        // the briefings, bits 1-4 this), so a match saved before it reads as 0 and plays on as it was.
+        int sides = 0;
         // written into the start message (Phase 3) and the multiplayer save
         void Write(std::vector<uint8_t>& out) const;
         static std::optional<MatchOptions> Read(const std::vector<uint8_t>& data, size_t& pos);
     };
+
+    // (round 609) a Sides value's edge: which faction (0 the Humans, 1 the Martians, -1 none) and how much (0.1 =
+    // 10%: its build and research times divided by 1.1, its armour times 1.1)
+    struct SideEdge { int faction = -1; double amount = 0; };
+    SideEdge EdgeOf(int sides);
+    constexpr int SidesCount = 7;     // 0-6
 
     class Match
     {

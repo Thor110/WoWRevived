@@ -308,6 +308,9 @@ namespace wow
         static const int Pauses[3] = { enginetext::MpPauseOff, enginetext::MpPauseEither, enginetext::MpPauseAgreed };
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpPause), MpText(Pauses[std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2)])), 2);
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpBriefings), MpText(ini.GetBool(Section, "Skip briefings", false) ? enginetext::MpSkipped : enginetext::MpShown)), 3);
+        // (round 609) the sides' modifiers: as the original, even, or an edge for one faction
+        m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpBalance), res.String(enginetext::MpSides0 + std::clamp(ini.GetInt(Section, "Sides", 1), 0, game::SidesCount - 1))), 9);
+        m->SetLastTip(res.String(enginetext::MpBalanceTip));
         const bool relay = ini.GetBool(Section, "Relay", false);
         m->AddButtonText(CmdMpOption, Format(MpText(enginetext::MpConnection), MpText(relay ? enginetext::MpRelay : enginetext::MpDirect)), 4);
         if (relay)
@@ -403,6 +406,7 @@ namespace wow
             text += Format(MpText(enginetext::MpSpeed), SpeedRuleText(std::min(int(s.options.speed), 4), std::to_string(s.options.constantSpeed))) + "\n";
             text += Format(MpText(enginetext::MpPause), MpText(Pauses[std::min(int(s.options.pause), 2)])) + "\n";
             text += Format(MpText(enginetext::MpBriefings), MpText(s.options.skipBriefings ? enginetext::MpSkipped : enginetext::MpShown));
+            text += "\n" + Format(MpText(enginetext::MpBalance), res.String(enginetext::MpSides0 + std::clamp(s.options.sides, 0, game::SidesCount - 1)));     // (round 609)
             // (round 555) a skirmish: its line as the host set it (sides, bases, teams among it)
             if (auto at = s.rules.find(SkirmishMarker); at != std::string::npos)
             {
@@ -524,6 +528,7 @@ namespace wow
         n.setup.options.constantSpeed = std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10);
         n.setup.options.pause = game::PauseControl(std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2));
         n.setup.options.skipBriefings = ini.GetBool(Section, "Skip briefings", false);
+        n.setup.options.sides = std::clamp(ini.GetInt(Section, "Sides", 1), 0, game::SidesCount - 1);      // (round 609)
         n.setup.hostHuman = res.Human() ? 1 : 0;
         n.setup.seed = uint32_t(SDL_GetTicksNS() ^ uint64_t(std::time(nullptr)) * 2654435761u) | 1u;
         // (a developers' aid for the two-process test: WOWENGINE_MATCH_SEED gives every run the same match)
@@ -814,6 +819,7 @@ namespace wow
                     if (info->options.speed == game::SpeedControl::Constant) ini.SetInt(Section, "Constant speed", info->options.constantSpeed);
                     ini.SetInt(Section, "Pause control", int(info->options.pause));
                     ini.SetBool(Section, "Skip briefings", info->options.skipBriefings);
+                    ini.SetInt(Section, "Sides", info->options.sides);      // (round 609: 0 for a match saved before)
                 }
             ShowMenu(MpHostMenu(), CmdMultiplayer);
             return true;
@@ -851,6 +857,7 @@ namespace wow
             case 7: ini.SetInt(Section, "Constant speed", std::clamp(ini.GetInt(Section, "Constant speed", 5), 1, 10) % 10 + 1); break;
             case 2: ini.SetInt(Section, "Pause control", (std::clamp(ini.GetInt(Section, "Pause control", 2), 0, 2) + 1) % 3); break;
             case 3: ini.SetBool(Section, "Skip briefings", !ini.GetBool(Section, "Skip briefings", false)); break;
+            case 9: ini.SetInt(Section, "Sides", (std::clamp(ini.GetInt(Section, "Sides", 1), 0, game::SidesCount - 1) + 1) % game::SidesCount); break;
             case 4: case 5: ini.SetBool(Section, "Relay", !ini.GetBool(Section, "Relay", false)); break;
             default: break;
             }

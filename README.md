@@ -284,6 +284,7 @@ The road map for this project.
 	- Network play: Network Campaign on the main menu ( Start Network Game, Join Network Campaign, Load Network Campaign ), a campaign, civil war or custom campaign for two players, connected directly ( found on the local network by itself ) or through the relay server wowrelay with a four-character code. Both games play by the host's rules; matches save as Network.nnn. The Host Game menu's **Campaign** row also offers **Skirmish**: any battle or random campaign set up on the Skirmish
 menu, two to four sides, bases, teams and bots included ( see Skirmishes below ).
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
+		- Balance ( `Sides` under [Multiplayer], on the host's menu, round 609 ): how the two factions build, research and are armoured in the match. Even by default: both by the same figures. As the original: the joining player's faction gets the computer player's help ( it builds 15% faster ), as it always did. Or an edge for one side: the Humans 10, 20 or 30% ahead, or the Martians 10 or 20% ( that much faster building and research, that much more armour ). A match saved before keeps the original's way.
 	- Skirmishes: Skirmish on the main menu, made from a seed you can share. One battle ( a built-up base and the force sent against it, in a sector, hour, size and weapons you choose or leave to the seed ) or a random campaign of all thirty sectors. After a battle: play it again, a new seed, or watch the replay. ( README-SKIRMISH.txt )
 	- The editor: in any single-player game, Escape, Editor lets you order both sides ( H switches between them ), with or without the computer; Options, Save editor opens any of your saves in it, multiplayer saves included while they aren't being played.
 	- The rules fingerprint: each save gets a small .rules file with a code for the rules it was played with, a way to tell, not a lock.
@@ -849,6 +850,9 @@ four-character code. Both games play by the host's rules, stay in step tick by t
 host chooses how the clock is run, **Constant** by default: the war map's clock at a speed the host picks for the whole
 match, with no stopping and starting ( the original's way, and the host's or either player's control, are a choice
 away ).
+The host's **Balance** row sets how the factions are built, researched and armoured: even ( the default ), as the
+original ( the joining player's faction built 15% faster, the computer player's help left over ), or an edge of 10-30%
+for the Humans or 10-20% for the Martians, for players who find one side too strong.
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
 
 ### Skirmishes
