@@ -257,6 +257,14 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A6c. (Round 561, the owner: "I need you to try and make an actual train station building") a train station
   building for the battle map, laid beside a railway line; a default-on setting when it comes. Done round 606: core/Station,
   made as an IOB by core/IobMaker for the normal view and a mesh for Walk about; [Modern] "Railway stations" (1).
+  Round 607: railways read from every map's ground as lines (core/Railways); a station snaps beside the pair of
+  tracks at their heading, red elsewhere, X or the wheel for the other side; 360 headings.
+- [ ] A6e. (Round 607, the owner: "both bonuses as options") a station's bonuses, each an option: more production
+  for each station (a pair, both sides of a line, more again), and faster reinforcements over the railway.
+- [ ] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
+  actually flow from battlemap to battlemap as if they were connected") railways made with a generated map's seed,
+  running on from sector to sector as best a rectangular battle map allows; then stations by rule on every map.
+  A single track, if one comes, reuses the painted track or cuts it in half (noted only).
 - [ ] A6d. (Round 561, the owner: "implement the matter transfer station eventually as another default on toggle of
   wowengine/wowreviveds settings") the matter transfer station, a default-on setting when it comes.
 - [x] A7a. (Round 453, the owner: "the HQ or home base can be anywhere, you should be able to place it ... per

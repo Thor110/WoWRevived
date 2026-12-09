@@ -2624,7 +2624,7 @@ namespace wow
             // (round 606, core/Station.h) [Modern] "Railway stations": the game's own sector maps' stations beside their
             // railways, after the rest (no rand() of theirs), unless one stands there already (a sector's own file)
             if (setup.railwayStations && setup.sceneryFile.empty())
-                for (const SceneryObject& st : station::SectorStations(setup.sector))
+                for (const SceneryObject& st : station::SectorStations(setup.sector, RailLines(), land))
                 {
                     bool there = false;
                     for (const SceneryObject& o : list)
@@ -2953,6 +2953,8 @@ namespace wow
             SetPlaySpeed(key == SDLK_0 ? 10 : int(key - SDLK_0));
             return std::nullopt;
         }
+        // (round 607) X with a railway station being placed: the track's other side (the wheel does the same)
+        if (key == SDLK_X && PlacingWheel(1)) return std::nullopt;
         // (round 458) Escape with a hologram: set down where U was pressed (the war map's counter is made already)
         if (holo && key == SDLK_ESCAPE)
         {
@@ -4924,34 +4926,53 @@ namespace wow
         SDL_Log("Editor: the ground at %d,%d %s", col, row, key == SDLK_PAGEUP ? "raised" : key == SDLK_PAGEDOWN ? "lowered" : key == SDLK_END ? "flattened" : toWater ? "made water" : "made land");
     }
 
-    std::array<int, 3> BattleMap::StationSpot(int x, int y)
+    const std::vector<railways::Line>& BattleMap::RailLines()
     {
-        std::vector<std::array<int, 4>> lines;
-        for (const StripPath& p : paths)
-            if (p.kind == 1)
-                for (size_t i = 1; i < p.points.size(); i++)
-                    lines.push_back({ p.points[i - 1].first, p.points[i - 1].second, p.points[i].first, p.points[i].second });
-        if (stripTools[1].source) lines.push_back(*stripTools[1].source);
-        // the ground picture's points (GroundPointAtMouse) back to the world's
-        const auto world = [&](int px, int py) {
-            return std::pair<double, double>{ double(px), double(land.ScreenYToWorldY(px, py - land.HeightOffset() + land.TopY() + editGroundTop)) };
-        };
-        double best = 400.0 * 400.0;
-        std::array<int, 3> out{ x, y, 0 };
-        for (const auto& l : lines)
+        if (!railTracedDone)
         {
-            const auto [x0, y0] = world(l[0], l[1]);
-            const auto [x1, y1] = world(l[2], l[3]);
-            const double dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy;
-            if (len2 < 1) continue;
-            const double t = std::clamp(((x - x0) * dx + (y - y0) * dy) / len2, 0.0, 1.0);
-            const double ex = x0 + dx * t - x, ey = y0 + dy * t - y, d2 = ex * ex + ey * ey;
-            if (d2 >= best) continue;
-            best = d2;
-            const station::Spot spot = station::Beside(x0, y0, x1, y1, x, y);
-            out = { spot.x, spot.y, spot.heading };
+            railTraced = railways::Trace(land);
+            railTracedDone = true;
+            railPathsKey = size_t(-1);
+            SDL_Log("Railways: %zu lines traced from the map's ground", railTraced.size());
         }
-        return out;
+        size_t key = paths.size();
+        for (const StripPath& p : paths) key = key * 31 + p.points.size() * 7 + size_t(p.kind);
+        if (key != railPathsKey)
+        {
+            railPathsKey = key;
+            railLines = railTraced;
+            // the railway brush's paths: their points in the ground picture, back to the world's
+            for (const StripPath& p : paths)
+            {
+                if (p.kind != 1 || p.points.size() < 2) continue;
+                railways::Line l;
+                for (const auto& [px, py] : p.points)
+                    l.points.push_back({ double(px), double(land.ScreenYToWorldY(px, py - land.HeightOffset() + land.TopY() + editGroundTop)) });
+                railLines.push_back(std::move(l));
+            }
+        }
+        return railLines;
+    }
+
+    station::Spot BattleMap::StationSpot(int x, int y, bool flip)
+    {
+        station::Spot spot = station::Snap(RailLines(), land, x, y, flip);
+        // (PlaceSceneryObject keeps a model its collision radius inside the map: a station nearer the edge would be
+        // moved off its line)
+        constexpr int Inside = 200;
+        const int worldH = int((int64_t(land.Height()) * land.Cell()) >> 16);
+        if (spot.x < Inside || spot.y < Inside || spot.x > land.WorldWidth() - Inside || spot.y > worldH - Inside) spot.ok = false;
+        return spot;
+    }
+
+    int BattleMap::PropHeading(size_t index) const
+    {
+        if (index >= props.size() || props[index].type != station::Type) return -1;
+        for (const ViewObject& o : objects)
+            if (o.prop == int(index) && o.model)
+                for (const auto& [gtype, m] : models)
+                    if (&m == o.model) return station::HeadingOf(gtype);
+        return -1;
     }
 
     bool BattleMap::PlaceBuiltScenery(int type, int x, int y)
@@ -4959,7 +4980,13 @@ namespace wow
         if (type <= 0 || type == 0xB3 || !setup.units || setup.units->find(type) == setup.units->end()) return false;
         PlacedObject o;
         o.type = type;
-        if (type == station::Type) { const auto spot = StationSpot(x, y); x = spot[0]; y = spot[1]; o.extra[0] = spot[2]; }
+        if (type == station::Type)
+        {
+            // (round 607) only beside a railway, as the placement tool showed it
+            const station::Spot spot = StationSpot(x, y);
+            if (!spot.ok) { SDL_Log("Built scenery: a railway station only stands beside a railway (%d,%d)", x, y); return false; }
+            x = spot.x; y = spot.y; o.extra[0] = spot.heading;
+        }
         o.x = float(std::clamp(x, 0, land.WorldWidth() - 1));
         o.y = float(std::max(0, y));
         o.roll = 0;
@@ -4981,7 +5008,12 @@ namespace wow
         PlacedObject o;
         o.type = type;
         int px = placeX, py = placeY;
-        if (type == station::Type) { const auto spot = StationSpot(px, py); px = spot[0]; py = spot[1]; o.extra[0] = spot[2]; }
+        if (type == station::Type)
+        {
+            const station::Spot spot = StationSpot(px, py);
+            if (!spot.ok) { SDL_Log("Editor: a railway station only stands beside a railway"); return false; }
+            px = spot.x; py = spot.y; o.extra[0] = spot.heading;
+        }
         o.x = float(std::clamp(px, 0, land.WorldWidth() - 1));
         o.y = float(std::max(0, py));
         o.roll = 0;

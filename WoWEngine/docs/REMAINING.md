@@ -1,5 +1,14 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 607): railways as data, stations snapped to them
+
+(Round 607, the owner: "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks / ... both bonuses as options, go ahead with steps 1 and 2".) Steps 1 and 2 of the railway plan done: every
+map's railways are read from its ground (ATM type 11) as lines, and a station snaps beside the pair of tracks at
+their heading, to the degree, red anywhere else, X or the wheel for the other side. Next, the railway plan's steps
+3-5: the two station bonuses as options (more production per station, a pair more; faster reinforcements over the
+railway), railways made with a generated map's seed and running on from sector to sector, and stations by rule on
+every map. Then 7.8's second part (full 3D buildings) with the players' bug reports, then Phase 6.
+
 ## Now (round 606): 7.8's first part, the railway station
 
 (Round 606, the owner: "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible.") 7.8's first part done: the railway station, a default-on option (TASKLIST A6c). Next, 7.8's

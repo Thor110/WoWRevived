@@ -64,7 +64,17 @@ namespace wow
         placePic.clear();
         if (setup.placeHologram && t.mode == 4 && !CutOut(type, HoloW, HoloH, placePic)) placePic.clear();
         // (round 514) the scenery's own picture, made as its made icon is (CutOutScenery), always: none stands to copy
-        if (scenery && !CutOutScenery(type, HoloW, HoloH, placePic)) placePic.clear();
+        placeW = HoloW; placeH = HoloH;
+        if (scenery && type == station::Type) { placeW = StationHoloW; placeH = StationHoloH; }
+        if (scenery && type != station::Type && !CutOutScenery(type, placeW, placeH, placePic)) placePic.clear();
+        // (round 607) a railway station's picture is made at the heading it snaps to (UpdatePlacing)
+    }
+
+    bool BattleMap::PlacingWheel(int steps)
+    {
+        if (!tool || !tool->scenery || tool->type != station::Type || !steps) return false;
+        tool->flip = !tool->flip;
+        return true;
     }
 
     // 0x4A14C0's test: the world point in vertices ((v << 16) / the cell), half the footprint ((size << 16) / the
@@ -87,6 +97,24 @@ namespace wow
         PlaceTool& t = *tool;
         const int wx = mouseX + scrollX;
         const int wy = land.ScreenYToWorldY(wx, mouseY + scrollY);
+        // (round 607, the owner: "it should show red everywhere except a point it can snap to ... users should also be
+        // able to rotate it to place it on either side of the tracks") a railway station goes to the nearest railway,
+        // its platform beside the pair of tracks, at their heading; X or the wheel takes it to the other side
+        if (t.scenery && t.type == station::Type)
+        {
+            const station::Spot spot = StationSpot(wx, wy, t.flip);
+            t.cx = spot.heading >= 0 && (spot.x || spot.y) ? spot.x : wx;
+            t.cy = spot.heading >= 0 && (spot.x || spot.y) ? spot.y : wy;
+            t.fresh = false;
+            t.ok = spot.ok;
+            if (t.ok && !setup.editor) t.ok = PostOk(t.cx, t.cy, t.size, false);
+            if (spot.heading != t.heading)
+            {
+                t.heading = spot.heading;
+                if (!CutOutScenery(t.type, placeW, placeH, placePic, t.heading)) placePic.clear();
+            }
+            return;
+        }
         if (t.fresh) { t.cx = wx; t.cy = wy; t.fresh = false; }
         else { t.cx = (wx + t.cx) / 2; t.cy = (wy + t.cy) / 2; }
         // (round 514) the editor's scenery: anywhere on the map's ground but water and impassable ground, its point
@@ -128,7 +156,7 @@ namespace wow
         if (!placePic.empty())      // (round 497) the hologram first, the original's outline over it
         {
             const int gx = std::clamp(t.cx, 0, std::max(0, land.WorldWidth() - 1)), gy = std::max(0, t.cy);
-            HoloModel(canvas, placePic, HoloW, HoloH, t.cx - scrollX, land.ProjectY(gy, land.HeightAt(gx, gy)) - scrollY, t.ok);
+            HoloModel(canvas, placePic, placeW, placeH, t.cx - scrollX, land.ProjectY(gy, land.HeightAt(gx, gy)) - scrollY, t.ok);
         }
         const uint32_t colour = t.ok ? PlaceGreen : PlaceRed;
         uint32_t* px = canvas.Pixels();
@@ -584,6 +612,16 @@ namespace wow
             holoOffsets.clear();
             if (pi >= props.size()) return;
             if (!at) { PropGround(pi, true); return; }
+            if (props[pi].type == station::Type)
+            {
+                // (round 607) a station keeps beside a railway at its own heading: dropped where it snaps so, or back
+                const station::Spot spot = StationSpot(wx, wy);
+                const station::Spot other = StationSpot(wx, wy, true);
+                const int heading = PropHeading(pi);
+                const station::Spot* use = spot.ok && spot.heading == heading ? &spot : other.ok && other.heading == heading ? &other : nullptr;
+                if (!use) { SDL_Log("Editor: a railway station moves only along a railway at its heading (or place a new one)"); PropGround(pi, true); return; }
+                wx = use->x; wy = use->y;
+            }
             MoveUndo undo{ {}, groundUndo.size() };
             undo.was.push_back({ int(pi), props[pi].x, props[pi].y, -1, false, true });
             EditorMoveProp(pi, float(wx), float(wy));

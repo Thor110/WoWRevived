@@ -1,0 +1,283 @@
+#include "core/Railways.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace wow::railways
+{
+    namespace
+    {
+        // the points of a line further than `tolerance` from the line between its ends kept (Douglas and Peucker)
+        void Simplify(const std::vector<std::array<double, 2>>& in, size_t a, size_t b, double tolerance, std::vector<std::array<double, 2>>& out)
+        {
+            double worst = -1;
+            size_t at = a;
+            const double dx = in[b][0] - in[a][0], dy = in[b][1] - in[a][1], len = std::max(1e-9, std::hypot(dx, dy));
+            for (size_t i = a + 1; i < b; i++)
+            {
+                const double d = std::abs((in[i][0] - in[a][0]) * dy - (in[i][1] - in[a][1]) * dx) / len;
+                if (d > worst) { worst = d; at = i; }
+            }
+            if (worst > tolerance)
+            {
+                Simplify(in, a, at, tolerance, out);
+                Simplify(in, at, b, tolerance, out);
+            }
+            else out.push_back(in[b]);
+        }
+
+        // The bed in cells, each cell's type at its top left vertex, and the band followed along it: from a point
+        // well inside a stretch of band, a step of two cells on, then the band's run across there (along the
+        // normal, half a cell at a time) gives its middle and its width; a track's band is 3 to 11 cells across.
+        // Where the run isn't a track's (a crossing road, a bridge's ends, a yard) the line goes straight on, up to
+        // twenty cells, to find the band again past it.
+        struct Bed
+        {
+            int w = 0, h = 0;
+            std::vector<uint8_t> on;        // the bed
+            std::vector<int> owner;         // the line that has gone along this cell (-1 none)
+            bool At(double x, double y) const
+            {
+                const int cx = int(std::floor(x)), cy = int(std::floor(y));
+                return cx >= 0 && cy >= 0 && cx < w && cy < h && on[size_t(cy) * size_t(w) + size_t(cx)];
+            }
+            // the run of bed across (x, y) along (nx, ny), cells: its middle's offset and its width, the run that
+            // reaches nearest the point
+            bool Run(double x, double y, double nx, double ny, double& middle, double& width) const
+            {
+                constexpr double Step = 0.5, Reach = 10;
+                double bestLo = 0, bestHi = 0, bestGap = 1e9;
+                double lo = 0;
+                bool in = false;
+                for (double t = -Reach; t <= Reach + 1e-9; t += Step)
+                {
+                    const bool b = At(x + nx * t, y + ny * t);
+                    if (b && !in) { lo = t; in = true; }
+                    if ((!b || t + Step > Reach + 1e-9) && in)
+                    {
+                        const double hi = b ? t : t - Step, gap = hi < 0 ? -hi : lo > 0 ? lo : 0;
+                        if (gap < bestGap) { bestGap = gap; bestLo = lo; bestHi = hi; }
+                        in = false;
+                    }
+                }
+                if (bestGap > 1.5) return false;
+                middle = (bestLo + bestHi) / 2;
+                width = bestHi - bestLo + Step;
+                return true;
+            }
+        };
+        constexpr double MinWidth = 3, MaxWidth = 11;
+
+        // the band's direction round a cell: the long axis of the bed cells within 10 cells, if it's long enough
+        bool Axis(const Bed& bed, int cx, int cy, double& dx, double& dy)
+        {
+            double n = 0, mx = 0, my = 0, sxx = 0, syy = 0, sxy = 0;
+            constexpr int R = 10;
+            for (int y = cy - R; y <= cy + R; y++)
+                for (int x = cx - R; x <= cx + R; x++)
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= R * R && bed.At(x + 0.5, y + 0.5)) { n++; mx += x; my += y; }
+            if (n < 40) return false;
+            mx /= n; my /= n;
+            for (int y = cy - R; y <= cy + R; y++)
+                for (int x = cx - R; x <= cx + R; x++)
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= R * R && bed.At(x + 0.5, y + 0.5))
+                    { sxx += (x - mx) * (x - mx); syy += (y - my) * (y - my); sxy += (x - mx) * (y - my); }
+            const double tr = sxx + syy, det = sxx * syy - sxy * sxy, l1 = tr / 2 + std::sqrt(std::max(0.0, tr * tr / 4 - det)), l2 = tr - l1;
+            if (l1 < 3 * std::max(l2, 1e-9)) return false;
+            dx = sxy; dy = l1 - sxx;
+            if (std::abs(dx) + std::abs(dy) < 1e-9) { dx = sxx >= syy ? 1 : 0; dy = sxx >= syy ? 0 : 1; }
+            const double len = std::hypot(dx, dy);
+            dx /= len; dy /= len;
+            return true;
+        }
+
+        // followed one way from (x, y) along (dx, dy): its points, cells, not the first
+        std::vector<std::array<double, 2>> Follow(Bed& bed, int id, double x, double y, double dx, double dy, int& good, int& steps)
+        {
+            std::vector<std::array<double, 2>> out;
+            constexpr double Step = 2;
+            int gap = 0;
+            size_t lastGood = 0;
+            for (int n = 0; n < 4000; n++)
+            {
+                const double px = x + dx * Step, py = y + dy * Step;
+                if (px < 0 || py < 0 || px >= bed.w || py >= bed.h) break;
+                double middle, width;
+                // (a middle more than a cell to the side is the band's edge or something else's: the line keeps on)
+                if (bed.Run(px, py, -dy, dx, middle, width) && width >= MinWidth && width <= MaxWidth && std::abs(middle) <= 1.0)
+                {
+                    const double qx = px - dy * middle, qy = py + dx * middle;
+                    // another line's ground: the two join here
+                    const int cx = int(qx), cy = int(qy);
+                    const int o = bed.owner[size_t(cy) * size_t(bed.w) + size_t(cx)];
+                    out.push_back({ qx, qy });
+                    lastGood = out.size();
+                    good++;
+                    steps = int(out.size());
+                    if (o >= 0 && o != id && n > 2) break;
+                    // the way on: eased toward where the middle went
+                    double ndx = qx - x, ndy = qy - y;
+                    const double len = std::hypot(ndx, ndy);
+                    if (len > 0) { ndx /= len; ndy /= len; dx = dx * 0.5 + ndx * 0.5; dy = dy * 0.5 + ndy * 0.5; const double l = std::hypot(dx, dy); dx /= l; dy /= l; }
+                    x = qx; y = qy;
+                    gap = 0;
+                }
+                else
+                {
+                    if (++gap > 10) break;
+                    out.push_back({ px, py });
+                    x = px; y = py;
+                }
+            }
+            out.resize(lastGood);
+            return out;
+        }
+    }
+
+    std::vector<Line> Trace(const Landscape& land)
+    {
+        std::vector<Line> lines;
+        Bed bed;
+        bed.w = land.Width(); bed.h = land.Height();
+        if (bed.w < 3 || bed.h < 3) return lines;
+        const double cell = double(land.Cell()) / 65536.0;
+        bed.on.assign(size_t(bed.w) * size_t(bed.h), 0);
+        bed.owner.assign(bed.on.size(), -1);
+        for (int y = 0; y < bed.h; y++)
+            for (int x = 0; x < bed.w; x++)
+                bed.on[size_t(y) * size_t(bed.w) + size_t(x)] = (land.At(x, y).atm & 15) == TrackType;
+        // each stretch of band not gone along yet, in the map's order, followed both ways from where it's found
+        for (int cy = 0; cy < bed.h; cy++)
+            for (int cx = 0; cx < bed.w; cx++)
+            {
+                const size_t i = size_t(cy) * size_t(bed.w) + size_t(cx);
+                if (!bed.on[i] || bed.owner[i] >= 0) continue;
+                double dx, dy, middle, width;
+                if (!Axis(bed, cx, cy, dx, dy)) continue;
+                const double sx0 = cx + 0.5, sy0 = cy + 0.5;
+                if (!bed.Run(sx0, sy0, -dy, dx, middle, width) || width < MinWidth + 1 || width > MaxWidth) continue;
+                const double sx = sx0 - dy * middle, sy = sy0 + dx * middle;
+                if (bed.owner[size_t(int(sy)) * size_t(bed.w) + size_t(int(sx))] >= 0) continue;
+                const int id = int(lines.size());
+                int good = 0, stepsBack = 0, stepsOn = 0;
+                std::vector<std::array<double, 2>> back = Follow(bed, id, sx, sy, -dx, -dy, good, stepsBack);
+                std::vector<std::array<double, 2>> pts(back.rbegin(), back.rend());
+                pts.push_back({ sx, sy });
+                for (const auto& p : Follow(bed, id, sx, sy, dx, dy, good, stepsOn)) pts.push_back(p);
+                // (mostly over band: a line that went on more by guess than by band isn't a railway's)
+                const bool solid = good * 4 >= int(pts.size() - 1) * 3;
+                // the cells it went along (its band, 4 cells either way) taken, so it isn't found again
+                for (size_t k = 0; k < pts.size(); k++)
+                {
+                    const auto& a = pts[k];
+                    const auto& b = pts[std::min(k + 1, pts.size() - 1)];
+                    for (double t = 0; t <= 1.0; t += 0.25)
+                    {
+                        const double px = a[0] + (b[0] - a[0]) * t, py = a[1] + (b[1] - a[1]) * t;
+                        for (int y = int(py) - 4; y <= int(py) + 4; y++)
+                            for (int x = int(px) - 4; x <= int(px) + 4; x++)
+                                if (x >= 0 && y >= 0 && x < bed.w && y < bed.h && (x - px) * (x - px) + (y - py) * (y - py) <= 20.25)
+                                {
+                                    int& o = bed.owner[size_t(y) * size_t(bed.w) + size_t(x)];
+                                    if (o < 0) o = id;
+                                }
+                    }
+                }
+                double length = 0;
+                for (size_t k = 1; k < pts.size(); k++) length += std::hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+                Line line;
+                if (length >= 15 && solid)
+                {
+                    // a line ending within a few cells of the map's edge runs on to it, as the band does
+                    for (int end = 0; end < 2 && pts.size() >= 2; end++)
+                    {
+                        const auto a = end ? pts.back() : pts.front();
+                        const auto b = end ? pts[pts.size() - std::min<size_t>(pts.size(), 4)] : pts[std::min<size_t>(pts.size() - 1, 3)];
+                        const double ex = a[0] - b[0], ey = a[1] - b[1], len = std::hypot(ex, ey);
+                        if (len < 1) continue;
+                        double t = 1e18;
+                        if (ex > 0) t = std::min(t, (bed.w - a[0]) / (ex / len)); else if (ex < 0) t = std::min(t, a[0] / (-ex / len));
+                        if (ey > 0) t = std::min(t, (bed.h - a[1]) / (ey / len)); else if (ey < 0) t = std::min(t, a[1] / (-ey / len));
+                        if (t > 0.25 && t < 8)
+                        {
+                            const std::array<double, 2> e{ a[0] + ex / len * t, a[1] + ey / len * t };
+                            if (end) pts.push_back(e); else pts.insert(pts.begin(), e);
+                        }
+                    }
+                    for (auto& p : pts) { p[0] *= cell; p[1] *= cell; }
+                    line.points.push_back(pts[0]);
+                    Simplify(pts, 0, pts.size() - 1, 0.5 * cell, line.points);
+                }
+                lines.push_back(std::move(line));
+            }
+        // (ids are the lines' places while following: the short ones left out only now)
+        std::vector<Line> kept;
+        for (auto& l : lines) if (l.points.size() >= 2) kept.push_back(std::move(l));
+        return kept;
+    }
+
+    double Length(const Line& line)
+    {
+        double s = 0;
+        for (size_t i = 1; i < line.points.size(); i++)
+            s += std::hypot(line.points[i][0] - line.points[i - 1][0], line.points[i][1] - line.points[i - 1][1]);
+        return s;
+    }
+
+    std::array<double, 2> At(const Line& line, double along)
+    {
+        if (line.points.empty()) return { 0, 0 };
+        if (along <= 0) return line.points.front();
+        for (size_t i = 1; i < line.points.size(); i++)
+        {
+            const auto& a = line.points[i - 1];
+            const auto& b = line.points[i];
+            const double len = std::hypot(b[0] - a[0], b[1] - a[1]);
+            if (along <= len && len > 0) return { a[0] + (b[0] - a[0]) * along / len, a[1] + (b[1] - a[1]) * along / len };
+            along -= len;
+        }
+        return line.points.back();
+    }
+
+    Near Nearest(const std::vector<Line>& lines, double x, double y)
+    {
+        Near best;
+        for (size_t l = 0; l < lines.size(); l++)
+        {
+            double s = 0;
+            const auto& p = lines[l].points;
+            for (size_t i = 1; i < p.size(); i++)
+            {
+                const double dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], len2 = dx * dx + dy * dy, len = std::sqrt(len2);
+                if (len2 > 0)
+                {
+                    const double t = std::clamp(((x - p[i - 1][0]) * dx + (y - p[i - 1][1]) * dy) / len2, 0.0, 1.0);
+                    const double qx = p[i - 1][0] + dx * t, qy = p[i - 1][1] + dy * t, d = std::hypot(x - qx, y - qy);
+                    if (!best.found || d < best.distance) best = { true, l, s + len * t, qx, qy, d };
+                }
+                s += len;
+            }
+        }
+        return best;
+    }
+
+    bool Straight(const Line& line, double along, double half, double tolerance, double& dx, double& dy)
+    {
+        if (along - half < 0 || along + half > Length(line)) return false;
+        const auto a = At(line, along - half), b = At(line, along + half);
+        const double cx = b[0] - a[0], cy = b[1] - a[1], len = std::hypot(cx, cy);
+        if (len < half) return false;
+        dx = cx / len; dy = cy / len;
+        // the points between (and the chord's ends' own neighbours are on it), each within the tolerance
+        double s = 0;
+        for (size_t i = 0; i < line.points.size(); i++)
+        {
+            if (i) s += std::hypot(line.points[i][0] - line.points[i - 1][0], line.points[i][1] - line.points[i - 1][1]);
+            if (s <= along - half || s >= along + half) continue;
+            const double d = std::abs((line.points[i][0] - a[0]) * dy - (line.points[i][1] - a[1]) * dx);
+            if (d > tolerance) return false;
+        }
+        return true;
+    }
+}

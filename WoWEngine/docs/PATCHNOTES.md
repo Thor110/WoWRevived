@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-607 (round 607, v0.3.5 update 607)
+
+- **Railway stations snap to the railway** (the owner: "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks"): placing a station (the battle map editor's
+  Railway Platform, or the battle's Build List) shows it red everywhere but beside a railway; there it snaps beside
+  the pair of tracks, turned to them, and turns green. X or the mouse wheel puts it on the track's other side. The
+  four sectors' own stations are placed the same way, so each sits square to its track. A station faces any angle,
+  to the degree.
+- Underneath: core/Railways reads every map's railways from its ground cells (type 11) as lines of world points
+  (Trace, Nearest, Length, At, Straight), checked on all 30 maps; the editor's railway brush lines join them.
+  core/Station::Snap gives a station's place and heading beside a line (100 from its middle, clear ground), and
+  SectorStations snaps its rough points. 360 headings (gtypes 0x7E00 on, each made the first time it's shown).
+  BattleMap::RailLines, StationSpot and PropHeading; PlaceTool's flip and heading; PlacingWheel for X and the wheel.
+
 ## WoWEngine-update-606 (round 606, v0.3.5 update 606)
 
 - **Railway stations** (the owner: "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible."): a small station of the 1900s stands beside the railway in sectors 8, 10, 16

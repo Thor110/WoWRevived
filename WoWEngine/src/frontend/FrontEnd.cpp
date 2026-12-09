@@ -4925,6 +4925,7 @@ namespace wow
             }
         }
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->Walking()) { b->WalkWheel(steps); return; }  // (round 544)
+        if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->PlacingWheel(steps)) return;   // (round 607)
         ZoomBattle(steps);
     }
 

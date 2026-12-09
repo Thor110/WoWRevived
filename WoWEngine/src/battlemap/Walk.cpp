@@ -1773,7 +1773,7 @@ namespace wow
     // (round 512, V034-PLAN.md 2.20, the owner: "for units that dont exist or have a proper icon ... say for example a
     // street lamp, could just render as icon + the street lamp") the scenery's picture for a made icon: set down where
     // the first started unit stands (its ground the battle's own, open), drawn alone, then taken away
-    bool BattleMap::CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out)
+    bool BattleMap::CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out, int heading)
     {
         if (!setup.units || setup.units->find(type) == setup.units->end()) return false;
         const Unit* at = nullptr;
@@ -1784,6 +1784,7 @@ namespace wow
         o.x = at ? at->x : float(land.WorldWidth() / 2);
         o.y = at ? at->y : float((land.Height() * land.Cell() >> 16) / 2);
         o.roll = 100;                   // (no lamp's light: lights aren't drawn in a capture anyway)
+        o.extra[0] = heading;           // (round 607) a railway station's heading, as the placement tool snapped it
         const size_t before = props.size();
         PlaceSceneryObject(o);
         if (props.size() == before) return false;

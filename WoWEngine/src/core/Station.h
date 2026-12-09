@@ -10,7 +10,9 @@
 // (south of a line heading east). Its point is the office's middle.
 #pragma once
 #include "core/IobMaker.h"
+#include "core/Landscape.h"
 #include "core/ObjOjd.h"
+#include "core/Railways.h"
 #include "core/Scenery.h"
 
 #include <map>
@@ -20,7 +22,7 @@
 namespace wow::station
 {
     constexpr int Type = 59;                // the Railway Platform
-    constexpr int HeadingStep = 5;          // made headings, degrees: 72 of them
+    constexpr int HeadingStep = 1;          // made headings, degrees: 360 of them, each made when it's first shown (round 607)
     constexpr int Headings = 360 / HeadingStep;
     // the graphics entries the engine adds for it (frontend Resources), one a heading, and their files
     constexpr int GTypeBase = 0x7E00;
@@ -28,8 +30,11 @@ namespace wow::station
     int HeadingOf(int gtype);               // -1 if it isn't one
     std::string FileFor(int heading);       // "dat\\station_105.iob"
 
-    // how far the line's middle (the nearer track's) is from the station's point, world units
-    constexpr double LineOffset = 69;
+    // (round 607) how far the station's point is from the double track's middle, world units: the platform's edge
+    // then stands about 43 from it, beside the nearer track's outer rail (about 34)
+    constexpr double CentreOffset = 100;
+    // how near the track's middle the mouse must be for the station to go to it
+    constexpr double SnapReach = 260;
     // the radius it keeps other things from (the office's, not the whole platform's: the line beside it stays open)
     constexpr int Radius = 48;
 
@@ -41,12 +46,15 @@ namespace wow::station
     // the first made heading as its graphic; nothing if there's no type 59
     void ApplyType(std::map<int, ObjOjd::UnitData>& units);
 
-    // where a station stands beside the line from (x0, y0) to (x1, y1) (world units) nearest (x, y), on its side: its
-    // point and heading
-    struct Spot { int x = 0, y = 0, heading = 0; };
-    Spot Beside(double x0, double y0, double x1, double y1, double x, double y);
-
+    // (round 607, the owner: "it should show red everywhere except a point it can snap to ... users should also be
+    // able to rotate it to place it on either side of the tracks") where a station goes for a point near a railway:
+    // the nearest point of the lines, the station on the point's side (the other with `flip`), turned along the
+    // track. `ok` only where the track runs straight for the platform's length (half 130 either way, within 10) and
+    // the station's ground is clear: on the map, no water, shore, road or impassable ground, and no other railway
+    // nearer than this one.
+    struct Spot { bool ok = false; int x = 0, y = 0, heading = 0; };
+    Spot Snap(const std::vector<railways::Line>& lines, const Landscape& land, double x, double y, bool flip = false);
     // (the setting [Modern] "Railway stations") the stations the game's own sectors get beside their railways, as
-    // scenery objects (type 59, extra[0] the heading)
-    std::vector<SceneryObject> SectorStations(int sector);
+    // scenery objects (type 59, extra[0] the heading): a point near each, snapped to the map's lines
+    std::vector<SceneryObject> SectorStations(int sector, const std::vector<railways::Line>& lines, const Landscape& land);
 }

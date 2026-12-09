@@ -352,42 +352,68 @@ namespace wow::station
         u.hitPoints = u.currentHitPoints = Radius;
     }
 
-    Spot Beside(double x0, double y0, double x1, double y1, double x, double y)
+    Spot Snap(const std::vector<railways::Line>& lines, const Landscape& land, double x, double y, bool flip)
     {
-        double dx = x1 - x0, dy = y1 - y0;
-        const double len = std::hypot(dx, dy);
-        Spot spot{ int(x), int(y), 0 };
-        if (len < 1) return spot;
-        dx /= len; dy /= len;
-        // the nearest point of the line (as long as it runs), and which side (x, y) is
-        const double along = std::clamp((x - x0) * dx + (y - y0) * dy, 0.0, len);
-        const double px = x0 + dx * along, py = y0 + dy * along;
-        const double side = (x - px) * -dy + (y - py) * dx >= 0 ? 1.0 : -1.0;
+        Spot spot{ false, int(x), int(y), 0 };
+        const railways::Near near = railways::Nearest(lines, x, y);
+        if (!near.found || near.distance > SnapReach) return spot;
+        const railways::Line& line = lines[near.line];
+        double dx = 1, dy = 0;
+        // the track's way here: its chord over the platform's length, else (where it bends or ends) its own segment's
+        const bool straight = railways::Straight(line, near.along, 130, 10, dx, dy);
+        if (!straight)
+        {
+            const auto a = railways::At(line, near.along - 20), b = railways::At(line, near.along + 20);
+            const double len = std::hypot(b[0] - a[0], b[1] - a[1]);
+            if (len > 0) { dx = (b[0] - a[0]) / len; dy = (b[1] - a[1]) / len; }
+        }
+        double side = (x - near.x) * -dy + (y - near.y) * dx >= 0 ? 1.0 : -1.0;
+        if (flip) side = -side;
+        const double vx = -dy * side, vy = dx * side;       // away from the track
+        const double px = near.x + vx * CentreOffset, py = near.y + vy * CentreOffset;
         double heading = std::atan2(dy, dx) * 180.0 / 3.14159265358979323846;
         if (side < 0) heading += 180;
-        heading = std::fmod(heading + 360.0, 360.0);
-        spot.x = int(std::lround(px + -dy * side * LineOffset));
-        spot.y = int(std::lround(py + dx * side * LineOffset));
-        spot.heading = int(std::lround(heading)) % 360;
+        spot.x = int(std::lround(px));
+        spot.y = int(std::lround(py));
+        spot.heading = int(std::lround(std::fmod(heading + 720.0, 360.0))) % 360;
+        if (!straight) return spot;
+        // the ground it takes: the platform (from its edge, beside the track, a little in) to the office's back, its
+        // whole length; along u (the track's way, the heading's) and v (away from the track)
+        const double ux = vy, uy = -vx;     // (the heading's own way: v turned back a quarter)
+        const double cell = double(land.Cell()) / 65536.0;
+        const int worldH = int((int64_t(land.Height()) * land.Cell()) >> 16);
+        for (double u = -100; u <= 130; u += 10)
+            for (double v = -40; v <= 22; v += 10)
+            {
+                const double wx = px + ux * u + vx * v, wy = py + uy * u + vy * v;
+                if (wx < cell || wy < cell || wx >= land.WorldWidth() - cell || wy >= worldH - cell) return spot;
+                const int tx = int(wx / cell), ty = int(wy / cell);
+                const int kind = land.At(tx, ty).atm & 15;
+                if (Landscape::IsWater(kind) || kind == Landscape::Impassable || kind == Landscape::NoBuild || kind == 12) return spot;
+                // nothing nearer than this line's middle would be (another railway under it, or a bend of this one)
+                if (railways::Nearest(lines, wx, wy).distance < CentreOffset + v - 12) return spot;
+            }
+        spot.ok = true;
         return spot;
     }
 
-    std::vector<SceneryObject> SectorStations(int sector)
+    std::vector<SceneryObject> SectorStations(int sector, const std::vector<railways::Line>& lines, const Landscape& land)
     {
-        // (round 606) a straight stretch of each railway sector's line, picked from the ground (wowdump --terrain), and
-        // the side the station stands: from x0, y0 to x1, y1 along the nearer track's middle, its point near x, y
-        struct Row { int sector; int x0, y0, x1, y1, x, y; };
+        // (round 606, placed again in 607 by snapping) a point on the side each station stands, by a straight stretch
+        // of each of these sectors' lines clear of roads, rivers and towns
+        struct Row { int sector; int x, y; };
         static const Row Rows[] = {
-            { 8, 1000, 1758, 1300, 1758, 1150, 1871 },    // beside the town's line, north side
-            { 10, 2169, 2195, 2039, 2478, 2200, 2460 },   // north of the river, east side
-            { 16, 2108, 3558, 2308, 4125, 2000, 3982 },   // south of the river, west side
-            { 19, 1355, 1283, 1495, 1850, 1300, 1686 },   // north-west line, west side
+            { 8, 1150, 1827 },      // beside the town's line, south of it
+            { 10, 2137, 2431 },     // north of the river, east of the line
+            { 16, 2164, 3924 },     // south of the river, west of the line
+            { 19, 1379, 1667 },     // the north-west line, west of it
         };
         std::vector<SceneryObject> out;
         for (const Row& r : Rows)
             if (r.sector == sector)
             {
-                const Spot s = Beside(r.x0, r.y0, r.x1, r.y1, r.x, r.y);
+                const Spot s = Snap(lines, land, r.x, r.y);
+                if (!s.ok) continue;
                 SceneryObject o;
                 o.type = Type;
                 o.x = s.x;

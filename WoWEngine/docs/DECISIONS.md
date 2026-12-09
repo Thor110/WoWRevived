@@ -2399,6 +2399,32 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 607
+
+(The owner: "my thinking was that its rotation should snap to the railway track itself ... If they are placeable, detectable and we can determine their rotation, then snapping the model to them at a fixed distance to ensure the platform sits next to the pair of tracks should be easy enough."; then "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks"; "having a station on both sides of every track could offer its own bonus to the economy as well / Yes I believe they are all always double and I don't know if they can be drawn as single? But if they can we can just take note of it for now. / Yes generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected rather than separate pieces, ie : the tracks all connect to each other as best as they can as it can't be absolute the way things are currently due to the square/rectangle nature of the battlemap vs the whatever shape of the warmaps sectors."; then "so for a single track system the given painted track would have to be reused or cut in half accordingly / both bonuses as options, go ahead with steps 1 and 2".)
+
+- **Railways are data, read from the ground**: every map's ground cells say what they are (the .ATM's low nibble),
+  and the railway bed is its own kind, 11, a band about 5-6 cells wide under each double track (up to about 10 in
+  sector 12). core/Railways traces each band's middle as a line of world points (following the band across its
+  width a step at a time, through road crossings and short gaps, extended to the map's edge where it nearly reaches
+  it), checked by eye on all 30 maps. A made map with ground cells has its railways the same way; the editor's
+  railway brush adds its own lines (the brush paints only the picture).
+- **Snapping** (the owner's own plan): a station is placed only beside a railway, at a fixed distance from the
+  pair of tracks' middle (100 world units, so the platform's edge comes beside the outer rail), turned to the track,
+  where the track is straight for the station's length and its ground is clear (no water, roads, river banks or
+  another railway under it). Anywhere else the placement is red. **Either side**: X or the mouse wheel while placing
+  puts it on the track's other side.
+- **Every degree**: the station's picture is made for each of the 360 headings, each the first time it's shown
+  (round 606 made 72), so a station faces its track exactly on any map, made or edited.
+- **The four sectors' stations** are now given as rough points and snapped as a placed one is, so they follow the
+  traced line rather than hand-measured places.
+- **Single track** (the owner: "for a single track system the given painted track would have to be reused or cut in
+  half accordingly"): the original's railways are all double; a single track, if one comes, would reuse the painted
+  track or cut it in half. Noted only.
+- **Both bonuses as options** (the owner: "both bonuses as options"): more production for each station (a pair,
+  one each side of a line, more again), and faster reinforcements over the railway; each its own setting, to come
+  in the next steps with railways made from the seed and running on from sector to sector "as best as they can".
+
 ## Round 606
 
 (The owner: "I was thinking to begin with you could create the railway station and see if you can make it look good in the world. Question first, does it render as the original does when 3D is off? If so we will need a version to support that format as well."; then "go ahead, as it is the 1900s I would expect a fairly small rail platform with a roof, platform and building. try to match the original style as best as possible.")

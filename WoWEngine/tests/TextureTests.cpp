@@ -7,6 +7,7 @@
 #include "core/IobMesh.h"
 #include "core/IobMaker.h"
 #include "core/Station.h"
+#include "core/Railways.h"
 #include "core/Scenery.h"
 #include "core/WofMesh.h"
 #include "core/Models.h"
@@ -381,13 +382,22 @@ TEST("models: an IOB made from a model (round 606): read back, drawn, a mesh; th
         CHECK(st.mesh.ok);
         CHECK(wow::station::HeadingOf(wow::station::GTypeFor(h)) == h);
     }
-    CHECK(wow::station::HeadingOf(wow::station::GTypeFor(37)) == 35);
+    CHECK(wow::station::HeadingOf(wow::station::GTypeFor(37)) == 37);     // (round 607) every degree
     CHECK(wow::station::HeadingOf(0x139) == -1);
-    // beside a line east: on its south side it faces east, on its north side west
-    const auto s = wow::station::Beside(0, 0, 100, 0, 50, 100);
-    CHECK(s.x == 50 && s.y == wow::station::LineOffset && s.heading == 0);
-    const auto n = wow::station::Beside(0, 0, 100, 0, 50, -100);
-    CHECK(n.x == 50 && n.y == -wow::station::LineOffset && n.heading == 180);
+    // (round 607) a railway as data: the nearest point on it, its length, a point along it and its straightness
+    std::vector<wow::railways::Line> lines(1);
+    lines[0].points = { { 0, 0 }, { 400, 0 }, { 400, 300 } };
+    CHECK(std::abs(wow::railways::Length(lines[0]) - 700) < 1e-6);
+    const auto near = wow::railways::Nearest(lines, 150, 60);
+    CHECK(near.found && near.line == 0 && std::abs(near.x - 150) < 1e-6 && std::abs(near.y) < 1e-6 && std::abs(near.distance - 60) < 1e-6);
+    CHECK(std::abs(near.along - 150) < 1e-6);
+    const auto at550 = wow::railways::At(lines[0], 550);
+    CHECK(std::abs(at550[0] - 400) < 1e-6 && std::abs(at550[1] - 150) < 1e-6);
+    double dx = 0, dy = 0;
+    CHECK(wow::railways::Straight(lines[0], 150, 130, 10, dx, dy));
+    CHECK(dx > 0.99 && std::abs(dy) < 1e-6);
+    CHECK(!wow::railways::Straight(lines[0], 380, 130, 10, dx, dy));    // round the corner
+    CHECK(!wow::railways::Straight(lines[0], 50, 130, 10, dx, dy));     // off the line's start
     // a station's heading kept with the editor's scenery
     wow::PlacedObject o{ wow::station::Type, 100, 200, 0 };
     o.extra[0] = 135;

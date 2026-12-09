@@ -15,6 +15,7 @@
 #include "core/TerrainView.h"
 #include "core/IsoObject.h"
 #include "core/Scenery.h"
+#include "core/Station.h"
 #include "core/WofView.h"
 #include "core/Raster3D.h"
 #include "core/IobMesh.h"
@@ -1194,10 +1195,16 @@ namespace wow
         // (round 487, V034-PLAN.md 1.9) the place menu's Everything else: a scenery type set down where U was pressed,
         // kept with the sector (Ctrl+Z takes it out); the scenery types standing on this map
         bool EditorPlaceScenery(int type);
-        // (round 606, core/Station.h) where a station set down at (x, y) stands: beside the nearest railway the editor
-        // knows (its own, K, or the stretch of the map's own it picked up, Shift+K at both ends) within 400 units, its
-        // heading along it; else there, heading 0. x, y and the heading.
-        std::array<int, 3> StationSpot(int x, int y);
+        // (round 607, core/Railways.h, core/Station.h) the map's railways: its own, traced from its ground once, and
+        // the railway brush's (K, round 561), made again when those change
+        const std::vector<railways::Line>& RailLines();
+        std::vector<railways::Line> railTraced, railLines;
+        bool railTracedDone = false;
+        size_t railPathsKey = size_t(-1);
+        // where a station set down at (x, y) stands, snapped to the nearest railway (station::Snap), on the point's side
+        // or with `flip` the other; ok only where it can stand (and far enough inside the map to stay where it's put)
+        station::Spot StationSpot(int x, int y, bool flip = false);
+        int PropHeading(size_t index) const;    // a station's heading from its model (-1 not a station)
         std::vector<int> EditorSceneryHere() const;   // every type standing on the map, for the panel's list
         void EditorPlaceMade(int factoryRef);   // (round 462) the editor's Build Lists' vehicles put beside their factory
         void EditorLandPodBy(int builderRef);   // (round 473) the editor's Build List's pod: landed below the builder
@@ -1293,9 +1300,13 @@ namespace wow
             int presses = 0;        // a line's: its first press sets the anchor
             int ax = 0, ay = 0;
             bool anchorOk = false, lineOk = false, endOk = false;
+            bool flip = false;      // (round 607) a station: on the other side of the track from the mouse (X, the wheel)
+            int heading = -1;       // a station: the heading its hologram was made for
         };
         std::optional<PlaceTool> tool;
         std::vector<uint32_t> placePic;     // (round 497) the hologram of what's placed (empty: the outline alone)
+        int placeW = HoloW, placeH = HoloH; // (round 607) its size (a station's is larger)
+        static constexpr int StationHoloW = 320, StationHoloH = 260;
         void StartPlacing(int type, bool scenery = false);      // 0x42E790 -> the view's 0x20 (0x485F60); (round 514) the editor's scenery
         void UpdatePlacing();                                   // the tool's draw (0x4A14C0 / 0x4A0630): where and whether
         bool PostOk(int x, int y, int size, bool water) const;  // 0x47B610 over a footprint at a world point
@@ -1423,7 +1434,7 @@ namespace wow
         bool CutOut(int type, int w, int h, std::vector<uint32_t>& out);
         // (round 512, V034-PLAN.md 2.20) a type of the scenery (a house, a lamp, a tree circle's trees) set down by the
         // first started unit, drawn alone as CutOut draws, and taken away again: false when it has nothing to show
-        bool CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out);
+        bool CutOutScenery(int type, int w, int h, std::vector<uint32_t>& out, int heading = 0);
         void SetHues(int humans, int martians, int civilOther)
         {
             setup.hueHumans = humans; setup.hueMartians = martians; setup.hueCivilOther = civilOther;
@@ -1455,6 +1466,8 @@ namespace wow
         bool Walking() const { return walk.on; }
         // (round 544) the mouse wheel while walking: from above, closer or farther; on foot, looking up or down
         void WalkWheel(int steps) { if (walk.on) WalkStep(0, 0, 0, 0, steps > 0 ? 1 : -1); }
+        // (round 607) the wheel while a railway station is being placed: it goes to the track's other side
+        bool PlacingWheel(int steps);
         // the view's camera from a line "x,y,eye,angle,pitch[,fly]" (WOWENGINE_WALK, for renders and videos)
         void SetWalkCamera(const std::string& line);
     private:

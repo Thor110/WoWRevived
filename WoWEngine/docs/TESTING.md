@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 607) A battle in sector 8, 10, 16 or 19: the station stands beside the pair of tracks, square to them.
+  Build a Railway Platform (the battle map editor's scenery list, or the battle's Build List with the map's own
+  buildings): the ghost is red away from a railway and snaps green beside one, turned to it; X or the mouse wheel
+  takes it to the other side; set down, it stands as the ghost showed. Dragging a station in the editor keeps it on a
+  railway at its heading, or it goes back. A map with a diagonal railway: the station follows the diagonal.
 - [ ] (round 606) A battle in sector 8, 10, 16 or 19: a railway station stands beside the line (platform by the
   track, the booking office away from it), its colours like the houses near it, lit as they are at any hour. F8
   (Walk about): the same station in 3D, the canopy over the platform, the office behind. Shoot it: it burns and falls

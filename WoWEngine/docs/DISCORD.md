@@ -309,3 +309,4 @@ new lines go at the end.
 - Mined Wire Walls now go off when the Martians walk through them, and break up post by post as in the original instead of all blowing up at once.
 - With the youlikeit cheat, the Build List in battle now shows the same build times as on the war map.
 - Railway stations: a small 1900s station, platform, canopy and booking office, now stands beside the railway in four sectors, drawn in the game's own style, and in 3D in Walk about (on by default; Game Options, Modern Gameplay, The map's buildings).
+- Railway stations now snap to the railway: when you place one it shows red everywhere except beside a track, where it lines up with the rails and turns green. Press X or roll the mouse wheel to put it on the other side of the line.

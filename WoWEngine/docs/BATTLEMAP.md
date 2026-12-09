@@ -299,6 +299,17 @@ the game starts the phase from the patch's address, the engine from its offset i
 *Not yet:* the black fill above and below the map (0x457D44), drawing objects between the rows (0x49F70A), and the
 view's place in the battle map screen.
 
+## Railways (round 607, `core/Railways`)
+
+A map's ground cells (`LANDnn.ATM`, the low nibble) have a kind for the railway bed, 11, a band about 5-6 cells wide
+under each double track (cells 20 world units; up to about 10 wide in sector 12); some city paving and quays are 11
+too (sector 30). `railways::Trace` follows each band across its width from seeds where the cells round it lie along
+one way (three times as long as wide), a step of 2 cells at a time re-centred on the band, through road crossings
+and gaps of up to 10 steps, stopping at another line; a line is kept if it's 15 cells long and three quarters of its
+steps were on the band, run on to an edge it nearly reaches, and given as world points along the pair of tracks'
+middle. Checked by eye on all 30 maps (only short stubs untraced). The battle map editor's railway brush (K) adds its
+own lines (BattleMap::RailLines). Railway stations snap to these lines (MODELS.md).
+
 ## Scenery (`dat\<sector>.nsb`, `core/Scenery`, `core/IsoObject`)
 
 With `[Debug] "Load scenery"` on (the default, 0x4F73F1), EnterBattleMap loads `dat\<sector>.nsb` into the world's

@@ -105,6 +105,12 @@ roof, chimney, sash windows and doors, lamps, a paling fence and a name board, a
 first time the game asks for it (Resources::LoadFile). Its colours are the game's buildings' own indices. The test
 "an IOB made from a model" checks a cube's picture and mesh and the station's headings.
 
+(Round 607) Now 360 headings, a degree apart, still each made the first time it's shown. A station is placed only
+beside a railway (core/Railways' lines, read from the map's ground): station::Snap puts its anchor (the booking
+office's middle) 100 world units from the pair of tracks' middle, the platform toward them, turned to the track,
+where the track is straight for its length and the ground under it is clear; X or the wheel takes it to the other
+side.
+
 ## Checked
 
 - `wowdump --objcheck <Dat.wow>`: all 145 of the game's WOFs exported, read back and put into the game's file give

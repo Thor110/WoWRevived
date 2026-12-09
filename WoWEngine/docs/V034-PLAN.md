@@ -882,7 +882,7 @@ the mouse wheel (leans=), every sector's by the bar. 6.2: the owner's factions c
   choice that turns on the improvements meant as the modern game (carrying, the Lander, the Handling research and the
   like) beside Default settings' original; every addition still its own setting and OBJ.ojd entry, off or on by
   itself
-- [ ] 7.8 (round 597, the owner: "7.8 is a two parter, full 3D buildings likely need doing naturally, but adding a base railway station should be easy enough": first the railway station, then the full 3D buildings) (round 564, the owner: "towards the end of all this you can make the railway station as a full 3D and maybe we
+- [ ] 7.8 (round 597, the owner: "7.8 is a two parter, full 3D buildings likely need doing naturally, but adding a base railway station should be easy enough": first the railway station, then the full 3D buildings) (round 564, the owner: "towards the end of all this you can make the railway station as a full 3D and maybe we (Round 607: railways read from every map's ground; a station snaps beside the pair of tracks at their heading, red elsewhere, X or the wheel for the other side, 360 headings. Next, the railway plan's steps 3-5: the two bonuses as options, railways from the seed running on between sectors, stations by rule.)
   can look at figuring out fixing and remapping the missing BSP data to full 3D models and reusing the existing
   textures ... there is BSP data and there is missing data ... it might have to be manually crafted OBJs ... a custom obj
   pack that overrides the originals and ships, we will go through buildings and stuff one at a time") Full 3D buildings:
