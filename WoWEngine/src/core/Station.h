@@ -57,4 +57,20 @@ namespace wow::station
     // (the setting [Modern] "Railway stations") the stations the game's own sectors get beside their railways, as
     // scenery objects (type 59, extra[0] the heading): a point near each, snapped to the map's lines
     std::vector<SceneryObject> SectorStations(int sector, const std::vector<railways::Line>& lines, const Landscape& land);
+    // How many stations SectorStations gives a battle map of the game's own (its land's number), before snapping
+    int SectorStationCount(int landSector);
+
+    // (round 608, the owner: "both bonuses as options") a sector's stations as the war map counts them: those
+    // standing, and of them the pairs, two facing each other across one pair of tracks
+    struct Tally { int stations = 0, pairs = 0; };
+    struct Standing { int x = 0, y = 0, heading = 0; };
+    Tally Count(const std::vector<Standing>& standing);
+    // [Modern] "Station production": a held sector's production goes this much faster for each station, and as
+    // much again for each pair
+    constexpr double ProductionPerStation = 0.10, ProductionPerPair = 0.10;
+    double ProductionFactor(const Tally& t);
+    // [Modern] "Reinforcements by rail": a land unit's way from or to a sector its side holds with a station goes
+    // this much faster for each end so served (both ends: twice as fast)
+    constexpr double RailPerEnd = 0.5;
+    double RailFactor(bool fromServed, bool toServed);
 }

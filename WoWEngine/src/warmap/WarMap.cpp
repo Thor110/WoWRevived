@@ -4046,7 +4046,8 @@ namespace wow
                         int dx = b.x - a.x, dy = b.y - a.y;
                         length += float(std::sqrt(double(dx * dx + dy * dy)));
                     }
-                    for (int g : group) p.shape.labelHours = std::max(p.shape.labelHours, length / PixelsPerHour(counters[size_t(g)]));
+                    (void)length;
+                    for (int g : group) p.shape.labelHours = std::max(p.shape.labelHours, RouteHours(counters[size_t(g)], p.path));   // (round 608: by rail too)
                     for (int i = 0; i < 6; i++) p.shape.labelFrom[i] = game.dateTime[i];
                     (void)first;
                 }
@@ -5246,7 +5247,7 @@ namespace wow
             length += float(std::sqrt(double(dx * dx + dy * dy)));
         }
         k.remaining = length;
-        k.hoursLeft = length / PixelsPerHour(k);
+        k.hoursLeft = RouteHours(k, path);     // (round 608: length / speed, a rail leg faster)
         {
             auto a = warmap::Waypoint(path[0]), b = warmap::Waypoint(path[1]);
             int dx = a.x - b.x, dy = a.y - b.y;

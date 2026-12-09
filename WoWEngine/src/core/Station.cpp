@@ -423,4 +423,45 @@ namespace wow::station
             }
         return out;
     }
+
+    int SectorStationCount(int landSector)
+    {
+        // (the rows of SectorStations; kept in step with it)
+        return landSector == 8 || landSector == 10 || landSector == 16 || landSector == 19 ? 1 : 0;
+    }
+
+    Tally Count(const std::vector<Standing>& standing)
+    {
+        // a pair: two stations turned half a turn from each other (one each side of the line), their offices
+        // within 320 world units (2 x CentreOffset across the line, and a little along it); each counted once
+        Tally t;
+        t.stations = int(standing.size());
+        std::vector<bool> used(standing.size(), false);
+        for (size_t i = 0; i < standing.size(); i++)
+        {
+            if (used[i]) continue;
+            for (size_t j = i + 1; j < standing.size(); j++)
+            {
+                if (used[j]) continue;
+                const int turn = ((standing[i].heading - standing[j].heading) % 360 + 360) % 360;
+                if (std::abs(turn - 180) > 15) continue;
+                const double dx = standing[i].x - standing[j].x, dy = standing[i].y - standing[j].y;
+                if (dx * dx + dy * dy > 320.0 * 320.0) continue;
+                used[i] = used[j] = true;
+                t.pairs++;
+                break;
+            }
+        }
+        return t;
+    }
+
+    double ProductionFactor(const Tally& t)
+    {
+        return 1.0 + ProductionPerStation * std::max(0, t.stations) + ProductionPerPair * std::max(0, t.pairs);
+    }
+
+    double RailFactor(bool fromServed, bool toServed)
+    {
+        return 1.0 + RailPerEnd * (fromServed ? 1 : 0) + RailPerEnd * (toServed ? 1 : 0);
+    }
 }

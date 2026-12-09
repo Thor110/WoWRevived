@@ -2,6 +2,8 @@
 // docs/WARMAP.md "Production" and core/BuildList.h for the save format.
 #include "core/OriginalLimits.h"
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <SDL3/SDL_log.h>
 #include <sstream>
 #include "warmap/WarMap.h"
@@ -292,6 +294,8 @@ namespace wow
             if (resourceCheat) m = 1.0f;    // byte_58913C (0x4606D0)
         }
         float dt = (1.0f / m) * float(hours);
+        // (round 608) [Modern] "Station production": the sector's railway stations hurry it along
+        dt *= float(StationProductionFactor(sector, players));
         bool changed = false;
         // (a type with no build time going round for ever would never use the time up; the game would hang)
         for (int guard = 0; dt != 0.0f && !f.queue.entries.empty() && guard < 1000; guard++)
@@ -1066,6 +1070,78 @@ namespace wow
             if (it->second.empty()) fallenScenery.erase(it);
             RaiseEvent(pod ? PodCleared : SceneryRebuilt, sector);
         }
+    }
+
+    station::Tally WarMap::Stations(int sector) const
+    {
+        if (auto it = stationTally.find(sector); it != stationTally.end()) return it->second;
+        station::Tally t;
+        if (sector >= 0 && size_t(sector) < stationDefaults.size()) t.stations = stationDefaults[size_t(sector)];
+        return t;
+    }
+
+    void WarMap::SetStations(int sector, const station::Tally& t)
+    {
+        // (only kept where the battle's scenery is: otherwise the next battle sets out the map's own again)
+        if (!sceneryStays || sector < 1 || sector > warmap::Count()) return;
+        stationTally[sector] = t;
+        SDL_Log("Railway stations: sector %d has %d standing, %d pair(s)", sector, t.stations, t.pairs);
+    }
+
+    std::string WarMap::StationsText() const
+    {
+        std::string out;
+        for (const auto& [sector, t] : stationTally)
+            out += std::to_string(sector) + " " + std::to_string(t.stations) + " " + std::to_string(t.pairs) + "\n";
+        return out;
+    }
+
+    void WarMap::ReadStations(const std::string& text)
+    {
+        stationTally.clear();
+        size_t at = 0;
+        while (at < text.size())
+        {
+            size_t end = text.find('\n', at);
+            if (end == std::string::npos) end = text.size();
+            int sector = 0, n = 0, pairs = 0;
+            if (std::sscanf(text.substr(at, end - at).c_str(), "%d %d %d", &sector, &n, &pairs) == 3 && sector >= 1 && n >= 0 && pairs >= 0 && pairs * 2 <= n)
+                stationTally[sector] = { n, pairs };
+            at = end + 1;
+        }
+    }
+
+    double WarMap::StationProductionFactor(int sector, bool players) const
+    {
+        if (!stationProduction || sector < 1 || sector > warmap::Count()) return 1.0;
+        if (!(players ? PlayersHuman() : OtherIsHuman())) return 1.0;      // (the Martians run no trains)
+        return station::ProductionFactor(Stations(sector));
+    }
+
+    bool WarMap::RailServed(int sector, bool players) const
+    {
+        if (!stationRail || sector < 1 || sector > warmap::Count()) return false;
+        if (owner[size_t(sector)] != SideOwner(players)) return false;
+        if (!(players ? PlayersHuman() : OtherIsHuman())) return false;
+        return Stations(sector).stations > 0;
+    }
+
+    float WarMap::RouteHours(const Counter& k, const std::vector<int>& path) const
+    {
+        // the original: the route's length over the unit's speed; (round 608, "Reinforcements by rail") a land
+        // unit's leg from or to a served sector at its speed times station::RailFactor
+        const float speed = PixelsPerHour(k);
+        const bool land = k.moveClass >= 0 && k.moveClass <= 2;
+        float hours = 0;
+        for (size_t n = 1; n < path.size(); n++)
+        {
+            auto a = warmap::Waypoint(path[n - 1]), b = warmap::Waypoint(path[n]);
+            const int dx = b.x - a.x, dy = b.y - a.y;
+            const float leg = float(std::sqrt(double(dx * dx + dy * dy)));
+            const double f = land ? station::RailFactor(RailServed(path[n - 1], k.players), RailServed(path[n], k.players)) : 1.0;
+            hours += leg / (speed * float(f));
+        }
+        return hours;
     }
 
     std::string WarMap::FallenSceneryText() const

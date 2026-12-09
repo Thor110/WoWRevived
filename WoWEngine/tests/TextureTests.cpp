@@ -398,6 +398,17 @@ TEST("models: an IOB made from a model (round 606): read back, drawn, a mesh; th
     CHECK(dx > 0.99 && std::abs(dy) < 1e-6);
     CHECK(!wow::railways::Straight(lines[0], 380, 130, 10, dx, dy));    // round the corner
     CHECK(!wow::railways::Straight(lines[0], 50, 130, 10, dx, dy));     // off the line's start
+    // (round 608) a sector's stations counted: two facing across a line are a pair, one beside them isn't
+    {
+        const auto t = wow::station::Count({ { 1000, 900, 0 }, { 1000, 1100, 180 }, { 1300, 900, 0 } });
+        CHECK(t.stations == 3 && t.pairs == 1);
+        CHECK(wow::station::Count({ { 0, 0, 90 }, { 0, 1000, 270 } }).pairs == 0);       // too far apart
+        CHECK(wow::station::Count({ { 0, 0, 90 }, { 0, 200, 90 } }).pairs == 0);         // the same way
+        CHECK(std::abs(wow::station::ProductionFactor(t) - 1.4) < 1e-9);
+        CHECK(wow::station::ProductionFactor({}) == 1.0);
+        CHECK(wow::station::RailFactor(false, false) == 1.0 && wow::station::RailFactor(true, false) == 1.5 && wow::station::RailFactor(true, true) == 2.0);
+        CHECK(wow::station::SectorStationCount(8) == 1 && wow::station::SectorStationCount(1) == 0);
+    }
     // a station's heading kept with the editor's scenery
     wow::PlacedObject o{ wow::station::Type, 100, 200, 0 };
     o.extra[0] = 135;

@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 608): the stations' two bonuses
+
+(Round 608, the owner: "excellent work, repo updated, go ahead with step 3, both bonuses as options.") Step 3 of the railway plan done: [Modern] "Station production" and "Reinforcements by
+rail", both off by default (TASKLIST A6e). Next, steps 4 and 5: railways made with a generated map's seed and
+running on from sector to sector (A6f), then stations by rule on every map. Then 7.8's second part (full 3D
+buildings) with the players' bug reports, then Phase 6.
+
 ## Now (round 607): railways as data, stations snapped to them
 
 (Round 607, the owner: "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks / ... both bonuses as options, go ahead with steps 1 and 2".) Steps 1 and 2 of the railway plan done: every

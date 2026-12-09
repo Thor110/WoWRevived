@@ -481,6 +481,7 @@ namespace wow
         std::unique_ptr<Screen> MapBuildingsMenu(int previous); // (round 581)
         std::unique_ptr<Screen> BuildableSceneryMenu(int page); // (round 583)
         std::vector<int> SceneryOff() const;                    // (round 583) [Mods] "Buildable scenery off"
+        void StationOptions(WarMap& map) const;                 // (round 608) the stations' defaults and bonuses
         std::vector<int> buildableScenery;                      // (round 583) WarMap::MapOwnSceneryTypes, kept
         std::unique_ptr<Screen> PodsMenu(int previous);         // (round 577) Pods and research
         warmap::CarryRules Carriers() const;   // (round 564) the carriers' rules from the settings

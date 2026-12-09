@@ -109,7 +109,8 @@ first time the game asks for it (Resources::LoadFile). Its colours are the game'
 beside a railway (core/Railways' lines, read from the map's ground): station::Snap puts its anchor (the booking
 office's middle) 100 world units from the pair of tracks' middle, the platform toward them, turned to the track,
 where the track is straight for its length and the ground under it is clear; X or the wheel takes it to the other
-side.
+side. (Round 608) The war map counts each sector's stations, and pairs of them facing across a line, for the two
+station bonuses (DECISIONS.md round 608).
 
 ## Checked
 

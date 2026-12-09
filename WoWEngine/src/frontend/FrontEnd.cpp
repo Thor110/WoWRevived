@@ -1017,6 +1017,8 @@ namespace wow
             { "Event", "Scenery Rebuilt", false, enginetext::MbEvent, enginetext::MbEventTip },     // (round 582)
             { "Modern", "Build the map's own buildings", false, enginetext::MbBuild, enginetext::MbBuildTip },    // (round 583)
             { "Modern", "Railway stations", true, enginetext::MbStations, enginetext::MbStationsTip },          // (round 606)
+            { "Modern", "Station production", false, enginetext::MbStationWork, enginetext::MbStationWorkTip },   // (round 608)
+            { "Modern", "Reinforcements by rail", false, enginetext::MbRail, enginetext::MbRailTip },
         };
         for (const Row& o : rows)
         {
@@ -1035,6 +1037,19 @@ namespace wow
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
+    }
+
+    // (round 608, the owner: "both bonuses as options") each sector's railway stations as its battle map sets them
+    // out (the game's own maps' four; none with "Railway stations" off, on a made land or in a network match, as
+    // the battle has none there) and the two bonuses, [Modern] "Station production" and "Reinforcements by rail"
+    void FrontEnd::StationOptions(WarMap& map) const
+    {
+        const bool on = !netMatch && ini.GetBool("Modern", "Railway stations", true) && !(playingEarth && playingEarth->lands);
+        std::vector<int> defaults(size_t(warmap::Count()) + 1, 0);
+        if (on)
+            for (int s = 1; s <= warmap::Count(); s++) defaults[size_t(s)] = station::SectorStationCount(warmap::LandOf(s));
+        map.SetStationDefaults(std::move(defaults));
+        map.SetStationBonuses(on && ini.GetBool("Modern", "Station production", false), on && ini.GetBool("Modern", "Reinforcements by rail", false));
     }
 
     // (round 583) [Mods] "Buildable scenery off": the scenery types the Build Lists leave out, a "|" apart
@@ -1428,6 +1443,7 @@ namespace wow
             map->SetBridgesStayBroken(ini.GetBool("Modern", "Bridges stay broken", false));
             map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));    // (round 581)
             map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
+            StationOptions(*map);     // (round 608)
             map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());     // (round 583)
             map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false));
             map->SetBattleOrder(netMatch || ini.GetBool("Modern", "Battle order", true)); map->SetHealthRow(std::clamp(ini.GetInt("Modern", "Health boxes a row", 5), 0, 10)); map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));
@@ -1740,6 +1756,11 @@ namespace wow
         const std::string fallen = map->FallenSceneryText();
         if (fallen.empty()) std::filesystem::remove(scenery, ec);
         else WriteSaveFile(scenery, std::vector<uint8_t>(fallen.begin(), fallen.end()));
+        // (round 608) the sectors' railway stations counted after their battles, SaveGame\<save>.stations
+        const std::filesystem::path stationsFile = SlotFile(playingSlot).string() + ".stations";
+        const std::string stations = map->StationsText();
+        if (stations.empty()) std::filesystem::remove(stationsFile, ec);
+        else WriteSaveFile(stationsFile, std::vector<uint8_t>(stations.begin(), stations.end()));
         WriteDepositsFile(map->DepositsText());     // (round 584) the deposits the editor changed
     }
 
@@ -2006,6 +2027,7 @@ namespace wow
         // other machine has no file of them)
         map->SetSceneryStaysDestroyed(!netMatch && ini.GetBool("Modern", "Scenery stays destroyed", false));
         map->SetSceneryRebuilds(ini.GetBool("Modern", "Rebuild the sector's buildings", false));
+        StationOptions(*map);     // (round 608)
         map->SetBuildScenery(!netMatch && ini.GetBool("Modern", "Build the map's own buildings", false), SceneryOff());  // (round 583)
         map->SetWarMapBuilding(ini.GetBool("Modern", "Building from the war map", false)); // (update 294)
         map->SetBattleOrder(netMatch || ini.GetBool("Modern", "Battle order", true)); map->SetHealthRow(std::clamp(ini.GetInt("Modern", "Health boxes a row", 5), 0, 10)); map->SetEditorBuildLists(ini.GetBool("Editor", "Build lists in the editor", false)); map->SetOtherSideIcons(std::clamp(ini.GetInt("Editor", "Other side's icons", 0), 0, 2)); map->SetBuildListTips(std::clamp(ini.GetInt("Modern", "Build List tips", 1), 0, 2)); res.SetMadeIcons(ini.GetBool("Modern", "Made icons", false)); map->SetSceneryInLists(ini.GetBool("Editor", "Scenery in the Build Lists", false)); map->SetBothSidesLists(std::clamp(ini.GetInt("Modern", "Both sides' Build Lists", 0), 0, 2));  // (round 462)
@@ -2105,6 +2127,13 @@ namespace wow
             map->ReadFallenScenery(std::string((std::istreambuf_iterator<char>(in)), {}));
         }
         else map->ReadFallenScenery("");
+        // (round 608) and the railway stations counted after battles (never a network match's)
+        if (auto kept = netMatch ? std::nullopt : files.Resolve(gamePath + ".stations"))
+        {
+            std::ifstream in(*kept, std::ios::binary);
+            map->ReadStations(std::string((std::istreambuf_iterator<char>(in)), {}));
+        }
+        else map->ReadStations("");
         // (round 584) the deposits the editor changed (never a network match's: both machines have the land's)
         if (!netMatch)
             if (auto kept = files.Resolve(gamePath + ".deposits"))
@@ -2426,6 +2455,8 @@ namespace wow
                                      "Build the map's own buildings" })
                 ini.SetBool("Modern", key, false);
             ini.SetBool("Modern", "Railway stations", true);   // (round 606)
+            ini.SetBool("Modern", "Station production", false);         // (round 608)
+            ini.SetBool("Modern", "Reinforcements by rail", false);
             ini.SetInt("Modern", "Computer player depth", 0);
             ini.SetInt("Modern", "Difficulty", 0);
             ini.SetInt("Tweak", "Pods", 8);                     // (round 437) the pods' rows too
@@ -2888,6 +2919,7 @@ namespace wow
                         // (MODERN, update 249: "Bridges stay broken") and the sector's bridges down now
                         map->SetBrokenBridges(map->BattleSector(), bm->BrokenBridges());
                         map->SetFallenScenery(map->BattleSector(), bm->FallenScenery());    // (round 581)
+                        map->SetStations(map->BattleSector(), bm->StationTally());          // (round 608)
                     }
                 }
             for (Screen* sc : { battleMap.get(), screen.get() })

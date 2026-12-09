@@ -2879,6 +2879,15 @@ namespace wow
         return out;
     }
 
+    station::Tally BattleMap::StationTally() const
+    {
+        std::vector<station::Standing> standing;
+        for (size_t i = 0; i < props.size(); i++)
+            if (props[i].type == station::Type && props[i].alive && !props[i].fell)
+                standing.push_back({ int(props[i].x), int(props[i].y), std::max(0, PropHeading(i)) });
+        return station::Count(standing);
+    }
+
     std::vector<std::pair<int, int>> BattleMap::BrokenBridges() const
     {
         std::vector<std::pair<int, int>> out = bridgesLeftDown;

@@ -7,6 +7,7 @@
 // units, the clock running, and everything the war map does.
 #pragma once
 #include "warmap/Carrying.h"
+#include "core/Station.h"
 #include "core/HudPieces.h"
 #include "core/Skirmish.h"
 #include "game/Command.h"
@@ -519,6 +520,20 @@ namespace wow
         std::string FallenSceneryText() const;
         void ReadFallenScenery(const std::string& text);
         void RebuildScenery(int sector, int hours);
+        // (round 608, the owner: "both bonuses as options") each sector's railway stations: the battle map's own
+        // (station::SectorStationCount, set by the front end, none with the option off, a made land or a network
+        // match) until a battle there with "Scenery stays destroyed" counts what stands at its end; kept beside the
+        // save (SaveGame\<save>.stations, "sector stations pairs" a line). [Modern] "Station production": a sector held
+        // by a Human side makes things faster by station::ProductionFactor; [Modern] "Reinforcements by rail": a
+        // Human side's land unit goes from or to a sector it holds with a station faster (station::RailFactor a leg).
+        void SetStationDefaults(std::vector<int> perSector) { stationDefaults = std::move(perSector); }
+        void SetStationBonuses(bool production, bool rail) { stationProduction = production; stationRail = rail; }
+        station::Tally Stations(int sector) const;
+        void SetStations(int sector, const station::Tally& t);
+        std::string StationsText() const;
+        void ReadStations(const std::string& text);
+        double StationProductionFactor(int sector, bool players) const;
+        bool RailServed(int sector, bool players) const;        // a station there, the side holding it, Human
         const std::vector<BrokenBridge>& BrokenBridges(int sector) const;
         // after a battle: the sector's bridges down now (those already down keep their hours)
         void SetBrokenBridges(int sector, const std::vector<std::pair<int, int>>& places);
@@ -1211,6 +1226,9 @@ namespace wow
         void OrderFromMap(int ref, int type);
         std::map<int, std::vector<BrokenBridge>> brokenBridges;
         bool sceneryStays = false, sceneryRebuilds = false;     // (round 581)
+        std::vector<int> stationDefaults;                        // (round 608) by sector
+        std::map<int, station::Tally> stationTally;
+        bool stationProduction = false, stationRail = false;
         std::map<int, std::vector<FallenPiece>> fallenScenery;
         void RebuildBridges(int sector, int hours);
         bool forfeited = false;     // byte_4E9B94: the battle map's key building lost with no battle on (0x48ACEF)
@@ -1292,6 +1310,7 @@ namespace wow
             int targetX = 0, targetY = 0;
         };
         float PixelsPerHour(const Counter& k) const; // how far a counter goes in a game hour
+        float RouteHours(const Counter& k, const std::vector<int>& path) const;   // (round 608) its length at its speed, by rail
         int CrewOf(const Counter& k) const;          // the men its objects carry
         std::vector<int> FindRoute(int from, int to, const std::vector<int>& group, std::string* why = nullptr) const;
         std::vector<int> PlanRoute(const std::vector<int>& group, int sector, std::string* why = nullptr) const;

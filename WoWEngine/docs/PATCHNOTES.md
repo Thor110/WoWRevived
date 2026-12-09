@@ -8,6 +8,20 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-608 (round 608, v0.3.5 update 608)
+
+- **Railway station bonuses** (the owner: "excellent work, repo updated, go ahead with step 3, both bonuses as options."), two options on The map's buildings, off by default:
+  **Station production**: a sector held by the Humans builds 10% faster for each railway station standing in it,
+  and 10% more for each pair facing each other across a line. **Reinforcements by rail**: Human land units move
+  half again as fast on the war map from or to a sector their side holds with a station, twice as fast between two.
+  The Martians run no trains, so neither bonus is theirs. With Scenery stays destroyed, stations built or destroyed
+  in a battle count from then on (kept in SaveGame\<save>.stations).
+- Underneath: station::Count (pairs: half a turn apart, within 320), ProductionFactor, RailFactor,
+  SectorStationCount; BattleMap::StationTally; WarMap::Stations, SetStations, StationsText / ReadStations,
+  StationProductionFactor (in Produce), RailServed and RouteHours (StartRoute and the attack label);
+  FrontEnd::StationOptions. Checked in a loaded Human game: each station sector's production 1.1; 8 to 4 60.8 hours
+  to 40.6, 8 to 10 53.5 to 26.7; the options off, or the Martians, unchanged.
+
 ## WoWEngine-update-607 (round 607, v0.3.5 update 607)
 
 - **Railway stations snap to the railway** (the owner: "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks"): placing a station (the battle map editor's

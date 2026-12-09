@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 608) The map's buildings: Station production and Reinforcements by rail on. A Human campaign holding
+  sector 8 and 10: a unit sent from 8 to 10 arrives in about half the usual time (the attack label too), from 8 to 4
+  in about two thirds; a factory in sector 8 builds a little faster. Off, or playing the Martians: the usual times.
+  With Scenery stays destroyed, a battle in sector 8 that burns the station: afterwards 8 no longer speeds anything.
 - [ ] (round 607) A battle in sector 8, 10, 16 or 19: the station stands beside the pair of tracks, square to them.
   Build a Railway Platform (the battle map editor's scenery list, or the battle's Build List with the map's own
   buildings): the ghost is red away from a railway and snaps green beside one, turned to it; X or the mouse wheel

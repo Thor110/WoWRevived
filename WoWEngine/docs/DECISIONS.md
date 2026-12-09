@@ -2399,6 +2399,25 @@ answers. Each round adds what its conversation settled.
   (custom campaigns from the Discord forum) may move to a later phase; it stays 6.1 in V034-PLAN.md for now, marked as
   possibly moving. The work goes on with the rest of Phase 5.
 
+## Round 608
+
+(The owner: "excellent work, repo updated, go ahead with step 3, both bonuses as options."; earlier: "having a station on both sides of every track could offer its own bonus to the economy as well" and "both bonuses as options".)
+
+- **Two options, both off by default** (they change the game's balance, as the other Modern Gameplay rules that do),
+  on The map's buildings page with Railway stations, and only with it on.
+- **Station production**: a sector's production (its factories' and construction vehicles' building, as the
+  resource ratios speed it) goes 10% faster for each station standing there and 10% more for each pair, two
+  stations facing each other across one pair of tracks ("a pair more"). One station: 1.1 times; a pair: 1.3.
+- **Reinforcements by rail**: on the war map, a land unit's leg from or to a sector its side holds with a station
+  goes half again as fast for each end so served, twice as fast between two such sectors (sectors 8 and 10, 16 and
+  19 on the game's own map). The route's time is set as it starts, the attack label's hours with it.
+- **The Humans only** (the engine's reading, open to change): the Martians run no trains, so neither bonus is
+  theirs, nor a Martian-held sector's; a civil war's two Human sides both have them.
+- **Which stations count**: the battle map's own (the game's four sectors, one each) until a battle there with
+  "Scenery stays destroyed" counts what stands at its end, stations built or knocked down in it included; kept
+  beside the save (SaveGame\<save>.stations). Without "Scenery stays destroyed" every battle sets the map's own out
+  again, so those are what count. A made land (a Multiverse earth's lands=) has none yet, and a network match none.
+
 ## Round 607
 
 (The owner: "my thinking was that its rotation should snap to the railway track itself ... If they are placeable, detectable and we can determine their rotation, then snapping the model to them at a fixed distance to ensure the platform sits next to the pair of tracks should be easy enough."; then "that also means stations can't be built away from a railway track, so it should show red everywhere except a point it can snap to / users should also be able to rotate it to place it on either side of the tracks"; "having a station on both sides of every track could offer its own bonus to the economy as well / Yes I believe they are all always double and I don't know if they can be drawn as single? But if they can we can just take note of it for now. / Yes generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected rather than separate pieces, ie : the tracks all connect to each other as best as they can as it can't be absolute the way things are currently due to the square/rectangle nature of the battlemap vs the whatever shape of the warmaps sectors."; then "so for a single track system the given painted track would have to be reused or cut in half accordingly / both bonuses as options, go ahead with steps 1 and 2".)

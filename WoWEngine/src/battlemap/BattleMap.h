@@ -842,6 +842,8 @@ namespace wow
         // (round 581, V034-PLAN.md 5.13, "Scenery stays destroyed") the sector's scenery down at the battle's end, the
         // fallen before and what fell in it: type, x, y on the war map's scale, as setup.fallenScenery came in
         std::vector<std::array<int, 3>> FallenScenery() const;
+        // (round 608) the railway stations standing at the end, as the war map counts them for its bonuses
+        station::Tally StationTally() const;
         // (round 583, V034-PLAN.md 5.13) [Modern] "Build the map's own buildings": a scenery piece the player built,
         // set down at once (BattlePlaceScenery's), kept on the sector's list as -type with Scenery stays destroyed
         bool PlaceBuiltScenery(int type, int x, int y);
