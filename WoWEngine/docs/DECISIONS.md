@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 621
+
+- **The owner, on the loose files in WoWEngine/maps: "LAND22 is / was a fix to a hole in the terrain"**, then: "yes to 1 / for 2 don't we actually now need the larger versions to swap/repack in and out for the original executables MAPS.WoW? / 3 is a maybe until we work out the specifics of what to do here / if they are identical, they aren't the ones we needed, what do you think is the best solution here? / I also noticed that the new WoWLauncher doesn't offer any of the options the previous one did for when users want to use the original executable / So we need to plan this all carefully"
+  What was dug up: LAND22.CLS differs from the disc's in nine height bytes (rows 73-80, columns 148-149 of
+  the ridge in South Wales, 1 raised to 253), the hole the README's pictures show; the 60 HMIN / MMIN minimaps are
+  the disc's, byte for byte, kept as the "regular" half of WoWRevived's Larger Minimaps (its launcher swapped whole
+  archives, MAPS-Regular.WoW and MAPS-Larger.WoW); the larger half isn't in the repository; MODERN.md's "re-encoded
+  minimaps" is wrong; and the original executable never reads a loose map file, so the loose LAND22.CLS has
+  only ever fixed WoW Engine. Done now (1): the hole is a MapRepairs repair like sector 8's fork, so the installer
+  and WoWLauncher put it in MAPS.WoW for the original game too (the result is WoWRevived's LAND22.CLS byte for
+  byte). The rest (the larger minimaps for the original, the old launcher's options for the original, MODERN.md's
+  line) is planned in TASKLIST.md "Phase O" before any of it is built, as the owner asked.
+
 ## Round 620
 
 - **The owner: "there is still a slight mark from where it as but it is 99% gone"** The mark was the fork block's dark outline (texel 7) and a few bare patches beside the switch

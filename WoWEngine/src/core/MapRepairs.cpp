@@ -62,6 +62,35 @@ namespace wow::maprepairs
                           bare, changed, shared);
             return note;
         }
+
+        // (round 621) land22's hole: nine vertices of the ridge in South Wales (rows 73-80, columns 148-149) at height
+        // 1 (the sea's level) where every vertex round them is 237-253, so the ground has a pit to the bottom there; set
+        // to 253, as the ridge's own vertices beside them are, which is WoWRevived's LAND22.CLS (its fix, byte for
+        // byte: those nine bytes are all it changed). Taken as land22's only when the vertices round the nine are the
+        // ridge's; a map already right is left as it is.
+        std::string RepairLand22Hole(std::vector<uint8_t>& cls)
+        {
+            constexpr size_t Header = 0x44;
+            constexpr int W = 176;
+            static constexpr int Hole[9][2] = { { 73, 149 }, { 74, 149 }, { 75, 148 }, { 75, 149 }, { 76, 148 },
+                                                { 76, 149 }, { 77, 148 }, { 78, 148 }, { 80, 148 } };
+            if (cls.size() < Header + size_t(W) * W) return {};
+            uint32_t width = 0, height = 0;
+            for (int b = 0; b < 4; b++) { width |= uint32_t(cls[size_t(b)]) << (8 * b); height |= uint32_t(cls[size_t(4 + b)]) << (8 * b); }
+            if (width != uint32_t(W) || height != uint32_t(W)) return {};
+            auto at = [&](int row, int col) -> uint8_t& { return cls[Header + size_t(row) * W + size_t(col)]; };
+            // the ridge round it: the vertices either side, all high
+            for (int row = 72; row <= 81; row++)
+                for (int col : { 147, 150 })
+                    if (at(row, col) < 200) return {};
+            int fixed = 0;
+            for (const auto& v : Hole)
+                if (at(v[0], v[1]) == 1) { at(v[0], v[1]) = 253; fixed++; }
+            if (fixed == 0) return {};
+            char note[120];
+            std::snprintf(note, sizeof note, "LAND22.CLS: the hole in South Wales's ridge filled (%d vertices)", fixed);
+            return note;
+        }
     }
 
     std::string Repair(std::string_view name, std::vector<uint8_t>& cls, const std::vector<uint8_t>& atm)
@@ -69,6 +98,7 @@ namespace wow::maprepairs
         try
         {
             if (Base(name) == "LAND08.CLS") return RepairLand08Fork(cls, atm);
+            if (Base(name) == "LAND22.CLS") return RepairLand22Hole(cls);
         }
         catch (const std::exception&) {}        // (not a map this reads: left as it is)
         return {};

@@ -241,6 +241,31 @@ TEST("multiverse: islands on a wide canvas are joined by sea, the earth's size a
 // every half cell a patch inside the file, and its patches drawable rows
 #include "core/LandMaker.h"
 #include "core/TerrainView.h"
+// (round 621, core/MapRepairs.h) sector 22's hole: the nine sunken vertices raised to the ridge's, once
+#include "core/MapRepairs.h"
+TEST("maprepairs: land22's hole filled once, other maps untouched")
+{
+    std::vector<uint8_t> cls(0x44 + size_t(176) * 176 + 64, 0);
+    cls[0] = 176;
+    cls[4] = 176;
+    for (size_t i = 0; i < size_t(176) * 176; i++) cls[0x44 + i] = 240;
+    const int hole[9][2] = { { 73, 149 }, { 74, 149 }, { 75, 148 }, { 75, 149 }, { 76, 148 }, { 76, 149 }, { 77, 148 }, { 78, 148 }, { 80, 148 } };
+    for (const auto& v : hole) cls[0x44 + size_t(v[0]) * 176 + size_t(v[1])] = 1;
+    const std::vector<uint8_t> atm;
+    auto other = cls;
+    CHECK(wow::maprepairs::Repair("LAND21.CLS", other, atm).empty());
+    CHECK(other == cls);
+    auto fixed = cls;
+    CHECK(!wow::maprepairs::Repair("maps\\land22.cls", fixed, atm).empty());
+    for (const auto& v : hole) CHECK_EQ(int(fixed[0x44 + size_t(v[0]) * 176 + size_t(v[1])]), 253);
+    size_t changed = 0;
+    for (size_t i = 0; i < cls.size(); i++) changed += cls[i] != fixed[i];
+    CHECK_EQ(changed, size_t(9));
+    auto again = fixed;
+    CHECK(wow::maprepairs::Repair("LAND22.CLS", again, atm).empty());
+    CHECK(again == fixed);
+}
+
 // (round 619, core/MapRepairs.h) a map's own patches repainted in place: the texels asked for changed where they're
 // drawn, everything else in the file as it was, and a second pass that changes nothing changes no byte
 TEST("landmaker: RepaintCls changes the texels asked for and nothing else")

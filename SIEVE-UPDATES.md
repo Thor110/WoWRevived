@@ -337,3 +337,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 618 | 618 (the engine at 383) | - | - | WoWEngine only: a sector is the winner's as the battle is decided on the battle map, so the winner's constructors can build there at once. |
 | 619 | 619 (the engine at 383) | - | - | WoWEngine and the installer: sector 8's railway fork, a faded block in the original map, given its gravel in LAND08.CLS itself (MAPS.WoW at install, or as the map loads). |
 | 620 | 620 (the engine at 383) | - | - | WoWEngine, WoWLauncher and the installer: sector 8's fork outline repaired too; MAPS.WoW repaired on update. |
+| 621 | 621 (the engine at 383) | - | - | WoWEngine, WoWLauncher and the installer: sector 22's hole put in MAPS.WoW; Phase O (the original executable from the new launcher) planned. |

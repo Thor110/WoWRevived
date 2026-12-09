@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-621 (round 621, v0.3.5 update 621)
+
+- **Sector 22's hole for the original game too** (the owner: "LAND22 is / was a fix to a hole in the terrain"):
+  WoWRevived's fix for the hole in South Wales was a loose file, which only WoW Engine reads. The installer, and
+  WoWLauncher after an update, now put it in MAPS\MAPS.WoW itself, so the original executable has it too.
+- Planned, not built yet: the original game's options in the new WoWLauncher, and its larger minimaps (TASKLIST.md
+  "Phase O").
+- Underneath: core/MapRepairs' land22 repair (the nine sunken ridge vertices; the result is WoWRevived's
+  LAND22.CLS byte for byte).
+
 ## WoWEngine-update-620 (round 620, v0.3.5 update 620)
 
 - **Sector 8's railway fork, the last mark** (the owner: "there is still a slight mark from where it as but it is

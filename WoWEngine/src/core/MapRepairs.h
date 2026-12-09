@@ -11,6 +11,10 @@
 // line 300 pixels further down it (the line's own way), the rails and sleepers left as the original drew them.
 // (round 620) WoWLauncher runs RepairArchive too, through Installer::RepairMaps, each time it starts after an update,
 // so a release dropped over an older install repairs the original game's maps as well.
+//
+// (round 621) land22 (sector 22, South Wales): a hole in its ground, nine vertices of a ridge at the sea's height;
+// raised to the ridge's, as WoWRevived's LAND22.CLS has them (until now a loose file in MAPS, which the original
+// executable never reads, so only WoW Engine had the fix).
 
 #include <cstdint>
 #include <filesystem>

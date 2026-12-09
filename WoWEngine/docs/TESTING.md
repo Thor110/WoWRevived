@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 621) After a fresh install, or the new release dropped over an older one and WoWLauncher started
+  once, play the original game in sector 22 (South Wales): no hole in the ridge. WoWLauncher's log: "Maps: LAND22.CLS
+  ..." the first time.
 - [ ] (round 620) Drop the new release over an install made before round 619 and start WoWLauncher once: then
   the original game's sector 8 fork is gravel with no mark round it (WoWLauncher's log: "Maps: LAND08.CLS ..."), and
   WoWEngine's too.

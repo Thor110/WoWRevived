@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 621): sector 22's hole for the original game too; the original executable planned
+
+(Round 621, the owner's notes.) Sector 22's hole is filled in MAPS.WoW by the installer and WoWLauncher, so the
+original game has it too. What the original executable needs from the new launcher (its options, the larger
+minimaps) is planned in TASKLIST.md "Phase O", waiting on the owner's choices.
+
 ## Now (round 620): the fork's last mark; the maps repaired on update
 
 (Round 620, the owner's notes.) The fork's dark outline given its gravel too; WoWLauncher repairs MAPS.WoW when it

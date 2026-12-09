@@ -323,3 +323,4 @@ new lines go at the end.
 - After winning an attack you can now build in the sector straight away on the battle map (an HQ first): the Build List no longer stays the beaten side's until you leave.
 - Sector 8's railway fork no longer shows a faded brown block (a mistake in the original's map): the installer fixes the map file itself, so the original game shows it right too.
 - Sector 8's railway fork: the last faint mark round it is gone, and WoWLauncher now fixes the map file when it updates an older install, so the original game gets the fix without reinstalling.
+- Sector 22's hole in South Wales is now fixed for the original game too: the fix goes into the map archive itself (before, only WoW Engine saw it).

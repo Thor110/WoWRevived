@@ -297,6 +297,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   given its gravel in LAND08.CLS (core/MapRepairs: installer and as the map loads). Done round 619.
 - [x] M13. (Round 620, the owner: "there is still a slight mark ... Also as an update fix for new versions") the
   fork's outline repaired too; WoWLauncher repairs MAPS.WoW on each update. Done round 620.
+- [x] M14. (Round 621, the owner: "LAND22 is / was a fix to a hole in the terrain") sector 22's hole put in
+  MAPS.WoW for the original game too (core/MapRepairs). Done round 621.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.
@@ -1171,6 +1173,46 @@ probed for their true ranges, LENS.md "One ini for both executables".)
 
 **The owner's** (whenever they come): the player's report (0c), hand checks (1), London's lorries, frames of the
 original, play-tests and Windows checks (35), filming and the trailers (36).
+
+## Phase O: the original executable from the new WoWLauncher (round 621, planned, waiting on the owner)
+
+The owner: "I also noticed that the new WoWLauncher doesn't offer any of the options the previous one did for when
+users want to use the original executable ... So we need to plan this all carefully". Nothing here is built until
+the owner has chosen.
+
+What the old launcher (WoWLauncher/Form1.cs, Form2.cs) offered, where it kept it, and the new one today:
+
+| Old launcher | Where (WoWRevived.ini, which the patched WoW.exe reads through RegistryRedirect) | New WoWLauncher |
+|---|---|---|
+| Start Human / Martian | runs WoW_patched.exe | yes ("Play with: the original game") |
+| Resolution | [Screen] "Size", and the four backgrounds moved into DAT | the backgrounds yes (round 420); no way to pick the size |
+| Full screen | "Full Screen" | no |
+| Difficulty (Easy to Extreme, Custom) | "Difficulty" and the [Tweak] values it sets | no |
+| Fog of war | [Battle] "EnableFogOfWar" | no |
+| Enemy visible on the war map | [Debug] "Enemy Visible" | no |
+| Music keeps playing out of focus | [Volume] "CD-Focus" | no |
+| Enhanced Assets | 129 sprites moved between DAT and DAT-EXTRA\HD | no (WoW Engine has its own [Modern] "Enhanced assets", read in place) |
+| Larger Minimaps | MAPS.WoW swapped with MAPS-Larger.WoW / MAPS-Regular.WoW; 24 px counters from DAT-EXTRA\UNITS | no, and the larger minimaps aren't in the repository |
+| Advanced (Form2) | [Tweak] max units, max boats, pod interval, AI hours, strengths; [Battle] damage divisor; [Research] open rates; turrets | no |
+| Keyboard shortcuts | the patch DLLs' key bindings | no |
+| Tools (WoWViewer), the manual | | the manual yes; WoWViewer no |
+| Network version | "Enable Network Version" (WoW_network.exe) | no |
+
+- [ ] O1. An "Original game options" page in WoWLauncher, there when "Play with" is the original game (Windows):
+  a row for each of the table's settings, written to the same WoWRevived.ini keys (many WoW Engine reads too, so
+  the two stay one set of settings), fitting 640 x 480, in the five languages (EngineText).
+- [ ] O2. The original's file swaps done as round 420's backgrounds are: put in just before WoW_patched.exe
+  starts, taken out before WoW Engine starts (Enhanced Assets into DAT; the 24 px counters with the larger minimaps).
+- [ ] O3. The larger minimaps for the original: the 60 HMIN / MMIN entries replaced inside MAPS.WoW (unpacked and
+  packed again as MapRepairs does, every other entry byte for byte) instead of WoWRevived's two whole archives; the
+  regular ones put back from WoWEngine/maps (the disc's own bytes, which is what that folder is for). WoW Engine keeps
+  the regular ones (its HUD scale does the job; the owner, update 226), which the loose copies in MAPS already give it.
+- [ ] O4. Where the larger minimaps come from (the owner to choose): (a) WoWRevived's own, from its release's
+  MAPS-Larger.WoW, kept in WoWEngine/maps/larger; (b) made from the regular ones at twice the size when needed
+  (nothing to keep; looks as WoWRevived's appear to, doubled); (c) drawn again from each battle map's ground at
+  twice the size (sharper, but not the original's look).
+- [ ] O5. MODERN.md's "re-encoded minimaps" corrected once O3 / O4 settle what WoWEngine/maps holds and why.
+- [ ] O6. Then: the loose LAND22.CLS can go from a release (MapRepairs does it in MAPS.WoW for both executables).
 
 ## The guiding principle (round 394, the owner)
 
