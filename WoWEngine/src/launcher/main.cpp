@@ -19,6 +19,7 @@
 #include "core/Zip.h"
 #include "install/Installer.h"
 #include "install/Shrink.h"
+#include "launcher/OriginalOptions.h"
 #include "launcher/Ui.h"
 #include "platform/Launch.h"
 #include "platform/Video.h"
@@ -792,7 +793,7 @@ namespace
     // never moves anything. So before the original starts, the size its WoWRevived.ini names ([Screen] "Size") has
     // its four copied into DAT (a file there kept as .previous once), the copies listed in DAT\WoWLauncher-sizes.txt;
     // before WoW Engine starts they're taken away again and the kept ones put back, so each executable sees its own.
-    const char* const SizedBackgrounds[] = { "humanbd.spr", "martbd.spr", "legal1.spr", "legal2.spr" };
+    // (round 623: the files themselves listed by launcher/OriginalOptions' FilesForOriginal)
 
     void UndoOriginalSizes(const fs::path& game)
     {
@@ -820,49 +821,25 @@ namespace
         UndoOriginalSizes(game);
         std::error_code ec;
         const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
-        std::ofstream list;
-        // a file copied into DAT for the original (one already there kept as .previous once), and listed
-        auto put = [&](const fs::path& from, const char* name) {
-            if (!fs::exists(from / name, ec)) return;
-            if (!list.is_open()) list.open(game / "DAT" / "WoWLauncher-sizes.txt");
-            const fs::path to = game / "DAT" / name;
+        // (round 623) everything the original needs in DAT for this start (launcher/OriginalOptions: the resolution's
+        // backgrounds and war map, Enhanced Assets, the larger minimaps' counters), each one already there kept as
+        // .previous once, listed for UndoOriginalSizes
+        const std::vector<wow::launcher::original::Put> files = wow::launcher::original::FilesForOriginal(game, base);
+        if (files.empty()) return;
+        std::ofstream list(game / "DAT" / "WoWLauncher-sizes.txt");
+        for (const auto& f : files)
+        {
+            const fs::path to = game / "DAT" / f.as;
             if (fs::exists(to, ec))
             {
                 fs::path kept = to;
                 kept += ".previous";
                 if (!fs::exists(kept, ec)) fs::rename(to, kept, ec);
             }
-            fs::copy_file(from / name, to, fs::copy_options::overwrite_existing, ec);
-            list << name << "\n";
-        };
-        auto extra = [&](const std::string& folder) {
-            for (const fs::path& p : { base / "dat" / "extra" / folder, game / "dat" / "extra" / folder, game / "DAT" / "extra" / folder })
-                if (fs::is_directory(p, ec)) return p;
-            return fs::path();
-        };
-        std::string size = ReadSetting(game, "Screen", "Size", "640,480");
-        for (char& c : size) if (c == ',') c = 'x';
-        if (size != "640x480")
-        {
-            const fs::path from = extra(size);
-            if (from.empty()) SDL_Log("No backgrounds for %s for the original: it shows the 640 x 480 ones", size.c_str());
-            else
-            {
-                for (const char* name : SizedBackgrounds) put(from, name);
-                SDL_Log("The original's screen backgrounds for %s put in DAT", size.c_str());
-            }
+            fs::copy_file(f.from / f.name, to, fs::copy_options::overwrite_existing, ec);
+            list << f.as << "\n";
         }
-        // (round 622) Larger minimaps: the unit counters drawn on them at 24 pixels, as WoWRevived's old launcher had
-        // them (DAT-EXTRA\UNITS then, dat\extra\UNITS now), for the original only
-        if (ReadSetting(game, "Launcher", "Larger minimaps", "0") == "1")
-        {
-            const fs::path from = extra("UNITS");
-            if (!from.empty())
-            {
-                for (const char* name : { "hu-cnt24.spr", "MA-CNT24.SPR" }) put(from, name);
-                SDL_Log("The larger minimaps' unit counters put in DAT");
-            }
-        }
+        SDL_Log("The original's files put in DAT: %zu (its resolution's, Enhanced Assets, the larger minimaps' counters)", files.size());
     }
 
     // (round 420, the owner: "extract the new launcher into the old installations" and have it update the install) a
@@ -909,6 +886,7 @@ int main(int argc, char** argv)
     bool openTidy = false;
     bool openNotes = false;
     bool openGuides = false, getHdMovies = false;
+    int openOriginal = 0;       // (round 623) 1 the original game's options, 2 its Advanced page
     bool installScreen = false;
     for (int i = 1; i < argc; i++)
     {
@@ -922,6 +900,8 @@ int main(int argc, char** argv)
         else if (arg == "--options") openOptions = true;      // (round 399: open on the Options page)
         else if (arg == "--notes") { openOptions = true; openNotes = true; }   // (round 419: open on the patch notes)
         else if (arg == "--guides") { openOptions = true; openGuides = true; } // (round 419: open on the guides)
+        else if (arg == "--original-options") { openOptions = true; openOriginal = 1; }   // (round 623)
+        else if (arg == "--original-advanced") { openOptions = true; openOriginal = 2; }
         else if (arg == "--get-hd-movies") getHdMovies = true;   // (round 430: the HD movies fetched at once, for scripts)
     }
     // WoWRevived's updated text for each language is in "resources" beside the programs (a build run where it was
@@ -1001,7 +981,29 @@ int main(int argc, char** argv)
             // original game's options, a page over the picture: up to 21 rows, 20 apart, under its heading
             ui::Box originalRows[21];
             for (int i = 0; i < 21; i++) originalRows[i] = { 12, 32 + i * 20, 400, 19 };
-            bool originalScreen = false;
+            bool originalScreen = openOriginal != 0;
+            wow::launcher::original::Page originalPage = openOriginal == 2 ? wow::launcher::original::Page::Advanced : wow::launcher::original::Page::Main;
+            int stepDir = 1;            // (round 623) 1 the left button or the wheel up, -1 the right button or down
+            bool stepBig = false;       // Shift: ten steps
+            // the resolutions the original can be given: the old launcher's that this display has, then its larger
+            std::vector<std::string> originalResolutions;
+            {
+                std::vector<std::pair<int, int>> modes;
+                int count = 0;
+                if (SDL_DisplayMode** list = SDL_GetFullscreenDisplayModes(SDL_GetPrimaryDisplay(), &count))
+                {
+                    for (int i = 0; i < count; i++) modes.emplace_back(list[i]->w, list[i]->h);
+                    SDL_free(list);
+                }
+                originalResolutions = wow::launcher::original::Resolutions(modes);
+            }
+            // WoWViewer, the old launcher's Tools button: in the game's folder or beside the launcher
+            auto toolsPath = [&](const fs::path& game) {
+                std::error_code ec;
+                for (const fs::path& p : { game / "WoWViewer.exe", fs::path(SDL_GetBasePath() ? SDL_GetBasePath() : ".") / "WoWViewer.exe" })
+                    if (fs::exists(p, ec)) return p;
+                return fs::path();
+            };
             std::string tidied;     // (round 590) what Tidy the install did, in place of the page's heading
             bool optionsScreen = openOptions;
             // (round 598, the owner: the Tidy or shrink box "is so large I can't see all of the text or even the buttons
@@ -1259,11 +1261,18 @@ int main(int argc, char** argv)
                 }
                 else if (launcher && optionsScreen && originalScreen)
                 {
-                    // (round 622) the original game's options: each row says what it is, a click changes it
-                    const bool larger = ReadSetting(target, "Launcher", "Larger minimaps", "0") == "1";
-                    boxes = { &originalRows[0], &quitButton };
-                    enabled = { true, true };
-                    labels = { std::string("Larger minimaps (the battle map's, twice the size): ") + (larger ? "on" : "off"), "Back" };
+                    // (round 622) the original game's options: each row says what it is, a click changes it (round
+                    // 623: all of the old launcher's, launcher/OriginalOptions, and its Advanced page)
+                    const fs::path manual = MissingManual(target).empty() ? ManualPath(target) : fs::path();
+                    const auto rows = wow::launcher::original::Rows(target, originalPage, originalResolutions, toolsPath(target), manual);
+                    boxes.clear(); enabled.clear(); labels.clear();
+                    for (size_t i = 0; i < rows.size() && i < 21; i++)
+                    {
+                        boxes.push_back(&originalRows[i]);
+                        enabled.push_back(rows[i].enabled);
+                        labels.push_back(rows[i].label);
+                    }
+                    boxes.push_back(&quitButton); enabled.push_back(true); labels.push_back("Back");
                 }
                 else if (launcher && optionsScreen && tidyScreen)
                 {
@@ -1377,6 +1386,7 @@ int main(int argc, char** argv)
                                 return;
                             }
                         }
+                        wow::launcher::original::ApplyDifficultyForSide(target, human);   // (round 623, as the old launcher's Start)
                         PrepareOriginalSizes(target);       // (round 420) its screen backgrounds for its size
                         {
                             // (round 622) Larger minimaps in its MAPS\MAPS.WoW, or the regular ones back (only when
@@ -1419,19 +1429,38 @@ int main(int argc, char** argv)
                     }
                     if (launcher && optionsScreen && originalScreen)
                     {
-                        if (index + 1 == int(boxes.size())) { originalScreen = false; return; }    // Back
-                        if (index == 0)
+                        namespace orig = wow::launcher::original;
+                        if (index + 1 == int(boxes.size()))     // Back: from Advanced to the page, from the page out
                         {
-                            // (round 622) Larger minimaps: only the setting here; the swap itself is made as the
-                            // original starts (startGame), so WoW Engine's files are never touched by the choice
-                            const bool larger = ReadSetting(target, "Launcher", "Larger minimaps", "0") == "1";
-                            WriteSetting(target, "Launcher", "Larger minimaps", larger ? "0" : "1");
+                            if (originalPage == orig::Page::Advanced) originalPage = orig::Page::Main;
+                            else originalScreen = false;
+                            return;
+                        }
+                        // only the settings here; the files are moved as the original starts (startGame), so WoW
+                        // Engine's are never touched by a choice (round 622)
+                        switch (orig::Step(target, originalPage, index, stepDir, stepBig, originalResolutions))
+                        {
+                        case orig::Action::OpenAdvanced: originalPage = orig::Page::Advanced; break;
+                        case orig::Action::OpenTools:
+                        {
+                            const fs::path tool = toolsPath(target);
+                            std::error_code ec;
+                            const std::string previous = fs::current_path(ec).string();
+                            fs::current_path(target, ec);
+                            if (!tool.empty() && !LaunchDetached({ tool.string() }))
+                                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WoWLauncher", ("WoWViewer couldn't be started:\n" + tool.string()).c_str(), video.Window());
+                            fs::current_path(previous, ec);
+                            break;
+                        }
+                        case orig::Action::OpenManual: OpenFile(ManualPath(target)); break;
+                        case orig::Action::None: break;
                         }
                         return;
                     }
                     if (launcher && optionsScreen && labels[size_t(index)].rfind("The original game's options", 0) == 0)
                     {
                         originalScreen = true;
+                        originalPage = wow::launcher::original::Page::Main;
                         return;
                     }
                     if (launcher && optionsScreen && tidyScreen)
@@ -1689,13 +1718,19 @@ int main(int argc, char** argv)
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
                     case SDL_EVENT_MOUSE_BUTTON_UP:
                     {
-                        if (event.button.button != SDL_BUTTON_LEFT || !video.ToGame(event.button.x, event.button.y, x, y)) break;
+                        // (round 623) the right button steps a row of the original game's options back
+                        const bool rightStep = event.button.button == SDL_BUTTON_RIGHT && launcher && optionsScreen && originalScreen;
+                        if ((event.button.button != SDL_BUTTON_LEFT && !rightStep) || !video.ToGame(event.button.x, event.button.y, x, y)) break;
                         int hit = -1;
                         for (size_t i = 0; i < boxes.size(); i++) if (enabled[i] && boxes[i]->Contains(x, y)) hit = int(i);
                         if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) pressed = hit;
                         else
                         {
-                            if (hit >= 0 && hit == pressed) activate(hit);
+                            stepDir = rightStep ? -1 : 1;
+                            stepBig = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+                            if (hit >= 0 && hit == pressed && !(rightStep && hit + 1 == int(boxes.size()))) activate(hit);
+                            stepDir = 1;
+                            stepBig = false;
                             pressed = -1;
                         }
                         break;
@@ -1703,6 +1738,23 @@ int main(int argc, char** argv)
                     case SDL_EVENT_MOUSE_WHEEL:
                         if (notesScreen) scrollNotes(event.wheel.y > 0 ? -3 : 3);
                         if (guidesScreen) guidesScroll = std::clamp(guidesScroll + (event.wheel.y > 0 ? -1 : 1), 0, std::max(0, int(guides.size()) - GuidesShown));
+                        if (launcher && optionsScreen && originalScreen && event.wheel.y != 0)
+                        {
+                            // (round 623) the wheel over a row of the original game's options steps it (not Back, nor a
+                            // row that opens something)
+                            for (size_t i = 0; i + 1 < boxes.size(); i++)
+                                if (enabled[i] && boxes[i]->Contains(mouseX, mouseY))
+                                {
+                                    const bool opens = originalPage == wow::launcher::original::Page::Main && (i == 3 || i >= 9);
+                                    if (opens) break;
+                                    stepDir = event.wheel.y > 0 ? 1 : -1;
+                                    stepBig = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+                                    activate(int(i));
+                                    stepDir = 1;
+                                    stepBig = false;
+                                    break;
+                                }
+                        }
                         break;
                     case SDL_EVENT_KEY_DOWN:
                         if (notesScreen && (event.key.key == SDLK_UP || event.key.key == SDLK_DOWN)) scrollNotes(event.key.key == SDLK_UP ? -1 : 1);
@@ -1710,6 +1762,7 @@ int main(int argc, char** argv)
                         else if (event.key.key == SDLK_ESCAPE && notesScreen) notesScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && guidesScreen) guidesScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && tidyScreen) tidyScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE && originalScreen && originalPage == wow::launcher::original::Page::Advanced) originalPage = wow::launcher::original::Page::Main;
                         else if (event.key.key == SDLK_ESCAPE && originalScreen) originalScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
                         else if (event.key.key == SDLK_ESCAPE) running = false;
@@ -1761,10 +1814,16 @@ int main(int argc, char** argv)
                 else if (launcher && optionsScreen && originalScreen)
                 {
                     // (round 622) the page's heading and, under its rows, what they do
-                    p.Text("The original game's options (WoW_patched.exe)", 12, 12, ui::Colour::Text);
-                    const std::string about = "Made as the original game starts and undone before WoW Engine does, so WoW Engine "
-                                              "never sees them. Larger minimaps: MAPS\\MAPS.WoW's mini-maps swapped for the ones "
-                                              "in MAPS\\extra\\larger, and the 24 pixel unit counters to match.";
+                    const bool advanced = originalPage == wow::launcher::original::Page::Advanced;
+                    p.Text(advanced ? "The original game's Advanced settings" : "The original game's options (WoW_patched.exe)", 12, 12, ui::Colour::Text);
+                    const std::string about = advanced
+                        ? "Left click or the wheel up raises a value, the right button or the wheel down lowers it; Shift by ten. "
+                          "Any change makes the difficulty Custom. These are WoWRevived.ini's own settings, so WoW Engine "
+                          "reads most of them too. The turret limit is changed in OBJ.ojd."
+                        : "Left click to change a row, the right button or the wheel to step back. The files the original needs "
+                          "(its resolution's backgrounds and war map, Enhanced assets, the larger minimaps) are put in as it "
+                          "starts and taken out before WoW Engine starts. The settings are WoWRevived.ini's own, shared with "
+                          "WoW Engine where it has the same one (the resolution, the difficulty's values, fog, Enhanced assets).";
                     int y = 32 + 20 * (int(boxes.size()) - 1) + 6;
                     for (const std::string& line : ui::Painter::Wrap(about, 400)) { p.Text(line, 12, y, ui::Colour::GreyText); y += 17; }
                 }

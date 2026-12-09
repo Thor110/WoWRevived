@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 623
+
+- **The owner: "the original game page should bring across all of the old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never working."** So the page has each of them: resolution, full screen,
+  difficulty and its Advanced values, fog, enemies seen, music out of focus, Enhanced assets, Larger minimaps,
+  Restore, Tools and the manual, writing the same WoWRevived.ini keys as the old launcher (one set of settings: WoW
+  Engine reads the ones it shares, as it always has, from the same file). Its file moves are made just before the
+  original starts and undone before WoW Engine starts, never when a row is clicked. Not brought: the network version,
+  the keyboard shortcuts.
+- **The owner: "I also deleted the maps folder as I believe we don't need them anymore."** Right: WoWEngine/maps' 60 minimaps were the disc's own (only the
+  swap-back copies) and LAND22.CLS is put right in MAPS.WoW by core/MapRepairs. Without them, WoWLauncher keeps the
+  archive's own minimaps loose in MAPS before the larger go in, and can halve a larger one back to the regular
+  picture if none is left; maps/extra/larger stays (the larger ones).
+
 ## Round 622
 
 - **The owner: "the larger ones shouldn't override the original for the new engine so they can sit in an extra folder / so go with b / yes to 3 / for 2 the original game page should bring across all of the old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never working."**

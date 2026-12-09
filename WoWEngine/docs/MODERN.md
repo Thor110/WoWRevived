@@ -1069,11 +1069,10 @@ A sound sample can be replaced by a loose file, as a DAT file can (README-SOUNDS
   - `dat/extra/HD`: the Enhanced Assets set (129 sprites: the war map's panels, buttons, counters, calendar and
     so on, scaled up and back down; docs/ODDITIES.md, update 158).
   - `dat/extra/UNITS`: the 24 pixel counter sheets.
-  - `maps`: the sector 22 terrain fix (`LAND22.CLS`, which core/MapRepairs now also puts in MAPS.WoW, round 621)
-    and the 60 regular minimaps, the disc's own bytes (not re-encoded, as this line said until round 622): the
-    "regular" half of the original game's Larger Minimaps, which WoWLauncher puts back into MAPS.WoW with the option
-    off; loose files in `MAPS` since update 140. `maps/extra/larger`: the larger half, made from them at twice the
-    size (round 622), which only WoWLauncher reads.
+  - `maps`: until round 623, the sector 22 terrain fix (`LAND22.CLS`, which core/MapRepairs puts in MAPS.WoW
+    since round 621) and the 60 regular minimaps, the disc's own bytes (not re-encoded, as this line said until
+    round 622); the owner took them away in round 623. `maps/extra/larger`: the original game's Larger Minimaps, made
+    from them at twice the size (round 622), which only WoWLauncher reads.
   How the engine should offer these (repacked into the archives by the installer, or picked at run time by an
   option) is for this stage; the owner: "we will look into it when we get that far". Nothing in the engine reads
   the `extra` or `warmap` folders yet.

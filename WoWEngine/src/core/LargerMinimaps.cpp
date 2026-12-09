@@ -70,6 +70,21 @@ namespace wow::minimaps
         return packed ? ffuh::Compress(bytes) : bytes;
     }
 
+    std::vector<uint8_t> Halved(const std::vector<uint8_t>& spr)
+    {
+        const bool packed = ffuh::IsCompressed(spr);
+        const IndexedImage in = Sprite(packed ? ffuh::Decompress(spr) : spr).Decode();
+        IndexedImage out;
+        out.width = in.width / 2;
+        out.height = in.height / 2;
+        out.pixels.resize(size_t(out.width) * size_t(out.height));
+        for (int y = 0; y < out.height; y++)
+            for (int x = 0; x < out.width; x++)
+                out.pixels[size_t(y) * size_t(out.width) + size_t(x)] = in.pixels[size_t(y * 2) * size_t(in.width) + size_t(x * 2)];
+        std::vector<uint8_t> bytes = EncodeSprite(out);
+        return packed ? ffuh::Compress(bytes) : bytes;
+    }
+
     int MakeLarger(const fs::path& regular, const fs::path& larger)
     {
         std::error_code ec;
@@ -106,10 +121,17 @@ namespace wow::minimaps
             std::vector<uint8_t> big = largerFile.empty() ? std::vector<uint8_t>() : ReadFile(largerFile);
             if (regular.empty())
             {
-                // no loose regular copy: the archive's own is the regular one unless it is already the larger
-                if (!big.empty() && e.bytes == big) { r.left++; continue; }
-                if (!larger) continue;     // (already regular, nothing to put back)
-                regular = e.bytes;
+                // no loose regular copy: the archive's own is the regular one unless it is already the larger; then
+                // (round 623: the release no longer carries the loose regular ones) it is the larger one halved, every
+                // other pixel, which is the regular picture exactly (the larger is each of its pixels made four)
+                if (!big.empty() && e.bytes == big)
+                {
+                    if (larger) continue;
+                    try { regular = Halved(big); }
+                    catch (const std::exception&) { r.left++; continue; }
+                }
+                else if (!larger) continue;     // (already regular, nothing to put back)
+                else regular = e.bytes;
                 fs::create_directories(regularDir, ec);
                 if (!WriteFile(regularDir / base, regular)) throw std::runtime_error("couldn't keep " + (regularDir / base).string());
                 r.kept++;

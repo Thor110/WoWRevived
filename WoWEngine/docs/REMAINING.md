@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 623): every one of the old launcher's options for the original game
+
+(Round 623, the owner's choice.) WoWLauncher's page of the original game's options has all of the old launcher's
+settings but the network version and the keyboard shortcuts, with its Advanced page. Phase O is done but for the
+in-play check on Windows (TESTING.md).
+
 ## Now (round 622): the original game's larger minimaps
 
 (Round 622, the owner's choices.) WoWLauncher's new page of the original game's options begins with Larger

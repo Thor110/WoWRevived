@@ -325,3 +325,4 @@ new lines go at the end.
 - Sector 8's railway fork: the last faint mark round it is gone, and WoWLauncher now fixes the map file when it updates an older install, so the original game gets the fix without reinstalling.
 - Sector 22's hole in South Wales is now fixed for the original game too: the fix goes into the map archive itself (before, only WoW Engine saw it).
 - WoWLauncher now has a page of options for the original game (Options, The original game's options, when you play with the original). First on it: Larger Minimaps is back, doubling the battle map's mini-map in the original game. WoW Engine isn't affected.
+- WoWLauncher's page for the original game now has every option the old launcher had (except the network version and keyboard shortcuts): resolution, full screen, difficulty and the Advanced settings, fog of war, enemies on the war map, music out of focus, Enhanced Assets, Larger Minimaps, Tools and the manual.

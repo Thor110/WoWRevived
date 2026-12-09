@@ -266,6 +266,7 @@ namespace wow::settingstable
         { "Main", "Skip", "0", "Start straight at Start New Campaign." },
         // [Screen]
         { "Screen", "Size", "1920,1080", "The screen size (width,height), from Display Settings. Left out: the desktop's resolution on the first start." },
+        { "Screen", "Support screen size", "640,480", "(round 623) The original game's menus' size, written with Size by WoWLauncher's original game options." },
         { "Screen", "Scroll Border", "4", "How near the screen's edge (in pixels) the mouse scrolls the maps, full screen (32 in a window)." },
         { "Screen", "BPP", "16", "The original's colour depth box (only with Original Display Settings; the engine always draws in full colour)." },
         { "Screen", "Scroll Speed", "40", "How fast the maps scroll." },

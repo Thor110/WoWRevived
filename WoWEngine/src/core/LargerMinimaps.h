@@ -8,6 +8,8 @@
 // starts with Larger Minimaps on, the archive's regular entries are swapped for the larger ones (SwapArchive);
 // with it off, back again. WoW Engine is never affected: its loose regular copies come before the archive.
 // An entry that is neither the regular nor the larger copy (a mod's own map, from a package) is left alone.
+// (Round 623: the release no longer carries the loose regular ones, the owner having taken WoWEngine/maps away; the
+// archive's own are kept loose in MAPS as the larger go in, and a larger one with no regular copy left is halved.)
 
 #include <cstdint>
 #include <filesystem>
@@ -21,6 +23,8 @@ namespace wow::minimaps
     bool IsMinimap(std::string_view name);
     // the sprite at twice its width and height, each pixel made four; packed (FFUH) as the input was
     std::vector<uint8_t> Doubled(const std::vector<uint8_t>& spr);
+    // (round 623) the other way: every other pixel, the regular picture again from a larger one
+    std::vector<uint8_t> Halved(const std::vector<uint8_t>& spr);
     // every mini-map in `regular` doubled into `larger`, unless there already; how many were made
     int MakeLarger(const std::filesystem::path& regular, const std::filesystem::path& larger);
 

@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 623) WoWLauncher on Windows, Play with the original game, Options, The original game's options: change
+  the resolution (and a larger one, which writes ddraw.ini), full screen (with a ddraw.dll from WoWRevived), the
+  difficulty, fog, enemies seen, Enhanced assets and the Advanced values; then start each side: the original shows
+  each, with its war map at 1600 wide and more. Start WoW Engine afterwards: its own files as before (DAT has no
+  copies left; WoWLauncher's log: "The original's files put in DAT" then "taken out").
 - [ ] (round 622) WoWLauncher on Windows, Play with the original game: Options, The original game's options, Larger
   minimaps on, then start a Human game and go into a battle: the mini-map is twice the size and its unit counters
   the larger ones. WoWLauncher's log: "Maps: 60 mini-maps made the larger ones". Turn it off and start again: the

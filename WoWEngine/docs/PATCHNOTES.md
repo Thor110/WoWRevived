@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-623 (round 623, v0.3.5 update 623)
+
+- **The original game's options, all of them** (the owner: "the original game page should bring across all of the
+  old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never
+  working."): WoWLauncher's page for the original game now has the old launcher's resolution (with the larger
+  sizes through ddraw.ini), full screen, difficulty presets, fog of war, enemies on the war map, music out of focus,
+  Enhanced assets, Larger minimaps, Restore, Tools (WoWViewer) and the manual, and an Advanced page with every value
+  of its old Advanced window (the turret build limit included). Left click changes a row, the right button or the
+  wheel steps back, Shift by ten.
+- The files the original needs for its resolution (backgrounds and war map) and for Enhanced assets go into DAT just
+  before it starts and come out before WoW Engine starts, as its backgrounds and counters already did.
+- The loose minimaps are gone from the release (the owner: "I also deleted the maps folder as I believe we don't
+  need them anymore."): WoWLauncher keeps the archive's own as the larger ones go in, and can halve a larger one back
+  to the regular picture.
+- Underneath: launcher/OriginalOptions (Rows, Step, Restore, ApplyDifficultyForSide, FilesForOriginal, the turret
+  limit), minimaps::Halved, `WoWLauncher --original-options` / `--original-advanced`.
+
 ## WoWEngine-update-622 (round 622, v0.3.5 update 622)
 
 - **Larger Minimaps for the original game** (the owner: "the larger ones shouldn't override the original for the new

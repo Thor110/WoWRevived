@@ -326,6 +326,17 @@ TEST("minimaps: larger ones swapped into the archive and back, byte for byte")
     const std::vector<uint8_t> back((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
     f.close();
     CHECK(back == archive);
+    // (round 623) no loose regular copy left and the archive holding the larger one: put back halved, the same picture
+    fs::remove(dir / "HMIN01.SPR");
+    write(dir / "MAPS.WoW", wow::WriteKat({ { "HMIN01.SPR", big } }));
+    CHECK_EQ(wow::minimaps::SwapArchive(dir / "MAPS.WoW", false, dir, dir / "extra" / "larger").swapped, 1);
+    {
+        wow::Archive a(dir / "MAPS.WoW");
+        const wow::IndexedImage again = wow::Sprite(wow::ffuh::Decompress(a.Read(0, true))).Decode();
+        CHECK_EQ(again.width, 5);
+        CHECK(again.pixels == small.pixels);
+    }
+    CHECK(fs::exists(dir / "HMIN01.SPR"));
     fs::remove_all(dir);
 }
 
