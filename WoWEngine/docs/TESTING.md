@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 616) With WoW Engine's options off (Game Options' button), play a war map until its music starts, open
+  the menu with Escape and close it with Resume Campaign: the track plays on. The same in a battle. Sound Control
+  (options on) shows "Music plays on past the menus"; off, closing the menu stops the track as the original did.
 - [ ] (round 615) Start New Campaign: clear the name and press Begin Campaign (and Enter): nothing happens, the button's
   tooltip says to name the campaign; type one character and it begins. An old save with no name still loads.
 - [ ] (round 615) On the war map with the music playing (or the CD Player's, or a battle's track still going after a

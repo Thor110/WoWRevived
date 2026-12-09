@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 616
+
+- **The owner: "built, updated and tested, but the music still cancels in both the battlemap and warmap when closing the pause menu."** The owner's log showed why round 615's fix never ran: on a first start the game is in "the
+  original game only" (WoW Engine's options off), which turns [Modern] "Music holds as the original" on, and round
+  615 kept the original's stop behind that setting. The menus' music now has its own setting, [WoW Engine] "Music
+  plays on past the menus" (on by default, in Sound Control). It is in [WoW Engine], which the options switch and the
+  presets don't change, so the music plays on with WoW Engine's options off too. "Music holds as the original" still
+  holds the music between tracks as the original did.
+
 ## Round 615
 
 - **The owner: "I can save a game with no save name, I don't think the original game accepts that, or rather it doesn't let you put in less than one character / it can however load these games, but for the sake of it, we may as well ensure the player names their saves".** Begin Campaign (and Enter in the name box) is refused while the

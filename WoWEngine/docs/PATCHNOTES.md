@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## Update 616
+
+- Closing the war map's or battle map's menu now leaves the music playing with WoW Engine's options off too (the
+  first start's "original game only"), where round 615's fix didn't reach. New option in Sound Control: Music plays
+  on past the menus (on by default; [WoW Engine] "Music plays on past the menus" in WoWRevived.ini).
+- Underneath: FrontEnd::MusicPlaysOn reads its own [WoW Engine] setting instead of [Modern] "Music holds as the
+  original"; texts 2610-2611.
+
 ## WoWEngine-update-615 (round 615, v0.3.5 update 615)
 
 - **Campaigns must have a name** (the owner: "I can save a game with no save name, I don't think the original game

@@ -788,6 +788,11 @@ namespace wow
             if (battleMap || inBattle) battleMusicTimer = 1;
             else if (ActiveWarMap()) musicTimer = 1;
         });
+        // (round 616, the owner: "the music still cancels in both the battlemap and warmap when closing the pause
+        // menu") a track playing plays on as the maps' menus close; off, the step runs as the original's does
+        if (ModernOn())
+            m->AddCheck(enginetext::SnMusicOn, ini.GetBool("WoW Engine", "Music plays on past the menus", true),
+                [this](Button& b) { ini.SetBool("WoW Engine", "Music plays on past the menus", b.value != 0); }, enginetext::SnMusicOnTip);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();                               // 0x42EBE0 on the bottom button
         return m;
@@ -3099,7 +3104,8 @@ namespace wow
             // (round 615, the owner: "the CD music still stops playing when I close the pause menu in the warmap, this
             // is probably the same for the battlemap as well") the step kept only the map's own tracks, so a battle's
             // track still going on the war map, or the CD Player's, stopped as the menu closed. Now closing a menu
-            // never stops what's playing: the step comes back as it ends (unless "Music holds as the original")
+            // never stops what's playing: the step comes back as it ends (unless [WoW Engine] "Music plays on past the menus"
+            // is off: round 616, as WoW Engine's options off turn "Music holds as the original" on)
             if ((current == CmdWarMapMenu || current == WarMap::ResearchCommand) && warMap)
             {
                 Show(std::move(warMap));
@@ -4429,7 +4435,8 @@ namespace wow
     // (round 615) a track playing, whichever it is, plays on: the timer set to bring the step back as it ends
     bool FrontEnd::MusicPlaysOn(int& timer)
     {
-        if (!ini.GetBool(SoundSection, "CD", true) || ini.GetBool("Modern", "Music holds as the original", false)) return false;
+        // (round 616: its own setting, not "Music holds as the original", which WoW Engine's options off turn on)
+        if (!ini.GetBool(SoundSection, "CD", true) || !ini.GetBool("WoW Engine", "Music plays on past the menus", true)) return false;
         if (!music.Playing() || music.Finished() || music.Paused()) return false;
         const uint32_t left = music.LengthMs() > music.PositionMs() ? music.LengthMs() - music.PositionMs() : 0;
         timer = int(left / 1000 + 1) * 30;

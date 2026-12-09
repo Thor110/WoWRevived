@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 616): music past the menus, with the original's options
+
+(Round 616, the owner's report.) Round 615's fix was skipped with WoW Engine's options off (the first start's
+"original game only"), which turns "Music holds as the original" on. It now has its own setting, on by default.
+Open as in round 614.
+
 ## Now (round 615): campaigns named; music past the menus
 
 (Round 615, the owner's notes.) A campaign can't begin without a name (at least one character), as in the original;

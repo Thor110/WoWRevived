@@ -417,7 +417,8 @@ The original's music steps stop a track they find playing and then hold the musi
 CD's position left part way: update 265); in a skirmish this stopped the battle's music as the battle began. Now a
 map's own track plays on and its step comes back as it ends, and a battle moves on to the battle's tracks at once.
 `[Modern] "Music holds as the original" = 1` keeps the original's way. The music can always be turned off: Sound, the
-music box. (docs/FINAL.md M1.)
+music box. (docs/FINAL.md M1.) Closing the war map's or battle map's menu leaves any track playing whatever that
+setting says (round 616): `[WoW Engine] "Music plays on past the menus"` = 0 (Sound Control) brings back the menu's stop.
 
 ### Placement hologram (round 497)
 
