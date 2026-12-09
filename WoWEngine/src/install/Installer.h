@@ -8,7 +8,8 @@
 //   3. rips the music (tracks 2-5 of each disc) to the folders the _inmm wrapper reads, named after the disc:
 //      the Human disc's to Music-Human\NN TrackNN.wav, the Martian disc's to Music-Martian\NN TrackNN.wav
 //   4. writes the language into WoWRevived.ini, [WoW Engine] "Language" (no side marker: WoWLauncher runs WoWEngine with --human or --martian)
-//   5. checks that every file the engine needs is there
+//   5. (round 619) puts right the original's own mistakes in its battle maps, in MAPS\MAPS.WoW (core/MapRepairs)
+//   6. checks that every file the engine needs is there
 #pragma once
 #include "install/Disc.h"
 
@@ -45,6 +46,7 @@ namespace wow::install
         bool humanDisc = false, martianDisc = false; // which discs were copied
         bool musicMissing = false;                   // some or all of the music couldn't be ripped
         std::vector<std::string> changed;            // (round 422) files a disc of another language's release replaced
+        std::vector<std::string> repaired;           // (round 619, core/MapRepairs.h) the original's maps put right
     };
 
     // Throws std::runtime_error on a failure that stops the install (can't write the target folder, ...).
@@ -54,6 +56,10 @@ namespace wow::install
     // inserted (in any order), then Finish.
     void CopyDisc(Disc& disc, const InstallOptions& options, const Progress& progress, InstallResult& result);
     void Finish(const InstallOptions& options, InstallResult& result);
+    // (round 619, core/MapRepairs.h) the original's own mistakes in its battle maps put right in the game folder's
+    // MAPS\MAPS.WoW, so the original game draws them right too (sector 8's railway fork); Finish does it, and
+    // wowinstall-cli --repair-maps for a folder installed before. A map already right is left as it is.
+    void RepairMaps(const std::filesystem::path& target, InstallResult& result);
 
     // WoWRevived's updated text (docs/MODERN.md "The game's text"): the folder that holds TEXT-EN.ojd, TEXT-FR.ojd,
     // TEXT-DE.ojd, TEXT-IT.ojd and TEXT-ES.ojd, set once by the program (WoWLauncher: its "resources" folder).

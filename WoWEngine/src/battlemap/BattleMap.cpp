@@ -11,6 +11,7 @@
 #include "core/Random.h"
 #include "core/Crumb.h"
 #include "core/Fractal.h"
+#include "core/MapRepairs.h"
 #include <optional>
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -66,7 +67,12 @@ namespace wow
         // WLandscape::CreateTerrain (0x47B900): maps\<name>, its extension swapped for .atm
         std::string base = s.mapName;
         if (auto dot = base.rfind('.'); dot != std::string::npos) base.resize(dot);
-        Terrain t = Terrain::Load(Need(res, "maps\\" + base + ".cls"), Need(res, "maps\\" + base + ".atm"));
+        std::vector<uint8_t> clsBytes = Need(res, "maps\\" + base + ".cls"), atmBytes = Need(res, "maps\\" + base + ".atm");
+        // (round 619) the original's own mistakes in its maps put right (as the installer does to MAPS.WoW), for a
+        // game folder installed before: sector 8's railway fork
+        if (const std::string note = maprepairs::Repair(base + ".cls", clsBytes, atmBytes); !note.empty())
+            SDL_Log("Battle map: %s", note.c_str());
+        Terrain t = Terrain::Load(clsBytes, atmBytes);
         // (update 304: [Tweak] "Max Slope For Building On" and the no-build border from the settings, 0x47B4A0; the
         // engine had made every landscape with their defaults)
         // (round 373, the battle map editor) the ground as it was edited, its patches made again from its own

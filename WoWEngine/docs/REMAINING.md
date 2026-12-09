@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 619): sector 8's railway fork drawn properly
+
+(Round 619, the owner's report.) The faded block at the fork of sector 8's railways is given its gravel in the map
+file itself (the installer's MAPS.WoW, or as the map loads). Open as in round 614.
+
 ## Now (round 618): build in a sector as soon as the battle is won
 
 (Round 618, the owner's report.) After an attack won on the battle map, the constructors' Build List was the

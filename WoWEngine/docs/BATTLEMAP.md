@@ -334,6 +334,17 @@ wide), then every line's two tracks again (88 wide, the middle 12 each side left
 other's rails over the gravel, as the original's diamond crossings (the Cotswolds') do. The tracks' place was measured
 on sector 8's: 14 to 42 world units from the bed's middle.
 
+(Round 619, "Sector 8's railway fork") Sector 8's own fork (land08) is drawn in its ground as a block the
+junction's rails and sleepers (texel 128) were laid on with nothing between them: texel 96 where the rest of the line
+has its gravel, a flat parallelogram along the track that shows faded at every hour. Its cells are the bed's type
+like the rest of the line, and its patches are its own (no half cell shares them), so it's the art, not the patch
+map. core/MapRepairs gives those 96 texels the gravel of the same line 300 pixels further down it (237 down the
+picture), the rails and sleepers untouched; landmaker::RepaintCls writes each patch that changes again at the end of
+the patch data (its offset moved), every other byte of the file as it was. The installer repairs MAPS\MAPS.WoW so the
+original game draws it right too (the archive written back byte for byte but for LAND08.CLS), and the battle map
+repairs the map as it reads it for a folder installed before. The block is found by its texels (a 9 x 9 window at
+least 60% 96 and 128), so a map already repaired, or not the original's, is left as it is.
+
 ## Scenery (`dat\<sector>.nsb`, `core/Scenery`, `core/IsoObject`)
 
 With `[Debug] "Load scenery"` on (the default, 0x4F73F1), EnterBattleMap loads `dat\<sector>.nsb` into the world's

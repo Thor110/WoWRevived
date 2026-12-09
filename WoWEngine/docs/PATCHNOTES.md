@@ -8,6 +8,17 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-619 (round 619, v0.3.5 update 619)
+
+- **Sector 8's railway fork** (the owner: "a patch of railway track that is rendering oddly in sector 8 ... right
+  where the two directions of track cross over / fork"): the faded brown block in the original map is given the line's gravel
+  between its rails and sleepers, which stay as drawn. Not a setting.
+- The installer puts it right in MAPS\MAPS.WoW itself, so the original game shows it right too; for a folder
+  installed before, WoWEngine repairs it as the map loads, and `wowinstall-cli --repair-maps <game folder>` repairs
+  the file.
+- Underneath: core/MapRepairs and landmaker::RepaintCls (the map's own patches rewritten, the rest of the file
+  byte for byte).
+
 ## WoWEngine-update-618 (round 618, v0.3.5 update 618)
 
 - **Build as soon as the battle is won** (the owner: "after a battle, constructors can still not build a HQ or any

@@ -293,6 +293,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   is placed from the mouse on the picture as the screens change. Done round 617.
 - [x] M11. (Round 618, the owner: "constructors can still not build a HQ or any buildings ... after winning a battle
   in the battlemap") the sector is the winner's as the battle is decided. Done round 618.
+- [x] M12. (Round 619, the owner: "a patch of railway track that is rendering oddly in sector 8") land08's fork
+  given its gravel in LAND08.CLS (core/MapRepairs: installer and as the map loads). Done round 619.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.

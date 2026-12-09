@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 619) A battle in sector 8: where the railway from the bridge meets the line from the west (by the
+  river, north of the depot), the track is gravel with rails and sleepers, no flat brown block. And after
+  `wowinstall-cli --repair-maps <game folder>` (or a fresh install) the original game shows the same.
 - [ ] (round 618) Attack a sector with a construction vehicle among the attackers and win: on the "Attack
   Successful!" box choose to stay, open the vehicle's Build List: the side's buildings (the HQ first) can be ordered.
 - [ ] (round 617) At 1920 x 1080 (or any size above 640 x 480), rest the mouse on the war map and press Escape: the

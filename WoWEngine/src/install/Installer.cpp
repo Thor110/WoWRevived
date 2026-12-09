@@ -15,6 +15,8 @@
 #include "core/GameFiles.h"
 #include "core/EngineText.h"
 #include "core/TextOjd.h"
+#include "core/Archive.h"
+#include "core/MapRepairs.h"
 
 #include <algorithm>
 #include <cctype>
@@ -592,12 +594,28 @@ namespace wow::install
         return true;
     }
 
+    void RepairMaps(const std::filesystem::path& target, InstallResult& result)
+    {
+        std::error_code ec;
+        for (const auto& dir : std::filesystem::directory_iterator(target, ec))
+        {
+            if (!dir.is_directory() || !wow::EqualsNoCase(dir.path().filename().string(), "MAPS")) continue;
+            for (const auto& f : std::filesystem::directory_iterator(dir.path(), ec))
+                if (wow::EqualsNoCase(f.path().filename().string(), "MAPS.WoW"))
+                {
+                    try { for (const std::string& n : wow::maprepairs::RepairArchive(f.path())) result.repaired.push_back(n); }
+                    catch (const std::exception& e) { result.warnings.push_back(std::string("The maps weren't repaired: ") + e.what()); }
+                }
+        }
+    }
+
     void Finish(const InstallOptions& options, InstallResult& result)
     {
         CopyExtras(options.target);         // (before the text, which takes the folder away when it's done)
         CopyLanguageText(options.target);
         DocumentSettings(options.target);   // (update 248) every setting's description and default in WoWRevived.ini
         RemoveInstallerShortcut(options.target);    // (round 381: its job is done)
+        RepairMaps(options.target, result);     // (round 619)
         wow::GameFiles files(options.target);
         if (!result.humanDisc) result.warnings.push_back("The Human disc wasn't copied, so its music (Music-Human) is missing.");
         if (!result.martianDisc) result.warnings.push_back("The Martian disc wasn't copied, so its music (Music-Martian) is missing.");

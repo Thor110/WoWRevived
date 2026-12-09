@@ -335,3 +335,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 616 | 616 (the engine at 383) | - | - | WoWEngine only: the music plays on past the war map's and battle map's menus with WoW Engine's options off too; [WoW Engine] "Music plays on past the menus" (on, in Sound Control). |
 | 617 | 617 (the engine at 383) | - | - | WoWEngine only: the pointer stays where the mouse is as the war map's and battle map's menus open and close on pictures larger than 640 x 480. |
 | 618 | 618 (the engine at 383) | - | - | WoWEngine only: a sector is the winner's as the battle is decided on the battle map, so the winner's constructors can build there at once. |
+| 619 | 619 (the engine at 383) | - | - | WoWEngine and the installer: sector 8's railway fork, a faded block in the original map, given its gravel in LAND08.CLS itself (MAPS.WoW at install, or as the map loads). |

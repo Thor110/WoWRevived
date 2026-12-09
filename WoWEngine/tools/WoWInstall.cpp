@@ -1,6 +1,8 @@
 // wowinstall-cli - the command line version of WoWLauncher's installer: sets up a game folder from the original Human and Martian discs, or images of them.
 //
 //   wowinstall-cli --drives                                  list the optical drives
+//   wowinstall-cli --repair-maps <game folder>               (round 619) the original's battle map mistakes put right
+//                                                            in an install made before (MapRepairs: sector 8's fork)
 //   wowinstall-cli <game folder> [<disc>] [<disc>] [options] install (no disc: use whatever is in the drives)
 //     <disc> is a drive or mounted disc (D:\, /media/cdrom, /dev/sr0), an .iso, or a .cue (with its .bin)
 //     --no-music   don't rip the music tracks
@@ -26,6 +28,7 @@ static int Usage()
 {
     std::fprintf(stderr,
         "usage: wowinstall-cli --drives\n"
+        "       wowinstall-cli --repair-maps <game folder>\n"
         "       wowinstall-cli <game folder> [<disc>] [<disc>] [--no-music] [--no-shrink]\n"
         "       <disc>: a drive or mounted disc, an .iso, or a .cue\n");
     return 2;
@@ -51,6 +54,15 @@ int main(int argc, char** argv)
                 std::printf("\n");
             }
             return 0;
+        }
+        if (argc == 3 && std::string(argv[1]) == "--repair-maps")
+        {
+            InstallResult result;
+            RepairMaps(argv[2], result);
+            for (const auto& c : result.repaired) std::printf("repaired: %s\n", c.c_str());
+            for (const auto& w : result.warnings) std::printf("warning: %s\n", w.c_str());
+            if (result.repaired.empty() && result.warnings.empty()) std::printf("nothing to repair\n");
+            return result.warnings.empty() ? 0 : 1;
         }
         if (argc < 2) return Usage();
 
@@ -156,6 +168,7 @@ int main(int argc, char** argv)
         }
         for (const auto& w : result.warnings) std::printf("warning: %s\n", w.c_str());
         for (const auto& c : result.changed) std::printf("changed: %s\n", c.c_str());
+        for (const auto& c : result.repaired) std::printf("repaired: %s\n", c.c_str());
         for (const auto& m : result.missing) std::printf("missing: %s\n", m.c_str());
         std::printf(result.missing.empty() ? "The game is installed in %s\n" : "The install in %s is incomplete\n", options.target.string().c_str());
         return result.missing.empty() ? 0 : 1;

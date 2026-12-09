@@ -241,6 +241,53 @@ TEST("multiverse: islands on a wide canvas are joined by sea, the earth's size a
 // every half cell a patch inside the file, and its patches drawable rows
 #include "core/LandMaker.h"
 #include "core/TerrainView.h"
+// (round 619, core/MapRepairs.h) a map's own patches repainted in place: the texels asked for changed where they're
+// drawn, everything else in the file as it was, and a second pass that changes nothing changes no byte
+TEST("landmaker: RepaintCls changes the texels asked for and nothing else")
+{
+    wow::landmaker::Land land = wow::landmaker::MakeLand(0x619ull, 41, 33, 0);
+    wow::landmaker::Ground ground;
+    ground.width = 800;
+    ground.height = 800;
+    ground.texels.resize(size_t(800) * 800);
+    ground.water.assign(ground.texels.size(), 0);
+    uint32_t r = 12345;
+    for (auto& v : ground.texels) { r = r * 1103515245u + 12345u; v = uint8_t(20 + ((r >> 16) % 50)); }
+    const auto cls = wow::landmaker::WriteCls(land, ground, 7, 1);
+    const auto atm = wow::landmaker::WriteAtm(land);
+    const wow::Terrain t = wow::Terrain::Load(cls, atm);
+    const wow::landmaker::Ground before = wow::landmaker::GroundImage(t);
+    auto inside = [](int x, int y) { return x >= 200 && x < 400 && y >= 100 && y < 300; };
+    int changed = 0, shared = 0;
+    const auto out = wow::landmaker::RepaintCls(cls, t, [&](int x, int y, uint8_t was) -> uint8_t {
+        return inside(x, y) && was == 30 ? uint8_t(200) : was;
+    }, &changed, &shared);
+    CHECK(changed > 0);
+    CHECK(out.size() > cls.size());
+    CHECK(std::equal(cls.begin(), cls.begin() + 0x44 + std::ptrdiff_t(t.header[15]), out.begin()));     // header, heights, patch map
+    const wow::Terrain u = wow::Terrain::Load(out, atm);
+    const wow::landmaker::Ground after = wow::landmaker::GroundImage(u);
+    CHECK_EQ(after.width, before.width);
+    CHECK_EQ(after.height, before.height);
+    size_t wrong = 0, turned = 0;
+    for (int y = 0; y < before.height; y++)
+        for (int x = 0; x < before.width; x++)
+        {
+            const size_t i = size_t(y) * size_t(before.width) + size_t(x);
+            const uint8_t want = inside(x, y) && before.texels[i] == 30 ? 200 : before.texels[i];
+            if (after.texels[i] != want) wrong++;
+            turned += after.texels[i] == 200;
+        }
+    CHECK(turned > 0);
+    if (shared == 0) CHECK_EQ(wrong, size_t(0));
+    int again = 0;
+    const auto twice = wow::landmaker::RepaintCls(out, u, [&](int x, int y, uint8_t was) -> uint8_t {
+        return inside(x, y) && was == 30 ? uint8_t(200) : was;
+    }, &again);
+    CHECK_EQ(again, 0);
+    CHECK(twice == out);
+}
+
 TEST("landmaker: a made land's CLS reads back whole, its patches inside the file")
 {
     wow::landmaker::Land land = wow::landmaker::MakeLand(0x51EEDull, 61, 47, 25);

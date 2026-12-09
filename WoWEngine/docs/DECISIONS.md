@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 619
+
+- **The owner: "I also just noticed a patch of railway track that is rendering oddly in sector 8 it appears faint, faded or as if it has something on top of it, it is right where the two directions of track cross over / fork / it seems to render oddly in the original as well so it isn't an original issue but should be fixed if possible and not be a setting"** The fork in land08's ground (the map's own pre-drawn patches) is a block where the
+  junction's rails and sleepers were drawn on bare ground: texel 96 between the sleepers where the rest of the line has
+  its gravel. A first try laid track over it from the traced lines, but it picked the wrong gap (the river crossing)
+  and its strips didn't line up; the owner: "the patch work train tracks in your screenshots looks very strange ...
+  none of the track pieces are aligned accordingly / so we might be better off looking at the true underlying cause".
+  So only the bare texels change, each taking the gravel of the same line further down it, and every rail and sleeper
+  stays where the original drew it. The owner: "I wonder if it is possible to patch the actual map file for this
+  during the installation process and thus make the fix compatible with the original game as well": the installer
+  repairs MAPS\MAPS.WoW in place (wowinstall-cli --repair-maps for an install made before), and the engine repairs
+  the map as it reads it, so an older install is right in WoWEngine without reinstalling. Not an option, as asked.
+
 ## Round 618
 
 - **The owner: "built, updated and tested, cursor stays put now".** Round 617's fix stands.

@@ -12,6 +12,7 @@
 #pragma once
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <span>
 #include <utility>
 #include <vector>
@@ -73,6 +74,13 @@ namespace wow::landmaker
                                         const std::vector<int16_t>* shifts = nullptr);
     // the projected top of a map's ground (GroundImage's y = 0)
     int GroundTop(const Terrain& cls);
+    // (round 619) the CLS's own patches repainted: every texel of every half cell passed through `repaint` (its x and
+    // y in GroundImage's picture, and the texel), a patch that changes written again at the end of the patch data
+    // (its offset moved there, its old bytes left unused), the rest of the file as it was: the heights, the patch
+    // map and every other patch byte for byte. A patch more than one half cell draws is left alone (`shared` counts
+    // them), `changed` the patches written again.
+    std::vector<uint8_t> RepaintCls(const std::vector<uint8_t>& cls, const Terrain& t, const std::function<uint8_t(int, int, uint8_t)>& repaint,
+                                    int* changed = nullptr, int* shared = nullptr);
     // the ATM bytes: the land's own
     inline std::vector<uint8_t> WriteAtm(const Land& land) { return land.atm; }
     // the slope part of a cell's ATM byte from its corners' heights, as the original's maps have it (round 537, measured

@@ -599,6 +599,89 @@ namespace wow::landmaker
         return top;
     }
 
+    std::vector<uint8_t> RepaintCls(const std::vector<uint8_t>& cls, const Terrain& t, const std::function<uint8_t(int, int, uint8_t)>& repaint,
+                                    int* changed, int* shared)
+    {
+        if (changed) *changed = 0;
+        if (shared) *shared = 0;
+        constexpr size_t HeaderBytes = 0x44;
+        const TerrainTiles tiles = TerrainTiles::Load(t);
+        const int w = t.width, h = t.height;
+        const int32_t cell = int32_t(t.header[9]), rowStep = int32_t(t.header[10]), hs = int32_t(t.header[11]);
+        const int hOff = int32_t(t.header[12]);
+        const size_t offsAt = HeaderBytes + t.header[15];
+        if (offsAt + tiles.offsets.size() * 4 > cls.size()) return cls;
+        // the same picture GroundImage draws: its corners' projected y, the top at 0
+        auto proj = [&](int row, size_t v) { return ((Mul(row, rowStep) - Mul(int32_t(t.heights[v] & tiles.heightMask), hs)) >> 16) - hOff; };
+        int top = 1 << 30;
+        for (int row = 0; row < h; row++)
+            for (int col = 0; col < w; col++) top = std::min(top, proj(row, size_t(row) * size_t(w) + size_t(col)));
+        std::vector<int> uses(tiles.offsets.size(), 0);
+        for (uint16_t m : tiles.map)
+            if (m < uses.size()) uses[m]++;
+        std::vector<uint8_t> out = cls;
+        const uint8_t* end = tiles.patches.data() + tiles.patches.size();
+        for (int row = 0; row + 1 < h; row++)
+            for (int tri = 0; tri < w * 2 - 2; tri++)
+            {
+                const int col = tri >> 1;
+                const size_t v = size_t(row) * size_t(w) + size_t(col);
+                const size_t ti = size_t(w * 2 - 2) * size_t(row) + size_t(tri);
+                if (ti >= tiles.map.size()) continue;
+                const uint16_t tile = tiles.map[ti];
+                if (tile == 0xFFFF || tile >= tiles.offsets.size()) continue;
+                const uint32_t off = tiles.offsets[tile];
+                if (off + 4 > tiles.patches.size()) continue;
+                const uint8_t* p = &tiles.patches[off];
+                int y;
+                switch (p[3] & 3)
+                {
+                case 0: y = proj(row, v); break;
+                case 1: y = proj(row, v + 1); break;
+                case 2: y = proj(row + 1, v + size_t(w)) - int8_t(p[1]); break;
+                default: y = proj(row + 1, v + size_t(w) + 1) - int8_t(p[1]); break;
+                }
+                y -= top;
+                const int x = Mul(cell, col) >> 16;
+                // the patch again, each line as it was or, where a texel changes, written out texel by texel
+                std::vector<uint8_t> patch(p, p + 4);
+                bool differs = false;
+                const uint8_t* r = p + 4;
+                for (int line = 0; line < p[1] && r + 2 <= end; line++)
+                {
+                    const int x0 = x + r[0], raw = r[1], count = raw & 0x7F;
+                    const bool run = (raw & 0x80) != 0;
+                    const uint8_t* tx = r + 2;
+                    const uint8_t* next = r + 2 + (run ? 1 : count);
+                    if (next > end) break;
+                    std::vector<uint8_t> texels(static_cast<size_t>(count));
+                    bool lineDiffers = false;
+                    for (int i = 0; i < count; i++)
+                    {
+                        const uint8_t was = run ? tx[0] : tx[i];
+                        texels[size_t(i)] = repaint(x0 + i, y + line, was);
+                        lineDiffers |= texels[size_t(i)] != was;
+                    }
+                    if (lineDiffers)
+                    {
+                        patch.push_back(r[0]);
+                        patch.push_back(uint8_t(count));
+                        patch.insert(patch.end(), texels.begin(), texels.end());
+                    }
+                    else patch.insert(patch.end(), r, next);
+                    differs |= lineDiffers;
+                    r = next;
+                }
+                if (!differs) continue;
+                if (uses[tile] != 1) { if (shared) ++*shared; continue; }      // another half cell draws it as it is
+                const uint32_t at = uint32_t(out.size() - (HeaderBytes + t.header[16]));
+                out.insert(out.end(), patch.begin(), patch.end());
+                for (int b = 0; b < 4; b++) out[offsAt + size_t(tile) * 4 + size_t(b)] = uint8_t(at >> (8 * b));
+                if (changed) ++*changed;
+            }
+        return out;
+    }
+
     namespace
     {
         thread_local int alignedTop = 1 << 30;
