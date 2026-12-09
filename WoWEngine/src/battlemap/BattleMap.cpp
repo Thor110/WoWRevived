@@ -4755,6 +4755,12 @@ namespace wow
         }
         if (ours != 0 && theirs != 0) return;
         battleDecided = true;
+        // (round 618, the owner: "after a battle, constructors can still not build a HQ or any buildings, the build
+        // list and availability needs to be updated after winning a battle in the battlemap") the war map held the
+        // sector as the battle began until the battle map was left, and its Build List takes the holder's side, so
+        // the winner's constructors had nothing to build while play went on here. Now the sector is the winner's as
+        // the battle is decided (the original works the owner out again here, 0x43AA18 on)
+        if (setup.build && !setup.networkBots) setup.build->SectorDecided((ours != 0) == Own(true));
         // (update 324, wave 1) in the editor the side looked at is the player's for the box (outside a civil war, where
         // both sides are one faction): "ours" above is counted for that side too
         const bool viewHuman = setup.editor && viewOther && !setup.civilWar ? !res.Human() : res.Human();

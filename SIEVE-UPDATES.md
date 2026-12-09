@@ -334,3 +334,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 615 | 615 (the engine at 383) | - | - | WoWEngine only: a campaign can't begin without a name (at least one character, as the original); closing the war map's or battle map's menu no longer stops the music playing. |
 | 616 | 616 (the engine at 383) | - | - | WoWEngine only: the music plays on past the war map's and battle map's menus with WoW Engine's options off too; [WoW Engine] "Music plays on past the menus" (on, in Sound Control). |
 | 617 | 617 (the engine at 383) | - | - | WoWEngine only: the pointer stays where the mouse is as the war map's and battle map's menus open and close on pictures larger than 640 x 480. |
+| 618 | 618 (the engine at 383) | - | - | WoWEngine only: a sector is the winner's as the battle is decided on the battle map, so the winner's constructors can build there at once. |

@@ -8,6 +8,13 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-618 (round 618, v0.3.5 update 618)
+
+- **Build as soon as the battle is won** (the owner: "after a battle, constructors can still not build a HQ or any
+  buildings"): once an attack wins, staying on the battle map, the construction vehicles' Build List offers your
+  buildings (the HQ and the rest) at once. The sector stayed the beaten side's until the battle map was left.
+- Underneath: BuildHost::SectorDecided from BattleMap::CheckBattleEnd; WarMap::SectorDecided sets the sector's holder.
+
 ## WoWEngine-update-617 (round 617, v0.3.5 update 617)
 
 - On screens larger than 640 x 480 the mouse pointer no longer jumps toward the bottom right as the war map's or

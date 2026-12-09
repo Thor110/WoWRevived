@@ -320,3 +320,4 @@ new lines go at the end.
 - New campaigns now need a name (at least one character) before they begin, as in the original. Closing the menu on the war map or in battle no longer stops the music that's playing.
 - Closing the menu on the war map or in battle now leaves the music playing even with WoW Engine's options off (the original game only), which the last fix missed. It can be switched in Sound Control: Music plays on past the menus.
 - The mouse pointer no longer jumps toward the bottom right when the pause menu opens or closes on larger screens.
+- After winning an attack you can now build in the sector straight away on the battle map (an HQ first): the Build List no longer stays the beaten side's until you leave.

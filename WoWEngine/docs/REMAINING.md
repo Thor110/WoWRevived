@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 618): build in a sector as soon as the battle is won
+
+(Round 618, the owner's report.) After an attack won on the battle map, the constructors' Build List was the
+beaten side's; the sector is now the winner's as the battle is decided. Open as in round 614.
+
 ## Now (round 617): the pointer stays put as the menus open and close
 
 (Round 617, the owner's report.) On larger pictures the pointer jumped toward the bottom right as the war map's or

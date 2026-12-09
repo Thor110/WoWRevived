@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 618
+
+- **The owner: "built, updated and tested, cursor stays put now".** Round 617's fix stands.
+- **The owner: "after a battle, constructors can still not build a HQ or any buildings, the build list and availability needs to be updated after winning a battle in the battlemap"** The war map kept the sector as its holder's from the battle's start until the battle map was
+  left, and the Build List offers only the holder's side's buildings (0x43C7F0: "the type's faction must be the
+  sector's owner's"). So after an attack won, play going on on the battle map, the winner's constructors had nothing
+  to build. The original works the owner out again as the battle is decided (0x43AA18 on), so the sector is now the
+  winner's at that moment (WarMap::SectorDecided). Not an option: it is the original's way. On the war map,
+  constructors build only with "Building from the war map" on (Modern Gameplay), as in the original.
+
 ## Round 617
 
 - **The owner: "built, updated and tested, music works now".** Round 616's music fix stands.

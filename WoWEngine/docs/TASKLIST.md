@@ -291,6 +291,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.
 - [x] M10. (Round 617, the owner: "the mouse cursor moves position from where it was to bottom right") the pointer
   is placed from the mouse on the picture as the screens change. Done round 617.
+- [x] M11. (Round 618, the owner: "constructors can still not build a HQ or any buildings ... after winning a battle
+  in the battlemap") the sector is the winner's as the battle is decided. Done round 618.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.

@@ -64,5 +64,8 @@ namespace wow
         // (update 265) a builder's war map object gone in the battle (0x42A0B0 -> 0x460140, its queue cancelled):
         // the objects of the constructions it had under way, which the battle map kills (0x462120: 0x80A0)
         virtual std::vector<int> BuilderLost(int ref) = 0;
+        // (round 618) the battle decided on the battle map with one side left (0x43AA18 on: the owner worked out
+        // again as the box goes up): the sector the winner's from then on, so its constructors can build at once
+        virtual void SectorDecided(bool playersHold) { (void)playersHold; }
     };
 }

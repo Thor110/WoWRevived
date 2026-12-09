@@ -3140,6 +3140,19 @@ namespace wow
 
     // Back on the war map (0x419AA2, then the view's 0x418980): the result is announced (0x808D -> 0x41AED0) and
     // the queued events come again (0x41E730).
+    // (round 618) the battle decided on the battle map, play going on there: the sector is the side's left in it, so
+    // its constructors' Build List (the holder's side, 0x43C7F0) offers its buildings now, not once the map is left.
+    // The objects lost are settled as the map is left (FightBattle), which works the owner out again all the same.
+    void WarMap::SectorDecided(bool playersHold)
+    {
+        const int s = battleSector;
+        if (s < 1 || s > warmap::Count()) return;
+        const int now = playersHold ? 0 : 1;
+        if (owner[size_t(s)] == now) return;
+        owner[size_t(s)] = now;
+        SDL_Log("War map: sector %d decided on the battle map, now %s", s, playersHold ? "the player's" : "the other side's");
+    }
+
     void WarMap::ReturnFromBattle()
     {
         Crumb("war map: back from a battle (the announcement and the queued events)");
