@@ -90,6 +90,7 @@ namespace wow
         void AddEventCheck(int textId, bool value, OnChange changed);
         void AddEventCheckText(std::string text, bool value, OnChange changed);   // a caption that isn't a TEXT.ojd string
         void SetLastTip(const std::string& text);   // its tool tip, wrapped to the tips' width
+        void SetLastSecret() { if (!buttons.empty()) buttons.back().secret = true; }    // (round 624) a password field
         void NextColumn();
         // MODERN: the last row added has its backing drawn as wide as the menu's full rows, its own ends and seams
         // kept (the two-column menus' slider sprite is narrower than their other rows)

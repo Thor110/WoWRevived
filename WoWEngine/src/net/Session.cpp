@@ -1,6 +1,9 @@
 #include "net/Session.h"
 
+#include "core/Sha256.h"
+
 #include <algorithm>
+#include <random>
 #include <span>
 
 namespace wow::net
@@ -71,22 +74,47 @@ namespace wow::net
         return s;
     }
 
-    std::unique_ptr<Session> Session::Host(std::unique_ptr<Link> link, Hello mine, MatchSetup setup)
+    std::unique_ptr<Session> Session::Host(std::unique_ptr<Link> link, Hello mine, MatchSetup setup, std::string password)
     {
         auto s = std::unique_ptr<Session>(new Session());
         s->link = std::move(link);
         s->host = true;
         s->mine = std::move(mine);
         s->setup = std::move(setup);
+        s->password = std::move(password);
+        // (round 624) a new challenge for each player who connects, so an answer heard once is no use again
+        std::random_device rd;
+        s->mine.challenge.clear();
+        for (int i = 0; i < 16; i++) s->mine.challenge.push_back(char(rd() & 0xFF));
         return s;
     }
 
-    std::unique_ptr<Session> Session::Join(std::unique_ptr<Link> link, Hello mine)
+    std::unique_ptr<Session> Session::Join(std::unique_ptr<Link> link, Hello mine, std::string password)
     {
         auto s = std::unique_ptr<Session>(new Session());
         s->link = std::move(link);
         s->mine = std::move(mine);
+        s->mine.challenge.clear();
+        s->password = std::move(password);
         return s;
+    }
+
+    std::vector<uint8_t> Session::PasswordAnswer(const std::string& challenge, const std::string& password)
+    {
+        std::vector<uint8_t> text(challenge.begin(), challenge.end());
+        text.insert(text.end(), password.begin(), password.end());
+        const auto h = Sha256(text);
+        return std::vector<uint8_t>(h.begin(), h.end());
+    }
+
+    void Session::SendSetup()
+    {
+        if (setupSent || !setup) return;
+        std::vector<uint8_t> body;
+        setup->Write(body);
+        link->Send(MsgSetup, body);
+        setupSent = true;
+        state = State::Setup;
     }
 
     void Session::End(const std::string& why)
@@ -123,6 +151,7 @@ namespace wow::net
             PutStr(body, mine.version);
             PutStr(body, mine.system);
             PutStr(body, mine.data);
+            PutStr(body, mine.challenge);
             link->Send(MsgHello, body);
             helloSent = true;
             state = State::Handshake;
@@ -162,15 +191,21 @@ namespace wow::net
                     Leave("the two games differ (" + (which.empty() ? std::string("their data") : which) + "): both need the same release, mods and texture packs");
                     return;
                 }
-                if (host && setup)
-                {
-                    std::vector<uint8_t> body;
-                    setup->Write(body);
-                    link->Send(MsgSetup, body);
-                    state = State::Setup;
-                }
+                peer.challenge = r.Str();
+                if (!r.ok) { End("the other engine's hello couldn't be read"); return; }
+                helloHeard = true;
+                // (round 624) the host's match goes at once when it has no password; else when the answer has come
+                if (host && password.empty()) SendSetup();
+                // the joining player answers the host's challenge (with nothing when no password was typed)
+                if (!host) link->Send(MsgPassword, password.empty() ? std::vector<uint8_t>{} : PasswordAnswer(peer.challenge, password));
                 break;
             }
+            case MsgPassword:
+                if (!host || password.empty() || !helloHeard || setupSent) break;
+                if (m->body.empty()) { refused = true; Leave("this match needs a password"); return; }
+                if (m->body != PasswordAnswer(mine.challenge, password)) { refused = true; Leave("the password is wrong"); return; }
+                SendSetup();
+                break;
             case MsgSetup:
                 if (host) break;
                 setup = MatchSetup::Read(m->body);

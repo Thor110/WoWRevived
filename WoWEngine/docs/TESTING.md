@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 624) Two computers, Start Network Game with a Password (stars as you type; Alt+V shows it, again hides
+  it): join from the other with no password ("this match needs a password"), then a wrong one ("the password is
+  wrong"; the host's waiting screen says a player was turned away and still waits), then the right one: the match
+  starts. A match with no password joins as before. WoWRevived.ini has no password in it afterwards.
 - [ ] (round 623) WoWLauncher on Windows, Play with the original game, Options, The original game's options: change
   the resolution (and a larger one, which writes ddraw.ini), full screen (with a ddraw.dll from WoWRevived), the
   difficulty, fog, enemies seen, Enhanced assets and the Advanced values; then start each side: the original shows

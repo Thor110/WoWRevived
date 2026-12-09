@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <set>
 #include <string>
+#include <utility>
 
 namespace wow
 {
@@ -106,14 +107,15 @@ namespace wow
         {
             // the text being typed, and while the field has the focus the caret (0x4312D0: caret8.spr, GType 0x52,
             // going round its frames at 0x33 / 256 of a frame a draw) at the caret's place in the text
-            canvas.DrawString(b.font, b.text, b.rect, TextCentreX | TextCentreY, b.level);
+            const std::string shown = ShownText(b);
+            canvas.DrawString(b.font, shown, b.rect, TextCentreX | TextCentreY, b.level);
             if (!lit) return;
             const Font* font = res.GetFont(b.font);
             int frames = 0;
             while (frames < 64 && res.GetFrame(0x52, frames)) frames++;
             caretAnimation += 0x33;
             if (frames > 0 && caretAnimation >= frames * 256) caretAnimation -= frames * 256;
-            int x = TextLeft(b) + (font ? font->Measure(std::string_view(b.text).substr(0, size_t(std::clamp(b.caret, 0, int(b.text.size()))))) : 0);
+            int x = TextLeft(b) + (font ? font->Measure(std::string_view(shown).substr(0, size_t(std::clamp(b.caret, 0, int(shown.size()))))) : 0);
             int y = b.rect.y + (b.rect.h - (font ? font->Height() : 0)) / 2;
             canvas.DrawSprite(0x52, frames > 0 ? caretAnimation / 256 : 0, x, y);
             return;
@@ -227,9 +229,10 @@ namespace wow
         const Font* font = res.GetFont(b.font);
         int left = TextLeft(b);
         if (!font || x < left) return;
-        int n = int(b.text.size());
+        const std::string shown = ShownText(b);
+        int n = int(shown.size());
         for (int k = 1; k < n; k++)
-            if (x < left + font->Measure(std::string_view(b.text).substr(0, size_t(k)))) { b.caret = k; return; }
+            if (x < left + font->Measure(std::string_view(shown).substr(0, size_t(k)))) { b.caret = k; return; }
         if (n > 1) b.caret = n - 1;
     }
 
@@ -258,10 +261,13 @@ namespace wow
         case SDLK_C:
         case SDLK_X:
             if (!ctrl) return false;
+            if (b.secret && !b.reveal) return true;     // (round 624) a hidden password isn't copied
             SDL_SetClipboardText(b.text.c_str());
             if (key == SDLK_X && n > 0) { b.text.clear(); c = 0; TextChanged(size_t(selected)); }
             return true;
         case SDLK_V:
+            // (round 624, TASKLIST N5) Alt+V shows or hides a password (a plain V is a letter a password may hold)
+            if (b.secret && (SDL_GetModState() & SDL_KMOD_ALT)) { b.reveal = !b.reveal; swallowV = true; return true; }
             if (!ctrl) return false;
             if (char* clip = SDL_GetClipboardText())
             {
@@ -347,6 +353,7 @@ namespace wow
     std::optional<Command> Screen::OnKey(int key)
     {
         if (key == SDLK_ESCAPE) return Command{ Commands::Back, 0 };
+        if (key != SDLK_V) swallowV = false;
         if (buttons.empty()) return std::nullopt;
         if (rowsFlipped) key = key == SDLK_UP ? SDLK_DOWN : key == SDLK_DOWN ? SDLK_UP : key;    // (round 504)
         if (!Usable(selected)) selected = NextUsable(-1, 1);
@@ -419,6 +426,7 @@ namespace wow
     {
         if (!Usable(selected) || buttons[size_t(selected)].kind != Button::Kind::Edit) return;
         Button& b = buttons[size_t(selected)];
+        if (std::exchange(swallowV, false) && (utf8 == "v" || utf8 == "V")) return;
         bool changed = false;
         for (size_t i = 0; i < utf8.size(); i++)
         {

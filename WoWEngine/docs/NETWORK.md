@@ -340,6 +340,24 @@ the war map's Advance Time and the original speed's calendar flash checked by ey
 mixed systems (Windows with Linux) not yet tried; the texts' translations are the engine's own (the owner may
 want them checked).
 
+### Round 624: a password (protocol 5)
+
+(TASKLIST N5, the owner, round 613: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course, this would be for general protection, functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap".)
+Start Network Game and Join Network Campaign each have an optional Password line (an Edit row drawn as stars,
+`Button::secret`; Alt+V shows or hides it, a plain V being a letter a password may hold and Ctrl+V the paste every
+box has; a hidden one isn't copied by Ctrl+C or Ctrl+X). The hello now carries a `challenge`: the host's is 16 random
+bytes made for each player who connects (`std::random_device`, nothing to do with the match's seed), the joining
+player's is empty. On the host's hello the joining game answers with `MsgPassword` (10): SHA-256 (core/Sha256.h) of
+the challenge followed by the password, or an empty body when none was typed. A host with no password sends its
+setup on the hello as before and ignores the answer; a host with one sends it only for the right answer, and
+otherwise leaves with "this match needs a password" or "the password is wrong" (`Session::Refused()`). A direct
+host then listens on its port again and its waiting screen says a player was turned away; a relayed one ends, the
+relay's code being spent. The password is held only in `FrontEnd::mpHostPassword` / `mpJoinPassword` while the
+engine runs: no ini key, nothing in a save, a record, the seed line, or the log (`--match-password`'s value is
+written as "(hidden)" on the log's command line). It keeps a match to the players told; the match itself isn't
+encrypted. The protocol is version 5. Test: "session: (round 624) a password ...", SHA-256's known answers and the
+five cases.
+
 ### Update 303: a visit's places, and its save
 
 A paused match's look at a sector (update 283) runs on the visiting player's machine alone. Where it leaves their

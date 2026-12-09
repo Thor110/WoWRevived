@@ -6,6 +6,7 @@
 #include "game/Lockstep.h"
 #include "game/Match.h"
 #include "net/Link.h"
+#include "core/Sha256.h"
 #include "net/Session.h"
 
 #include <algorithm>
@@ -299,12 +300,12 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     setup.start.assign(250000, 0);
     for (size_t i = 0; i < setup.start.size(); i++) setup.start[i] = uint8_t(i * 13);
     auto joinLink = net::Link::Direct(net::TcpSocket::Connect("127.0.0.1", 39872, error));
-    std::unique_ptr<net::Session> host, join = net::Session::Join(std::move(joinLink), { net::ProtocolVersion, "test", "Linux", "" });
+    std::unique_ptr<net::Session> host, join = net::Session::Join(std::move(joinLink), { net::ProtocolVersion, "test", "Linux", "", "" });
     uint64_t now = 0;
     for (int i = 0; i < 200 && !host; i++, now += 10)
     {
         join->Pump(now);
-        if (auto s = listener->Accept()) host = net::Session::Host(net::Link::Direct(std::move(s)), { net::ProtocolVersion, "test", "Linux", "" }, setup);
+        if (auto s = listener->Accept()) host = net::Session::Host(net::Link::Direct(std::move(s)), { net::ProtocolVersion, "test", "Linux", "", "" }, setup);
     }
     CHECK(host != nullptr);
     if (!host) return;
@@ -352,6 +353,59 @@ TEST("session: the host's match reaches the other player, both ready, ticks run 
     for (int i = 0; i < 3000 && host->GetState() != net::Session::State::Ended; i++, now += 10) { host->Pump(now); std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
     CHECK(host->GetState() == net::Session::State::Ended);
     CHECK_EQ(host->Ended(), std::string("done"));
+}
+
+TEST("session: (round 624) a password: the match only for the right answer, never the password itself on the wire")
+{
+    // SHA-256's known answers (FIPS 180-4's examples)
+    auto hex = [](const std::array<uint8_t, 32>& h) { std::string s; char b[3]; for (uint8_t v : h) { std::snprintf(b, 3, "%02x", v); s += b; } return s; };
+    CHECK_EQ(hex(Sha256("abc")), std::string("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    CHECK_EQ(hex(Sha256("")), std::string("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+    CHECK_EQ(hex(Sha256("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")), std::string("248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"));
+    // the answer depends on the challenge, so one heard is no use against another
+    CHECK(net::Session::PasswordAnswer("aaaa", "secret") != net::Session::PasswordAnswer("bbbb", "secret"));
+    CHECK(net::Session::PasswordAnswer("aaaa", "secret") != net::Session::PasswordAnswer("aaaa", "Secret"));
+    struct Try { const char* host; const char* join; bool gets; const char* why; };
+    const Try tries[] = { { "secret", "secret", true, "" }, { "secret", "wrong", false, "the password is wrong" },
+                          { "secret", "", false, "this match needs a password" }, { "", "anything", true, "" }, { "", "", true, "" } };
+    uint16_t port = 39880;
+    for (const Try& t : tries)
+    {
+        std::string error;
+        auto listener = net::TcpListener::Listen(port, error);
+        CHECK(listener != nullptr);
+        if (!listener) return;
+        net::MatchSetup setup;
+        setup.name = "Password match";
+        setup.start.assign(100, 7);
+        auto joinLink = net::Link::Direct(net::TcpSocket::Connect("127.0.0.1", port, error));
+        port++;
+        std::unique_ptr<net::Session> host, join = net::Session::Join(std::move(joinLink), { net::ProtocolVersion, "test", "Linux", "", "" }, t.join);
+        uint64_t now = 0;
+        for (int i = 0; i < 200 && !host; i++, now += 10)
+        {
+            join->Pump(now);
+            if (auto s = listener->Accept()) host = net::Session::Host(net::Link::Direct(std::move(s)), { net::ProtocolVersion, "test", "Linux", "", "" }, setup, t.host);
+        }
+        CHECK(host != nullptr);
+        if (!host) return;
+        CHECK_EQ(host->Peer().challenge, std::string());
+        for (int i = 0; i < 3000 && !join->Setup() && join->GetState() != net::Session::State::Ended; i++, now += 10)
+        {
+            host->Pump(now);
+            join->Pump(now);
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        CHECK_EQ(join->Setup().has_value(), t.gets);
+        CHECK_EQ(join->Peer().challenge.size(), size_t(16));
+        if (!t.gets)
+        {
+            CHECK(join->GetState() == net::Session::State::Ended);
+            CHECK_EQ(join->Ended(), std::string(t.why));
+            CHECK(host->Refused());
+        }
+        else CHECK(!host->Refused());
+    }
 }
 
 TEST("match: (round 609) the sides' balance kept in the briefings byte; an older byte reads as the original")

@@ -8,6 +8,25 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-624 (round 624, v0.3.5 update 624)
+
+- **A password for network matches** (TASKLIST N5, the owner: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course, this would be for general protection, functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap"): Start Network Game and Join Network
+  Campaign have an optional Password line. With one, the host's match goes only to a player who types the same;
+  anyone else is told "the password is wrong" (or "this match needs a password"), and a host waiting for a direct
+  connection says a player was turned away and goes on waiting. It's typed as stars; Alt+V shows or hides it (its
+  tooltip says so). Empty, as by default, a match is open as before.
+- The password never crosses the network as typed: the host sends each player who connects a new random challenge
+  and the joining game answers with a SHA-256 hash of it and the password. It is kept only while WoWEngine runs,
+  never in WoWRevived.ini, a save, a replay record, the seed line or the log.
+- Both players need this update: the network protocol is now version 5 (an older engine is told the versions differ).
+- The task list and the documentation checked against the code (the owner: "go ahead with N5 and then make sure the task list is kept up to date and check over all of the documentation accordingly as well, including the main readme section 15"): items done but
+  unticked ticked (the old launcher's Advanced Settings, the railway station and its boosts), three duplicated item
+  ids renamed, Phase O's notes corrected (WoWLauncher's page is in English only), README-MULTIPLAYER.txt given its
+  Balance and Password rows.
+- Underneath: core/Sha256.h; net::Session's challenge, MsgPassword, PasswordAnswer, Refused; Button::secret /
+  reveal and ShownText, Menu::SetLastSecret; `--match-password`; EngineText MpPassword, MpPasswordTip, MpTurnedAway
+  (2612-2614). Test: SHA-256's known answers and a password's five cases over a real connection.
+
 ## WoWEngine-update-623 (round 623, v0.3.5 update 623)
 
 - **The original game's options, all of them** (the owner: "the original game page should bring across all of the

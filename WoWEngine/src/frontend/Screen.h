@@ -61,7 +61,11 @@ namespace wow
         int widen = 0;          // MODERN: the width its glass is drawn at, centred on the row (0: its own)
         bool tallGlass = false; // MODERN (update 273): its glass made as tall as the row (a text block's backing)
         int textId = 0;         // (round 559) its caption's string id, when it has one: the row's key in WoWEngine.ini
+        bool secret = false;    // (round 624) Edit: a password, drawn as stars unless shown (Alt+V)
+        bool reveal = false;
     };
+    // (round 624) what an Edit shows: its text, or a star for each character of a hidden password
+    inline std::string ShownText(const Button& b) { return b.secret && !b.reveal ? std::string(b.text.size(), '*') : b.text; }
 
     class Screen
     {
@@ -77,7 +81,7 @@ namespace wow
             std::string out;
             for (const Button& b : buttons)
                 if (!b.text.empty())
-                    out += "  " + b.text + " at " + std::to_string(b.rect.x + b.rect.w / 2) + "," + std::to_string(b.rect.y + b.rect.h / 2) + "\n";
+                    out += "  " + ShownText(b) + " at " + std::to_string(b.rect.x + b.rect.w / 2) + "," + std::to_string(b.rect.y + b.rect.h / 2) + "\n";
             return out.empty() ? out : "buttons:\n" + out;
         }
 
@@ -188,6 +192,7 @@ namespace wow
         int TextLeft(const Button& b) const;
         void CaretFromX(Button& b, int x);           // 0x4313F0
         bool EditKey(Button& b, int key);            // 0x431730
+        bool swallowV = false;                       // (round 624) the "v" an Alt+V may also type, not taken
         mutable int caretAnimation = 0;              // the caret sprite's frame, in 256ths (0x40EF20 with 0x33)
         int NextUsable(int from, int step) const;
         int HitTest(int x, int y) const;

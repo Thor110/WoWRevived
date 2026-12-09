@@ -33,7 +33,10 @@ Network Campaign, Start Network Game. Click an option to change it:
                                      the default)
   Pause          off, either player, or agreed (pausing and resuming are asked of the other player)
   Briefings      shown, or skipped (straight into the battle and back)
+  Balance        how the two factions build, research and are armoured: even (the default), as the
+                 original (the joining player's faction builds 15% faster), or an edge for one side
   Connection     direct, or through a relay server (see below)
+  Password       optional: only a player who types the same one gets your match (see below)
 
 Then Host. The waiting screen shows what the other player needs: your address and port for a direct match, or a
 four-character code for a relayed one. When they've joined and accepted, the match begins on both computers.
@@ -48,6 +51,21 @@ Joining a match
 Network Campaign, Join Network Campaign. Type the host's address (with :port if it isn't 29898), or the relay's
 code, and click Join. A match hosted on your own network is listed there by itself. You're shown the host's
 match (the campaign, the sides, the options); Accept to play it.
+
+Passwords
+---------
+
+Start Network Game and Join Network Campaign each have a Password (optional) line. Leave it empty for a match
+anyone who has your address or code can join. With one, the match goes only to a player who types the same
+password on Join Network Campaign; anyone else is told "the password is wrong" (or "this match needs a password")
+and, on a direct match, your waiting screen says a player was turned away and goes on waiting. (On a relayed match
+the relay's code is used up, so host again for a new one.)
+
+The password is shown as stars while you type: Alt+V shows or hides it. (Ctrl+V pastes, as in every box; a plain V
+is a letter a password may hold.) It never crosses the network as typed: the host sends a new random challenge to
+each player who connects, and the joining game answers with a SHA-256 hash of the challenge and the password. It
+isn't written to WoWRevived.ini, the saves, the replay records, the seed line or the log, and is forgotten when
+WoWEngine closes. It keeps a match to the players you've told; it isn't encryption of the match itself.
 
 Direct or relayed
 -----------------

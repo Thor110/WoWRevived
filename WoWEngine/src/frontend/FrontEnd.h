@@ -168,6 +168,7 @@ namespace wow
             int live = 0;                           // the map the lockstep runs: 0 none (between stages), 1 war, 2 battle
             bool stageReady = false;                // this machine is through to the next stage, waiting for the other
             std::string where;                      // the address and port, or the relay's code
+            uint16_t port = 0;                      // (round 624) the host's port, listened on again after turning a player away
             std::string status;                     // a line for the waiting screens
             uint32_t ticksRun = 0;                  // ticks run in the match, every stage's
             uint32_t submitted = 0;                 // the last tick this machine's orders were sent for
@@ -458,6 +459,12 @@ namespace wow
         std::string SpeedRuleText(int rule, const std::string& constant) const;   // (round 361)
         std::optional<CustomCampaign> MatchCustom() const;
         int mpLoadSlot = 0;                         // Load Multiplayer Campaign's pick (0: a new campaign)
+        // (round 624, TASKLIST N5) the passwords typed on Host Game and on Join: kept only while the engine runs,
+        // never written to the ini, a save, a record or the seed line
+        std::string mpHostPassword, mpJoinPassword;
+    public:
+        void SetMatchPassword(const std::string& p) { mpHostPassword = mpJoinPassword = p; }   // (--match-password)
+    private:
         void ResumeWarMap();
         void SwitchSide(bool human, bool keepMusic = false);                // (update 293) the Humans' game or the Martians'                        // back to the war map after a battle (0x99)
 

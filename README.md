@@ -291,6 +291,7 @@ The road map for this project.
 menu, two to four sides, bases, teams and bots included ( see Skirmishes below ).
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
 		- Balance ( `Sides` under [Multiplayer], on the host's menu, round 609 ): how the two factions build, research and are armoured in the match. Even by default: both by the same figures. As the original: the joining player's faction gets the computer player's help ( it builds 15% faster ), as it always did. Or an edge for one side: the Humans 10, 20 or 30% ahead, or the Martians 10 or 20% ( that much faster building and research, that much more armour ). A match saved before keeps the original's way.
+		- Password ( round 624 ): an optional Password line on Start Network Game and Join Network Campaign. With one, the host's match goes only to a player who types the same; anyone else is told the password is wrong, and a direct host goes on waiting. Typed as stars, Alt+V shows or hides it ( its tooltip says so ). It crosses the network only as a SHA-256 hash of a new random challenge and the password, and is never written to WoWRevived.ini, a save, a replay record, the seed line or the log: it is forgotten when WoWEngine closes. Empty means no password, as before. `--match-password <text>` sets it from the command line. ( README-MULTIPLAYER.txt, "Passwords" )
 	- Skirmishes: Skirmish on the main menu, made from a seed you can share. One battle ( a built-up base and the force sent against it, in a sector, hour, size and weapons you choose or leave to the seed ) or a random campaign of all thirty sectors. After a battle: play it again, a new seed, or watch the replay. ( README-SKIRMISH.txt )
 	- The editor: in any single-player game, Escape, Editor lets you order both sides ( H switches between them ), with or without the computer; Options, Save editor opens any of your saves in it, multiplayer saves included while they aren't being played.
 	- The rules fingerprint: each save gets a small .rules file with a code for the rules it was played with, a way to tell, not a lock.
@@ -859,6 +860,8 @@ away ).
 The host's **Balance** row sets how the factions are built, researched and armoured: even ( the default ), as the
 original ( the joining player's faction built 15% faster, the computer player's help left over ), or an edge of 10-30%
 for the Humans or 10-20% for the Martians, for players who find one side too strong.
+An optional **Password** on Start Network Game and Join Network Campaign keeps a match to the players who know it:
+typed as stars ( Alt+V shows it ), sent only as a hash, and never saved.
 ( README-MULTIPLAYER.txt, README-RELAY.txt )
 
 ### Skirmishes

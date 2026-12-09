@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 624
+
+- **The owner: "go ahead with N5 and then make sure the task list is kept up to date and check over all of the documentation accordingly as well, including the main readme section 15".** The password first (TASKLIST N5, the owner's words of round 613: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course, this would be for general protection, functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap").
+- **Alt+V, not V, shows the password.** A plain V is a letter a password may hold, and Ctrl+V already pastes in every
+  box (round 373), so the key the owner named is taken with Alt; the tooltip says so.
+- **No ini key for the password.** "General protection" is better served by not writing it anywhere: it is kept
+  only while the engine runs, never in WoWRevived.ini, a save, a record, the seed line or the log. (The rule that
+  every option has its ini key is kept for settings; a password is not a setting.)
+- **Sent as a hash of a challenge, not of the password alone.** The host makes a new random challenge for each
+  player who connects and the joining game answers with SHA-256 of the challenge and the password, so an answer
+  overheard once is no use again. Matches aren't encrypted: the password keeps a match to the players told.
+- **A direct host goes on waiting after a wrong password**, so one mistyped attempt doesn't cancel the match; a
+  relayed one ends, as the relay's code is spent once a player has joined through it.
+- **Task 203 and 204 were already done** (TASKLIST B1, rounds 594-595; H1, rounds 594 and 596): the last round's
+  summary listed them as open by mistake, from a stale list. The duplicated TASKLIST ids (A6g, A6h and A6i, each
+  used twice) are renamed A6o, A6p and A6q where round 613 added them, the earlier ones keeping theirs.
+
 ## Round 623
 
 - **The owner: "the original game page should bring across all of the old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never working."** So the page has each of them: resolution, full screen,
@@ -155,10 +172,10 @@ answers. Each round adds what its conversation settled.
   not as remembered on disk (each map's ground is a stored painting, about 92% of its CLS, with no shared tile set),
   but right underneath: the painting follows a 15-class map per cell, mostly one flat colour a class, the texture on
   screen the light, the shade table and the dither, so it can be painted again from generated classes. Its step 1
-  (keep the classes on made maps) is done this round; the rest is TASKLIST A6i, from round 614.
+  (keep the classes on made maps) is done this round; the rest is TASKLIST A6q (first listed as A6i), from round 614.
 - **The owner: "Does the random seed generator take this into account?"** (footpaths crossing the Cotswolds'
   railway, with grass under the rails). No: made rails are painted over roads, paths and water alike. Noted as
-  TASKLIST A6g, with the bridge.
+  TASKLIST A6o (first listed as A6g), with the bridge.
 - **The owner: "I am guessing you are just placing loads in that screenshot to check it works?"** Yes: rails=100 and
   Stations on every railway were on for the test; by default a made earth has no railways and stations stay off.
 

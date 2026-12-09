@@ -640,7 +640,7 @@ namespace wow
             Button& b = buttons[i];
             b.value = now[i].value;
             b.caret = now[i].caret;
-            if (b.kind == Button::Kind::Edit) { b.text = now[i].text; continue; }
+            if (b.kind == Button::Kind::Edit) { b.text = now[i].text; b.secret = now[i].secret; b.reveal = now[i].reveal; continue; }
             const auto own = ownCaption.find(i);
             if (own == ownCaption.end()) { b.text = now[i].text; continue; }
             const size_t was = now[i].text.find(": "), engine = b.text.find(": ");

@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 624): the network password; the task list and the documentation checked
+
+(Round 624, the owner: "go ahead with N5 and then make sure the task list is kept up to date and check over all of the documentation accordingly as well, including the main readme section 15".) Network matches have an optional password (TASKLIST N5), sent only as a hash
+of the host's challenge and never saved. TASKLIST, REMAINING, README section 15 and README-MULTIPLAYER.txt were
+checked against the code: what was done is ticked, three duplicated ids renamed (A6o, A6p, A6q), Phase O's notes
+corrected. Open, in TASKLIST: the map structure plan (docs/MAPGEN.md, A6q), level crossings and bridges for made
+railways (A6o), TEXT.ojd's trimming (A6i), track building and trains (K2), and the owner's Windows checks.
+
 ## Now (round 623): every one of the old launcher's options for the original game
 
 (Round 623, the owner's choice.) WoWLauncher's page of the original game's options has all of the old launcher's
@@ -55,15 +63,15 @@ closing the war map's or battle map's menu no longer stops the music playing. Op
 first: a bed cell's corners 0.1 to 4 apart; the made ones were 2 to 9), as an option on by default; every menu opened
 from the battle map or war map is drawn over it; Keys is on both maps' menus; the paged-menus row has its wide
 backing; a made earth's war map picture is at least 1921 x 1081. Open: the map structure plan's next steps
-(docs/MAPGEN.md, TASKLIST A6i), level crossings and bridges (A6g), the password (N5).
+(docs/MAPGEN.md, TASKLIST A6q, first listed as A6i), level crossings and bridges (A6o, first listed as A6g), the password (N5, done round 624).
 
 ## Now (round 613): London's buildings on land; the war map painting on a menu
 
 (Round 613, the owner's look at a Multiverse game.) A made earth's sectors now take the build sites of the map they
 borrow, so London's base stands on London's land, not in the Thames; the war map's painting (blocks, layers or the
 relief in one piece) has its menu rows, Relief the default; made battle maps (lands=4) are the menus' default. Open:
-the map structure's deep dive and plan (docs/MAPGEN.md, TASKLIST A6i), level crossings and bridges for made
-railways (A6g).
+the map structure's deep dive and plan (docs/MAPGEN.md, TASKLIST A6q, first listed as A6i), level crossings and bridges for made
+railways (A6o, first listed as A6g).
 
 ## Now (round 612): railway crossings and stations fixed
 

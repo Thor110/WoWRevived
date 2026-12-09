@@ -341,6 +341,13 @@ namespace wow
             m->AddTextBlock(MpText(enginetext::MpPort));
             m->AddTextEntry(std::to_string(ini.GetInt(Section, "Port", DirectPort)), 5, 0, [this](const std::string& t) { ini.SetInt(Section, "Port", std::atoi(t.c_str())); });
         }
+        // (round 624, TASKLIST N5, the owner: "we should add a password field to the network campaign mode, it should be
+        // starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field")
+        m->AddTextBlock(MpText(enginetext::MpPassword));
+        m->SetLastTip(res.String(enginetext::MpPasswordTip));
+        m->AddTextEntry(mpHostPassword, 32, 0, [this](const std::string& t) { mpHostPassword = t; });
+        m->SetLastSecret();
+        m->SetLastTip(res.String(enginetext::MpPasswordTip));
         m->AddButtonText(CmdMpHostStart, MpText(enginetext::MpStartHosting));
         m->AddBottomButton(CmdMultiplayer, 0x40F);
         m->FocusLast();
@@ -380,6 +387,12 @@ namespace wow
         }
         m->AddTextBlock(MpText(enginetext::MpAddressOrCode));
         m->AddTextEntry(ini.GetString(Section, "Join", ""), 60, CmdMpJoinGo, [this](const std::string& t) { ini.SetString(Section, "Join", t); });
+        // (round 624) the host's password, when its match has one (else left empty)
+        m->AddTextBlock(MpText(enginetext::MpPassword));
+        m->SetLastTip(res.String(enginetext::MpPasswordTip));
+        m->AddTextEntry(mpJoinPassword, 32, CmdMpJoinGo, [this](const std::string& t) { mpJoinPassword = t; });
+        m->SetLastSecret();
+        m->SetLastTip(res.String(enginetext::MpPasswordTip));
         m->AddButtonText(CmdMpJoinGo, MpText(enginetext::MpJoin), -1);
         // the games announced on this network (heard while this menu is up)
         if (netMatch && !netMatch->lanGames.empty() && !relay)
@@ -578,7 +591,7 @@ namespace wow
             return;
         }
         std::string error;
-        const net::Hello hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() };
+        const net::Hello hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint(), {} };
         if (n.relay)
         {
             std::string host;
@@ -591,11 +604,12 @@ namespace wow
                 Show(MpMessage(MpText(enginetext::gametext::StartNetworkGame), Format(MpText(enginetext::MpCantHost), host.empty() ? std::string("no relay server is set") : error)));
                 return;
             }
-            n.session = net::Session::Host(net::Link::ViaRelayHost(std::move(socket), n.setup.name), hello, n.setup);
+            n.session = net::Session::Host(net::Link::ViaRelayHost(std::move(socket), n.setup.name), hello, n.setup, mpHostPassword);
         }
         else
         {
             const uint16_t p = port ? *port : uint16_t(ini.GetInt(Section, "Port", DirectPort));
+            n.port = p;
             n.listener = net::TcpListener::Listen(p, error);
             if (!n.listener)
             {
@@ -644,7 +658,7 @@ namespace wow
             return;
         }
         n.where = where;
-        n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() });
+        n.session = net::Session::Join(std::move(link), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint(), {} }, mpJoinPassword);
         networkGame = true;
         SDL_Log("Network match: joining %s", where.c_str());
         Show(MpMessage(MpText(enginetext::gametext::JoinNetworkCampaign), Format(MpText(enginetext::MpConnecting), where)));
@@ -970,7 +984,7 @@ namespace wow
             if (auto socket = n.listener->Accept())
             {
                 SDL_Log("Network match: %s connected", socket->PeerAddress().c_str());
-                n.session = net::Session::Host(net::Link::Direct(std::move(socket)), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint() }, n.setup);
+                n.session = net::Session::Host(net::Link::Direct(std::move(socket)), net::Hello{ net::ProtocolVersion, WOWENGINE_VERSION, SystemName(), DataFingerprint(), {} }, n.setup, mpHostPassword);
                 n.listener.reset();
                 n.lan.reset();
                 n.status = MpText(enginetext::MpPlayerJoined);
@@ -984,6 +998,25 @@ namespace wow
             n.where = n.session->GetLink()->Code();
             SDL_Log("Network match: the relay's code is %s", n.where.c_str());
             if (screen && screen->Id() == CmdMpWaiting) Show(MpWaitingMenu());
+        }
+        // (round 624) a player turned away for the password: a direct host listens again and goes on waiting
+        if (n.host && !n.relay && n.session->GetState() == net::Session::State::Ended && n.session->Refused())
+        {
+            std::string error;
+            const std::string why = n.session->Ended();
+            SDL_Log("Network match: a player was turned away (%s)", why.c_str());
+            n.session.reset();
+            n.listener = net::TcpListener::Listen(n.port, error);
+            if (n.listener)
+            {
+                n.lan = net::UdpSocket::Open(0, error);
+                n.status = Format(MpText(enginetext::MpTurnedAway), why);
+                if (screen && screen->Id() == CmdMpWaiting) Show(MpWaitingMenu());
+                return;
+            }
+            EndMatch(error, false);
+            Show(MpMessage(MpText(enginetext::MpEnded), error));
+            return;
         }
         if (n.session->GetState() == net::Session::State::Ended)
         {

@@ -273,17 +273,17 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6i. (Round 609, the owner: "provided we can guarantee all the messages match the originals, we could also
   look at trimming them from the TEXT.ojd in the future altogether") TEXT.ojd's unused and placeholder lines
   replaced by the engine's rules, once every message shown is checked against the original's word for word.
-- [ ] A6g. (Round 613, the owner: "on the cotswolds map there are regular footpaths that cross through the train
+- [ ] A6o. (Listed as A6g in round 613, an id already used; renamed round 624.) (Round 613, the owner: "on the cotswolds map there are regular footpaths that cross through the train
   tracks ... These have sections with more grass below the tracks for that small strip passing through it ... Does
   the random seed generator take this into account? There is also a bridge but I don't know if that is specific to
   railways") made railways' level crossings and bridges: where a made railway crosses a road or footpath, the path's
   strip kept through the bed (the Cotswolds' grass under the rails); over water, a bridge (the generic bridge, types
   445-447, first checked for being the railway's own or any road's) or the line bent round. Today made rails are laid
   over both, with the ground's movement types left as they were.
-- [x] A6h. (Round 613, the owner: "we aren't actually generating any new maps at all? Just reusing the old ones? Which
+- [x] A6p. (Listed as A6h in round 613; renamed round 624.) (Round 613, the owner: "we aren't actually generating any new maps at all? Just reusing the old ones? Which
   was supposed to be an option but the very format of the maps ... is ideal for procedural generation"; then "make
   battle maps default too") made battle maps the menus' default (lands=4). Done round 613.
-- [ ] A6i. (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
+- [ ] A6q. (Listed as A6i in round 613; renamed round 624.) (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
   procedurally generating with as much accuracy and detail as possible") docs/MAPGEN.md: the original's battle map
   structure, how made maps work now, the gaps, and the plan, worked through from round 614.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
@@ -303,6 +303,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   in an extra folder / so go with b") the original game's Larger Minimaps (Phase O's O3-O5). Done round 622.
 - [x] M16. (Round 623, the owner: "the original game page should bring across all of the old launchers options")
   the original game's options page and its Advanced page (Phase O's O1, O2, O6). Done round 623.
+- [x] M17. (Round 624, the owner: "go ahead with N5 and then make sure the task list is kept up to date and check over
+  all of the documentation accordingly as well, including the main readme section 15") the network password (N5),
+  then this list and the documentation checked against the code: N5, J1b, K1 and item 24 ticked; J1e, J1f, K2 and
+  24a brought up to date; Phase O's notes corrected. Done round 624.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.
@@ -708,7 +712,10 @@ as clan tags, three of them, across the wow multiplayer space, plus the ability 
   engine's background battles in matches, M1-M2, are the start of it)
 - [ ] N3. Ratios as numbers of the state space (the owner): players to bots, the computer's difficulty against a
   player's rank, Humans against AI; each a setting and a count, with a hook for leaderboards (29b)
-- [ ] N5. A password for network games (round 613, the owner: "we should add a password field to the network campaign
+- [x] N5. (Done round 624: an optional Password line on Start Network Game and Join Network Campaign, typed as
+  stars, Alt+V showing it; the host's challenge answered with SHA-256, protocol 5; a direct host goes on waiting
+  after turning a wrong one away; kept only while the engine runs, no ini key, by the owner's "general protection".)
+  A password for network games (round 613, the owner: "we should add a password field to the network campaign
   mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the
   tooltip for that field, it should be optional to have a password of course, this would be for general protection,
   functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap"):
@@ -1122,7 +1129,7 @@ scripts (round 455), factions as plug-ins (K2) and the Sieve's chains. What it w
   resources/original for the Windows release; next: more pages of options in the old launcher's order (its Advanced
   Settings, now ini lines), WoWRevived's DLLs beside the exe; round 412: the two DLLs built by the workflow and
   copied in with it) (Round 588, V034-PLAN.md 7.1: the Options page and the DLLs done; the old launcher's other pages split to J1b)
-- [ ] J1b. The old launcher's Advanced Settings as pages of the new one, in its order (each an ini line and most a menu row already): after the release, or left to the menus
+- [x] J1b. (Done round 623, Phase O: WoWLauncher's page of the original game's options and its Advanced page.) The old launcher's Advanced Settings as pages of the new one, in its order (each an ini line and most a menu row already): after the release, or left to the menus
 - [x] J1a. The original's movies (round 412; round 413 in: the second way, the owner's: the Windows install keeps the
   disc's WinSys/SMACKW32.DLL as smackw32_original.dll, the launcher keeps a root one the same way, and Smackw32 hands
   any movie with no .mp4 to it, the calls on its handle and the set-up calls going to it too; built by the workflow,
@@ -1139,12 +1146,15 @@ scripts (round 455), factions as plug-ins (K2) and the Sieve's chains. What it w
   still to do: before starting it, the saves the original would load checked
   (WoWEngine --check-save: groups past its limits, made earths, which live in GameSave and it never sees), any it
   can't play named and kept out of its way; its screen settings (cnc-ddraw's scaling, J1b) set for it; tried on Windows
+  (round 623: the screen settings done, ddraw.ini's width and height for sizes past 1920 x 1080 and Full screen;
+  the saves' check and the Windows trial still to do)
 - [x] J1f. The original's screen backgrounds (round 420, the owner: "make sure the launcher and old engines wowrevived
   inis are compatible ... the sub folders of the dat"): WoWRevived.ini is shared safely (the original reads only its
   own sections, its values plain text in the same forms); the backgrounds for the original's [Screen] "Size" copied
   from dat\extra\<size> into DAT before it starts (the ones there kept as .previous, the copies listed in
   DAT\WoWLauncher-sizes.txt), taken out again before WoW Engine starts, by the launcher or the engine itself; the
-  original's larger war maps for 1600 wide and more (WoWRevived's TEMP-/NORM- files) not done yet
+  original's larger war maps for 1600 wide and more (WoWRevived's TEMP-/NORM- files) not done yet (round 623: done,
+  the TEMP files put in as the plain names at 1600, 1680 and 1920 wide, launcher/OriginalOptions FilesForOriginal)
 - [ ] J1b. The original at larger screens (round 412, the owner): cnc-ddraw's scaling never came out right; the aim is
   the engine's own way (twice the pixels or as many as fit, the HUD and the panels scaled with it), for the original
   executable too, through the injection DLL (J3) if cnc-ddraw can't
@@ -1162,12 +1172,16 @@ scripts (round 455), factions as plug-ins (K2) and the Sieve's chains. What it w
 
 **K. Railways, at the very end** (round 394, the owner: "only note the old railway stuff as editor and you make it
 at the end of everything else")
-- [ ] K1. The railway station as a model and a resource boost for the Humans (24): small enough to ship in an early
+- [x] K1. (Done rounds 606-611: the Railway Platform (59) as a model the Humans build, rounds 606-607; Station
+  production and Reinforcements by rail, round 608; the Matter Transfer Station restored with its own bonuses, rounds
+  610-611.) The railway station as a model and a resource boost for the Humans (24): small enough to ship in an early
   release if it's ready, but last on this list. The Matter Transfer Station (122) and the Railway Platform (59) are
   the tip of the original's limits (LENS.md "The tip"): the first placeable there but doing nothing, the second
   crashing it if spawned (round 394: the save editor leaves 59 out and marks 122 red); mapped out with F2 and J3
 - [ ] K2. The railway network in the editor, in steps (24a): the original maps' tracks placed, then track building,
-  trains and stations
+  trains and stations (rounds 606-614: stations built and placed, the original maps' railways as data (607), made
+  earths' railways between sectors, crossings and level beds (611-614); still to do: track building by hand, and
+  trains)
 
 (Round 399, the owner: every variable of the state space mapped to something that can be tweaked beside the seed,
 its limits and structure shown by the space itself; the old registry settings, now ini lines both executables read,
@@ -1182,7 +1196,8 @@ original, play-tests and Windows checks (35), filming and the trailers (36).
 
 The owner: "I also noticed that the new WoWLauncher doesn't offer any of the options the previous one did for when
 users want to use the original executable ... So we need to plan this all carefully". Nothing here is built until
-the owner has chosen.
+the owner has chosen. (Round 624: all of it built in rounds 622-623, as the table and O1-O6 say; only the owner's
+in-play check on Windows is left, TESTING.md.)
 
 What the old launcher (WoWLauncher/Form1.cs, Form2.cs) offered, where it kept it, and the new one today:
 
@@ -1204,12 +1219,14 @@ What the old launcher (WoWLauncher/Form1.cs, Form2.cs) offered, where it kept it
 
 - [x] O1. (Done round 623. The owner: "the original game page should bring across all of the old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never working.") An "Original game options" page in WoWLauncher, there when "Play with" is the original game (Windows):
   a row for each of the table's settings, written to the same WoWRevived.ini keys (many WoW Engine reads too, so
-  the two stay one set of settings), fitting 640 x 480, in the five languages (EngineText).
+  the two stay one set of settings), fitting 640 x 480. (Round 624's check: the page is in English only, as the rest
+  of WoWLauncher is; the five languages are WoW Engine's menus, not the launcher's.)
 - [x] O2. (Done rounds 622-623.) The original's file swaps done as round 420's backgrounds are: put in just before WoW_patched.exe
   starts, taken out before WoW Engine starts (Enhanced Assets into DAT; the 24 px counters with the larger minimaps).
 - [x] O3. (Done round 622.) The larger minimaps for the original: the 60 HMIN / MMIN entries replaced inside MAPS.WoW (unpacked and
   packed again as MapRepairs does, every other entry byte for byte) instead of WoWRevived's two whole archives; the
-  regular ones put back from WoWEngine/maps (the disc's own bytes, which is what that folder is for). WoW Engine keeps
+  regular ones put back from WoWEngine/maps (the disc's own bytes, which is what that folder is for; round 623: that
+  folder is gone, so the regular ones are kept from the archive itself, or a larger one halved, LargerMinimaps.h). WoW Engine keeps
   the regular ones (its HUD scale does the job; the owner, update 226), which the loose copies in MAPS already give it.
 - [x] O4. (The owner: "so go with b", round 622: made at twice the size, kept in WoWEngine/maps/extra/larger.) Where the larger minimaps come from: (a) WoWRevived's own, from its release's
   MAPS-Larger.WoW, kept in WoWEngine/maps/larger; (b) made from the regular ones at twice the size when needed
@@ -1499,14 +1516,15 @@ original.)
     colours and patterns; the war map's fractal mouse tool; a Martian fractal style.
 23. [ ] **Battle maps extended at their edges** (X9): coastal maps wider for the ironclads; mini-maps scaled to size,
     a double click to enlarge and pan.
-24. [ ] **Railways and the cut features** (REMAINING B): the tracks found, stations only on them, the Matter Transfer
+24. [x] (Done rounds 606-611, K1.) **Railways and the cut features** (REMAINING B): the tracks found, stations only on them, the Matter Transfer
     Station and the Railway Platform (new models needed).
 24a. [ ] **A railway network, in steps** (round 394, the owner; at the very end of the list, K2; every step a setting, the original's game the default):
     first an old railway platform the Humans can build (so many to a side, a use of their own); then the tracks the
     original maps already have (their tiles or models, or both: to be found) placed and drawn by the battle map editor,
     the ground under them drawn, cleared and undone with the editor's tools; then a track-building system that weaves
     through a map; then trains as units, stations, and a true train network, a step toward real time play, offered
-    and hinted at, never forced. Built so each step extends the last.
+    and hinted at, never forced. Built so each step extends the last. (Rounds 606-614: the platform, the original
+    maps' tracks as data, made earths' railways; track building and trains to come, K2.)
 
 ## Phase 5: more sides, more sectors
 

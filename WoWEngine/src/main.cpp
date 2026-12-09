@@ -121,6 +121,7 @@ namespace
         // joined at an address (the host's match taken without the question), for the two-process test
         int hostMatch = 0;
         std::string joinMatch;
+        std::string matchPassword;      // (round 624) --match-password: the host's, or the one typed to join
         // (update 298, docs/PLAYTEST.md) headless play in turns, by an agent: each turn's picture and state written
         // to the folder (step-NNNN.png, step-NNNN.txt), then its keys read from keys-NNNN.txt; the game runs on
         // agentStep updates after each turn's keys (in a match, until the match has run that many more ticks)
@@ -477,6 +478,7 @@ namespace
             // (--host-match relay: through the relay [Multiplayer] "Relay server" names)
             else if (arg == "--host-match") o.hostMatch = i + 1 < argc && argv[i + 1][0] != '-' ? (std::string(argv[++i]) == "relay" ? -1 : std::atoi(argv[i])) : 29898;
             else if (arg == "--join-match" && i + 1 < argc) o.joinMatch = argv[++i];
+            else if (arg == "--match-password" && i + 1 < argc) o.matchPassword = argv[++i];
             else if (arg == "--playback") o.playback = true;
             else if (arg == "--load" && i + 1 < argc) { o.open = 0x80B3; o.openParam = std::atoi(argv[++i]); }
             else if (arg == "--then" && i + 1 < argc) o.then = int(std::strtol(argv[++i], nullptr, 0));
@@ -859,7 +861,9 @@ int main(int argc, char** argv)
         // (round 384) the command line and the side it gave, so a report's log says how the game was started
         {
             std::string line;
-            for (int i = 1; i < argc; i++) line += std::string(i > 1 ? " " : "") + argv[i];
+            for (int i = 1; i < argc; i++)
+                // (round 624) a match's password isn't written to the log
+                line += std::string(i > 1 ? " " : "") + (i > 1 && std::string(argv[i - 1]) == "--match-password" ? std::string("(hidden)") : std::string(argv[i]));
             SDL_Log("Started with: %s", line.empty() ? "(nothing)" : line.c_str());
             SDL_Log("Side at the start: %s%s", human ? "Humans" : "Martians", options.side < 0 ? " (no --human or --martian given)" : "");
         }
@@ -1150,6 +1154,7 @@ int main(int argc, char** argv)
             exitCode = code;
             done = true;        // (left the normal way, below: the game's objects closed before SDL)
         }
+        if (!options.matchPassword.empty()) frontEnd.SetMatchPassword(options.matchPassword);
         if (options.hostMatch) frontEnd.HostMatch(options.hostMatch > 0 ? std::optional<uint16_t>(uint16_t(options.hostMatch)) : std::nullopt);
         if (!options.joinMatch.empty()) frontEnd.JoinMatch(options.joinMatch, true);
         if (!done && !options.screenshot.empty())

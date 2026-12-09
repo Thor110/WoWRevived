@@ -15,7 +15,8 @@
 
 namespace wow::net
 {
-    constexpr uint16_t ProtocolVersion = 4;     // (4: round 424, the hello carries the games' data fingerprint)
+    constexpr uint16_t ProtocolVersion = 5;     // (5: round 624, the host's challenge and the password's answer)
+    // (4: round 424, the hello carries the games' data fingerprint)
     // (2: update 283, the stages and the resync; 3: update 284, the custom campaign)
 
     enum SessionType : uint8_t
@@ -32,6 +33,8 @@ namespace wow::net
         MsgResync = 8,      // (update 283) the host's war map after the games went out of step: u32 the stage both go
                             // on from, the war map as a save (its length, u32, then its bytes), the broken bridges
         MsgResyncAsk = 9,   // (update 283) the joining player's game found them out of step: u32 the stage
+        MsgPassword = 10,   // (round 624) the joining player's answer to the host's challenge: SHA-256 of the challenge
+                            // and the password (32 bytes), or nothing when no password was given
     };
 
     struct Hello
@@ -40,6 +43,7 @@ namespace wow::net
         std::string version;        // the engine's (Version.h)
         std::string system;         // "Windows", "Linux", "macOS" and the build
         std::string data;           // (round 424) FrontEnd::DataFingerprint: the update, the tables, mods, packs
+        std::string challenge;      // (round 624) the host's: 16 random bytes, new each match; the joining player's empty
     };
 
     // Everything the joining player's game is built from, so the two games start alike
@@ -65,9 +69,12 @@ namespace wow::net
         enum class State { Connecting, Handshake, Setup, Ready, Playing, Ended };
 
         // The host: over the link (direct, accepted; or relayed and paired), with the match to send
-        static std::unique_ptr<Session> Host(std::unique_ptr<Link> link, Hello mine, MatchSetup setup);
-        // The joining player: over the link, waiting for the host's match
-        static std::unique_ptr<Session> Join(std::unique_ptr<Link> link, Hello mine);
+        // (round 624, TASKLIST N5) with a password, the match is sent only to a player who answers the challenge with it
+        static std::unique_ptr<Session> Host(std::unique_ptr<Link> link, Hello mine, MatchSetup setup, std::string password = {});
+        // The joining player: over the link, waiting for the host's match (the password, if the host asks for one)
+        static std::unique_ptr<Session> Join(std::unique_ptr<Link> link, Hello mine, std::string password = {});
+        // (round 624) the answer to a challenge: what goes over the network in place of the password
+        static std::vector<uint8_t> PasswordAnswer(const std::string& challenge, const std::string& password);
 
         void Pump(uint64_t nowMs);
         State GetState() const { return state; }
@@ -97,6 +104,8 @@ namespace wow::net
 
         // why it ended (the other player left, the connection was lost, the versions differ)
         const std::string& Ended() const { return ended; }
+        // (round 624) the host turned the player away for the password (the host may go on waiting for another)
+        bool Refused() const { return refused; }
         uint64_t Silence(uint64_t nowMs) const { return link ? link->Silence(nowMs) : 0; }
         Link* GetLink() { return link.get(); }
 
@@ -107,6 +116,9 @@ namespace wow::net
         Hello mine, peer;
         std::optional<MatchSetup> setup;
         bool helloSent = false, readySent = false, readyHeard = false;
+        std::string password;           // (round 624) kept only here, for the match's handshake
+        bool helloHeard = false, setupSent = false, refused = false;
+        void SendSetup();
         std::vector<std::pair<uint32_t, game::Packet>> ticks;
         std::vector<std::string> chat;
         uint32_t battleReady = 0;
