@@ -5,6 +5,18 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 622
+
+- **The owner: "the larger ones shouldn't override the original for the new engine so they can sit in an extra folder / so go with b / yes to 3 / for 2 the original game page should bring across all of the old launchers options, though the network version is not required, nor the keyboard shortcuts as they were never working."**
+  So: the larger minimaps are made from the regular ones at twice the size (b), each pixel made four, and kept in
+  WoWEngine/maps/extra/larger (MAPS\extra\larger in a release), a folder WoW Engine never reads. WoWLauncher swaps
+  them into MAPS.WoW's 60 HMIN / MMIN entries just before the original game starts when [Launcher] "Larger
+  minimaps" is 1, and the regular ones back (from the loose copies, the disc's bytes) when it's 0; the archive comes
+  back byte for byte, and an entry that is neither copy (a mod's) is left alone. The 24 pixel counters go into DAT
+  with the original's backgrounds and come out before WoW Engine starts. MODERN.md's line corrected (3). The original
+  game's options page is begun with this row; round 623 brings the rest of the old launcher's options, all but the
+  network version and the keyboard shortcuts.
+
 ## Round 621
 
 - **The owner, on the loose files in WoWEngine/maps: "LAND22 is / was a fix to a hole in the terrain"**, then: "yes to 1 / for 2 don't we actually now need the larger versions to swap/repack in and out for the original executables MAPS.WoW? / 3 is a maybe until we work out the specifics of what to do here / if they are identical, they aren't the ones we needed, what do you think is the best solution here? / I also noticed that the new WoWLauncher doesn't offer any of the options the previous one did for when users want to use the original executable / So we need to plan this all carefully"

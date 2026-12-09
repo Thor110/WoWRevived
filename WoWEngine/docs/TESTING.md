@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 622) WoWLauncher on Windows, Play with the original game: Options, The original game's options, Larger
+  minimaps on, then start a Human game and go into a battle: the mini-map is twice the size and its unit counters
+  the larger ones. WoWLauncher's log: "Maps: 60 mini-maps made the larger ones". Turn it off and start again: the
+  regular mini-map ("... made the regular ones again"). WoW Engine's mini-map is the regular one either way.
 - [ ] (round 621) After a fresh install, or the new release dropped over an older one and WoWLauncher started
   once, play the original game in sector 22 (South Wales): no hole in the ridge. WoWLauncher's log: "Maps: LAND22.CLS
   ..." the first time.

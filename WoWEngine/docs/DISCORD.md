@@ -324,3 +324,4 @@ new lines go at the end.
 - Sector 8's railway fork no longer shows a faded brown block (a mistake in the original's map): the installer fixes the map file itself, so the original game shows it right too.
 - Sector 8's railway fork: the last faint mark round it is gone, and WoWLauncher now fixes the map file when it updates an older install, so the original game gets the fix without reinstalling.
 - Sector 22's hole in South Wales is now fixed for the original game too: the fix goes into the map archive itself (before, only WoW Engine saw it).
+- WoWLauncher now has a page of options for the original game (Options, The original game's options, when you play with the original). First on it: Larger Minimaps is back, doubling the battle map's mini-map in the original game. WoW Engine isn't affected.

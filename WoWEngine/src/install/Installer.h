@@ -60,6 +60,10 @@ namespace wow::install
     // MAPS\MAPS.WoW, so the original game draws them right too (sector 8's railway fork); Finish does it, and
     // wowinstall-cli --repair-maps for a folder installed before. A map already right is left as it is.
     void RepairMaps(const std::filesystem::path& target, InstallResult& result);
+    // (round 622, core/LargerMinimaps) the original game's Larger Minimaps: MAPS\MAPS.WoW's mini-maps swapped for
+    // the larger ones in MAPS\extra\larger (made from the regular loose ones when missing), or back again; a line
+    // saying what was done (empty when nothing was). WoW Engine reads the loose regular ones and is never affected.
+    std::string SetLargerMinimaps(const std::filesystem::path& target, bool larger);
 
     // WoWRevived's updated text (docs/MODERN.md "The game's text"): the folder that holds TEXT-EN.ojd, TEXT-FR.ojd,
     // TEXT-DE.ojd, TEXT-IT.ojd and TEXT-ES.ojd, set once by the program (WoWLauncher: its "resources" folder).

@@ -266,6 +266,69 @@ TEST("maprepairs: land22's hole filled once, other maps untouched")
     CHECK(again == fixed);
 }
 
+#include "core/LargerMinimaps.h"
+#include "core/Ffuh.h"
+
+// (round 622, core/LargerMinimaps.h) the original game's Larger Minimaps: a mini-map doubled pixel for pixel, swapped
+// into a KAT! archive and back to the same bytes, and an entry that is neither copy (a mod's) left alone
+TEST("minimaps: larger ones swapped into the archive and back, byte for byte")
+{
+    wow::IndexedImage small;
+    small.width = 5;
+    small.height = 3;
+    for (int i = 0; i < 15; i++) small.pixels.push_back(uint8_t(i % 4 == 0 ? 0 : 10 + i));
+    const std::vector<uint8_t> regular = wow::ffuh::Compress(wow::EncodeSprite(small));
+    const std::vector<uint8_t> big = wow::minimaps::Doubled(regular);
+    CHECK(wow::ffuh::IsCompressed(big));
+    const wow::IndexedImage two = wow::Sprite(wow::ffuh::Decompress(big)).Decode();
+    CHECK_EQ(two.width, 10);
+    CHECK_EQ(two.height, 6);
+    for (int y = 0; y < 6; y++)
+        for (int x = 0; x < 10; x++) CHECK_EQ(int(two.pixels[size_t(y * 10 + x)]), int(small.pixels[size_t(y / 2 * 5 + x / 2)]));
+    CHECK(wow::minimaps::IsMinimap("maps\\hmin07.spr"));
+    CHECK(!wow::minimaps::IsMinimap("HMINXX.SPR"));
+    CHECK(!wow::minimaps::IsMinimap("LAND07.CLS"));
+
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "wow-minimaps-test";
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    wow::IndexedImage changed = small;
+    changed.pixels[7] = 99;
+    const std::vector<uint8_t> mod = wow::ffuh::Compress(wow::EncodeSprite(changed));
+    const std::vector<uint8_t> other = { 1, 2, 3, 4 };
+    const std::vector<uint8_t> archive = wow::WriteKat({ { "HMIN01.SPR", regular }, { "MMIN01.SPR", mod }, { "LAND01.ATM", other } });
+    {
+        std::ofstream f(dir / "MAPS.WoW", std::ios::binary);
+        f.write(reinterpret_cast<const char*>(archive.data()), std::streamsize(archive.size()));
+    }
+    // the loose regular copies, as a release has them in MAPS; MMIN01's archive entry is a mod's, not its regular
+    auto write = [&](const fs::path& p, const std::vector<uint8_t>& bytes) {
+        std::ofstream o(p, std::ios::binary);
+        o.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+    };
+    write(dir / "HMIN01.SPR", regular);
+    write(dir / "MMIN01.SPR", regular);
+    const wow::minimaps::Swap on = wow::minimaps::SwapArchive(dir / "MAPS.WoW", true, dir, dir / "extra" / "larger");
+    CHECK_EQ(on.swapped, 1);
+    CHECK_EQ(on.left, 1);
+    CHECK_EQ(on.kept, 0);
+    {
+        wow::Archive a(dir / "MAPS.WoW");
+        CHECK(a.Read(0, true) == big);
+        CHECK(a.Read(1, true) == mod);
+        CHECK(a.Read(2, true) == other);
+    }
+    CHECK(fs::exists(dir / "extra" / "larger" / "HMIN01.SPR"));
+    CHECK_EQ(wow::minimaps::SwapArchive(dir / "MAPS.WoW", true, dir, dir / "extra" / "larger").swapped, 0);
+    CHECK_EQ(wow::minimaps::SwapArchive(dir / "MAPS.WoW", false, dir, dir / "extra" / "larger").swapped, 1);
+    std::ifstream f(dir / "MAPS.WoW", std::ios::binary);
+    const std::vector<uint8_t> back((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    f.close();
+    CHECK(back == archive);
+    fs::remove_all(dir);
+}
+
 // (round 619, core/MapRepairs.h) a map's own patches repainted in place: the texels asked for changed where they're
 // drawn, everything else in the file as it was, and a second pass that changes nothing changes no byte
 TEST("landmaker: RepaintCls changes the texels asked for and nothing else")

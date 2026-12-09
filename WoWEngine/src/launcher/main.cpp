@@ -818,19 +818,13 @@ namespace
     void PrepareOriginalSizes(const fs::path& game)
     {
         UndoOriginalSizes(game);
-        std::string size = ReadSetting(game, "Screen", "Size", "640,480");
-        for (char& c : size) if (c == ',') c = 'x';
-        if (size == "640x480") return;
         std::error_code ec;
         const fs::path base = SDL_GetBasePath() ? fs::path(SDL_GetBasePath()) : fs::path(".");
-        fs::path from;
-        for (const fs::path& p : { base / "dat" / "extra" / size, game / "dat" / "extra" / size, game / "DAT" / "extra" / size })
-            if (fs::is_directory(p, ec)) { from = p; break; }
-        if (from.empty()) { SDL_Log("No backgrounds for %s for the original: it shows the 640 x 480 ones", size.c_str()); return; }
-        std::ofstream list(game / "DAT" / "WoWLauncher-sizes.txt");
-        for (const char* name : SizedBackgrounds)
-        {
-            if (!fs::exists(from / name, ec)) continue;
+        std::ofstream list;
+        // a file copied into DAT for the original (one already there kept as .previous once), and listed
+        auto put = [&](const fs::path& from, const char* name) {
+            if (!fs::exists(from / name, ec)) return;
+            if (!list.is_open()) list.open(game / "DAT" / "WoWLauncher-sizes.txt");
             const fs::path to = game / "DAT" / name;
             if (fs::exists(to, ec))
             {
@@ -840,8 +834,35 @@ namespace
             }
             fs::copy_file(from / name, to, fs::copy_options::overwrite_existing, ec);
             list << name << "\n";
+        };
+        auto extra = [&](const std::string& folder) {
+            for (const fs::path& p : { base / "dat" / "extra" / folder, game / "dat" / "extra" / folder, game / "DAT" / "extra" / folder })
+                if (fs::is_directory(p, ec)) return p;
+            return fs::path();
+        };
+        std::string size = ReadSetting(game, "Screen", "Size", "640,480");
+        for (char& c : size) if (c == ',') c = 'x';
+        if (size != "640x480")
+        {
+            const fs::path from = extra(size);
+            if (from.empty()) SDL_Log("No backgrounds for %s for the original: it shows the 640 x 480 ones", size.c_str());
+            else
+            {
+                for (const char* name : SizedBackgrounds) put(from, name);
+                SDL_Log("The original's screen backgrounds for %s put in DAT", size.c_str());
+            }
         }
-        SDL_Log("The original's screen backgrounds for %s put in DAT", size.c_str());
+        // (round 622) Larger minimaps: the unit counters drawn on them at 24 pixels, as WoWRevived's old launcher had
+        // them (DAT-EXTRA\UNITS then, dat\extra\UNITS now), for the original only
+        if (ReadSetting(game, "Launcher", "Larger minimaps", "0") == "1")
+        {
+            const fs::path from = extra("UNITS");
+            if (!from.empty())
+            {
+                for (const char* name : { "hu-cnt24.spr", "MA-CNT24.SPR" }) put(from, name);
+                SDL_Log("The larger minimaps' unit counters put in DAT");
+            }
+        }
     }
 
     // (round 420, the owner: "extract the new launcher into the old installations" and have it update the install) a
@@ -972,9 +993,15 @@ int main(int argc, char** argv)
             // (round 399, the owner: "the launchers new and long required options menu ... pages of options in an
             // orderly form") Options, a page of rows at a time; its first: which executable the game starts with
             const ui::Box optionsButton{ 122, 383, 195, 23 };
-            // (round 590: seven rows, 20 apart, with Tidy the install)
-            const ui::Box optionRows[7] = { { 12, 328, 400, 19 }, { 12, 348, 400, 19 }, { 12, 368, 400, 19 }, { 12, 388, 400, 19 },
-                                            { 12, 408, 400, 19 }, { 12, 428, 400, 19 }, { 12, 448, 400, 19 } };
+            // (round 590: seven rows, 20 apart, with Tidy the install; round 622: eight, 18 apart, with the original
+            // game's options)
+            const ui::Box optionRows[8] = { { 12, 327, 400, 17 }, { 12, 345, 400, 17 }, { 12, 363, 400, 17 }, { 12, 381, 400, 17 },
+                                            { 12, 399, 400, 17 }, { 12, 417, 400, 17 }, { 12, 435, 400, 17 }, { 12, 453, 400, 17 } };
+            // (round 622, the owner: "the original game page should bring across all of the old launchers options") the
+            // original game's options, a page over the picture: up to 21 rows, 20 apart, under its heading
+            ui::Box originalRows[21];
+            for (int i = 0; i < 21; i++) originalRows[i] = { 12, 32 + i * 20, 400, 19 };
+            bool originalScreen = false;
             std::string tidied;     // (round 590) what Tidy the install did, in place of the page's heading
             bool optionsScreen = openOptions;
             // (round 598, the owner: the Tidy or shrink box "is so large I can't see all of the text or even the buttons
@@ -1230,6 +1257,14 @@ int main(int argc, char** argv)
                     enabled = { true };
                     labels = { "Back" };
                 }
+                else if (launcher && optionsScreen && originalScreen)
+                {
+                    // (round 622) the original game's options: each row says what it is, a click changes it
+                    const bool larger = ReadSetting(target, "Launcher", "Larger minimaps", "0") == "1";
+                    boxes = { &originalRows[0], &quitButton };
+                    enabled = { true, true };
+                    labels = { std::string("Larger minimaps (the battle map's, twice the size): ") + (larger ? "on" : "off"), "Back" };
+                }
                 else if (launcher && optionsScreen && tidyScreen)
                 {
                     // (round 598) Tidy or shrink: Tidy, then what's left to make smaller, then Back
@@ -1252,8 +1287,8 @@ int main(int argc, char** argv)
                 {
                     // launcher options: 0 the executable, 1 the patch notes, 2 the manual, 3 the guides, 4 install again or
                     // repair, 5 the language, 6 tidy or shrink the install (round 597), 7 back
-                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &optionRows[6], &quitButton };
-                    enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true, true };
+                    boxes = { &optionRows[0], &optionRows[1], &optionRows[2], &optionRows[3], &optionRows[4], &optionRows[5], &optionRows[6], &optionRows[7], &quitButton };
+                    enabled = { originalThere, true, !ManualPath(target).empty() || !MissingManual(target).empty(), true, true, true, true, true, true };
                     const bool tidyRow = tidyRowShown();    // (round 601: gone when there's nothing to tidy or shrink)
                     labels = { std::string("Play with: ") + (playOriginal ? "the original game (WoW_patched.exe)" : originalThere ? "WoW Engine" : "WoW Engine (the original: Windows only)"),
                                std::string("Patch notes (v") + WOWENGINE_VERSION + " update " + std::to_string(WOWENGINE_UPDATE) + ")",
@@ -1262,7 +1297,15 @@ int main(int argc, char** argv)
                                "Guides and help (" + std::to_string(Guides().size()) + ")",
                                "Install again or repair (discs or images)",
                                "Language: " + ReadSetting(target, "WoW Engine", "Language", "English"),
-                               shrinkLeft.archives || shrinkLeft.wavs > 0 ? "Tidy or shrink the install" : "Tidy the install", "Back" };
+                               shrinkLeft.archives || shrinkLeft.wavs > 0 ? "Tidy or shrink the install" : "Tidy the install",
+                               "The original game's options (WoW_patched.exe)", "Back" };
+                    // (round 622) the original game's options, while it's the one the Start buttons start
+                    if (!playOriginal)
+                    {
+                        boxes.erase(boxes.begin() + 7);
+                        enabled.erase(enabled.begin() + 7);
+                        labels.erase(labels.begin() + 7);
+                    }
                     if (!tidyRow)
                     {
                         boxes.erase(boxes.begin() + 6);
@@ -1335,6 +1378,12 @@ int main(int argc, char** argv)
                             }
                         }
                         PrepareOriginalSizes(target);       // (round 420) its screen backgrounds for its size
+                        {
+                            // (round 622) Larger minimaps in its MAPS\MAPS.WoW, or the regular ones back (only when
+                            // they aren't already: the archive is written again only for a change)
+                            const std::string line = wow::install::SetLargerMinimaps(target, ReadSetting(target, "Launcher", "Larger minimaps", "0") == "1");
+                            if (!line.empty()) SDL_Log("Maps: %s", line.c_str());
+                        }
                         const fs::path wanted = human ? humanCd : martianCd;
                         if (!fs::exists(wanted, ec)) std::ofstream(wanted, std::ios::binary).flush();
                         SDL_Log("The original game as the %s (%s)", human ? "Humans" : "Martians", wanted.filename().string().c_str());
@@ -1366,6 +1415,23 @@ int main(int argc, char** argv)
                     {
                         if (index + 1 >= int(boxes.size())) guidesScreen = false;
                         else if (size_t(guidesScroll + index) < guides.size()) OpenFile(guides[size_t(guidesScroll + index)].second);
+                        return;
+                    }
+                    if (launcher && optionsScreen && originalScreen)
+                    {
+                        if (index + 1 == int(boxes.size())) { originalScreen = false; return; }    // Back
+                        if (index == 0)
+                        {
+                            // (round 622) Larger minimaps: only the setting here; the swap itself is made as the
+                            // original starts (startGame), so WoW Engine's files are never touched by the choice
+                            const bool larger = ReadSetting(target, "Launcher", "Larger minimaps", "0") == "1";
+                            WriteSetting(target, "Launcher", "Larger minimaps", larger ? "0" : "1");
+                        }
+                        return;
+                    }
+                    if (launcher && optionsScreen && labels[size_t(index)].rfind("The original game's options", 0) == 0)
+                    {
+                        originalScreen = true;
                         return;
                     }
                     if (launcher && optionsScreen && tidyScreen)
@@ -1644,6 +1710,7 @@ int main(int argc, char** argv)
                         else if (event.key.key == SDLK_ESCAPE && notesScreen) notesScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && guidesScreen) guidesScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && tidyScreen) tidyScreen = false;
+                        else if (event.key.key == SDLK_ESCAPE && originalScreen) originalScreen = false;
                         else if (event.key.key == SDLK_ESCAPE && optionsScreen) optionsScreen = false;
                         else if (event.key.key == SDLK_ESCAPE) running = false;
                         else if ((event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) && enabled[0]) activate(0);
@@ -1665,7 +1732,7 @@ int main(int argc, char** argv)
                 // draw
                 ui::Painter p(video.Pixels(), Width, Height);
                 p.Fill({ 0, 0, Width, Height }, ui::Colour::Dialog);
-                const bool pageOver = launcher && (notesScreen || guidesScreen);
+                const bool pageOver = launcher && (notesScreen || guidesScreen || (optionsScreen && originalScreen));
                 if (!picture.pixels.empty() && !pageOver) p.Image(picture.pixels.data(), picture.w, picture.h, pictureBox.x, pictureBox.y);
                 else if (!pageOver) p.Fill(pictureBox, 0x101010);
 
@@ -1691,19 +1758,29 @@ int main(int argc, char** argv)
                         p.Fill({ 416, y, 3, knob }, 0xA0A0A0);
                     }
                 }
+                else if (launcher && optionsScreen && originalScreen)
+                {
+                    // (round 622) the page's heading and, under its rows, what they do
+                    p.Text("The original game's options (WoW_patched.exe)", 12, 12, ui::Colour::Text);
+                    const std::string about = "Made as the original game starts and undone before WoW Engine does, so WoW Engine "
+                                              "never sees them. Larger minimaps: MAPS\\MAPS.WoW's mini-maps swapped for the ones "
+                                              "in MAPS\\extra\\larger, and the 24 pixel unit counters to match.";
+                    int y = 32 + 20 * (int(boxes.size()) - 1) + 6;
+                    for (const std::string& line : ui::Painter::Wrap(about, 400)) { p.Text(line, 12, y, ui::Colour::GreyText); y += 17; }
+                }
                 else if (launcher && optionsScreen && tidyScreen)
                 {
                     // (round 598) the page's heading and, under its rows, what each does, wrapped to fit
-                    p.Text("Tidy or shrink the install", 12, 313, ui::Colour::Text);
+                    p.Text("Tidy or shrink the install", 12, 311, ui::Colour::Text);
                     const std::string about = "Smaller: the same pictures and lossless music (both executables play it), each file "
                                               "checked before it replaces the old. A few minutes; the choice is kept for later installs.";
-                    int y = 328 + 20 * (int(boxes.size()) - 1) + 6;
+                    int y = 327 + 18 * (int(boxes.size()) - 1) + 6;
                     for (const std::string& line : ui::Painter::Wrap(about, 400)) { p.Text(line, 12, y, ui::Colour::GreyText); y += 17; }
                 }
                 else if (launcher && optionsScreen)
                 {
-                    if (tidied.empty()) p.Text("Options (page 1 of 1)", 12, 313, ui::Colour::Text);
-                    else p.Text(ui::Painter::Fit(tidied, 400), 12, 313, ui::Colour::Warning);
+                    if (tidied.empty()) p.Text("Options (page 1 of 1)", 12, 311, ui::Colour::Text);
+                    else p.Text(ui::Painter::Fit(tidied, 400), 12, 311, ui::Colour::Warning);
                 }
                 else if (launcher)
                 {

@@ -3,6 +3,8 @@
 //   wowinstall-cli --drives                                  list the optical drives
 //   wowinstall-cli --repair-maps <game folder>               (round 619) the original's battle map mistakes put right
 //                                                            in an install made before (MapRepairs: sector 8's fork)
+//   wowinstall-cli --larger-minimaps <game folder> on|off   (round 622) the original game's Larger Minimaps in
+//                                                            its MAPS\MAPS.WoW, or the regular ones back
 //   wowinstall-cli <game folder> [<disc>] [<disc>] [options] install (no disc: use whatever is in the drives)
 //     <disc> is a drive or mounted disc (D:\, /media/cdrom, /dev/sr0), an .iso, or a .cue (with its .bin)
 //     --no-music   don't rip the music tracks
@@ -29,6 +31,7 @@ static int Usage()
     std::fprintf(stderr,
         "usage: wowinstall-cli --drives\n"
         "       wowinstall-cli --repair-maps <game folder>\n"
+        "       wowinstall-cli --larger-minimaps <game folder> on|off\n"
         "       wowinstall-cli <game folder> [<disc>] [<disc>] [--no-music] [--no-shrink]\n"
         "       <disc>: a drive or mounted disc, an .iso, or a .cue\n");
     return 2;
@@ -63,6 +66,12 @@ int main(int argc, char** argv)
             for (const auto& w : result.warnings) std::printf("warning: %s\n", w.c_str());
             if (result.repaired.empty() && result.warnings.empty()) std::printf("nothing to repair\n");
             return result.warnings.empty() ? 0 : 1;
+        }
+        if (argc == 4 && std::string(argv[1]) == "--larger-minimaps")
+        {
+            const std::string line = SetLargerMinimaps(argv[2], std::string(argv[3]) == "on");
+            std::printf("%s\n", line.empty() ? "nothing to swap" : line.c_str());
+            return line.rfind("The mini-maps weren't", 0) == 0 ? 1 : 0;
         }
         if (argc < 2) return Usage();
 

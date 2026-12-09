@@ -338,3 +338,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 619 | 619 (the engine at 383) | - | - | WoWEngine and the installer: sector 8's railway fork, a faded block in the original map, given its gravel in LAND08.CLS itself (MAPS.WoW at install, or as the map loads). |
 | 620 | 620 (the engine at 383) | - | - | WoWEngine, WoWLauncher and the installer: sector 8's fork outline repaired too; MAPS.WoW repaired on update. |
 | 621 | 621 (the engine at 383) | - | - | WoWEngine, WoWLauncher and the installer: sector 22's hole put in MAPS.WoW; Phase O (the original executable from the new launcher) planned. |
+| 622 | 622 (the engine at 383) | - | - | WoWLauncher and the installer: the original game's Larger Minimaps (made at twice the size, swapped into MAPS.WoW as it starts); the original game's options page begun. |

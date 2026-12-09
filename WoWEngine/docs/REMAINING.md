@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 622): the original game's larger minimaps
+
+(Round 622, the owner's choices.) WoWLauncher's new page of the original game's options begins with Larger
+minimaps, swapped into MAPS.WoW as the original starts. The rest of the old launcher's options come next (round 623,
+TASKLIST.md "Phase O").
+
 ## Now (round 621): sector 22's hole for the original game too; the original executable planned
 
 (Round 621, the owner's notes.) Sector 22's hole is filled in MAPS.WoW by the installer and WoWLauncher, so the

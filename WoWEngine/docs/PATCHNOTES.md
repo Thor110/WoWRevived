@@ -8,6 +8,19 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-622 (round 622, v0.3.5 update 622)
+
+- **Larger Minimaps for the original game** (the owner: "the larger ones shouldn't override the original for the new
+  engine so they can sit in an extra folder / so go with b"): WoWLauncher's Options has a new page, The original
+  game's options, while Play with is the original game. Its first row, Larger minimaps, doubles the battle map's
+  mini-map in the original game as WoWRevived's old launcher did: the 60 mini-maps at twice the size (made from the
+  regular ones, in MAPS\extra\larger) are swapped into MAPS\MAPS.WoW as the original starts, with the 24 pixel
+  unit counters put in DAT, and taken out again with it off. WoW Engine keeps the regular ones.
+- The launcher's Options rows sit a little closer together to make room for the new row.
+- Underneath: core/LargerMinimaps (Doubled, MakeLarger, SwapArchive: the archive back to the disc's bytes exactly
+  when the option goes off; a mod's own mini-map left alone), Installer::SetLargerMinimaps, `wowinstall-cli
+  --larger-minimaps <folder> on|off`; MODERN.md's "re-encoded minimaps" corrected.
+
 ## WoWEngine-update-621 (round 621, v0.3.5 update 621)
 
 - **Sector 22's hole for the original game too** (the owner: "LAND22 is / was a fix to a hole in the terrain"):

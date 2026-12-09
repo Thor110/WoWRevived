@@ -17,6 +17,7 @@
 #include "core/TextOjd.h"
 #include "core/Archive.h"
 #include "core/MapRepairs.h"
+#include "core/LargerMinimaps.h"
 
 #include <algorithm>
 #include <cctype>
@@ -607,6 +608,30 @@ namespace wow::install
                     catch (const std::exception& e) { result.warnings.push_back(std::string("The maps weren't repaired: ") + e.what()); }
                 }
         }
+    }
+
+    std::string SetLargerMinimaps(const std::filesystem::path& target, bool larger)
+    {
+        std::error_code ec;
+        for (const auto& dir : std::filesystem::directory_iterator(target, ec))
+        {
+            if (!dir.is_directory() || !wow::EqualsNoCase(dir.path().filename().string(), "MAPS")) continue;
+            for (const auto& f : std::filesystem::directory_iterator(dir.path(), ec))
+                if (wow::EqualsNoCase(f.path().filename().string(), "MAPS.WoW"))
+                {
+                    try
+                    {
+                        const wow::minimaps::Swap s = wow::minimaps::SwapArchive(f.path(), larger, dir.path(), dir.path() / "extra" / "larger");
+                        std::string line;
+                        if (s.swapped) line = std::to_string(s.swapped) + (larger ? " mini-maps made the larger ones" : " mini-maps made the regular ones again");
+                        if (s.kept) line += (line.empty() ? "" : ", ") + std::to_string(s.kept) + " regular ones kept loose first";
+                        if (s.left) line += (line.empty() ? "" : ", ") + std::to_string(s.left) + " left as they were (a mod's own)";
+                        return line;
+                    }
+                    catch (const std::exception& e) { return std::string("The mini-maps weren't swapped: ") + e.what(); }
+                }
+        }
+        return {};
     }
 
     void Finish(const InstallOptions& options, InstallResult& result)
