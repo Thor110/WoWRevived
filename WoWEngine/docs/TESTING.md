@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 615) Start New Campaign: clear the name and press Begin Campaign (and Enter): nothing happens, the button's
+  tooltip says to name the campaign; type one character and it begins. An old save with no name still loads.
+- [ ] (round 615) On the war map with the music playing (or the CD Player's, or a battle's track still going after a
+  battle), Escape and Resume: the music plays on. The same from the battle map's menu.
 - [ ] (round 614) A Multiverse game with made battle maps on a railway sector (8, 10, 16 or 19) and one with rails=
   in its seed: the tracks lie on level ground over the hills, climbing gently, not bumping; with The map's buildings,
   Level made railways off, a new game's tracks follow the hills again.

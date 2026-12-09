@@ -274,7 +274,8 @@ namespace wow::enginetext
         EeRails, EeRailsTip, MbRuleStations, MbRuleStationsTip,                                                     // 2598-2601 (round 611)
         RlPaintHumans, RlPaintMartians, RlPaintBlocks, RlPaintLayers, RlPaintRelief,                          // 2602-2606 (round 613)
         MbLevelRails, MbLevelRailsTip,                                                                       // 2607-2608 (round 614)
-        Last = 2608,
+        CnNameFirst,                                                                                          // 2609 (round 615)
+        Last = 2609,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1303,6 +1304,7 @@ namespace wow::enginetext
         { RlPaintBlocks, { "Blocks", "Blocs", "Blöcke", "Blocchi", "Bloques" } },
         { RlPaintLayers, { "Layers", "Couches", "Schichten", "Strati", "Capas" } },
         { RlPaintRelief, { "Relief", "Relief", "Relief", "Rilievo", "Relieve" } },
+        { CnNameFirst, { "Name the campaign first: at least one character.", "Nommez d'abord la campagne : au moins un caractère.", "Zuerst den Feldzug benennen: mindestens ein Zeichen.", "Prima date un nome alla campagna: almeno un carattere.", "Primero pon nombre a la campaña: al menos un carácter." } },
         { MbLevelRails, { "Level made railways", "Voies ferrées nivelées", "Bahntrassen geebnet", "Ferrovie livellate", "Vías niveladas" } },
         { MbLevelRailsTip, { "On a made battle map, the ground under a railway is levelled across and graded gently along it, as the original maps' railway beds are, instead of following every bump. From the next battle map made.", "Sur une carte de bataille générée, le sol sous la voie ferrée est nivelé en travers et en pente douce le long, comme sur les cartes d'origine, au lieu de suivre chaque bosse. À partir de la prochaine carte générée.", "Auf einer erzeugten Schlachtkarte wird der Boden unter der Bahn quer eingeebnet und längs sanft geneigt, wie bei den Originalkarten, statt jeder Unebenheit zu folgen. Ab der nächsten erzeugten Karte.", "Su una mappa di battaglia generata, il terreno sotto la ferrovia è livellato di traverso e in leggera pendenza lungo i binari, come nelle mappe originali, invece di seguire ogni dosso. Dalla prossima mappa generata.", "En un mapa de batalla generado, el suelo bajo la vía se nivela de lado a lado y en pendiente suave a lo largo, como en los mapas originales, en vez de seguir cada bache. Desde el próximo mapa generado." } },
         { EeLandsScenery, { "made, with scenery (experimental)", "faites, avec décor (essai)", "erzeugt, mit Landschaft (Test)", "create, con scenario (prova)", "creados, con escenario (prueba)" } },

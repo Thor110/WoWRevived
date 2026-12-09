@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 615
+
+- **The owner: "I can save a game with no save name, I don't think the original game accepts that, or rather it doesn't let you put in less than one character / it can however load these games, but for the sake of it, we may as well ensure the player names their saves".** Begin Campaign (and Enter in the name box) is refused while the
+  name is empty or all spaces, with a tooltip on the button saying why (CnNameFirst, five languages). Not an option:
+  it is the original's rule. Unnamed saves already made still load as they did.
+- **The owner: "I also noticed the CD music still stops playing when I close the pause menu in the warmap, this is probably the same for the battlemap as well".** Traced: resuming from either map's menu runs that map's music step,
+  which (since update 328) leaves the map's own tracks playing (2-3 on the war map, 4-5 in battle) but stopped any
+  other: a battle's track still going after the battle, the CD Player's. Measured with the log: track 2 on the war
+  map and track 4 in battle play on past the menu. Now resuming never stops what's playing, any track, and the step
+  comes back as it ends. Both maps. The original's stop stays behind [Modern] "Music holds as the original" = 1.
+
 ## Round 614
 
 - **The owner: "we should also flatten railway tracks a little or entirely, gauge how they are done across the original maps as I just loaded up a map and tracks across bumpy terrain look terrible and wouldnt work of course".** Gauged first, on the 30 original maps' railway bed cells (ATM class 11): the mean span of a cell's four corner

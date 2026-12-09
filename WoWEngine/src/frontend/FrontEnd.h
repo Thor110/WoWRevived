@@ -934,6 +934,7 @@ namespace wow
         // The war map's music (0x41B070, command 0x813C): CD tracks 2 and 3 in turn, or without CD music one of
         // the ambient sounds 0xFD-0xFF every 10 seconds; and its clock sound (0x41F860)
         void WarMapSounds(WarMap& map);
+        bool MusicPlaysOn(int& timer);
         void MusicStep();
         void StopWarMapSounds();
         // a battle: the briefing transition (0x41B210) and its sound (dword_4E9B84); the war map's music and

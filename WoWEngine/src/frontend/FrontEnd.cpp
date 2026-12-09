@@ -1557,6 +1557,7 @@ namespace wow
         m->AddTextEntry(campaignName, int(SaveSlot::NameLength), CmdEditCampaign, [this](const std::string& text) { campaignName = text; });
         m->FocusLast();
         m->AddButton(CmdEditCampaign, 0x52F);          // "Begin Campaign"
+        m->SetLastTip(res.String(enginetext::CnNameFirst));    // (round 615: a blank name isn't taken)
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         return m;
     }
@@ -2653,6 +2654,14 @@ namespace wow
         }
         break;
         case CmdEditCampaign:
+            // (round 615, the owner: "I can save a game with no save name, I don't think the original game accepts
+            // that ... we may as well ensure the player names their saves") a name of nothing, or only spaces, isn't
+            // taken: Begin Campaign (or Enter in the name) does nothing until there's at least one character
+            if (campaignName.find_first_not_of(' ') == std::string::npos)
+            {
+                SDL_Log("Campaign: no name yet, not started");
+                break;
+            }
             // 0x404660 sets up the new campaign in the slot, then on to the disc check and the intro
             if (!NewCampaignFile(campaignSlot, campaignName)) campaignSlot = 0;
             // (MODERN: a civil war has no intro: the faction's tells of the Martians' coming)
@@ -3087,8 +3096,22 @@ namespace wow
             // 0x8123) goes back to the map
             if (current == WarMap::Id) { Execute({ CmdWarMapMenu, 0 }); break; }
             // (and the 0x8123 runs the map's music step at once, 0x41A05A / 0x48513B: a track playing is stopped)
-            if ((current == CmdWarMapMenu || current == WarMap::ResearchCommand) && warMap) { Show(std::move(warMap)); if (!inBattle) MusicStep(); break; }
-            if (current == BattleMap::MenuCommand && battleMap) { Show(std::move(battleMap)); BattleMusicStep(); break; }
+            // (round 615, the owner: "the CD music still stops playing when I close the pause menu in the warmap, this
+            // is probably the same for the battlemap as well") the step kept only the map's own tracks, so a battle's
+            // track still going on the war map, or the CD Player's, stopped as the menu closed. Now closing a menu
+            // never stops what's playing: the step comes back as it ends (unless "Music holds as the original")
+            if ((current == CmdWarMapMenu || current == WarMap::ResearchCommand) && warMap)
+            {
+                Show(std::move(warMap));
+                if (!inBattle && !MusicPlaysOn(musicTimer)) MusicStep();
+                break;
+            }
+            if (current == BattleMap::MenuCommand && battleMap)
+            {
+                Show(std::move(battleMap));
+                if (!MusicPlaysOn(battleMusicTimer)) BattleMusicStep();
+                break;
+            }
             // Escape goes back to the menu this one was opened from; the main menu itself ignores it, and so does
             // the Insert CD menu (0x408AB0)
             if (current != CmdMainMenu && current != CmdInsertCd) Execute({ screen->Previous() ? screen->Previous() : CmdMainMenu, 0 });
@@ -4403,6 +4426,17 @@ namespace wow
         }
     }
 
+    // (round 615) a track playing, whichever it is, plays on: the timer set to bring the step back as it ends
+    bool FrontEnd::MusicPlaysOn(int& timer)
+    {
+        if (!ini.GetBool(SoundSection, "CD", true) || ini.GetBool("Modern", "Music holds as the original", false)) return false;
+        if (!music.Playing() || music.Finished() || music.Paused()) return false;
+        const uint32_t left = music.LengthMs() > music.PositionMs() ? music.LengthMs() - music.PositionMs() : 0;
+        timer = int(left / 1000 + 1) * 30;
+        SDL_Log("Music: track %d plays on past the menu (%u seconds left)", music.Track(), unsigned(left / 1000));
+        return true;
+    }
+
     void FrontEnd::MusicStep()
     {
         Crumb("war map: the music step (a track stopped or started)");
@@ -4420,6 +4454,7 @@ namespace wow
                 {
                     const uint32_t left = music.LengthMs() > music.PositionMs() ? music.LengthMs() - music.PositionMs() : 0;
                     musicTimer = int(left / 1000 + 1) * 30;
+                    SDL_Log("Music: track %d plays on (%u seconds left)", music.Track(), unsigned(left / 1000));
                     return;
                 }
                 if (music.Playing() && !music.Finished()) music.Stop();

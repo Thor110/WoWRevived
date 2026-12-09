@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 615): campaigns named; music past the menus
+
+(Round 615, the owner's notes.) A campaign can't begin without a name (at least one character), as in the original;
+closing the war map's or battle map's menu no longer stops the music playing. Open as in round 614.
+
 ## Now (round 614): level railways, menus over the map, Keys in game
 
 (Round 614, the owner's look at round 613.) Made battle maps' railways are levelled as the originals' are (measured

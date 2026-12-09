@@ -8,6 +8,21 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-615 (round 615, v0.3.5 update 615)
+
+- **Campaigns must have a name** (the owner: "I can save a game with no save name, I don't think the original game
+  accepts that ... we may as well ensure the player names their saves"): Begin Campaign, or Enter in the name, does
+  nothing while the name is empty or only spaces, and its tooltip says to name the campaign first. Saves already
+  made without a name still load.
+- **Music plays on past the menus** (the owner: "the CD music still stops playing when I close the pause menu in the
+  warmap, this is probably the same for the battlemap as well"): closing the war map's or the battle map's menu
+  stopped any track that wasn't that map's own (a battle's track still going on the war map, or the CD Player's);
+  now whatever is playing plays on and the next track follows when it ends. `[Modern] "Music holds as the original"`
+  = 1 keeps the original's stop.
+- Underneath: FrontEnd's CmdEditCampaign refusing a blank campaignName; FrontEnd::MusicPlaysOn (the timer set to the
+  track's time left) on Commands::Back from CmdWarMapMenu / WarMap::ResearchCommand and BattleMap::MenuCommand; a
+  "Music: track n plays on" log line in MusicStep; EngineText CnNameFirst (2609).
+
 ## WoWEngine-update-614 (round 614, v0.3.5 update 614)
 
 - **Level railways on made battle maps** (the owner: "we should also flatten railway tracks a little or entirely, gauge

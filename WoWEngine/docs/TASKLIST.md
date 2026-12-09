@@ -286,6 +286,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6i. (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
   procedurally generating with as much accuracy and detail as possible") docs/MAPGEN.md: the original's battle map
   structure, how made maps work now, the gaps, and the plan, worked through from round 614.
+- [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
+  playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
   across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
   railways". Done round 614.
