@@ -273,6 +273,21 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6i. (Round 609, the owner: "provided we can guarantee all the messages match the originals, we could also
   look at trimming them from the TEXT.ojd in the future altogether") TEXT.ojd's unused and placeholder lines
   replaced by the engine's rules, once every message shown is checked against the original's word for word.
+- [ ] A6g. (Round 613, the owner: "on the cotswolds map there are regular footpaths that cross through the train
+  tracks ... These have sections with more grass below the tracks for that small strip passing through it ... Does
+  the random seed generator take this into account? There is also a bridge but I don't know if that is specific to
+  railways") made railways' level crossings and bridges: where a made railway crosses a road or footpath, the path's
+  strip kept through the bed (the Cotswolds' grass under the rails); over water, a bridge (the generic bridge, types
+  445-447, first checked for being the railway's own or any road's) or the line bent round. Today made rails are laid
+  over both, with the ground's movement types left as they were.
+- [x] A6h. (Round 613, the owner: "we aren't actually generating any new maps at all? Just reusing the old ones? Which
+  was supposed to be an option but the very format of the maps ... is ideal for procedural generation"; then "make
+  battle maps default too") made battle maps the menus' default (lands=4). Done round 613.
+- [ ] A6i. (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
+  procedurally generating with as much accuracy and detail as possible") docs/MAPGEN.md: the original's battle map
+  structure, how made maps work now, the gaps, and the plan, worked through from round 614.
+- [ ] A6j. (Round 613, the owner: "we might even end up removing the old way to present it as it looked bad") the
+  war map's Blocks and Layers paintings removed, once the owner decides.
 - [x] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
   actually flow from battlemap to battlemap as if they were connected") railways made with a generated map's seed,
   running on from sector to sector as best a rectangular battle map allows; then stations by rule on every map.
@@ -671,6 +686,13 @@ as clan tags, three of them, across the wow multiplayer space, plus the ability 
   engine's background battles in matches, M1-M2, are the start of it)
 - [ ] N3. Ratios as numbers of the state space (the owner): players to bots, the computer's difficulty against a
   player's rank, Humans against AI; each a setting and a count, with a hook for leaderboards (29b)
+- [ ] N5. A password for network games (round 613, the owner: "we should add a password field to the network campaign
+  mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the
+  tooltip for that field, it should be optional to have a password of course, this would be for general protection,
+  functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap"):
+  an optional Password row on Host Game (and asked for on joining a match that has one), typed as stars, V showing
+  or hiding it, the row's tooltip saying so; empty means none. Checked by the host on joining (sent as a hash, not
+  as typed), never kept in saves, records or the seed line. An option as ever, with its ini key and README section 15.
 - [ ] N4. Metadata, achievements and the users' backup (round 414, the owner: laid out, not built; far later, after
   the release and the new trailer; leaderboards last of all): docs/METADATA.md
 

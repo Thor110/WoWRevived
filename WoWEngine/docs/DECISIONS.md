@@ -5,6 +5,35 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 613
+
+- **The owner: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course".** Noted as TASKLIST N5: optional, starred, V to show or hide (said in the row's
+  tooltip), checked by the host on joining, never kept in saves or seed lines.
+- **The owner: "The new terrain painting for the warmap, I see the old weird one that looks like it was chopped out of the original map. We setup a detailed one, no?"** It was set up (round 524: Layered war map 2, painted from the earth's relief in one piece), but only in the ini, with the
+  Humans' default 0 (blocks from their own map) and the Martians' 1 (layers). That broke the standing rule that
+  every option is reachable from the menus; the two now have rows on Colours, More colours, Made earths' look
+  (Blocks, Layers, Relief). Then the owner: "yes make relief the default and make battle maps default too, we might
+  even end up removing the old way to present it as it looked bad": Relief is the default for both sides; the
+  blocks and layers stay as choices for now, to go if the owner decides.
+- **The owner: "buildings are getting spawned in ocean areas on London".** A real bug: AI.ojd's build sites are
+  kept by the original's sector numbers, and a made earth looked them up by its own; its sector 12 fighting on
+  London's map got the original sector 12's plan. Now each made sector takes the plan of the map it borrows
+  (warmap::LandOf), in a new game and in the AI editor alike.
+- **The owner: "we aren't actually generating any new maps at all? Just reusing the old ones?"** By default, yes:
+  made battle maps exist (lands=1-4, the earth editor's Battle maps row) but were left experimental with the
+  original maps as the default. Now made maps with new villages (lands=4) are the menus' default; a seed line
+  without lands= keeps meaning the original's maps, so nothing already saved changes.
+- **The owner: "I think we need to do a full deep dive and analysis on the map structure and ensure we can get them procedurally generating with as much accuracy and detail as possible ... from what I recall it is the perfect structure for procedurally generating, no stored textures, just procedural patches I believe?"** The analysis is docs/MAPGEN.md (round 613), with its plan. The answer:
+  not as remembered on disk (each map's ground is a stored painting, about 92% of its CLS, with no shared tile set),
+  but right underneath: the painting follows a 15-class map per cell, mostly one flat colour a class, the texture on
+  screen the light, the shade table and the dither, so it can be painted again from generated classes. Its step 1
+  (keep the classes on made maps) is done this round; the rest is TASKLIST A6i, from round 614.
+- **The owner: "Does the random seed generator take this into account?"** (footpaths crossing the Cotswolds'
+  railway, with grass under the rails). No: made rails are painted over roads, paths and water alike. Noted as
+  TASKLIST A6g, with the bridge.
+- **The owner: "I am guessing you are just placing loads in that screenshot to check it works?"** Yes: rails=100 and
+  Stations on every railway were on for the test; by default a made earth has no railways and stations stay off.
+
 ## Round 612
 
 - **The owner: "the railway tracks are overlapping and don't properly connect ... I just checked cotswolds in the original game and the overlapping there works just fine in a diamond cross there so it should elsewhere as well".** A railway's two tracks are laid again over every line's bed, so where two lines cross each

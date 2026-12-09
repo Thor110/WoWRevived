@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 613): London's buildings on land; the war map painting on a menu
+
+(Round 613, the owner's look at a Multiverse game.) A made earth's sectors now take the build sites of the map they
+borrow, so London's base stands on London's land, not in the Thames; the war map's painting (blocks, layers or the
+relief in one piece) has its menu rows, Relief the default; made battle maps (lands=4) are the menus' default. Open:
+the map structure's deep dive and plan (docs/MAPGEN.md, TASKLIST A6i), level crossings and bridges for made
+railways (A6g).
+
 ## Now (round 612): railway crossings and stations fixed
 
 (Round 612, the owner's look at round 611.) Made railways now cross as the original's diamond (the Cotswolds' one

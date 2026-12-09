@@ -125,7 +125,7 @@ namespace wow::skirmish
                       s.perObject, s.balance);
         std::string out = buf;
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
-        if (s.kind == Kind::Battle && s.lands) out += " lands=" + std::to_string(s.lands);
+        if (s.kind == Kind::Battle && (s.lands || all)) out += " lands=" + std::to_string(s.lands);
         if (s.kind == Kind::Battle && s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);     // (round 570)
         if (s.kind == Kind::Battle && (s.carryFliers || s.carryBoats))     // (round 574)
             out += " carry=" + std::to_string(s.carryFliers) + ":" + std::to_string(s.carryBoats);
@@ -158,7 +158,7 @@ namespace wow::skirmish
             if (s.land) out += " land=" + std::to_string(s.land);
             if (s.islands) out += " islands=" + std::to_string(s.islands);
             if (s.rough) out += " rough=" + std::to_string(s.rough);
-            if (s.lands) out += " lands=" + std::to_string(s.lands);
+            if (s.lands || all) out += " lands=" + std::to_string(s.lands);     // (round 613: the menu's line always has it)
             if (s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);       // (round 570)
             if (s.rails) out += " rails=" + std::to_string(s.rails);       // (round 611)
             if (!s.moves.empty()) out += " moves=" + s.moves;

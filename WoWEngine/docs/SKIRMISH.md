@@ -292,6 +292,8 @@ version it names (a change to the battle's rules can change what the same orders
 differs, 2 when it can't be played (another game's, a newer format, no battle). Tried: a recorded Auto Resolve
 battle agreed (13 checksums, to tick 404); the same record with one checksum changed failed at tick 150; another
 game's record was refused.
+With `WOWENGINE_SUMS_LOG` set each checksum is also logged ("Sum: =tick hex"), so a kept record whose play changed
+on purpose (round 613: a made map keeping its ground classes) can have its "=" lines written again from that run.
 
 **Kept records as tests** (update 324). `tests/records/` keeps records; `tools/check_records.py <engine> <game
 folder>` plays each with `--verify` and says which no longer agree (it needs the game's files, so it runs where they

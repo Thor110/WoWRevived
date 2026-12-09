@@ -148,6 +148,8 @@ namespace wow
         if (line.find("attack=") == std::string::npos) s.attack = skirmish::DefaultAttack;
         // (round 478, the owner: builders "should be very uncommon") the same for builders=: the menu's 10%
         if (line.find("builders=") == std::string::npos) s.builders = skirmish::DefaultBuilders;
+        // (round 613, the owner: "make battle maps default too") the same for lands=: made battle maps
+        if (line.find("lands=") == std::string::npos) s.lands = skirmish::DefaultLands;
         return s;
     }
 

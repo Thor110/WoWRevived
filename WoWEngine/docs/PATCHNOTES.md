@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-613 (round 613, v0.3.5 update 613)
+
+- **Buildings on land on made earths** (the owner: "buildings are getting spawned in ocean areas on London"): a made
+  earth's sector now takes the build sites of the original map it fights on, not of the original sector that shares
+  its number; a home on London's map has London's own base (187 buildings on the north bank) instead of another
+  sector's plan in the Thames. The AI editor's sites follow the same rule.
+- **The war map's painting on a menu** (the owner: "We setup a detailed one, no?"): Colours, More colours, Made
+  earths' look has Humans' war map and Martians' war map rows (Blocks, Layers, Relief), the ini's "Layered war map"
+  keys, until now ini-only. Relief is the detailed one, painted from the earth's hills in one piece, and now the
+  default for both sides (the owner: "yes make relief the default").
+- **Made battle maps by default** (the owner: "make battle maps default too"): the Skirmish and Multiverse menus
+  start with Battle maps made from the seed with new villages (lands=4); a seed line without lands= still means the
+  original's maps, so older seeds, records and saves play as they did.
+- **Made battle maps keep the original's ground** (docs/MAPGEN.md, the deep dive the owner asked for: "a full deep dive
+  and analysis on the map structure"): a made map keeps every cell's ground kind where it keeps the original's
+  painting, so its roads are roads again (quick to cross, not built on), its shallows fordable, its railway bed,
+  fields, rock and crags as drawn; before, all its land was grass and all its water deep.
+- The earth editor's Made battle maps' size row shortened in French, German, Italian and Spanish to fit 640x480.
+- Underneath: FrontEnd ByLand (AI.ojd sites keyed by warmap::LandOf for a generated earth); EngineText 2602-2606; skirmish::DefaultLands 4, the menu's line
+  always writing lands= (Describe all); tests/records' demo-taken record (a lands=4 battle) has its checksums
+  written again (its map's ground changed on purpose), from a --verify run with WOWENGINE_SUMS_LOG.
+
 ## WoWEngine-update-612 (round 612, v0.3.5 update 612)
 
 - **Railway crossings like the original's** (the owner: "the railway tracks are overlapping and don't properly connect ... I just checked cotswolds in the original game and the overlapping there works just fine in a diamond cross there so it should elsewhere as well"): made railways cross as a diamond, each line's rails

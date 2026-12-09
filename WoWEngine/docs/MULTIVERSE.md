@@ -720,3 +720,10 @@ row: none, 25, 50, 75 or 100%), the share of the earth's land links that carry a
 the seed (the same both ways). A battle's map has a railway leaving at each such neighbour's entry point, the
 neighbour's map one facing back, meeting at a junction the sector's seed places; on the original's maps or made
 ones. docs/BATTLEMAP.md "Railways" has the details.
+
+**Round 613: made battle maps by default, their ground kept, the war map in relief.** The Skirmish and Multiverse
+menus now start with made battle maps (lands=4); a seed line without lands= still means the original's maps. A made
+map keeps the original's ground class per cell where it keeps its painting (roads, railway bed, fields, rock, crags,
+the three water depths), and a made earth's sectors take the AI build sites of the map they borrow (warmap::LandOf).
+The war map of a made earth is painted from its relief for both sides by default (Colours, More colours, Made earths'
+look). docs/MAPGEN.md analyses the battle map structure and plans the fully generated map.

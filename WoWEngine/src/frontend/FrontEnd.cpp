@@ -1841,6 +1841,25 @@ namespace wow
                         : ini.GetFloat("Tweak", "AI strength table Martian multiplier", 2.0f);
     }
 
+    // (round 613, the owner: "buildings are getting spawned in ocean areas on London") AI.ojd's site plans are the
+    // original's 30 sectors' (positions on each one's own battle map); a made earth's sector fights on the map of the
+    // original sector it borrows (warmap::LandOf), so it takes that sector's plans, not those of the original sector
+    // that happens to share its number (sector 12 of a made earth borrowing London's map had sector 12's plan put into
+    // the Thames). Nothing changes on the original earth.
+    static void ByLand(std::map<int, std::vector<WarMap::AiSite>>& sites, std::map<int, std::vector<WarMap::AiSite>> (&factionSites)[2])
+    {
+        if (!warmap::Geo().generated) return;
+        auto byLand = [](const std::map<int, std::vector<WarMap::AiSite>>& original) {
+            std::map<int, std::vector<WarMap::AiSite>> out;
+            for (int s = 1; s <= warmap::Count(); s++)
+                if (auto it = original.find(warmap::LandOf(s)); it != original.end()) out[s] = it->second;
+            return out;
+        };
+        sites = byLand(sites);
+        factionSites[0] = byLand(factionSites[0]);
+        factionSites[1] = byLand(factionSites[1]);
+    }
+
     // (round 490, docs/MODERN.md "AI editor") the AI editor's AI.ojd used in the game being edited, as StartWarMap reads
     // the file: the classes, the strengths (with the mods' ai.txt and the AI tables' changes over them) and the sites,
     // and the battle map editor's site markers (I) made again
@@ -1852,6 +1871,7 @@ namespace wow
         AiRead read;
         try { read = ReadAi(aiData, AiMultiplier(simHuman), OtherHuman(map->CampaignKind(), simHuman) ? 0 : 1); }
         catch (const std::exception& e) { SDL_Log("AI editor: %s", e.what()); return false; }
+        ByLand(read.sites, read.factionSites);
         AiEdits values;
         for (const auto& [name, field] : WarMap::AiTweakFields()) values.tweaks[name] = map->Tweaks().*field;
         values.weights = read.weights;
@@ -2027,6 +2047,7 @@ namespace wow
             }
             catch (const std::exception& e) { SDL_Log("AI.ojd: %s", e.what()); }
         }
+        ByLand(sites, factionSites);
         // the save read exactly, so it can be written again; failing that, read as before (and not saved)
         std::optional<SaveFile> exact;
         try { exact = SaveFile::Parse(data); }

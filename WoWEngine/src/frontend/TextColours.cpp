@@ -66,6 +66,14 @@ namespace wow
             { "Relief dither", enginetext::RlDither, 100, 0, 300, 10 },
             { "Relief shallows", enginetext::RlShallows, 90, 5, 255, 5 },
         };
+        // (round 613) how a Multiverse earth's war map is painted for each side; the relief for both by default (the owner:
+        // "yes make relief the default ... we might even end up removing the old way to present it as it looked bad")
+        struct PaintRow { const char* key; int text; int fallback; };
+        constexpr PaintRow Paint[] = {
+            { "Layered war map, Humans", enginetext::RlPaintHumans, 2 },
+            { "Layered war map, Martians", enginetext::RlPaintMartians, 2 },
+        };
+        constexpr int PaintNames[] = { enginetext::RlPaintBlocks, enginetext::RlPaintLayers, enginetext::RlPaintRelief };
     }
 
     // the menus' own levels from the ini, so a menu opened after a change has them (main.cpp reads them at start)
@@ -113,6 +121,18 @@ namespace wow
         auto m = NewMenu(CmdReliefLook);
         m->AddHeadingText(res.String(enginetext::RlHeading));
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::RlAbout)));
+        // (round 613, the owner: "The new terrain painting for the warmap, I see the old weird one that looks like it was
+        // chopped out of the original map. We setup a detailed one, no?") [Modern] "Layered war map, Humans" / "... Martians"
+        // were ini-only; a row each here, 0 blocks, 1 layers, 2 the relief painting in one piece
+        for (const PaintRow& row : Paint)
+        {
+            const std::string format = res.String(row.text);
+            const int now = std::clamp(ini.GetInt("Modern", row.key, row.fallback), 0, 2);
+            m->AddSlider(now, 2,
+                [this, format](int v) { return enginetext::FillText(format, res.String(PaintNames[std::clamp(v, 0, 2)])); },
+                [this, row](Button& b) { ini.SetInt("Modern", row.key, b.value); });
+            m->WidenLast();
+        }
         for (const ReliefRow& row : Relief)
         {
             const std::string format = res.String(row.text);
@@ -158,6 +178,7 @@ namespace wow
         if (command.id == CmdReliefOriginal)
         {
             for (const ReliefRow& row : Relief) ini.SetInt("Modern", row.key, row.fallback);
+            for (const PaintRow& row : Paint) ini.SetInt("Modern", row.key, row.fallback);
             ShowMenu(ReliefLookMenu(), CmdColourMore);
             return true;
         }

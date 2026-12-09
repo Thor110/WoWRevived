@@ -272,7 +272,8 @@ namespace wow::enginetext
         MbMts, MbMtsTip, RdRow, RdTip,                                                                        // 2590-2593 (round 610)
         MbPool, MbPoolTip, MbOrganise, MbOrganiseTip,                                                         // 2594-2597 (round 611)
         EeRails, EeRailsTip, MbRuleStations, MbRuleStationsTip,                                                     // 2598-2601 (round 611)
-        Last = 2601,
+        RlPaintHumans, RlPaintMartians, RlPaintBlocks, RlPaintLayers, RlPaintRelief,                          // 2602-2606 (round 613)
+        Last = 2606,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1140,8 +1141,8 @@ namespace wow::enginetext
         { SsCountBase, { "the base game's setups", "les configurations du jeu de base", "die Aufstellungen des Grundspiels", "le configurazioni del gioco base", "las configuraciones del juego base" } },
         { SsCountOptions, { "with every option", "avec chaque option", "mit jeder Option", "con ogni opzione", "con cada opción" } },
         { SsCountPlay, { "every playthrough", "chaque partie jouée", "jeder Spieldurchgang", "ogni partita", "cada partida" } },
-        { MgRow, { "Made battle maps' size: %s", "Taille des cartes de bataille créées : %s", "Größe der gemachten Schlachtkarten: %s", "Dimensione delle mappe di battaglia create: %s", "Tamaño de los mapas de batalla creados: %s" } },
-        { MgSame, { "the borrowed map's", "celle de la carte empruntée", "die der geliehenen Karte", "quella della mappa presa in prestito", "el del mapa prestado" } },
+        { MgRow, { "Made battle maps' size: %s", "Taille des cartes créées : %s", "Größe gemachter Karten: %s", "Mappe create: %s", "Tamaño de mapas creados: %s" } },
+        { MgSame, { "the borrowed map's", "comme l'empruntée", "wie die geliehene", "come quella presa", "como el prestado" } },
         { BtPaused, { "Paused (Pause goes on). Orders given now are carried out when it goes on.", "En pause (Pause pour reprendre). Les ordres donnés maintenant s'exécutent à la reprise.", "Angehalten (Pause läuft weiter). Jetzt gegebene Befehle werden ausgeführt, wenn es weiterläuft.", "In pausa (Pausa per riprendere). Gli ordini dati ora si eseguono alla ripresa.", "En pausa (Pausa para seguir). Las órdenes dadas ahora se cumplen al seguir." } },
         { PqMenu, { "Pods and research", "Capsules et recherche", "Kapseln und Forschung", "Capsule e ricerca", "Cápsulas e investigación" } },
         { PqTip, { "The Martians' pods (before a game), how long the engine's own research takes, and the research screen in pages.", "Les capsules martiennes (avant une partie), la durée des recherches propres au moteur, et l'écran de recherche en pages.", "Die Kapseln der Marsianer (vor einem Spiel), wie lange die eigene Forschung der Engine dauert, und der Forschungsbildschirm in Seiten.", "Le capsule marziane (prima di una partita), quanto dura la ricerca propria del motore, e la schermata della ricerca in pagine.", "Las cápsulas marcianas (antes de una partida), cuánto dura la investigación propia del motor, y la pantalla de investigación en páginas." } },
@@ -1296,6 +1297,11 @@ namespace wow::enginetext
         { RlDither, { "Dither: %s%", "Tramage : %s %", "Rasterung: %s %", "Retinatura: %s%", "Tramado: %s %" } },
         { RlShallows, { "Shallows: %s", "Hauts-fonds : %s", "Untiefen: %s", "Bassifondi: %s", "Bajíos: %s" } },
         { RlOriginal, { "As made", "Comme à l'origine", "Wie gemacht", "Come fatto", "Como se hizo" } },
+        { RlPaintHumans, { "Humans' war map: %s", "Carte de guerre humaine : %s", "Kriegskarte der Menschen: %s", "Mappa di guerra umana: %s", "Mapa de guerra humano: %s" } },
+        { RlPaintMartians, { "Martians' war map: %s", "Carte de guerre martienne : %s", "Kriegskarte der Marsianer: %s", "Mappa di guerra marziana: %s", "Mapa de guerra marciano: %s" } },
+        { RlPaintBlocks, { "Blocks", "Blocs", "Blöcke", "Blocchi", "Bloques" } },
+        { RlPaintLayers, { "Layers", "Couches", "Schichten", "Strati", "Capas" } },
+        { RlPaintRelief, { "Relief", "Relief", "Relief", "Rilievo", "Relieve" } },
         { EeLandsScenery, { "made, with scenery (experimental)", "faites, avec décor (essai)", "erzeugt, mit Landschaft (Test)", "create, con scenario (prova)", "creados, con escenario (prueba)" } },
         { EeLandsTowns, { "made, towns moved (experimental)", "faites, villes déplacées (essai)", "erzeugt, Orte versetzt (Test)", "create, città spostate (prova)", "creados, pueblos movidos (prueba)" } },
         { EeLandsVillages, { "made, new villages (experimental)", "faites, nouveaux villages (essai)", "erzeugt, neue Dörfer (Test)", "create, nuovi villaggi (prova)", "creados, pueblos nuevos (prueba)" } },

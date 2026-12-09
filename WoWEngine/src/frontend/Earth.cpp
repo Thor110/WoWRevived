@@ -357,7 +357,7 @@ namespace wow
     // (round 524) 2: painted from the relief in one piece (warmap/EarthPaint, V034-PLAN.md 3.1a)
     int FrontEnd::LayeredLook() const
     {
-        return std::clamp(res.Human() ? ini.GetInt("Modern", "Layered war map, Humans", 0) : ini.GetInt("Modern", "Layered war map, Martians", 1), 0, 2);
+        return std::clamp(res.Human() ? ini.GetInt("Modern", "Layered war map, Humans", 2) : ini.GetInt("Modern", "Layered war map, Martians", 2), 0, 2);
     }
 
     // (round 379, the war map editor) the earth painted as the war map shows it, the side's own way, as colours

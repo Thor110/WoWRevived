@@ -2106,3 +2106,8 @@ the selection voice (0x109, 0x439000) aren't in; a quiet positional voice isn't 
   global frame counter (dword_4D2558).
 - **A group's range and ground costs** come from its vehicle members only (0x4802E0), the range kept as a word.
 - **Staggered deaths** (0x47CEE0) post to every member, dying or not, with a rand() each.
+
+**Made maps' ground classes (round 613).** package::MakeSector keeps the borrowed map's ATM class for every cell
+whose land or water it keeps (not on a larger map, painted in blocks), so a made map's movement, building and
+railway tracing follow its painting. docs/MAPGEN.md holds the structure measured on all 30 maps and the plan for
+generating the classes, the painting and the features from the seed.

@@ -83,6 +83,15 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 613) A made battle map (lands=4) of a sector with roads and a river: vehicles go quicker on its roads, a
+  building can't be placed on a road, and the shallows are crossed where the original's are.
+- [ ] (round 613) Colours, More colours, Made earths' look: Humans' war map and Martians' war map step through
+  Blocks, Layers and Relief; a Multiverse game started after shows its war map painted that way (Relief: one piece,
+  shaded hills, no seams). Both start on Relief; As made puts them back to Relief.
+- [ ] (round 613) With no Choices line in the ini (or one from before), the Skirmish menu's Battle maps row shows made
+  with new villages; a battle started shows a made map; an old seed line without lands= plays the original's map.
+- [ ] (round 613) A Multiverse game whose home sector borrows London's map (seed 4F2A-91C3-0000-2, sectors=12, sector
+  12): the base stands on the north bank by Big Ben, none of it in the Thames.
 - [ ] (round 612) The same earth (rails=100, lands=2, sector 5): where two made railways cross, both lines' rails
   show over the other's gravel (as the original's Cotswolds diamond), no line ends in the junction; with Stations on
   every railway, each station stands beside its line with the platform toward the rails.

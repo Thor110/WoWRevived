@@ -75,6 +75,21 @@ namespace wow::package
                     const int was = builtOn.tiles[ci] & 15, now = m.land.atm[ci] & 15;
                     if ((was < 1 || was > 3) && now >= 1 && now <= 3) m.land.atm[ci] = uint8_t(was);
                 }
+            // (round 613, docs/MAPGEN.md plan step 1) the original's ground class kept wherever its painting is kept:
+            // land stays the original's land class (roads, railway bed, fields, rock, impassable crags) and water its
+            // depth (shallow, mid, deep), not every land cell grass and every water cell deep; so a road is cheap to cross
+            // and closed to building as drawn, the shallows fordable as the original's, and the railways traced again.
+            // Only where the painting is draped cell for cell (not a larger map's, painted in blocks)
+            if (!larger)
+                for (int y = 0; y < ch; y++)
+                    for (int x = 0; x < cw; x++)
+                    {
+                        const size_t ci = size_t(y) * size_t(cw) + size_t(x);
+                        const int was = builtOn.tiles[ci] & 15, now = m.land.atm[ci] & 15;
+                        if (was < 1 || was > 15 || now < 1) continue;
+                        const bool wasWater = was <= 3, nowWater = now <= 3;
+                        if (wasWater == nowWater) m.land.atm[ci] = uint8_t((m.land.atm[ci] & ~15) | was);
+                    }
         }
         m.land.cell = int32_t(src.header[9]);
         m.land.rowStep = int32_t(src.header[10]);

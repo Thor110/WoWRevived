@@ -3486,6 +3486,10 @@ namespace wow
             {
                 const uint64_t sum = Checksum();
                 if (sumsTo) sumsTo->push_back({ ticks, sum });
+                // (round 613, a developer's) WOWENGINE_SUMS_LOG: each checksum logged, so a kept record whose play changed on
+                // purpose (tests/records, e.g. a made map's ground) has its checksum lines written again from a --verify run
+                static const bool logSums = std::getenv("WOWENGINE_SUMS_LOG") != nullptr;
+                if (logSums) SDL_Log("Sum: =%d %016llX", ticks, static_cast<unsigned long long>(sum));
                 while (expectAt < expect.size() && expect[expectAt].first < ticks) expectAt++;
                 if (expectAt < expect.size() && expect[expectAt].first == ticks)
                 {
