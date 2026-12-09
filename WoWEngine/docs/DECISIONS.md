@@ -5,6 +5,19 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 620
+
+- **The owner: "there is still a slight mark from where it as but it is 99% gone"** The mark was the fork block's dark outline (texel 7) and a few bare patches beside the switch
+  rails that round 619's test (a window mostly bare ground and sleepers) didn't reach. The block is now a fixed
+  parallelogram measured on the original's file, 7 pixels wider all round, and both texels inside it take the line's
+  gravel. A map 619 already repaired comes out the same as the original repaired at once (one texel apart in the
+  ground's picture).
+- **The owner: "if we just patch the CLS file directly, the repacked MAPS.WoW can just be loaded by the original executable anyway / I was thinking inbetween unpacking and repacking the MAPS.WoW during installation / Also as an update fix for new versions / As we had planned for the installer to be able to be dropped over any old install"** That is how it works: MapRepairs unpacks MAPS.WoW, patches LAND08.CLS itself and packs it again
+  (every other entry byte for byte), and the original executable reads it as before. The installer did it; a release
+  dropped over an older install didn't yet (only WoWEngine repaired the map as it loaded it). Now WoWLauncher does it
+  when it first starts after an update (UpdateInstall, with the rest of an update's fixes), so the original game gets
+  it too without reinstalling; each repair leaves a map already right alone, so every later update can run it again.
+
 ## Round 619
 
 - **The owner: "I also just noticed a patch of railway track that is rendering oddly in sector 8 it appears faint, faded or as if it has something on top of it, it is right where the two directions of track cross over / fork / it seems to render oddly in the original as well so it isn't an original issue but should be fixed if possible and not be a setting"** The fork in land08's ground (the map's own pre-drawn patches) is a block where the

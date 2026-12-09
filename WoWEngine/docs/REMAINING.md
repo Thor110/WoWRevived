@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 620): the fork's last mark; the maps repaired on update
+
+(Round 620, the owner's notes.) The fork's dark outline given its gravel too; WoWLauncher repairs MAPS.WoW when it
+first starts after an update, so a release dropped over an older install fixes the original game's map as well.
+
 ## Now (round 619): sector 8's railway fork drawn properly
 
 (Round 619, the owner's report.) The faded block at the fork of sector 8's railways is given its gravel in the map

@@ -856,6 +856,15 @@ namespace
         if (was == now) return {};
         WriteSetting(game, "Launcher", "Installed update", now);
         UndoOriginalSizes(game);    // (made again for the original's next start, from the new release's files)
+        // (round 620) a release dropped over an older install: the original's map mistakes put right in its
+        // MAPS\MAPS.WoW (core/MapRepairs) as a fresh install does, for the original game too; a map already right is
+        // left as it is, so each new update can run it again
+        {
+            wow::install::InstallResult repaired;
+            RepairMaps(game, repaired);
+            for (const std::string& n : repaired.repaired) SDL_Log("Maps: %s", n.c_str());
+            for (const std::string& w : repaired.warnings) SDL_Log("Maps: %s", w.c_str());
+        }
         if (was.empty()) return {};
         SDL_Log("The install brought up to date: update %s to %s", was.c_str(), now.c_str());
         return "Updated to v" + std::string(WOWENGINE_VERSION) + " (update " + now + ", from update " + was +

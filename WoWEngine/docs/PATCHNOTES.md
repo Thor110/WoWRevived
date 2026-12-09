@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-620 (round 620, v0.3.5 update 620)
+
+- **Sector 8's railway fork, the last mark** (the owner: "there is still a slight mark from where it as but it is
+  99% gone"): the block's dark outline and the bare patches beside the switch rails get the line's gravel too.
+- **Repaired on update** (the owner: "Also as an update fix for new versions"): WoWLauncher repairs MAPS\MAPS.WoW
+  the first time it starts after an update, so a release dropped over an older install fixes the original game's
+  sector 8 too, without reinstalling. A map already right is left alone. Not a setting.
+- Underneath: core/MapRepairs' fork a fixed shape measured on the original's file; UpdateInstall calls
+  Installer::RepairMaps.
+
 ## WoWEngine-update-619 (round 619, v0.3.5 update 619)
 
 - **Sector 8's railway fork** (the owner: "a patch of railway track that is rendering oddly in sector 8 ... right

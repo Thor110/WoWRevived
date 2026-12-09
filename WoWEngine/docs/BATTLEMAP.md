@@ -342,8 +342,10 @@ map. core/MapRepairs gives those 96 texels the gravel of the same line 300 pixel
 picture), the rails and sleepers untouched; landmaker::RepaintCls writes each patch that changes again at the end of
 the patch data (its offset moved), every other byte of the file as it was. The installer repairs MAPS\MAPS.WoW so the
 original game draws it right too (the archive written back byte for byte but for LAND08.CLS), and the battle map
-repairs the map as it reads it for a folder installed before. The block is found by its texels (a 9 x 9 window at
-least 60% 96 and 128), so a map already repaired, or not the original's, is left as it is.
+repairs the map as it reads it for a folder installed before. (Round 620) The block is a fixed parallelogram measured on the
+original's file, 7 pixels wider all round so its dark edge (texel 7) is inside, and both 96 and 7 there take the
+gravel; it's taken for land08's only where at least 15% of it is sleepers, and its gravel comes from outside it, so
+a map already repaired comes out unchanged. WoWLauncher repairs MAPS.WoW too each time it starts after an update.
 
 ## Scenery (`dat\<sector>.nsb`, `core/Scenery`, `core/IsoObject`)
 

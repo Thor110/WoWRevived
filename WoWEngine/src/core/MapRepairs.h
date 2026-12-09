@@ -6,9 +6,11 @@
 // other: a mod's, a made one).
 //
 // land08 (sector 8's battle map): where its railway forks, the original's ground is a block the junction's
-// rails and sleepers were drawn on with nothing between them (texel 96 where the rest of the line has its gravel),
-// so it shows as a flat, faded patch across the track. Those texels take the gravel of the same line 300 pixels
-// further down it (the line's own way), the rails and sleepers left as the original drew them.
+// rails and sleepers were drawn on with nothing between them (texel 96 where the rest of the line has its gravel,
+// edged in dark, 7), so it shows as a flat, faded patch across the track. Those texels take the gravel of the same
+// line 300 pixels further down it (the line's own way), the rails and sleepers left as the original drew them.
+// (round 620) WoWLauncher runs RepairArchive too, through Installer::RepairMaps, each time it starts after an update,
+// so a release dropped over an older install repairs the original game's maps as well.
 
 #include <cstdint>
 #include <filesystem>

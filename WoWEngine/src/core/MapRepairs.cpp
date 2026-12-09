@@ -23,44 +23,43 @@ namespace wow::maprepairs
             return s;
         }
 
-        // land08's fork: the block found where nearly every texel is a sleeper's (128) or the bare ground between
-        // them (96), its bare ground given the gravel 300 pixels on down the line
+        // land08's fork: the block (as GroundImage draws it: a parallelogram along the line, its corners measured on
+        // the original's file and pushed 7 pixels out so its dark outline is inside) where the junction's rails and
+        // sleepers (128) were drawn on bare ground (96) edged in dark (7); those two given the gravel 300 pixels on
+        // down the line, outside the block, so a map already repaired comes out the same (nothing written)
         std::string RepairLand08Fork(std::vector<uint8_t>& cls, const std::vector<uint8_t>& atm)
         {
             const Terrain t = Terrain::Load(cls, atm);
             if (t.width != 301 || t.height != 176 || t.header[9] != 1310938u) return {};
             const landmaker::Ground g = landmaker::GroundImage(t);
-            constexpr int X0 = 3200, X1 = 3560, Y0 = 1560, Y1 = 1840, Reach = 4, Dx = 300, Dy = 237;
-            if (g.width < X1 + Dx + Reach || g.height < Y1 + Dy + Reach) return {};
+            static constexpr int Corner[4][2] = { { 3261, 1659 }, { 3332, 1618 }, { 3476, 1732 }, { 3410, 1782 } };
+            constexpr int X0 = 3255, X1 = 3482, Y0 = 1612, Y1 = 1788, Dx = 300, Dy = 237;
+            if (g.width < X1 + Dx || g.height < Y1 + Dy) return {};
             auto at = [&](int x, int y) { return g.texels[size_t(y) * size_t(g.width) + size_t(x)]; };
-            const int W = X1 - X0, H = Y1 - Y0;
-            std::vector<uint8_t> block(size_t(W) * size_t(H), 0);
-            int count = 0;
+            auto inside = [&](int x, int y) {
+                if (x < X0 || x >= X1 || y < Y0 || y >= Y1) return false;
+                for (int k = 0; k < 4; k++)
+                {
+                    const int* p = Corner[k];
+                    const int* q = Corner[(k + 1) % 4];
+                    if ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]) < 0) return false;
+                }
+                return true;
+            };
+            // the original's junction there (its sleepers, the same before and after the repair): else not this map
+            int area = 0, sleepers = 0, bare = 0;
             for (int y = Y0; y < Y1; y++)
                 for (int x = X0; x < X1; x++)
-                {
-                    int bare = 0;
-                    for (int dy = -Reach; dy <= Reach; dy++)
-                        for (int dx = -Reach; dx <= Reach; dx++)
-                        {
-                            const uint8_t v = at(x + dx, y + dy);
-                            bare += v == 96 || v == 128;
-                        }
-                    if (bare * 10 >= (2 * Reach + 1) * (2 * Reach + 1) * 6 && at(x, y) == 96)
-                    {
-                        block[size_t(y - Y0) * size_t(W) + size_t(x - X0)] = 1;
-                        count++;
-                    }
-                }
-            if (count < 2000) return {};        // (already repaired, or not the original's land08)
+                    if (inside(x, y)) { area++; sleepers += at(x, y) == 128; bare += at(x, y) == 96 || at(x, y) == 7; }
+            if (area == 0 || sleepers * 100 < area * 15) return {};
             int changed = 0, shared = 0;
             cls = landmaker::RepaintCls(cls, t, [&](int x, int y, uint8_t was) -> uint8_t {
-                if (x < X0 || x >= X1 || y < Y0 || y >= Y1 || !block[size_t(y - Y0) * size_t(W) + size_t(x - X0)] || was != 96) return was;
-                return at(x + Dx, y + Dy);
+                return (was == 96 || was == 7) && inside(x, y) ? at(x + Dx, y + Dy) : was;
             }, &changed, &shared);
+            if (changed == 0) return {};
             char note[160];
             std::snprintf(note, sizeof note, "LAND08.CLS: the railway fork's bare ground given its gravel (%d texels, %d patches, %d shared left)",
-                          count, changed, shared);
+                          bare, changed, shared);
             return note;
         }
     }
