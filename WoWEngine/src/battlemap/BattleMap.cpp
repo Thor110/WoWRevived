@@ -5280,14 +5280,20 @@ namespace wow
             return l.WorldYToScreenY(int(x), int(y)) + l.HeightOffset() - l.TopY() - top; };
         const int sourceTop = from == &t ? editGroundTop : landmaker::GroundTop(*from);
         const std::array<int, 4> src{ int(a[0]), picY(*fromLand, sourceTop, a[0], a[1]), int(b[0]), picY(*fromLand, sourceTop, b[0], b[1]) };
-        for (const railways::Line& line : madeRails)
-        {
-            StripPath p;
-            // the whole bed, both tracks and the gravel each side (about 120 world units across, railways::Trace)
-            p.kind = 1; p.curves = true; p.width = MadeRailWidth; p.source = src;
-            for (const auto& q : line.points) p.points.push_back({ int(q[0]), picY(here, editGroundTop, q[0], q[1]) });
-            madePaths.push_back(std::move(p));
-        }
+        // each line's whole bed, both tracks and the gravel each side (about 120 world units across, railways::Trace),
+        // then (round 612) every line's two tracks again, so where lines cross each one's rails lie over the other's
+        // gravel, as the original's diamond crossings do. Straight from point to point: the plan's points are close
+        // and smooth already, so what's laid is the line the stations snap to
+        for (int pass = 0; pass < 2; pass++)
+            for (const railways::Line& line : madeRails)
+            {
+                StripPath p;
+                p.kind = 1; p.curves = false; p.source = src;
+                p.width = pass ? MadeTrackWidth : MadeRailWidth;
+                p.inner = pass ? MadeTrackInner : 0;
+                for (const auto& q : line.points) p.points.push_back({ int(q[0]), picY(here, editGroundTop, q[0], q[1]) });
+                madePaths.push_back(std::move(p));
+            }
         for (const StripPath& p : madePaths) LayPath(p, railSourceGround ? &*railSourceGround : nullptr);
         landmaker::Land l{ t.width, t.height, editTerrain.heights, editTerrain.tiles, int32_t(t.header[9]), int32_t(t.header[10]), int32_t(t.header[11]) };
         t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
@@ -5336,7 +5342,7 @@ namespace wow
             {
                 if (steps[k] == steps[k - 1]) continue;
                 const landmaker::StripStroke s{ path.source[0], path.source[1], path.source[2], path.source[3],
-                                                steps[k - 1].first, steps[k - 1].second, steps[k].first, steps[k].second, width, int(phase) };
+                                                steps[k - 1].first, steps[k - 1].second, steps[k].first, steps[k].second, width, int(phase), path.inner };
                 landmaker::LayStrip(*editGround, from, s, ry);
                 phase += landmaker::StripLength(s, ry);
             }

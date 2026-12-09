@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 612): railway crossings and stations fixed
+
+(Round 612, the owner's look at round 611.) Made railways now cross as the original's diamond (the Cotswolds' one
+the reference) and run through their junction in pairs; stations by rule stand beside the rails facing them. Noted:
+automated translation as one of the last jobs, Greek, then Russian, then every language (TASKLIST C0k).
+
 ## Now (round 611): railways between sectors
 
 (Round 611, the owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything

@@ -666,7 +666,7 @@ namespace wow::landmaker
             {
                 const double fx = px - cx, fy = py / ry - cy;
                 const double t = fx * dx + fy * dy, o = -fx * dy + fy * dx;
-                if (std::abs(o) > half) continue;
+                if (std::abs(o) > half || std::abs(o) < k.inner) continue;
                 if (t < 0 && t * t + o * o > half * half) continue;                         // the rounded ends
                 if (t > ld && (t - ld) * (t - ld) + o * o > half * half) continue;
                 double along = std::fmod(k.phase + t, ls);

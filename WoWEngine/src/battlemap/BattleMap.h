@@ -723,7 +723,7 @@ namespace wow
         // first (Ctrl+R puts it back)
         // (round 561) a road or railway as its vector points: the kind (0 road, 1 railway), curved or straight, its
         // width, the stretch of the map's own it's laid from (picture points) and the points pressed, in the picture
-        struct StripPath { int kind = 0; bool curves = true; int width = 16; std::array<int, 4> source{}; std::vector<std::pair<int, int>> points; };
+        struct StripPath { int kind = 0; bool curves = true; int width = 16; std::array<int, 4> source{}; std::vector<std::pair<int, int>> points; int inner = 0; };
         struct GroundState { std::vector<uint8_t> heights, tiles; size_t clones = 0; std::vector<StripPath> paths; };
         // (round 409, TASKLIST A6) the clone brush: Shift+C picks up the ground under the mouse, C lays it down; each
         // stroke (from x, y, to x, y, radius, in the ground picture) kept, replayed over the map's own ground on loading,
@@ -749,7 +749,9 @@ namespace wow
         std::vector<StripPath> madePaths;
         std::optional<landmaker::Ground> railSourceGround;
         void LayMadeRails(Terrain& t);
-        static constexpr int MadeRailWidth = 100;
+        // (round 612) a made railway's bed, and its two tracks laid again over every line's (the original's diamond
+        // crossings): the band 110 world units across, its tracks 12 to 44 from its middle (measured on sector 8's)
+        static constexpr int MadeRailWidth = 110, MadeTrackWidth = 88, MadeTrackInner = 12;
         struct StripTool { std::optional<std::array<int, 4>> source; std::optional<std::pair<int, int>> pickStart; int open = -1; };
         StripTool stripTools[2];
         double rowScaleForStrips = 0.7071;     // the rows' step over the cell (the picture's y in the land's plane)

@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 612
+
+- **The owner: "the railway tracks are overlapping and don't properly connect ... I just checked cotswolds in the original game and the overlapping there works just fine in a diamond cross there so it should elsewhere as well".** A railway's two tracks are laid again over every line's bed, so where two lines cross each
+  one's rails lie over the other's gravel; and a sector's exits are paired into lines that run *through* the junction
+  (the most nearly opposite pair first), so railways cross rather than end in a heap. An exit left over runs on to
+  the edge point most nearly straight on from it, clear of every other exit (it had run to the opposite edge, which
+  could put it beside another line).
+- **The owner: "the railway station facing the wrong way and too far into / onto the tracks such that even if it was flipped around it wouldn't be in the right location".** The cause: the track was laid as the brush's curves between a few plan points, which bulge away
+  from the straight-segment line the station snapped to, so the station could stand on the drawn track and face the
+  line it measured. The plan's lines are now smooth curves given as points about every 30 world units, laid straight
+  between them: the line drawn and the line snapped to are one. The station then faces the track from beside it, as
+  on the original's maps (same distance, CentreOffset 100).
+- **Automated translation (C0k, far future): the owner: "note that one of the last / far future jobs to do is to automate translation to new languages ... at the very least for the text to start with and VOX after that if possible".** Recorded in TASKLIST C0k: Greek first ("one of the users is also Greek, so put Greek as planned first, Russian as second, then third is all known and spoken languages for the fun of it"), Russian
+  second (asked for by a player), then every known language; the text first, the VOX after it if possible.
+
 ## Round 611
 
 - **The owner: "generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected"** (round 607), the third of "work through 1/2/3". A made earth's seed line takes rails=N (0-100),

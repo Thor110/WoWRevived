@@ -331,28 +331,80 @@ namespace wow::railways
         uint64_t state = Mix(seed ^ 0x6A756E6374ull);      // ("junct")
         const std::array<double, 2> j{ w * (0.35 + 0.3 * Unit(state)), h * (0.35 + 0.3 * Unit(state)) };
         // a gentle bend: the leg's middle moved aside by up to an eighth of its length
-        auto leg = [&](Line& l, const std::array<double, 2>& from, const std::array<double, 2>& to) {
+        auto bend = [&](const std::array<double, 2>& from, const std::array<double, 2>& to) {
             const double dx = to[0] - from[0], dy = to[1] - from[1], len = std::hypot(dx, dy);
             const double off = (Unit(state) - 0.5) * 0.25 * len;
-            const std::array<double, 2> m{ (from[0] + to[0]) / 2 - dy / std::max(len, 1.0) * off, (from[1] + to[1]) / 2 + dx / std::max(len, 1.0) * off };
-            if (l.points.empty()) l.points.push_back(from);
-            l.points.push_back(m);
-            l.points.push_back(to);
+            return std::array<double, 2>{ (from[0] + to[0]) / 2 - dy / std::max(len, 1.0) * off, (from[1] + to[1]) / 2 + dx / std::max(len, 1.0) * off };
         };
-        if (exits.size() == 1)
+        // (round 612, the owner: "the overlapping there works just fine in a diamond cross there so it should
+        // elsewhere as well") the exits paired into lines running through the junction, the most nearly opposite
+        // pair first, so railways cross there as the original's do rather than end in a heap; one left over runs on
+        // through to the opposite edge. Each line a smooth curve (Catmull-Rom) through its exits, its bends and the
+        // junction, given as points about every 30 world units: what's laid is exactly the line the stations snap to.
+        std::vector<std::array<double, 2>> ends;
+        for (const Exit& e : exits) ends.push_back(EdgePoint(e, w, h, inset));
+        std::vector<bool> used(ends.size(), false);
+        auto dir = [&](const std::array<double, 2>& p) { const double dx = p[0] - j[0], dy = p[1] - j[1], l = std::max(std::hypot(dx, dy), 1.0); return std::array<double, 2>{ dx / l, dy / l }; };
+        std::vector<std::pair<std::array<double, 2>, std::array<double, 2>>> pairs;
+        for (;;)
         {
-            Exit across = exits[0];
-            across.edge = (across.edge + 2) % 4;
-            Line l;
-            leg(l, EdgePoint(exits[0], w, h, inset), j);
-            leg(l, j, EdgePoint(across, w, h, inset));
-            out.push_back(std::move(l));
-            return out;
+            int bi = -1, bk = -1;
+            double best = 2;
+            for (size_t i = 0; i < ends.size(); i++)
+                for (size_t k = i + 1; k < ends.size(); k++)
+                {
+                    if (used[i] || used[k]) continue;
+                    const auto a = dir(ends[i]), b = dir(ends[k]);
+                    const double dot = a[0] * b[0] + a[1] * b[1];
+                    if (dot < best) { best = dot; bi = int(i); bk = int(k); }
+                }
+            if (bi < 0) break;
+            used[size_t(bi)] = used[size_t(bk)] = true;
+            pairs.push_back({ ends[size_t(bi)], ends[size_t(bk)] });
         }
-        for (const Exit& e : exits)
+        // the one left over runs on to the edge point most nearly straight on from it, clear of every other exit (a
+        // quarter of the map's shorter side), so it doesn't run beside another line to the same edge
+        for (size_t i = 0; i < ends.size(); i++)
+            if (!used[i])
+            {
+                const auto from = dir(ends[i]);
+                std::array<double, 2> bestEnd{};
+                double bestScore = -1e9;
+                for (int edge = 0; edge < 4; edge++)
+                    for (int k = 1; k <= 9; k++)
+                    {
+                        const std::array<double, 2> p = EdgePoint(Exit{ edge, k / 10.0 }, w, h, inset);
+                        const auto d = dir(p);
+                        double score = -(d[0] * from[0] + d[1] * from[1]);
+                        for (const auto& e : ends)
+                            if (std::hypot(p[0] - e[0], p[1] - e[1]) < 0.25 * std::min(w, h)) score -= 10;
+                        if (score > bestScore) { bestScore = score; bestEnd = p; }
+                    }
+                pairs.push_back({ ends[i], bestEnd });
+            }
+        for (const auto& [a, b] : pairs)
         {
+            const std::vector<std::array<double, 2>> c{ a, bend(a, j), j, bend(j, b), b };
             Line l;
-            leg(l, EdgePoint(e, w, h, inset), j);
+            l.points.push_back(c[0]);
+            for (size_t k = 0; k + 1 < c.size(); k++)
+            {
+                const auto& p0 = c[k == 0 ? 0 : k - 1];
+                const auto& p1 = c[k];
+                const auto& p2 = c[k + 1];
+                const auto& p3 = c[std::min(k + 2, c.size() - 1)];
+                const int n = std::max(1, int(std::ceil(std::hypot(p2[0] - p1[0], p2[1] - p1[1]) / 30)));
+                for (int q = 1; q <= n; q++)
+                {
+                    const double t = double(q) / n, t2 = t * t, t3 = t2 * t;
+                    std::array<double, 2> pt{};
+                    for (int d = 0; d < 2; d++)
+                        pt[size_t(d)] = 0.5 * (2 * p1[size_t(d)] + (-p0[size_t(d)] + p2[size_t(d)]) * t + (2 * p0[size_t(d)] - 5 * p1[size_t(d)] + 4 * p2[size_t(d)] - p3[size_t(d)]) * t2
+                                               + (-p0[size_t(d)] + 3 * p1[size_t(d)] - 3 * p2[size_t(d)] + p3[size_t(d)]) * t3);
+                    if (q == n) pt = p2;       // (each control point itself, the junction among them)
+                    l.points.push_back(pt);
+                }
+            }
             out.push_back(std::move(l));
         }
         return out;

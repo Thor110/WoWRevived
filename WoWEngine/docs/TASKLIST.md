@@ -822,6 +822,10 @@ implemented along the way"; a reading of the docs, each roughly under a hundred 
     both, even, for the fun of the automation, as far as Egyptian hieroglyphs; in the long run language conversion is
     meant to be an automated process for all of the sieve and its games (the original games, the sieve's own, or
     both): a far-future aim, the hooks for it kept open meanwhile
+    (Round 612, the owner: "note that one of the last / far future jobs to do is to automate translation to new languages ... at the very least for the text to start with and VOX after that if possible"; Russian asked for by a player, the original's music fix having been a Russian patch;
+    "one of the users is also Greek, so put Greek as planned first, Russian as second, then third is all known and spoken languages for the fun of it".) One of the last jobs: automated translation, the text first (TEXT.ojd's lines, the engine's strings, the
+    manuals), the VOX after it if it can be done. The order: **Greek** first, **Russian** second, then every known
+    written and spoken language, for the fun of it.
   - [ ] C0j. Custom Campaigns and mods as one (round 422, the owner; to talk over): they have much in common (a
     folder of files that changes the game); one menu for both, and one way to load either, a command naming the file
     or folder (as `--mod` does), whatever each needs found in it; ties in with U2 (menus a mod lays out)

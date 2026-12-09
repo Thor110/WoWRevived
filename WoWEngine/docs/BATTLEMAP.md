@@ -325,6 +325,15 @@ on every railway"` (off) places stations by rule on any map (`station::RuleStati
 the straight stretch nearest its middle where Snap finds room, none within 900 of another), instead of the four
 sectors' table; not in network matches.
 
+(Round 612, the owner on 611's crossings and stations.) The exits are paired into lines running through the
+junction (the most nearly opposite pair first; a leftover runs to the edge point most nearly straight on, clear of
+the other exits by a quarter of the shorter side), each a Catmull-Rom curve given as points about every 30 world
+units and laid straight between them, so the line drawn is the line stations snap to (before, the brush's own curves
+between a few points bulged away from it and a station could stand on the track). Two passes: every line's bed (110
+wide), then every line's two tracks again (88 wide, the middle 12 each side left), so crossing lines show each
+other's rails over the gravel, as the original's diamond crossings (the Cotswolds') do. The tracks' place was measured
+on sector 8's: 14 to 42 world units from the bed's middle.
+
 ## Scenery (`dat\<sector>.nsb`, `core/Scenery`, `core/IsoObject`)
 
 With `[Debug] "Load scenery"` on (the default, 0x4F73F1), EnterBattleMap loads `dat\<sector>.nsb` into the world's

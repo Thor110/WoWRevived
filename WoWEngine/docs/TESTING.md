@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 612) The same earth (rails=100, lands=2, sector 5): where two made railways cross, both lines' rails
+  show over the other's gravel (as the original's Cotswolds diamond), no line ends in the junction; with Stations on
+  every railway, each station stands beside its line with the platform toward the rails.
 - [ ] (round 611) A Multiverse earth with made battle maps and Railways 100% (the earth editor; rails=100 in the line):
   a battle's map has its railways from the edges facing its land neighbours to a junction near the middle, the
   game's double track and gravel; the neighbour's map has its line leaving toward this one. Headless:

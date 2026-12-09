@@ -424,22 +424,33 @@ TEST("models: an IOB made from a model (round 606): read back, drawn, a mesh; th
         CHECK(n.edge == 0 && std::abs(n.at - 0.125) < 1e-9);
         CHECK(e.edge == 1 && std::abs(e.at - 0.5) < 1e-9);
         CHECK(wow::railways::EdgeExit(2000, 2990, 4000, 3000).edge == 2 && wow::railways::EdgeExit(5, 1000, 4000, 3000).edge == 3);
+        // (round 612) two exits make one line from the one to the other, through the junction
         const auto plan = wow::railways::Plan(7, { n, e }, 4000, 3000);
-        REQUIRE(plan.size() == size_t(2));
+        REQUIRE(plan.size() == size_t(1));
         const auto& first = plan[0].points.front();
         CHECK(std::abs(first[0] - 500) < 1e-6 && std::abs(first[1] - 40) < 1e-6);       // on the exit, inset 40
-        CHECK(std::abs(plan[1].points.front()[0] - 3960) < 1e-6);
-        // both legs end at the same junction, in the map's middle
-        const auto& j0 = plan[0].points.back(); const auto& j1 = plan[1].points.back();
-        CHECK(std::abs(j0[0] - j1[0]) < 1e-6 && std::abs(j0[1] - j1[1]) < 1e-6);
-        CHECK(j0[0] > 4000 * 0.3 && j0[0] < 4000 * 0.7 && j0[1] > 3000 * 0.3 && j0[1] < 3000 * 0.7);
+        CHECK(std::abs(plan[0].points.back()[0] - 3960) < 1e-6 && std::abs(plan[0].points.back()[1] - 1500) < 1e-6);
+        // smooth: points every 40 or so
+        for (size_t k = 1; k < plan[0].points.size(); k++)
+        {
+            const auto& a = plan[0].points[k - 1]; const auto& b = plan[0].points[k];
+            CHECK(std::hypot(b[0] - a[0], b[1] - a[1]) <= 45);
+        }
+        // three exits: the most nearly opposite pair one line, the third run on across; the two lines meet at the junction
+        const auto w3 = wow::railways::EdgeExit(10, 1500, 4000, 3000);
+        const auto three = wow::railways::Plan(7, { n, e, w3 }, 4000, 3000);
+        REQUIRE(three.size() == size_t(2));
+        CHECK(std::abs(three[0].points.front()[0] - 3960) < 1e-6 || std::abs(three[0].points.back()[0] - 3960) < 1e-6);      // east and west paired
+        bool meet = false;
+        for (const auto& p : three[0].points) for (const auto& q : three[1].points) if (std::hypot(p[0] - q[0], p[1] - q[1]) < 1e-6) meet = true;
+        CHECK(meet);
+        const auto& j = three[1].points[three[1].points.size() / 2];
+        CHECK(j[0] > 4000 * 0.2 && j[0] < 4000 * 0.8 && j[1] > 3000 * 0.2 && j[1] < 3000 * 0.8);
         // the same seed the same plan; one exit runs on to the far edge
         CHECK(wow::railways::Plan(7, { n, e }, 4000, 3000)[0].points == plan[0].points);
         const auto through = wow::railways::Plan(7, { e }, 4000, 3000);
-        REQUIRE(!through.empty());
-        double west = 4000;
-        for (const auto& l : through) for (const auto& q : l.points) west = std::min(west, q[0]);
-        CHECK(west < 100);
+        REQUIRE(through.size() == size_t(1));
+        CHECK(through[0].points.back()[0] < 100);
         std::array<double, 2> sa{}, sb{};
         CHECK(wow::railways::StraightStretch(lines, 100, sa, sb));
         CHECK(std::abs(std::hypot(sb[0] - sa[0], sb[1] - sa[1]) - 200) < 1);

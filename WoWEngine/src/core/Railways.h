@@ -59,8 +59,11 @@ namespace wow::railways
     struct Exit { int edge = 0; double at = 0.5; };
     // the edge nearest a point of a map w x h world units, and how far along it
     Exit EdgeExit(double x, double y, double w, double h);
-    // a sector's railways: from each exit's point on its edge (inset) to a junction the seed puts in the map's middle
-    // half, bending a little on the way; one exit runs on through the junction to the opposite edge. World units
+    // a sector's railways: the exits paired (the most nearly opposite first) into lines from one exit's point on its
+    // edge (inset) through a junction the seed puts in the map's middle to the other's, bending a little on the way,
+    // so railways cross there; an exit left over runs on through the junction to the edge point most nearly straight on,
+    // clear of the other exits. Smooth, as points
+    // about every 30 world units (round 612)
     std::vector<Line> Plan(uint64_t seed, const std::vector<Exit>& exits, double w, double h, double inset = 40);
     // a straight stretch of `half` x 2 world units of any of the lines (nearest a line's middle), for a brush to lay
     // the track from: its two ends, false if none

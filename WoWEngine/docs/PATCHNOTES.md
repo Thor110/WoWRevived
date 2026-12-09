@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-612 (round 612, v0.3.5 update 612)
+
+- **Railway crossings like the original's** (the owner: "the railway tracks are overlapping and don't properly connect ... I just checked cotswolds in the original game and the overlapping there works just fine in a diamond cross there so it should elsewhere as well"): made railways cross as a diamond, each line's rails
+  laid over the other's gravel, and a sector's railways now run through its junction in pairs rather than all ending
+  there; a leftover one runs on to the edge clear of the others.
+- **Stations beside made railways** (the owner: "the railway station facing the wrong way and too far into / onto the tracks such that even if it was flipped around it wouldn't be in the right location"): the track laid is now exactly the line the station snaps to, so
+  a station by rule stands beside the rails facing them, not on them facing away.
+- Underneath: railways::Plan pairs the exits and gives smooth points (Catmull-Rom, about 30 apart); StripStroke and
+  StripPath's inner (a band's middle left as it is) for the tracks' second pass; BattleMap MadeRailWidth 110,
+  MadeTrackWidth 88, MadeTrackInner 12 (sector 8's tracks measured 14-42 from the middle).
+- Noted for later: automated translation, Greek first, then Russian, then every language (TASKLIST C0k).
+
 ## WoWEngine-update-611 (round 611, v0.3.5 update 611)
 
 - **Railways between sectors** (the owner: "generated railways will become a part of the seed, we should also ensure they actually flow from battlemap to battlemap as if they were connected"): a made earth's seed line takes rails=N, the share of its land links
