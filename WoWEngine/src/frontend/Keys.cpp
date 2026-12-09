@@ -106,6 +106,14 @@ namespace wow
         }
     }
 
+    // (round 614) the first page of a group's keys: the battle map's menu opens Keys on the battle map's own
+    int FrontEnd::KeysFirstPage(int group) const
+    {
+        const auto pages = KeysPages(size_t(PageRows(int(RowsPerPageBase), "Keys")));
+        for (size_t i = 0; i < pages.size(); i++) if (pages[i].group == group) return int(i);
+        return 0;
+    }
+
     // every group's pages, then the keys that don't move; More keys steps through them
     std::unique_ptr<Screen> FrontEnd::KeysMenu(int page, int previous)
     {

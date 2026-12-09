@@ -83,6 +83,15 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 614) A Multiverse game with made battle maps on a railway sector (8, 10, 16 or 19) and one with rails=
+  in its seed: the tracks lie on level ground over the hills, climbing gently, not bumping; with The map's buildings,
+  Level made railways off, a new game's tracks follow the hills again.
+- [ ] (round 614) From the battle map's Escape menu and the war map's: Modern Gameplay, Carrying; Modern Options;
+  Colours, More colours; Keys: each over the map, none on the main menu's backdrop. Keys from the battle opens on the
+  battle map's page.
+- [ ] (round 614) Modern Options, page 2: Menus paged only when needed has the same wide backing as Menu layout.
+- [ ] (round 614) A Multiverse game at 1920 x 1080: the war map scrolls to its right and bottom edges smoothly, the
+  sea carrying on past the earth, and the mini-map's box still follows the view.
 - [ ] (round 613) A made battle map (lands=4) of a sector with roads and a river: vehicles go quicker on its roads, a
   building can't be placed on a road, and the shallows are crossed where the original's are.
 - [ ] (round 613) Colours, More colours, Made earths' look: Humans' war map and Martians' war map step through

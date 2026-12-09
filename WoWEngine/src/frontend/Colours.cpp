@@ -209,7 +209,7 @@ namespace wow
     // text colours and made earths' look that were rows of the page
     std::unique_ptr<Screen> FrontEnd::ColourMoreMenu()
     {
-        auto m = NewMenu(CmdColourMore);
+        auto m = MenuOver(CmdColourMore, 0, 0);     // (round 614: over the map when one is held)
         m->AddHeadingText(res.String(enginetext::CoColours));
         // the third and fourth sides' turns (sides= 3 or 4 in a skirmish, a network match's bots too),
         // [Colours] "Hue third side" and "Hue fourth side"; the player's own, for every game

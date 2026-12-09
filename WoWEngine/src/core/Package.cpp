@@ -4,14 +4,18 @@
 #include "core/Scenery.h"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cctype>
 #include <cstdio>
 #include <span>
 
 namespace wow::package
 {
+    constexpr int RailGradePasses = 3000;     // (round 614) the railway bed's smoothing, measured to the original's flatness
+
     Made MakeSector(uint64_t seed, const Terrain& borrowed, int water, const std::vector<SceneryObject>* scenery,
-                    const std::vector<landmaker::TownMove>* towns, int width, int height)
+                    const std::vector<landmaker::TownMove>* towns, int width, int height, bool levelRails)
     {
         Made m;
         // (round 570) a larger map: the borrowed map spread over its size, for what the made land reads of it
@@ -60,6 +64,55 @@ namespace wow::package
             // ground as moved (a town's square brings its own heights)
             if (fixed.empty()) fixed.assign(m.land.heights.size(), 0);
             landmaker::KeepHighlands(m.land, builtOn, 12, 2, 10, &fixed);
+            // (round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
+            // across the original maps as I just loaded up a map and tracks across bumpy terrain look terrible") the
+            // railway bed graded as the original's is: measured on its 27 maps with railways, a bed cell's corners lie
+            // within 0.1-1.5 height units of each other on average against 2-7 for the grass beside it, where the made
+            // hills had them 2-9 apart. The bed's corners smoothed among themselves (each the mean of itself and its
+            // neighbours on the bed, many times over: level across the bed, gentle along it), then held while the
+            // ground round them eases to them
+            if (!larger && levelRails)
+            {
+                const int W = m.land.width, H = m.land.height;
+                std::vector<uint8_t> bed(size_t(W) * size_t(H), 0);
+                for (int y = 0; y < ch; y++)
+                    for (int x = 0; x < cw; x++)
+                        if ((builtOn.tiles[size_t(y) * size_t(cw) + size_t(x)] & 15) == 11)
+                            for (int vy = y; vy <= y + 1; vy++)
+                                for (int vx = x; vx <= x + 1; vx++) bed[size_t(vy) * size_t(W) + size_t(vx)] = 1;
+                // (a corner the bed shares with the water beside it is graded with the bed too: zeroed with the water, it
+                // dipped the rails into the river, where the original keeps them level along the bank)
+                // (the bed's corners and each one's neighbours on the bed, listed once, so many passes stay quick)
+                std::vector<size_t> at;
+                std::vector<std::array<int, 4>> nb;
+                std::vector<int> index(bed.size(), -1);
+                for (size_t i = 0; i < bed.size(); i++) if (bed[i]) { index[i] = int(at.size()); at.push_back(i); }
+                for (size_t i : at)
+                {
+                    const int x = int(i % size_t(W)), y = int(i / size_t(W));
+                    std::array<int, 4> n{ -1, -1, -1, -1 };
+                    if (x > 0) n[0] = index[i - 1];
+                    if (x + 1 < W) n[1] = index[i + 1];
+                    if (y > 0) n[2] = index[i - size_t(W)];
+                    if (y + 1 < H) n[3] = index[i + size_t(W)];
+                    nb.push_back(n);
+                }
+                std::vector<double> h(at.size()), next(at.size());
+                for (size_t k = 0; k < at.size(); k++) h[k] = m.land.heights[at[k]];
+                for (int pass = 0; pass < RailGradePasses; pass++)
+                {
+                    for (size_t k = 0; k < at.size(); k++)
+                    {
+                        double sum = h[k];
+                        int n = 1;
+                        for (int j : nb[k]) if (j >= 0) { sum += h[size_t(j)]; n++; }
+                        next[k] = sum / n;
+                    }
+                    std::swap(h, next);
+                }
+                for (size_t k = 0; k < at.size(); k++) m.land.heights[at[k]] = uint8_t(std::clamp(int(std::lround(h[k])), 1, 255));
+                for (size_t i : at) fixed[i] = 1;
+            }
             // (round 536) no steeper than the original's own gentle ground (its peaks lowered, slopes up to its towns)
             landmaker::LimitSlopes(m.land, &fixed);
             // (round 541) and none too steep to draw

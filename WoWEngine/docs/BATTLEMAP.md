@@ -2111,3 +2111,11 @@ the selection voice (0x109, 0x439000) aren't in; a quiet positional voice isn't 
 whose land or water it keeps (not on a larger map, painted in blocks), so a made map's movement, building and
 railway tracing follow its painting. docs/MAPGEN.md holds the structure measured on all 30 maps and the plan for
 generating the classes, the painting and the features from the seed.
+
+**Level railways on made maps (round 614).** The originals' railway beds (ATM class 11) were measured: a bed cell's
+four corners are 0.1 to 4.2 height steps apart (mostly under 1.5), grass 2 to 7. package::MakeSector smooths the
+borrowed bed's corners among themselves (3000 passes, water's edge included) and holds them while LimitSlopes eases the
+hills round them; BattleMap::GradeMadeRails gives a seed's lines (rails=) a bed 60 world units each side at the line's
+smoothed height (its profile a cell apart, 200 passes of a three-point mean), eased back to the ground over 80 more,
+class 11 under it, and logs the bed's corner span before and after. Both behind [Modern] "Level made railways" (on;
+always on in network matches).

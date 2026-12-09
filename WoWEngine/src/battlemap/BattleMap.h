@@ -271,6 +271,7 @@ namespace wow
             std::string railSourceMap;
             // (round 611, [Modern] "Stations on every railway") stations by rule on any map's railways
             bool stationsByRule = false;
+            bool levelRails = true;        // (round 614, [Modern] "Level made railways") a made railway's ground graded
             std::function<void(const std::string&)> roadsEdited;
             std::function<void(const std::vector<uint8_t>& heights, const std::vector<uint8_t>& atm, const std::vector<uint8_t>& tail)> groundEdited;   // (round 409: the clone strokes' tail)
             std::function<bool(bool players, int index)> researchDoneBySide;
@@ -749,9 +750,12 @@ namespace wow
         std::vector<StripPath> madePaths;
         std::optional<landmaker::Ground> railSourceGround;
         void LayMadeRails(Terrain& t);
+        void GradeMadeRails(Terrain& t);     // (round 614) a made line's ground graded, its bed class 11
         // (round 612) a made railway's bed, and its two tracks laid again over every line's (the original's diamond
         // crossings): the band 110 world units across, its tracks 12 to 44 from its middle (measured on sector 8's)
         static constexpr int MadeRailWidth = 110, MadeTrackWidth = 88, MadeTrackInner = 12;
+        static constexpr double MadeRailBed = 60, MadeRailBlend = 80;   // (round 614) world units: the graded bed each side, then eased back
+        static constexpr int MadeRailGradePasses = 200;                 // the profile smoothing passes (about 230 world units)
         struct StripTool { std::optional<std::array<int, 4>> source; std::optional<std::pair<int, int>> pickStart; int open = -1; };
         StripTool stripTools[2];
         double rowScaleForStrips = 0.7071;     // the rows' step over the cell (the picture's y in the land's plane)

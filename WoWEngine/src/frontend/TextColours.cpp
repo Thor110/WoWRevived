@@ -89,7 +89,7 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::TextColoursMenu()
     {
-        auto m = NewMenu(CmdTextColours);
+        auto m = MenuOver(CmdTextColours, 0, 0);    // (round 614: over the map when one is held)
         const Group& g = Groups[size_t(std::clamp(textColourGroup, 0, int(std::size(Groups)) - 1))];
         const ShadeTable* shade = res.ShadeFor(0x73);
         const int top = std::max(1, (shade ? shade->Levels() : 32) - 1);
@@ -118,7 +118,7 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::ReliefLookMenu()
     {
-        auto m = NewMenu(CmdReliefLook);
+        auto m = MenuOver(CmdReliefLook, 0, 0);     // (round 614)
         m->AddHeadingText(res.String(enginetext::RlHeading));
         m->AddTextBlock(m->WrapBlock(res.String(enginetext::RlAbout)));
         // (round 613, the owner: "The new terrain painting for the warmap, I see the old weird one that looks like it was

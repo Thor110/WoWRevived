@@ -78,6 +78,7 @@ namespace wow
             return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
         }
 
+        constexpr int PaddedWidth = 1921, PaddedHeight = 1081;     // (round 614) the war map's pictures at least this
         std::map<std::pair<int, int>, IndexedImage> Paint(Resources& res, const warmap::Geography& g, int look, const warmap::ReliefLook& reliefLook = {})
         {
             std::map<std::pair<int, int>, IndexedImage> out;
@@ -290,6 +291,31 @@ namespace wow
                         chi.pixels[size_t(y) * W + size_t(x)] = uint8_t(s);
                 }
             out[{ ChiGType, 0 }] = std::move(chi);
+            // (round 614, the owner: "make sure the background of the warmap is always 1081 wide to ensure we can smoothly
+            // scroll around the warmap at full resolution in both the original and the new engines") the pictures at
+            // least WoWRevived's extended size, 1921 wide (a 1920 view and one to scroll) and 1081 high, the earth at
+            // the top left as the extended pictures keep the original, open sea added right and below: so sectors,
+            // counters and saves need no shifting, and a dumped mod's pictures suit the original with WoWRevived too
+            auto pad = [](IndexedImage& im, bool sea) {
+                const int w = std::max(im.width, PaddedWidth), h = std::max(im.height, PaddedHeight);
+                if (w == im.width && h == im.height) return;
+                uint8_t fill = 0;
+                if (sea && im.width > 0 && im.height > 0)
+                {
+                    // the commonest pixel of its right and bottom edges (the open sea at the earth's edge)
+                    std::array<int, 256> n{};
+                    for (int y = 0; y < im.height; y++) n[im.pixels[size_t(y) * size_t(im.width) + size_t(im.width - 1)]]++;
+                    for (int x = 0; x < im.width; x++) n[im.pixels[size_t(im.height - 1) * size_t(im.width) + size_t(x)]]++;
+                    fill = uint8_t(std::max_element(n.begin(), n.end()) - n.begin());
+                }
+                std::vector<uint8_t> px(size_t(w) * size_t(h), fill);
+                for (int y = 0; y < im.height; y++)
+                    std::copy_n(im.pixels.begin() + std::ptrdiff_t(size_t(y) * size_t(im.width)), im.width, px.begin() + std::ptrdiff_t(size_t(y) * size_t(w)));
+                im = IndexedImage{ w, h, std::move(px) };
+            };
+            pad(out[{ MapGType, 0 }], true);
+            pad(out[{ SectorMapGType, 0 }], false);     // (0 the sea, as the weather reads it)
+            pad(out[{ ChiGType, 0 }], false);
             return out;
         }
 

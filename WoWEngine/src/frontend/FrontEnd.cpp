@@ -721,20 +721,23 @@ namespace wow
     }
 
     // A menu opened from the war map's or the battle map's own menu is drawn over that map, as that menu is
-    // (backdrop 0 and the map's palette group: the war map's, or 0x2F0); from the front end, on the menu backdrop
+    // (backdrop 0 and the map's palette group: the war map's, or 0x2F0); from the front end, on the menu backdrop.
+    // (round 614, the owner: "meny menus such as "Carrying" show the main menu background when being accessed from
+    // the battlemap, probably the warmap as well") and so is every menu further in, a menu's menu, while a battle
+    // map or war map is held underneath it: the map held, not only the menu it came from, says which
     void FrontEnd::MenuLook(int previous, int& background, int& group) const
     {
-        if (previous == CmdWarMapMenu) { background = 0; group = warmap::PaletteGroup; return; }
-        if (previous == BattleMap::MenuCommand) { background = 0; group = 0x2F0; return; }
+        if (previous == BattleMap::MenuCommand || battleMap) { background = 0; group = 0x2F0; return; }
+        if (previous == CmdWarMapMenu || warMap) { background = 0; group = warmap::PaletteGroup; return; }
         background = MenuBackdrop;
         group = res.Human() ? 0x2F6 : 0x2F7;
     }
 
     std::unique_ptr<Menu> FrontEnd::MenuOver(int id, int previous, int style)
     {
-        if (previous == CmdWarMapMenu) return std::make_unique<Menu>(id, res, settings.colours, 0, warmap::PaletteGroup, style);
-        if (previous == BattleMap::MenuCommand) return std::make_unique<Menu>(id, res, settings.colours, 0, 0x2F0, style);
-        return std::make_unique<Menu>(id, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, style);
+        int background = 0, group = 0;
+        MenuLook(previous, background, group);
+        return std::make_unique<Menu>(id, res, settings.colours, background, group, style);
     }
 
     std::unique_ptr<Screen> FrontEnd::QuitGame(int previous)
@@ -792,7 +795,7 @@ namespace wow
 
     std::unique_ptr<Screen> FrontEnd::DisplaySettings(int previous)
     {
-        auto m = std::make_unique<Menu>(CmdDisplaySettings, res, settings.colours, MenuBackdrop, res.Human() ? 0x2F6 : 0x2F7, 1);
+        auto m = MenuOver(CmdDisplaySettings, previous, 1);
         m->AddHeading(0x410);
 
         // MODERN FIX: the size is used at once (the game's slider only takes effect at the next start). The sizes
@@ -996,6 +999,7 @@ namespace wow
         // (round 602) menus split into pages only when the screen needs it
         m->AddCheck(enginetext::PgNeededRow, ini.GetBool("Menu pages", "Only when needed", true),
                     [this](Button& b) { ini.SetBool("Menu pages", "Only when needed", b.value != 0); });
+        m->WidenLast();     // (round 614, the owner: "the same wide one as the option above it")
         m->SetLastTip(res.String(enginetext::PgNeededTip));
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
         m->FocusLast();
@@ -1019,6 +1023,7 @@ namespace wow
             { "Modern", "Build the map's own buildings", false, enginetext::MbBuild, enginetext::MbBuildTip },    // (round 583)
             { "Modern", "Railway stations", true, enginetext::MbStations, enginetext::MbStationsTip },          // (round 606)
             { "Modern", "Stations on every railway", false, enginetext::MbRuleStations, enginetext::MbRuleStationsTip },    // (round 611)
+            { "Modern", "Level made railways", true, enginetext::MbLevelRails, enginetext::MbLevelRailsTip },           // (round 614)
             { "Modern", "Station production", false, enginetext::MbStationWork, enginetext::MbStationWorkTip },   // (round 608)
             { "Modern", "Reinforcements by rail", false, enginetext::MbRail, enginetext::MbRailTip },
             { "Modern", "Matter Transfer Station", true, enginetext::MbMts, enginetext::MbMtsTip },         // (round 610)
@@ -2321,6 +2326,8 @@ namespace wow
         m->AddButtonText(CmdModernOptions, res.String(enginetext::ModernOptions));   // the engine's own (docs/MODERN.md)
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay)); // the same (update 246)
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));         // (update 332, the colour picker)
+        // (round 614, the owner: "Keys are also not available as an option while in the battlemap or warmap")
+        m->AddButtonText(0x9037, res.String(enginetext::KyMenu), 0);                   // the war map's page first
         }
         AddEditorRows(*m);      // (update 310: the editor, in a single-player game; docs/SKIRMISH.md)
         // (MODERN, update 282) a network match's pause, by its option
@@ -2355,6 +2362,7 @@ namespace wow
         m->AddButtonText(CmdModernGameplay, res.String(enginetext::ModernGameplay));
         // (round 363, the owner: the colours picked where they're seen) Colours, straight from the battle
         m->AddButtonText(CmdColourPicker, res.String(enginetext::CoColours));
+        m->AddButtonText(0x9037, res.String(enginetext::KyMenu), KeysFirstPage(KeysBattle));   // (round 614) Keys, the battle map's page first
         }
         // MODERN (update 270, the owner): Auto Resolve Battle, the rest of the fight settled on the war map (the
         // battle map's losses kept, then the side with more men left takes the sector, WarMap::FightBattle)
@@ -3768,7 +3776,7 @@ namespace wow
                         const std::vector<landmaker::TownMove> moves = larger ? std::vector<landmaker::TownMove>{} : townMoves(src, built);
                         package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
                                                               package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves,
-                                                              bigW, bigH);
+                                                              bigW, bigH, netMatch || ini.GetBool("Modern", "Level made railways", true));
                         if (!moves.empty()) SDL_Log("Multiverse: sector %d's towns moved: %d", b.sector, int(moves.size()));
                         const landmaker::Land& made = m.land;
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
@@ -3962,6 +3970,7 @@ namespace wow
         // (round 606, core/Station.h) [Modern] "Railway stations": the railways' stations (not in network matches)
         s.railwayStations = !netMatch && ini.GetBool("Modern", "Railway stations", true);
         s.stationsByRule = !netMatch && ini.GetBool("Modern", "Stations on every railway", false);     // (round 611)
+        s.levelRails = netMatch || ini.GetBool("Modern", "Level made railways", true);                // (round 614; on in network matches, both alike)
         // (round 581, "Scenery stays destroyed") and its scenery fallen in them
         if (WarMap* map = ActiveWarMap(); map && map->SceneryStaysDestroyed())
         {

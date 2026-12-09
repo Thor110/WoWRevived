@@ -5254,6 +5254,8 @@ namespace wow
         }
         madeRails = railways::Plan(setup.railSeed, exits, w, h);
         if (madeRails.empty()) return;
+        if (setup.levelRails) GradeMadeRails(t);
+        const Landscape graded = Landscape::Create(t);
         // the track to copy: a straight stretch, 240 world units, of a railway of this map's or the source's
         std::array<double, 2> a{}, b{};
         const Terrain* from = &t;
@@ -5275,8 +5277,9 @@ namespace wow
             fromLand = &*sourceLand;
             railSourceGround = landmaker::GroundImage(source);
         }
-        if (editTerrain.heights.empty()) editTerrain = t;
-        if (!editGround) { editGround = landmaker::GroundImage(t); editGroundTop = landmaker::GroundTop(t); }
+        // (round 614) the ground picture drawn again over the graded heights, the seed's roads already in it
+        editTerrain = t;
+        editGround = landmaker::GroundImage(t); editGroundTop = landmaker::GroundTop(t);
         if (!groundPlain) groundPlain = editGround;
         rowScaleForStrips = t.header[10] && t.header[9] ? double(t.header[10]) / double(t.header[9]) : 0.7071;
         // world to the ground picture: x as it is, y the point's place on the screen less the picture's top
@@ -5295,7 +5298,7 @@ namespace wow
                 p.kind = 1; p.curves = false; p.source = src;
                 p.width = pass ? MadeTrackWidth : MadeRailWidth;
                 p.inner = pass ? MadeTrackInner : 0;
-                for (const auto& q : line.points) p.points.push_back({ int(q[0]), picY(here, editGroundTop, q[0], q[1]) });
+                for (const auto& q : line.points) p.points.push_back({ int(q[0]), picY(graded, editGroundTop, q[0], q[1]) });
                 madePaths.push_back(std::move(p));
             }
         for (const StripPath& p : madePaths) LayPath(p, railSourceGround ? &*railSourceGround : nullptr);
@@ -5303,6 +5306,110 @@ namespace wow
         t = Terrain::Load(landmaker::WriteClsAligned(l, *editGround, editGroundTop, &t), editTerrain.tiles);
         editTerrain = t;
         SDL_Log("Battle map: %zu railways laid toward %zu neighbours (the seed's rails=)", madeRails.size(), exits.size());
+    }
+
+    // (round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
+    // across the original maps ... tracks across bumpy terrain look terrible and wouldnt work of course") the
+    // originals' railway beds (ATM class 11) are near flat across: a cell's corners differ by 0.1 to 4 height steps,
+    // where grass differs by 2 to 7. So a made line's ground is graded: its height along the line smoothed (a long
+    // running mean, so it climbs and falls gently, no steps), the bed (MadeRailBed world units each side) set to
+    // that, the ground past it eased back to its own over MadeRailBlend more, and the bed's cells made class 11
+    void BattleMap::GradeMadeRails(Terrain& t)
+    {
+        if (t.width < 2 || t.height < 2 || t.header[9] == 0) return;
+        const double cell = double(t.header[9]) / 65536.0;
+        const int W = t.width, H = t.height;
+        auto heightAt = [&](double x, double y) {
+            const double fx = std::clamp(x / cell, 0.0, W - 1.001), fy = std::clamp(y / cell, 0.0, H - 1.001);
+            const int ix = int(fx), iy = int(fy);
+            const double u = fx - ix, v = fy - iy;
+            auto hv = [&](int a, int b) { return double(t.heights[size_t(b) * W + a]); };
+            return (hv(ix, iy) * (1 - u) + hv(ix + 1, iy) * u) * (1 - v) + (hv(ix, iy + 1) * (1 - u) + hv(ix + 1, iy + 1) * u) * v;
+        };
+        // each line's profile: samples a cell apart along it, smoothed
+        struct Sample { double x, y, h; };
+        std::vector<std::vector<Sample>> profiles;
+        for (const railways::Line& line : madeRails)
+        {
+            std::vector<Sample> s;
+            for (size_t i = 1; i < line.points.size(); i++)
+            {
+                const auto& a = line.points[i - 1];
+                const auto& b = line.points[i];
+                const double len = std::hypot(b[0] - a[0], b[1] - a[1]);
+                const int n = std::max(1, int(len / cell));
+                for (int k = (i == 1 ? 0 : 1); k <= n; k++)
+                {
+                    const double u = double(k) / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+                    s.push_back({ x, y, std::max(1.0, heightAt(x, y)) });
+                }
+            }
+            if (s.size() < 2) continue;
+            for (int pass = 0; pass < MadeRailGradePasses; pass++)
+            {
+                std::vector<double> next(s.size());
+                for (size_t i = 0; i < s.size(); i++)
+                {
+                    const size_t lo = i ? i - 1 : i, hi = i + 1 < s.size() ? i + 1 : i;
+                    next[i] = (s[lo].h + s[i].h + s[hi].h) / 3.0;
+                }
+                for (size_t i = 0; i < s.size(); i++) s[i].h = next[i];
+            }
+            profiles.push_back(std::move(s));
+        }
+        if (profiles.empty()) return;
+        // the nearest sample of any line to a point, and how far
+        auto nearest = [&](double x, double y, double& dist) {
+            double best = 1e18, h = 0;
+            for (const auto& s : profiles)
+                for (const Sample& q : s)
+                {
+                    const double d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y);
+                    if (d < best) { best = d; h = q.h; }
+                }
+            dist = std::sqrt(best);
+            return h;
+        };
+        const std::vector<uint8_t> before = t.heights;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                uint8_t& v = t.heights[size_t(y) * W + x];
+                if (before[size_t(y) * W + x] == 0) continue;           // water stays water
+                double d = 0;
+                const double target = nearest(x * cell, y * cell, d);
+                if (d >= MadeRailBed + MadeRailBlend) continue;
+                const double k = d <= MadeRailBed ? 1.0 : 1.0 - (d - MadeRailBed) / MadeRailBlend;
+                const double e = k * k * (3 - 2 * k);
+                v = uint8_t(std::clamp(int(std::lround(v * (1 - e) + target * e)), 1, 255));
+            }
+        // the bed's cells: the railway class, where they're land
+        if (t.tiles.size() >= size_t(W - 1) * size_t(H - 1))
+            for (int y = 0; y + 1 < H; y++)
+                for (int x = 0; x + 1 < W; x++)
+                {
+                    uint8_t& c = t.tiles[size_t(y) * (W - 1) + x];
+                    const int kind = c & 15;
+                    if (kind <= 1 || kind == 8) continue;                  // water and impassable kept
+                    double d = 0;
+                    nearest((x + 0.5) * cell, (y + 0.5) * cell, d);
+                    if (d <= MadeRailBed) c = uint8_t((c & 0xF0) | 11);
+                }
+        // how flat, as the originals were measured: the mean span of a bed cell's corner heights, before and after
+        double spanBefore = 0, spanAfter = 0;
+        int cells = 0;
+        if (t.tiles.size() >= size_t(W - 1) * size_t(H - 1))
+            for (int y = 0; y + 1 < H; y++)
+                for (int x = 0; x + 1 < W; x++)
+                    if ((t.tiles[size_t(y) * (W - 1) + x] & 15) == 11)
+                    {
+                        auto span = [&](const std::vector<uint8_t>& hs) {
+                            const int a = hs[size_t(y) * W + x], b = hs[size_t(y) * W + x + 1];
+                            const int c = hs[size_t(y + 1) * W + x], e = hs[size_t(y + 1) * W + x + 1];
+                            return std::max({ a, b, c, e }) - std::min({ a, b, c, e }); };
+                        spanBefore += span(before); spanAfter += span(t.heights); cells++;
+                    }
+        if (cells) SDL_Log("Battle map: railway bed graded, %d cells, corner span %.2f before, %.2f after", cells, spanBefore / cells, spanAfter / cells);
     }
 
     // a path's pieces from its points: straight, or (round 561, the owner: "straight and curved line options")

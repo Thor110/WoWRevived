@@ -868,6 +868,7 @@ namespace wow
         // (update 350, PLAN I9) the Keys screen (Keys.cpp): each map's actions, their keys shown and changed
         int KeysGroupOfPage() const;
         std::unique_ptr<Screen> KeysMenu(int page, int previous);
+        int KeysFirstPage(int group) const;
         bool KeysCommand(const Command& command);
         bool KeysKey(int key);              // a key pressed while a row waits for one
         int keyCapture = -1;                // the row waiting for a key (-1 none)

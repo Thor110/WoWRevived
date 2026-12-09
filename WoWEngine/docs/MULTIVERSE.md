@@ -727,3 +727,8 @@ map keeps the original's ground class per cell where it keeps its painting (road
 the three water depths), and a made earth's sectors take the AI build sites of the map they borrow (warmap::LandOf).
 The war map of a made earth is painted from its relief for both sides by default (Colours, More colours, Made earths'
 look). docs/MAPGEN.md analyses the battle map structure and plans the fully generated map.
+
+(Round 614) A made earth's war map pictures (MapGType, the sector map and the region map) are carried on to at least
+1921 x 1081, the earth at the top left and the sea (or 0, no sector) beyond, so a 1920 x 1080 view scrolls to every
+edge; places keep their coordinates and the mini-map works from the earth's own size. A made battle map's railways lie
+on graded beds ([Modern] "Level made railways", docs/BATTLEMAP.md).

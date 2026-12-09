@@ -8,6 +8,38 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-614 (round 614, v0.3.5 update 614)
+
+- **Level railways on made battle maps** (the owner: "we should also flatten railway tracks a little or entirely, gauge
+  how they are done across the original maps"): measured on the originals first: a railway bed cell's corners are
+  0.1 to 4 height steps apart (mostly under 1.5), where the grass beside them is 2 to 7; made maps had their tracks
+  2 to 9 over the new hills. Now a made map's railway bed is levelled across and graded gently along (every one of
+  the eight railway maps measured at or below its original), and a seed's own railways (rails=) are laid on a bed
+  levelled across, its height along the line a long running mean, the ground beside it eased back to its own (5 to
+  0.5-2 on the maps tried). New option, on by default: The map's buildings, Level made railways
+  (`[Modern] "Level made railways"`).
+- **Menus over the map they're opened from** (the owner: "meny menus such as "Carrying" show the main menu background
+  when being accessed from the battlemap, probably the warmap as well"): every menu further in (Carrying, The map's
+  buildings, Display Settings, More colours, Text colours, Made earths' look and the rest opened through Modern
+  Gameplay, Modern Options or Colours) is now drawn over the battle map or war map underneath, as their first menu
+  is, not on the main menu's backdrop.
+- **Keys in battle and on the war map** (the owner: "Keys are also not available as an option while in the battlemap
+  or warmap"): Battle Options and Campaign Options have Keys; from the battle it opens on the battle map's keys.
+- **Menus paged only when needed** has the wide backing of the row above it (the owner: "it should use the same wide
+  one as the option above it").
+- **The war map picture at least 1921 x 1081** (the owner: "we should make sure the background of the warmap is
+  always 1081 wide to ensure we can smoothly scroll around the warmap at full resolution in both the original and
+  the new engines"): a made earth's war map picture, its sector map and its region map are carried on to at least
+  1921 x 1081 (WoWRevived's widest pictures are 1921 wide), the earth at the top left and the sea beyond it, so a
+  1920 x 1080 view scrolls the whole of it; the mini-map is unchanged.
+- Underneath: package::MakeSector's railway bed grading (RailGradePasses 3000, the bed's corners held for
+  LimitSlopes) and its levelRails; BattleMap::GradeMadeRails (MadeRailBed 60, MadeRailBlend 80, MadeRailGradePasses
+  200; logs the bed's corner span before and after), LayMadeRails drawing the ground picture again over the graded
+  heights; BattleMap::Setup::levelRails; FrontEnd::MenuLook going by the map held (battleMap, warMap), MenuOver
+  through it, DisplaySettings, ColourMoreMenu, TextColoursMenu and ReliefLookMenu through MenuOver;
+  FrontEnd::KeysFirstPage; Earth.cpp's padding (PaddedWidth 1921, PaddedHeight 1081); EngineText MbLevelRails,
+  MbLevelRailsTip (2607-2608).
+
 ## WoWEngine-update-613 (round 613, v0.3.5 update 613)
 
 - **Buildings on land on made earths** (the owner: "buildings are getting spawned in ocean areas on London"): a made

@@ -5,6 +5,31 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 614
+
+- **The owner: "we should also flatten railway tracks a little or entirely, gauge how they are done across the original maps as I just loaded up a map and tracks across bumpy terrain look terrible and wouldnt work of course".** Gauged first, on the 30 original maps' railway bed cells (ATM class 11): the mean span of a cell's four corner
+  heights is 0.1 to 4.2, mostly under 1.5, against 2 to 7 for grass; the made maps had 2 to 9. So "a little", not
+  "entirely": the originals' beds climb and fall gently along the line but are level across it. The borrowed bed is
+  smoothed along itself and held while the hills ease round it (every railway map at or below its original); a
+  seed's own lines get a bed levelled across, a long running mean along, and the ground eased back beside it. An
+  option, on by default ([Modern] "Level made railways"), always on in network matches so both machines make the
+  same map.
+- **The owner: "meny menus such as "Carrying" show the main menu background when being accessed from the battlemap, probably the warmap as well."** It was both: a menu chose its backdrop from the menu it came from, so the first menu
+  in was over the map and the next on the main menu's. Now the map held underneath decides, for every menu
+  further in. The main menu, Load and Save keep the backdrop they always had.
+- **The owner: "the menus paged only when needed checkbox has the wrong backing image, it should use the same wide one as the option above it".** Done: the row is widened as the Menu layout row is.
+- **The owner: "Keys are also not available as an option while in the battlemap or warmap".** Keys added to Campaign
+  Options and Battle Options, after Colours; from the battle it opens on the battle map's own keys.
+- **The owner: "we should make sure the background of the warmap is always 1081 wide to ensure we can smoothly scroll around the warmap at full resolution in both the original and the new engines".** Read as the picture being at
+  least 1921 wide (WoWRevived's extended war map pictures are 1920 + 1) and 1081 tall, so a 1920 x 1080 view never
+  runs off it. A made earth's pictures (the war map, its sector map and region map, which a dumped mod carries too)
+  are carried on to that size, the earth where it was and the sea beyond it, so every place on the earth keeps its
+  coordinates and the mini-map is unchanged. The original earth's own pictures are 1498 wide with the extended 1921
+  ones in DAT\warmap\ for wide views, as before.
+  Then the owner: "sorry 1921 yes, the height/tall is the warmap itself so shouldnt be limited, it can be larger, I don't know the true limits of the original engine in that regard". Kept as made: 1921 and 1081 are
+  only the least; a wider or taller earth keeps its own size, nothing is cut. The original engine's own limit on
+  the picture's height is not measured yet.
+
 ## Round 613
 
 - **The owner: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course".** Noted as TASKLIST N5: optional, starred, V to show or hide (said in the row's

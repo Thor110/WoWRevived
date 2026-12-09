@@ -36,7 +36,8 @@ namespace wow::package
     // water from the borrowed map spread over it (landmaker::Enlarged), `scenery` already moved out to scale
     // (landmaker::ScaledScenery), its ground painted from the borrowed map's (not draped: the towns aren't moved)
     Made MakeSector(uint64_t seed, const Terrain& src, int water, const std::vector<SceneryObject>* scenery = nullptr,
-                    const std::vector<landmaker::TownMove>* towns = nullptr, int width = 0, int height = 0);
+                    const std::vector<landmaker::TownMove>* towns = nullptr, int width = 0, int height = 0,
+                    bool levelRails = true);     // (round 614, [Modern] "Level made railways") the railway bed graded
 
     // the original's limits for a battle map (ENGINE_LIMITS.md "Terrain Format"): a note for each one it's beyond,
     // empty when the original reads it as it reads its own

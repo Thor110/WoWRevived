@@ -286,6 +286,11 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6i. (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
   procedurally generating with as much accuracy and detail as possible") docs/MAPGEN.md: the original's battle map
   structure, how made maps work now, the gaps, and the plan, worked through from round 614.
+- [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
+  across the original maps") made maps' railway beds levelled as measured on the originals; [Modern] "Level made
+  railways". Done round 614.
+- [x] A6l. (Round 614, the owner: "make sure the background of the warmap is always 1081 wide") a made earth's war map
+  pictures at least 1921 x 1081. Done round 614. (The original earth's: its DAT\warmap\ extended pictures, as before.)
 - [ ] A6j. (Round 613, the owner: "we might even end up removing the old way to present it as it looked bad") the
   war map's Blocks and Layers paintings removed, once the owner decides.
 - [x] A6f. (Round 607, the owner: "generated railways will become a part of the seed, we should also ensure they
