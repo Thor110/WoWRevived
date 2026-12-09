@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 610): the Matter Transfer Station
+
+(Round 610, the owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything over".) Items 1 and 2 of the order in one round: the Matter Transfer Station buildable after
+its research (on by default), its two bonuses as options (Matter transfer and Organisation, off), and the
+research screen's rule for a placeholder "completed" line (Research done lines, on). Next, item 3: the railway
+plan's steps 4 and 5 (TASKLIST A6f).
+
 ## Now (round 609): balance for network matches
 
 (Round 609, the owner: "yes fold it in, go ahead with your suggested order".) A player's report, "the balancing is quite off and martians can steamroll through the humans", measured

@@ -42,6 +42,9 @@ namespace wow::warmap
     // items' types past every unit type of the original's table, 0xF0-0xF5, so ItemFor finds only them)
     constexpr int LanderPage = 63, HandlingPage = 64;
     constexpr int LanderType = 0xF0, HandlingType = 0xF3;     // the first grade's; the second and third follow
+    // (round 610, docs/MODERN.md "Buildings the game names and never offers") the Matter Transfer Station: built by
+    // whatever builds the Repair Facility (121) with [Modern] "Matter Transfer Station"; its research beside it
+    constexpr int MatterTransferType = 0x7A, RepairFacilityType = 0x79, MatterTransferPage = 33;
     constexpr int PodType = 0xB3;      // (round 473) the pod's unit type (Pod.iob; the battle map's LandPod)
     constexpr int PaletteGroup = 0x2ED; // hw: {S}W{S}W in slot 6, {S}W{S}I in 5, {S}WGI in 9
     constexpr int NormalLevel = 11;     // 0x49BE70 sets every value's level to 0xB

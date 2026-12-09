@@ -76,6 +76,7 @@ namespace wow
             int remaining = 0;         // +0x54, hours
             std::string name;          // +0x0C: "Trigger" or the type's name
             int researchName = 0, researchingText = 0, researchedText = 0; // the type's records 40-42
+            int infoText = 0;          // (round 610) the type's information page's text (record 22), for DoneText
         };
         // (round 476, [Modern] "Pod requests" 2) an item of WoW Engine's own, at the end of the page numbered page
         // (so an older save's items keep their places), its prerequisite the item for preType; its texts are the
@@ -84,6 +85,10 @@ namespace wow
         // numbered besidePage (so an older save's pages keep their places); nothing if there's no such page or the
         // number is taken. The screen gives it its name and picture (ResearchScreen, "IMAGE NOT FOUND" without one)
         bool AddOwnPage(int besidePage, int number);
+        // (round 610) an item for a type of the game's own the tree leaves out (the Matter Transfer Station), at the end
+        // of the page numbered page, read from the type's records as the tree's own items are (its name and texts
+        // the game's), so not Own; nothing if there's no such page or the type has an item already
+        void AddTypeItem(int page, int kind, int type, int preType, const ObjOjd::UnitData& unit, int hours);
         void AddOwnItem(int page, int kind, int type, int preType, int hours, const std::string& name,
                         int researchName, int researchingText, int researchedText, std::array<std::string, 3> texts);
         // A page (0x45CB70): its number in the category table, its plan, +0x60, its items; on the screen how far
@@ -122,6 +127,13 @@ namespace wow
         bool TreeDiffered() const { return treeDiffered; }
         // the item for a unit type (the unit table's +0x04, dword_51A0F4), or nothing
         const Item* ItemFor(int type) const;
+        // (round 610, the owner: "could we not adjust the entire research system to saying essentially "Type research
+        // completed"?") what the research screen says of a finished item under Specifications: its own "completed"
+        // line (record 42), or with fallback, where that line is missing, "Unused" or one of TEXT.ojd's 175 "not
+        // used ..." placeholders, the type's information page's text, else "Research finished for" (0x212) and its
+        // name. Without fallback, the line as the original shows it
+        std::string DoneText(const Item& item, bool fallback) const;
+        static bool Placeholder(const std::string& line);
         bool AnyAvailable() const;
 
         // The research screen's side of it:

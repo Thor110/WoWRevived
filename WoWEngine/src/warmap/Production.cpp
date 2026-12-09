@@ -49,6 +49,18 @@ namespace wow
         return ref >= 0 && size_t(ref) < table.size() ? table[size_t(ref)].list % 2 == 0 : true;
     }
 
+    // (round 610) [Modern] "Matter Transfer Station": the station has no builder in the data (records 49-51), so
+    // whatever builds the Repair Facility builds it; the player's (both players' in a network match, whose orders
+    // each machine carries out), never a computer player's, whose choices stay the original's
+    bool WarMap::MatterTransferBy(int type, int self, int ref) const
+    {
+        if (!matterTransfer || type != warmap::MatterTransferType || !(match || RefPlayers(ref))) return false;
+        const auto repair = unitData.find(warmap::RepairFacilityType);
+        if (repair == unitData.end()) return false;
+        const auto& b = repair->second.builders;
+        return self != 0 && (b[0] == self || b[1] == self || b[2] == self);
+    }
+
     std::vector<int> WarMap::BuildOptions(int ref) const
     {
         std::vector<int> out;
@@ -90,7 +102,7 @@ namespace wow
         for (const auto& [type, u] : unitData)
         {
             if (type < 1 || type > wow::original::MaxUnitType) continue;
-            if (u.builders[0] != self && u.builders[1] != self && u.builders[2] != self) continue;
+            if (u.builders[0] != self && u.builders[1] != self && u.builders[2] != self && !MatterTransferBy(type, self, ref)) continue;
             bool researched = true;
             // (MODERN: in a civil war both sides' trees have every type, so the builder side's own tree decides;
             // in the game a type is in one tree only, which is the same thing)
@@ -1126,6 +1138,16 @@ namespace wow
         return Stations(sector).stations > 0;
     }
 
+    int WarMap::MatterHolder(int sector) const
+    {
+        if (sector < 1 || sector > warmap::Count()) return -1;
+        const int who = owner[size_t(sector)];
+        if (who != 0 && who != 1) return -1;
+        if (who == 0 ? PlayersHuman() : OtherIsHuman()) return -1;     // (a Martian side's own building)
+        const std::vector<int> here = Finished(sector);
+        return std::find(here.begin(), here.end(), warmap::MatterTransferType) != here.end() ? who : -1;
+    }
+
     float WarMap::RouteHours(const Counter& k, const std::vector<int>& path) const
     {
         // the original: the route's length over the unit's speed; (round 608, "Reinforcements by rail") a land
@@ -1141,6 +1163,10 @@ namespace wow
             const double f = land ? station::RailFactor(RailServed(path[n - 1], k.players), RailServed(path[n], k.players)) : 1.0;
             hours += leg / (speed * float(f));
         }
+        // (round 611) [Modern] "Organisation": from one Matter Transfer Station sector of the unit's side to another
+        if (matterOrganise && path.size() > 1)
+            if (const int side = SideOwner(k.players); MatterHolder(path.front()) == side && MatterHolder(path.back()) == side)
+                hours /= float(OrganisationFactor);
         return hours;
     }
 

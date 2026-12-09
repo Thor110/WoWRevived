@@ -1140,6 +1140,12 @@ To be restored as options once the rest is done. What the data holds:
     sectors) would have to do for a station to "distribute over great distances".
   - *To do, after everything regular works*: the constructors as its builders behind an option; its research
     item; an effect on the economy designed and agreed with the owner; its "research done" line written.
+  - *Done, round 610*: [Modern] "Matter Transfer Station" (on): its research item at the end of the Repair
+    Facility's page (80 days), built by the Repair Facility's builders, the player's side only (both in a network
+    match); "Research done lines" shows its page's text (600) where 523 says "Unused". Its bonuses, agreed with the
+    owner ("general organisation and it improving the economy ... though it doesn't need 2"), each an option, off:
+    "Matter transfer" (station sectors pool their supply, no Distance Crippler) and "Organisation" (half the time
+    from one station sector to another).
 - **Railway Platform** (type 59, Human). Little more than a name: the strings 404 to 407 (its name twice,
   "Researching Railway Platform", "Completed research for Railway Platform"), a war map counter frame (95),
   and a page's text that nothing points to (567: "Construction of a temporary rail depot helps to speed up

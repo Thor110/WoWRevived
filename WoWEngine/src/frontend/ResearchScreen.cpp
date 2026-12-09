@@ -268,7 +268,7 @@ namespace wow
             if (!any) return;
             y += add(res.String(heading), 0, y, colours.heading, -1, blueprint) + (human ? 6 : 3);
             for (int i : page.items)
-                if (pick(items[size_t(i)])) y += add(res.String(items[size_t(i)].researchedText), wrap, y, level, -1, blueprint);
+                if (pick(items[size_t(i)])) y += add(research.DoneText(items[size_t(i)], colours.doneLines), wrap, y, level, -1, blueprint);
             y += human ? 0x12 : 6;
         };
         section(0x462, [](const Research::Item& it) { return it.state == Research::Done && (it.kind == Research::UnitItem || it.kind == Research::BuildingItem); }, colours.specification);

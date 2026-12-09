@@ -266,9 +266,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [x] A6g. (Round 609, a player's report through the owner: "martians can steamroll through the humans") balance for
   network matches: measured in the arena (the Martians stood in 14 of 20 settled battles of equal forces), then the
   host's Balance row ([Multiplayer] "Sides"): even by default, as the original, or 10-30% for one faction.
-- [ ] A6h. (Round 609, the owner) the Matter Transfer Station (type 122) buildable by the Martians after its
-  research, with the research screen's rule for a missing "completed" line (round 610); its two bonuses as options,
-  matter transfer and organisation (round 611).
+- [x] A6h. (Round 609, the owner) the Matter Transfer Station (type 122) buildable by the Martians after its
+  research, with the research screen's rule for a missing "completed" line; its two bonuses as options, matter
+  transfer and organisation. Done round 610: [Modern] "Matter Transfer Station" (1), "Matter transfer" and
+  "Organisation" (0), "Research done lines" (1).
 - [ ] A6i. (Round 609, the owner: "provided we can guarantee all the messages match the originals, we could also
   look at trimming them from the TEXT.ojd in the future altogether") TEXT.ojd's unused and placeholder lines
   replaced by the engine's rules, once every message shown is checked against the original's word for word.

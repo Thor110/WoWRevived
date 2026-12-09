@@ -1415,3 +1415,40 @@ TEST("repack: sprites tighter, copies stored once (round 597)")
     std::error_code ec;
     fs::remove_all(dir, ec);
 }
+
+// (round 610) the research screen's rule for a missing "completed" line, and an item for a type the tree leaves out
+TEST("research: placeholder lines and the Matter Transfer Station's item (round 610)")
+{
+    using wow::Research;
+    CHECK(Research::Placeholder(""));
+    CHECK(Research::Placeholder("Unused"));
+    CHECK(Research::Placeholder("  unused \r\n"));
+    CHECK(Research::Placeholder("not used Completed research for SmokeShells"));
+    CHECK(Research::Placeholder("Not used"));
+    CHECK(!Research::Placeholder("Completed research for Railway Platform"));
+    CHECK(!Research::Placeholder("Matter transfer stations allow the rapid distribution of materials over great distances."));
+    wow::TextTable text;
+    std::map<int, wow::ObjOjd::UnitData> units;
+    units[0x79].researchDays = 0;
+    wow::Research r(false, true, units, text, {}, false, {});
+    const Research::Item* repair = r.ItemFor(0x79);
+    CHECK(repair != nullptr);
+    CHECK(r.ItemFor(0x7A) == nullptr);                       // not in the original's tree
+    const size_t before = r.Items().size();
+    wow::ObjOjd::UnitData mts;
+    mts.infoPage = 600;
+    r.AddTypeItem(33, Research::BuildingItem, 0x7A, 0x79, mts, 1440);
+    const Research::Item* it = r.ItemFor(0x7A);
+    CHECK(it != nullptr);
+    if (!it || !repair) return;
+    CHECK_EQ(r.Items().size(), before + 1);                  // at the end: an older save's items keep their numbers
+    CHECK_EQ(it->page, repair->page);                        // on the Repair Facility's page
+    CHECK_EQ(it->pre[0], repair->number);
+    CHECK_EQ(it->total, 1440);
+    CHECK_EQ(it->infoText, 600);
+    CHECK(!r.Own(*it));                                      // the game's own texts, not the engine's
+    r.AddTypeItem(33, Research::BuildingItem, 0x7A, 0x79, mts, 1440);
+    CHECK_EQ(r.Items().size(), before + 1);                  // once only
+    r.AddTypeItem(999, Research::BuildingItem, 0x7B, 0x79, mts, 10);
+    CHECK(r.ItemFor(0x7B) == nullptr);                       // no such page
+}

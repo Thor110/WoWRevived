@@ -1019,6 +1019,9 @@ namespace wow
             { "Modern", "Railway stations", true, enginetext::MbStations, enginetext::MbStationsTip },          // (round 606)
             { "Modern", "Station production", false, enginetext::MbStationWork, enginetext::MbStationWorkTip },   // (round 608)
             { "Modern", "Reinforcements by rail", false, enginetext::MbRail, enginetext::MbRailTip },
+            { "Modern", "Matter Transfer Station", true, enginetext::MbMts, enginetext::MbMtsTip },         // (round 610)
+            { "Modern", "Matter transfer", false, enginetext::MbPool, enginetext::MbPoolTip },               // (round 611)
+            { "Modern", "Organisation", false, enginetext::MbOrganise, enginetext::MbOrganiseTip },
         };
         for (const Row& o : rows)
         {
@@ -1050,6 +1053,11 @@ namespace wow
             for (int s = 1; s <= warmap::Count(); s++) defaults[size_t(s)] = station::SectorStationCount(warmap::LandOf(s));
         map.SetStationDefaults(std::move(defaults));
         map.SetStationBonuses(on && ini.GetBool("Modern", "Station production", false), on && ini.GetBool("Modern", "Reinforcements by rail", false));
+        // (round 610) the Matter Transfer Station, a rule both machines share in a network match (MatchRulesText)
+        map.SetMatterTransfer(ini.GetBool("Modern", "Matter Transfer Station", true));
+        // (round 611) its two bonuses, also the host's for both in a network match
+        const bool mts = ini.GetBool("Modern", "Matter Transfer Station", true);
+        map.SetMatterBonuses(mts && ini.GetBool("Modern", "Matter transfer", false), mts && ini.GetBool("Modern", "Organisation", false));
     }
 
     // (round 583) [Mods] "Buildable scenery off": the scenery types the Build Lists leave out, a "|" apart
@@ -1273,6 +1281,13 @@ namespace wow
             [this](Button& b) { ini.SetBool("Modern", "Research in pages", b.value != 0); });
         m->WidenLast();
         m->SetLastTip(res.String(enginetext::RsTip));
+        // (round 610) [Modern] "Research done lines": Research::DoneText's fallback for the placeholder lines
+        const std::string doneText = res.String(enginetext::RdRow);
+        m->AddSlider(ini.GetBool("Modern", "Research done lines", true) ? 1 : 0, 1,
+            [this, doneText](int v) { return enginetext::FillText(doneText, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+            [this](Button& b) { ini.SetBool("Modern", "Research done lines", b.value != 0); });
+        m->WidenLast();
+        m->SetLastTip(res.String(enginetext::RdTip));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -2477,6 +2492,7 @@ namespace wow
                                      "Build the map's own buildings" })
                 ini.SetBool("Modern", key, false);
             ini.SetBool("Modern", "Railway stations", true);   // (round 606)
+            ini.SetBool("Modern", "Matter Transfer Station", true);   // (round 610)
             ini.SetBool("Modern", "Station production", false);         // (round 608)
             ini.SetBool("Modern", "Reinforcements by rail", false);
             ini.SetInt("Modern", "Computer player depth", 0);
@@ -2805,6 +2821,7 @@ namespace wow
                 c.glowFirst = settings.colours.glowFirst;
                 c.glowLast = settings.colours.glowLast;
                 c.paged = ini.GetBool("Modern", "Research in pages", true);      // (round 577)
+                c.doneLines = ini.GetBool("Modern", "Research done lines", true);    // (round 610)
                 const int rate = res.Human() ? ini.GetInt("Research", "Human Open Rate", 20) : ini.GetInt("Research", "Martian Open Rate", 10);
                 // (round 477) WoW Engine's own pages: their names and texts (pictures: ResearchScreen::OwnPicture)
                 auto pages = researchPages;

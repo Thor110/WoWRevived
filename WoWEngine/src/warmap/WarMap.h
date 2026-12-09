@@ -528,6 +528,22 @@ namespace wow
         // Human side's land unit goes from or to a sector it holds with a station faster (station::RailFactor a leg).
         void SetStationDefaults(std::vector<int> perSector) { stationDefaults = std::move(perSector); }
         void SetStationBonuses(bool production, bool rail) { stationProduction = production; stationRail = rail; }
+        // (round 610, the owner: "restoring that unit now ... would make sense") [Modern] "Matter Transfer Station":
+        // the Martian constructors (the Repair Facility's builders) offer it once its research (80 days, beside the
+        // Repair Facility's page) is done; the player's own tree, both trees in a network match
+        void SetMatterTransfer(bool on) { matterTransfer = on; }
+        bool MatterTransfer() const { return matterTransfer; }
+        bool MatterTransferBy(int type, int self, int ref) const;
+        // (round 611, the owner: "the bonus that adds up to being quicker is general organisation and it improving the
+        // economy works similarly, though it doesn't need 2") the station's two bonuses, each an option, off by
+        // default: [Modern] "Matter transfer", the supply of every sector a side holds with a finished station pooled
+        // among them whatever lies between (no Distance Crippler, joined or not); [Modern] "Organisation", a unit
+        // of a Martian side going from one such sector to another takes half the time. One station a sector is
+        // enough; no pairs
+        void SetMatterBonuses(bool transfer, bool organisation) { matterPool = transfer; matterOrganise = organisation; }
+        // the side (0 / 1) holding the sector with a finished Matter Transfer Station of a Martian side there, or -1
+        int MatterHolder(int sector) const;
+        static constexpr double OrganisationFactor = 2.0;
         station::Tally Stations(int sector) const;
         void SetStations(int sector, const station::Tally& t);
         std::string StationsText() const;
@@ -778,6 +794,8 @@ namespace wow
         int podCount = 8;                // [Tweak] "Pods" (the original's 8, fixed in its code)
         PodChoice podChoice;             // [Tweak] "Pod sector", "Pod load", "Pod units" (round 475)
         int podRequests = 0, podRequestHours = 72;   // (round 476)
+        bool matterTransfer = false;                   // (round 610)
+        bool matterPool = false, matterOrganise = false;   // (round 611)
         int podResearchHours = 240;                  // (round 477) [Tweak] "Pod research hours"
         int podPickRef = -1;             // (round 476) the factory whose pod waits for its sector to be picked
         void LandPod(int sector, const std::vector<int>& load, bool requested);

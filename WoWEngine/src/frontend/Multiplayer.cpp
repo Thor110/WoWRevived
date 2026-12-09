@@ -164,6 +164,17 @@ namespace wow
 
     // Every setting of the sections that change what happens (the tuning, the vehicles, the battle map's fog and
     // damage, the light) and the Modern Gameplay rules, as "section|name=value" lines; the developers' switches off.
+    // (round 610) the rules sent only when not at their defaults: on the joining machine the ones the host didn't
+    // send are its defaults, not that player's own settings (so the two games play by the same)
+    namespace
+    {
+        struct RuleDefault { const char* name; const char* value; };
+        constexpr RuleDefault RulesDefaults[] = {
+            { "Computer player depth", "0" }, { "Difficulty", "0" },
+            { "Matter Transfer Station", "1" }, { "Matter transfer", "0" }, { "Organisation", "0" },
+        };
+    }
+
     std::string FrontEnd::MatchRulesText() const
     {
         static const char* const Sections[] = { "Tweak", "Vehicles", "BattleMap", "Game" };
@@ -191,6 +202,13 @@ namespace wow
         // (update 345) the difficulty the same way: only when it isn't the original's
         if (const int difficulty = std::clamp(ini.GetInt("Modern", "Difficulty", 0), -2, 2); difficulty != 0)
             out += "Modern|Difficulty=" + std::to_string(difficulty) + "\n";
+        // (round 610) the Matter Transfer Station and its two bonuses the same way: only when not at their defaults, so
+        // the rules' fingerprint of every game, save and record made before stays as it was (RulesDefaults fills them
+        // in on the joining machine)
+        for (const RuleDefault& r : RulesDefaults)
+            if (std::strcmp(r.name, "Computer player depth") == 0 || std::strcmp(r.name, "Difficulty") == 0) continue;     // (written above)
+            else if (const std::string v = ini.GetString("Modern", r.name, r.value); v != r.value)
+                out += std::string("Modern|") + r.name + "=" + v + "\n";
         return out;
     }
 
@@ -717,7 +735,11 @@ namespace wow
             return h;
         };
         const uint32_t own = rulesHash(MatchRulesText());
-        ini.SetOverlay(ParseRules(n.setup.rules));
+        {
+            auto rules = ParseRules(n.setup.rules);
+            for (const RuleDefault& r : RulesDefaults) rules.try_emplace({ "Modern", r.name }, r.value);     // (round 610)
+            ini.SetOverlay(std::move(rules));
+        }
         SDL_Log("Network match: the rules in play %08X (this player's own %08X)", rulesHash(MatchRulesText()), own);
         random::StartMatch(n.setup.seed);
         n.visitRandom = random::Save();

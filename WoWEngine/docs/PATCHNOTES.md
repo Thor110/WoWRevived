@@ -8,6 +8,33 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-610 (round 610, v0.3.5 update 610)
+
+- **The Matter Transfer Station** (the owner: "restoring that unit now and giving it the same kind of bonuses would
+  make sense", then "excellent work, repo updated, work through 1/2/3 next and then I will look everything over"): the Martians' building the original names, draws and never offers is restored, on by
+  default ([Modern] "Matter Transfer Station", The map's buildings). A research item at the end of the Repair
+  Facility's page (80 days by its records), then the Martian constructors build it (30 days). The player's own
+  research and Build Lists; a computer player's choices stay the original's. In a network match the host's rule.
+- **Its two bonuses**, each an option, off by default (the owner: "the bonus that adds up to being quicker is
+  general organisation and it improving the economy works similarly, though it doesn't need 2"): **Matter
+  transfer**, every sector a Martian side holds with a finished station adds its whole supply to the others' (no
+  Distance Crippler between them, joined or not); **Organisation**, a Martian unit sent from one station sector to
+  another takes half the time. One station a sector is enough.
+- **Research done lines** (the owner: "could we not adjust the entire research system to saying essentially "Type
+  research completed"?"), on by default (Research and Pods): a finished item whose own line in TEXT.ojd is
+  missing, "Unused" or one of the 175 "not used ..." placeholders shows its information page's text instead (the
+  station's: "Matter transfer stations allow the rapid distribution of materials over great distances."), else
+  "Research finished for" and its name. Off, the line as the original shows it.
+- Underneath: Research::AddTypeItem (a type's item read from its records, at a page's end), DoneText and
+  Placeholder, Item::infoText; WarMap::MatterTransferBy (whatever builds the Repair Facility builds the station),
+  MatterHolder, the pooled supply in EconomyPhase, Organisation in RouteHours; warmap::MatterTransferType; the three
+  [Modern] rules in MatchRulesText, written only when not at their defaults (so every game's, save's and record's
+  rules fingerprint stays as it was), and on the joining machine the rules the host didn't send are their defaults
+  (RulesDefaults; Difficulty and Computer player depth too, which before took the joining player's own). Checked in a loaded Martian game: the item at 1,440 hours, available at once; the
+  constructor's Build List with the station once done; the done line the station's page text (the original's
+  "Unused"); with stations in sectors 3 and 2 sector 2's supply 32.5/42.5/45 to 35/55/60 pooled, sector 1 without
+  one unchanged; 3 to 2 24.1 hours to 12.0 with Organisation.
+
 ## WoWEngine-update-609 (round 609, v0.3.5 update 609)
 
 - **Balance for network matches** (the owner, passing on a player's report of a whole network campaign with their

@@ -580,6 +580,10 @@ namespace wow
             BuildSectorPaths();
             const bool supply = phase == 1;
             const float cripple = supply ? crippleX : crippleY;
+            // (round 611) [Modern] "Matter transfer": the supply of a side's station sectors pooled among them
+            std::vector<int> holder(size_t(N) + 1, -1);
+            if (supply && matterPool)
+                for (int s = 1; s <= N; s++) holder[size_t(s)] = MatterHolder(s);
             for (int s = 1; s <= N; s++)
                 for (int k = 0; k < 6; k++)
                 {
@@ -588,8 +592,13 @@ namespace wow
                     for (int j = 1; j <= N; j++)
                     {
                         int count = pathLength[size_t(s)][size_t(j)];
-                        if (count == 0) continue;
                         const SectorEconomy& o = economy[size_t(j)];
+                        if (j != s && holder[size_t(s)] >= 0 && holder[size_t(s)] == holder[size_t(j)])
+                        {
+                            sum += o.supply[size_t(k)];     // (no distance between two stations)
+                            continue;
+                        }
+                        if (count == 0) continue;
                         sum += (supply ? o.supply[size_t(k)] : o.demand[size_t(k)]) / (float(count) * cripple + 1.0f);
                     }
                     if (supply) e.effSupply[size_t(k)] = sum + resourceBuffer;
@@ -1225,6 +1234,20 @@ namespace wow
                                   enginetext::PdResName, enginetext::PdResearching, enginetext::PdResearched,
                                   { res.String(enginetext::PdResName), res.String(enginetext::PdResearching), res.String(enginetext::PdResearched) });
                 }
+        // (round 610) [Modern] "Matter Transfer Station": its research, 80 days by its records, at the end of the
+        // Repair Facility's page; in the player's own tree (a computer player's choices stay the original's), both
+        // Martian trees in a network match (each machine runs both sides' research alike)
+        if (matterTransfer)
+            if (auto mts = unitData.find(warmap::MatterTransferType); mts != unitData.end())
+                for (size_t t = 0; t < research.size(); t++)
+                    if (auto& r = research[t]; r && !r->Human() && (match || r->Local()))
+                    {
+                        const bool playing = t == 0 ? human : ModifierHuman(false);
+                        r->AddTypeItem(warmap::MatterTransferPage, Research::BuildingItem, warmap::MatterTransferType,
+                                       warmap::RepairFacilityType, mts->second, ObjOjd::ResearchHours(mts->second, playing, modifiers));
+                        if (const Research::Item* it = r->ItemFor(warmap::MatterTransferType))
+                            SDL_Log("War map: the Matter Transfer Station's research, %d hours, state %d", it->total, it->state);
+                    }
         // (round 576, V034-PLAN.md 5.10, [Modern] "Carrying research") the carriers' research, in the player's own
         // tree as the pod's is (the computer player never spends time on it: its side has grade 3): the Humans'
         // Landers beside the Ironclad's page, the Martians' Handling beside the Flying Machine's, three cheap grades

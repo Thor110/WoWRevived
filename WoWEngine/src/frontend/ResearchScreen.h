@@ -38,6 +38,7 @@ namespace wow
             int enhancement = 26;   // "Research Enhancement" (0x4B941C)
             int menuItems = 4, glowFirst = 4, glowLast = 9; // [Colours] "Menu Items", "Menu Glow First" / "Last"
             bool paged = true;      // (round 577) [Modern] "Research in pages": what doesn't fit goes on further pages
+            bool doneLines = true;  // (round 610) [Modern] "Research done lines": Research::DoneText's fallback
         };
 
         ResearchScreen(Resources& res, Research& research, std::map<int, ObjOjd::ResearchPageInfo> pageInfo,

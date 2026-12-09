@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 610) A Martian campaign, Matter Transfer Station on: the research screen's Repair Facility page offers
+  the Matter Transfer Station (80 days); once done, its Specifications line reads "Matter transfer stations allow
+  the rapid distribution of materials over great distances."; a constructor's Build List has the station. With
+  Matter transfer on and stations in two sectors, a factory in the poorer one builds faster; with Organisation, a
+  unit sent between them takes half the time (the attack label too). Research done lines off: "Unused".
 - [ ] (round 609) Network Campaign, Start Network Game: the Balance row steps through as the original, even,
   Humans +10/20/30%, Martians +10/20% and back; the joining player sees it before accepting. A match on Humans +30%:
   the Humans' factories build visibly faster than the Martians'. Saved and loaded: the same Balance.

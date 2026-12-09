@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 610
+
+- **The owner: "excellent work, repo updated, work through 1/2/3 next and then I will look everything over".** Items 1 (the Matter Transfer Station with the research line rule) and 2 (its bonuses) done
+  together, as they share the code; item 3, the railways, next.
+- **The station's builder**: the data names none (records 49-51), so whatever builds the Repair Facility (its page
+  neighbour, the Martian constructors 89 and 90) builds it; a mod that changes the Repair Facility's builders
+  changes the station's with them.
+- **Only the player's side**: the research item goes in the player's own tree and the Build List entry to the
+  player's builders, so a computer player's choices (and so the records and arena runs) stay the original's. In a
+  network match both Martian trees and both players' builders, the host's rule for both.
+- **"It doesn't need 2"**: unlike the railway station's pairs, one Matter Transfer Station a sector is all either
+  bonus asks. Matter transfer pools *supply* only (demand still spreads by distance as before), so each station
+  sector gains the others' supply in full; Organisation halves a route from one station sector to another, start
+  and end, whatever lies between.
+- **The rules' fingerprint kept**: a new rule goes into the network rules text only when it isn't at its default,
+  as Difficulty and Computer player depth already did, so the records in tests/records and every save's .rules stay
+  judged; and the joining machine takes a rule the host didn't send at its default (before, Difficulty and depth fell
+  back to the joining player's own setting, a way two games could differ).
+- **Research done lines** on by default: the fallback replaces only the placeholders ("Unused", the "not used ..."
+  lines, a missing one); every line the original shows players stays word for word. The way to trimming TEXT.ojd
+  later (round 609's note) once the rest is checked.
+
 ## Round 609
 
 - **A player's report, through the owner: a whole network campaign played through with their brother, and

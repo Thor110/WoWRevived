@@ -1,5 +1,7 @@
 #include "core/Research.h"
 
+#include <cctype>
+
 #include "core/Random.h"
 #include "core/ResearchTrees.h"
 
@@ -89,6 +91,7 @@ namespace wow
                     item.researchName = unit->second.researchName;
                     item.researchingText = unit->second.researchingText;
                     item.researchedText = unit->second.researchedText;
+                    item.infoText = unit->second.infoPage;      // (round 610)
                 }
                 item.page = pages.empty() ? -1 : int(pages.size()) - 1;
                 if (!pages.empty()) pages.back().items.push_back(item.number);
@@ -307,6 +310,32 @@ namespace wow
         notifications = was;
     }
 
+    void Research::AddTypeItem(int page, int kind, int type, int preType, const ObjOjd::UnitData& unit, int hours)
+    {
+        int at = -1;
+        for (size_t p = 0; p < pages.size(); p++) if (pages[p].number == page) { at = int(p); break; }
+        if (at < 0 || byType.count(type)) return;
+        const bool was = notifications;
+        notifications = false;
+        Item item;
+        item.number = int(items.size());
+        item.kind = kind;
+        item.type = type;
+        item.total = std::max(1, hours);
+        item.name = text->Get(unit.nameText);
+        item.researchName = unit.researchName;
+        item.researchingText = unit.researchingText;
+        item.researchedText = unit.researchedText;
+        item.infoText = unit.infoPage;
+        item.page = at;
+        if (auto pre = byType.find(preType); pre != byType.end()) item.pre[0] = pre->second;
+        pages[size_t(at)].items.push_back(item.number);
+        byType[type] = item.number;
+        items.push_back(item);
+        TryMakeAvailable(items.back());
+        notifications = was;
+    }
+
     std::string Research::NameWithTime(const Item& item, bool playingHuman) const
     {
         if (item.kind == TriggerItem) return "Trigger";
@@ -323,6 +352,26 @@ namespace wow
                  : own->second[1] + " <<" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ">>";
         if (item.state == Done || item.state == Obsolete) return text->Get(item.researchedText);
         return text->Get(item.researchingText) + " <<" + Duration(item.remaining ? item.remaining : item.total, playingHuman, *text) + ">>";
+    }
+
+    bool Research::Placeholder(const std::string& line)
+    {
+        size_t a = line.find_first_not_of(" \t\r\n");
+        if (a == std::string::npos) return true;
+        std::string t;
+        for (size_t i = a; i < line.size(); i++) t += char(std::tolower(static_cast<unsigned char>(line[i])));
+        while (!t.empty() && std::isspace(static_cast<unsigned char>(t.back()))) t.pop_back();
+        return t == "unused" || t.rfind("not used", 0) == 0;
+    }
+
+    std::string Research::DoneText(const Item& item, bool fallback) const
+    {
+        if (auto own = ownTexts.find(item.number); own != ownTexts.end()) return own->second[2];
+        std::string line = text->Get(item.researchedText);
+        if (!fallback || !Placeholder(line)) return line;
+        if (item.infoText)
+            if (std::string info = text->Get(item.infoText); !Placeholder(info)) return info;
+        return text->Get(0x212) + " " + item.name;
     }
 
     const Research::Item* Research::ItemFor(int type) const
