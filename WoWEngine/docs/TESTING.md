@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 625) A made earth (Multiverse) or a random campaign with moved homes: take or find an empty sector that
+  fights on London's or the Grampians' battle map but isn't a home, move a construction unit in and open the Build
+  List: the Command Post (Humans) or Communications Centre (Martians) is offered and, built, lets the sector build
+  everything else. London and sector 3 on the original earth behave as before.
 - [ ] (round 624) Two computers, Start Network Game with a Password (stars as you type; Alt+V shows it, again hides
   it): join from the other with no password ("this match needs a password"), then a wrong one ("the password is
   wrong"; the host's waiting screen says a player was turned away and still waits), then the right one: the match

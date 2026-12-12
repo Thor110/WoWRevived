@@ -8,6 +8,27 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-625 (round 625, v0.3.5 update 625)
+
+- **A Command Post can be built in a sector that fights on London's or the Grampians' battle map** (a player's report:
+  "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied."). On a made earth, or the original's with its homes moved, an empty sector using one of those two maps offered
+  only the capital's own building (Parliament, the Martian Base), which nothing can build, so no command building at
+  all. Now the capital's building belongs only to the side's own home; every other sector offers the Command Post
+  (Humans) or the Communications Centre (Martians). The original earth plays as before: London and sector 3 are the
+  homes there, as in the original game.
+- A made earth's sector on London's map no longer starts with a second Parliament (nor one on the Grampians' map a
+  second Martian Base): it gets an ordinary command post, as the old home of a moved one already did.
+- Losing the command building in a sector numbered 30 or 3 of a made earth no longer forfeits the units there as if
+  it were a capital: the homes of the earth being played are the capitals.
+- The same rule decides what counts as a sector's command building, on the war map (the sector's Build List, the
+  computer player) and in battle (the key building, the start view, Scan): a moved home's capital counts there, and a
+  Parliament a made earth put on a sector before this update still counts. On the original earth it is the game's
+  own test, so its records play as before.
+- Underneath: warmap::CommandBuilding / IsCommandBuilding;
+  WarMap::BuildOptions, FinishConstruction, SiteTaken, HasCommandPost, AiSiteObject and the AI's sector survey;
+  SkirmishBase's plan retyped on made earths; the battle map's key-building tests and KeyBuildingLost's homes. Test:
+  the command building on the original earth and on a made one with its homes and borrowed maps moved.
+
 ## WoWEngine-update-624 (round 624, v0.3.5 update 624)
 
 - **A password for network matches** (TASKLIST N5, the owner: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course, this would be for general protection, functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap"): Start Network Game and Join Network

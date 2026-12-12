@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 625): a Command Post on the capitals' maps
+
+(Round 625, a player's report: "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied.") The capital's own building is now asked for only in the side's own home, so a
+sector fighting on London's or the Grampians' map elsewhere builds an ordinary command post. Nothing else on the list
+changed (round 624's "Now" still holds).
+
 ## Now (round 624): the network password; the task list and the documentation checked
 
 (Round 624, the owner: "go ahead with N5 and then make sure the task list is kept up to date and check over all of the documentation accordingly as well, including the main readme section 15".) Network matches have an optional password (TASKLIST N5), sent only as a hash

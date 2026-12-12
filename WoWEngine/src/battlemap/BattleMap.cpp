@@ -1,6 +1,7 @@
 #include "core/DetMath.h"
 #include "core/EngineText.h"
 #include "battlemap/BattleMap.h"
+#include "warmap/WarMapData.h"
 #include "core/Station.h"
 #include "frontend/PanelLayer.h"
 #include "frontend/PopupRows.h"
@@ -283,13 +284,14 @@ namespace wow
         // deployment centre (dword_4F742C / 4F7434) unless both are 0; else on the map's middle; projected (with the
         // height there), less half the screen
         int cx = 0, cy = 0;
-        const int hq = s.human ? deploy::HumanHq(s.sector) : deploy::MartianHq(s.sector);
+        // (round 625: the side's command building by the earth's homes, as a moved home's capital stands outside 3 and 30)
+        auto isHq = [&s](int type) { return warmap::IsCommandBuilding(type, s.sector, s.human); };
         bool found = false;
         size_t at = 0;
         for (const BattleGroup& g : s.groups)
         {
             const size_t n = g.places.size();
-            if (!found && g.list == 2 && g.type == hq && n)
+            if (!found && g.list == 2 && isHq(g.type) && n)
             {
                 int minX = 1000000, maxX = -1000000, minY = 1000000, maxY = -1000000;
                 for (size_t i = at; i < at + n && i < units.size(); i++)
@@ -869,7 +871,7 @@ namespace wow
             // the command building, as the units stand now
             int hqX = -1, hqY = -1;
             for (const Unit& u : units)
-                if (u.type == deploy::MartianHq(setup.sector) || u.type == deploy::HumanHq(setup.sector))
+                if (warmap::IsCommandBuilding(u.type, setup.sector))     // (round 625: by the earth's homes)
                 {
                     hqX = int(u.x);
                     hqY = int(u.y);
@@ -2098,7 +2100,7 @@ namespace wow
         {
             const BattleGroup& g = setup.groups[gi];
             if (g.list != list || !(g.Players() != viewOther)) continue;
-            if (g.type == deploy::MartianHq(setup.sector) || g.type == deploy::HumanHq(setup.sector)) { add(gi); break; }
+            if (warmap::IsCommandBuilding(g.type, setup.sector)) { add(gi); break; }     // (round 625: by the earth's homes)
         }
         for (size_t gi = 0; gi < setup.groups.size() && list >= 0; gi++)
         {
@@ -3836,7 +3838,7 @@ namespace wow
             if ((m(44) || m(45)) && in({ 0x50, 0x51, 0x52 })) return true;
             // the command building of the battle's kind: the Martian Base (0x33E) where it's 3, else the
             // Communications Centre (0x78)
-            return (m(2) || m(3)) && t == (setup.sector == 3 ? 0x33E : 0x78);
+            return (m(2) || m(3)) && warmap::IsCommandBuilding(t, setup.sector, false);     // (round 625: by the earth's homes)
         default: return false;
         }
     }

@@ -1,6 +1,7 @@
 // The units that go under (0x498D40's class on the vehicle: the Tunnelling Track Layers 7-9, 0x493B90; the
 // Submersibles 0x16-0x18, 0x4935E0): Tunnel (0x80EE) and Submerge (0x80EF). See docs/BATTLEMAP.md "Going under".
 #include "battlemap/BattleMap.h"
+#include "warmap/WarMapData.h"
 #include "core/Random.h"
 #include "platform/Sound.h"
 #include <algorithm>
@@ -141,7 +142,7 @@ namespace wow
             if (units[i].players != own) continue;
             const Unit u = units[i];
             Vanish(i);
-            const bool key = u.type == (setup.sector == 3 ? 0x33E : 0x78) || u.type == (setup.sector == 30 ? 0x116 : 0x3A);
+            const bool key = warmap::IsCommandBuilding(u.type, setup.sector);
             if (key && !u.vehicle && u.group >= 0) KeyBuildingLost(u.players);
             if (i > units.size()) i = units.size();
         }

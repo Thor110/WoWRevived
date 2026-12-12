@@ -482,7 +482,7 @@ namespace wow
     // every object stays where it was put).
     int WarMap::AiSiteObject(int sector, const AiSite& site, int except) const
     {
-        const bool post = site.type == (sector == 3 ? 830 : 120) || site.type == (sector == 30 ? 278 : 58);
+        const bool post = warmap::IsCommandBuilding(site.type, sector);     // (round 625: by the earth's homes)
         for (int kind = 1; kind <= 2; kind++)
             for (int c : SectorObjects(sector, aiPlaysPlayers, kind))
                 for (int ref : counters[size_t(c)].refs)
@@ -719,8 +719,7 @@ namespace wow
                     else
                     {
                         const int t = table[size_t(obj)].Type();
-                        const int sec = table[size_t(obj)].Sector();
-                        if (t == (sec == 3 ? 830 : 120) || t == (sec == 30 ? 278 : 58)) noPost = false;
+                        if (warmap::IsCommandBuilding(t, table[size_t(obj)].Sector())) noPost = false;     // (round 625: by the earth's homes)
                     }
                 }
                 if (owner[size_t(s)] == AiOwner() && !HasCommandPost(s) && noPost) r.needsPost = true;

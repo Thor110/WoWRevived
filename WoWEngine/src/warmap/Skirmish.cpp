@@ -144,7 +144,9 @@ namespace wow
         auto it = factionSites[f].find(sector);
         if (it == factionSites[f].end()) return 0;
         std::vector<AiSite> plan;
-        const int hq = f == 0 ? deploy::HumanHq(sector) : deploy::MartianHq(sector);
+        // (round 625) the plan's own command building: a made earth's sector takes the plan of the map it borrows
+        // (LandOf), London's with Parliament's sites (on the original's earth LandOf is the sector itself)
+        const int hq = f == 0 ? deploy::HumanHq(warmap::LandOf(sector)) : deploy::MartianHq(warmap::LandOf(sector));
         for (const AiSite& site : it->second) if (site.type == hq && site.x && site.y) plan.push_back(site);
         for (const AiSite& site : it->second) if (site.type != hq && site.x && site.y) plan.push_back(site);
         // (round 511, V034-PLAN.md 2.17, the owner: "convert each map and make the pieces used fit the terrain") the
@@ -154,7 +156,10 @@ namespace wow
         const warmap::Geography& G = warmap::Geo();
         const bool moved = !G.generated && (G.humanHome != 30 || G.martianHome != 3);
         const int capital = f == 0 ? 278 : 830, post = f == 0 ? 58 : 120, ownHome = f == 0 ? G.humanHome : G.martianHome;
-        if (moved)
+        // (round 625, a player's report: no Command Post could be built in a made earth's sector on London's map) a
+        // made earth's the same way: the capital in the side's own home, a command post in any other sector whose
+        // borrowed plan is London's or the Grampians'
+        if (moved || G.generated)
         {
             const bool hasPost = !plan.empty() && plan.front().type == hq;
             // one capital a home (London's plan has two HQ sites): the first, any other a command post

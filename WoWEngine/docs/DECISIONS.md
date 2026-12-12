@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 625
+
+- **A player's report: "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied."** The owner: "Something to look at, my guess is that the base game rules prevent building it and as such any map that places it in any other state forbids it." The owner's guess is right: the game asks for London's Parliament
+  (0x116) in sector 30 and the Martian Base (0x33E) in sector 3 (0x43C990, 0x45F970), and neither can be built by
+  anything. The engine had asked by the battle map a sector borrows, so every sector on a made earth (or the original's
+  with moved homes) fighting on those two maps was stuck. **The capital's form belongs to the side's own home**
+  (warmap::CommandBuilding: the earth's Human or Martian home), everywhere else the Command Post or Communications
+  Centre; the same rule says what counts as the command building (and a capital's form standing on its own map, as a made
+  earth put them before). On the original earth both give exactly what the game does (a Communications Centre in
+  sector 3 is still not the Martians' command building; a first try that counted either form anywhere changed a
+  replay record, so it was narrowed), so no option was added.
+- **The original's own capitals stay as the game has them.** A side that loses its home on the original earth still
+  can't build a command post there (only the capital's building is asked for, and nothing builds it), as in the
+  original; that's a rule of the game, not this bug. Offering a Command Post there would be a Modern option if wanted.
+- **A battle in a home sector forfeits by the earth's homes**, not by the numbers 30 and 3, so a made earth's sector 30
+  is an ordinary sector.
+
 ## Round 624
 
 - **The owner: "go ahead with N5 and then make sure the task list is kept up to date and check over all of the documentation accordingly as well, including the main readme section 15".** The password first (TASKLIST N5, the owner's words of round 613: "we should add a password field to the network campaign mode, it should be starred out when typing with the V key noted for viewing the password or hiding it in the tooltip for that field, it should be optional to have a password of course, this would be for general protection, functionality and for when we have multiplayer fully tested and working with more than 2 players to a battlemap").

@@ -3,6 +3,7 @@
 // See docs/BATTLEMAP.md "Damage and death".
 #include "battlemap/BattleMap.h"
 #include "core/Hash.h"
+#include "warmap/WarMapData.h"
 #include "core/Random.h"
 #include "platform/Sound.h"
 #include <SDL3/SDL.h>
@@ -208,7 +209,7 @@ namespace wow
         // rather than each post's blast setting off the next
         if (u.fenceOf >= 0) Explode(t->second.field98, int(u.x), int(u.y), z, u.group, u.fenceOf);
         else Explode(t->second.field98, int(u.x), int(u.y), z);
-        const bool key = u.type == (setup.sector == 3 ? 0x33E : 0x78) || u.type == (setup.sector == 30 ? 0x116 : 0x3A);
+        const bool key = warmap::IsCommandBuilding(u.type, setup.sector);
         if (key && setup.sound) setup.sound->Play(Mine(u) ? 0x112 : 0x13B, 1.0f);
         if (key && t->second.category != 1 && u.group >= 0) KeyBuildingLost(u.players);
     }
@@ -253,7 +254,9 @@ namespace wow
         };
         wipe(1);    // 0x80AA: constructions,
         wipe(2);    // then resources
-        if (setup.sector == 3 || setup.sector == 30)
+        // (round 625) the homes of the earth played on (the original's 3 and 30; a made earth's or moved homes' own):
+        // a made earth's sector numbered 30 is no capital
+        if (setup.sector == warmap::Geo().humanHome || setup.sector == warmap::Geo().martianHome)
         {
             if (!battleOn) forfeit = true;
             wipe(0);    // 0x8136: units
@@ -507,7 +510,7 @@ namespace wow
         if (t == setup.units->end()) return;
         const int z = int(double(p.z) - double(t->second.size41) * -1.414);
         Explode(t->second.field98, int(p.x), int(p.y), z);
-        const bool key = p.type == (setup.sector == 3 ? 0x33E : 0x78) || p.type == (setup.sector == 30 ? 0x116 : 0x3A);
+        const bool key = warmap::IsCommandBuilding(p.type, setup.sector);
         if (key && setup.sound) setup.sound->Play(0x13B, 1.0f);
     }
 
@@ -640,7 +643,7 @@ namespace wow
         const Unit* u = UnitById(p.unit);
         const Unit* firer = UnitById(p.attacker);
         if (!u || !firer || p.attacker == 0 || u->players) return;
-        const bool key = u->type == (setup.sector == 3 ? 0x33E : 0x78) || u->type == (setup.sector == 30 ? 0x116 : 0x3A);
+        const bool key = warmap::IsCommandBuilding(u->type, setup.sector);
         if (!key) return;
         controlLevel = p.level;
         controlByPlayer = firer->players;

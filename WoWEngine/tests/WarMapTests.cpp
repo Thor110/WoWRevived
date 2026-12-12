@@ -1023,6 +1023,41 @@ TEST("drawn earth: made as drawn, its numbers kept, its picture read back")
     CHECK(wow::warmap::GenerateEarth(e)->count >= 2);
 }
 
+TEST("command building: the capital's form in the side's own home only (round 625)")
+{
+    namespace wm = wow::warmap;
+    // the original earth: as the game (0x43C990, 0x45F970), London's Parliament and the Martian Base in 30 and 3
+    CHECK_EQ(wm::CommandBuilding(30, true), 278);
+    CHECK_EQ(wm::CommandBuilding(3, false), 830);
+    CHECK_EQ(wm::CommandBuilding(12, true), 58);
+    CHECK_EQ(wm::CommandBuilding(30, false), 120);     // (the Martians in London build their own)
+    CHECK_EQ(wm::CommandBuilding(3, true), 58);
+    // a player's report: a sector on London's battle map that isn't the Humans' home offered only Parliament, which
+    // nothing builds; a made earth's home elsewhere, sector 30 an ordinary one borrowing London's map
+    auto g = std::make_shared<wm::Geography>(wm::OriginalGeography());
+    g->generated = true;
+    g->humanHome = 7; g->martianHome = 21;
+    g->land[7] = 30; g->land[21] = 3; g->land[12] = 30; g->land[5] = 3; g->land[30] = 14; g->land[3] = 9;
+    wm::SetGeography(g);
+    CHECK_EQ(wm::CommandBuilding(12, true), 58);       // London's map, not the home: the Command Post
+    CHECK_EQ(wm::CommandBuilding(30, true), 58);       // the number 30, not the home
+    CHECK_EQ(wm::CommandBuilding(5, false), 120);      // the Grampians' map, not the home
+    CHECK_EQ(wm::CommandBuilding(3, false), 120);
+    CHECK_EQ(wm::CommandBuilding(7, true), 278);       // the homes keep their capitals
+    CHECK_EQ(wm::CommandBuilding(21, false), 830);
+    // a Parliament put on sector 12 before round 625 (London's plan copied) still counts there; not on a sector of
+    // another map
+    CHECK(wm::IsCommandBuilding(278, 12, true) && wm::IsCommandBuilding(58, 12, true));
+    CHECK(!wm::IsCommandBuilding(278, 30, true) && wm::IsCommandBuilding(830, 5, false));
+    CHECK(!wm::IsCommandBuilding(120, 21, false) && wm::IsCommandBuilding(830, 21, false));
+    wm::SetGeography(nullptr);
+    // the original earth: exactly the game's test (0x43C990), so a Communications Centre in sector 3 isn't the
+    // Martians' command building there, nor a Command Post in London the Humans'
+    CHECK(wm::IsCommandBuilding(830, 3, false) && !wm::IsCommandBuilding(120, 3, false));
+    CHECK(wm::IsCommandBuilding(278, 30, true) && !wm::IsCommandBuilding(58, 30, true));
+    CHECK(wm::IsCommandBuilding(58, 3) && wm::IsCommandBuilding(120, 30) && !wm::IsCommandBuilding(59, 12));
+}
+
 TEST("homes: each side's home put by hand, kept in the line")
 {
     wow::warmap::EarthSettings e;

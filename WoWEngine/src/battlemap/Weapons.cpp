@@ -4,6 +4,7 @@
 // "Weapons".
 #include "core/DetMath.h"
 #include "battlemap/BattleMap.h"
+#include "warmap/WarMapData.h"
 #include "core/Bridge.h"
 #include "core/Random.h"
 #include "platform/Sound.h"
@@ -573,7 +574,7 @@ namespace wow
             else if (!u.players && !Allied(u) && (!setup.network || u.side >= 2)) AiThreatSeen(o.ref);     // (round 555: a match's bots' sightings only)     // (round 553: an ally's sightings not the enemy's)
             else if (setup.aiSides & 1) AiThreatSeen(o.ref, 0);     // (update 329: the arena's AI on the player's side)
             last = &o;
-            if (o.type == (setup.sector == 3 ? 0x33E : 0x78) || o.type == (setup.sector == 30 ? 0x116 : 0x3A)) key = &o;
+            if (warmap::IsCommandBuilding(o.type, setup.sector)) key = &o;
         }
         if (!pick) pick = key ? key : last;
         if (!pick) return;

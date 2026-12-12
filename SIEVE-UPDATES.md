@@ -341,3 +341,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 622 | 622 (the engine at 383) | - | - | WoWLauncher and the installer: the original game's Larger Minimaps (made at twice the size, swapped into MAPS.WoW as it starts); the original game's options page begun. |
 | 623 | 623 (the engine at 383) | - | - | WoWLauncher: the original game's options page with all of the old launcher's settings and its Advanced page; the loose minimaps gone from the release. |
 | 624 | 624 (the engine at 383) | - | - | WoW Engine: an optional password for network matches (protocol 5, a hash of the host's challenge, never saved); the task list and the documentation checked against the code. |
+| 625 | 625 (the engine at 383) | - | - | WoW Engine: a Command Post (or Communications Centre) can be built in sectors fighting on London's or the Grampians' map that aren't a home (a player's report). |

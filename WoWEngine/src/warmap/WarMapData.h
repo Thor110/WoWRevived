@@ -417,6 +417,28 @@ namespace wow::warmap
     inline const SectorInfo& Bounds(int sector) { return Geo().info[size_t(sector >= 0 && sector <= SectorCapacity ? sector : 0)]; }
     inline const std::array<int, 16>& Borders(int sector) { return Geo().borders[size_t(sector >= 0 && sector <= SectorCapacity ? sector : 0)]; }
     inline int LandOf(int sector) { return sector >= 1 && sector <= Count() ? Geo().land[size_t(sector)] : sector; }
+    // (round 625, a player's report: "the battlemap which in the OG game contains the capital sector (London/Grampian
+    // Mountains) somehow prevents me from building anything like a Command Post when unoccupied") the command building
+    // a side builds in a sector: the capital's form (278 London's Parliament, 830 the Martian Base) in that side's own
+    // home only, the Command Post (58) or Communications Centre (120) everywhere else. The game's 0x116 / 0x33E test
+    // the sector's number (30, 3), the homes of its one earth; the engine had tested the battle map a sector borrows,
+    // so a made earth's sector fighting on London's or the Grampians' map, or the original's with its homes moved,
+    // offered only the capital's form, which nothing builds. Unchanged on the original earth.
+    inline int CommandBuilding(int sector, bool human)
+    {
+        return human ? (sector == Geo().humanHome ? 278 : 58) : (sector == Geo().martianHome ? 830 : 120);
+    }
+    // a side's command building in a sector: the one it builds there (CommandBuilding), or the capital's form where the
+    // sector fights on that capital's own battle map (a made earth's copy of London's plan from before round 625, kept
+    // counting). On the original earth that is exactly the game's test (0x43C990: 278 in 30, 830 in 3, else 58 / 120),
+    // so a Communications Centre in sector 3 still isn't the Martians' command building there
+    inline bool IsCommandBuilding(int type, int sector, bool human)
+    {
+        if (type == CommandBuilding(sector, human)) return true;
+        return human ? (type == 278 && LandOf(sector) == 30) : (type == 830 && LandOf(sector) == 3);
+    }
+    // either side's
+    inline bool IsCommandBuilding(int type, int sector) { return IsCommandBuilding(type, sector, true) || IsCommandBuilding(type, sector, false); }
 
     inline bool Landlocked(int sector) { return sector >= 0 && sector <= SectorCapacity && Geo().landlocked[size_t(sector)]; }
 

@@ -50,6 +50,7 @@ namespace wow
         // 0x3A, not 0x13A (0x422089, 0x439B94, 0x48ACA0, 0x495E0D and the rest).
         inline int MartianHq(int sector) { return sector == 3 ? 830 : 120; }
         inline int HumanHq(int sector) { return sector == 30 ? 278 : 58; }
+        // (round 625) a battle's key building by the earth's homes: warmap::IsCommandBuilding (warmap/WarMapData.h)
 
         // 0x436050: where units coming from sector previous into sector enter its map, by the pair (a switch on
         // previous x 100 + sector): boats (move class 5 or 6) at its second point, the rest at its first. (0, 0) when

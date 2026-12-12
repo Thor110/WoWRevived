@@ -38,7 +38,8 @@ namespace wow
     // 0x45F970: what the object can be told to make, in type order (1-wow::original::MaxUnitType). A type is offered when the object's
     // type is one of its builders (OBJ.ojd records 49-51) and its research (the unit table's +0x04) is done or
     // obsolete, or it has none (0x442460). Where the sector has no command building finished (0x43C990) the only
-    // thing offered is that building (58, or 278 in sector 30; 120, or 830 in sector 3; both are tried whoever's
+    // thing offered is that building (58, or 278 in sector 30; 120, or 830 in sector 3; round 625: the capital's form
+    // in the earth's own homes, warmap::CommandBuilding; both are tried whoever's
     // factory it is), and not even that while the object is working on something already (0x42A410); where it
     // has one, neither 58 nor 120 is. Type 39 isn't offered in the sectors of byte_4BD2E0.
     // whose an object is: its counter's side, or its list's (the H lists the player's)
@@ -116,7 +117,8 @@ namespace wow
             if (!hasPost)
             {
                 if (working) ok = false;
-                const int martianPost = warmap::LandOf(sector) == 3 ? 830 : 120, humanPost = warmap::LandOf(sector) == 30 ? 278 : 58;
+                // (round 625) the capital's form in the side's own home only (warmap::CommandBuilding)
+                const int martianPost = warmap::CommandBuilding(sector, false), humanPost = warmap::CommandBuilding(sector, true);
                 if (type != martianPost && type != humanPost) ok = false;
             }
             else if (type == 120 || type == 58) ok = false;
@@ -430,7 +432,7 @@ namespace wow
     // 0x48E9D0, which the battle hands back; without this a facility placed on the battle map finished at that
     // and, short of its whole health, made nothing: update 255, a tester's report that new resource buildings
     // didn't add to the resources.) A command building (58, 278 in sector 30; 120, 830 in
-    // sector 3) has the world think again about the sectors (0x418890: here the paths are built again) and, if
+    // sector 3; round 625: by the earth's homes, warmap::IsCommandBuilding) has the world think again about the sectors (0x418890: here the paths are built again) and, if
     // it's the local player's, raises CommandCentreBuilt (event 15) for the sector; anything else is laid out
     // again in its sector (0x4297C0, and 0x8145 to the view when it shows its kind).
     void WarMap::FinishConstruction(int ref)
@@ -452,7 +454,7 @@ namespace wow
             c.progress = 1.0f;
         }
         const int type = o.Type();
-        const bool post = type == (warmap::LandOf(sector) == 3 ? 830 : 120) || type == (warmap::LandOf(sector) == 30 ? 278 : 58);
+        const bool post = warmap::IsCommandBuilding(type, sector);     // (round 625: by the earth's homes)
         if (post)
         {
             pathsBuilt = false;
@@ -677,7 +679,7 @@ namespace wow
     // a site has an object of its type on it, either side's (a command building anywhere in the sector, 0x440F80)
     bool WarMap::SiteTaken(int sector, const AiSite& site) const
     {
-        const bool post = site.type == (warmap::LandOf(sector) == 3 ? 830 : 120) || site.type == (warmap::LandOf(sector) == 30 ? 278 : 58);
+        const bool post = warmap::IsCommandBuilding(site.type, sector);     // (round 625: by the earth's homes)
         for (bool players : { true, false })
             for (int kind = 1; kind <= 2; kind++)
                 for (int c : SectorObjects(sector, players, kind))

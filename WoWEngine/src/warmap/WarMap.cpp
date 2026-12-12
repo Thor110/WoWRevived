@@ -4739,14 +4739,17 @@ namespace wow
         int who = owner[size_t(sector)];
         if (who == 2) return false;
         bool human = who == 0 ? PlayersHuman() : OtherIsHuman();      // (MODERN: the holder's faction)
-        int type = human ? (sector == 30 ? 278 : 58) : (sector == 3 ? 830 : 120);
+        // (round 625) the earth's homes decide (warmap::IsCommandBuilding): the capital's form in the side's own home,
+        // 58 / 120 elsewhere (the game's test on the original earth)
         const std::vector<int> here = Finished(sector);
-        if (std::find(here.begin(), here.end(), type) != here.end()) return true;
+        for (int type : here)
+            if (warmap::IsCommandBuilding(type, sector, human)) return true;
         // MODERN (the civil wars): either form of the faction's command building, as each home's copy is the other
         // form's (core/CivilWar.cpp); in the game London's and sector 3's only ever stand in their own sectors
         if (!IsCivilWar(campaign)) return false;
-        const int other = human ? (type == 278 ? 58 : 278) : (type == 830 ? 120 : 830);
-        return std::find(here.begin(), here.end(), other) != here.end();
+        for (int type : here)
+            if (human ? (type == 58 || type == 278) : (type == 120 || type == 830)) return true;
+        return false;
     }
 
     // The types of the finished constructions and resources in a sector, both sides', one per object, from the live lists each

@@ -1,6 +1,7 @@
 // The battle AI (the computer player's battle part, 0x445010-0x445E30) and the groups' periodic stance work
 // (0x483B70). See docs/BATTLEMAP.md "The battle AI".
 #include "battlemap/BattleMap.h"
+#include "warmap/WarMapData.h"
 #include "core/Random.h"
 #include <SDL3/SDL_log.h>
 #include <algorithm>
@@ -138,7 +139,7 @@ namespace wow
     void BattleMap::AiStartOwn()
     {
         auto sideOf = [&](size_t g) { return AiIndexOf(int(g)); };
-        auto isKey = [&](int type) { return type == (setup.sector == 3 ? 0x33E : 0x78) || type == (setup.sector == 30 ? 0x116 : 0x3A); };
+        auto isKey = [&](int type) { return warmap::IsCommandBuilding(type, setup.sector); };
         // the sides with something to fight with or for, by team: two teams at least, as the original's both sides
         bool present[4] = {};
         for (size_t g = 0; g < setup.groups.size(); g++)
@@ -284,7 +285,7 @@ namespace wow
                 if (!Ai().threats[i].active) continue;
                 if (setup.botsOwn && AiIndexOf(Ai().threats[i].group) != aiCur) continue;     // (round 556: its own key building, not another's)
                 const int type = setup.groups[size_t(Ai().threats[i].group)].type;
-                if (type == (setup.sector == 3 ? 0x33E : 0x78) || type == (setup.sector == 30 ? 0x116 : 0x3A)) { key = int(i); break; }
+                if (warmap::IsCommandBuilding(type, setup.sector)) { key = int(i); break; }
             }
             if (key >= 0)
             {
