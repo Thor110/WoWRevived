@@ -305,7 +305,7 @@ namespace wow
         stay = float((double(r) * double(aiTweaks.temperature) * double(3.0517578e-5f) + 1.0) * double(stay));
         const std::vector<int> all = AiNeighbours(here, 0), mine = AiNeighbours(here, 1);
         if (all.size() == mine.size()) stay *= aiTweaks.safeRepeller;
-        if (here == 3 || here == 30) stay = float(double(stay) * 0.8);
+        if (warmap::IsHome(here)) stay = float(double(stay) * 0.8);     // (round 625: the earth's homes, 3 and 30 on the original's)
         float best = 0.0f;
         int pick = -1;
         for (size_t i = 0; i < mine.size(); i++)
@@ -842,14 +842,14 @@ namespace wow
         {
             if (owner[size_t(s)] != AiOwner() || !HasCommandPost(s)) continue;
             float mult = 1.0f;
-            if (front[size_t(s)] || s == 30 || s == 3) mult = 2.0f;
+            if (front[size_t(s)] || warmap::IsHome(s)) mult = 2.0f;     // (round 625: the earth's homes)
             else
                 for (int n : AiNeighbours(s, 0)) if (front[size_t(n)]) { mult = 1.5f; break; }
             float defence = 0;
             for (int c : SectorObjects(s, aiPlaysPlayers, 1)) if (AiClass(counters[size_t(c)].type) == 7) defence += ObjectStrength(c);
             const double enemies = double(AiNeighbours(s, 2).size());
             const double x = double(defence) / (enemies * double(aiTweaks.frontlineDefences) + 1.0);
-            const double c = (s == 30 || s == 3) ? 1.4 : 1.0;
+            const double c = warmap::IsHome(s) ? 1.4 : 1.0;
             const float score = float(1.0 / (x / c + 1.0));
             aiFront.push_back({ float(double(mult) * double(score)), s, 0 });
         }

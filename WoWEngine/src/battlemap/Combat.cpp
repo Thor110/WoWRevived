@@ -256,7 +256,7 @@ namespace wow
         wipe(2);    // then resources
         // (round 625) the homes of the earth played on (the original's 3 and 30; a made earth's or moved homes' own):
         // a made earth's sector numbered 30 is no capital
-        if (setup.sector == warmap::Geo().humanHome || setup.sector == warmap::Geo().martianHome)
+        if (warmap::IsHome(setup.sector))
         {
             if (!battleOn) forfeit = true;
             wipe(0);    // 0x8136: units

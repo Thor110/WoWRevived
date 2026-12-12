@@ -83,6 +83,12 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 626) A random campaign with moved homes (Skirmish, More choices, homes): take the Martians' home and
+  the VICTORY movie plays; lose your own and DEFEAT plays. On the original earth, London lost is the Humans' defeat
+  and sector 3 taken their victory, as before.
+- [ ] (round 626) Back on the war map after a battle, the voice matches the battle's box: attack a sector and lose
+  ("Attack failed"), defend one and win ("Invaders repelled"), attack and win ("Attack successful"), defend and lose
+  ("Sector lost"); with Auto Resolve too.
 - [ ] (round 625) A made earth (Multiverse) or a random campaign with moved homes: take or find an empty sector that
   fights on London's or the Grampians' battle map but isn't a home, move a construction unit in and open the Build
   List: the Command Post (Humans) or Communications Centre (Martians) is offered and, built, lets the sector build

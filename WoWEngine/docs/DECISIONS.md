@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 626
+
+- **The owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour." "I am fairly certain losing London loses the game, I am not sure if the same is the case for the Grampian mountains but I would imagine it is."** The original game (0x4212A0, with the battle's result) ends the war when either home is
+  taken in battle: the Martians winning at London (30) is the Humans' defeat, and the Humans winning at sector 3
+  (the Grampians) is the Martians' defeat. Both capitals count, as the owner thought. Losing your own home's
+  command building with no battle on is a defeat too (byte_4E9B94). The engine already ended the war for both homes
+  (WarMap::EndsCampaign, by the earth's homes since round 511), but the ending's code still tested the numbers 30
+  and 3, so a win on moved homes or a made earth played DEFEAT. That is now by the earth's homes, as are the capital
+  invasion sound and the war map AI's capital weights. On the original earth nothing changes.
+- **A player's report (Darth1138): "Another thing I noticed that I think is a bug: the voice or whatever whenever an attack fails never says that the attack was repelled. Instead, they act as if the sector has been 'lost'"** The owner: "That is the voice over sound that appears with the popup message box at the bottom of the screen after winning or losing a battle. This is definitely worth fixing as well." The original's announcement (0x41AED0) compares the
+  report's winner (+0x68) with its +0x6C: different, the sector changed hands (0x13C "Attack successful" for the
+  player, 0x140 "Sector lost"); the same, it didn't (0x13D "Invaders repelled" when the player won, 0x13F "Attack
+  failed"). The four lines are VOX G82, G81, G84 and G83A, the four boxes 0x49A-0x49D. The engine had +0x6C as
+  the beaten side, never equal to the winner, so only the first two ever played. +0x6C is now the side holding the
+  sector as the battle began (the meaning the battle map's box already used), and the voice matches the box.
+- **An undefended capital walked into isn't a defeat**, as in the original: 0x41AB00 clears an undefended sector's
+  objects (UndefendedSectorLost) without testing for a home. It is left as the game has it; ending the war there
+  too would be a Modern option if wanted.
+
 ## Round 625
 
 - **A player's report: "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied."** The owner: "Something to look at, my guess is that the base game rules prevent building it and as such any map that places it in any other state forbids it." The owner's guess is right: the game asks for London's Parliament

@@ -3087,7 +3087,11 @@ namespace wow
             auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
             report.sector = s;
             report.winner = absolute(winner);
-            report.loser = absolute(1 - winner);
+            // (round 626, a player's report: "whenever an attack fails [the voice] never says that the attack was
+            // repelled. Instead, they act as if the sector has been 'lost'") the report's +0x6C is the side that held
+            // the sector as the battle began, not the beaten side: a holder that won makes winner == +0x6C, the
+            // "no change" sounds of 0x41AED0 (0x13D invaders repelled, 0x13F attack failed)
+            report.loser = absolute(holder);
             report.gameOver = EndsCampaign(s, report.winner);   // (MODERN: the homes by the campaign)
             debriefing.fought = true;
             debriefing.civilWar = IsCivilWar(campaign);
@@ -3123,7 +3127,7 @@ namespace wow
         auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
         report.sector = s;
         report.winner = absolute(winner);
-        report.loser = absolute(1 - winner);
+        report.loser = absolute(holder);       // (round 626: the side holding the sector as the battle began, as above)
         report.gameOver = EndsCampaign(s, report.winner);   // (MODERN: the homes by the campaign)
         debriefing.fought = true;
         debriefing.civilWar = IsCivilWar(campaign);
@@ -3207,6 +3211,9 @@ namespace wow
                 else sounds.push_back(0x140);
             }
         }
+        // the holder kept the sector (winner == +0x6C): the player's defence held, 0x13D "Invaders repelled" (G84), or the
+        // player's attack failed, 0x13F (G83A); the sector changed hands above: 0x13C "Attack successful" (G82) or
+        // 0x140 "Sector lost" (G81), as the battle's own box says (0x49A-0x49D)
         else sounds.push_back(report.winner == player ? 0x13D : 0x13F);
     }
 
@@ -3223,8 +3230,10 @@ namespace wow
             const bool won = report.winner == OwnerCode(human, 0);
             return human ? (won ? 0x80FA : 0x80FB) : (won ? 0x80FC : 0x80FD);
         }
-        if (report.sector == 3 && report.winner == 0) return human ? 0x80FA : 0x80FD;
-        if (report.sector == 30 && report.winner == 1) return human ? 0x80FB : 0x80FC;
+        // (round 625) the earth's homes: with them moved, or on a made earth, the Martians' home taken was no ending
+        // (0, shown as a defeat) where the Humans' victory belongs
+        if (report.sector == warmap::Geo().martianHome && report.winner == 0) return human ? 0x80FA : 0x80FD;
+        if (report.sector == warmap::Geo().humanHome && report.winner == 1) return human ? 0x80FB : 0x80FC;
         return 0;
     }
 
@@ -3437,7 +3446,7 @@ namespace wow
             else
             {
                 OpenBox(res.String(0x4B0), sector, res.String(0x4B1), 0x8072); // "Invasion commencing" / "Attack"
-                sounds.push_back(sector == 3 || sector == 30 ? 0x13A : 0x139);
+                sounds.push_back(warmap::IsHome(sector) ? 0x13A : 0x139);     // (round 625: the earth's homes)
             }
             Log(res.String(0x210) + " " + name(sector));
             break;

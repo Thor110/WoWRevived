@@ -8,6 +8,26 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-626 (round 626, v0.3.5 update 626)
+
+- **Losing a capital loses the war, as in the original, on every earth** (the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour." "I am fairly certain losing London loses the game, I am not sure if the same is the case for the Grampian mountains but I would imagine it is."). Checked against
+  the original: winning a battle in the other side's home ends the war. If the Martians take London, the Humans
+  lose; if the Humans take the Grampians (sector 3), the Martians lose. Both capitals count, and the engine already
+  did this. Losing your own home's command building with no battle on also loses the game, as in the original.
+- Fixed: with the homes moved (a random campaign's homes=) or on a made earth, taking the Martians' home ended the
+  war with the DEFEAT movie instead of VICTORY (the ending was worked out from the numbers 30 and 3, not the
+  earth's homes). The ending now follows the earth's homes. The original earth is unchanged.
+- The "invasion of a capital" sound and the computer player's extra weight on guarding and holding its capital now
+  follow the earth's homes too (30 and 3 on the original earth, as before).
+- As in the original, a capital left with no units and no defences that the enemy simply walks into is lost like
+  any other undefended sector, without a battle, and that doesn't end the war (0x41AB00 has no such test).
+- **The voice after a battle now matches what happened** (a player's report, Darth1138: "Another thing I noticed that I think is a bug: the voice or whatever whenever an attack fails never says that the attack was repelled. Instead, they act as if the sector has been 'lost'"). Back on the war map
+  the voice said "Sector lost" (or "Attack successful") after every battle, whoever had held the sector. Now, as in
+  the original, it gives all four: Attack successful, Attack failed, Invaders repelled and Sector lost, the same as
+  the box at the end of the battle.
+- Underneath: warmap::IsHome; WarMap::EndCode by the earth's homes; the invasion sound (0x13A), the war map AI's
+  stay and front weights, KeyBuildingLost through IsHome; the battle report's +0x6C the side holding the sector as the battle began (it had been the beaten side, so 0x41AED0's "held" sounds 0x13D / 0x13F never played). Test: the homes on both earths.
+
 ## WoWEngine-update-625 (round 625, v0.3.5 update 625)
 
 - **A Command Post can be built in a sector that fights on London's or the Grampians' battle map** (a player's report:

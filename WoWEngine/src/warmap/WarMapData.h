@@ -428,6 +428,10 @@ namespace wow::warmap
     {
         return human ? (sector == Geo().humanHome ? 278 : 58) : (sector == Geo().martianHome ? 830 : 120);
     }
+    // (round 625, the owner: "Losing the capital is losing the game") the earth's two capitals: the original's 30 and 3,
+    // a made earth's or moved homes' own (0x4212A0, 0x41AB00's sounds and the war map AI test the numbers 30 and 3,
+    // which are the homes on the game's one earth)
+    inline bool IsHome(int sector) { return sector >= 1 && (sector == Geo().humanHome || sector == Geo().martianHome); }
     // a side's command building in a sector: the one it builds there (CommandBuilding), or the capital's form where the
     // sector fights on that capital's own battle map (a made earth's copy of London's plan from before round 625, kept
     // counting). On the original earth that is exactly the game's test (0x43C990: 278 in 30, 830 in 3, else 58 / 120),

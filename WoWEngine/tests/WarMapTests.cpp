@@ -1050,7 +1050,10 @@ TEST("command building: the capital's form in the side's own home only (round 62
     CHECK(wm::IsCommandBuilding(278, 12, true) && wm::IsCommandBuilding(58, 12, true));
     CHECK(!wm::IsCommandBuilding(278, 30, true) && wm::IsCommandBuilding(830, 5, false));
     CHECK(!wm::IsCommandBuilding(120, 21, false) && wm::IsCommandBuilding(830, 21, false));
+    // the earth's capitals, whose loss ends the war, are its homes, not the numbers 30 and 3
+    CHECK(wm::IsHome(7) && wm::IsHome(21) && !wm::IsHome(30) && !wm::IsHome(3));
     wm::SetGeography(nullptr);
+    CHECK(wm::IsHome(30) && wm::IsHome(3) && !wm::IsHome(12) && !wm::IsHome(0));
     // the original earth: exactly the game's test (0x43C990), so a Communications Centre in sector 3 isn't the
     // Martians' command building there, nor a Command Post in London the Humans'
     CHECK(wm::IsCommandBuilding(830, 3, false) && !wm::IsCommandBuilding(120, 3, false));

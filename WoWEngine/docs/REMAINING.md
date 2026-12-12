@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 626): losing a capital loses the war on every earth
+
+(Round 626, the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour.") Checked: taking either side's home in battle ends the war, as in the original; with
+the homes moved or on a made earth, the ending is now the right one (it had shown DEFEAT for a win). The voice
+after a battle now says Attack failed or Invaders repelled when the sector didn't change hands (a player's report).
+
 ## Now (round 625): a Command Post on the capitals' maps
 
 (Round 625, a player's report: "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied.") The capital's own building is now asked for only in the side's own home, so a

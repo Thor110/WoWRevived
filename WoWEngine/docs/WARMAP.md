@@ -926,9 +926,9 @@ queue pass later (0x95, 0x419A24).
    every sound faded out over 30 ticks, the ambient sound dropped, 0x8147 after 30 ticks (the music again,
    0x41B070) and, unless the game is over (+0x55), the view sent 0x6E. The view's set-up (0x418980) then sends
    0x808D, the announcement (0x41AED0) of the battle report (0x421210 at 0x4E9B7C: sector +0x50, winner +0x68,
-   loser +0x6C, game over +0x55): the player won: EndGameWon (18, with the other side's home sector) if the game is
-   over, else sound 0x13C; lost: EndGameLost (19) if over, else 0x140; no winner: 0x13D (the player's report) or
-   0x13F. And the queued events go on (0x41E730). The game's end codes (0x4212A0): 0x80FA Human victory / 0x80FD
+   +0x6C the side holding the sector as the battle began (round 626; the engine had it as the beaten side), game over +0x55): the player won: EndGameWon (18, with the other side's home sector) if the game is
+   over, else sound 0x13C; lost: EndGameLost (19) if over, else 0x140; the holder kept it (winner == +0x6C): 0x13D "Invaders
+   repelled" when that's the player, else 0x13F "Attack failed". And the queued events go on (0x41E730). The game's end codes (0x4212A0): 0x80FA Human victory / 0x80FD
    Martian defeat, or 0x80FB Human defeat / 0x80FC Martian victory.
 
 What the text objects' +0x3C (set on the section titles) does is unknown: the text drawing (0x40F770) doesn't read

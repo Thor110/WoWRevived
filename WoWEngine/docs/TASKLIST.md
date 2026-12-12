@@ -307,6 +307,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   all of the documentation accordingly as well, including the main readme section 15") the network password (N5),
   then this list and the documentation checked against the code: N5, J1b, K1 and item 24 ticked; J1e, J1f, K2 and
   24a brought up to date; Phase O's notes corrected. Done round 624.
+- [x] M19. (Round 626, the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour.") both capitals end the war as in the original; the ending, the capital sound
+  and the AI's capital weights by the earth's homes; and the battle result's voice for a sector that didn't change hands
+  (a player's report). Done round 626.
 - [x] M18. (Round 625, a player's report: "One thing of note is that the battlemap which in the OG game contains the capital sector (London/Grampian Mountains) somehow prevents me from building anything like a Command Post when unoccupied.") the capital's building asked for only in the side's own home; a
   Command Post or Communications Centre everywhere else. Done round 625.
 - [x] A6k. (Round 614, the owner: "we should also flatten railway tracks a little or entirely, gauge how they are done
