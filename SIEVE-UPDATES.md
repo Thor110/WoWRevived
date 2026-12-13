@@ -348,3 +348,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 629 | 629 (the engine at 383) | - | - | WoW Engine: Lock the mouse and Smooth key scrolling options; the war map's clock speeds rebindable; Original Options under Modern Gameplay. |
 | 630 | 630 (the engine at 383) | - | - | WoW Engine: the Martian electric fence laid with no Power Plant starts with its wires hidden, as in the original. |
 | 631 | 631 (the engine at 383) | - | - | WoW Engine: war map zoom; the war map clock at the original's speeds (speeds 5-10 were too slow). |
+| 632 | 632 (the engine at 383) | - | - | WoW Engine: walk about's and the earth drawing's keys, and the battle map's F8, F9, X, Delete and Insert, can be changed on the Keys pages. |

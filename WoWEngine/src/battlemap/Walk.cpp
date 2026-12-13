@@ -1437,6 +1437,13 @@ namespace wow
         // (round 548) the battle running: the view made again from where it's got to; watching, the camera moves itself
         if (walk.running) WalkRefresh();
         if (walk.watching && walk.orbit) WalkWatch();
+        // (round 632) a game key held, or the key [Keys] gives its walk about action
+        auto held = [&](int k) {
+            if (setup.walkKeyHeld) return setup.walkKeyHeld(k);
+            const bool* down = SDL_GetKeyboardState(nullptr);
+            const SDL_Scancode sc = SDL_GetScancodeFromKey(SDL_Keycode(k), nullptr);
+            return down && sc != SDL_SCANCODE_UNKNOWN && down[sc];
+        };
         if (walk.ride >= 0)
         {
             WalkRideUpdate();
@@ -1444,10 +1451,10 @@ namespace wow
             // held keys: the drive given again every 10 updates while Up / W is down, the view turned smoothly
             if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.ride >= 0)
             {
-                const float turn = (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D] ? 1.0f : 0.0f) - (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A] ? 1.0f : 0.0f);
+                const float turn = (held(SDLK_RIGHT) || held(SDLK_D) ? 1.0f : 0.0f) - (held(SDLK_LEFT) || held(SDLK_A) ? 1.0f : 0.0f);
                 walk.angle = std::fmod(walk.angle + turn * 2.5f + 360.0f, 360.0f);
                 if (walk.rideTick > 0) walk.rideTick--;
-                if ((keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) && walk.rideTick == 0) WalkRideKey(1, 0, false);
+                if ((held(SDLK_UP) || held(SDLK_W)) && walk.rideTick == 0) WalkRideKey(1, 0, false);
             }
             return;
         }
@@ -1458,18 +1465,18 @@ namespace wow
             const bool ctrl = keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
             const float s = fast ? 0.6f : 0.15f;
             float f = 0, side = 0, turn = 0, tilt = 0, zoom = 0;
-            if (keys[SDL_SCANCODE_UP]) (ctrl ? tilt : f) += ctrl ? 0.4f : s;
-            if (keys[SDL_SCANCODE_DOWN]) (ctrl ? tilt : f) -= ctrl ? 0.4f : s;
-            if (keys[SDL_SCANCODE_W]) f += s;
-            if (keys[SDL_SCANCODE_S]) f -= s;
-            if (keys[SDL_SCANCODE_LEFT]) (ctrl ? turn : side) -= ctrl ? 0.4f : s;
-            if (keys[SDL_SCANCODE_RIGHT]) (ctrl ? turn : side) += ctrl ? 0.4f : s;
-            if (keys[SDL_SCANCODE_A]) side -= s;
-            if (keys[SDL_SCANCODE_D]) side += s;
-            if (keys[SDL_SCANCODE_Q]) turn -= 0.4f;
-            if (keys[SDL_SCANCODE_E]) turn += 0.4f;
-            if (keys[SDL_SCANCODE_PAGEUP]) zoom += 0.15f;
-            if (keys[SDL_SCANCODE_PAGEDOWN]) zoom -= 0.15f;
+            if (held(SDLK_UP)) (ctrl ? tilt : f) += ctrl ? 0.4f : s;
+            if (held(SDLK_DOWN)) (ctrl ? tilt : f) -= ctrl ? 0.4f : s;
+            if (held(SDLK_W)) f += s;
+            if (held(SDLK_S)) f -= s;
+            if (held(SDLK_LEFT)) (ctrl ? turn : side) -= ctrl ? 0.4f : s;
+            if (held(SDLK_RIGHT)) (ctrl ? turn : side) += ctrl ? 0.4f : s;
+            if (held(SDLK_A)) side -= s;
+            if (held(SDLK_D)) side += s;
+            if (held(SDLK_Q)) turn -= 0.4f;
+            if (held(SDLK_E)) turn += 0.4f;
+            if (held(SDLK_PAGEUP)) zoom += 0.15f;
+            if (held(SDLK_PAGEDOWN)) zoom -= 0.15f;
             if (f != 0 || side != 0 || turn != 0 || tilt != 0 || zoom != 0)
             {
                 walk.angle = std::fmod(walk.angle + turn * 5.0f + 360.0f, 360.0f);
@@ -1484,14 +1491,14 @@ namespace wow
             const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
             const float s = fast ? 0.6f : 0.15f;
             float f = 0, side = 0, turn = 0, rise = 0;
-            if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) f += s;
-            if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) f -= s;
-            if (keys[SDL_SCANCODE_A]) side -= s;
-            if (keys[SDL_SCANCODE_D]) side += s;
-            if (keys[SDL_SCANCODE_LEFT]) turn -= 0.4f;
-            if (keys[SDL_SCANCODE_RIGHT]) turn += 0.4f;
-            if (keys[SDL_SCANCODE_PAGEUP]) rise += s;
-            if (keys[SDL_SCANCODE_PAGEDOWN]) rise -= s;
+            if (held(SDLK_UP) || held(SDLK_W)) f += s;
+            if (held(SDLK_DOWN) || held(SDLK_S)) f -= s;
+            if (held(SDLK_A)) side -= s;
+            if (held(SDLK_D)) side += s;
+            if (held(SDLK_LEFT)) turn -= 0.4f;
+            if (held(SDLK_RIGHT)) turn += 0.4f;
+            if (held(SDLK_PAGEUP)) rise += s;
+            if (held(SDLK_PAGEDOWN)) rise -= s;
             if (f != 0 || side != 0 || turn != 0 || rise != 0)
             {
                 const double a = double(walk.angle) * Pi / 180.0;

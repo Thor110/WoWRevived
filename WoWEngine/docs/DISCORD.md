@@ -335,3 +335,4 @@ new lines go at the end.
 - New options from a player's notes: Lock the mouse and Smooth key scrolling (Display Settings), the war map's clock speeds on the Keys pages, and Original Options under Modern Gameplay (build nearer the map's edge, steeper ground, units in a sector and more).
 - The Martian electric fence laid with no Power Plant starts with its wires hidden, as in the original.
 - The war map zooms (+, -, the wheel, Z to reset), and its clock now runs at the original's speeds: speeds 5 to 10 had been too slow (the top speed 10 game hours a second instead of 16).
+- Every key of walk about, the earth drawing, and the battle map's F8, F9, X, Delete and Insert can now be changed on the Keys pages.

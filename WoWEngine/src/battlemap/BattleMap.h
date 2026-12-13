@@ -109,6 +109,9 @@ namespace wow
             bool mat = false;
             bool selectionKeys = true;  // [Modern] "Selection keys": Ctrl + digit keeps a selection, the digit brings it back, Shift adds to it
             bool walkAbout = false;
+            // (round 632) walk about's held keys as [Keys] has them (FrontEnd::WalkKeyHeld): is the key down that acts as
+            // this game key; unset, the game key itself
+            std::function<bool(int gameKey)> walkKeyHeld;
             // (round 549, the owner) riding: [Modern] "Ride view" 0 first person, 1 third person (behind and above it);
             // "Martian HUD layout" 0-3 (the corner pieces' arrangements, H while riding); "Martian HUD sight" 0 the
             // small cross, 1 the HUD's two middle pieces round the middle, 2 the same at twice the size

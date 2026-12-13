@@ -62,7 +62,7 @@ namespace wow
     public:
         // (round 385) the groups of keys the Keys screen shows and [Keys] binds, each paged by its count (Keys.cpp)
         struct KeyAction { const char* name; int key; int text; int arg = 0; };   // arg: (round 629) a number for the text's %s
-        enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeyGroups = 4 };
+        enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeysWalk = 4, KeysDrawing = 5, KeyGroups = 6 };   // (round 632: walk about, the drawing)
         static const std::vector<KeyAction>& KeyActions(int group);
         FrontEnd(Resources& res, FrontEndSettings settings, Settings& ini, const GameFiles& files);
         ~FrontEnd() { if (live == this) live = nullptr; }
@@ -879,6 +879,10 @@ namespace wow
         int battleZoom = 0;
         void PanelSize(int w, int h, int& panelW, int& panelH) const;
         int BoundKey(int key, int group) const;     // MODERN: [Keys], the maps' keys as the player set them
+        // (round 632) only the group's actions whose game key is one of `only`
+        int BoundKey(int key, int group, std::initializer_list<int> only) const;
+        // (round 632) walk about's held keys: is a key down that acts as `gameKey` (Walk about's [Keys])
+        bool WalkKeyHeld(int gameKey) const;
         // (update 350, PLAN I9) the Keys screen (Keys.cpp): each map's actions, their keys shown and changed
         int KeysGroupOfPage() const;
         std::unique_ptr<Screen> KeysMenu(int page, int previous);

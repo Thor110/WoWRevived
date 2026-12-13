@@ -4041,6 +4041,7 @@ namespace wow
             if (!s.railExits.empty()) SDL_Log("Multiverse: sector %d's railways toward %zu neighbours", b.sector, s.railExits.size());
         }
         s.stripCurvesChanged = [this](bool on) { ini.SetBool("Editor", "Road brush curves", on); };
+        s.walkKeyHeld = [this](int gameKey) { return WalkKeyHeld(gameKey); };     // (round 632)
         // (round 561) a battle skirmish's roads and railways: from its seed line, and back into it as they're drawn
         if (skirmishActive && skirmishActive->kind == skirmish::Kind::Battle)
             s.roadsEdited = [this](const std::string& roads) {
@@ -5191,12 +5192,44 @@ namespace wow
     // key for an action is what the map itself answers to, so a binding is a translation: the key set for an
     // action arrives as the game's key for it, and the game's key, once its action has another, as nothing
     // (unless another action has been given it).
-    int FrontEnd::BoundKey(int key, int group) const
+    int FrontEnd::BoundKey(int key, int group) const { return BoundKey(key, group, {}); }
+
+    // (round 632) walk about's held keys follow [Keys] too: a key is down that the walk's bindings turn into gameKey
+    // (the game key itself unless it has been given away, and any key set for its action). A mouse's middle or side
+    // button counts; a pad's isn't read while held.
+    bool FrontEnd::WalkKeyHeld(int gameKey) const
+    {
+        const bool* keys = SDL_GetKeyboardState(nullptr);
+        auto down = [&](int k) {
+            if (input::IsMouse(k))
+            {
+                const SDL_MouseButtonFlags b = SDL_GetMouseState(nullptr, nullptr);
+                const int i = k - input::MouseBase;
+                return (b & (i == 0 ? SDL_BUTTON_MMASK : i == 1 ? SDL_BUTTON_X1MASK : SDL_BUTTON_X2MASK)) != 0;
+            }
+            if (input::IsPad(k) || !keys) return false;
+            const SDL_Scancode sc = SDL_GetScancodeFromKey(SDL_Keycode(k), nullptr);
+            return sc != SDL_SCANCODE_UNKNOWN && keys[sc];
+        };
+        if (down(gameKey) && BoundKey(gameKey, KeysWalk) == gameKey) return true;
+        for (const KeyAction& a : KeyActions(KeysWalk))
+        {
+            if (a.key != gameKey) continue;
+            const std::string name = ini.GetString("Keys", a.name, "");
+            if (name.empty()) continue;
+            const int set = input::KeyFromName(name);
+            if (set && set != gameKey && down(set)) return true;
+        }
+        return false;
+    }
+
+    int FrontEnd::BoundKey(int key, int group, std::initializer_list<int> only) const
     {
         const auto& table = KeyActions(group);      // (update 350: the table shared with the Keys screen, Keys.cpp)
         struct Action { const char* name; int key; };
         std::vector<Action> list;
-        for (const KeyAction& a : table) list.push_back({ a.name, a.key });
+        for (const KeyAction& a : table)
+            if (only.size() == 0 || std::find(only.begin(), only.end(), a.key) != only.end()) list.push_back({ a.name, a.key });
         const Action* actions = list.data();
         const size_t count = list.size();
         bool freed = false;         // the key is the game's for an action that has been given another
@@ -5570,6 +5603,17 @@ namespace wow
         // MODERN: the maps' keys as [Keys] has them (a key with nothing bound to it any more does nothing)
         if (screen->Id() == BattleMap::Id || screen->Id() == WarMap::Id)
         {
+            // (round 632) walking about: walk about's own keys, and of the battle map's only its walk about and HUD keys
+            const bool walking = screen->Id() == BattleMap::Id && static_cast<BattleMap*>(screen.get())->Walking();
+            if (walking)
+            {
+                const int b = BoundKey(key, KeysBattle, { int(SDLK_F8), int(SDLK_F9), int(SDLK_F12) });
+                key = b != key ? b : BoundKey(key, KeysWalk);
+                if (!key) return;
+                if (key == int(SDLK_F12)) { KeepFavourite(); return; }
+                if (auto command = screen->OnKey(key)) Dispatch(*command, true);
+                return;
+            }
             // (round 385) the battle map editor's keys first, while the editor's on: its own bindings, then the map's
             if (screen->Id() == BattleMap::Id && static_cast<BattleMap*>(screen.get())->EditorOn())
             {
@@ -5589,6 +5633,12 @@ namespace wow
         if (screen->Id() == 0x905E)
         {
             key = BoundKey(key, KeysWarEditor);
+            if (!key) return;
+        }
+        // (round 632) the earth drawing's keys (Ctrl+Z / Ctrl+Y, Escape and the Menu key stay as they are)
+        if (screen->Id() == 0x907B && !(SDL_GetModState() & SDL_KMOD_CTRL))
+        {
+            key = BoundKey(key, KeysDrawing);
             if (!key) return;
         }
         // MODERN: the battle's zoom

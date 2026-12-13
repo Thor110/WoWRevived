@@ -59,6 +59,9 @@ namespace wow
             { "Battle zoom out", SDLK_MINUS, KyZoomOut }, { "Battle zoom reset", SDLK_R, KyZoomReset },
             { "Battle build list", SDLK_B, KyBuildList }, { "Battle large map", SDLK_M, KyBigMap },
             { "Battle keep favourite", SDLK_F12, KyFavourite },     // (round 578, V034-PLAN.md 5.14: any battle's)
+            // (round 632, the owner: "in the long run every key should be rebindable") the battle map's last fixed keys
+            { "Battle walk about", SDLK_F8, KyWalkAbout }, { "Battle hide the HUD", SDLK_F9, KyHideHud },
+            { "Battle station's other side", SDLK_X, KyStationSide },
         };
         // (round 385) the battle map editor's keys (the ground under the mouse; only while the editor's on)
         static const std::vector<KeyAction> BattleEditor = {
@@ -73,6 +76,7 @@ namespace wow
             { "Battle editor texts", SDLK_T, KyEdTexts },
             { "Battle editor road brush", SDLK_L, KyEdRoad }, { "Battle editor railway brush", SDLK_K, KyEdRailway },
             { "Battle editor bridge", SDLK_J, KyEdBridge },
+            { "Battle editor take off", SDLK_DELETE, KyEdTakeOff }, { "Battle editor move here", SDLK_INSERT, KyEdMoveHere },   // (round 632)
         };
         // (round 385) the war map editor's keys (EarthEditor.cpp)
         static const std::vector<KeyAction> WarEditor = {
@@ -85,6 +89,34 @@ namespace wow
             { "War map editor merge", SDLK_M, KyMapMerge }, { "War map editor border roughness", SDLK_E, KyMapEdge },
             { "War map editor border fractal", SDLK_F, KyMapEdgeFractal }, { "War map editor paint sea", SDLK_W, KyMapPaint }, { "War map editor paint colour", SDLK_T, KyMapTint },
         };
+        // (round 632) walk about's keys (BattleMap::OnKey and its held keys, Walk.cpp), only while walking; each key
+        // does its own thing in each of the views (walking, from above, riding), as the labels say
+        static const std::vector<KeyAction> Walk = {
+            { "Walk forward", SDLK_W, KwForward }, { "Walk back", SDLK_S, KwBack },
+            { "Walk aside left", SDLK_A, KwAsideLeft }, { "Walk aside right", SDLK_D, KwAsideRight },
+            { "Walk forward 2", SDLK_UP, KwForward2 }, { "Walk back 2", SDLK_DOWN, KwBack2 },
+            { "Walk turn left", SDLK_LEFT, KwTurnLeft }, { "Walk turn right", SDLK_RIGHT, KwTurnRight },
+            { "Walk round left", SDLK_Q, KwRoundLeft }, { "Walk round right", SDLK_E, KwRoundRight },
+            { "Walk aside left 2", SDLK_COMMA, KwAsideLeft2 }, { "Walk aside right 2", SDLK_PERIOD, KwAsideRight2 },
+            { "Walk rise", SDLK_PAGEUP, KwRise }, { "Walk sink", SDLK_PAGEDOWN, KwSink },
+            { "Walk look up", SDLK_EQUALS, KwLookUp }, { "Walk look down", SDLK_MINUS, KwLookDown },
+            { "Walk level", SDLK_HOME, KwHome }, { "Walk seat pitch down", SDLK_END, KwEnd },
+            { "Walk switch view", SDLK_V, KwView }, { "Walk run the battle", SDLK_P, KwRun },
+            { "Walk follow the fighting", SDLK_C, KwFollow }, { "Walk show what's missing", SDLK_L, KwMissing },
+            { "Walk ride", SDLK_R, KwRide }, { "Walk fly round", SDLK_O, KwFly }, { "Walk fire", SDLK_SPACE, KwFire },
+            { "Walk HUD layout", SDLK_H, KwHudLayout }, { "Walk HUD sight", SDLK_G, KwHudSight },
+        };
+        // (round 632) the earth drawing's keys (EarthEditor.cpp, EarthDrawScreen)
+        static const std::vector<KeyAction> Drawing = {
+            { "Drawing brush", SDLK_B, KdBrush }, { "Drawing fill", SDLK_F, KdFill },
+            { "Drawing brush smaller", SDLK_LEFTBRACKET, KdSmaller }, { "Drawing brush larger", SDLK_RIGHTBRACKET, KdLarger },
+            { "Drawing view", SDLK_V, KdView }, { "Drawing look", SDLK_T, KdTheme },
+            { "Drawing whole map", SDLK_HOME, KdWhole }, { "Drawing whole map 2", SDLK_W, KdWhole2 },
+            { "Drawing new seed", SDLK_N, KdNew }, { "Drawing zoom in", SDLK_EQUALS, KdZoomIn }, { "Drawing zoom out", SDLK_MINUS, KdZoomOut },
+            { "Drawing pan left", SDLK_LEFT, KdPanLeft }, { "Drawing pan right", SDLK_RIGHT, KdPanRight },
+            { "Drawing pan up", SDLK_UP, KdPanUp }, { "Drawing pan down", SDLK_DOWN, KdPanDown },
+            { "Drawing make this earth", SDLK_RETURN, KdMake }, { "Drawing more tools", SDLK_TAB, KdMore },
+        };
         static const std::vector<KeyAction> None;
         switch (group)
         {
@@ -92,6 +124,8 @@ namespace wow
         case KeysBattle: return Battle;
         case KeysBattleEditor: return BattleEditor;
         case KeysWarEditor: return WarEditor;
+        case KeysWalk: return Walk;
+        case KeysDrawing: return Drawing;
         default: return None;
         }
     }
@@ -137,7 +171,8 @@ namespace wow
         MenuLook(previous, background, group);
         auto m = std::make_unique<Menu>(CmdKeys, res, settings.colours, background, group, 0);
         const std::string counter = " (" + std::to_string(page + 1) + "/" + std::to_string(count) + ")";
-        static const int Headings[KeyGroups] = { enginetext::KyWarHeading, enginetext::KyBattleHeading, enginetext::KyBattleEditorHeading, enginetext::KyWarEditorHeading };
+        static const int Headings[KeyGroups] = { enginetext::KyWarHeading, enginetext::KyBattleHeading, enginetext::KyBattleEditorHeading, enginetext::KyWarEditorHeading,
+                                                 enginetext::KyWalkHeading, enginetext::KyDrawHeading };
         m->AddHeadingText((p.group < 0 ? res.String(enginetext::KyMenu) : res.String(Headings[p.group])) + counter);
         if (p.group < 0) m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyFixed)));
         else

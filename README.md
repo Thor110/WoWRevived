@@ -767,6 +767,10 @@ a row pressed waiting for the new key, the game's own keys a button away. A key 
 middle or side buttons, or a game pad's button. They're kept in WoWRevived.ini under `[Keys]`.
 The war map's clock speeds ( 1 to 9, and 0 for 10 ) are on the Keys pages too ( round 629 ), and so are the war map's
 zoom keys ( round 631 ).
+Walk about's keys and the earth drawing's have pages of their own ( round 632 ), and the battle map's F8 ( walk about ),
+F9 ( hide the HUD ) and X ( a station's other side ) and the battle map editor's Delete and Insert are on theirs. A
+walk about key held moves for as long as it's held, whatever it's bound to. What still doesn't move ( Escape, Ctrl and
+a digit, the drawing's Ctrl+Z and Ctrl+Y ) is listed on the last page.
 
 The war map zooms like the battle map ( round 631, from a player's notes ): + and - or the mouse wheel, Z to go back
 to the game's own view ( R is the research screen there ). Each step is a quarter closer or further, from twice as

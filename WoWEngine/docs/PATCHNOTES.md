@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-632 (round 632, v0.3.5 update 632)
+
+The rest of the keys on the Keys pages (the owner: "in the long run every key should be rebindable").
+
+- **Walk about's keys can be changed**: a new group of pages, "Walk about's keys", 27 rows: walking (W, S, A, D and the
+  arrows), turning round from above (Q, E, comma, full stop), rising and sinking (Page Up, Page Down), looking up and
+  down (= and -), Home and End, and V, P, C, L, R, O, Space, H and G. A held key moves while it's held as before,
+  whatever key it is (a mouse's middle or side button too). Shift and Ctrl keep their parts.
+- **The battle map's F8 (walk about), F9 (hide the HUD) and X (a station's other side)** are on the battle map's pages;
+  the battle map editor's **Delete** (take the selected units off) and **Insert** (move the selected vehicles to the
+  mouse) on its pages.
+- **The earth drawing's keys** have a group of their own, "The earth drawing's keys", 17 rows (B, F, [ and ], V, T,
+  Home, W, N, = and -, the arrows, Return and Tab). Ctrl+Z and Ctrl+Y stay as they are.
+- The keys that still don't move are listed on the last page: Ctrl and a digit for a battle's groups, Escape (the maps'
+  menus, and out of walk about), and the drawing's Ctrl+Z / Ctrl+Y.
+
 ## WoWEngine-update-631 (round 631, v0.3.5 update 631)
 
 The war map's zoom (the owner: "5 worthwhile adding a zoom there as well") and its clock checked against the

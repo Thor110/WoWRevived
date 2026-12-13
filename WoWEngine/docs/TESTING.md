@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 632) Keys pages: two new groups, "Walk about's keys" and "The earth drawing's keys"; F8, F9 and X on the
+  battle map's pages, Delete and Insert on the battle map editor's. Move "Walk forward" to another key: walking about,
+  the new key walks while held and W does nothing. Move "Battle walk about" to another key: it opens walk about and
+  leaves it. Move "Drawing brush" in the earth drawing: the new key picks the brush, B nothing; Ctrl+Z still undoes.
 - [ ] (round 631) War map: + / - and the wheel zoom in and out (twice either way, never black past the map's edge), Z
   back; the mini-map's box follows; a click on a counter or sector picks what's under the pointer when zoomed; the
   edge scroll works at the same border. In the editor with units picked, + / - size their groups.

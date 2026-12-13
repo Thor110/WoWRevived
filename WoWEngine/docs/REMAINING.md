@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 632): walk about's and the editors' keys rebindable
+
+(Round 632, the owner: "go ahead with round 632"; "in the long run every key should be rebindable".) Walk about (27
+actions) and the earth drawing (17) have groups of their own on the Keys pages; F8, F9 and X join the battle map's,
+Delete and Insert the battle map editor's. Still fixed: Escape, Ctrl+digit groups, the drawing's Ctrl+Z / Ctrl+Y, and
+the earth editor's own screen (Left / Right, Backspace, E, V, R, N), its rows being its settings rather than actions.
+
 ## Now (round 631): war map zoom; the clock's speeds
 
 (Round 631, the owner: "go ahead with round 631"; "could you check the time as the user says they think it might run

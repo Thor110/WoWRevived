@@ -5,6 +5,25 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 632
+
+- **The owner: "go ahead with round 632"; earlier: "in the long run every key should be rebindable".**
+- **Walk about's keys are a group of their own**, not the battle map's: while walking, the battle map's bindings
+  don't apply (W walks, it doesn't pick anything), except its walk about (F8), hide the HUD (F9) and keep a favourite
+  (F12) rows, so walk about can be left with whatever key opens it. Held keys (walking, turning, rising) are read each
+  update from the key bound to the action (`FrontEnd::WalkKeyHeld`), so a mouse button bound to one is held as well;
+  a game pad's button isn't read as held (it reaches the game as a press only).
+- **The arrows, comma and full stop have rows of their own** ("Walk forward 2" and so on) though they repeat W, S, A
+  and D while walking: from above and riding they do other things (pan, camera), so one key can't stand for both.
+- **The earth drawing's keys** are a group; Ctrl with a key is never translated there, so Ctrl+Z and Ctrl+Y stay.
+- **Not moved, and why**: Escape (leaving any screen must always work), Ctrl + a digit (the digit is the battle's
+  group, the keys a pair), Shift and Ctrl as modifiers in walk about, and the earth editor's main screen (its keys
+  step its rows' settings, a menu rather than actions). All are listed on the Keys pages' last page.
+- **Checked in a skirmish battle** with "Battle walk about"=K: K opened walk about and closed it, F8 (freed) did
+  neither, and V while walking switched to the view from above. Held keys can't be held from a key script, so walking
+  on a moved key is in TESTING.md.
+- No [Main], [Tweak] or [Debug] rows: the 49 new rows are in [Keys], outside the replay rules fingerprint.
+
 ## Round 631
 
 - **The owner: "go ahead with round 631"; "also could you make sure all the speed 0-9 keys are rebindable when you do

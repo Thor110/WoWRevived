@@ -558,6 +558,13 @@ binding: a keyboard key held glides the view (`FrontEnd::SmoothScrollKey`, `Glid
 mouse or pad button bound to one keeps the jump. [Modern] `Lock mouse` (0 off, 1 the maps, 2 always) keeps the pointer
 in the window (`SDL_SetWindowMouseGrab`).
 
+(Round 632) Two more groups: `KeysWalk` ("Walk ..." rows, 27) and `KeysDrawing` ("Drawing ...", 17, the earth drawing,
+screen 0x907B, keys with Ctrl left alone). While walking about the battle map's bindings are skipped except `Battle
+walk about`, `Battle hide the HUD` and `Battle keep favourite` (`BoundKey(key, group, only)`), then the walk group's.
+Walk.cpp reads its held keys through `BattleMap::Setup::walkKeyHeld` (`FrontEnd::WalkKeyHeld`: the game's key if it
+isn't freed, or any key bound to the action, mouse buttons included). The battle map's F8, F9 and X and the editor's
+Delete and Insert are rows of their groups.
+
 | Battle map editor action | Game's key | War map editor action | Game's key |
 |---|---|---|---|
 | Raise / lower the ground | Page Up / Page Down | Add a sector / cut a sector | A / Delete |

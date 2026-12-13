@@ -21,6 +21,10 @@ picture (docs/TRAILER.md), so
 
 films the battle's own view for four seconds, then ten seconds of flying over it (update 326's film was made so).
 
+(Round 632) Every key above can be changed on Game Options, Keys, "Walk about's keys" (the [Keys] rows "Walk forward",
+"Walk turn left" and so on); F8 is the battle map's "Battle walk about" and F9 its "Battle hide the HUD". Escape and the
+Shift and Ctrl modifiers stay as they are.
+
 ## How it works (the trick)
 
 The battle map has no 3D scene: the land is height cells drawn from one angle, buildings are pictures drawn from that
