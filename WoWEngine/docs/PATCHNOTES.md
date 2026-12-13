@@ -8,6 +8,33 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-628 (round 628, v0.3.5 update 628)
+
+Another player's notes, checked one by one against the original (the owner: "2 needs fixing", "7 fixing this is
+also worthwhile", "8 that definitely needs fixing then", "1 retreat is done via the arrows around the battlemap when
+in a battle").
+
+- **The Martian Power Plant now powers the electric fences.** In the original the plant's only job is that: each
+  electric fence post (the Martian fences) flickers a wire every second or two, and when it finds no finished
+  Power Plant on the map its wires go dead, so the fence stops shocking and can be driven through. The engine had
+  them live for ever.
+- **Units sent across the map arrive where they were going.** A vehicle still driving when the battle ended
+  (or when you left the sector) is placed at its route's end on the next visit, as in the original, rather than
+  where it stopped. Kept for the session and for network games.
+- **Retreat works like the original.** Pulling a group out through a retreat arrow now moves its counter to the
+  sector the arrow leads to (yours on a war map route; the computer's straight there), including when one side has
+  no one left. The Retreat item on the right-click menu only shows while both sides are on the map, and the
+  arrows have their tooltip back: "Retreat to" and the sector's name.
+- **The resource bars on the war map (F3-F5 view) can be clicked** to show that resource, and the ones not shown
+  are drawn at half strength, as in the original.
+- **The battle map follows [Screen] "Scroll Speed"** for edge scrolling; it had used a fixed speed.
+- Underneath: Fences.cpp PostPowerTick / PowerPlants (0x48C650 with the plant count dword_59E174, the game's
+  random stream); BattleGroup.goals and WarMap::SetUnitGoal (0x490F10 / 0x4222C0); WarMap::RetreatsGo (0x4217E0);
+  WarMap::ResourceBarAt and barHeld (0x8113 / 0x41CBA8, the 50% blend from 0x426A67); BattleMap TipOwner 20000+
+  (0x487580). The original takes the fences' timers from the game's random stream (0x4025F0), so battles with
+  Martian electric fences play differently from before: tests/records' demo-taken and auto-resolve records have
+  their checksums written again (WOWENGINE_SUMS_LOG), checked first that with the power tick off they agreed.
+
 ## WoWEngine-update-627 (round 627, v0.3.5 update 627)
 
 - **The seasonal touches no longer have a setting: they're always on** (the owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well."). The [Modern] "Seasonal

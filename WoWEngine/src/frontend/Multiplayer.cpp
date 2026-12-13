@@ -1513,7 +1513,14 @@ namespace wow
                 std::memcpy(&x, &h.x, 4);
                 std::memcpy(&y, &h.y, 4);
                 ids.insert(ids.end(), { h.ref, h.slot, x, y });
-                if (ids.size() >= 248) flush();
+                // (round 628) and where it was still going: the slot as -1 - slot, after its place
+                if (h.goal)
+                {
+                    std::memcpy(&x, &h.gx, 4);
+                    std::memcpy(&y, &h.gy, 4);
+                    ids.insert(ids.end(), { h.ref, -1 - h.slot, x, y });
+                }
+                if (ids.size() >= 240) flush();
             }
             flush();
         }

@@ -196,16 +196,22 @@ namespace wow
         }
     }
 
+    // (round 628, a player's notes: "using the retreat command moves the units to the leave location, but they don't
+    // leave the sector") Every war map object told 0x80BB goes: the war map back (0x418980 -> 0x4217E0) asks each
+    // object 0x80BA, which hands back its +0x5C (the sector) whether or not all its units reached the point, and
+    // clears it. Before, only an object whose every unit had left went, so one still on its way when the map was
+    // left (Auto Resolve, or the player leaving first) stayed. One with no unit left alive and none gone by the
+    // point is lost, not retreated (the game's dead object is out of the lists 0x4217E0 goes through).
     std::vector<std::pair<int, int>> BattleMap::RetreatedRefs() const
     {
         std::vector<std::pair<int, int>> out;
-        for (size_t g = 0; g < setup.groups.size() && g < groupLeft.size(); g++)
+        for (size_t g = 0; g < setup.groups.size() && g < groupRetreat.size(); g++)
         {
-            if (!groupLeft[g] || setup.groups[g].ref < 0) continue;
-            bool still = false;
-            for (const Unit& u : units) if (u.ref == int(g)) { still = true; break; }
-            for (const Aboard& a : aboard) if (a.unit.ref == int(g)) { still = true; break; }
-            if (!still) out.push_back({ setup.groups[g].ref, groupRetreat[g] });
+            if (groupRetreat[g] <= 0 || setup.groups[g].ref < 0) continue;
+            bool alive = g < groupLeft.size() && groupLeft[g];
+            for (const Unit& u : units) if (u.ref == int(g) && u.dieAt < 0) { alive = true; break; }   // (as LostRefs)
+            for (const Aboard& a : aboard) if (a.unit.ref == int(g)) { alive = true; break; }
+            if (alive) out.push_back({ setup.groups[g].ref, groupRetreat[g] });
         }
         return out;
     }

@@ -798,6 +798,57 @@ namespace wow
     {
         if (ref < 0 || size_t(ref) >= table.size() || slot < 0) return;
         table[size_t(ref)].SetBattlePlace(size_t(slot), x, y);
+        if (auto it = unitGoals.find(ref); it != unitGoals.end()) it->second.erase(slot);
+    }
+
+    // (round 628) The objects that retreated from sector s's battle map (0x418980 -> 0x4217E0, 0x80BA giving each
+    // one's sector): each out of its counter. The player's (+0x24 0) go by a war map route to that sector (0x41FFF0
+    // finds one from s to it not yet set out, else 0x424160 makes it; here the objects retreating the same way share
+    // one): a counter on its way there, arriving in its route's hours. The computer's are put there at once (0x4219C0).
+    void WarMap::RetreatsGo(int s, const std::vector<std::pair<int, int>>* retreated)
+    {
+        if (!retreated) return;
+        std::map<int, int> routeTo;     // the sector -> the route going there from s
+        std::map<int, int> entries;
+        for (const auto& [ref, to] : *retreated)
+        {
+            if (to < 1 || to > warmap::Count()) continue;
+            for (size_t i = 0; i < counters.size(); i++)
+            {
+                Counter& k = counters[i];
+                if (k.sector != s || k.Travelling()) continue;
+                auto it = std::find(k.refs.begin(), k.refs.end(), ref);
+                if (it == k.refs.end()) continue;
+                const int type = k.type, kind = k.kind;
+                const bool players = k.players;
+                k.refs.erase(it);
+                k.count = std::max(0, k.count - 1);
+                if (k.count == 0) { FreeCounter(int(i)); k.sector = 0; k.refs.clear(); }
+                if (players)
+                {
+                    const int n = AddCounter(type, s, players, ref, kind);
+                    if (n < 0) break;
+                    int& route = routeTo[to];
+                    if (route == 0) route = ++nextRoute;
+                    StartRoute(n, { s, to }, entries[to]++, route);
+                    SDL_Log("War map: object %d retreats from sector %d to %d by route %d", ref, s, to, route);
+                }
+                else
+                {
+                    const int n = AddCounter(type, to, players, ref, kind);
+                    if (n >= 0) Arrive(n, to, s);
+                }
+                break;
+            }
+        }
+    }
+
+    void WarMap::SetUnitGoal(int ref, int slot, float x, float y)
+    {
+        if (ref < 0 || size_t(ref) >= table.size() || slot < 0) return;
+        const auto places = table[size_t(ref)].BattlePositions();
+        if (size_t(slot) >= places.size()) return;
+        unitGoals[ref][slot] = { x, y, places[size_t(slot)].first, places[size_t(slot)].second };
     }
 
     // 0x422AB0 over one of a sector's lists: of every battle unit of every object in it that isn't being repaired
@@ -1902,7 +1953,10 @@ namespace wow
         // deployment puts it at the way in (or the command building), as a new one
         if (sector != previous)
             for (int ref : k.refs)
+            {
                 if (ref >= 0 && size_t(ref) < table.size()) table[size_t(ref)].ClearVehiclePlaces();
+                unitGoals.erase(ref);   // (round 628)
+            }
         k.sector = sector;
         k.entered = ++enterSeq;     // (update 306: at the sector's list's end, 0x47D190)
         // the unit goes into the sector (0x429E80 -> 0x429DB0), which then belongs to whoever alone is in it
@@ -2612,6 +2666,7 @@ namespace wow
             static constexpr int FacilityTypes[6] = { 47, 48, 49, 108, 109, 110 };
             const bool human = res.Human();
             const int hudX = x, hudY = y;
+            if (const int bar = ResourceBarAt(x, y); bar >= 0) return bar;
             x = MapX(x);        // (the widgets are on the map)
             y = MapY(y);
             for (int s = 1; s <= warmap::Count(); s++)
@@ -2621,12 +2676,6 @@ namespace wow
                 for (int kind = 0; kind < 3; kind++)
                 {
                     const size_t k6 = size_t((human ? 0 : 3) + kind);
-                    if (const IndexedImage* bar = res.GetFrame(0xB9 + kind, 0))
-                    {
-                        const int h = std::clamp(int(double(economy[size_t(s)].effSupply[k6]) * double(1.0f / 3.0f)), 0, bar->height);
-                        const int bx = wx + kind * 32 - bar->width / 2 - 32, by = wy - 8 - h;
-                        if (x >= bx && y >= by && x < bx + bar->width && y < by + h) return 20000 + s * 8 + kind * 2;
-                    }
                     const auto unit = unitData.find(FacilityTypes[k6]);
                     const IndexedImage* face = res.GetFrame(0x77, unit == unitData.end() ? 0 : unit->second.counterFrame);
                     if (!face) continue;
@@ -2989,6 +3038,7 @@ namespace wow
         if (!(units[0] + facilities[0]) || !(units[1] + facilities[1]))
         {
             if (pendingBattle == s) { pendingBattle = 0; battle[size_t(s)] = false; }
+            RetreatsGo(s, retreated);   // (round 628: with no battle on too, as 0x4217E0 goes through every sector)
             // what died on the battle map all the same (the battle units' deaths reach their war map objects as they
             // happen, 0x8057 / 0x80A0 -> 0x428D70, whether or not a battle was on): taken out of their counters
             if (lost)
@@ -3005,28 +3055,7 @@ namespace wow
             return;
         }
         const int holder = owner[size_t(s)] == 0 ? 0 : 1;
-        // units that left the battle map by a reinforcement point go to its sector (*provisional*: each object taken
-        // out of its counter into a new one there, arriving as from the battle's sector)
-        if (retreated)
-            for (const auto& [ref, to] : *retreated)
-            {
-                if (to < 1 || to > warmap::Count()) continue;
-                for (size_t i = 0; i < counters.size(); i++)
-                {
-                    Counter& k = counters[i];
-                    if (k.sector != s || k.Travelling()) continue;
-                    auto it = std::find(k.refs.begin(), k.refs.end(), ref);
-                    if (it == k.refs.end()) continue;
-                    const int type = k.type, kind = k.kind;
-                    const bool players = k.players;
-                    k.refs.erase(it);
-                    k.count = std::max(0, k.count - 1);
-                    if (k.count == 0) { FreeCounter(int(i)); k.sector = 0; k.refs.clear(); }
-                    const int n = AddCounter(type, to, players, ref, kind);
-                    if (n >= 0) Arrive(n, to, s);
-                    break;
-                }
-            }
+        RetreatsGo(s, retreated);
         if (lost)
         {
             // fought on the battle map: each object whose battle units are all gone is taken out of its counter (the
@@ -4232,6 +4261,22 @@ namespace wow
                 leftHeld = false;
                 return std::nullopt;
             }
+        // (round 628, a player's notes: "Could we also have the ability to click on the associated resources to bring
+        // up their respective screens, as in the original game?") the Resource view's bars (ROHS, 0x426840): one
+        // takes the press, and the button let go on it posts 0x8113 with its kind (0x426BE5), which the world takes
+        // as F3-F5 do (0x41CBA8: dword_4E9F40 = the kind). The press isn't the map's, so time runs on.
+        if (viewMode == 3)
+        {
+            const int bar = ResourceBarAt(x, y);
+            if (down && bar >= 0) { barHeld = bar; return std::nullopt; }
+            if (!down && barHeld >= 0)
+            {
+                if (bar >= 0 && bar % 8 / 2 == barHeld % 8 / 2) resourceKind = bar % 8 / 2;
+                barHeld = -1;
+                return std::nullopt;
+            }
+        }
+        barHeld = -1;
         if (down)
         {
             // a counter of the player's takes the mouse (0x42BEB0 0x201); otherwise the band starts (0x201); either
@@ -4513,6 +4558,29 @@ namespace wow
     //    rect the first's size moved by kind x 32 - w / 2 - 32 and 8 from the waypoint, depth 6.
     // The facility row's click (0x80A3 -> 0x425E80, the row made again) isn't needed here, the row being worked out
     // as it's drawn. The tool tips are in (TipText).
+    // (round 628) The Resource view's bar under a HUD point: 20000 + sector x 8 + kind x 2 (TipOwner's numbering), or
+    // -1. A bar is its drawn part, as the widget's picture (+0xA4) is the bar's rows.
+    int WarMap::ResourceBarAt(int hx, int hy) const
+    {
+        const bool human = res.Human();
+        const int x = MapX(hx), y = MapY(hy);
+        for (int s = 1; s <= warmap::Count(); s++)
+        {
+            const warmap::Point wp = warmap::Waypoint(s);
+            const int wx = int(wp.x) - cameraX, wy = int(wp.y) - cameraY;
+            for (int kind = 0; kind < 3; kind++)
+            {
+                const size_t k6 = size_t((human ? 0 : 3) + kind);
+                const IndexedImage* bar = res.GetFrame(0xB9 + kind, 0);
+                if (!bar) continue;
+                const int h = std::clamp(int(double(economy[size_t(s)].effSupply[k6]) * double(1.0f / 3.0f)), 0, bar->height);
+                const int bx = wx + kind * 32 - bar->width / 2 - 32, by = wy - 8 - h;
+                if (x >= bx && y >= by && x < bx + bar->width && y < by + h) return 20000 + s * 8 + kind * 2;
+            }
+        }
+        return -1;
+    }
+
     void WarMap::DrawResourceWidgets(Canvas& canvas) const
     {
         static constexpr int FacilityTypes[6] = { 47, 48, 49, 108, 109, 110 };
@@ -4531,7 +4599,10 @@ namespace wow
                     const int full = bar->height;
                     const int h = std::clamp(int(double(economy[size_t(s)].effSupply[k6]) * double(1.0f / 3.0f)), 0, full);
                     const int bx = wx + kind * 32 - bar->width / 2 - 32, by = wy - 8 - h;
-                    canvas.DrawSpriteRows(0xB9 + kind, 0, bx, by, full - h, h);
+                    // (round 628) the kind picked (dword_4E9F40) solid, the other two at 50% (0x426A67: the bar's
+                    // +0x14 bit 0, the blitter's blend, set unless its kind is the one picked)
+                    canvas.DrawSpriteRows(0xB9 + kind, 0, bx, by, full - h, h, 0,
+                                          kind == std::clamp(resourceKind, 0, 2) ? Canvas::Blend::Opaque : Canvas::Blend::Translucent);
                     const int mark = int(double(h) - double(economy[size_t(s)].effDemand[k6]) * double(1.0f / 3.0f));
                     canvas.DrawSprite(0xBC, mark < 0 ? 1 : 0, bx - 2, by + mark - 2);
                 }

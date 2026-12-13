@@ -5,6 +5,31 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 628
+
+- **Another player's eight notes, taken one by one.** The owner: "1 retreat is done via the arrows around the
+  battlemap when in a battle", "2 needs fixing", "3 are worthwhile additional options", "4 is already covered in the
+  ini as another user reminded the, but perhaps exposing that option somewhere other than the ini would make sense,
+  perhaps we add and expose an Original Options under Modern Gameplay that reveals some of the useful original
+  registry settings that are now .ini settings", "5 worthwhile adding a zoom there as well", "6 in the long run every
+  key should be rebindable, though I don't know how much room there is for extra speed honestly, it sounds like that
+  might be overkill if I am honest", "7 fixing this is also worthwhile", "8 that definitely needs fixing then".
+  So round 628 does the faithful fixes (1, 2, 7, 8, and the battle map's Scroll Speed found on the way); round 629
+  the options (mouse lock, smooth key scrolling, rebindable keys starting with the speed keys, no extra speeds,
+  Original Options); war map zoom later.
+- **1, retreat.** The original has both the arrows and a Retreat item on the right-click menu (0x4217E0 moves the
+  counters: the player's by a war map route, the computer's directly). The engine's counters didn't follow every
+  retreated group; now every group that left alive is moved, also when the battle ends with one side empty. The
+  menu's Retreat shows only with both sides present (0x43D010), and the arrow tooltip (0x487580) is back.
+- **2, destinations.** The original places a vehicle that was still on its way at its route's last node
+  (0x490F10 keeps it as the target; 0x4222C0 places it there). The engine keeps the goal for the session,
+  dropped if the counter is placed again or moves to another sector; in a network game it goes with the places.
+- **8, the Power Plant.** Its only use in the original is the electric fences' power check (0x48C650). The engine
+  follows it with the game's random stream for parity; the one update's blank wires when a fence is laid with no
+  plant isn't reproduced (provisional, noted in BATTLEMAP.md).
+- **7, the resource bars.** The original's click (0x8113) sets the shown kind; WARMAP.md had said it wasn't needed,
+  which was wrong.
+
 ## Round 627
 
 - **The owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well."** The setting had been off by default since round 424, so the touches it guarded reached

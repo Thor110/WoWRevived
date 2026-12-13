@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 628): another player's notes, the faithful fixes
+
+(Round 628, the owner: "2 needs fixing", "7 fixing this is also worthwhile", "8 that definitely needs fixing then".)
+The Power Plant powers the electric fences; units reach their route's end on the next visit; retreat moves the
+counters as the original does, with the arrows' tooltip; the resource bars can be clicked; the battle map uses
+Scroll Speed. Next (round 629): a mouse lock option, smooth key scrolling, rebindable keys (the speed keys first),
+and an "Original Options" page under Modern Gameplay for the useful registry settings. Later: war map zoom.
+
 ## Now (round 627): the seasonal touches always on
 
 (Round 627, the owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well.") The [Modern] "Seasonal touches" setting is gone; its line leaves the ini at the next start,

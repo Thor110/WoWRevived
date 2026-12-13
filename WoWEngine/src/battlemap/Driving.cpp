@@ -929,7 +929,7 @@ namespace wow
     {
         if (o.type >= 0x273 && o.type <= 0x276) return true;
         const bool post = (o.type >= 0x1D0 && o.type <= 0x1D3) || o.type == 0x2B6 || o.type == 0x2B7;
-        return post && o.fenceOf >= 0 && !o.wireCut;
+        return post && o.fenceOf >= 0 && !o.wireCut && !o.powerDead;   // (round 628: a dead Martian post, 0x48C733)
     }
 
     // The vehicles' vt+0xBC (0x4929A0): whether an object gets in the way. Not one with +0xB8 bit 2; for a type whose

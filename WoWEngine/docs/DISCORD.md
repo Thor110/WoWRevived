@@ -331,3 +331,4 @@ new lines go at the end.
 - Taking the enemy's home now plays the VICTORY movie on made earths and in random campaigns with moved homes (it played DEFEAT before). Losing either capital in battle ends the war, as in the original.
 - The voice after a battle now says what happened: a failed attack and a defence that held are no longer announced as "sector lost" (thanks Darth1138).
 - The seasonal touches are now always on: the setting for them is gone, and older installs lose its line from WoWRevived.ini by themselves.
+- From another player's notes: the Martian Power Plant now powers the electric fences (no plant, dead fences); units still driving when a battle ends arrive where they were going next time; retreat moves your counters to the sector the arrow leads to, and the arrows have their tooltip back; the war map's resource bars can be clicked; the battle map follows Scroll Speed.

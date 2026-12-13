@@ -456,6 +456,10 @@ namespace wow
         // a battle unit's health (+0xC4) put back in its war map object as a battle leaves it
         void SetUnitHealth(int ref, int slot, int health);
         void SetUnitPlace(int ref, int slot, float x, float y);   // (update 302) where the battle left it
+        // (round 628) where it was still going (its route's end, BattleGroup::goals), kept with the place it's for;
+        // a place set again without one clears it
+        void SetUnitGoal(int ref, int slot, float x, float y);
+        void RetreatsGo(int sector, const std::vector<std::pair<int, int>>* retreated);   // (round 628) 0x4217E0
         void RemoveBattleUnits(const std::vector<std::pair<int, int>>& dead); // (object, slot) of each vehicle destroyed
         int battleDead[2] = { 0, 0 };    // vehicles destroyed in the battle just fought, the player's and the other side's
         void SetStatusStrip(bool on) { statusStrip = on; }   // [Modern] "War map status strip"
@@ -1044,6 +1048,12 @@ namespace wow
         int hotButton = -1;              // the panel button under the mouse (3: the Research button)
         bool researchHeld = false;       // the Research button, pressed
         int resourceKind = 0;            // the Resource view's kind, 0-2 (dword_4E9F40; F3-F5 or Space)
+        // (round 628) the battle units still going as a battle map was left: by object and slot, the route's end and
+        // the place it was set with (a goal is used only while the unit's place is still that one: a unit moved,
+        // removed or taken to another object since loses it). For the session only, as the game's +0xF4 / +0xF8.
+        struct UnitGoal { float x, y, placeX, placeY; };
+        std::map<int, std::map<int, UnitGoal>> unitGoals;
+        int barHeld = -1;                // (round 628) the Resource view's bar the left button went down on (ResourceBarAt), or -1
         bool panelShown = true;          // the mini-map and its frame (Tab, 0x41A450)
 
         struct PanelLayout { Rect frame, mini, buttons[3], research; };
@@ -1115,6 +1125,7 @@ namespace wow
         Rect SpeedRect() const;
         void DrawCalendar(Canvas& canvas) const;
         int CounterAt(int screenX, int screenY) const;
+        int ResourceBarAt(int hudX, int hudY) const;     // (round 628) the Resource view's bar there (TipOwner's 20000 + ...), or -1
         int lastPressCounter = -1, lastPressAt = 0;     // (round 464) the editor's double click on a travelling counter
         std::vector<int> counterDrag;                    // (round 479) the counters carried in the editor
         std::vector<int> counterDropped;                 // and those set down, for the front end's EditMoveCommand

@@ -93,6 +93,14 @@ namespace wow
         g.aiClass = AiClass(o.Type());
         g.places = o.BattlePositions();
         g.healths = o.BattleHealths();
+        // (round 628) the units still going as the map was last left, while they stand where they were left
+        if (auto it = unitGoals.find(ref); it != unitGoals.end())
+            for (const auto& [slot, goal] : it->second)
+                if (slot >= 0 && size_t(slot) < g.places.size() && g.places[size_t(slot)].first == goal.placeX && g.places[size_t(slot)].second == goal.placeY)
+                {
+                    g.goals.resize(g.places.size());
+                    g.goals[size_t(slot)] = { goal.x, goal.y };
+                }
         if (const float scale = FightHealthScale(o); scale != 1.0f)
             for (int& h : g.healths) h = int(float(h) * scale + 0.5f);
         if (g.list >= 2 && o.Value(0) != 0.0f) g.progress = o.Value(1) / o.Value(0);

@@ -52,6 +52,8 @@ namespace wow
             {
                 for (auto& [x, y] : g.places)
                     if (x != 0.0f || y != 0.0f) { x = float(x * setup.scaleX); y = float(y * setup.scaleY); }
+                for (auto& [x, y] : g.goals)
+                    if (x != 0.0f || y != 0.0f) { x = float(x * setup.scaleX); y = float(y * setup.scaleY); }
                 if (g.startX || g.startY) { g.startX = OutX(g.startX); g.startY = OutY(g.startY); }
                 if (g.hasLine) { g.line[0] = OutX(g.line[0]); g.line[1] = OutY(g.line[1]); g.line[2] = OutX(g.line[2]); g.line[3] = OutY(g.line[3]); }
             }
@@ -791,6 +793,12 @@ namespace wow
                 Unit u{};
                 u.slot = int(slot);
                 if (slot < g.healths.size()) u.savedHealth = g.healths[slot];
+                if (slot < g.goals.size() && (g.goals[slot].first != 0.0f || g.goals[slot].second != 0.0f))
+                {
+                    u.hasGoal = true;
+                    u.goalX = g.goals[slot].first;
+                    u.goalY = g.goals[slot].second;
+                }
                 u.type = g.type;
                 u.x = x;
                 u.y = y;
@@ -1037,6 +1045,17 @@ namespace wow
                 const int vy = int((int64_t(int32_t(uint32_t(int(head.y)) << 16)) + cell / 2) / cell);
                 const int b = setup.noBuildBorder;
                 if (vx < b || vy < b || vx > land.Width() - b || vy > land.Height() - b) needs = true;
+                // (round 628, a player's notes: "It would be great if units were moved towards their assigned
+                // positions after the player leaves the map, so that they have already reached their destination
+                // when you next open the same map, as they did in the original game.") 0x422412: a place inside
+                // the border with +0x188 bit 13 still set (it was going as the map was left, and 0x490F10 made its
+                // target the route's last node) is placed afresh round that target, so it stands where it was going
+                else if (!needs && head.hasGoal)
+                {
+                    cx = int(head.goalX);
+                    cy = int(head.goalY);
+                    needs = true;
+                }
             }
             else needs = true;
         }
@@ -3355,7 +3374,9 @@ namespace wow
         if (mouseX < 0 || !popup.empty()) return;
         const int margin = Screen::windowed ? 32 : Screen::scrollBorder, W = viewW, H = viewH;    // 0x484E2C (update 304: the setting)
         if (mouseX > margin && mouseX < W - margin && mouseY > margin && mouseY < H - margin) return;
-        const int div = (W / 2) / 40;
+        // (round 628, a player's notes) [Screen] "Scroll Speed" (dword_4BA058), as the war map: 0x484DF0 serves both
+        // views; the battle map had the default's 40 written in, so the Options slider didn't reach it
+        const int div = std::max(1, (W / 2) / std::max(1, Screen::scrollSpeed));
         ScrollTo(scrollX - (W / 2 - mouseX) / div, scrollY - (H / 2 - mouseY) / div);
     }
 
@@ -3620,6 +3641,8 @@ namespace wow
             for (Turret& t : units[i].turrets) TurretTick(units[i], t);
             for (Gun& g : units[i].guns) GunTick(i, g);
             PoseParts(units[i]);
+            // (round 628) a post's update (0x48C5F0): the object's (0x496560), then its power (0x48C650)
+            if (units[i].fenceOf >= 0) PostPowerTick(units[i]);
         }
         PoseLightViews();
         // the groups (0x483B70, the chase first): each went on the same list as it was made (the constructor 0x480190,
@@ -3890,7 +3913,15 @@ namespace wow
             add(0x80CE, 1, 0x34D, 0x472);
         }
         if (!still) add(0x80CE, 0, 0x34C, 0x471);
-        if (!still && battleOn && !rpoints.empty()) add(0x80CE, 0x80B7, 0x2D, 0x479);
+        // (round 628) Retreat also asks that the sector isn't quiet (0x43D010, as Build above: both sides still
+        // have something in it), so it isn't offered once the other side is gone
+        bool bothSides = false;
+        {
+            bool ours = false, theirs = false;
+            for (const Unit& u : units) (u.players ? ours : theirs) = true;
+            bothSides = ours && theirs;
+        }
+        if (!still && battleOn && bothSides && !rpoints.empty()) add(0x80CE, 0x80B7, 0x2D, 0x479);
         add(0x80CE, 0x8067, 0x34B, 0x46F);
         if (armed) add(0x80F3, 0x80ED, 0x1E, 0x48A);
         struct Special { int command, icon, text; };
@@ -4222,6 +4253,10 @@ namespace wow
         if (const int i = PopupItemAt(HudX(x), HudY(y)); i >= 0) return 100 + i;
         if (setup.build && setup.build->WindowOpen())
             if (const int hit = setup.build->WindowHit(HudX(x), HudY(y)); hit >= 200 && hit < 400) return 10000 + hit;
+        // (round 628) a retreat arrow's tooltip (0x487580): sprintf("%s %s") of text 0x518 and the name of the
+        // sector it leads to (text sector+2), so the arrows can be told for what they are
+        if (popup.empty() && !InMinimap(HudX(x), HudY(y)) && GroupIconAt(HudX(x), HudY(y)) < 0)
+            if (const int k = MarkerAt(ViewX(x), ViewY(y)); k >= 0) return 20000 + k;
         return -1;
     }
 
@@ -4235,6 +4270,12 @@ namespace wow
     std::string BattleMap::TipText(int owner, int) const
     {
         if (owner >= 100 && size_t(owner - 100) < popup.size()) return res.String(popup[size_t(owner - 100)].text);
+        if (owner >= 20000)
+        {
+            const size_t k = size_t(owner - 20000);
+            if (k >= rpoints.size()) return {};
+            return res.String(0x518) + " " + res.String(warmap::NameText(rpoints[k].sector));
+        }
         if (owner >= 10000 && setup.build && setup.build->WindowOpen()) return setup.build->WindowTip(owner - 10000);
         return {};
     }
@@ -4801,8 +4842,22 @@ namespace wow
         for (const Unit& u : units)
             if (u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)
                 // (round 570) a place on a larger made map given back on the war map's scale
+            {
                 out.push_back({ setup.groups[size_t(u.ref)].ref, u.slot, std::max(1, u.health), Scaled() ? float(u.x / setup.scaleX) : u.x,
                                 Scaled() ? float(u.y / setup.scaleY) : u.y, (u.vehicle && !u.leaving) || u.editorMoved });
+                // (round 628) 0x490F10, the map left (0x439ED0 stops every object): a vehicle with a route that's still
+                // going (+0x188 bit 13) has its target set to the route's last node (in world units, as 0x483590's flag)
+                if (u.vehicle && !u.leaving && (u.drive.flags & 0x2000) && u.drive.route && !u.drive.route->nodes.empty())
+                {
+                    const RouteNode& last = u.drive.route->nodes.back();
+                    const int32_t cell = land.Cell(), half = land.HalfCell();
+                    const float gx = float(int32_t(int64_t(last.x) * cell - half) >> 16), gy = float(int32_t(int64_t(last.y) * cell - half) >> 16);
+                    UnitHealth& h = out.back();
+                    h.goal = true;
+                    h.gx = Scaled() ? float(gx / setup.scaleX) : gx;
+                    h.gy = Scaled() ? float(gy / setup.scaleY) : gy;
+                }
+            }
         // (round 573) riders still aboard: their health as it came in (untouched aboard), no place
         for (const Aboard& a : aboard)
             if (const Unit& u = a.unit; u.savedHealth > 0 && u.ref >= 0 && size_t(u.ref) < setup.groups.size() && u.slot >= 0 && setup.groups[size_t(u.ref)].ref >= 0)

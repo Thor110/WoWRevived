@@ -83,6 +83,14 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 628) Martian electric fences with no Power Plant on the map: within a few seconds the wires go dead and
+  vehicles can drive through; with a finished plant they keep flickering and stay live.
+- [ ] (round 628) Order a vehicle across a big map, end the battle before it arrives, come back to the sector: it
+  starts at the place it was ordered to.
+- [ ] (round 628) Retreat a group through an arrow: its counter heads to that sector on the war map. Hover an arrow:
+  "Retreat to" and the sector's name. The right-click Retreat item is gone once one side is empty.
+- [ ] (round 628) War map, F3-F5 view: click a resource bar; it becomes the shown one and the others dim.
+- [ ] (round 628) Change [Screen] "Scroll Speed": the battle map's edge scrolling follows it.
 - [ ] (round 627) An ini from an older version with [Modern] "Seasonal touches" = 0: start the game once and the
   line and its comment are gone from WoWRevived.ini; the same after a reinstall and after Restore Defaults. With
   WOWENGINE_DATE=12-25 the Santa hats and the line of cheer show on the main menu.

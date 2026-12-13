@@ -3019,6 +3019,7 @@ namespace wow
                         {
                             map->SetUnitHealth(h.ref, h.slot, h.health);
                             if (h.vehicle) map->SetUnitPlace(h.ref, h.slot, h.x, h.y);   // (update 302)
+                            if (h.vehicle && h.goal) map->SetUnitGoal(h.ref, h.slot, h.gx, h.gy);   // (round 628)
                         }
                         // then the vehicles destroyed go from their objects (after the healths: the slots are the
                         // objects' as the battle found them)
@@ -3502,6 +3503,7 @@ namespace wow
             if (auto comma = size.find(','); comma != std::string::npos) h = std::atoi(size.c_str() + comma + 1);
             if (w != sizedW || h != sizedH) { sizedW = w; sizedH = h; res.SetViewSize(w, h); ApplyVolumes(); }
             Screen::scrollBorder = std::max(0, ini.GetInt("Screen", "Scroll Border", 4));    // (update 304)
+            Screen::scrollSpeed = std::max(1, ini.GetInt("Screen", "Scroll Speed", 40));     // (round 628: the battle map's too)
         }
         // the battle map's view is the view size too
         if (replayProgress.started && !replayProgress.over)

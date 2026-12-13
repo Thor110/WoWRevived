@@ -562,6 +562,16 @@ namespace wow
                       // (round 605) a post whose wires back were cut (0x48B630: +0xC0 bit 2 cleared, so it can't be
                       // crushed any more)
                       bool wireCut = false;
+                      // (round 628) a Martian post's power (0x48C650, +0xE8: bit 0 electric, types 465-467; bit 3
+                      // primed, its lines just rebuilt by 0x48B700; +0x100 the word counting down to the next spark):
+                      // dead once a spark finds no Power Plant in the battle (dword_59E174 0), so its wires are gone
+                      // and it can't be crushed (+0xE8 / +0xC0 bit 2 cleared); the wire a spark blinked (-1 none)
+                      bool powerPrimed = false, powerDead = false;
+                      // (round 628) the route's end it was going to when the map was last left (BattleGroup::goals)
+                      bool hasGoal = false;
+                      float goalX = 0, goalY = 0;
+                      int16_t powerTimer = 0;
+                      int flashWire = -1;
                       bool dieQuietly = false;  // its dieAt is a quiet one (vt+0x78 0x495BB0: no explosion)
                       bool editorMoved = false; // (round 461) a building the editor moved: its place goes back to the save
                       int riders = 0;       // (round 573) the battle units aboard it (a carrier), in `aboard`
@@ -1344,6 +1354,8 @@ namespace wow
         void LayFence(size_t index);                            // vt+0x24 0x48D800 and the start 0x4989F0
         void PostGone(const Unit& post);                        // the fence's vt+0x50 (0x48DAA0)
         void DrawWires(Canvas& canvas) const;                   // the posts' lines (0x48B700)
+        void PostPowerTick(Unit& u);                            // (round 628) a Martian post's spark and power (0x48C650)
+        int PowerPlants() const;                                // (round 628) dword_59E174: the finished Power Plants (0x77)
         mutable int lastCursor = 0;         // the cursor last set (kept where the game sets none)              // the row opened out (0x433330 with the hovered item's command)
         bool PopupShown(size_t i) const { return popup[i].col == 0 || popup[i].row == popupOpenRow; }
         void LayOutPopup(int x, int y);
@@ -1445,7 +1457,8 @@ namespace wow
         const std::vector<std::pair<int, int>>& DeadUnits() const { return deadUnits; }   // each unit destroyed: its war map object and slot
         // every battle unit still standing as the battle leaves it: its war map object, which of the object's
         // units it is, and its health, to go back into the object (+0xC4 is saved with each, 0x489F30)
-        struct UnitHealth { int ref, slot, health; float x = 0, y = 0; bool vehicle = false; };
+        struct UnitHealth { int ref, slot, health; float x = 0, y = 0; bool vehicle = false;
+                            bool goal = false; float gx = 0, gy = 0; };    // (round 628) its route's end, still going
         std::vector<UnitHealth> UnitHealths() const;
         // The war map objects that left by a reinforcement point, and the sector each went to
         std::vector<std::pair<int, int>> RetreatedRefs() const;
