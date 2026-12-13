@@ -332,6 +332,7 @@ namespace wow
         int ViewH() const { return viewH; }
         int ScrollY() const { return scrollY; }
         void ScrollTo(int x, int y);
+        bool ScrollBy(int dx, int dy) override { if (walk.on) return false; ScrollTo(scrollX + dx, scrollY + dy); return true; }
 
     private:
         Setup setup;

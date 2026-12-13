@@ -764,6 +764,14 @@ The keys can be changed from Game Options, **Keys**: every key of the war map, t
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
 a row pressed waiting for the new key, the game's own keys a button away. A key can be any keyboard key, the mouse's
 middle or side buttons, or a game pad's button. They're kept in WoWRevived.ini under `[Keys]`.
+The war map's clock speeds ( 1 to 9, and 0 for 10 ) are on the Keys pages too ( round 629 ).
+
+Two scrolling options sit under Scroll Speed in Display Settings ( round 629, from a player's notes ):
+
+| Option | Default | What it does |
+|---|---|---|
+| Lock the mouse | Off | Keeps the pointer inside the game's window, on the maps only or always, so the screen's edge scrolls the map in a window or with a second screen ( `Lock mouse` under [Modern]: 0, 1 or 2 ) |
+| Smooth key scrolling | Off | Holding a scroll key glides the war map or battle map, up to the Scroll Speed ( twice it with Ctrl ), and eases to a stop when let go, instead of a jump a press ( `Smooth key scrolling` under [Modern] ) |
 
 Battle Zoom
 
@@ -835,6 +843,11 @@ Below the switches:
 - **Carrying**: Ironclads, Flying Machines, Balloons and boats carrying units, their loads and the research they need.
 - **The map's buildings**: the battle map's own buildings in the Build List.
 - **Pods and research**: the Martian pods, how often they land and what they carry, and research.
+- **Original Options** ( round 629 ): some of the original game's own registry settings, now in WoWRevived.ini's
+  [Tweak] and [Screen], as sliders: the no-build border at a battle map's edge ( lower lets you build nearer it ),
+  the steepest ground to build on, units and boats in a sector, how far units see, the right button's quick cancel
+  and the edge-scroll border, with a button back to the original's values. The rules' rows aren't shown in a network
+  game, where the host's rules count.
 - **The default settings**: every switch here back as it started.
 
 The battle map also has **Auto Resolve Battle** in its options menu: the rest of the fight settled on the war map.

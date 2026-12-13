@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-629 (round 629, v0.3.5 update 629)
+
+Options from another player's notes (the owner: "3 are worthwhile additional options", "in the long run every key
+should be rebindable", "perhaps we add and expose an Original Options under Modern Gameplay that reveals some of the
+useful original registry settings that are now .ini settings").
+
+- **Lock the mouse** (Display Settings, under Scroll Speed): the pointer stays inside the game's window, on the maps
+  only or always, so the screen's edge scrolls the map in a window or with a second screen. Off by default.
+- **Smooth key scrolling** (the same place): a scroll key held glides the war map or battle map, speeding up to the
+  Scroll Speed (twice with Ctrl) and easing to a stop when let go. Off by default; off, each press jumps as before.
+  Not while walking about.
+- **The war map's clock speeds can be rebound**: ten new rows on the Keys pages, "Clock speed 1" to "Clock speed 10".
+- **Original Options** (a button on Modern Gameplay): the no-build border at a battle map's edge, the steepest
+  ground to build on, units and boats in a sector, how far units see, the right button's quick cancel and the
+  edge-scroll border, each a slider, with a button back to the original's values. The rules' rows are hidden in a
+  network game.
+- Underneath: [Modern] "Lock mouse" (0-2) and "Smooth key scrolling" (FrontEnd::MouseLockWanted, SDL_SetWindowMouseGrab
+  in main.cpp; FrontEnd::SmoothScrollKey / GlideUpdate, Screen::ScrollBy on WarMap and BattleMap); [Keys] "War map
+  speed 1" to "10" (KeyAction gains an arg for the row's number); FrontEnd::OriginalOptionsMenu / ApplyOriginalOptions
+  (the war map's sector limits and quick cancel, and Screen::scrollBorder, taken at once; the battle's at its start);
+  EngineText 2615-2639. No [Main], [Tweak] or [Debug] rows were added; the Original Options rows change existing ones.
+
 ## WoWEngine-update-628 (round 628, v0.3.5 update 628)
 
 Another player's notes, checked one by one against the original (the owner: "2 needs fixing", "7 fixing this is

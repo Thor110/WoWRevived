@@ -86,6 +86,7 @@ namespace wow
         constexpr int CmdBuildableScenery = 0x90C6;                    // (round 583) its Buildable scenery pages (param: the page)
         constexpr int CmdCarrying = 0x90BD;                            // (round 564, V034-PLAN.md 5.10) the Carrying menu
         constexpr int CmdPodsMenu = 0x90C1, CmdPodResearchHours = 0x90C2, CmdCarryResearchHours = 0x90C3; // (round 577)
+        constexpr int CmdOriginalOptions = 0x90C9, CmdOriginalReset = 0x90CA;   // (round 629) Original Options and its reset
         constexpr int CmdPodRequests = 0x9083;                         // (round 476) a pod asked for in play
         constexpr int CmdCustomCampaigns = 0x9005;  // the engine's own (update 246): the Custom Campaigns menu
         constexpr int CmdCustomStart = 0x9006;      // the same: start the custom campaign param (its place in the list)
@@ -849,6 +850,23 @@ namespace wow
         std::string scrollText = res.String(0x451);
         m->AddSlider(scroll, 10, [scrollText](int v) { return Format(scrollText, "%s: %d", v); },
             [this](Button& b) { ini.SetInt("Screen", "Scroll Speed", b.value * 10 + 10); });
+        // (round 629, a player's notes; the owner: "3 are worthwhile additional options") [Modern] "Lock mouse" and
+        // "Smooth key scrolling", beside the scrolling they help
+        {
+            const std::string lock = res.String(enginetext::LmRow);
+            const std::string locks[3] = { res.String(enginetext::DsOff), res.String(enginetext::LmMaps), res.String(enginetext::LmAlways) };
+            m->AddSlider(std::clamp(ini.GetInt("Modern", "Lock mouse", 0), 0, 2), 2,
+                [lock, locks](int v) { return enginetext::FillText(lock, locks[std::clamp(v, 0, 2)]); },
+                [this](Button& b) { ini.SetInt("Modern", "Lock mouse", b.value); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::LmTip));
+            const std::string smooth = res.String(enginetext::SkRow);
+            m->AddSlider(ini.GetBool("Modern", "Smooth key scrolling", false) ? 1 : 0, 1,
+                [this, smooth](int v) { return enginetext::FillText(smooth, res.String(v ? enginetext::DsOn : enginetext::DsOff)); },
+                [this](Button& b) { ini.SetBool("Modern", "Smooth key scrolling", b.value != 0); });
+            m->WidenLast();
+            m->SetLastTip(res.String(enginetext::SkTip));
+        }
         // (round 555, the owner: every option "easily accessible and customisable through the menus") round 551's
         // three for watching battles: [Modern] "Watch in 3D", "Replay clock" and "Hide the HUD"
         {
@@ -1237,6 +1255,11 @@ namespace wow
         m->SetLastTip(res.String(enginetext::PqTip));
         // (update 342, the owner: "a reset to default settings button") every row here and the computer player
         // back to their defaults (the settings table's); the first of a series of presets (PLAN I51)
+        // (round 629, the owner: "perhaps we add and expose an Original Options under Modern Gameplay that reveals some
+        // of the useful original registry settings that are now .ini settings")
+        m->AddButtonText(CmdOriginalOptions, res.String(enginetext::OoMenu));
+        m->SetLastPlate(0x38, 0x39);
+        m->SetLastTip(res.String(enginetext::OoTip));
         m->AddButtonText(CmdModernDefaults, res.String(enginetext::DefaultSettings));
         m->SetLastPlate(0x38, 0x39);
         m->AddBottomButton(previous, previous == CmdMainMenu ? 0x530 : 0x40F);
@@ -1300,6 +1323,74 @@ namespace wow
             [this](Button& b) { ini.SetBool("Modern", "Research done lines", b.value != 0); });
         m->WidenLast();
         m->SetLastTip(res.String(enginetext::RdTip));
+        m->AddBottomButton(previous, 0x40F);
+        m->FocusLast();
+        return m;
+    }
+
+    // (round 629, the owner: "perhaps we add and expose an Original Options under Modern Gameplay that reveals some of
+    // the useful original registry settings that are now .ini settings", after a player's note on building nearer the
+    // edges) Original Options: some of the original's registry values, kept in [Tweak] and [Screen], each a slider
+    // over a range round its value; the [Tweak] ones are the game's rules, so not in a network game (the host's
+    // rules carry them). The original's values are the defaults (core/SettingsTable.h).
+    namespace
+    {
+        struct OriginalRow { const char* section; const char* name; double from, step; int steps; double fallback; int text, tip; bool rules; };
+        const OriginalRow OriginalRows[] = {
+            { "Tweak", "No-build border width (vertices)", 0, 1, 32, 16, enginetext::OoBorder, enginetext::OoBorderTip, true },
+            { "Tweak", "Max Slope For Building On", 1, 1, 15, 6, enginetext::OoSlope, enginetext::OoSlopeTip, true },
+            { "Tweak", "Max units in sector", 5, 1, 45, 15, enginetext::OoUnits, enginetext::OoUnitsTip, true },
+            { "Tweak", "Max boats in sector", 1, 1, 19, 5, enginetext::OoBoats, enginetext::OoBoatsTip, true },
+            { "Tweak", "VisRadMul", 0.5, 0.25, 10, 1.5, enginetext::OoVision, enginetext::OoVisionTip, true },
+            { "Tweak", "Quick Cancel Timeout", 1, 1, 29, 5, enginetext::OoQuick, enginetext::OoQuickTip, false },
+            { "Screen", "Scroll Border", 0, 2, 32, 4, enginetext::OoEdge, enginetext::OoEdgeTip, false },
+        };
+        bool Whole(const OriginalRow& r) { return r.step == std::floor(r.step) && r.from == std::floor(r.from); }
+        std::string OriginalValue(const OriginalRow& r, double v)
+        {
+            if (Whole(r)) return std::to_string(int(std::lround(v)));
+            char text[16];
+            std::snprintf(text, sizeof text, "%g", v);
+            return text;
+        }
+    }
+
+    // the settings taken by a war map already up as they change (the battle's are taken as each battle starts)
+    void FrontEnd::ApplyOriginalOptions()
+    {
+        Screen::scrollBorder = std::max(0, ini.GetInt("Screen", "Scroll Border", 4));
+        if (WarMap* map = ActiveWarMap())
+        {
+            map->SetSectorLimits(ini.GetInt("Tweak", "Max units in sector", 15), ini.GetInt("Tweak", "Max boats in sector", 5));
+            map->SetQuickCancelTimeout(ini.GetInt("Tweak", "Quick Cancel Timeout", 5));
+        }
+    }
+
+    std::unique_ptr<Screen> FrontEnd::OriginalOptionsMenu(int previous)
+    {
+        auto m = MenuOver(CmdOriginalOptions, previous, 1);
+        m->AddHeadingText(res.String(enginetext::OoMenu));
+        const bool network = networkGame || netMatch;
+        for (const OriginalRow& r : OriginalRows)
+        {
+            if (r.rules && network) continue;
+            const double now = Whole(r) ? double(ini.GetInt(r.section, r.name, int(r.fallback))) : double(ini.GetFloat(r.section, r.name, float(r.fallback)));
+            const int at = std::clamp(int(std::lround((now - r.from) / r.step)), 0, r.steps);
+            const std::string text = res.String(r.text);
+            m->AddSlider(at, r.steps,
+                [r, text](int v) { return enginetext::FillText(text, OriginalValue(r, r.from + r.step * v)); },
+                [this, r](Button& b) {
+                    const double v = r.from + r.step * b.value;
+                    if (Whole(r)) ini.SetInt(r.section, r.name, int(std::lround(v)));
+                    else ini.SetFloat(r.section, r.name, float(v));
+                    ApplyOriginalOptions();
+                });
+            m->WidenLast();
+            m->SetLastTip(res.String(r.tip));
+        }
+        m->AddButtonText(CmdOriginalReset, res.String(enginetext::OoReset));
+        m->SetLastPlate(0x38, 0x39);
+        m->SetLastTip(res.String(enginetext::OoResetTip));
         m->AddBottomButton(previous, 0x40F);
         m->FocusLast();
         return m;
@@ -2521,6 +2612,21 @@ namespace wow
         }
         break;
         case CmdPodsMenu: { const int back = CmdModernGameplay; ShowMenu(PodsMenu(back), back); } break;
+        case CmdOriginalOptions: { const int back = CmdModernGameplay; ShowMenu(OriginalOptionsMenu(back), back); } break;
+        case CmdOriginalReset:
+        {
+            const bool network = networkGame || netMatch;
+            for (const OriginalRow& r : OriginalRows)
+            {
+                if (r.rules && network) continue;
+                if (Whole(r)) ini.SetInt(r.section, r.name, int(r.fallback));
+                else ini.SetFloat(r.section, r.name, float(r.fallback));
+            }
+            ApplyOriginalOptions();
+            const int back = CmdModernGameplay;
+            ShowMenu(OriginalOptionsMenu(back), back);
+        }
+        break;
         case CmdModernDefaults:
         {
             for (const ModernOption& o : GameplayRows) ini.SetBool("Modern", o.name, o.on);
@@ -3411,6 +3517,7 @@ namespace wow
                 if (screen) screen->OnMouseMove(x, y);
             }
         }
+        GlideUpdate();      // (round 629: smooth key scrolling)
         if (!macroSteps.empty()) RunMacro();    // (round 585: a macro's keys after its waits)
         if (reskinStep >= 0 && ++reskinWait >= 2) { reskinWait = 0; ReskinStepUpdate(); }   // (round 600: a step once its page is up)
         Menu::layout = DrawSettings().menuLayout;      // (round 504, [Modern] "Menu layout": taken as each menu opens)
@@ -5274,6 +5381,69 @@ namespace wow
         if (macroAt >= macroSteps.size() && macroWait == 0) macroSteps.clear();
     }
 
+    // (round 629, a player's notes: "camera keys with inertia, or locking the mouse"; the owner: "3 are worthwhile
+    // additional options") [Modern] "Lock mouse": 0 never, 1 while a map (the war map, a battle map) is up, 2 always
+    bool FrontEnd::MouseLockWanted() const
+    {
+        const int mode = std::clamp(ini.GetInt("Modern", "Lock mouse", 0), 0, 2);
+        if (mode == 2) return true;
+        return mode == 1 && screen && (screen->Id() == WarMap::Id || screen->Id() == BattleMap::Id);
+    }
+
+    // [Modern] "Smooth key scrolling": a scroll key (after [Keys]) held moves the view a little each update,
+    // speeding up to [Screen] "Scroll Speed" pixels an update (twice that with Ctrl) and slowing to a stop once
+    // let go; the game's own keys jump a sixteenth of the view a press (0x41A450, 0x4865E0). Not while walking about.
+    bool FrontEnd::SmoothScrollKey(int key, bool down)
+    {
+        const int bit = key == int(SDLK_UP) ? 1 : key == int(SDLK_DOWN) ? 2 : key == int(SDLK_LEFT) ? 4 : key == int(SDLK_RIGHT) ? 8 : 0;
+        if (!bit) return false;
+        if (!down)
+        {
+            const bool had = (heldScroll & bit) != 0;
+            heldScroll &= ~bit;
+            return had;
+        }
+        if (!screen || !ini.GetBool("Modern", "Smooth key scrolling", false)) return false;
+        if (screen->Id() != WarMap::Id && screen->Id() != BattleMap::Id) return false;
+        if (screen->Id() == BattleMap::Id && static_cast<const BattleMap*>(screen.get())->Walking()) return false;
+        if (glideScreen != screen.get()) { glideX = glideY = glideRestX = glideRestY = 0; glideScreen = screen.get(); }
+        heldScroll |= bit;
+        return true;
+    }
+
+    void FrontEnd::GlideUpdate()
+    {
+        if (!screen || screen.get() != glideScreen || !SDL_GetKeyboardFocus())
+        {
+            heldScroll = 0;
+            glideX = glideY = glideRestX = glideRestY = 0;
+            glideScreen = screen.get();
+            return;
+        }
+        if (!heldScroll && glideX == 0 && glideY == 0) return;
+        const float top = float(std::max(1, Screen::scrollSpeed)) * ((SDL_GetModState() & SDL_KMOD_CTRL) ? 2.0f : 1.0f);
+        const float wantX = ((heldScroll & 8) ? top : 0.0f) - ((heldScroll & 4) ? top : 0.0f);
+        const float wantY = ((heldScroll & 2) ? top : 0.0f) - ((heldScroll & 1) ? top : 0.0f);
+        // a quarter of the way to the wanted speed each update: up to speed in about a third of a second, and a
+        // glide to a stop as long once the key is up
+        glideX += (wantX - glideX) * 0.25f;
+        glideY += (wantY - glideY) * 0.25f;
+        if (!heldScroll && std::fabs(glideX) < 0.5f && std::fabs(glideY) < 0.5f) { glideX = glideY = glideRestX = glideRestY = 0; return; }
+        glideRestX += glideX;
+        glideRestY += glideY;
+        const int dx = int(glideRestX), dy = int(glideRestY);
+        glideRestX -= float(dx);
+        glideRestY -= float(dy);
+        if ((dx || dy) && !screen->ScrollBy(dx, dy)) { heldScroll = 0; glideX = glideY = glideRestX = glideRestY = 0; }
+    }
+
+    void FrontEnd::OnKeyUp(int key)
+    {
+        if (screen && heldScroll && (screen->Id() == BattleMap::Id || screen->Id() == WarMap::Id))
+            if (const int k = BoundKey(key, screen->Id() == BattleMap::Id ? KeysBattle : KeysWar)) SmoothScrollKey(k, false);
+        if (screen) screen->OnKeyUp(key);
+    }
+
     void FrontEnd::OnKey(int key)
     {
         if (MenuEditKey(key)) return;   // (round 586: the menu editor, Ctrl+F11)
@@ -5375,8 +5545,12 @@ namespace wow
                 key = BoundKey(key, KeysBattleEditor);
                 if (!key) return;
             }
+            const int pressed = key;
             key = BoundKey(key, screen->Id() == BattleMap::Id ? KeysBattle : KeysWar);
             if (!key) return;
+            // (round 629) with smooth key scrolling a keyboard key's scroll is held, not a jump (a mouse or pad
+            // button bound to it keeps the jump: its letting go isn't a key's)
+            if (!input::IsMouse(pressed) && !input::IsPad(pressed) && SmoothScrollKey(key, true)) return;
         }
         // (round 578, V034-PLAN.md 5.14) any battle kept as a favourite ([Keys] "Battle keep favourite", F12)
         if (screen->Id() == BattleMap::Id && key == int(SDLK_F12)) { KeepFavourite(); return; }

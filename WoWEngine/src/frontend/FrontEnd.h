@@ -61,7 +61,7 @@ namespace wow
     {
     public:
         // (round 385) the groups of keys the Keys screen shows and [Keys] binds, each paged by its count (Keys.cpp)
-        struct KeyAction { const char* name; int key; int text; };
+        struct KeyAction { const char* name; int key; int text; int arg = 0; };   // arg: (round 629) a number for the text's %s
         enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeyGroups = 4 };
         static const std::vector<KeyAction>& KeyActions(int group);
         FrontEnd(Resources& res, FrontEndSettings settings, Settings& ini, const GameFiles& files);
@@ -102,7 +102,11 @@ namespace wow
             }
         }
         void OnKey(int sdlKey);
-        void OnKeyUp(int sdlKey) { if (screen) screen->OnKeyUp(sdlKey); }
+        void OnKeyUp(int sdlKey);
+        // (round 629, a player's notes: "locking the mouse") [Modern] "Lock mouse": 0 never, 1 on the war map and the
+        // battle map, 2 always; the window keeps the pointer (SDL_SetWindowMouseGrab), so edge scrolling works on a
+        // second screen or in a window
+        bool MouseLockWanted() const;
         void OnText(const char* utf8) { if (MenuEditText(utf8)) return; if (NetText(utf8)) return; if (screen) screen->OnText(utf8); }
         void OnMouseMove(int x, int y);
         void OnMouseLeave() { mouseInside = false; }
@@ -491,6 +495,8 @@ namespace wow
         void StationOptions(WarMap& map) const;                 // (round 608) the stations' defaults and bonuses
         std::vector<int> buildableScenery;                      // (round 583) WarMap::MapOwnSceneryTypes, kept
         std::unique_ptr<Screen> PodsMenu(int previous);         // (round 577) Pods and research
+        std::unique_ptr<Screen> OriginalOptionsMenu(int previous);  // (round 629) the original's registry values
+        void ApplyOriginalOptions();
         warmap::CarryRules Carriers() const;   // (round 564) the carriers' rules from the settings
         // (update 342) the computer player: the original's, the bottom of the scale, as a toggle, and WoWEngine's own
         // depths after it on a slider ([Modern] "Computer player depth", 0 the original's)
@@ -880,6 +886,13 @@ namespace wow
         bool KeysCommand(const Command& command);
         bool KeysKey(int key);              // a key pressed while a row waits for one
         int keyCapture = -1;                // the row waiting for a key (-1 none)
+        // (round 629) [Modern] "Smooth key scrolling": the scroll keys held (bits up, down, left, right) and the
+        // view's glide (pixels an update), with what's left of a pixel carried
+        int heldScroll = 0;
+        float glideX = 0, glideY = 0, glideRestX = 0, glideRestY = 0;
+        const Screen* glideScreen = nullptr;
+        bool SmoothScrollKey(int key, bool down);
+        void GlideUpdate();
         int keysPage = 0, keysBack = 0x8E;
         void BattleView(const BattleMap& battle, int zoom, int w, int h, int& landW, int& landH, int& panelW, int& panelH) const;
         void ZoomBattle(int steps);

@@ -152,6 +152,7 @@ namespace wow
         void Update() override;
         void Draw(Canvas& canvas) const override;
         std::optional<Command> OnKey(int sdlKey) override;
+        bool ScrollBy(int dx, int dy) override { cameraX += dx; cameraY += dy; Clamp(); return true; }     // (round 629)
         std::optional<Command> OnMouseButton(int x, int y, bool down) override;
         std::optional<Command> OnRightButton(int x, int y, bool down) override;
         void SetQuickCancelTimeout(int ticks) { quickCancelTimeout = ticks; }

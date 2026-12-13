@@ -136,6 +136,8 @@ namespace wow
         void OnText(std::string_view utf8);
         virtual void OnMouseMove(int x, int y);
         virtual void OnKeyUp(int) {}
+        // (round 629) the view moved by so many pixels (the maps' smooth key scrolling); false where there's no view
+        virtual bool ScrollBy(int, int) { return false; }
         virtual std::optional<Command> OnMouseButton(int x, int y, bool down);
         // The right button: push buttons take it like the left (WGraphicPushButton 0x42FEF0, 0x204 / 0x205); the
         // rest of the controls don't.

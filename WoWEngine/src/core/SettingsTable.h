@@ -172,6 +172,8 @@ namespace wow::settingstable
         { "Modern", "Research done lines", "1", "(round 610) On the research screen, under Specifications: a finished item whose own line in TEXT.ojd is\nmissing, \"Unused\" or one of the 175 \"not used ...\" placeholders shows its information page's text instead, else\n\"Research finished for\" and its name; 0 the line as the original shows it. Research and Pods." },
         { "Modern", "Join replays", "1", "(round 578, V034-PLAN.md 5.14) Enter while a skirmish's replay plays takes it over from that moment: the\nrecord's orders so far stand, you play on, and the record goes on from there (Watch it again plays the\nwhole, joined). Off, a replay only plays." },
         { "Modern", "Pause key", "1", "(round 572, the owner: \"randomly pause an idle screen battle, or any old battle\") The Pause key holds any battle\nthat isn't a network match's (single player, a replay, a demo) and lets it go on; orders given meanwhile are\ncarried out when it goes on. Off, the key does nothing." },
+        { "Modern", "Lock mouse", "0", "(round 629, a player's notes) The pointer kept inside the game's window, so the edge of the screen scrolls the maps\nin a window or with a second screen: 0 never (the default), 1 while the war map or a battle map is up, 2 always." },
+        { "Modern", "Smooth key scrolling", "0", "(round 629, a player's notes: camera keys with inertia) 1: a scroll key held glides the war map and the battle\nmap, up to [Screen] \"Scroll Speed\" pixels an update (twice with Ctrl), easing to a stop when let go. 0 (the default):\neach press jumps, as the original." },
         { "Modern", "Demo battle music", "1", "The battle music plays in the demo battles, as in any battle (round 560); 0 they play without it." },
         { "Modern", "Demo battle quiet", "40", "Seconds a demo battle may go on with nothing hurt before the next one starts, so the demos show battles\nbeing fought (round 560); 0 each plays to its end." },
         { "Modern", "12 o'clock", "0", "The war map's finishing times show noon and midnight as 12pm and 12am (round 398); off, as the original,\n00pm and 00am." },
@@ -232,6 +234,10 @@ namespace wow::settingstable
         { "Keys", "War map stop time", "Backspace", "" }, { "Keys", "War map message history", "M", "" },
         { "Keys", "War map panel", "Tab", "" },
         { "Keys", "War map holdings view", "F6", "" }, { "Keys", "War map tally", "F7", "" },     // (round 585)
+        { "Keys", "War map speed 1", "1", "" }, { "Keys", "War map speed 2", "2", "" }, { "Keys", "War map speed 3", "3", "" },   // (round 629)
+        { "Keys", "War map speed 4", "4", "" }, { "Keys", "War map speed 5", "5", "" }, { "Keys", "War map speed 6", "6", "" },
+        { "Keys", "War map speed 7", "7", "" }, { "Keys", "War map speed 8", "8", "" }, { "Keys", "War map speed 9", "9", "" },
+        { "Keys", "War map speed 10", "0", "" },
         { "Keys", "Battle scroll up", "Up", "" }, { "Keys", "Battle scroll down", "Down", "" },
         { "Keys", "Battle scroll left", "Left", "" }, { "Keys", "Battle scroll right", "Right", "" },
         { "Keys", "Battle top", "PageUp", "" }, { "Keys", "Battle bottom", "PageDown", "" },

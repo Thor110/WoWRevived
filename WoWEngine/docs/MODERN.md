@@ -539,6 +539,13 @@ or side buttons (`Mouse Middle`, `Mouse 4`, `Mouse 5`) or a game pad's button (`
 the game as keys of their own (`core/InputNames.h`; main.cpp opens game pads as they're plugged in) and records keep
 them as they keep keys.
 
+(Round 629, the owner: "in the long run every key should be rebindable") The war map's clock speeds are actions too,
+`War map speed 1` to `War map speed 10` (the game's `1`-`9` and `0`, 0x41F640), one row each ("Clock speed n",
+`KeyAction::arg` filling the row's number). [Modern] `Smooth key scrolling` takes the four scroll actions after
+binding: a keyboard key held glides the view (`FrontEnd::SmoothScrollKey`, `GlideUpdate`, `Screen::ScrollBy`); a
+mouse or pad button bound to one keeps the jump. [Modern] `Lock mouse` (0 off, 1 the maps, 2 always) keeps the pointer
+in the window (`SDL_SetWindowMouseGrab`).
+
 | Battle map editor action | Game's key | War map editor action | Game's key |
 |---|---|---|---|
 | Raise / lower the ground | Page Up / Page Down | Add a sector / cut a sector | A / Delete |

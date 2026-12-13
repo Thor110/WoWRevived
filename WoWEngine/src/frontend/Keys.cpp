@@ -38,6 +38,12 @@ namespace wow
             { "War map panel", SDLK_TAB, KyMinimap }, { "War map editor buildings", SDLK_B, KyWarBuildings },
             { "War map editor edit sector", SDLK_E, KyWarEditSector },      // (round 494: Edit sector without the mouse)
             { "War map holdings view", SDLK_F6, KyHoldings }, { "War map tally", SDLK_F7, KyTally },     // (round 585, V034-PLAN 5.11)
+            // (round 629, the owner: "in the long run every key should be rebindable") the clock's speeds, '1'-'9' and
+            // '0' for 10 (0x41F640)
+            { "War map speed 1", SDLK_1, KySpeed, 1 }, { "War map speed 2", SDLK_2, KySpeed, 2 }, { "War map speed 3", SDLK_3, KySpeed, 3 },
+            { "War map speed 4", SDLK_4, KySpeed, 4 }, { "War map speed 5", SDLK_5, KySpeed, 5 }, { "War map speed 6", SDLK_6, KySpeed, 6 },
+            { "War map speed 7", SDLK_7, KySpeed, 7 }, { "War map speed 8", SDLK_8, KySpeed, 8 }, { "War map speed 9", SDLK_9, KySpeed, 9 },
+            { "War map speed 10", SDLK_0, KySpeed, 10 },
         };
         static const std::vector<KeyAction> Battle = {
             { "Battle scroll up", SDLK_UP, KyScrollUp }, { "Battle scroll down", SDLK_DOWN, KyScrollDown },
@@ -139,7 +145,8 @@ namespace wow
                 const std::string set = ini.GetString("Keys", a.name, "");
                 const std::string key = int(i) == keyCapture ? res.String(enginetext::KyPress)
                                       : !set.empty() ? set : input::KeyName(a.key);
-                m->AddButtonText(CmdKeyRow, res.String(a.text) + ": " + key, int(i));
+                const std::string label = a.arg ? enginetext::FillText(res.String(a.text), std::to_string(a.arg)) : res.String(a.text);
+                m->AddButtonText(CmdKeyRow, label + ": " + key, int(i));
             }
         }
         m->AddButtonText(CmdKeys, res.String(enginetext::KyMore), page + 1);

@@ -83,6 +83,13 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 629) Display Settings: Lock the mouse "on the maps" in a window: the pointer can't leave the window on
+  the war map or a battle map, and can on the menus; "always" holds it everywhere; Alt+Tab still leaves.
+- [ ] (round 629) Smooth key scrolling on: hold an arrow on the war map and a battle map: the view glides up to speed and
+  eases to a stop; Ctrl doubles it; off again, a press jumps as before. Walk about's arrows still walk.
+- [ ] (round 629) Keys: rebind "Clock speed 3" to another key; it sets speed 3 on the war map, and 3 no longer does.
+- [ ] (round 629) Modern Gameplay, Original Options: set the no-build border to 4 and build nearer a battle map's edge;
+  The original's values puts every row back.
 - [ ] (round 628) Martian electric fences with no Power Plant on the map: within a few seconds the wires go dead and
   vehicles can drive through; with a finished plant they keep flickering and stay live.
 - [ ] (round 628) Order a vehicle across a big map, end the battle before it arrives, come back to the sector: it

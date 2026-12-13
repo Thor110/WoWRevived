@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 629): the options from the player's notes
+
+(Round 629, the owner: "3 are worthwhile additional options".) Lock the mouse and smooth key scrolling in Display
+Settings; the clock speeds on the Keys pages; Original Options under Modern Gameplay. Next (round 630, the owner: "we
+will also need to do the hiding of the wires after all of this"): the electric fence's wires hidden for an update
+when it's wired with no Power Plant (0x48C650's first pass). Later: war map zoom, and the rest of the keys.
+
 ## Now (round 628): another player's notes, the faithful fixes
 
 (Round 628, the owner: "2 needs fixing", "7 fixing this is also worthwhile", "8 that definitely needs fixing then".)

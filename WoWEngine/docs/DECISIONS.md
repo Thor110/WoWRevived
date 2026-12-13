@@ -5,6 +5,24 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 629
+
+- **The owner: "go ahead with round 629"; "we will also need to do the hiding of the wires after all of this".** Round
+  629 is the options; the wires' hiding (round 628's one provisional point) is round 630.
+- **Where the options went.** Lock the mouse and smooth key scrolling are about scrolling, so they sit under Scroll
+  Speed in Display Settings rather than on Modern Options, whose two columns are full. Both are [Modern] and off by
+  default, so play is the original's until they're turned on. Lock the mouse has three steps (off, on the maps,
+  always): on the maps only, so the menus and other windows stay easy to reach.
+- **"Every key should be rebindable ... I don't know how much room there is for extra speed honestly, it sounds like
+  that might be overkill".** No extra speeds; the war map's ten clock speeds became [Keys] actions, so they're on the
+  Keys pages. The battle map's digits are the selection groups (Ctrl + digit), which stay as they are; the walk
+  about's keys and the editors' fixed keys are next in line.
+- **Original Options.** Seven of the original's registry values (the owner's example, the no-build border, among
+  them), each a slider round the original's value with its default in the tool tip, and a reset. The [Tweak] rows
+  are the game's rules (the replay fingerprint), so they're hidden in a network game, where the host's count; the
+  war map takes its limits at once, a battle its values as it starts. No settings rows were added to [Main],
+  [Tweak] or [Debug].
+
 ## Round 628
 
 - **Another player's eight notes, taken one by one.** The owner: "1 retreat is done via the arrows around the

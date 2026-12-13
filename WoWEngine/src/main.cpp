@@ -1052,6 +1052,7 @@ int main(int argc, char** argv)
         // movies until their views take the size too); it changes with the screen and with the setting, at once
         bool windowSetting = frontEnd.WindowedSetting(), cursorSetting = frontEnd.GameCursor();
         std::string sizeSetting = ini.GetString("Screen", "Size", "");
+        bool mouseLocked = false;
         auto fitPicture = [&]() {
             // a new resolution from Game Options: the window takes its size at once, as it would at the next start (the
             // player's kept window size dropped; update 254, the owner's report: the window stayed as it was, the
@@ -1079,6 +1080,12 @@ int main(int argc, char** argv)
                 if (windowSetting && !windowSized) { sizeWindow(); windowSized = true; }
             }
             video.SetStretch(frontEnd.StretchSetting());
+            // (round 629) [Modern] "Lock mouse": the pointer kept in the window
+            if (const bool lock = frontEnd.MouseLockWanted() && options.screenshot.empty(); lock != mouseLocked)
+            {
+                mouseLocked = lock;
+                SDL_SetWindowMouseGrab(video.Window(), lock);
+            }
             if (frontEnd.GameCursor() != cursorSetting)
             {
                 cursorSetting = frontEnd.GameCursor();
