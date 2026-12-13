@@ -586,11 +586,13 @@ namespace wow::warmap
     constexpr int WideNameText = 0x7000;
     inline int NameText(int sector) { return sector <= SectorCount ? 0x002 + sector : WideNameText + sector; }
 
-    // The game clock (the calendar, 0x41F550): its time in hours goes up by Speeds[speed] / 30 every game update
-    // (0x41F640 keeps speed / "Game Frequency" at +0x2C, 0x41F6C0 adds it), and each whole hour moves the date on
-    // (0x41B770). The speed is the speed slider's position, 0-10 (a scrollbar of 11, 0x431E30), and the table at
-    // 0x4BA470 is floats 0.0-10.0, so it's that many game hours every 30 updates.
-    inline constexpr float Speeds[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }; // 0x4BA470
+    // The game clock (the calendar, 0x41F550): its time in hours goes up by Speeds[speed] / "Game Frequency" every
+    // game update (0x41F640 keeps the table's float over dword_4B84C8 at +0x2C, 0x41F6C0 adds it), and each whole
+    // hour moves the date on (0x41B770). The speed is the speed slider's position, 0-10 (a scrollbar of 11,
+    // 0x431E30), and the keys' 1-9 and 0 for 10 (0x41A4A1). The table at 0x4BA470 is the game hours a second:
+    // 0, 1, 2, 3, 4, then two more a step to 16. (Round 631: it was read as 0-10 until then, so speeds 5 to 10
+    // ran slower than the original's, the top one 10 hours a second where the game's is 16.)
+    inline constexpr float Speeds[] = { 0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16 }; // 0x4BA470
 
     // Moves a date (the DtTm words: hours elapsed, minute, hour, day and month from 0, year) on by some hours.
     inline void AdvanceDate(uint16_t (&d)[6], int hours);

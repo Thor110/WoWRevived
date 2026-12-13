@@ -1005,8 +1005,13 @@ left (*provisional*: the engine's own).
 
 ## The clock
 
-The calendar object (0x41F550) adds `speed / 30` hours to the game time every update (0x41F640, 0x41F6C0; 30 is "Game
-Frequency"), with the speeds at 0x4BA470 the floats 0.0-10.0 (the slider's position). Each whole hour moves the date on (0x41B770),
+The calendar object (0x41F550) adds `Speeds[speed] / "Game Frequency"` hours to the game time every update (0x41F640
+keeps it at +0x2C, `fild dword_4B84C8; fdivr flt_4BA470[speed]`; 0x41F6C0 adds it), with the table at 0x4BA470 the
+floats 0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16 by the slider's position 0-10: game hours a second at 30 updates a second.
+(Round 631: the engine had the table as 0.0-10.0, so positions 5-10 ran slow, and divided by 30 whatever "Game
+Frequency" was.) A click on the calendar ("Advance time", +0x30) moves it on an hour in place of the speed's step. The
+keys 1-9 set those positions and 0 sets 10 (0x41A450 -> 0x41A4A1, refused while a sector holds both sides, 0x43D010);
+with the network flag (byte_4D256C) both players' "on" sets position 10 (0x419D51), and every "off" sets 0 (0x419D7F). Each whole hour moves the date on (0x41B770),
 with February's leap years. The clock document (0x41F550) is made with speed 0, so the war map starts with time
 stopped until the slider or a digit sets a speed.
 

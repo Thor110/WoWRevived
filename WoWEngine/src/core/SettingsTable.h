@@ -85,6 +85,7 @@ namespace wow::settingstable
         { "Modern", "Sort saves", "0", "The Load menus' order: 0 by slot (the game's), 1 the newest game date first, 2 by campaign and then the newest first." },
         { "Modern", "More save slots", "1", "The Load and Save menus go past the game's five slots, in pages of five, up to 999." },
         { "Modern", "Battle zoom", "1", "Zoom on the battle map: +, -, the mouse wheel, R to reset." },
+        { "Modern", "War map zoom", "1", "Zoom on the war map: +, -, the mouse wheel, Z to reset (round 631)." },
         { "Modern", "Music holds as the original", "0", "1: the original's music: a step that finds a track playing stops it, and from then on the music holds\noff until the map changes (a resume from the menu does it, with [WoW Engine] \"Music plays on past the menus\" = 0). 0 (the default): the maps' music plays on throughout.\nThe music can always be turned off in Sound." },
         { "Modern", "Computer player depth", "0", "The battle's computer player: 0 the original's (the default, the bottom of the scale); 1 to 10 WoWEngine's\nown, choosing its targets and re-planning more the deeper it is (docs/ARENA.md). In Modern Gameplay, Computer\nplayer: a toggle for the original's and a slider for the depth. Part of the rules: a network match has none." },
         { "Modern", "Difficulty", "0", "The one base difficulty for every single-player game, skirmishes too: -2 the easiest, 0 the original's\n(the default), 2 the hardest. The computer's side's Enemy modifiers ([Tweak]: its armour, manufacture and research)\ntimes 0.7, 0.85, 1, 1.15 or 1.3. In Modern Gameplay, Difficulty. Part of the rules: a network match has none." },
@@ -238,6 +239,7 @@ namespace wow::settingstable
         { "Keys", "War map speed 4", "4", "" }, { "Keys", "War map speed 5", "5", "" }, { "Keys", "War map speed 6", "6", "" },
         { "Keys", "War map speed 7", "7", "" }, { "Keys", "War map speed 8", "8", "" }, { "Keys", "War map speed 9", "9", "" },
         { "Keys", "War map speed 10", "0", "" },
+        { "Keys", "War map zoom in", "=", "" }, { "Keys", "War map zoom out", "-", "" }, { "Keys", "War map zoom reset", "Z", "" },   // (round 631)
         { "Keys", "Battle scroll up", "Up", "" }, { "Keys", "Battle scroll down", "Down", "" },
         { "Keys", "Battle scroll left", "Left", "" }, { "Keys", "Battle scroll right", "Right", "" },
         { "Keys", "Battle top", "PageUp", "" }, { "Keys", "Battle bottom", "PageDown", "" },

@@ -2215,6 +2215,7 @@ namespace wow
         map->SetEconomy(ini.GetFloat("Tweak", "Distance Crippler VX", 0.5f), ini.GetFloat("Tweak", "Distance Crippler VY", 0.5f),
                         ini.GetFloat("Tweak", "Resource Buffer", 30.0f));
         map->SetQuickCancelTimeout(ini.GetInt("Tweak", "Quick Cancel Timeout", 5));
+        map->SetGameFrequency(ini.GetInt("Main", "Game Frequency", 30));    // (round 631: the clock, 0x41F640)
         // (round 533, 3.2c) the Martians' map of a made earth painted in relief with weather: the cloud drifts if asked
         if (!res.Human() && !activeEarthLine.empty() && LayeredLook() == 2 && ini.GetBool("Modern", "Martian map weather moving", false))
         {
@@ -3645,7 +3646,10 @@ namespace wow
         {
             int w = 640, h = 480;
             for (const Mode& mode : Modes) if (mode.w == sizedW && mode.h == sizedH) { w = mode.w; h = mode.h; }
-            if (map->PictureW() != w || map->PictureH() != h) map->SetViewSize(w, h);
+            // (round 631) zoomed, the map's view at its own size, scaled to the picture
+            int lw = w, lh = h;
+            WarView(*map, warZoom, w, h, lw, lh);
+            if (map->PictureW() != w || map->PictureH() != h || map->LandW() != lw || map->LandH() != lh) map->SetView(w, h, lw, lh);
             // (MODERN: the HUD scale)
             int pw = w, ph = h;
             PanelSize(w, h, pw, ph);
@@ -5156,6 +5160,32 @@ namespace wow
         if (next == 0 || lw != w) battleZoom = next;
     }
 
+    // (round 631, the owner: "5 worthwhile adding a zoom there as well") the war map's view at the zoom: each step
+    // 1.25 times, the view never less than half the picture nor more than twice it, nor more than the map's picture
+    // (a Multiverse earth's own), so there's never black around it. [Modern] "War map zoom".
+    void FrontEnd::WarView(const WarMap& map, int zoom, int w, int h, int& landW, int& landH) const
+    {
+        landW = w;
+        landH = h;
+        if (!zoom) return;
+        const double f = std::pow(1.25, -zoom);
+        const int lw = int(w * f + 0.5) & ~1, lh = int(h * f + 0.5) & ~1;
+        if (lw >= w / 2 && lh >= h / 2 && lw <= w * 2 && lh <= h * 2 && lw <= map.MapPictureW() && lh <= map.MapPictureH()) { landW = lw; landH = lh; }
+    }
+
+    void FrontEnd::ZoomWar(int steps)
+    {
+        const WarMap* map = screen ? dynamic_cast<const WarMap*>(screen.get()) : nullptr;
+        if (!map || !ini.GetBool("Modern", "War map zoom", true)) return;
+        if (!steps) { warZoom = 0; return; }
+        int w = 640, h = 480;
+        ViewSize(w, h);
+        const int next = warZoom + (steps > 0 ? 1 : -1);
+        int lw = 0, lh = 0;
+        WarView(*map, next, w, h, lw, lh);
+        if (next == 0 || lw != w) warZoom = next;
+    }
+
     // MODERN (docs/MODERN.md "Key bindings"): the keys of the two maps can be changed in WoWRevived.ini's [Keys], an
     // entry for each action with the key's name ("Up", "Backspace", "F1", "R", "="; SDL's names). The game's
     // key for an action is what the map itself answers to, so a binding is a translation: the key set for an
@@ -5225,6 +5255,7 @@ namespace wow
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->Walking()) { b->WalkWheel(steps); return; }  // (round 544)
         if (BattleMap* b = dynamic_cast<BattleMap*>(screen.get()); b && b->PlacingWheel(steps)) return;   // (round 607)
         ZoomBattle(steps);
+        ZoomWar(steps);     // (round 631)
     }
 
     void FrontEnd::ViewSizeFor(int desktopW, int desktopH, int& width, int& height)
@@ -5566,6 +5597,14 @@ namespace wow
             if (key == SDLK_EQUALS || key == SDLK_PLUS || key == SDLK_KP_PLUS) ZoomBattle(1);
             else if (key == SDLK_MINUS || key == SDLK_KP_MINUS) ZoomBattle(-1);
             else if (key == SDLK_R && !(SDL_GetModState() & SDL_KMOD_CTRL)) ZoomBattle(0);     // (round 393: Ctrl+R the editor's)
+        }
+        // (round 631) the war map's, but + and - while the editor's picked units take them (their groups' size)
+        if (screen->Id() == WarMap::Id && !static_cast<WarMap*>(screen.get())->GroupKeysTaken())
+        {
+            const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
+            if (key == SDLK_EQUALS || key == SDLK_PLUS || key == SDLK_KP_PLUS) { ZoomWar(1); return; }
+            if (key == SDLK_MINUS || key == SDLK_KP_MINUS) { ZoomWar(-1); return; }
+            if (key == SDLK_Z && !ctrl) { ZoomWar(0); return; }    // (Ctrl+Z the undo's)
         }
         if (auto command = screen->OnKey(key)) Dispatch(*command, true);
     }

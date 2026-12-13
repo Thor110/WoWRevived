@@ -44,6 +44,10 @@ namespace wow
             { "War map speed 4", SDLK_4, KySpeed, 4 }, { "War map speed 5", SDLK_5, KySpeed, 5 }, { "War map speed 6", SDLK_6, KySpeed, 6 },
             { "War map speed 7", SDLK_7, KySpeed, 7 }, { "War map speed 8", SDLK_8, KySpeed, 8 }, { "War map speed 9", SDLK_9, KySpeed, 9 },
             { "War map speed 10", SDLK_0, KySpeed, 10 },
+            // (round 631, the owner: "5 worthwhile adding a zoom there as well") the war map's zoom ([Modern] "War map
+            // zoom"); its reset Z, as R is the research's
+            { "War map zoom in", SDLK_EQUALS, KyZoomIn }, { "War map zoom out", SDLK_MINUS, KyZoomOut },
+            { "War map zoom reset", SDLK_Z, KyZoomReset },
         };
         static const std::vector<KeyAction> Battle = {
             { "Battle scroll up", SDLK_UP, KyScrollUp }, { "Battle scroll down", SDLK_DOWN, KyScrollDown },

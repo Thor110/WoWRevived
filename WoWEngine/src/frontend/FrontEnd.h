@@ -896,6 +896,10 @@ namespace wow
         int keysPage = 0, keysBack = 0x8E;
         void BattleView(const BattleMap& battle, int zoom, int w, int h, int& landW, int& landH, int& panelW, int& panelH) const;
         void ZoomBattle(int steps);
+        // (round 631, the owner: "5 worthwhile adding a zoom there as well") the war map's zoom, as the battle's
+        void WarView(const WarMap& map, int zoom, int w, int h, int& landW, int& landH) const;
+        void ZoomWar(int steps);
+        int warZoom = 0;
         int LastSlot() const;
         int HighestSave() const;
         std::vector<int> SavedSlots(bool civilWar = false) const;

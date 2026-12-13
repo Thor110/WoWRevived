@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 631): war map zoom; the clock's speeds
+
+(Round 631, the owner: "go ahead with round 631"; "could you check the time as the user says they think it might run
+slower or different to the original".) The war map zooms (+, -, wheel, Z) and its clock uses the original's speed
+table (0x4BA470: 0-4 then 6-16 hours a second) over "Game Frequency". Next: the rest of the keys rebindable (walk
+about, the editors' fixed keys).
+
 ## Now (round 630): the electric fence's wires hidden at wiring
 
 (Round 630, the owner: "we will also need to do the hiding of the wires after all of this".) A finished Martian post

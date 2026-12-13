@@ -156,11 +156,24 @@ namespace wow
         std::optional<Command> OnMouseButton(int x, int y, bool down) override;
         std::optional<Command> OnRightButton(int x, int y, bool down) override;
         void SetQuickCancelTimeout(int ticks) { quickCancelTimeout = ticks; }
+        // (round 631) [Main] "Game Frequency" (dword_4B84C8): the clock's hours a second are spread over its updates
+        void SetGameFrequency(int f) { gameFrequency = std::max(1, f); }
         // (round 533, V034-PLAN.md 3.2c, [Modern] "Martian map weather moving") thin cloud drifting over a made earth's
         // sea on the Martians' map as it's shown, `strength` 1 as the painted weather's own (0 none), from `seed`
         void SetMovingWeather(double strength, uint32_t seed) { movingWeather = strength; movingWeatherSeed = seed; weatherTexture.clear(); }
-        void SetViewSize(int width, int height);    // MODERN FIX: the view at the view size (docs/MODERN.md "Resolution")
-        int PictureW() const { return viewW; }
+        void SetViewSize(int width, int height) { SetView(width, height, width, height); }  // MODERN FIX: the view at the view size (docs/MODERN.md "Resolution")
+        // (round 631, the owner: "5 worthwhile adding a zoom there as well") the picture's size and the size of the
+        // map's view drawn into it, scaled (smaller is closer); the two the same is the game's own view. The view's
+        // middle stays where it was.
+        void SetView(int pictureW, int pictureH, int landW, int landH);
+        int PictureW() const { return pictureW; }
+        int LandW() const { return viewW; }
+        int LandH() const { return viewH; }
+        // the map picture's size, which the zoomed-out view mustn't pass
+        int MapPictureW() const { return MapW(); }
+        int MapPictureH() const { return MapH(); }
+        // (round 631) + and - are the editor's group size while it has units picked
+        bool GroupKeysTaken() const { return editing && !match && !selection.empty(); }
         // MODERN: the panels' space (the view's size over the HUD scale)
         void SetHudSize(int w, int h);
         // (round 502, [Modern] "HUD layout", V034-PLAN.md 2.9) 1 mirrored, 2 flipped, 3 both: where the panel, the
@@ -170,7 +183,7 @@ namespace wow
         void SetHudOffsets(const hud::Offsets& o) { hudOffsets = o; }
         bool HudMirrored() const { return (hudLayout & 1) != 0; }
         bool HudFlipped() const { return (hudLayout & 2) != 0; }
-        int PictureH() const { return viewH; }
+        int PictureH() const { return pictureH; }
         // [Tweak] "Res Stack XO" / "Res Stack YO" (dword_4EA154 / 4EA16C: 4, 16): the Resource view's facility stack
         void SetResourceStack(int xo, int yo) { resStackX = xo; resStackY = yo; }
         // [Colours] "Info Page Text" (word_4B9424, 15) and "Messagebox Detail" (word_4B9428, 21)
@@ -386,7 +399,7 @@ namespace wow
         {
             int y = 4 + logScroll;
             for (const LogLine& line : log) if (line.life > 0 || line.state == 1) y += 16;
-            return hudH > 0 ? y * viewH / hudH : y;
+            return hudH > 0 ? y * pictureH / hudH : y;
         }
         // (update 300, the agents' review) what's only this player's of the war map, kept across a network match's
         // recovery, which builds the map again from the host's save: the view's place and kind and the messages
@@ -723,7 +736,9 @@ namespace wow
         Rect MiniMapRect() const;
         int ViewW() const;
         int ViewH() const;
-        int viewW = 640, viewH = 480;
+        int viewW = 640, viewH = 480;   // (round 631) the map's view, in the map's pixels: the picture's size unless zoomed
+        int pictureW = 640, pictureH = 480;
+        mutable std::vector<uint32_t> landPixels;   // (round 631) the zoomed view before it's scaled to the picture
         // MODERN (the HUD scale): the space the panels are laid out in; the view's size unless the scale is set.
         // The mouse is kept in the panels' space; MapX / MapY turn it into the view's pixels for what is on the map.
         int hudW = 640, hudH = 480;
@@ -751,6 +766,7 @@ namespace wow
         bool dragging = false;           // the mini-map
         bool draggingSpeed = false;      // the speed slider, held
         void SetSpeedFromX(int x);
+        int gameFrequency = 30;          // (round 631) [Main] "Game Frequency", the updates a second
         int speed = 0;                   // index into warmap::Speeds (the calendar's +0x24; 0 when it's made)
         // Time running (world +0x64, 0x41A6C0): on, it's the player's action 0xA and the opponent's 0xC; off, 0xB
         // and 0xD. Each on adds one to world +0x68 (0x8050 / 0x8054), each off takes one away and stops the

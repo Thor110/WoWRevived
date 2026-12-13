@@ -22,7 +22,7 @@ network game). Both were read from the retail listing; *provisional* marks what 
   tick stops there** (the wait); else ours goes out, ours is carried out, then the opponent's, then the game's
   message queue and the screen.
 - **Time**: 33 ms updates from a multimedia timer, one update per tick, none made up after a stall. The war map's
-  clock moves speed / Game Frequency game hours an update (speed 0 to 10: up to 10 game hours a real second), and
+  clock moves the speed table's hours (0x4BA470: 0-4, then 6-16; round 631) / Game Frequency an update (slider 0 to 10: up to 16 game hours a real second), and
   only while its calendar is in the world's ticker list. **Time on / off are records**: the world counts the "on"s,
   and it runs only when both players have it on (one on: the calendar flashes, waiting for the other). In a network
   game both on forces speed 10. The speed slider, the digits and Advance Time act on the local clock only and aren't

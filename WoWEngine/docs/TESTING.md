@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 631) War map: + / - and the wheel zoom in and out (twice either way, never black past the map's edge), Z
+  back; the mini-map's box follows; a click on a counter or sector picks what's under the pointer when zoomed; the
+  edge scroll works at the same border. In the editor with units picked, + / - size their groups.
+- [ ] (round 631) War map clock: speed 0 (the 0 key) moves the date about 16 hours a second, 9 about 14, 5 about 6,
+  4 about 4, as the original. Keys pages: move "War map speed 7" to another key: that key sets 7, the 7 key nothing.
 - [ ] (round 630) A Martian battle with an electric fence and no Power Plant: at the start the fence stands with no
   wires, they show for a moment, then it's dead. With a finished Power Plant on the map, the wires show from the start.
 - [ ] (round 629) Display Settings: Lock the mouse "on the maps" in a window: the pointer can't leave the window on

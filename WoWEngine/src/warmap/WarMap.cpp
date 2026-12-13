@@ -151,14 +151,27 @@ namespace wow
         LayoutAll();
     }
 
-    void WarMap::SetViewSize(int w, int h)
+    void WarMap::SetView(int w, int h, int lw, int lh)
     {
         w = std::max(GameW, w);
         h = std::max(GameH, h);
+        lw = std::max(2, lw);
+        lh = std::max(2, lh);
+        if (w == pictureW && h == pictureH && lw == viewW && lh == viewH) return;
         const int cx = cameraX + viewW / 2, cy = cameraY + viewH / 2;
-        if (hudW == viewW && hudH == viewH) { hudW = w; hudH = h; }     // (the panels' space follows unless scaled)
-        viewW = w;
-        viewH = h;
+        viewW = lw;
+        viewH = lh;
+        if (w == pictureW && h == pictureH)
+        {
+            // (round 631) only the zoom: the same pictures
+            cameraX = cx - viewW / 2;
+            cameraY = cy - viewH / 2;
+            Clamp();
+            return;
+        }
+        if (hudW == pictureW && hudH == pictureH) { hudW = w; hudH = h; }     // (the panels' space follows unless scaled)
+        pictureW = w;
+        pictureH = h;
         std::map<std::string, std::string> wide;
         if (w > warmap::MapWidth)
         {
@@ -712,13 +725,14 @@ namespace wow
     }
 
     // The calendar's tick (0x41F6C0): an hour asked for by a click on the calendar ("Advance time", +0x30), or
-    // else the speed's hours a second over the 30 updates of a second; whole hours move the date on (0x41B770).
+    // else the speed's hours a second over the updates of a second ("Game Frequency", dword_4B84C8, which
+    // 0x41F640 divides by; round 631, it was 30 whatever the setting); whole hours move the date on (0x41B770).
     // Returns the game hours that went by.
     float WarMap::ClockTick()
     {
         float before = game.ticks;
         if (forcedHours > 0) { forcedHours--; game.ticks += 1.0f; }
-        else game.ticks += warmap::Speeds[speed] / 30.0f;
+        else game.ticks += warmap::Speeds[speed] / float(gameFrequency);
         int hours = int(game.ticks) - int(before);
         if (hours > 0) warmap::AdvanceDate(game.dateTime, hours);
         hoursPassed = hours;
@@ -2098,8 +2112,10 @@ namespace wow
         // 0x484DF0 (the war map view's tick): with the mouse within the border of an edge, the view moves by the
         // mouse's distance from the centre over (half the width / Scroll Speed), both ways at once (0x7A)
         // *Provisional*: the border is the full-screen one (4); in a window the game uses 32
+        // (round 631: the border in the picture's pixels, whatever the zoom)
+        const int px = mouseX < 0 ? mouseX : int(int64_t(mouseX) * pictureW / hudW), py = mouseY < 0 ? mouseY : int(int64_t(mouseY) * pictureH / hudH);
         if (mouseX >= 0 && !dragging &&
-            !(MapX(mouseX) > EdgeZoneNow() && MapX(mouseX) < viewW - EdgeZoneNow() && MapY(mouseY) > EdgeZoneNow() && MapY(mouseY) < viewH - EdgeZoneNow()))
+            !(px > EdgeZoneNow() && px < pictureW - EdgeZoneNow() && py > EdgeZoneNow() && py < pictureH - EdgeZoneNow()))
         {
             const int div = std::max(1, (viewW / 2) / scrollStep);
             cameraX -= (viewW / 2 - MapX(mouseX)) / div;
@@ -2125,8 +2141,20 @@ namespace wow
     void WarMap::Draw(Canvas& canvas) const
     {
         Crumb("war map: drawing");
-        DrawMap(canvas);
-        DrawCounterDrag(canvas);    // (round 479) the editor's carried counters
+        if (viewW == canvas.Width() && viewH == canvas.Height())
+        {
+            DrawMap(canvas);
+            DrawCounterDrag(canvas);    // (round 479) the editor's carried counters
+        }
+        else
+        {
+            // (round 631) zoomed: the map's view drawn at its own size and scaled to the picture, as the battle's
+            landPixels.resize(size_t(viewW) * size_t(viewH));
+            Canvas land(landPixels.data(), viewW, viewH, res);
+            DrawMap(land);
+            DrawCounterDrag(land);
+            ScaleInto(landPixels.data(), viewW, viewH, canvas.Pixels(), canvas.Width(), canvas.Height());
+        }
         LayPanels(canvas.Pixels(), canvas.Width(), canvas.Height(), hudW, hudH, panelUnder, panelOver, [&](uint32_t* pixels, int w, int h) {
             Canvas panels(pixels, w, h, res);
             DrawPanels(panels);
@@ -2790,7 +2818,7 @@ namespace wow
     {
         if (owner < 100 || size_t(owner - 100) >= popup.size()) return std::nullopt;
         const Rect& r = popup[size_t(owner - 100)].rect;      // in the panels' space
-        return std::make_pair(int(int64_t(r.x + r.w - 4) * viewW / hudW), int(int64_t(r.y) * viewH / hudH));
+        return std::make_pair(int(int64_t(r.x + r.w - 4) * pictureW / hudW), int(int64_t(r.y) * pictureH / hudH));
     }
 
     std::string WarMap::TipText(int owner, int level) const
@@ -5441,7 +5469,8 @@ namespace wow
                       speed == 0 ? "stopped" : "running", speed);
         out += line;
         static const char* const Views[4] = { "?", "units", "constructions", "resources" };
-        std::snprintf(line, sizeof line, "view: %s (camera %d,%d; picture %d x %d)\n", Views[std::clamp(viewMode, 0, 3)], cameraX, cameraY, viewW, viewH);
+        std::snprintf(line, sizeof line, "view: %s (camera %d,%d; picture %d x %d%s)\n", Views[std::clamp(viewMode, 0, 3)], cameraX, cameraY, pictureW, pictureH,
+                      viewW != pictureW ? (", zoomed: the map's " + std::to_string(viewW) + " x " + std::to_string(viewH)).c_str() : "");
         out += line;
         if (infoBox)
         {
@@ -5496,6 +5525,8 @@ namespace wow
             int x = k.x - cameraX, y = k.y - cameraY;
             if (const IndexedImage* f = res.GetFrame(0x77, k.frame)) { x += f->width / 2; y += f->height / 2; }   // (its middle, to click)
             if (x < 0 || y < 0 || x >= viewW || y >= viewH) continue;
+            x = int(int64_t(x) * pictureW / viewW);     // (round 631: the picture's point when zoomed)
+            y = int(int64_t(y) * pictureH / viewH);
             auto u = unitData.find(k.type);
             const std::string type = u == unitData.end() ? std::to_string(k.type) : res.String(u->second.nameText);
             std::snprintf(line, sizeof line, "  %s%s x%d at %d,%d in %d %s%s%s\n", Selected(int(i)) ? "*" : "", type.c_str(), std::max(1, k.count), x, y,

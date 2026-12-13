@@ -334,3 +334,4 @@ new lines go at the end.
 - From another player's notes: the Martian Power Plant now powers the electric fences (no plant, dead fences); units still driving when a battle ends arrive where they were going next time; retreat moves your counters to the sector the arrow leads to, and the arrows have their tooltip back; the war map's resource bars can be clicked; the battle map follows Scroll Speed.
 - New options from a player's notes: Lock the mouse and Smooth key scrolling (Display Settings), the war map's clock speeds on the Keys pages, and Original Options under Modern Gameplay (build nearer the map's edge, steeper ground, units in a sector and more).
 - The Martian electric fence laid with no Power Plant starts with its wires hidden, as in the original.
+- The war map zooms (+, -, the wheel, Z to reset), and its clock now runs at the original's speeds: speeds 5 to 10 had been too slow (the top speed 10 game hours a second instead of 16).

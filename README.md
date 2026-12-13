@@ -244,6 +244,7 @@ The road map for this project.
 	- Modern options implemented.
 		- A Modern Options menu, opened from Game Options and the war map's Campaign Options.
 		- Battle zoom. ( +, -, mouse wheel, R to reset )
+		- War map zoom. ( +, -, mouse wheel, Z to reset; round 631 )
 		- HUD scale from 50% to 300% for the war map and battle map panels and their tool tips.
 		- Menu scale for the menus, up to 225% at 1920x1080 (as large as the resolution allows).
 		- Group keys ( Ctrl + digit to keep, digit to select ) and Shift to add to the selection in battle.
@@ -764,7 +765,19 @@ The keys can be changed from Game Options, **Keys**: every key of the war map, t
 and the war map editor listed nine to a page ( as many pages as there are keys, so new ones get pages of their own ),
 a row pressed waiting for the new key, the game's own keys a button away. A key can be any keyboard key, the mouse's
 middle or side buttons, or a game pad's button. They're kept in WoWRevived.ini under `[Keys]`.
-The war map's clock speeds ( 1 to 9, and 0 for 10 ) are on the Keys pages too ( round 629 ).
+The war map's clock speeds ( 1 to 9, and 0 for 10 ) are on the Keys pages too ( round 629 ), and so are the war map's
+zoom keys ( round 631 ).
+
+The war map zooms like the battle map ( round 631, from a player's notes ): + and - or the mouse wheel, Z to go back
+to the game's own view ( R is the research screen there ). Each step is a quarter closer or further, from twice as
+close to twice as far, never past the map's edge; the panels and the mini-map stay as they are, and the mini-map's
+box shows the zoomed view. It's on unless `War map zoom`=0 under [Modern]; the keys are `War map zoom in`, `War map
+zoom out` and `War map zoom reset` under [Keys]. In the war map editor, + and - still size the picked units' groups.
+
+The war map's clock now runs at the original's speeds ( round 631 ): 0, 1, 2, 3 and 4 game hours a second, then 6,
+8, 10, 12, 14 and 16. The engine had read the table as 0 to 10, so speeds 5 to 10 were slower than the original's;
+the top speed ( the 0 key ) gave 10 hours a second where the game gives 16. The clock also follows `Game Frequency`
+under [Main] as the original does, instead of taking it as 30.
 
 Two scrolling options sit under Scroll Speed in Display Settings ( round 629, from a player's notes ):
 

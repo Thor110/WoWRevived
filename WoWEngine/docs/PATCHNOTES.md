@@ -8,6 +8,24 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-631 (round 631, v0.3.5 update 631)
+
+The war map's zoom (the owner: "5 worthwhile adding a zoom there as well") and its clock checked against the
+original (the owner: "could you check the time as the user says they think it might run slower or different to the
+original").
+
+- **The war map's clock runs at the original's speeds.** The original's speeds are 0, 1, 2, 3, 4, 6, 8, 10, 12, 14
+  and 16 game hours a second; the engine had 0 to 10, so speeds 5 to 10 were slower, and the top one (the 0 key)
+  gave 10 hours a second where the game gives 16. It also follows [Main] "Game Frequency" as the game does. Network
+  games at a constant speed ([Multiplayer] "Constant speed", 5 by default) now run at that slider step's real speed
+  (6 hours a second for 5).
+- **War map zoom**: + and - or the mouse wheel, Z back to the game's own view, from twice as close to twice as far
+  and never past the map's edge. The panels stay as they are; the mini-map's box shows the zoomed view. [Modern]
+  "War map zoom" (on); the keys can be changed on the Keys pages ("War map zoom in", "out", "reset"). The editor's
+  + and - on picked units still size their groups.
+- The speed keys 1-9 and 0 checked: each can be changed on the Keys pages, and a key given another action's place no
+  longer does its old one.
+
 ## WoWEngine-update-630 (round 630, v0.3.5 update 630)
 
 The electric fence's wires at wiring (the owner: "we will also need to do the hiding of the wires after all of this").

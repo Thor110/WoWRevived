@@ -353,6 +353,18 @@ HUD scale. A menu's tool tips go with the menu, at the menu scale.
 What it doesn't do yet: the battle's drag box is drawn with the land, so it thickens and thins with the zoom.
 The wheel isn't written to a playback recording (the keys are).
 
+### War map zoom (round 631)
+
+The owner (round 628): "5 worthwhile adding a zoom there as well". The war map zooms as the battle does: + and -, the
+mouse wheel (`FrontEnd::OnWheel`, after the editor's wheel), Z to reset (R is the research screen there). Each step is
+1.25 times; the map's view (`WarMap::viewW` / `viewH`, in the map's pixels) is from half the picture to twice it and
+never more than the map's picture, so there's no black past its edge (`FrontEnd::WarView`). `WarMap::Draw` draws the
+map and the editor's carried counters at that size into `landPixels` and scales them to the picture (`ScaleInto`);
+the panels are laid on at the HUD scale as before. The mouse stays in the panels' space (`MapX` / `MapY` turn it into
+the map's view); the edge scroll's border and the tool tips' anchors are in the picture's pixels. While the war map
+editor has units picked, + and - are its groups' size. [Modern] "War map zoom" (on); [Keys] "War map zoom in" (=),
+"War map zoom out" (-), "War map zoom reset" (Z). The zoom is kept while the game runs, not in saves.
+
 ### Colours (update 332)
 
 **The menus' backings** (update 347, the owner): every row but a menu's last has the square see-through backing,

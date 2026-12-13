@@ -5,6 +5,28 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 631
+
+- **The owner: "go ahead with round 631"; "also could you make sure all the speed 0-9 keys are rebindable when you do
+  the rebinds, plus could you check the time as the user says they think it might run slower or different to the
+  original, though I am not sure so compare the original time routines and all the ways the new time routine might
+  engage and see what is what while you are in there".**
+- **The clock was slower.** 0x4BA470, read float by float, is 0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16; the engine had
+  0-10 since the clock was first written, so slider positions 5-10 (keys 5-9 and 0) ran at 5/6 down to 10/16 of the
+  game's. Fixed to the game's table. The step is divided by "Game Frequency" (dword_4B84C8, 0x41F640's `fild`), not
+  30, so a changed frequency keeps the hours a second as the game does. The rest matches: the Advance time hour in
+  place of the step (+0x30), the keys (0x41A450: 1-9, 0 for 10, refused while a sector holds both sides), every "off"
+  setting speed 0, the update's 33 ms (30.3 a second, 0x401CAA), and the network flag's position 10 when both are on
+  (the engine's "Speed control" 0). The network "Constant speed" stays a slider step (5 by default), so it's now that
+  step's real speed, 6 hours a second.
+- **The speed keys.** Already on the Keys pages since round 629 ("War map speed 1"-"10", 0 the tenth); checked with a
+  key moved (F9 for speed 7: F9 gave 7, the 7 key nothing). There is no speed-0 key in the game; Backspace ("War
+  map stop time") stops the clock and is rebindable.
+- **War map zoom** as the battle's: the map's view drawn at its size and scaled to the picture, the panels laid on at
+  the HUD scale. Its reset is Z, as R is the research screen on the war map. [Modern] "War map zoom" on by default
+  as "Battle zoom" is: nothing changes until a zoom key or the wheel is used, and neither did anything on the war map
+  in play before. It isn't on the Modern Options menu, whose two columns are full; the ini and the Keys pages have it.
+
 ## Round 630
 
 - **The owner: "we will also need to do the hiding of the wires after all of this"; "go ahead with round 630".** The
