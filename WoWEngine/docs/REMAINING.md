@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 627): the seasonal touches always on
+
+(Round 627, the owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well.") The [Modern] "Seasonal touches" setting is gone; its line leaves the ini at the next start,
+an install or reinstall and Restore Defaults. Next: another player's bug reports and suggestions.
+
 ## Now (round 626): losing a capital loses the war on every earth
 
 (Round 626, the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour.") Checked: taking either side's home in battle ends the war, as in the original; with

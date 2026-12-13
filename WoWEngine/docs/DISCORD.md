@@ -330,3 +330,4 @@ new lines go at the end.
 - Sectors that fight on London's or the Grampians' battle map, on a made earth or with moved homes, can now have a Command Post (or Communications Centre) built in them: before, they asked for the capital's own building, which nothing can build. The original earth plays as before.
 - Taking the enemy's home now plays the VICTORY movie on made earths and in random campaigns with moved homes (it played DEFEAT before). Losing either capital in battle ends the war, as in the original.
 - The voice after a battle now says what happened: a failed attack and a defence that held are no longer announced as "sector lost" (thanks Darth1138).
+- The seasonal touches are now always on: the setting for them is gone, and older installs lose its line from WoWRevived.ini by themselves.

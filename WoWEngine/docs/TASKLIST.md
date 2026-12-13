@@ -71,7 +71,7 @@ years of work the owner has marked as after the release. What stands between now
   guides the launcher lists, the keyboard page)
 - [x] R9. Seasonal touches (round 424, the owner): Santa hats on the main and pause menus on 25 December and a line of
   cheer for each side under them in the five languages, by the player's own local date ([Modern] "Seasonal touches",
-  **off by default**; done in 424); the days in one table (src/core/Seasons.h) and a calendar of all 366 days made
+  **off by default**; done in 424; round 627: always on, the setting retired); the days in one table (src/core/Seasons.h) and a calendar of all 366 days made
   from it (docs/CALENDAR.md, tools/make_calendar.py), so a day's cheer is a line added; in the long run a touch for
   special days or every day of the year (hats, simple dress-up, mirrored), events of their own, and a "turn every
   touch on" button (Round 588, V034-PLAN.md 7.1: Christmas done (round 424, the calendar's table); the other days split to R9b)
@@ -307,6 +307,9 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   all of the documentation accordingly as well, including the main readme section 15") the network password (N5),
   then this list and the documentation checked against the code: N5, J1b, K1 and item 24 ticked; J1e, J1f, K2 and
   24a brought up to date; Phase O's notes corrected. Done round 624.
+- [x] M20. (Round 627, the owner: "just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well.") the seasonal touches always on;
+  [Modern] "Seasonal touches" retired: its line and comment leave WoWRevived.ini at the engine's start, an install or
+  reinstall and Restore Defaults, and presets skip it. Done round 627.
 - [x] M19. (Round 626, the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour.") both capitals end the war as in the original; the ending, the capital sound
   and the AI's capital weights by the earth's homes; and the battle result's voice for a sector that didn't change hands
   (a player's report). Done round 626.

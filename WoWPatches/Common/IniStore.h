@@ -115,6 +115,33 @@ namespace wow
             return false;
         }
 
+        // (WoWEngine round 627) a setting taken out of the game: its value line (or its commented example) goes, with the
+        // comment lines straight above it that Document wrote, and the blank line that set them apart. True if anything
+        // went. Another setting's lines are never touched: the comment block stops at a blank line, a value or another
+        // commented example.
+        bool Retire(const std::string& section, const std::string& name)
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            Section* s = FindSection(section);
+            if (!s) return false;
+            bool changed = false;
+            for (;;) {
+                size_t at = std::string::npos;
+                for (size_t i = 0; i < s->items.size() && at == std::string::npos; i++)
+                    if ((s->items[i].isValue && Equal(s->items[i].name, name)) || Equal(ExampleName(s->items[i]), name)) at = i;
+                if (at == std::string::npos) break;
+                size_t from = at;
+                while (from > 0 && IsComment(s->items[from - 1]) && ExampleName(s->items[from - 1]).empty()) from--;
+                // the blank line before the block, when another blank (or the section's end) follows it
+                const bool blankAfter = at + 1 >= s->items.size() || IsBlank(s->items[at + 1]);
+                if (from > 0 && IsBlank(s->items[from - 1]) && blankAfter) from--;
+                s->items.erase(s->items.begin() + std::ptrdiff_t(from), s->items.begin() + std::ptrdiff_t(at + 1));
+                changed = true;
+            }
+            if (changed) dirty = true;
+            return changed;
+        }
+
         // True if the section exists, or any section below it does (like a registry key with subkeys).
         bool KeyExists(const std::string& section) const
         {

@@ -5,6 +5,16 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 627
+
+- **The owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well."** The setting had been off by default since round 424, so the touches it guarded reached
+  almost nobody, and an old ini would keep its 0 even if the default changed. So the row is removed from the
+  settings table rather than defaulted on, and a short list of retired settings (settingstable::Retired) is
+  taken out of every ini the engine documents: at each start, on an install or reinstall (DocumentSettings) and
+  on Restore Defaults; presets skip a retired name. A retired name is listed there for good, so a copy of an old
+  ini dropped in later is cleaned too. [Modern] is outside the replay rules, so no record changes. README and the
+  FAQ say only that a small touch shows on certain days, so the days stay a surprise.
+
 ## Round 626
 
 - **The owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour." "I am fairly certain losing London loses the game, I am not sure if the same is the case for the Grampian mountains but I would imagine it is."** The original game (0x4212A0, with the battle's result) ends the war when either home is

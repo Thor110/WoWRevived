@@ -85,7 +85,7 @@ namespace wow
                 bool ours = false;
                 for (const settingstable::Setting& s : settingstable::Settings)
                     if (section == s.section && name == s.name) { ours = true; break; }
-                if (!ours) foreign.push_back({ section, { name, value } });
+                if (!ours && !settingstable::IsRetired(section, name)) foreign.push_back({ section, { name, value } });     // (round 627: not a retired one)
             }
         }
         const std::string path = ini->Path();
@@ -94,7 +94,8 @@ namespace wow
         fresh->Load(path);
         settingstable::Document(*fresh);
         for (const auto& [section, values] : kept)
-            for (const auto& [name, value] : values) fresh->Set(section, name, value);
+            for (const auto& [name, value] : values)
+                if (!settingstable::IsRetired(section, name)) fresh->Set(section, name, value);     // (round 627)
         for (const auto& [section, value] : foreign) fresh->Set(section, value.first, value.second);
         if (!fresh->Save()) return false;
         ini = std::move(fresh);

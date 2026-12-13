@@ -1,7 +1,7 @@
 # The seasonal touches' calendar
 
-Made by tools/make_calendar.py from src/core/Seasons.h (add a day there, then run it again). Off by default:
-[Modern] "Seasonal touches" = 1 in WoWRevived.ini turns them on. Each day is the player's own local date,
+Made by tools/make_calendar.py from src/core/Seasons.h (add a day there, then run it again). Always on, with
+no setting (round 627; the old [Modern] "Seasonal touches" line leaves the ini). Each day is the player's own local date,
 so it comes as midnight reaches them; 29 February is listed for leap years and only comes in one.
 
 1 of 366 days hold a touch so far.

@@ -4544,8 +4544,9 @@ namespace wow
     // a day's touch for every day of the year (TASKLIST).
     std::string FrontEnd::SeasonToday() const
     {
-        // (off by default, as the Modern options are: round 424, the owner)
-        if (!ini.GetBool("Modern", "Seasonal touches", false)) return {};
+        // (round 627, the owner: "just strip that ini option altogether, heck its one day a year, it doesnt need to be an
+        // ini option") always on: round 424's [Modern] "Seasonal touches" (off by default) is gone, taken out of the ini
+        // by settingstable::Retired
         int month = 0, day = 0;
         if (const char* forced = std::getenv("WOWENGINE_DATE"); forced && std::sscanf(forced, "%d-%d", &month, &day) == 2) {}
         else

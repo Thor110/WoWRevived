@@ -13,6 +13,8 @@
 // the original has the setting. Kept in the order the file is written: the engine's own sections, then the
 // player's, then the original's tuning.
 #pragma once
+#include <cctype>
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <string>
@@ -127,7 +129,6 @@ namespace wow::settingstable
         { "Layout", "battle minimap", "0 0", "(round 505) The battle map's minimap moved right and down (not the big map, M), as war map panel." },
         { "Layout", "battle icons", "0 0", "(round 505) The battle map's group icons moved right and down together, as war map panel." },
         { "Modern", "Downloads in the game", "0", "1: the game's own menus offer the downloads the launcher's Options does (the HD movies on the Mods\npage, while they aren't in); 0: only the launcher offers them (round 432)." },
-        { "Modern", "Seasonal touches", "0", "1: small touches on their days (docs/CALENDAR.md: Santa hats and a line of cheer on the menus on 25 December, by this computer's own date); 0 off." },
         { "Modern", "Pods on made earths", "0", "1: the Martians' pods land on a Multiverse earth too, in the sectors nearest the Martians' home, as [Tweak] \"Pods\" and \"Pod Interval (hours)\" say (round 437); 0 none, as before." },
         { "Modern", "Menu scale", "100", "The size of the menus, in percent: 100 up to what the screen holds." },
         { "Modern", "Enhanced assets", "0", "WoWRevived's enhanced sprites (DAT\\extra\\HD), texture packs (TEXTURES) and PNG sprite overrides\n(README-OVERRIDE.txt, README-TEXTURE-PACKS.txt)." },
@@ -461,9 +462,29 @@ namespace wow::settingstable
         return true;
     }
 
+    // (round 627) settings taken out of the game: Document takes their lines out of an ini that still has them (each
+    // start, an install or reinstall, Reset settings), so nothing is left that no longer does anything
+    struct RetiredSetting { const char* section; const char* name; };
+    inline constexpr RetiredSetting Retired[] = {
+        // (round 627, the owner: "just strip that ini option altogether, heck its one day a year, it doesnt need to be an
+        // ini option") the seasonal touches are always on (frontend/FrontEnd.cpp SeasonToday)
+        { "Modern", "Seasonal touches" },
+    };
+    inline bool IsRetired(const std::string& section, const std::string& name)
+    {
+        auto same = [](const std::string& a, const char* b) {
+            if (a.size() != std::strlen(b)) return false;
+            for (size_t i = 0; i < a.size(); i++) if (std::tolower((unsigned char)a[i]) != std::tolower((unsigned char)b[i])) return false;
+            return true;
+        };
+        for (const RetiredSetting& r : Retired) if (same(section, r.section) && same(name, r.name)) return true;
+        return false;
+    }
+
     template <class Ini> bool Document(Ini& ini)
     {
         bool changed = false;
+        for (const RetiredSetting& r : Retired) changed |= ini.Retire(r.section, r.name);
         for (const Setting& s : Settings)
         {
             std::vector<std::string> sectionComment;

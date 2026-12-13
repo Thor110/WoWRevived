@@ -343,3 +343,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 624 | 624 (the engine at 383) | - | - | WoW Engine: an optional password for network matches (protocol 5, a hash of the host's challenge, never saved); the task list and the documentation checked against the code. |
 | 625 | 625 (the engine at 383) | - | - | WoW Engine: a Command Post (or Communications Centre) can be built in sectors fighting on London's or the Grampians' map that aren't a home (a player's report). |
 | 626 | 626 (the engine at 383) | - | - | WoW Engine: losing either capital ends the war as in the original; on moved homes and made earths a win now plays VICTORY; the voice after a failed attack or a held defence says so. |
+| 627 | 627 (the engine at 383) | - | - | WoW Engine: the seasonal touches always on; the old setting leaves WoWRevived.ini at the next start, an install or reinstall. |

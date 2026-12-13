@@ -100,7 +100,6 @@ How do I report a problem?
 Which options are only in WoWRevived.ini?
   A few have no menu row yet; set them in WoWRevived.ini (beside the game) under [Modern], 1 for on:
     Walk about = 1            F8 on the battle map walks the battlefield in first person (README-WALKABOUT.txt)
-    Seasonal touches = 1      a touch on the menus on its day (Christmas Day: Santa hats and a line of cheer)
   Game Options, Presets, Every modern option on turns most of these on at once. (Colour vision has its row on
   Game Options, Colours; Side swap on Game Options, Modern Gameplay, Computer player: 1 H switches whose side
   you order, 2 the computer takes the side you left.)

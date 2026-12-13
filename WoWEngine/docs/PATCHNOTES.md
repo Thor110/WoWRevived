@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-627 (round 627, v0.3.5 update 627)
+
+- **The seasonal touches no longer have a setting: they're always on** (the owner: "My thinking is just strip that ini option altogether, heck its one day a year, it doesnt need to be an ini option. So make sure the ini gets updated on a reinstall etc as well."). The [Modern] "Seasonal
+  touches" line, which was 0 by default and so hid the touches from nearly everyone, is retired.
+- An old install's WoWRevived.ini loses the line and its comment by itself: at the game's next start, on an install
+  or reinstall, and on Restore Defaults. Preset files that still carry the line no longer put it back.
+- Underneath: IniStore::Retire (a setting's value line or commented example and the comment above it);
+  settingstable::Retired / IsRetired, run first in Document; Restore Defaults and Presets skip retired names.
+  A test of an ini with and without the line, run twice.
+
 ## WoWEngine-update-626 (round 626, v0.3.5 update 626)
 
 - **Losing a capital loses the war, as in the original, on every earth** (the owner: "Losing the capital is losing the game I believe, so we also need to check and match that behaviour in such a way that it matches the original game behaviour." "I am fairly certain losing London loses the game, I am not sure if the same is the case for the Grampian mountains but I would imagine it is."). Checked against

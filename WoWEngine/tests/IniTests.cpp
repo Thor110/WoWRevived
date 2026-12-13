@@ -162,6 +162,30 @@ TEST("ini: documenting adds comments and examples once, and keeps values that ar
     CHECK(ini.Serialize().find("; The menus' size.\r\nMenu scale=125\r\n") != std::string::npos);
 }
 
+TEST("settings table: a retired setting's lines leave an ini that has them, and nothing else does (round 627)")
+{
+    // an ini as round 485 onwards wrote it: the setting live under its comment, between two others
+    wow::IniStore ini;
+    ini.Parse("[Modern]\r\n; Downloads.\r\nDownloads in the game=0\r\n\r\n; 1: small touches on their days\r\n; (Santa hats).\r\n"
+              "Seasonal touches=1\r\n\r\n; Pods.\r\nPods on made earths=0\r\n");
+    CHECK(wow::settingstable::Document(ini));
+    const std::string out = ini.Serialize();
+    CHECK(out.find("Seasonal") == std::string::npos);
+    CHECK(out.find("Santa") == std::string::npos);
+    CHECK(out.find("; Downloads.\r\nDownloads in the game=0\r\n") != std::string::npos);
+    CHECK(out.find("; Pods.\r\nPods on made earths=0\r\n") != std::string::npos);
+    CHECK(out.find("Downloads in the game=0\r\n\r\n\r\n") == std::string::npos);     // (one blank line left, not two)
+    // a commented example (an ini from before round 485) goes the same way; a second pass changes nothing more
+    wow::IniStore old;
+    old.Parse("[Modern]\r\n; 1: small touches.\r\n; Seasonal touches=0\r\n");
+    wow::settingstable::Document(old);
+    CHECK(old.Serialize().find("Seasonal") == std::string::npos);
+    const std::string once = old.Serialize();
+    CHECK(!wow::settingstable::Document(old));
+    CHECK(old.Serialize() == once);
+    CHECK(wow::settingstable::IsRetired("modern", "SEASONAL TOUCHES") && !wow::settingstable::IsRetired("Modern", "Menu scale"));
+}
+
 TEST("settings table: a missing WoWRevived.ini is made whole from the table, and made again the same")
 {
     // (round 381: no default copy shipped; the game and the launcher write it from the table)

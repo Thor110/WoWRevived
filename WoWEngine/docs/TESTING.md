@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 627) An ini from an older version with [Modern] "Seasonal touches" = 0: start the game once and the
+  line and its comment are gone from WoWRevived.ini; the same after a reinstall and after Restore Defaults. With
+  WOWENGINE_DATE=12-25 the Santa hats and the line of cheer show on the main menu.
 - [ ] (round 626) A random campaign with moved homes (Skirmish, More choices, homes): take the Martians' home and
   the VICTORY movie plays; lose your own and DEFEAT plays. On the original earth, London lost is the Humans' defeat
   and sector 3 taken their victory, as before.
