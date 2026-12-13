@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 630
+
+- **The owner: "we will also need to do the hiding of the wires after all of this"; "go ahead with round 630".** The
+  game's post start (0x48BE30) builds the lines and, with dword_59E174 (the Power Plants started) at 0, sets every
+  line's ends to -1; the first update (0x48C650, +0xE8 bit 3 clear) builds them again. A building's progress is fixed
+  for a battle, so posts are only wired at their start (LayFence); the engine marks the post (Unit::wiresHidden) there
+  and clears it at the post's first power update. It's draw only, so not in the checksum and the records hold.
+
 ## Round 629
 
 - **The owner: "go ahead with round 629"; "we will also need to do the hiding of the wires after all of this".** Round

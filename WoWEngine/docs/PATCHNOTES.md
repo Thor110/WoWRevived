@@ -8,6 +8,14 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-630 (round 630, v0.3.5 update 630)
+
+The electric fence's wires at wiring (the owner: "we will also need to do the hiding of the wires after all of this").
+
+- **A Martian electric fence laid with no Power Plant** shows no wires at first, as in the original: the post's lines
+  are made and hidden at once (0x48C36B), and come back for a moment at the post's first update before the fence dies.
+  Draw only; replays and their records are unchanged.
+
 ## WoWEngine-update-629 (round 629, v0.3.5 update 629)
 
 Options from another player's notes (the owner: "3 are worthwhile additional options", "in the long run every key

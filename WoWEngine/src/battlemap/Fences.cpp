@@ -101,6 +101,13 @@ namespace wow
             prev = p.id;
             units.push_back(p);
             StartUnit(units.size() - 1);
+            // (round 630, the owner: "we will also need to do the hiding of the wires after all of this") the post's
+            // start (0x48BE30) makes its lines; a Martian post's (+0xE8 bit 0) are collapsed to -1, -1 at once when
+            // no Power Plant has started yet (0x48C36B-0x48C3DA: dword_59E174 0; each line's ends +0x3C-+0x48 and
+            // its redraw box, as 0x48BD90 sets it), so the fence stands with no wires until its first update makes
+            // them again (0x48C650 -> 0x48B700). The plants count as they start, in the start order, as the game's does.
+            Unit& q = units.back();
+            if (q.type >= 465 && q.type <= 467 && finished && q.prevPost >= 0 && PowerPlants() == 0) q.wiresHidden = true;
         }
         units[index].postsLeft = n - missing;
         // the unbuilt part's build markers (0x47EB10 with 0x17B), with the fence (they go as it does)
@@ -160,6 +167,7 @@ namespace wow
             // both finished (the fence's construction done)
             if (double(Progress(u)) <= 0.9999) continue;
             if (u.powerDead) continue;      // (round 628) its lines deleted (0x48C754)
+            if (u.wiresHidden) continue;    // (round 630) its lines collapsed at its start with no Power Plant (0x48C37C)
             const WireSet w = WiresOf(u.type);
             const int ax = int(u.x), ay = int(u.y), bx = int(prev->x), by = int(prev->y);
             const int sa = land.ProjectY(ay, land.HeightAt(ax, ay)) - scrollY, sb = land.ProjectY(by, land.HeightAt(bx, by)) - scrollY;
@@ -190,8 +198,9 @@ namespace wow
     // and neither crushable any more (+0xE8 and +0xC0 bit 2), for the rest of the battle; the post's own sound (the
     // type's +0xA2, 0x4883C0 / 0x4883E0) unless it's hidden; and the next spark in Random(50) + 30 updates. So with
     // no Power Plant a Martian fence is only a barrier: its shock (Crushable) is gone two updates after it's up.
-    // *Provisional*: the lines hidden at once as they're made with no Power Plant (0x48C37C, put back an update later
-    // by 0x48B700) aren't, for that one update.
+    // (round 630) The lines hidden at the post's start with no Power Plant (0x48C37C) come back here, as they're made
+    // again (0x48B700): so with no plant a Martian fence shows no wires until its first update, then its wires for
+    // one, then is dead.
     void BattleMap::PostPowerTick(Unit& u)
     {
         if (u.type < 465 || u.type > 467 || u.powerDead || u.wireCut || u.prevPost < 0) return;
@@ -200,6 +209,7 @@ namespace wow
         {
             u.powerPrimed = true;   // 0x48C67A: the lines made again
             u.flashWire = -1;
+            u.wiresHidden = false;  // (round 630) and so back from their start's collapse
             return;
         }
         if (u.powerTimer-- != 0) return;

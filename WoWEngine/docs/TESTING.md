@@ -83,6 +83,8 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 630) A Martian battle with an electric fence and no Power Plant: at the start the fence stands with no
+  wires, they show for a moment, then it's dead. With a finished Power Plant on the map, the wires show from the start.
 - [ ] (round 629) Display Settings: Lock the mouse "on the maps" in a window: the pointer can't leave the window on
   the war map or a battle map, and can on the menus; "always" holds it everywhere; Alt+Tab still leaves.
 - [ ] (round 629) Smooth key scrolling on: hold an arrow on the war map and a battle map: the view glides up to speed and

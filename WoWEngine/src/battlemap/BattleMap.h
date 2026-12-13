@@ -567,7 +567,7 @@ namespace wow
                       // primed, its lines just rebuilt by 0x48B700; +0x100 the word counting down to the next spark):
                       // dead once a spark finds no Power Plant in the battle (dword_59E174 0), so its wires are gone
                       // and it can't be crushed (+0xE8 / +0xC0 bit 2 cleared); the wire a spark blinked (-1 none)
-                      bool powerPrimed = false, powerDead = false;
+                      bool powerPrimed = false, powerDead = false, wiresHidden = false;
                       // (round 628) the route's end it was going to when the map was last left (BattleGroup::goals)
                       bool hasGoal = false;
                       float goalX = 0, goalY = 0;

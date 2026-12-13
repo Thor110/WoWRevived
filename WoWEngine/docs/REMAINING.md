@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 630): the electric fence's wires hidden at wiring
+
+(Round 630, the owner: "we will also need to do the hiding of the wires after all of this".) A finished Martian post
+wired with no Power Plant started hides its lines until its first update (0x48BE30's 0x48C36B), the last provisional
+point of round 628. Next: war map zoom, and the rest of the keys rebindable (walk about, the editors' fixed keys).
+
 ## Now (round 629): the options from the player's notes
 
 (Round 629, the owner: "3 are worthwhile additional options".) Lock the mouse and smooth key scrolling in Display

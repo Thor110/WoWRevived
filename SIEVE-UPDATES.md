@@ -346,3 +346,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 627 | 627 (the engine at 383) | - | - | WoW Engine: the seasonal touches always on; the old setting leaves WoWRevived.ini at the next start, an install or reinstall. |
 | 628 | 628 (the engine at 383) | - | - | WoW Engine: the Martian Power Plant powers the electric fences; units reach their route's end next visit; retreat moves the counters and the arrows have tooltips; war map resource bars clickable; battle map Scroll Speed. |
 | 629 | 629 (the engine at 383) | - | - | WoW Engine: Lock the mouse and Smooth key scrolling options; the war map's clock speeds rebindable; Original Options under Modern Gameplay. |
+| 630 | 630 (the engine at 383) | - | - | WoW Engine: the Martian electric fence laid with no Power Plant starts with its wires hidden, as in the original. |
