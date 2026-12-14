@@ -902,7 +902,8 @@ queue pass later (0x95, 0x419A24).
    shows the sector's ground (docs/BATTLEMAP.md) until Escape; nothing is fought there yet, so at 0x97 the engine
    settles the battle (*provisional*): with only one side in the sector (a
    sector being viewed) there's none and the Debriefing says RETURNING TO WAR ROOMS; otherwise the side with
-   more men in its units there wins (the holder on a tie), the loser's units, constructions and resources there go
+   stronger side wins (round 634: AI.ojd weight x battle units, 0x441E70's measure; it had been more men in its
+   units there; the head count, then the holder, on a tie), the loser's units, constructions and resources there go
    (0x43A250), the sector's flag goes and it and its neighbours are seen (0x418E17), and the game is over when the
    Humans win in sector 3 or the Martians in London (30). The briefing sound is faded out over 120 ticks as the
    battle map opens (0x41B360 from EnterBattleMap: 0x464EB0 with 0x78), and the Debriefing follows at once.

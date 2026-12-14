@@ -5,6 +5,30 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 634
+
+- **The owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc"**
+- **How it worked**: Auto Resolve (the engine's own, update 270; the original has no such button) ended the battle
+  with its losses so far, then gave the sector to the side with more battle units left (`CrewOf`: an object's BMOL
+  count), the holder on a tie. That was a stand-in from before battles could be fought (TASKS.md, "more men wins").
+  An ironclad is one battle unit; a lorry object five, so one lorry group beat two ironclads.
+- **What it is now**: the original's own strength, 0x441E70 (`ObjectStrength`), which its war map AI uses to weigh
+  every attack (docs/WARMAP.md): battle units times the type's AI.ojd weight. Summed over each side's units and
+  constructions there (the AI counts defences, class 7, as what it would meet; factories and resource buildings
+  weigh 0). The weights are the game's designers' figures, so a mod's AI.ojd changes Auto Resolve with the AI. The
+  [Tweak] multiplier scales both sides alike, so it doesn't change who wins. Equal strength: the head count, then the
+  holder. `WarMap::ResolveWinner`.
+- **Not a simulation**: it doesn't play the battle out. The weights put two first-mark ironclads (374) a little under a
+  full group of five top-mark lorries (385); against a first-mark lorry group (155) or a construction vehicle (25-35)
+  they win clearly. If the closest pairings should be measured, the arena can play them (TASKLIST).
+- No settings rows: the rule changed in place (Auto Resolve is an engine option already, [Modern]-free).
+- **The owner: "when I press M and it brings up the larger minimap, the red and yellow dots that represent the units and buildings are in the top left of the screen but before they were in the centre of the map".** The dots (0x8077, 0x4A1D80) keep x and y in a byte, as the original does; round 463's large
+  map worked them out at its drawn size, so past 255 pixels they wrapped round into the top left. They're worked out
+  in the picture's own pixels again (the original's) and scaled as drawn; the small minimap is unchanged.
+- **The owner: "the minimaps also look terrible because they are low res but that is a separate issue, we could look at rerendering the minimaps via the terrain or an overhead render or something in the future as a modern option".** Noted for later as a Modern option (TASKLIST M28): the minimap drawn again from the battle map's
+  own ground (its terrain, as the 3D view has it) or an overhead render, at the size it's shown, instead of the
+  game's small hmin / mmin pictures scaled up.
+
 ## Round 633
 
 - **The owner: "everything should always be rebindable because of accessibility generally"** (after round 632, which listed Escape, Ctrl and a digit, the drawing's Ctrl+Z / Ctrl+Y and the

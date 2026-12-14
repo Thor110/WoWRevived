@@ -964,7 +964,8 @@ namespace wow
         std::map<int, int> aiWeights;                   // word_518B10
         std::array<int, warmap::SectorCapacity + 1> aiCooldown{}; // each sector's +0x68: days before it's invaded again
         std::array<int, warmap::SectorCapacity + 1> sectorHours{}; // +0x6C: hours towards the next day
-        float ObjectStrength(int counter) const;        // 0x441E70
+        float ObjectStrength(int counter) const;
+        int ResolveWinner(int sector, const int men[2], int holder) const;  // (round 634) an unfought battle's winner, by strength        // 0x441E70
         int AiClass(int type) const;                    // 0x441EB0
         void AiApplyUpgrade(int type);                  // 0x442D80
         std::vector<int> SectorObjects(int sector, bool players, int kind) const;

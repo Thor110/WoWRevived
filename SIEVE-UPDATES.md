@@ -350,3 +350,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 631 | 631 (the engine at 383) | - | - | WoW Engine: war map zoom; the war map clock at the original's speeds (speeds 5-10 were too slow). |
 | 632 | 632 (the engine at 383) | - | - | WoW Engine: walk about's and the earth drawing's keys, and the battle map's F8, F9, X, Delete and Insert, can be changed on the Keys pages. |
 | 633 | 633 (the engine at 383) | - | - | WoW Engine: every key can be moved (Keys, Every key), modifiers and clicks too, for accessibility. |
+| 634 | 634 (the engine at 383) | - | - | WoW Engine: Auto Resolve weighs each side's strength (the original's AI figures), not the number of units; the large battle map's (M) dots in the right places again. |

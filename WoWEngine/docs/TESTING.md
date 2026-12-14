@@ -83,6 +83,10 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 634) Battle map, M: the large map's dots sit where the small minimap's do (checked headless: a skirmish's
+  side by side), and follow the units as they move.
+- [ ] (round 634) Auto Resolve: two ironclads against a lorry or a construction vehicle win the sector; the log has
+  "settled by strength" with both sides' figures. A small force against a large one loses as before.
 - [ ] (round 633) Keys, Every key: set Caps Lock (or any key) as Left Ctrl; holding it with a digit on the battle map
   keeps a group, and the real Ctrl doesn't. Set a pad button as Escape: it opens and closes the menus. Set a key as
   Left click: it clicks where the pointer is. Swap two letters (two rows): each acts as the other in the editors.
@@ -932,7 +936,7 @@ Humans and one as the Martians: readme/README-MULTIPLAYER.txt says how to play. 
   through a text-mode copy).
 - Narration: the three with an `.mp3` read their briefing out as it's shown, at Master x Speech, and stop on Begin
   Campaign. Not heard headless (no sound device there).
-- Auto Resolve Battle, Battle Options' bottom button: in a battle with both sides, the side with more men left takes
+- Auto Resolve Battle, Battle Options' bottom button: in a battle with both sides, the stronger side left (round 634: AI.ojd strength) takes
   the sector, the debriefing counting the other's objects; with only one side, as Return to Warmap.
 
 ## CD Music Volume (update 268)

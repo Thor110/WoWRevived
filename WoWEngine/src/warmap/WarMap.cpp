@@ -3037,6 +3037,26 @@ namespace wow
         return out;
     }
 
+    // (round 634, a player's report: two ironclads lost an Auto Resolve to a truck) a battle settled off the battle map
+    // goes to the stronger side by the original's own measure of strength, the war map AI's (0x441E70): each object's
+    // battle units left times its type's AI.ojd weight (an ironclad 187-333, a construction truck 25-35, a factory 0),
+    // over each side's units and constructions in the sector. It had been the side with more battle units, which a
+    // truck's five beat two ironclads' one each. With nothing that fights on either side, the head count; then the holder
+    int WarMap::ResolveWinner(int sector, const int men[2], int holder) const
+    {
+        double strength[2] = { 0, 0 };
+        for (const Counter& k : counters)
+        {
+            if (k.sector != sector || k.Travelling() || k.kind > 1 || k.count <= 0) continue;
+            auto w = aiWeights.find(k.type);
+            strength[k.players ? 0 : 1] += double(w == aiWeights.end() ? 0 : w->second) * CrewOf(k);
+        }
+        SDL_Log("War map: battle in sector %d settled by strength, %.0f against %.0f (battle units %d against %d)",
+                sector, strength[0], strength[1], men[0], men[1]);
+        if (strength[0] != strength[1]) return strength[0] > strength[1] ? 0 : 1;
+        return men[0] > men[1] ? 0 : men[1] > men[0] ? 1 : holder;
+    }
+
     void WarMap::FightBattle(const std::vector<int>* lost, const std::vector<std::pair<int, int>>* retreated,
                              int controlLevel, bool controlByPlayer, bool forfeit, bool resolve)
     {
@@ -3129,7 +3149,7 @@ namespace wow
                     if (k.kind == 0) { menLeft[side] += CrewOf(k); unitsLeft[side] += k.count; }
                     else facilitiesLeft[side] += k.count;
                 }
-                const int w = menLeft[0] > menLeft[1] ? 0 : menLeft[1] > menLeft[0] ? 1 : holder;
+                const int w = ResolveWinner(s, menLeft, holder);    // (round 634: by strength, not by head count)
                 const int l = 1 - w;
                 gone[l] += unitsLeft[l];
                 goneFacilities[l] += facilitiesLeft[l];
@@ -3179,7 +3199,7 @@ namespace wow
             RevealAfterBattle(s, controlLevel, controlByPlayer);
             return;
         }
-        const int winner = men[0] > men[1] ? 0 : men[1] > men[0] ? 1 : holder; // relative: 0 the player
+        const int winner = ResolveWinner(s, men, holder); // relative: 0 the player (round 634: by strength)
         const bool human = PlayersHuman();
         auto absolute = [&](int rel) { return human ? rel : 1 - rel; };
         report.sector = s;

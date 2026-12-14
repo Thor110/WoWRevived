@@ -410,7 +410,11 @@ namespace wow
             auto d = setup.units->find(u.type);
             const bool vehicle = d != setup.units->end() && d->second.category == 1;
             const uint32_t colour = !Mine(u) ? enemyColour : vehicle ? vehicleColour : otherColour;
-            const int x = int(int16_t(miniW * int(u.x) / W)), y = int(int16_t(miniH * int(u.y) / H));
+            // (round 634, the owner: with M "the red and yellow dots ... are in the top left") in the picture's own
+            // pixels, as the original's (its byte-sized x and y below); the large map scales them as it draws. They had
+            // been in the drawn size, which past 255 wrapped round in the byte
+            const int pw = std::max(1, miniPicture->width), ph = std::max(1, miniPicture->height);
+            const int x = int(int16_t(pw * int(u.x) / W)), y = int(int16_t(ph * int(u.y) / H));
             // (round 553, 5.1) past two sides: an ally's dot light blue, a third and a fourth side's magenta and cyan,
             // as they are (not through the original's 16-bit word below, which would turn them)
             if (!Mine(u) && (Allied(u) || u.side >= 2))     // (round 555: a match's bots too)
@@ -4567,10 +4571,14 @@ namespace wow
                         }
                     }
                 }
-                const int dotSize = bigMap ? std::max(2, 2 * miniW / std::max(1, miniPicture->width)) : 2;
-                for (const Dot& d : dots)
+                const int pw = std::max(1, miniPicture->width), ph = std::max(1, miniPicture->height);
+                const int dotSize = bigMap ? std::max(2, 2 * miniW / pw) : 2;
+                for (const Dot& d : dots)       // (round 634: the picture's pixels to the drawn size's)
+                {
+                    const int dx = miniX + d.x * miniW / pw, dy = miniY + d.y * miniH / ph;
                     for (int j = 0; j < dotSize; j++)
-                        for (int i = 0; i < dotSize; i++) plot(miniX + d.x + i, miniY + d.y + j, d.colour);
+                        for (int i = 0; i < dotSize; i++) plot(dx + i, dy + j, d.colour);
+                }
                 const int x0 = miniX + rectX, y0 = miniY + rectY, x1 = x0 + rectW - 1, y1 = y0 + rectH - 1;
                 for (int x = x0; x <= x1; x++) { plot(x, y0, rectColour); plot(x, y1, rectColour); }
                 for (int y = y0; y <= y1; y++) { plot(x0, y, rectColour); plot(x1, y, rectColour); }

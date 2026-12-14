@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-634 (round 634, v0.3.5 update 634)
+
+Auto Resolve weighs each side's strength (the owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc").
+
+- **Auto Resolve Battle goes to the stronger side.** It had counted each side's battle units, so a group of five
+  lorries beat two ironclads (one battle unit each). It now uses the original game's own measure of strength, the one
+  its war map AI weighs attacks with: each object's battle units left times its type's weight in AI.ojd (an ironclad
+  187 to 333, a construction vehicle 25 to 35, a factory or resource building 0, defences 60 to 180), summed over each
+  side's units and constructions in the sector. Losses in the battle before it's resolved count, as the units lost
+  are gone. A tie goes to the side holding the sector, as before.
+- The same rule settles a battle the war map settles without a battle map. The log says each side's strength.
+- **The large battle map (M) has its dots in the right places again.** The units' and buildings' dots were bunched
+  towards the top left (the owner: "when I press M and it brings up the larger minimap, the red and yellow dots that represent the units and buildings are in the top left of the screen but before they were in the centre of the map"): each dot's place is kept in a byte, as the original's is, and the large map's
+  places past 255 wrapped round. They're now kept in the minimap picture's own pixels and scaled as the large map
+  draws them.
+
 ## WoWEngine-update-633 (round 633, v0.3.5 update 633)
 
 Every key can be moved (the owner: "everything should always be rebindable because of accessibility generally").

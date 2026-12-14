@@ -337,3 +337,5 @@ new lines go at the end.
 - The war map zooms (+, -, the wheel, Z to reset), and its clock now runs at the original's speeds: speeds 5 to 10 had been too slow (the top speed 10 game hours a second instead of 16).
 - Every key of walk about, the earth drawing, and the battle map's F8, F9, X, Delete and Insert can now be changed on the Keys pages.
 - Every key can now be moved, for accessibility: the Keys menu's new Every key pages move any key (Escape, Ctrl, Shift, letters, the editors' keys) to any key, mouse button or game pad button, and a key can be made to click.
+- Auto Resolve now weighs each side's strength (the original game's own figures) instead of counting units, so two ironclads no longer lose to a lorry.
+- The large battle map (M) shows the units' dots in the right places again.

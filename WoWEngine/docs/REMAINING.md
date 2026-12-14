@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 634): Auto Resolve by strength; the large map's dots
+
+(Round 634, the owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc".) Auto Resolve and the war map's unfought battles go to the stronger side by the
+original's AI.ojd strength (0x441E70), not the head count of battle units. The large map's (M) dots are in place again. Next: a measured check in the arena of
+the closest pairings (a full group of top-mark lorries against two first-mark ironclads is near even by the weights).
+
 ## Now (round 633): every key can be moved
 
 (Round 633, the owner: "everything should always be rebindable because of accessibility generally".) The Keys menu's "Every key" pages move any key the game reads, everywhere, before each
