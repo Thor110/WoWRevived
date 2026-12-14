@@ -8,6 +8,23 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-633 (round 633, v0.3.5 update 633)
+
+Every key can be moved (the owner: "everything should always be rebindable because of accessibility generally").
+
+- **Every key**: new pages on the Keys menu, one row for each key the game reads: Escape, Return, Space, Tab,
+  Backspace, Delete, Insert, Home, End, Page Up/Down, the arrows, both Ctrls, Shifts and Alts, Pause, F1 to F12, the
+  digits and letters, and = - [ ] , . / ; ' ` \ with Keypad +, - and Enter. A key, mouse button or game pad button set
+  on a row acts as that key everywhere: the maps, the menus, every editor, walk about. The key it stands for does
+  nothing unless it's set on another row, so two keys can be swapped.
+- **Modifiers move too**: a key set as Ctrl, Shift or Alt holds it while held (Ctrl and a digit, Shift to add to a
+  selection, the drawing's Ctrl+Z), and a Ctrl, Shift or Alt key set as something else stops being one.
+- **Left click and Right click** rows: a key or button set there clicks where the pointer is.
+- The pages for each screen's actions stay as they were, applied after Every key. Held keys (walk about's walking)
+  now follow both, and a game pad's or mouse's button held counts as held.
+- The Keys menu's last page says what moves where; nothing is fixed any more. Escape while a row waits for its key
+  still keeps the old one (the real Escape key, whatever Every key says).
+
 ## WoWEngine-update-632 (round 632, v0.3.5 update 632)
 
 The rest of the keys on the Keys pages (the owner: "in the long run every key should be rebindable").

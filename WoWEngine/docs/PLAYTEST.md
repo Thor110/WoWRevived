@@ -62,6 +62,7 @@ can't go on while yours waits.
 | `pause` | the Pause key (P does the same in a match) |
 | `f1` ... `f9` | function keys |
 | `shift`, `ctrl` | hold that key for the keys after it; `nomods` lets go |
+| `hold:name`, `let:name` | (round 633) a key by SDL's name (`hold:W`, `hold:Left Ctrl` is not a modifier here: use `ctrl`) pressed and kept down, then let go: walk about's walking reads keys held |
 | `netwait` | waits until the match is playing (the first turn, only) |
 | `quit` | ends the session |
 

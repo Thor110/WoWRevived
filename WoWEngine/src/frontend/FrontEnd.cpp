@@ -5195,31 +5195,33 @@ namespace wow
     int FrontEnd::BoundKey(int key, int group) const { return BoundKey(key, group, {}); }
 
     // (round 632) walk about's held keys follow [Keys] too: a key is down that the walk's bindings turn into gameKey
-    // (the game key itself unless it has been given away, and any key set for its action). A mouse's middle or side
-    // button counts; a pad's isn't read while held.
+    // (the game key itself unless it has been given away, and any key set for its action). (Round 633) Held is what
+    // "Every key" makes of the keys and buttons held, so a mouse's or a pad's button held counts as well
     bool FrontEnd::WalkKeyHeld(int gameKey) const
     {
-        const bool* keys = SDL_GetKeyboardState(nullptr);
-        auto down = [&](int k) {
-            if (input::IsMouse(k))
-            {
-                const SDL_MouseButtonFlags b = SDL_GetMouseState(nullptr, nullptr);
-                const int i = k - input::MouseBase;
-                return (b & (i == 0 ? SDL_BUTTON_MMASK : i == 1 ? SDL_BUTTON_X1MASK : SDL_BUTTON_X2MASK)) != 0;
-            }
-            if (input::IsPad(k) || !keys) return false;
-            const SDL_Scancode sc = SDL_GetScancodeFromKey(SDL_Keycode(k), nullptr);
-            return sc != SDL_SCANCODE_UNKNOWN && keys[sc];
-        };
-        if (down(gameKey) && BoundKey(gameKey, KeysWalk) == gameKey) return true;
+        if (KeyHeld(gameKey) && BoundKey(gameKey, KeysWalk) == gameKey) return true;
         for (const KeyAction& a : KeyActions(KeysWalk))
         {
             if (a.key != gameKey) continue;
             const std::string name = ini.GetString("Keys", a.name, "");
             if (name.empty()) continue;
             const int set = input::KeyFromName(name);
-            if (set && set != gameKey && down(set)) return true;
+            if (set && set != gameKey && KeyHeld(set)) return true;
         }
+        return false;
+    }
+
+    // (round 633) the keys and buttons held, as they were pressed (main.cpp tells each press and letting go)
+    void FrontEnd::NoteHeld(int key, bool down)
+    {
+        const auto at = std::find(held.begin(), held.end(), key);
+        if (down && at == held.end()) held.push_back(key);
+        else if (!down && at != held.end()) held.erase(at);
+    }
+
+    bool FrontEnd::KeyHeld(int gameKey) const
+    {
+        for (int k : held) if (BoundKey(k, KeysEvery) == gameKey) return true;
         return false;
     }
 

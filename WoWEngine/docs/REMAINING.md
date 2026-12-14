@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 633): every key can be moved
+
+(Round 633, the owner: "everything should always be rebindable because of accessibility generally".) The Keys menu's "Every key" pages move any key the game reads, everywhere, before each
+screen's own bindings; modifiers and left / right clicks included. Nothing is fixed. Next: hand checks of the
+modifier moves (a real keyboard, which a script can't hold), then the release path.
+
 ## Now (round 632): walk about's and the editors' keys rebindable
 
 (Round 632, the owner: "go ahead with round 632"; "in the long run every key should be rebindable".) Walk about (27

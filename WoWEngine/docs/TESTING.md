@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 633) Keys, Every key: set Caps Lock (or any key) as Left Ctrl; holding it with a digit on the battle map
+  keeps a group, and the real Ctrl doesn't. Set a pad button as Escape: it opens and closes the menus. Set a key as
+  Left click: it clicks where the pointer is. Swap two letters (two rows): each acts as the other in the editors.
 - [ ] (round 632) Keys pages: two new groups, "Walk about's keys" and "The earth drawing's keys"; F8, F9 and X on the
   battle map's pages, Delete and Insert on the battle map editor's. Move "Walk forward" to another key: walking about,
   the new key walks while held and W does nothing. Move "Battle walk about" to another key: it opens walk about and

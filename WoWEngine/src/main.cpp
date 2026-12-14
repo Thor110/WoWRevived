@@ -89,6 +89,8 @@ namespace
     constexpr int UpKey = -70'000'000;    // "up:x:y"
     constexpr int RightDownKey = -80'000'000; // "rdown:x:y", the right button
     constexpr int TextKey = -40'000'000;      // (update 300) a character of "=text" only typed (spaces, capitals, punctuation), less it
+    constexpr int HoldMark = -30'000'000;     // (round 633) "hold:name", the next key pressed and kept down; "let:name" let go
+    constexpr int LetMark = -31'000'000;
     constexpr int RightUpKey = -90'000'000;   // "rup:x:y" // "Game Frequency" defaults to 30 updates a second
 
     // Command line: [game folder] [--human | --martian] [--open command] [--screenshot file.bmp [keys]]
@@ -403,6 +405,13 @@ namespace
             else if (k.size() == 1 && k[0] >= '0' && k[0] <= '9') keys.push_back(int(SDLK_0) + (k[0] - '0'));
             else if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') keys.push_back(int(SDLK_A) + (k[0] - 'a'));   // (update 282)
             else if (k == "click") keys.push_back(-1); // a left click where --mouse put the mouse
+            else if (k.rfind("hold:", 0) == 0 || k.rfind("let:", 0) == 0)   // (round 633) a key by SDL's name held, or let go
+            {
+                const bool hold = k[0] == 'h';
+                const int code = wow::input::KeyFromName(k.substr(hold ? 5 : 4));
+                if (code) { keys.push_back(hold ? HoldMark : LetMark); keys.push_back(code); }
+                else unknownKeys.push_back(k);
+            }
             else if (k.rfind("nett:", 0) == 0)   // nett:n: on until the network match has run n ticks
                 keys.push_back(NetTickKey - std::max(0, std::atoi(k.c_str() + 5)));
             else if (k == "netwait")             // until the network match is playing
@@ -1185,8 +1194,18 @@ int main(int argc, char** argv)
             // have drawn it, or a click at 1920 x 1080 would land where a 640 x 480 picture's controls are
             auto sync = [&]() { if (options.frames.empty()) { fitPicture(); frontEnd.Draw(canvas); } };
             auto runKeys = [&](const std::vector<int>& keyList) {
-            for (int key : keyList)
+            for (size_t at = 0; at < keyList.size(); at++)
             {
+                int key = keyList[at];
+                // (round 633) a key held or let go, as a player's would be: noted as held, and pressed through "Every key"
+                if ((key == HoldMark || key == LetMark) && at + 1 < keyList.size())
+                {
+                    const int pressed = keyList[++at];
+                    const bool down = key == HoldMark;
+                    frontEnd.NoteHeld(pressed, down);
+                    if (const int k = frontEnd.RemapKey(pressed); down && k && !wow::input::IsClick(k)) frontEnd.OnKey(k);
+                    continue;
+                }
                 if (key <= NetTickKey)
                 {
                     // (a network match runs at the other machine's pace: real time passes, a millisecond an update)
@@ -1233,6 +1252,8 @@ int main(int argc, char** argv)
                 }
                 if (key == int(SDLK_PAUSE)) { frontEnd.RequestMatchPause(); continue; }
                 if (key == int(SDLK_F24) || key == int(SDLK_F23)) { frontEnd.OnWheel(key == int(SDLK_F24) ? 1 : -1); continue; }
+                // (round 633) as "Every key" moves it, as a player's press is
+                if (key > 0) { const int k = frontEnd.RemapKey(key); if (!k || wow::input::IsClick(k)) continue; if (k != key) { frontEnd.OnKey(k); continue; } }
                 frontEnd.OnKey(key);
                 // letters are typed too, as SDL's text input would send them
                 if (key >= int(SDLK_A) && key <= int(SDLK_Z)) { char text[2] = { char('a' + (key - int(SDLK_A))), 0 }; frontEnd.OnText(text); }
@@ -1378,6 +1399,37 @@ int main(int argc, char** argv)
             const wow::Playback::Message m{ msg, wParam, uint32_t(uint16_t(x)) | uint32_t(uint16_t(y)) << 16 };
             if (playback.Record(frontEnd.Frames(), m)) act(m);
         };
+        // (round 633) a key or button as "Every key" moves it. A key moved to Ctrl, Shift or Alt holds that modifier
+        // while it's held, and a Ctrl, Shift or Alt key moved to something else doesn't, so the game's modifier
+        // checks (SDL_GetModState) follow the move
+        auto modOf = [](int key) -> SDL_Keymod {
+            switch (key)
+            {
+            case SDLK_LCTRL: return SDL_KMOD_LCTRL; case SDLK_RCTRL: return SDL_KMOD_RCTRL;
+            case SDLK_LSHIFT: return SDL_KMOD_LSHIFT; case SDLK_RSHIFT: return SDL_KMOD_RSHIFT;
+            case SDLK_LALT: return SDL_KMOD_LALT; case SDLK_RALT: return SDL_KMOD_RALT;
+            default: return SDL_KMOD_NONE;
+            }
+        };
+        auto remapped = [&](int pressed, bool down) {
+            const int key = frontEnd.RemapKey(pressed);
+            if (key == pressed) return key;
+            SDL_Keymod mods = SDL_GetModState();
+            if (modOf(pressed)) mods = SDL_Keymod(mods & ~modOf(pressed));
+            if (modOf(key)) mods = down ? SDL_Keymod(mods | modOf(key)) : SDL_Keymod(mods & ~modOf(key));
+            SDL_SetModState(mods);
+            return key;
+        };
+        // (round 633) a key moved to Left click or Right click clicks where the pointer is
+        auto click = [&](int key, bool down) {
+            if (!active && down) return;
+            float wx = 0, wy = 0;
+            SDL_GetMouseState(&wx, &wy);
+            int cx = -1, cy = -1;
+            if (!video.ToGame(wx, wy, cx, cy)) { if (down) return; cx = cy = -1; }
+            if (key == wow::input::ClickLeft) input(down ? 0x201 : 0x202, 0, cx, cy);
+            else input(down ? 0x204 : 0x205, 0, cx, cy);
+        };
         while (!done && !frontEnd.QuitRequested())
         {
             wow::Beat();
@@ -1390,7 +1442,15 @@ int main(int argc, char** argv)
                 {
                 case SDL_EVENT_QUIT: closed = true; break;
                 case SDL_EVENT_KEY_DOWN:
-                    if (event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT))
+                {
+                    // (round 633, the owner: "everything should always be rebindable because of accessibility
+                    // generally") the key as [Keys] "Every key" moves it, before anything else sees it (0: a key
+                    // that has been moved away and given nothing); records keep the key it acts as
+                    if (!event.key.repeat) frontEnd.NoteHeld(int(event.key.key), true);
+                    const int key = remapped(int(event.key.key), true);
+                    if (!key) break;
+                    if (wow::input::IsClick(key)) { if (!event.key.repeat) click(key, true); break; }
+                    if (key == SDLK_RETURN && (SDL_GetModState() & SDL_KMOD_ALT))
                     {
                         if (!event.key.repeat)
                         {
@@ -1401,20 +1461,28 @@ int main(int argc, char** argv)
                         }
                     }
                     // (a network match: the match's pause, by its option, not the window's, update 282)
-                    else if (event.key.key == SDLK_PAUSE) { if (!event.key.repeat) { if (frontEnd.MatchPlaying()) frontEnd.RequestMatchPause(); else setActive(!active); } }
+                    else if (key == SDLK_PAUSE) { if (!event.key.repeat) { if (frontEnd.MatchPlaying()) frontEnd.RequestMatchPause(); else setActive(!active); } }
                     // (the engine's own: Escape ends a playback; the game drops all input until the file ends)
-                    else if (playback.Playing() && event.key.key == SDLK_ESCAPE) frontEnd.SetPlaybackState(playback.Recording(), false);
-                    else if (active) input(0x100, VirtualFromKey(int(event.key.key)), 0, 0);
+                    else if (playback.Playing() && key == SDLK_ESCAPE) frontEnd.SetPlaybackState(playback.Recording(), false);
+                    else if (active) input(0x100, VirtualFromKey(key), 0, 0);
                     break;
+                }
                 // MODERN: the window's size is kept as the player changes it (not while it fills the screen)
                 case SDL_EVENT_WINDOW_RESIZED:
                     if (windowSized && !(SDL_GetWindowFlags(video.Window()) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_MINIMIZED)) &&
                         event.window.data1 >= 320 && event.window.data2 >= 240 && (event.window.data1 != setW || event.window.data2 != setH))
                         ini.SetString("WoW Engine", "Window Size", std::to_string(event.window.data1) + "," + std::to_string(event.window.data2));
                     break;
-                case SDL_EVENT_WINDOW_FOCUS_LOST: setActive(false); break;
+                case SDL_EVENT_WINDOW_FOCUS_LOST: setActive(false); frontEnd.ClearHeld(); break;
                 case SDL_EVENT_WINDOW_FOCUS_GAINED: setActive(true); break;
-                case SDL_EVENT_KEY_UP: input(0x101, VirtualFromKey(int(event.key.key)), 0, 0); break;
+                case SDL_EVENT_KEY_UP:
+                {
+                    frontEnd.NoteHeld(int(event.key.key), false);
+                    const int key = remapped(int(event.key.key), false);
+                    if (wow::input::IsClick(key)) click(key, false);
+                    else if (key) input(0x101, VirtualFromKey(key), 0, 0);
+                    break;
+                }
                 case SDL_EVENT_TEXT_INPUT:
                     // 0x102, a character at a time (the game's text is Latin-1; anything past it isn't recorded)
                     if (active)
@@ -1450,8 +1518,11 @@ int main(int argc, char** argv)
                     // (round 385) the middle and side buttons are keys the Keys screen can bind (core/InputNames.h)
                     else if (event.button.button == SDL_BUTTON_MIDDLE || event.button.button == SDL_BUTTON_X1 || event.button.button == SDL_BUTTON_X2)
                     {
-                        const int key = wow::input::MouseBase + (event.button.button == SDL_BUTTON_MIDDLE ? 0 : event.button.button == SDL_BUTTON_X1 ? 1 : 2);
-                        input(down ? 0x100 : 0x101, VirtualFromKey(key), 0, 0);
+                        const int button = wow::input::MouseBase + (event.button.button == SDL_BUTTON_MIDDLE ? 0 : event.button.button == SDL_BUTTON_X1 ? 1 : 2);
+                        frontEnd.NoteHeld(button, down);
+                        const int key = remapped(button, down);         // (round 633)
+                        if (wow::input::IsClick(key)) click(key, down);
+                        else if (key) input(down ? 0x100 : 0x101, VirtualFromKey(key), 0, 0);
                     }
                 }
                     break;
@@ -1462,7 +1533,14 @@ int main(int argc, char** argv)
                 case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
                 case SDL_EVENT_GAMEPAD_BUTTON_UP:
                     if (active || event.type == SDL_EVENT_GAMEPAD_BUTTON_UP)
-                        input(event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? 0x100 : 0x101, VirtualFromKey(wow::input::PadBase + int(event.gbutton.button)), 0, 0);
+                    {
+                        const bool down = event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+                        const int button = wow::input::PadBase + int(event.gbutton.button);
+                        frontEnd.NoteHeld(button, down);
+                        const int key = remapped(button, down);         // (round 633)
+                        if (wow::input::IsClick(key)) click(key, down);
+                        else if (key) input(down ? 0x100 : 0x101, VirtualFromKey(key), 0, 0);
+                    }
                     break;
                 default: break;
                 }

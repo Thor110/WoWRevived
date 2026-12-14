@@ -17,7 +17,12 @@ namespace wow::input
     constexpr int PadBase = 0x7E000100;         // + an SDL_GamepadButton
     constexpr int PadCount = SDL_GAMEPAD_BUTTON_COUNT;
 
+    // (round 633) the left and right clicks as keys a key can be moved to ("Every key": a key that clicks where the
+    // pointer is); never a key of their own, since the buttons themselves click as they always have
+    constexpr int ClickLeft = MouseBase + 0x10, ClickRight = MouseBase + 0x11;
+
     inline bool IsMouse(int key) { return key >= MouseBase && key < MouseBase + 3; }
+    inline bool IsClick(int key) { return key == ClickLeft || key == ClickRight; }
     inline bool IsPad(int key) { return key >= PadBase && key < PadBase + PadCount; }
 
     // the names [Keys] keeps and the Keys screen shows
@@ -25,6 +30,7 @@ namespace wow::input
     {
         static const char* const Mouse[3] = { "Mouse Middle", "Mouse 4", "Mouse 5" };
         if (IsMouse(key)) return Mouse[key - MouseBase];
+        if (IsClick(key)) return key == ClickLeft ? "Left click" : "Right click";
         if (IsPad(key))
         {
             // the pad's own names for the face buttons are by position, so the A / B / X / Y of an Xbox pad
@@ -46,6 +52,8 @@ namespace wow::input
     inline int KeyFromName(const std::string& name)
     {
         for (int i = 0; i < 3; i++) if (KeyName(MouseBase + i) == name) return MouseBase + i;
+        if (name == "Left click") return ClickLeft;
+        if (name == "Right click") return ClickRight;
         if (name.rfind("Pad ", 0) == 0)
             for (int i = 0; i < PadCount; i++) if (KeyName(PadBase + i) == name) return PadBase + i;
         return int(SDL_GetKeyFromName(name.c_str()));

@@ -769,8 +769,15 @@ The war map's clock speeds ( 1 to 9, and 0 for 10 ) are on the Keys pages too ( 
 zoom keys ( round 631 ).
 Walk about's keys and the earth drawing's have pages of their own ( round 632 ), and the battle map's F8 ( walk about ),
 F9 ( hide the HUD ) and X ( a station's other side ) and the battle map editor's Delete and Insert are on theirs. A
-walk about key held moves for as long as it's held, whatever it's bound to. What still doesn't move ( Escape, Ctrl and
-a digit, the drawing's Ctrl+Z and Ctrl+Y ) is listed on the last page.
+walk about key held moves for as long as it's held, whatever it's bound to. Escape, Ctrl and a digit and the drawing's
+Ctrl+Z and Ctrl+Y move with Every key, below.
+
+Every key can be moved ( round 633, for accessibility ): the Keys menu's **Every key** pages have a row for each key the
+game reads, Escape, Return, Ctrl, Shift, Alt, the arrows, F1 to F12, the letters and digits and more. A key, mouse
+button or game pad button set on a row acts as that key everywhere, in the menus and every editor too, and the key it
+stands for does nothing unless it's set on another row ( so swapping two keys is two rows ). A key set as Ctrl, Shift
+or Alt holds it; Left click and Right click let a key click where the pointer is. They're `Key Escape`, `Key A` and so
+on under [Keys] ( the signs in words: `Key Equals`, `Key Semicolon`, `Key Full Stop` ). Typed text stays as typed.
 
 The war map zooms like the battle map ( round 631, from a player's notes ): + and - or the mouse wheel, Z to go back
 to the game's own view ( R is the research screen there ). Each step is a quarter closer or further, from twice as

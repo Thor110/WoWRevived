@@ -5,6 +5,30 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 633
+
+- **The owner: "everything should always be rebindable because of accessibility generally"** (after round 632, which listed Escape, Ctrl and a digit, the drawing's Ctrl+Z / Ctrl+Y and the
+  earth editor's own screen as still fixed).
+- **One layer under everything, rather than an action for every key of every screen.** There are hundreds of keys
+  across the editors, menus and text fields; a row per action for each would be thousands of rows and miss the next
+  key added. "Every key" moves the key itself as it arrives (main.cpp, before the Alt+Enter, Pause and Escape checks
+  and before recording), so whatever reads it, now or later, gets the moved key. The per-screen pages stay for moving
+  one screen's action without moving the key everywhere; they apply after it.
+- **The same rule as every other Keys page**: a key set on a row acts as the row's key; the row's own key does
+  nothing unless set on another row (so a swap is two rows). An empty row is the key itself.
+- **Modifiers**: the game reads Ctrl, Shift and Alt as a state (SDL_GetModState) in some fifty places; moving the key
+  sets or clears that state as the moved key goes down and up, so none of them needed changing.
+- **Left click and Right click** are rows a key can be set on (a key that clicks), for players who can't use a mouse's
+  buttons; the mouse's own left and right buttons can't be moved (a row is chosen by clicking it).
+- **The signs' rows are named in words** (`Key Equals`, `Key Semicolon`, `Key Left Bracket`): `=` and `;` in a name break
+  the ini (the settings tests caught it). The rows show the sign itself.
+- **What isn't moved**: typed text (names, the text editor) stays as typed, since a letter moved for play shouldn't
+  change what's written; Escape while a Keys row waits for its key cancels as the real Escape, so a moved Escape can
+  never lock the menu. Recordings keep the moved key, so a replay plays the same on any keyboard.
+- **Script words** hold:<key> and let:<key> (SDL's key names) press and let go a key as a player would, through Every
+  key and the held keys, so walking on a moved key could be checked: J for "Walk forward" walked; K set as W walked
+  and W did nothing; F1 set as Escape left walking as Escape does, and Escape did nothing.
+
 ## Round 632
 
 - **The owner: "go ahead with round 632"; earlier: "in the long run every key should be rebindable".**

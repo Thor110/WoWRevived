@@ -62,7 +62,7 @@ namespace wow
     public:
         // (round 385) the groups of keys the Keys screen shows and [Keys] binds, each paged by its count (Keys.cpp)
         struct KeyAction { const char* name; int key; int text; int arg = 0; };   // arg: (round 629) a number for the text's %s
-        enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeysWalk = 4, KeysDrawing = 5, KeyGroups = 6 };   // (round 632: walk about, the drawing)
+        enum { KeysWar = 0, KeysBattle = 1, KeysBattleEditor = 2, KeysWarEditor = 3, KeysWalk = 4, KeysDrawing = 5, KeysEvery = 6, KeyGroups = 7 };   // (round 632: walk about, the drawing; 633: every key)
         static const std::vector<KeyAction>& KeyActions(int group);
         FrontEnd(Resources& res, FrontEndSettings settings, Settings& ini, const GameFiles& files);
         ~FrontEnd() { if (live == this) live = nullptr; }
@@ -883,6 +883,17 @@ namespace wow
         int BoundKey(int key, int group, std::initializer_list<int> only) const;
         // (round 632) walk about's held keys: is a key down that acts as `gameKey` (Walk about's [Keys])
         bool WalkKeyHeld(int gameKey) const;
+    public:
+        // (round 633, the owner: "everything should always be rebindable because of accessibility generally") every
+        // key the game reads, moved to any key, mouse or pad button, before anything else sees it (main.cpp); not while
+        // a Keys row waits for its key, so the key pressed is the one kept
+        int RemapKey(int key) const { return CapturingKey() ? key : BoundKey(key, KeysEvery); }
+        bool CapturingKey() const;
+        void NoteHeld(int key, bool down);          // the keys and buttons held, as pressed (main.cpp)
+        void ClearHeld() { held.clear(); }
+        bool KeyHeld(int gameKey) const;            // a key held that acts as gameKey
+    private:
+        std::vector<int> held;
         // (update 350, PLAN I9) the Keys screen (Keys.cpp): each map's actions, their keys shown and changed
         int KeysGroupOfPage() const;
         std::unique_ptr<Screen> KeysMenu(int page, int previous);

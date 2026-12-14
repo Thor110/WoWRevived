@@ -349,3 +349,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 630 | 630 (the engine at 383) | - | - | WoW Engine: the Martian electric fence laid with no Power Plant starts with its wires hidden, as in the original. |
 | 631 | 631 (the engine at 383) | - | - | WoW Engine: war map zoom; the war map clock at the original's speeds (speeds 5-10 were too slow). |
 | 632 | 632 (the engine at 383) | - | - | WoW Engine: walk about's and the earth drawing's keys, and the battle map's F8, F9, X, Delete and Insert, can be changed on the Keys pages. |
+| 633 | 633 (the engine at 383) | - | - | WoW Engine: every key can be moved (Keys, Every key), modifiers and clicks too, for accessibility. |

@@ -1461,8 +1461,8 @@ namespace wow
         // held keys move smoothly with a window to read them from (a script's keys come one at a time to OnKey)
         if (const bool* keys = SDL_GetKeyboardState(nullptr); keys && walk.orbit)
         {
-            const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
-            const bool ctrl = keys[SDL_SCANCODE_LCTRL] || keys[SDL_SCANCODE_RCTRL];
+            const bool fast = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;      // (round 633: the mod state, so a key moved to Shift counts)
+            const bool ctrl = (SDL_GetModState() & SDL_KMOD_CTRL) != 0;
             const float s = fast ? 0.6f : 0.15f;
             float f = 0, side = 0, turn = 0, tilt = 0, zoom = 0;
             if (held(SDLK_UP)) (ctrl ? tilt : f) += ctrl ? 0.4f : s;
@@ -1488,7 +1488,7 @@ namespace wow
         }
         if (const bool* keys = SDL_GetKeyboardState(nullptr))
         {
-            const bool fast = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+            const bool fast = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;      // (round 633: the mod state, so a key moved to Shift counts)
             const float s = fast ? 0.6f : 0.15f;
             float f = 0, side = 0, turn = 0, rise = 0;
             if (held(SDLK_UP) || held(SDLK_W)) f += s;

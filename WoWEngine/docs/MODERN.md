@@ -565,6 +565,15 @@ Walk.cpp reads its held keys through `BattleMap::Setup::walkKeyHeld` (`FrontEnd:
 isn't freed, or any key bound to the action, mouse buttons included). The battle map's F8, F9 and X and the editor's
 Delete and Insert are rows of their groups.
 
+(Round 633, the owner: "everything should always be rebindable because of accessibility generally") `KeysEvery`: 86 rows `Key <SDL name>` (the signs, which an ini's names can't hold, in words: `Key Equals`, `Key Semicolon`, `Key Full Stop`...) (and `Key Left click`, `Key Right click`,
+`input::ClickLeft` / `ClickRight`). main.cpp passes every keyboard, mouse middle / side and pad press through
+`FrontEnd::RemapKey` (BoundKey over the group; not while a Keys row waits, `CapturingKey`) before the window's own keys
+(Alt+Enter, Pause, playback's Escape) and before recording; a moved Ctrl / Shift / Alt is set or cleared in SDL's mod
+state as it goes down and up, so the game's `SDL_GetModState` reads follow it; a key moved to a click sends 0x201 /
+0x204 at the pointer. `FrontEnd::NoteHeld` keeps the keys and buttons held (cleared when the window loses focus) and
+`KeyHeld(gameKey)` answers through Every key, under `WalkKeyHeld`. Screenshot and agent keys go through RemapKey too;
+`hold:<name>` / `let:<name>` press and let go a key as held.
+
 | Battle map editor action | Game's key | War map editor action | Game's key |
 |---|---|---|---|
 | Raise / lower the ground | Page Up / Page Down | Add a sector / cut a sector | A / Delete |

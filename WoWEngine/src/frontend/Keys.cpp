@@ -117,6 +117,40 @@ namespace wow
             { "Drawing pan up", SDLK_UP, KdPanUp }, { "Drawing pan down", SDLK_DOWN, KdPanDown },
             { "Drawing make this earth", SDLK_RETURN, KdMake }, { "Drawing more tools", SDLK_TAB, KdMore },
         };
+        // (round 633, the owner: "everything should always be rebindable because of accessibility generally") every key
+        // the game reads, each a row of its own ("Key Escape" and so on, the row named by the key itself): a key set
+        // there acts as that key everywhere, before the groups above, and the key it stands for does nothing unless it
+        // is set for another. Left click and Right click let a key click where the pointer is
+        static const std::vector<KeyAction> Every = [] {
+            static const int Codes[] = {
+                SDLK_ESCAPE, SDLK_RETURN, SDLK_SPACE, SDLK_TAB, SDLK_BACKSPACE, SDLK_DELETE, SDLK_INSERT, SDLK_HOME, SDLK_END,
+                SDLK_PAGEUP, SDLK_PAGEDOWN, SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, input::ClickLeft, input::ClickRight,
+                SDLK_LCTRL, SDLK_RCTRL, SDLK_LSHIFT, SDLK_RSHIFT, SDLK_LALT, SDLK_RALT, SDLK_PAUSE,
+                SDLK_F1, SDLK_F2, SDLK_F3, SDLK_F4, SDLK_F5, SDLK_F6, SDLK_F7, SDLK_F8, SDLK_F9, SDLK_F10, SDLK_F11, SDLK_F12,
+                SDLK_1, SDLK_2, SDLK_3, SDLK_4, SDLK_5, SDLK_6, SDLK_7, SDLK_8, SDLK_9, SDLK_0,
+                SDLK_A, SDLK_B, SDLK_C, SDLK_D, SDLK_E, SDLK_F, SDLK_G, SDLK_H, SDLK_I, SDLK_J, SDLK_K, SDLK_L, SDLK_M,
+                SDLK_N, SDLK_O, SDLK_P, SDLK_Q, SDLK_R, SDLK_S, SDLK_T, SDLK_U, SDLK_V, SDLK_W, SDLK_X, SDLK_Y, SDLK_Z,
+                SDLK_EQUALS, SDLK_MINUS, SDLK_LEFTBRACKET, SDLK_RIGHTBRACKET, SDLK_COMMA, SDLK_PERIOD, SDLK_SLASH,
+                SDLK_SEMICOLON, SDLK_APOSTROPHE, SDLK_GRAVE, SDLK_BACKSLASH, SDLK_KP_PLUS, SDLK_KP_MINUS, SDLK_KP_ENTER };
+            static std::vector<std::string> names;      // the rows' [Keys] names, kept for the table's life
+            names.reserve(sizeof(Codes) / sizeof(Codes[0]));
+            std::vector<KeyAction> rows;
+            for (int code : Codes)
+            {
+                // (an ini's name can't hold = ; [ ] and the like: those keys are named in words)
+                static const std::pair<int, const char*> Words[] = {
+                    { SDLK_EQUALS, "Equals" }, { SDLK_MINUS, "Minus" }, { SDLK_LEFTBRACKET, "Left Bracket" },
+                    { SDLK_RIGHTBRACKET, "Right Bracket" }, { SDLK_COMMA, "Comma" }, { SDLK_PERIOD, "Full Stop" },
+                    { SDLK_SLASH, "Slash" }, { SDLK_SEMICOLON, "Semicolon" }, { SDLK_APOSTROPHE, "Apostrophe" },
+                    { SDLK_GRAVE, "Grave" }, { SDLK_BACKSLASH, "Backslash" }, { SDLK_KP_PLUS, "Keypad Plus" },
+                    { SDLK_KP_MINUS, "Keypad Minus" } };
+                std::string word = input::KeyName(code);
+                for (const auto& w : Words) if (w.first == code) word = w.second;
+                names.push_back("Key " + word);
+                rows.push_back({ names.back().c_str(), code, 0 });
+            }
+            return rows;
+        }();
         static const std::vector<KeyAction> None;
         switch (group)
         {
@@ -126,6 +160,7 @@ namespace wow
         case KeysWarEditor: return WarEditor;
         case KeysWalk: return Walk;
         case KeysDrawing: return Drawing;
+        case KeysEvery: return Every;
         default: return None;
         }
     }
@@ -172,9 +207,10 @@ namespace wow
         auto m = std::make_unique<Menu>(CmdKeys, res, settings.colours, background, group, 0);
         const std::string counter = " (" + std::to_string(page + 1) + "/" + std::to_string(count) + ")";
         static const int Headings[KeyGroups] = { enginetext::KyWarHeading, enginetext::KyBattleHeading, enginetext::KyBattleEditorHeading, enginetext::KyWarEditorHeading,
-                                                 enginetext::KyWalkHeading, enginetext::KyDrawHeading };
+                                                 enginetext::KyWalkHeading, enginetext::KyDrawHeading, enginetext::KyEveryHeading };
         m->AddHeadingText((p.group < 0 ? res.String(enginetext::KyMenu) : res.String(Headings[p.group])) + counter);
         if (p.group < 0) m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyFixed)));
+        else if (p.group == KeysEvery && p.from == 0) m->AddTextBlock(m->WrapBlock(res.String(enginetext::KyEveryTip)));     // (round 633)
         else
         {
             const auto& actions = KeyActions(p.group);
@@ -184,7 +220,8 @@ namespace wow
                 const std::string set = ini.GetString("Keys", a.name, "");
                 const std::string key = int(i) == keyCapture ? res.String(enginetext::KyPress)
                                       : !set.empty() ? set : input::KeyName(a.key);
-                const std::string label = a.arg ? enginetext::FillText(res.String(a.text), std::to_string(a.arg)) : res.String(a.text);
+                const std::string label = p.group == KeysEvery ? input::KeyName(a.key)      // (round 633: the key itself)
+                                        : a.arg ? enginetext::FillText(res.String(a.text), std::to_string(a.arg)) : res.String(a.text);
                 m->AddButtonText(CmdKeyRow, label + ": " + key, int(i));
             }
         }
@@ -223,6 +260,9 @@ namespace wow
             return false;
         }
     }
+
+    // (round 633) a row waiting for its key: the key pressed is kept as it is, not as "Every key" moves it
+    bool FrontEnd::CapturingKey() const { return keyCapture >= 0 && screen && screen->Id() == CmdKeys; }
 
     // a row waiting: the next key is its (by SDL's name, as [Keys] keeps them); Escape keeps the old one
     bool FrontEnd::KeysKey(int key)
