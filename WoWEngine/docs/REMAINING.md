@@ -1,5 +1,10 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 635): a message box lets go of the mouse
+
+(Round 635, the owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released".) Done: WarMap::ReleaseHolds as a box, a question or an information page opens; the
+battle map's end box does the same. Checked headless against the build before (the drag no longer outlives the box).
+
 ## Now (round 634): Auto Resolve by strength; the large map's dots
 
 (Round 634, the owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc".) Auto Resolve and the war map's unfought battles go to the stronger side by the

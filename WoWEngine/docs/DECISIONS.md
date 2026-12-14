@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 635
+
+- **The owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released"; "I am no longer holding down the mouse button but it is as if I were still holding the warmap minimap because the notification took place while I was dragging around the minimap".**
+- **Why it stuck**: the box is modal and answers the button alone, so the release that ends a mini-map drag
+  (`dragging`) went to the box and the drag stayed on; OnMouseMove kept centring the view on the mouse.
+- **Settled**: the box takes priority, as the owner asked. Whatever the button held is let go as the box opens
+  (WarMap::ReleaseHolds: the mini-map, the speed slider without turning time on, the Research button, a pressed
+  counter, the rubber band, the editor's carried counters), and the mouse moves nothing under a box or an information
+  page. The battle map's end box lets go of its minimap drag and selection box the same way. No setting: a stuck drag
+  is a fault, not a choice.
+
 ## Round 634
 
 - **The owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc"**

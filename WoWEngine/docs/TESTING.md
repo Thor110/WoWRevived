@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
+  research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
+  skirmish against the build before).
 - [ ] (round 634) Battle map, M: the large map's dots sit where the small minimap's do (checked headless: a skirmish's
   side by side), and follow the units as they move.
 - [ ] (round 634) Auto Resolve: two ironclads against a lorry or a construction vehicle win the sector; the log has

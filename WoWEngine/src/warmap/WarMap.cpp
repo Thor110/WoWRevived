@@ -3703,6 +3703,7 @@ namespace wow
     void WarMap::OpenBox(std::string text, int sector, std::string text2, int command)
     {
         infoBox = InfoBoxState{ std::move(text), std::move(text2), command, false, sector };
+        ReleaseHolds();
         // (update 282: in a network match a box is only this player's, and the clock is the match's, so it runs on)
         AutoStop();
         if (sector >= 1 && sector <= warmap::Count())
@@ -4006,7 +4007,7 @@ namespace wow
         if (command == 0x73) ClearSelection();
         if (command == EditSectorCommand) { sent = Command{ EditSectorCommand, param }; return; }
         // 0x4403A0: the object's information page, 32 right and 32 down of its point (0x4A3E60)
-        if (command == 0x808C && popupInfoText) infoPage = InfoPage{ res.String(popupInfoText), popupInfoX + 0x20, popupInfoY + 0x20, popupInfoText };
+        if (command == 0x808C && popupInfoText) { infoPage = InfoPage{ res.String(popupInfoText), popupInfoX + 0x20, popupInfoY + 0x20, popupInfoText }; ReleaseHolds(); }
         // an object's (0x428DFD): Build opens its window, the other its building tasks suspended or resumed
         if (command == 0x813E && param == 0x8065) OpenBuildWindow(popupObject);
         if (command == 0x80A9) Issue({ game::MapRetreat, 0, {}, { popupCounter } });
@@ -4037,10 +4038,33 @@ namespace wow
         return best ? best : OtherHome();
     }
 
+    // (round 635) A box, a question or an information page coming up takes the mouse: whatever the button was
+    // holding is let go at once (the mini-map's drag, the speed slider, the Research button, a counter pressed, a
+    // rubber band, the editor's carried counters). Before, the box swallowed the button's release, so a drag on
+    // the mini-map went on with the button up and the map followed the mouse until the next click. The slider is
+    // let go without starting time (the box has just stopped it).
+    void WarMap::ReleaseHolds()
+    {
+        dragging = false;
+        draggingSpeed = false;
+        researchHeld = false;
+        leftHeld = false;
+        pressedCounter = -1;
+        if (rubberBand)
+        {
+            rubberBand = false;
+            for (Counter& k : counters) k.inBand = false;
+            highlighted = 0;
+            previewSector = -1;
+        }
+        counterDrag.clear();
+    }
+
     void WarMap::ShowQuestion(std::string text)
     {
         if (infoBox) return;
         infoBox = InfoBoxState{ std::move(text), {}, QuestionCommand, true, 0, true };
+        ReleaseHolds();
         boxUp = true;           // (the events raised meanwhile wait behind it, as behind any box)
         sounds.push_back(0x198);
     }
@@ -4064,6 +4088,7 @@ namespace wow
         int x = HudX(px), y = HudY(py);     // the mouse comes in the picture's pixels and is kept in the panels' space
         mouseX = x;
         mouseY = y;
+        if (infoBox || infoPage) return;    // (round 635) a box or page has the mouse: nothing under it follows it
         if (!popup.empty())
         {
             // a WHotButton (0x434390): the mouse coming onto it (0x20) plays 0x194

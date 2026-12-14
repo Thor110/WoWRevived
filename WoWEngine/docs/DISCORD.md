@@ -339,3 +339,4 @@ new lines go at the end.
 - Every key can now be moved, for accessibility: the Keys menu's new Every key pages move any key (Escape, Ctrl, Shift, letters, the editors' keys) to any key, mouse button or game pad button, and a key can be made to click.
 - Auto Resolve now weighs each side's strength (the original game's own figures) instead of counting units, so two ironclads no longer lose to a lorry.
 - The large battle map (M) shows the units' dots in the right places again.
+- A war map message popping up while you drag the mini-map no longer leaves the map stuck following the mouse.

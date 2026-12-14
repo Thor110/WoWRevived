@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-635 (round 635, v0.3.5 update 635)
+
+A message box coming up lets go of the mouse (the owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released").
+
+- **A war map message that comes up while you drag the mini-map lets the drag go.** The box took the mouse button's
+  release, so the drag never ended: with the button up, the map went on following the mouse until the next click.
+  Now a box, a question or an information page coming up lets go of whatever the button was holding (the mini-map,
+  the speed slider, the Research button, a counter pressed, a selection band, the editor's carried counters), and
+  nothing under the box follows the mouse while it's up. The speed slider is let go without starting the clock (the
+  box has just stopped it).
+- The same on the battle map: the box at a battle's end lets go of a minimap drag or a selection box under way.
+
 ## WoWEngine-update-634 (round 634, v0.3.5 update 634)
 
 Auto Resolve weighs each side's strength (the owner: "did we also look at the auto resolve, apparently 2 ironclads in human vs human lost against a truck which shouldnt happen, how does auto resolve in battles work out strength etc").

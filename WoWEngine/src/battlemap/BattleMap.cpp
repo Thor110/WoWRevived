@@ -4839,6 +4839,10 @@ namespace wow
         }
         endBox = box;
         popup.clear();
+        // (round 635) the box takes the mouse: a drag on the minimap or a selection box under way is let go, or the
+        // box would swallow the button's release and the view go on following the mouse
+        miniDrag = false;
+        dragging = boxActive = false;
     }
 
     // *Provisional*: a unit that died while others of its object live on isn't told (the game takes it out of the

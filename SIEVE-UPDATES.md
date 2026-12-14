@@ -351,3 +351,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 632 | 632 (the engine at 383) | - | - | WoW Engine: walk about's and the earth drawing's keys, and the battle map's F8, F9, X, Delete and Insert, can be changed on the Keys pages. |
 | 633 | 633 (the engine at 383) | - | - | WoW Engine: every key can be moved (Keys, Every key), modifiers and clicks too, for accessibility. |
 | 634 | 634 (the engine at 383) | - | - | WoW Engine: Auto Resolve weighs each side's strength (the original's AI figures), not the number of units; the large battle map's (M) dots in the right places again. |
+| 635 | 635 (the engine at 383) | - | - | WoW Engine: a war map message coming up while the mini-map is dragged lets the drag go (the map no longer follows the mouse with the button up). |

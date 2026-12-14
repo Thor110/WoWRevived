@@ -709,6 +709,7 @@ namespace wow
         }
         void CentreOnSector(int sector);
         void CentreOnMini(int x, int y);
+        void ReleaseHolds();             // (round 635) a box coming up lets go of whatever the button held
         int OwnHeartland() const;     // the sector where most of this player's counters are
         bool InMatch() const { return match; }
         // [Tweak] "Distance Crippler VX" and "VY" (0.5) and "Resource Buffer" (30)
