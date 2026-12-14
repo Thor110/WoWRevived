@@ -1,9 +1,9 @@
-# WoW Engine v0.3.4
+# WoW Engine v0.3.5
 
 WoW Engine rebuilds Jeff Wayne's 'The War Of The Worlds' (1998) for Windows, macOS and Linux, played from the
 original game's discs or disc images. Everything new is an option: a fresh install plays as the original game; one
 button in Game Options turns WoW Engine's options on, and Game Options, Presets has Every modern option on and the
-new Modern game preset for the rest.
+Modern game preset for the rest.
 
 ## Getting started
 
@@ -14,46 +14,57 @@ new Modern game preset for the rest.
 3. From then on, **WoWLauncher** starts the game as either side. Its Options page has the patch notes, the manual,
    every guide, the language, Install again or repair and, on Windows, the original game itself.
 
-Updating from v0.3.3 or an older WoWRevived: extract this release over it and start WoWLauncher; it brings the install
+Updating from v0.3.4 or an older WoWRevived: extract this release over it and start WoWLauncher; it brings the install
 up to date by itself. Its Options page then offers **Tidy or shrink the install** to make an existing install smaller
 too (the music to FLAC, Dat.wow packed); the row goes away once there's nothing left to do.
 
-## What's new since v0.3.3
+## What's new since v0.3.4
 
-- **Editors that work together**: Ctrl+F1 to Ctrl+F10 and Ctrl+Tab move between every editor. The war map editor is a
-  drawing program (paint, fill, add, place, move, split, merge and break up sectors, up to 50 of them, the British
-  Isles included); the battle map editor drags units, buildings and scenery, pauses the battle while you work, and
-  lays roads, railways and bridges; the AI, TEXT, OBJ and SFX editors open the game's data, kept to what the original
-  game loads unless you say otherwise; Ctrl+F11 edits any menu where it stands.
-- **Made earths that look made**: war maps painted from their own hills and seas, with rivers, terrain you can paint,
-  and the Martian map's weather; real-world earths from a heights file at the original map's scale (lakes, borders and
-  all); made battle maps with the original's towns, villages and farms, and bigger maps for bigger sectors.
-- **3D**: Walk about (F8, an option) is true 3D now, every machine and building its own model; P runs the battle round
-  you, C follows the fighting, R rides a unit (the Martians inside the green Martian HUD the PC game never used), each
-  unit type's camera in RideCameras.ini. Demo battles and replays can play in 3D.
-- **Skirmishes and sides**: three or four sides, teams and two to four bases on one map, each bot its own computer
-  player; skirmishes hosted as network matches; the Skirmish menu's map is a small editor (drag the HQs, roll the wheel
-  for strength, neutral sectors, the hour, pods); games that open on a battle; seed chains and Ctrl+L for every saved
-  seed; each side's units chosen by type.
-- **Modern Gameplay options** (all off by default): Flying Machines, Ironclads and Observation Balloons carrying units,
-  by research if you like; houses and woods that stay destroyed and are rebuilt; the map's own buildings in the Build
-  List; pods where and when you choose, ordered from the factories or researched; both sides' Build Lists; Undo in
-  play (Ctrl+Z on the war map).
-- **Demo battles**: take one over with Enter, pause, keep favourites, join a replay part way.
-- **Menus and the HUD**: menus laid out from WoWEngine.ini, mirrored or flipped, every text colour a setting; every
-  menu fits 640 x 480 in all five languages and is split into pages only when your screen needs it; health boxes five to
-  a row; group icons for big battles; Data Analysis on Game Options.
-- **Saves**: WoWEngine --scan-saves finds and fixes problems, keeping the old file; --state lists and edits every
-  value in a save; Resume Campaign can sort by campaign; saving anything for the original game says first what it will
-  change.
-- **Dump the game for reskinning** writes models as OBJ, sprites, land and palettes as PNG and the game's tables as
-  text, with a progress page and Cancel.
-- **Faster battles**: a crowded battle does less than half the work it did, an ordinary one about a quarter, each
-  playing out exactly as before.
-- **Presets** are text files now, with a Modern game preset; WoWRevived.ini comes out with every setting live.
-- Fixes, among many: units caught moving between sectors when a game was saved came back as the wrong side's; starting
-  the original game from the launcher could fail with "_inmm.dll was not found"; See them on their models stopped the
-  music.
+- **Every key can be changed**, for accessibility: the Keys menu (now on the war map and battle map's menus too) has
+  every key the game reads, Walk about's keys and the earth drawing's keys. A key can stand in for any other, Ctrl,
+  Shift and Alt included, or for a left or right click.
+- **Players' reports, checked against the original game and fixed**:
+  - The Martian Power Plant powers the electric fences again; fences laid with no plant show no wires.
+  - Retreating through an arrow moves the counter as the original does.
+  - Units sent across the map arrive where they were going.
+  - Losing your capital loses the war on every earth, with the right ending.
+  - The voice after a battle says what happened ("attack repelled" included).
+  - Constructors can build as soon as a battle is won.
+  - A Command Post can be built on London's and the Grampians' battle maps.
+  - Several defence guns can be selected at once with Shift.
+  - Mined wire walls trigger reliably and break up piecemeal.
+  - The youlikeit cheat's build times show correctly in battle.
+  - Auto Resolve Battle goes to the stronger side by the original's own strength figures (two ironclads no longer
+    lose to a lorry).
+  - The war map's clock runs at the original's speeds.
+- **New options**:
+  - Lock the mouse inside the window (off by default).
+  - Smooth key scrolling (off by default).
+  - A war map zoom (on): +, - and the wheel, Z back to the game's own view.
+  - Original Options (a button on Modern Gameplay): the original's own rules, such as the no-build border at a battle
+    map's edge, each on a slider, with a button back to the original's values.
+  - Music plays on past the menus (on).
+- The war map's resource bars can be clicked as in the original, and the battle map's edge scrolling follows Scroll
+  Speed.
+- **Railways and stations**: small 1900s railway stations, built beside a railway and snapped to it, either side of
+  the line. Made earths' railways run from battle map to battle map and cross like the original's. Two station
+  bonuses, each an option: faster building and reinforcements by rail.
+- **The Matter Transfer Station**: the Martian building the original names but never offers is restored, with two
+  bonuses of its own, each an option.
+- **Network matches**: a Balance setting (Even by default, as the original, or an edge for either side) and an
+  optional password, never sent or kept as typed.
+- **Made earths**: buildings stand on land, made battle maps are the default and keep the original's ground, and the
+  detailed Relief painting of the war map is the default, with its choices on the Colours menu.
+- **The original game from the launcher**: WoWLauncher's page for the original game has all of the old launcher's
+  options and its Advanced page, plus Larger minimaps. Sector 22's terrain fix and sector 8's railway fix reach the
+  original game too.
+- **Smaller fixes**:
+  - Menus opened in a battle or on the war map show that map behind them.
+  - The war map picture fills large screens.
+  - The mouse pointer no longer jumps as a map's menu opens.
+  - A campaign must have a name to be saved.
+  - The large battle map (M) shows its dots in the right places.
+  - A message popping up while you drag the war map's mini-map no longer leaves the map following the mouse.
 
 The full list, update by update, is PATCHNOTES.md beside the programs (and the launcher's Options, Patch notes).
 

@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 636): ready for v0.3.5
+
+(Round 636, the owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc".) docs/RELEASE-NOTES.md is v0.3.5's (what's new since v0.3.4) and
+docs/RELEASE-STEPS.md the steps for it; the version stays 0.3.5 (CMakeLists.txt), update 636. Next: the owner runs the
+release (RELEASE-STEPS.md); once it's out, the version goes to 0.3.6.
+
 ## Now (round 635): a message box lets go of the mouse
 
 (Round 635, the owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released".) Done: WarMap::ReleaseHolds as a box, a question or an information page opens; the

@@ -20,7 +20,7 @@ cmake --build --preset x64-Release
 If SDL3 isn't installed it is downloaded and built automatically (`WOW_FETCH_SDL`, on by default).
 To use an installed copy, point `CMAKE_PREFIX_PATH` at it.
 
-**Version:** set it in one place, `project(WoWEngine VERSION 0.3.4 ...)` at the top of `CMakeLists.txt`. The build turns it into `Version.h` (`WOWENGINE_VERSION`), which the window title uses, and the release script reads it from there too.
+**Version:** set it in one place, `project(WoWEngine VERSION 0.3.5 ...)` at the top of `CMakeLists.txt`. The build turns it into `Version.h` (`WOWENGINE_VERSION`), which the window title uses, and the release script reads it from there too.
 
 **Before a push** (round 578): `tools/platform-check.sh ../build` compiles every file as Windows (MinGW's
 `x86_64-w64-mingw32-g++`) and through clang's dangling-reference warnings, the two ways the Windows and macOS builds

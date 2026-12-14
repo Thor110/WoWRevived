@@ -54,6 +54,7 @@ years of work the owner has marked as after the release. What stands between now
   shape: plain F keys inside the editors' own screens (earth editor, drawing, save, AI and OJD editors, where the F keys
   are free), Ctrl kept where the game's own F keys live, or an option ([Keys]) choosing which; each key already a
   [Keys] setting, so the player can rebind meanwhile.
+- [ ] R5d. (Round 636, the owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc") v0.3.5: the release notes (docs/RELEASE-NOTES.md) and the steps (docs/RELEASE-STEPS.md) ready, docs on the old version brought up to date; the owner releases, then the version goes to 0.3.6.
 - [x] R14. (Round 605, players' reports after v0.3.4) Several defence guns selected at once by Shift (and a drag box
   over guns); Mined Wire Walls set off by walkers and breaking post by post; the youlikeit cheat's build times in
   battle's Build List.

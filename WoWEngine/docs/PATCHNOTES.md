@@ -8,6 +8,18 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-636 (round 636, v0.3.5 update 636)
+
+Ready for v0.3.5 (the owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc").
+
+- **The release notes for v0.3.5** (docs/RELEASE-NOTES.md, the text of the GitHub release and the Discord post): what's
+  new since v0.3.4, from updates 605 to 635.
+- **The release steps** (docs/RELEASE-STEPS.md) for v0.3.5: the tag, the zips' names, the 232 unit tests, the launcher's
+  "Patch notes (v0.3.5 update 636)", and after it's out the version goes to 0.3.6.
+- Docs still on an older version brought up to date: WoWEngine/README.md's version line, PLAN.md's version history,
+  the manifest examples in HOOKS.md and STATESPACE.md, and the release zips' names in TESTING.md. Historic entries
+  (the patch notes, DECISIONS, FINAL, the v0.3.3 trailer, the v0.3.4 plan) keep the versions they were written for.
+
 ## WoWEngine-update-635 (round 635, v0.3.5 update 635)
 
 A message box coming up lets go of the mouse (the owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released").

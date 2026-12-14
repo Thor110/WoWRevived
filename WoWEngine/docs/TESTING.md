@@ -83,6 +83,9 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
+  "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 636)".
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).
@@ -369,7 +372,7 @@ fixed. "Mouse only" marks what has no key yet.
 - [ ] (round 562) Skirmish, War map, More choices, Opening battle: the front. Start: the briefing and a battle in an enemy
   sector beside yours; win or Auto Resolve it and the war map goes on. Your home attacked the same. A custom campaign with
   "opening battle = 30" (London, both sides there in its start file) opens on that battle. make_release.py on Windows:
-  out/WoWEngine-v0.3.4.zip, its folder WoWEngine-v0.3.4.
+  out/WoWEngine-v0.3.5.zip, its folder WoWEngine-v0.3.5 (the version in CMakeLists.txt).
 - [ ] (round 561) Battle map editor: Shift+L at both ends of a straight road, then L, L, L across the map, L on the
   last point again: a road laid along the points, curved; Ctrl+L, more points: straight. Ctrl+Z takes back a point.
   K the same with a railway. J, J across a river: a bridge (Shift+J the kind). A battle skirmish's code shows roads=.
@@ -384,7 +387,7 @@ fixed. "Mouse only" marks what has no key yet.
   WoWEngine.ini: the main menu on two pages at 640 x 480 (Next Page, the heading and Exit on both), one page with
   Longer menu pages on a tall screen. The Mods menu's *Menus file* row cycles Off / Read and written / Read only.
   Windows: make_release.bat by double click (no Native Tools prompt) builds the original's DLLs.
-- [ ] (round 558) Windows: make_release.bat from the "x64 Native Tools Command Prompt": out\WoWEngine-v0.3.4\resources\original
+- [ ] (round 558) Windows: make_release.bat from the "x64 Native Tools Command Prompt": out\WoWEngine-v0.3.5\resources\original
   has WoW_patched.exe, Smackw32.dll and _inmm.dll. An install from the discs: HumanMartianPlaylist.m3u8 in the main
   folder listing the eight tracks; from .iso images (no music): no playlist; the .bin/.cue given later: the playlist.
 - [ ] (round 557) Windows: the launcher's Options, Play with: the original game, with a WoWRevived.ini that already

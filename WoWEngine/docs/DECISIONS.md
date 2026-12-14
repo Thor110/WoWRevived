@@ -5,6 +5,17 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 636
+
+- **The owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc".**
+- **Settled**: the release is v0.3.5 (the version CMakeLists.txt has had since round 605), its notes what's new since
+  v0.3.4 (updates 605 to 635), grouped for players: every key changeable, players' reports fixed against the original,
+  new options, railways and stations, the Matter Transfer Station, network matches, made earths, the original game
+  from the launcher, smaller fixes. The steps are RELEASE-STEPS.md's, version numbers moved on by one.
+- **Kept as they were**: the history (PATCHNOTES' older entries, DECISIONS, FINAL, HANDOFF's past rounds, the v0.3.3
+  trailer's files, V034-PLAN.md) names the versions of its time; test records keep the version they were recorded
+  with. SIEVE-PROJECTS.md's version row is left for its own round: that file is changed in Potentia first and copied.
+
 ## Round 635
 
 - **The owner: "while I was moving the warmaps minimap around a notification popped about a battle and I got stuck between a notification and moving around on the minimap, the notification should take priority and the moving around on the minimap be released"; "I am no longer holding down the mouse button but it is as if I were still holding the warmap minimap because the notification took place while I was dragging around the minimap".**

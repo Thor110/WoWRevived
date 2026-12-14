@@ -27,7 +27,7 @@ Plain UTF-8 text, CRLF line ends as the engine writes them (LF read too); a key 
 **A record, `<name>.rec`:**
 
     game-record 1
-    game wowengine 0.3.4              (the game's id, lower case; the engine's version)
+    game wowengine 0.3.5              (the game's id, lower case; the engine's version)
     update 592                        (the engine's update number)
     hooks 1
     rules 1A2B3C4D                    (the rules fingerprint)

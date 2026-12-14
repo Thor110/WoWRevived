@@ -84,8 +84,8 @@ engine could read a trimmed form directly once a padding map exists (HOOKS.md).
 ## The manifest (a file since update 316: `WoWEngine --hooks`)
 
     manifest 1
-    game wowengine 0.3.3
-    update 353
+    game wowengine 0.3.5
+    update 636
     hooks 1
     record game-record 1
     settings-line 1

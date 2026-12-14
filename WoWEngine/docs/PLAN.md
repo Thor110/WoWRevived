@@ -10,7 +10,7 @@ custom campaigns, the Modern Gameplay options, and modding in common formats (H,
 everything left; the stages further down stay the full inventory with the history. Tick here and there as each is
 done. What still needs seeing in play is listed in docs/TESTING.md.
 
-**Version 0.3.3** now (0.3.2 from update 291, 0.3.1 from 283, 0.3.0 from 269); **0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
+**Version 0.3.5** now (from update 605; 0.3.4 from update 448, 0.3.3 before it, 0.3.2 from update 291, 0.3.1 from 283, 0.3.0 from 269); **0.2.6** from update 247 (0.2.5 from update 238, 0.2.2 from update 224; 0.0.1 until then, which as of update 222 went to the testers on Discord).
 
 **The order suggested for what is left** (update 249): 1. whatever the owner's and testers' play turns up
 (TESTING.md, A7), first as it comes; 2. A5, A6 and A10's provisional points as frames of the original arrive;

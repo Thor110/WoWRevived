@@ -340,3 +340,4 @@ new lines go at the end.
 - Auto Resolve now weighs each side's strength (the original game's own figures) instead of counting units, so two ironclads no longer lose to a lorry.
 - The large battle map (M) shows the units' dots in the right places again.
 - A war map message popping up while you drag the mini-map no longer leaves the map stuck following the mouse.
+- v0.3.5's release notes are ready: what's new since v0.3.4.
