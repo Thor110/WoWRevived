@@ -8,6 +8,16 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-638 (round 638, v0.3.5 update 638)
+
+A player's report (Darth1138: "When I place standard buildings down, they are shown as properly unbuilt, with only the base of the building there. However, with defences, they are shown as completely built, just unable to fire until they are 'built' by the digging mechanism/sappers lorry"; the owner: "Which I believe is the case as I encountered a turret spawning complete and still able to face enemies but unable to shoot.").
+
+- **A defence under construction shows only its base.** The engine had taken away an unfinished emplacement's guns
+  (as the original does) but left its turret, which was drawn whole and turned toward the enemy without firing. As in
+  the original (0x48F7C0: no children until it's built), an unfinished defence now has no turret, guns or other
+  parts, only its base, until its construction finishes; the next battle then has it whole and firing. The log
+  names each one ("Battle: emplacement type N under construction (P%): its base only, no turret or guns").
+
 ## WoWEngine-update-637 (round 637, v0.3.5 update 637)
 
 Two players' reports (Darth1138: "Okay, now the opposite problem has happened with this new update. Whenever I take a enemy sector, it reports that the 'enemy' attack has been repelled. It does correctly state when a controlled sector has been lost"; bowenwxm: "My games don't appear to be saving, just put an hour into my first "proper" playthrough and come back to it and it's not in my saves folder or available in the menu.").

@@ -354,3 +354,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 635 | 635 (the engine at 383) | - | - | WoW Engine: a war map message coming up while the mini-map is dragged lets the drag go (the map no longer follows the mouse with the button up). |
 | 636 | 636 (the engine at 383) | - | - | WoW Engine: v0.3.5's release notes and release steps ready; docs on an older version number brought up to date. |
 | 637 | 637 (the engine at 383) | - | - | WoW Engine: taking a sector says "Attack successful" again; closing the window saves the campaign; a save that can't be written says so. |
+| 638 | 638 (the engine at 383) | - | - | WoW Engine: a defence under construction shows only its base (no turret turning without firing) until it's built. |

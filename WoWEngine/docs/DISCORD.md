@@ -342,3 +342,4 @@ new lines go at the end.
 - A war map message popping up while you drag the mini-map no longer leaves the map stuck following the mouse.
 - v0.3.5's release notes are ready: what's new since v0.3.4.
 - Taking a sector says "Attack successful" again; closing the window saves your campaign; a save that can't be written says so.
+- A defence under construction shows only its base, not a whole turret that turns but can't fire.

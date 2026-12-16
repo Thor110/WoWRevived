@@ -963,8 +963,16 @@ namespace wow
         }
         if (auto d = setup.units->find(u.type); d != setup.units->end()) u.stance = d->second.field43;   // 0x495740
         SetUpGuns(u);
-        // 0x48F7C0: an emplacement not on a vehicle whose construction is under 1.0 has no guns (+0x3C 0)
-        if (IsEmplacement(u.type) && progress < 1.0f) u.guns.clear();
+        // 0x48F7C0: an emplacement not on a vehicle whose construction is under 1.0 has no children (+0x3C 0): no
+        // guns, no turret, no part drawn, only its base (round 638, Darth1138: "with defences, they are shown as
+        // completely built, just unable to fire"; the turret had stayed, drawn whole and turning to its targets)
+        const bool bareEmplacement = IsEmplacement(u.type) && progress < 1.0f;
+        if (bareEmplacement)
+        {
+            u.guns.clear();
+            u.turrets.clear();
+            SDL_Log("Battle: emplacement type %d under construction (%d%%): its base only, no turret or guns", u.type, int(progress * 100.0f));
+        }
         if (auto d = setup.units->find(u.type); d != setup.units->end() && d->second.category == 1)
         {
             u.vehicle = true;
@@ -974,7 +982,7 @@ namespace wow
             u.drive.phase = index < phases.size() ? phases[index] : int16_t(random::Rand());   // (see the constructor)
         }
         AddRenderer(u.type, u.x, u.y, u.heading, int(index));
-        AddPartRenderers(index);
+        if (!bareEmplacement) AddPartRenderers(index);
         // 0x48E9D0 at 0x48EB0D: then the parts its health doesn't stretch to are taken off from the last (0x48A7D0
         // with the part count less 1: the parts less 1, less ftol(the part count x the health / its most); each
         // started and given vt+0x78), so a building going up has only its first parts, more as its progress (its

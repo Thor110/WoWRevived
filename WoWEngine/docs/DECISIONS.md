@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 638
+
+- **Darth1138: "When I place standard buildings down, they are shown as properly unbuilt, with only the base of the building there. However, with defences, they are shown as completely built, just unable to fire until they are 'built' by the digging mechanism/sappers lorry"; the owner: "Which I believe is the case as I encountered a turret spawning complete and still able to face enemies but unable to shoot."** The engine kept the original's rule that an emplacement not yet built has no
+  guns, but only the guns: its turret stayed, drawn whole and aiming. **Settled**: as in the original (0x48F7C0, +0x3C
+  0: no children), an unfinished emplacement starts with no turret, guns or parts, only its base model; finished on
+  the war map, it comes into the next battle whole. Construction doesn't advance during a battle (the war map's
+  clock stands still), so nothing has to be added back mid-battle. Checked by the build, the checks and the log line;
+  an unfinished defence wasn't staged on screen headlessly.
+
 ## Round 637
 
 - **Darth1138: "Okay, now the opposite problem has happened with this new update. Whenever I take a enemy sector, it reports that the 'enemy' attack has been repelled. It does correctly state when a controlled sector has been lost"** Round 626's fix read `owner[]` as the side that held the sector, but round 618's
