@@ -147,6 +147,7 @@ namespace wow
         uint32_t MatchTick() const { return netMatch && netMatch->step ? netMatch->step->Tick() : 0; }
         uint32_t MatchStage() const { return netMatch ? netMatch->stage : 0; }
         uint32_t MatchTicksRun() const { return netMatch ? netMatch->ticksRun : 0; }
+        void SaveOnClose();         // (round 637) the window closed: the campaign saved as Quit does, outside a battle
         void RequestMatchPause();   // the Pause key in a match: the match's pause (by its option), not the window's
 
     private:

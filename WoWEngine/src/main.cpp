@@ -1545,7 +1545,7 @@ int main(int argc, char** argv)
                 default: break;
                 }
             }
-            if (closed) break;
+            if (closed) { frontEnd.SaveOnClose(); break; }
 
             uint64_t now = SDL_GetTicksNS();
             lag += now - previous;

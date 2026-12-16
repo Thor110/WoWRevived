@@ -1038,6 +1038,7 @@ namespace wow
         void CancelAll(int ref);                  // 0x460140, BuildList::CancelAll
         std::vector<int> BuilderLost(int ref) override;
         void SectorDecided(bool playersHold) override;      // (round 618)
+        int decidedSector = 0, decidedFrom = -1;            // (round 637) the sector decided on the battle map, its holder before
         bool Working(int ref) const;              // 0x42A410: its factory has something queued
         std::vector<int> BuildOptions(int ref) const; // 0x45F970
         int RefOfId(uint32_t id) const;

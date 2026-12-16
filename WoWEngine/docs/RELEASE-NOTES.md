@@ -34,6 +34,7 @@ too (the music to FLAC, Dat.wow packed); the row goes away once there's nothing 
   - Several defence guns can be selected at once with Shift.
   - Mined wire walls trigger reliably and break up piecemeal.
   - The youlikeit cheat's build times show correctly in battle.
+  - Closing the window saves your campaign, and a save that can't be written says so.
   - Auto Resolve Battle goes to the stronger side by the original's own strength figures (two ironclads no longer
     lose to a lorry).
   - The war map's clock runs at the original's speeds.

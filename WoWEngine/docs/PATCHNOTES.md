@@ -8,6 +8,22 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-637 (round 637, v0.3.5 update 637)
+
+Two players' reports (Darth1138: "Okay, now the opposite problem has happened with this new update. Whenever I take a enemy sector, it reports that the 'enemy' attack has been repelled. It does correctly state when a controlled sector has been lost"; bowenwxm: "My games don't appear to be saving, just put an hour into my first "proper" playthrough and come back to it and it's not in my saves folder or available in the menu.").
+
+- **Taking a sector says "Attack successful" again.** Round 618 hands a sector to the winner as soon as the battle
+  map decides it (so constructors can build at once), and round 626's voice read who held the sector after that
+  hand-over, so a won attack sounded like a defence held ("Invaders repelled"). The war map now keeps who held the
+  sector as the battle began. All four results are as in the original: Attack successful, Attack failed, Invaders
+  repelled, Sector lost. The log says which was given, and why.
+- **Closing the window saves the campaign.** The game saved on Quit, on going back to the main menu, on starting a
+  campaign and on the way back from every battle (as the original does), but closing the window (its close button,
+  Alt+F4) left without saving, losing the time since the last battle. It now saves as Quit does (not mid-battle,
+  where the save made on the way in stands).
+- **A save that can't be written says so on the war map**, with the folder (for example a game installed where
+  Windows won't let it write, such as Program Files). It had only been in the log.
+
 ## WoWEngine-update-636 (round 636, v0.3.5 update 636)
 
 Ready for v0.3.5 (the owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc").

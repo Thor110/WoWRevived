@@ -1862,6 +1862,19 @@ namespace wow
         else WriteSaveFile(file, std::vector<uint8_t>(text.begin(), text.end()));
     }
 
+    // (round 637, a player's report of a campaign lost: "come back to it and it's not in my saves folder") the window
+    // closed (its close button, Alt+F4, the system shutting down) saves the campaign as Quit does (0x70 -> 0x80B4);
+    // it had gone without a save, losing everything since the last battle. Not during a battle: the war map waits
+    // for the battle's result there, and the last save (the way into the battle) stands.
+    void FrontEnd::SaveOnClose()
+    {
+        if (inBattle || ReplayPlaying()) return;
+        if (!ActiveWarMap()) return;
+        SDL_Log("The window closed: the campaign saved as Quit does");
+        if (netMatch) EndMatch({}, true);
+        SaveCampaign();
+    }
+
     void FrontEnd::SaveCampaign()
     {
         Crumb("saving the campaign");
@@ -1874,6 +1887,10 @@ namespace wow
         if (!data) { SDL_Log("The war map didn't come from a save it can write, so it isn't saved"); return; }
         bool ok = WriteSaveFile(SlotFile(playingSlot), *data);
         SDL_Log(ok ? "Saving game to slot %d" : "Saving game to slot %d failed", playingSlot);
+        // (round 637, a player's report: "My games don't appear to be saving, just put an hour into my first "proper"
+        // playthrough and come back to it and it's not in my saves folder") a save that can't be written was only in
+        // the log: the war map now says so, with the folder, as it happens
+        if (!ok) map->Message(enginetext::FillText(res.String(enginetext::SaveFailed), SlotFile(playingSlot).parent_path().string()));
         // (update 310, docs/SKIRMISH.md "The rules fingerprint") the rules it was played with, beside it: the code, then
         // the settings themselves (the save itself stays the original's)
         if (ok)

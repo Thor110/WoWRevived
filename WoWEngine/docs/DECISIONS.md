@@ -5,6 +5,22 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 637
+
+- **Darth1138: "Okay, now the opposite problem has happened with this new update. Whenever I take a enemy sector, it reports that the 'enemy' attack has been repelled. It does correctly state when a controlled sector has been lost"** Round 626's fix read `owner[]` as the side that held the sector, but round 618's
+  SectorDecided had already given it to the battle's winner: a won attack's holder was the attacker, so the report
+  read "held". **Settled**: WarMap keeps the holder from before SectorDecided (decidedSector / decidedFrom) for the
+  battle's report; the log names the result. Checked by reasoning and the log; a headless test through the
+  atchooo cheat doesn't reach it (the cheat takes the other side's war map objects too, so no battle is reported).
+- **Darth1138: "Also, defenses are placed prebuilt instead of their unconstructed bases"** Not reproduced or
+  understood yet (the owner: "I don't know quite what they mean by defenses being placed prebuilt"); asked for a
+  picture and the log. The battle map starts a construction at its progress (0x48E9D0: health and parts by
+  progress); nothing in rounds 605-636 changed that.
+- **bowenwxm: "My games don't appear to be saving, just put an hour into my first "proper" playthrough and come back to it and it's not in my saves folder or available in the menu."; the owner: "lets check a few things such as ensuring that it auto-saves when exiting a battlemap, like the original does".** Checked: the engine saves the campaign in its slot on the way back from every
+  battle (update 265), on Quit, on Main Menu, and as a campaign starts. Found: closing the window saved nothing,
+  and a failed write was only in the log. **Settled**: FrontEnd::SaveOnClose (outside a battle) and the war map's
+  SaveFailed message. Asked of the player: where the game is installed, how it was left, and the log.
+
 ## Round 636
 
 - **The owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc".**

@@ -3061,6 +3061,7 @@ namespace wow
                              int controlLevel, bool controlByPlayer, bool forfeit, bool resolve)
     {
         if (forfeit) forfeited = true;
+        struct ForgetDecided { WarMap* w; ~ForgetDecided() { w->decidedSector = 0; w->decidedFrom = -1; } } forget{ this };
         for (auto& r : research) if (r) r->UpdateTriggers(encountered, IsCivilWar(campaign)); // 0x41A094, on the way to the battle map
         const int s = battleSector;
         const bool hadPost = s >= 1 && s <= warmap::Count() && HasCommandPost(s);   // 0x43A0AD, before 0x43CA40
@@ -3102,7 +3103,12 @@ namespace wow
                     }
             return;
         }
-        const int holder = owner[size_t(s)] == 0 ? 0 : 1;
+        // (round 637, a player's report after round 626: "Whenever I take a enemy sector, it reports that the 'enemy'
+        // attack has been repelled") the side that held the sector as the battle began: round 618 hands the sector
+        // to the winner as the battle map decides it (SectorDecided), so owner[] here was already the winner's and a
+        // won attack read as a defence held. The holder before that is kept.
+        const int startOwner = decidedSector == s ? decidedFrom : owner[size_t(s)];
+        const int holder = startOwner == 0 ? 0 : 1;
         RetreatsGo(s, retreated);
         if (lost)
         {
@@ -3230,6 +3236,8 @@ namespace wow
         if (s < 1 || s > warmap::Count()) return;
         const int now = playersHold ? 0 : 1;
         if (owner[size_t(s)] == now) return;
+        // (round 637) who held it as the battle began, kept for the battle's report (FightBattle's holder)
+        if (decidedSector != s) { decidedSector = s; decidedFrom = owner[size_t(s)]; }
         owner[size_t(s)] = now;
         SDL_Log("War map: sector %d decided on the battle map, now %s", s, playersHold ? "the player's" : "the other side's");
     }
@@ -3275,6 +3283,11 @@ namespace wow
             return;
         }
         const int player = res.Human() ? 0 : 1;
+        // (round 637) said in the log, so a player's report shows which of the four was heard
+        SDL_Log("War map: battle in sector %d announced: %s (held by the %s as it began, won by the %s)", report.sector,
+                report.winner != report.loser ? (report.winner == player ? "attack successful" : "sector lost")
+                                              : (report.winner == player ? "invaders repelled" : "attack failed"),
+                report.loser == 0 ? "Humans" : "Martians", report.winner == 0 ? "Humans" : "Martians");
         if (report.winner != report.loser)
         {
             if (report.winner == player)

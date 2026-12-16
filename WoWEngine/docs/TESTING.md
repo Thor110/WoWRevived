@@ -83,9 +83,13 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 637) Take an enemy sector on the battle map, leave it: the voice says "Attack successful" (the log: "announced:
+  attack successful"); lose one of yours: "Sector lost"; beat off an attack: "Invaders repelled"; an attack beaten:
+  "Attack failed". Play on the war map, close the window with its close button: the campaign is in Resume Campaign
+  as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 636)".
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 637)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

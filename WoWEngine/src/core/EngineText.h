@@ -290,7 +290,8 @@ namespace wow::enginetext
         KdBrush, KdFill, KdSmaller, KdLarger, KdView, KdTheme, KdWhole, KdWhole2, KdNew, KdZoomIn, KdZoomOut,
         KdPanLeft, KdPanRight, KdPanUp, KdPanDown, KdMake, KdMore,                                            // 2674-2690
         KyEveryHeading, KyEveryTip,                                                                           // 2691-2692 (round 633)
-        Last = 2692,
+        SaveFailed,                                                                                           // 2693 (round 637)
+        Last = 2693,
     };
 
     // (update 286, the owner) the network game's captions are the original's own, from TEXT.ojd, in every language
@@ -1229,6 +1230,7 @@ namespace wow::enginetext
         { KySpeed, { "Clock speed %s", "Vitesse de l'horloge %s", "Uhrgeschwindigkeit %s", "Velocità dell'orologio %s", "Velocidad del reloj %s" } },   // (round 629)
         { KyEveryHeading, { "Every key", "Toutes les touches", "Alle Tasten", "Tutti i tasti", "Todas las teclas" } },   // (round 633)
         { KyEveryTip, { "Each key the game uses, moved to any key, mouse or pad button: it acts as that key everywhere, menus and editors too. Left click and Right click make a key click.", "Chaque touche du jeu, déplacée sur n'importe quelle touche, bouton de souris ou de manette : elle agit partout, menus et éditeurs compris. Clic gauche et Clic droit font cliquer une touche.", "Jede Taste des Spiels, auf eine beliebige Taste, Maus- oder Padtaste gelegt: sie wirkt überall, auch in Menüs und Editoren. Linksklick und Rechtsklick lassen eine Taste klicken.", "Ogni tasto del gioco, spostato su qualsiasi tasto, pulsante del mouse o del pad: agisce ovunque, anche nei menu e negli editor. Clic sinistro e Clic destro fanno cliccare un tasto.", "Cada tecla del juego, movida a cualquier tecla, botón del ratón o del mando: actúa en todas partes, menús y editores incluidos. Clic izquierdo y Clic derecho hacen que una tecla haga clic." } },   // (round 633)
+        { SaveFailed, { "The game couldn't be saved (%s): the folder may be read-only. Move the game to a folder you can write to.", "La partie n'a pas pu être sauvegardée (%s) : le dossier est peut-être en lecture seule. Déplacez le jeu dans un dossier où vous pouvez écrire.", "Das Spiel konnte nicht gespeichert werden (%s): der Ordner ist vielleicht schreibgeschützt. Verschieben Sie das Spiel in einen beschreibbaren Ordner.", "Impossibile salvare la partita (%s): la cartella potrebbe essere di sola lettura. Sposta il gioco in una cartella scrivibile.", "No se pudo guardar la partida (%s): puede que la carpeta sea de solo lectura. Mueve el juego a una carpeta en la que se pueda escribir." } },   // (round 637)
         { KyWalkHeading, { "Walk about's keys", "Touches de la promenade", "Tasten zum Umhergehen", "Tasti della passeggiata", "Teclas del paseo" } },   // (round 632)
         { KyDrawHeading, { "The earth drawing's keys", "Touches du dessin de la Terre", "Tasten der Erdzeichnung", "Tasti del disegno della Terra", "Teclas del dibujo de la Tierra" } },   // (round 632)
         { KwForward, { "Forward (riding: drive)", "Avancer (à bord : conduire)", "Vorwärts (an Bord: fahren)", "Avanti (a bordo: guida)", "Adelante (a bordo: conducir)" } },   // (round 632)

@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 637): players' reports: the voice after taking a sector, saving
+
+(Round 637, Darth1138: "Okay, now the opposite problem has happened with this new update. Whenever I take a enemy sector, it reports that the 'enemy' attack has been repelled. It does correctly state when a controlled sector has been lost"; bowenwxm: "My games don't appear to be saving, just put an hour into my first "proper" playthrough and come back to it and it's not in my saves folder or available in the menu."; the owner: "lets check a few things such as ensuring that it auto-saves when exiting a battlemap, like the original does".) The voice fixed (the holder as the battle began);
+the window's close saves; a failed save is shown. Asked of the players: what "defences are placed prebuilt" means
+(Darth1138, with a picture and WoWEngine.log), and for bowenwxm, where the game is installed, how the game was left
+and the "Saving game to slot" lines of WoWEngine.log.
+
 ## Now (round 636): ready for v0.3.5
 
 (Round 636, the owner: "can you update release notes md accordingly for the next release, version numbers and all, look around and do one last tidy up as well for any documentation that might still be on the previous version number etc".) docs/RELEASE-NOTES.md is v0.3.5's (what's new since v0.3.4) and
