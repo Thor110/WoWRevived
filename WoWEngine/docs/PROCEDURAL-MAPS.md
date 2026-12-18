@@ -1,0 +1,426 @@
+# Procedural battle maps that match the war map (round 639 plan)
+
+The owner (round 639): "lay out a long and detailed plan to making accurate battlemap procedural generation so that
+with the multiverse we have another default toggle option that allows the warmap and battlemap to generate to match
+and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original
+maps, which can be carried forward as that toggle, but procedural would be default."
+
+This is the plan. Nothing in it is built yet. It builds on docs/MAPGEN.md (round 613): the measurements of the 30
+original maps (section 1), what today's maker does (section 2), the gaps G1-G14 (section 3), and the 13-step outline
+(section 4), whose step 1 is done. This file turns that outline into phases with settings, files, checks and an
+order, and adds the half MAPGEN.md doesn't cover: **one earth, two views**, so a sector's battle map and its patch of
+the war map are made from the same layers and look like the same place.
+
+## 1. What the owner asked for, as settings
+
+Three choices for a Multiverse earth's battle maps, on one row:
+
+| Row choice | Seed line | What it is | Default |
+|---|---|---|---|
+| **Procedural** | `lands=5` | Every battle map made from the seed alone: heights, water, ground classes, painting, roads, rails, towns, trees, mini-maps, AI sites, entry points. Nothing taken from the 30 original maps. | **Yes** (the menus' new default for a Multiverse earth) |
+| **Remixed** | `lands=1`-`4` | Today's maker, kept as it is: an original sector's map borrowed and re-made (new hills, the original's painting draped, its towns moved or copied). Its own sub-choices stay as today's values 1-4. | No (kept as the toggle) |
+| **Original** | `lands=0` | The borrowed original map unchanged. | No |
+
+A second row, only with Procedural:
+
+| Row choice | Seed line | What it is | Default |
+|---|---|---|---|
+| **Match the war map: On** | `landmatch=1` (or absent) | Each battle map is cut from the earth's own layers: its coast, hills, rivers, roads, railways and towns are where the war map shows them; a river or road leaving one sector's map comes in on the neighbour's at the same place. The war map is painted from the same layers. | **Yes** |
+| **Match the war map: Off** | `landmatch=0` | Each battle map is procedural but free: made from the sector's seed, only keeping what the game needs to agree with the war map (sea or no sea, which edges the neighbours come in by, a home's size). Quicker, more varied, no cross-sector agreement. | No |
+
+Rules this follows (standing rules of the project):
+
+- **The seed line holds it**, so a game is made again the same from its line, nothing more to save (as `lands=` since
+  round 373). No SettingsTable rows in [Main], [Tweak] or [Debug]; the replay fingerprint isn't touched.
+- **Old lines don't change.** A line without `lands=` still means the original's maps (round 613's decision). Only the
+  menus' *new* games get `lands=5 landmatch=1` written. A save made with `lands=4` keeps fighting on remixed maps.
+- **A generator version in the line**, `mapgen=1`: written whenever `lands=5` is. Every later change to the
+  generator that alters a map raises it, and the code keeps the old versions' rules (or at least refuses to give a
+  saved game a different map than it had: see phase 15). Without this, improving the generator would move every
+  saved game's hills under its buildings.
+- **The original campaign is untouched.** The plain Human and Martian campaigns keep the disc maps. Procedural maps
+  are for Multiverse earths, including the original-shaped earth (`shape=1`), the drawn earths and the real earths.
+- **Nothing is downloaded.** Everything is made from the seed and, where a phase says so, measured from the player's
+  own installed game files at run time.
+- **Menus fit 640 x 480** in all five languages; rows on the Skirmish menu (Multiverse), the earth editor and the
+  demo battles' page.
+
+## 2. The idea: one earth, two views
+
+Today a Multiverse earth has a war map made from its seed (`warmap/Generate.cpp`: the sector map, the relief, the
+borders, links and names) and battle maps borrowed from the original 30 (`warmap::LandOf`). The two never agree: a
+coastal sector on the war map can fight on an inland valley, and the hills on the war map mean nothing on the
+battle map.
+
+The plan makes **earth layers** the single source both are drawn from:
+
+```
+seed + earth settings
+        |
+        v
+  Earth layers (war map scale, ~1 px = 1-2 battle cells)
+    relief . sea and coast . rivers and lakes . land cover
+    settlements . roads . railways . bridges . resources
+        |                                   |
+        v                                   v
+  War map picture (EarthPaint)      Sector frame (per sector)
+  painted from the layers            the layers cut out, scaled up
+                                             |
+                                             v
+                                    Battle map layers (cell scale)
+                                    heights . water . classes .
+                                    roads . rails . towns . trees
+                                             |
+                                             v
+                                    Game files as the originals':
+                                    CLS (heights, patches) . ATM .
+                                    NSB scenery . HMIN/MMIN mini-maps .
+                                    AI sites . entry points
+```
+
+Two consequences shape everything below:
+
+1. **Detail is added, never contradicted.** The battle map adds what the war map is too coarse to show (a hedge, a
+   ford, a lane), but when shrunk back to war map scale it must give the war map's own picture again: the same
+   coast, the same high ground, the same river crossings. Phase 1 defines the measure of that.
+2. **Neighbours agree at their border.** The layers are continuous over the whole earth, so the strip either side of
+   a border is made from the same data on both sectors' maps. A road that leaves sector 7 at its east edge comes in
+   on sector 8's west edge at the matching place.
+
+With `landmatch=0` the earth layers are skipped for the battle maps: each sector's frame is filled from its own
+sub-seed, keeping only the sea side, the neighbour directions and the home flag.
+
+## 3. Where it fits in the code today
+
+- `src/warmap/Generate.cpp` / `Generate.h`: the earth (`Geography`: `sectorMap`, `relief`, `labels`, `points`,
+  borders, links, homes). New layers go into `Geography` beside `relief`.
+- `src/warmap/EarthPaint.cpp`: the war map picture from the relief, in the side's own palette indices. It will paint
+  the new layers too.
+- `src/core/LandMaker.cpp` / `.h` (1,470 lines): heights, `MatchHeights`, `LimitSlopes`, `FitDrawable`,
+  `JoinLand`, `EaseShores`, `WriteCls` / `WriteClsAligned` / `WriteClsDraped`, `MakeMiniMap`, `KeepScenery`,
+  `PlanTownMoves`, `LayStrip`. Most of the back end is reused; the procedural front end is new.
+- `src/core/Package.cpp` (`package::MakeSector`): today's remix pipeline. It stays as the Remixed choice. The
+  procedural pipeline is a sibling, `package::MakeProcedural`.
+- `src/frontend/FrontEnd.cpp` `BuildBattleMap` (around lines 3680-3860): picks the pipeline by `lands=`.
+- `src/core/Railways.*`, `src/core/Station.*`: railway trace, plan, stations.
+- `src/core/Scenery.*`: the .nsb format, tree circles.
+- `src/core/Deployment.cpp` `deploy::EntryPoint`: entry points (the exe's table today).
+- `src/frontend/FrontEnd.cpp` `ReadAi` / `ByLand` (~1840) and `SetSectorLand` (~2155), `src/warmap/Production.cpp`
+  `SiteRoom` (~633), `src/warmap/WarMapAi.cpp` `AiPlaceAtSite` (~614): the AI's build sites.
+- `src/core/Skirmish.*` and `SeedKeys.h`: the seed line keys (`lands` is clamped 0-4 today).
+- `tools/wowdump`: the measuring and drawing commands (`--earth`, `--landgen`, `--terrain`, `--package`).
+
+## 4. The phases
+
+Each phase lists **what** it makes, **where**, **how it's checked** and **what it leaves**. Every phase ends with a
+playable state: until a layer is made, the procedural pipeline uses a plain stand-in for it, never the original
+maps. Rough size is in rounds (one round = one update zip).
+
+### Phase 0. The toggle, the line and the stand-in pipeline (1 round)
+
+- `lands=5`, `landmatch=`, `mapgen=` in `Skirmish.h/.cpp`, `SeedKeys.h` (five languages), `EarthOf`.
+- `package::MakeProcedural(settings, sector, frame)`: the pipeline's skeleton, every stage a function that later
+  phases fill. Its first stand-in: heights from today's `MakeLand` noise, water nowhere, classes 4/5, painting a
+  flat class colour per class, no scenery, the borrowed map's sites and entry points. Playable, ugly, honest.
+- `BuildBattleMap` chooses `MakeSector` (1-4) or `MakeProcedural` (5).
+- Menus: the Multiverse Skirmish menu's Battle maps row reads Procedural / Remixed / Original; Remixed's sub-choice
+  (scenery, towns moved, villages) on the row under it as today; "Match the war map" under Procedural. The earth
+  editor's row likewise. New games written with `lands=5 landmatch=1 mapgen=1`.
+- README section 15 says it's in and experimental while the phases land; DECISIONS quotes the owner.
+- **Checked**: a Multiverse game started from the menu has the three keys in its line; a line without `lands=`
+  still borrows; full.sh and the configuration cases (a new case for `lands=5`).
+- **Leaves**: everything that makes it look right.
+
+### Phase 1. Measuring: the originals' rules as numbers (2 rounds)
+
+Nothing can be called accurate without targets. MAPGEN.md has the first measurements; this phase makes them a
+tool that every later phase reports against.
+
+- `wowdump --mapgen-survey <game> <out>`: over the 30 originals (read from the player's install), writes one text
+  file of targets:
+  - classes: cell share per class; connected-component size distribution per class (fields, crag clusters, grass
+    blobs); the 16 x 16 adjacency matrix (how often each class borders each other); per-class mean slope;
+  - water: depth-band widths (class 1/2/3 by distance from the shore), river widths and sinuosity, lake sizes, shore
+    band (12/13) widths;
+  - roads: class 10 width, share of cells, junction degree, gradient; railways: class 11 width, curvature, gradient;
+  - painting: per class the plain texel and its share, the texel histogram, the plain-texel-by-border-distance curve
+    (0-64 px), 3 x 3 uniform share;
+  - patches: diagonal split ratio and the larger-difference rule (MAPGEN 1.2: 2:1, 86%), hang corners, patch reuse;
+  - towns and scenery: CATALOGUE.md's columns (buildings, lamps, spacings), tree circles per grass cell and their
+    spacing, sound markers per feature;
+  - AI sites: per role, distance to road, to water, to the other side's entries; flatness under them.
+- `wowdump --mapgen-check <game> <seed> [sectors]`: makes the procedural maps of an earth and scores each against
+  the survey: a line a sector, one number a measure, with a pass band. Run by `check_formats.py`'s way in full.sh
+  once phase 4 lands (a fixed seed, a few sectors, so the check stays quick).
+- **The original's own war map against its battle maps**: for the 30 original sectors, how far their battle map
+  agrees with the original war map's relief and coast (water share, the coast's side, the high ground's side). This
+  says how close "look alike" must be to be as good as the original game's own.
+- **The match measure** (for `landmatch=1`): a battle map shrunk to war map scale against the war map's slice:
+  - the coastline's mean distance (in war map pixels);
+  - relief correlation;
+  - each river and road crossing of the frame's edge within N cells of where the earth layer has it;
+  - the neighbour's map agreeing across each shared border.
+- **Checked**: the survey's numbers match MAPGEN.md's where both measured (class counts, diagonals).
+
+### Phase 2. Earth layers on the war map (3 rounds)
+
+The war map gets the layers both views are drawn from. All in integer hashing and `+ - * /` and `sqrt` on doubles,
+as `GenerateEarth` already is, so every machine makes the same earth.
+
+- **Relief** (exists): kept; a second, finer octave stored at the same resolution for battle-scale use.
+- **Sea and coast** (exists as the land mask): kept; the coast's distance field added (for depth bands).
+- **Rivers and lakes** (new): flow directions down the relief, accumulation, rivers where flow passes a threshold
+  (widths growing downstream), lakes filled in basins, mouths at the coast; stored as polylines with a width per
+  point. Rivers avoid running along borders (a border river would put half a river on each map; allowed but rare).
+- **Land cover** (new): per pixel a cover kind from height, slope, wetness (distance to water), and a noise: grass,
+  fields, heath, rough ground, rock, marsh, woodland density. The kinds map to the battle map's classes in phase 6.
+- **Settlements** (new): a town or village list (place, size, kind: city, town, village, farmstead). Each home
+  sector gets its capital (a city for the Humans' home); size by flatness, water and the sector's pull.
+- **Roads** (new): a graph joining the settlements: inside a sector, the nearest neighbours; between sectors, along
+  each land link (the link's crossing point is the road's border crossing, so the war map's own route and the road
+  agree); A* over slope and water cost; river crossings become bridges.
+- **Railways** (exists as `rails=`, `railways::Linked`): moved onto this graph: between towns along links, gradient
+  limited, bridges over water.
+- **Bridges**: every road or rail crossing of a river or narrow sea, with its kind (country, city, railway).
+- **The war map picture** (`EarthPaint`): rivers, lakes, towns, roads and railways painted in the side's own
+  indices, as fine lines and dots at the war map's scale (the original war map shows rivers and towns only lightly;
+  phase 1's look at the original war map sets how strongly). A row "Details on the war map: On/Off" (default On
+  with procedural maps) in the earth editor.
+- **Checked**: two runs of an earth give byte-equal layers; `wowdump --earth` draws the layers; every settlement is
+  joined; no road runs into the sea; the original-shaped earth (`shape=1`) gets rivers where Britain's are, roughly
+  (an eye check against the original war map).
+- **Leaves**: battle maps don't use the layers yet.
+
+### Phase 3. The sector frame (2 rounds)
+
+A war map sector is an irregular shape; a battle map is a rectangle (in world units, drawn isometric). The frame is
+the link between them.
+
+- **Size**: from the sector's land area, as `mapscale=1` does today, within the original's limits (101-301 x
+  176-351 vertices) and the patch limit (65,535: estimated before painting, the size cut if it would go over).
+- **Placement**: the frame covers the sector's bounding box plus a margin (land beyond the border is shown and can
+  be fought on, as the originals show it). The war map's north is the battle map's top (screen up, world -y).
+- **Scale**: world units per war map pixel, kept in `Setup` with the mapping both ways, so phase 12's mini-map and
+  every later stage use one function.
+- **Entry points**: for each neighbour, the point on the frame's edge nearest where the land link crosses the
+  border (the road's crossing, phase 2), moved to dry, joined ground; boats at the nearest sea edge; fliers anywhere
+  on that side. These replace the exe's table for procedural maps (`deploy::EntryPoint` given a table per map).
+- **The start view**: over the defender's base, as today.
+- **landmatch=0**: the frame's size and entry sides from the sector alone; no layers cut.
+- **Checked**: every entry point on dry land joined to the map's main land piece (or sea for boats); a test for the
+  mapping (a point there and back within a cell); the frame's patch estimate under the limit on the largest sector.
+
+### Phase 4. Heights (3 rounds)
+
+- **Base**: the earth's relief in the frame, scaled up smoothly (bicubic), water level 0 at the coast.
+- **Detail**: noise at battle scale (ridged for hills, a domain warp so ridges wander, a calmer noise on low
+  ground), its amplitude by land cover (rock and heath rougher, fields and towns calm). It is high-passed, so it
+  never changes the war-map-scale shape (the match measure's relief correlation).
+- **Scale**: the CLS height scale (0x2C, 0.27-1.85 on the originals) chosen from the frame's relief range, so steep
+  sectors look steep; heights masked to 0xF8 as the originals'.
+- **Reused**: `LimitSlopes` (OBJ.ojd record 11's slope limit), `FitDrawable` (no cell over 127 rows),
+  `JoinLand` (no stranded pockets), `MatchHeights` as an option (the original's height distribution).
+- **Flat where it must be**: town sites, AI base sites, entry points and station sites flattened (phase 8 and 11
+  mark them first; heights are made again after).
+- **Checked**: the survey's slope histogram per class; no undrawable cell; one land piece (or joined by sea);
+  relief correlation with the war map over the frame.
+
+### Phase 5. Water (3 rounds)
+
+- **Sea**: the earth's coast in the frame, detailed at cell scale by noise but kept within a few cells of the war
+  map's coastline; depth bands 1/2/3 by distance from shore at the measured widths.
+- **Rivers**: the earth's rivers that cross the frame, entering and leaving at the same points as on the neighbours'
+  maps; widened to their width at cell scale, deep middle (class 2/3) and shallow edges (class 3), banks 13; small
+  streams from flow at cell scale where the earth has none (class 3, fordable).
+- **Lakes**: the earth's lakes; small ponds from cell-scale basins.
+- **Shores**: beach 12 on gentle sea shores, mud and reeds 13 round lakes and slow rivers (measured shares).
+- **Fords and crossings**: where a road meets a river with no bridge, a shallow ford (class 3) as the originals
+  have.
+- **Boats**: the largest sea square (`LargestSeaSquare`) checked against the Ironclads' needs; a coastal sector
+  whose frame has too little sea grows its frame seaward.
+- **Checked**: depth-band widths, river width and sinuosity, water share by sector kind against the survey; every
+  river crossing the frame matches the neighbour's map (the match measure).
+
+### Phase 6. Ground classes (2 rounds)
+
+MAPGEN step 2, driven by the earth's land cover:
+
+- fields 6 and 14 as rectangles aligned to the nearest road (sizes and angles from the survey's components);
+- grass 4, 5 and 15 by noise at the measured blob scale; brown 7;
+- crags 9 on the steepest and highest ground, impassable 8 on sheer rock and under building plots (phase 8 marks
+  them);
+- roads 10 and railways 11 from phase 7, shores 12 and 13 from phase 5;
+- the slope nibble from the corners (`SlopeNibble`, as now).
+- **Checked**: class shares, component sizes and the adjacency matrix against the survey (a pass band each); move
+  class costs (OBJ.ojd record 10) as the originals' (roads cheapest, crags dear, shallows only for the classes that
+  wade).
+
+### Phase 7. Roads, railways and bridges at battle scale (3 rounds)
+
+- **Through roads**: the earth's roads in the frame, entering and leaving where the neighbours' do; routed at cell
+  scale by A* over slope and class cost; 2-3 cells of class 10 (the survey's width).
+- **Local roads**: lanes joining farms and villages to the through roads; town streets come in phase 8.
+- **Railways**: the earth's lines, 5-6 cells of class 11 (Railways.h), gradient limited, gentle curves; level
+  crossings where they meet a road (class 10 over 11, painted as the originals' crossings); stations by
+  `core/Station`'s rules where a line passes a town.
+- **Bridges**: country (445), city and railway (447) bridges as scenery with their two ends, over every water
+  crossing; the "Bridges stay broken" option works on them as on the originals'.
+- **Checked**: `railways::Trace` finds every laid line (count, length); every town reachable by road; road and
+  track gradients within the survey's; a bridge at every water crossing; the neighbour's map agrees at each border.
+
+### Phase 8. Towns, villages and farms (3 rounds)
+
+- **A town grammar**: a street grid of class 10 bent to the ground; terraces and houses facing the streets at the
+  measured spacing (CATALOGUE.md: houses about 2.7-5 cells apart); street lamps about every 6 cells; a square or a
+  church at the middle; the building types by the region's style (CATALOGUE.md groups the originals' kinds).
+- **Sizes from the earth**: city for a capital (London-like: dense, many streets), towns, villages of 15+
+  buildings, lone farms with fields round them.
+- **Class 8 under footprints**, flat ground under them (phase 4 flattens first).
+- **Key buildings**: a home sector's command building site, and the rule of round 625 (a capital's map blocks a
+  Command Post) given by a flag on the frame, not by the map's number.
+- **Checked**: CATALOGUE.md's columns per town size against the originals'; no building on water or crag; streets
+  joined to the through roads.
+
+### Phase 9. Painting (4 rounds; the hardest)
+
+MAPGEN.md section 0 found the ground is stored pixels, but pixels made from the class map by simple rules. This
+phase paints by those rules.
+
+- **Plain fills**: each class's plain texel (the survey's mode: water 202 or 198, grass 9 / 103 / 16, ...), chosen
+  per map from the measured variants so maps differ as the originals do.
+- **Borders**: the original's stochastic blend about 3 cells wide, by the measured plain-texel-by-distance curve,
+  modulated by a noise so it isn't a straight band.
+- **Speckled classes** (roads 10, rail bed 11, crags 9, mud 13, fields 6): texels drawn from the class's measured
+  histogram with the measured neighbour statistics (a small Markov model per class, fitted by phase 1's survey and
+  kept in the code as tables of numbers, not pictures). Field furrows along the field's angle; rail sleepers across
+  the track; town paving in its pattern.
+- **An optional higher fidelity**, "Painting: from your disc's maps": the class's look synthesised from small
+  samples of the player's own installed maps at run time (texture synthesis from exemplars). Nothing is copied
+  whole and nothing is shipped; off by default until it's measured better than the statistical painting.
+- **The original's patch geometry**: each cell split on the larger-difference diagonal (MAPGEN step 5), hang
+  corners as the original's; `WriteCls` taught both splits.
+- **Patch budget**: flat areas painted with the plain texel only, so their patches are shared; the count kept under
+  65,535 (the size cut by phase 3 if not).
+- **Checked**: the survey's per-class texel histogram distance, the border curve, the 3 x 3 uniform share, the
+  diagonal ratio; pictures side by side (`wowdump --terrain`) at hours 6, 12 and 20, Human and Martian held, beside
+  an original of the same kind; the owner's eye is the last check.
+
+### Phase 10. Scenery (2 rounds)
+
+- **Trees**: tree circles on grass and heath by the land cover's woodland density (the survey's circles per cell
+  and spacing); woods as clusters, hedgerow lines of lone trees along field edges where the originals have them
+  (measured first).
+- **Lamps, fences, walls** in towns (phase 8).
+- **Sound markers** by feature: sea on the coast, river and brook along water, wind on high ground, fields, city,
+  factory and docks with towns.
+- **The .nsb rules**: written in the order the game's rand() expects (Scenery.h), tree circles with their seeds.
+- **Checked**: per-map counts and spacings against CATALOGUE.md; no tree on a road, rail, water or building.
+
+### Phase 11. AI build sites, deposits and the computer player (3 rounds)
+
+MAPGEN step 10 and gap G11.
+
+- **Sites by role**: each side's site plan made from the roles in AI.ojd (command building, factories, resource
+  buildings, defences, boat yards, fences): command and factories on the largest flat buildable ground near a road
+  and away from the other side's entries; defences on the approaches between the entry points and the base; boat
+  yards on the shore; fences round the base's edge. Each site must pass `PostOk` / `CanBuildAt` on the **made** map.
+- **The war map's checks on the made map**: `SetSectorLand` and `SiteRoom` given the procedural map's landscape,
+  not a borrowed one.
+- **Entry points** from phase 3; the start view.
+- **Checked**:
+  - every site buildable (target 100%; the originals are 75%);
+  - the arena (`--arena`, the AI on both sides) on a spread of procedural sectors (coastal, inland, home, small,
+    large), six seeds each, against the same forces on original maps: no unit that never moves, decided battles in
+    a similar share, the AI building its base.
+
+### Phase 12. Mini-maps (1 round)
+
+- Human (HMIN) and Martian (MMIN) mini-maps drawn from the class map, each class's colour sampled from the
+  originals' mini-maps (phase 1), towns and roads drawn as the originals draw them.
+- **Checked**: per-class colour against the originals'; the mini-map's clicks land where they should (the frame's
+  mapping).
+
+### Phase 13. Editors and packaging (2 rounds)
+
+- **The earth editor**: the rows from phase 0; a double click on a sector shows its procedural battle map (as round
+  565's for remixed maps); "Make this sector again" with a sub-seed (written as `sectorseed=N:S` so the line keeps
+  it).
+- **The battle map editor** works on procedural maps as on any: ground edits kept as `.groundNN`, scenery as
+  `.sceneryNN`.
+- **Dump as a mod** and `--package` for WoW.exe: procedural maps written within the original's limits (patch
+  count, file sizes; the red notice where they're passed).
+
+### Phase 14. Speed, threads and caching (1 round)
+
+- A map made behind the Briefing on a thread of its own, as today; target under two seconds for the largest frame
+  on a modest PC (measured on the build machine; the log says how long).
+- The earth layers made once a game and kept in memory; a sector's map made when it's first fought on and kept for
+  the session.
+- Optional cache on disk (SaveGame\<save>.maps\, keyed by line and `mapgen=`), deleted with the save; off if the
+  made time is short enough.
+
+### Phase 15. Determinism, network, replays, versions (1 round)
+
+- Two runs, and the Windows, macOS and Linux builds, give byte-equal CLS, ATM and NSB for the same line (a test in
+  full.sh's way: a hash of each for a fixed seed, checked on every platform build).
+- A network match's machines compare their maps' hashes before the battle starts; a difference stops it with a
+  message, never a silent desync.
+- Replays carry the line (they do), so `mapgen=` replays the map it was played on.
+- `mapgen=`: the generator's rules frozen per version. When a later round changes a map's look, it raises the
+  number, and a saved game's line keeps its old number and its old maps (or, where keeping old code isn't sensible,
+  the save is told once that its maps were renewed, a decision for the owner when it first comes up).
+
+### Phase 16. Making it the default (1 round)
+
+- Before the switch, all of these pass:
+  - the survey's checks on 5 earths x every sector x both sides' looks;
+  - the match measure;
+  - the arena;
+  - determinism on all three platforms;
+  - the owner's eye on a gallery (`wowdump` pictures of a dozen sectors beside originals of their kind).
+- The Multiverse menus' default becomes `lands=5 landmatch=1`; Remixed and Original stay on the row.
+- README section 15, the release notes, DECISIONS (quoting the owner), TESTING lines for players.
+
+### Later (not in this plan's count)
+
+- Mars (TASKLIST M1): the same pipeline with no water, red rock covers, Martian structures.
+- Larger-than-original maps for every sector by default once the patch budget allows.
+- Seasons and weather on the ground's painting (snow cover as a class look).
+
+## 5. Order and milestones
+
+| Milestone | Phases | What a player sees | Rounds (rough) |
+|---|---|---|---|
+| A. The toggle and the measures | 0, 1 | Procedural is a choice, plain-looking; the checks exist | 3 |
+| B. One earth | 2, 3 | War maps with rivers, towns and roads; battle maps sized and entered from the right sides | 5 |
+| C. Land that matches | 4, 5, 6 | Battle maps whose coast, hills and rivers are the war map's, in flat class colours | 8 |
+| D. Built land | 7, 8, 10, 11 | Roads, railways, bridges, towns, trees, AI bases on them | 11 |
+| E. Looks like the original | 9, 12 | The original's painting and mini-maps | 5 |
+| F. Finished | 13, 14, 15, 16 | Editors, speed, determinism; the default switched | 5 |
+
+About 37 rounds in all. Milestone E can start in parallel with D once C's class map exists, since painting depends
+only on the classes and heights. The default isn't switched until F; until then `lands=5` is "Procedural
+(experimental)" and the menus' default stays Remixed (`lands=4`) as decided in round 613.
+
+## 6. Risks and open questions
+
+- **Painting fidelity** is the largest risk: the originals' detail texels at class borders and in crags were made by
+  a tool nobody has (MAPGEN.md: "unverified"). The statistical painting may read as close but not the same; the
+  disc-exemplar option is the fallback. The owner's eye decides.
+- **Patch budget**: richly painted large maps can pass 65,535 patches. The size cut in phase 3 and plain fills in
+  phase 9 hold it; maps for WoW.exe (`--package`) are the strictest.
+- **The 0xF8 height mask** makes fine detail step in 8s; detail noise has to be measured on screen, not only in
+  numbers.
+- **The original-shaped earth** (`shape=1`): procedural maps there won't be Britain's real towns; the owner may want
+  that earth to default to Remixed. Asked when phase 16 comes.
+- **Saved games across generator versions** (phase 15): keeping old rules forever costs code; the owner decides how
+  far back to keep.
+- **Border agreement with irregular sectors**: a frame's margin overlaps the neighbour's land; units can't cross
+  there into the next sector (the battle is one sector), so the margin is scenery to fight on, as the originals'.
+- **Performance** of flow, A* and painting at 301 x 351: measured in phase 14; simpler rules if needed.
+
+## 7. Where things are kept
+
+- This file is the plan; each phase, as done, adds a "Done round N" line here with what was measured.
+- docs/MAPGEN.md keeps the original's structure and the measurements; its section 4 points here.
+- TASKLIST A6r is the item; DECISIONS round 639 holds the owner's words and the settings decided.

@@ -289,6 +289,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
 - [ ] A6q. (Listed as A6i in round 613; renamed round 624.) (Round 613, the owner: "a full deep dive and analysis on the map structure and ensure we can get them
   procedurally generating with as much accuracy and detail as possible") docs/MAPGEN.md: the original's battle map
   structure, how made maps work now, the gaps, and the plan, worked through from round 614.
+- [ ] A6r. (Round 639, the owner: "lay out a long and detailed plan to making accurate battlemap procedural generation so that with the multiverse we have another default toggle option that allows the warmap and battlemap to generate to match and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original maps, which can be carried forward as that toggle, but procedural would be default.") docs/PROCEDURAL-MAPS.md: the plan, phases 0-16 (about 37 rounds). Battle maps
+  Procedural (lands=5, the default once phase 16 passes), Remixed (lands=1-4, today's, kept), Original (lands=0);
+  "Match the war map" (landmatch=1, default) cuts each battle map from the earth's own layers; mapgen= the generator's
+  version. Takes in A6q's steps 2-13.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

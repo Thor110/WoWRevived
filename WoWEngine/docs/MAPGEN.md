@@ -226,6 +226,9 @@ Measured with `MakeSector` (seed 7777, lands=2) unless said.
 
 ## 4. Plan: made maps generated from the structure
 
+(Round 639: this outline is carried on, phase by phase, in docs/PROCEDURAL-MAPS.md, with the war map and the battle
+maps made from one set of earth layers so they match. Its steps 2-13 are that plan's phases 1 and 4-16.)
+
 Order: the class map first (it drives behaviour, painting and placement), then painting, then features, then
 placement; each step keeps today's draped maker as the fallback and is measured against the 30 originals with a new
 `wowdump --mapgen-check <game> <seed>` (one report, a line per sector, run in `check_formats.py`'s way).

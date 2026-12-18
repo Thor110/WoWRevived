@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 639
+
+- **The owner: "lay out a long and detailed plan to making accurate battlemap procedural generation so that with the multiverse we have another default toggle option that allows the warmap and battlemap to generate to match and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original maps, which can be carried forward as that toggle, but procedural would be default."** The plan is docs/PROCEDURAL-MAPS.md. Settled as the plan's settings (built from its phase 0 on):
+  - three choices on one Battle maps row for a Multiverse earth: Procedural (`lands=5`), Remixed (today's `lands=1`-`4`, kept as they are), Original (`lands=0`);
+  - with Procedural, "Match the war map" (`landmatch=1`, the default): the war map and every battle map are made from one set of earth layers (relief, coast, rivers, land cover, towns, roads, railways), so a sector looks like its patch of the war map and neighbours agree at their borders; Off makes free procedural maps;
+  - `mapgen=` records the generator's version, so improving it later doesn't move a saved game's hills;
+  - a line without `lands=` still means the original's maps, and the plain campaigns keep the disc maps;
+  - Procedural becomes the menus' default when the plan's phase 16 checks pass. Until then it's marked experimental, and Remixed (`lands=4`) stays the default, as round 613 settled.
+
 ## Round 638
 
 - **Darth1138: "When I place standard buildings down, they are shown as properly unbuilt, with only the base of the building there. However, with defences, they are shown as completely built, just unable to fire until they are 'built' by the digging mechanism/sappers lorry"; the owner: "Which I believe is the case as I encountered a turret spawning complete and still able to face enemies but unable to shoot."** The engine kept the original's rule that an emplacement not yet built has no

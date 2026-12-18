@@ -8,6 +8,15 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-639 (round 639, v0.3.5 update 639)
+
+A plan, no change to the game (the owner: "lay out a long and detailed plan to making accurate battlemap procedural
+generation ... procedural would be default").
+
+- **docs/PROCEDURAL-MAPS.md**: how Multiverse battle maps become fully procedural, made from the same earth layers as
+  the war map so the two match. Today's remixed maps stay as a choice. Seventeen phases (0-16), with the settings,
+  the files, the measures each phase is checked by, and the order.
+
 ## WoWEngine-update-638 (round 638, v0.3.5 update 638)
 
 A player's report (Darth1138: "When I place standard buildings down, they are shown as properly unbuilt, with only the base of the building there. However, with defences, they are shown as completely built, just unable to fire until they are 'built' by the digging mechanism/sappers lorry"; the owner: "Which I believe is the case as I encountered a turret spawning complete and still able to face enemies but unable to shoot.").

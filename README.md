@@ -279,6 +279,7 @@ The road map for this project.
 		- Several defence guns selected at once: Shift + click your turrets and emplacements ( or drag a box over them ), then Ctrl + click the ground to Force Fire with them all. Part of Group keys and Shift select ( `Selection keys` under [Modern], on by default ).
 		- Mined Wire Walls go off when the Martians walk through them, and break up post by post as in the original rather than all at once.
 		- With the youlikeit cheat, the Build List in battle shows the same build times as on the war map.
+	- Procedural battle maps, the plan ( round 639 ): Multiverse battle maps made wholly from the seed and from the same earth layers as the war map, so a sector looks like its patch of the war map; today's remixed maps kept as a choice. Planned, not built yet: WoWEngine/docs/PROCEDURAL-MAPS.md.
 	- Around the release ( v0.3.5, round 636 ): what's new since v0.3.4 is the release's own notes ( WoWEngine/docs/RELEASE-NOTES.md, the text of the GitHub release and the Discord post ), and the steps to release it are WoWEngine/docs/RELEASE-STEPS.md; every update's detail is PATCHNOTES.md beside the programs.
 	- Around the release ( v0.3.4, round 604 ): what's new since v0.3.3 is the release's own notes ( WoWEngine/docs/RELEASE-NOTES.md, the text of the GitHub release and the Discord post ); every update's detail is PATCHNOTES.md beside the programs.
 	- Around the release ( v0.3.3 ):

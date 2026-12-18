@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 639): the plan for procedural battle maps
+
+(Round 639, the owner asked for "a long and detailed plan to making accurate battlemap procedural generation" with
+the war map and battle maps matching, procedural as the default and today's remix kept as a toggle.) The plan is
+docs/PROCEDURAL-MAPS.md (TASKLIST A6r): phases 0-16, about 37 rounds; nothing built yet. Phase 0 (the toggle and the
+stand-in pipeline) is the next step when the owner says go.
+
 ## Now (round 638): defences under construction
 
 (Round 638, Darth1138: "When I place standard buildings down, they are shown as properly unbuilt, with only the base of the building there. However, with defences, they are shown as completely built, just unable to fire until they are 'built' by the digging mechanism/sappers lorry"; the owner: "Which I believe is the case as I encountered a turret spawning complete and still able to face enemies but unable to shoot.") An unfinished emplacement now has only its base: no turret, guns or

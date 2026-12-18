@@ -343,3 +343,4 @@ new lines go at the end.
 - v0.3.5's release notes are ready: what's new since v0.3.4.
 - Taking a sector says "Attack successful" again; closing the window saves your campaign; a save that can't be written says so.
 - A defence under construction shows only its base, not a whole turret that turns but can't fire.
+- The plan for fully procedural Multiverse battle maps that match their war map is written (docs/PROCEDURAL-MAPS.md); today's remixed maps stay as an option.
