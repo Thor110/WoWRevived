@@ -3967,6 +3967,14 @@ namespace wow
                             if (riversOf != key) { rivers = warmap::RiverFlow(geo, warmap::BattleRiverArea(geo)); riversOf = key; }
                             procmap::AddRivers(frame, rivers.flow, rivers.down, geo.width, geo.height);
                         }
+                        // (round 645, mapgen=6) and its towns and roads
+                        if ((playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 6)
+                        {
+                            const warmap::EarthTowns towns = warmap::TownsOf(geo);
+                            std::vector<std::array<int, 3>> places;
+                            for (const warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
+                            procmap::AddTowns(frame, places, towns.roads, geo.width, geo.height);
+                        }
                         std::vector<int> around;
                         for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++) around.push_back(*nb);
                         ways = procmap::WaysIn(geo.labels, geo.width, geo.height, frame, b.sector, around, bw, bh, s32(36));

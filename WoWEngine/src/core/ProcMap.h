@@ -28,9 +28,10 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 5;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+    constexpr int Version = 6;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
                                    // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
-                                   // round 644: 5, the earth's own rivers where the war map has them)
+                                   // round 644: 5, the earth's own rivers where the war map has them;
+                                   // round 645: 6, the earth's towns and roads)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -68,6 +69,11 @@ namespace wow::procmap
         // (round 644, phase 2) the earth's rivers under it (AddRivers): each pixel's flow (0 none, 1-3 wider
         // downstream) and the way it runs on, 1-8 the neighbour (x + RiverDx[d-1], y + RiverDy[d-1]), 0 none
         std::vector<uint8_t> river, riverWay;
+        // (round 645, phase 2) the earth's towns and roads on it (AddTowns), in the frame's pixels (a pixel's middle at
+        // x + 0.5): each place and its kind (0 a farm, 1 a village, 2 a town), each road's run of points
+        struct Place { double x = 0, y = 0; int kind = 0; };
+        std::vector<Place> places;
+        std::vector<std::vector<std::pair<double, double>>> roads;
         bool Empty() const { return width < 2 || height < 2; }
         bool HasRivers() const;
     };
@@ -75,6 +81,9 @@ namespace wow::procmap
     // (round 644) the earth's river layer (warmap::RiverFlow, w x h: flow and each pixel's next pixel down, its index
     // in the earth) cut out for a frame
     void AddRivers(Frame& frame, std::span<const uint8_t> flow, std::span<const int32_t> down, int w, int h);
+    // (round 645) the earth's towns (x, y, kind on an earth w pixels wide) and roads (runs of pixel indices) cut out for
+    // a frame: the places on it, each road's runs on it (and a pixel past its edge, so a road runs off the map)
+    void AddTowns(Frame& frame, const std::vector<std::array<int, 3>>& places, const std::vector<std::vector<int32_t>>& roads, int w, int h);
     // the frame of `sector` on an earth of w x h pixels (labels: each pixel's sector, 0 the sea; relief as Geography's),
     // for a battle map `aspect` times as wide as it's high; the pixels off the canvas are sea
     Frame FrameOf(std::span<const uint8_t> labels, std::span<const uint8_t> relief, int w, int h, int sector, double aspect, double margin = 1.15);

@@ -4,7 +4,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
 #include <queue>
+#include <string>
 
 #include "warmap/WarMapData.h"
 
@@ -372,6 +374,198 @@ namespace wow::warmap
         return int(std::max<uint64_t>(2000, land / uint64_t(std::max(1, g.count)) / 6));
     }
 
+    EarthTowns TownsAndRoads(const Geography& g)
+    {
+        EarthTowns out;
+        const int W = g.width, H = g.height;
+        const size_t n = size_t(W) * size_t(H);
+        if (W < 8 || H < 8 || g.labels.size() < n || g.relief.size() < n) return out;
+        const std::vector<float> broad = BroadRelief(g);
+        const RiverLayer rivers = RiverFlow(g, BattleRiverArea(g), &broad);
+        auto at = [&](int x, int y) { return size_t(y) * size_t(W) + size_t(x); };
+        auto hashOf = [](uint64_t v) { v ^= v >> 33; v *= 0xff51afd7ed558ccdull; v ^= v >> 33; v *= 0xc4ceb9fe1a85ec53ull; v ^= v >> 33; return v; };
+        // the sectors' land
+        std::vector<uint64_t> landOf(size_t(SectorCapacity) + 1, 0);
+        uint64_t land = 0;
+        for (size_t i = 0; i < n; i++)
+            if (g.labels[i] && g.labels[i] <= SectorCapacity) { landOf[g.labels[i]]++; land++; }
+        if (!land) return out;
+        const double mean = double(land) / std::max(1, g.count);
+        const double spacing = std::max(6.0, std::sqrt(mean / 3.0) * 0.75);
+        // how near water each pixel is (the sea or a river), and the sea alone, in pixels up to 12
+        std::vector<uint8_t> wetNear(n, 255), seaNear(n, 255);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            std::vector<uint8_t>& nearOf = pass == 0 ? wetNear : seaNear;
+            std::vector<int32_t> queue;
+            for (size_t i = 0; i < n; i++)
+                if (!g.labels[i] || (pass == 0 && i < rivers.flow.size() && rivers.flow[i])) { nearOf[i] = 0; queue.push_back(int32_t(i)); }
+            for (size_t h = 0; h < queue.size(); h++)
+            {
+                const int i = queue[h], x = i % W, y = i / W;
+                if (nearOf[size_t(i)] >= 12) continue;
+                for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                {
+                    const int ax = x + dx, ay = y + dy;
+                    if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                    uint8_t& d = nearOf[at(ax, ay)];
+                    if (d > nearOf[size_t(i)] + 1) { d = uint8_t(nearOf[size_t(i)] + 1); queue.push_back(int32_t(at(ax, ay))); }
+                }
+            }
+        }
+        // the candidates, every few pixels: flat, low, by water but not in it, away from the sector's edge
+        struct Cand { double score; int x, y, sector; };
+        std::vector<Cand> cands;
+        const int step = std::max(2, int(spacing / 4));
+        for (int y = 4; y < H - 4; y += step)
+            for (int x = 4; x < W - 4; x += step)
+            {
+                const size_t i = at(x, y);
+                const int s = g.labels[i];
+                if (!s || s > SectorCapacity || (i < rivers.flow.size() && rivers.flow[i])) continue;
+                // a fifth of the spacing inside its sector (so a town isn't on a border), off the coast
+                bool inside = true;
+                const int d = std::max(3, int(spacing / 5));
+                for (const auto& [dx, dy] : { std::pair<int, int>{ d, 0 }, { -d, 0 }, { 0, d }, { 0, -d }, { d, d }, { -d, -d }, { d, -d }, { -d, d } })
+                {
+                    const int ax = x + dx, ay = y + dy;
+                    if (ax < 0 || ay < 0 || ax >= W || ay >= H || g.labels[at(ax, ay)] != s) inside = false;
+                }
+                if (!inside) continue;
+                const double slope = std::abs(broad[at(x + 2, y)] - broad[at(x - 2, y)]) + std::abs(broad[at(x, y + 2)] - broad[at(x, y - 2)]);
+                const int wn = wetNear[i];
+                const double water = wn < 2 || seaNear[i] < 4 ? -4.0 : wn <= 8 ? 3.0 : 0.0;
+                const double score = -slope * 0.6 - broad[i] * 0.02 + water + double(hashOf(uint64_t(i) * 0x9E37ull + 0x70E5ull) % 1000) / 250.0;
+                cands.push_back({ score, x, y, s });
+            }
+        std::sort(cands.begin(), cands.end(), [](const Cand& a, const Cand& b) { return a.score != b.score ? a.score > b.score : (a.y != b.y ? a.y < b.y : a.x < b.x); });
+        std::vector<int> perSector(size_t(SectorCapacity) + 1, 0);
+        for (const Cand& c : cands)
+        {
+            const int want = std::max(1, int(std::lround(double(landOf[size_t(c.sector)]) / mean * 3.0)));
+            if (perSector[size_t(c.sector)] >= want) continue;
+            bool clear = true;
+            for (const EarthPlace& p : out.places)
+                if (std::hypot(double(p.x - c.x), double(p.y - c.y)) < spacing) { clear = false; break; }
+            if (!clear) continue;
+            EarthPlace p;
+            p.x = c.x; p.y = c.y; p.sector = c.sector;
+            const uint64_t z = hashOf(uint64_t(at(c.x, c.y)) ^ 0x7043ull);
+            // the sector's best: a town where it has at least half the mean land, else a village; the rest villages
+            // (seven in ten) and farms
+            p.kind = perSector[size_t(c.sector)] == 0 ? (double(landOf[size_t(c.sector)]) >= mean * 0.5 ? 2 : 1) : (z % 10 < 7 ? 1 : 0);
+            perSector[size_t(c.sector)]++;
+            out.places.push_back(p);
+        }
+        // the joins: each sector's places by the shortest tree, then each two sectors sharing a border by their
+        // nearest places
+        std::vector<std::pair<int, int>> joins;
+        for (int s = 1; s <= g.count && s <= SectorCapacity; s++)
+        {
+            std::vector<int> mine;
+            for (int k = 0; k < int(out.places.size()); k++) if (out.places[size_t(k)].sector == s) mine.push_back(k);
+            if (mine.size() < 2) continue;
+            std::vector<uint8_t> in(mine.size(), 0);
+            in[0] = 1;
+            for (size_t added = 1; added < mine.size(); added++)
+            {
+                double best = 1e18; int ba = -1, bb = -1;
+                for (size_t a = 0; a < mine.size(); a++)
+                    if (in[a])
+                        for (size_t b = 0; b < mine.size(); b++)
+                            if (!in[b])
+                            {
+                                const EarthPlace &pa = out.places[size_t(mine[a])], &pb = out.places[size_t(mine[b])];
+                                const double d = std::hypot(double(pa.x - pb.x), double(pa.y - pb.y));
+                                if (d < best) { best = d; ba = int(a); bb = int(b); }
+                            }
+                if (bb < 0) break;
+                in[size_t(bb)] = 1;
+                joins.push_back({ mine[size_t(ba)], mine[size_t(bb)] });
+            }
+        }
+        for (int a = 1; a <= g.count && a <= SectorCapacity; a++)
+            for (int b = a + 1; b <= g.count && b <= SectorCapacity; b++)
+            {
+                if (!g.adjacent[size_t(a)][size_t(b)]) continue;
+                double best = 1e18; int ka = -1, kb = -1;
+                for (int i = 0; i < int(out.places.size()); i++)
+                    for (int j = 0; j < int(out.places.size()); j++)
+                        if (out.places[size_t(i)].sector == a && out.places[size_t(j)].sector == b)
+                        {
+                            const double d = std::hypot(double(out.places[size_t(i)].x - out.places[size_t(j)].x), double(out.places[size_t(i)].y - out.places[size_t(j)].y));
+                            if (d < best) { best = d; ka = i; kb = j; }
+                        }
+                if (ka >= 0) joins.push_back({ ka, kb });
+            }
+        // each road the cheapest way: A* over the pixels within a box round its ends; the roads laid before cost
+        // little, so the later ones share them
+        std::vector<uint8_t> onRoad(n, 0);
+        std::vector<double> dist;
+        std::vector<int32_t> from;
+        for (const auto& [ia, ib] : joins)
+        {
+            const EarthPlace &pa = out.places[size_t(ia)], &pb = out.places[size_t(ib)];
+            const int pad = int(std::hypot(double(pa.x - pb.x), double(pa.y - pb.y)) * 0.5) + 16;
+            const int x0 = std::max(1, std::min(pa.x, pb.x) - pad), x1 = std::min(W - 2, std::max(pa.x, pb.x) + pad);
+            const int y0 = std::max(1, std::min(pa.y, pb.y) - pad), y1 = std::min(H - 2, std::max(pa.y, pb.y) + pad);
+            const int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+            dist.assign(size_t(bw) * size_t(bh), 1e18);
+            from.assign(dist.size(), -1);
+            auto local = [&](int x, int y) { return size_t(y - y0) * size_t(bw) + size_t(x - x0); };
+            using Item = std::pair<double, int32_t>;
+            std::priority_queue<Item, std::vector<Item>, std::greater<Item>> open;
+            auto guess = [&](int x, int y) { return std::hypot(double(x - pb.x), double(y - pb.y)) * 0.3; };
+            dist[local(pa.x, pa.y)] = 0;
+            open.push({ guess(pa.x, pa.y), int32_t(local(pa.x, pa.y)) });
+            const size_t target = local(pb.x, pb.y);
+            constexpr int dx8[8] = { 1, -1, 0, 0, 1, 1, -1, -1 }, dy8[8] = { 0, 0, 1, -1, 1, -1, 1, -1 };
+            while (!open.empty())
+            {
+                const auto [f, li] = open.top();
+                open.pop();
+                const int lx = li % bw, ly = li / bw, x = lx + x0, y = ly + y0;
+                if (f - guess(x, y) > dist[size_t(li)] + 1e-9) continue;
+                if (size_t(li) == target) break;
+                for (int d = 0; d < 8; d++)
+                {
+                    const int ax = x + dx8[d], ay = y + dy8[d];
+                    if (ax < x0 || ay < y0 || ax > x1 || ay > y1) continue;
+                    const size_t e = at(ax, ay);
+                    if (!g.labels[e]) continue;                     // never the sea
+                    double c = onRoad[e] ? 0.3 : 1.0 + std::abs(double(broad[e]) - double(broad[at(x, y)])) * 4.0;
+                    if (e < rivers.flow.size() && rivers.flow[e] && !onRoad[e]) c += 12.0;
+                    if (seaNear[e] < 4 && !onRoad[e]) c += 3.0;         // (not along the shore)
+                    c *= d < 4 ? 1.0 : 1.4142;
+                    const size_t lj = local(ax, ay);
+                    if (dist[size_t(li)] + c < dist[lj]) { dist[lj] = dist[size_t(li)] + c; from[lj] = li; open.push({ dist[lj] + guess(ax, ay), int32_t(lj) }); }
+                }
+            }
+            if (dist[target] >= 1e17) continue;
+            std::vector<int32_t> road;
+            for (int32_t li = int32_t(target); li >= 0; li = from[size_t(li)])
+            {
+                const int x = li % bw + x0, y = li / bw + y0;
+                road.push_back(int32_t(at(x, y)));
+                onRoad[at(x, y)] = 1;
+            }
+            std::reverse(road.begin(), road.end());
+            out.roads.push_back(std::move(road));
+        }
+        return out;
+    }
+
+    EarthTowns TownsOf(const Geography& g)
+    {
+        static std::mutex lock;
+        static std::string key;
+        static EarthTowns towns;
+        std::lock_guard<std::mutex> hold(lock);
+        const std::string k = g.line + "/" + std::to_string(g.width) + "x" + std::to_string(g.height) + "/" + std::to_string(g.count);
+        if (k != key) { towns = TownsAndRoads(g); key = k; }
+        return towns;
+    }
+
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
     {
         const int W = g.width, H = g.height;
@@ -403,6 +597,19 @@ namespace wow::warmap
                         for (int xx = x - r; xx <= x + r + extra; xx++)
                             if (xx >= 0 && yy >= 0 && xx < W && yy < H) river[size_t(yy) * size_t(W) + size_t(xx)] = 1;
                 }
+        }
+        // (round 645) the earth's towns (a dot three pixels across) and roads (a pixel wide)
+        std::vector<uint8_t> townMark;
+        if (look.towns)
+        {
+            townMark.assign(out.size(), 0);
+            const EarthTowns towns = TownsOf(g);
+            for (const auto& road : towns.roads)
+                for (const int32_t i : road) if (size_t(i) < townMark.size()) townMark[size_t(i)] = 1;
+            for (const EarthPlace& p : towns.places)
+                for (int yy = p.y - 1; yy <= p.y + 1; yy++)
+                    for (int xx = p.x - 1; xx <= p.x + 1; xx++)
+                        if (xx >= 0 && yy >= 0 && xx < W && yy < H && (p.kind > 0 || (xx == p.x && yy == p.y))) townMark[size_t(yy) * size_t(W) + size_t(xx)] = 2;
         }
         // the land's key colours: the commonest (the plains), and the darker third (hill country); the sea's
         // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
@@ -533,6 +740,14 @@ namespace wow::warmap
                     continue;
                 }
                 if (look.borders && g.sectorMap.size() == out.size() && g.sectorMap[i] > g.borderBase) { out[i] = c.land.front(); continue; }
+                if (!townMark.empty() && townMark[i] == 2) { out[i] = c.land.front(); continue; }
+                if (!townMark.empty() && townMark[i] == 1)
+                {
+                    Rgb want = Scale(hills, 0.85);
+                    want.r += d; want.g += d; want.b += d;
+                    out[i] = Nearest(want, c.land, c.rgb);
+                    continue;
+                }
                 if (!river.empty() && river[i])
                 {
                     Rgb want = Mix(shallow, deep, 0.35);

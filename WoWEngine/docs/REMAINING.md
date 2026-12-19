@@ -1,5 +1,12 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 645): the war map's towns and roads on the battle maps
+
+(Round 645, the owner: "excellent work, repo updated, continue".) Phase 2's towns and roads: `warmap::TownsAndRoads` places about three settlements a sector and
+joins them, the battle maps lay them (`mapgen=6`) and the war map draws them. Phase 2 left: the land cover (the
+earth's fields, heath, rock and woods, so the battle maps' ground agrees with it) and the railways moved onto the
+roads' places; then 13, 14 and 16.
+
 ## Now (round 644): the war map's rivers on the battle maps
 
 (Round 644, the owner: "yes move on to the procedural work next finish it up".) Phase 2 begun: the earth's rivers (`warmap::RiverFlow`) are carved by every procedural battle map

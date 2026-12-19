@@ -375,7 +375,10 @@ namespace wow
         // landmatch=1, mapgen=5 or later) shows those rivers, unless the setting asks for others
         if (parsed && parsed->lands == skirmish::ProceduralLands && parsed->landMatch && look.riverArea == 0 &&
             (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 5)
+        {
             look.riverArea = -1;
+            look.towns = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 6;     // (round 645) and its towns and roads
+        }
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;
         look.heightTint = std::clamp(ini.GetInt("Modern", "Relief height colours", 100), 0, 300) / 100.0;

@@ -564,7 +564,8 @@ int main(int argc, char** argv)
         }
         // (round 640) --mapgen-earth <game> <earth seed> <sectors> <outdir>: an earth made from the seed and, for each of
         // its sectors, its procedural battle map matching it (landmatch=1): sNN.cls/.atm, and sNN-frame.pgm the earth's
-        // land under it (white land, grey the sector's own, black sea; round 644: dark grey its rivers), to set beside the map
+        // land under it (white land, grey the sector's own, black sea; round 644: dark grey its rivers; round 645: its roads
+        // and towns), to set beside the map
         if (first == "--mapgen-earth" && argc == 6)
         {
             const fs::path game = argv[2];
@@ -620,6 +621,13 @@ int main(int argc, char** argv)
                     }
                     wow::procmap::AddRivers(q.frame, rivers.flow, rivers.down, g->width, g->height);
                 }
+                if (q.version >= 6)     // (round 645) its towns and roads
+                {
+                    const wow::warmap::EarthTowns towns = wow::warmap::TownsOf(*g);
+                    std::vector<std::array<int, 3>> places;
+                    for (const wow::warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
+                    wow::procmap::AddTowns(q.frame, places, towns.roads, g->width, g->height);
+                }
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
@@ -637,6 +645,23 @@ int main(int argc, char** argv)
                 std::string pgm = "P5 " + std::to_string(q.frame.width) + " " + std::to_string(q.frame.height) + " 255\n";
                 std::vector<uint8_t> bytes(pgm.begin(), pgm.end());
                 for (size_t i = 0; i < q.frame.land.size(); i++) bytes.push_back(i < q.frame.river.size() && q.frame.river[i] ? 60 : q.frame.ours[i] ? 160 : q.frame.land[i] ? 255 : 0);
+                {
+                    // (round 645) the earth's roads (100) and places (200) over it
+                    const size_t head = pgm.size();
+                    for (const auto& run : q.frame.roads)
+                        for (const auto& [px, py] : run)
+                        {
+                            const int x = int(px), y = int(py);
+                            if (x >= 0 && y >= 0 && x < q.frame.width && y < q.frame.height) bytes[head + size_t(y) * size_t(q.frame.width) + size_t(x)] = 100;
+                        }
+                    for (const auto& p : q.frame.places)
+                        for (int dy = -3; dy <= 3; dy++)
+                            for (int dx = -3; dx <= 3; dx++)
+                            {
+                                const int x = int(p.x) + dx, y = int(p.y) + dy;
+                                if (x >= 0 && y >= 0 && x < q.frame.width && y < q.frame.height) bytes[head + size_t(y) * size_t(q.frame.width) + size_t(x)] = 200;
+                            }
+                }
                 put(out / (std::string(name) + "-frame.pgm"), bytes);
                 const auto sh = wow::procmap::ClassShares(m.land);
                 std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d\n", name, land, t.width, t.height,
@@ -787,6 +812,13 @@ int main(int argc, char** argv)
                         }
                     }
                     wow::procmap::AddRivers(q.frame, rivers.flow, rivers.down, g->width, g->height);
+                }
+                if (q.version >= 6)     // (round 645) its towns and roads
+                {
+                    const wow::warmap::EarthTowns towns = wow::warmap::TownsOf(*g);
+                    std::vector<std::array<int, 3>> places;
+                    for (const wow::warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
+                    wow::procmap::AddTowns(q.frame, places, towns.roads, g->width, g->height);
                 }
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;

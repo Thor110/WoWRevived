@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 645
+
+- **The owner: "excellent work, repo updated, continue"** (phase 2's towns and roads). Settled:
+  - about three places a sector, spaced by the sector's mean size (so a battle map has a few whatever the earth's scale), the best a town where the sector has at least half the mean land, the rest villages (seven in ten) and farms; a place a fifth of its spacing inside its sector and off the shore;
+  - roads: each sector's shortest tree, then one road for each two sectors sharing a border, between their nearest places; A* over the war map's pixels, a road laid before costing little so later ones share it, a river crossing dear and the shore dearer (the first try ran half the roads round the coasts);
+  - a battle map's settlements are the earth's places on it, each laid within ten cells of its place by the same flat-ground rule as before; a map makes none of its own (its count follows the earth);
+  - the war map draws them only on Layered war map 2 earths with such battle maps; no new setting.
+
 ## Round 644
 
 - **The owner: "yes move on to the procedural work next finish it up"** (phase 2, the earth's layers, begun with its rivers). Settled:

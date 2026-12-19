@@ -309,6 +309,8 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   Round 644 (the owner: "yes move on to the procedural work next finish it up"): phase 2's rivers: the earth's
   (`warmap::RiverFlow`) carved by every battle map under them and drawn on the war map (`mapgen=5`). Next: the land
   cover, towns and roads on the earth (2), then 13, 14 and 16.
+  Round 645 (the owner: "excellent work, repo updated, continue"): phase 2's towns and roads (`warmap::TownsAndRoads`), laid by
+  the battle maps (`mapgen=6`) and drawn on the war map. Next: the land cover (2), then 13, 14 and 16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

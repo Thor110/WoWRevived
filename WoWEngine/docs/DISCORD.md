@@ -349,3 +349,4 @@ new lines go at the end.
 - Procedural battle maps keep every way in on the main land, run their railways over bridges and embankments with nothing built on the track, and give coastal towns docks with cranes.
 - Procedural battle maps are now measured against the 30 original maps and come out within their range; roads no longer cross the computer's base sites, the woods are as dense as the originals', and every machine is checked to make the same map.
 - On Multiverse earths with procedural battle maps, the rivers you see on the war map are now the rivers on the battle maps, and a river crossing between two sectors meets itself at the border.
+- Multiverse earths with procedural battle maps now have their own towns and roads on the war map, and each battle map lays those same roads and towns, so a road leaving one sector carries on into the next.

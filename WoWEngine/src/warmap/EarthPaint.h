@@ -64,6 +64,9 @@ namespace wow::warmap
         // (0 none); four times as many, two pixels wide, sixteen times, three. (Round 644) -1: the battle maps' own
         // (BattleRiverArea), for an earth whose procedural battle maps carry its rivers
         int riverArea = 0;
+        // (round 645) the earth's towns and roads (TownsOf) drawn: the roads a shade darker than the land, the towns
+        // dots of its darkest colour
+        bool towns = false;
         // (round 527, 3.3b) colours painted by hand: each disc moves its pixels' colour towards its own, fading to
         // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
         struct Tint { int x = 0, y = 0, r = 0; uint32_t rgb = 0; };
@@ -100,6 +103,23 @@ namespace wow::warmap
     // the area the battle maps' rivers need: a sixth of a sector's land on the average (the earth's land pixels over
     // its sectors), so a battle map has a river or two whatever the earth's size, as the originals have
     int BattleRiverArea(const Geography& g);
+
+    // (round 645, docs/PROCEDURAL-MAPS.md phase 2) an earth's towns and the roads between them, a layer both views draw
+    // from: places on the flattest dry land (a river or the coast near is liked), about three a sector and spaced by
+    // its size, the best of each sector a town where the sector is big enough, the rest villages and farms; each
+    // sector's places joined (the shortest tree), and each pair of sectors sharing a border joined by their nearest
+    // places, every road the cheapest way over the war map's pixels (round the hills, across a river where it must,
+    // never the sea). The battle maps (mapgen=6, landmatch=1) lay their settlements at its places and its roads along
+    // the same course; the war map draws them.
+    struct EarthPlace { int x = 0, y = 0, kind = 0, sector = 0; };     // kind: 0 a farm, 1 a village, 2 a town
+    struct EarthTowns
+    {
+        std::vector<EarthPlace> places;
+        std::vector<std::vector<int32_t>> roads;     // each a run of pixel indices, one end to the other
+    };
+    EarthTowns TownsAndRoads(const Geography& g);
+    // the same, worked out once for an earth (its line and size) and kept
+    EarthTowns TownsOf(const Geography& g);
 
     // (round 527) the seed line's tint= ("x:y:r:RRGGBB,...") and back; bad pieces are skipped
     std::vector<ReliefLook::Tint> ParseTints(const std::string& text);

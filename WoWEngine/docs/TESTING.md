@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 645) A Multiverse earth with Battle maps: procedural, Match the war map on and Layered war map 2
+  (mapgen=6): the war map shows thin roads and dots for towns; attack a sector: its battle map has a town or village
+  where the war map's dot is and the war map's roads through it, leaving by the edges the war map shows. Headless: as
+  round 644's with mapgen=6: "mapgen 6): ... 5 settlements ... 4 bridges". `wowdump --mapgen-earth`: the frame
+  pictures show the roads (light) and places (dots).
 - [ ] (round 644) A Multiverse earth with Battle maps: procedural and Match the war map on (mapgen=5): the war map
   shows thin rivers running to the sea; attack a sector with a river crossing it: the battle map has that river on
   the same course (it comes in on the edge the war map shows), with gentle banks; the neighbour across it has the same
@@ -117,7 +122,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 644)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 645)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

@@ -1713,9 +1713,9 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
         CHECK(v[wow::procmap::MTrees] > 0.0);
         CHECK(v[wow::procmap::MWater] > 0.0);
     }
-    // (5, round 644: the same as 4 with no earth under it, its rivers being the earth's)
+    // (5 and 6, rounds 644 and 645: the same as 4 with no earth under it, their rivers, towns and roads being the earth's)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
-                                           0x179591a520dbf53bull };
+                                           0x179591a520dbf53bull, 0x179591a520dbf53bull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -1805,4 +1805,55 @@ TEST("procmap: the earth's rivers carried onto the battle map (round 644)")
     CHECK(again.land.heights == five.land.heights && again.atm == five.atm);
     const wow::procmap::Made four = wow::procmap::Make(request(4));
     CHECK(four.land.heights != five.land.heights);
+}
+
+// (round 645, phase 2) the earth's towns and roads on the battle map: the frame keeps the places and the roads on it,
+// and mapgen=6 lays a road along the earth's and its settlement at the earth's place (and no others)
+TEST("procmap: the earth's towns and roads carried onto the battle map (round 645)")
+{
+    // an earth of 40 x 40 pixels: the sector rows 10-29 west of x 29, other land round it, the sea east of it; a road
+    // along row 18 from the west edge to a village at 14,18
+    const int w = 40, h = 40;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 2), relief(labels.size(), 90);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) labels[size_t(y) * size_t(w) + size_t(x)] = x >= 29 ? 0 : (y >= 10 && y < 30) ? 3 : 2;
+    std::vector<int32_t> road;
+    for (int x = 0; x <= 14; x++) road.push_back(int32_t(18 * w + x));
+    wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.2, 1.0);
+    wow::procmap::AddTowns(f, { { 14, 18, 1 }, { 39, 39, 2 } }, { road }, w, h);
+    CHECK_EQ(f.places.size(), size_t(1));       // (the one off the frame left out)
+    CHECK_EQ(f.roads.size(), size_t(1));
+    if (f.places.size() == 1)
+    {
+        CHECK_EQ(f.places[0].kind, 1);
+        CHECK(std::abs(f.places[0].x - (14 - f.x0 + 0.5)) < 1e-9);
+    }
+    auto request = [&](int version) {
+        wow::procmap::Request q;
+        q.seed = 0x5EED645;
+        q.width = 97;
+        q.height = 81;
+        q.coastal = true;
+        q.version = version;
+        q.frame = f;
+        return q;
+    };
+    const wow::procmap::Made six = wow::procmap::Make(request(6));
+    CHECK_EQ(six.settlements, 1);
+    // the road: along the row from the west edge, nearly every column of it has road within three cells
+    const double rowC = (18 - f.y0 + 0.5) / f.height * 80.0, endC = (14 - f.x0 + 0.5) / f.width * 96.0;
+    int roadCols = 0, cols = 0;
+    for (int x = 1; x < int(endC) - 2; x++)
+    {
+        cols++;
+        bool road10 = false;
+        for (int y = int(rowC) - 3; y <= int(rowC) + 3; y++) road10 |= (six.atm[size_t(y) * 96 + size_t(x)] & 15) == 10;
+        roadCols += road10;
+    }
+    CHECK(roadCols >= cols * 9 / 10);
+    // the village within ten cells of the earth's place
+    if (!six.places.empty())
+        CHECK(std::hypot(six.places[0].first - endC, six.places[0].second - rowC) <= 11.0);
+    const wow::procmap::Made again = wow::procmap::Make(request(6));
+    CHECK(again.atm == six.atm && again.scenery.size() == six.scenery.size());
 }

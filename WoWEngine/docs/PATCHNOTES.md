@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-645 (round 645, v0.3.5 update 645)
+
+The war map's towns and roads are the battle maps' towns and roads (phase 2; the owner: "excellent work, repo updated, continue").
+
+- **Towns and roads on the earth** (`mapgen=6`, the new default, with Match the war map on): each earth gets its own
+  places, about three a sector on its flattest dry land (a river near is liked, the shore and the sector's borders
+  aren't), the best of each sector a town where the sector is big enough and the rest villages and farms; each
+  sector's places are joined by roads, and every two sectors that share a border by their nearest places, each road
+  the cheapest way round the hills, crossing rivers only where it must and never following the shore.
+- **The battle maps lay them**: a procedural battle map lays the earth's roads under it along their course (about two
+  cells wide; a bridge or a ford where one crosses a river) and its settlements at the earth's places (within ten
+  cells, on the flattest dry ground there), so the road that leaves one sector's map comes into its neighbour's, and
+  the ways in and the bases are joined to that network. No towns or roads of a map's own any more.
+- **The war map draws them** (painted from its relief, Layered war map 2): its roads a shade darker than the land, its
+  towns and villages dots of its darkest colour.
+- Measured against the originals (`wowdump --mapgen-check`, 12 sectors): every ground and woods measure within their
+  range; roads 4.6% of the map (the originals 3.8% on average, up to 8.6%).
+- Lines written before keep their map (`mapgen=1`-`5`); a game on such an earth starts about two seconds later (the
+  roads are worked out once).
+- Underneath: `warmap::TownsAndRoads` / `TownsOf`, `ReliefLook::towns`; `procmap::AddTowns`, `Frame::places`,
+  `Frame::roads`; the frame pictures of `--mapgen-earth` show the roads and places; two tests.
+
 ## WoWEngine-update-644 (round 644, v0.3.5 update 644)
 
 The war map's rivers are the battle maps' rivers (phase 2 begun; the owner: "yes move on to the procedural work next finish it up").

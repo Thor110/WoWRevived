@@ -1975,3 +1975,37 @@ TEST("statespace: counting the options and the playthroughs (round 568)")
     CHECK(po > oo + 1000000);       // the playthroughs an absurd number, both sides
     CHECK(pe > po);
 }
+
+// (round 645, docs/PROCEDURAL-MAPS.md phase 2) an earth's towns and roads: the same every time, every place on dry
+// land inside its sector, about three a sector, the best of most sectors a town, every road on land from one place
+// to another, every place on a road
+TEST("warmap: an earth's towns and the roads between them (round 645)")
+{
+    const auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    const wow::warmap::EarthTowns a = wow::warmap::TownsAndRoads(*g), b = wow::warmap::TownsAndRoads(*g);
+    CHECK(a.places.size() == b.places.size() && a.roads == b.roads);
+    CHECK(a.places.size() >= size_t(g->count));
+    CHECK(a.places.size() <= size_t(g->count) * 5);
+    int towns = 0;
+    std::vector<int> perSector(64, 0);
+    for (const auto& p : a.places)
+    {
+        CHECK(p.x >= 0 && p.y >= 0 && p.x < g->width && p.y < g->height);
+        CHECK_EQ(int(g->labels[size_t(p.y) * size_t(g->width) + size_t(p.x)]), p.sector);
+        towns += p.kind == 2;
+        perSector[size_t(p.sector)]++;
+    }
+    CHECK(towns >= 1);
+    for (int s = 1; s <= g->count; s++) CHECK(perSector[size_t(s)] >= 1);
+    CHECK(!a.roads.empty());
+    std::vector<uint8_t> end(g->labels.size(), 0);
+    for (const auto& road : a.roads)
+    {
+        CHECK(road.size() >= 2);
+        for (const int32_t i : road) CHECK(g->labels[size_t(i)] != 0);
+        end[size_t(road.front())] = end[size_t(road.back())] = 1;
+    }
+    for (const auto& p : a.places) CHECK(end[size_t(p.y) * size_t(g->width) + size_t(p.x)]);
+    // kept once for the earth
+    CHECK(wow::warmap::TownsOf(*g).roads == a.roads);
+}

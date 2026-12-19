@@ -291,6 +291,28 @@ namespace wow::procmap
             }
     }
 
+    void AddTowns(Frame& f, const std::vector<std::array<int, 3>>& places, const std::vector<std::vector<int32_t>>& roads, int w, int h)
+    {
+        f.places.clear();
+        f.roads.clear();
+        if (f.Empty() || w < 1 || h < 1) return;
+        auto inside = [&](int ex, int ey, int pad) { return ex >= f.x0 - pad && ey >= f.y0 - pad && ex < f.x0 + f.width + pad && ey < f.y0 + f.height + pad; };
+        for (const auto& p : places)
+            if (inside(p[0], p[1], 0)) f.places.push_back({ p[0] - f.x0 + 0.5, p[1] - f.y0 + 0.5, p[2] });
+        for (const auto& road : roads)
+        {
+            std::vector<std::pair<double, double>> run;
+            for (const int32_t i : road)
+            {
+                if (i < 0 || int64_t(i) >= int64_t(w) * h) continue;
+                const int ex = int(i % w), ey = int(i / w);
+                if (inside(ex, ey, 1)) run.push_back({ ex - f.x0 + 0.5, ey - f.y0 + 0.5 });
+                else if (!run.empty()) { if (run.size() >= 2) f.roads.push_back(std::move(run)); run.clear(); }
+            }
+            if (run.size() >= 2) f.roads.push_back(std::move(run));
+        }
+    }
+
     std::array<double, 16> ClassShares(const landmaker::Land& land)
     {
         std::array<double, 16> s{};
@@ -725,6 +747,34 @@ namespace wow::procmap
         landmaker::FitDrawable(L, L.heightScale, L.rowStep);
 
         // ---- phase 7: roads, between the ways in and the bases, the cheapest way (round the hills, a ford over a river) ----
+        // (mapgen=6, round 645, phase 2) matching the war map: first the earth's own roads under it, along their
+        // course (a little shaken), about two cells wide; the ways in and the bases are joined to them below
+        const bool earthTowns = q.version >= 6 && matched;
+        if (earthTowns && !q.frame.roads.empty())
+        {
+            const Frame& f = q.frame;
+            auto cx = [&](double px) { return px / f.width * CW; };
+            auto cy = [&](double py) { return py / f.height * CH; };
+            for (const auto& run : f.roads)
+                for (size_t k = 1; k < run.size(); k++)
+                {
+                    const double ax = cx(run[k - 1].first), ay = cy(run[k - 1].second), bx = cx(run[k].first), by = cy(run[k].second);
+                    const double len2 = (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+                    for (int y = std::max(0, int(std::min(ay, by)) - 4); y <= std::min(CH - 1, int(std::max(ay, by)) + 4); y++)
+                        for (int x = std::max(0, int(std::min(ax, bx)) - 4); x <= std::min(CW - 1, int(std::max(ax, bx)) + 4); x++)
+                        {
+                            if (roadC[C(x, y)]) continue;
+                            const double px = x + 0.5 + (Fbm(seed ^ 0x40A1ull, x / 13.0, y / 13.0, 3) - 0.5) * 3.0;
+                            const double py = y + 0.5 + (Fbm(seed ^ 0x40A2ull, x / 13.0, y / 13.0, 3) - 0.5) * 3.0;
+                            const double t = len2 > 0 ? std::clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / len2, 0.0, 1.0) : 0.0;
+                            if (std::hypot(px - (ax + (bx - ax) * t), py - (ay + (by - ay) * t)) > 1.0) continue;
+                            // over a river (a bridge or a ford below), never into the sea
+                            if (wetCell(x, y) && !riverV[V(x, y)] && !riverV[V(x + 1, y + 1)] && !riverV[V(x + 1, y)] && !riverV[V(x, y + 1)]) continue;
+                            roadC[C(x, y)] = 1;
+                            m.roads++;
+                        }
+                }
+        }
         if (q.roadEnds.size() >= 2)
         {
             std::vector<std::pair<int, int>> ends;
@@ -959,9 +1009,26 @@ namespace wow::procmap
             const int count = 1 + area / 25000 + int(Mix(seed ^ 0x5E77ull) % 2);
             const bool haveTown = area >= 30000 && Unit(Mix(seed ^ 0x7043ull)) < 0.45;
             const bool roadsLaid = m.roads > 0;
-            for (int s = 0; s < count + 2; s++)
+            // (mapgen=6, round 645) matching the war map: the earth's places on the map, the towns first, each laid
+            // within ten cells of its place (in place of the seed's own count and places)
+            struct EarthAt { double x, y; Style style; };
+            std::vector<EarthAt> earthAt;
+            if (earthTowns)
             {
-                const Style style = s == 0 && haveTown ? Town : s < count ? (Unit(Mix(seed ^ 0x51ull ^ uint64_t(s))) < 0.7 ? Village : Farm) : Farm;
+                for (const Frame::Place& p : q.frame.places)
+                {
+                    const double x = p.x / q.frame.width * CW, y = p.y / q.frame.height * CH;
+                    const Style st = p.kind >= 2 ? Town : p.kind == 1 ? Village : Farm;
+                    const double R = st == Town ? 16 : st == Village ? 11 : 5;
+                    if (x >= R + 4 && y >= R + 4 && x <= CW - R - 4 && y <= CH - R - 4) earthAt.push_back({ x, y, st });
+                }
+                std::stable_sort(earthAt.begin(), earthAt.end(), [](const EarthAt& a, const EarthAt& b) { return int(a.style) > int(b.style); });
+            }
+            const int settlementsWanted = earthTowns ? int(earthAt.size()) : count + 2;
+            for (int s = 0; s < settlementsWanted; s++)
+            {
+                const Style style = earthTowns ? earthAt[size_t(s)].style
+                                  : s == 0 && haveTown ? Town : s < count ? (Unit(Mix(seed ^ 0x51ull ^ uint64_t(s))) < 0.7 ? Village : Farm) : Farm;
                 const double R = style == Town ? 16 : style == Village ? 11 : 5;
                 // the site: the flattest dry ground near a road, clear of the ways in and the other settlements
                 double best = -1e18;
@@ -969,7 +1036,8 @@ namespace wow::procmap
                 for (int t = 0; t < 500; t++)
                 {
                     const uint64_t z = Mix(seed ^ 0x517Eull ^ (uint64_t(s) << 20) ^ uint64_t(t));
-                    const int x = int(R + 4 + Unit(z) * (CW - 2 * R - 8)), y = int(R + 4 + Unit(Mix(z)) * (CH - 2 * R - 8));
+                    const int x = earthTowns ? int(earthAt[size_t(s)].x + (Unit(z) - 0.5) * 20) : int(R + 4 + Unit(z) * (CW - 2 * R - 8));
+                    const int y = earthTowns ? int(earthAt[size_t(s)].y + (Unit(Mix(z)) - 0.5) * 20) : int(R + 4 + Unit(Mix(z)) * (CH - 2 * R - 8));
                     if (x < 4 || y < 4 || x >= CW - 4 || y >= CH - 4 || wetCell(x, y)) continue;
                     bool clear = true;
                     for (size_t c = 0; c < centres.size() && clear; c++)
