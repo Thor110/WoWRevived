@@ -347,3 +347,5 @@ new lines go at the end.
 - Multiverse battle maps can now be fully procedural (experimental): hills, coast, rivers, fields, roads and woods of their own, matching the war map around the sector, with units coming in from the side they came from.
 - Procedural battle maps now build their own farms, villages and towns (streets, terraces, shops, lamps), landmarks like lighthouses, windmills and stone circles, and bridges where roads cross rivers, all from the seed rather than copied from the originals.
 - Procedural battle maps keep every way in on the main land, run their railways over bridges and embankments with nothing built on the track, and give coastal towns docks with cranes.
+- Procedural battle maps are now measured against the 30 original maps and come out within their range; roads no longer cross the computer's base sites, the woods are as dense as the originals', and every machine is checked to make the same map.
+- On Multiverse earths with procedural battle maps, the rivers you see on the war map are now the rivers on the battle maps, and a river crossing between two sectors meets itself at the border.

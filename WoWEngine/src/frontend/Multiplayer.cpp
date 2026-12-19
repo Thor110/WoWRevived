@@ -1156,7 +1156,8 @@ namespace wow
         if (n.step->Tick() + uint32_t(Delay) > n.submitted)
         {
             const uint32_t done = n.step->Tick() - 1;
-            const uint64_t check = done > 0 && done % ChecksumEvery == 0 ? (wm ? wm->Checksum() : bm->Checksum()) : 0;
+            // (round 643) a battle's with its land's hash mixed in (BattleMap::LandHash): different maps show at once
+            const uint64_t check = done > 0 && done % ChecksumEvery == 0 ? (wm ? wm->Checksum() : bm->Checksum() ^ bm->LandHash()) : 0;
             if (auto p = n.step->Submit(std::exchange(n.pending, {}), check))
             {
                 n.submitted = p->tick;

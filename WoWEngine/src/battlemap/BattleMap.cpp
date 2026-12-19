@@ -1,3 +1,4 @@
+#include "core/Hash.h"
 #include "core/DetMath.h"
 #include "core/EngineText.h"
 #include "battlemap/BattleMap.h"
@@ -161,6 +162,12 @@ namespace wow
         if (!s.railExits.empty()) LayMadeRails(t);
         land = Landscape::Create(t, Landscape::Tweaks{ s.maxSlope, s.noBuildBorder });
         tiles = TerrainTiles::Load(t);
+        {
+            Hash lh;
+            lh.Bytes(t.heights.data(), t.heights.size());
+            lh.Bytes(t.tiles.data(), t.tiles.size());
+            landHash = lh.Value();
+        }
         // the sector's Damage Layer (0x439870): with none yet, one the landscape's size (+0x24 x +0x28, 0x404F50),
         // all 0; then (0x405020) unpacked and every byte less 1000 / [BattleMap] "Damage reduction divisor" (500:
         // 2), at least 0, as the scorch. byte_4D25A0, the shym cheat, clears it first, once.

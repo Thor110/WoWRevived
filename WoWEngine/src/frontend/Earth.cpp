@@ -17,6 +17,7 @@
 #include "core/Campaign.h"
 #include <cstdlib>
 #include "core/FileBytes.h"
+#include "core/ProcMap.h"
 #include "core/SaveGame.h"
 #include "warmap/SkirmishStart.h"
 #include "warmap/Generate.h"
@@ -370,6 +371,11 @@ namespace wow
             look.weatherSeed = parsed ? uint32_t(parsed->seed ^ (parsed->seed >> 32)) : 0;
         }
         look.riverArea = std::clamp(ini.GetInt("Modern", "Rivers on made earths", 0), 0, 1000000);
+        // (round 644, docs/PROCEDURAL-MAPS.md phase 2) an earth whose procedural battle maps carry its rivers (lands=5,
+        // landmatch=1, mapgen=5 or later) shows those rivers, unless the setting asks for others
+        if (parsed && parsed->lands == skirmish::ProceduralLands && parsed->landMatch && look.riverArea == 0 &&
+            (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 5)
+            look.riverArea = -1;
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;
         look.heightTint = std::clamp(ini.GetInt("Modern", "Relief height colours", 100), 0, 300) / 100.0;

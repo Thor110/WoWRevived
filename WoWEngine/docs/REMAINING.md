@@ -1,5 +1,21 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 644): the war map's rivers on the battle maps
+
+(Round 644, the owner: "yes move on to the procedural work next finish it up".) Phase 2 begun: the earth's rivers (`warmap::RiverFlow`) are carved by every procedural battle map
+under them (`mapgen=5`), the war map draws the same ones, and neighbours agree at their border. Next in phase 2: the
+land cover, the towns and the roads on the earth (so the battle maps' towns and roads are the war map's too), then
+13, 14 and 16.
+
+## Now (round 643): measured, pinned, bases clear
+
+(Round 643, the owner: "yes move on to the procedural work next finish it up".) Phase 1's `--mapgen-check` measures the made maps against the 30 originals (all ground and woods
+measures within their range; averages close, grass a little high and rock and shore a little low); phase 11's
+sites: no road across a base's ground (`mapgen=4`), 97% usable against the originals' 77%; phase 15: every
+generator pinned in the tests on all three platforms, the land in the network check. Next: the earth layers
+(phase 2: rivers, towns and roads on the war map that the battle maps take), then 13, 14 and 16 (the default is the
+owner's to switch after a look at a gallery).
+
 ## Now (round 642): ways in joined, railways, docks
 
 (Round 642, the owner: "work through each one bye one until done".) Done, each in `mapgen=3`: the ways in and sites kept on the main land (a headland, then

@@ -303,6 +303,12 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   Round 642 (the owner: "work through each one bye one until done"): `mapgen=3`: the ways in kept on the main land
   (the arena's stranded unit gone), railways kept clear and bridged or embanked, docks on open water; walls and
   fences left out (none in the originals). Next: --mapgen-check (1), earth layers (2), then 13-16.
+  Round 643 (the owner: "yes move on to the procedural work next finish it up"): `--mapgen-check` (1), every generator pinned and the land in the
+  network check (15), no road across a base's ground and woods as dense as the originals' (`mapgen=4`, 11). Next:
+  earth layers (2), then 13, 14 and 16.
+  Round 644 (the owner: "yes move on to the procedural work next finish it up"): phase 2's rivers: the earth's
+  (`warmap::RiverFlow`) carved by every battle map under them and drawn on the war map (`mapgen=5`). Next: the land
+  cover, towns and roads on the earth (2), then 13, 14 and 16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

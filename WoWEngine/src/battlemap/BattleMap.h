@@ -344,6 +344,7 @@ namespace wow
     private:
         Setup setup;
         mutable Landscape land;     // the view works out each vertex's shown level as it draws (0x49FDA0)
+        uint64_t landHash = 0;      // (round 643) LandHash
         TerrainTiles tiles;
         ShadeTable table;
         std::vector<uint8_t> levels;
@@ -1141,6 +1142,10 @@ namespace wow
         // the tick, every unit's id, type, place, heading, height, health and pending death, the groups' targets
         // and the game's random state; not the effects that are only seen (smoke, glints)
         uint64_t Checksum() const;
+        // (round 643, docs/PROCEDURAL-MAPS.md phase 15) the land the battle began on (its heights and cell classes): the
+        // network check mixes it in, so two machines that made different maps (a procedural
+        // map's generator differing) are out of step at the first check, not later; not in Checksum, which records keep
+        uint64_t LandHash() const { return landHash; }
         int Tick() const { return ticks; }
         // (docs/NETWORK.md Phase 1, update 280) the players' orders: the local player's are issued as commands; in
         // a single-player battle the battle carries them out at the start of its next update, in a lockstep one

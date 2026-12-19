@@ -5,6 +5,23 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 644
+
+- **The owner: "yes move on to the procedural work next finish it up"** (phase 2, the earth's layers, begun with its rivers). Settled:
+  - one river layer for both views: the war map's own drainage (round 525's, the hollows filled), each river pixel's way down kept, so a battle map draws a river as a line of reaches rather than a staircase of pixels;
+  - the battle maps' rivers don't hang on a setting (a seed line must make the same map everywhere): they need a sixth of a sector's land on the average to drain through them, found by trying a 12-sector earth (a fixed 3000 gave ten or more a map, half a sector's land left most maps without), so a map has a river or two whatever the earth's size;
+  - with the earth under it, a map has the earth's rivers and none of its own (a river on a battle map but not on the war map would contradict it); without Match the war map, its own as before;
+  - its banks fall to the water over seven vertices (a river cut straight down made the slopes steeper than any original's);
+  - the war map draws the same rivers on such an earth when `[Modern] "Rivers on made earths"` is 0 (no new setting); a number there still draws its own.
+
+## Round 643
+
+- **The owner: "yes move on to the procedural work next finish it up, it must just be a one off or user error"** (the second half about a player's missing SDL3.dll: the release zip has it beside the programs; nothing changed for it). Settled:
+  - `--mapgen-check` judges a made map by the 30 originals' range for each measure, widened by a tenth; the averages printed beside it are what tuning aims at;
+  - a build site counts as usable by the game's own test (`Landscape::CanBuildAt`); the originals manage 77%, so the made maps are held to doing better, not to 100% (sites at a map's edge or in the war map's sea are moved in play by `FitSite`);
+  - the generator becomes `mapgen=4` for the bases' ground and the woods' density; 1-3 keep their maps, each pinned by hash in the tests;
+  - the network check takes in the land's hash, but `BattleMap::Checksum` doesn't change, so kept records and replays still agree.
+
 ## Round 642
 
 - **The owner: "work through each one bye one until done"** (after round 641 named four: the causeway, railways, walls and fences, docks). Settled:

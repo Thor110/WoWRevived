@@ -264,12 +264,112 @@ namespace wow::procmap
         return f;
     }
 
+    bool Frame::HasRivers() const
+    {
+        for (uint8_t v : river) if (v) return true;
+        return false;
+    }
+
+    void AddRivers(Frame& f, std::span<const uint8_t> flow, std::span<const int32_t> down, int w, int h)
+    {
+        const size_t n = size_t(f.width) * size_t(f.height);
+        f.river.assign(n, 0);
+        f.riverWay.assign(n, 0);
+        if (f.Empty() || w < 1 || h < 1 || flow.size() < size_t(w) * size_t(h) || down.size() < flow.size()) return;
+        for (int y = 0; y < f.height; y++)
+            for (int x = 0; x < f.width; x++)
+            {
+                const int ex = f.x0 + x, ey = f.y0 + y;
+                if (ex < 0 || ey < 0 || ex >= w || ey >= h) continue;
+                const size_t e = size_t(ey) * size_t(w) + size_t(ex), i = size_t(y) * size_t(f.width) + size_t(x);
+                if (!flow[e]) continue;
+                f.river[i] = flow[e];
+                if (down[e] < 0) continue;
+                const int dx = int(down[e] % w) - ex, dy = int(down[e] / w) - ey;
+                for (int d = 0; d < 8; d++)
+                    if (RiverDx[d] == dx && RiverDy[d] == dy) f.riverWay[i] = uint8_t(d + 1);
+            }
+    }
+
     std::array<double, 16> ClassShares(const landmaker::Land& land)
     {
         std::array<double, 16> s{};
         for (uint8_t a : land.atm) s[a & 15] += 1;
         if (!land.atm.empty()) for (double& v : s) v = v * 100.0 / double(land.atm.size());
         return s;
+    }
+
+    const char* MeasureName(int k)
+    {
+        static const char* const names[MeasureCount] = { "water%", "grass%", "fields%", "rock%", "roads%", "shore%", "trees/1000", "buildings/1000", "mainland%", "slope" };
+        return k >= 0 && k < MeasureCount ? names[k] : "?";
+    }
+
+    landmaker::Land LandOf(const Terrain& t)
+    {
+        landmaker::Land l;
+        l.width = t.width;
+        l.height = t.height;
+        l.heights = t.heights;
+        l.atm = t.tiles;
+        if (t.header[9]) l.cell = int32_t(t.header[9]);
+        if (t.header[10]) l.rowStep = int32_t(t.header[10]);
+        if (t.header[11]) l.heightScale = int32_t(t.header[11]);
+        return l;
+    }
+
+    std::array<double, MeasureCount> MeasureMap(const landmaker::Land& land, const std::vector<SceneryObject>& scenery)
+    {
+        std::array<double, MeasureCount> v{};
+        const auto sh = ClassShares(land);
+        v[MWater] = sh[1] + sh[2] + sh[3];
+        v[MGrass] = sh[4] + sh[5] + sh[7] + sh[15];
+        v[MFields] = sh[6] + sh[14];
+        v[MRock] = sh[8] + sh[9];
+        v[MRoads] = sh[10];
+        v[MShore] = sh[12] + sh[13];
+        double dry = 0, slope = 0;
+        for (uint8_t a : land.atm)
+        {
+            const int k = a & 15;
+            if (k >= 1 && k <= 3) continue;
+            dry += 1;
+            slope += a >> 4;
+        }
+        int trees = 0, buildings = 0;
+        for (const SceneryObject& o : scenery)
+        {
+            if (o.type >= 0xD0 && o.type <= 0xDF) trees++;
+            if (o.type >= 230 && o.type <= 279 && o.type != 272) buildings++;
+        }
+        v[MTrees] = dry > 0 ? trees * 1000.0 / dry : 0;
+        v[MBuildings] = dry > 0 ? buildings * 1000.0 / dry : 0;
+        v[MSlope] = dry > 0 ? slope / dry : 0;
+        // the largest piece of dry vertices (side by side)
+        const int W = land.width, H = land.height;
+        std::vector<int> seen(land.heights.size(), 0);
+        size_t best = 0, all = 0;
+        for (size_t s0 = 0; s0 < land.heights.size(); s0++)
+        {
+            if (!land.heights[s0] || seen[s0]) continue;
+            std::vector<size_t> qq{ s0 };
+            seen[s0] = 1;
+            for (size_t k = 0; k < qq.size(); k++)
+            {
+                const int x = int(qq[k] % size_t(W)), y = int(qq[k] / size_t(W));
+                const int nx[4] = { x + 1, x - 1, x, x }, ny[4] = { y, y, y + 1, y - 1 };
+                for (int d = 0; d < 4; d++)
+                {
+                    if (nx[d] < 0 || ny[d] < 0 || nx[d] >= W || ny[d] >= H) continue;
+                    const size_t j = size_t(ny[d]) * size_t(W) + size_t(nx[d]);
+                    if (land.heights[j] && !seen[j]) { seen[j] = 1; qq.push_back(j); }
+                }
+            }
+            best = std::max(best, qq.size());
+            all += qq.size();
+        }
+        v[MMainLand] = all ? best * 100.0 / double(all) : 0;
+        return v;
     }
 
     Made Make(const Request& q)
@@ -407,6 +507,87 @@ namespace wow::procmap
                 }
         }
         // ---- phase 5: rivers, down the land from a height to the water or an edge ----
+        // (mapgen=5, round 644, phase 2) matching the war map: the earth's own rivers where the frame has them (and no
+        // others), each pixel's river a reach to the pixel it runs on to, carved wider downstream and wandering a
+        // little; a neighbour's map, made from the same earth, has the same river at their border
+        if (q.version >= 5 && matched)
+        {
+            const Frame& f = q.frame;
+            struct Reach { double ax, ay, bx, by, half; };
+            std::vector<Reach> reaches;
+            auto vxOf = [&](double px) { return (px + 0.5) / f.width * (W - 1); };
+            auto vyOf = [&](double py) { return (py + 0.5) / f.height * (H - 1); };
+            if (f.river.size() == size_t(f.width) * size_t(f.height) && f.riverWay.size() == f.river.size())
+            {
+                std::vector<uint8_t> seen(f.river.size(), 0);
+                for (int y = 0; y < f.height; y++)
+                    for (int x = 0; x < f.width; x++)
+                    {
+                        const size_t i = size_t(y) * size_t(f.width) + size_t(x);
+                        const int flow = f.river[i];
+                        if (!flow) continue;
+                        const double half = flow >= 3 ? 3.4 : flow == 2 ? 2.4 : 1.6;
+                        double bx = x, by = y;
+                        if (const int d = f.riverWay[i]) { bx += RiverDx[d - 1]; by += RiverDy[d - 1]; }
+                        reaches.push_back({ vxOf(x), vyOf(y), vxOf(bx), vyOf(by), half });
+                        if (seen[i]) continue;
+                        // a river: its pixels joined (eight ways)
+                        m.rivers++;
+                        std::vector<size_t> stack{ i };
+                        seen[i] = 1;
+                        while (!stack.empty())
+                        {
+                            const size_t c = stack.back();
+                            stack.pop_back();
+                            const int cx = int(c % size_t(f.width)), cy = int(c / size_t(f.width));
+                            for (int d = 0; d < 8; d++)
+                            {
+                                const int nx = cx + RiverDx[d], ny = cy + RiverDy[d];
+                                if (nx < 0 || ny < 0 || nx >= f.width || ny >= f.height) continue;
+                                const size_t j = size_t(ny) * size_t(f.width) + size_t(nx);
+                                if (f.river[j] && !seen[j]) { seen[j] = 1; stack.push_back(j); }
+                            }
+                        }
+                    }
+            }
+            // the reaches by blocks of 8 x 8 vertices, each in every block it may touch
+            const int B = 8, BW = (W + B - 1) / B, BH = (H + B - 1) / B;
+            std::vector<std::vector<uint32_t>> blocks(size_t(BW) * size_t(BH));
+            for (uint32_t r = 0; r < reaches.size(); r++)
+            {
+                const Reach& R = reaches[r];
+                const double pad = R.half + 2.0;
+                const int bx0 = std::max(0, int(std::floor((std::min(R.ax, R.bx) - pad) / B))), bx1 = std::min(BW - 1, int(std::floor((std::max(R.ax, R.bx) + pad) / B)));
+                const int by0 = std::max(0, int(std::floor((std::min(R.ay, R.by) - pad) / B))), by1 = std::min(BH - 1, int(std::floor((std::max(R.ay, R.by) + pad) / B)));
+                for (int by = by0; by <= by1; by++)
+                    for (int bx = bx0; bx <= bx1; bx++) blocks[size_t(by) * size_t(BW) + size_t(bx)].push_back(r);
+            }
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    const auto& here = blocks[size_t(y / B) * size_t(BW) + size_t(x / B)];
+                    if (here.empty() || keepV[V(x, y)]) continue;
+                    // the place looked at, shaken by up to a vertex and a half so the river wanders
+                    const double sx = x + (Fbm(seed ^ 0x5177ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
+                    const double sy = y + (Fbm(seed ^ 0x5178ull, x / 11.0, y / 11.0, 3) - 0.5) * 3.0;
+                    // how far outside the nearest river's water (0 or less: in it)
+                    double out = 1e9;
+                    for (uint32_t r : here)
+                    {
+                        const Reach& R = reaches[r];
+                        const double dx = R.bx - R.ax, dy = R.by - R.ay, len2 = dx * dx + dy * dy;
+                        const double t = len2 > 0 ? std::clamp(((sx - R.ax) * dx + (sy - R.ay) * dy) / len2, 0.0, 1.0) : 0.0;
+                        const double ex = R.ax + dx * t - sx, ey = R.ay + dy * t - sy;
+                        out = std::min(out, std::sqrt(ex * ex + ey * ey) - R.half);
+                        if (out <= 0) break;
+                    }
+                    uint8_t& hv = L.heights[V(x, y)];
+                    if (out <= 0) { hv = 0; riverV[V(x, y)] = 1; }
+                    // its valley: the land falls gently to the water over seven vertices, not in a cliff
+                    else if (hv && out < 7.0) hv = uint8_t(std::min<double>(hv, 5.0 + out * 6.0));
+                }
+        }
+        else
         {
             const int rivers = int("\0\1\1\1\2\2\1\0"[Mix(seed ^ 0x7177ull) & 7]);     // 0-2, one most often
             for (int r = 0; r < rivers; r++)
@@ -1288,6 +1469,21 @@ namespace wow::procmap
         }
 
         // ---- phase 6: each cell's class ----
+        // (mapgen=4, round 643) the land build sites' ground, kept from roads and paving (a boat yard's, types 39-41,
+        // stands at the water and is left as it is)
+        std::vector<uint8_t> siteC;
+        if (q.version >= 4 && !q.sites.empty())
+        {
+            siteC.assign(roadC.size(), 0);
+            for (const auto& s : q.sites)
+            {
+                if (s[2] >= 0x27 && s[2] <= 0x29) continue;
+                const double sx = s[0] / cellWorld, sy = s[1] / cellWorld;
+                for (int y = std::max(0, int(sy - 3)); y <= std::min(CH - 1, int(sy + 3)); y++)
+                    for (int x = std::max(0, int(sx - 3)); x <= std::min(CW - 1, int(sx + 3)); x++)
+                        if (std::abs(x + 0.5 - sx) <= 2.5 && std::abs(y + 0.5 - sy) <= 2.5) siteC[C(x, y)] = 1;
+            }
+        }
         std::vector<int> waterDist(roadC.size(), 1 << 20);
         {
             std::vector<int> queue;
@@ -1316,7 +1512,7 @@ namespace wow::procmap
                 const int a = L.heights[V(x, y)], b = L.heights[V(x + 1, y)], c = L.heights[V(x, y + 1)], d = L.heights[V(x + 1, y + 1)];
                 const uint8_t slope = landmaker::SlopeNibble(a, b, c, d, L.heightScale);
                 if (wetCell(x, y)) { const int wd = waterDist[C(x, y)]; k = wd <= 1 ? 3 : wd <= 4 ? 2 : 1; }
-                else if (roadC[C(x, y)]) k = 10;
+                else if (roadC[C(x, y)] && (siteC.empty() || !siteC[C(x, y)])) k = 10;
                 else
                 {
                     bool byWater = false, byRiver = false;
@@ -1337,7 +1533,7 @@ namespace wow::procmap
                     for (size_t c = 0; c < centres.size() && !town; c++)
                         town = std::hypot(centres[c].first - x, centres[c].second - y) < centreR[c] * 0.9;
                     keep |= town;
-                    if (settleC[C(x, y)] == 2) k = 10;          // (a town's lot, paved)
+                    if (settleC[C(x, y)] == 2 && (siteC.empty() || !siteC[C(x, y)])) k = 10;          // (a town's lot, paved)
                     else if (byWater) k = byRiver ? 13 : 12;
                     else if (settleC[C(x, y)] == 1)               // (a building's ground: grass)
                     {
@@ -1381,7 +1577,17 @@ namespace wow::procmap
                     if (Fbm(seed ^ 0x7EE5ull, x / 22.0, y / 22.0, 3) > 0.60) woods.push_back({ x, y });
                     else if (Unit(Mix(seed ^ 0x51A6ull ^ C(x, y))) < 0.0015) woods.push_back({ x, y });   // lone ones
                 }
-            const double p = woods.empty() ? 0 : std::clamp(480.0 / double(woods.size()), 0.04, 0.5);
+            // (mapgen=4, round 643) as many as the originals have for the dry land (13.8 to 1,000 dry cells,
+            // wowdump --mapgen-check), not about 480 whatever the map's size
+            double want = 480.0;
+            if (q.version >= 4)
+            {
+                int dryCells = 0;
+                for (int y = 0; y < CH; y++)
+                    for (int x = 0; x < CW; x++) dryCells += wetCell(x, y) ? 0 : 1;
+                want = dryCells * 13.8 / 1000.0;
+            }
+            const double p = woods.empty() ? 0 : std::clamp(want / double(woods.size()), 0.04, 0.5);
             const int treesBefore = int(m.scenery.size());
             for (const auto& [x, y] : woods)
             {

@@ -28,7 +28,9 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 3;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks)
+    constexpr int Version = 5;     // (round 641: 2, the settlements and landmarks; round 642: 3, the ways in joined broadly, the railways, the docks;
+                                   // round 643: 4, the build sites clear of roads, the woods as dense as the originals';
+                                   // round 644: 5, the earth's own rivers where the war map has them)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -63,8 +65,16 @@ namespace wow::procmap
     {
         int x0 = 0, y0 = 0, width = 0, height = 0;  // the war map pixels it covers
         std::vector<uint8_t> land, relief, ours;    // width x height (ours: the sector's own pixel)
+        // (round 644, phase 2) the earth's rivers under it (AddRivers): each pixel's flow (0 none, 1-3 wider
+        // downstream) and the way it runs on, 1-8 the neighbour (x + RiverDx[d-1], y + RiverDy[d-1]), 0 none
+        std::vector<uint8_t> river, riverWay;
         bool Empty() const { return width < 2 || height < 2; }
+        bool HasRivers() const;
     };
+    inline constexpr int RiverDx[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, RiverDy[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+    // (round 644) the earth's river layer (warmap::RiverFlow, w x h: flow and each pixel's next pixel down, its index
+    // in the earth) cut out for a frame
+    void AddRivers(Frame& frame, std::span<const uint8_t> flow, std::span<const int32_t> down, int w, int h);
     // the frame of `sector` on an earth of w x h pixels (labels: each pixel's sector, 0 the sea; relief as Geography's),
     // for a battle map `aspect` times as wide as it's high; the pixels off the canvas are sea
     Frame FrameOf(std::span<const uint8_t> labels, std::span<const uint8_t> relief, int w, int h, int sector, double aspect, double margin = 1.15);
@@ -95,6 +105,9 @@ namespace wow::procmap
         // (round 642, mapgen=3) the railways the battle map lays on it (railways::Plan, world units): kept clear of
         // buildings and woods, carried over water on a railway bridge or an embankment
         std::vector<std::vector<std::pair<double, double>>> rails;
+        // (round 643, mapgen=4) the computer player's build sites (world x, y and the building's type): a land site's
+        // ground is never road or paving (Landscape::CanBuildAt refuses those), so a road ends beside a base
+        std::vector<std::array<int, 3>> sites;
     };
 
     struct Made
@@ -117,4 +130,26 @@ namespace wow::procmap
     IndexedImage MiniMap(const landmaker::Land& land, const Terrain& original, const IndexedImage& mini);
     // the classes' shares of a land's cells (percent), for the checks
     std::array<double, 16> ClassShares(const landmaker::Land& land);
+
+    // (phase 1, round 643) what --mapgen-check measures of a battle map, original or made, to set the made ones beside
+    // the 30 originals' range: the ground's shares, the woods and buildings for the dry land, how much of the dry land
+    // is one piece, how steep it is
+    enum Measure : int
+    {
+        MWater,         // % of cells water (classes 1-3)
+        MGrass,         // % grass, meadow and brown ground (4, 5, 7, 15)
+        MFields,        // % fields and heath (6, 14)
+        MRock,          // % crags and impassable rock (8, 9)
+        MRoads,         // % roads and paving (10)
+        MShore,         // % beach and banks (12, 13)
+        MTrees,         // tree circles (0xD0-0xDF) to 1,000 dry cells
+        MBuildings,     // buildings (230-279 but the lamps) to 1,000 dry cells
+        MMainLand,      // % of the dry vertices in the largest piece of dry land
+        MSlope,         // the dry cells' mean slope (the ATM's high nibble)
+        MeasureCount
+    };
+    const char* MeasureName(int measure);
+    std::array<double, MeasureCount> MeasureMap(const landmaker::Land& land, const std::vector<SceneryObject>& scenery);
+    // an original map's (its CLS and ATM, Terrain::Load's) as a Land, for MeasureMap
+    landmaker::Land LandOf(const Terrain& t);
 }

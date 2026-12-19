@@ -112,7 +112,7 @@ namespace wow::warmap
         return out;
     }
 
-    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h)
+    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h, std::vector<int32_t>* downstream)
     {
         const size_t n = size_t(w) * size_t(h);
         std::vector<uint32_t> acc(n, 0);
@@ -164,6 +164,7 @@ namespace wow::warmap
             acc[*it] += 1;
             if (to[*it] >= 0 && land[size_t(to[*it])]) acc[size_t(to[*it])] += acc[*it];
         }
+        if (downstream) *downstream = std::move(to);
         return acc;
     }
 
@@ -294,21 +295,17 @@ namespace wow::warmap
         return out;
     }
 
-    std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
+    std::vector<float> BroadRelief(const Geography& g)
     {
         const int W = g.width, H = g.height;
-        std::vector<uint8_t> out(size_t(W) * size_t(H));
-        if (g.relief.size() < out.size() || g.labels.size() < out.size() || c.land.empty() || c.sea.empty()) return out;
-        auto relief = [&](int x, int y) {
-            x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
-            return double(g.relief[size_t(y) * size_t(W) + size_t(x)]);
-        };
+        const size_t n = size_t(W) * size_t(H);
+        if (W <= 0 || H <= 0 || g.relief.size() < n) return {};
         // the relief blurred (two box passes of 5 pixels each way): its broad hills light the land, the relief's own
         // grain only a little over them, so the shading reads as hills rather than as a crinkled sheet
-        std::vector<float> broad(out.size());
+        std::vector<float> broad(n);
         {
-            std::vector<float> tmp(out.size());
-            for (size_t i = 0; i < out.size(); i++) broad[i] = float(g.relief[i]);
+            std::vector<float> tmp(n);
+            for (size_t i = 0; i < n; i++) broad[i] = float(g.relief[i]);
             const int r = 5;
             for (int pass = 0; pass < 2; pass++)
             {
@@ -338,29 +335,72 @@ namespace wow::warmap
                 }
             }
         }
+        return broad;
+    }
+
+    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broadIn)
+    {
+        RiverLayer out;
+        const int W = g.width, H = g.height;
+        const size_t n = size_t(W) * size_t(H);
+        if (riverArea <= 0 || W <= 0 || H <= 0 || g.relief.size() < n || g.labels.size() < n) return out;
+        std::vector<float> own;
+        if (!broadIn || broadIn->size() < n) { own = BroadRelief(g); broadIn = &own; }
+        const std::vector<float>& broad = *broadIn;
+        std::vector<uint8_t> isLand(n);
+        for (size_t i = 0; i < n; i++) isLand[i] = g.labels[i] != 0 ? 1 : 0;
+        std::vector<float> field(n);
+        for (size_t i = 0; i < n; i++) field[i] = broad[i] * 0.85f + float(g.relief[i]) * 0.15f;
+        std::vector<int32_t> to;
+        const auto acc = Drainage(field, isLand, W, H, &to);
+        out.flow.assign(n, 0);
+        out.down.assign(n, -1);
+        const uint32_t a = uint32_t(riverArea);
+        for (size_t i = 0; i < n; i++)
+        {
+            if (!isLand[i] || acc[i] < a) continue;
+            out.flow[i] = acc[i] >= a * 16 ? 3 : acc[i] >= a * 4 ? 2 : 1;
+            out.down[i] = to.size() > i ? to[i] : -1;
+        }
+        return out;
+    }
+
+    int BattleRiverArea(const Geography& g)
+    {
+        uint64_t land = 0;
+        for (uint8_t l : g.labels) land += l != 0;
+        return int(std::max<uint64_t>(2000, land / uint64_t(std::max(1, g.count)) / 6));
+    }
+
+    std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
+    {
+        const int W = g.width, H = g.height;
+        std::vector<uint8_t> out(size_t(W) * size_t(H));
+        if (g.relief.size() < out.size() || g.labels.size() < out.size() || c.land.empty() || c.sea.empty()) return out;
+        auto relief = [&](int x, int y) {
+            x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
+            return double(g.relief[size_t(y) * size_t(W) + size_t(x)]);
+        };
+        const std::vector<float> broad = BroadRelief(g);
         auto smooth = [&](int x, int y) {
             x = std::clamp(x, 0, W - 1); y = std::clamp(y, 0, H - 1);
             return double(broad[size_t(y) * size_t(W) + size_t(x)]);
         };
-        // (round 525) the rivers: the land's drainage over the broad relief
+        // (round 525) the rivers: the land's drainage over the broad relief (RiverFlow), each river pixel one to three
+        // wide downstream
         std::vector<uint8_t> river;
-        if (look.riverArea > 0)
+        if (look.riverArea != 0)
         {
-            std::vector<uint8_t> isLand(out.size());
-            for (size_t i = 0; i < out.size(); i++) isLand[i] = g.labels[i] != 0 ? 1 : 0;
-            std::vector<float> field(out.size());
-            for (size_t i = 0; i < out.size(); i++) field[i] = broad[i] * 0.85f + float(g.relief[i]) * 0.15f;
-            const auto acc = Drainage(field, isLand, W, H);
+            const RiverLayer layer = RiverFlow(g, look.riverArea < 0 ? BattleRiverArea(g) : look.riverArea, &broad);
             river.assign(out.size(), 0);
-            const uint32_t a = uint32_t(look.riverArea);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
-                    const size_t i = size_t(y) * size_t(W) + size_t(x);
-                    if (acc[i] < a) continue;
-                    const int r = acc[i] >= a * 16 ? 1 : 0;     // (wider downstream)
-                    for (int yy = y - r; yy <= y + r + (acc[i] >= a * 4 ? 1 : 0); yy++)
-                        for (int xx = x - r; xx <= x + r + (acc[i] >= a * 4 ? 1 : 0); xx++)
+                    const uint8_t f = layer.flow[size_t(y) * size_t(W) + size_t(x)];
+                    if (!f) continue;
+                    const int r = f >= 3 ? 1 : 0, extra = f >= 2 ? 1 : 0;
+                    for (int yy = y - r; yy <= y + r + extra; yy++)
+                        for (int xx = x - r; xx <= x + r + extra; xx++)
                             if (xx >= 0 && yy >= 0 && xx < W && yy < H) river[size_t(yy) * size_t(W) + size_t(xx)] = 1;
                 }
         }

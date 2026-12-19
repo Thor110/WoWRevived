@@ -15,6 +15,7 @@
 #include "core/SaveGame.h"
 #include "core/CivilWar.h"
 #include "frontend/ResearchScreen.h"
+#include "warmap/EarthPaint.h"
 #include "warmap/WarMap.h"
 #include "battlemap/BattleMap.h"
 #include "core/ObjOjd.h"
@@ -3957,6 +3958,15 @@ namespace wow
                     if (bw > 16 && bh > 16)
                     {
                         frame = procmap::FrameOf(geo.labels, geo.relief, geo.width, geo.height, b.sector, double(bw - 1) / double(bh - 1));
+                        // (round 644, mapgen=5, phase 2) the earth's rivers under it, worked out once for the earth
+                        if ((playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 5)
+                        {
+                            static std::string riversOf;
+                            static warmap::RiverLayer rivers;
+                            const std::string key = geo.line + "/" + std::to_string(geo.width) + "x" + std::to_string(geo.height);
+                            if (riversOf != key) { rivers = warmap::RiverFlow(geo, warmap::BattleRiverArea(geo)); riversOf = key; }
+                            procmap::AddRivers(frame, rivers.flow, rivers.down, geo.width, geo.height);
+                        }
                         std::vector<int> around;
                         for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++) around.push_back(*nb);
                         ways = procmap::WaysIn(geo.labels, geo.width, geo.height, frame, b.sector, around, bw, bh, s32(36));
@@ -4034,7 +4044,11 @@ namespace wow
                         for (int f = 0; f < 2; f++)
                         {
                             const std::vector<WarMap::AiSite> sites = map->FactionSitesIn(f, b.sector);
-                            for (const WarMap::AiSite& a : sites) q.keepDry.push_back({ a.x, a.y, 4 });
+                            for (const WarMap::AiSite& a : sites)
+                            {
+                                q.keepDry.push_back({ a.x, a.y, 4 });
+                                q.sites.push_back({ a.x, a.y, a.type });     // (round 643, mapgen=4: no road across it)
+                            }
                             if (!sites.empty()) q.roadEnds.push_back({ sites.front().x, sites.front().y });
                         }
                         procmap::Made m = procmap::Make(q);

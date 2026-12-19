@@ -72,6 +72,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <tuple>
 #include <vector>
 #include <string>
 
@@ -563,7 +564,7 @@ int main(int argc, char** argv)
         }
         // (round 640) --mapgen-earth <game> <earth seed> <sectors> <outdir>: an earth made from the seed and, for each of
         // its sectors, its procedural battle map matching it (landmatch=1): sNN.cls/.atm, and sNN-frame.pgm the earth's
-        // land under it (white land, grey the sector's own, black sea), to set beside the map
+        // land under it (white land, grey the sector's own, black sea; round 644: dark grey its rivers), to set beside the map
         if (first == "--mapgen-earth" && argc == 6)
         {
             const fs::path game = argv[2];
@@ -601,6 +602,24 @@ int main(int argc, char** argv)
                 q.heightScale = int32_t(t.header[11]);
                 q.coastal = !g->landlocked[size_t(sector)];
                 q.frame = wow::procmap::FrameOf(g->labels, g->relief, g->width, g->height, sector, double(t.width - 1) / double(t.height - 1));
+                if (q.version >= 5)     // (round 644) the earth's rivers under it
+                {
+                    static const wow::warmap::Geography* riversOf = nullptr;
+                    static wow::warmap::RiverLayer rivers;
+                    if (riversOf != &*g)
+                    {
+                        const char* area = std::getenv("WOWENGINE_RIVERAREA");     // (to try another; the game's is fixed)
+                        rivers = wow::warmap::RiverFlow(*g, area ? std::atoi(area) : wow::warmap::BattleRiverArea(*g));
+                        riversOf = &*g;
+                        if (std::getenv("WOWENGINE_MAPGEN_OUT"))
+                        {
+                            size_t landPx = 0;
+                            for (uint8_t l : g->labels) landPx += l != 0;
+                            std::printf("(earth %d x %d, %zu land pixels, %d sectors, rivers at %d)\n", g->width, g->height, landPx, g->count, area ? std::atoi(area) : wow::warmap::BattleRiverArea(*g));
+                        }
+                    }
+                    wow::procmap::AddRivers(q.frame, rivers.flow, rivers.down, g->width, g->height);
+                }
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
@@ -617,12 +636,243 @@ int main(int argc, char** argv)
                 put(out / (std::string(name) + ".atm"), m.atm);
                 std::string pgm = "P5 " + std::to_string(q.frame.width) + " " + std::to_string(q.frame.height) + " 255\n";
                 std::vector<uint8_t> bytes(pgm.begin(), pgm.end());
-                for (size_t i = 0; i < q.frame.land.size(); i++) bytes.push_back(q.frame.ours[i] ? 160 : q.frame.land[i] ? 255 : 0);
+                for (size_t i = 0; i < q.frame.land.size(); i++) bytes.push_back(i < q.frame.river.size() && q.frame.river[i] ? 60 : q.frame.ours[i] ? 160 : q.frame.land[i] ? 255 : 0);
                 put(out / (std::string(name) + "-frame.pgm"), bytes);
                 const auto sh = wow::procmap::ClassShares(m.land);
                 std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d\n", name, land, t.width, t.height,
                             q.frame.width, q.frame.height, q.frame.x0, q.frame.y0, q.coastal ? ", coast" : "", sh[1] + sh[2] + sh[3], m.rivers, m.roads, m.trees, m.joined);
             }
+            return 0;
+        }
+        // (round 643, docs/PROCEDURAL-MAPS.md phase 1) --mapgen-check <game> <earth seed> <sectors>: the 30 original maps
+        // measured (procmap::MeasureMap: the ground's shares, woods and buildings to the dry land, the main land, the
+        // slope), their range for each measure, then each of the earth's procedural maps (lands=5, landmatch=1, its
+        // railways from its first three ways in) measured and marked '!' where it's outside the originals' range widened
+        // by a tenth of it each way; the last line counts them. WOWENGINE_MAPGEN=<n> makes them with an earlier generator.
+        if (first == "--mapgen-check" && argc == 5)
+        {
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            auto obj = findCi(game, "OBJ.ojd");
+            auto datDir = findCi(game, "DAT");
+            if (!mapsFile || !obj || !datDir) { std::fprintf(stderr, "MAPS\\MAPS.WoW, DAT or OBJ.ojd not found in %s\n", argv[2]); return 1; }
+            const std::vector<uint8_t> objBytes = ReadFile(obj->string());
+            const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            const auto units = wow::ObjOjd::LoadUnits(objBytes);
+            // (phase 11) the computer player's build sites, both sides', on each original sector's map (AI.ojd)
+            std::map<int, std::vector<wow::AiRule>> siteRules;
+            if (auto ai = findCi(game, "AI.ojd"))
+            {
+                const wow::AiTable table = wow::AiTable::Load(ReadFile(ai->string()));
+                for (int f = 0; f < 2; f++)
+                    for (const auto& [sec, rules] : table.rules[f]) siteRules[sec].insert(siteRules[sec].end(), rules.begin(), rules.end());
+            }
+            // the share of a sector's sites its building may go on (WarMap::SiteRoom's ground test: Landscape::CanBuildAt
+            // over its square), -1 with no sites
+            auto sitesBuildable = [&](const wow::Terrain& t, int sec) -> double {
+                auto r = siteRules.find(sec);
+                if (r == siteRules.end() || r->second.empty()) return -1;
+                const wow::Landscape land = wow::Landscape::Create(t);
+                const int cell = std::max(1, int(land.Cell()));
+                int ok = 0;
+                for (const wow::AiRule& rule : r->second)
+                {
+                    const int type = rule.words[0], x = int16_t(rule.words[1]), y = int16_t(rule.words[2]);
+                    auto u = units.find(type);
+                    const int half46 = u == units.end() ? 8 : u->second.currentHitPoints;
+                    const int size = ((2 * half46) + 14) & ~15;
+                    const int tx = int((int64_t(x) << 16) / cell), ty = int((int64_t(y) << 16) / cell);
+                    const int hv = int(((int64_t(size) << 16) / cell + 1) / 2);
+                    if (land.CanBuildAt(tx - hv, ty - hv, tx + hv, ty + hv, type >= 0x27 && type <= 0x29)) ok++;
+                }
+                return ok * 100.0 / double(r->second.size());
+            };
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            constexpr int N = wow::procmap::MeasureCount + 1;     // and the sites' share
+            const int Sites = wow::procmap::MeasureCount;
+            auto name = [&](int k) { return k == Sites ? "sites%" : wow::procmap::MeasureName(k); };
+            std::array<double, N> lo, hi, sumO{}, sumM{};
+            std::array<int, N> countO{}, countM{};
+            int madeCount = 0;
+            lo.fill(1e18);
+            hi.fill(-1e18);
+            std::printf("%-10s", "map");
+            for (int k = 0; k < N; k++) std::printf(" %14s", name(k));
+            std::printf("\n");
+            int originals = 0;
+            for (int sector = 1; sector <= 30; sector++)
+            {
+                auto m = sectorMaps.find(sector);
+                auto nsbPath = findCi(*datDir, std::to_string(sector) + ".nsb");
+                if (m == sectorMaps.end()) continue;
+                std::string file = m->second;
+                const size_t slash = file.find_last_of("\\/");
+                if (slash != std::string::npos) file = file.substr(slash + 1);
+                const std::string base = file.substr(0, file.rfind('.'));
+                auto cls = entry(base + ".cls"), atm = entry(base + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+                std::vector<wow::SceneryObject> list;
+                if (nsbPath) list = wow::LoadScenery(ReadFile(nsbPath->string()));
+                const auto mv = wow::procmap::MeasureMap(wow::procmap::LandOf(t), list);
+                std::array<double, N> v{};
+                std::copy(mv.begin(), mv.end(), v.begin());
+                v[size_t(Sites)] = sitesBuildable(t, sector);
+                std::printf("original%02d", sector);
+                for (int k = 0; k < N; k++)
+                {
+                    if (v[size_t(k)] < 0) { std::printf(" %14s", "-"); continue; }
+                    std::printf(" %14.1f", v[size_t(k)]);
+                    sumO[size_t(k)] += v[size_t(k)];
+                    countO[size_t(k)]++;
+                    lo[size_t(k)] = std::min(lo[size_t(k)], v[size_t(k)]);
+                    hi[size_t(k)] = std::max(hi[size_t(k)], v[size_t(k)]);
+                }
+                std::printf("\n");
+                originals++;
+            }
+            if (!originals) { std::fprintf(stderr, "no original maps read\n"); return 1; }
+            std::printf("%-10s", "range");
+            for (int k = 0; k < N; k++) { if (lo[size_t(k)] > hi[size_t(k)]) { lo[size_t(k)] = hi[size_t(k)] = 0; } char r[40]; std::snprintf(r, sizeof r, "%.1f-%.1f", lo[size_t(k)], hi[size_t(k)]); std::printf(" %14s", r); }
+            std::printf("\n");
+            const uint64_t seed = std::strtoull(argv[3], nullptr, 0);
+            const auto g = wow::warmap::GenerateEarth(seed, std::atoi(argv[4]));
+            if (!g) return 1;
+            int inside = 0, all = 0;
+            std::array<int, N> outside{};
+            for (int sector = 1; sector <= g->count; sector++)
+            {
+                char base[16];
+                std::snprintf(base, sizeof base, "land%02d", g->land[size_t(sector)]);
+                auto cls = entry(std::string(base) + ".cls"), atm = entry(std::string(base) + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+                wow::procmap::Request q;
+                q.seed = wow::package::SectorSeed(seed, sector);
+                q.width = t.width;
+                q.height = t.height;
+                q.cell = int32_t(t.header[9]);
+                q.rowStep = int32_t(t.header[10]);
+                q.heightScale = int32_t(t.header[11]);
+                q.coastal = !g->landlocked[size_t(sector)];
+                if (const char* gen = std::getenv("WOWENGINE_MAPGEN")) q.version = std::atoi(gen);
+                q.frame = wow::procmap::FrameOf(g->labels, g->relief, g->width, g->height, sector, double(t.width - 1) / double(t.height - 1));
+                if (q.version >= 5)     // (round 644) the earth's rivers under it
+                {
+                    static const wow::warmap::Geography* riversOf = nullptr;
+                    static wow::warmap::RiverLayer rivers;
+                    if (riversOf != &*g)
+                    {
+                        const char* area = std::getenv("WOWENGINE_RIVERAREA");     // (to try another; the game's is fixed)
+                        rivers = wow::warmap::RiverFlow(*g, area ? std::atoi(area) : wow::warmap::BattleRiverArea(*g));
+                        riversOf = &*g;
+                        if (std::getenv("WOWENGINE_MAPGEN_OUT"))
+                        {
+                            size_t landPx = 0;
+                            for (uint8_t l : g->labels) landPx += l != 0;
+                            std::printf("(earth %d x %d, %zu land pixels, %d sectors, rivers at %d)\n", g->width, g->height, landPx, g->count, area ? std::atoi(area) : wow::warmap::BattleRiverArea(*g));
+                        }
+                    }
+                    wow::procmap::AddRivers(q.frame, rivers.flow, rivers.down, g->width, g->height);
+                }
+                std::vector<int> around;
+                for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
+                std::vector<std::array<int, 2>> places;
+                for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
+                {
+                    q.keepDry.push_back({ w.landX, w.landY, 6 });
+                    q.roadEnds.push_back({ w.landX, w.landY });
+                    if (q.coastal && w.boat) q.boatEntries.push_back({ w.boatX, w.boatY });
+                    if (places.size() < 3) places.push_back({ w.landX, w.landY });
+                }
+                // the borrowed map's build sites kept dry and level, as the game does (FrontEnd: FactionSitesIn)
+                const int borrowed = g->land[size_t(sector)];
+                if (auto r = siteRules.find(borrowed); r != siteRules.end())
+                    for (const wow::AiRule& rule : r->second)
+                    {
+                        q.keepDry.push_back({ int16_t(rule.words[1]), int16_t(rule.words[2]), 4 });
+                        q.sites.push_back({ int16_t(rule.words[1]), int16_t(rule.words[2]), int(rule.words[0]) });
+                    }
+                const wow::Landscape here = wow::Landscape::Create(t);
+                for (const auto& line : wow::railways::PlanFromPlaces(q.seed, places, here.WorldWidth(), double((int64_t(here.Height()) * here.Cell()) >> 16)))
+                {
+                    std::vector<std::pair<double, double>> pts;
+                    for (const auto& pt : line.points) pts.push_back({ pt[0], pt[1] });
+                    q.rails.push_back(std::move(pts));
+                }
+                const wow::procmap::Made made = wow::procmap::Make(q);
+                if (const char* outDir = std::getenv("WOWENGINE_MAPGEN_OUT"))
+                {
+                    // (a developer's) each made map's files, sNN.cls/.atm and its buildings, to look at
+                    char nm[16];
+                    std::snprintf(nm, sizeof nm, "s%02d", sector);
+                    const std::string o = std::string(outDir) + "/" + nm;
+                    auto put = [](const std::string& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
+                    put(o + ".cls", made.cls);
+                    put(o + ".atm", made.atm);
+                    if (FILE* f = std::fopen((o + "-buildings.txt").c_str(), "w"))
+                    {
+                        for (const auto& ob : made.scenery) if ((ob.type >= 230 && ob.type <= 279) || (ob.type >= 445 && ob.type <= 447)) std::fprintf(f, "%d at %.1f,%.1f\n", ob.type, ob.x / 20.0, ob.y / 20.0);
+                        std::fclose(f);
+                    }
+                    if (FILE* f = std::fopen((o + "-sites.txt").c_str(), "w"))
+                    {
+                        for (const auto& st : q.sites) std::fprintf(f, "%d at %.1f,%.1f\n", st[2], st[0] / 20.0, st[1] / 20.0);
+                        std::fclose(f);
+                    }
+                    std::printf("(%s: %d x %d)\n", nm, made.land.width, made.land.height);
+                }
+                const auto mv = wow::procmap::MeasureMap(made.land, made.scenery);
+                std::array<double, N> v{};
+                std::copy(mv.begin(), mv.end(), v.begin());
+                v[size_t(Sites)] = sitesBuildable(wow::Terrain::Load(made.cls, made.atm), borrowed);
+                std::printf("made%02d    ", sector);
+                madeCount++;
+                for (int k = 0; k < N; k++)
+                {
+                    if (v[size_t(k)] < 0) { std::printf(" %14s", "-"); continue; }
+                    sumM[size_t(k)] += v[size_t(k)];
+                    countM[size_t(k)]++;
+                    if (k == Sites)
+                    {
+                        // the sites: every one usable (the originals manage about three in four)
+                        all++;
+                        if (v[size_t(k)] >= 100.0) inside++; else outside[size_t(k)]++;
+                        std::printf(" %13.1f%c", v[size_t(k)], v[size_t(k)] >= 100.0 ? ' ' : '!');
+                        continue;
+                    }
+                    const double span = hi[size_t(k)] - lo[size_t(k)], x = v[size_t(k)];
+                    const bool ok = x >= lo[size_t(k)] - span * 0.1 && x <= hi[size_t(k)] + span * 0.1;
+                    all++;
+                    if (ok) inside++; else outside[size_t(k)]++;
+                    std::printf(" %13.1f%c", x, ok ? ' ' : '!');
+                }
+                std::printf("\n");
+            }
+            // the means, the originals' and the made maps', side by side
+            (void)madeCount;
+            for (const auto& [label, sum, count] : { std::tuple{ "originals", &sumO, &countO }, std::tuple{ "made", &sumM, &countM } })
+            {
+                std::printf("%-10s", (std::string(label) + "~").c_str());
+                for (int k = 0; k < N; k++) std::printf(" %14.1f", (*count)[size_t(k)] ? (*sum)[size_t(k)] / (*count)[size_t(k)] : 0.0);
+                std::printf("\n");
+            }
+            std::printf("%d of %d measures within the %d originals' range", inside, all, originals);
+            for (int k = 0; k < N; k++) if (outside[size_t(k)]) std::printf(", %s %d out", name(k), outside[size_t(k)]);
+            std::printf("\n");
             return 0;
         }
         if (first == "--mapgen-survey" && argc == 5)

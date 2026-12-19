@@ -8,6 +8,52 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-644 (round 644, v0.3.5 update 644)
+
+The war map's rivers are the battle maps' rivers (phase 2 begun; the owner: "yes move on to the procedural work next finish it up").
+
+- **One set of rivers for both views** (`mapgen=5`, the new default, with Match the war map on): the earth's rivers
+  are worked out once from its hills (every hollow filled so each runs to the sea, as round 525's rivers on the war
+  map are) and each procedural battle map carves the ones under it, along the same course, wider downstream,
+  wandering a little, in a gentle valley rather than a cut. A map has no rivers of its own any more, so two
+  neighbours' maps have the same river where it crosses their border, and a river on the war map is on the battle
+  map. A battle map has a river or two (a river needs a sixth of a sector's land draining through it on the average,
+  whatever the earth's size).
+- **The war map shows them**: on such an earth the war map draws those rivers unless `[Modern] "Rivers on made
+  earths"` asks for others (the setting's 0 now means "the battle maps' rivers" there).
+- Measured against the originals (`wowdump --mapgen-check`, two earths of 12 and 20 sectors): every ground and woods
+  measure within the originals' range, as with `mapgen=4`.
+- Lines written before keep their map (`mapgen=1`-`4`); without Match the war map, nothing changes.
+- Underneath: `warmap::RiverFlow` (the drainage and each pixel's way down), `BroadRelief`, `BattleRiverArea`;
+  `procmap::AddRivers`, `Frame::river`; `--mapgen-earth`'s frame pictures show the rivers; a test that the earth's
+  river is carried onto the map and nowhere else.
+
+## WoWEngine-update-643 (round 643, v0.3.5 update 643)
+
+The procedural maps measured against the originals, kept the same on every machine, and their bases' ground kept
+clear (the owner: "yes move on to the procedural work next finish it up").
+
+- **Measured against the originals** (phase 1): `wowdump --mapgen-check <game> <earth seed> <sectors>` measures the
+  30 original maps (water, grass, fields, rock, roads, shore, trees and buildings to the dry land, how much of the
+  dry land is one piece, the slope, and how many of the computer player's build sites its buildings fit on), then an
+  earth's procedural maps, marking each measure outside the originals' range, and prints both sets' averages. Three
+  earths of 12-16 sectors: every ground and woods measure within the originals' range.
+- **Bases' ground** (`mapgen=4`, the new default): no road or town paving is laid across a computer player's build
+  site (the game won't build on road), so roads end beside a base. The sites a building fits on: 97% on made maps
+  against 77% on the originals (the rest are at a map's edge or in the war map's sea, where the game already moves
+  them).
+- **Woods as dense as the originals'**: as many tree circles as the originals have for the dry land (13.8 to 1,000
+  dry cells), so a small map isn't crowded and a large one isn't bare (before: about 480 whatever the size).
+- **The same map on every machine** (phase 15): each generator's maps (1-4) are pinned whole in the tests (heights,
+  classes, painted ground, scenery), which the Windows, macOS and Linux builds all run; a network battle's check
+  takes in the land it began on, so two machines that somehow made different maps are told at once (out of step)
+  rather than drifting apart later. Replays and records are unchanged.
+- In the arena (the computer on both sides, six seeds), `mapgen=4` maps decide four battles as `mapgen=3` did three;
+  the two left undecided are undecided on the original maps too.
+- Lines written before keep their map (`mapgen=1`-`3`).
+- Underneath: `procmap::MeasureMap`, `LandOf`, `Request::sites`; `BattleMap::LandHash`; `--mapgen-check` (and
+  `WOWENGINE_MAPGEN_OUT` for its maps' files); a test pinning each generator and checking a site's ground.
+
 ## WoWEngine-update-642 (round 642, v0.3.5 update 642)
 
 The rest of the settlements phase, one by one (the owner: "work through each one bye one until done", after round 641 named the causeway, railways,

@@ -1572,7 +1572,7 @@ TEST("procmap: ways in on the main land, railways kept clear and bridged, docks 
         return q;
     };
     CHECK_EQ(request(1).version, wow::procmap::Version);
-    CHECK_EQ(wow::procmap::Version, 3);
+    CHECK(wow::procmap::Version >= 3);
     int docks = 0, railBridges = 0, embankments = 0;
     // (13, 17 and 22 have a town by the sea, so docks; the others' towns stand inland)
     for (const uint64_t seed : { 1, 2, 3, 4, 5, 13, 17, 22 })
@@ -1653,4 +1653,156 @@ TEST("procmap: ways in on the main land, railways kept clear and bridged, docks 
     const wow::procmap::Made without = wow::procmap::Make(q2);
     CHECK(with.cls == without.cls);
     CHECK_EQ(with.necks + with.railBridges + with.embankments + with.docks, 0);
+}
+
+// (round 643, docs/PROCEDURAL-MAPS.md phases 1 and 15) each generator's maps pinned whole (the heights, classes, painted
+// CLS and scenery), so a machine that made another map from the same line (the Windows, macOS and Linux builds all run
+// these) or a change that didn't raise procmap::Version shows here; and the measures --mapgen-check sets beside the
+// originals'
+TEST("procmap: every generator's maps the same bits everywhere; the measures (round 643)")
+{
+    auto request = [](int version) {
+        wow::procmap::Request q;
+        q.seed = 0x5EED643;
+        q.width = 97;
+        q.height = 81;
+        q.coastal = true;
+        q.version = version;
+        const int cell = 20;
+        q.keepDry = { { 8 * cell, 40 * cell, 6 }, { 88 * cell, 40 * cell, 6 } };
+        q.roadEnds = { { 8 * cell, 40 * cell }, { 88 * cell, 40 * cell } };
+        q.boatEntries = { { 48 * cell, 78 * cell } };
+        std::vector<std::pair<double, double>> line;
+        for (double x = 2 * cell; x <= 94 * cell; x += 30) line.push_back({ x, 30.0 * cell });
+        q.rails.push_back(line);
+        // a build site on the way between the two ways in (mapgen=4: no road across its ground)
+        q.keepDry.push_back({ 48 * cell, 40 * cell, 4 });
+        q.sites.push_back({ 48 * cell, 40 * cell, 108 });
+        return q;
+    };
+    {
+        // the road runs past the site, not across it, from mapgen=4; mapgen=3 laid it across
+        auto roadAtSite = [](const wow::procmap::Made& m) {
+            int n = 0;
+            for (int y = 38; y <= 41; y++)
+                for (int x = 46; x <= 49; x++) n += (m.atm[size_t(y) * 96 + size_t(x)] & 15) == 10;
+            return n;
+        };
+        const wow::procmap::Made three = wow::procmap::Make(request(3)), four = wow::procmap::Make(request(4));
+        CHECK(roadAtSite(three) > 0);
+        CHECK_EQ(roadAtSite(four), 0);
+        CHECK(four.roads > 0);
+    }
+    std::vector<uint64_t> got;
+    for (int version = 1; version <= wow::procmap::Version; version++)
+    {
+        const wow::procmap::Made m = wow::procmap::Make(request(version));
+        wow::Hash h;
+        h.Bytes(m.land.heights.data(), m.land.heights.size());
+        h.Bytes(m.atm.data(), m.atm.size());
+        h.Bytes(m.cls.data(), m.cls.size());
+        const std::vector<uint8_t> nsb = wow::WriteScenery(m.scenery);
+        h.Bytes(nsb.data(), nsb.size());
+        got.push_back(h.Value());
+        // the measures: shares that add up, a piece of main land, trees on the dry land
+        const auto v = wow::procmap::MeasureMap(m.land, m.scenery);
+        const double shares = v[wow::procmap::MWater] + v[wow::procmap::MGrass] + v[wow::procmap::MFields] + v[wow::procmap::MRock] +
+                              v[wow::procmap::MRoads] + v[wow::procmap::MShore];
+        CHECK(shares > 90.0 && shares <= 100.01);
+        CHECK(v[wow::procmap::MMainLand] > 90.0);
+        CHECK(v[wow::procmap::MTrees] > 0.0);
+        CHECK(v[wow::procmap::MWater] > 0.0);
+    }
+    // (5, round 644: the same as 4 with no earth under it, its rivers being the earth's)
+    const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
+                                           0x179591a520dbf53bull };
+    CHECK_EQ(got.size(), pinned.size());
+    for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
+    // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
+    wow::landmaker::Land l;
+    l.width = l.height = 3;
+    l.heights = { 0, 0, 9, 0, 0, 9, 9, 9, 9 };
+    l.atm = { 1, 4, 6, 0x2A };
+    std::vector<wow::SceneryObject> s(2);
+    s[0].type = 0xD2;
+    s[1].type = 238;
+    const auto v = wow::procmap::MeasureMap(l, s);
+    CHECK_EQ(v[wow::procmap::MWater], 25.0);
+    CHECK_EQ(v[wow::procmap::MGrass], 25.0);
+    CHECK_EQ(v[wow::procmap::MFields], 25.0);
+    CHECK_EQ(v[wow::procmap::MRoads], 25.0);
+    CHECK(std::abs(v[wow::procmap::MTrees] - 1000.0 / 3.0) < 0.01);
+    CHECK(std::abs(v[wow::procmap::MSlope] - 2.0 / 3.0) < 0.01);
+    CHECK_EQ(v[wow::procmap::MMainLand], 100.0);
+}
+
+// (round 644, docs/PROCEDURAL-MAPS.md phase 2) the earth's rivers on its battle maps: the layer cut out for a frame
+// keeps each river pixel's flow and the way it runs on, and mapgen=5 carves the river along it (and none of its own),
+// so the war map's river is the battle map's
+TEST("procmap: the earth's rivers carried onto the battle map (round 644)")
+{
+    // an earth of 40 x 40 pixels: the sector rows 10-29 west of x 29, other land round it, the sea east of it; a river
+    // along row 20 running east into the sea
+    const int w = 40, h = 40, row = 20;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 2), relief(labels.size(), 90), flow(labels.size(), 0);
+    std::vector<int32_t> down(labels.size(), -1);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            labels[size_t(y) * size_t(w) + size_t(x)] = x >= 29 ? 0 : (y >= 10 && y < 30) ? 3 : 2;
+    for (int x = 0; x < 29; x++)
+    {
+        const size_t i = size_t(row) * size_t(w) + size_t(x);
+        flow[i] = x < 20 ? 1 : 2;
+        down[i] = int32_t(i + 1);
+    }
+    wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.2, 1.0);
+    CHECK(!f.Empty());
+    CHECK(!f.HasRivers());
+    wow::procmap::AddRivers(f, flow, down, w, h);
+    CHECK(f.HasRivers());
+    {
+        const int fx = 5 - f.x0, fy = row - f.y0;
+        CHECK(fx >= 0 && fy >= 0 && fx < f.width && fy < f.height);
+        if (fx >= 0 && fy >= 0 && fx < f.width && fy < f.height)
+        {
+            const size_t i = size_t(fy) * size_t(f.width) + size_t(fx);
+            CHECK_EQ(int(f.river[i]), 1);
+            CHECK_EQ(int(f.riverWay[i]), 1);       // east
+            CHECK_EQ(wow::procmap::RiverDx[f.riverWay[i] - 1], 1);
+        }
+    }
+    auto request = [&](int version) {
+        wow::procmap::Request q;
+        q.seed = 0x5EED644;
+        q.width = 97;
+        q.height = 81;
+        q.coastal = true;
+        q.version = version;
+        q.frame = f;
+        return q;
+    };
+    const wow::procmap::Made five = wow::procmap::Make(request(5));
+    CHECK_EQ(five.rivers, 1);
+    // the river's row on the map: water across it at every column from the west edge to the sea
+    const double rowV = (row - f.y0 + 0.5) / f.height * 80.0;
+    int crossed = 0, columns = 0;
+    for (int x = 2; x < 60; x++)
+    {
+        columns++;
+        bool wet = false;
+        for (int y = int(rowV) - 5; y <= int(rowV) + 5; y++) wet |= five.land.heights[size_t(y) * 97 + size_t(x)] == 0;
+        crossed += wet;
+    }
+    CHECK_EQ(crossed, columns);
+    // and none of its own: far from that row, no water but the sea's (the east)
+    int wetFar = 0;
+    for (int y = 2; y < 81 - 2; y++)
+        for (int x = 2; x < 60; x++)
+            if (std::abs(y - rowV) > 12 && five.land.heights[size_t(y) * 97 + size_t(x)] == 0) wetFar++;
+    CHECK_EQ(wetFar, 0);
+    // the same from the same (every machine), and mapgen=4 ignores the earth's rivers
+    const wow::procmap::Made again = wow::procmap::Make(request(5));
+    CHECK(again.land.heights == five.land.heights && again.atm == five.atm);
+    const wow::procmap::Made four = wow::procmap::Make(request(4));
+    CHECK(four.land.heights != five.land.heights);
 }

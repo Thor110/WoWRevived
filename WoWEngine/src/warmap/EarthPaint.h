@@ -61,7 +61,8 @@ namespace wow::warmap
         double shallows = 90.0;     // (round 526) how far from the coast the sea deepens, in the relief's depth (0-255)
         bool borders = true;        // the sector map's border lines painted darkest (as the layered look paints them)
         // (round 525, 3.1b) rivers: where more than this many pixels of land drain through a pixel, it's a river
-        // (0 none); four times as many, two pixels wide, sixteen times, three
+        // (0 none); four times as many, two pixels wide, sixteen times, three. (Round 644) -1: the battle maps' own
+        // (BattleRiverArea), for an earth whose procedural battle maps carry its rivers
         int riverArea = 0;
         // (round 527, 3.3b) colours painted by hand: each disc moves its pixels' colour towards its own, fading to
         // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
@@ -83,7 +84,22 @@ namespace wow::warmap
     // (round 525) where each pixel of land drains: every pixel's count of the land that flows through it (itself
     // included) down to the sea, over a height field (w x h; 0 for the sea in `land`). The hollows are filled first
     // (a priority flood from the coast), so every pixel of land reaches the sea and a river never stops in a pit
-    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h);
+    // (round 644) and, given `downstream`, each pixel's next pixel down (-1 for the sea and the edge's own)
+    std::vector<uint32_t> Drainage(const std::vector<float>& height, const std::vector<uint8_t>& land, int w, int h,
+                                   std::vector<int32_t>* downstream = nullptr);
+
+    // the relief blurred (two box passes of 5 pixels each way), as the painting lights the land by
+    std::vector<float> BroadRelief(const Geography& g);
+    // (round 644, docs/PROCEDURAL-MAPS.md phase 2) an earth's rivers as a layer both views draw from: each land
+    // pixel's flow (0 none; 1 more than `riverArea` pixels of land drain through it, 2 four times as many, 3 sixteen)
+    // and, for a river's pixel, the pixel it runs on to (a river's last pixel runs into the sea's). The war map paints
+    // them (ReliefLook::riverArea); the procedural battle maps (mapgen=5, landmatch=1) carve them where their frame
+    // has them, at BattleRiverArea whatever the war map shows, so a seed line's battle maps don't hang on a setting
+    struct RiverLayer { std::vector<uint8_t> flow; std::vector<int32_t> down; };
+    RiverLayer RiverFlow(const Geography& g, int riverArea, const std::vector<float>* broad = nullptr);
+    // the area the battle maps' rivers need: a sixth of a sector's land on the average (the earth's land pixels over
+    // its sectors), so a battle map has a river or two whatever the earth's size, as the originals have
+    int BattleRiverArea(const Geography& g);
 
     // (round 527) the seed line's tint= ("x:y:r:RRGGBB,...") and back; bad pieces are skipped
     std::vector<ReliefLook::Tint> ParseTints(const std::string& text);
