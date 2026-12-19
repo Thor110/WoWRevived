@@ -4,6 +4,7 @@
 #include "warmap/Carrying.h"
 #include "Test.h"
 #include "core/Skirmish.h"
+#include "core/ProcMap.h"
 #include "core/Deployment.h"
 
 #include <algorithm>
@@ -667,7 +668,7 @@ TEST("seed line: lands=5 with mapgen= and landmatch= (round 640)")
     CHECK_EQ(b->landMatch, 1);
     const std::string line = wow::skirmish::Describe(*b);
     CHECK(line.find(" lands=5") != std::string::npos);
-    CHECK(line.find(" mapgen=1") != std::string::npos);
+    CHECK(line.find(" mapgen=" + std::to_string(wow::procmap::Version)) != std::string::npos);   // (round 641: the current generator)
     auto m = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=5 landmatch=0 mapgen=1");
     CHECK(m.has_value());
     if (!m) return;

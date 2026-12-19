@@ -512,6 +512,7 @@ int main(int argc, char** argv)
             (void)boats;
             q.coastal = !(sector == 3 || sector == 7 || sector == 10 || sector == 13 || sector == 16 || sector == 19 || sector == 20 || sector == 24);
             if (!q.coastal) q.boatEntries.clear();
+            if (const char* gen = std::getenv("WOWENGINE_MAPGEN")) q.version = std::atoi(gen);     // (round 641: an earlier generator)
             const wow::procmap::Made m = wow::procmap::Make(q);
             const std::string out = argv[5];
             auto put = [](const std::string& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
@@ -519,8 +520,14 @@ int main(int argc, char** argv)
             put(out + ".atm", m.atm);
             put(out + ".nsb", wow::WriteScenery(m.scenery));
             const wow::TerrainTiles tiles = wow::TerrainTiles::Load(wow::Terrain::Load(m.cls, m.atm));
-            std::printf("sector %d seed %s: %d x %d, looks %d, %zu bytes, %zu patches, rivers %d, road cells %d, trees %d, joined %d\n", sector, argv[4],
-                        m.land.width, m.land.height, m.looksIndex, m.cls.size(), tiles.offsets.size(), m.rivers, m.roads, m.trees, m.joined);
+            std::printf("sector %d seed %s: %d x %d, looks %d, %zu bytes, %zu patches, rivers %d, road cells %d, trees %d, joined %d, settlements %d, buildings %d, lamps %d, bridges %d\n", sector, argv[4],
+                        m.land.width, m.land.height, m.looksIndex, m.cls.size(), tiles.offsets.size(), m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges);
+            if (FILE* f = std::fopen((out + "-buildings.txt").c_str(), "w"))
+            {
+                // (round 641) the buildings and lamps, in cells
+                for (const auto& o : m.scenery) if (o.type >= 230 && o.type <= 279) std::fprintf(f, "%d at %.1f,%.1f\n", o.type, o.x / 20.0, o.y / 20.0);
+                std::fclose(f);
+            }
             const auto sh = wow::procmap::ClassShares(m.land);
             for (int k = 1; k < 16; k++) std::printf(" %d:%.1f%%", k, sh[size_t(k)]);
             std::printf("\n");
@@ -812,6 +819,115 @@ int main(int argc, char** argv)
             }
             std::printf("all sectors (kept/moved/left out):\n");
             for (int k = 0; k < Kinds; k++) std::printf("  %-18s %5d %5d %5d\n", names[k], total[k][0], total[k][1], total[k][2]);
+            return 0;
+        }
+        // (round 641, docs/PROCEDURAL-MAPS.md phase 8) the buildings as procedural villages place them: each building
+        // type's footprint (its model's radius as the battle map takes it, 0.66 x the larger of width and depth, in
+        // cells) and how the originals stand them: how many, the median distance to the nearest road cell (class 10)
+        // and to the nearest other building
+        if (first == "--mapgen-buildings" && (argc == 3 || argc == 4))
+        {
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            auto obj = findCi(game, "OBJ.ojd");
+            auto datDir = findCi(game, "DAT");
+            auto datWow = datDir ? findCi(*datDir, "Dat.wow") : std::nullopt;
+            if (!mapsFile || !obj || !datDir || !datWow) { std::fprintf(stderr, "MAPS\\MAPS.WoW, DAT\\Dat.wow or OBJ.ojd not found in %s\n", argv[2]); return 1; }
+            const std::vector<uint8_t> objBytes = ReadFile(obj->string());
+            const auto sectorMaps = wow::ObjOjd::LoadSectorMaps(objBytes);
+            const auto units = wow::ObjOjd::LoadUnits(objBytes);
+            const auto gtypes = wow::ObjOjd::LoadGTypes(objBytes, true);
+            wow::Archive a(*mapsFile), dat(*datWow);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            auto isBuilding = [](int t) { return (t >= 230 && t <= 279) || t == 272; };
+            std::map<int, double> radius;   // cells
+            std::map<int, std::pair<int, int>> size;   // width, depth (world units)
+            for (int t = 230; t <= 279; t++)
+            {
+                auto u = units.find(t);
+                if (u == units.end()) continue;
+                auto g = gtypes.find(u->second.field28);
+                if (g == gtypes.end() || g->second.gclass != 1) continue;
+                std::string file = g->second.file;
+                const size_t slash = file.find_last_of("\\/");
+                if (slash != std::string::npos) file = file.substr(slash + 1);
+                auto i = dat.Find(file);
+                if (!i) continue;
+                try
+                {
+                    const wow::IobModel m = wow::IobModel::Load(dat.Read(*i));
+                    const int w = 2 * wow::IsoObject::HalfWidth(m), d = wow::IsoObject::Depth(m);
+                    size[t] = { w, d };
+                    radius[t] = std::max(w, d) * 0.66 / 20.0;
+                }
+                catch (const std::exception&) {}
+            }
+            struct Row { int count = 0; std::vector<double> road, nearest; std::map<int, int> under; };
+            std::map<int, Row> rows;
+            for (int sector = 1; sector <= 30; sector++)
+            {
+                auto m = sectorMaps.find(sector);
+                auto nsbPath = findCi(*datDir, std::to_string(sector) + ".nsb");
+                if (m == sectorMaps.end() || !nsbPath) continue;
+                std::string file = m->second;
+                const size_t slash = file.find_last_of("\\/");
+                if (slash != std::string::npos) file = file.substr(slash + 1);
+                const std::string base = file.substr(0, file.rfind('.'));
+                auto cls = entry(base + ".cls"), atm = entry(base + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain src = wow::Terrain::Load(*cls, *atm);
+                const auto list = wow::LoadScenery(ReadFile(nsbPath->string()));
+                const int W = src.width - 1, H = src.height - 1;
+                auto classAt = [&](int x, int y) { return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : src.tiles[size_t(y) * size_t(W) + size_t(x)] & 15; };
+                for (size_t i = 0; i < list.size(); i++)
+                {
+                    const auto& o = list[i];
+                    if (!isBuilding(o.type)) continue;
+                    Row& r = rows[o.type];
+                    r.count++;
+                    if (argc == 4 && std::atoi(argv[3]) == sector) std::printf("  %d at %.1f,%.1f (%d %d %d %d)\n", o.type, o.x / 20.0, o.y / 20.0, o.extra[0], o.extra[1], o.extra[2], o.extra[3]);   // (one sector's list)
+                    const double cx = o.x / 20.0, cy = o.y / 20.0;
+                    r.under[classAt(int(cx), int(cy))]++;
+                    double best = 99;
+                    for (int dy = -15; dy <= 15; dy++)
+                        for (int dx = -15; dx <= 15; dx++)
+                            if (classAt(int(cx) + dx, int(cy) + dy) == 10) best = std::min(best, std::hypot(dx + 0.5 - (cx - int(cx)), dy + 0.5 - (cy - int(cy))));
+                    r.road.push_back(best);
+                    if (argc == 4 && std::atoi(argv[3]) == 0 && o.type >= 268 && o.type <= 271)
+                    {
+                        // (the shops' two looks: which way the nearest road cell lies)
+                        int bx = 0, by = 0; double bd = 99;
+                        for (int dy = -8; dy <= 8; dy++)
+                            for (int dx = -8; dx <= 8; dx++)
+                                if (classAt(int(cx) + dx, int(cy) + dy) == 10 && std::hypot(dx, dy) < bd) { bd = std::hypot(dx, dy); bx = dx; by = dy; }
+                        std::printf("  shop %d in sector %d: nearest road %+d,%+d\n", o.type, sector, bx, by);
+                    }
+                    double nb = 999;
+                    for (size_t j = 0; j < list.size(); j++)
+                        if (j != i && isBuilding(list[j].type)) nb = std::min(nb, std::hypot((list[j].x - o.x) / 20.0, (list[j].y - o.y) / 20.0));
+                    r.nearest.push_back(nb);
+                }
+            }
+            auto median = [](std::vector<double> v) { if (v.empty()) return 0.0; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+            std::printf("| Type | Width x depth | Radius (cells) | Count | Road (median) | Nearest building | Under (class: count) |\n|---|---|---|---|---|---|---|\n");
+            for (const auto& [t, r] : rows)
+            {
+                std::string under;
+                for (const auto& [c, n] : r.under) under += std::to_string(c) + ":" + std::to_string(n) + " ";
+                std::printf("| %d | %d x %d | %.1f | %d | %.1f | %.1f | %s|\n", t, size[t].first, size[t].second, radius[t], r.count, median(r.road), median(r.nearest), under.c_str());
+            }
             return 0;
         }
         // (round 538, TASKLIST D1 / G1) a catalogue of what the 30 battle maps place: every scenery type (its name, kind,

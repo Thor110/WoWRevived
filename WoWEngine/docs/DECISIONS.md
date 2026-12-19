@@ -5,6 +5,14 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 641
+
+- **The owner: "keep going with the next phases, villages and roads, buildings could all be procedurally done rather than copied from the originals".** Settled while building phase 8:
+  - nothing is copied from the originals' towns: only each building type's measures (its model's footprint, how far the originals stand it from a road and from its neighbours, `wowdump --mapgen-buildings`) go into the rules;
+  - the settlements are a new generator, `mapgen=2`; `mapgen=1` keeps round 640's rules (the test pins its map), so a line played before makes the same land;
+  - buildings stand off the streets by their own footprint and never on the ways in or the bases' sites, so units keep their roads and the AI its build sites; a town's lots are paved as the originals' are;
+  - a road over water gets a bridge (the original types, 445 and 446 in towns) when the crossing is 2-14 cells with a bank at each end, else a ford as before.
+
 ## Round 640
 
 - **The owner: "lay out a long task list and work through as many phases as you can".** Settled while building the first pass of docs/PROCEDURAL-MAPS.md:

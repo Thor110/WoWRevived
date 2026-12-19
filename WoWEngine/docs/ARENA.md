@@ -18,6 +18,8 @@ played by the original's battle AI, headless, each a line of results. WoWEngine'
   (`stands`: the side still standing, `player-side` being the side the settings' `faction` names; `both` when
   neither is wiped out within the ticks; `units`: each side's battle units left). Deterministic: the same seed gave
   the same line again.
+  (Round 641) an undecided battle with a side down to three units or fewer adds a second line,
+  `arena last units: player:91@247,161`: each of those units' type and cell, to find one stuck.
 - **`tools/arena.py run <engine> <game> <out> [--seeds N] [--first K] [--ticks T] [--jobs J]`**: many seeds across
   the cores (seed_sweep.py's seeds), each line appended; `arena.py table <out>` tables them by setting.
 

@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 641) Play a procedural battle map (`kind=battle sector=8 lands=5`, or an earth with Battle maps
+  "procedural"): farms and villages along its roads, sometimes a town (a grid of streets, terraces, shops, a factory
+  and chimney, lamps), each building on level ground beside a street, none in the water or on the ways in; a road
+  over a river crosses on a bridge; units drive along the streets and over the bridge. The log lists "a settlement
+  at cell x,y" for each. A line with `mapgen=1` makes the map without them.
 - [ ] (round 640) Earth editor: the Battle maps row runs on to "procedural (experimental)", with "Match the war map:
   on" under it; play the earth and fight a battle: a map of its own (hills, coast, rivers, fields, roads, woods,
   painted as the originals are), its sea where the war map's sea is around the sector, the attackers coming in on
@@ -97,7 +102,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 640)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 641)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

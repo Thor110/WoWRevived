@@ -1139,6 +1139,7 @@ int main(int argc, char** argv)
             const char* how = !seen ? "not played" : stopped ? "stopped" : a.decided ? "decided" : "undecided";
             const char* standing = !seen ? "-" : a.counts[0] && !a.counts[1] ? "player-side" : a.counts[1] && !a.counts[0] ? "computer-side" : "both";
             std::printf("arena %s tick=%d %s stands=%s units=%d,%d\n", how, a.tick, frontEnd.LastSkirmishLine().c_str(), standing, a.counts[0], a.counts[1]);
+            if (seen && !a.decided && !a.few.empty()) std::printf("arena last units: %s\n", a.few.c_str());   // (round 641: where an undecided battle's few are)
             std::fflush(stdout);
             exitCode = seen ? 0 : 2;
             done = true;

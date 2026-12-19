@@ -5,7 +5,7 @@ with the multiverse we have another default toggle option that allows the warmap
 and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original
 maps, which can be carried forward as that toggle, but procedural would be default."
 
-This is the plan. Round 640 built a first, playable pass through most of it (section 4a: what's done, what's a
+This is the plan. Round 640 built a first, playable pass through most of it, round 641 its settlements and bridges (section 4a: what's done, what's a
 stand-in, what's next). It builds on docs/MAPGEN.md (round 613): the measurements of the 30
 original maps (section 1), what today's maker does (section 2), the gaps G1-G14 (section 3), and the 13-step outline
 (section 4), whose step 1 is done. This file turns that outline into phases with settings, files, checks and an
@@ -395,7 +395,14 @@ a Multiverse earth's battles, a battle skirmish's (`kind=battle ... lands=5`) an
 from the seed. In `core/ProcMap.h/.cpp`; `tools/wowdump.cpp` has `--mapgen-survey`, `--mapgen-paint`, `--mapgen-make`
 and `--mapgen-earth` to look at them without playing.
 
-| Phase | State after round 640 |
+**Round 641** (the owner: "keep going with the next phases, villages and roads, buildings could all be procedurally
+done rather than copied from the originals"). `mapgen=2`: the settlements, their streets, buildings and lamps, the
+landmarks and the bridges, all laid out by rules from the seed; nothing is copied from the originals' towns. The
+footprints and spacings come from `wowdump --mapgen-buildings` (each building type's model radius, how far the
+originals stand it from a road and from its nearest neighbour; section 4b). A line with `mapgen=1` makes round 640's
+map, without them.
+
+| Phase | State after round 641 |
 |---|---|
 | 0. Toggle, line | **Done.** `lands=5` (0-5), `landmatch=` (0-1, default 1), `mapgen=` (written with every `lands=5` line; a later number reads as this one's) in `Skirmish.h/.cpp` and `SeedKeys.h` (five languages). The earth editor's Battle maps row cycles to "procedural (experimental)" with a "Match the war map: on/off" row under it; the demo page's lands row has it. `BuildBattleMap` makes `maps\mvNN.cls/.atm`, `dat\mvNN.nsb` and the mini-map with `procmap::Make` for 5, `MakeSector` for 1-4 as before. The menus' default stays `lands=4` until phase 16. |
 | 1. Measuring | **First part done.** `--mapgen-survey` measures every original map's look per ground class (its texels and their shares, inside a class and at its borders) into `src/core/ProcLooks.inc` (30 maps; made again byte for byte from the same game). The class shares over the 30 (MAPGEN.md) are what the generator's classes are tuned to. Still to do: `--mapgen-check` scoring a made map against them. |
@@ -404,13 +411,41 @@ and `--mapgen-earth` to look at them without playing.
 | 4. Heights | **First pass.** With landmatch: the earth's relief under the frame (55%), the seed's hills (35%) and detail (10%); without: the seed's alone. Dry land 4-144 as the originals' gentle maps, then the shores eased, slopes limited to what vehicles climb, every cell drawable. |
 | 5. Water | **First pass.** With landmatch the coast is the earth's, roughened by noise; without, a coastal sector has the sea on the side with the fewest land ways in, an inland one lakes in its hollows. 0-2 rivers from a high spring across the far third of the map to the water or an edge, meandering down the hills; boats' ways in kept as sea with a channel to the edge; every piece of land joined (`JoinLand`). |
 | 6. Classes | **First pass.** Water 1/2/3 by distance from the shore; beach 12 by the sea, banks 13 by a river; crags 9 and impassable 8 on high rocky ground; fields 6 and heath 14 in blocks in farmland; grass 4/5, meadow 15 and brown 7 by noise. Shares near the originals' (round 640's runs: grass 4+5 about 50%, fields 6+14 about 8%, crags 1-3%, roads about 2%). |
-| 7. Roads | **First pass.** Between the ways in and each side's first build site, the cheapest way round hills and rock (Dijkstra over the cells), two cells wide; where a road crosses a river the ground is raised under it, a ford. No bridges or railways yet. |
-| 8. Towns | Not started. |
+| 7. Roads | **First pass.** Between the ways in and each side's first build site, the cheapest way round hills and rock (Dijkstra over the cells), two cells wide. Where a road crosses water (round 641, `mapgen=2`): a Country bridge (445, a City one 446 in a town) from bank to bank when the crossing is 2-14 cells with a bank at each end, else a ford, the ground raised under it. Each settlement's streets join the roads. No railways yet. |
+| 8. Towns | **First pass (round 641, `mapgen=2`).** Farms, villages and at most one town, one to four of them by the map's size, on the flattest dry ground near the roads (not on rock, not by the ways in or the bases' sites). A town: a high street and cross streets 9-11 cells apart (a grid), 22-39 buildings (terraces, houses, shops in the look for their street's way, a cotton factory with its chimney, a church, pubs, a school), their lots paved, street lamps about six cells apart, its sound. A village: a street and sometimes a lane, 6-13 cottages, timber houses, a pub, a chapel or church, a village hall, a shop. A farm: a farmhouse and a barn by a lane. Buildings stand beside the streets (off them by their footprint), spaced as the originals' (about 3 cells apart in a town, 5-7 in a village), the ground levelled under each and kept clear of trees, fields and rock. Then the landmarks, each by chance: a lighthouse on the coast, a water mill by a river, a windmill on a hill, a stone circle with standing stones, a manor, an abbey or a castle. |
 | 9. Painting | **First pass.** `procmap::PainterFor`: each pixel's class from the four nearest cells' middles, shaken near a border (widely between grasses, narrowly at water, rock and roads), then a texel by the class's measured look; the inside of a class repeats among four variants per cell so patches are shared (the CLS's 65,535 limit). One of the 30 originals' look sets, picked by the seed. |
-| 10. Scenery | **First pass.** Tree circles (0xD2, a seventh 0xD0) in woods noise on the grasses, away from roads and the ways in; about 480 a map, as the originals' about 510. No buildings, walls or fences. |
+| 10. Scenery | **First pass.** Tree circles (0xD2, a seventh 0xD0) in woods noise on the grasses, away from roads, the ways in and the settlements; about 480 a map, as the originals' about 510. The buildings, lamps, bridges and the towns' and factories' sounds (round 641, phase 8). No walls or fences. |
 | 11. AI sites | The borrowed sector's sites, kept dry and level (4-cell discs). |
 | 12. Mini-maps | **Done for now.** `procmap::MiniMap`: each pixel the colour the original's mini-map shows that class in most. |
-| 13-16 | Not started. The generator's output is pinned by a test (`procmap: the same map from the same seed`), so a change to it shows. |
+| 13-16 | Not started. The generator's output is pinned by a test (`procmap: the same map from the same seed`, made with `mapgen=1`), so a change to it shows; `procmap: settlements, landmarks and bridges by rule` checks `mapgen=2`'s (buildings on dry ground and off the ways in, bridges dry at both ends). |
+
+### 4b. The buildings' measures (`wowdump --mapgen-buildings`, round 641)
+
+Each type's footprint is its model's radius as the battle map takes it (0.66 x the larger of its picture's width and
+depth, in cells of 20 world units). "Road" is the median distance from the originals' buildings of that type to the
+nearest road cell, "nearest" to the nearest other building; town houses stand on paved ground (class 10), so their
+road distance is under a cell.
+
+| Type | Name | Footprint | Originals | Road | Nearest |
+|---|---|---|---|---|---|
+| 230 | VHall | 2.6 | 25 | 3.1 | 6.6 |
+| 232 | Chapel | 2.6 | 10 | 2.8 | 9.4 |
+| 233 | ShopOne | 2.9 | 16 | 3.0 | 6.5 |
+| 234 / 235 | PubOne / PubTwo | 2.0 / 2.2 | 8 / 34 | 1.5 / 2.7 | 8.0 / 7.4 |
+| 236 | Barn | 4.6 | 20 | 11.2 | 10.9 |
+| 237 | HouseTwo | 1.5 | 58 | 0.5 | 2.0 |
+| 238 | Cottage | 2.2 | 124 | 3.0 | 7.1 |
+| 239 | FarmHouse | 3.6 | 33 | 3.4 | 9.1 |
+| 240 | SchoolOne | 4.2 | 5 | 4.0 | 4.5 |
+| 244 | Church | 2.9 | 19 | 3.0 | 7.0 |
+| 247 | House1 | 2.4 | 35 | 0.5 | 2.7 |
+| 249 | Lighthouse | 1.1 | 18 | far | 31.2 |
+| 251 / 252 | Terrace1 / 2 | 3.0 | 76 / 39 | 0.4 / 0.5 | 3.4 |
+| 254 | Timberhouse | 2.7 | 77 | 2.8 | 6.3 |
+| 256 / 257 | CottonFactory / Chim | 4.3 / 0.5 | 12 / 44 | 1.5 / 0.8 | 3.0 / 1.9 |
+| 268-271 | Shops (r_l, u_d) | 1.9-2.0 | 41 | 0.4 | 2.0-2.8 |
+| 272 | StreetLamp | none | 242 | 4.4 | 7.0 (lamp to lamp 6.0) |
+| 279 | Stonecircle | 0.7 | 14 | 14.0 | 4.9 |
 
 ## 5. Order and milestones
 

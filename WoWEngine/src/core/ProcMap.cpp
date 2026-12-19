@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 
 namespace wow::procmap
@@ -526,13 +527,471 @@ namespace wow::procmap
                             if (y + 1 < CH && !roadC[C(x, y + 1)]) { roadC[C(x, y + 1)] = 1; m.roads++; }
                         }
             }
-            // a road over water: a ford, the ground raised under it
+            // a road over water: a ford, the ground raised under it (mapgen=2: a bridge where it's short, below)
+            if (q.version < 2)
             for (int y = 0; y < CH; y++)
                 for (int x = 0; x < CW; x++)
                     if (roadC[C(x, y)] && wetCell(x, y))
                         for (int dy = 0; dy <= 1; dy++)
                             for (int dx = 0; dx <= 1; dx++) { uint8_t& hv = L.heights[V(x + dx, y + dy)]; hv = std::max<uint8_t>(hv, 3); }
             // its ground made level across: a corner differs from the road's other corners by at most a little
+            landmaker::LimitSlopes(L);
+        }
+
+        // ---- phase 8 (mapgen=2, round 641): settlements, laid out by rules rather than copied ----
+        // Farms, villages and at most one town, each on flat dry ground by the roads: their streets (class 10, two
+        // cells wide, a town's a grid), their buildings beside the streets at the spacing the originals' have (each
+        // type's footprint its model's radius, wowdump --mapgen-buildings), the ground levelled under each, a town's
+        // lots paved and its streets lit; then the landmarks (a lighthouse on the coast, a water mill by a river, a
+        // windmill on a hill, standing stones, a manor, an abbey or a castle).
+        std::vector<uint8_t> settleC(roadC.size(), 0);      // 1 a building's ground (grass, no trees), 2 paved
+        std::vector<std::pair<double, double>> centres;     // the settlements' middles (cells), kept clear of woods
+        std::vector<double> centreR;
+        if (q.version >= 2)
+        {
+            struct Placed { double x, y, r; int type; };
+            std::vector<Placed> placed;
+            // each type's footprint (cells): its model's radius as the battle map takes it
+            auto radiusOf = [](int type) {
+                switch (type)
+                {
+                case 230: return 2.6; case 231: return 2.9; case 232: return 2.6; case 233: return 2.9; case 234: return 2.0;
+                case 235: return 2.2; case 236: return 4.6; case 237: return 1.5; case 238: return 2.2; case 239: return 3.6;
+                case 240: return 4.2; case 241: return 6.4; case 242: return 3.6; case 243: return 1.7; case 244: return 2.9;
+                case 245: return 0.9; case 246: return 3.4; case 247: return 2.4; case 249: return 1.1; case 250: return 5.7;
+                case 251: case 252: return 3.0; case 254: return 2.7; case 255: return 3.9; case 256: return 4.3; case 257: return 0.5;
+                case 268: case 269: return 2.0; case 270: case 271: return 1.9;
+                case 274: return 0.7; case 275: return 1.2; case 276: return 0.5; case 277: return 0.6; case 279: return 0.7;
+                default: return 1.0;
+                }
+            };
+            // the cells' distance from the roads (8 ways, over dry land only)
+            std::vector<int> roadDist(roadC.size(), 1 << 20);
+            auto fillRoadDist = [&]() {
+                std::fill(roadDist.begin(), roadDist.end(), 1 << 20);
+                std::vector<int> queue;
+                for (size_t i = 0; i < roadC.size(); i++) if (roadC[i]) { roadDist[i] = 0; queue.push_back(int(i)); }
+                for (size_t h = 0; h < queue.size(); h++)
+                {
+                    const int i = queue[h], x = i % CW, y = i / CW;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            const int ax = x + dx, ay = y + dy;
+                            if (ax < 0 || ay < 0 || ax >= CW || ay >= CH || wetCell(ax, ay)) continue;
+                            int& d = roadDist[C(ax, ay)];
+                            if (d > roadDist[size_t(i)] + 1) { d = roadDist[size_t(i)] + 1; queue.push_back(int(C(ax, ay))); }
+                        }
+                }
+            };
+            fillRoadDist();
+            auto nearKeep = [&](double cx, double cy, double r) {
+                for (int y = std::max(0, int(cy - r - 1)); y <= std::min(H - 1, int(cy + r + 1)); y++)
+                    for (int x = std::max(0, int(cx - r - 1)); x <= std::min(W - 1, int(cx + r + 1)); x++)
+                        if (keepV[V(x, y)] && std::hypot(x - cx, y - cy) <= r + 1) return true;
+                return false;
+            };
+            auto heightRange = [&](double cx, double cy, double r) {
+                int lo = 255, hi = 0;
+                for (int y = std::max(0, int(cy - r)); y <= std::min(H - 1, int(cy + r) + 1); y++)
+                    for (int x = std::max(0, int(cx - r)); x <= std::min(W - 1, int(cx + r) + 1); x++)
+                        if (std::hypot(x - cx, y - cy) <= r + 0.5) { lo = std::min<int>(lo, L.heights[V(x, y)]); hi = std::max<int>(hi, L.heights[V(x, y)]); }
+                return hi - lo;
+            };
+            // a building's place is free: on the map, dry, off the streets, clear of the ways in and the others
+            auto fits = [&](double cx, double cy, double r, double sepMul, double sepLeast, int maxRange, bool offRoad) {
+                if (cx < r + 3 || cy < r + 3 || cx > CW - r - 3 || cy > CH - r - 3) return false;
+                for (const Placed& p : placed)
+                    if (std::hypot(p.x - cx, p.y - cy) < std::max((p.r + r) * sepMul, sepLeast)) return false;
+                for (int y = int(cy - r - 1); y <= int(cy + r + 1); y++)
+                    for (int x = int(cx - r - 1); x <= int(cx + r + 1); x++)
+                    {
+                        if (x < 0 || y < 0 || x >= CW || y >= CH) return false;
+                        const double d = std::hypot(x + 0.5 - cx, y + 0.5 - cy);
+                        if (d <= r + 0.5 && wetCell(x, y)) return false;
+                        if (offRoad && d < r * 0.9 + 0.5 && roadC[C(x, y)]) return false;
+                    }
+                if (nearKeep(cx, cy, r + 1)) return false;
+                return heightRange(cx, cy, r) <= maxRange;
+            };
+            auto put = [&](int type, double cx, double cy, double r) {
+                placed.push_back({ cx, cy, r, type });
+                SceneryObject o;
+                o.type = type;
+                o.x = int(std::lround(cx * cellWorld));
+                o.y = int(std::lround(cy * cellWorld));
+                m.scenery.push_back(o);
+                if (type != 272) m.buildings++;
+            };
+            auto street = [&](int x, int y, int dx, int dy, int len, std::vector<int>& cells) {
+                // two cells wide (the cell beside it across the way), stopped at water and the edges
+                const int sx = dy != 0 ? 1 : 0, sy = dx != 0 ? 1 : 0;
+                for (int t = 0; t < len; t++, x += dx, y += dy)
+                {
+                    if (x < 2 || y < 2 || x + sx >= CW - 2 || y + sy >= CH - 2 || wetCell(x, y) || wetCell(x + sx, y + sy)) break;
+                    for (int k = 0; k <= 1; k++)
+                    {
+                        const size_t i = C(x + sx * k, y + sy * k);
+                        if (!roadC[i]) { roadC[i] = 1; m.roads++; }
+                        cells.push_back(int(i));
+                    }
+                }
+            };
+            auto linkToRoads = [&](int x, int y, std::vector<int>& cells) {
+                // down the roads' distance to the nearest road, two cells wide
+                for (int guard = 0; guard < 400 && roadDist[C(x, y)] > 0 && roadDist[C(x, y)] < (1 << 20); guard++)
+                {
+                    int bx = x, by = y;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            const int ax = x + dx, ay = y + dy;
+                            if (ax < 0 || ay < 0 || ax >= CW || ay >= CH) continue;
+                            if (roadDist[C(ax, ay)] < roadDist[C(bx, by)]) { bx = ax; by = ay; }
+                        }
+                    if (bx == x && by == y) break;
+                    x = bx; y = by;
+                    for (const auto& [ox, oy] : { std::pair<int, int>{ 0, 0 }, { 1, 0 }, { 0, 1 } })
+                        if (x + ox < CW && y + oy < CH && !wetCell(x + ox, y + oy))
+                        {
+                            const size_t i = C(x + ox, y + oy);
+                            if (!roadC[i]) { roadC[i] = 1; m.roads++; }
+                            cells.push_back(int(i));
+                        }
+                }
+            };
+
+            enum Style { Farm, Village, Town };
+            const int area = CW * CH;
+            const int count = 1 + area / 25000 + int(Mix(seed ^ 0x5E77ull) % 2);
+            const bool haveTown = area >= 30000 && Unit(Mix(seed ^ 0x7043ull)) < 0.45;
+            const bool roadsLaid = m.roads > 0;
+            for (int s = 0; s < count + 2; s++)
+            {
+                const Style style = s == 0 && haveTown ? Town : s < count ? (Unit(Mix(seed ^ 0x51ull ^ uint64_t(s))) < 0.7 ? Village : Farm) : Farm;
+                const double R = style == Town ? 16 : style == Village ? 11 : 5;
+                // the site: the flattest dry ground near a road, clear of the ways in and the other settlements
+                double best = -1e18;
+                int sx = -1, sy = -1;
+                for (int t = 0; t < 500; t++)
+                {
+                    const uint64_t z = Mix(seed ^ 0x517Eull ^ (uint64_t(s) << 20) ^ uint64_t(t));
+                    const int x = int(R + 4 + Unit(z) * (CW - 2 * R - 8)), y = int(R + 4 + Unit(Mix(z)) * (CH - 2 * R - 8));
+                    if (x < 4 || y < 4 || x >= CW - 4 || y >= CH - 4 || wetCell(x, y)) continue;
+                    bool clear = true;
+                    for (size_t c = 0; c < centres.size() && clear; c++)
+                        clear = std::hypot(centres[c].first - x, centres[c].second - y) > R + centreR[c] + 10;
+                    if (!clear || nearKeep(x, y, R * 0.6)) continue;
+                    const int rd = roadDist[C(x, y)];
+                    if (roadsLaid && rd > (style == Farm ? 14 : 8)) continue;
+                    int wet = 0;
+                    for (int dy = -int(R * 0.6); dy <= int(R * 0.6); dy += 2)
+                        for (int dx = -int(R * 0.6); dx <= int(R * 0.6); dx += 2)
+                            if (x + dx >= 0 && y + dy >= 0 && x + dx < CW && y + dy < CH && wetCell(x + dx, y + dy)) wet++;
+                    const double rocky = Fbm(seed ^ 0x40CCull, x / 11.0, y / 11.0, 3) > 0.68 ? 25.0 : 0.0;
+                    const double score = -heightRange(x, y, R * 0.7) * 1.0 - wet * 3.0 - rocky - (roadsLaid ? std::abs(rd - (style == Farm ? 5 : 1)) * 1.5 : 0.0) + Unit(Mix(z ^ 2)) * 6;
+                    if (score > best) { best = score; sx = x; sy = y; }
+                }
+                if (sx < 0) continue;
+                centres.push_back({ sx + 0.5, sy + 0.5 });
+                centreR.push_back(R);
+                m.settlements++;
+                m.places.push_back({ sx, sy });
+                // its streets
+                std::vector<int> cells;
+                const uint64_t z = Mix(seed ^ 0x57EEull ^ uint64_t(s));
+                const bool alongX = (z & 1) != 0;
+                const int ax = alongX ? 1 : 0, ay = alongX ? 0 : 1;
+                if (style == Town)
+                {
+                    const int half = int(R);
+                    street(sx - ax * half, sy - ay * half, ax, ay, 2 * half, cells);     // the high street
+                    const int gap = 9 + int((z >> 8) % 3);
+                    for (int k = -half + gap / 2; k < half; k += gap)                   // the cross streets
+                    {
+                        const int len = int(R * (0.5 + Unit(Mix(z ^ uint64_t(k + 100))) * 0.4));
+                        street(sx + ax * k - ay * len, sy + ay * k - ax * len, ay, ax, 2 * len, cells);
+                    }
+                }
+                else if (style == Village)
+                {
+                    const int half = int(R * 0.8);
+                    street(sx - ax * half, sy - ay * half, ax, ay, 2 * half, cells);
+                    if ((z >> 4) & 1)
+                    {
+                        const int sign = ((z >> 5) & 1) ? 1 : -1, len = 5 + int((z >> 6) % 6);
+                        street(sx, sy, ay * sign, ax * sign, len, cells);
+                    }
+                }
+                linkToRoads(sx, sy, cells);
+                for (int y = std::max(0, int(sy - R)); y <= std::min(CH - 1, int(sy + R)); y++)      // the roads through it
+                    for (int x = std::max(0, int(sx - R)); x <= std::min(CW - 1, int(sx + R)); x++)
+                        if (roadC[C(x, y)] && std::hypot(x - sx, y - sy) <= R) cells.push_back(int(C(x, y)));
+                fillRoadDist();
+                std::sort(cells.begin(), cells.end());
+                cells.erase(std::unique(cells.begin(), cells.end()), cells.end());
+                std::sort(cells.begin(), cells.end(), [&](int a, int b) {
+                    // the middle first, the rest by distance give or take a little
+                    const double da = std::hypot(a % CW - sx, a / CW - sy) + Unit(Mix(z ^ uint64_t(a))) * 3;
+                    const double db = std::hypot(b % CW - sx, b / CW - sy) + Unit(Mix(z ^ uint64_t(b))) * 3;
+                    return da < db;
+                });
+                // its buildings: the kinds by style (weights), a few of them once only
+                struct Pick { int type, weight; bool once; };
+                static const Pick farm[] = { { 239, 6, true }, { 236, 5, true }, { 238, 3, false }, { 245, 2, false } };
+                static const Pick village[] = { { 238, 12, false }, { 254, 9, false }, { 235, 3, true }, { 232, 2, true }, { 244, 2, true },
+                                                { 230, 2, true }, { 233, 2, true }, { 240, 1, true }, { 239, 2, false }, { 236, 1, false }, { 245, 2, false } };
+                static const Pick town[] = { { 251, 12, false }, { 252, 8, false }, { 247, 6, false }, { 237, 6, false }, { 268, 5, false },
+                                             { 270, 3, false }, { 256, 2, false }, { 244, 2, true }, { 234, 2, true }, { 235, 2, true },
+                                             { 240, 1, true }, { 233, 2, false }, { 245, 2, false } };
+                const Pick* picks = style == Town ? town : style == Village ? village : farm;
+                const size_t nPicks = style == Town ? std::size(town) : style == Village ? std::size(village) : std::size(farm);
+                const int target = style == Town ? 22 + int((z >> 12) % 18) : style == Village ? 6 + int((z >> 12) % 8) : 2 + int((z >> 12) % 2);
+                std::vector<int> used;
+                int made = 0;
+                const double sepMul = style == Town ? 0.85 : 1.05, sepLeast = style == Town ? 2.5 : style == Village ? 5.0 : 4.0;
+                const double gapLo = style == Town ? 0.2 : 1.0, gapHi = style == Town ? 0.6 : 2.6;
+                int tries = 0;
+                for (size_t ci = 0; ci < cells.size() && made < target && tries < 4000; ci++)
+                {
+                    const int cx0 = cells[ci] % CW, cy0 = cells[ci] / CW;
+                    if (std::hypot(cx0 - sx, cy0 - sy) > R) continue;
+                    const uint64_t zz = Mix(z ^ (uint64_t(cells[ci]) << 8));
+                    // its kind, by weight (a once-only kind not twice)
+                    int total = 0;
+                    for (size_t k = 0; k < nPicks; k++) if (!picks[k].once || std::find(used.begin(), used.end(), picks[k].type) == used.end()) total += picks[k].weight;
+                    if (!total) break;
+                    int roll = int(zz % uint64_t(total)), type = picks[0].type;
+                    for (size_t k = 0; k < nPicks; k++)
+                    {
+                        if (picks[k].once && std::find(used.begin(), used.end(), picks[k].type) != used.end()) continue;
+                        if (roll < picks[k].weight) { type = picks[k].type; break; }
+                        roll -= picks[k].weight;
+                    }
+                    for (int d = 0; d < 4; d++)
+                    {
+                        tries++;
+                        static const int ddx[4] = { 1, -1, 0, 0 }, ddy[4] = { 0, 0, 1, -1 };
+                        const int dir = int((zz >> 16) + uint64_t(d)) & 3, dx = ddx[dir], dy = ddy[dir];
+                        // out from the street to its edge
+                        int ex = cx0, ey = cy0, steps = 0;
+                        while (steps < 3 && ex + dx >= 0 && ey + dy >= 0 && ex + dx < CW && ey + dy < CH && roadC[C(ex + dx, ey + dy)]) { ex += dx; ey += dy; steps++; }
+                        if (steps >= 3) continue;
+                        // a shop's look by the street's way (r_l along x, u_d along y)
+                        int t = type;
+                        if (t == 268 || t == 270) t += dx != 0 ? 1 : 0;
+                        const double r = radiusOf(t), gap = gapLo + Unit(Mix(zz ^ uint64_t(d))) * (gapHi - gapLo);
+                        const double px = ex + 0.5 + dx * (0.5 + gap + r), py = ey + 0.5 + dy * (0.5 + gap + r);
+                        if (std::hypot(px - sx, py - sy) > R + 2) continue;
+                        if (!fits(px, py, r, sepMul, sepLeast, style == Town ? 36 : 28, true)) continue;
+                        put(t, px, py, r);
+                        used.push_back(type);
+                        made++;
+                        if (t == 256)
+                        {
+                            // a factory's chimney beside it
+                            const double hx = px - dy * (r + 0.8), hy = py + dx * (r + 0.8);
+                            if (fits(hx, hy, 0.5, 0.5, 0.0, 40, true)) put(257, hx, hy, 0.5);
+                            SceneryObject a;
+                            a.type = 690;     // the factory's sound
+                            a.x = int(std::lround(px * cellWorld));
+                            a.y = int(std::lround(py * cellWorld));
+                            m.scenery.push_back(a);
+                        }
+                        break;
+                    }
+                }
+                if (style == Town)
+                {
+                    // the lots paved; lamps along the streets about six cells apart; the town's sound
+                    for (const Placed& p : placed)
+                        if (std::hypot(p.x - sx, p.y - sy) <= R + 3)
+                            for (int y = int(p.y - p.r); y <= int(p.y + p.r); y++)
+                                for (int x = int(p.x - p.r); x <= int(p.x + p.r); x++)
+                                    if (x >= 0 && y >= 0 && x < CW && y < CH && std::abs(x + 0.5 - p.x) <= p.r * 0.75 && std::abs(y + 0.5 - p.y) <= p.r * 0.75 && !wetCell(x, y)) settleC[C(x, y)] = 2;
+                    std::vector<std::pair<double, double>> lamps;
+                    for (const int i : cells)
+                    {
+                        const int x = i % CW, y = i / CW;
+                        if (std::hypot(x - sx, y - sy) > R) continue;
+                        bool edge = false;
+                        for (const auto& [ox, oy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                            if (x + ox >= 0 && y + oy >= 0 && x + ox < CW && y + oy < CH && !roadC[C(x + ox, y + oy)]) edge = true;
+                        if (!edge) continue;
+                        bool ok = true;
+                        for (const auto& [lx, ly] : lamps) if (std::hypot(lx - x, ly - y) < 5.5) { ok = false; break; }
+                        for (const Placed& p : placed) if (ok && std::hypot(p.x - (x + 0.5), p.y - (y + 0.5)) < p.r + 0.3) ok = false;
+                        if (!ok) continue;
+                        lamps.push_back({ double(x), double(y) });
+                        put(272, x + 0.5, y + 0.5, 0.0);
+                        placed.pop_back();      // (a lamp stands in no one's way)
+                        m.lamps++;
+                    }
+                    SceneryObject a;
+                    a.type = 691;
+                    a.x = int(std::lround((sx + 0.5) * cellWorld));
+                    a.y = int(std::lround((sy + 0.5) * cellWorld));
+                    m.scenery.push_back(a);
+                }
+            }
+
+            // ---- the landmarks ----
+            auto landmark = [&](int type, uint64_t salt, double chance, auto&& score) {
+                if (Unit(Mix(seed ^ salt)) >= chance) return;
+                const double r = radiusOf(type);
+                double best = -1e18, bx = -1, by = -1;
+                for (int t = 0; t < 600; t++)
+                {
+                    const uint64_t z = Mix(seed ^ salt ^ (uint64_t(t) << 24));
+                    const double x = 4 + r + Unit(z) * (CW - 8 - 2 * r), y = 4 + r + Unit(Mix(z)) * (CH - 8 - 2 * r);
+                    bool clear = true;
+                    for (size_t c = 0; c < centres.size() && clear; c++) clear = std::hypot(centres[c].first - x, centres[c].second - y) > centreR[c] + r + 3;
+                    if (!clear || !fits(x, y, r, 1.2, 8.0, type == 231 ? 60 : 30, true)) continue;
+                    const double v = score(int(x), int(y)) + Unit(Mix(z ^ 3)) * 0.5;
+                    if (v > best) { best = v; bx = x; by = y; }
+                }
+                if (bx < 0 || best < -1e17) return;
+                put(type, bx, by, r);
+                centres.push_back({ bx, by });
+                centreR.push_back(r + 1);
+                if (type == 279)
+                {
+                    // standing stones round the circle
+                    for (int k = 0; k < 3; k++)
+                    {
+                        const double a = Unit(Mix(seed ^ salt ^ uint64_t(k + 7))) * 6.2832, d = 2.5 + k * 0.6;
+                        const int st = 274 + int(Mix(seed ^ salt ^ uint64_t(k + 17)) % 4);
+                        const double hx = bx + std::cos(a) * d, hy = by + std::sin(a) * d;
+                        if (fits(hx, hy, radiusOf(st), 1.0, 0.0, 40, true)) put(st, hx, hy, radiusOf(st));
+                    }
+                }
+            };
+            auto top = [&](int x, int y) { return double(L.heights[V(x, y)]); };
+            auto byWater = [&](int x, int y, bool river) {
+                for (int dy = -3; dy <= 3; dy++)
+                    for (int dx = -3; dx <= 3; dx++)
+                    {
+                        const int ax = x + dx, ay = y + dy;
+                        if (ax < 0 || ay < 0 || ax >= CW || ay >= CH || !wetCell(ax, ay)) continue;
+                        const bool isRiver = riverV[V(ax, ay)] || riverV[V(ax + 1, ay + 1)];
+                        if (isRiver == river) return true;
+                    }
+                return false;
+            };
+            if (q.coastal) landmark(249, 0x116Bull, 0.6, [&](int x, int y) { return byWater(x, y, false) ? top(x, y) : -1e18; });
+            if (m.rivers) landmark(231, 0xA7E2ull, 0.5, [&](int x, int y) { return byWater(x, y, true) ? -std::abs(roadDist[C(x, y)] - 4) : -1e18; });
+            landmark(255, 0x3111ull, 0.4, [&](int x, int y) { return top(x, y) - roadDist[C(x, y)] * 0.5; });
+            landmark(279, 0x5701ull, 0.5, [&](int x, int y) { return roadDist[C(x, y)] >= 8 ? top(x, y) : -1e18; });
+            {
+                static const int grand[3] = { 250, 241, 242 };
+                const int g = grand[Mix(seed ^ 0x6A4Dull) % 3];
+                landmark(g, 0x6A4Eull, 0.35, [&](int x, int y) { return roadDist[C(x, y)] <= 12 ? -heightRange(x, y, 4.0) * 2.0 : -1e18; });
+            }
+
+            // ---- the roads over water: a bridge where the crossing is short and has two banks, else a ford ----
+            {
+                std::vector<uint8_t> seen(roadC.size(), 0);
+                for (int y0 = 0; y0 < CH; y0++)
+                    for (int x0 = 0; x0 < CW; x0++)
+                    {
+                        if (seen[C(x0, y0)] || !roadC[C(x0, y0)] || !wetCell(x0, y0)) continue;
+                        // the crossing: the road's wet cells joined to this one, and the dry road cells beside them
+                        std::vector<int> wet{ int(C(x0, y0)) }, banks;
+                        seen[C(x0, y0)] = 1;
+                        for (size_t h = 0; h < wet.size(); h++)
+                        {
+                            const int x = wet[h] % CW, y = wet[h] / CW;
+                            for (int dy = -1; dy <= 1; dy++)
+                                for (int dx = -1; dx <= 1; dx++)
+                                {
+                                    const int ax = x + dx, ay = y + dy;
+                                    if (ax < 0 || ay < 0 || ax >= CW || ay >= CH) continue;
+                                    const size_t j = C(ax, ay);
+                                    if (!roadC[j] || seen[j]) continue;
+                                    seen[j] = 1;
+                                    (wetCell(ax, ay) ? wet : banks).push_back(int(j));
+                                }
+                        }
+                        for (const int b : banks) seen[size_t(b)] = 0;
+                        // its two ends: the bank cells farthest apart, each with those beside it
+                        auto farthest = [&](int from) {
+                            int best = from; double d = -1;
+                            for (const int b : banks)
+                            {
+                                const double e = std::hypot(b % CW - from % CW, b / CW - from / CW);
+                                if (e > d) { d = e; best = b; }
+                            }
+                            return best;
+                        };
+                        bool bridged = false;
+                        if (banks.size() >= 2)
+                        {
+                            const int b0 = farthest(farthest(banks[0])), b1 = farthest(b0);
+                            double ax = 0, ay = 0, bx = 0, by = 0;
+                            int na = 0, nb = 0;
+                            bool twoBanks = true;
+                            for (const int b : banks)
+                            {
+                                const double da = std::hypot(b % CW - b0 % CW, b / CW - b0 / CW), db = std::hypot(b % CW - b1 % CW, b / CW - b1 / CW);
+                                if (da <= db && da <= 4.0) { ax += b % CW; ay += b / CW; na++; }
+                                else if (db < da && db <= 4.0) { bx += b % CW; by += b / CW; nb++; }
+                                else twoBanks = false;
+                            }
+                            if (twoBanks && na && nb)
+                            {
+                                ax = ax / na + 0.5; ay = ay / na + 0.5; bx = bx / nb + 0.5; by = by / nb + 0.5;
+                                const double len = std::hypot(bx - ax, by - ay);
+                                if (len >= 2.0 && len <= 14)
+                                {
+                                    bool inTown = false;
+                                    for (size_t c = 0; c < centres.size() && c < size_t(m.settlements); c++)
+                                        inTown |= centreR[c] >= 16 && std::hypot(centres[c].first - (ax + bx) / 2, centres[c].second - (ay + by) / 2) <= centreR[c] + 4;
+                                    SceneryObject o;
+                                    o.type = inTown ? 446 : 445;
+                                    o.extra[0] = int(std::lround(ax * cellWorld)); o.extra[1] = int(std::lround(ay * cellWorld));
+                                    o.extra[2] = int(std::lround(bx * cellWorld)); o.extra[3] = int(std::lround(by * cellWorld));
+                                    o.x = (o.extra[0] + o.extra[2]) / 2;
+                                    o.y = (o.extra[1] + o.extra[3]) / 2;
+                                    m.scenery.push_back(o);
+                                    m.bridges++;
+                                    bridged = true;
+                                }
+                            }
+                        }
+                        if (std::getenv("WOWENGINE_MAPGEN_DEBUG")) std::fprintf(stderr, "crossing at %d,%d: %zu wet, %zu banks, %s\n", x0, y0, wet.size(), banks.size(), bridged ? "bridged" : "ford");
+                        if (!bridged)
+                            for (const int i : wet)
+                                for (int dy = 0; dy <= 1; dy++)
+                                    for (int dx = 0; dx <= 1; dx++) { uint8_t& hv = L.heights[V(i % CW + dx, i / CW + dy)]; hv = std::max<uint8_t>(hv, 3); }
+                    }
+            }
+
+            // ---- the ground under each building levelled, a little round it eased ----
+            for (const Placed& p : placed)
+            {
+                if (p.r <= 0) continue;
+                const double inner = p.r + 0.5, outer = p.r + 3.0;
+                double sum = 0;
+                int n = 0;
+                for (int y = std::max(0, int(p.y - inner)); y <= std::min(H - 1, int(p.y + inner) + 1); y++)
+                    for (int x = std::max(0, int(p.x - inner)); x <= std::min(W - 1, int(p.x + inner) + 1); x++)
+                        if (std::hypot(x - p.x, y - p.y) <= inner && L.heights[V(x, y)]) { sum += L.heights[V(x, y)]; n++; }
+                if (!n) continue;
+                const double level = std::max(4.0, sum / n);
+                for (int y = std::max(0, int(p.y - outer)); y <= std::min(H - 1, int(p.y + outer) + 1); y++)
+                    for (int x = std::max(0, int(p.x - outer)); x <= std::min(W - 1, int(p.x + outer) + 1); x++)
+                    {
+                        uint8_t& hv = L.heights[V(x, y)];
+                        if (!hv) continue;
+                        const double d = std::hypot(x - p.x, y - p.y);
+                        if (d > outer) continue;
+                        const double t = d <= inner ? 1.0 : 1.0 - (d - inner) / (outer - inner);
+                        hv = uint8_t(std::clamp(hv * (1 - t) + level * t, 1.0, 255.0));
+                    }
+                for (int y = std::max(0, int(p.y - p.r - 1)); y <= std::min(CH - 1, int(p.y + p.r + 1)); y++)
+                    for (int x = std::max(0, int(p.x - p.r - 1)); x <= std::min(CW - 1, int(p.x + p.r + 1)); x++)
+                        if (!settleC[C(x, y)] && std::hypot(x + 0.5 - p.x, y + 0.5 - p.y) <= p.r + 1) settleC[C(x, y)] = 1;
+            }
             landmaker::LimitSlopes(L);
         }
 
@@ -581,17 +1040,27 @@ namespace wow::procmap
                     const double rock = Fbm(seed ^ 0x40CCull, x / 11.0, y / 11.0, 3);
                     const int row = y / bh, bx = (x + (int(Mix(seed ^ uint64_t(row)) % uint64_t(bw)))) / bw;
                     const uint64_t block = Mix(seed ^ 0xB10Cull ^ (uint64_t(uint32_t(row)) << 32) ^ uint32_t(bx));
-                    const bool keep = keepV[V(x, y)] != 0;
-                    if (byWater) k = byRiver ? 13 : 12;
+                    bool keep = keepV[V(x, y)] != 0;
+                    bool town = false;      // (round 641: a settlement's ground, grass round its houses)
+                    for (size_t c = 0; c < centres.size() && !town; c++)
+                        town = std::hypot(centres[c].first - x, centres[c].second - y) < centreR[c] * 0.9;
+                    keep |= town;
+                    if (settleC[C(x, y)] == 2) k = 10;          // (a town's lot, paved)
+                    else if (byWater) k = byRiver ? 13 : 12;
+                    else if (settleC[C(x, y)] == 1)               // (a building's ground: grass)
+                    {
+                        const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0);
+                        k = g < 0.6 ? 4 : 5;
+                    }
                     else if (!keep && top > 100 && rock > 0.75) k = 8;
                     else if (!keep && (slope >= 6 || (top > 80 && rock > 0.70))) k = 9;
-                    else if (Unit(block) < 0.32 && Smooth(seed ^ 0xFA4Bull, x / 40.0, y / 40.0) > 0.58 && slope <= 4)
+                    else if (!town && Unit(block) < 0.32 && Smooth(seed ^ 0xFA4Bull, x / 40.0, y / 40.0) > 0.58 && slope <= 4)
                         k = (block >> 20) % 3 == 0 ? 14 : 6;
                     else
                     {
                         const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0), mead = Smooth(seed ^ 0x3EADull, x / 10.0, y / 10.0);
                         const double brown = Smooth(seed ^ 0xB40Bull, x / 6.0, y / 6.0);
-                        k = brown > 0.93 ? 7 : mead > 0.86 ? 15 : g < 0.6 ? 4 : 5;
+                        k = brown > 0.93 && !town ? 7 : mead > 0.86 ? 15 : g < 0.6 ? 4 : 5;
                     }
                 }
                 L.atm[C(x, y)] = uint8_t(k | (k >= 1 && k <= 3 ? 0 : slope << 4));
@@ -611,10 +1080,16 @@ namespace wow::procmap
                     for (int dy = -2; dy <= 2 && !nearRoad; dy++)
                         for (int dx = -2; dx <= 2 && !nearRoad; dx++) nearRoad = roadC[C(x + dx, y + dy)] != 0;
                     if (nearRoad) continue;
+                    if (settleC[C(x, y)]) continue;
+                    bool inSettlement = false;
+                    for (size_t c = 0; c < centres.size() && !inSettlement; c++)
+                        inSettlement = std::hypot(centres[c].first - x, centres[c].second - y) < centreR[c] * 0.8 + 1;
+                    if (inSettlement) continue;
                     if (Fbm(seed ^ 0x7EE5ull, x / 22.0, y / 22.0, 3) > 0.60) woods.push_back({ x, y });
                     else if (Unit(Mix(seed ^ 0x51A6ull ^ C(x, y))) < 0.0015) woods.push_back({ x, y });   // lone ones
                 }
             const double p = woods.empty() ? 0 : std::clamp(480.0 / double(woods.size()), 0.04, 0.5);
+            const int treesBefore = int(m.scenery.size());
             for (const auto& [x, y] : woods)
             {
                 const uint64_t z = Mix(seed ^ 0x7EE6ull ^ C(x, y));
@@ -626,7 +1101,7 @@ namespace wow::procmap
                 t.extra[0] = int((z >> 8) & 0x7FFF);
                 m.scenery.push_back(t);
             }
-            m.trees = int(m.scenery.size());
+            m.trees = int(m.scenery.size()) - treesBefore;
         }
 
         // ---- phase 9: painted with an original map's looks ----

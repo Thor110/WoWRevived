@@ -374,7 +374,7 @@ namespace wow
         void SetArenaDepth(int side0, int side1) { arenaDepth[0] = std::clamp(side0, 0, 10); arenaDepth[1] = std::clamp(side1, 0, 10); }
         // the last skirmish's settings as they resolved (its line), for the arena's report
         std::string LastSkirmishLine() const;
-        struct ArenaStatus { bool inBattle = false, decided = false; int tick = 0; int counts[2] = {}; };
+        struct ArenaStatus { bool inBattle = false, decided = false; int tick = 0; int counts[2] = {}; std::string few; };   // few: (round 641) a side down to three or fewer, its units
         ArenaStatus Arena() const;
     private:
         std::filesystem::path replayFile;

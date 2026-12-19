@@ -345,3 +345,4 @@ new lines go at the end.
 - A defence under construction shows only its base, not a whole turret that turns but can't fire.
 - The plan for fully procedural Multiverse battle maps that match their war map is written (docs/PROCEDURAL-MAPS.md); today's remixed maps stay as an option.
 - Multiverse battle maps can now be fully procedural (experimental): hills, coast, rivers, fields, roads and woods of their own, matching the war map around the sector, with units coming in from the side they came from.
+- Procedural battle maps now build their own farms, villages and towns (streets, terraces, shops, lamps), landmarks like lighthouses, windmills and stone circles, and bridges where roads cross rivers, all from the seed rather than copied from the originals.

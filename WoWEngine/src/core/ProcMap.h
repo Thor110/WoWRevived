@@ -28,7 +28,7 @@ namespace wow::procmap
 {
     // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
     // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
-    constexpr int Version = 1;
+    constexpr int Version = 2;     // (round 641: 2, the settlements and landmarks)
 
     // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
     // up to 65,536 when count isn't 0)
@@ -91,6 +91,7 @@ namespace wow::procmap
         std::vector<std::pair<int, int>> boatEntries;   // world places a boat comes in at: kept as sea, joined to the edge
         std::vector<std::pair<int, int>> roadEnds;      // world places the roads join (the entry points, the bases)
         int looksIndex = -1;                        // the look set (OriginalLooks' index); -1 picked by the seed
+        int version = Version;                      // the generator (mapgen=): 1 the land, roads and woods; 2 its settlements too
     };
 
     struct Made
@@ -102,6 +103,8 @@ namespace wow::procmap
         // what was made, for the log and the checks: cells by class, roads' cells, rivers' cells, trees
         std::array<int, 16> classCells{};
         int rivers = 0, roads = 0, trees = 0, joined = 0;
+        int settlements = 0, buildings = 0, lamps = 0, bridges = 0;  // (round 641)
+        std::vector<std::pair<int, int>> places;        // (round 641) the settlements' middles, in cells, the largest first
     };
     Made Make(const Request& request);
     // (phase 12) its mini-map: each pixel the colour the original's own mini-map (`mini`, of `original`) shows its

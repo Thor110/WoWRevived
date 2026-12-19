@@ -1334,6 +1334,8 @@ namespace wow
                 a.decided = b->Decided();
                 a.tick = b->Tick();
                 b->SideCounts(a.counts);
+                for (int side = 0; side < 2; side++)
+                    if (a.counts[side] && a.counts[side] <= 3) a.few += (a.few.empty() ? "" : " ") + std::string(side ? "computer:" : "player:") + b->SideUnits(side == 0);
             }
         return a;
     }

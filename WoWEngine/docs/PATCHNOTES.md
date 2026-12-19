@@ -8,6 +8,29 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-641 (round 641, v0.3.5 update 641)
+
+Procedural villages, towns, landmarks and bridges (the owner: "keep going with the next phases, villages and roads,
+buildings could all be procedurally done rather than copied from the originals").
+
+- **Procedural battle maps now have settlements** (`lands=5`, generator `mapgen=2`): farms, villages and sometimes
+  a town, laid out by rules from the seed, nothing copied from the original maps' towns. A town has a grid of
+  streets lined with terraces, houses and shops (each shop in its look for the street's way), a cotton factory with
+  its chimney, a church, pubs and a school, its lots paved and its streets lit by lamps about six cells apart. A
+  village has a street or two of cottages and timber houses with a pub, a chapel or church, a hall and a shop; a
+  farm a farmhouse and a barn by a lane. The buildings stand beside the streets, spaced as the originals', on
+  levelled ground, clear of trees, fields and rock, and never by the ways in or the bases' build sites.
+- **Landmarks**, each by chance: a lighthouse on the coast, a water mill by a river, a windmill on a hill, a stone
+  circle with standing stones, and a manor, an abbey or a castle.
+- **Bridges**: where a road crosses a river or a lake's neck, a Country bridge (a City bridge in a town) from bank to
+  bank; a ford only where the crossing is too long or too tangled for one.
+- Lines written before keep their map: `mapgen=1` makes round 640's land without the settlements; new lines write
+  `mapgen=2`.
+- Underneath: `procmap::Make`'s phase 8 (`core/ProcMap.cpp`); `Request::version`; `Made` counts settlements,
+  buildings, lamps and bridges and lists the settlements' middles (the log prints them); `wowdump --mapgen-buildings`
+  measures every building type's footprint and how the originals stand it (docs/PROCEDURAL-MAPS.md 4b);
+  `--mapgen-make` writes `<out>-buildings.txt`; a new test checks `mapgen=2`'s buildings and bridges.
+
 ## WoWEngine-update-640 (round 640, v0.3.5 update 640)
 
 The procedural battle maps' first playable pass (the owner: "lay out a long task list and work through as many phases as you can").

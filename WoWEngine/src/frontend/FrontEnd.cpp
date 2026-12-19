@@ -3985,6 +3985,7 @@ namespace wow
                         if (src.header[11]) q.heightScale = int32_t(src.header[11]);
                         q.coastal = !warmap::Landlocked(b.sector);
                         q.frame = frame;
+                        if (const int gen = skirmishLand ? landSk->mapGen : playingEarth->mapGen) q.version = gen;   // (round 641: a line's own generator)
                         for (const procmap::Way& w : ways)
                         {
                             q.keepDry.push_back({ w.landX, w.landY, 6 });
@@ -4014,9 +4015,10 @@ namespace wow
                         if (const IndexedImage* original = res.GetFileImage(mini))
                             res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), procmap::MiniMap(m.land, src, *original));
                         res.SetGeneratedFile("dat\\" + std::string(file) + ".nsb", WriteScenery(m.scenery));
-                        SDL_Log("Multiverse: sector %d's procedural battle map made (%d x %d, %s, looks %d): %d rivers, %d road cells, %d tree circles, %d joined",
-                                b.sector, m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex,
-                                m.rivers, m.roads, m.trees, m.joined);
+                        SDL_Log("Multiverse: sector %d's procedural battle map made (%d x %d, %s, looks %d, mapgen %d): %d rivers, %d road cells, %d tree circles, %d joined, %d settlements, %d buildings, %d lamps, %d bridges",
+                                b.sector, m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex, q.version,
+                                m.rivers, m.roads, m.trees, m.joined, m.settlements, m.buildings, m.lamps, m.bridges);
+                        for (const auto& [px, py] : m.places) SDL_Log("Multiverse: a settlement at cell %d,%d", px, py);
                         res.SetGeneratedFile(base + ".cls", std::move(m.cls));
                         res.SetGeneratedFile(base + ".atm", std::move(m.atm));
                     }

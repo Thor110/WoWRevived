@@ -1487,6 +1487,14 @@ namespace wow
         }
         // (update 329, the arena) the units standing on each side: [0] the player's side, [1] the computer's
         void SideCounts(int counts[2]) const { counts[0] = counts[1] = 0; for (const Unit& u : units) counts[u.players ? 0 : 1]++; }
+        // (round 641, the arena) a side's units as "type@cellX,cellY", for an undecided battle's last few
+        std::string SideUnits(bool players) const
+        {
+            std::string out;
+            for (const Unit& u : units)
+                if (u.players == players) out += (out.empty() ? "" : " ") + std::to_string(u.type) + "@" + std::to_string(int(u.x / 20)) + "," + std::to_string(int(u.y / 20));
+            return out;
+        }
         bool BoxShowing() const { return endBox.has_value(); }   // (update 282: Enter is the box's then, not the chat's)
         bool HandsBusy() const { return !popup.empty() || dragging; }   // (update 307) a popup open or a drag under way
         // (update 285) a network match's question in the battle's box: its button accepts, Escape declines

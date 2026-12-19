@@ -296,6 +296,10 @@ wanted ("run the review workflow"), and R5 (Run workflow with release ticked, th
   Round 640 (the owner: "lay out a long task list and work through as many phases as you can"): the first playable pass, `lands=5` playing with phases 0, 3-7, 9, 10 and 12
   in a first form and phase 1's survey (PROCEDURAL-MAPS.md section 4a). Next: --mapgen-check (1), earth layers (2),
   towns (8), bridges and railways (7), then 13-16.
+  Round 641 (the owner: "keep going with the next phases, villages and roads, buildings could all be procedurally done
+  rather than copied from the originals"): phase 8's first pass as `mapgen=2` (farms, villages, a town, landmarks)
+  and bridges over water in phase 7 (PROCEDURAL-MAPS.md 4a, 4b). Next: walls, docks, railways (7), --mapgen-check
+  (1), earth layers (2), then 13-16.
 - [x] M9. (Round 615, the owner: "we may as well ensure the player names their saves"; "the CD music still stops
   playing when I close the pause menu") campaigns need a name; the music plays on past the maps' menus. Done round 615; round 616 (the owner: "the music
   still cancels") gave it its own setting, as WoW Engine's options off had skipped it.

@@ -1467,6 +1467,7 @@ TEST("procmap: the same map from the same seed, its ways in dry and joined (roun
     q.keepDry = { { 10 * cell, 40 * cell, 6 }, { 70 * cell, 40 * cell, 6 } };
     q.roadEnds = { { 10 * cell, 40 * cell }, { 70 * cell, 40 * cell } };
     q.boatEntries = { { 40 * cell, 78 * cell } };
+    q.version = 1;      // (round 641: the first generator's rules kept, a line with mapgen=1 making the same map)
     const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
     CHECK(!a.cls.empty());
     CHECK(a.cls == b.cls);
@@ -1500,4 +1501,53 @@ TEST("procmap: the same map from the same seed, its ways in dry and joined (roun
     CHECK_EQ(f.x0, 14);
     CHECK(f.land[size_t(6) * size_t(f.width) + 6] == 1);
     CHECK(wow::procmap::FrameOf(labels, relief, 40, 20, 4, 1.0).Empty());
+}
+
+TEST("procmap: settlements, landmarks and bridges by rule (mapgen=2, round 641)")
+{
+    wow::procmap::Request q;
+    q.seed = 0x5EED641;
+    q.width = 251;
+    q.height = 251;
+    q.coastal = true;
+    const int cell = 20;
+    q.keepDry = { { 20 * cell, 125 * cell, 6 }, { 230 * cell, 125 * cell, 6 }, { 125 * cell, 20 * cell, 6 } };
+    q.roadEnds = { { 20 * cell, 125 * cell }, { 230 * cell, 125 * cell }, { 125 * cell, 20 * cell } };
+    CHECK_EQ(q.version, wow::procmap::Version);
+    const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
+    CHECK(a.cls == b.cls);
+    CHECK_EQ(a.scenery.size(), b.scenery.size());
+    CHECK(a.settlements >= 1);
+    CHECK(a.buildings >= 4);
+    CHECK_EQ(a.places.size(), size_t(a.settlements));
+    const int CW = 250;
+    auto cls = [&](int x, int y) { return a.atm[size_t(std::clamp(y, 0, CW - 1)) * size_t(CW) + size_t(std::clamp(x, 0, CW - 1))] & 15; };
+    auto wet = [](int k) { return k >= 1 && k <= 3; };
+    int buildings = 0, lamps = 0, bridges = 0;
+    for (const wow::SceneryObject& o : a.scenery)
+    {
+        const int x = o.x / cell, y = o.y / cell;
+        if (o.type >= 445 && o.type <= 447)
+        {
+            // a bridge: dry at both ends, over water between
+            bridges++;
+            CHECK(!wet(cls(o.extra[0] / cell, o.extra[1] / cell)));
+            CHECK(!wet(cls(o.extra[2] / cell, o.extra[3] / cell)));
+            continue;
+        }
+        if (o.type == 272) { lamps++; continue; }
+        if (o.type < 230 || o.type > 279) continue;
+        buildings++;
+        // a building stands on dry ground, off the ways in
+        CHECK(!wet(cls(x, y)));
+        for (const auto& k : q.keepDry) CHECK(std::hypot(x - k.x / cell, y - k.y / cell) > k.radius);
+    }
+    CHECK_EQ(buildings, a.buildings);
+    CHECK_EQ(lamps, a.lamps);
+    CHECK_EQ(bridges, a.bridges);
+    // the first generator's map has none of them
+    q.version = 1;
+    const wow::procmap::Made one = wow::procmap::Make(q);
+    CHECK_EQ(one.buildings, 0);
+    CHECK_EQ(one.settlements, 0);
 }

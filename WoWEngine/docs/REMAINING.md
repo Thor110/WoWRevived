@@ -1,5 +1,14 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 641): procedural settlements and bridges
+
+(Round 641, the owner: "keep going with the next phases, villages and roads, buildings could all be procedurally
+done rather than copied from the originals".) Phase 8 has its first pass (`mapgen=2`): farms, villages and a town
+laid out by rules, landmarks, bridges where roads cross water (docs/PROCEDURAL-MAPS.md 4a and 4b). Still to do for
+it: walls and fences round farms and churchyards, docks and cranes on a town's waterside, railways and their
+stations and bridges (447), settlements taken from the war map's own towns (phase 2), and a check of how the AI's
+bases sit among the houses over many seeds. Found in round 641's arena runs and older than it (the same land with `mapgen=1`): a `kind=battle` map made without an earth can leave a way in on an island joined by a thin causeway (`JoinLand`), where a large unit finds no route (sector 4, seed 4F2A-91C3-0001-2: one Martian machine left at cell 247,161, undecided at tick 14000); its ways in want phase 3's edge-facing rule without an earth too. The arena now prints "arena last units" (type@cell) for a side down to three. Then `--mapgen-check` (phase 1), the earth layers (phase 2) and 13-16.
+
 ## Now (round 640): procedural battle maps, first pass
 
 (Round 640, the owner: "lay out a long task list and work through as many phases as you can".) `lands=5` plays: phases 0, 3, 4-7, 9, 10 and 12 have a first pass and
