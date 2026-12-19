@@ -628,6 +628,8 @@ int main(int argc, char** argv)
                     for (const wow::warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
                     wow::procmap::AddTowns(q.frame, places, towns.roads, g->width, g->height);
                 }
+                if (q.version >= 7)     // (round 646) its land cover
+                    wow::procmap::AddCover(q.frame, wow::warmap::CoverOf(*g), g->width, g->height);
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
@@ -663,6 +665,24 @@ int main(int argc, char** argv)
                             }
                 }
                 put(out / (std::string(name) + "-frame.pgm"), bytes);
+                {
+                    // (round 646) the tree circles, sNN-trees.txt: "x y" in cells, one a line
+                    std::string trees;
+                    const double cw = t.header[9] / 65536.0;
+                    for (const auto& o : m.scenery)
+                        if (o.type >= 0xD0 && o.type <= 0xDF) trees += std::to_string(int(o.x / cw)) + " " + std::to_string(int(o.y / cw)) + "\n";
+                    put(out / (std::string(name) + "-trees.txt"), std::vector<uint8_t>(trees.begin(), trees.end()));
+                }
+                if (!q.frame.cover.empty())
+                {
+                    // (round 646) the earth's land cover under it, sNN-cover.ppm: the sea dark blue, grass green, fields
+                    // yellow, heath brown, rock grey, woods dark green, meadow light green
+                    static const uint8_t rgb[7][3] = { { 20, 40, 90 }, { 90, 150, 60 }, { 210, 190, 90 }, { 130, 90, 70 }, { 160, 160, 150 }, { 30, 80, 30 }, { 140, 200, 110 } };
+                    std::string ppm = "P6 " + std::to_string(q.frame.width) + " " + std::to_string(q.frame.height) + " 255\n";
+                    std::vector<uint8_t> px(ppm.begin(), ppm.end());
+                    for (const uint8_t c : q.frame.cover) for (int k = 0; k < 3; k++) px.push_back(rgb[c < 7 ? c : 0][k]);
+                    put(out / (std::string(name) + "-cover.ppm"), px);
+                }
                 const auto sh = wow::procmap::ClassShares(m.land);
                 std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d\n", name, land, t.width, t.height,
                             q.frame.width, q.frame.height, q.frame.x0, q.frame.y0, q.coastal ? ", coast" : "", sh[1] + sh[2] + sh[3], m.rivers, m.roads, m.trees, m.joined);
@@ -820,6 +840,8 @@ int main(int argc, char** argv)
                     for (const wow::warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
                     wow::procmap::AddTowns(q.frame, places, towns.roads, g->width, g->height);
                 }
+                if (q.version >= 7)     // (round 646) its land cover
+                    wow::procmap::AddCover(q.frame, wow::warmap::CoverOf(*g), g->width, g->height);
                 std::vector<int> around;
                 for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
                 std::vector<std::array<int, 2>> places;
@@ -1545,6 +1567,15 @@ int main(int argc, char** argv)
             auto g = wow::warmap::GenerateEarth(wow::warmap::EarthOf(*line));
             wow::warmap::ReliefLook look;
             if (const char* r = std::getenv("WOWENGINE_RIVERS")) look.riverArea = std::atoi(r);
+            // (round 646) the layers a procedural earth's war map shows (lands=5 landmatch=1): its rivers, towns and
+            // roads, and land cover, as the game paints them
+            if (line->lands == wow::skirmish::ProceduralLands && line->landMatch && look.riverArea == 0)
+            {
+                const int v = line->mapGen ? line->mapGen : wow::procmap::Version;
+                if (v >= 5) look.riverArea = -1;
+                look.towns = v >= 6;
+                look.cover = v >= 7;
+            }
             look.tints = wow::warmap::ParseTints(line->tint);
             // (round 529) the Human map's grid (WOWENGINE_GRID=<degrees>, WOWENGINE_FOLDS=<hundredths>) and paper rows
             if (const char* gr = std::getenv("WOWENGINE_GRID")) { look.grid = std::atoi(gr) > 0; look.gridLook.step = std::atoi(gr); }

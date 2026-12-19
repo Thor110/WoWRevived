@@ -1,5 +1,11 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 646): the war map's land cover on the battle maps
+
+(Round 646, the owner: "Continue phase 2".) Phase 2's land cover: `warmap::LandCover` gives each earth pixel grass, fields,
+heath, rock, woods or meadow, the battle maps lay their ground and woods by it (`mapgen=7`) and the war map tints its
+land by it. Phase 2 left: the railways moved onto the roads' places; then 13, 14 and 16.
+
 ## Now (round 645): the war map's towns and roads on the battle maps
 
 (Round 645, the owner: "excellent work, repo updated, continue".) Phase 2's towns and roads: `warmap::TownsAndRoads` places about three settlements a sector and

@@ -1713,9 +1713,10 @@ TEST("procmap: every generator's maps the same bits everywhere; the measures (ro
         CHECK(v[wow::procmap::MTrees] > 0.0);
         CHECK(v[wow::procmap::MWater] > 0.0);
     }
-    // (5 and 6, rounds 644 and 645: the same as 4 with no earth under it, their rivers, towns and roads being the earth's)
+    // (5-7, rounds 644-646: the same as 4 with no earth under it, their rivers, towns and roads and land cover being the
+    // earth's)
     const std::vector<uint64_t> pinned = { 0x68d20588c64cdcc3ull, 0x0432c64364e181a4ull, 0xcc8c0f1283566fc9ull, 0x179591a520dbf53bull,
-                                           0x179591a520dbf53bull, 0x179591a520dbf53bull };
+                                           0x179591a520dbf53bull, 0x179591a520dbf53bull, 0x179591a520dbf53bull };
     CHECK_EQ(got.size(), pinned.size());
     for (size_t i = 0; i < got.size() && i < pinned.size(); i++) CHECK_EQ(got[i], pinned[i]);
     // a measure by hand: a 3 x 3 land, a cell of water, a tree and a building on the dry
@@ -1805,6 +1806,76 @@ TEST("procmap: the earth's rivers carried onto the battle map (round 644)")
     CHECK(again.land.heights == five.land.heights && again.atm == five.atm);
     const wow::procmap::Made four = wow::procmap::Make(request(4));
     CHECK(four.land.heights != five.land.heights);
+}
+
+// (round 646, phase 2) the earth's land cover on the battle map: the frame keeps the cover under it, and mapgen=7 lays
+// fields where it's fields, crags where it's rock and woods where it's woods (and mapgen=6 doesn't look at it)
+TEST("procmap: the earth's land cover carried onto the battle map (round 646)")
+{
+    // an earth of 40 x 40 pixels, all one sector of land but a sea east of x 34; its cover in three bands from west to
+    // east: fields (x < 12), rock (12-21), woods (22 on)
+    const int w = 40, h = 40;
+    std::vector<uint8_t> labels(size_t(w) * size_t(h), 3), relief(labels.size(), 90), cover(labels.size(), 0);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            const size_t i = size_t(y) * size_t(w) + size_t(x);
+            if (x >= 34) { labels[i] = 0; continue; }
+            cover[i] = x < 12 ? 2 : x < 22 ? 4 : 5;
+        }
+    wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, w, h, 3, 1.0, 1.0);
+    wow::procmap::AddCover(f, cover, w, h);
+    CHECK_EQ(f.cover.size(), size_t(f.width) * size_t(f.height));
+    auto request = [&](int version) {
+        wow::procmap::Request q;
+        q.seed = 0x5EED646;
+        q.width = 97;
+        q.height = 97;
+        q.coastal = true;
+        q.version = version;
+        q.frame = f;
+        return q;
+    };
+    // each band's share of fields (6, 14), rock (8, 9) and trees, by the cells under it
+    auto bands = [&](const wow::procmap::Made& m) {
+        std::array<std::array<double, 3>, 3> out{};     // [band][fields, rock, trees]
+        std::array<int, 3> cells{};
+        auto bandOf = [&](double cx) {
+            const double px = f.x0 + (cx + 0.5) / 96.0 * f.width;
+            return px < 11 ? 0 : px >= 13 && px < 20 ? 1 : px >= 23 && px < 33 ? 2 : -1;
+        };
+        for (int y = 0; y < 96; y++)
+            for (int x = 0; x < 96; x++)
+            {
+                const int b = bandOf(x);
+                if (b < 0) continue;
+                const int k = m.atm[size_t(y) * 96 + size_t(x)] & 15;
+                if (k >= 1 && k <= 3) continue;
+                cells[size_t(b)]++;
+                out[size_t(b)][0] += k == 6 || k == 14;
+                out[size_t(b)][1] += k == 8 || k == 9;
+            }
+        const double cellWorld = 1310982 / 65536.0;
+        for (const auto& o : m.scenery)
+            if (o.type >= 0xD0 && o.type <= 0xDF)
+                if (const int b = bandOf(o.x / cellWorld); b >= 0) out[size_t(b)][2] += 1;
+        for (int b = 0; b < 3; b++)
+            for (int k = 0; k < 3; k++) out[size_t(b)][size_t(k)] /= std::max(1, cells[size_t(b)]);
+        return out;
+    };
+    const wow::procmap::Made seven = wow::procmap::Make(request(7));
+    const auto s7 = bands(seven);
+    CHECK(s7[0][0] > 0.5);                       // fields where the earth has fields
+    CHECK(s7[1][0] < 0.05 && s7[2][0] < 0.05);    // and not elsewhere
+    CHECK(s7[1][1] > 0.15);                      // crags where it's rock
+    CHECK(s7[0][1] < 0.05 && s7[2][1] < 0.05);
+    CHECK(s7[2][2] > s7[0][2] * 4 && s7[2][2] > s7[1][2] * 4);     // the woods where it's woods
+    const wow::procmap::Made again = wow::procmap::Make(request(7));
+    CHECK(again.atm == seven.atm && again.scenery.size() == seven.scenery.size());
+    // mapgen=6 never looks at the cover: the same with it or without
+    wow::procmap::Request six = request(6), bare = request(6);
+    bare.frame.cover.clear();
+    CHECK(wow::procmap::Make(six).atm == wow::procmap::Make(bare).atm);
 }
 
 // (round 645, phase 2) the earth's towns and roads on the battle map: the frame keeps the places and the roads on it,

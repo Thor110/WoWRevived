@@ -8,6 +8,28 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-646 (round 646, v0.3.5 update 646)
+
+The war map's land cover is the battle maps' ground (phase 2; the owner: "Continue phase 2").
+
+- **Land cover on the earth** (`mapgen=7`, the new default, with Match the war map on): each earth gets its own
+  fields, heath, rock, woods and meadow. Rock lies on the highest and steepest ground (about 5% of the land), fields
+  round the towns and along the roads on the low, gentle ground (16%), heath on the high ground left (10%), woods in
+  patches (12%), meadow on low ground by water, grass the rest; the shares are set by rank, so a low earth and a high
+  one both have them.
+- **The battle maps follow it**: a procedural battle map lays fields in blocks where the earth has fields (one block
+  in ten left as pasture), crags and sheer rock where it's rock, heath (ploughland and bare ground) where it's heath,
+  meadow where it's meadow, and its woods where the earth's woods are (a few copses elsewhere), the edges between
+  them curved rather than in the war map's squares. Neighbouring maps agree at their border.
+- **The war map shows it** (Layered war map 2): fields a little lighter, woods and heath darker, rock paler, in the
+  side's own colours.
+- Measured against the originals (`wowdump --mapgen-check`, 12 sectors): every ground and woods measure within their
+  range; rock now varies from map to map (0.1-8%) as the originals' does (0-22%).
+- Lines written before keep their map (`mapgen=1`-`6`).
+- Underneath: `warmap::LandCover` / `CoverOf`, `warmap::CoverKind`, `ReliefLook::cover`; `procmap::AddCover`,
+  `Frame::cover`; `--mapgen-earth` writes each map's cover (sNN-cover.ppm) and trees (sNN-trees.txt);
+  `--earth-picture` paints a procedural line's rivers, towns and cover; two tests.
+
 ## WoWEngine-update-645 (round 645, v0.3.5 update 645)
 
 The war map's towns and roads are the battle maps' towns and roads (phase 2; the owner: "excellent work, repo updated, continue").

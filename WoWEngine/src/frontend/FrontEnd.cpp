@@ -3975,6 +3975,9 @@ namespace wow
                             for (const warmap::EarthPlace& p : towns.places) places.push_back({ p.x, p.y, p.kind });
                             procmap::AddTowns(frame, places, towns.roads, geo.width, geo.height);
                         }
+                        // (round 646, mapgen=7) and its land cover
+                        if ((playingEarth->mapGen ? playingEarth->mapGen : procmap::Version) >= 7)
+                            procmap::AddCover(frame, warmap::CoverOf(geo), geo.width, geo.height);
                         std::vector<int> around;
                         for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++) around.push_back(*nb);
                         ways = procmap::WaysIn(geo.labels, geo.width, geo.height, frame, b.sector, around, bw, bh, s32(36));

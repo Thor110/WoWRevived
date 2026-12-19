@@ -1976,6 +1976,56 @@ TEST("statespace: counting the options and the playthroughs (round 568)")
     CHECK(pe > po);
 }
 
+// (round 646, docs/PROCEDURAL-MAPS.md phase 2) an earth's land cover: the same every time, the sea the sea's and the land
+// never, each kind's share of the land about what it's given, no rock or woods on a river, the fields nearer the towns
+// than the land on the whole, the rock higher
+TEST("warmap: an earth's land cover (round 646)")
+{
+    const auto g = wow::warmap::GenerateEarth(0x4F2A91C300002ull, 7);
+    const std::vector<uint8_t> a = wow::warmap::LandCover(*g), b = wow::warmap::LandCover(*g);
+    CHECK(a == b);
+    CHECK_EQ(a.size(), g->labels.size());
+    std::array<size_t, wow::warmap::CoverKinds> count{};
+    size_t land = 0;
+    for (size_t i = 0; i < a.size(); i++)
+    {
+        CHECK((g->labels[i] == 0) == (a[i] == wow::warmap::CoverSea));
+        CHECK(a[i] < wow::warmap::CoverKinds);
+        count[a[i]]++;
+        land += g->labels[i] != 0;
+    }
+    auto share = [&](int k) { return double(count[size_t(k)]) / double(std::max<size_t>(1, land)); };
+    CHECK(share(wow::warmap::CoverRock) > 0.04 && share(wow::warmap::CoverRock) < 0.06);
+    CHECK(share(wow::warmap::CoverFields) > 0.14 && share(wow::warmap::CoverFields) < 0.18);
+    CHECK(share(wow::warmap::CoverHeath) > 0.08 && share(wow::warmap::CoverHeath) < 0.12);
+    CHECK(share(wow::warmap::CoverWoods) > 0.10 && share(wow::warmap::CoverWoods) < 0.14);
+    CHECK(share(wow::warmap::CoverGrass) > 0.3);
+    const wow::warmap::RiverLayer rivers = wow::warmap::RiverFlow(*g, wow::warmap::BattleRiverArea(*g));
+    for (size_t i = 0; i < a.size(); i++)
+        if (rivers.flow[i]) CHECK(a[i] != wow::warmap::CoverRock && a[i] != wow::warmap::CoverWoods);
+    // the fields by the towns: the mean distance to the nearest place, fields against all the land (a sample)
+    const wow::warmap::EarthTowns towns = wow::warmap::TownsOf(*g);
+    double fieldsD = 0, landD = 0, rockH = 0, landH = 0;
+    int fieldsN = 0, landN = 0, rockN = 0;
+    for (size_t i = 0; i < a.size(); i += 7)
+    {
+        if (!g->labels[i]) continue;
+        const int x = int(i % size_t(g->width)), y = int(i / size_t(g->width));
+        double d = 1e9;
+        for (const auto& p : towns.places) d = std::min(d, std::hypot(double(p.x - x), double(p.y - y)));
+        landD += d; landN++; landH += g->relief[i];
+        if (a[i] == wow::warmap::CoverFields) { fieldsD += d; fieldsN++; }
+        if (a[i] == wow::warmap::CoverRock) { rockH += g->relief[i]; rockN++; }
+    }
+    CHECK(fieldsN > 0 && rockN > 0);
+    if (fieldsN && rockN)
+    {
+        CHECK(fieldsD / fieldsN < landD / landN * 0.8);
+        CHECK(rockH / rockN > landH / landN);
+    }
+    CHECK(wow::warmap::CoverOf(*g) == a);
+}
+
 // (round 645, docs/PROCEDURAL-MAPS.md phase 2) an earth's towns and roads: the same every time, every place on dry
 // land inside its sector, about three a sector, the best of most sectors a town, every road on land from one place
 // to another, every place on a road

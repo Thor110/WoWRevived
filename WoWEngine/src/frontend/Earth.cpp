@@ -378,6 +378,7 @@ namespace wow
         {
             look.riverArea = -1;
             look.towns = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 6;     // (round 645) and its towns and roads
+            look.cover = (parsed->mapGen ? parsed->mapGen : procmap::Version) >= 7;     // (round 646) and its land cover
         }
         // (round 526, 3.3a) the look's own settings, in hundredths, and the side's colours file
         look.light = std::clamp(ini.GetInt("Modern", "Relief light", 100), 0, 300) / 100.0;

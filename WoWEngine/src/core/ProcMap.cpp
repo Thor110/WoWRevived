@@ -313,6 +313,19 @@ namespace wow::procmap
         }
     }
 
+    void AddCover(Frame& f, std::span<const uint8_t> cover, int w, int h)
+    {
+        f.cover.clear();
+        if (f.Empty() || w < 1 || h < 1 || cover.size() < size_t(w) * size_t(h)) return;
+        f.cover.assign(size_t(f.width) * size_t(f.height), 0);
+        for (int y = 0; y < f.height; y++)
+            for (int x = 0; x < f.width; x++)
+            {
+                const int ex = f.x0 + x, ey = f.y0 + y;
+                if (ex >= 0 && ey >= 0 && ex < w && ey < h) f.cover[size_t(y) * size_t(f.width) + size_t(x)] = cover[size_t(ey) * size_t(w) + size_t(ex)];
+            }
+    }
+
     std::array<double, 16> ClassShares(const landmaker::Land& land)
     {
         std::array<double, 16> s{};
@@ -1573,6 +1586,20 @@ namespace wow::procmap
         // fields: the land cut into blocks of 8-14 cells, rows of them shifted, some ploughed or heath
         const int bw = 9 + int(Mix(seed ^ 0xF1Eull) % 6), bh = 7 + int(Mix(seed ^ 0xF1Full) % 5);
         auto riverCell = [&](int x, int y) { return riverV[V(x, y)] || riverV[V(x + 1, y)] || riverV[V(x, y + 1)] || riverV[V(x + 1, y + 1)]; };
+        // (mapgen=7, round 646, phase 2) matching the war map: the earth's land cover under each cell (warmap::LandCover,
+        // the frame's pixel), the edges between kinds warped by a noise of up to most of a pixel, so they meet in curves
+        // rather than in the war map's squares; -1 none (the cover of the rules alone)
+        const bool earthCover = q.version >= 7 && matched && q.frame.cover.size() == size_t(q.frame.width) * size_t(q.frame.height);
+        auto coverAt = [&](int x, int y) -> int {
+            if (!earthCover) return -1;
+            const Frame& f = q.frame;
+            const double wx = (Fbm(seed ^ 0xC0E1ull, x / 9.0, y / 9.0, 2) - 0.5) * 1.8, wy = (Fbm(seed ^ 0xC0E2ull, x / 9.0, y / 9.0, 2) - 0.5) * 1.8;
+            const int px = std::clamp(int(std::floor((x + 0.5) / CW * f.width + wx)), 0, f.width - 1);
+            const int py = std::clamp(int(std::floor((y + 0.5) / CH * f.height + wy)), 0, f.height - 1);
+            const int c = f.cover[size_t(py) * size_t(f.width) + size_t(px)];
+            return c == 0 ? 1 : c;      // (the earth's sea where the battle map has land: grass)
+        };
+        enum { CGrass = 1, CFields, CHeath, CRock, CWoods, CMeadow };     // (warmap::CoverKind's)
         for (int y = 0; y < CH; y++)
             for (int x = 0; x < CW; x++)
             {
@@ -1608,6 +1635,27 @@ namespace wow::procmap
                         const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0);
                         k = g < 0.6 ? 4 : 5;
                     }
+                    else if (const int cv = coverAt(x, y); cv >= 0)
+                    {
+                        // (mapgen=7) by the earth's cover: crags and sheer rock where it's rock (and on the steepest
+                        // anywhere), fields in blocks where it's fields (one block in ten left as pasture), heath (ploughland 14, brown 7) where it's heath,
+                        // meadow by the water where it's meadow; the woods follow it in phase 10
+                        const double g = Smooth(seed ^ 0x6A55ull, x / 16.0, y / 16.0), mead = Smooth(seed ^ 0x3EADull, x / 10.0, y / 10.0);
+                        if (!keep && cv == CRock && top > 60 && rock > 0.60) k = 8;
+                        else if (!keep && (slope >= 6 || (cv == CRock && rock > 0.42) || (top > 100 && rock > 0.78))) k = 9;
+                        else if (!town && cv == CFields && Unit(block) < 0.9 && slope <= 6) k = (block >> 20) % 3 == 0 ? 14 : 6;
+                        else if (!town && cv == CHeath)
+                        {
+                            const double hz = Smooth(seed ^ 0x4EA7ull, x / 7.0, y / 7.0);
+                            k = hz > 0.58 ? 14 : hz > 0.36 ? 7 : 5;
+                        }
+                        else if (cv == CMeadow) k = mead > 0.3 ? 15 : 4;
+                        else
+                        {
+                            const double brown = Smooth(seed ^ 0xB40Bull, x / 6.0, y / 6.0);
+                            k = brown > 0.93 && !town ? 7 : mead > 0.86 ? 15 : g < 0.6 ? 4 : 5;
+                        }
+                    }
                     else if (!keep && top > 100 && rock > 0.75) k = 8;
                     else if (!keep && (slope >= 6 || (top > 80 && rock > 0.70))) k = 9;
                     else if (!town && Unit(block) < 0.32 && Smooth(seed ^ 0xFA4Bull, x / 40.0, y / 40.0) > 0.58 && slope <= 4)
@@ -1642,7 +1690,13 @@ namespace wow::procmap
                     for (size_t c = 0; c < centres.size() && !inSettlement; c++)
                         inSettlement = std::hypot(centres[c].first - x, centres[c].second - y) < centreR[c] * 0.8 + 1;
                     if (inSettlement) continue;
-                    if (Fbm(seed ^ 0x7EE5ull, x / 22.0, y / 22.0, 3) > 0.60) woods.push_back({ x, y });
+                    if (earthCover)
+                    {
+                        // (mapgen=7) the woods where the earth's cover has them, a few small copses elsewhere
+                        if (coverAt(x, y) == CWoods || Fbm(seed ^ 0x7EE5ull, x / 22.0, y / 22.0, 3) > 0.74) woods.push_back({ x, y });
+                        else if (Unit(Mix(seed ^ 0x51A6ull ^ C(x, y))) < 0.0015) woods.push_back({ x, y });
+                    }
+                    else if (Fbm(seed ^ 0x7EE5ull, x / 22.0, y / 22.0, 3) > 0.60) woods.push_back({ x, y });
                     else if (Unit(Mix(seed ^ 0x51A6ull ^ C(x, y))) < 0.0015) woods.push_back({ x, y });   // lone ones
                 }
             // (mapgen=4, round 643) as many as the originals have for the dry land (13.8 to 1,000 dry cells,

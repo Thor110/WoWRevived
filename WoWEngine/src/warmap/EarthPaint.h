@@ -67,6 +67,9 @@ namespace wow::warmap
         // (round 645) the earth's towns and roads (TownsOf) drawn: the roads a shade darker than the land, the towns
         // dots of its darkest colour
         bool towns = false;
+        // (round 646) the earth's land cover (CoverOf) tinting the land: fields lighter, woods and heath darker, rock
+        // paler
+        bool cover = false;
         // (round 527, 3.3b) colours painted by hand: each disc moves its pixels' colour towards its own, fading to
         // nothing at its edge (land and sea alike), before the nearest of the side's colours is taken
         struct Tint { int x = 0, y = 0, r = 0; uint32_t rgb = 0; };
@@ -120,6 +123,18 @@ namespace wow::warmap
     EarthTowns TownsAndRoads(const Geography& g);
     // the same, worked out once for an earth (its line and size) and kept
     EarthTowns TownsOf(const Geography& g);
+
+    // (round 646, docs/PROCEDURAL-MAPS.md phase 2) an earth's land cover, a layer both views draw from: each pixel's
+    // kind, worked out from its height, its slope, how near water it is, how near a town or road (TownsOf) and a
+    // noise of the earth's own. The shares are set by rank over the land (so a low earth and a high one alike have
+    // about 5% rock, 16% fields, 10% heath, 12% woods): rock on the highest and steepest ground, fields round the
+    // towns and along the roads on the low and gentle, heath on the high ground left, woods in patches, meadow on the
+    // low ground by water, grass the rest. The battle maps (mapgen=7, landmatch=1) lay their fields, crags, heath and
+    // woods where it says; the war map tints its land by it.
+    enum CoverKind : uint8_t { CoverSea = 0, CoverGrass, CoverFields, CoverHeath, CoverRock, CoverWoods, CoverMeadow, CoverKinds };
+    std::vector<uint8_t> LandCover(const Geography& g);
+    // the same, worked out once for an earth and kept
+    std::vector<uint8_t> CoverOf(const Geography& g);
 
     // (round 527) the seed line's tint= ("x:y:r:RRGGBB,...") and back; bad pieces are skipped
     std::vector<ReliefLook::Tint> ParseTints(const std::string& text);

@@ -566,6 +566,127 @@ namespace wow::warmap
         return towns;
     }
 
+    std::vector<uint8_t> LandCover(const Geography& g)
+    {
+        const int W = g.width, H = g.height;
+        const size_t n = size_t(W) * size_t(H);
+        std::vector<uint8_t> out(n, CoverSea);
+        if (W < 8 || H < 8 || g.labels.size() < n || g.relief.size() < n) return out;
+        const std::vector<float> broad = BroadRelief(g);
+        const RiverLayer rivers = RiverFlow(g, BattleRiverArea(g), &broad);
+        const EarthTowns towns = TownsOf(g);
+        auto at = [&](int x, int y) { return size_t(y) * size_t(W) + size_t(x); };
+        auto bAt = [&](int x, int y) { return double(broad[at(std::clamp(x, 0, W - 1), std::clamp(y, 0, H - 1))]); };
+        // the earth's own noise: its line's hash (FNV-1a), so two earths of one shape differ
+        uint32_t seed = 2166136261u;
+        for (const char ch : g.line) { seed ^= uint8_t(ch); seed *= 16777619u; }
+        seed ^= uint32_t(W) * 0x9E3779B1u ^ uint32_t(H) * 0x85EBCA77u;
+        std::vector<size_t> land;
+        double lo = 1e9, hi = -1e9;
+        for (size_t i = 0; i < n; i++)
+            if (g.labels[i] && g.labels[i] <= SectorCapacity) { land.push_back(i); lo = std::min(lo, double(broad[i])); hi = std::max(hi, double(broad[i])); }
+        if (land.empty()) return out;
+        const double span = std::max(1.0, hi - lo);
+        const double mean = double(land.size()) / std::max(1, g.count);
+        const double spacing = std::max(6.0, std::sqrt(mean / 3.0) * 0.75);
+        // how near water (the sea or a river) and how near a town or road each pixel is, in pixels (4-way)
+        const int farmCap = std::clamp(int(spacing * 1.2), 4, 250);
+        std::vector<uint8_t> wetNear(n, 255), farmNear(n, 255);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            std::vector<uint8_t>& nearOf = pass == 0 ? wetNear : farmNear;
+            const int cap = pass == 0 ? 8 : farmCap;
+            std::vector<int32_t> queue;
+            auto seedAt = [&](size_t i, uint8_t d) { if (nearOf[i] > d) { nearOf[i] = d; queue.push_back(int32_t(i)); } };
+            if (pass == 0)
+            {
+                for (size_t i = 0; i < n; i++)
+                    if (!g.labels[i] || (i < rivers.flow.size() && rivers.flow[i])) seedAt(i, 0);
+            }
+            else
+            {
+                for (const auto& road : towns.roads)
+                    for (const int32_t i : road) if (size_t(i) < n) seedAt(size_t(i), 0);
+                for (const EarthPlace& p : towns.places)
+                    if (p.x >= 0 && p.y >= 0 && p.x < W && p.y < H) seedAt(at(p.x, p.y), 0);
+            }
+            // (a breadth-first spread from the seeds, in the order they were found: the same on every machine)
+            for (size_t h = 0; h < queue.size(); h++)
+            {
+                const int i = queue[h], x = i % W, y = i / W;
+                if (nearOf[size_t(i)] >= cap) continue;
+                for (const auto& [dx, dy] : { std::pair<int, int>{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })
+                {
+                    const int ax = x + dx, ay = y + dy;
+                    if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+                    uint8_t& d = nearOf[at(ax, ay)];
+                    if (d > nearOf[size_t(i)] + 1) { d = uint8_t(nearOf[size_t(i)] + 1); queue.push_back(int32_t(at(ax, ay))); }
+                }
+            }
+        }
+        // each land pixel's height (0-1 over the land's range), slope (against the land's 90th percentile) and four
+        // noises at the sector's scale
+        const size_t L = land.size();
+        std::vector<double> hN(L), sN(L);
+        for (size_t k = 0; k < L; k++)
+        {
+            const int x = int(land[k] % size_t(W)), y = int(land[k] / size_t(W));
+            hN[k] = (double(broad[land[k]]) - lo) / span;
+            sN[k] = std::abs(bAt(x + 2, y) - bAt(x - 2, y)) + std::abs(bAt(x, y + 2) - bAt(x, y - 2));
+        }
+        {
+            std::vector<double> s = sN;
+            const size_t k90 = std::min(L - 1, L * 9 / 10);
+            std::nth_element(s.begin(), s.begin() + std::ptrdiff_t(k90), s.end());
+            const double p90 = std::max(1e-6, s[k90]);
+            for (double& v : sN) v = std::min(2.0, v / p90);
+        }
+        auto noise = [&](int k, size_t i, double scale) {
+            const int x = int(i % size_t(W)), y = int(i / size_t(W));
+            return Octaves(seed + uint32_t(k) * 0x632BE5ABu, x / scale, y / scale, 3);
+        };
+        // the kinds by rank: the best `share` of the land not yet taken, by each kind's score (ties by the pixel's
+        // place, so the choice is one and the same everywhere)
+        std::vector<uint8_t> kind(L, CoverGrass);
+        auto take = [&](uint8_t as, double share, auto&& score, auto&& allowed) {
+            std::vector<std::pair<double, size_t>> c;
+            for (size_t k = 0; k < L; k++)
+                if (kind[k] == CoverGrass && allowed(k)) c.push_back({ score(k), k });
+            const size_t want = std::min(c.size(), size_t(double(L) * share));
+            if (!want) return;
+            auto better = [](const std::pair<double, size_t>& a, const std::pair<double, size_t>& b) { return a.first != b.first ? a.first > b.first : a.second < b.second; };
+            std::nth_element(c.begin(), c.begin() + std::ptrdiff_t(want - 1), c.end(), better);
+            for (size_t j = 0; j < want; j++) kind[c[j].second] = as;
+        };
+        auto river = [&](size_t k) { return land[k] < rivers.flow.size() && rivers.flow[land[k]] != 0; };
+        const double fCap = double(farmCap);
+        take(CoverRock, 0.05, [&](size_t k) { return hN[k] * 1.0 + sN[k] * 0.5 + noise(1, land[k], spacing * 0.3) * 0.5; },
+             [&](size_t k) { return !river(k) && farmNear[land[k]] > 2; });
+        take(CoverFields, 0.16, [&](size_t k) { return -std::min(1.0, farmNear[land[k]] / fCap) * 1.2 - hN[k] * 0.8 - sN[k] * 0.4 + noise(2, land[k], spacing * 0.5) * 0.6; },
+             [&](size_t k) { return !river(k); });
+        take(CoverHeath, 0.10, [&](size_t k) { return hN[k] * 1.2 + noise(3, land[k], spacing * 0.4) * 0.6 - (farmNear[land[k]] < farmCap / 3 ? 0.5 : 0.0); },
+             [&](size_t k) { return !river(k); });
+        take(CoverWoods, 0.12, [&](size_t k) { return noise(4, land[k], spacing * 0.35) + sN[k] * 0.2 + std::min(1.0, farmNear[land[k]] / fCap) * 0.2; },
+             [&](size_t k) { return !river(k) && farmNear[land[k]] > 1; });
+        for (size_t k = 0; k < L; k++)
+        {
+            if (kind[k] == CoverGrass && wetNear[land[k]] <= 2 && hN[k] < 0.35) kind[k] = CoverMeadow;
+            out[land[k]] = kind[k];
+        }
+        return out;
+    }
+
+    std::vector<uint8_t> CoverOf(const Geography& g)
+    {
+        static std::mutex lock;
+        static std::string key;
+        static std::vector<uint8_t> cover;
+        std::lock_guard<std::mutex> hold(lock);
+        const std::string k = g.line + "/" + std::to_string(g.width) + "x" + std::to_string(g.height) + "/" + std::to_string(g.count);
+        if (k != key) { cover = LandCover(g); key = k; }
+        return cover;
+    }
+
     std::vector<uint8_t> PaintRelief(const Geography& g, const EarthColours& c, const ReliefLook& look)
     {
         const int W = g.width, H = g.height;
@@ -611,6 +732,8 @@ namespace wow::warmap
                     for (int xx = p.x - 1; xx <= p.x + 1; xx++)
                         if (xx >= 0 && yy >= 0 && xx < W && yy < H && (p.kind > 0 || (xx == p.x && yy == p.y))) townMark[size_t(yy) * size_t(W) + size_t(xx)] = 2;
         }
+        // (round 646) the earth's land cover
+        const std::vector<uint8_t> cover = look.cover ? CoverOf(g) : std::vector<uint8_t>{};
         // the land's key colours: the commonest (the plains), and the darker third (hill country); the sea's
         // shallows (its brightest third) and its deeps (its darkest third), each weighted by how often it's used
         const KeyColours keys = KeysOf(c);
@@ -767,6 +890,17 @@ namespace wow::warmap
                 const double lit = std::clamp(nx * lx + ny * ly + nz * lz, 0.0, 1.0) / lz;      // 1 on the flat
                 const double h = (smooth(x, y) - lo) / span;
                 Rgb want = Mix(plains, hills, std::clamp(h * h * 1.6 * look.heightTint, 0.0, 1.0));
+                // (round 646) the land cover's tint, under the light
+                if (!cover.empty())
+                    switch (cover[i])
+                    {
+                    case CoverFields: want = Mix(Scale(want, 1.12), Of(0xB8A860), 0.12); break;
+                    case CoverHeath: want = Mix(Scale(Mix(want, hills, 0.4), 0.94), Of(0x6E5444), 0.12); break;
+                    case CoverRock: want = Mix(want, Of(0x9C9A90), 0.35); break;
+                    case CoverWoods: want = Mix(Scale(want, 0.8), Of(0x2E4A26), 0.15); break;
+                    case CoverMeadow: want = Mix(Scale(want, 1.04), Of(0x5C8C44), 0.08); break;
+                    default: break;
+                    }
                 want = tinted(i, Scale(want, 1.0 + (lit - 1.0) * 0.9 * look.light));
                 wide = false;
                 if (look.weather > 0)

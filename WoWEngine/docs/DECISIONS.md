@@ -5,6 +5,21 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 646
+
+- **The owner: "Continue phase 2"** (phase 2's land cover). Settled:
+  - six kinds (grass, fields, heath, rock, woods, meadow) set by rank over the land rather than by thresholds, so
+    every earth has about the same shares whatever its heights: rock 5%, fields 16%, heath 10%, woods 12%; meadow
+    by water on low ground; grass the rest. Fields go round the towns and roads (round 645's), rock on the highest and
+    steepest, heath on the high ground left;
+  - the battle map keeps its own rules for what the earth can't say at its scale (the steepest cells crags anywhere,
+    a building's ground grass, the shore's sand and banks) and takes the kind from the earth for the rest; the first
+    try left almost half of a fields area as grass (blocks of about ten cells, one in four left out by chance), so one
+    in ten now;
+  - the fields' share was 20% at first, which put the made maps' fields at 12.6% against the originals' 9.4%: 16%;
+  - the war map shows it only on Layered war map 2 earths with such battle maps, as their rivers and towns; no new
+    setting.
+
 ## Round 645
 
 - **The owner: "excellent work, repo updated, continue"** (phase 2's towns and roads). Settled:
