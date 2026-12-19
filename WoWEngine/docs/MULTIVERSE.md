@@ -12,7 +12,7 @@ folders purpose and what saves work or dont work with the original game".
 When: after the main work (REMAINING.md A, the network and many-sides steps M1-M6), as its own general mode; then
 a showcase mod made with it (factions other than Humans and Martians).
 
-(Round 639: the plan for battle maps made wholly from the seed and matching the war map is docs/PROCEDURAL-MAPS.md.)
+(Round 639: the plan for battle maps made wholly from the seed and matching the war map is docs/PROCEDURAL-MAPS.md; round 640: its first pass plays, `lands=5`, section 4a there.)
 
 ## Where it stands (round 369, the engine at update 364)
 

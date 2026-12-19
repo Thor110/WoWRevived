@@ -111,7 +111,7 @@ namespace wow
         constexpr int CmdSkirmishMenu = 0x9020;
         constexpr int MenuBackdrop = 0x36F;     // (FrontEnd.cpp's: the menus' backdrop)
 
-        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale, MapGrow, Rails };
+        enum Field { Seed, Sectors, Width, Height, Land, Islands, Rough, Lands, Fractal, FractalHow, MapScale, MapGrow, Rails, LandMatch };
 
         // (round 496 / 498, V034-PLAN.md 2.4) the editors' side's look, [Editor] "Theme" 1: the menus' backdrop the
         // front end drew kept, darkened to keep% (a rectangle in the canvas's origin), and a frame in the side's edge
@@ -1955,11 +1955,14 @@ namespace wow
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeLand, std::to_string(e.land) + "%"), Land);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeIslands, std::to_string(e.islands)), Islands);
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRough, std::to_string(e.rough)), Rough);
-        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == 4 ? enginetext::EeLandsVillages : s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
+        m->AddButtonText(CmdEarthStep, fill(enginetext::EeLands, text(s.lands == skirmish::ProceduralLands ? enginetext::EeLandsProcedural : s.lands == 4 ? enginetext::EeLandsVillages : s.lands == 3 ? enginetext::EeLandsTowns : s.lands == 2 ? enginetext::EeLandsScenery : s.lands ? enginetext::EeLandsMade : enginetext::EeLandsOriginal)), Lands);
         // (round 567, V034-PLAN.md 5.9) the borrowed battle maps dealt by size (mapscale=1), or as before
         m->AddButtonText(CmdEarthStep, fill(enginetext::MsRow, text(s.mapScale ? enginetext::MsBySize : enginetext::MsDealt)), MapScale);
         // (round 570, V034-PLAN.md 5.5 / 5.9) a made battle map's size (mapgrow=, made maps only): 100% the borrowed map's
-        if (s.lands)
+        // (round 640, docs/PROCEDURAL-MAPS.md) procedural battle maps alike with the war map's earth (landmatch=)
+        if (s.lands == skirmish::ProceduralLands)
+            m->AddButtonText(CmdEarthStep, fill(enginetext::EeLandMatch, text(s.landMatch ? enginetext::MoOn : enginetext::MoOff)), LandMatch);
+        if (s.lands && s.lands != skirmish::ProceduralLands)
             m->AddButtonText(CmdEarthStep, fill(enginetext::MgRow, s.mapGrow > 100 ? std::to_string(s.mapGrow) + "%" : text(enginetext::MgSame)), MapGrow);
         // (round 611, TASKLIST A6f) railways between the sectors (rails=): the share of the land links that carry one
         m->AddButtonText(CmdEarthStep, fill(enginetext::EeRails, s.rails ? std::to_string(s.rails) + "%" : text(enginetext::EeNone)), Rails);
@@ -2480,7 +2483,8 @@ namespace wow
             case Land: s.land = step(e.land, 2, 10, 80); break;
             case Islands: s.islands = step(e.islands, 5, 0, 100); break;
             case Rough: s.rough = step(e.rough, 5, 1, 100); break;
-            case Lands: s.lands = (s.lands + 1) % 5; break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
+            case Lands: s.lands = (s.lands + 1) % (skirmish::MaxLands + 1); break;     // (round 534: 2 made with scenery; round 539: 3 its towns moved; round 541: 4 new villages; round 640: 5 procedural)
+            case LandMatch: s.landMatch = s.landMatch ? 0 : 1; break;      // (round 640)
             case MapScale: s.mapScale = s.mapScale ? 0 : 1; break;      // (round 567)
             case Rails: s.rails = ((s.rails / 25 + (dir < 0 ? 4 : 1)) % 5) * 25; break;      // (round 611: none, 25, 50, 75, 100%)
             case MapGrow: s.mapGrow = s.mapGrow + 25 * dir > 200 ? 100 : s.mapGrow + 25 * dir < 100 ? 200 : s.mapGrow + 25 * dir; break;     // (round 570: 100-200, round)

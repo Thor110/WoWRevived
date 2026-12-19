@@ -250,6 +250,10 @@ namespace wow
             // fought on, and this turns a unit's war map sector before into the original's neighbour it comes in
             // from (nothing: the sector as it is)
             std::function<int(int)> entryFrom;
+            // (round 640, docs/PROCEDURAL-MAPS.md phase 3) a procedural map matching its war map: where the units from a
+            // neighbour come in (the original neighbour entryFrom gives; boats by move class 5 / 6), on the map's own
+            // scale; false: the original's table (deploy::EntryPoint)
+            std::function<bool(int previous, int moveClass, int& x, int& y)> entryPoint;
             std::string miniMapFile;    // (round 373) a made land's mini-map (empty: maps\hmin<sector>.spr / mmin)
             // (round 373, the battle map editor) the ground as edited before (heights then ATM, the map's sizes; empty:
             // as the file has it), and where an edit is kept

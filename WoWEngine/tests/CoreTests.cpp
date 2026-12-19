@@ -3,6 +3,7 @@
 #include "core/MadeIcon.h"
 #include "core/DetMath.h"
 #include "core/LandMaker.h"
+#include "core/ProcMap.h"
 #include "core/ObjOjd.h"
 #include "core/Ico.h"
 #include "core/Package.h"
@@ -1451,4 +1452,52 @@ TEST("research: placeholder lines and the Matter Transfer Station's item (round 
     CHECK_EQ(r.Items().size(), before + 1);                  // once only
     r.AddTypeItem(999, Research::BuildingItem, 0x7B, 0x79, mts, 10);
     CHECK(r.ItemFor(0x7B) == nullptr);                       // no such page
+}
+
+// (round 640, docs/PROCEDURAL-MAPS.md) procedural battle maps: the same line makes the same map (both machines of a
+// network game make it apart), its ways in stay dry and joined by road, a boat's way in is sea, and the frame of a
+// sector on its earth is its box widened to the map's shape
+TEST("procmap: the same map from the same seed, its ways in dry and joined (round 640)")
+{
+    wow::procmap::Request q;
+    q.seed = 0x5EED640;
+    q.width = q.height = 81;
+    q.coastal = true;
+    const int cell = 20;     // world units a cell (1310982 / 65536)
+    q.keepDry = { { 10 * cell, 40 * cell, 6 }, { 70 * cell, 40 * cell, 6 } };
+    q.roadEnds = { { 10 * cell, 40 * cell }, { 70 * cell, 40 * cell } };
+    q.boatEntries = { { 40 * cell, 78 * cell } };
+    const wow::procmap::Made a = wow::procmap::Make(q), b = wow::procmap::Make(q);
+    CHECK(!a.cls.empty());
+    CHECK(a.cls == b.cls);
+    CHECK(a.atm == b.atm);
+    CHECK_EQ(a.scenery.size(), b.scenery.size());
+    CHECK_EQ(a.atm.size(), size_t(80 * 80));
+    auto cls = [&](int x, int y) { return a.atm[size_t(y) * 80 + size_t(x)] & 15; };
+    auto wet = [](int k) { return k >= 1 && k <= 3; };
+    CHECK(!wet(cls(10, 40)));
+    CHECK(!wet(cls(70, 40)));
+    CHECK(wet(cls(40, 79)));         // the boat's way in, sea to the edge
+    CHECK(a.roads > 0);
+    // the trees stand on dry ground
+    for (const wow::SceneryObject& t : a.scenery) CHECK(!wet(cls(std::clamp(t.x / cell, 0, 79), std::clamp(t.y / cell, 0, 79))));
+    // every class the painter knows; the shares near the originals' (grass most, some water, a little road)
+    const auto shares = wow::procmap::ClassShares(a.land);
+    CHECK(shares[4] + shares[5] > 30.0);
+    CHECK(shares[10] > 0.5);
+    // the same bits everywhere (pinned: a change to the rules raises procmap::Version)
+    wow::Hash h;
+    h.Bytes(a.atm.data(), a.atm.size());
+    h.Bytes(a.land.heights.data(), a.land.heights.size());
+    CHECK_EQ(h.Value(), 0x8eebadf149a3fea5ull);
+    // the frame: a sector 10 x 4 pixels on a 40 x 20 earth, for a square map: 11.5 square, centred on it
+    std::vector<uint8_t> labels(40 * 20, 0), relief(40 * 20, 9);
+    for (int y = 8; y < 12; y++)
+        for (int x = 15; x < 25; x++) labels[size_t(y) * 40 + size_t(x)] = 3;
+    const wow::procmap::Frame f = wow::procmap::FrameOf(labels, relief, 40, 20, 3, 1.0);
+    CHECK_EQ(f.width, 12);       // 10 x 1.15, rounded
+    CHECK_EQ(f.height, 12);
+    CHECK_EQ(f.x0, 14);
+    CHECK(f.land[size_t(6) * size_t(f.width) + 6] == 1);
+    CHECK(wow::procmap::FrameOf(labels, relief, 40, 20, 4, 1.0).Empty());
 }

@@ -1,4 +1,5 @@
 #include "core/Skirmish.h"
+#include "core/ProcMap.h"
 
 #include <algorithm>
 #include <cctype>
@@ -127,6 +128,7 @@ namespace wow::skirmish
         if (!old || all) out += " attack=" + std::to_string(s.attack) + " garrison=" + std::to_string(s.garrison);
         if (s.kind == Kind::Battle && (s.lands || all)) out += " lands=" + std::to_string(s.lands);
         if (s.kind == Kind::Battle && s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);     // (round 570)
+        if (s.kind == Kind::Battle && s.lands == ProceduralLands) out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);   // (round 640)
         if (s.kind == Kind::Battle && (s.carryFliers || s.carryBoats))     // (round 574)
             out += " carry=" + std::to_string(s.carryFliers) + ":" + std::to_string(s.carryBoats);
         if (s.kind == Kind::Battle && s.sides != 2) out += " sides=" + std::to_string(s.sides);    // (round 552)
@@ -160,6 +162,11 @@ namespace wow::skirmish
             if (s.rough) out += " rough=" + std::to_string(s.rough);
             if (s.lands || all) out += " lands=" + std::to_string(s.lands);     // (round 613: the menu's line always has it)
             if (s.lands && s.mapGrow != 100) out += " mapgrow=" + std::to_string(s.mapGrow);       // (round 570)
+            if (s.lands == ProceduralLands)     // (round 640)
+            {
+                if (s.landMatch != 1 || all) out += " landmatch=" + std::to_string(s.landMatch);
+                out += " mapgen=" + std::to_string(s.mapGen ? s.mapGen : procmap::Version);
+            }
             if (s.rails) out += " rails=" + std::to_string(s.rails);       // (round 611)
             if (!s.moves.empty()) out += " moves=" + s.moves;
             if (!s.cut.empty()) out += " cut=" + s.cut;
@@ -286,7 +293,9 @@ namespace wow::skirmish
                 s.carryFliers = std::clamp(std::atoi(value.substr(0, colon).c_str()), 0, 5);
                 s.carryBoats = colon == std::string::npos ? 0 : std::clamp(std::atoi(value.substr(colon + 1).c_str()), 0, 5);
             }
-            else if (key == "lands") s.lands = std::clamp(n, 0, 4);   // (round 534: 2 with scenery; round 539: 3 its towns moved; round 541: 4 new villages)
+            else if (key == "lands") s.lands = std::clamp(n, 0, MaxLands);   // (round 534: 2 with scenery; round 539: 3 its towns moved; round 541: 4 new villages; round 640: 5 procedural)
+            else if (key == "landmatch") s.landMatch = std::clamp(n, 0, 1);    // (round 640)
+            else if (key == "mapgen") s.mapGen = std::clamp(n, 0, procmap::Version);     // (round 640: a later generator's number plays as this one's)
             else if (key == "moves") s.moves = value;
             else if (key == "landpull") s.landPull = std::clamp(n, 0, 100);
             else if (key == "shape") s.shape = value == "original" ? 1 : 0;

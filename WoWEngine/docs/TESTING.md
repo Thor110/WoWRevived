@@ -83,6 +83,11 @@ fixed. "Mouse only" marks what has no key yet.
   with its group icons; give an order and Enter does nothing more. Win or lose: the result is your side's, and Last
   replay plays it the same. R in another demo starts it again. The seed book lists favourites, then games, then demos
   seen. The Pause key pauses your own battle and a replay.
+- [ ] (round 640) Earth editor: the Battle maps row runs on to "procedural (experimental)", with "Match the war map:
+  on" under it; play the earth and fight a battle: a map of its own (hills, coast, rivers, fields, roads, woods,
+  painted as the originals are), its sea where the war map's sea is around the sector, the attackers coming in on
+  the edge facing the sector they came from, the mini-map matching. The log: "procedural battle map made" and "ways
+  in from the war map". Match off: a map from the seed alone. A seed line `kind=battle sector=4 lands=5` plays too.
 - [ ] (round 638) Place a defence (a Human gun emplacement or a Martian one) on the battle map, or fight in a sector
   with one under construction: only its base shows, with no turret turning; the log says "Battle: emplacement type N
   under construction". Once it's finished on the war map, the next battle has it whole and firing.
@@ -92,7 +97,7 @@ fixed. "Mouse only" marks what has no key yet.
   as it was. The game in a read-only folder: the war map says the game couldn't be saved, with the folder.
 - [ ] (round 636) The v0.3.5 draft release (docs/RELEASE-STEPS.md, step 4): the notes start with "# WoW Engine v0.3.5" and
   "What's new since v0.3.4"; each zip has the programs, PATCHNOTES.md and the readmes, Windows' with WoW_patched.exe and
-  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 639)" (or later).
+  its two DLLs; the launcher's Options says "Patch notes (v0.3.5 update 640)" (or later).
 - [ ] (round 635) War map: hold the left button on the mini-map and drag until a message box comes up (a battle, new
   research); let go and move the mouse: the map stays still and the box's button works (checked headless, a war map
   skirmish against the build before).

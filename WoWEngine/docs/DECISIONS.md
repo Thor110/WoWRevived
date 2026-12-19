@@ -5,6 +5,15 @@ stuff like in these conversations we have here". What's settled in conversation,
 here: each decision, who made it and why, newest first. Ideas still to build go in TASKLIST.md; this file holds the
 answers. Each round adds what its conversation settled.
 
+## Round 640
+
+- **The owner: "lay out a long task list and work through as many phases as you can".** Settled while building the first pass of docs/PROCEDURAL-MAPS.md:
+  - a procedural map keeps the borrowed sector's map size and its bases' build sites for now (phase 3's own sizes and phase 11's own sites come later), so the AI's tables stay right;
+  - with landmatch, the ways in come from the war map (the edge facing each neighbour, at land for land units and at sea for boats), not the borrowed map's table, so units don't arrive on causeways out into a sea the borrowed map hadn't;
+  - each map is painted with one of the 30 originals' measured looks, picked by the seed; the looks are measured from the player's own game when the table is made again (`wowdump --mapgen-survey`), and the table in the code was made from the English CD's maps;
+  - the generator is pinned by a test: changing what it makes means raising `mapgen=` (procmap::Version) and keeping the old rules for old lines (phase 15);
+  - the menus' default stays `lands=4` until phase 16, as round 639 settled.
+
 ## Round 639
 
 - **The owner: "lay out a long and detailed plan to making accurate battlemap procedural generation so that with the multiverse we have another default toggle option that allows the warmap and battlemap to generate to match and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original maps, which can be carried forward as that toggle, but procedural would be default."** The plan is docs/PROCEDURAL-MAPS.md. Settled as the plan's settings (built from its phase 0 on):

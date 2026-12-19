@@ -5,7 +5,8 @@ with the multiverse we have another default toggle option that allows the warmap
 and look alike, but also have fully procedural battlemaps versus what we have now which is a remix of the original
 maps, which can be carried forward as that toggle, but procedural would be default."
 
-This is the plan. Nothing in it is built yet. It builds on docs/MAPGEN.md (round 613): the measurements of the 30
+This is the plan. Round 640 built a first, playable pass through most of it (section 4a: what's done, what's a
+stand-in, what's next). It builds on docs/MAPGEN.md (round 613): the measurements of the 30
 original maps (section 1), what today's maker does (section 2), the gaps G1-G14 (section 3), and the 13-step outline
 (section 4), whose step 1 is done. This file turns that outline into phases with settings, files, checks and an
 order, and adds the half MAPGEN.md doesn't cover: **one earth, two views**, so a sector's battle map and its patch of
@@ -386,6 +387,30 @@ MAPGEN step 10 and gap G11.
 - Mars (TASKLIST M1): the same pipeline with no water, red rock covers, Martian structures.
 - Larger-than-original maps for every sector by default once the patch budget allows.
 - Seasons and weather on the ground's painting (snow cover as a class look).
+
+## 4a. Progress
+
+**Round 640** (the owner: "lay out a long task list and work through as many phases as you can"). `lands=5` plays:
+a Multiverse earth's battles, a battle skirmish's (`kind=battle ... lands=5`) and the arena's, on maps made wholly
+from the seed. In `core/ProcMap.h/.cpp`; `tools/wowdump.cpp` has `--mapgen-survey`, `--mapgen-paint`, `--mapgen-make`
+and `--mapgen-earth` to look at them without playing.
+
+| Phase | State after round 640 |
+|---|---|
+| 0. Toggle, line | **Done.** `lands=5` (0-5), `landmatch=` (0-1, default 1), `mapgen=` (written with every `lands=5` line; a later number reads as this one's) in `Skirmish.h/.cpp` and `SeedKeys.h` (five languages). The earth editor's Battle maps row cycles to "procedural (experimental)" with a "Match the war map: on/off" row under it; the demo page's lands row has it. `BuildBattleMap` makes `maps\mvNN.cls/.atm`, `dat\mvNN.nsb` and the mini-map with `procmap::Make` for 5, `MakeSector` for 1-4 as before. The menus' default stays `lands=4` until phase 16. |
+| 1. Measuring | **First part done.** `--mapgen-survey` measures every original map's look per ground class (its texels and their shares, inside a class and at its borders) into `src/core/ProcLooks.inc` (30 maps; made again byte for byte from the same game). The class shares over the 30 (MAPGEN.md) are what the generator's classes are tuned to. Still to do: `--mapgen-check` scoring a made map against them. |
+| 2. Earth layers | Not started (the war map's own rivers, cover, towns and roads). |
+| 3. Frame | **Done for the shape and the ways in.** `procmap::FrameOf`: the sector's box on the war map with a 15% margin, widened to the battle map's shape round its middle; the battle map's top is north. `procmap::WaysIn`: each neighbour's units come in on the edge facing it on the war map (from the map's middle toward the neighbour's middle), at the nearest land there for land units and the nearest sea for boats; `BattleMap::Setup::entryPoint` gives them to the deployment, the reinforcements and the railway exits in place of the borrowed map's table. The map's size is still the borrowed map's (its AI sites keep their places). |
+| 4. Heights | **First pass.** With landmatch: the earth's relief under the frame (55%), the seed's hills (35%) and detail (10%); without: the seed's alone. Dry land 4-144 as the originals' gentle maps, then the shores eased, slopes limited to what vehicles climb, every cell drawable. |
+| 5. Water | **First pass.** With landmatch the coast is the earth's, roughened by noise; without, a coastal sector has the sea on the side with the fewest land ways in, an inland one lakes in its hollows. 0-2 rivers from a high spring across the far third of the map to the water or an edge, meandering down the hills; boats' ways in kept as sea with a channel to the edge; every piece of land joined (`JoinLand`). |
+| 6. Classes | **First pass.** Water 1/2/3 by distance from the shore; beach 12 by the sea, banks 13 by a river; crags 9 and impassable 8 on high rocky ground; fields 6 and heath 14 in blocks in farmland; grass 4/5, meadow 15 and brown 7 by noise. Shares near the originals' (round 640's runs: grass 4+5 about 50%, fields 6+14 about 8%, crags 1-3%, roads about 2%). |
+| 7. Roads | **First pass.** Between the ways in and each side's first build site, the cheapest way round hills and rock (Dijkstra over the cells), two cells wide; where a road crosses a river the ground is raised under it, a ford. No bridges or railways yet. |
+| 8. Towns | Not started. |
+| 9. Painting | **First pass.** `procmap::PainterFor`: each pixel's class from the four nearest cells' middles, shaken near a border (widely between grasses, narrowly at water, rock and roads), then a texel by the class's measured look; the inside of a class repeats among four variants per cell so patches are shared (the CLS's 65,535 limit). One of the 30 originals' look sets, picked by the seed. |
+| 10. Scenery | **First pass.** Tree circles (0xD2, a seventh 0xD0) in woods noise on the grasses, away from roads and the ways in; about 480 a map, as the originals' about 510. No buildings, walls or fences. |
+| 11. AI sites | The borrowed sector's sites, kept dry and level (4-cell discs). |
+| 12. Mini-maps | **Done for now.** `procmap::MiniMap`: each pixel the colour the original's mini-map shows that class in most. |
+| 13-16 | Not started. The generator's output is pinned by a test (`procmap: the same map from the same seed`), so a change to it shows. |
 
 ## 5. Order and milestones
 

@@ -22,12 +22,14 @@
 #include <cctype>
 #include <fstream>
 #include <iterator>
+#include <map>
 
 #include <SDL3/SDL.h>
 
 #include "warmap/Generate.h"
 #include "core/LandMaker.h"
 #include "core/Package.h"
+#include "core/ProcMap.h"
 #include "core/Railways.h"
 #include "core/Fractal.h"
 #include "core/SettingsTable.h"
@@ -3924,46 +3926,143 @@ namespace wow
             char file[32];
             std::snprintf(file, sizeof file, skirmishLand ? "sk%02d" : "mv%02d", b.sector);
             const std::string base = std::string("maps\\") + file;
-            if (skirmishLand || !res.LoadFile(base + ".cls"))
+            // (round 640, docs/PROCEDURAL-MAPS.md phase 3) a procedural map matching its war map (landmatch=1): the
+            // earth under it, and its ways in on the edges facing each neighbour (every battle, made or not yet)
+            procmap::Frame frame;
+            std::vector<procmap::Way> ways;
+            const warmap::Geography& geo = warmap::Geo();
+            if (landsKind == skirmish::ProceduralLands && !skirmishLand && playingEarth->landMatch && geo.generated && !geo.labels.empty())
             {
                 const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
-                auto cls = res.LoadFile("maps\\" + borrowed + ".cls");
-                auto atm = res.LoadFile("maps\\" + borrowed + ".atm");
-                if (cls && atm)
+                if (auto bc = res.LoadFile("maps\\" + borrowed + ".cls"); bc && bc->size() >= 68)
                 {
+                    auto s32 = [&](size_t at) { return int32_t(uint32_t((*bc)[at]) | uint32_t((*bc)[at + 1]) << 8 | uint32_t((*bc)[at + 2]) << 16 | uint32_t((*bc)[at + 3]) << 24); };
+                    const int bw = s32(0), bh = s32(4);
+                    if (bw > 16 && bh > 16)
+                    {
+                        frame = procmap::FrameOf(geo.labels, geo.relief, geo.width, geo.height, b.sector, double(bw - 1) / double(bh - 1));
+                        std::vector<int> around;
+                        for (const int* nb = warmap::Neighbours(b.sector); *nb >= 0; nb++) around.push_back(*nb);
+                        ways = procmap::WaysIn(geo.labels, geo.width, geo.height, frame, b.sector, around, bw, bh, s32(36));
+                    }
+                }
+                if (!ways.empty())
+                {
+                    // by the original neighbour the battle map is given (EntrySector), the first way for it
+                    std::map<int, procmap::Way> byPrevious;
+                    for (const procmap::Way& w : ways) byPrevious.emplace(warmap::EntrySector(b.sector, w.neighbour), w);
+                    s.entryPoint = [byPrevious](int previous, int moveClass, int& x, int& y) {
+                        auto it = byPrevious.find(previous);
+                        if (it == byPrevious.end()) return false;
+                        const bool boat = moveClass == 5 || moveClass == 6;
+                        x = boat ? it->second.boatX : it->second.landX;
+                        y = boat ? it->second.boatY : it->second.landY;
+                        return true;
+                    };
+                    SDL_Log("Multiverse: sector %d's ways in from the war map: %zu", b.sector, ways.size());
+                }
+            }
+            if (skirmishLand || !res.LoadFile(base + ".cls"))
+            {
+                // (round 640, docs/PROCEDURAL-MAPS.md, lands=5) the land made wholly from the seed: the borrowed map's
+                // size and scale (its entry points and the bases' sites keep their places, kept dry and joined by
+                // roads), with landmatch=1 its hills, coast and sea from the war map's own earth under the sector
+                if (landsKind == skirmish::ProceduralLands)
+                {
+                    const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
+                    auto cls = res.LoadFile("maps\\" + borrowed + ".cls");
+                    auto atm = res.LoadFile("maps\\" + borrowed + ".atm");
                     try
                     {
+                        if (!cls || !atm) throw std::runtime_error(borrowed + "'s files not read");
                         const Terrain src = Terrain::Load(*cls, *atm);
-                        // (round 376: core/Package's, which the pack for the original game makes them with too)
-                        // (round 536) with lands=2, the original's ground kept round its built places (its scenery)
-                        std::vector<SceneryObject> built;
-                        const bool withScenery = landsKind >= 2;
-                        if (withScenery)
-                            if (auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb"))
-                                try { built = wow::LoadScenery(*nsb); } catch (const std::exception&) {}
-                        // (round 570) a larger map: the scenery taken out to its scale, the towns where they were
-                        const auto [bigW, bigH] = grownSize(src);
-                        const bool larger = bigW > src.width || bigH > src.height;
-                        if (larger)
-                            built = landmaker::ScaledScenery(built, double(bigW - 1) / double(src.width - 1), double(bigH - 1) / double(src.height - 1));
-                        const std::vector<landmaker::TownMove> moves = larger ? std::vector<landmaker::TownMove>{} : townMoves(src, built);
-                        package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
-                                                              package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves,
-                                                              bigW, bigH, netMatch || ini.GetBool("Modern", "Level made railways", true));
-                        if (!moves.empty()) SDL_Log("Multiverse: sector %d's towns moved: %d", b.sector, int(moves.size()));
-                        const landmaker::Land& made = m.land;
-                        res.SetGeneratedFile(base + ".cls", std::move(m.cls));
-                        res.SetGeneratedFile(base + ".atm", std::move(m.atm));
-                        // its mini-map, from the borrowed one's colours (the side's own: hmin or mmin)
+                        procmap::Request q;
+                        q.seed = package::SectorSeed(landSeed, b.sector);
+                        q.width = src.width;
+                        q.height = src.height;
+                        if (src.header[9]) q.cell = int32_t(src.header[9]);
+                        if (src.header[10]) q.rowStep = int32_t(src.header[10]);
+                        if (src.header[11]) q.heightScale = int32_t(src.header[11]);
+                        q.coastal = !warmap::Landlocked(b.sector);
+                        q.frame = frame;
+                        for (const procmap::Way& w : ways)
+                        {
+                            q.keepDry.push_back({ w.landX, w.landY, 6 });
+                            q.roadEnds.push_back({ w.landX, w.landY });
+                            if (q.coastal && w.boat) q.boatEntries.push_back({ w.boatX, w.boatY });
+                        }
+                        if (ways.empty())
+                        for (int previous = 1; previous <= 99; previous++)
+                            for (int moveClass : { 0, 5 })
+                            {
+                                int x = 0, y = 0;
+                                deploy::EntryPoint(previous, s.sector, moveClass, x, y);
+                                if (!x && !y) continue;
+                                if (moveClass == 5) { if (q.coastal) q.boatEntries.push_back({ x, y }); }
+                                else { q.keepDry.push_back({ x, y, 6 }); q.roadEnds.push_back({ x, y }); }
+                            }
+                        for (int f = 0; f < 2; f++)
+                        {
+                            const std::vector<WarMap::AiSite> sites = map->FactionSitesIn(f, b.sector);
+                            for (const WarMap::AiSite& a : sites) q.keepDry.push_back({ a.x, a.y, 4 });
+                            if (!sites.empty()) q.roadEnds.push_back({ sites.front().x, sites.front().y });
+                        }
+                        procmap::Made m = procmap::Make(q);
+                        if (m.cls.empty()) throw std::runtime_error("nothing made");
                         char mini[48];
                         std::snprintf(mini, sizeof mini, res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", s.sector);
                         if (const IndexedImage* original = res.GetFileImage(mini))
-                            res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), landmaker::MakeMiniMap(made, src, *original));
-                        SDL_Log("Multiverse: sector %d's battle map made (%d x %d, its ground %s's)", b.sector, made.width, made.height, borrowed.c_str());
+                            res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), procmap::MiniMap(m.land, src, *original));
+                        res.SetGeneratedFile("dat\\" + std::string(file) + ".nsb", WriteScenery(m.scenery));
+                        SDL_Log("Multiverse: sector %d's procedural battle map made (%d x %d, %s, looks %d): %d rivers, %d road cells, %d tree circles, %d joined",
+                                b.sector, m.land.width, m.land.height, q.frame.Empty() ? "from the seed" : "matching the war map", m.looksIndex,
+                                m.rivers, m.roads, m.trees, m.joined);
+                        res.SetGeneratedFile(base + ".cls", std::move(m.cls));
+                        res.SetGeneratedFile(base + ".atm", std::move(m.atm));
                     }
-                    catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's battle map not made: %s", b.sector, e.what()); }
+                    catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's procedural battle map not made: %s", b.sector, e.what()); }
                 }
-                else SDL_Log("Multiverse: sector %d's battle map not made: %s's files not read", b.sector, borrowed.c_str());
+                else
+                {
+                    const std::string borrowed = name->second.substr(0, name->second.rfind('.'));
+                    auto cls = res.LoadFile("maps\\" + borrowed + ".cls");
+                    auto atm = res.LoadFile("maps\\" + borrowed + ".atm");
+                    if (cls && atm)
+                    {
+                        try
+                        {
+                            const Terrain src = Terrain::Load(*cls, *atm);
+                            // (round 376: core/Package's, which the pack for the original game makes them with too)
+                            // (round 536) with lands=2, the original's ground kept round its built places (its scenery)
+                            std::vector<SceneryObject> built;
+                            const bool withScenery = landsKind >= 2;
+                            if (withScenery)
+                                if (auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb"))
+                                    try { built = wow::LoadScenery(*nsb); } catch (const std::exception&) {}
+                            // (round 570) a larger map: the scenery taken out to its scale, the towns where they were
+                            const auto [bigW, bigH] = grownSize(src);
+                            const bool larger = bigW > src.width || bigH > src.height;
+                            if (larger)
+                                built = landmaker::ScaledScenery(built, double(bigW - 1) / double(src.width - 1), double(bigH - 1) / double(src.height - 1));
+                            const std::vector<landmaker::TownMove> moves = larger ? std::vector<landmaker::TownMove>{} : townMoves(src, built);
+                            package::Made m = package::MakeSector(package::SectorSeed(landSeed, b.sector), src,
+                                                                  package::WaterFor(warmap::Landlocked(b.sector)), withScenery ? &built : nullptr, &moves,
+                                                                  bigW, bigH, netMatch || ini.GetBool("Modern", "Level made railways", true));
+                            if (!moves.empty()) SDL_Log("Multiverse: sector %d's towns moved: %d", b.sector, int(moves.size()));
+                            const landmaker::Land& made = m.land;
+                            res.SetGeneratedFile(base + ".cls", std::move(m.cls));
+                            res.SetGeneratedFile(base + ".atm", std::move(m.atm));
+                            // its mini-map, from the borrowed one's colours (the side's own: hmin or mmin)
+                            char mini[48];
+                            std::snprintf(mini, sizeof mini, res.Human() ? "maps\\hmin%02d.spr" : "maps\\mmin%02d.spr", s.sector);
+                            if (const IndexedImage* original = res.GetFileImage(mini))
+                                res.SetGeneratedImage(base + (res.Human() ? "h.spr" : "m.spr"), landmaker::MakeMiniMap(made, src, *original));
+                            SDL_Log("Multiverse: sector %d's battle map made (%d x %d, its ground %s's)", b.sector, made.width, made.height, borrowed.c_str());
+                        }
+                        catch (const std::exception& e) { SDL_Log("Multiverse: sector %d's battle map not made: %s", b.sector, e.what()); }
+                    }
+                    else SDL_Log("Multiverse: sector %d's battle map not made: %s's files not read", b.sector, borrowed.c_str());
+                }
             }
             if (res.LoadFile(base + ".cls"))
             {
@@ -3995,7 +4094,13 @@ namespace wow
                 auto madeCls = res.LoadFile(base + ".cls");
                 auto madeAtm = res.LoadFile(base + ".atm");
                 auto nsb = res.LoadFile("dat\\" + std::to_string(s.sector) + ".nsb");
-                if (lands >= 2 && madeCls && madeAtm && nsb)
+                if (lands == skirmish::ProceduralLands)
+                {
+                    // (round 640) its own trees, made with it
+                    const std::string sceneryFile = std::string("dat\\") + file + ".nsb";
+                    if (res.LoadFile(sceneryFile)) { s.sceneryFile = sceneryFile; s.loadScenery = true; }
+                }
+                else if (lands >= 2 && madeCls && madeAtm && nsb)
                 {
                     try
                     {
@@ -4047,7 +4152,8 @@ namespace wow
                 const int n = *nb;
                 if (!(warmap::RouteLinkKind(b.sector, n) & 1) || !railways::Linked(playingEarth->seed, b.sector, n, playingEarth->rails)) continue;
                 int x = 0, y = 0;
-                deploy::EntryPoint(warmap::EntrySector(b.sector, n), s.sector, 0, x, y);
+                if (!s.entryPoint || !s.entryPoint(warmap::EntrySector(b.sector, n), 0, x, y))     // (round 640: a procedural map's own)
+                    deploy::EntryPoint(warmap::EntrySector(b.sector, n), s.sector, 0, x, y);
                 if (!x && !y) continue;
                 if (s.scaleX > 0) x = int(std::lround(x * s.scaleX));
                 if (s.scaleY > 0) y = int(std::lround(y * s.scaleY));

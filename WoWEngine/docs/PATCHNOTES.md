@@ -8,6 +8,27 @@ documentation, the comments and what the game does stay one account. Updates bef
 lines, round by round) and FINAL.md (the work, item by item). DISCORD-DECEMBER.md gathers the lines for the December
 announcement.
 
+## WoWEngine-update-640 (round 640, v0.3.5 update 640)
+
+The procedural battle maps' first playable pass (the owner: "lay out a long task list and work through as many phases as you can").
+
+- **Battle maps: procedural (experimental)**, `lands=5`: a Multiverse earth's battle maps made wholly from the seed:
+  hills, coast and lakes, rivers, fields, rock, roads between the ways in and the bases, woods, painted with the
+  original maps' own ground looks and given a mini-map of their own. Nothing of the original sector's map is kept
+  but its size and its bases' build sites. Chosen on the earth editor's Battle maps row (it now runs on to
+  "procedural (experimental)"), on the demo battles' page, or as `lands=5` in a seed line (`kind=battle` too).
+- **Match the war map** (`landmatch=1`, the default with procedural maps): the battle map's coast, sea and hills are
+  the war map's own under the sector, and units come in on the edge facing the sector they came from (a neighbour to
+  the north of it on the war map: the north edge). `landmatch=0` makes the map from the seed alone.
+- `mapgen=1` is written with every `lands=5` line: the generator's version, so improving it later can keep a saved
+  game's map as it was.
+- The menus' default stays the remixed maps (`lands=4`) until the plan's last phase; lines without `lands=5` play as
+  before.
+- Underneath: `core/ProcMap` (the generator, its frame on the war map, its ways in, painter and mini-map),
+  `src/core/ProcLooks.inc` (the 30 original maps' looks per ground class, measured by `wowdump --mapgen-survey`), and
+  `wowdump --mapgen-paint`, `--mapgen-make` and `--mapgen-earth` to look at maps without playing. Progress against
+  the plan is docs/PROCEDURAL-MAPS.md section 4a.
+
 ## WoWEngine-update-639 (round 639, v0.3.5 update 639)
 
 A plan, no change to the game (the owner: "lay out a long and detailed plan to making accurate battlemap procedural

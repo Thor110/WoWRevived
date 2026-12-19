@@ -2,6 +2,7 @@
 #include <cstdlib>
 // The war map's rules and tables (warmap/WarMapData.h, core/AStar.h), read from the original executable: checks
 // that they agree with each other, and the calendar and route search the war map uses.
+#include "core/ProcMap.h"
 #include "warmap/Generate.h"
 #include "warmap/EarthPaint.h"
 #include "warmap/RealEarth.h"
@@ -711,7 +712,9 @@ TEST("seed keys: every kind's keys explained; every number kept to its range")
         { "land", "multiverse", 10, 80, [](const S& s) { return s.land; } },
         { "islands", "multiverse", 0, 100, [](const S& s) { return s.islands; } },
         { "rough", "multiverse", 1, 100, [](const S& s) { return s.rough; } },
-        { "lands", "multiverse", 0, 4, [](const S& s) { return s.lands; } },   // (round 539: 3 its towns moved)
+        { "lands", "multiverse", 0, 5, [](const S& s) { return s.lands; } },   // (round 539: 3 its towns moved; round 640: 5 procedural)
+        { "landmatch", "multiverse", 0, 1, [](const S& s) { return s.landMatch; } },     // (round 640)
+        { "mapgen", "multiverse", 0, wow::procmap::Version, [](const S& s) { return s.mapGen; } },
         { "landpull", "multiverse", 0, 100, [](const S& s) { return s.landPull; } },
         { "fpower", "multiverse", 1, 100, [](const S& s) { return s.fractalPower; } },
         { "fuse", "multiverse", 0, 2, [](const S& s) { return s.fractalUse; } },

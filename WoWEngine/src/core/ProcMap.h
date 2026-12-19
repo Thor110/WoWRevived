@@ -1,0 +1,112 @@
+// (round 640, docs/PROCEDURAL-MAPS.md) Procedural battle maps: lands=5. A battle map made wholly from numbers, its
+// ground painted from its own ground classes (the ATM) by the rules measured on the original's 30 maps, so nothing of
+// an original map's picture is laid on it.
+//
+// The measuring (phase 1): every original map's ground drawn unlit (landmaker::GroundImage) and each pixel counted by
+// its cell's class, inside a class's own ground (all eight neighbours of its class) apart from its borders. A class's
+// look on a map is the texels its inside is painted with and how often each is (the 16 commonest; MeasureLook).
+// `wowdump --mapgen-survey <game> <out.inc>` measures all 30 and writes the table the engine is built with
+// (src/core/ProcLooks.inc): numbers only, no picture.
+//
+// The painting (phase 9, first part): each pixel takes the class of the cell at its place on the ground, that place
+// shaken by up to a cell and a third near a class's border (so two classes meet in a speckled band about three cells
+// wide, as the original's do: MAPGEN.md section 0), then a texel by its class's look, picked by a hash of the pixel's
+// place in its cell and one of four variants of the cell; so the inside of a class repeats among four patterns and
+// flat cells share their patches, as the original's do.
+#pragma once
+#include <array>
+#include <functional>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "core/LandMaker.h"
+#include "core/Scenery.h"
+
+namespace wow::procmap
+{
+    // the version of the generator's rules (the seed line's mapgen=): a change that makes another map from the same
+    // line raises it, and a line keeps the number it was played with (docs/PROCEDURAL-MAPS.md phase 15)
+    constexpr int Version = 1;
+
+    // a ground class's look: up to 16 texels and each one's share in 65,536ths (the commonest first; the shares add
+    // up to 65,536 when count isn't 0)
+    struct Look
+    {
+        uint8_t count = 0;
+        uint8_t texel[16] = {};
+        uint16_t share[16] = {};
+    };
+    using Looks = std::array<Look, 16>;     // by class (the ATM's low nibble)
+
+    // a map's looks from its ground (landmaker::GroundImage): each class's inside, or every pixel of the class where its
+    // inside has fewer than `least` pixels
+    Looks MeasureLooks(const landmaker::Ground& ground, int least = 400);
+    // the table the engine is built with (ProcLooks.inc): the 30 original maps' looks, in OBJ.ojd's map order
+    // (land01 to land30); a map's look set is picked by the seed (phase 9: by the earth's region)
+    std::span<const Looks> OriginalLooks();
+    // the looks written as C++ for ProcLooks.inc
+    std::string LooksSource(const std::vector<Looks>& maps, const std::vector<std::string>& names);
+    // a class's look with every class it hasn't got filled from the nearest that has (water from water, land from
+    // land): a map without a class (no railway on it) still paints one
+    Looks Completed(const Looks& looks);
+
+    // the painter for a land: its ground classes (land.atm's low nibble) painted with `looks`
+    landmaker::Painter PainterFor(const landmaker::Land& land, const Looks& looks, uint64_t seed);
+
+    // (phase 3) a sector's frame on its earth: the war map's pixels a battle map covers (its sector's own pixels and
+    // a margin round them, widened to the battle map's shape and centred), each pixel's land (1) or sea (0) and its
+    // relief (0-255: the land's height, the sea's depth), the battle map's top the war map's north. Empty (width 0):
+    // nothing to match (landmatch=0).
+    struct Frame
+    {
+        int x0 = 0, y0 = 0, width = 0, height = 0;  // the war map pixels it covers
+        std::vector<uint8_t> land, relief, ours;    // width x height (ours: the sector's own pixel)
+        bool Empty() const { return width < 2 || height < 2; }
+    };
+    // the frame of `sector` on an earth of w x h pixels (labels: each pixel's sector, 0 the sea; relief as Geography's),
+    // for a battle map `aspect` times as wide as it's high; the pixels off the canvas are sea
+    Frame FrameOf(std::span<const uint8_t> labels, std::span<const uint8_t> relief, int w, int h, int sector, double aspect, double margin = 1.15);
+
+    // (phase 3) the ways in on a frame: for each neighbour, where its units come onto the battle map, on the edge
+    // that faces it on the war map (the way from the sector's middle to the neighbour's, from the map's middle to
+    // its edge), at the nearest land of the earth on that edge for the land units and the nearest sea for boats
+    // (`boat` false: no sea on the frame's edges). World units, 6 cells in from the edge.
+    struct Way { int neighbour = 0, landX = 0, landY = 0, boatX = 0, boatY = 0; bool boat = false; };
+    std::vector<Way> WaysIn(std::span<const uint8_t> labels, int w, int h, const Frame& frame, int sector, std::span<const int> neighbours,
+                            int width, int height, int32_t cell);
+
+    // What a procedural battle map is made from
+    struct Request
+    {
+        uint64_t seed = 0;
+        int width = 201, height = 201;              // vertices
+        int32_t cell = 1310982, rowStep = 927004, heightScale = 69070;  // 16.16, the CLS header's
+        bool coastal = true;                        // the sector has a coast (its war map sector isn't landlocked)
+        Frame frame;                                // (landmatch=1) the earth under it
+        // world places kept dry and gentle, each with its radius in cells (the entry points, the bases' build sites)
+        struct Keep { int x = 0, y = 0, radius = 6; };
+        std::vector<Keep> keepDry;
+        std::vector<std::pair<int, int>> boatEntries;   // world places a boat comes in at: kept as sea, joined to the edge
+        std::vector<std::pair<int, int>> roadEnds;      // world places the roads join (the entry points, the bases)
+        int looksIndex = -1;                        // the look set (OriginalLooks' index); -1 picked by the seed
+    };
+
+    struct Made
+    {
+        landmaker::Land land;
+        std::vector<uint8_t> cls, atm;
+        std::vector<SceneryObject> scenery;
+        int looksIndex = 0;
+        // what was made, for the log and the checks: cells by class, roads' cells, rivers' cells, trees
+        std::array<int, 16> classCells{};
+        int rivers = 0, roads = 0, trees = 0, joined = 0;
+    };
+    Made Make(const Request& request);
+    // (phase 12) its mini-map: each pixel the colour the original's own mini-map (`mini`, of `original`) shows its
+    // cell's class in most, so the made map's water, fields, roads and rock show on it as the originals' do
+    IndexedImage MiniMap(const landmaker::Land& land, const Terrain& original, const IndexedImage& mini);
+    // the classes' shares of a land's cells (percent), for the checks
+    std::array<double, 16> ClassShares(const landmaker::Land& land);
+}

@@ -1,5 +1,13 @@
 # What remains (round 369, the engine at update 364)
 
+## Now (round 640): procedural battle maps, first pass
+
+(Round 640, the owner: "lay out a long task list and work through as many phases as you can".) `lands=5` plays: phases 0, 3, 4-7, 9, 10 and 12 have a first pass and
+phase 1 its survey (docs/PROCEDURAL-MAPS.md section 4a). Next, in order: `--mapgen-check` scoring a made map against
+the originals (phase 1); the war map's own rivers, towns and roads as earth layers (phase 2) so the battle maps can
+carry them; towns and villages (phase 8); bridges and railways (phase 7); then the editors, speed and the default
+switch (13-16).
+
 ## Now (round 639): the plan for procedural battle maps
 
 (Round 639, the owner asked for "a long and detailed plan to making accurate battlemap procedural generation" with

@@ -356,3 +356,4 @@ level, scenario or record can name every one it depends on: the combination, not
 | 637 | 637 (the engine at 383) | - | - | WoW Engine: taking a sector says "Attack successful" again; closing the window saves the campaign; a save that can't be written says so. |
 | 638 | 638 (the engine at 383) | - | - | WoW Engine: a defence under construction shows only its base (no turret turning without firing) until it's built. |
 | 639 | 639 (the engine at 383) | - | - | WoW Engine: the plan for procedural battle maps that match the war map (docs/PROCEDURAL-MAPS.md); no change to the game. |
+| 640 | 640 (the engine at 383) | - | - | WoW Engine: procedural Multiverse battle maps (lands=5, experimental) that match the war map around the sector; units come in from the side they came from. |

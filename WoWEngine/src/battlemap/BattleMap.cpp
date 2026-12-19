@@ -5725,6 +5725,7 @@ namespace wow
     // (round 570, V034-PLAN.md 5.5 / 5.9) the original sector's entry point, on a larger made map's scale
     void BattleMap::EntryPointHere(int previous, int moveClass, int& x, int& y) const
     {
+        if (setup.entryPoint && setup.entryPoint(previous, moveClass, x, y)) return;    // (round 640)
         deploy::EntryPoint(previous, setup.sector, moveClass, x, y);
         if (Scaled() && (x || y)) { x = OutX(x); y = OutY(y); }
     }

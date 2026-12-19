@@ -655,3 +655,27 @@ TEST("rails: a made earth's railways in the seed line (round 611)")
     CHECK_EQ(plain->rails, 0);
     CHECK(wow::skirmish::Describe(*plain).find("rails") == std::string::npos);
 }
+
+// (round 640, docs/PROCEDURAL-MAPS.md) lands=5: the generator's version written with it (so the line plays the same
+// once the generator changes), landmatch= only when off (1 its default), both read back
+TEST("seed line: lands=5 with mapgen= and landmatch= (round 640)")
+{
+    auto b = wow::skirmish::Parse("v1 seed=ABCDEF kind=battle sector=22 lands=5");
+    CHECK(b.has_value());
+    if (!b) return;
+    CHECK_EQ(b->lands, 5);
+    CHECK_EQ(b->landMatch, 1);
+    const std::string line = wow::skirmish::Describe(*b);
+    CHECK(line.find(" lands=5") != std::string::npos);
+    CHECK(line.find(" mapgen=1") != std::string::npos);
+    auto m = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=5 landmatch=0 mapgen=1");
+    CHECK(m.has_value());
+    if (!m) return;
+    CHECK_EQ(m->landMatch, 0);
+    CHECK_EQ(m->mapGen, 1);
+    const std::string ml = wow::skirmish::Describe(*m);
+    CHECK(ml.find(" landmatch=0") != std::string::npos);
+    CHECK(ml.find(" mapgen=1") != std::string::npos);
+    auto old = wow::skirmish::Parse("v3 seed=ABCDEF kind=multiverse sectors=8 lands=4");
+    CHECK(old && wow::skirmish::Describe(*old).find("mapgen") == std::string::npos);   // the lines before as they were
+}

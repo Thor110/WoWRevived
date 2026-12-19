@@ -8,6 +8,7 @@
 #include <climits>
 #include <cmath>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -540,6 +541,8 @@ namespace wow::landmaker
         g.height = bottom - top + 300;
         g.texels.assign(size_t(g.width) * size_t(g.height), 0);
         g.water.assign(g.texels.size(), 0);
+        g.cls.assign(g.texels.size(), 0);
+        auto classAt = [&](int r, int c) { return t.tiles.size() >= size_t(w - 1) * size_t(h - 1) ? t.tiles[size_t(r) * size_t(w - 1) + size_t(c)] & 15 : 4; };
         for (int row = 0; row + 1 < h; row++)
             for (int tri = 0; tri < w * 2 - 2; tri++)
             {
@@ -564,6 +567,13 @@ namespace wow::landmaker
                 const int x = Mul(cell, col) >> 16;
                 const int atm = size_t(row) * size_t(w - 1) + size_t(col) < t.tiles.size() ? t.tiles[size_t(row) * size_t(w - 1) + size_t(col)] & 15 : 4;
                 const bool wet = atm >= 1 && atm <= 3;
+                bool inside = t.tiles.size() >= size_t(w - 1) * size_t(h - 1);
+                for (int dr = -1; dr <= 1 && inside; dr++)
+                    for (int dc = -1; dc <= 1 && inside; dc++)
+                    {
+                        const int rr = std::clamp(row + dr, 0, h - 2), cc = std::clamp(col + dc, 0, w - 2);
+                        if (classAt(rr, cc) != atm) inside = false;
+                    }
                 const uint8_t* r = p + 4;
                 const uint8_t* end = tiles.patches.data() + tiles.patches.size();
                 for (int line = 0; line < p[1] && r + 2 <= end; line++)
@@ -582,6 +592,7 @@ namespace wow::landmaker
                         const size_t at = size_t(yy) * size_t(g.width) + size_t(xx);
                         g.texels[at] = run ? tx[0] : tx[i];
                         g.water[at] = wet ? 1 : 0;
+                        g.cls[at] = uint8_t(atm | (inside ? 0x80 : 0));
                     }
                 }
             }
@@ -687,6 +698,19 @@ namespace wow::landmaker
         thread_local int alignedTop = 1 << 30;
         thread_local const Terrain* drapeFrom = nullptr;     // (round 535) WriteClsDraped's original
         thread_local const std::vector<int16_t>* drapeShift = nullptr;    // (round 539) each cell's shift to its painting
+        thread_local const Painter* painter = nullptr;      // (round 640) WriteClsPainted's rule
+    }
+
+    std::vector<uint8_t> WriteClsPainted(const Land& land, const Painter& paint, const Terrain* keep)
+    {
+        painter = &paint;
+        std::vector<uint8_t> out;
+        try { out = WriteCls(land, Ground{ 1, 1, { 1 }, { 0 }, { 4 } }, 0); }
+        catch (...) { painter = nullptr; throw; }
+        painter = nullptr;
+        // (an original's own land repainted: its top edge and projected height kept, so it sits where it did)
+        if (keep) { for (int i : { 5, 6, 7, 8, 12 }) Put32(out, size_t(i) * 4, keep->header[i]); }
+        return out;
     }
 
     std::vector<uint8_t> WriteClsDraped(const Land& land, const Ground& ground, const Terrain& original, uint64_t seed,
@@ -942,6 +966,25 @@ namespace wow::landmaker
                         bytes.push_back(char(uint8_t(count)));
                         for (int i = 0; i < count; i++)
                         {
+                            if (painter)
+                            {
+                                // (round 640) the pixel's place on the ground from its triangle's corners (barycentric)
+                                const double px = xs + i + 0.5, py = yc;
+                                const double d = double(t[1].y - t[2].y) * (t[0].x - t[2].x) + double(t[2].x - t[1].x) * (t[0].y - t[2].y);
+                                double l0 = 1.0 / 3, l1 = 1.0 / 3;
+                                if (d != 0)
+                                {
+                                    l0 = (double(t[1].y - t[2].y) * (px - t[2].x) + double(t[2].x - t[1].x) * (py - t[2].y)) / d;
+                                    l1 = (double(t[2].y - t[0].y) * (px - t[2].x) + double(t[0].x - t[2].x) * (py - t[2].y)) / d;
+                                }
+                                const double l2 = 1 - l0 - l1;
+                                const double u = col + l0 * (t[0].corner & 1) + l1 * (t[1].corner & 1) + l2 * (t[2].corner & 1);
+                                const double v = row + l0 * (t[0].corner >> 1) + l1 * (t[1].corner >> 1) + l2 * (t[2].corner >> 1);
+                                const double hh = l0 * t[0].h + l1 * t[1].h + l2 * t[2].h;
+                                const uint8_t tx = (*painter)(std::clamp(u, double(col), double(col + 1)), std::clamp(v, double(row), double(row + 1)), hh);
+                                bytes.push_back(char(tx ? tx : uint8_t(1)));
+                                continue;
+                            }
                             if (sameKind)
                             {
                                 // the pixel's place on the ground from its triangle's corners (barycentric)

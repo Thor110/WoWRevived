@@ -344,3 +344,4 @@ new lines go at the end.
 - Taking a sector says "Attack successful" again; closing the window saves your campaign; a save that can't be written says so.
 - A defence under construction shows only its base, not a whole turret that turns but can't fire.
 - The plan for fully procedural Multiverse battle maps that match their war map is written (docs/PROCEDURAL-MAPS.md); today's remixed maps stay as an option.
+- Multiverse battle maps can now be fully procedural (experimental): hills, coast, rivers, fields, roads and woods of their own, matching the war map around the sector, with units coming in from the side they came from.

@@ -52,6 +52,7 @@
 #include "warmap/RealEarth.h"
 #include "warmap/WarMapData.h"
 #include "core/LandMaker.h"
+#include "core/ProcMap.h"
 #include "core/Deployment.h"
 #include "core/Package.h"
 #include "core/Fractal.h"
@@ -424,6 +425,232 @@ int main(int argc, char** argv)
         // (round 372, docs/MULTIVERSE.md "Battle maps") a battle map's files made from numbers, its ground's
         // texels from an original map: without a seed the original's own heights and ground again (the writer's
         // check), with one a new land of rolling hills, <water> percent sea
+        // (round 640, docs/PROCEDURAL-MAPS.md phase 1) the 30 original maps measured: each ground class's share of the
+        // cells and its look (procmap::MeasureLooks: the texels its inside is painted with), written as the table the
+        // engine is built with (src/core/ProcLooks.inc) and a report
+        // (round 640) --mapgen-paint <game> <map number> <out>: an original map's own heights and ground classes painted
+        // by procmap's rule with its measured looks (no picture of the original's), written as <out>.cls / .atm beside
+        // the original's own (<out>-original.cls / .atm), to be drawn side by side with --terrain
+        if (first == "--mapgen-paint" && argc == 5)
+        {
+            const fs::path game = argv[2];
+            std::optional<fs::path> mapsFile;
+            for (const auto& e : fs::directory_iterator(game))
+                if (wow::EqualsNoCase(e.path().filename().string(), "MAPS"))
+                    for (const auto& f : fs::directory_iterator(e.path()))
+                        if (wow::EqualsNoCase(f.path().filename().string(), "MAPS.WoW")) mapsFile = f.path();
+            if (!mapsFile) return 1;
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            const int m = std::atoi(argv[3]);
+            char base[16];
+            std::snprintf(base, sizeof base, "land%02d", m);
+            auto cls = entry(std::string(base) + ".cls"), atm = entry(std::string(base) + ".atm");
+            if (!cls || !atm) return 1;
+            const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+            wow::landmaker::Land land;
+            land.width = t.width; land.height = t.height; land.heights = t.heights; land.atm = t.tiles;
+            land.cell = int32_t(t.header[9]); land.rowStep = int32_t(t.header[10]); land.heightScale = int32_t(t.header[11]);
+            const auto looks = wow::procmap::OriginalLooks();
+            const wow::procmap::Looks& l = looks[size_t(std::clamp(m - 1, 0, int(looks.size()) - 1))];
+            const std::vector<uint8_t> made = wow::landmaker::WriteClsPainted(land, wow::procmap::PainterFor(land, l, 1), &t);
+            const std::string out = argv[4];
+            auto put = [](const std::string& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
+            put(out + ".cls", made);
+            put(out + ".atm", t.tiles);
+            put(out + "-original.cls", *cls);
+            put(out + "-original.atm", *atm);
+            const wow::TerrainTiles tiles = wow::TerrainTiles::Load(wow::Terrain::Load(made, t.tiles));
+            std::printf("%s painted: %zu bytes, %zu patches (the original %zu bytes)\n", base, made.size(), tiles.offsets.size(), cls->size());
+            return 0;
+        }
+        // (round 640) --mapgen-make <game> <sector> <seed> <out>: a procedural battle map (lands=5) for an original sector,
+        // its size and scale, its entry points kept dry and joined by roads, without an earth to match; writes
+        // out.cls, out.atm and out.nsb (its trees) and prints what was made
+        if (first == "--mapgen-make" && argc == 6)
+        {
+            const fs::path game = argv[2];
+            std::optional<fs::path> mapsFile;
+            for (const auto& e : fs::directory_iterator(game))
+                if (wow::EqualsNoCase(e.path().filename().string(), "MAPS"))
+                    for (const auto& f : fs::directory_iterator(e.path()))
+                        if (wow::EqualsNoCase(f.path().filename().string(), "MAPS.WoW")) mapsFile = f.path();
+            if (!mapsFile) return 1;
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            const int sector = std::atoi(argv[3]);
+            char base[16];
+            std::snprintf(base, sizeof base, "land%02d", sector);
+            auto cls = entry(std::string(base) + ".cls"), atm = entry(std::string(base) + ".atm");
+            if (!cls || !atm) return 1;
+            const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+            wow::procmap::Request q;
+            q.seed = std::strtoull(argv[4], nullptr, 0);
+            q.width = t.width;
+            q.height = t.height;
+            q.cell = int32_t(t.header[9]);
+            q.rowStep = int32_t(t.header[10]);
+            q.heightScale = int32_t(t.header[11]);
+            bool boats = false;
+            for (int previous = 1; previous <= 99; previous++)
+                for (int moveClass : { 0, 5 })
+                {
+                    int x = 0, y = 0;
+                    wow::deploy::EntryPoint(previous, sector, moveClass, x, y);
+                    if (!x && !y) continue;
+                    if (moveClass == 5) { q.boatEntries.push_back({ x, y }); boats = true; }
+                    else { q.keepDry.push_back({ x, y, 6 }); q.roadEnds.push_back({ x, y }); }
+                }
+            (void)boats;
+            q.coastal = !(sector == 3 || sector == 7 || sector == 10 || sector == 13 || sector == 16 || sector == 19 || sector == 20 || sector == 24);
+            if (!q.coastal) q.boatEntries.clear();
+            const wow::procmap::Made m = wow::procmap::Make(q);
+            const std::string out = argv[5];
+            auto put = [](const std::string& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
+            put(out + ".cls", m.cls);
+            put(out + ".atm", m.atm);
+            put(out + ".nsb", wow::WriteScenery(m.scenery));
+            const wow::TerrainTiles tiles = wow::TerrainTiles::Load(wow::Terrain::Load(m.cls, m.atm));
+            std::printf("sector %d seed %s: %d x %d, looks %d, %zu bytes, %zu patches, rivers %d, road cells %d, trees %d, joined %d\n", sector, argv[4],
+                        m.land.width, m.land.height, m.looksIndex, m.cls.size(), tiles.offsets.size(), m.rivers, m.roads, m.trees, m.joined);
+            const auto sh = wow::procmap::ClassShares(m.land);
+            for (int k = 1; k < 16; k++) std::printf(" %d:%.1f%%", k, sh[size_t(k)]);
+            std::printf("\n");
+            return 0;
+        }
+        // (round 640) --mapgen-earth <game> <earth seed> <sectors> <outdir>: an earth made from the seed and, for each of
+        // its sectors, its procedural battle map matching it (landmatch=1): sNN.cls/.atm, and sNN-frame.pgm the earth's
+        // land under it (white land, grey the sector's own, black sea), to set beside the map
+        if (first == "--mapgen-earth" && argc == 6)
+        {
+            const fs::path game = argv[2];
+            std::optional<fs::path> mapsFile;
+            for (const auto& e : fs::directory_iterator(game))
+                if (wow::EqualsNoCase(e.path().filename().string(), "MAPS"))
+                    for (const auto& f : fs::directory_iterator(e.path()))
+                        if (wow::EqualsNoCase(f.path().filename().string(), "MAPS.WoW")) mapsFile = f.path();
+            if (!mapsFile) return 1;
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            const uint64_t seed = std::strtoull(argv[3], nullptr, 0);
+            const auto g = wow::warmap::GenerateEarth(seed, std::atoi(argv[4]));
+            if (!g) return 1;
+            const fs::path out = argv[5];
+            fs::create_directories(out);
+            for (int sector = 1; sector <= g->count; sector++)
+            {
+                const int land = g->land[size_t(sector)];
+                char base[16];
+                std::snprintf(base, sizeof base, "land%02d", land);
+                auto cls = entry(std::string(base) + ".cls"), atm = entry(std::string(base) + ".atm");
+                if (!cls || !atm) continue;
+                const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+                wow::procmap::Request q;
+                q.seed = wow::package::SectorSeed(seed, sector);
+                q.width = t.width;
+                q.height = t.height;
+                q.cell = int32_t(t.header[9]);
+                q.rowStep = int32_t(t.header[10]);
+                q.heightScale = int32_t(t.header[11]);
+                q.coastal = !g->landlocked[size_t(sector)];
+                q.frame = wow::procmap::FrameOf(g->labels, g->relief, g->width, g->height, sector, double(t.width - 1) / double(t.height - 1));
+                std::vector<int> around;
+                for (int n : g->neighbours[size_t(sector)]) if (n > 0) around.push_back(n); else if (n < 0) break;
+                for (const wow::procmap::Way& w : wow::procmap::WaysIn(g->labels, g->width, g->height, q.frame, sector, around, t.width, t.height, int32_t(t.header[9])))
+                {
+                    q.keepDry.push_back({ w.landX, w.landY, 6 });
+                    q.roadEnds.push_back({ w.landX, w.landY });
+                    if (q.coastal && w.boat) q.boatEntries.push_back({ w.boatX, w.boatY });
+                }
+                const wow::procmap::Made m = wow::procmap::Make(q);
+                char name[16];
+                std::snprintf(name, sizeof name, "s%02d", sector);
+                auto put = [](const fs::path& path, const std::vector<uint8_t>& b) { FILE* f = std::fopen(path.string().c_str(), "wb"); if (f) { std::fwrite(b.data(), 1, b.size(), f); std::fclose(f); } };
+                put(out / (std::string(name) + ".cls"), m.cls);
+                put(out / (std::string(name) + ".atm"), m.atm);
+                std::string pgm = "P5 " + std::to_string(q.frame.width) + " " + std::to_string(q.frame.height) + " 255\n";
+                std::vector<uint8_t> bytes(pgm.begin(), pgm.end());
+                for (size_t i = 0; i < q.frame.land.size(); i++) bytes.push_back(q.frame.ours[i] ? 160 : q.frame.land[i] ? 255 : 0);
+                put(out / (std::string(name) + "-frame.pgm"), bytes);
+                const auto sh = wow::procmap::ClassShares(m.land);
+                std::printf("%s (land%02d %d x %d, frame %d x %d at %d,%d%s): water %.0f%%, rivers %d, roads %d, trees %d, joined %d\n", name, land, t.width, t.height,
+                            q.frame.width, q.frame.height, q.frame.x0, q.frame.y0, q.coastal ? ", coast" : "", sh[1] + sh[2] + sh[3], m.rivers, m.roads, m.trees, m.joined);
+            }
+            return 0;
+        }
+        if (first == "--mapgen-survey" && argc == 5)
+        {
+            const fs::path game = argv[2];
+            auto findCi = [&](const fs::path& dir, const std::string& name) -> std::optional<fs::path> {
+                std::error_code ec;
+                if (!fs::is_directory(dir, ec)) return std::nullopt;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                    if (wow::EqualsNoCase(e.path().filename().string(), name)) return e.path();
+                return std::nullopt;
+            };
+            auto mapsDir = findCi(game, "MAPS");
+            auto mapsFile = mapsDir ? findCi(*mapsDir, "MAPS.WoW") : std::nullopt;
+            if (!mapsFile) { std::fprintf(stderr, "MAPS\\MAPS.WoW not found in %s\n", argv[2]); return 1; }
+            wow::Archive a(*mapsFile);
+            auto entry = [&](const std::string& name) -> std::optional<std::vector<uint8_t>> {
+                for (size_t i = 0; i < a.Entries().size(); i++)
+                    if (wow::EqualsNoCase(a.Entries()[i].name, name)) return wow::ffuh::Decompress(a.Read(i, true));
+                return std::nullopt;
+            };
+            std::vector<wow::procmap::Looks> looks;
+            std::vector<std::string> names;
+            FILE* report = std::fopen(argv[4], "wb");
+            if (!report) { std::fprintf(stderr, "can't write %s\n", argv[4]); return 1; }
+            std::array<uint64_t, 16> cellsAll{};
+            uint64_t cellsTotal = 0;
+            for (int m = 1; m <= 30; m++)
+            {
+                char base[16];
+                std::snprintf(base, sizeof base, "land%02d", m);
+                auto cls = entry(std::string(base) + ".cls"), atm = entry(std::string(base) + ".atm");
+                if (!cls || !atm) { std::fprintf(report, "%s: not found\n", base); continue; }
+                const wow::Terrain t = wow::Terrain::Load(*cls, *atm);
+                const wow::landmaker::Ground g = wow::landmaker::GroundImage(t);
+                looks.push_back(wow::procmap::MeasureLooks(g));
+                names.push_back(base);
+                std::array<uint64_t, 16> cells{};
+                for (uint8_t b : t.tiles) cells[size_t(b & 15)]++;
+                std::fprintf(report, "%s: %d x %d, height scale %.3f\n", base, t.width, t.height, double(int32_t(t.header[11])) / 65536.0);
+                for (int c = 0; c < 16; c++)
+                {
+                    cellsAll[size_t(c)] += cells[size_t(c)];
+                    cellsTotal += cells[size_t(c)];
+                    const auto& l = looks.back()[size_t(c)];
+                    if (!cells[size_t(c)]) continue;
+                    std::fprintf(report, "  class %2d: %6.2f%% of cells, %d texels:", c, 100.0 * double(cells[size_t(c)]) / double(t.tiles.size()), int(l.count));
+                    for (int k = 0; k < l.count && k < 4; k++) std::fprintf(report, " %d (%.1f%%)", int(l.texel[k]), 100.0 * l.share[k] / 65536.0);
+                    std::fprintf(report, "\n");
+                }
+            }
+            std::fprintf(report, "all 30: ");
+            for (int c = 0; c < 16; c++) std::fprintf(report, " %d:%.2f%%", c, cellsTotal ? 100.0 * double(cellsAll[size_t(c)]) / double(cellsTotal) : 0.0);
+            std::fprintf(report, "\n");
+            std::fclose(report);
+            const std::string src = wow::procmap::LooksSource(looks, names);
+            FILE* f = std::fopen(argv[3], "wb");
+            if (!f) { std::fprintf(stderr, "can't write %s\n", argv[3]); return 1; }
+            std::fwrite(src.data(), 1, src.size(), f);
+            std::fclose(f);
+            std::printf("%zu maps measured: %s, %s\n", looks.size(), argv[3], argv[4]);
+            return 0;
+        }
         if (first == "--landgen" && argc >= 5)
         {
             const wow::Terrain src = wow::Terrain::Load(ReadFile(argv[2]), ReadFile(argv[3]));

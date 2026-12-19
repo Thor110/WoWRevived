@@ -28,6 +28,8 @@ namespace wow::skirmish
     // (round 613, the owner: "make battle maps default too") the menus' battle maps: made from the seed with new
     // villages (lands=4); a line without lands= still means the original's maps, so every older seed plays as it did
     constexpr int DefaultLands = 4;
+    // (round 640) the most lands= can be: 5 procedural (docs/PROCEDURAL-MAPS.md)
+    constexpr int MaxLands = 5, ProceduralLands = 5;
 
     enum class Kind : int { Battle = 0, WarMap = 1 };
     // (round 369) a Multiverse earth's sectors; (round 492, V034-PLAN.md 1.10) up to the engine's 50 (warmap::
@@ -90,6 +92,13 @@ namespace wow::skirmish
         // borrowed map's (mapgrow=, 100-200; 100 as before): every made map that much larger, or with mapscale=1 only
         // the sectors whose map is smaller than their share, as far as their share (up to this). Made maps only (lands=1-4)
         int mapGrow = 100;
+        // (round 640, docs/PROCEDURAL-MAPS.md, the owner: "fully procedural battlemaps ... procedural would be default")
+        // lands=5: each battle map made wholly from the seed (core/ProcMap), nothing of the original's kept but its
+        // size, entry points and sites. landmatch= (war map, a made earth; 1 the default): its hills, coast and sea
+        // taken from the war map's own earth under the sector, so the two look alike; 0 from the seed alone.
+        // mapgen= the generator's version the line was made with (procmap::Version; 0 not given: the current one)
+        int landMatch = 1;
+        int mapGen = 0;
         // (round 611, TASKLIST A6f, the owner: "generated railways will become a part of the seed") (war map, a made earth)
         // rails=N: N percent of the links between two land sectors carry a railway (railways::Linked), laid on both
         // sectors' battle maps toward each other; 0 (the default) none, so every line plays as it did

@@ -159,8 +159,8 @@ namespace wow
         keyRow("sector", enginetext::SkSector, 1, 30, 1, {});
         keyRow("sides", enginetext::SkSidesRow, 2, 4, 1, {}, "2");
         // (round 560, the owner: "and random procedural battles") the battle map: unset, each demo's drawn from its seed
-        keyRow("lands", enginetext::EeLands, 0, 4, 1, { res.String(enginetext::EeLandsOriginal), res.String(enginetext::EeLandsMade),
-            res.String(enginetext::EeLandsScenery), res.String(enginetext::EeLandsTowns), res.String(enginetext::EeLandsVillages) },
+        keyRow("lands", enginetext::EeLands, 0, skirmish::MaxLands, 1, { res.String(enginetext::EeLandsOriginal), res.String(enginetext::EeLandsMade),
+            res.String(enginetext::EeLandsScenery), res.String(enginetext::EeLandsTowns), res.String(enginetext::EeLandsVillages), res.String(enginetext::EeLandsProcedural) },
             res.String(enginetext::DmLandsRandom));
 
         m->AddBottomButton(previous, 0x40F);
